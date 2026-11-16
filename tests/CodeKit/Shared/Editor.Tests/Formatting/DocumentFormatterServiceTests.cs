@@ -235,7 +235,8 @@ public sealed class DocumentFormatterServiceTests
 	}
 
 	/// <summary>
-	/// An edit target over the editor whose apply scrolls the view to the top, as a host that reveals the start of an edited document does.
+	/// An edit target over the editor whose apply scrolls the view to the top, as a host that reveals the start
+	/// of an edited document does.
 	/// </summary>
 	private sealed class TopScrollingEditTarget : ITextEditTarget
 	{

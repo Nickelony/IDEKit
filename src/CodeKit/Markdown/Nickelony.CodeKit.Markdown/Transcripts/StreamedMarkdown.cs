@@ -2,24 +2,30 @@ using System.Text;
 
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
-/// <summary>Splits a Markdown text that arrives in chunks into blocks, so a view renders each block once and only the last one again.</summary>
+/// <summary>
+/// Splits a Markdown text that arrives in chunks into blocks, so a view renders each block once and only the last
+/// one again.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A block closes only when a later line proves it ended: a blank line followed by a line that starts a new block, the line that opens
-/// a fenced code block, or the closing fence of the code block. A closed block never changes, so a view renders it once. The open block holds
-/// the lines that arrived since, including a last line that has no terminator yet, and it changes with every chunk.
+/// A block closes only when a later line proves it ended: a blank line followed by a line that starts a new block,
+/// the line that opens a fenced code block, or the closing fence of the code block. A closed block never changes,
+/// so a view renders it once. The open block holds the lines that arrived since, including a last line
+/// that has no terminator yet, and it changes with every chunk.
 /// </para>
 /// <para>
-/// A line that is indented by two spaces or a tab continues the block before it even after a blank line, and so does a list item after a blank
-/// line in a block that is a list, so a loose list and the continuation of an item stay in one block. Appending the same text in any chunking
-/// gives the same blocks, and a line is classified once it is decided, so the cost of <see cref="Append"/> follows the length of the chunk
+/// A line that is indented by two spaces or a tab continues the block before it even after a blank line,
+/// and so does a list item after a blank line in a block that is a list, so a loose list
+/// and the continuation of an item stay in one block. Appending the same text in any chunking gives the same blocks,
+/// and a line is classified once it is decided, so the cost of <see cref="Append"/> follows the length of the chunk
 /// and not the length of the text or of the line.
 /// </para>
 /// <para>
-/// A code fence ends the text block before it even inside a list item, and the list goes on in the block after the code. The code loses
-/// the indentation of its opening fence, as CommonMark says, so the code of a fence that stands under a list item starts at its own indentation.
-/// The text is not validated as Markdown: an unterminated code fence keeps the rest of the text as code until <see cref="Complete"/>.
-/// The class belongs to one thread.
+/// A code fence ends the text block before it even inside a list item, and the list goes
+/// on in the block after the code. The code loses the indentation of its opening fence, as CommonMark says, so the code
+/// of a fence that stands under a list item starts at its own indentation. The text is not validated as Markdown:
+/// an unterminated code fence keeps the rest of the text as code until <see cref="Complete"/>. The class belongs
+/// to one thread.
 /// </para>
 /// </remarks>
 public sealed class StreamedMarkdown
@@ -41,7 +47,6 @@ public sealed class StreamedMarkdown
 	private int _codeTrailingTerminators;
 
 	private string? _language;
-	private bool _isComplete;
 
 	// Whether the answer for the line that is still arriving cannot change anymore.
 	private bool _isPartialLineDecided;
@@ -52,10 +57,13 @@ public sealed class StreamedMarkdown
 	/// <summary>The blocks that ended, in order. A closed block never changes after it joined this list.</summary>
 	public IReadOnlyList<StreamedMarkdownBlock> ClosedBlocks => _closed;
 
-	/// <summary>The block that grows with the next chunk, or <see langword="null"/> when no text has arrived since the last block closed.</summary>
+	/// <summary>
+	/// The block that grows with the next chunk, or <see langword="null"/> when no text has arrived since the last
+	/// block closed.
+	/// </summary>
 	/// <remarks>
-	/// Reading the block copies its text, so a read costs the length of the open block. The copy is kept until the next chunk,
-	/// which makes every further read of an unchanged block free.
+	/// Reading the block copies its text, so a read costs the length of the open block. The copy is kept
+	/// until the next chunk, which makes every further read of an unchanged block free.
 	/// </remarks>
 	public StreamedMarkdownBlock? OpenBlock
 	{
@@ -84,11 +92,12 @@ public sealed class StreamedMarkdown
 		};
 
 	/// <summary>
-	/// The number of characters in the text of the open block, which is zero when <see cref="OpenBlock"/> is <see langword="null"/>.
+	/// The number of characters in the text of the open block, which is zero when <see cref="OpenBlock"/>
+	/// is <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// The length of an open code block costs no copy. While a code block stays open its text only grows at the end, so a view that shows the first n
-	/// characters reads the rest with <see cref="ReadOpenBlock"/>.
+	/// The length of an open code block costs no copy. While a code block stays open its text only grows at the end,
+	/// so a view that shows the first n characters reads the rest with <see cref="ReadOpenBlock"/>.
 	/// </remarks>
 	public int OpenBlockLength
 	{
@@ -102,23 +111,25 @@ public sealed class StreamedMarkdown
 	}
 
 	/// <summary>Whether <see cref="Complete"/> ended the text.</summary>
-	public bool IsComplete => _isComplete;
+	public bool IsComplete { get; private set; }
 
 	/// <summary>
-	/// The number of characters the splitter has examined: each appended character once, and every character a classification or a finished line
-	/// looks at again.
+	/// The number of characters the splitter has examined: each appended character once, and every character
+	/// a classification or a finished line looks at again.
 	/// </summary>
 	internal long InspectedCharacterCount { get; private set; }
 
 	/// <summary>Adds the next chunk of the text.</summary>
-	/// <param name="chunk">The chunk, which may end anywhere, even between the two characters of a line terminator.</param>
+	/// <param name="chunk">
+	/// The chunk, which may end anywhere, even between the two characters of a line terminator.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="chunk"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException"><see cref="Complete"/> ended the text.</exception>
 	public void Append(string chunk)
 	{
 		ArgumentNullException.ThrowIfNull(chunk);
 
-		if (_isComplete)
+		if (IsComplete)
 			throw new InvalidOperationException("The text is complete, so it takes no more chunks.");
 
 		_isOpenBlockCurrent = false;
@@ -154,12 +165,13 @@ public sealed class StreamedMarkdown
 	/// <summary>Copies the text of the open block from a position to its end.</summary>
 	/// <param name="start">The number of characters of the text that the caller holds already.</param>
 	/// <returns>
-	/// The characters from <paramref name="start"/> on, which are none when <paramref name="start"/> reaches <see cref="OpenBlockLength"/>.
+	/// The characters from <paramref name="start"/> on, which are none when <paramref name="start"/>
+	/// reaches <see cref="OpenBlockLength"/>.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="start"/> is negative.</exception>
 	/// <remarks>
-	/// For an open code block the copy costs the characters it returns. For an open text block it costs the length of the block,
-	/// as reading <see cref="OpenBlock"/> does.
+	/// For an open code block the copy costs the characters it returns. For an open text block it costs the length
+	/// of the block, as reading <see cref="OpenBlock"/> does.
 	/// </remarks>
 	public string ReadOpenBlock(int start)
 	{
@@ -192,7 +204,7 @@ public sealed class StreamedMarkdown
 	/// </remarks>
 	public void Complete()
 	{
-		if (_isComplete)
+		if (IsComplete)
 			return;
 
 		_isOpenBlockCurrent = false;
@@ -212,7 +224,7 @@ public sealed class StreamedMarkdown
 		else
 			CloseText();
 
-		_isComplete = true;
+		IsComplete = true;
 	}
 
 	private static bool TryReadOpeningFence(string line, out char character, out int length, out int indent, out string? language)
@@ -246,7 +258,10 @@ public sealed class StreamedMarkdown
 
 		int space = info.IndexOfAny([' ', '\t']);
 
-		language = info.Length == 0 ? null : space < 0 ? info : info[..space];
+		language =
+			info.Length == 0 ? null
+			: space < 0 ? info
+			: info[..space];
 
 		return true;
 	}
@@ -310,7 +325,15 @@ public sealed class StreamedMarkdown
 			return;
 		}
 
-		if (TryReadOpeningFence(line, character: out char fenceCharacter, length: out int fenceLength, indent: out int fenceIndent, out string? language))
+		if (
+			TryReadOpeningFence(
+				line,
+				character: out char fenceCharacter,
+				length: out int fenceLength,
+				indent: out int fenceIndent,
+				out string? language
+			)
+		)
 		{
 			CloseText();
 

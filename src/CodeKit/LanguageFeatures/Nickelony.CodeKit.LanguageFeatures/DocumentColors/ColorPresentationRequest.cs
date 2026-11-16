@@ -12,11 +12,15 @@ public sealed record ColorPresentationRequest
 	/// <param name="documentUri">The URI of the document the text belongs to.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
 	/// <param name="range">The span of the text that stands for the color now.</param>
-	/// <param name="color">The color to present, which is the color the text stands for or the one a picker chose to replace it.</param>
+	/// <param name="color">
+	/// The color to present, which is the color the text stands for or the one a picker chose to replace it.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="range"/> does not fit within <paramref name="documentText"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="range"/> does not fit within <paramref name="documentText"/>.
+	/// </exception>
 	public ColorPresentationRequest(DocumentUri documentUri, string documentText, TextRange range, RgbaColor color)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);

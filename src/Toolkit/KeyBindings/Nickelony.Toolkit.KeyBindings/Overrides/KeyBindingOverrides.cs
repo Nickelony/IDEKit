@@ -6,15 +6,17 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Collection of key binding overrides with a schema version, serializable as XML or JSON.</summary>
 /// <remarks>
-/// An override entry replaces its command's catalog defaults:
-/// the command claims exactly the entry's bindings, an empty list unbinds it, and a <see cref="KeyBindingRemappingPolicy.HostReserved"/>
-/// command ignores its entry. An entry whose bindings are all invalid
-/// falls back to the catalog defaults and logs a warning when the overrides load. The warning carries an event id from the key bindings
-/// block of the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#log-event-ids">log event ids registry</see>.
-/// Only <see cref="CurrentVersion"/> is written, and the service reads it and the version before it, which holds no binding
-/// by position and so reads unchanged; any other version is rejected. A reader of an earlier build finds no key named
-/// <c>[W]</c> in a binding by position, skips the binding, and could then delete or rewrite its entry, so the version rises with the first document
-/// that can hold one. The collections stay mutable <see cref="List{T}"/> properties so the serializers can populate them.
+/// An override entry replaces its command's catalog defaults: the command claims
+/// exactly the entry's bindings, an empty list unbinds it, and a <see cref="KeyBindingRemappingPolicy.HostReserved"/>
+/// command ignores its entry. An entry whose bindings are all invalid falls back to the catalog defaults
+/// and logs a warning when the overrides load. The warning carries an event id from the key bindings block of the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#log-event-ids">log event ids registry</see>.
+/// Only <see cref="CurrentVersion"/> is written,
+/// and the service reads it and the version before it, which holds no binding by position and so reads unchanged;
+/// any other version is rejected. A reader of an earlier build finds no key named <c>[W]</c> in a binding by position,
+/// skips the binding, and could then delete or rewrite its entry, so the version rises with the first
+/// document that can hold one. The collections stay mutable <see cref="List{T}"/> properties so the serializers
+/// can populate them.
 /// </remarks>
 public sealed class KeyBindingOverrides
 {
@@ -24,9 +26,13 @@ public sealed class KeyBindingOverrides
 	/// </remarks>
 	public static int CurrentVersion => 4;
 
-	/// <summary>Determines whether the service reads a document of a schema version: the current version and the one before it.</summary>
+	/// <summary>
+	/// Determines whether the service reads a document of a schema version: the current version and the one before it.
+	/// </summary>
 	/// <param name="version">The schema version of the document.</param>
-	/// <returns><see langword="true"/> when the service reads the version; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the service reads the version; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal static bool IsReadableVersion(int version) => version == CurrentVersion || version == CurrentVersion - 1;
 
 	public KeyBindingOverrides()
@@ -36,8 +42,8 @@ public sealed class KeyBindingOverrides
 	}
 
 	/// <summary>
-	/// The schema version, written as the <c>Version</c> XML attribute and the <c>version</c> JSON member; a new collection starts
-	/// at <see cref="CurrentVersion"/>.
+	/// The schema version, written as the <c>Version</c> XML attribute and the <c>version</c> JSON member;
+	/// a new collection starts at <see cref="CurrentVersion"/>.
 	/// </summary>
 	[XmlAttribute("Version")]
 	[JsonPropertyName("version")]
@@ -66,11 +72,12 @@ public sealed class KeyBindingOverrides
 	}
 
 	/// <summary>
-	/// Copies the entries into a new collection of the same version, reading each entry of a former id as the entry of the current id.
+	/// Copies the entries into a new collection of the same version, reading each entry of a former id as the entry
+	/// of the current id.
 	/// </summary>
 	/// <remarks>
-	/// An entry for the current id of a command wins over its former ones, and among former ids the first one the descriptor lists wins.
-	/// An entry for an id the catalog names neither way stays as it is.
+	/// An entry for the current id of a command wins over its former ones, and among former ids the first
+	/// one the descriptor lists wins. An entry for an id the catalog names neither way stays as it is.
 	/// </remarks>
 	internal KeyBindingOverrides CloneWithCurrentIds(KeyBindingCatalog catalog)
 	{
@@ -125,10 +132,12 @@ public sealed class KeyBindingOverrides
 	/// <param name="chords">The chords to remove from the entry.</param>
 	/// <param name="codec">The codec that parses the entry's bindings.</param>
 	/// <remarks>
-	/// A catalog default is never rewritten: the proposal shadows it instead. Only the binding elements that declare a removed chord leave the entry,
-	/// so an element that did not parse stays as stored. An entry that loses its last valid binding is deleted, its unparsed elements included,
-	/// so the command falls back to its catalog defaults; the caller analyzes the candidate afterwards, because a restored default can collide
-	/// with a binding another command holds. Any invalid stroke was reported when the overrides were loaded, so parsing the entry here logs nothing.
+	/// A catalog default is never rewritten: the proposal shadows it instead. Only the binding elements that declare
+	/// a removed chord leave the entry, so an element that did not parse stays as stored. An entry that loses its last
+	/// valid binding is deleted, its unparsed elements included, so the command falls back to its catalog defaults;
+	/// the caller analyzes the candidate afterwards, because a restored default can collide with a binding
+	/// another command holds. Any invalid stroke was reported when the overrides were loaded, so parsing the entry
+	/// here logs nothing.
 	/// </remarks>
 	internal void RemoveChords(string commandId, IReadOnlyList<KeyChord> chords, KeyBindingOverrideCodec codec)
 	{

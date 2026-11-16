@@ -3,17 +3,20 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 
-/// <summary>Turns the folding ranges a provider returned for a text into the folds an editor creates for that text.</summary>
+/// <summary>
+/// Turns the folding ranges a provider returned for a text into the folds an editor creates for that text.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A range that starts past the last line is dropped, and one that ends past it is clamped to it. A range left with no line to hide is dropped,
-/// and so is a <see langword="null"/> entry. The fold of a range starts at the end of its first line, so that line stays visible, and ends at the end
-/// of its last line.
+/// A range that starts past the last line is dropped, and one that ends past it is clamped to it. A range left
+/// with no line to hide is dropped, and so is a <see langword="null"/> entry. The fold of a range starts at the end
+/// of its first line, so that line stays visible, and ends at the end of its last line.
 /// </para>
 /// <para>
-/// The folds come in start order, with nested ranges after the range that holds them. A range that starts on the line
-/// of an earlier one, or that starts inside another range and ends after it, is dropped, because an editor shows one fold marker per line and nests
-/// folds only fully. Among ranges that start on one line, the first in the provider's order stays.
+/// The folds come in start order, with nested ranges after the range that holds them. A range that starts
+/// on the line of an earlier one, or that starts inside another range and ends after it, is dropped,
+/// because an editor shows one fold marker per line and nests folds only fully. Among ranges that start on one line,
+/// the first in the provider's order stays.
 /// </para>
 /// <para>
 /// The planner holds no state and reads only its arguments.

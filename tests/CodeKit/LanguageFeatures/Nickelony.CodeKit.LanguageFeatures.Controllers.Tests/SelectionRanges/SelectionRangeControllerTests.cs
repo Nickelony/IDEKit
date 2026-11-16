@@ -164,12 +164,31 @@ public sealed class SelectionRangeControllerTests
 	public void Construction_RejectsAMissingArgumentOrHook()
 	{
 		var provider = new ScriptedProvider();
-		var hooks = new SelectionRangeControllerHooks { GetText = () => Source, GetSelection = () => default, SetSelection = _ => { } };
+
+		var hooks = new SelectionRangeControllerHooks
+		{
+			GetText = () => Source,
+			GetSelection = () => default,
+			SetSelection = _ => { },
+		};
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new SelectionRangeController(null!, provider, hooks));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new SelectionRangeController(DocumentUri, null!, hooks));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new SelectionRangeController(DocumentUri, provider, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new SelectionRangeController(DocumentUri, provider, new SelectionRangeControllerHooks { GetText = null!, GetSelection = () => default, SetSelection = _ => { } }));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new SelectionRangeController(
+				DocumentUri,
+				provider,
+
+				new SelectionRangeControllerHooks
+				{
+					GetText = null!,
+					GetSelection = () => default,
+					SetSelection = _ => { },
+				}
+			)
+		);
 	}
 
 	public TestContext TestContext { get; set; } = null!;

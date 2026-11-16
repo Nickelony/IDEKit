@@ -3,7 +3,8 @@ namespace Nickelony.CodeKit.Text.Editing;
 /// <summary>Contains prepared edits and deterministic issues for one edit batch.</summary>
 /// <remarks>
 /// A result either succeeded - no issues and operations ready to apply - or failed - issues and no operations.
-/// Create results through <see cref="Success"/> and <see cref="Failure"/> so the contradictory combination cannot be represented.
+/// Create results through <see cref="Success"/> and <see cref="Failure"/> so the contradictory combination
+/// cannot be represented.
 /// </remarks>
 public sealed class TextEditPreparationResult
 {
@@ -24,7 +25,9 @@ public sealed class TextEditPreparationResult
 		Issues = issues.Count == 0 ? s_emptyIssues : Array.AsReadOnly([.. issues]);
 	}
 
-	/// <param name="edits">The prepared, validated operations; the batch may be empty when the input contained no effective edits.</param>
+	/// <param name="edits">
+	/// The prepared, validated operations; the batch may be empty when the input contained no effective edits.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="edits"/> is <see langword="null"/>.</exception>
 	public static TextEditPreparationResult Success(PreparedTextEdits edits)
 	{
@@ -50,8 +53,8 @@ public sealed class TextEditPreparationResult
 
 	/// <summary>The deterministic preparation issues.</summary>
 	/// <remarks>
-	/// Invalid-edit issues appear first, in edit order. Conflict issues are ordered by the left operation under the candidate order
-	/// and then by the triggering operation.
+	/// Invalid-edit issues appear first, in edit order. Conflict issues are ordered by the left operation
+	/// under the candidate order and then by the triggering operation.
 	/// </remarks>
 	public IReadOnlyList<TextEditPreparationIssue> Issues { get; }
 

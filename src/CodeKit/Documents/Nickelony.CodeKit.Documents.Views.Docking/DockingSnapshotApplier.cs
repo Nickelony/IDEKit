@@ -3,29 +3,37 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>
-/// Applies what a docking library shows to an editor layout through the operations of the layout, so the layout decides what the edit means.
+/// Applies what a docking library shows to an editor layout through the operations of the layout, so the layout decides
+/// what the edit means.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The applier classifies each shown document by where its pane stands, moves the tabs that changed pane or place, gives each pane the library
-/// made a group of its own, hands the shape of every area to <see cref="EditorLayout.Arrange"/> in one call, and follows the selected document
-/// and the focused pane. It never reads the id of a library element: the <see cref="DockingMap"/> pairs objects.
+/// The applier classifies each shown document by where its pane stands, moves the tabs
+/// that changed pane or place, gives each pane the library made a group of its own, hands the shape of every area
+/// to <see cref="EditorLayout.Arrange"/> in one call, and follows the selected document and the focused pane.
+/// It never reads the id of a library element: the <see cref="DockingMap"/> pairs objects.
 /// </para>
 /// <para>
-/// A group or a floating area that the layout gained after the library last drew has no library object yet, and a group that the layout
-/// moved since then stands elsewhere in the layout than in the library. The applier keeps both at their place in the layout instead of reading
-/// the library's place as the newer one.
+/// A group or a floating area that the layout gained after the library last drew has no library object yet, and a group
+/// that the layout moved since then stands elsewhere in the layout than in the library. The applier keeps
+/// both at their place in the layout instead of reading the library's place as the newer one.
 /// </para>
 /// </remarks>
 internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map)
 {
 	/// <param name="shown">What the library shows.</param>
-	/// <param name="synced">The layout as the library was last made to show it, or <see langword="null"/> before the first time.</param>
+	/// <param name="synced">
+	/// The layout as the library was last made to show it, or <see langword="null"/> before the first time.
+	/// </param>
 	internal void Apply(DockingSnapshot shown, DockingSnapshot? synced)
 	{
 		// A pane of a group that the layout removed since the library last drew stands for nothing, and its tabs are where the layout put them.
 		HashSet<EditorGroup> inLayout = [.. layout.Groups];
-		HashSet<DockingPaneSnapshot> orphaned = [.. Areas(shown).SelectMany(area => Panes(area.Root)).Where(pane => map.GroupOf(pane.Key) is { } group && !inLayout.Contains(group))];
+
+		HashSet<DockingPaneSnapshot> orphaned =
+		[
+			.. Areas(shown).SelectMany(area => Panes(area.Root)).Where(pane => map.GroupOf(pane.Key) is { } group && !inLayout.Contains(group)),
+		];
 
 		map.Prune(layout);
 
@@ -189,12 +197,20 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 			if (root is null)
 				continue;
 
-			string id = known?.Id ?? "dock-" + Guid.NewGuid().ToString("N");
+			string id = known?.Id ?? ("dock-" + Guid.NewGuid().ToString("N"));
 
 			if (known is null)
 				created.Add((window, id));
 
-			floating.Add(new EditorAreaArrangement { Id = id, Root = root, Bounds = window.Bounds, IsMaximized = window.IsMaximized });
+			floating.Add(
+				new EditorAreaArrangement
+				{
+					Id = id,
+					Root = root,
+					Bounds = window.Bounds,
+					IsMaximized = window.IsMaximized,
+				}
+			);
 		}
 
 		// An area that the layout gained after the library last drew has no window, so the layout's own shape stands for it.
@@ -236,7 +252,11 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 	}
 
 	// Builds the arrangement node of a shown node. A pane the layout holds no group for drops out, and a split left with one child is that child.
-	private static EditorArrangementNode? ToNode(DockingNodeSnapshot node, Dictionary<DockingPaneSnapshot, EditorGroup> placed, HashSet<EditorGroup> live)
+	private static EditorArrangementNode? ToNode(
+		DockingNodeSnapshot node,
+		Dictionary<DockingPaneSnapshot, EditorGroup> placed,
+		HashSet<EditorGroup> live
+	)
 	{
 		if (node.Pane is { } pane)
 			return placed.TryGetValue(pane, out EditorGroup? group) && live.Contains(group) ? new EditorArrangementNode { GroupId = group.Id } : null;

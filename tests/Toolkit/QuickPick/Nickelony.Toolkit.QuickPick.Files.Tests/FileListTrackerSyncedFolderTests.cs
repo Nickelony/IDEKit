@@ -4,7 +4,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers the list of files of a folder that a cloud-sync provider keeps on demand, in a process that sees every placeholder as a reparse point.
+/// Covers the list of files of a folder that a cloud-sync provider keeps on demand, in a process that sees
+/// every placeholder as a reparse point.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.SyncedFolder)]

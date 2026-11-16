@@ -31,7 +31,7 @@ public sealed class FileOperationServiceTrashTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
-		CollectionAssert.AreEqual(new[] { "b.txt", "src", "src/a.txt" }, Remaining());
+		Assert.AreSequenceEqual(["b.txt", "src", "src/a.txt"], Remaining());
 
 		Assert.AreEqual(4, _tree.GetFileLength(_tree.PathOf("src/a.txt")));
 		Assert.AreEqual(7, _tree.GetFileLength(file));
@@ -54,7 +54,7 @@ public sealed class FileOperationServiceTrashTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
-		CollectionAssert.AreEqual(new[] { "a.txt" }, Remaining());
+		Assert.AreSequenceEqual(["a.txt"], Remaining());
 	}
 
 	[TestMethod]
@@ -67,7 +67,7 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationResult result = await service.DeleteAsync([file], CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { "x.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["x.txt"], [.. _tree.Paths()]);
 		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 	}
 
@@ -81,7 +81,7 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationResult result = await service.DeletePermanentlyAsync([file], CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { "x.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["x.txt"], [.. _tree.Paths()]);
 		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 	}
 
@@ -97,7 +97,7 @@ public sealed class FileOperationServiceTrashTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
-		StringAssert.Contains(undo.Message, "already exists");
+		Assert.Contains("already exists", undo.Message);
 		Assert.IsTrue(service.History.CanUndo);
 
 		Assert.AreEqual(9, _tree.GetFileLength(file));
@@ -115,7 +115,7 @@ public sealed class FileOperationServiceTrashTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
-		StringAssert.Contains(undo.Message, "gone from the trash");
+		Assert.Contains("gone from the trash", undo.Message);
 		Assert.IsFalse(service.History.CanUndo);
 	}
 
@@ -132,7 +132,7 @@ public sealed class FileOperationServiceTrashTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
-		StringAssert.Contains(undo.Message, "src");
+		Assert.Contains("src", undo.Message);
 		Assert.IsTrue(service.History.CanUndo);
 	}
 
@@ -149,13 +149,13 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationResult result = await service.DeleteAsync([first, second], CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "b.txt" }, Remaining());
+		Assert.AreSequenceEqual(["b.txt"], Remaining());
 
 		_tree.FailWhen = null;
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
-		CollectionAssert.AreEqual(new[] { "a.txt", "b.txt" }, Remaining());
+		Assert.AreSequenceEqual(["a.txt", "b.txt"], Remaining());
 	}
 
 	[TestMethod]
@@ -169,7 +169,7 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationResult result = await service.DeleteAsync([file], CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "a.txt" }, Remaining());
+		Assert.AreSequenceEqual(["a.txt"], Remaining());
 		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
 	}
 
@@ -184,8 +184,8 @@ public sealed class FileOperationServiceTrashTests
 		_ = await service.DeleteAsync([file], CancellationToken.None);
 		_ = await service.History.UndoAsync();
 
-		CollectionAssert.AreEqual(
-			new[] { "host prepare Delete a.txt", "host complete Delete a.txt", "host prepare Restore a.txt", "host complete Restore a.txt" },
+		Assert.AreSequenceEqual(
+			["host prepare Delete a.txt", "host complete Delete a.txt", "host prepare Restore a.txt", "host complete Restore a.txt"],
 			_journal
 		);
 	}
@@ -204,8 +204,8 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.HasCount(2, changes);
 
-		CollectionAssert.AreEqual(new[] { file }, changes[0].DeletedPaths.ToArray());
-		CollectionAssert.AreEqual(new[] { file }, changes[1].CreatedPaths.ToArray());
+		Assert.AreSequenceEqual([file], [.. changes[0].DeletedPaths]);
+		Assert.AreSequenceEqual([file], [.. changes[1].CreatedPaths]);
 	}
 
 	[TestMethod]

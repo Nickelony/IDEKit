@@ -6,7 +6,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Exercises the pull-diagnostics loop: capability gating, result-id threading, report application, and refresh.</summary>
+/// <summary>
+/// Exercises the pull-diagnostics loop: capability gating, result-id threading, report application, and refresh.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderDiagnosticsTests
 {
@@ -50,7 +52,10 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		Assert.IsFalse(parameters.TryGetProperty("previousResultId", out _));
 
 		// The report flows through the same mapping and cache the push path uses.
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Count == 3, s_waitTimeout));
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Count == 3, s_waitTimeout)
+		);
+
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => updates.Count == 1, s_waitTimeout));
 		Assert.AreEqual(3, updates[0]);
 	}
@@ -276,7 +281,14 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 2, s_waitTimeout));
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_relatedFilePath)).Diagnostics.Count == 4, s_waitTimeout));
+
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(
+				() => provider.GetDiagnostics(TestDocumentUris.Of(s_relatedFilePath)).Diagnostics.Count == 4,
+				s_waitTimeout
+			)
+		);
+
 		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics);
 	}
 
@@ -316,7 +328,10 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Count == 1, s_waitTimeout));
+
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Count == 1, s_waitTimeout)
+		);
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 

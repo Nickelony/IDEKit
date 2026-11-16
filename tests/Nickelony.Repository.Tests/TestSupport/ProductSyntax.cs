@@ -9,12 +9,14 @@ namespace Nickelony.Repository.Tests;
 /// <summary>A source file of a library or sample project, parsed under the symbols of that project.</summary>
 internal sealed record ProductFile(ProjectFile Project, string Path, SyntaxNode Root);
 
-/// <summary>The syntax of the library projects, read once per project and file, for the guards that look at member declarations.</summary>
+/// <summary>
+/// The syntax of the library projects, read once per project and file, for the guards that look at member declarations.
+/// </summary>
 internal static class ProductSyntax
 {
 	/// <summary>
-	/// Every source file of every library project under that project's own symbols, so a shared file yields the variant that the project compiles.
-	/// A file that several projects compile appears once for each.
+	/// Every source file of every library project under that project's own symbols, so a shared file yields the variant
+	/// that the project compiles. A file that several projects compile appears once for each.
 	/// </summary>
 	internal static IEnumerable<ProductFile> Files()
 	{
@@ -26,8 +28,9 @@ internal static class ProductSyntax
 	}
 
 	/// <summary>
-	/// Every source file of every sample application under that application's own symbols, which includes the source below <c>shared/Samples</c>
-	/// that the sample heads compile. A file that the sample heads compile appears once for each.
+	/// Every source file of every sample application under that application's own symbols, which includes the source
+	/// below <c>shared/Samples</c> that the sample heads compile. A file that the sample heads compile appears
+	/// once for each.
 	/// </summary>
 	internal static IEnumerable<ProductFile> SampleFiles()
 	{
@@ -43,8 +46,8 @@ internal static class ProductSyntax
 		Files().SelectMany(file => file.Root.DescendantNodes().OfType<TypeDeclarationSyntax>().Select(type => (file, type)));
 
 	/// <summary>
-	/// Reports whether a host that references the package can name the type: the type and each type around it is public, or a nested type
-	/// is protected.
+	/// Reports whether a host that references the package can name the type: the type and each type
+	/// around it is public, or a nested type is protected.
 	/// </summary>
 	internal static bool IsReachable(BaseTypeDeclarationSyntax type)
 	{
@@ -63,7 +66,10 @@ internal static class ProductSyntax
 		return true;
 	}
 
-	/// <summary>Reports whether a member is public or protected, so a host can call or read it; an interface member is public by default.</summary>
+	/// <summary>
+	/// Reports whether a member is public or protected, so a host can call or read it; an interface member is public
+	/// by default.
+	/// </summary>
 	internal static bool IsVisible(MemberDeclarationSyntax member, TypeDeclarationSyntax owner)
 	{
 		if (owner is InterfaceDeclarationSyntax)

@@ -4,10 +4,12 @@ using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Words;
 
-/// <summary>Finds the words of a text, by the pattern that a host supplies or by the characters of an identifier.</summary>
+/// <summary>
+/// Finds the words of a text, by the pattern that a host supplies or by the characters of an identifier.
+/// </summary>
 /// <remarks>
-/// A pattern that runs past its match timeout ends the scan, and the words found by then stand, so a runaway pattern costs a request its answer
-/// and never the editor its thread.
+/// A pattern that runs past its match timeout ends the scan, and the words found by then stand, so a runaway pattern
+/// costs a request its answer and never the editor its thread.
 /// </remarks>
 internal static class WordScanner
 {
@@ -15,7 +17,9 @@ internal static class WordScanner
 
 	/// <summary>Finds every word of a text, in text order.</summary>
 	/// <param name="text">The text to scan.</param>
-	/// <param name="pattern">The pattern of a word, or <see langword="null"/> for the letters, digits and underscores of an identifier.</param>
+	/// <param name="pattern">
+	/// The pattern of a word, or <see langword="null"/> for the letters, digits and underscores of an identifier.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the scan.</param>
 	internal static List<TextRange> FindWords(string text, Regex? pattern, CancellationToken cancellationToken)
 	{
@@ -51,7 +55,9 @@ internal static class WordScanner
 	/// <summary>Finds the word that holds an offset or ends at it.</summary>
 	/// <param name="text">The text that holds the offset.</param>
 	/// <param name="offset">The offset, within the text.</param>
-	/// <param name="pattern">The pattern of a word, or <see langword="null"/> for the letters, digits and underscores of an identifier.</param>
+	/// <param name="pattern">
+	/// The pattern of a word, or <see langword="null"/> for the letters, digits and underscores of an identifier.
+	/// </param>
 	/// <returns>The range of the word, or <see langword="null"/> when no word touches the offset.</returns>
 	/// <remarks>
 	/// A word with a pattern lies in one line, so only the line of the offset is scanned.

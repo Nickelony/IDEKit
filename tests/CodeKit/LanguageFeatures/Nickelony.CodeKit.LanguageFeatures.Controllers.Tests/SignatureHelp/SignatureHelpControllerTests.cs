@@ -4,10 +4,14 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Verifies the signature help controller's request coordination, request scheduling, disposal, and overload navigation.</summary>
+/// <summary>
+/// Verifies the signature help controller's request coordination, request scheduling, disposal,
+/// and overload navigation.
+/// </summary>
 /// <remarks>
-/// The tests share <see cref="SignatureHelpTestHost"/>, which records what the controller reported to the host and owns the pumped dispatcher
-/// the controller runs on. A test that awaits a pending provider pumps the dispatcher instead, because the host installs its synchronization context.
+/// The tests share <see cref="SignatureHelpTestHost"/>, which records what the controller reported
+/// to the host and owns the pumped dispatcher the controller runs on. A test that awaits a pending provider pumps
+/// the dispatcher instead, because the host installs its synchronization context.
 /// </remarks>
 [TestClass]
 public sealed partial class SignatureHelpControllerTests

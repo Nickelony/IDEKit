@@ -8,7 +8,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers cancellation at each phase of a request, unusual document content, and parallel requests that share one startup.</summary>
+/// <summary>
+/// Covers cancellation at each phase of a request, unusual document content, and parallel requests that share
+/// one startup.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRobustnessTests
 {

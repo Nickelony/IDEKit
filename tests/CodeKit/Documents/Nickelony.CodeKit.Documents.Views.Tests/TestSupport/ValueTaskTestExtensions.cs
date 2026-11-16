@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>
-/// Reads the result of a view call that must have completed inside the call, as every call of a view that completes synchronously does.
+/// Reads the result of a view call that must have completed inside the call, as every call of a view that completes
+/// synchronously does.
 /// </summary>
 internal static class ValueTaskTestExtensions
 {

@@ -5,9 +5,10 @@ namespace Nickelony.CodeKit.Editor.Formatting;
 
 /// <summary>Trims trailing spaces and tabs from each line while preserving the original line terminators.</summary>
 /// <remarks>
-/// LF, CRLF, and lone CR terminate lines, and a final unterminated line is trimmed without adding one. Only spaces and tabs are removed,
-/// so other Unicode whitespace survives, and an already-trimmed document is returned as the same instance. A host applies this formatter per document
-/// type and skips formats where trailing whitespace carries meaning, such as Markdown hard line breaks.
+/// LF, CRLF, and lone CR terminate lines, and a final unterminated line is trimmed
+/// without adding one. Only spaces and tabs are removed, so other Unicode whitespace survives, and an already-trimmed
+/// document is returned as the same instance. A host applies this formatter per document type and skips formats
+/// where trailing whitespace carries meaning, such as Markdown hard line breaks.
 /// </remarks>
 public sealed class TrimTrailingWhitespaceFormatter : IDocumentFormatter
 {

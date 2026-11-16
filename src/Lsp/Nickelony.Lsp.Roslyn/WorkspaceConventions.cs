@@ -3,9 +3,9 @@ namespace Nickelony.Lsp.Roslyn;
 /// <summary>Describes the workspace file patterns a Roslyn-backed provider mirrors to the language server.</summary>
 /// <remarks>
 /// The shared build inputs - the solution, project-asset, build-properties, build-targets, build-packages,
-/// and global-json patterns - are language-neutral: they drive the project and solution loading the Roslyn language server performs
-/// for both C# and Visual Basic. A <see cref="RoslynLanguageDescriptor"/> declares its own source and project patterns, and the profile composes
-/// them with these, so the build inputs stay declared once.
+/// and global-json patterns - are language-neutral: they drive the project and solution loading the Roslyn language
+/// server performs for both C# and Visual Basic. A <see cref="RoslynLanguageDescriptor"/> declares its own source
+/// and project patterns, and the profile composes them with these, so the build inputs stay declared once.
 /// </remarks>
 internal static class WorkspaceConventions
 {
@@ -25,8 +25,8 @@ internal static class WorkspaceConventions
 
 	/// <summary>The build inputs that affect how the Roslyn language server discovers and loads projects.</summary>
 	/// <remarks>
-	/// They are watched recursively because a solution or build-properties file can live in any directory of the workspace tree, and the server
-	/// reloads the affected projects when one changes.
+	/// They are watched recursively because a solution or build-properties file can live in any directory
+	/// of the workspace tree, and the server reloads the affected projects when one changes.
 	/// </remarks>
 	private static readonly FileWatchSpecification[] s_buildWatchSpecifications =
 	[
@@ -40,7 +40,9 @@ internal static class WorkspaceConventions
 	];
 
 	/// <summary>Composes a language's own watch patterns with the shared build-input patterns.</summary>
-	/// <param name="languageWatchSpecifications">The language-specific watch patterns, for example a C# or Visual Basic source pattern.</param>
+	/// <param name="languageWatchSpecifications">
+	/// The language-specific watch patterns, for example a C# or Visual Basic source pattern.
+	/// </param>
 	/// <returns>The language patterns followed by the shared build-input patterns.</returns>
 	internal static IReadOnlyList<FileWatchSpecification> ComposeWatchSpecifications(
 		IReadOnlyList<FileWatchSpecification> languageWatchSpecifications

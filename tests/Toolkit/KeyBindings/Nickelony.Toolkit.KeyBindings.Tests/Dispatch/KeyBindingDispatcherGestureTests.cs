@@ -3,7 +3,10 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Pins how a gesture binds and dispatches through the service, its contexts and its conflict rules like any other chord.</summary>
+/// <summary>
+/// Pins how a gesture binds and dispatches through the service, its contexts and its conflict rules
+/// like any other chord.
+/// </summary>
 [TestClass]
 public sealed class KeyBindingDispatcherGestureTests
 {
@@ -17,7 +20,12 @@ public sealed class KeyBindingDispatcherGestureTests
 			new KeyBindingDescriptor(TestCommand.GoToDefinition, KeyBindingRemappingPolicy.Remappable, s_controlClick, s_middleClick),
 			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, s_doubleShift),
 			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
-			new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.None))),
+
+			new KeyBindingDescriptor(
+				TestCommand.SaveAll,
+				KeyBindingRemappingPolicy.Remappable,
+				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.None))
+			),
 		]);
 	}
 
@@ -126,13 +134,11 @@ public sealed class KeyBindingDispatcherGestureTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService service = CreateService(
-			saveOverrides: snapshot =>
-			{
-				saved = snapshot;
-				return true;
-			}
-		);
+		KeyBindingService service = CreateService(saveOverrides: snapshot =>
+		{
+			saved = snapshot;
+			return true;
+		});
 
 		var alt = new KeyStroke(KeyCode.MouseLeft, KeyModifiers.Alt);
 

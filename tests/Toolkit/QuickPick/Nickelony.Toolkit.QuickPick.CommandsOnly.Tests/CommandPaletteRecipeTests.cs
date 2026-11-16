@@ -5,9 +5,10 @@ using Nickelony.Toolkit.QuickPick.Commands;
 namespace Nickelony.Toolkit.QuickPick.CommandsOnly.Tests;
 
 /// <summary>
-/// Pins the command palette recipe of the quick pick guide: a host that references the commands, the key bindings and the quick
-/// pick only lists the commands of a catalog with the shortcuts of the key bindings, filters them and runs the command that the user accepts.
-/// The project has no reference to a CodeKit package, so the recipe compiles without one.
+/// Pins the command palette recipe of the quick pick guide: a host that references the commands,
+/// the key bindings and the quick pick only lists the commands of a catalog with the shortcuts of the key bindings,
+/// filters them and runs the command that the user accepts. The project has no reference to a CodeKit package,
+/// so the recipe compiles without one.
 /// </summary>
 [TestClass]
 public sealed class CommandPaletteRecipeTests

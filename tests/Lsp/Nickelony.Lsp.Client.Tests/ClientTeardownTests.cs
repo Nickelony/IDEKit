@@ -239,7 +239,9 @@ public sealed class ClientTeardownTests
 		}
 	}
 
-	/// <summary>Forwards to a logger, and holds the caller of a warning that names a stage until a condition holds.</summary>
+	/// <summary>
+	/// Forwards to a logger, and holds the caller of a warning that names a stage until a condition holds.
+	/// </summary>
 	private sealed class HoldingLogger(ILogger inner, string stage, Func<bool> release) : ILogger
 	{
 		public IDisposable? BeginScope<TState>(TState state)

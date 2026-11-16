@@ -50,7 +50,12 @@ public sealed class DocumentDraftSynchronizerTests
 		var drafts = new DocumentDraftStore(temp.Path);
 		var clock = new FakeUiDispatcher();
 
-		using var synchronizer = new DocumentDraftSynchronizer(coordinator: host.Coordinator, drafts, dispatcher: clock, options: new DocumentDraftSynchronizerOptions { WriteDelay = TimeSpan.FromMilliseconds(50) });
+		using var synchronizer = new DocumentDraftSynchronizer(
+			coordinator: host.Coordinator,
+			drafts,
+			dispatcher: clock,
+			options: new DocumentDraftSynchronizerOptions { WriteDelay = TimeSpan.FromMilliseconds(50) }
+		);
 
 		await TypeAsync(host, await host.OpenViewAsync(), "typed");
 

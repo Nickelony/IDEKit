@@ -7,12 +7,14 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Builds a code-action controller over a fake selection source and records every hook call, so code-action tests share one host instead of repeating
-/// the full hook set. The host is the provider the controller asks, and it owns the dispatcher the controller runs on.
+/// Builds a code-action controller over a fake selection source and records every hook call, so code-action tests
+/// share one host instead of repeating the full hook set. The host is the provider the controller asks, and it owns
+/// the dispatcher the controller runs on.
 /// </summary>
 /// <remarks>
-/// The delegate properties are mutable on purpose: a test starts from the defaults and swaps in the behavior it needs, and the recorder lists observe
-/// what the controller reported. The host disposes its dispatcher, which restores the thread's synchronization context.
+/// The delegate properties are mutable on purpose: a test starts from the defaults and swaps in the behavior it needs,
+/// and the recorder lists observe what the controller reported. The host disposes its dispatcher,
+/// which restores the thread's synchronization context.
 /// </remarks>
 internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 {
@@ -20,7 +22,8 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	internal static readonly DocumentUri DocumentUri = TestDocumentUris.Of("code-action-test.lua");
 
 	/// <summary>
-	/// The options used by most tests: the defaults with a one-millisecond debounce delay, which a test advances past with the virtual clock.
+	/// The options used by most tests: the defaults with a one-millisecond debounce delay, which a test advances
+	/// past with the virtual clock.
 	/// </summary>
 	internal static readonly CodeActionControllerOptions s_fastOptions = CodeActionControllerOptions.Default with
 	{
@@ -28,8 +31,9 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	};
 
 	/// <param name="installSynchronizationContext">
-	/// Whether the dispatcher is the synchronization context of the test thread, as the dispatcher of a running editor is. A test that needs
-	/// a continuation to resume on the thread pool passes <see langword="false"/>.
+	/// Whether the dispatcher is the synchronization context of the test thread,
+	/// as the dispatcher of a running editor is. A test that needs a continuation to resume on the thread pool
+	/// passes <see langword="false"/>.
 	/// </param>
 	internal CodeActionTestHost(bool installSynchronizationContext = true)
 	{
@@ -40,7 +44,9 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// <summary>The dispatcher the controller runs on; the test pumps it.</summary>
 	internal FakePumpedDispatcher Dispatcher { get; }
 
-	/// <summary>The selection source the controller reads; a test scripts the document, the caret, and the selection through it.</summary>
+	/// <summary>
+	/// The selection source the controller reads; a test scripts the document, the caret, and the selection through it.
+	/// </summary>
 	internal FakeCodeActionSelectionSource Source { get; }
 
 	/// <summary>The contexts the controller asked the request builder about, in order.</summary>
@@ -58,7 +64,10 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// <summary>The tokens the controller passed to the execute hook, in order.</summary>
 	internal List<CancellationToken> ExecuteTokens { get; } = [];
 
-	/// <summary>Holds the request builder hook, which defaults to the selection range, or the caret offset when the selection is empty.</summary>
+	/// <summary>
+	/// Holds the request builder hook, which defaults to the selection range, or the caret offset when the selection
+	/// is empty.
+	/// </summary>
 	internal Func<CodeActionSelection, CodeActionRequest?> BuildRequest { get; set; } =
 		static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range);
 
@@ -95,7 +104,8 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// <param name="options">The options, or <see langword="null"/> for <see cref="s_fastOptions"/>.</param>
 	/// <param name="logger">The optional logger.</param>
 	/// <param name="provider">
-	/// The provider the controller asks, or <see langword="null"/> for this host, which offers actions and nothing else.
+	/// The provider the controller asks, or <see langword="null"/> for this host, which offers actions
+	/// and nothing else.
 	/// </param>
 	/// <returns>The created controller.</returns>
 	internal CodeActionController CreateController(
@@ -128,10 +138,14 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 		);
 	}
 
-	/// <summary>Moves the virtual clock past the debounce delay of <see cref="s_fastOptions"/>, so a scheduled request runs.</summary>
+	/// <summary>
+	/// Moves the virtual clock past the debounce delay of <see cref="s_fastOptions"/>, so a scheduled request runs.
+	/// </summary>
 	internal void SettleDebounce() => Dispatcher.Advance(TimeSpan.FromMilliseconds(5.0));
 
-	/// <summary>Runs an asynchronously completing controller operation to completion by pumping the dispatcher.</summary>
+	/// <summary>
+	/// Runs an asynchronously completing controller operation to completion by pumping the dispatcher.
+	/// </summary>
 	/// <param name="task">The operation to complete.</param>
 	internal void RunToCompletion(Task task)
 	{

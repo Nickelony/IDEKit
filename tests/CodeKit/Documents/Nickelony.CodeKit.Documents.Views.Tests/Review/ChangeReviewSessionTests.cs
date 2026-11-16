@@ -49,7 +49,11 @@ public sealed class ChangeReviewSessionTests
 		await using var host = new ReviewHost();
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			ChangeReviewSession.StartAsync(host.Coordinator, [new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)], TestContext.CancellationToken)
+			ChangeReviewSession.StartAsync(
+				host.Coordinator,
+				[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+				TestContext.CancellationToken
+			)
 		);
 	}
 
@@ -76,7 +80,11 @@ public sealed class ChangeReviewSessionTests
 		held.HasPendingEdits = true;
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			ChangeReviewSession.StartAsync(host.Coordinator, [new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)], TestContext.CancellationToken)
+			ChangeReviewSession.StartAsync(
+				host.Coordinator,
+				[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+				TestContext.CancellationToken
+			)
 		);
 	}
 
@@ -137,9 +145,20 @@ public sealed class ChangeReviewSessionTests
 		DocumentUri first = TestDocumentUris.Of(host.First);
 		DocumentUri second = TestDocumentUris.Of(host.Second);
 
-		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptHunkAsync(first, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome);
-		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RejectHunkAsync(first, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome);
-		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptHunkAsync(second, session.Documents[1].Diff.Hunks[0], TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(
+			ChangeReviewOutcome.Completed,
+			(await session.AcceptHunkAsync(first, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome
+		);
+
+		Assert.AreEqual(
+			ChangeReviewOutcome.Completed,
+			(await session.RejectHunkAsync(first, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome
+		);
+
+		Assert.AreEqual(
+			ChangeReviewOutcome.Completed,
+			(await session.AcceptHunkAsync(second, session.Documents[1].Diff.Hunks[0], TestContext.CancellationToken)).Outcome
+		);
 
 		Assert.IsTrue(session.IsResolved);
 		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", host.ContentOf(host.First));
@@ -232,7 +251,11 @@ public sealed class ChangeReviewSessionTests
 		// The hunks now describe the typed text, so the next accept lands on it.
 		DiffHunk again = session.Documents[0].Diff.Hunks[0];
 
-		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptHunkAsync(TestDocumentUris.Of(host.First), again, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(
+			ChangeReviewOutcome.Completed,
+			(await session.AcceptHunkAsync(TestDocumentUris.Of(host.First), again, TestContext.CancellationToken)).Outcome
+		);
+
 		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\nsix\nseven\nEIGHT and more\n", host.ContentOf(host.First));
 	}
 
@@ -281,7 +304,7 @@ public sealed class ChangeReviewSessionTests
 
 		var raised = new List<DocumentUri>();
 
-		EventHandler<ReviewedDocumentChangedEventArgs> handler = (_, e) => raised.Add(e.DocumentUri);
+		void handler(object? _, ReviewedDocumentChangedEventArgs e) => raised.Add(e.DocumentUri);
 
 		session.ReviewedDocumentChanged += handler;
 
@@ -310,7 +333,11 @@ public sealed class ChangeReviewSessionTests
 		ChangeReviewResult again = await session.AcceptHunkAsync(uri, first, TestContext.CancellationToken);
 
 		Assert.AreEqual(ChangeReviewOutcome.UnknownHunk, again.Outcome);
-		Assert.AreEqual(ChangeReviewOutcome.UnknownDocument, (await session.AcceptHunkAsync(TestDocumentUris.Of(host.Second), first, TestContext.CancellationToken)).Outcome);
+
+		Assert.AreEqual(
+			ChangeReviewOutcome.UnknownDocument,
+			(await session.AcceptHunkAsync(TestDocumentUris.Of(host.Second), first, TestContext.CancellationToken)).Outcome
+		);
 	}
 
 	[TestMethod]
@@ -326,7 +353,11 @@ public sealed class ChangeReviewSessionTests
 		await host.Coordinator.AttachViewAsync(TestDocumentUris.Of(host.First), held);
 		held.HasPendingEdits = true;
 
-		ChangeReviewResult result = await session.AcceptHunkAsync(TestDocumentUris.Of(host.First), session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+		ChangeReviewResult result = await session.AcceptHunkAsync(
+			TestDocumentUris.Of(host.First),
+			session.Documents[0].Diff.Hunks[0],
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(ChangeReviewOutcome.Blocked, result.Outcome);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
@@ -344,7 +375,11 @@ public sealed class ChangeReviewSessionTests
 
 		await cancellation.CancelAsync();
 
-		ChangeReviewResult result = await session.AcceptHunkAsync(TestDocumentUris.Of(host.First), session.Documents[0].Diff.Hunks[0], cancellation.Token);
+		ChangeReviewResult result = await session.AcceptHunkAsync(
+			TestDocumentUris.Of(host.First),
+			session.Documents[0].Diff.Hunks[0],
+			cancellation.Token
+		);
 
 		Assert.AreEqual(ChangeReviewOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
@@ -361,7 +396,9 @@ public sealed class ChangeReviewSessionTests
 
 		session.Dispose();
 
-		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => session.AcceptHunkAsync(TestDocumentUris.Of(host.First), hunk, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
+			session.AcceptHunkAsync(TestDocumentUris.Of(host.First), hunk, TestContext.CancellationToken)
+		);
 	}
 
 	[TestMethod]
@@ -405,7 +442,11 @@ public sealed class ChangeReviewSessionTests
 		await using var host = new ReviewHost();
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(TestDocumentUris.Of(host.First), FirstText)], TestContext.CancellationToken)
+			ChangeReviewSession.StartAppliedAsync(
+				host.Coordinator,
+				[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
+				TestContext.CancellationToken
+			)
 		);
 	}
 
@@ -419,7 +460,11 @@ public sealed class ChangeReviewSessionTests
 
 		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
 
-		ChangeReviewResult result = await session.AcceptHunkAsync(TestDocumentUris.Of(host.First), session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+		ChangeReviewResult result = await session.AcceptHunkAsync(
+			TestDocumentUris.Of(host.First),
+			session.Documents[0].Diff.Hunks[0],
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(ChangeReviewOutcome.Completed, result.Outcome);
 		Assert.AreEqual(FirstProposal, host.ContentOf(host.First));
@@ -443,7 +488,11 @@ public sealed class ChangeReviewSessionTests
 
 		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
 
-		ChangeReviewResult result = await session.RejectHunkAsync(TestDocumentUris.Of(host.First), session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken);
+		ChangeReviewResult result = await session.RejectHunkAsync(
+			TestDocumentUris.Of(host.First),
+			session.Documents[0].Diff.Hunks[0],
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(ChangeReviewOutcome.Completed, result.Outcome);
 		Assert.AreEqual("one\ntwo\nthree\nfour\nfive\nsix\nseven\nEIGHT\n", host.ContentOf(host.First));
@@ -614,7 +663,11 @@ public sealed class ChangeReviewSessionTests
 
 		DocumentUri uri = TestDocumentUris.Of(host.First);
 
-		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(
+			ChangeReviewOutcome.Completed,
+			(await session.AcceptHunkAsync(uri, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome
+		);
+
 		Assert.AreEqual("typed\nONE\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n", host.ContentOf(host.First));
 
 		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RejectAllAsync(TestContext.CancellationToken)).Outcome);
@@ -728,7 +781,11 @@ public sealed class ChangeReviewSessionTests
 		Assert.IsTrue(session.IsResolved);
 		Assert.AreEqual(1, raised);
 
-		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptAllAsync(TestContext.CancellationToken)).Outcome, "The closed document is reported once.");
+		Assert.AreEqual(
+			ChangeReviewOutcome.Completed,
+			(await session.AcceptAllAsync(TestContext.CancellationToken)).Outcome,
+			"The closed document is reported once."
+		);
 	}
 
 	[TestMethod]
@@ -786,11 +843,20 @@ public sealed class ChangeReviewSessionTests
 		DocumentUri renamed = TestDocumentUris.Of(renamedPath);
 
 		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
-		Assert.IsTrue(host.Store.Options.DocumentIdentity.Comparer.Equals(renamed, session.Documents[0].DocumentUri), "The review names the document by its new URI.");
+
+		Assert.IsTrue(
+			host.Store.Options.DocumentIdentity.Comparer.Equals(renamed, session.Documents[0].DocumentUri),
+			"The review names the document by its new URI."
+		);
+
 		Assert.IsTrue(session.TryGetDocument(renamed, out _));
 		Assert.IsFalse(session.TryGetDocument(TestDocumentUris.Of(host.First), out _));
 
-		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptHunkAsync(renamed, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(
+			ChangeReviewOutcome.Completed,
+			(await session.AcceptHunkAsync(renamed, session.Documents[0].Diff.Hunks[0], TestContext.CancellationToken)).Outcome
+		);
+
 		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.AcceptAllAsync(TestContext.CancellationToken)).Outcome);
 
 		Assert.AreEqual(FirstProposal, host.ContentOf(renamedPath));
@@ -934,7 +1000,11 @@ public sealed class ChangeReviewSessionTests
 		);
 
 		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(TestDocumentUris.Of(host.First), FirstText)], cancellation.Token)
+			ChangeReviewSession.StartAppliedAsync(
+				host.Coordinator,
+				[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
+				cancellation.Token
+			)
 		);
 	}
 
@@ -949,11 +1019,19 @@ public sealed class ChangeReviewSessionTests
 		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _), "The store still tracks the document.");
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			ChangeReviewSession.StartAsync(host.Coordinator, [new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)], TestContext.CancellationToken)
+			ChangeReviewSession.StartAsync(
+				host.Coordinator,
+				[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+				TestContext.CancellationToken
+			)
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(TestDocumentUris.Of(host.First), FirstText)], TestContext.CancellationToken)
+			ChangeReviewSession.StartAppliedAsync(
+				host.Coordinator,
+				[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
+				TestContext.CancellationToken
+			)
 		);
 	}
 

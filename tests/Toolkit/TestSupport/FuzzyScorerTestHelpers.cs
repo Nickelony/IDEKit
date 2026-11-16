@@ -4,11 +4,12 @@ namespace Nickelony.Toolkit.Testing;
 
 /// <summary>
 /// A transcription of the scoring and ordering of VS Code's <c>fuzzyScorer</c> (<c>prepareQuery</c>, <c>scoreFuzzy</c>,
-/// <c>scoreItemFuzzy</c> and <c>compareItemsByFuzzyScore</c>), used as the reference that the matcher and the quick-pick ranker are compared with.
+/// <c>scoreItemFuzzy</c> and <c>compareItemsByFuzzyScore</c>), used as the reference that the matcher
+/// and the quick-pick ranker are compared with.
 /// </summary>
 /// <remarks>
-/// The oracle keeps VS Code's rules where the library differs on purpose: it strips a trailing <c>#</c> from a query and splits a query
-/// on the space character only. The path separator is <c>/</c>.
+/// The oracle keeps VS Code's rules where the library differs on purpose: it strips a trailing <c>#</c> from a query
+/// and splits a query on the space character only. The path separator is <c>/</c>.
 /// </remarks>
 internal static partial class FuzzyScorerTestHelpers
 {
@@ -103,7 +104,9 @@ internal static partial class FuzzyScorerTestHelpers
 		return ScorePiece(item, normalized: query.Normalized, lower: query.NormalizedLower, expectContiguous: query.ExpectContiguous, preferLabel);
 	}
 
-	/// <summary>Scores and orders the items as <c>compareItemsByFuzzyScore</c> does; an item that does not match is left out.</summary>
+	/// <summary>
+	/// Scores and orders the items as <c>compareItemsByFuzzyScore</c> does; an item that does not match is left out.
+	/// </summary>
 	internal static List<Item> Rank(IReadOnlyList<Item> items, string query)
 	{
 		Query prepared = Prepare(query);

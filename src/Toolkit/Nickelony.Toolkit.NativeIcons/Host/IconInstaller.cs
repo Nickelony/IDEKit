@@ -2,15 +2,19 @@ using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>Makes the icons that a writer produced show up for the current user, by the way each operating system learns of new icons.</summary>
+/// <summary>
+/// Makes the icons that a writer produced show up for the current user, by the way each operating system learns
+/// of new icons.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Linux copies a staged theme tree into the icon folder of the user and runs <c>gtk-update-icon-cache</c>. Windows tells the shell
-/// that icons changed, so it drops the icons it cached. macOS touches the bundle, so Finder reads its icon again.
+/// Linux copies a staged theme tree into the icon folder of the user and runs <c>gtk-update-icon-cache</c>.
+/// Windows tells the shell that icons changed, so it drops the icons it cached. macOS touches the bundle,
+/// so Finder reads its icon again.
 /// </para>
 /// <para>
-/// Each operation answers <see cref="IconInstallOutcome.Unsupported"/> on another operating system, and an installation is optional:
-/// the writers of the icon targets work without it.
+/// Each operation answers <see cref="IconInstallOutcome.Unsupported"/> on another operating system,
+/// and an installation is optional: the writers of the icon targets work without it.
 /// </para>
 /// </remarks>
 public sealed class IconInstaller
@@ -34,18 +38,27 @@ public sealed class IconInstaller
 		_primitives = primitives;
 	}
 
-	/// <summary>Copies a staged icon theme into the icon folder of the current user and refreshes the icon cache, on Linux.</summary>
-	/// <param name="stagingRoot">The prefix that holds <c>share/icons</c>, as <see cref="IconThemeWriter"/> writes it.</param>
+	/// <summary>
+	/// Copies a staged icon theme into the icon folder of the current user and refreshes the icon cache, on Linux.
+	/// </summary>
+	/// <param name="stagingRoot">
+	/// The prefix that holds <c>share/icons</c>, as <see cref="IconThemeWriter"/> writes it.
+	/// </param>
 	/// <param name="themeName">The theme folder to copy; the default is <c>hicolor</c>.</param>
 	/// <param name="cancellationToken">A token that can cancel the installation.</param>
 	/// <returns>
-	/// The outcome and the files copied. The cache refresh runs when <c>gtk-update-icon-cache</c> is installed, and a missing tool or a failed
-	/// refresh is a note in <see cref="IconInstallResult.Detail"/> and no failure, because a desktop reads the folder again on its own.
+	/// The outcome and the files copied. The cache refresh runs when <c>gtk-update-icon-cache</c> is installed,
+	/// and a missing tool or a failed refresh is a note in <see cref="IconInstallResult.Detail"/> and no failure,
+	/// because a desktop reads the folder again on its own.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="stagingRoot"/> is blank, or <paramref name="themeName"/> is not a plain folder name.
 	/// </exception>
-	public async Task<IconInstallResult> InstallLinuxThemeAsync(string stagingRoot, string themeName = "hicolor", CancellationToken cancellationToken = default)
+	public async Task<IconInstallResult> InstallLinuxThemeAsync(
+		string stagingRoot,
+		string themeName = "hicolor",
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(stagingRoot);
 		ArgumentException.ThrowIfNullOrWhiteSpace(themeName);
@@ -70,7 +83,10 @@ public sealed class IconInstaller
 			{
 				string destination = Path.Combine(target, Path.GetRelativePath(source, file));
 
-				await TargetFileWriter.WriteAsync(destination, await File.ReadAllBytesAsync(file, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+				await TargetFileWriter
+					.WriteAsync(destination, await File.ReadAllBytesAsync(file, cancellationToken).ConfigureAwait(false), cancellationToken)
+					.ConfigureAwait(false);
+
 				copied.Add(destination);
 			}
 		}
@@ -108,7 +124,9 @@ public sealed class IconInstaller
 		return new IconInstallResult { Outcome = IconInstallOutcome.Installed };
 	}
 
-	/// <summary>Sets the modification time of a macOS application bundle to now, so Finder reads its icon again.</summary>
+	/// <summary>
+	/// Sets the modification time of a macOS application bundle to now, so Finder reads its icon again.
+	/// </summary>
 	/// <param name="bundlePath">The path of the <c>.app</c> folder.</param>
 	/// <returns>The outcome; it is <see cref="IconInstallOutcome.Unsupported"/> on another operating system.</returns>
 	/// <exception cref="ArgumentException"><paramref name="bundlePath"/> is blank.</exception>

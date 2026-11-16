@@ -9,10 +9,13 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 #endif
 
-/// <summary>Calls the keyboard of Windows for the layout of a thread: the virtual key and the scan code of a place, and the label of a cap.</summary>
+/// <summary>
+/// Calls the keyboard of Windows for the layout of a thread: the virtual key and the scan code of a place,
+/// and the label of a cap.
+/// </summary>
 /// <remarks>
-/// A call that fails or finds no library answers nothing, because a layout that cannot be read leaves each place positional and no press ever fails
-/// for the layout.
+/// A call that fails or finds no library answers nothing, because a layout that cannot be read leaves each place
+/// positional and no press ever fails for the layout.
 /// </remarks>
 [SupportedOSPlatform("windows")]
 internal static class KeyboardLayoutInterop
@@ -64,7 +67,9 @@ internal static class KeyboardLayoutInterop
 		}
 	}
 
-	/// <summary>Reads the character that a key types on its own under a layout, in upper case, which is the label of its cap.</summary>
+	/// <summary>
+	/// Reads the character that a key types on its own under a layout, in upper case, which is the label of its cap.
+	/// </summary>
 	/// <returns>The label, or <see langword="null"/> when the key types no printable character.</returns>
 	/// <remarks>
 	/// A dead key answers a negative count and leaves its accent in the buffer, which is the label of its cap.
@@ -74,7 +79,16 @@ internal static class KeyboardLayoutInterop
 		try
 		{
 			char[] buffer = new char[LabelBufferLength];
-			int count = ToUnicodeEx(virtualKey, scanCode, keyState: new byte[256], buffer, bufferLength: buffer.Length, flags: KeepKeyboardState, layout);
+
+			int count = ToUnicodeEx(
+				virtualKey,
+				scanCode,
+				keyState: new byte[256],
+				buffer,
+				bufferLength: buffer.Length,
+				flags: KeepKeyboardState,
+				layout
+			);
 
 			if (count == 0)
 				return null;
@@ -99,5 +113,13 @@ internal static class KeyboardLayoutInterop
 	private static extern uint MapVirtualKeyExNative(uint code, uint mapType, nint layout);
 
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
-	private static extern int ToUnicodeEx(uint virtualKey, uint scanCode, byte[] keyState, [Out] char[] buffer, int bufferLength, uint flags, nint layout);
+	private static extern int ToUnicodeEx(
+		uint virtualKey,
+		uint scanCode,
+		byte[] keyState,
+		[Out] char[] buffer,
+		int bufferLength,
+		uint flags,
+		nint layout
+	);
 }

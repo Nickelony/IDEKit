@@ -2,7 +2,10 @@ using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Toolkit.QuickPick.Commands.Tests;
 
-/// <summary>The commands of the suite: one for each shape a palette decides on, namely the kind, the title and whether it needs arguments.</summary>
+/// <summary>
+/// The commands of the suite: one for each shape a palette decides on, namely the kind,
+/// the title and whether it needs arguments.
+/// </summary>
 internal static class TestCommands
 {
 	/// <summary>An arguments record with a required member, so a request that sends none does not bind.</summary>
@@ -13,7 +16,10 @@ internal static class TestCommands
 
 	public sealed record Done(int Count);
 
-	/// <summary>Creates a command that takes no arguments, answers with nothing and records its id in <paramref name="ran"/> when it runs.</summary>
+	/// <summary>
+	/// Creates a command that takes no arguments, answers with nothing and records its id in <paramref name="ran"/>
+	/// when it runs.
+	/// </summary>
 	public static CommandDescriptor Simple(
 		string id,
 		string? title = null,

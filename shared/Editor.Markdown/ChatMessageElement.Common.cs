@@ -24,14 +24,18 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>The element that shows one message of a transcript: its header, its text or its Markdown blocks, and its tool calls.</summary>
+/// <summary>
+/// The element that shows one message of a transcript: its header, its text or its Markdown blocks, and its tool calls.
+/// </summary>
 /// <remarks>
-/// The list creates the element for a message when the message scrolls into view and drops it when it scrolls away, so the element builds
-/// its children from the message when it joins the view and clears them when it leaves. While it is in view, the transcript view tells it to refresh
-/// after a change: it renders each block that closed since the last refresh once, and the block that still grows again. A code block that grows
-/// is not rendered again: the element adds the text that arrived to the text it shows. The element is a lookless control whose template draws
-/// the frame around the children, and the background follows the role of the message, which a WPF template triggers on and an Avalonia theme selects
-/// as <c>:user</c> and <c>:system</c>. The children refer to keys and hold no brush, so a switch of the theme variant restyles them with no render.
+/// The list creates the element for a message when the message scrolls into view and drops it when it scrolls away,
+/// so the element builds its children from the message when it joins the view and clears them when it leaves.
+/// While it is in view, the transcript view tells it to refresh after a change: it renders each block
+/// that closed since the last refresh once, and the block that still grows again. A code block that grows
+/// is not rendered again: the element adds the text that arrived to the text it shows. The element is a lookless
+/// control whose template draws the frame around the children, and the background follows the role
+/// of the message, which a WPF template triggers on and an Avalonia theme selects as <c>:user</c> and <c>:system</c>.
+/// The children refer to keys and hold no brush, so a switch of the theme variant restyles them with no render.
 /// </remarks>
 internal sealed partial class ChatMessageElement
 {
@@ -92,11 +96,14 @@ internal sealed partial class ChatMessageElement
 	private StackPanel Tools => _tools ?? throw new InvalidOperationException("The element has no tool calls.");
 
 	/// <summary>
-	/// The buttons of the element by name: <c>stop</c>, <c>approve</c>, <c>deny</c>, <c>copy</c>, <c>insert</c> and <c>propose</c>.
+	/// The buttons of the element by name: <c>stop</c>, <c>approve</c>, <c>deny</c>, <c>copy</c>,
+	/// <c>insert</c> and <c>propose</c>.
 	/// </summary>
 	internal IReadOnlyList<(Button Button, string Name)> Buttons => _buttons;
 
-	/// <summary>The number of times the template was applied, which stays at one while the message streams and refreshes.</summary>
+	/// <summary>
+	/// The number of times the template was applied, which stays at one while the message streams and refreshes.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
 	/// <summary>The code that the open code block shows now, or an empty string when none does.</summary>
@@ -136,7 +143,12 @@ internal sealed partial class ChatMessageElement
 
 		MarkdownThemeResources resources = Owner.ThemeResources;
 
-		_header = resources.Apply(new TextBlock { FontFamily = resources.BodyFontFamily }, TextBlock.ForegroundProperty, MarkdownColorKind.MutedForeground);
+		_header = resources.Apply(
+			new TextBlock { FontFamily = resources.BodyFontFamily },
+			TextBlock.ForegroundProperty,
+			MarkdownColorKind.MutedForeground
+		);
+
 		_content.Children.Add(CreateHeaderRow());
 
 		if (Message.Role == ChatRole.Assistant)
@@ -292,7 +304,12 @@ internal sealed partial class ChatMessageElement
 		bool hasNewBlocks = _closedRendered < markdown.ClosedBlocks.Count;
 
 		// The text of an open code block only grows at its end, so the element adds what arrived and the view hands the layout the new text alone.
-		if (!hasNewBlocks && _openCode is not null && markdown.OpenBlockKind == StreamedMarkdownBlockKind.Code && markdown.OpenBlockLength >= _openCodeLength)
+		if (
+			!hasNewBlocks
+			&& _openCode is not null
+			&& markdown.OpenBlockKind == StreamedMarkdownBlockKind.Code
+			&& markdown.OpenBlockLength >= _openCodeLength
+		)
 		{
 			ShowOpenCode(markdown.ReadOpenBlock(_openCodeLength));
 			return;
@@ -333,7 +350,15 @@ internal sealed partial class ChatMessageElement
 
 		var panel = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(left: 0.0, top: 4.0, right: 0.0, bottom: 4.0) };
 
-		panel.Children.Add(MarkdownRenderer.CreateCodeBlockEditor(language: block.Language, code: block.Text, theme: Owner.MarkdownTheme, options: Owner.RenderOptions));
+		panel.Children.Add(
+			MarkdownRenderer.CreateCodeBlockEditor(
+				language: block.Language,
+				code: block.Text,
+				theme: Owner.MarkdownTheme,
+				options: Owner.RenderOptions
+			)
+		);
+
 		panel.Children.Add(CreateCodeActions(new ChatCodeBlock(Message, block.Language, block.Text)));
 
 		return panel;
@@ -438,10 +463,7 @@ internal sealed partial class ChatMessageElement
 	{
 		ChatTranscriptLabels labels = Owner.Labels;
 
-		string signature = string.Join(
-			'\n',
-			Message.ToolCalls.Select(call => $"{call.Id}|{call.State}|{call.Result.Length}")
-		);
+		string signature = string.Join('\n', Message.ToolCalls.Select(call => $"{call.Id}|{call.State}|{call.Result.Length}"));
 
 		if (signature == _toolSignature)
 			return;
@@ -523,7 +545,12 @@ internal sealed partial class ChatMessageElement
 
 	private Button CreateButton(string text, string name, Action onClick)
 	{
-		var button = new Button { Content = text, Padding = new Thickness(left: 8.0, top: 2.0, right: 8.0, bottom: 2.0), Margin = new Thickness(left: 0.0, top: 0.0, right: 6.0, bottom: 0.0) };
+		var button = new Button
+		{
+			Content = text,
+			Padding = new Thickness(left: 8.0, top: 2.0, right: 8.0, bottom: 2.0),
+			Margin = new Thickness(left: 0.0, top: 0.0, right: 6.0, bottom: 0.0),
+		};
 
 		button.Click += (_, _) => onClick();
 

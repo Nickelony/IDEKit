@@ -94,7 +94,13 @@ public sealed partial class CompletionSessionKernelTests
 		var source = new StringTextSnapshot("alpha beta");
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(DocumentUri, snapshot: source, caretOffset: 10, provider: new StubProvider(s_items), wordSpan: default)
+			kernel.GetDirectiveForWordSpanAsync(
+				DocumentUri,
+				snapshot: source,
+				caretOffset: 10,
+				provider: new StubProvider(s_items),
+				wordSpan: default
+			)
 		);
 	}
 
@@ -108,7 +114,13 @@ public sealed partial class CompletionSessionKernelTests
 		// The replacement range is snapshot-relative, so an explicit range that exceeds the snapshot
 		// is rejected instead of reaching a decision with out-of-document offsets.
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(DocumentUri, snapshot: source, caretOffset: 3, provider: new StubProvider(s_items), wordSpan: wordSpan)
+			kernel.GetDirectiveForWordSpanAsync(
+				DocumentUri,
+				snapshot: source,
+				caretOffset: 3,
+				provider: new StubProvider(s_items),
+				wordSpan: wordSpan
+			)
 		);
 	}
 
@@ -358,7 +370,13 @@ public sealed partial class CompletionSessionKernelTests
 		);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(DocumentUri, snapshot: source, caretOffset: 4, provider: new StubProvider(s_items), wordSpan: wordSpan)
+			kernel.GetDirectiveForWordSpanAsync(
+				DocumentUri,
+				snapshot: source,
+				caretOffset: 4,
+				provider: new StubProvider(s_items),
+				wordSpan: wordSpan
+			)
 		);
 	}
 

@@ -3,24 +3,29 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <summary>Describes one replacement of a folder by a staged folder.</summary>
 public sealed record AtomicFolderReplaceRequest
 {
-	/// <summary>The folder that holds the new content, complete, on the same volume as <see cref="DestinationFolderPath"/>.</summary>
+	/// <summary>
+	/// The folder that holds the new content, complete, on the same volume as <see cref="DestinationFolderPath"/>.
+	/// </summary>
 	/// <remarks>
-	/// <see cref="AtomicFolderReplacer.CreateStagingFolderPath"/> names a sibling of the destination, which is on its volume.
+	/// <see cref="AtomicFolderReplacer.CreateStagingFolderPath"/> names a sibling of the destination,
+	/// which is on its volume.
 	/// </remarks>
 	public required string StagedFolderPath { get; init; }
 
-	/// <summary>The folder to replace; when it does not exist, the staged folder is moved to it and nothing is set aside.</summary>
+	/// <summary>
+	/// The folder to replace; when it does not exist, the staged folder is moved to it and nothing is set aside.
+	/// </summary>
 	public required string DestinationFolderPath { get; init; }
 
 	/// <summary>
-	/// Where the old folder waits while the swap runs, or <see langword="null"/> for a hidden sibling of the destination; it is on the volume
-	/// of the destination.
+	/// Where the old folder waits while the swap runs, or <see langword="null"/> for a hidden sibling
+	/// of the destination; it is on the volume of the destination.
 	/// </summary>
 	public string? BackupFolderPath { get; init; }
 
 	/// <summary>
-	/// Whether the old folder stays at <see cref="BackupFolderPath"/> once the swap succeeded, instead of being deleted;
-	/// the default is <see langword="false"/>.
+	/// Whether the old folder stays at <see cref="BackupFolderPath"/> once the swap succeeded,
+	/// instead of being deleted; the default is <see langword="false"/>.
 	/// </summary>
 	public bool KeepBackup { get; init; }
 }
@@ -38,9 +43,9 @@ public enum AtomicFolderReplaceOutcome
 	Replaced = 1,
 
 	/// <summary>
-	/// The swap did not begin or did not take effect, so the destination holds the content it held before; the staged folder
-	/// is where it was. This is the answer when the staged folder is missing and when the old folder could not be moved aside, such as for a process
-	/// that works in it.
+	/// The swap did not begin or did not take effect, so the destination holds the content
+	/// it held before; the staged folder is where it was. This is the answer when the staged folder is missing
+	/// and when the old folder could not be moved aside, such as for a process that works in it.
 	/// </summary>
 	Failed = 2,
 
@@ -48,14 +53,15 @@ public enum AtomicFolderReplaceOutcome
 	Canceled = 3,
 
 	/// <summary>
-	/// The old folder was moved aside and the staged folder could not be moved in, so the old folder was put back: the destination holds the content
-	/// it held before and the staged folder is where it was.
+	/// The old folder was moved aside and the staged folder could not be moved in, so the old folder
+	/// was put back: the destination holds the content it held before and the staged folder is where it was.
 	/// </summary>
 	RolledBack = 4,
 
 	/// <summary>
-	/// The old folder was moved aside, the staged folder could not be moved in, and the old folder could not be put back, so the destination
-	/// does not exist and <see cref="AtomicFolderReplaceResult.BackupFolderPath"/> holds the old content.
+	/// The old folder was moved aside, the staged folder
+	/// could not be moved in, and the old folder could not be put back, so the destination does not exist
+	/// and <see cref="AtomicFolderReplaceResult.BackupFolderPath"/> holds the old content.
 	/// </summary>
 	RollbackFailed = 5,
 }
@@ -63,10 +69,11 @@ public enum AtomicFolderReplaceOutcome
 /// <summary>The outcome of a replacement of a folder.</summary>
 /// <param name="Outcome">How the replacement ended.</param>
 /// <param name="Exception">
-/// The error that ended a failed or rolled back replacement, or the error of a backup that could not be deleted; otherwise, <see langword="null"/>.
+/// The error that ended a failed or rolled back replacement, or the error of a backup
+/// that could not be deleted; otherwise, <see langword="null"/>.
 /// </param>
 /// <param name="BackupFolderPath">
-/// The folder that still holds the old content: after <see cref="AtomicFolderReplaceOutcome.RollbackFailed"/>, after a backup that was kept
-/// or could not be deleted; otherwise, <see langword="null"/>.
+/// The folder that still holds the old content: after <see cref="AtomicFolderReplaceOutcome.RollbackFailed"/>,
+/// after a backup that was kept or could not be deleted; otherwise, <see langword="null"/>.
 /// </param>
 public sealed record AtomicFolderReplaceResult(AtomicFolderReplaceOutcome Outcome, Exception? Exception = null, string? BackupFolderPath = null);

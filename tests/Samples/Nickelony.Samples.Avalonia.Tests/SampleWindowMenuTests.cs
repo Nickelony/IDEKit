@@ -3,11 +3,13 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
+using AvaloniaEdit;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 /// <summary>
-/// Verifies that a screen reader and a drive tool can tell the menu items of the window apart, by the caption without its access key.
+/// Verifies that a screen reader and a drive tool can tell the menu items of the window apart, by the caption
+/// without its access key.
 /// </summary>
 [TestClass]
 public sealed class SampleWindowMenuTests
@@ -58,7 +60,7 @@ public sealed class SampleWindowMenuTests
 		yield return window.ExplorerView.ContextMenu!;
 
 		// The editor menu lists its commands as it opens, so the request for it comes first, as the menu key makes it.
-		var editor = window.Workbench.LuaPane().Editor;
+		TextEditor editor = window.Workbench.LuaPane().Editor;
 
 		editor.RaiseEvent(new ContextRequestedEventArgs());
 

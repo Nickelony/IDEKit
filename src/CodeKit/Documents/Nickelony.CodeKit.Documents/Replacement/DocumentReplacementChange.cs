@@ -47,9 +47,15 @@ public sealed record DocumentReplacementChange
 		}
 	}
 
-	/// <summary>The document format before the transformation, or <see langword="null"/> when the producing path does not track it.</summary>
+	/// <summary>
+	/// The document format before the transformation, or <see langword="null"/> when the producing path
+	/// does not track it.
+	/// </summary>
 	public TextFileFormat? BeforeFileFormat { get; init; }
 
-	/// <summary>The document format after the transformation, or <see langword="null"/> when the producing path does not track it.</summary>
+	/// <summary>
+	/// The document format after the transformation, or <see langword="null"/> when the producing path
+	/// does not track it.
+	/// </summary>
 	public TextFileFormat? AfterFileFormat { get; init; }
 }

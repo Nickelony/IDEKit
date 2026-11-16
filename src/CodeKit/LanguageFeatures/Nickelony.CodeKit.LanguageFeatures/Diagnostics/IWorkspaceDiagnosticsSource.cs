@@ -2,25 +2,29 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
-/// <summary>Produces the diagnostics of documents that the host has not opened, such as the files of a workspace that a server analyzes.</summary>
+/// <summary>
+/// Produces the diagnostics of documents that the host has not opened, such as the files of a workspace
+/// that a server analyzes.
+/// </summary>
 /// <remarks>
 /// <para>
 /// An <see cref="IDiagnosticsSource"/> reports the documents the host opened, with offsets into the text it holds.
-/// This source reports the others, keyed by the URI the producer named, with a line and character for a problems list. A document the host opens
-/// moves to <see cref="IDiagnosticsSource"/>, and this source announces an empty set for it.
+/// This source reports the others, keyed by the URI the producer named, with a line and character for a problems list.
+/// A document the host opens moves to <see cref="IDiagnosticsSource"/>, and this source announces an empty set for it.
 /// </para>
 /// <para>
-/// A host reads the interface with a type test, for example <c>provider as IWorkspaceDiagnosticsSource</c>, so a source that reports
-/// no such diagnostics stays valid.
+/// A host reads the interface with a type test, for example <c>provider as IWorkspaceDiagnosticsSource</c>, so a source
+/// that reports no such diagnostics stays valid.
 /// </para>
 /// </remarks>
 public interface IWorkspaceDiagnosticsSource
 {
 	/// <summary>Raised when the source's current diagnostics for an unopened document change.</summary>
 	/// <remarks>
-	/// The diagnostics list is an owned immutable snapshot that remains valid after the callback returns. An empty list
-	/// means the source holds no diagnostic for the document. The event names the document by the key that <see cref="GetWorkspaceDiagnostics"/>
-	/// lists it under, also for an empty list, so a host that keys its list by the URI text removes the row it added.
+	/// The diagnostics list is an owned immutable snapshot that remains valid after the callback returns.
+	/// An empty list means the source holds no diagnostic for the document. The event names the document by the key
+	/// that <see cref="GetWorkspaceDiagnostics"/> lists it under, also for an empty list, so a host that keys its list
+	/// by the URI text removes the row it added.
 	/// </remarks>
 	event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated;
 

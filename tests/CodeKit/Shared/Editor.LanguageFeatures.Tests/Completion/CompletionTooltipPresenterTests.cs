@@ -25,8 +25,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the tooltip presenter's lifecycle branches: the stale-window guards that keep an update or a late resolve from writing into a tooltip
-/// whose window is not the tracked one.
+/// Covers the tooltip presenter's lifecycle branches: the stale-window guards that keep an update or a late resolve
+/// from writing into a tooltip whose window is not the tracked one.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -162,7 +162,7 @@ public sealed class CompletionTooltipPresenterTests
 				using var presenter = new CompletionTooltipPresenter(
 					context,
 					placement: PlacementMode.Right,
-				horizontalOffset: 10.0,
+					horizontalOffset: 10.0,
 					hooks: new CompletionPresenterHooks { ResolveDescriptionAsync = (_, _) => resolution.Task },
 					resolveDelay: CreateFastDelay(),
 					logger

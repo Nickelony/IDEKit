@@ -11,8 +11,8 @@ public sealed record HoverPointerOptions
 	public static HoverPointerOptions Default { get; } = new();
 
 	/// <summary>
-	/// How long the pointer rests over the text before the controller requests a hover, or <see langword="null"/> to request one only when the host
-	/// calls <see cref="HoverController.RequestAsync"/>.
+	/// How long the pointer rests over the text before the controller requests a hover,
+	/// or <see langword="null"/> to request one only when the host calls <see cref="HoverController.RequestAsync"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>

@@ -16,15 +16,16 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 /// <summary>Applies prepared text-edit batches to the document of the editor's <see cref="TextEditor"/>.</summary>
 /// <remarks>
 /// <para>
-/// A batch with at least one text-changing operation is applied as one replacement
-/// of the span from its lowest to its highest changed offset, with an offset change map that holds one entry per operation. The batch is one undo
-/// step and raises <see cref="TextDocument.Changed"/> once, while anchors, the caret and the selection still move per operation. An all-no-op batch
-/// is skipped entirely.
+/// A batch with at least one text-changing operation is applied as one replacement of the span from its lowest
+/// to its highest changed offset, with an offset change map that holds one entry per operation. The batch is one undo
+/// step and raises <see cref="TextDocument.Changed"/> once, while anchors, the caret and the selection
+/// still move per operation. An all-no-op batch is skipped entirely.
 /// </para>
 /// <para>
-/// The batch is a <see cref="PreparedTextEdits"/> instance, so it is validated on construction, and a document-level failure,
-/// such as an out-of-range offset, surfaces before the document changes. The target tracks the editor's current document
-/// through <see cref="CaptureVersion"/> without subscribing to its events, so it adds no event handler to the editor or its document.
+/// The batch is a <see cref="PreparedTextEdits"/> instance, so it is validated on construction,
+/// and a document-level failure, such as an out-of-range offset, surfaces before the document changes.
+/// The target tracks the editor's current document through <see cref="CaptureVersion"/> without subscribing
+/// to its events, so it adds no event handler to the editor or its document.
 /// </para>
 /// </remarks>
 internal sealed class TextEditorEditTarget : ITextEditVersionTarget
@@ -46,19 +47,20 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A side-effect-free read of the stamp the last observation recorded. Because this target
-	/// observes the editor only when <see cref="CaptureVersion"/> or an apply runs, a direct edit between two reads of this member
+	/// A side-effect-free read of the stamp the last observation recorded. Because this target observes the editor
+	/// only when <see cref="CaptureVersion"/> or an apply runs, a direct edit between two reads of this member
 	/// is not reflected here; call <see cref="CaptureVersion"/> to observe it.
 	/// </remarks>
 	public long Version { get; private set; }
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Observes the editor's current document and advances the stamp when it differs from the last observed state. A direct edit,
-	/// an edit through any target, an undo, and a document swap, including clearing the document, all advance it, because a batch prepared
-	/// against the earlier document does not apply to the current one. The first call only initializes the state, leaving the initial stamp at zero.
-	/// The observation never throws, so a target whose editor has no document can still be compared, and it runs on the editor's thread
-	/// like every other access to the target.
+	/// Observes the editor's current document and advances the stamp when it differs
+	/// from the last observed state. A direct edit, an edit through any target, an undo, and a document swap,
+	/// including clearing the document, all advance it, because a batch prepared against the earlier document
+	/// does not apply to the current one. The first call only initializes the state, leaving the initial stamp at zero.
+	/// The observation never throws, so a target whose editor has no document can still be compared, and it runs
+	/// on the editor's thread like every other access to the target.
 	/// </remarks>
 	public long CaptureVersion()
 	{
@@ -66,7 +68,9 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 		return Version;
 	}
 
-	/// <summary>Observes the editor's current document and advances the stamp when its state differs from the last observed one.</summary>
+	/// <summary>
+	/// Observes the editor's current document and advances the stamp when its state differs from the last observed one.
+	/// </summary>
 	private void ObserveDocumentState()
 	{
 		TextDocument? document = _editor.Document;
@@ -100,10 +104,11 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 	/// <inheritdoc/>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
-	/// Operations that would change nothing (<see cref="TextEditOperation.IsNoOp"/>) are skipped,
-	/// so an all-no-op batch changes neither the document nor its undo stack and needs no document. Applying an applicable batch advances
-	/// the stamp even when the target was never observed before, so the documented capture-compare workflow sees the edit. A document-level failure
-	/// (for example an out-of-range offset) surfaces before the document changes, because the batch is one replacement.
+	/// Operations that would change nothing (<see cref="TextEditOperation.IsNoOp"/>) are skipped, so an all-no-op
+	/// batch changes neither the document nor its undo stack and needs no document. Applying an applicable
+	/// batch advances the stamp even when the target was never observed before, so the documented
+	/// capture-compare workflow sees the edit. A document-level failure (for example an out-of-range offset)
+	/// surfaces before the document changes, because the batch is one replacement.
 	/// </remarks>
 	public void Apply(PreparedTextEdits edits)
 	{
@@ -126,13 +131,19 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 		}
 	}
 
-	/// <summary>Replaces the span that the batch changes in one document change, mapping anchors through one entry per operation.</summary>
+	/// <summary>
+	/// Replaces the span that the batch changes in one document change, mapping anchors through one entry
+	/// per operation.
+	/// </summary>
 	/// <param name="document">The document to change.</param>
 	/// <param name="edits">The batch to apply.</param>
-	/// <param name="applicable">The operations of the batch that change text, with the span they cover and their offset change map.</param>
+	/// <param name="applicable">
+	/// The operations of the batch that change text, with the span they cover and their offset change map.
+	/// </param>
 	/// <remarks>
-	/// The operations run from the highest offset to the lowest, so each map entry names its operation's offset in the unchanged text,
-	/// and the replacement text is built in one pass over the unchanged text between the operations. A single operation is replaced directly.
+	/// The operations run from the highest offset to the lowest, so each map entry names its operation's
+	/// offset in the unchanged text, and the replacement text is built in one pass over the unchanged text
+	/// between the operations. A single operation is replaced directly.
 	/// </remarks>
 	private static void ReplaceBatch(TextDocument document, PreparedTextEdits edits, ApplicableOperations applicable)
 	{
@@ -177,9 +188,11 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 	/// <param name="operation">The operation to apply.</param>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
-	/// This is the single-operation fast path for the editing hot paths (typing, auto-closing, and backspace), where the caller
-	/// always has exactly one operation and no batch to map. It applies the operation under the same document update, undo grouping, no-op skip,
-	/// and version-stamp policy as <see cref="Apply(PreparedTextEdits)"/>. The caller owns the operation and may discard it after the call.
+	/// This is the single-operation fast path for the editing
+	/// hot paths (typing, auto-closing, and backspace), where the caller always has exactly one operation
+	/// and no batch to map. It applies the operation under the same document update, undo grouping, no-op skip,
+	/// and version-stamp policy as <see cref="Apply(PreparedTextEdits)"/>. The caller owns the operation
+	/// and may discard it after the call.
 	/// </remarks>
 	internal void ApplySingle(TextEditOperation operation)
 	{
@@ -199,14 +212,14 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 	}
 
 	/// <summary>
-	/// Begins an apply: resolves the target document, records the pre-edit version, and opens the document update, which also groups the changes
-	/// into one undo step.
+	/// Begins an apply: resolves the target document, records the pre-edit version, and opens the document update,
+	/// which also groups the changes into one undo step.
 	/// </summary>
 	/// <returns>The document the apply targets.</returns>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
-	/// The document is resolved once per apply: a <see cref="TextDocument.Changed"/> handler that swaps the editor's document must not leave
-	/// this document's update open or route later operations to the new document.
+	/// The document is resolved once per apply: a <see cref="TextDocument.Changed"/> handler that swaps the editor's
+	/// document must not leave this document's update open or route later operations to the new document.
 	/// </remarks>
 	private TextDocument BeginApply()
 	{
@@ -220,10 +233,14 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 		return document;
 	}
 
-	/// <summary>Ends an apply started by <see cref="BeginApply"/>, closing the document update and observing the post-edit state.</summary>
+	/// <summary>
+	/// Ends an apply started by <see cref="BeginApply"/>, closing the document update and observing
+	/// the post-edit state.
+	/// </summary>
 	/// <param name="document">The document returned by <see cref="BeginApply"/>.</param>
 	/// <remarks>
-	/// The observation runs even when an operation failed: earlier operations may already have changed the document, and the stamp must follow them.
+	/// The observation runs even when an operation failed: earlier operations may already have changed the document,
+	/// and the stamp must follow them.
 	/// </remarks>
 	private void EndApply(TextDocument document)
 	{
@@ -233,7 +250,9 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 
 	/// <summary>Determines whether the batch contains at least one operation that changes text.</summary>
 	/// <param name="edits">The batch to inspect.</param>
-	/// <returns><see langword="true"/> when at least one operation is not a no-op; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when at least one operation is not a no-op; otherwise, <see langword="false"/>.
+	/// </returns>
 	private static bool HasApplicableOperation(PreparedTextEdits edits)
 	{
 		foreach (TextEditOperation operation in edits.Operations)
@@ -247,10 +266,11 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The version check and the apply run in one call on the editor's thread, so a batch prepared against a stale stamp can never be applied,
-	/// and a successful apply advances the stamp as the document changes. An editor without a document reports <see langword="false"/> for a batch
-	/// with applicable operations, matching the Try convention of the editing helpers, while a batch without applicable operations needs no document
-	/// and reports success, mirroring <see cref="Apply"/>.
+	/// The version check and the apply run in one call on the editor's thread, so a batch prepared
+	/// against a stale stamp can never be applied, and a successful apply advances the stamp as the document changes.
+	/// An editor without a document reports <see langword="false"/> for a batch with applicable operations,
+	/// matching the Try convention of the editing helpers, while a batch without applicable operations needs
+	/// no document and reports success, mirroring <see cref="Apply"/>.
 	/// </remarks>
 	public bool TryApply(PreparedTextEdits edits, long expectedVersion)
 	{
@@ -291,7 +311,8 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 		internal int SpanEnd { get; }
 
 		/// <summary>
-		/// The offset change map with one entry per operation that changes text in batch order, or <see langword="null"/> when fewer than two do.
+		/// The offset change map with one entry per operation that changes text in batch order,
+		/// or <see langword="null"/> when fewer than two do.
 		/// </summary>
 		internal OffsetChangeMap? Map { get; }
 

@@ -6,8 +6,9 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies the completion commit plan without an editor: which range the primary insertion replaces, which additional edits survive,
-/// and where the caret lands. The tests apply the plan to a string, so a wrong order or shift shows up as wrong text, not only as wrong numbers.
+/// Verifies the completion commit plan without an editor: which range the primary insertion replaces,
+/// which additional edits survive, and where the caret lands. The tests apply the plan to a string, so a wrong order
+/// or shift shows up as wrong text, not only as wrong numbers.
 /// </summary>
 [TestClass]
 public sealed partial class CompletionCommitPlannerTests

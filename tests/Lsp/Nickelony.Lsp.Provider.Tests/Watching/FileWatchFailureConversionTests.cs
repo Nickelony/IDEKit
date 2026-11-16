@@ -79,7 +79,9 @@ public sealed class FileWatchFailureConversionTests
 	{
 		string[] codes =
 		[
-			.. typeof(FileWatchFailureCodes).GetFields(BindingFlags.Public | BindingFlags.Static).Select(static field => (string)field.GetRawConstantValue()!),
+			.. typeof(FileWatchFailureCodes)
+				.GetFields(BindingFlags.Public | BindingFlags.Static)
+				.Select(static field => (string)field.GetRawConstantValue()!),
 		];
 
 		Assert.IsNotEmpty(codes);

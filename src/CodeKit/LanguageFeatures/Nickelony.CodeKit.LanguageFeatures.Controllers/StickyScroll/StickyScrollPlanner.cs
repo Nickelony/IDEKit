@@ -4,17 +4,21 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 
-/// <summary>Chooses the header lines that stay pinned at the top of a view whose first visible line is inside nested scopes.</summary>
+/// <summary>
+/// Chooses the header lines that stay pinned at the top of a view whose first visible line is inside nested scopes.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A scope is the <see cref="DocumentSymbol.Range"/> of a symbol, and its header is the line the range starts on. A line is inside a scope
-/// when the scope starts on an earlier line and extends past the start of that line, so a scope that ends at the start of the next one does not pin
-/// its header to the next scope's first line.
+/// A scope is the <see cref="DocumentSymbol.Range"/> of a symbol, and its header is the line
+/// the range starts on. A line is inside a scope when the scope starts on an earlier line and extends past the start
+/// of that line, so a scope that ends at the start of the next one does not pin its header to the next scope's
+/// first line.
 /// </para>
 /// <para>
-/// The pinned headers cover the first lines of the view, so the planner pins the headers of the first line that stays
-/// visible below them, which is the smallest number of headers that equals the number of scopes of the line below them. Where no such number exists,
-/// because pinning one more header moves that line out of a scope, it pins the most headers that any such line asks for.
+/// The pinned headers cover the first lines of the view, so the planner pins the headers of the first
+/// line that stays visible below them, which is the smallest number of headers that equals the number of scopes
+/// of the line below them. Where no such number exists, because pinning one more header moves that line out of a scope,
+/// it pins the most headers that any such line asks for.
 /// </para>
 /// </remarks>
 internal static class StickyScrollPlanner
@@ -23,7 +27,10 @@ internal static class StickyScrollPlanner
 	/// <param name="snapshot">The symbols of the document, with the line map of the text they describe.</param>
 	/// <param name="firstVisibleLine">The zero-based first line of the view, before any header covers it.</param>
 	/// <param name="maxLines">The most headers to pin; the outermost scopes win when more apply.</param>
-	/// <returns>The headers, at most <paramref name="maxLines"/>, each on a line of its own; empty when the view is inside no scope.</returns>
+	/// <returns>
+	/// The headers, at most <paramref name="maxLines"/>, each on a line of its own; empty when the view
+	/// is inside no scope.
+	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="firstVisibleLine"/> is negative, or <paramref name="maxLines"/> is not positive.
 	/// </exception>

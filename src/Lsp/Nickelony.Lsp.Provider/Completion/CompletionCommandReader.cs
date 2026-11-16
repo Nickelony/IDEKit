@@ -3,15 +3,21 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Reads the command of a completion item: as a command that the server executes, or as the edit a profile turns it into.</summary>
-/// <param name="context">The client, whose negotiated capabilities name the commands that the server executes, and the logger.</param>
+/// <summary>
+/// Reads the command of a completion item: as a command that the server executes, or as the edit a profile turns
+/// it into.
+/// </summary>
+/// <param name="context">
+/// The client, whose negotiated capabilities name the commands that the server executes, and the logger.
+/// </param>
 /// <param name="clientEditFactory">
 /// Turns a command that only the client can run into an edit, or is <see langword="null"/> when the profile has none.
 /// </param>
 /// <remarks>
-/// A command that the server lists in its <c>executeCommandProvider</c> becomes the <see cref="CompletionItem.Command"/> of the item,
-/// which the provider runs through <c>workspace/executeCommand</c> after the commit. Any other command goes to the profile, and the item commits
-/// the edit that the profile builds; without one, the command is dropped, because nothing can run it.
+/// A command that the server lists in its <c>executeCommandProvider</c>
+/// becomes the <see cref="CompletionItem.Command"/> of the item, which the provider
+/// runs through <c>workspace/executeCommand</c> after the commit. Any other command goes to the profile, and the item
+/// commits the edit that the profile builds; without one, the command is dropped, because nothing can run it.
 /// </remarks>
 internal sealed class CompletionCommandReader(ProviderContext context, Func<ClientCompletionCommand, ClientCompletionEdit?>? clientEditFactory)
 {
@@ -19,8 +25,8 @@ internal sealed class CompletionCommandReader(ProviderContext context, Func<Clie
 	/// <param name="payload">The item as the server sent it.</param>
 	/// <param name="lineMap">The line map of the text that the request was made for.</param>
 	/// <returns>
-	/// The command that the server executes, the client edit that the profile builds, or neither when the payload has no command
-	/// or nothing can run it; never both.
+	/// The command that the server executes, the client edit that the profile builds, or neither when the payload
+	/// has no command or nothing can run it; never both.
 	/// </returns>
 	internal CompletionCommandResult Read(Protocol.CompletionItemPayload payload, TextLineMap lineMap)
 	{
@@ -58,7 +64,9 @@ internal sealed class CompletionCommandReader(ProviderContext context, Func<Clie
 	/// <summary>Reads the client edit of a payload.</summary>
 	/// <param name="payload">The item as the server sent it.</param>
 	/// <param name="lineMap">The line map of the text that the request was made for.</param>
-	/// <returns>The edit, or <see langword="null"/> when the payload has no command that the profile turns into an edit.</returns>
+	/// <returns>
+	/// The edit, or <see langword="null"/> when the payload has no command that the profile turns into an edit.
+	/// </returns>
 	internal CompletionClientEdit? ReadClientEdit(Protocol.CompletionItemPayload payload, TextLineMap lineMap)
 	{
 		if (clientEditFactory is null || payload.Command is not { Command: { } name } command || IsExecutedByServer(name))

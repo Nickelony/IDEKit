@@ -7,10 +7,14 @@ using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.Samples;
 
-/// <summary>Remembers the version of an editor's change tracker at which the editor showed each text that a language server received.</summary>
+/// <summary>
+/// Remembers the version of an editor's change tracker at which the editor showed each text that a language
+/// server received.
+/// </summary>
 /// <remarks>
-/// The store numbers the texts it publishes, and the server states that number with its tokens. The controller moves tokens through the typing since
-/// by the version of the change tracker, so it asks <see cref="Resolve"/> for the version that goes with a store version.
+/// The store numbers the texts it publishes, and the server states that number with its tokens. The controller moves
+/// tokens through the typing since by the version of the change tracker, so it asks <see cref="Resolve"/>
+/// for the version that goes with a store version.
 /// </remarks>
 internal sealed class SampleEditorVersions
 {
@@ -30,16 +34,25 @@ internal sealed class SampleEditorVersions
 		_changes = changes;
 	}
 
-	/// <summary>Records the tracker version for a text the server received, when the editor still shows that text.</summary>
+	/// <summary>
+	/// Records the tracker version for a text the server received, when the editor still shows that text.
+	/// </summary>
 	/// <param name="storeVersion">The version the store gave the text.</param>
 	/// <param name="text">The text the server received.</param>
 	/// <remarks>
-	/// An editor that was typed in since shows another text, and the tokens of the received text then wait for the next one.
+	/// An editor that was typed in since shows another text, and the tokens of the received text then wait
+	/// for the next one.
 	/// </remarks>
 	internal void Note(long storeVersion, string text)
 	{
-		if (_editor.Document is not { } document || document.TextLength != text.Length || !string.Equals(document.Text, text, StringComparison.Ordinal))
+		if (
+			_editor.Document is not { } document
+			|| document.TextLength != text.Length
+			|| !string.Equals(document.Text, text, StringComparison.Ordinal)
+		)
+		{
 			return;
+		}
 
 		if (_versions.TryAdd(storeVersion, _changes.Version))
 			_order.Enqueue(storeVersion);
@@ -55,6 +68,8 @@ internal sealed class SampleEditorVersions
 
 	/// <summary>Returns the tracker version at which the editor showed the text of a store version.</summary>
 	/// <param name="storeVersion">The version the store gave the text.</param>
-	/// <returns>The tracker version, or <see langword="null"/> when the editor never showed that text to the server.</returns>
+	/// <returns>
+	/// The tracker version, or <see langword="null"/> when the editor never showed that text to the server.
+	/// </returns>
 	internal long? Resolve(long storeVersion) => _versions.TryGetValue(storeVersion, out long version) ? version : null;
 }

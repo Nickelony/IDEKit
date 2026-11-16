@@ -5,16 +5,19 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Performs the store's lock-free file work, resolving the stamp that each read, write or move leaves behind.</summary>
+/// <summary>
+/// Performs the store's lock-free file work, resolving the stamp that each read, write or move leaves behind.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Nothing here reads or changes document state, so the store calls it outside its state lock. The stamp of a write is captured
-/// after the write returned. A move whose destination cannot be captured falls back to the stamp the caller expected, because the retarget
-/// must still complete.
+/// Nothing here reads or changes document state, so the store calls it outside its state lock. The stamp of a write
+/// is captured after the write returned. A move whose destination cannot be captured falls back to the stamp
+/// the caller expected, because the retarget must still complete.
 /// </para>
 /// <para>
-/// An open and the reload reads classify a failed read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>.
-/// A commit and a save-as classify a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and the directory operations
+/// An open and the reload reads classify a failed
+/// read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>. A commit and a save-as classify
+/// a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and the directory operations
 /// by <see cref="DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure"/>.
 /// </para>
 /// </remarks>

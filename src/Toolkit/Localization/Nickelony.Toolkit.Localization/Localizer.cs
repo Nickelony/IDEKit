@@ -6,21 +6,27 @@ using System.Text.Json;
 
 namespace Nickelony.Toolkit.Localization;
 
-/// <summary>Resolves the strings of the loaded language, falls back through the parents of its tag, and reports every defect it meets.</summary>
+/// <summary>
+/// Resolves the strings of the loaded language, falls back through the parents of its tag, and reports every defect
+/// it meets.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A key is <c>{file}.{key inside the file}</c>, such as <c>TombEditor.MainWindow.Title</c>. A language loads with its parents and the fallback
-/// language of the options, so <c>pt-BR</c> finds a string in <c>pt-BR</c>, then <c>pt</c>, then <c>en</c>. Each file is flattened into a dictionary
-/// the first time a key names it, and a lookup afterwards takes no lock.
+/// A key is <c>{file}.{key inside the file}</c>, such as <c>TombEditor.MainWindow.Title</c>.
+/// A language loads with its parents and the fallback language of the options, so <c>pt-BR</c> finds
+/// a string in <c>pt-BR</c>, then <c>pt</c>, then <c>en</c>. Each file is flattened into a dictionary the first time
+/// a key names it, and a lookup afterwards takes no lock.
 /// </para>
 /// <para>
-/// A string that cannot be resolved shows the last segment of its key, and a defect is reported once through <see cref="ProblemReported"/>:
-/// a missing key, a missing or broken file, a missing language and a placeholder that stayed unfilled. A lookup never throws
-/// for any of them. An instance is safe for concurrent lookups, and a language switch is atomic.
+/// A string that cannot be resolved shows the last segment of its key, and a defect
+/// is reported once through <see cref="ProblemReported"/>: a missing key, a missing or broken file, a missing language
+/// and a placeholder that stayed unfilled. A lookup never throws for any of them. An instance is safe
+/// for concurrent lookups, and a language switch is atomic.
 /// </para>
 /// <para>
-/// The indexer raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for <c>Item[]</c> and <c>Item</c> when the language changes, so a binding
-/// to it refreshes in WPF and in Avalonia. <see cref="Default"/> holds the instance that a markup extension reads.
+/// The indexer raises <see cref="INotifyPropertyChanged.PropertyChanged"/>
+/// for <c>Item[]</c> and <c>Item</c> when the language changes, so a binding to it refreshes in WPF and in Avalonia.
+/// <see cref="Default"/> holds the instance that a markup extension reads.
 /// </para>
 /// </remarks>
 public sealed class Localizer : INotifyPropertyChanged
@@ -47,7 +53,9 @@ public sealed class Localizer : INotifyPropertyChanged
 		_options = options ?? LocalizerOptions.Default;
 	}
 
-	/// <summary>Raised when the language changes, with the property names <c>Item[]</c> and <c>Item</c> for the indexer.</summary>
+	/// <summary>
+	/// Raised when the language changes, with the property names <c>Item[]</c> and <c>Item</c> for the indexer.
+	/// </summary>
 	event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
 	{
 		add => _propertyChanged += value;
@@ -63,7 +71,10 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <summary>The instance that a markup extension reads; a host sets it once at startup.</summary>
 	public static Localizer? Default { get; set; }
 
-	/// <summary>The language tag that is loaded, or <see langword="null"/> before the first successful <see cref="LoadLanguage"/>.</summary>
+	/// <summary>
+	/// The language tag that is loaded, or <see langword="null"/> before the first
+	/// successful <see cref="LoadLanguage"/>.
+	/// </summary>
 	public string? Language => _state?.Tag;
 
 	/// <summary>Whether a language is loaded.</summary>
@@ -85,12 +96,16 @@ public sealed class Localizer : INotifyPropertyChanged
 	}
 
 	/// <summary>Loads a language with its parents and the fallback language, and replaces the loaded one.</summary>
-	/// <param name="languageTag">The language tag, such as <c>en</c> or <c>pt-BR</c>; the comparison ignores casing.</param>
+	/// <param name="languageTag">
+	/// The language tag, such as <c>en</c> or <c>pt-BR</c>; the comparison ignores casing.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the source holds the tag or one of its parents; otherwise, <see langword="false"/> and the loaded language stays
-	/// as it was.
+	/// <see langword="true"/> when the source holds the tag
+	/// or one of its parents; otherwise, <see langword="false"/> and the loaded language stays as it was.
 	/// </returns>
-	/// <exception cref="ArgumentException"><paramref name="languageTag"/> is <see langword="null"/>, empty or whitespace.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="languageTag"/> is <see langword="null"/>, empty or whitespace.
+	/// </exception>
 	public bool LoadLanguage(string languageTag)
 	{
 		if (string.IsNullOrWhiteSpace(languageTag))
@@ -100,7 +115,14 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		if (!requestedOrParentPresent)
 		{
-			Report(new LocalizationProblem(LocalizationProblemKind.MissingLanguage, $"The language '{languageTag}' has no localization files.", Language: languageTag));
+			Report(
+				new LocalizationProblem(
+					LocalizationProblemKind.MissingLanguage,
+					$"The language '{languageTag}' has no localization files.",
+					Language: languageTag
+				)
+			);
+
 			return false;
 		}
 
@@ -130,7 +152,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <summary>Resolves a key without reporting a defect when it is missing.</summary>
 	/// <param name="key">The absolute key; a leading <c>~</c> is dropped.</param>
 	/// <param name="value">The string, when the key resolves.</param>
-	/// <returns><see langword="true"/> when a loaded language holds the key; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a loaded language holds the key; otherwise, <see langword="false"/>.
+	/// </returns>
 	public bool TryGetValue(string key, [NotNullWhen(true)] out string? value)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -140,7 +164,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <summary>Fills the positional placeholders of a string.</summary>
 	/// <param name="key">The absolute key.</param>
 	/// <param name="arguments">The values of <c>{0}</c>, <c>{1}</c> and so on.</param>
-	/// <returns>The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.</returns>
+	/// <returns>
+	/// The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.
+	/// </returns>
 	public string Format(string key, params object?[] arguments)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -152,7 +178,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <summary>Fills the named placeholders of a string.</summary>
 	/// <param name="key">The absolute key.</param>
 	/// <param name="arguments">The values of <c>{name}</c>, compared ignoring case.</param>
-	/// <returns>The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.</returns>
+	/// <returns>
+	/// The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.
+	/// </returns>
 	public string Format(string key, IReadOnlyDictionary<string, object?> arguments)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -163,8 +191,9 @@ public sealed class Localizer : INotifyPropertyChanged
 
 	/// <summary>Selects the plural form of a string by the CLDR rules of the loaded language and fills it.</summary>
 	/// <param name="key">
-	/// The absolute key of a JSON object whose members are plural forms (<c>zero</c>, <c>one</c>, <c>two</c>, <c>few</c>, <c>many</c>, <c>other</c>);
-	/// a plain string is used for every count.
+	/// The absolute key of a JSON object whose members are plural
+	/// forms (<c>zero</c>, <c>one</c>, <c>two</c>, <c>few</c>, <c>many</c>, <c>other</c>); a plain string is used
+	/// for every count.
 	/// </param>
 	/// <param name="count">The whole count, which fills <c>{count}</c> and <c>{0}</c>.</param>
 	/// <param name="arguments">More named values, or <see langword="null"/> for none.</param>
@@ -220,7 +249,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <param name="type">The type that owns the string, such as the root of a XAML file.</param>
 	/// <param name="key">The key inside the scope of the type, or an absolute key that starts with <c>~</c>.</param>
 	/// <returns>The absolute key.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="type"/> or <paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="type"/> or <paramref name="key"/> is <see langword="null"/>.
+	/// </exception>
 	public string KeyOf(Type type, string key)
 	{
 		ArgumentNullException.ThrowIfNull(type);
@@ -229,12 +260,15 @@ public sealed class Localizer : INotifyPropertyChanged
 		return LocalizationScope.Compose(LocalizationScope.PrefixOf(type, _options.TypeNameSuffix), key);
 	}
 
-	/// <summary>Lists the keys of every file loaded for the language itself, not for its parents, with a plural object as one key.</summary>
+	/// <summary>
+	/// Lists the keys of every file loaded for the language itself, not for its parents, with a plural object
+	/// as one key.
+	/// </summary>
 	/// <returns>The absolute keys.</returns>
 	public IReadOnlySet<string> GetLoadedKeys()
 	{
 		LanguageState? state = _state;
-		return state is null ? new HashSet<string>() : state.GetOwnKeys();
+		return state is null ? [] : state.GetOwnKeys();
 	}
 
 	internal string TypeNameSuffix => _options.TypeNameSuffix;
@@ -250,7 +284,16 @@ public sealed class Localizer : INotifyPropertyChanged
 		if (state is null || firstDot <= 0 || firstDot == key.Length - 1)
 		{
 			if (reportMissing)
-				Report(new LocalizationProblem(Kind: LocalizationProblemKind.MissingKey, Message: $"The key '{key}' does not name a file and a string.", key, Language: state?.Tag));
+			{
+				Report(
+					new LocalizationProblem(
+						Kind: LocalizationProblemKind.MissingKey,
+						Message: $"The key '{key}' does not name a file and a string.",
+						key,
+						Language: state?.Tag
+					)
+				);
+			}
 
 			return false;
 		}
@@ -280,15 +323,31 @@ public sealed class Localizer : INotifyPropertyChanged
 		{
 			Report(
 				anyFile
-					? new LocalizationProblem(Kind: LocalizationProblemKind.MissingKey, Message: $"The key '{key}' is missing in '{state.Tag}' and its fallbacks.", key, Language: state.Tag, FileName: file)
-					: new LocalizationProblem(Kind: LocalizationProblemKind.MissingFile, Message: $"The file '{file}' of the key '{key}' exists in no language of '{state.Tag}'.", key, Language: state.Tag, FileName: file)
+					? new LocalizationProblem(
+						Kind: LocalizationProblemKind.MissingKey,
+						Message: $"The key '{key}' is missing in '{state.Tag}' and its fallbacks.",
+						key,
+						Language: state.Tag,
+						FileName: file
+					)
+					: new LocalizationProblem(
+						Kind: LocalizationProblemKind.MissingFile,
+						Message: $"The file '{file}' of the key '{key}' exists in no language of '{state.Tag}'.",
+						key,
+						Language: state.Tag,
+						FileName: file
+					)
 			);
 		}
 
 		return false;
 	}
 
-	[SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A file that cannot be read is reported as a broken file, and a lookup never throws.")]
+	[SuppressMessage(
+		"Design",
+		"CA1031:Do not catch general exception types",
+		Justification = "A file that cannot be read is reported as a broken file, and a lookup never throws."
+	)]
 	private IReadOnlyDictionary<string, string>? ReadTable(string language, string file)
 	{
 		try
@@ -298,7 +357,16 @@ public sealed class Localizer : INotifyPropertyChanged
 		}
 		catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
 		{
-			Report(new LocalizationProblem(Kind: LocalizationProblemKind.BrokenFile, Message: $"The file '{file}' of '{language}' is unreadable: {exception.Message}", Language: language, FileName: file, Exception: exception));
+			Report(
+				new LocalizationProblem(
+					Kind: LocalizationProblemKind.BrokenFile,
+					Message: $"The file '{file}' of '{language}' is unreadable: {exception.Message}",
+					Language: language,
+					FileName: file,
+					Exception: exception
+				)
+			);
+
 			return new Dictionary<string, string>();
 		}
 	}
@@ -313,7 +381,9 @@ public sealed class Localizer : INotifyPropertyChanged
 			positional,
 			named,
 			culture,
-			reportProblem: message => Report(new LocalizationProblem(Kind: LocalizationProblemKind.BadPlaceholder, Message: $"{message} (key '{key}')", key, language))
+
+			reportProblem: message =>
+				Report(new LocalizationProblem(Kind: LocalizationProblemKind.BadPlaceholder, Message: $"{message} (key '{key}')", key, language))
 		);
 	}
 
@@ -338,7 +408,11 @@ public sealed class Localizer : INotifyPropertyChanged
 		return lastDot < 0 ? key : key[(lastDot + 1)..];
 	}
 
-	[SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "A handler of the report must not break the lookup that met the defect.")]
+	[SuppressMessage(
+		"Design",
+		"CA1031:Do not catch general exception types",
+		Justification = "A handler of the report must not break the lookup that met the defect."
+	)]
 	private void Report(LocalizationProblem problem)
 	{
 		string identity = $"{problem.Kind}|{problem.Key}|{problem.Language}|{problem.FileName}|{problem.Message}";
@@ -380,8 +454,14 @@ public sealed class Localizer : INotifyPropertyChanged
 		/// <summary>The languages that exist in the source, from the most specific to the fallback.</summary>
 		internal IReadOnlyList<string> Chain { get; }
 
-		internal IReadOnlyDictionary<string, string>? GetTable(string language, string file, Func<string, string, IReadOnlyDictionary<string, string>?> read) =>
-			_tables.GetOrAdd((language, file), static (key, reader) => reader(key.Language, key.File), read);
+		internal IReadOnlyDictionary<string, string>? GetTable(
+			string language,
+			string file,
+			Func<string, string, IReadOnlyDictionary<string, string>?> read
+		)
+		{
+			return _tables.GetOrAdd((language, file), static (key, reader) => reader(key.Language, key.File), read);
+		}
 
 		internal HashSet<string> GetOwnKeys()
 		{

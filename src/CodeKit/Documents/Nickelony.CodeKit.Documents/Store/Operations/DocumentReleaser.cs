@@ -2,12 +2,15 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Stops the store from tracking a document that holds no unsaved changes and that no file operation holds.</summary>
+/// <summary>
+/// Stops the store from tracking a document that holds no unsaved changes and that no file operation holds.
+/// </summary>
 /// <remarks>
 /// The release runs synchronously under the store lock and takes no disk gate. It follows the admission
-/// of the other operations: the identity of the request must match the tracked instance and version, and a document whose disk gate
-/// is held reports <see cref="DocumentReleaseOutcome.OperationInProgress"/>, because every file operation and every directory operation that covers
-/// the document holds the gate. A replacement runs under the same lock, so one that ran first has made the document dirty or advanced its version.
+/// of the other operations: the identity of the request must match the tracked instance and version, and a document
+/// whose disk gate is held reports <see cref="DocumentReleaseOutcome.OperationInProgress"/>, because every file
+/// operation and every directory operation that covers the document holds the gate. A replacement runs
+/// under the same lock, so one that ran first has made the document dirty or advanced its version.
 /// </remarks>
 internal sealed class DocumentReleaser
 {
@@ -25,9 +28,14 @@ internal sealed class DocumentReleaser
 		_operationGate = operationGate;
 	}
 
-	/// <summary>Stops tracking the document the request names, unless the request is stale or the document is held or has unsaved changes.</summary>
+	/// <summary>
+	/// Stops tracking the document the request names, unless the request is stale or the document is held
+	/// or has unsaved changes.
+	/// </summary>
 	/// <param name="request">The release request.</param>
-	/// <returns>The outcome and the snapshot of the document, as it was before the removal when the document was released.</returns>
+	/// <returns>
+	/// The outcome and the snapshot of the document, as it was before the removal when the document was released.
+	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal DocumentReleaseResult Release(DocumentReleaseRequest request)
 	{

@@ -3,17 +3,21 @@ using System.Text;
 
 namespace Nickelony.Toolkit.NativeIcons;
 
-/// <summary>Converts an <see cref="IconImageSet"/> to and from the bytes of an ICNS file, the icon format of macOS.</summary>
+/// <summary>
+/// Converts an <see cref="IconImageSet"/> to and from the bytes of an ICNS file, the icon format of macOS.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The encoder writes one PNG entry for each type that matches a pixel size: <c>icp4</c> to <c>icp6</c> and <c>ic07</c> to <c>ic10</c>
-/// for the plain sizes, and <c>ic11</c> to <c>ic14</c> for the same pixels as the retina variants of the half sizes. The sizes are the ones
-/// in <see cref="SupportedSizes"/>.
+/// The encoder writes one PNG entry for each type that matches a pixel size: <c>icp4</c> to <c>icp6</c> and <c>ic07</c>
+/// to <c>ic10</c> for the plain sizes, and <c>ic11</c> to <c>ic14</c> for the same pixels as the retina variants
+/// of the half sizes. The sizes are the ones in <see cref="SupportedSizes"/>.
 /// </para>
 /// <para>
-/// The decoder reads those PNG entries, the run-length coded RGB entries with their masks (<c>is32</c>, <c>il32</c>, <c>ih32</c>, <c>it32</c>)
+/// The decoder reads those PNG entries,
+/// the run-length coded RGB entries with their masks (<c>is32</c>, <c>il32</c>, <c>ih32</c>, <c>it32</c>)
 /// and the <c>ARGB</c> entries (<c>ic04</c>, <c>ic05</c>), and converts the older ones to PNG. It reports the entries
-/// it cannot read in <see cref="IcnsDecodeResult.SkippedTypes"/>, and ignores the table of contents and the descriptive entries.
+/// it cannot read in <see cref="IcnsDecodeResult.SkippedTypes"/>, and ignores the table of contents
+/// and the descriptive entries.
 /// </para>
 /// </remarks>
 public static class IcnsCodec
@@ -41,7 +45,7 @@ public static class IcnsCodec
 
 		List<(string Type, byte[] Data)> entries = [];
 
-		for (int offset = HeaderLength; offset < total;)
+		for (int offset = HeaderLength; offset < total; )
 		{
 			if (total - offset < HeaderLength)
 				throw new InvalidDataException("An entry of the ICNS file is shorter than its header.");
@@ -51,7 +55,10 @@ public static class IcnsCodec
 			if (length < HeaderLength || offset + length > total)
 				throw new InvalidDataException("An entry of the ICNS file points outside the file.");
 
-			entries.Add((Encoding.Latin1.GetString(icnsBytes.Slice(offset, 4)), icnsBytes.Slice(offset + HeaderLength, (int)length - HeaderLength).ToArray()));
+			entries.Add(
+				(Encoding.Latin1.GetString(icnsBytes.Slice(offset, 4)), icnsBytes.Slice(offset + HeaderLength, (int)length - HeaderLength).ToArray())
+			);
+
 			offset += (int)length;
 		}
 
@@ -81,13 +88,20 @@ public static class IcnsCodec
 	}
 
 	/// <summary>Writes the images as an ICNS file.</summary>
-	/// <param name="images">The images to write; each is square, with an edge from <see cref="SupportedSizes"/>.</param>
+	/// <param name="images">
+	/// The images to write; each is square, with an edge from <see cref="SupportedSizes"/>.
+	/// </param>
 	/// <returns>The complete content of the file.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="images"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">An image is not square, or has an edge outside <see cref="SupportedSizes"/>.</exception>
-	/// <exception cref="InvalidDataException">An image holds damaged data, or its PNG data has another size than the image states.</exception>
+	/// <exception cref="ArgumentException">
+	/// An image is not square, or has an edge outside <see cref="SupportedSizes"/>.
+	/// </exception>
+	/// <exception cref="InvalidDataException">
+	/// An image holds damaged data, or its PNG data has another size than the image states.
+	/// </exception>
 	/// <remarks>
-	/// A stored PNG is copied unchanged and a bitmap is converted to PNG. Of several images of one size, the deepest is written.
+	/// A stored PNG is copied unchanged and a bitmap is converted to PNG. Of several images of one size,
+	/// the deepest is written.
 	/// </remarks>
 	public static byte[] Encode(IconImageSet images)
 	{
@@ -98,7 +112,12 @@ public static class IcnsCodec
 		foreach (IconImage image in images)
 		{
 			if (image.Width != image.Height || !SupportedSizes.Contains(image.Width))
-				throw new ArgumentException($"An ICNS file holds square images of {string.Join(", ", SupportedSizes)} pixels, and one image is {image.Width} by {image.Height}.", nameof(images));
+			{
+				throw new ArgumentException(
+					$"An ICNS file holds square images of {string.Join(", ", SupportedSizes)} pixels, and one image is {image.Width} by {image.Height}.",
+					nameof(images)
+				);
+			}
 
 			if (!bySize.TryGetValue(image.Width, out IconImage? kept) || image.BitsPerPixel > kept.BitsPerPixel)
 				bySize[image.Width] = image;
@@ -155,7 +174,10 @@ public static class IcnsCodec
 		}
 	}
 
-	/// <summary>Reads the image of one entry, or adds its type to the skipped ones when the entry holds an image that cannot be read.</summary>
+	/// <summary>
+	/// Reads the image of one entry, or adds its type to the skipped ones when the entry holds an image
+	/// that cannot be read.
+	/// </summary>
 	private static IconImage? ReadEntry(string type, byte[] data, List<(string Type, byte[] Data)> entries, List<string> skipped)
 	{
 		try
@@ -197,5 +219,4 @@ public static class IcnsCodec
 
 		return null;
 	}
-
 }

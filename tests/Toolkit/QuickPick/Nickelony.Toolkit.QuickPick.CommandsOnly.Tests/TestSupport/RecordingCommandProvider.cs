@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.QuickPick.CommandsOnly.Tests;
 
 /// <summary>
-/// The only mode of a command palette: it lists fixed command names under the empty prefix and records the command that the user accepts.
+/// The only mode of a command palette: it lists fixed command names under the empty prefix and records the command
+/// that the user accepts.
 /// </summary>
 /// <param name="names">The names of the commands, which the controller filters by the typed text.</param>
 internal sealed class RecordingCommandProvider(params string[] names) : IQuickPickProvider

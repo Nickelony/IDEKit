@@ -610,7 +610,10 @@ public sealed class UnsavedChangesTrackerTests
 		AssertLineNumbers(tracker, [1]);
 	}
 
-	/// <summary>Asserts that the tracker's incrementally maintained result matches a fresh tracker that reads the full document text.</summary>
+	/// <summary>
+	/// Asserts that the tracker's incrementally maintained result matches a fresh tracker that reads the full
+	/// document text.
+	/// </summary>
 	private static void AssertMatchesFullRebuild(TextDocument document, string baseline, UnsavedChangesTracker tracker)
 	{
 		UnsavedChangesTracker rebuilt = CreateTracker(document);
@@ -623,8 +626,8 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	/// <summary>
-	/// Applies one edit to a fresh document and asserts that the incrementally tracked result matches a full rebuild, before and after the edit
-	/// is undone (the reverse edit must be survived as well).
+	/// Applies one edit to a fresh document and asserts that the incrementally tracked result matches a full rebuild,
+	/// before and after the edit is undone (the reverse edit must be survived as well).
 	/// </summary>
 	private static void AssertEditAndUndoMatchFullRebuild(string baseline, Action<TextDocument> edit)
 	{

@@ -6,9 +6,10 @@ using System.Text;
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
 /// <summary>
-/// Verifies the run orchestration of <see cref="ProcessRunner"/>: completion, the outcome values, the timeout and cancellation paths,
-/// the zero-timeout probe, termination fallback and unobserved exits, bounded output capture, and request pass-through.
-/// Real-process behavior is verified in <see cref="ProcessRunnerRealProcessTests"/>.
+/// Verifies the run orchestration of <see cref="ProcessRunner"/>: completion, the outcome values,
+/// the timeout and cancellation paths, the zero-timeout probe, termination fallback and unobserved exits,
+/// bounded output capture, and request pass-through. Real-process behavior is verified
+/// in <see cref="ProcessRunnerRealProcessTests"/>.
 /// </summary>
 [TestClass]
 public sealed class ProcessRunnerTests
@@ -422,7 +423,10 @@ public sealed class ProcessRunnerTests
 	{
 		var handle = new FakeProcessHandle { HoldsCapturedOutput = true };
 
-		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle), new ProcessRunnerOptions { OutputDrainGracePeriod = TimeSpan.FromSeconds(30) });
+		var runner = new ProcessRunner(
+			new FakeProcessHandleFactory(_ => handle),
+			new ProcessRunnerOptions { OutputDrainGracePeriod = TimeSpan.FromSeconds(30) }
+		);
 
 		var stopwatch = Stopwatch.StartNew();
 
@@ -875,14 +879,7 @@ public sealed class ProcessRunnerTests
 		var scope = new RecordingScope(() => handle.StandardOutputReadCalls);
 		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle) { DescendantScope = scope });
 
-		ProcessRunResult result = await runner.RunAsync(
-			TestRequests.Default with
-			{
-				RedirectStandardOutput = true,
-			},
-
-			TestContext.CancellationToken
-		);
+		ProcessRunResult result = await runner.RunAsync(TestRequests.Default with { RedirectStandardOutput = true }, TestContext.CancellationToken);
 
 		Assert.AreEqual("output", result.StandardOutput);
 		Assert.IsTrue(scope.Disposed);
@@ -913,7 +910,12 @@ public sealed class ProcessRunnerTests
 	[TestMethod]
 	public async Task RunAsync_DescendantScope_EndsWhenTheWaitFails()
 	{
-		var handle = new FakeProcessHandle { ExitsImmediately = false, OnWaitForExitAsync = () => throw new InvalidOperationException("The wait failed.") };
+		var handle = new FakeProcessHandle
+		{
+			ExitsImmediately = false,
+			OnWaitForExitAsync = () => throw new InvalidOperationException("The wait failed."),
+		};
+
 		var scope = new RecordingScope(() => handle.StandardOutputReadCalls);
 		var runner = new ProcessRunner(new FakeProcessHandleFactory(_ => handle) { DescendantScope = scope });
 

@@ -39,7 +39,9 @@ public sealed partial class QuickPickBox : Control
 		validateValueCallback: value => IsPositive((int)value)
 	);
 
-	/// <summary>Identifies the <see cref="RowHeight"/> dependency property, which the elements of a row inherit.</summary>
+	/// <summary>
+	/// Identifies the <see cref="RowHeight"/> dependency property, which the elements of a row inherit.
+	/// </summary>
 	/// <remarks>
 	/// The property is registered as an attached property so that it inherits, which lets a row read
 	/// it from itself at once, and not through a binding to the box that resolves after the list measured the row.
@@ -67,7 +69,9 @@ public sealed partial class QuickPickBox : Control
 		validateValueCallback: value => IsFiniteNonNegative((double)value)
 	);
 
-	/// <summary>Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(QuickPickBox));
 
 	/// <summary>Identifies the <see cref="IsBusy"/> dependency property.</summary>
@@ -78,7 +82,10 @@ public sealed partial class QuickPickBox : Control
 		typeMetadata: new FrameworkPropertyMetadata(false)
 	);
 
-	/// <summary>Identifies the <c>HighlightRuns</c> attached property, which a template sets on a text block to draw runs of text.</summary>
+	/// <summary>
+	/// Identifies the <c>HighlightRuns</c> attached property, which a template sets on a text block to draw runs
+	/// of text.
+	/// </summary>
 	public static readonly DependencyProperty HighlightRunsProperty = DependencyProperty.RegisterAttached(
 		name: "HighlightRuns",
 		propertyType: typeof(IReadOnlyList<(string Text, bool IsBold)>),
@@ -106,10 +113,11 @@ public sealed partial class QuickPickBox : Control
 	/// <summary>Identifies the <see cref="HasText"/> dependency property.</summary>
 	public static readonly DependencyProperty HasTextProperty = s_hasTextPropertyKey.DependencyProperty;
 
-	static QuickPickBox() =>
-		DefaultStyleKeyProperty.OverrideMetadata(typeof(QuickPickBox), new FrameworkPropertyMetadata(typeof(QuickPickBox)));
+	static QuickPickBox() => DefaultStyleKeyProperty.OverrideMetadata(typeof(QuickPickBox), new FrameworkPropertyMetadata(typeof(QuickPickBox)));
 
-	/// <summary>The rows the list shows, or <see langword="null"/> for none; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// The rows the list shows, or <see langword="null"/> for none; defaults to <see langword="null"/>.
+	/// </summary>
 	public IReadOnlyList<QuickPickRowModel>? Rows
 	{
 		get => (IReadOnlyList<QuickPickRowModel>?)GetValue(RowsProperty);
@@ -117,7 +125,8 @@ public sealed partial class QuickPickBox : Control
 	}
 
 	/// <summary>
-	/// The text that hints at the mode while the input is empty, and the name of the input for a screen reader; defaults to an empty text.
+	/// The text that hints at the mode while the input is empty, and the name of the input for a screen reader;
+	/// defaults to an empty text.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
 	public string Placeholder
@@ -127,8 +136,8 @@ public sealed partial class QuickPickBox : Control
 	}
 
 	/// <summary>
-	/// The template that draws every row and receives a <see cref="QuickPickRowModel"/>; while it is unset, the default theme draws one layout
-	/// for each kind of row.
+	/// The template that draws every row and receives a <see cref="QuickPickRowModel"/>; while it is unset,
+	/// the default theme draws one layout for each kind of row.
 	/// </summary>
 	public DataTemplate? ItemTemplate
 	{
@@ -136,7 +145,9 @@ public sealed partial class QuickPickBox : Control
 		set => SetValue(ItemTemplateProperty, value);
 	}
 
-	/// <summary>The number of rows the list shows before it scrolls, and the number a page key moves; defaults to <c>10</c>.</summary>
+	/// <summary>
+	/// The number of rows the list shows before it scrolls, and the number a page key moves; defaults to <c>10</c>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is not positive.</exception>
 	public int MaxVisibleRows
 	{
@@ -167,7 +178,9 @@ public sealed partial class QuickPickBox : Control
 		set => SetValue(CornerRadiusProperty, value);
 	}
 
-	/// <summary>Whether the bar of a slow query shows; the presenter sets it while the controller waits for a provider.</summary>
+	/// <summary>
+	/// Whether the bar of a slow query shows; the presenter sets it while the controller waits for a provider.
+	/// </summary>
 	public bool IsBusy
 	{
 		get => (bool)GetValue(IsBusyProperty);
@@ -190,7 +203,9 @@ public sealed partial class QuickPickBox : Control
 
 	/// <summary>Sets the runs of text that the text block draws, bold or plain, in place of its text.</summary>
 	/// <param name="element">The text block.</param>
-	/// <param name="value">The runs, such as the <see cref="QuickPickRowModel.TextRuns"/> of a row, or <see langword="null"/> for none.</param>
+	/// <param name="value">
+	/// The runs, such as the <see cref="QuickPickRowModel.TextRuns"/> of a row, or <see langword="null"/> for none.
+	/// </param>
 	public static void SetHighlightRuns(TextBlock element, IReadOnlyList<(string Text, bool IsBold)>? value)
 	{
 		ArgumentNullException.ThrowIfNull(element);

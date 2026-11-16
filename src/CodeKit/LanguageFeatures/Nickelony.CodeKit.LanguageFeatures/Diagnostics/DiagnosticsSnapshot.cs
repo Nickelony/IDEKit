@@ -1,9 +1,11 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
-/// <summary>The diagnostics a source holds for a document, with the version of the text they were computed for.</summary>
+/// <summary>
+/// The diagnostics a source holds for a document, with the version of the text they were computed for.
+/// </summary>
 /// <remarks>
-/// A source reads both from one state, so the diagnostics and the version always belong together. A consumer compares <see cref="Version"/>
-/// with the versions of its own text to tell whether the set already describes an edit.
+/// A source reads both from one state, so the diagnostics and the version always belong together. A consumer compares
+/// <see cref="Version"/> with the versions of its own text to tell whether the set already describes an edit.
 /// </remarks>
 public sealed class DiagnosticsSnapshot
 {
@@ -32,8 +34,9 @@ public sealed class DiagnosticsSnapshot
 	public IReadOnlyList<Diagnostic> Diagnostics { get; }
 
 	/// <summary>
-	/// The number the host gave the text that the diagnostics were computed for, or <see langword="null"/> when that text has no number,
-	/// the producer states none or the source holds no diagnostics.
+	/// The number the host gave the text that the diagnostics
+	/// were computed for, or <see langword="null"/> when that text has no number, the producer states
+	/// none or the source holds no diagnostics.
 	/// </summary>
 	public long? Version { get; }
 }

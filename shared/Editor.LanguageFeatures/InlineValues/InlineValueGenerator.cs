@@ -24,22 +24,28 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 
 #endif // AVALONIA
 
-/// <summary>Draws the inline values of a document at the end of the lines they describe, without changing the text the document holds.</summary>
+/// <summary>
+/// Draws the inline values of a document at the end of the lines they describe, without changing the text
+/// the document holds.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The values of one line share one run of text after the last character of the line, in the order of the source they describe,
-/// and a line without a value draws nothing. The run owns no offset of its own, so the caret, the selection and the text of the document
-/// never see it. The text view gives the end of a line one stop of its own, so a caret at the end of the text of a line with values takes
-/// one more step, to the far side of the run, before it leaves the line; a step back never rests on the run.
+/// The values of one line share one run of text after the last character
+/// of the line, in the order of the source they describe, and a line without a value draws nothing. The run owns
+/// no offset of its own, so the caret, the selection and the text of the document never see it. The text view gives
+/// the end of a line one stop of its own, so a caret at the end of the text of a line with values takes one more step,
+/// to the far side of the run, before it leaves the line; a step back never rests on the run.
 /// </para>
 /// <para>
-/// The generator anchors each value to the source it describes, so an edit moves the value with the text until the next answer replaces the values.
-/// The host removes the generator from the text view before the view is torn down, and the generator is single-threaded: call its members
-/// from the thread that owns the view. The controller of <see cref="InlineValueControllerFactory"/> sets the values.
+/// The generator anchors each value to the source it describes, so an edit moves the value with the text
+/// until the next answer replaces the values. The host removes the generator from the text view before the view
+/// is torn down, and the generator is single-threaded: call its members from the thread that owns the view.
+/// The controller of <see cref="InlineValueControllerFactory"/> sets the values.
 /// </para>
 /// <para>
-/// The text of a value is italic and takes the color of the key <see cref="LanguageFeaturesResourceKeys.InlineValueGeneratorForeground"/>,
-/// which the text view resolves, so a switch of the theme variant redraws the values. A <see cref="Style"/> that the host assigns outranks the key.
+/// The text of a value is italic and takes the color
+/// of the key <see cref="LanguageFeaturesResourceKeys.InlineValueGeneratorForeground"/>, which the text view resolves,
+/// so a switch of the theme variant redraws the values. A <see cref="Style"/> that the host assigns outranks the key.
 /// </para>
 /// </remarks>
 public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLineTransformer
@@ -67,11 +73,19 @@ public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLi
 
 		_textView = textView;
 
-		_themedStyle = new ThemedTextRunStyle(owner: textView, foregroundKey: LanguageFeaturesResourceKeys.InlineValueGeneratorForeground, fallbackForeground: s_fallbackForeground, isItalic: true);
+		_themedStyle = new ThemedTextRunStyle(
+			owner: textView,
+			foregroundKey: LanguageFeaturesResourceKeys.InlineValueGeneratorForeground,
+			fallbackForeground: s_fallbackForeground,
+			isItalic: true
+		);
+
 		_themedStyle.Changed += (_, _) => _textView.Redraw();
 	}
 
-	/// <summary>How the values are drawn, or <see langword="null"/> for the italic text of the key of the generator.</summary>
+	/// <summary>
+	/// How the values are drawn, or <see langword="null"/> for the italic text of the key of the generator.
+	/// </summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
@@ -95,16 +109,24 @@ public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLi
 	public IReadOnlyList<(TextRange Range, string Text)> Values =>
 		_segments is null
 			? []
-			: [.. _segments.OrderBy(segment => segment.StartOffset).Select(segment => (new TextRange(segment.StartOffset, segment.Length), segment.Text))];
+			:
+			[
+				.. _segments
+					.OrderBy(segment => segment.StartOffset)
+					.Select(segment => (new TextRange(segment.StartOffset, segment.Length), segment.Text)),
+			];
 
 	/// <summary>Replaces the values that start inside a range and redraws the view.</summary>
-	/// <param name="range">The range the answer covers; the values outside it stay, and the new values address the text the view shows.</param>
+	/// <param name="range">
+	/// The range the answer covers; the values outside it stay, and the new values address the text the view shows.
+	/// </param>
 	/// <param name="values">The values of the range; an empty list removes the values inside the range.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// A value that starts outside <paramref name="range"/> or ends outside the text of the view is left out. A replaced document drops
-	/// every earlier value, because the anchors belong to the document they were made for.
+	/// A value that starts outside <paramref name="range"/> or ends outside the text of the view
+	/// is left out. A replaced document drops every earlier value, because the anchors belong to the document
+	/// they were made for.
 	/// </remarks>
 	public void SetValues(TextRange range, IReadOnlyList<ResolvedInlineValue> values)
 	{
@@ -128,8 +150,12 @@ public sealed class InlineValueGenerator : VisualLineElementGenerator, IVisualLi
 
 		TextSegmentCollection<ValueSegment> segments = _segments ??= new TextSegmentCollection<ValueSegment>(document);
 
-		foreach (ValueSegment segment in segments.Where(segment => segment.StartOffset >= range.Offset && segment.StartOffset <= range.EndOffset).ToList())
+		foreach (
+			ValueSegment segment in segments.Where(segment => segment.StartOffset >= range.Offset && segment.StartOffset <= range.EndOffset).ToList()
+		)
+		{
 			segments.Remove(segment);
+		}
 
 		foreach (ResolvedInlineValue value in values)
 		{

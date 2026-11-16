@@ -7,9 +7,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Hover;
 
 /// <summary>Represents hover content resolved for a symbol or document location.</summary>
 /// <remarks>
-/// <see cref="Content"/> must not be blank and is rendered
-/// according to its markup kind; the remaining values are optional. <see cref="Range"/> uses zero-based UTF-16 offsets against the snapshot the hover
-/// was requested for, and <see cref="DefinitionDiscriminator"/> carries the language-specific disambiguator a host passes to its definition request.
+/// <see cref="Content"/> must not be blank and is rendered according to its markup kind;
+/// the remaining values are optional. <see cref="Range"/> uses zero-based UTF-16 offsets against the snapshot the hover
+/// was requested for, and <see cref="DefinitionDiscriminator"/> carries the language-specific disambiguator a host
+/// passes to its definition request.
 /// </remarks>
 public sealed record HoverInformation
 {
@@ -28,7 +29,9 @@ public sealed record HoverInformation
 		Content = content;
 	}
 
-	/// <summary>The hover text or markup supplied to the host, with the markup kind that decides how it is rendered.</summary>
+	/// <summary>
+	/// The hover text or markup supplied to the host, with the markup kind that decides how it is rendered.
+	/// </summary>
 	public MarkupContent Content { get; }
 
 	/// <summary>The optional symbol name; blank values are treated as absent and other values are trimmed.</summary>
@@ -42,7 +45,8 @@ public sealed record HoverInformation
 	public TextRange? Range { get; init; }
 
 	/// <summary>
-	/// The typed extension channel for a follow-up definition lookup, or <see langword="null"/> when the symbol has no navigation target.
+	/// The typed extension channel for a follow-up definition lookup, or <see langword="null"/> when the symbol
+	/// has no navigation target.
 	/// </summary>
 	public DefinitionDiscriminator? DefinitionDiscriminator { get; init; }
 }

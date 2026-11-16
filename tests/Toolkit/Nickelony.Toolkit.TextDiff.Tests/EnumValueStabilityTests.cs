@@ -2,13 +2,14 @@ using System.Globalization;
 
 namespace Nickelony.Toolkit.TextDiff.Tests;
 
-/// <summary>Pins the numeric value of every member of the enums of the package, because a host can persist or log them.</summary>
+/// <summary>
+/// Pins the numeric value of every member of the enums of the package, because a host can persist or log them.
+/// </summary>
 [TestClass]
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void InlineDiffModeValues_AreStable() =>
-		AssertPinnedValues((InlineDiffMode.Word, 0), (InlineDiffMode.Character, 1));
+	public void InlineDiffModeValues_AreStable() => AssertPinnedValues((InlineDiffMode.Word, 0), (InlineDiffMode.Character, 1));
 
 	[TestMethod]
 	public void LineComparisonModeValues_AreStable()
@@ -39,8 +40,8 @@ public sealed class EnumValueStabilityTests
 	}
 
 	/// <summary>
-	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or (for non-flags enums)
-	/// a duplicated numeric value all fail the test.
+	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
+	/// or (for non-flags enums) a duplicated numeric value all fail the test.
 	/// </summary>
 	private static void AssertPinnedValues<TEnum>(params (TEnum Member, int Value)[] pinned)
 		where TEnum : struct, Enum

@@ -4,7 +4,9 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>Pins what each banned-phrase pattern catches and what it lets through, so a narrowed pattern keeps its honest cases.</summary>
+/// <summary>
+/// Pins what each banned-phrase pattern catches and what it lets through, so a narrowed pattern keeps its honest cases.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class DocumentationPatternTests
@@ -191,14 +193,7 @@ public sealed class DocumentationPatternTests
 	[TestMethod]
 	public void TheFencedBlocksOfAPageAreLeftOutOfTheScanOfThePhrases()
 	{
-		string[] lines =
-		[
-			"A line of prose.",
-			"```csharp",
-			"// Before: just call it",
-			"```",
-			"Another line of prose.",
-		];
+		string[] lines = ["A line of prose.", "```csharp", "// Before: just call it", "```", "Another line of prose."];
 
 		(string Text, int Line)[] scanned = [.. DocumentationModel.LinesOutsideFences(lines)];
 

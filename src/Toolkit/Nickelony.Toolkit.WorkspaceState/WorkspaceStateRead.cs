@@ -16,8 +16,8 @@ public enum WorkspaceStateReadOutcome
 	Missing = 2,
 
 	/// <summary>
-	/// The file exists, but it could not be read or does not decode to the requested document, for example because another version of the host wrote
-	/// it in a form this one does not know.
+	/// The file exists, but it could not be read or does not decode to the requested document,
+	/// for example because another version of the host wrote it in a form this one does not know.
 	/// </summary>
 	Failed = 3,
 
@@ -29,7 +29,8 @@ public enum WorkspaceStateReadOutcome
 /// <typeparam name="T">The content: the bytes of the file, or the document that a typed read decoded.</typeparam>
 /// <param name="Outcome">How the read ended.</param>
 /// <param name="Value">
-/// The content of the file; <see langword="default"/> unless <paramref name="Outcome"/> is <see cref="WorkspaceStateReadOutcome.Read"/>.
+/// The content of the file; <see langword="default"/> unless <paramref name="Outcome"/>
+/// is <see cref="WorkspaceStateReadOutcome.Read"/>.
 /// </param>
 /// <param name="Exception">The error that ended a <see cref="WorkspaceStateReadOutcome.Failed"/> read.</param>
 public sealed record WorkspaceStateReadResult<T>(WorkspaceStateReadOutcome Outcome, T? Value = default, Exception? Exception = null);

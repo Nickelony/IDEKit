@@ -3,11 +3,12 @@ using Nickelony.CodeKit.Documents.FileSystem;
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>
-/// Holds a file write and a file delete until a test releases them, so the test can inspect the coordinator while the operation is in flight.
+/// Holds a file write and a file delete until a test releases them, so the test can inspect the coordinator
+/// while the operation is in flight.
 /// </summary>
 /// <remarks>
-/// The decorator base forwards every other member to the real file system. Each gate reports when an operation entered it, and the test releases
-/// it once.
+/// The decorator base forwards every other member to the real file system. Each gate reports
+/// when an operation entered it, and the test releases it once.
 /// </remarks>
 internal sealed class GatedDocumentFileSystem(LocalDocumentFileSystem inner) : DocumentFileSystemDecorator(inner)
 {

@@ -10,7 +10,10 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Covers the row of a completion item: it spans the list, so the description of a label-details item sits at the right edge.</summary>
+/// <summary>
+/// Covers the row of a completion item: it spans the list, so the description of a label-details item sits
+/// at the right edge.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class CompletionPopupRowTests
@@ -32,7 +35,10 @@ public sealed class CompletionPopupRowTests
 			{
 				using (hosted.Controller)
 				{
-					var item = new CompletionItem("print") { LabelDetails = new CompletionLabelDetails { Detail = "(...)", Description = "function" } };
+					var item = new CompletionItem("print")
+					{
+						LabelDetails = new CompletionLabelDetails { Detail = "(...)", Description = "function" },
+					};
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 0)));
 

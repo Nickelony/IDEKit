@@ -36,7 +36,12 @@ public sealed class SamplePanelsProblemsTests
 			[
 				(
 					Path.Combine(directory.Path, "other.lua"),
-					[Problem(DiagnosticSeverity.Error, "Broken."), Problem(DiagnosticSeverity.Warning, "Unused."), Problem(DiagnosticSeverity.Warning, "Shadowed.")]
+
+					[
+						Problem(DiagnosticSeverity.Error, "Broken."),
+						Problem(DiagnosticSeverity.Warning, "Unused."),
+						Problem(DiagnosticSeverity.Warning, "Shadowed."),
+					]
 				),
 			],
 

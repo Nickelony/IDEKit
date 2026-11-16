@@ -72,7 +72,9 @@ public sealed class EditorDockFactoryTests
 
 		factory.RequestReconcile = () => requested++;
 
-		using (IDockOperationScope? scope = ((IDockOperationObserver)factory).BeginDockOperation(new Document(), new DocumentDock(), DockOperation.Fill))
+		using (
+			IDockOperationScope? scope = ((IDockOperationObserver)factory).BeginDockOperation(new Document(), new DocumentDock(), DockOperation.Fill)
+		)
 		{
 			Assert.IsNotNull(scope);
 			Assert.AreEqual(1, held);

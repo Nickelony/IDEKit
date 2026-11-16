@@ -3,20 +3,33 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>A diagnostics payload that waits for delivery, together with the connection generation that published it.</summary>
-/// <param name="ConnectionGeneration">The generation that must still accept server messages when the payload is delivered.</param>
+/// <summary>
+/// A diagnostics payload that waits for delivery, together with the connection generation that published it.
+/// </summary>
+/// <param name="ConnectionGeneration">
+/// The generation that must still accept server messages when the payload is delivered.
+/// </param>
 /// <param name="Parameters">The payload, detached from the caller's arrays.</param>
 internal readonly record struct QueuedDiagnostics(long ConnectionGeneration, PublishDiagnosticsParams Parameters)
 {
-	/// <summary>Delivers a snapshot of the pending payloads, dropping each one whose generation stopped accepting server messages.</summary>
+	/// <summary>
+	/// Delivers a snapshot of the pending payloads, dropping each one whose generation stopped accepting
+	/// server messages.
+	/// </summary>
 	/// <typeparam name="TKey">The key that coalesces the payloads of the pending set.</typeparam>
-	/// <param name="pending">The pending payloads; each payload that the snapshot reaches leaves the set, delivered or dropped.</param>
-	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
+	/// <param name="pending">
+	/// The pending payloads; each payload that the snapshot reaches leaves the set, delivered or dropped.
+	/// </param>
+	/// <param name="canAcceptServerMessagesForGeneration">
+	/// Reports whether a connection generation still accepts server messages.
+	/// </param>
 	/// <param name="deliver">Receives each deliverable payload with its key.</param>
-	/// <returns><see langword="true"/> when at least one payload was delivered; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when at least one payload was delivered; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// A generation can close while its payload waits, for example when its connection is marked unhealthy, so each stage checks
-	/// it again before it delivers.
+	/// A generation can close while its payload waits, for example when its connection is marked unhealthy,
+	/// so each stage checks it again before it delivers.
 	/// </remarks>
 	internal static bool DeliverPending<TKey>(
 		ConcurrentDictionary<TKey, QueuedDiagnostics> pending,

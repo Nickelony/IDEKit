@@ -5,7 +5,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
-/// <summary>An open document with a given text, caret, selection and diagnostics, for the context the editor commands read.</summary>
+/// <summary>
+/// An open document with a given text, caret, selection and diagnostics, for the context the editor commands read.
+/// </summary>
 internal sealed class FakeContextDocument(DocumentUri documentUri, string text) : IEditorContextDocument, IContextDiagnosticsSource
 {
 	public DocumentUri DocumentUri { get; } = documentUri;
@@ -31,6 +33,17 @@ internal sealed class FakeContextDocument(DocumentUri documentUri, string text) 
 
 	public EditorViewSnapshot CaptureView() => new(text, CaretOffset, Selection, FirstVisibleLine: 0, LastVisibleLine: 2);
 
-	public IReadOnlyList<DiagnosticContext> GetDiagnostics(DocumentUri documentUri, TextLineMap lines) =>
-		[.. Warnings.Select(range => new DiagnosticContext(Severity: DiagnosticSeverity.Warning, Message: "problem", Code: "W1", Source: null, Range: lines.GetPositionRange(range)))];
+	public IReadOnlyList<DiagnosticContext> GetDiagnostics(DocumentUri documentUri, TextLineMap lines)
+	{
+		return
+		[
+			.. Warnings.Select(range => new DiagnosticContext(
+				Severity: DiagnosticSeverity.Warning,
+				Message: "problem",
+				Code: "W1",
+				Source: null,
+				Range: lines.GetPositionRange(range)
+			)),
+		];
+	}
 }

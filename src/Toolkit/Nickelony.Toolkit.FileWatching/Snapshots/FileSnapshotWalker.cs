@@ -7,18 +7,21 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
-/// The walk follows the watch specifications and includes hidden and system files because the file-system watcher observes them as well;
-/// every link is excluded because a symbolic link or a junction can loop or lead out of the root. A link is an entry with a link target,
-/// so a cloud-sync placeholder or a deduplicated file, which Windows marks with the reparse-point attribute and which has no link target,
-/// is walked like any other file; <see cref="FileSystemLinkProbe"/> tells the two apart. A file that a cloud provider keeps online only is listed
-/// from its metadata and never opened, so its fingerprint is zero and the walk downloads nothing. Enumeration problems such as a directory
-/// that disappears mid-walk are contained and reported at debug level, so a walk does not throw for file-system races.
+/// The walk follows the watch specifications and includes hidden and system
+/// files because the file-system watcher observes them as well; every link is excluded because a symbolic link
+/// or a junction can loop or lead out of the root. A link is an entry with a link target, so a cloud-sync placeholder
+/// or a deduplicated file, which Windows marks with the reparse-point attribute and which has no link target,
+/// is walked like any other file; <see cref="FileSystemLinkProbe"/> tells the two apart. A file that a cloud
+/// provider keeps online only is listed from its metadata and never opened, so its fingerprint is zero
+/// and the walk downloads nothing. Enumeration problems such as a directory that disappears mid-walk are contained
+/// and reported at debug level, so a walk does not throw for file-system races.
 /// </remarks>
 internal sealed class FileSnapshotWalker
 {
 	/// <summary>
-	/// The number of leading and trailing bytes sampled into the content fingerprint of a file that is too large to hash in full, so the fingerprint
-	/// cost stays constant instead of reading a multi-megabyte file on the dispatch path.
+	/// The number of leading and trailing bytes sampled into the content fingerprint of a file that is too large
+	/// to hash in full, so the fingerprint cost stays constant instead of reading a multi-megabyte file
+	/// on the dispatch path.
 	/// </summary>
 	private const int FingerprintSampleLength = 8 * 1024;
 
@@ -46,7 +49,9 @@ internal sealed class FileSnapshotWalker
 	private readonly EnumerationOptions?[] _enumerationOptions;
 
 	/// <param name="rootFolderPath">The root folder whose files are walked.</param>
-	/// <param name="watchSpecifications">The validated file patterns that select the files. The list is copied on assignment.</param>
+	/// <param name="watchSpecifications">
+	/// The validated file patterns that select the files. The list is copied on assignment.
+	/// </param>
 	/// <param name="pathComparison">The comparison that decides which paths are one file.</param>
 	/// <param name="logger">The logger instance.</param>
 	internal FileSnapshotWalker(
@@ -87,9 +92,12 @@ internal sealed class FileSnapshotWalker
 	internal bool RootExists() => Directory.Exists(_rootFolderPath);
 
 	/// <summary>Walks the root folder and reads every file that a watch specification selects.</summary>
-	/// <param name="cancellationToken">A token that can cancel the walk. It is observed before each file is read.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the walk. It is observed before each file is read.
+	/// </param>
 	/// <param name="fingerprintCache">
-	/// The held snapshot whose fingerprints an unchanged file may reuse, or <see langword="null"/> to fingerprint every file.
+	/// The held snapshot whose fingerprints an unchanged file may reuse, or <see langword="null"/> to fingerprint
+	/// every file.
 	/// </param>
 	/// <returns>A new snapshot, keyed by normalized path; empty when the root does not exist.</returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
@@ -148,10 +156,14 @@ internal sealed class FileSnapshotWalker
 
 			var fileInfo = new FileInfo(normalizedPath);
 
-			entry =
-				OnlineOnlyProbe.IsOnlineOnly(attributes)
-					? new FileSnapshotEntry(IsDirectory: false, LastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks, Length: fileInfo.Length, ContentFingerprint: 0)
-					: ReadFileEntry(normalizedPath, fileInfo.LastWriteTimeUtc.Ticks, fileInfo.Length);
+			entry = OnlineOnlyProbe.IsOnlineOnly(attributes)
+				? new FileSnapshotEntry(
+					IsDirectory: false,
+					LastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks,
+					Length: fileInfo.Length,
+					ContentFingerprint: 0
+				)
+				: ReadFileEntry(normalizedPath, fileInfo.LastWriteTimeUtc.Ticks, fileInfo.Length);
 
 			return true;
 		}
@@ -167,7 +179,9 @@ internal sealed class FileSnapshotWalker
 	/// <param name="normalizedPath">The normalized file path.</param>
 	/// <param name="isMissing">Receives whether the path does not exist.</param>
 	/// <param name="logger">The logger used for unexpected access failures.</param>
-	/// <returns><see langword="true"/> when the missing state was resolved; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the missing state was resolved; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal static bool TryDeterminePathMissing(string normalizedPath, out bool isMissing, ILogger? logger = null)
 	{
 		isMissing = false;
@@ -197,7 +211,8 @@ internal sealed class FileSnapshotWalker
 	/// <summary>Determines whether a normalized path is provably missing from the file system.</summary>
 	/// <param name="normalizedPath">The normalized file path.</param>
 	/// <returns>
-	/// <see langword="true"/> when the path does not exist; <see langword="false"/> when it exists or its state could not be resolved.
+	/// <see langword="true"/> when the path does not exist; <see langword="false"/> when it exists or its state
+	/// could not be resolved.
 	/// </returns>
 	internal static bool IsPathMissing(string normalizedPath) => TryDeterminePathMissing(normalizedPath, out bool isMissing) && isMissing;
 
@@ -278,7 +293,9 @@ internal sealed class FileSnapshotWalker
 		)
 		{
 			ShouldIncludePredicate = (ref FileSystemEntry entry) =>
-				!entry.IsDirectory && FileSystemName.MatchesSimpleExpression(filter, entry.FileName, ignoreCase) && !FileSystemLinkProbe.IsLink(ref entry),
+				!entry.IsDirectory
+				&& FileSystemName.MatchesSimpleExpression(filter, entry.FileName, ignoreCase)
+				&& !FileSystemLinkProbe.IsLink(ref entry),
 
 			// A link to a folder is not entered, so the walk cannot loop or leave the root.
 			ShouldRecursePredicate = static (ref FileSystemEntry entry) => !FileSystemLinkProbe.IsLink(ref entry),
@@ -367,15 +384,21 @@ internal sealed class FileSnapshotWalker
 
 	/// <summary>Opens one file and builds its snapshot entry with a compact content fingerprint.</summary>
 	/// <param name="normalizedPath">The normalized file path.</param>
-	/// <param name="lastWriteUtcTicks">The last write time to record on a platform whose file metadata is current.</param>
+	/// <param name="lastWriteUtcTicks">
+	/// The last write time to record on a platform whose file metadata is current.
+	/// </param>
 	/// <param name="length">The length to record on a platform whose file metadata is current.</param>
-	/// <returns>The entry; on Windows it records the length and last write time of the opened handle instead of the arguments.</returns>
+	/// <returns>
+	/// The entry; on Windows it records the length and last write time of the opened handle instead of the arguments.
+	/// </returns>
 	/// <remarks>
 	/// The fingerprint disambiguates entries whose timestamp and length are equal, for example when a file
-	/// is rewritten twice within one file-system timestamp tick. It is computed for every created or changed path, because a tracked entry
-	/// must stay comparable with a fresh full walk of the same content; skipping the read would make them disagree and report a spurious change.
-	/// A file up to twice <see cref="FingerprintSampleLength"/> is hashed in full; a larger file is hashed from a bounded head and tail sample, which
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#the-snapshot-tracker">the file-watching guide</see> explains.
+	/// is rewritten twice within one file-system timestamp tick. It is computed for every created or changed path,
+	/// because a tracked entry must stay comparable with a fresh full walk of the same content; skipping the read
+	/// would make them disagree and report a spurious change. A file up to twice <see cref="FingerprintSampleLength"/>
+	/// is hashed in full; a larger file is hashed from a bounded head and tail sample, which
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#the-snapshot-tracker">the file-watching guide</see>
+	/// explains.
 	/// </remarks>
 	private static FileSnapshotEntry ReadFileEntry(string normalizedPath, long lastWriteUtcTicks, long length)
 	{

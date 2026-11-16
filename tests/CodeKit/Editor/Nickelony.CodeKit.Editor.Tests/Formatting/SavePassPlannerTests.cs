@@ -1,6 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies the pass before a save: the final newline, the trim that spares the caret's line, and the line terminators.</summary>
+/// <summary>
+/// Verifies the pass before a save: the final newline, the trim that spares the caret's line, and the line terminators.
+/// </summary>
 [TestClass]
 public sealed class SavePassPlannerTests
 {
@@ -102,8 +104,13 @@ public sealed class SavePassPlannerTests
 	{
 		var snapshot = new StringTextSnapshot("a");
 
-		Assert.ThrowsExactly<ArgumentException>(() => SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = LineTerminatorStyle.Mixed })));
-		Assert.ThrowsExactly<ArgumentException>(() => SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = LineTerminatorStyle.None })));
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = LineTerminatorStyle.Mixed }))
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = LineTerminatorStyle.None }))
+		);
 	}
 
 	[TestMethod]

@@ -4,8 +4,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Answers document-link requests with the language server's <c>textDocument/documentLink</c> response, and resolves the target of a listed link
-/// through <c>documentLink/resolve</c>.
+/// Answers document-link requests with the language server's <c>textDocument/documentLink</c> response,
+/// and resolves the target of a listed link through <c>documentLink/resolve</c>.
 /// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <param name="context">The client, the options and the logger the requests need.</param>
@@ -69,7 +69,13 @@ internal sealed class DocumentLinkProvider(IDocumentRequestPipeline pipeline, Pr
 		return await ResolveRunner
 			.RunAsync<DocumentLinkPayload, DocumentLink>(
 				requestRunner,
-				request: ServerRequest.Create(LspMethodNames.DocumentLinkResolve, offer.Payload, LanguageServerClientExtensions.ResolveDocumentLinkAsync),
+
+				request: ServerRequest.Create(
+					LspMethodNames.DocumentLinkResolve,
+					offer.Payload,
+					LanguageServerClientExtensions.ResolveDocumentLinkAsync
+				),
+
 				unresolvedItem: link,
 				isListingConnectionActive: () => offer.ConnectionGeneration == client.ConnectionGeneration,
 

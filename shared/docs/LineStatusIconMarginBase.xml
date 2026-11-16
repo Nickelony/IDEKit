@@ -3,34 +3,39 @@
 	<members>
 		<member name="LineStatusIconMarginBase.Class">
 			<summary>
-			  Provides the shared marker plumbing for line-status margins that draw a replaceable icon on every visible marked line and run a click
-			  action for it.
+			  Provides the shared marker plumbing for line-status margins that draw a replaceable icon on every visible
+			  marked line and run a click action for it.
 			</summary>
 		</member>
 
 		<member name="LineStatusIconMarginBase.Remarks">
 			<para>
-			  The margin draws <see cref="IconGeometry" /> with <see cref="IconBrush" />, scaled with the margin's font size and centered
-			  in the reserved width. The geometry is authored for the design font size and repositioned from its own bounds, so any authored
-			  origin works.
+			  The margin draws <see cref="IconGeometry" /> with <see cref="IconBrush" />, scaled with the margin's
+			  font size and centered in the reserved width. The geometry is authored for the design font size
+			  and repositioned from its own bounds, so any authored origin works.
 			</para>
 			<para>
 			  A left press runs <see cref="TryHandleClickAt" /> for the pointer position, which resolves the visual
-			  line under it and invokes <see cref="OnIconClicked" />. A subclass that performed an action returns <see langword="true" />,
-			  which marks the press handled; a press that resolves to no line stays untouched.
+			  line under it and invokes <see cref="OnIconClicked" />. A subclass that performed
+			  an action returns <see langword="true" />, which marks the press handled; a press that resolves to no line
+			  stays untouched.
 			</para>
 			<para>
-			  The properties are registered here so sibling margins share one implementation. While no brush is assigned, the icon takes the brush of a theme key
-			  that the margin resolves through itself, so a switch of the theme variant repaints it: a derived margin passes its own key to the constructor, and
-			  a margin that passes none takes <see cref="EditorResourceKeys.LineStatusIconMarginIconBrush" />. The reserved width and the marker scale are inherited
-			  from <see cref="LineStatusMarginBase" /> and follow the margin's font size.
+			  The properties
+			  are registered here so sibling margins share one implementation. While no brush is assigned,
+			  the icon takes the brush of a theme key that the margin resolves through itself, so a switch
+			  of the theme variant repaints it: a derived margin passes its own key to the constructor, and a margin
+			  that passes none takes <see cref="EditorResourceKeys.LineStatusIconMarginIconBrush" />. The reserved width
+			  and the marker scale are inherited from <see cref="LineStatusMarginBase" /> and follow the margin's
+			  font size.
 			</para>
 		</member>
 
 		<member name="IconBrushProperty">
 			<summary>Identifies the <see cref="IconBrush" /> property.</summary>
 			<remarks>
-			  The base registration has no value of its own, so the property reads as the brush of the key of the margin.
+			  The base registration has no value of its own, so the property reads as the brush of the key
+			  of the margin.
 			</remarks>
 		</member>
 
@@ -44,7 +49,8 @@
 		<member name="IconBrush">
 			<summary>The brush that draws the marker icon.</summary>
 			<remarks>
-			  The getter returns the brush the host assigned, or the brush of the key of the margin. Assigning <see langword="null" /> returns to the key.
+			  The getter returns the brush the host assigned, or the brush of the key of the margin.
+			  Assigning <see langword="null" /> returns to the key.
 			</remarks>
 		</member>
 
@@ -54,41 +60,50 @@
 		</member>
 
 		<member name="TryHandleClickAt">
-			<summary>Runs the click path for a position in the margin's coordinate space without a routed event.</summary>
+			<summary>
+			  Runs the click path for a position in the margin's coordinate space without a routed event.
+			</summary>
 			<param name="position">The position in the margin's coordinate space.</param>
 			<returns>
-				<see langword="true" /> when a visual line was found at the position and <see cref="OnIconClicked" /> reported
-			  the click handled; otherwise, <see langword="false" />.
+			  <see langword="true" /> when a visual line was found at the position and <see cref="OnIconClicked" />
+			  reported the click handled; otherwise, <see langword="false" />.
 			</returns>
 			<remarks>
-			  The press handler calls this member with the event's position, so a host that routes pointer input itself runs the same path.
-			  The call does not check <c>IsEnabled</c>: a disabled margin receives no press, but a direct call still runs the click action.
+			  The press handler calls this member with the event's position, so a host that routes pointer input
+			  itself runs the same path. The call does not check <c>IsEnabled</c>: a disabled margin receives no press,
+			  but a direct call still runs the click action.
 			</remarks>
 		</member>
 
 		<member name="HoverPreviewOpacity">
-			<summary>The opacity of the icon preview that the margin draws on the line under the pointer, or zero to draw no preview.</summary>
-			<exception cref="ArgumentOutOfRangeException">The assigned value is not a finite value from 0 through 1.</exception>
+			<summary>
+			  The opacity of the icon preview that the margin draws on the line under the pointer, or zero to draw
+			  no preview.
+			</summary>
+			<exception cref="ArgumentOutOfRangeException">
+			  The assigned value is not a finite value from 0 through 1.
+			</exception>
 			<remarks>
-			  The preview shows the icon where a press would add a marker, so a margin reads as clickable before it is used. A line that already
-			  carries a marker keeps its marker, and a margin that previews nothing leaves its default of zero in place.
+			  The preview shows the icon where a press would add a marker, so a margin reads as clickable
+			  before it is used. A line that already carries a marker keeps its marker, and a margin that previews
+			  nothing leaves its default of zero in place.
 			</remarks>
 		</member>
 
 		<member name="MarkerLayout">
 			<summary>The parts of a marker transform that do not vary from marked line to marked line.</summary>
 			<remarks>
-				<list type="bullet">
-					<item><c>HasIcon</c> reports whether the icon geometry has bounds and therefore paints.</item>
-					<item>
-						<c>IconHeight</c> is the scaled icon height, which each marker uses to center its icon in the line box, clamped into the
-			      first text line of a word-wrapped line.
+			  <list type="bullet">
+			    <item><c>HasIcon</c> reports whether the icon geometry has bounds and therefore paints.</item>
+			    <item>
+			      <c>IconHeight</c> is the scaled icon height, which each marker uses to center its icon
+			      in the line box, clamped into the first text line of a word-wrapped line.
 			    </item>
-					<item>
-						<c>BaseMatrix</c> carries the scale and horizontal placement every marker shares, so a marker adds its icon's vertical
-			      offset to the matrix's offset-Y to place itself.
+			    <item>
+			      <c>BaseMatrix</c> carries the scale and horizontal placement every marker shares, so a marker adds
+			      its icon's vertical offset to the matrix's offset-Y to place itself.
 			    </item>
-				</list>
+			  </list>
 			</remarks>
 		</member>
 
@@ -98,8 +113,9 @@
 			<param name="position">The click position in the margin's coordinate space.</param>
 			<returns><see langword="true" /> when the press was handled; otherwise, <see langword="false" />.</returns>
 			<remarks>
-			  The call runs for a left press, or a <see cref="TryHandleClickAt" /> call, whose position resolved to a visual line;
-			  returning <see langword="true" /> marks the press handled. The base implementation does nothing.
+			  The call runs for a left press, or a <see cref="TryHandleClickAt" /> call, whose position resolved
+			  to a visual line; returning <see langword="true" /> marks the press handled. The base implementation
+			  does nothing.
 			</remarks>
 		</member>
 
@@ -107,11 +123,15 @@
 			<summary>Resolves the visual line at the specified position in the margin's coordinate space.</summary>
 			<param name="position">The position in the margin's coordinate space.</param>
 			<param name="visualLine">The resolved visual line when one was found.</param>
-			<returns><see langword="true" /> when the position resolved to a visual line; otherwise, <see langword="false" />.</returns>
+			<returns>
+			  <see langword="true" /> when the position resolved to a visual line; otherwise, <see langword="false" />.
+			</returns>
 		</member>
 
 		<member name="GetMarkerLayout">
-			<summary>Gets the marker layout for the current marker properties, computing it when the cached one is stale.</summary>
+			<summary>
+			  Gets the marker layout for the current marker properties, computing it when the cached one is stale.
+			</summary>
 			<param name="iconGeometry">The icon geometry currently assigned, which the caller already read.</param>
 			<returns>The marker layout for the current marker properties.</returns>
 		</member>

@@ -2,7 +2,9 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
-/// <summary>Covers the tolerant document-symbol response converter across both protocol response shapes and malformed entries.</summary>
+/// <summary>
+/// Covers the tolerant document-symbol response converter across both protocol response shapes and malformed entries.
+/// </summary>
 [TestClass]
 public sealed class DocumentSymbolResponseTests
 {

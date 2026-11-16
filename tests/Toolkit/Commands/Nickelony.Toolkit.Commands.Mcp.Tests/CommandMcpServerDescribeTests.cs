@@ -1,9 +1,13 @@
 using System.Text.Json;
 using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins what <c>describe_command</c> answers: the schemas of a command, and the descriptions of several commands in one call.</summary>
+/// <summary>
+/// Pins what <c>describe_command</c> answers: the schemas of a command, and the descriptions of several commands
+/// in one call.
+/// </summary>
 [TestClass]
 public sealed class CommandMcpServerDescribeTests
 {
@@ -11,8 +15,14 @@ public sealed class CommandMcpServerDescribeTests
 
 	public sealed record CountResult(int Total, string Unit);
 
-	private static CommandDescriptor Counting() =>
-		CommandDescriptor.Create<CountArguments, CountResult>("rooms.count", CommandKind.Query, (_, _, _) => Task.FromResult(new CountResult(1, "rooms")));
+	private static CommandDescriptor Counting()
+	{
+		return CommandDescriptor.Create<CountArguments, CountResult>(
+			"rooms.count",
+			CommandKind.Query,
+			(_, _, _) => Task.FromResult(new CountResult(1, "rooms"))
+		);
+	}
 
 	private static CommandDescriptor Resetting() =>
 		CommandDescriptor.CreateWithoutResult("rooms.reset", CommandKind.Action, (_, _) => Task.CompletedTask);
@@ -26,7 +36,7 @@ public sealed class CommandMcpServerDescribeTests
 		await using var host = McpTestHost.Start([Counting()]);
 		McpClient client = await host.ConnectAsync();
 
-		using JsonDocument description = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.count"}""")).Text());
+		using var description = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.count"}""")).Text());
 
 		Assert.AreEqual(
 			"""{"type":"object","properties":{"total":{"type":"integer"},"unit":{"type":"string"}},"required":["total","unit"],"additionalProperties":false}""",
@@ -43,7 +53,7 @@ public sealed class CommandMcpServerDescribeTests
 		await using var host = McpTestHost.Start([Resetting()]);
 		McpClient client = await host.ConnectAsync();
 
-		using JsonDocument description = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.reset"}""")).Text());
+		using var description = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.reset"}""")).Text());
 
 		Assert.IsFalse(description.RootElement.TryGetProperty("result", out _));
 		Assert.AreEqual("rooms.reset", description.RootElement.GetProperty("id").GetString());
@@ -55,7 +65,7 @@ public sealed class CommandMcpServerDescribeTests
 		await using var host = McpTestHost.Start([Counting(), Resetting()]);
 		McpClient client = await host.ConnectAsync();
 
-		using JsonDocument descriptions = JsonDocument.Parse((await client.CallAsync("describe_command", """{"ids":["rooms.reset","rooms.count"]}""")).Text());
+		using var descriptions = JsonDocument.Parse((await client.CallAsync("describe_command", """{"ids":["rooms.reset","rooms.count"]}""")).Text());
 		JsonElement[] entries = [.. descriptions.RootElement.EnumerateArray()];
 
 		Assert.HasCount(2, entries);
@@ -71,11 +81,11 @@ public sealed class CommandMcpServerDescribeTests
 		await using var host = McpTestHost.Start([Counting()]);
 		McpClient client = await host.ConnectAsync();
 
-		var result = await client.CallAsync("describe_command", """{"ids":["rooms.missing","rooms.count"]}""");
+		CallToolResult result = await client.CallAsync("describe_command", """{"ids":["rooms.missing","rooms.count"]}""");
 
 		Assert.AreNotEqual(true, result.IsError);
 
-		using JsonDocument descriptions = JsonDocument.Parse(result.Text());
+		using var descriptions = JsonDocument.Parse(result.Text());
 		JsonElement[] entries = [.. descriptions.RootElement.EnumerateArray()];
 
 		Assert.AreEqual("rooms.missing", entries[0].GetProperty("id").GetString());
@@ -91,7 +101,7 @@ public sealed class CommandMcpServerDescribeTests
 		await using var host = McpTestHost.Start([Counting(), Interactive()]);
 		McpClient client = await host.ConnectAsync();
 
-		using JsonDocument descriptions = JsonDocument.Parse((await client.CallAsync("describe_command", """{"ids":["rooms.pick","rooms.count"]}""")).Text());
+		using var descriptions = JsonDocument.Parse((await client.CallAsync("describe_command", """{"ids":["rooms.pick","rooms.count"]}""")).Text());
 		JsonElement[] entries = [.. descriptions.RootElement.EnumerateArray()];
 
 		Assert.AreEqual("Refused", entries[0].GetProperty("error").GetString());
@@ -104,7 +114,7 @@ public sealed class CommandMcpServerDescribeTests
 		await using var host = McpTestHost.Start([Counting()]);
 		McpClient client = await host.ConnectAsync();
 
-		using JsonDocument description = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.count"}""")).Text());
+		using var description = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.count"}""")).Text());
 
 		Assert.AreEqual(JsonValueKind.Object, description.RootElement.ValueKind);
 		Assert.AreEqual("rooms.count", description.RootElement.GetProperty("id").GetString());
@@ -121,7 +131,7 @@ public sealed class CommandMcpServerDescribeTests
 		await using var host = McpTestHost.Start([Counting()]);
 		McpClient client = await host.ConnectAsync();
 
-		var result = await client.CallAsync("describe_command", arguments);
+		CallToolResult result = await client.CallAsync("describe_command", arguments);
 
 		Assert.AreEqual(true, result.IsError);
 		Assert.StartsWith("InvalidArguments:", result.Text());
@@ -135,7 +145,7 @@ public sealed class CommandMcpServerDescribeTests
 
 		string ids = string.Join(",", Enumerable.Repeat("\"rooms.count\"", CommandMcpToolSet.MaxDescribedIds + 1));
 
-		var result = await client.CallAsync("describe_command", $$"""{"ids":[{{ids}}]}""");
+		CallToolResult result = await client.CallAsync("describe_command", $$"""{"ids":[{{ids}}]}""");
 
 		Assert.AreEqual(true, result.IsError);
 		Assert.StartsWith("InvalidArguments:", result.Text());

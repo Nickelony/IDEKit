@@ -13,9 +13,14 @@ public sealed record DropItemDescriptor(object Key, int Depth, bool IsContainer,
 	/// <summary>Whether the item has a parent item; a top-level item has none.</summary>
 	public bool HasParent { get; init; }
 
-	/// <summary>The key of the parent item; meaningful when <see cref="HasParent"/> is <see langword="true"/>.</summary>
+	/// <summary>
+	/// The key of the parent item; meaningful when <see cref="HasParent"/> is <see langword="true"/>.
+	/// </summary>
 	public object? ParentKey { get; init; }
 
-	/// <summary>The ancestors whose subtree ends with this item, the nearest first, which a drop after this item can land beside.</summary>
+	/// <summary>
+	/// The ancestors whose subtree ends with this item, the nearest first, which a drop after this item
+	/// can land beside.
+	/// </summary>
 	public IReadOnlyList<(object Key, int Depth)> ClosedAncestors { get; init; } = [];
 }

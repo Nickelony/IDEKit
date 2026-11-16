@@ -1,15 +1,19 @@
 namespace Nickelony.Toolkit.Commands.Surface;
 
-/// <summary>Builds the menus and the toolbars of a command catalog from the placements of its commands and keeps their state current.</summary>
+/// <summary>
+/// Builds the menus and the toolbars of a command catalog from the placements of its commands and keeps
+/// their state current.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The surface is a model with no UI framework: the WPF and Avalonia emitters turn it into controls. It reads the catalog of the runner, so a menu
-/// lists exactly what the runner runs. A command is listed in the order the catalog names it, and a menu or a toolbar takes its place in the order
-/// the catalog first names it.
+/// The surface is a model with no UI framework: the WPF and Avalonia emitters turn it into controls.
+/// It reads the catalog of the runner, so a menu lists exactly what the runner runs. A command is listed in the order
+/// the catalog names it, and a menu or a toolbar takes its place in the order the catalog first names it.
 /// </para>
 /// <para>
 /// The surface refreshes the state of its commands when the runner raises <see cref="CommandRunner.StateChanged"/>,
-/// and rebuilds itself when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
+/// and rebuilds
+/// itself when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
 /// It works on the thread that raised the event, so a runner with a dispatcher keeps a UI-bound surface on its thread.
 /// </para>
 /// </remarks>
@@ -20,8 +24,6 @@ public sealed class CommandSurface : IDisposable
 	private readonly Dictionary<string, List<SurfaceCommand>> _commandsById = new(StringComparer.Ordinal);
 	private readonly List<SurfaceContextMenu> _contextMenus = [];
 
-	private IReadOnlyList<SurfaceMenu> _menus = [];
-	private IReadOnlyList<SurfaceToolbar> _toolbars = [];
 	private bool _isDisposed;
 
 	/// <param name="runner">The runner whose catalog the surface lists and whose state notices it follows.</param>
@@ -42,28 +44,37 @@ public sealed class CommandSurface : IDisposable
 			catalog.CommandsChanged += HandleCommandsChanged;
 	}
 
-	/// <summary>Raised after <see cref="Rebuild"/> or a change of the catalog replaced <see cref="Menus"/> and <see cref="Toolbars"/>.</summary>
+	/// <summary>
+	/// Raised after <see cref="Rebuild"/> or a change of the catalog replaced <see cref="Menus"/>
+	/// and <see cref="Toolbars"/>.
+	/// </summary>
 	/// <remarks>
 	/// An emitter that built controls from the previous lists builds them again.
 	/// </remarks>
 	public event EventHandler? Rebuilt;
 
 	/// <summary>The top-level menus, in the order the catalog first names them.</summary>
-	public IReadOnlyList<SurfaceMenu> Menus => _menus;
+	public IReadOnlyList<SurfaceMenu> Menus { get; private set; } = [];
 
 	/// <summary>The toolbars, in the order the catalog first names them.</summary>
-	public IReadOnlyList<SurfaceToolbar> Toolbars => _toolbars;
+	public IReadOnlyList<SurfaceToolbar> Toolbars { get; private set; } = [];
 
-	/// <summary>Builds a context menu from the commands a host lists, with their current titles, shortcuts and states.</summary>
+	/// <summary>
+	/// Builds a context menu from the commands a host lists, with their current titles, shortcuts and states.
+	/// </summary>
 	/// <param name="entries">The commands, separators and submenus of the menu, in order.</param>
-	/// <returns>The menu, which the surface keeps current until it is disposed. Dispose it when the menu closes.</returns>
+	/// <returns>
+	/// The menu, which the surface keeps current until it is disposed. Dispose it when the menu closes.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="entries"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// An entry is <see langword="null"/>, or names a command the catalog lacks or one that needs arguments, because a menu item sends none.
+	/// An entry is <see langword="null"/>, or names a command the catalog lacks or one that needs arguments,
+	/// because a menu item sends none.
 	/// </exception>
 	/// <remarks>
-	/// A separator that comes first, last or twice in a row is dropped, and so is a submenu with no entries left. The same holds inside a submenu.
-	/// A host composes the list when the menu is requested, so a command it leaves out for the state it is in costs nothing.
+	/// A separator that comes first, last or twice in a row is dropped, and so is a submenu with no entries left.
+	/// The same holds inside a submenu. A host composes the list when the menu is requested, so a command it leaves
+	/// out for the state it is in costs nothing.
 	/// </remarks>
 	public SurfaceContextMenu CreateContextMenu(IReadOnlyList<ContextMenuEntry> entries)
 	{
@@ -98,7 +109,10 @@ public sealed class CommandSurface : IDisposable
 		}
 	}
 
-	/// <summary>Builds the menus and the toolbars again from the catalog, which also reads the menu headers through the hooks again.</summary>
+	/// <summary>
+	/// Builds the menus and the toolbars again from the catalog, which also reads the menu headers
+	/// through the hooks again.
+	/// </summary>
 	public void Rebuild()
 	{
 		Build();
@@ -180,7 +194,11 @@ public sealed class CommandSurface : IDisposable
 			throw new ArgumentException($"The catalog has no command '{commandId}', so a context menu cannot list it.");
 
 		if (!descriptor.RunsWithoutArguments)
-			throw new ArgumentException($"The command '{descriptor.Id}' needs arguments, and a menu item sends none, so a context menu cannot list it.");
+		{
+			throw new ArgumentException(
+				$"The command '{descriptor.Id}' needs arguments, and a menu item sends none, so a context menu cannot list it."
+			);
+		}
 
 		var command = new SurfaceCommand(_runner, descriptor);
 
@@ -234,8 +252,8 @@ public sealed class CommandSurface : IDisposable
 			}
 		}
 
-		_menus = [.. menus.ToEntries(_hooks).OfType<SurfaceMenu>()];
-		_toolbars = [.. toolbarOrder.Select(toolbar => new SurfaceToolbar(toolbar.Name, toolbar.ToEntries(_hooks)))];
+		Menus = [.. menus.ToEntries(_hooks).OfType<SurfaceMenu>()];
+		Toolbars = [.. toolbarOrder.Select(toolbar => new SurfaceToolbar(toolbar.Name, toolbar.ToEntries(_hooks)))];
 	}
 
 	private SurfaceCommand Create(CommandDescriptor descriptor)

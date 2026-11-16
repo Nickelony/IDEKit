@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how a host that is about to write a document tells the server and applies the edits the server asks for.</summary>
+/// <summary>
+/// Covers how a host that is about to write a document tells the server and applies the edits the server asks for.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderWillSaveTests
 {
@@ -32,7 +34,11 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		return client;
 	}
 
-	private static LanguageServerFeatureProvider CreateProvider(FakeLanguageServerClient client, TimeProvider? timeProvider = null, TimeSpan? timeout = null)
+	private static LanguageServerFeatureProvider CreateProvider(
+		FakeLanguageServerClient client,
+		TimeProvider? timeProvider = null,
+		TimeSpan? timeout = null
+	)
 	{
 		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default;
 
@@ -60,7 +66,11 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 
 		JsonElement notification = client.GetLastNotificationParameters(WillSave);
 
-		Assert.AreEqual(FileUriConversion.FromPath(TestPaths.Script("save.lua")), notification.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.AreEqual(
+			FileUriConversion.FromPath(TestPaths.Script("save.lua")),
+			notification.GetProperty("textDocument").GetProperty("uri").GetString()
+		);
+
 		Assert.AreEqual((int)TextDocumentSaveReason.FocusOut, notification.GetProperty("reason").GetInt32());
 
 		JsonElement request = client.GetLastRequestParameters(WillSaveWaitUntil);
@@ -160,7 +170,12 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		client.SendRequestHandler = (_, _, token) => answer.Task.WaitAsync(token);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		Task<WorkspaceEdit?> save = provider.WillSaveDocumentAsync(documentUri: s_document, documentText: "local a = 1", kind: DocumentSaveKind.Manual, cancellationToken: cancellation.Token);
+		Task<WorkspaceEdit?> save = provider.WillSaveDocumentAsync(
+			documentUri: s_document,
+			documentText: "local a = 1",
+			kind: DocumentSaveKind.Manual,
+			cancellationToken: cancellation.Token
+		);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(WillSaveWaitUntil, 1, TimeSpan.FromSeconds(5)));
 		await cancellation.CancelAsync();
@@ -181,7 +196,13 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 	[TestMethod]
 	public void WillSaveWaitUntilTimeout_MustBePositive()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => LanguageServerFeatureProviderOptions.Default with { WillSaveWaitUntilTimeout = TimeSpan.Zero });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			LanguageServerFeatureProviderOptions.Default with
+			{
+				WillSaveWaitUntilTimeout = TimeSpan.Zero,
+			}
+		);
+
 		Assert.AreEqual(TimeSpan.FromMilliseconds(1500), LanguageServerFeatureProviderOptions.Default.WillSaveWaitUntilTimeout);
 	}
 }

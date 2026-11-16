@@ -11,17 +11,18 @@ namespace Nickelony.CodeKit.Editor.Wpf.Text;
 #endif // AVALONIA
 
 /// <summary>
-/// Caches a value derived from the editor's <see cref="TextDocument"/> until the document instance, its version reference, or a caller-supplied
-/// revision changes.
+/// Caches a value derived from the editor's <see cref="TextDocument"/> until the document instance,
+/// its version reference, or a caller-supplied revision changes.
 /// </summary>
 /// <typeparam name="T">The cached reference type.</typeparam>
 /// <remarks>
-/// The revision is a caller-owned epoch for inputs the value factory reads outside the document.
-/// Callers increment it with <see cref="System.Threading.Interlocked"/>, and the next request after the increment recomputes the value.
-/// Each request captures the revision before the factory runs, so a value produced while the epoch changes is rebuilt on the next request
-/// instead of being served. Use the cache on the document's owner thread, like all editor document access; it is not thread-safe. The cache relies
-/// on the editor replacing <c>TextDocument.Version</c> on every change; an engine that mutated the version object in place would need a change
-/// counter instead of the reference comparison.
+/// The revision is a caller-owned epoch for inputs the value factory
+/// reads outside the document. Callers increment it with <see cref="System.Threading.Interlocked"/>, and the next
+/// request after the increment recomputes the value. Each request captures the revision before the factory runs,
+/// so a value produced while the epoch changes is rebuilt on the next request instead of being served. Use the cache
+/// on the document's owner thread, like all editor document access; it is not thread-safe. The cache relies
+/// on the editor replacing <c>TextDocument.Version</c> on every change; an engine that mutated the version object
+/// in place would need a change counter instead of the reference comparison.
 /// </remarks>
 internal sealed class DocumentVersionCache<T>
 	where T : class
@@ -32,16 +33,20 @@ internal sealed class DocumentVersionCache<T>
 	private long _cachedRevision;
 
 	/// <summary>
-	/// Returns the cached value for <paramref name="document"/>, creating it through <paramref name="valueFactory"/> when the document, its version,
-	/// or the revision changed.
+	/// Returns the cached value for <paramref name="document"/>, creating it through <paramref name="valueFactory"/>
+	/// when the document, its version, or the revision changed.
 	/// </summary>
 	/// <param name="document">The document the cached value is derived from.</param>
-	/// <param name="valueFactory">Creates the value when the cache is empty or stale. It must not return <see langword="null"/>.</param>
-	/// <param name="revision">
-	/// The caller-owned epoch for this request, captured before <paramref name="valueFactory"/> runs; callers without an external epoch leave
-	/// the default.
+	/// <param name="valueFactory">
+	/// Creates the value when the cache is empty or stale. It must not return <see langword="null"/>.
 	/// </param>
-	/// <exception cref="InvalidOperationException"><paramref name="valueFactory"/> returned <see langword="null"/>.</exception>
+	/// <param name="revision">
+	/// The caller-owned epoch for this request, captured before <paramref name="valueFactory"/> runs;
+	/// callers without an external epoch leave the default.
+	/// </param>
+	/// <exception cref="InvalidOperationException">
+	/// <paramref name="valueFactory"/> returned <see langword="null"/>.
+	/// </exception>
 	internal T GetOrCreate(TextDocument document, Func<TextDocument, T> valueFactory, long revision = 0)
 	{
 		if (

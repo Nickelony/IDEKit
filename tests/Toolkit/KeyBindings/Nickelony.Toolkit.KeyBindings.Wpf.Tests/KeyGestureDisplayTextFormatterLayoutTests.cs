@@ -3,7 +3,10 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
-/// <summary>Covers what the WPF gesture formatter shows under a keyboard layout: a stroke by position, and the label of a punctuation key.</summary>
+/// <summary>
+/// Covers what the WPF gesture formatter shows under a keyboard layout: a stroke by position, and the label
+/// of a punctuation key.
+/// </summary>
 [STATestClass]
 public sealed class KeyGestureDisplayTextFormatterLayoutTests
 {
@@ -19,7 +22,9 @@ public sealed class KeyGestureDisplayTextFormatterLayoutTests
 		Assert.AreEqual("Control+[W]", s_formatter.GetDisplayText(stroke, layout: null), "The canonical text carries the canonical modifier names.");
 	}
 
-	/// <summary>The label of the cap replaces what WPF's own key text says, which is <c>OemQuestion</c> for the slash key.</summary>
+	/// <summary>
+	/// The label of the cap replaces what WPF's own key text says, which is <c>OemQuestion</c> for the slash key.
+	/// </summary>
 	[TestMethod]
 	public void GetDisplayText_APunctuationKeyWithALabel_ShowsTheLabelWhereWpfSaysOemQuestion()
 	{

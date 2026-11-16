@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Tasks.Tests;
 
 /// <summary>Covers how a matcher turns the file name that a tool printed into a full path.</summary>
 [TestClass]
-public sealed class ProblemMatcherFileLocationTests
+public sealed partial class ProblemMatcherFileLocationTests
 {
 	private static ProblemMatcher MatcherOf(ProblemFileLocationMode mode, string? rootPath = null)
 	{
@@ -12,7 +12,7 @@ public sealed class ProblemMatcherFileLocationTests
 		{
 			FileLocation = mode,
 			FileRootPath = rootPath,
-			Patterns = [new ProblemPattern { Regex = new Regex(@"^(?<file>.+?): (?<message>.+)$", RegexOptions.CultureInvariant) }],
+			Patterns = [new ProblemPattern { Regex = MyRegex() }],
 		};
 	}
 
@@ -118,7 +118,7 @@ public sealed class ProblemMatcherFileLocationTests
 	{
 		Assert.AreEqual(
 			ProblemFileLocationMode.Either,
-			new ProblemMatcher { Patterns = [new ProblemPattern { Regex = new Regex("(?<message>.+)") }] }.FileLocation
+			new ProblemMatcher { Patterns = [new ProblemPattern { Regex = MyRegex1() }] }.FileLocation
 		);
 	}
 
@@ -142,4 +142,10 @@ public sealed class ProblemMatcherFileLocationTests
 
 		Assert.AreEqual(LocalPath.Normalize(Path.Combine(sessionRoot.Path, "a.cs")), file);
 	}
+
+	[GeneratedRegex(@"^(?<file>.+?): (?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex("(?<message>.+)")]
+	private static partial Regex MyRegex1();
 }

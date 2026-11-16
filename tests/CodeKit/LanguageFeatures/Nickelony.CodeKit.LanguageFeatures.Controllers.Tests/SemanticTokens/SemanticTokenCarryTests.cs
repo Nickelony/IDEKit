@@ -5,7 +5,9 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Every case carries the tokens "alpha" at [0, 5), "beta" at [10, 14) and "gamma" at [20, 25) of a 30-character text.</summary>
+/// <summary>
+/// Every case carries the tokens "alpha" at [0, 5), "beta" at [10, 14) and "gamma" at [20, 25) of a 30-character text.
+/// </summary>
 [TestClass]
 public sealed class SemanticTokenCarryTests
 {
@@ -18,7 +20,17 @@ public sealed class SemanticTokenCarryTests
 	{
 		var tracker = new ChangeTracker();
 
-		Assert.IsTrue(SemanticTokenMapper.TryCarry(tokens: s_tokens, version: tracker.Version, changes: tracker, textLength: 30, MaxChanges, out IReadOnlyList<SemanticToken> carried));
+		Assert.IsTrue(
+			SemanticTokenMapper.TryCarry(
+				tokens: s_tokens,
+				version: tracker.Version,
+				changes: tracker,
+				textLength: 30,
+				MaxChanges,
+				out IReadOnlyList<SemanticToken> carried
+			)
+		);
+
 		Assert.AreSame(s_tokens, carried);
 	}
 
@@ -129,7 +141,14 @@ public sealed class SemanticTokenCarryTests
 
 		// The text had 15 characters, so the token that reached to 20 ends at 15, and the removal moves it back by 3.
 		Assert.IsTrue(
-			SemanticTokenMapper.TryCarry(tokens: [Token(10, 10, "long")], version, changes: tracker, textLength: 12, MaxChanges, out IReadOnlyList<SemanticToken> carried)
+			SemanticTokenMapper.TryCarry(
+				tokens: [Token(10, 10, "long")],
+				version,
+				changes: tracker,
+				textLength: 12,
+				MaxChanges,
+				out IReadOnlyList<SemanticToken> carried
+			)
 		);
 
 		Assert.AreEqual(new TextRange(7, 5), carried.Single().Range);
@@ -144,7 +163,17 @@ public sealed class SemanticTokenCarryTests
 		for (int index = 0; index < 4; index++)
 			tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 
-		Assert.IsFalse(SemanticTokenMapper.TryCarry(tokens: s_tokens, version, changes: tracker, textLength: 34, maxChanges: 3, out IReadOnlyList<SemanticToken> carried));
+		Assert.IsFalse(
+			SemanticTokenMapper.TryCarry(
+				tokens: s_tokens,
+				version,
+				changes: tracker,
+				textLength: 34,
+				maxChanges: 3,
+				out IReadOnlyList<SemanticToken> carried
+			)
+		);
+
 		Assert.IsEmpty(carried);
 		Assert.IsTrue(SemanticTokenMapper.TryCarry(tokens: s_tokens, version, changes: tracker, textLength: 34, maxChanges: 4, out carried));
 	}
@@ -158,7 +187,9 @@ public sealed class SemanticTokenCarryTests
 		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
 
-		Assert.IsFalse(SemanticTokenMapper.TryCarry(tokens: s_tokens, version: tracker.Version + 1, changes: tracker, textLength: 32, MaxChanges, carried: out _));
+		Assert.IsFalse(
+			SemanticTokenMapper.TryCarry(tokens: s_tokens, version: tracker.Version + 1, changes: tracker, textLength: 32, MaxChanges, carried: out _)
+		);
 
 		tracker.Discard(tracker.Version);
 
@@ -193,15 +224,36 @@ public sealed class SemanticTokenCarryTests
 	{
 		var tracker = new ChangeTracker();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => SemanticTokenMapper.TryCarry(tokens: null!, version: 0, changes: tracker, textLength: 0, MaxChanges, carried: out _));
-		Assert.ThrowsExactly<ArgumentNullException>(() => SemanticTokenMapper.TryCarry(tokens: s_tokens, version: 0, changes: null!, textLength: 0, MaxChanges, carried: out _));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SemanticTokenMapper.TryCarry(tokens: s_tokens, version: 0, changes: tracker, textLength: -1, MaxChanges, carried: out _));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SemanticTokenMapper.TryCarry(tokens: s_tokens, version: 0, changes: tracker, textLength: 0, maxChanges: -1, carried: out _));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			SemanticTokenMapper.TryCarry(tokens: null!, version: 0, changes: tracker, textLength: 0, MaxChanges, carried: out _)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			SemanticTokenMapper.TryCarry(tokens: s_tokens, version: 0, changes: null!, textLength: 0, MaxChanges, carried: out _)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			SemanticTokenMapper.TryCarry(tokens: s_tokens, version: 0, changes: tracker, textLength: -1, MaxChanges, carried: out _)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			SemanticTokenMapper.TryCarry(tokens: s_tokens, version: 0, changes: tracker, textLength: 0, maxChanges: -1, carried: out _)
+		);
 	}
 
 	private static IReadOnlyList<SemanticToken> Carry(ChangeTracker tracker, long version, int textLength)
 	{
-		Assert.IsTrue(SemanticTokenMapper.TryCarry(tokens: s_tokens, version, changes: tracker, textLength, MaxChanges, out IReadOnlyList<SemanticToken> carried));
+		Assert.IsTrue(
+			SemanticTokenMapper.TryCarry(
+				tokens: s_tokens,
+				version,
+				changes: tracker,
+				textLength,
+				MaxChanges,
+				out IReadOnlyList<SemanticToken> carried
+			)
+		);
+
 		return carried;
 	}
 

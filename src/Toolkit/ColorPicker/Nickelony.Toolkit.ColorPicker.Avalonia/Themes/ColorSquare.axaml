@@ -39,6 +39,7 @@
 		<Setter Property="Focusable" Value="True" />
 		<Setter Property="FocusAdorner" Value="{x:Null}" />
 		<Setter Property="Cursor" Value="Cross" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
@@ -51,6 +52,7 @@
 								</LinearGradientBrush>
 							</Rectangle.Fill>
 						</Rectangle>
+
 						<Rectangle IsHitTestVisible="False">
 							<Rectangle.Fill>
 								<LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
@@ -59,6 +61,7 @@
 								</LinearGradientBrush>
 							</Rectangle.Fill>
 						</Rectangle>
+
 						<Border
 							Name="PART_Thumb"
 							Width="16"
@@ -78,6 +81,7 @@
 		<Style Selector="^:focus">
 			<Setter Property="BorderBrush" Value="{DynamicResource ColorSquareBorderBrushActive}" />
 		</Style>
+
 		<Style Selector="^:dragging /template/ Border#PART_Thumb">
 			<Setter Property="BorderThickness" Value="2" />
 		</Style>

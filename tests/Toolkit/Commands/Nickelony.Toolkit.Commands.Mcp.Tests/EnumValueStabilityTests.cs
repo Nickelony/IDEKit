@@ -2,7 +2,9 @@ using System.Globalization;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins the numeric value of every member of the enums of the package, because a host can persist or log them.</summary>
+/// <summary>
+/// Pins the numeric value of every member of the enums of the package, because a host can persist or log them.
+/// </summary>
 [TestClass]
 public sealed class EnumValueStabilityTests
 {
@@ -21,8 +23,8 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((CommandMcpShellKind.Posix, 1), (CommandMcpShellKind.PowerShell, 2), (CommandMcpShellKind.CommandPrompt, 3));
 
 	/// <summary>
-	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or (for non-flags enums)
-	/// a duplicated numeric value all fail the test.
+	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
+	/// or (for non-flags enums) a duplicated numeric value all fail the test.
 	/// </summary>
 	private static void AssertPinnedValues<TEnum>(params (TEnum Member, int Value)[] pinned)
 		where TEnum : struct, Enum

@@ -3,10 +3,12 @@ using System.Collections;
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>
-/// The work of the list policies on plain lists: the effect of a drop, the reorder inside one list and the transfer between two lists.
+/// The work of the list policies on plain lists: the effect of a drop, the reorder inside one list and the transfer
+/// between two lists.
 /// </summary>
 /// <remarks>
-/// The members change a list on the thread that calls them, and name no engine type, so a test drives them without a window.
+/// The members change a list on the thread that calls them, and name no engine type, so a test drives
+/// them without a window.
 /// </remarks>
 internal static class ListDropKernel
 {
@@ -25,7 +27,9 @@ internal static class ListDropKernel
 			if (indexes.Length != items.Count || DropIndexOperations.IsNoOp(GetInsertIndex(request, target), indexes))
 				return DropDecision.Reject();
 
-			return (request.AllowedEffects & TransferEffects.Move) == TransferEffects.None ? DropDecision.Reject() : Accept(TransferEffects.Move, request);
+			return (request.AllowedEffects & TransferEffects.Move) == TransferEffects.None
+				? DropDecision.Reject()
+				: Accept(TransferEffects.Move, request);
 		}
 
 		TransferEffects allowed = request.AllowedEffects & (TransferEffects.Move | TransferEffects.Copy);
@@ -33,13 +37,21 @@ internal static class ListDropKernel
 		if (options.CloneItem is null)
 			allowed &= ~TransferEffects.Copy;
 
-		TransferEffects effect = TransferEffectOperations.Choose(allowed, modifiers: request.Modifiers, preferred: TransferEffects.Move, options: options.Drag);
+		TransferEffects effect = TransferEffectOperations.Choose(
+			allowed,
+			modifiers: request.Modifiers,
+			preferred: TransferEffects.Move,
+			options: options.Drag
+		);
+
 		return effect == TransferEffects.None ? DropDecision.Reject() : Accept(effect, request);
 	}
 
 	// A drop inside a node asks the tree to expand it when the pointer rests there, so the user can drop deeper.
-	private static DropDecision Accept(TransferEffects effect, DropRequest request) =>
-		DropDecision.Accept(effect) with { ExpandsTarget = request.Position.Placement == DropPlacementKind.Inside };
+	private static DropDecision Accept(TransferEffects effect, DropRequest request)
+	{
+		return DropDecision.Accept(effect) with { ExpandsTarget = request.Position.Placement == DropPlacementKind.Inside };
+	}
 
 	/// <summary>Carries out an accepted drop on a list.</summary>
 	/// <param name="options">The hooks of the policy.</param>
@@ -84,10 +96,18 @@ internal static class ListDropKernel
 	/// <param name="items">The items to move.</param>
 	/// <param name="offset">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
-	/// <returns>What the move did; a canceled result when the items cannot move that way or the policy refuses.</returns>
-	internal static Task<TransferResult> MoveAsync(IDropPolicy policy, IList list, IReadOnlyList<object> items, int offset, CancellationToken cancellationToken)
+	/// <returns>
+	/// What the move did; a canceled result when the items cannot move that way or the policy refuses.
+	/// </returns>
+	internal static Task<TransferResult> MoveAsync(
+		IDropPolicy policy,
+		IList list,
+		IReadOnlyList<object> items,
+		int offset,
+		CancellationToken cancellationToken
+	)
 	{
-		DropRequest? request = DropRequest.CreateMove(list, items, offset);
+		var request = DropRequest.CreateMove(list, items, offset);
 
 		if (request is null)
 			return Task.FromResult(TransferResult.Canceled());

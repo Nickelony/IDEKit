@@ -22,7 +22,12 @@ public sealed class DiagnosticsSourceExtensionsTests
 		source.Current[TestDocumentUris.Of("a.lua")] = [s_error];
 		List<IReadOnlyList<Diagnostic>> delivered = [];
 
-		using IDisposable subscription = source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: (diagnostics, _) => delivered.Add(diagnostics));
+		using IDisposable subscription = source.Subscribe(
+			documentUri: TestDocumentUris.Of("a.lua"),
+			identity: new DocumentIdentityPolicy(),
+			dispatcher,
+			onChanged: (diagnostics, _) => delivered.Add(diagnostics)
+		);
 
 		// Nothing runs on the caller's turn: the deliveries wait for the dispatcher.
 		Assert.IsEmpty(delivered);
@@ -61,7 +66,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		dispatcher.PumpUntilIdle();
 
-		Assert.AreSequenceEqual(new long?[] { 4, 5, null }, [.. delivered.Select(update => update.Version)]);
+		Assert.AreSequenceEqual([4, 5, null], [.. delivered.Select(update => update.Version)]);
 		Assert.AreSequenceEqual([s_warning], [.. delivered[1].Diagnostics]);
 	}
 
@@ -92,7 +97,15 @@ public sealed class DiagnosticsSourceExtensionsTests
 	public void Subscribe_WithoutAPolicy_Throws()
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
-		Assert.ThrowsExactly<ArgumentNullException>(() => new RecordingDiagnosticsSource().Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: null!, dispatcher, onChanged: static (_, _) => { }));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new RecordingDiagnosticsSource().Subscribe(
+				documentUri: TestDocumentUris.Of("a.lua"),
+				identity: null!,
+				dispatcher,
+				onChanged: static (_, _) => { }
+			)
+		);
 	}
 
 	[TestMethod]
@@ -124,7 +137,13 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		List<IReadOnlyList<Diagnostic>> delivered = [];
 
-		IDisposable subscription = source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: (diagnostics, _) => delivered.Add(diagnostics));
+		IDisposable subscription = source.Subscribe(
+			documentUri: TestDocumentUris.Of("a.lua"),
+			identity: new DocumentIdentityPolicy(),
+			dispatcher,
+			onChanged: (diagnostics, _) => delivered.Add(diagnostics)
+		);
+
 		source.Raise(TestDocumentUris.Of("a.lua"), [s_error]);
 		subscription.Dispose();
 		dispatcher.PumpUntilIdle();
@@ -139,7 +158,15 @@ public sealed class DiagnosticsSourceExtensionsTests
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
 		var source = new RecordingDiagnosticsSource { ReadFailure = new InvalidOperationException("The source failed.") };
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: static (_, _) => { }));
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			source.Subscribe(
+				documentUri: TestDocumentUris.Of("a.lua"),
+				identity: new DocumentIdentityPolicy(),
+				dispatcher,
+				onChanged: static (_, _) => { }
+			)
+		);
+
 		Assert.AreEqual(0, source.HandlerCount);
 	}
 

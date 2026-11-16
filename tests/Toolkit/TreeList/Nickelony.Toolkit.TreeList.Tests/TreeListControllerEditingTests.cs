@@ -62,7 +62,12 @@ public sealed class TreeListControllerEditingTests
 
 		using TreeListController<FakeNode, string> controller = new(
 			source,
-			hooks: new TreeListControllerHooks<FakeNode> { DescribeItem = node => new TreeListItemDescriptor("src/" + node.Name) { EditText = node.Name } },
+
+			hooks: new TreeListControllerHooks<FakeNode>
+			{
+				DescribeItem = node => new TreeListItemDescriptor("src/" + node.Name) { EditText = node.Name },
+			},
+
 			editPolicy: _policy
 		);
 
@@ -126,7 +131,7 @@ public sealed class TreeListControllerEditingTests
 		Assert.IsNull(host.Controller.Edit);
 		Assert.AreEqual("renamed.txt", _policy.Commits[0].Text);
 
-		CollectionAssert.AreEqual(new[] { "renamed.txt" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["renamed.txt"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]

@@ -40,8 +40,7 @@ public sealed partial class TreeListView : Control
 	/// <summary>Identifies the <see cref="HasNoMatches"/> dependency property.</summary>
 	public static readonly DependencyProperty HasNoMatchesProperty = s_hasNoMatchesKey.DependencyProperty;
 
-	static TreeListView() =>
-		DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeListView), new FrameworkPropertyMetadata(typeof(TreeListView)));
+	static TreeListView() => DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeListView), new FrameworkPropertyMetadata(typeof(TreeListView)));
 
 	/// <summary>The height of every row; defaults to <c>22</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is not positive or not finite.</exception>

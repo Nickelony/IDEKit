@@ -3,7 +3,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Wires a <see cref="MirroredDocumentSynchronizer"/> over a fake client without a provider, and records the signals it raises.</summary>
+/// <summary>
+/// Wires a <see cref="MirroredDocumentSynchronizer"/> over a fake client without a provider, and records the signals
+/// it raises.
+/// </summary>
 internal sealed class SynchronizerTestHost : IDisposable
 {
 	private readonly object _syncRoot = new();
@@ -151,7 +154,9 @@ internal sealed class SynchronizerTestHost : IDisposable
 
 	internal DocumentRenameCoordinator Renamer { get; }
 
-	/// <summary>The signals raised so far, in order, as <c>kind:file</c> entries; a synchronization also names the version.</summary>
+	/// <summary>
+	/// The signals raised so far, in order, as <c>kind:file</c> entries; a synchronization also names the version.
+	/// </summary>
 	internal IReadOnlyList<string> Signals
 	{
 		get

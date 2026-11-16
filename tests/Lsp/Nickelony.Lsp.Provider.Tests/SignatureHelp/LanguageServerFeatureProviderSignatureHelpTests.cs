@@ -238,7 +238,9 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		SignatureHelpInformation? signature = await provider.GetSignatureHelpAsync(new SignatureHelpRequest(TestDocumentUris.Of(filePath), "spawn(", 6));
+		SignatureHelpInformation? signature = await provider.GetSignatureHelpAsync(
+			new SignatureHelpRequest(TestDocumentUris.Of(filePath), "spawn(", 6)
+		);
 
 		Assert.IsNotNull(signature);
 		Assert.AreEqual("spawn(room, objectName)", signature.ActiveSignature.Label);

@@ -25,19 +25,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 
 #endif // AVALONIA
 
-/// <summary>Draws the occurrences of the symbol at the caret as background rectangles behind the text of a text view.</summary>
+/// <summary>
+/// Draws the occurrences of the symbol at the caret as background rectangles behind the text of a text view.
+/// </summary>
 /// <remarks>
 /// <para>
 /// An occurrence is filled with the brush of its <see cref="DocumentHighlightKind"/>: <see cref="ReadBrush"/>,
-/// <see cref="WriteBrush"/> or <see cref="TextBrush"/>. Each brush is a translucent fill from a key of <see cref="LanguageFeaturesResourceKeys"/>
-/// that starts with <c>DocumentHighlightRenderer</c>, which the text view resolves, so a switch of the theme variant redraws the occurrences.
-/// A brush that the host assigns outranks its key, and the host invalidates the view after it, because a brush assigned between passes applies
-/// to the next pass.
+/// <see cref="WriteBrush"/> or <see cref="TextBrush"/>. Each brush is a translucent
+/// fill from a key of <see cref="LanguageFeaturesResourceKeys"/> that starts with <c>DocumentHighlightRenderer</c>,
+/// which the text view resolves, so a switch of the theme variant redraws the occurrences. A brush that the host
+/// assigns outranks its key, and the host invalidates the view after it, because a brush assigned between passes
+/// applies to the next pass.
 /// </para>
 /// <para>
-/// The ranges
-/// address the text that the occurrences were found for, so a host replaces them with <see cref="SetHighlights"/> whenever the text changes;
-/// the controller of <see cref="DocumentHighlightControllerFactory"/> does. The renderer draws in <see cref="KnownLayer.Background"/>,
+/// The ranges address the text that the occurrences
+/// were found for, so a host replaces them with <see cref="SetHighlights"/> whenever the text changes;
+/// the controller
+/// of <see cref="DocumentHighlightControllerFactory"/> does. The renderer draws in <see cref="KnownLayer.Background"/>,
 /// behind the selection and the text, and it is single-threaded: call its members from the thread that owns the view.
 /// </para>
 /// </remarks>
@@ -59,8 +63,6 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 	private Brush? _readBrush;
 	private Brush? _writeBrush;
 
-	private IReadOnlyList<DocumentHighlight> _highlights = [];
-
 	/// <param name="textView">The text view whose layer the renderer redraws when the occurrences change.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
 	public DocumentHighlightRenderer(TextView textView)
@@ -71,7 +73,12 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 
 		_textSource = new ThemeResourceSource<Brush>(textView, LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush, s_fallbackTextBrush);
 		_readSource = new ThemeResourceSource<Brush>(textView, LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush, s_fallbackReadBrush);
-		_writeSource = new ThemeResourceSource<Brush>(textView, LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush, s_fallbackWriteBrush);
+
+		_writeSource = new ThemeResourceSource<Brush>(
+			textView,
+			LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush,
+			s_fallbackWriteBrush
+		);
 
 		_textSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
 		_readSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
@@ -80,7 +87,8 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 
 	/// <summary>The brush that fills an occurrence that is plain text, or whose use is not known.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush"/>.
+	/// The getter returns the brush the host assigned,
+	/// or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -92,7 +100,8 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 
 	/// <summary>The brush that fills an occurrence that reads the symbol.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush"/>.
+	/// The getter returns the brush the host assigned,
+	/// or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -105,8 +114,8 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 	/// <summary>The brush that fills an occurrence that writes the symbol.</summary>
 	/// <remarks>
 	/// The getter returns the brush the host assigned,
-	/// or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush"/>. Assigning <see langword="null"/> returns
-	/// to the key.
+	/// or the brush of <see cref="LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush"/>.
+	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
 	public Brush WriteBrush
@@ -116,19 +125,21 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 	}
 
 	/// <summary>The occurrences the renderer draws now.</summary>
-	public IReadOnlyList<DocumentHighlight> Highlights => _highlights;
+	public IReadOnlyList<DocumentHighlight> Highlights { get; private set; } = [];
 
 	/// <inheritdoc/>
 	public KnownLayer Layer => KnownLayer.Background;
 
 	/// <summary>Replaces the occurrences the renderer draws and redraws the layer.</summary>
-	/// <param name="highlights">The occurrences, whose ranges address the text the view shows; an empty list draws nothing.</param>
+	/// <param name="highlights">
+	/// The occurrences, whose ranges address the text the view shows; an empty list draws nothing.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="highlights"/> is <see langword="null"/>.</exception>
 	public void SetHighlights(IReadOnlyList<DocumentHighlight> highlights)
 	{
 		ArgumentNullException.ThrowIfNull(highlights);
 
-		_highlights = highlights;
+		Highlights = highlights;
 		_textView.InvalidateLayer(Layer);
 	}
 
@@ -137,17 +148,18 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 	/// <paramref name="textView"/> or <paramref name="drawingContext"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// An occurrence that does not fit the text of the view is skipped, and a pass over a view that has not completed a layout draws nothing.
+	/// An occurrence that does not fit the text of the view is skipped, and a pass over a view that has not completed
+	/// a layout draws nothing.
 	/// </remarks>
 	public void Draw(TextView textView, DrawingContext drawingContext)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
 		ArgumentNullException.ThrowIfNull(drawingContext);
 
-		if (_highlights.Count == 0 || !textView.VisualLinesValid || textView.Document is not { } document)
+		if (Highlights.Count == 0 || !textView.VisualLinesValid || textView.Document is not { } document)
 			return;
 
-		foreach (DocumentHighlight highlight in _highlights)
+		foreach (DocumentHighlight highlight in Highlights)
 		{
 			if (highlight.Range.IsEmpty || !highlight.Range.FitsWithin(document.TextLength))
 				continue;

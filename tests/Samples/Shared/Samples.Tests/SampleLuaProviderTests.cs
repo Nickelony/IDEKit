@@ -26,7 +26,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the in-process Lua providers of the sample on their own: the unknown-function diagnostics, the hover text and the rename.
+/// Covers the in-process Lua providers of the sample on their own: the unknown-function diagnostics, the hover text
+/// and the rename.
 /// </summary>
 [TestClass]
 public sealed class SampleLuaProviderTests
@@ -80,7 +81,10 @@ public sealed class SampleLuaProviderTests
 	public async Task Diagnostics_DoNotReportRequire_OrAFieldOfADeclaredTable()
 	{
 		IReadOnlyList<Diagnostic> diagnostics = await new LuaDiagnosticsProvider().GetDiagnosticsAsync(
-			new DiagnosticsRequest(TestDocumentUris.Of("test.lua"), "local util = require(\"lib.util\")\nprint(util.shout(\"done\"))\nprint(other.shout(1))")
+			new DiagnosticsRequest(
+				TestDocumentUris.Of("test.lua"),
+				"local util = require(\"lib.util\")\nprint(util.shout(\"done\"))\nprint(other.shout(1))"
+			)
 		);
 
 		Assert.AreEqual("Unknown function 'other.shout'", diagnostics.Single(diagnostic => diagnostic.Code == "unknown-function").Message);
@@ -255,7 +259,12 @@ public sealed class SampleLuaProviderTests
 		var provider = new IdentifierRenameProvider(() => [(TempFile("main.lua"), "print(util.shout(1))")]);
 
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
-			new RenameRequest(documentUri: TestDocumentUris.Of(TempFile("lib.lua")), documentText: module, symbolOffset: module.Length, newName: "yell")
+			new RenameRequest(
+				documentUri: TestDocumentUris.Of(TempFile("lib.lua")),
+				documentText: module,
+				symbolOffset: module.Length,
+				newName: "yell"
+			)
 		);
 
 		Assert.IsNull(edit);
@@ -277,7 +286,11 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.IsNotNull(edit);
-		Assert.AreSequenceEqual([TestDocumentUris.Of(TempFile("lib.lua")).ToString()], edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri.ToString()));
+
+		Assert.AreSequenceEqual(
+			[TestDocumentUris.Of(TempFile("lib.lua")).ToString()],
+			edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri.ToString())
+		);
 	}
 
 	[TestMethod]
@@ -358,9 +371,15 @@ public sealed class SampleLuaProviderTests
 		Assert.AreEqual("1 reference", Assert.ContainsSingle(lenses!).Title);
 	}
 
-	private const string CallScript = "local function leaf() end\nlocal function mid()\n  leaf()\n  leaf()\nend\nlocal function top()\n  mid() -- leaf()\n  print(\"leaf()\")\nend\ntop()";
+	private const string CallScript =
+		"local function leaf() end\nlocal function mid()\n  leaf()\n  leaf()\nend\nlocal function top()\n  mid() -- leaf()\n  print(\"leaf()\")\nend\ntop()";
 
-	private static async Task<HierarchyItem> PreparedAsync(FunctionCallHierarchyProvider provider, string at, CancellationToken cancellationToken, string text = CallScript)
+	private static async Task<HierarchyItem> PreparedAsync(
+		FunctionCallHierarchyProvider provider,
+		string at,
+		CancellationToken cancellationToken,
+		string text = CallScript
+	)
 	{
 		IReadOnlyList<HierarchyItem> items = await provider.PrepareCallHierarchyAsync(
 			new HierarchyRequest(TestDocumentUris.Of("calls.lua"), text, text.IndexOf(at, StringComparison.Ordinal)),
@@ -404,7 +423,7 @@ public sealed class SampleLuaProviderTests
 		HierarchyCall mid = Assert.ContainsSingle(callers);
 
 		Assert.AreEqual("mid", mid.Item.Name);
-		CollectionAssert.AreEqual(new[] { 2, 3 }, mid.CallRanges.Select(range => range.Start.Line).ToArray());
+		Assert.AreSequenceEqual([2, 3], [.. mid.CallRanges.Select(range => range.Start.Line)]);
 
 		// The one level below: who calls mid is top, and the main chunk calls top.
 		IReadOnlyList<HierarchyCall> callersOfMid = (await provider.GetIncomingCallsAsync(mid.Item, TestContext.CancellationToken))!;
@@ -464,7 +483,12 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.IsNotNull(items);
-		Assert.AreSequenceEqual(["for i = 1, 10 do end", "for key, value in pairs(table) do end", "function name(parameters) end"], items.Select(item => item.InsertText));
+
+		Assert.AreSequenceEqual(
+			["for i = 1, 10 do end", "for key, value in pairs(table) do end", "function name(parameters) end"],
+			items.Select(item => item.InsertText)
+		);
+
 		Assert.IsTrue(items.All(item => item.Range == TextRange.FromBounds(script.Length - 1, script.Length)));
 	}
 
@@ -478,7 +502,10 @@ public sealed class SampleLuaProviderTests
 		Assert.IsEmpty((await provider.GetInlineCompletionsAsync(new InlineCompletionRequest(uri, "x = ", 4), TestContext.CancellationToken))!);
 
 		IReadOnlyList<InlineCompletionItem> all = (
-			await provider.GetInlineCompletionsAsync(new InlineCompletionRequest(documentUri: uri, documentText: "x = ", caretOffset: 4, triggerKind: InlineCompletionTriggerKind.Invoked), TestContext.CancellationToken)
+			await provider.GetInlineCompletionsAsync(
+				new InlineCompletionRequest(documentUri: uri, documentText: "x = ", caretOffset: 4, triggerKind: InlineCompletionTriggerKind.Invoked),
+				TestContext.CancellationToken
+			)
 		)!;
 
 		Assert.IsGreaterThan(5, all.Count);
@@ -487,7 +514,8 @@ public sealed class SampleLuaProviderTests
 	[TestMethod]
 	public async Task HexColors_AreTheQuotedHexadecimalStrings_WithTheirChannels()
 	{
-		const string script = "local a = \"#ff8000\"\nlocal b = '#0f0'\nlocal c = \"#00000080\"\nlocal d = \"#ff800\"\nlocal e = \"#ff8000'\nlocal f = #ff8000";
+		const string script =
+			"local a = \"#ff8000\"\nlocal b = '#0f0'\nlocal c = \"#00000080\"\nlocal d = \"#ff800\"\nlocal e = \"#ff8000'\nlocal f = #ff8000";
 
 		IReadOnlyList<DocumentColor>? colors = await new HexColorProvider().GetDocumentColorsAsync(
 			new DocumentColorRequest(TestDocumentUris.Of("colors.lua"), script),
@@ -524,7 +552,13 @@ public sealed class SampleLuaProviderTests
 		Assert.AreEqual(new TextIncrementalEdit(range, "rgb(255, 128, 0)"), opaque[1].Edit);
 
 		IReadOnlyList<ColorPresentation> translucent = await new HexColorProvider().GetColorPresentationsAsync(
-			new ColorPresentationRequest(documentUri, documentText: script, range, color: RgbaColor.FromBytes(red: 255, green: 128, blue: 0, alpha: 204)),
+			new ColorPresentationRequest(
+				documentUri,
+				documentText: script,
+				range,
+				color: RgbaColor.FromBytes(red: 255, green: 128, blue: 0, alpha: 204)
+			),
+
 			TestContext.CancellationToken
 		);
 
@@ -603,7 +637,12 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.IsTrue(values.Where(value => value.Kind == InlineValueKind.VariableLookup).All(value => value.IsCaseSensitive));
-		Assert.AreEqual(ValueScript.IndexOf("a, a", StringComparison.Ordinal), values[3].Range.Offset, "The first use on the line stands for the line.");
+
+		Assert.AreEqual(
+			ValueScript.IndexOf("a, a", StringComparison.Ordinal),
+			values[3].Range.Offset,
+			"The first use on the line stands for the line."
+		);
 	}
 
 	[TestMethod]

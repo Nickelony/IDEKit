@@ -19,9 +19,12 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Commits the function snippet of a real Lua language server into an indented line and steps through its tabstops.</summary>
+/// <summary>
+/// Commits the function snippet of a real Lua language server into an indented line and steps through its tabstops.
+/// </summary>
 /// <remarks>
-/// The archive is supplied by the developer, so the test is inconclusive when <c>NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE</c> is unset or names no file.
+/// The archive is supplied by the developer, so the test is inconclusive
+/// when <c>NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE</c> is unset or names no file.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.Integration)]
@@ -61,7 +64,9 @@ public sealed class SampleLuaSnippetIntegrationTests
 
 			while (snippet is null)
 			{
-				IReadOnlyList<CompletionItem> items = await server.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), Script, Script.Length));
+				IReadOnlyList<CompletionItem> items = await server.GetCompletionItemsAsync(
+					new CompletionRequest(TestDocumentUris.Of(filePath), Script, Script.Length)
+				);
 
 				snippet = items.FirstOrDefault(static item =>
 					item.InsertTextFormat == CompletionInsertTextFormat.Snippet

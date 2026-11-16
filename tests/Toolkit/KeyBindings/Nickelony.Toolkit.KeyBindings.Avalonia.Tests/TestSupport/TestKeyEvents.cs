@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia.Tests;
 internal static class TestKeyEvents
 {
 	/// <summary>
-	/// Creates a key-down event for the given key with the given modifiers reported as pressed, the place of the key, and the character that
-	/// the layout types for the key under them as its symbol.
+	/// Creates a key-down event for the given key with the given modifiers reported as pressed, the place of the key,
+	/// and the character that the layout types for the key under them as its symbol.
 	/// </summary>
 	internal static KeyEventArgs CreateKeyDown(
 		Key key,

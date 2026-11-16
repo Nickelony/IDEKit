@@ -6,7 +6,8 @@ using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Covers the mover directly: the stamp it reports, the intermediate path of a case-only move, and what a failed move leaves behind.
+/// Covers the mover directly: the stamp it reports, the intermediate path of a case-only move, and what a failed move
+/// leaves behind.
 /// </summary>
 [TestClass]
 public sealed class FileMoverTests
@@ -16,8 +17,13 @@ public sealed class FileMoverTests
 	private static PolicyMover CaseSensitiveMover(FileSystemPrimitives? primitives = null) =>
 		new(new FileMover(primitives ?? Primitives()), new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer);
 
-	private static PolicyMover CaseInsensitiveMover(FileSystemPrimitives? primitives = null) =>
-		new(new FileMover(primitives ?? Primitives()), new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer);
+	private static PolicyMover CaseInsensitiveMover(FileSystemPrimitives? primitives = null)
+	{
+		return new(
+			new FileMover(primitives ?? Primitives()),
+			new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer
+		);
+	}
 
 	private async Task<(string Path, FileStamp Stamp)> FileAsync(TemporaryDirectory temp, string name, string text)
 	{
@@ -352,8 +358,15 @@ public sealed class FileMoverTests
 	// A mover with the comparer of one policy, so a test names the case rule once and moves as it did when the mover held it.
 	private sealed class PolicyMover(FileMover mover, DocumentUriComparer comparer)
 	{
-		internal Task<FileMoveResult> MoveAsync(string sourcePath, string destinationPath, FileStamp expectedSourceStamp, CancellationToken cancellationToken) =>
-			mover.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, comparer, cancellationToken);
+		internal Task<FileMoveResult> MoveAsync(
+			string sourcePath,
+			string destinationPath,
+			FileStamp expectedSourceStamp,
+			CancellationToken cancellationToken
+		)
+		{
+			return mover.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, comparer, cancellationToken);
+		}
 
 		internal Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken) =>
 			mover.MoveDirectoryAsync(sourcePath, destinationPath, comparer, cancellationToken);

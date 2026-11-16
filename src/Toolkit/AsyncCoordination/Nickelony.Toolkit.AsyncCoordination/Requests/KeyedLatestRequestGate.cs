@@ -2,16 +2,23 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
-/// <summary>Keeps the newest request per key: a new request for a key cancels the previous one, and a close rejects every later request.</summary>
-/// <typeparam name="TKey">The key that identifies a request slot. The comparer given to the gate decides which keys share a slot.</typeparam>
+/// <summary>
+/// Keeps the newest request per key: a new request for a key cancels the previous one, and a close rejects
+/// every later request.
+/// </summary>
+/// <typeparam name="TKey">
+/// The key that identifies a request slot. The comparer given to the gate decides which keys share a slot.
+/// </typeparam>
 /// <remarks>
 /// <para>
-/// <see cref="Begin"/> admits a request and returns the lease that holds its slot until the request settles. A superseded request is canceled
-/// outside the gate's lock, after the newer request is published, so a cancellation callback never runs under the lock.
+/// <see cref="Begin"/> admits a request and returns the lease that holds its slot until the request settles.
+/// A superseded request is canceled outside the gate's lock, after the newer request is published, so a cancellation
+/// callback never runs under the lock.
 /// </para>
 /// <para>
-/// <see cref="Close"/> closes the gate and cancels every request. Closing never waits for a request in flight, so it can be requested
-/// from inside one. A request that begins after the close receives a lease whose token is already canceled and holds no slot.
+/// <see cref="Close"/> closes the gate and cancels every request. Closing never waits for a request in flight,
+/// so it can be requested from inside one. A request that begins after the close receives a lease whose token
+/// is already canceled and holds no slot.
 /// </para>
 /// </remarks>
 public sealed class KeyedLatestRequestGate<TKey>
@@ -36,8 +43,9 @@ public sealed class KeyedLatestRequestGate<TKey>
 	/// <param name="key">The key whose slot the request takes.</param>
 	/// <param name="cancellationToken">The caller token that the request's token links against.</param>
 	/// <returns>
-	/// The lease that holds the slot until it is disposed. Its token is canceled by a newer request for the key, by <see cref="Cancel"/>,
-	/// by <see cref="Close"/> and by <paramref name="cancellationToken"/>, and it is already canceled when the gate closed.
+	/// The lease that holds the slot until it is disposed. Its token is canceled by a newer request
+	/// for the key, by <see cref="Cancel"/>, by <see cref="Close"/> and by <paramref name="cancellationToken"/>,
+	/// and it is already canceled when the gate closed.
 	/// </returns>
 	public KeyedRequestLease<TKey> Begin(TKey key, CancellationToken cancellationToken)
 	{
@@ -85,8 +93,8 @@ public sealed class KeyedLatestRequestGate<TKey>
 
 	/// <summary>Closes the gate and cancels every request.</summary>
 	/// <remarks>
-	/// The gate closes before the cancellation, so a request that begins after the lock is released is rejected instead of publishing a source
-	/// that this call already passed. The method is idempotent.
+	/// The gate closes before the cancellation, so a request that begins after the lock is released is rejected
+	/// instead of publishing a source that this call already passed. The method is idempotent.
 	/// </remarks>
 	public void Close()
 	{

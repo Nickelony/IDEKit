@@ -1,21 +1,26 @@
 namespace Nickelony.CodeKit.Editor.Indentation;
 
-/// <summary>Decides the indentation of a new line and the text that follows it for the consumer's indentation strategy.</summary>
+/// <summary>
+/// Decides the indentation of a new line and the text that follows it for the consumer's indentation strategy.
+/// </summary>
 /// <remarks>
-/// Implementations are supplied by the host
-/// or language layer. The strategy places the line at the indentation of the line above, adjusted by the returned <see cref="EnterAction"/>,
-/// and replaces the leading whitespace of the line with it; <see cref="EnterActionKind.Keep"/> leaves the line untouched.
+/// Implementations are supplied by the host or language layer. The strategy places the line
+/// at the indentation of the line above, adjusted by the returned <see cref="EnterAction"/>, and replaces the leading
+/// whitespace of the line with it; <see cref="EnterActionKind.Keep"/> leaves the line untouched.
 /// With <see cref="IndentationRequest.UseSmartIndent"/> <see langword="false"/>,
-/// return <see cref="EnterAction.None"/> instead of applying language-aware rules; a document's first line is never presented to a policy.
+/// return <see cref="EnterAction.None"/> instead of applying language-aware rules; a document's first line
+/// is never presented to a policy.
 /// </remarks>
 public interface IIndentationPolicy
 {
 	/// <summary>Decides how the line described by <paramref name="request"/> is indented.</summary>
 	/// <remarks>
-	/// <see cref="IndentationRequest.CurrentLineText"/> holds the text after the caret when a line break created the line. Only that case
-	/// honors <see cref="EnterAction.AppendText"/> and <see cref="EnterActionKind.IndentOutdent"/>. A range that is re-indented applies
-	/// the indentation alone, and <see cref="EnterActionKind.IndentOutdent"/> counts as <see cref="EnterActionKind.None"/> there, because the text
-	/// of the line ends up on the outdented line.
+	/// <see cref="IndentationRequest.CurrentLineText"/> holds
+	/// the text after the caret when a line break created the line.
+	/// Only that case honors <see cref="EnterAction.AppendText"/> and <see cref="EnterActionKind.IndentOutdent"/>.
+	/// A range
+	/// that is re-indented applies the indentation alone, and <see cref="EnterActionKind.IndentOutdent"/> counts
+	/// as <see cref="EnterActionKind.None"/> there, because the text of the line ends up on the outdented line.
 	/// </remarks>
 	EnterAction GetEnterAction(in IndentationRequest request);
 }

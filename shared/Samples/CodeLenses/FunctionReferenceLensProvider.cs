@@ -5,15 +5,20 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Shows the number of uses of each function that the document declares above its declaration, and finds them on a click.</summary>
+/// <summary>
+/// Shows the number of uses of each function that the document declares above its declaration,
+/// and finds them on a click.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The provider reads the declarations of the document with <see cref="DeclarationScanner"/> and counts the other occurrences of the name outside
-/// comments and strings, so it knows no library function and no method. The command of a lens is <see cref="FindReferencesCommand"/>, which the
-/// window runs as <c>Navigate > Find all references</c> at the declaration.
+/// The provider reads the declarations of the document with <see cref="DeclarationScanner"/>
+/// and counts the other occurrences of the name outside comments and strings, so it knows no library
+/// function and no method. The command of a lens is <see cref="FindReferencesCommand"/>, which the window runs
+/// as <c>Navigate > Find all references</c> at the declaration.
 /// </para>
 /// <para>
-/// The language-server provider of the sample answers the same request from the Lua server, which counts the references of every declaration.
+/// The language-server provider of the sample answers the same request from the Lua server, which counts the references
+/// of every declaration.
 /// </para>
 /// </remarks>
 internal sealed class FunctionReferenceLensProvider : ICodeLensProvider

@@ -4,9 +4,13 @@ using AvaloniaEdit.Document;
 
 namespace Nickelony.CodeKit.Testing;
 
-/// <summary>Adds the AvaloniaEdit editor helpers to the Avalonia headless hosting helpers of <see cref="AvaloniaToolkitTestHost"/>.</summary>
+/// <summary>
+/// Adds the AvaloniaEdit editor helpers to the Avalonia headless hosting helpers
+/// of <see cref="AvaloniaToolkitTestHost"/>.
+/// </summary>
 /// <remarks>
-/// The session runs the Skia renderer, so rendered bitmaps carry real pixels; <c>AvaloniaTestApp</c> of this folder configures it.
+/// The session runs the Skia renderer, so rendered bitmaps carry real pixels; <c>AvaloniaTestApp</c> of this folder
+/// configures it.
 /// </remarks>
 internal sealed class AvaloniaTestHost : AvaloniaToolkitTestHost
 {
@@ -22,7 +26,8 @@ internal sealed class AvaloniaTestHost : AvaloniaToolkitTestHost
 
 	/// <summary>Creates a text editor with the given text and shows it in a host window.</summary>
 	/// <param name="configureEditor">
-	/// An optional callback that configures the editor before it is shown, for example to pin the design font size before layout runs.
+	/// An optional callback that configures the editor before it is shown, for example to pin the design font size
+	/// before layout runs.
 	/// </param>
 	/// <returns>The editor and its host window; dispose the host window to close it.</returns>
 	public static (TextEditor Editor, HostWindow HostWindow) ShowHostedEditor(string text = "", Action<TextEditor>? configureEditor = null)

@@ -3,10 +3,13 @@ using Nickelony.Toolkit.Localization;
 
 namespace Nickelony.Toolkit.Localization.Testing;
 
-/// <summary>Holds localization files in memory, so a test controls which languages and files exist and which file cannot be read.</summary>
+/// <summary>
+/// Holds localization files in memory, so a test controls which languages and files exist and which file
+/// cannot be read.
+/// </summary>
 internal sealed class FakeLocalizationFileSource : ILocalizationFileSource
 {
-	private readonly Dictionary<(string Language, string File), string> _files = new();
+	private readonly Dictionary<(string Language, string File), string> _files = [];
 	private readonly HashSet<string> _languages = new(StringComparer.OrdinalIgnoreCase);
 	private readonly HashSet<(string Language, string File)> _unreadable = [];
 

@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>Says which menu or toolbar lists a command and whether a separator comes before it.</summary>
 /// <remarks>
-/// <see cref="CommandDescriptor.WithMenuPlacement"/> and <see cref="CommandDescriptor.WithToolbarPlacement"/> create it.
+/// <see cref="CommandDescriptor.WithMenuPlacement"/> and <see cref="CommandDescriptor.WithToolbarPlacement"/>
+/// create it.
 /// </remarks>
 public sealed class CommandPlacement
 {

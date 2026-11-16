@@ -4,7 +4,10 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Verifies how the kernel retargets a decision onto a word span that the host names, in place of the configured locator.</summary>
+/// <summary>
+/// Verifies how the kernel retargets a decision onto a word span that the host names,
+/// in place of the configured locator.
+/// </summary>
 public sealed partial class CompletionSessionKernelTests
 {
 	[TestMethod]

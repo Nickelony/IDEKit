@@ -41,7 +41,12 @@ public sealed partial class QuickPickControllerTests
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("");
 
-		provider.Items.AddRange([ScriptedQuickPickProvider.Item("off", isEnabled: false), ScriptedQuickPickProvider.Item("a"), ScriptedQuickPickProvider.Item("b")]);
+		provider.Items.AddRange([
+			ScriptedQuickPickProvider.Item("off", isEnabled: false),
+			ScriptedQuickPickProvider.Item("a"),
+			ScriptedQuickPickProvider.Item("b"),
+		]);
+
 		provider.InitialActiveKey = "off";
 
 		using var host = new QuickPickTestHost(provider);
@@ -69,7 +74,11 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.SetText("x");
 		host.PassDebounce();
 
-		Assert.AreEqual("ax", host.Controller.State.ActiveItem!.Key, "A later answer starts on the first item again, as it does without a named key.");
+		Assert.AreEqual(
+			"ax",
+			host.Controller.State.ActiveItem!.Key,
+			"A later answer starts on the first item again, as it does without a named key."
+		);
 	}
 
 	[TestMethod]

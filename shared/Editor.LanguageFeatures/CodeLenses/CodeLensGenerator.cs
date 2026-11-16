@@ -33,25 +33,32 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 
 #endif // AVALONIA
 
-/// <summary>Draws the code lenses of a document as a line of text above the line of their declaration, without changing the text.</summary>
+/// <summary>
+/// Draws the code lenses of a document as a line of text above the line of their declaration,
+/// without changing the text.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A line that holds lenses grows by a row, and the row above the text shows the lenses of the line side by side, starting above the first character
-/// that is not whitespace. The lens text is smaller than the editor's, by <see cref="CodeLensDisplayOptions.FontScale"/>, and centered in a row
-/// that is as tall as that text needs. The row belongs to the visual line, so a line number keeps standing next to the text of its line and no line
-/// is added to the document. The row paints the background of the editor behind its lenses, so a highlight of the line, such as its selection,
-/// stops at the text. The row hides what the layers behind it draw in that band too, such as an indent guide. A click on a lens that carries
-/// a command raises <see cref="LensActivated"/>.
+/// A line that holds lenses grows by a row, and the row
+/// above the text shows the lenses of the line side by side, starting above the first character that is not whitespace.
+/// The lens text is smaller than the editor's, by <see cref="CodeLensDisplayOptions.FontScale"/>,
+/// and centered in a row that is as tall as that text needs. The row belongs to the visual line, so a line number
+/// keeps standing next to the text of its line and no line is added to the document. The row paints the background
+/// of the editor behind its lenses, so a highlight of the line, such as its selection, stops at the text. The row hides
+/// what the layers behind it draw in that band too, such as an indent guide. A click on a lens that carries a command
+/// raises <see cref="LensActivated"/>.
 /// </para>
 /// <para>
-/// The generator anchors each lens to the document it was set for, so an edit moves the lens with the text until the next answer replaces the lenses.
-/// The factory removes the generator from the text view when its controller is disposed, and the generator is single-threaded: call its members
-/// from the thread that owns the view. The controller of <see cref="CodeLensControllerFactory"/> sets the lenses.
+/// The generator anchors each lens to the document it was set for, so an edit moves
+/// the lens with the text until the next answer replaces the lenses. The factory removes the generator from the text
+/// view when its controller is disposed, and the generator is single-threaded: call its members from the thread
+/// that owns the view. The controller of <see cref="CodeLensControllerFactory"/> sets the lenses.
 /// </para>
 /// <para>
-/// The text of a lens takes the color of the key <see cref="LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground"/>, which the text
-/// view resolves and the row reads when it is built, so a switch of the theme variant redraws the rows. A <see cref="Style"/> that the host assigns
-/// outranks the key.
+/// The text of a lens
+/// takes the color of the key <see cref="LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground"/>,
+/// which the text view resolves and the row reads when it is built, so a switch of the theme variant redraws the rows.
+/// A <see cref="Style"/> that the host assigns outranks the key.
 /// </para>
 /// </remarks>
 internal sealed class CodeLensGenerator : VisualLineElementGenerator
@@ -84,7 +91,13 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 	{
 		_textView = textView;
 
-		_themedStyle = new ThemedTextRunStyle(owner: textView, foregroundKey: LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground, fallbackForeground: s_fallbackForeground, isItalic: false);
+		_themedStyle = new ThemedTextRunStyle(
+			owner: textView,
+			foregroundKey: LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground,
+			fallbackForeground: s_fallbackForeground,
+			isItalic: false
+		);
+
 		_themedStyle.Changed += (_, _) => _textView.Redraw();
 	}
 
@@ -116,7 +129,9 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		}
 	}
 
-	/// <summary>The source of the lens font family, or <see langword="null"/> or blank for the family of the editor.</summary>
+	/// <summary>
+	/// The source of the lens font family, or <see langword="null"/> or blank for the family of the editor.
+	/// </summary>
 	internal string? FontFamilySource
 	{
 		get => _fontFamilySource;
@@ -134,10 +149,13 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 	internal IReadOnlyList<CodeLens> Lenses { get; private set; } = [];
 
 	/// <summary>Replaces the lenses the generator draws and redraws the view.</summary>
-	/// <param name="lenses">The lenses, whose ranges address the text the view shows; an empty list draws nothing.</param>
+	/// <param name="lenses">
+	/// The lenses, whose ranges address the text the view shows; an empty list draws nothing.
+	/// </param>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// A lens without text, and a lens that does not fit the text of the view, are left out of the anchored ones but stay in <see cref="Lenses"/>.
+	/// A lens without text, and a lens that does not fit the text of the view, are left out of the anchored ones
+	/// but stay in <see cref="Lenses"/>.
 	/// </remarks>
 	internal void SetLenses(IReadOnlyList<CodeLens> lenses)
 	{
@@ -194,8 +212,14 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 			yield break;
 
 		// Lenses of one line read in the order of their offsets, which is the order of the declarations they belong to.
-		for (LensSegment? segment = _segments.FindFirstSegmentWithStartAfter(line.Offset); segment is not null && segment.StartOffset <= line.EndOffset; segment = _segments.GetNextSegment(segment))
+		for (
+			LensSegment? segment = _segments.FindFirstSegmentWithStartAfter(line.Offset);
+			segment is not null && segment.StartOffset <= line.EndOffset;
+			segment = _segments.GetNextSegment(segment)
+		)
+		{
 			yield return segment.Lens;
+		}
 	}
 
 	// The row is as tall as the scaled title needs, with the floor of MinimumRowToFontSizeRatio, and sits on the baseline of the text below it, so
@@ -223,7 +247,9 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 				Margin = new Thickness(left: 0.0, top: 0.0, right: 16.0, bottom: 0.0),
 			};
 
-			block.FontFamily = string.IsNullOrWhiteSpace(_fontFamilySource) ? TextElement.GetFontFamily(_textView) : new FontFamily(_fontFamilySource);
+			block.FontFamily = string.IsNullOrWhiteSpace(_fontFamilySource)
+				? TextElement.GetFontFamily(_textView)
+				: new FontFamily(_fontFamilySource);
 
 			if (style.IsItalic)
 #if AVALONIA
@@ -255,13 +281,23 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		// The gap that the engine adds to a line that holds an inline object is taken out, half of it above the row.
 		double halfGap = LineGapOf(_textView) / 2.0;
 
-		var row = new Canvas { Width = 0.0, Height = rowHeight + lineHeight - (halfGap * 2.0), UseLayoutRounding = false };
+		var row = new Canvas
+		{
+			Width = 0.0,
+			Height = rowHeight + lineHeight - (halfGap * 2.0),
+			UseLayoutRounding = false,
+		};
 
 		// The highlights of the line, such as its selection, are as tall as the whole visual line, so the lens row hides the part of them that
 		// lies behind it under the background of the editor.
 		if (_textView.GetService(typeof(TextEditor)) is TextEditor { Background: { } background })
 		{
-			var backdrop = new Border { Background = background, Width = RowBackgroundReach * 2.0, Height = rowHeight };
+			var backdrop = new Border
+			{
+				Background = background,
+				Width = RowBackgroundReach * 2.0,
+				Height = rowHeight,
+			};
 
 			Canvas.SetLeft(backdrop, -RowBackgroundReach);
 			Canvas.SetTop(backdrop, -halfGap);

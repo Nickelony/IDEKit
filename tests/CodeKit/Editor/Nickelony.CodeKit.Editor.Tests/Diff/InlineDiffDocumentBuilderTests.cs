@@ -14,7 +14,7 @@ public sealed class InlineDiffDocumentBuilderTests
 	{
 		InlineDiffDocument document = Build("one\ntwo\nthree\n", "one\nTWO\nthree\n");
 
-		Assert.AreEqual("one\ntwo\nTWO\nthree\n", document.Text.Substring(0, "one\ntwo\nTWO\nthree\n".Length));
+		Assert.AreEqual("one\ntwo\nTWO\nthree\n", document.Text[.."one\ntwo\nTWO\nthree\n".Length]);
 
 		Assert.AreSequenceEqual(
 			[

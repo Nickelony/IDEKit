@@ -218,7 +218,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		Assert.HasCount(2, workspaceEdit.Changes);
 		Assert.AreEqual("renamed", Assert.IsInstanceOfType<TextDocumentEdit>(workspaceEdit.Changes[0]).TextEdits[0].NewText);
 
-		var rename = Assert.IsInstanceOfType<RenameFile>(workspaceEdit.Changes[1]);
+		RenameFile rename = Assert.IsInstanceOfType<RenameFile>(workspaceEdit.Changes[1]);
 
 		Assert.AreEqual(TestDocumentUris.Of(renamedPath).ToString(), rename.NewUri.ToString());
 		Assert.IsTrue(rename.Overwrite);
@@ -317,7 +317,13 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_versionedWorkspaceRoot], client);
 
 		await OpenAsync(provider, client, documentVersion: 7);
-		provider.RenameDocument(oldDocumentUri: TestDocumentUris.Of(s_versionedFilePath), newDocumentUri: TestDocumentUris.Of(newPath), documentText: VersionedContent, documentVersion: 9);
+
+		provider.RenameDocument(
+			oldDocumentUri: TestDocumentUris.Of(s_versionedFilePath),
+			newDocumentUri: TestDocumentUris.Of(newPath),
+			documentText: VersionedContent,
+			documentVersion: 9
+		);
 
 		await TestPolling.UntilAsync(() => provider.Composition.Context.Documents.GetHostVersion(newPath, version: 1) == 9L, s_waitTimeout);
 	}

@@ -4,12 +4,16 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Moves a local file or directory, and routes a case-only move on a case-insensitive volume through an intermediate path.</summary>
+/// <summary>
+/// Moves a local file or directory, and routes a case-only move on a case-insensitive volume
+/// through an intermediate path.
+/// </summary>
 /// <remarks>
-/// A file move checks its expected stamp and a free destination before it runs, and again before each retry. A case-only move on a case-insensitive
-/// volume cannot be rejected as an existing destination, because the destination resolves to the source file, so the item is moved to a temporary
-/// intermediate path first. When the rollback of that move also fails, the item can stay at the intermediate path and the failure is reported
-/// as an unknown move state.
+/// A file move checks its expected stamp and a free destination before it runs, and again before each retry.
+/// A case-only move on a case-insensitive volume cannot be rejected as an existing destination, because the destination
+/// resolves to the source file, so the item is moved to a temporary intermediate path first. When the rollback
+/// of that move also fails, the item can stay at the intermediate path and the failure is reported as an unknown
+/// move state.
 /// </remarks>
 internal sealed class FileMover
 {
@@ -221,8 +225,13 @@ internal sealed class FileMover
 	// move is detected even when the caller spelled the two paths differently.
 	private static bool IsCaseOnlyMove(string sourcePath, string destinationPath, DocumentUriComparer comparer)
 	{
-		if (!LocalPath.TryNormalize(sourcePath, out string normalizedSource) || !LocalPath.TryNormalize(destinationPath, out string normalizedDestination))
+		if (
+			!LocalPath.TryNormalize(sourcePath, out string normalizedSource)
+			|| !LocalPath.TryNormalize(destinationPath, out string normalizedDestination)
+		)
+		{
 			return false;
+		}
 
 		return !string.Equals(normalizedSource, normalizedDestination, StringComparison.Ordinal)
 			&& comparer.Equals(DocumentUri.FromLocalPath(normalizedSource), DocumentUri.FromLocalPath(normalizedDestination));

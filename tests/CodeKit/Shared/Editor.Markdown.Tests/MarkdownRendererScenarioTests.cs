@@ -14,8 +14,8 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins the engine-neutral, viewer-level theme propagation shared by both editor bindings: the theme's flow direction and size limits reach the outer
-/// viewer of rendered content and of the plain-text fallback.
+/// Pins the engine-neutral, viewer-level theme propagation shared by both editor bindings: the theme's flow direction
+/// and size limits reach the outer viewer of rendered content and of the plain-text fallback.
 /// </summary>
 /// <remarks>
 /// The content tree itself differs per engine and is asserted by the binding-specific suites.

@@ -4,23 +4,30 @@ using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Starts a language-server process from <see cref="LanguageServerLaunchOptions"/> and binds it to the lifetime guard.</summary>
+/// <summary>
+/// Starts a language-server process from <see cref="LanguageServerLaunchOptions"/> and binds it to the lifetime guard.
+/// </summary>
 /// <remarks>
-/// The stdio transport and the TCP transport that starts its server launch the same way, so a setting of the launch options means the same for both.
+/// The stdio transport and the TCP transport that starts its server launch the same way, so a setting of the launch
+/// options means the same for both.
 /// </remarks>
 internal static class ServerProcessLauncher
 {
-	/// <summary>Starts the server with its standard input, output and error redirected, and binds it to the lifetime guard.</summary>
+	/// <summary>
+	/// Starts the server with its standard input, output and error redirected, and binds it to the lifetime guard.
+	/// </summary>
 	/// <param name="serverExecutablePath">The language-server executable path.</param>
 	/// <param name="options">The launch settings.</param>
 	/// <param name="logger">The logger that records a binding the guard could not make.</param>
 	/// <returns>The running process, which the caller owns.</returns>
 	/// <exception cref="InvalidOperationException">The process could not be started.</exception>
 	/// <exception cref="System.ComponentModel.Win32Exception">
-	/// The operating system could not launch the executable, for example because it does not exist or the working directory does not exist.
+	/// The operating system could not launch the executable, for example because it does not exist or the working
+	/// directory does not exist.
 	/// </exception>
 	/// <remarks>
-	/// A failure while launching, or a guard that throws, ends the process and releases it before the exception propagates.
+	/// A failure while launching, or a guard that throws, ends the process and releases
+	/// it before the exception propagates.
 	/// </remarks>
 	internal static Process Start(string serverExecutablePath, LanguageServerLaunchOptions options, ILogger logger)
 	{
@@ -101,7 +108,8 @@ internal static class ServerProcessLauncher
 	}
 
 	/// <summary>
-	/// Logs a failed binding at the debug level, because a process without a guard still runs and is torn down by the shutdown handshake.
+	/// Logs a failed binding at the debug level, because a process without a guard still runs and is torn
+	/// down by the shutdown handshake.
 	/// </summary>
 	private static void LogBinding(ILogger logger, ChildProcessBindResult binding)
 	{
@@ -115,8 +123,12 @@ internal static class ServerProcessLauncher
 		);
 	}
 
-	/// <summary>Resolves the working directory of one launch: the configured directory, or the directory of the executable.</summary>
-	/// <returns>The working directory; the process current directory when the executable path has no directory part.</returns>
+	/// <summary>
+	/// Resolves the working directory of one launch: the configured directory, or the directory of the executable.
+	/// </summary>
+	/// <returns>
+	/// The working directory; the process current directory when the executable path has no directory part.
+	/// </returns>
 	private static string ResolveWorkingDirectory(string serverExecutablePath, LanguageServerLaunchOptions options)
 	{
 		if (options.ServerWorkingDirectory is { } configured)

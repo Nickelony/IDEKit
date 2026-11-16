@@ -21,8 +21,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 {
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The items of the members in member order. A request that a typed character caused goes only to the members that list the character.
-	/// An item resolves through its own server, and its command runs through it too.
+	/// The items of the members in member order. A request that a typed character caused goes only to the members
+	/// that list the character. An item resolves through its own server, and its command runs through it too.
 	/// </remarks>
 	public async Task<IReadOnlyList<CompletionItem>> GetCompletionItemsAsync(CompletionRequest request, CancellationToken cancellationToken = default)
 	{
@@ -30,10 +30,16 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		string? typed = request.Context.TriggerCharacter?.ToString();
 
-		IReadOnlyList<(ILanguageServerFeatureProvider Member, CompletionItem Item)> offered = await _set.CollectListAsync<(ILanguageServerFeatureProvider, CompletionItem)>(
+		IReadOnlyList<(ILanguageServerFeatureProvider Member, CompletionItem Item)> offered = await _set.CollectListAsync<(
+			ILanguageServerFeatureProvider,
+			CompletionItem
+		)>(
 				documentUri: request.DocumentUri,
 				offers: capabilities => capabilities.SupportsCompletion && (typed is null || Lists(capabilities.CompletionTriggerCharacters, typed)),
-				ask: async member => [.. (await member.GetCompletionItemsAsync(request, cancellationToken).ConfigureAwait(false)).Select(item => (member, item))],
+
+				ask: async member =>
+					[.. (await member.GetCompletionItemsAsync(request, cancellationToken).ConfigureAwait(false)).Select(item => (member, item))],
+
 				distinct: false,
 				cancellationToken
 			)
@@ -135,8 +141,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The help of the first member that has some. A request that a typed character caused goes only to the members that list the character
-	/// as a trigger or a retrigger.
+	/// The help of the first member that has some. A request that a typed character caused goes only to the members
+	/// that list the character as a trigger or a retrigger.
 	/// </remarks>
 	public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default)
 	{
@@ -149,7 +155,11 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 			offers: capabilities =>
 				capabilities.SupportsSignatureHelp
-				&& (typed is null || Lists(capabilities.SignatureHelpTriggerCharacters, typed) || Lists(capabilities.SignatureHelpRetriggerCharacters, typed)),
+				&& (
+					typed is null
+					|| Lists(capabilities.SignatureHelpTriggerCharacters, typed)
+					|| Lists(capabilities.SignatureHelpRetriggerCharacters, typed)
+				),
 
 			ask: member => member.GetSignatureHelpAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
@@ -160,16 +170,23 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The actions of the members, in member order. An action resolves and runs its command through the member that offered it.
+	/// The actions of the members, in member order. An action resolves and runs its command through the member
+	/// that offered it.
 	/// </remarks>
 	public async Task<IReadOnlyList<CodeAction>> GetCodeActionsAsync(CodeActionRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		IReadOnlyList<(ILanguageServerFeatureProvider Member, CodeAction Action)> offered = await _set.CollectListAsync<(ILanguageServerFeatureProvider, CodeAction)>(
+		IReadOnlyList<(ILanguageServerFeatureProvider Member, CodeAction Action)> offered = await _set.CollectListAsync<(
+			ILanguageServerFeatureProvider,
+			CodeAction
+		)>(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsCodeActions,
-				ask: async member => [.. (await member.GetCodeActionsAsync(request, cancellationToken).ConfigureAwait(false)).Select(action => (member, action))],
+
+				ask: async member =>
+					[.. (await member.GetCodeActionsAsync(request, cancellationToken).ConfigureAwait(false)).Select(action => (member, action))],
+
 				distinct: false,
 				cancellationToken
 			)
@@ -206,7 +223,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The member that offered the command runs it. A command no member offered goes to the members in order until one runs it.
+	/// The member that offered the command runs it. A command no member offered goes to the members in order
+	/// until one runs it.
 	/// </remarks>
 	async Task<bool> ICodeActionCommandRunner.TryRunAsync(CodeActionCommand command, CancellationToken cancellationToken)
 	{
@@ -243,10 +261,13 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The symbols of every member that lists the feature, in member order. The query names no document, so a member answers whatever documents
-	/// it serves.
+	/// The symbols of every member that lists the feature, in member order. The query names no document, so a member
+	/// answers whatever documents it serves.
 	/// </remarks>
-	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(WorkspaceSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+		WorkspaceSymbolRequest request,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -280,7 +301,10 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <remarks>
 	/// The highlights of the members, in member order, with a highlight that two members answer listed once.
 	/// </remarks>
-	public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(DocumentHighlightRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(
+		DocumentHighlightRequest request,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -378,7 +402,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The edit of the first member that has one, because the edits of two members that rename one name would apply twice.
+	/// The edit of the first member that has one, because the edits of two members that rename one name
+	/// would apply twice.
 	/// </remarks>
 	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
@@ -396,7 +421,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The edit of the first member that has one, because the edits of two formatters of one document would apply twice.
+	/// The edit of the first member that has one, because the edits of two formatters of one document
+	/// would apply twice.
 	/// </remarks>
 	public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default)
 	{
@@ -437,7 +463,10 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
-			offers: capabilities => capabilities.SupportsOnTypeFormatting && Lists(capabilities.OnTypeFormattingTriggerCharacters, request.TriggerCharacter),
+
+			offers: capabilities =>
+				capabilities.SupportsOnTypeFormatting && Lists(capabilities.OnTypeFormattingTriggerCharacters, request.TriggerCharacter),
+
 			ask: member => member.GetOnTypeFormattingEditsAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
@@ -486,8 +515,9 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A member that serves both names takes the rename. A member that served the old name only closes the document, and one that serves the new name
-	/// only opens it, so a rename that moves a document from one server to another follows it.
+	/// A member that serves both names takes the rename. A member that served the old name only closes the document,
+	/// and one that serves the new name only opens it, so a rename that moves a document from one server
+	/// to another follows it.
 	/// </remarks>
 	public void RenameDocument(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, string documentText, long? documentVersion = null)
 	{
@@ -618,7 +648,11 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public async Task DidRunFileOperationAsync(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files, CancellationToken cancellationToken = default)
+	public async Task DidRunFileOperationAsync(
+		FileOperationKind kind,
+		IReadOnlyList<FileOperationDescriptor> files,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(files);
 
@@ -649,7 +683,13 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		if (member is not ICodeActionResolver resolver)
 			return action;
 
-		CodeAction resolved = await _set.AskAsync(member, ask: _ => resolver.ResolveAsync(action, cancellationToken), fallback: action, cancellationToken).ConfigureAwait(false);
+		CodeAction resolved = await _set.AskAsync(
+				member,
+				ask: _ => resolver.ResolveAsync(action, cancellationToken),
+				fallback: action,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
 
 		if (!ReferenceEquals(resolved, action))
 			Own(resolved, member);

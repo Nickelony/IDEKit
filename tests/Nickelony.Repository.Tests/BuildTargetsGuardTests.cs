@@ -7,8 +7,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// <c>Directory.Build.targets</c> fails the build of a package that takes a dependency it must not, pins the version of each project reference,
-/// and tells a library's engine from its name, so the build enforces the rules that the project files cannot show.
+/// <c>Directory.Build.targets</c> fails the build of a package that takes a dependency it must not, pins the version
+/// of each project reference, and tells a library's engine from its name, so the build enforces the rules
+/// that the project files cannot show.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -217,7 +218,10 @@ public sealed class BuildTargetsGuardTests
 		}
 	}
 
-	/// <summary>The engine of a library, which its name states: a name that ends in <c>.Wpf</c> or <c>.Avalonia</c> is typed to that engine.</summary>
+	/// <summary>
+	/// The engine of a library, which its name states: a name that ends in <c>.Wpf</c> or <c>.Avalonia</c> is typed
+	/// to that engine.
+	/// </summary>
 	private static Engine EngineOf(ProjectFile project)
 	{
 		if (project.Name.EndsWith(".Avalonia", StringComparison.Ordinal))

@@ -4,9 +4,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 /// <summary>Describes the editor state a code-action request is built from.</summary>
 /// <remarks>
-/// <see cref="Range"/> is an empty range at <see cref="CaretOffset"/> when nothing is selected; a non-empty selection need not contain the caret,
-/// and a multi-range selection collapses to one range. The document is an <see cref="ITextSnapshot"/>, so building the context copies no text;
-/// a host maps the context to the <c>CodeActionRequest</c> a provider sees.
+/// <see cref="Range"/> is an empty range at <see cref="CaretOffset"/> when nothing is selected;
+/// a non-empty selection need not contain the caret, and a multi-range selection collapses to one range.
+/// The document is an <see cref="ITextSnapshot"/>, so building the context copies no text; a host maps the context
+/// to the <c>CodeActionRequest</c> a provider sees.
 /// </remarks>
 public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
 {
@@ -15,8 +16,8 @@ public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
 	/// <param name="range">The selected range, or an empty range at the caret offset when nothing is selected.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="caretOffset"/> is negative or greater than the snapshot length, or <paramref name="range"/> extends beyond the end
-	/// of the snapshot.
+	/// <paramref name="caretOffset"/> is negative or greater than the snapshot length,
+	/// or <paramref name="range"/> extends beyond the end of the snapshot.
 	/// </exception>
 	public CodeActionSelection(ITextSnapshot snapshot, int caretOffset, TextRange range)
 	{
@@ -38,7 +39,8 @@ public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
 
 	/// <summary>The document snapshot the offsets refer to.</summary>
 	/// <remarks>
-	/// The snapshot is immutable, so it does not observe later document edits. Equality and <see cref="ToString"/> do not read it.
+	/// The snapshot is immutable, so it does not observe later document edits. Equality and <see cref="ToString"/>
+	/// do not read it.
 	/// </remarks>
 	public ITextSnapshot Snapshot { get; }
 
@@ -51,15 +53,21 @@ public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
 	/// <summary>Returns the whole document text of <see cref="Snapshot"/>.</summary>
 	/// <returns>A copy of the document text.</returns>
 	/// <remarks>
-	/// Each call copies the text, so a request builder reads it once per settled request, and only when it builds a request.
+	/// Each call copies the text, so a request builder reads it once per settled request, and only when it builds
+	/// a request.
 	/// </remarks>
 	public string GetText() => Snapshot.GetText(0, Snapshot.TextLength);
 
-	/// <summary>Determines whether this context equals another by value: the caret offset and the selection only.</summary>
+	/// <summary>
+	/// Determines whether this context equals another by value: the caret offset and the selection only.
+	/// </summary>
 	/// <param name="other">The context to compare against.</param>
-	/// <returns><see langword="true"/> when the caret offset and the selection match; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the caret offset and the selection match; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// The snapshot is excluded, so two contexts built from different documents that share the same offsets compare equal.
+	/// The snapshot is excluded, so two contexts built from different documents that share the same offsets
+	/// compare equal.
 	/// </remarks>
 	public bool Equals(CodeActionSelection? other) => other is not null && CaretOffset == other.CaretOffset && Range == other.Range;
 

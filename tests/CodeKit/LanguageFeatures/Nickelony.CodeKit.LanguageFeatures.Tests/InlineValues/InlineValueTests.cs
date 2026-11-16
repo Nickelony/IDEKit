@@ -50,7 +50,10 @@ public sealed class InlineValueTests
 	[TestMethod]
 	public void Request_RejectsAMissingArgument()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new InlineValueRequest(documentUri: null!, documentText: "text", range: new TextRange(0, 4), context: s_context));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new InlineValueRequest(documentUri: null!, documentText: "text", range: new TextRange(0, 4), context: s_context)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = Request(text: null));
 	}
 

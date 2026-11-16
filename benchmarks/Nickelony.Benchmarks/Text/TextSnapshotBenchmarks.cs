@@ -3,7 +3,9 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Benchmarks;
 
-/// <summary>The cost of a snapshot's line table and of the offset and line lookups that every editor feature performs.</summary>
+/// <summary>
+/// The cost of a snapshot's line table and of the offset and line lookups that every editor feature performs.
+/// </summary>
 [MemoryDiagnoser]
 public class TextSnapshotBenchmarks
 {

@@ -36,7 +36,11 @@ public sealed class DocumentDraftRestorerTests
 
 			uri = opened.DocumentUri;
 
-			await crashed.Coordinator.ReplaceAsync(new DocumentReplaceRequest(opened.Identity, "typed before the crash", opened.FileFormat), TestContext.CancellationToken);
+			await crashed.Coordinator.ReplaceAsync(
+				new DocumentReplaceRequest(opened.Identity, "typed before the crash", opened.FileFormat),
+				TestContext.CancellationToken
+			);
+
 			await synchronizer.FlushAsync(TestContext.CancellationToken);
 
 			// Copy the file out, because the host owns its directory and removes it on disposal.
@@ -51,7 +55,11 @@ public sealed class DocumentDraftRestorerTests
 		Assert.AreEqual(uri, draft.DocumentUri);
 
 		// The restarted file lives at another path, so the draft is re-pointed at it, which a host does for a moved workspace.
-		DocumentDraft here = draft with { DocumentUri = DocumentUri.FromLocalPath(restarted.DocumentPath), BaseStamp = await StampOfAsync(restarted.DocumentPath) };
+		DocumentDraft here = draft with
+		{
+			DocumentUri = DocumentUri.FromLocalPath(restarted.DocumentPath),
+			BaseStamp = await StampOfAsync(restarted.DocumentPath),
+		};
 
 		DocumentDraftRestoreResult result = await new DocumentDraftRestorer(restarted.Coordinator).RestoreAsync(here, TestContext.CancellationToken);
 
@@ -86,7 +94,10 @@ public sealed class DocumentDraftRestorerTests
 		DocumentDraft draft = await DraftAsync(host, "draft text");
 		DocumentSnapshot opened = await host.OpenViewAsync();
 
-		await host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(opened.Identity, "typed since", opened.FileFormat), TestContext.CancellationToken);
+		await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(opened.Identity, "typed since", opened.FileFormat),
+			TestContext.CancellationToken
+		);
 
 		DocumentDraftRestoreResult result = await new DocumentDraftRestorer(host.Coordinator).RestoreAsync(draft, TestContext.CancellationToken);
 
@@ -128,9 +139,18 @@ public sealed class DocumentDraftRestorerTests
 	{
 		await using var host = new CoordinatorTestHost();
 
-		var draft = new DocumentDraft(DocumentUri: DocumentUri.Untitled("Untitled-1"), DisplayName: "Untitled-1", Content: "text", FileFormat: TestSnapshots.FileFormat, BaseStamp: FileStamp.Missing, SavedAt: DateTimeOffset.UtcNow);
+		var draft = new DocumentDraft(
+			DocumentUri: DocumentUri.Untitled("Untitled-1"),
+			DisplayName: "Untitled-1",
+			Content: "text",
+			FileFormat: TestSnapshots.FileFormat,
+			BaseStamp: FileStamp.Missing,
+			SavedAt: DateTimeOffset.UtcNow
+		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => new DocumentDraftRestorer(host.Coordinator).RestoreAsync(draft, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			new DocumentDraftRestorer(host.Coordinator).RestoreAsync(draft, TestContext.CancellationToken)
+		);
 	}
 
 	// The draft the synchronizer would have written for the host's document after the text was typed over the file as it is now.

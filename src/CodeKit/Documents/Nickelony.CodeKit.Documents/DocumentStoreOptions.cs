@@ -4,10 +4,10 @@ namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Carries the options that the components comparing document identities share.</summary>
 /// <remarks>
-/// One value is shared by every component that resolves document identities, so the identity
-/// rules cannot drift between them - a case-only rename would otherwise resolve differently on each side. A component handed the store instead reads
-/// the resolved policy through <c>IDocumentReader.Options</c>. The local file system takes the same policy. The per-call options of a single open
-/// are <see cref="DocumentOpenOptions"/>.
+/// One value is shared by every component that resolves document identities, so the identity rules
+/// cannot drift between them - a case-only rename would otherwise resolve differently on each side. A component handed
+/// the store instead reads the resolved policy through <c>IDocumentReader.Options</c>. The local file system takes
+/// the same policy. The per-call options of a single open are <see cref="DocumentOpenOptions"/>.
 /// </remarks>
 public sealed record DocumentStoreOptions
 {
@@ -19,8 +19,9 @@ public sealed record DocumentStoreOptions
 	/// <summary>The open options that an open without options of its own uses.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A host sets its encoding candidates and its new-file format once here instead of on every call. An open that passes
-	/// <see cref="DocumentOpenOptions"/> replaces these defaults as a whole, so the per-call value is the override.
+	/// A host sets its encoding candidates and its new-file format once here instead of on every call.
+	/// An open that passes <see cref="DocumentOpenOptions"/> replaces these defaults as a whole, so the per-call value
+	/// is the override.
 	/// </remarks>
 	public DocumentOpenOptions OpenDefaults
 	{
@@ -31,9 +32,10 @@ public sealed record DocumentStoreOptions
 	/// <summary>The policy that decides which spellings of a document URI name one document.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Defaults to the operating system's case rule; declare the volumes whose semantics differ, for example a case-sensitive volume on macOS.
-	/// The store compares documents with the policy's comparer, and decides which documents lie under a directory with the same comparer,
-	/// so each part of a path is read by the case rule of the volume that holds it.
+	/// Defaults to the operating system's case rule; declare the volumes whose semantics differ,
+	/// for example a case-sensitive volume on macOS. The store compares documents with the policy's comparer,
+	/// and decides which documents lie under a directory with the same comparer, so each part of a path is read
+	/// by the case rule of the volume that holds it.
 	/// </remarks>
 	public DocumentIdentityPolicy DocumentIdentity
 	{

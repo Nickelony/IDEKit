@@ -16,21 +16,25 @@ public sealed partial class ChangeReviewPanel : TemplatedControl
 	);
 
 	/// <summary>Identifies the <see cref="HasSeveralDocuments"/> direct property.</summary>
-	public static readonly DirectProperty<ChangeReviewPanel, bool> HasSeveralDocumentsProperty = AvaloniaProperty.RegisterDirect<ChangeReviewPanel, bool>(
-		nameof(HasSeveralDocuments),
-		panel => panel.HasSeveralDocuments
-	);
+	public static readonly DirectProperty<ChangeReviewPanel, bool> HasSeveralDocumentsProperty = AvaloniaProperty.RegisterDirect<
+		ChangeReviewPanel,
+		bool
+	>(nameof(HasSeveralDocuments), panel => panel.HasSeveralDocuments);
 
 	private string _statusText = string.Empty;
 	private bool _hasSeveralDocuments;
 
 	static ChangeReviewPanel() => FocusableProperty.OverrideDefaultValue<ChangeReviewPanel>(false);
 
-	/// <summary>The line that says how many changes are left to review, and what the last action did; a template shows it by binding it.</summary>
+	/// <summary>
+	/// The line that says how many changes are left to review, and what the last action did; a template shows
+	/// it by binding it.
+	/// </summary>
 	public string StatusText => _statusText;
 
 	/// <summary>
-	/// Whether the review holds more than one document, so the list of the documents shows; a theme selects <c>:has-several-documents</c>.
+	/// Whether the review holds more than one document, so the list of the documents shows;
+	/// a theme selects <c>:has-several-documents</c>.
 	/// </summary>
 	public bool HasSeveralDocuments => _hasSeveralDocuments;
 

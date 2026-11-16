@@ -7,7 +7,10 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples;
 
-/// <summary>The encoding, the line terminators and the indentation of the active document, as the status bar shows and changes them.</summary>
+/// <summary>
+/// The encoding, the line terminators and the indentation of the active document, as the status bar shows
+/// and changes them.
+/// </summary>
 internal sealed class SampleDocumentFormat
 {
 	private readonly SampleTabs _tabs;
@@ -34,17 +37,20 @@ internal sealed class SampleDocumentFormat
 	internal static IReadOnlyList<LineTerminatorStyle> LineTerminatorStyles { get; } = [LineTerminatorStyle.Lf, LineTerminatorStyle.CrLf];
 
 	/// <summary>
-	/// The indentation of the active pane as the status bar shows it, such as "Spaces: 4" or "Tab Size: 4", or an empty text when no tab is open.
+	/// The indentation of the active pane as the status bar shows it, such as "Spaces: 4" or "Tab Size: 4", or an empty
+	/// text when no tab is open.
 	/// </summary>
 	internal string IndentationDescription => _tabs.ActivePane?.Session.Editing.DescribeIndentation() ?? string.Empty;
 
 	/// <summary>
-	/// Says whether the style and the size of the active pane were detected or are the defaults, for the tooltip of the status bar item.
+	/// Says whether the style and the size of the active pane were detected or are the defaults, for the tooltip
+	/// of the status bar item.
 	/// </summary>
 	internal string IndentationToolTip => _tabs.ActivePane?.Session.Editing.DescribeIndentationSource() ?? string.Empty;
 
 	/// <summary>
-	/// The encoding of the active pane's document as the status bar shows it, such as "UTF-8 with BOM", or an empty text when no tab is open.
+	/// The encoding of the active pane's document as the status bar shows it, such as "UTF-8 with BOM", or an empty
+	/// text when no tab is open.
 	/// </summary>
 	internal string EncodingDescription => TryGetActiveFormat(out TextFileFormat format) ? format.EncodingDisplayName : string.Empty;
 
@@ -55,14 +61,15 @@ internal sealed class SampleDocumentFormat
 			: string.Empty;
 
 	/// <summary>
-	/// The line terminators of the active pane's document as the status bar shows them: "LF", "CRLF", "CR" or "Mixed", or an empty text when no tab
-	/// is open.
+	/// The line terminators of the active pane's document as the status bar shows them: "LF", "CRLF", "CR" or "Mixed",
+	/// or an empty text when no tab is open.
 	/// </summary>
 	internal string LineTerminatorDescription =>
 		TryGetActiveFormat(out TextFileFormat format) ? format.LineTerminatorStyle.GetDisplayName() : string.Empty;
 
 	/// <summary>
-	/// Explains the line terminator item of the status bar, and says what a text without a line terminator or with mixed ones gets.
+	/// Explains the line terminator item of the status bar, and says what a text without a line terminator
+	/// or with mixed ones gets.
 	/// </summary>
 	internal string LineTerminatorToolTip =>
 		!TryGetActiveFormat(out TextFileFormat format)
@@ -76,26 +83,35 @@ internal sealed class SampleDocumentFormat
 				_ => $"{format.LineTerminatorStyle.GetDisplayName()}: click to convert the line terminators",
 			};
 
-	/// <summary>Shows a file in a tab read with one encoding, or reads the file again with it when a tab shows the file already.</summary>
+	/// <summary>
+	/// Shows a file in a tab read with one encoding, or reads the file again with it when a tab shows the file already.
+	/// </summary>
 	/// <param name="path">The file to show.</param>
 	/// <param name="encoding">The encoding to read the file with.</param>
 	/// <remarks>
-	/// A file that no candidate encoding decodes opens this way, because the one encoding replaces the candidates for that file.
+	/// A file that no candidate encoding decodes opens this way, because the one encoding replaces the candidates
+	/// for that file.
 	/// </remarks>
 	internal Task OpenWithEncodingAsync(string path, TextEncoding encoding) => RunSafelyAsync(() => OpenWithEncodingCoreAsync(path, encoding));
 
-	/// <summary>Converts the line terminators of the active pane to one style as one undo step, and has the document record the style.</summary>
+	/// <summary>
+	/// Converts the line terminators of the active pane to one style as one undo step, and has the document record
+	/// the style.
+	/// </summary>
 	/// <param name="style">The style every line terminator takes.</param>
 	/// <remarks>
-	/// The view publishes the converted text with the style it shows, so the document needs no call beyond the publication
-	/// that this member asks for. A text without a line terminator has nothing to convert, and the editor inserts its platform's terminator
-	/// for the first new line.
+	/// The view publishes the converted text with the style it shows, so the document needs no call
+	/// beyond the publication that this member asks for. A text without a line terminator has nothing to convert,
+	/// and the editor inserts its platform's terminator for the first new line.
 	/// </remarks>
 	internal Task UseLineTerminatorAsync(LineTerminatorStyle style) => RunSafelyAsync(() => UseLineTerminatorCoreAsync(style));
 
-	/// <summary>Reads the active pane's file again with another encoding, asking what to do with unsaved changes first.</summary>
+	/// <summary>
+	/// Reads the active pane's file again with another encoding, asking what to do with unsaved changes first.
+	/// </summary>
 	/// <param name="format">
-	/// The format that names the encoding; its byte-order mark is ignored, because a mark in the file decides the encoding.
+	/// The format that names the encoding; its byte-order mark is ignored, because a mark in the file decides
+	/// the encoding.
 	/// </param>
 	internal Task ReopenWithEncodingAsync(TextFileFormat format) => RunSafelyAsync(() => ReopenCoreAsync(format.Encoding));
 
@@ -103,15 +119,22 @@ internal sealed class SampleDocumentFormat
 	/// <param name="format">The encoding and the byte-order mark to write with.</param>
 	internal Task SaveWithEncodingAsync(TextFileFormat format) => RunSafelyAsync(async () => await _operations.SaveAsync(_tabs.ActivePane, format));
 
-	/// <summary>Whether the document of the active pane records the line terminator style, which the status bar marks in its list.</summary>
+	/// <summary>
+	/// Whether the document of the active pane records the line terminator style, which the status bar marks
+	/// in its list.
+	/// </summary>
 	internal bool UsesLineTerminator(LineTerminatorStyle style) =>
 		TryGetActiveFormat(out TextFileFormat format) && format.LineTerminatorStyle == style;
 
-	/// <summary>Whether the document of the active pane is read with the encoding, which the status bar marks in its list for a reopen.</summary>
+	/// <summary>
+	/// Whether the document of the active pane is read with the encoding, which the status bar marks in its list
+	/// for a reopen.
+	/// </summary>
 	internal bool UsesEncoding(TextEncoding encoding) => TryGetActiveFormat(out TextFileFormat active) && active.Encoding == encoding;
 
 	/// <summary>
-	/// Whether the document of the active pane is saved with the encoding and the byte-order mark, which the status bar marks in its list for a save.
+	/// Whether the document of the active pane is saved with the encoding and the byte-order mark, which the status bar
+	/// marks in its list for a save.
 	/// </summary>
 	internal bool UsesFormat(TextFileFormat format) =>
 		TryGetActiveFormat(out TextFileFormat active) && active.Encoding == format.Encoding && active.HasBom == format.HasBom;
@@ -119,7 +142,10 @@ internal sealed class SampleDocumentFormat
 	/// <summary>Whether the active pane indents as given, which the status bar marks in its list of sizes.</summary>
 	internal bool UsesIndentation(bool insertSpaces, int size) => _tabs.ActivePane?.Session.Editing.UsesIndentation(insertSpaces, size) == true;
 
-	/// <summary>Makes the active pane indent with spaces or with a tab at the given number of columns per level, and leaves its text alone.</summary>
+	/// <summary>
+	/// Makes the active pane indent with spaces or with a tab at the given number of columns per level,
+	/// and leaves its text alone.
+	/// </summary>
 	internal void UseIndentation(bool insertSpaces, int size)
 	{
 		if (_tabs.ActivePane is not { } pane)

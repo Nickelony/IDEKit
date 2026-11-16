@@ -8,7 +8,7 @@ using Nickelony.Toolkit.Tasks;
 namespace Nickelony.CodeKit.Editor.Tasks.Tests;
 
 [TestClass]
-public sealed class ProblemTrackerTaskExtensionsTests
+public sealed partial class ProblemTrackerTaskExtensionsTests
 {
 	private static readonly string s_first = Path.Combine(Path.GetTempPath(), "tasks", "first.lua");
 	private static readonly string s_second = Path.Combine(Path.GetTempPath(), "tasks", "second.lua");
@@ -68,21 +68,47 @@ public sealed class ProblemTrackerTaskExtensionsTests
 	[TestMethod]
 	public void SetTaskProblems_AProblemWithAStartAndNoEnd_IsAnEmptyRangeAtItsStart()
 	{
-		ProblemEntry entry = Single(new ProblemMatch(ProblemSeverity.Error, "m") { FilePath = s_first, LineNumber = 3, ColumnNumber = 9 });
+		ProblemEntry entry = Single(
+			new ProblemMatch(ProblemSeverity.Error, "m")
+			{
+				FilePath = s_first,
+				LineNumber = 3,
+				ColumnNumber = 9,
+			}
+		);
+
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 8), new TextPosition(2, 8)), entry.Range);
 	}
 
 	[TestMethod]
 	public void SetTaskProblems_AnEndColumnWithNoEndLine_EndsOnTheLineOfTheStart()
 	{
-		ProblemEntry entry = Single(new ProblemMatch(ProblemSeverity.Error, "m") { FilePath = s_first, LineNumber = 3, ColumnNumber = 2, EndColumnNumber = 6 });
+		ProblemEntry entry = Single(
+			new ProblemMatch(ProblemSeverity.Error, "m")
+			{
+				FilePath = s_first,
+				LineNumber = 3,
+				ColumnNumber = 2,
+				EndColumnNumber = 6,
+			}
+		);
+
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 1), new TextPosition(2, 5)), entry.Range);
 	}
 
 	[TestMethod]
 	public void SetTaskProblems_AnEndLineWithNoEndColumn_EndsAtTheStartOfThatLine()
 	{
-		ProblemEntry entry = Single(new ProblemMatch(ProblemSeverity.Error, "m") { FilePath = s_first, LineNumber = 3, ColumnNumber = 2, EndLineNumber = 5 });
+		ProblemEntry entry = Single(
+			new ProblemMatch(ProblemSeverity.Error, "m")
+			{
+				FilePath = s_first,
+				LineNumber = 3,
+				ColumnNumber = 2,
+				EndLineNumber = 5,
+			}
+		);
+
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 1), new TextPosition(4, 0)), entry.Range);
 	}
 
@@ -167,13 +193,18 @@ public sealed class ProblemTrackerTaskExtensionsTests
 	public void SetTaskProblems_BesideTheProblemsOfADocument_ReplacesNoneOfThem()
 	{
 		ProblemTracker tracker = Tracker();
-		DocumentUri first = DocumentUri.FromLocalPath(s_first);
+		var first = DocumentUri.FromLocalPath(s_first);
 
 		tracker.SetDocumentProblems(
 			first,
 
 			[
-				new ProblemEntry(DocumentUri: first, Severity: DiagnosticSeverity.Error, Message: "from the server", Range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)))
+				new ProblemEntry(
+					DocumentUri: first,
+					Severity: DiagnosticSeverity.Error,
+					Message: "from the server",
+					Range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1))
+				)
 				{
 					Source = "lua",
 				},
@@ -201,14 +232,16 @@ public sealed class ProblemTrackerTaskExtensionsTests
 		var matcher = new ProblemMatcher
 		{
 			FileRootPath = Path.GetDirectoryName(s_first),
-
-			Patterns =
-			[
-				new ProblemPattern { Regex = new Regex(@"^(?<file>.+)\((?<line>\d+),(?<column>\d+)\): (?<severity>\w+) (?<code>\w+): (?<message>.+)$") },
-			],
+			Patterns = [new ProblemPattern { Regex = MyRegex() }],
 		};
 
-		var task = new TaskDefinition { Name = "check", Command = "tool", Matchers = [matcher] };
+		var task = new TaskDefinition
+		{
+			Name = "check",
+			Command = "tool",
+			Matchers = [matcher],
+		};
+
 		var runner = new TaskRunner(process);
 
 		ProblemTracker tracker = Tracker();
@@ -230,4 +263,7 @@ public sealed class ProblemTrackerTaskExtensionsTests
 	}
 
 	public required TestContext TestContext { get; set; }
+
+	[GeneratedRegex(@"^(?<file>.+)\((?<line>\d+),(?<column>\d+)\): (?<severity>\w+) (?<code>\w+): (?<message>.+)$")]
+	private static partial Regex MyRegex();
 }

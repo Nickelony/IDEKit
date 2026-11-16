@@ -4,8 +4,8 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 /// <summary>
-/// Covers that the converters and parsers of the client that read or write numbers produce the wire text of the invariant culture under cultures
-/// whose number formatting differs from it.
+/// Covers that the converters and parsers of the client that read or write numbers produce the wire text
+/// of the invariant culture under cultures whose number formatting differs from it.
 /// </summary>
 [TestClass]
 public sealed class ProtocolCultureScenarioTests

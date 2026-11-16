@@ -6,8 +6,8 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies how a multi-line insertion takes the indentation and the line terminators of the line it lands on, and that its caret and tabstops follow
-/// the text they described, without an editor.
+/// Verifies how a multi-line insertion takes the indentation and the line terminators of the line
+/// it lands on, and that its caret and tabstops follow the text they described, without an editor.
 /// </summary>
 [TestClass]
 public sealed class CompletionInsertionPlannerTests

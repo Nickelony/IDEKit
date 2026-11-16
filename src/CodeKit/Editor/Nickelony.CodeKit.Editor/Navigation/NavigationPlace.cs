@@ -5,7 +5,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Navigation;
 
 /// <summary>
-/// One place of a <see cref="NavigationHistory"/>: a caret and a selection in a document, which the changes of the text carry along.
+/// One place of a <see cref="NavigationHistory"/>: a caret and a selection in a document, which the changes of the text
+/// carry along.
 /// </summary>
 internal sealed class NavigationPlace
 {
@@ -31,7 +32,9 @@ internal sealed class NavigationPlace
 
 	internal TextRange Selection => TextRange.FromBounds(_selectionStart, _selectionEnd);
 
-	/// <summary>Creates a place from a location, or returns <see langword="null"/> when the location names no document.</summary>
+	/// <summary>
+	/// Creates a place from a location, or returns <see langword="null"/> when the location names no document.
+	/// </summary>
 	internal static NavigationPlace? From(NavigationLocation location)
 	{
 		if (location.DocumentUri is not { } documentUri)
@@ -49,7 +52,9 @@ internal sealed class NavigationPlace
 	internal NavigationPlace Clone() =>
 		new(DocumentUri, CaretOffset, selectionStart: _selectionStart, selectionEnd: _selectionEnd, preferredLine: _preferredLine);
 
-	/// <summary>Reads the place as a location. The scroll line survives only while no change has moved the place.</summary>
+	/// <summary>
+	/// Reads the place as a location. The scroll line survives only while no change has moved the place.
+	/// </summary>
 	internal NavigationLocation ToLocation() => new(DocumentUri, CaretOffset, Selection, PreferredDocumentLine: _preferredLine);
 
 	/// <summary>Moves the place through one change of the text of its document.</summary>
@@ -68,7 +73,10 @@ internal sealed class NavigationPlace
 		_selectionEnd = selectionEnd;
 	}
 
-	/// <summary>Determines whether two places hold the same caret and selection, whatever document the host's policy says they are in.</summary>
+	/// <summary>
+	/// Determines whether two places hold the same caret and selection, whatever document the host's policy says
+	/// they are in.
+	/// </summary>
 	internal bool IsSameAs(NavigationPlace other, DocumentUriComparer documents)
 	{
 		return CaretOffset == other.CaretOffset

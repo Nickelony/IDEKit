@@ -22,38 +22,56 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
 
 #endif // AVALONIA
 
-/// <summary>Creates a <see cref="DiagnosticsController"/> that underlines the diagnostics of a text area and draws their tags.</summary>
+/// <summary>
+/// Creates a <see cref="DiagnosticsController"/> that underlines the diagnostics of a text area and draws their tags.
+/// </summary>
 /// <remarks>
-/// The controller reads the text of the text area and runs on the text area's dispatcher, so it must be created on the text area's thread.
-/// A diagnostic tagged as unnecessary fades its text and one tagged as deprecated strikes it through, as <see cref="DiagnosticTagColorizer"/> says.
+/// The controller reads the text of the text area and runs on the text area's dispatcher, so it must be created
+/// on the text area's thread. A diagnostic tagged as unnecessary fades its text and one tagged as deprecated
+/// strikes it through, as <see cref="DiagnosticTagColorizer"/> says.
 /// </remarks>
 public static class DiagnosticsControllerFactory
 {
-	/// <summary>Creates a controller that pulls after the edits of <paramref name="textArea"/> settle and underlines its diagnostics there.</summary>
-	/// <param name="textArea">The text area whose text the controller pulls for and whose text view shows the underlines.</param>
-	/// <param name="documentUri">The document whose diagnostics the controller shows: the URI that each pull carries and each push must name.</param>
+	/// <summary>
+	/// Creates a controller that pulls after the edits of <paramref name="textArea"/> settle and underlines
+	/// its diagnostics there.
+	/// </summary>
+	/// <param name="textArea">
+	/// The text area whose text the controller pulls for and whose text view shows the underlines.
+	/// </param>
+	/// <param name="documentUri">
+	/// The document whose diagnostics the controller shows: the URI that each pull carries and each push must name.
+	/// </param>
 	/// <param name="identity">
-	/// The identity policy of the host, which decides whether the URI of a pushed set names <paramref name="documentUri"/>.
+	/// The identity policy of the host, which decides whether the URI of a pushed set
+	/// names <paramref name="documentUri"/>.
 	/// </param>
 	/// <param name="provider">The provider the controller asks, or <see langword="null"/> to pull nothing.</param>
-	/// <param name="source">The source whose pushes the controller shows, or <see langword="null"/> to take no pushes.</param>
+	/// <param name="source">
+	/// The source whose pushes the controller shows, or <see langword="null"/> to take no pushes.
+	/// </param>
 	/// <param name="configureRenderer">
-	/// Configures the renderer, for example its pens or its layer, before it is added to the text view, or <see langword="null"/> to keep
-	/// its defaults.
+	/// Configures the renderer, for example its pens or its layer, before it is added to the text view,
+	/// or <see langword="null"/> to keep its defaults.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the renderer from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="identity"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
+	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/>
+	/// are both <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	/// <remarks>
-	/// The underlines follow the edits made after a set was shown, and <see cref="DiagnosticsController.FindAt"/> answers
-	/// from their moved positions. When the text area replaces its document, the controller clears its underlines and pulls
+	/// The underlines follow the edits
+	/// made after a set was shown, and <see cref="DiagnosticsController.FindAt"/> answers from their moved positions.
+	/// When the text area replaces its document, the controller clears its underlines and pulls
 	/// and shows nothing more, so a host recreates it, as <see cref="DiagnosticsController.HandleDocumentReplaced"/> says.
 	/// </remarks>
 	public static DiagnosticsController Create(

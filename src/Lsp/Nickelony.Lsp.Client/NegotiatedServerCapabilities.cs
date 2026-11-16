@@ -2,19 +2,25 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Describes what the language server of one connection session advertised during initialization, as one immutable snapshot.</summary>
+/// <summary>
+/// Describes what the language server of one connection session advertised during initialization,
+/// as one immutable snapshot.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A reader gets every member from one session: the flags, the text-synchronization mode, and the semantic-token legend never mix
-/// two connection generations, because <see cref="ILanguageServerClient.NegotiatedCapabilities"/> hands out the whole snapshot at once.
+/// A reader gets every member from one session: the flags, the text-synchronization mode, and the semantic-token legend
+/// never mix two connection generations, because <see cref="ILanguageServerClient.NegotiatedCapabilities"/> hands
+/// out the whole snapshot at once.
 /// </para>
 /// <para>
-/// <see cref="None"/> is the snapshot of a client with no negotiated session, before initialization completes and after the connection is detached
-/// or becomes unavailable. A capability the server did not advertise reads <see langword="false"/> like one that is not negotiated yet.
+/// <see cref="None"/> is the snapshot of a client with no negotiated session, before initialization completes
+/// and after the connection is detached or becomes unavailable. A capability the server did not advertise reads
+/// <see langword="false"/> like one that is not negotiated yet.
 /// </para>
 /// <para>
-/// Equality compares every member by content, and the legend, trigger-character and command lists element by element in order, so a reader
-/// that captured a snapshot compares it with a later read to learn whether the negotiated state changed.
+/// Equality compares every member by content, and the legend, trigger-character and command
+/// lists element by element in order, so a reader that captured a snapshot compares it with a later read to learn
+/// whether the negotiated state changed.
 /// </para>
 /// </remarks>
 public sealed record NegotiatedServerCapabilities
@@ -27,40 +33,49 @@ public sealed record NegotiatedServerCapabilities
 
 	/// <summary>The text-document synchronization mode the server negotiated.</summary>
 	/// <remarks>
-	/// A server that advertises no text synchronization also reads <see cref="TextDocumentSyncKind.None"/>, which startup accepts
-	/// only when <see cref="LanguageServerClientOptions.RequireTextDocumentSynchronization"/> is <see langword="false"/>.
+	/// A server that advertises no text synchronization also reads <see cref="TextDocumentSyncKind.None"/>,
+	/// which startup accepts only when <see cref="LanguageServerClientOptions.RequireTextDocumentSynchronization"/>
+	/// is <see langword="false"/>.
 	/// </remarks>
 	public TextDocumentSyncKind TextDocumentSyncKind { get; init; }
 
 	/// <summary>
-	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when nothing states it.
+	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>,
+	/// or <see langword="null"/> when nothing states it.
 	/// </summary>
 	/// <remarks>
 	/// <see langword="false"/> means the server asked for neither, so the Provider sends neither and answers requests
-	/// for the document by its URI. A server that advertises no <c>textDocumentSync</c> reads <see langword="false"/>, because the specification's
-	/// default is <see cref="TextDocumentSyncKind.None"/>. Only a snapshot that states nothing reads <see langword="null"/>,
-	/// such as <see cref="None"/>, and the Provider sends both notifications then. The change notification follows
-	/// <see cref="TextDocumentSyncKind"/> alone.
+	/// for the document by its URI. A server that advertises no <c>textDocumentSync</c> reads <see langword="false"/>,
+	/// because the specification's default is <see cref="TextDocumentSyncKind.None"/>. Only a snapshot
+	/// that states nothing reads <see langword="null"/>, such as <see cref="None"/>, and the Provider sends
+	/// both notifications then. The change notification follows <see cref="TextDocumentSyncKind"/> alone.
 	/// </remarks>
 	public bool? SupportsDidOpenClose { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option of <c>textDocumentSync</c>.
+	/// Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option
+	/// of <c>textDocumentSync</c>.
 	/// </summary>
 	/// <remarks>
-	/// A <c>textDocumentSync</c> that is the number of a kind other than <see cref="TextDocumentSyncKind.None"/> asks for them without the text.
+	/// A <c>textDocumentSync</c> that is the number of a kind other than <see cref="TextDocumentSyncKind.None"/> asks
+	/// for them without the text.
 	/// </remarks>
 	public bool SupportsDidSave { get; init; }
 
-	/// <summary>Indicates whether the server wants a <c>textDocument/willSave</c> notification before a document is written.</summary>
+	/// <summary>
+	/// Indicates whether the server wants a <c>textDocument/willSave</c> notification before a document is written.
+	/// </summary>
 	public bool SupportsWillSave { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server answers <c>textDocument/willSaveWaitUntil</c> with the edits to apply before a document is written.
+	/// Indicates whether the server answers <c>textDocument/willSaveWaitUntil</c> with the edits to apply
+	/// before a document is written.
 	/// </summary>
 	public bool SupportsWillSaveWaitUntil { get; init; }
 
-	/// <summary>Indicates whether the server asked for the saved text in the <c>textDocument/didSave</c> notification.</summary>
+	/// <summary>
+	/// Indicates whether the server asked for the saved text in the <c>textDocument/didSave</c> notification.
+	/// </summary>
 	/// <remarks>
 	/// It is <see langword="false"/> whenever <see cref="SupportsDidSave"/> is.
 	/// </remarks>
@@ -89,8 +104,8 @@ public sealed record NegotiatedServerCapabilities
 
 	/// <summary>Indicates whether the server supports <c>workspaceSymbol/resolve</c>.</summary>
 	/// <remarks>
-	/// A server that advertises the request may list a symbol without its range and answer the range when asked, so a host resolves the symbol
-	/// that the user chose.
+	/// A server that advertises the request may list a symbol without its range and answer the range when asked,
+	/// so a host resolves the symbol that the user chose.
 	/// </remarks>
 	public bool SupportsWorkspaceSymbolResolve { get; init; }
 
@@ -109,10 +124,13 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public IReadOnlyList<string> CodeActionKinds { get; init; } = [];
 
-	/// <summary>The commands the server executes through <c>workspace/executeCommand</c>, or an empty list when it advertises none.</summary>
+	/// <summary>
+	/// The commands the server executes through <c>workspace/executeCommand</c>, or an empty list
+	/// when it advertises none.
+	/// </summary>
 	/// <remarks>
-	/// A command that the server does not list here is not a server command: the server may name it in a code action for the client to interpret,
-	/// as the Roslyn language server does for its <c>roslyn.client.*</c> commands.
+	/// A command that the server does not list here is not a server command: the server may name it in a code action
+	/// for the client to interpret, as the Roslyn language server does for its <c>roslyn.client.*</c> commands.
 	/// </remarks>
 	public IReadOnlyList<string> ExecuteCommands { get; init; } = [];
 
@@ -130,8 +148,8 @@ public sealed record NegotiatedServerCapabilities
 
 	/// <summary>Indicates whether the server supports <c>documentLink/resolve</c>.</summary>
 	/// <remarks>
-	/// A server that advertises the request may list a link without its target and answer the target when asked, so a host resolves the link
-	/// that the user chose.
+	/// A server that advertises the request may list a link without its target and answer the target when asked,
+	/// so a host resolves the link that the user chose.
 	/// </remarks>
 	public bool SupportsDocumentLinkResolve { get; init; }
 
@@ -140,8 +158,8 @@ public sealed record NegotiatedServerCapabilities
 
 	/// <summary>Indicates whether the server supports <c>inlayHint/resolve</c>.</summary>
 	/// <remarks>
-	/// A server that advertises the request may list a hint without its tooltip and answer it when asked, so a host resolves the hint that the user
-	/// points at.
+	/// A server that advertises the request may list a hint without its tooltip and answer it when asked, so a host
+	/// resolves the hint that the user points at.
 	/// </remarks>
 	public bool SupportsInlayHintResolve { get; init; }
 
@@ -153,12 +171,15 @@ public sealed record NegotiatedServerCapabilities
 
 	/// <summary>Indicates whether the server supports <c>codeLens/resolve</c>.</summary>
 	/// <remarks>
-	/// A server that advertises the request may list a lens without its command and answer the command when asked, so a host resolves the lenses
-	/// it shows.
+	/// A server that advertises the request may list a lens without its command and answer the command when asked,
+	/// so a host resolves the lenses it shows.
 	/// </remarks>
 	public bool SupportsCodeLensResolve { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/documentColor</c> and <c>textDocument/colorPresentation</c>.</summary>
+	/// <summary>
+	/// Indicates whether the server supports <c>textDocument/documentColor</c>
+	/// and <c>textDocument/colorPresentation</c>.
+	/// </summary>
 	public bool SupportsDocumentColors { get; init; }
 
 	/// <summary>Indicates whether the server supports <c>textDocument/linkedEditingRange</c>.</summary>
@@ -172,8 +193,8 @@ public sealed record NegotiatedServerCapabilities
 
 	/// <summary>Indicates whether the server supports <c>textDocument/prepareRename</c>.</summary>
 	/// <remarks>
-	/// It is <see langword="false"/> whenever <see cref="SupportsRename"/> is, because only the object form of the <c>renameProvider</c> capability
-	/// can advertise it.
+	/// It is <see langword="false"/> whenever <see cref="SupportsRename"/> is, because only the object form
+	/// of the <c>renameProvider</c> capability can advertise it.
 	/// </remarks>
 	public bool SupportsPrepareRename { get; init; }
 
@@ -187,7 +208,8 @@ public sealed record NegotiatedServerCapabilities
 	public bool SupportsOnTypeFormatting { get; init; }
 
 	/// <summary>
-	/// The characters that trigger <c>textDocument/onTypeFormatting</c> when they are typed, or an empty list when the server names none.
+	/// The characters that trigger <c>textDocument/onTypeFormatting</c> when they are typed, or an empty list
+	/// when the server names none.
 	/// </summary>
 	public IReadOnlyList<string> OnTypeFormattingTriggerCharacters { get; init; } = [];
 
@@ -197,10 +219,16 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports <c>textDocument/definition</c>.</summary>
 	public bool SupportsDefinition { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/prepareCallHierarchy</c> and the requests that expand its items.</summary>
+	/// <summary>
+	/// Indicates whether the server supports <c>textDocument/prepareCallHierarchy</c> and the requests that expand
+	/// its items.
+	/// </summary>
 	public bool SupportsCallHierarchy { get; init; }
 
-	/// <summary>Indicates whether the server supports <c>textDocument/prepareTypeHierarchy</c> and the requests that expand its items.</summary>
+	/// <summary>
+	/// Indicates whether the server supports <c>textDocument/prepareTypeHierarchy</c> and the requests that expand
+	/// its items.
+	/// </summary>
 	public bool SupportsTypeHierarchy { get; init; }
 
 	/// <summary>Indicates whether the server supports <c>textDocument/typeDefinition</c>.</summary>
@@ -227,43 +255,58 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Indicates whether the server supports full semantic token requests.</summary>
 	public bool SupportsSemanticTokensFull { get; init; }
 
-	/// <summary>Indicates whether the server answers <c>textDocument/semanticTokens/full/delta</c> with edits to a previous token set.</summary>
+	/// <summary>
+	/// Indicates whether the server answers <c>textDocument/semanticTokens/full/delta</c> with edits to a previous
+	/// token set.
+	/// </summary>
 	/// <remarks>
 	/// It is <see langword="false"/> whenever <see cref="SupportsSemanticTokensFull"/> is.
 	/// </remarks>
 	public bool SupportsSemanticTokensDelta { get; init; }
 
-	/// <summary>Indicates whether the server answers <c>textDocument/semanticTokens/range</c> with the tokens of one range.</summary>
+	/// <summary>
+	/// Indicates whether the server answers <c>textDocument/semanticTokens/range</c> with the tokens of one range.
+	/// </summary>
 	public bool SupportsSemanticTokensRange { get; init; }
 
 	/// <summary>Indicates whether the server supports pull diagnostics (<c>textDocument/diagnostic</c>).</summary>
 	public bool SupportsPullDiagnostics { get; init; }
 
 	/// <summary>
-	/// Indicates whether the server answers <c>workspace/diagnostic</c> with the diagnostics of the documents of the whole workspace.
+	/// Indicates whether the server answers <c>workspace/diagnostic</c> with the diagnostics of the documents
+	/// of the whole workspace.
 	/// </summary>
 	public bool SupportsWorkspaceDiagnostics { get; init; }
 
-	/// <summary>Indicates whether the server wants <c>workspace/didChangeWorkspaceFolders</c> when a folder joins or leaves the workspace.</summary>
+	/// <summary>
+	/// Indicates whether the server wants <c>workspace/didChangeWorkspaceFolders</c> when a folder joins or leaves
+	/// the workspace.
+	/// </summary>
 	public bool SupportsWorkspaceFolderChanges { get; init; }
 
 	/// <summary>The file operations the server wants to hear about, each under its filters.</summary>
 	public NegotiatedFileOperations FileOperations { get; init; } = NegotiatedFileOperations.None;
 
-	/// <summary>The diagnostic sources a pull request asks for, by identifier, in the order the server stated or registered them.</summary>
+	/// <summary>
+	/// The diagnostic sources a pull request asks for, by identifier, in the order the server stated
+	/// or registered them.
+	/// </summary>
 	/// <remarks>
-	/// A <see langword="null"/> entry names the source that states no identifier, which a request asks for by sending no identifier.
-	/// The list is empty exactly when <see cref="SupportsPullDiagnostics"/> is <see langword="false"/>, and it holds more than one entry
+	/// A <see langword="null"/> entry
+	/// names the source that states no identifier, which a request asks for by sending no identifier. The list is empty
+	/// exactly when <see cref="SupportsPullDiagnostics"/> is <see langword="false"/>, and it holds more than one entry
 	/// when the server registered several sources, as one for a document's own diagnostics and one for its project's.
 	/// </remarks>
 	public IReadOnlyList<string?> DiagnosticIdentifiers { get; init; } = [];
 
 	/// <summary>
-	/// The watchers the server registered for <c>workspace/didChangeWatchedFiles</c> on the current connection, in registration order.
+	/// The watchers the server registered for <c>workspace/didChangeWatchedFiles</c> on the current connection,
+	/// in registration order.
 	/// </summary>
 	/// <remarks>
-	/// The list is empty for a server that registered none, and the provider then forwards every change it watches. It is never filled
-	/// while <see cref="LanguageServerClientOptions.HonorDynamicRegistration"/> is <see langword="false"/>.
+	/// The list is empty for a server that registered none, and the provider then forwards every change it watches.
+	/// It is never filled while <see cref="LanguageServerClientOptions.HonorDynamicRegistration"/>
+	/// is <see langword="false"/>.
 	/// </remarks>
 	public IReadOnlyList<FileSystemWatcherPayload> FileWatchers { get; init; } = [];
 

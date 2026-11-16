@@ -4,7 +4,9 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-/// <summary>Provides the Avalonia half of the completion tooltip helpers that the shared completion tests call.</summary>
+/// <summary>
+/// Provides the Avalonia half of the completion tooltip helpers that the shared completion tests call.
+/// </summary>
 internal static class CompletionTooltipTestHelpers
 {
 	/// <summary>Creates hooks that resolve each selected item's description to a fixed text.</summary>
@@ -22,7 +24,10 @@ internal static class CompletionTooltipTestHelpers
 		};
 	}
 
-	/// <summary>Creates the hooks that the wiring smoke tests pass: the editor's font, the item text, and the item's own description.</summary>
+	/// <summary>
+	/// Creates the hooks that the wiring smoke tests pass: the editor's font, the item text, and the item's
+	/// own description.
+	/// </summary>
 	/// <param name="editor">The editor whose font reaches the completion list.</param>
 	/// <returns>The hooks.</returns>
 	/// <remarks>
@@ -46,7 +51,8 @@ internal static class CompletionTooltipTestHelpers
 	/// <param name="window">The completion window.</param>
 	/// <returns>An action that asserts the stale content is gone.</returns>
 	/// <remarks>
-	/// The selection of the refreshed list can reopen the tooltip, so the invariant is that the stale content is gone, not that nothing is open.
+	/// The selection of the refreshed list can reopen the tooltip, so the invariant is that the stale content is gone,
+	/// not that nothing is open.
 	/// </remarks>
 	internal static Action ArmStaleTooltip(CompletionPopup window)
 	{

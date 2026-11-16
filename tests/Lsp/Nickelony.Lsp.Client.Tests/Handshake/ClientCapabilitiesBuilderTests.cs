@@ -198,7 +198,10 @@ public sealed class ClientCapabilitiesBuilderTests
 			NullLogger.Instance
 		);
 
-		Assert.IsTrue(JsonNode.DeepEquals(JsonNode.Parse("""{ "window": { "showDocument": { "support": true } }, """ + Utf16Pin + " }"), actual), actual.ToJsonString());
+		Assert.IsTrue(
+			JsonNode.DeepEquals(JsonNode.Parse("""{ "window": { "showDocument": { "support": true } }, """ + Utf16Pin + " }"), actual),
+			actual.ToJsonString()
+		);
 	}
 
 	[TestMethod]
@@ -210,7 +213,10 @@ public sealed class ClientCapabilitiesBuilderTests
 			NullLogger.Instance
 		);
 
-		Assert.IsTrue(JsonNode.DeepEquals(JsonNode.Parse("""{ "window": { "showDocument": { "support": false } }, """ + Utf16Pin + " }"), actual), actual.ToJsonString());
+		Assert.IsTrue(
+			JsonNode.DeepEquals(JsonNode.Parse("""{ "window": { "showDocument": { "support": false } }, """ + Utf16Pin + " }"), actual),
+			actual.ToJsonString()
+		);
 	}
 
 	[TestMethod]

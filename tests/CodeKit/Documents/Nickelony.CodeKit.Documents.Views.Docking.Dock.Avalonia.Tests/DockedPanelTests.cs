@@ -15,7 +15,16 @@ public sealed class DockedPanelTests
 			await using var scene = new DockTestHost();
 			var content = new TextBlock { Text = "explorer" };
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = content, Side = DockedPanelSide.Left });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "explorer",
+					Title = "Explorer",
+					Content = content,
+					Side = DockedPanelSide.Left,
+				}
+			);
+
 			DockTestHost.Settle();
 
 			Tool tool = Assert.ContainsSingle(scene.Tools);
@@ -36,7 +45,16 @@ public sealed class DockedPanelTests
 			await using var scene = new DockTestHost();
 			var content = new TextBlock { Text = "lists" };
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "lists", Title = "Lists", Content = content, Side = DockedPanelSide.Bottom });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "lists",
+					Title = "Lists",
+					Content = content,
+					Side = DockedPanelSide.Bottom,
+				}
+			);
+
 			scene.Presenter.HidePanel("lists");
 			DockTestHost.Settle();
 
@@ -57,16 +75,53 @@ public sealed class DockedPanelTests
 		{
 			await using var scene = new DockTestHost();
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left, Size = 0.2 });
-			scene.Presenter.AddPanel(new DockedPanel { Id = "lists", Title = "Lists", Content = new TextBlock(), Side = DockedPanelSide.Bottom, Size = 0.25 });
-
-			scene.Presenter.RestorePanels(
-				[
-					new DockedPanelState { Id = "explorer", Side = DockedPanelSide.Right, Size = 0.3, IsVisible = true },
-					new DockedPanelState { Id = "lists", Side = DockedPanelSide.Bottom, Size = 0.4, IsVisible = false },
-					new DockedPanelState { Id = "missing", Side = DockedPanelSide.Left, Size = 0.1, IsVisible = true },
-				]
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "explorer",
+					Title = "Explorer",
+					Content = new TextBlock(),
+					Side = DockedPanelSide.Left,
+					Size = 0.2,
+				}
 			);
+
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "lists",
+					Title = "Lists",
+					Content = new TextBlock(),
+					Side = DockedPanelSide.Bottom,
+					Size = 0.25,
+				}
+			);
+
+			scene.Presenter.RestorePanels([
+				new DockedPanelState
+				{
+					Id = "explorer",
+					Side = DockedPanelSide.Right,
+					Size = 0.3,
+					IsVisible = true,
+				},
+
+				new DockedPanelState
+				{
+					Id = "lists",
+					Side = DockedPanelSide.Bottom,
+					Size = 0.4,
+					IsVisible = false,
+				},
+
+				new DockedPanelState
+				{
+					Id = "missing",
+					Side = DockedPanelSide.Left,
+					Size = 0.1,
+					IsVisible = true,
+				},
+			]);
 
 			IReadOnlyList<DockedPanelState> saved = scene.Presenter.CapturePanels();
 
@@ -85,8 +140,23 @@ public sealed class DockedPanelTests
 		{
 			await using var scene = new DockTestHost();
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "first", Title = "First", Content = new TextBlock() });
-			scene.Presenter.AddPanel(new DockedPanel { Id = "second", Title = "Second", Content = new TextBlock() });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "first",
+					Title = "First",
+					Content = new TextBlock(),
+				}
+			);
+
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "second",
+					Title = "Second",
+					Content = new TextBlock(),
+				}
+			);
 
 			DockTestHost.Settle();
 
@@ -96,11 +166,19 @@ public sealed class DockedPanelTests
 			tabs.RemoveAt(0);
 			tabs.Add(first);
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "third", Title = "Third", Content = new TextBlock() });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "third",
+					Title = "Third",
+					Content = new TextBlock(),
+				}
+			);
+
 			DockTestHost.Settle();
 
-			Assert.AreSequenceEqual(new[] { "second", "first", "third" }, scene.Tools.Select(static tool => tool.Id));
-			Assert.AreSequenceEqual(new[] { "second", "first", "third" }, scene.Presenter.CapturePanels().Select(static state => state.Id));
+			Assert.AreSequenceEqual(["second", "first", "third"], scene.Tools.Select(static tool => tool.Id));
+			Assert.AreSequenceEqual(["second", "first", "third"], scene.Presenter.CapturePanels().Select(static state => state.Id));
 		});
 	}
 
@@ -111,21 +189,43 @@ public sealed class DockedPanelTests
 		{
 			await using var scene = new DockTestHost();
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "first", Title = "First", Content = new TextBlock() });
-			scene.Presenter.AddPanel(new DockedPanel { Id = "second", Title = "Second", Content = new TextBlock() });
-			scene.Presenter.AddPanel(new DockedPanel { Id = "bottom", Title = "Bottom", Content = new TextBlock(), Side = DockedPanelSide.Bottom });
-
-			scene.Presenter.RestorePanels(
-				[
-					new DockedPanelState { Id = "second", Side = DockedPanelSide.Left },
-					new DockedPanelState { Id = "first", Side = DockedPanelSide.Left },
-				]
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "first",
+					Title = "First",
+					Content = new TextBlock(),
+				}
 			);
+
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "second",
+					Title = "Second",
+					Content = new TextBlock(),
+				}
+			);
+
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "bottom",
+					Title = "Bottom",
+					Content = new TextBlock(),
+					Side = DockedPanelSide.Bottom,
+				}
+			);
+
+			scene.Presenter.RestorePanels([
+				new DockedPanelState { Id = "second", Side = DockedPanelSide.Left },
+				new DockedPanelState { Id = "first", Side = DockedPanelSide.Left },
+			]);
 
 			DockTestHost.Settle();
 
-			Assert.AreSequenceEqual(new[] { "second", "first" }, scene.Tools.Where(static tool => tool.Id != "bottom").Select(static tool => tool.Id));
-			Assert.AreSequenceEqual(new[] { "second", "first", "bottom" }, scene.Presenter.CapturePanels().Select(static state => state.Id));
+			Assert.AreSequenceEqual(["second", "first"], scene.Tools.Where(static tool => tool.Id != "bottom").Select(static tool => tool.Id));
+			Assert.AreSequenceEqual(["second", "first", "bottom"], scene.Presenter.CapturePanels().Select(static state => state.Id));
 		});
 	}
 
@@ -136,7 +236,17 @@ public sealed class DockedPanelTests
 		{
 			await using var scene = new DockTestHost();
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "wide", Title = "Wide", Content = new TextBlock(), Side = DockedPanelSide.Left, Size = 5 });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "wide",
+					Title = "Wide",
+					Content = new TextBlock(),
+					Side = DockedPanelSide.Left,
+					Size = 5,
+				}
+			);
+
 			DockTestHost.Settle();
 
 			Assert.AreEqual(0.8, Assert.IsInstanceOfType<ToolDock>(Assert.ContainsSingle(scene.Tools).Owner).Proportion, 1e-9);
@@ -150,7 +260,17 @@ public sealed class DockedPanelTests
 		{
 			await using var scene = new DockTestHost();
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "unmeasured", Title = "Unmeasured", Content = new TextBlock(), Side = DockedPanelSide.Left, Size = double.NaN });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "unmeasured",
+					Title = "Unmeasured",
+					Content = new TextBlock(),
+					Side = DockedPanelSide.Left,
+					Size = double.NaN,
+				}
+			);
+
 			DockTestHost.Settle();
 
 			Assert.AreEqual(0.2, Assert.IsInstanceOfType<ToolDock>(Assert.ContainsSingle(scene.Tools).Owner).Proportion, 1e-9);
@@ -164,10 +284,24 @@ public sealed class DockedPanelTests
 		{
 			await using var scene = new DockTestHost();
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock() });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "explorer",
+					Title = "Explorer",
+					Content = new TextBlock(),
+				}
+			);
 
 			_ = Assert.ThrowsExactly<ArgumentException>(() =>
-				scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Again", Content = new TextBlock() })
+				scene.Presenter.AddPanel(
+					new DockedPanel
+					{
+						Id = "explorer",
+						Title = "Again",
+						Content = new TextBlock(),
+					}
+				)
 			);
 		});
 	}

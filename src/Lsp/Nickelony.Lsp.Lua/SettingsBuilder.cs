@@ -4,9 +4,10 @@ namespace Nickelony.Lsp.Lua;
 
 /// <summary>Builds the LuaLS settings document the client serves and pushes.</summary>
 /// <remarks>
-/// Two values are fixed rather than host-settable, because the provider
-/// consumes the behavior they gate: <c>workspace.checkThirdParty</c> is always <c>"Disable"</c> (a library cannot answer LuaLS's interactive prompts)
-/// and <c>completion.callSnippet</c> is always <c>"Replace"</c> (the provider consumes snippet insert texts end to end).
+/// Two values are fixed rather than host-settable, because the provider consumes the behavior they gate:
+/// <c>workspace.checkThirdParty</c> is always <c>"Disable"</c> (a library cannot answer LuaLS's interactive prompts)
+/// and <c>completion.callSnippet</c> is always <c>"Replace"</c> (the provider consumes snippet insert texts end
+/// to end).
 /// </remarks>
 internal static class SettingsBuilder
 {
@@ -16,8 +17,9 @@ internal static class SettingsBuilder
 	/// <summary>Builds the LuaLS settings document from the options.</summary>
 	/// <param name="options">The Lua options that override the default settings values.</param>
 	/// <returns>
-	/// The settings document served for <c>workspace/configuration</c> requests and pushed in <c>workspace/didChangeConfiguration</c>. The root key
-	/// is the LuaLS-canonical <c>Lua</c> section, and every member name is spelled exactly as LuaLS reads it.
+	/// The settings document served for <c>workspace/configuration</c> requests
+	/// and pushed in <c>workspace/didChangeConfiguration</c>. The root key is the LuaLS-canonical <c>Lua</c> section,
+	/// and every member name is spelled exactly as LuaLS reads it.
 	/// </returns>
 	internal static JsonNode Build(LuaLanguageServerOptions options)
 	{

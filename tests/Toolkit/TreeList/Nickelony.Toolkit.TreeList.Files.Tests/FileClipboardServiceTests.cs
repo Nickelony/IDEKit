@@ -18,7 +18,7 @@ public sealed class FileClipboardServiceTests
 		Assert.IsNotNull(_clipboard.Content);
 		Assert.IsFalse(_clipboard.Content.IsCut);
 
-		CollectionAssert.AreEqual(new[] { host.Tree.PathOf("a.txt"), host.Tree.PathOf("b.txt") }, _clipboard.Content.Paths.ToArray());
+		Assert.AreSequenceEqual([host.Tree.PathOf("a.txt"), host.Tree.PathOf("b.txt")], [.. _clipboard.Content.Paths]);
 	}
 
 	[TestMethod]
@@ -32,7 +32,7 @@ public sealed class FileClipboardServiceTests
 		Assert.IsNotNull(_clipboard.Content);
 		Assert.IsTrue(_clipboard.Content.IsCut);
 
-		CollectionAssert.AreEqual(new[] { host.Tree.PathOf("a.txt") }, _clipboard.Content.Paths.ToArray());
+		Assert.AreSequenceEqual([host.Tree.PathOf("a.txt")], [.. _clipboard.Content.Paths]);
 	}
 
 	[TestMethod]
@@ -62,8 +62,8 @@ public sealed class FileClipboardServiceTests
 		Assert.IsNotNull(result);
 		Assert.IsTrue(result.Succeeded);
 
-		CollectionAssert.AreEqual(new[] { host.Tree.PathOf("target/a.txt") }, result.ResultPaths.ToArray());
-		CollectionAssert.AreEqual(new[] { "a.txt", "target", "target/a.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual([host.Tree.PathOf("target/a.txt")], [.. result.ResultPaths]);
+		Assert.AreSequenceEqual(["a.txt", "target", "target/a.txt"], [.. host.Tree.Paths()]);
 
 		Assert.IsNotNull(_clipboard.Content);
 	}
@@ -82,7 +82,7 @@ public sealed class FileClipboardServiceTests
 		FileOperationResult? result = await service.PasteAsync(folder, CancellationToken.None);
 
 		Assert.IsTrue(result?.Succeeded);
-		CollectionAssert.AreEqual(new[] { "target", "target/a.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
 
 		Assert.IsNull(_clipboard.Content);
 		Assert.AreEqual(1, _clipboard.ClearCount);
@@ -90,7 +90,7 @@ public sealed class FileClipboardServiceTests
 		UndoResult undo = await host.Service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
-		CollectionAssert.AreEqual(new[] { "a.txt", "target" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt", "target"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -112,7 +112,7 @@ public sealed class FileClipboardServiceTests
 		FileOperationResult? result = await service.PasteAsync(folder, CancellationToken.None);
 
 		Assert.IsTrue(result?.Succeeded);
-		CollectionAssert.AreEqual(new[] { "target", "target/a.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -132,7 +132,7 @@ public sealed class FileClipboardServiceTests
 		noFlag.Content = new FileClipboardSnapshot([other], IsCut: false);
 		_ = await service.PasteAsync(folder, CancellationToken.None);
 
-		CollectionAssert.AreEqual(new[] { "a.txt", "outside", "outside/b.txt", "target", "target/b.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt", "outside", "outside/b.txt", "target", "target/b.txt"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -149,7 +149,7 @@ public sealed class FileClipboardServiceTests
 		FileOperationResult? result = await service.PasteAsync(neighbor, CancellationToken.None);
 
 		Assert.IsTrue(result?.Succeeded);
-		CollectionAssert.AreEqual(new[] { "src", "src/a.txt", "src/b.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["src", "src/a.txt", "src/b.txt"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -164,7 +164,7 @@ public sealed class FileClipboardServiceTests
 		FileOperationResult? result = await service.PasteAsync(targetPath: null, CancellationToken.None);
 
 		Assert.IsTrue(result?.Succeeded);
-		CollectionAssert.AreEqual(new[] { "a.txt", "src", "src/a.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt", "src", "src/a.txt"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -184,7 +184,7 @@ public sealed class FileClipboardServiceTests
 		_clipboard.Content = new FileClipboardSnapshot([cut], IsCut: true);
 		_ = await service.PasteAsync(folder, CancellationToken.None);
 
-		CollectionAssert.AreEqual(new[] { "outside", "outside/copied.txt", "target", "target/copied.txt", "target/cut.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["outside", "outside/copied.txt", "target", "target/copied.txt", "target/cut.txt"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -219,7 +219,7 @@ public sealed class FileClipboardServiceTests
 		FileOperationResult? result = await service.PasteAsync(file, CancellationToken.None);
 
 		Assert.IsTrue(result?.Succeeded);
-		CollectionAssert.AreEqual(new[] { "a copy.txt", "a.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a copy.txt", "a.txt"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -254,7 +254,7 @@ public sealed class FileClipboardServiceTests
 		Assert.AreEqual(FileOperationOutcome.Refused, result?.Outcome);
 		Assert.IsNotNull(_clipboard.Content);
 
-		CollectionAssert.AreEqual(new[] { "src", "src/inner" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["src", "src/inner"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -309,6 +309,6 @@ public sealed class FileClipboardServiceTests
 		_ = await service.PasteAsync(folder, CancellationToken.None);
 
 		Assert.AreEqual(0, questions);
-		CollectionAssert.AreEqual(new[] { "target", "target/a.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
 	}
 }

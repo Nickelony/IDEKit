@@ -4,10 +4,13 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Converts the <c>signatureHelpProvider</c> capability, which may be advertised as either a boolean or an options object.</summary>
+/// <summary>
+/// Converts the <c>signatureHelpProvider</c> capability, which may be advertised as either a boolean
+/// or an options object.
+/// </summary>
 /// <remarks>
-/// Reading accepts a boolean or an options object; writing always emits the boolean form. A character list that is not an array of strings
-/// counts as empty, and an entry that is not a string is skipped.
+/// Reading accepts a boolean or an options object; writing always emits the boolean form. A character list
+/// that is not an array of strings counts as empty, and an entry that is not a string is skipped.
 /// </remarks>
 internal sealed class SignatureHelpProviderCapabilityJsonConverter : JsonConverter<SignatureHelpProviderCapability>
 {

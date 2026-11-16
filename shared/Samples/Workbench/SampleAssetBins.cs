@@ -4,13 +4,14 @@ using Nickelony.Toolkit.TreeList;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Two lists of different item types that exchange items by drag and drop, as a level editor copies the objects of a reference file
-/// into the file being edited: the target decides the effect, copies the items under free ids, and returns the new keys to select.
+/// Two lists of different item types that exchange items by drag and drop, as a level editor copies the objects
+/// of a reference file into the file being edited: the target decides the effect, copies the items under free ids,
+/// and returns the new keys to select.
 /// </summary>
 /// <remarks>
-/// The reference list is read-only, so it offers a copy and nothing else. The list being edited also reorders its own slots by drag, with the index
-/// fix-up of <see cref="DropIndexOperations"/>. Both lists share one <see cref="DragHub"/> with the explorer, and the explorer rejects
-/// a model and a slot, as the bins reject a file.
+/// The reference list is read-only, so it offers a copy and nothing else. The list being edited
+/// also reorders its own slots by drag, with the index fix-up of <see cref="DropIndexOperations"/>. Both lists share
+/// one <see cref="DragHub"/> with the explorer, and the explorer rejects a model and a slot, as the bins reject a file.
 /// </remarks>
 internal sealed class SampleAssetBins : IDisposable
 {
@@ -31,7 +32,12 @@ internal sealed class SampleAssetBins : IDisposable
 
 		Models = new TreeListController<SampleModel, int>(
 			modelSource,
-			new TreeListControllerHooks<SampleModel> { DescribeItem = model => new TreeListItemDescriptor($"{model.Name} ({model.Id})") { IsReadOnly = true } },
+
+			new TreeListControllerHooks<SampleModel>
+			{
+				DescribeItem = model => new TreeListItemDescriptor($"{model.Name} ({model.Id})") { IsReadOnly = true },
+			},
+
 			reportFault: reportFault
 		);
 
@@ -41,7 +47,12 @@ internal sealed class SampleAssetBins : IDisposable
 			reportFault: reportFault
 		);
 
-		ModelsDrag = new TreeListDragCoordinator<SampleModel, int>(controller: Models, hub, sourcePolicy: new ModelSourcePolicy(report), reportFault: reportFault);
+		ModelsDrag = new TreeListDragCoordinator<SampleModel, int>(
+			controller: Models,
+			hub,
+			sourcePolicy: new ModelSourcePolicy(report),
+			reportFault: reportFault
+		);
 
 		// The slots keep the order the user gives them, so a drop lands between two rows; the files of the explorer are sorted by name instead.
 		SlotsDrag = new TreeListDragCoordinator<SampleSlot, int>(
@@ -49,7 +60,12 @@ internal sealed class SampleAssetBins : IDisposable
 			hub,
 			sourcePolicy: new SlotSourcePolicy(report),
 			dropPolicy: new SlotDropPolicy(_slots, _slotSource),
-			options: TreeListDragCoordinatorOptions.Default with { ZonePolicy = DropZonePolicy.Reorderable },
+
+			options: TreeListDragCoordinatorOptions.Default with
+			{
+				ZonePolicy = DropZonePolicy.Reorderable,
+			},
+
 			reportFault: reportFault
 		);
 	}
@@ -203,6 +219,8 @@ internal sealed record SampleModel(int Id, string Name)
 }
 
 /// <summary>An item of the list being edited.</summary>
-/// <param name="Id">The key of the slot in its list, which a copied model keeps unless the list holds it already.</param>
+/// <param name="Id">
+/// The key of the slot in its list, which a copied model keeps unless the list holds it already.
+/// </param>
 /// <param name="Label">The name the list shows.</param>
 internal sealed record SampleSlot(int Id, string Label);

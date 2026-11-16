@@ -4,11 +4,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Contains the replacements a language-server edit asks for on the documents the store tracks, and the parts of the edit that cannot be applied.
+/// Contains the replacements a language-server edit asks for on the documents the store tracks, and the parts
+/// of the edit that cannot be applied.
 /// </summary>
 /// <remarks>
-/// A plan with <see cref="Issues"/> names edits that cannot be applied as asked. <see cref="WorkspaceEditApplier"/> plans an edit as a whole,
-/// so it applies none of the <see cref="Targets"/> when <see cref="Succeeded"/> is <see langword="false"/>.
+/// A plan with <see cref="Issues"/> names edits that cannot be applied as asked.
+/// <see cref="WorkspaceEditApplier"/> plans an edit as a whole, so it applies none of the <see cref="Targets"/>
+/// when <see cref="Succeeded"/> is <see langword="false"/>.
 /// </remarks>
 public sealed class WorkspaceEditPlan
 {
@@ -18,7 +20,9 @@ public sealed class WorkspaceEditPlan
 		Issues = issues;
 	}
 
-	/// <summary>The prepared replacements, one per tracked document the edit changes, in the order the edit names the documents.</summary>
+	/// <summary>
+	/// The prepared replacements, one per tracked document the edit changes, in the order the edit names the documents.
+	/// </summary>
 	public IReadOnlyList<DocumentReplacementTarget> Targets { get; }
 
 	/// <summary>The documents whose edits cannot be applied as asked.</summary>
@@ -32,14 +36,19 @@ public sealed class WorkspaceEditPlan
 /// <param name="DocumentUri">The document URI the edit named.</param>
 /// <param name="Kind">Why the edit cannot be applied.</param>
 /// <param name="OpenResult">
-/// The failed open of a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> document that the applier tried to open,
-/// with its outcome and failure; otherwise, <see langword="null"/>.
+/// The failed open of a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> document that the applier
+/// tried to open, with its outcome and failure; otherwise, <see langword="null"/>.
 /// </param>
-public sealed record WorkspaceEditPlanIssue(DocumentUri DocumentUri, WorkspaceEditPlanIssueKind Kind, DocumentViewCoordinatorOpenResult? OpenResult = null);
+public sealed record WorkspaceEditPlanIssue(
+	DocumentUri DocumentUri,
+	WorkspaceEditPlanIssueKind Kind,
+	DocumentViewCoordinatorOpenResult? OpenResult = null
+);
 
 /// <summary>Classifies why a document's part of a language-server edit cannot be applied.</summary>
 /// <remarks>
-/// The set can grow as the applier learns another reason to refuse an edit, so a <see langword="switch"/> over it keeps a default branch.
+/// The set can grow as the applier learns another reason to refuse an edit, so a <see langword="switch"/> over it keeps
+/// a default branch.
 /// </remarks>
 public enum WorkspaceEditPlanIssueKind
 {
@@ -53,14 +62,15 @@ public enum WorkspaceEditPlanIssueKind
 	EditsConflict,
 
 	/// <summary>
-	/// A view of the document kept edits it could not publish, a conflict or a failed synchronization, so the edit would address text the user
-	/// does not see.
+	/// A view of the document kept edits it could not publish, a conflict or a failed synchronization, so the edit
+	/// would address text the user does not see.
 	/// </summary>
 	PendingEditsNotPublished,
 
 	/// <summary>
-	/// The document changed after its views published and before the plan read it, such as by a publication that typing scheduled, or its version
-	/// differs from the one the edit states, so the edit would address text the language server did not see.
+	/// The document changed after its views published and before the plan read it, such as by a publication
+	/// that typing scheduled, or its version differs from the one the edit states, so the edit would address text
+	/// the language server did not see.
 	/// </summary>
 	DocumentChanged,
 }

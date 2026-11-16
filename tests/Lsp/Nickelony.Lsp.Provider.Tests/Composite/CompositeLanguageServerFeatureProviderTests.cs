@@ -8,7 +8,10 @@ using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the composite routes a request to its members and merges their answers, over members that answer from a table.</summary>
+/// <summary>
+/// Covers how the composite routes a request to its members and merges their answers, over members that answer
+/// from a table.
+/// </summary>
 [TestClass]
 public sealed class CompositeLanguageServerFeatureProviderTests
 {
@@ -21,11 +24,16 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	public async Task GetCompletionItemsAsync_JoinsTheItemsOfTheMembersInMemberOrder()
 	{
 		StubFeatureProvider first = Member().Answer<IReadOnlyList<CompletionItem>>("GetCompletionItemsAsync", [new CompletionItem("alpha")]);
-		StubFeatureProvider second = Member().Answer<IReadOnlyList<CompletionItem>>("GetCompletionItemsAsync", [new CompletionItem("beta"), new CompletionItem("gamma")]);
+
+		StubFeatureProvider second = Member()
+			.Answer<IReadOnlyList<CompletionItem>>("GetCompletionItemsAsync", [new CompletionItem("beta"), new CompletionItem("gamma")]);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		IReadOnlyList<CompletionItem> items = await composite.GetCompletionItemsAsync(new CompletionRequest(s_document, "x", 1), TestContext.CancellationToken);
+		IReadOnlyList<CompletionItem> items = await composite.GetCompletionItemsAsync(
+			new CompletionRequest(s_document, "x", 1),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreSequenceEqual(["alpha", "beta", "gamma"], items.Select(item => item.Label));
 	}
@@ -39,7 +47,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		using var logger = new RecordingLogger();
 		using var composite = new CompositeLanguageServerFeatureProvider([broken, healthy], logger: logger);
 
-		IReadOnlyList<CompletionItem> items = await composite.GetCompletionItemsAsync(new CompletionRequest(s_document, "x", 1), TestContext.CancellationToken);
+		IReadOnlyList<CompletionItem> items = await composite.GetCompletionItemsAsync(
+			new CompletionRequest(s_document, "x", 1),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual("alpha", Assert.ContainsSingle(items).Label);
 		Assert.IsTrue(logger.HasEntryAtLeast(Microsoft.Extensions.Logging.LogLevel.Warning));
@@ -56,19 +67,32 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		await cancellation.CancelAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => composite.GetCompletionItemsAsync(new CompletionRequest(s_document, "x", 1), cancellation.Token));
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			composite.GetCompletionItemsAsync(new CompletionRequest(s_document, "x", 1), cancellation.Token)
+		);
 	}
 
 	[TestMethod]
 	public async Task GetCompletionItemsAsync_ATypedCharacter_GoesOnlyToTheMembersThatListIt()
 	{
-		StubFeatureProvider code = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsCompletion = true, CompletionTriggerCharacters = ["."] });
-		StubFeatureProvider markup = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsCompletion = true, CompletionTriggerCharacters = ["<"] });
+		StubFeatureProvider code = Member(
+			isAvailable: true,
+			new LanguageServerFeatureProviderCapabilities { SupportsCompletion = true, CompletionTriggerCharacters = ["."] }
+		);
+
+		StubFeatureProvider markup = Member(
+			isAvailable: true,
+			new LanguageServerFeatureProviderCapabilities { SupportsCompletion = true, CompletionTriggerCharacters = ["<"] }
+		);
+
 		StubFeatureProvider starting = Member(isAvailable: false);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([code, markup, starting]);
 
-		await composite.GetCompletionItemsAsync(new CompletionRequest(documentUri: s_document, documentText: "<", caretOffset: 1, context: CompletionContext.ForCharacter('<')), TestContext.CancellationToken);
+		await composite.GetCompletionItemsAsync(
+			new CompletionRequest(documentUri: s_document, documentText: "<", caretOffset: 1, context: CompletionContext.ForCharacter('<')),
+			TestContext.CancellationToken
+		);
 
 		Assert.DoesNotContain("GetCompletionItemsAsync", code.Calls);
 		Assert.Contains("GetCompletionItemsAsync", markup.Calls);
@@ -84,15 +108,29 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	[TestMethod]
 	public async Task GetSignatureHelpAsync_ATypedCharacter_GoesToTheMembersThatListItAsATriggerOrARetrigger()
 	{
-		StubFeatureProvider trigger = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsSignatureHelp = true, SignatureHelpTriggerCharacters = ["("] });
-		StubFeatureProvider retrigger = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsSignatureHelp = true, SignatureHelpRetriggerCharacters = [","] });
-		StubFeatureProvider other = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsSignatureHelp = true, SignatureHelpTriggerCharacters = ["["] });
+		StubFeatureProvider trigger = Member(
+			isAvailable: true,
+			new LanguageServerFeatureProviderCapabilities { SupportsSignatureHelp = true, SignatureHelpTriggerCharacters = ["("] }
+		);
+
+		StubFeatureProvider retrigger = Member(
+			isAvailable: true,
+			new LanguageServerFeatureProviderCapabilities { SupportsSignatureHelp = true, SignatureHelpRetriggerCharacters = [","] }
+		);
+
+		StubFeatureProvider other = Member(
+			isAvailable: true,
+			new LanguageServerFeatureProviderCapabilities { SupportsSignatureHelp = true, SignatureHelpTriggerCharacters = ["["] }
+		);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([trigger, retrigger, other]);
 
 		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: ",");
 
-		await composite.GetSignatureHelpAsync(new SignatureHelpRequest(documentUri: s_document, documentText: "f(a,", caretOffset: 4, context), TestContext.CancellationToken);
+		await composite.GetSignatureHelpAsync(
+			new SignatureHelpRequest(documentUri: s_document, documentText: "f(a,", caretOffset: 4, context),
+			TestContext.CancellationToken
+		);
 
 		Assert.DoesNotContain("GetSignatureHelpAsync", trigger.Calls);
 		Assert.Contains("GetSignatureHelpAsync", retrigger.Calls);
@@ -104,15 +142,28 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	{
 		var edit = new WorkspaceEdit([]);
 
-		StubFeatureProvider braces = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsOnTypeFormatting = true, OnTypeFormattingTriggerCharacters = ["}"] });
+		StubFeatureProvider braces = Member(
+			isAvailable: true,
+			new LanguageServerFeatureProviderCapabilities { SupportsOnTypeFormatting = true, OnTypeFormattingTriggerCharacters = ["}"] }
+		);
 
-		StubFeatureProvider semicolons = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsOnTypeFormatting = true, OnTypeFormattingTriggerCharacters = [";"] })
+		StubFeatureProvider semicolons = Member(
+				isAvailable: true,
+				new LanguageServerFeatureProviderCapabilities { SupportsOnTypeFormatting = true, OnTypeFormattingTriggerCharacters = [";"] }
+			)
 			.Answer<WorkspaceEdit?>("GetOnTypeFormattingEditsAsync", edit);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([braces, semicolons]);
 
 		WorkspaceEdit? answer = await composite.GetOnTypeFormattingEditsAsync(
-			new OnTypeFormattingRequest(documentUri: s_document, documentText: "a;", caretOffset: 2, triggerCharacter: ";", options: new FormattingOptions()),
+			new OnTypeFormattingRequest(
+				documentUri: s_document,
+				documentText: "a;",
+				caretOffset: 2,
+				triggerCharacter: ";",
+				options: new FormattingOptions()
+			),
+
 			TestContext.CancellationToken
 		);
 
@@ -152,9 +203,13 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	public async Task GetHoverAsync_JoinsTheContentsAndKeepsTheRangeOfTheFirst()
 	{
 		StubFeatureProvider first = Member()
-			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)) { Range = new TextRange(0, 3) });
+			.Answer<HoverInformation?>(
+				"GetHoverAsync",
+				new HoverInformation(new MarkupContent("`int`", MarkupKind.Markdown)) { Range = new TextRange(0, 3) }
+			);
 
-		StubFeatureProvider second = Member().Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("A counter.", MarkupKind.PlainText)));
+		StubFeatureProvider second = Member()
+			.Answer<HoverInformation?>("GetHoverAsync", new HoverInformation(new MarkupContent("A counter.", MarkupKind.PlainText)));
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
@@ -202,7 +257,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		StubFeatureProvider answering = Member().Answer<DefinitionLocation?>("GetDefinitionAsync", location);
 
 		StubFeatureProvider later = Member()
-			.Answer<DefinitionLocation?>("GetDefinitionAsync", new DefinitionLocation(new TextPositionRange(new TextPosition(9, 0), new TextPosition(9, 3))));
+			.Answer<DefinitionLocation?>(
+				"GetDefinitionAsync",
+				new DefinitionLocation(new TextPositionRange(new TextPosition(9, 0), new TextPosition(9, 3)))
+			);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([silent, answering, later]);
 
@@ -225,7 +283,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		IReadOnlyList<ReferenceLocation> references = await composite.GetReferencesAsync(new ReferenceRequest(s_document, "x", 0), TestContext.CancellationToken);
+		IReadOnlyList<ReferenceLocation> references = await composite.GetReferencesAsync(
+			new ReferenceRequest(s_document, "x", 0),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreSequenceEqual([shared, own], references);
 	}
@@ -242,7 +303,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		first.Answer<IReadOnlyList<FoldingRange>?>("GetFoldingRangesAsync", [new FoldingRange(1, 3)]);
 
-		IReadOnlyList<FoldingRange>? ranges = await composite.GetFoldingRangesAsync(new FoldingRangeRequest(s_document, "x"), TestContext.CancellationToken);
+		IReadOnlyList<FoldingRange>? ranges = await composite.GetFoldingRangesAsync(
+			new FoldingRangeRequest(s_document, "x"),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(new FoldingRange(1, 3), Assert.ContainsSingle(ranges!));
 	}
@@ -469,7 +533,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([refusing, renaming]);
 
-		RenamePreparationResult answer = await composite.PrepareRenameAsync(new RenamePreparationRequest(s_document, "abc", 1), TestContext.CancellationToken);
+		RenamePreparationResult answer = await composite.PrepareRenameAsync(
+			new RenamePreparationRequest(s_document, "abc", 1),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(RenamePreparationOutcome.Renameable, answer.Outcome);
 		Assert.AreSame(preparation, answer.Preparation);
@@ -483,7 +550,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([unsupported, refusing]);
 
-		RenamePreparationResult answer = await composite.PrepareRenameAsync(new RenamePreparationRequest(s_document, "abc", 1), TestContext.CancellationToken);
+		RenamePreparationResult answer = await composite.PrepareRenameAsync(
+			new RenamePreparationRequest(s_document, "abc", 1),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(RenamePreparationOutcome.NotRenameable, answer.Outcome);
 		Assert.AreEqual("A keyword.", answer.Message);
@@ -492,15 +562,25 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	[TestMethod]
 	public async Task WillSaveDocumentAsync_MergesTheEditsOfTheMembersIntoOneEdit()
 	{
-		var firstEdit = new WorkspaceEdit([new TextDocumentEdit(s_document, [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "a")])]);
-		var secondEdit = new WorkspaceEdit([new TextDocumentEdit(s_document, [new TextEdit(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 1)), "b")])]);
+		var firstEdit = new WorkspaceEdit([
+			new TextDocumentEdit(s_document, [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "a")]),
+		]);
+
+		var secondEdit = new WorkspaceEdit([
+			new TextDocumentEdit(s_document, [new TextEdit(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 1)), "b")]),
+		]);
 
 		StubFeatureProvider first = Member().Answer<WorkspaceEdit?>("WillSaveDocumentAsync", firstEdit);
 		StubFeatureProvider second = Member().Answer<WorkspaceEdit?>("WillSaveDocumentAsync", secondEdit);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		WorkspaceEdit? merged = await composite.WillSaveDocumentAsync(documentUri: s_document, documentText: "x", kind: DocumentSaveKind.Manual, cancellationToken: TestContext.CancellationToken);
+		WorkspaceEdit? merged = await composite.WillSaveDocumentAsync(
+			documentUri: s_document,
+			documentText: "x",
+			kind: DocumentSaveKind.Manual,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.IsNotNull(merged);
 		Assert.AreSequenceEqual([.. firstEdit.Changes, .. secondEdit.Changes], merged.Changes);
@@ -588,8 +668,17 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	[TestMethod]
 	public void Capabilities_AreTheUnionOfTheMembersOfEveryFlagAndList()
 	{
-		PropertyInfo[] flags = [.. typeof(LanguageServerFeatureProviderCapabilities).GetProperties().Where(static property => property.PropertyType == typeof(bool))];
-		PropertyInfo[] lists = [.. typeof(LanguageServerFeatureProviderCapabilities).GetProperties().Where(static property => property.PropertyType == typeof(IReadOnlyList<string>))];
+		PropertyInfo[] flags =
+		[
+			.. typeof(LanguageServerFeatureProviderCapabilities).GetProperties().Where(static property => property.PropertyType == typeof(bool)),
+		];
+
+		PropertyInfo[] lists =
+		[
+			.. typeof(LanguageServerFeatureProviderCapabilities)
+				.GetProperties()
+				.Where(static property => property.PropertyType == typeof(IReadOnlyList<string>)),
+		];
 
 		Assert.IsNotEmpty(flags);
 		Assert.IsNotEmpty(lists);
@@ -599,9 +688,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 			var one = new LanguageServerFeatureProviderCapabilities();
 			flag.SetValue(one, true);
 
-			using var composite = new CompositeLanguageServerFeatureProvider(
-				[Member(isAvailable: true, LanguageServerFeatureProviderCapabilities.None), Member(isAvailable: true, one)]
-			);
+			using var composite = new CompositeLanguageServerFeatureProvider([
+				Member(isAvailable: true, LanguageServerFeatureProviderCapabilities.None),
+				Member(isAvailable: true, one),
+			]);
 
 			LanguageServerFeatureProviderCapabilities union = composite.Capabilities;
 
@@ -621,7 +711,11 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 			using var composite = new CompositeLanguageServerFeatureProvider([Member(isAvailable: true, first), Member(isAvailable: true, second)]);
 
-			Assert.AreSequenceEqual([".", "(", ":"], (IReadOnlyList<string>)list.GetValue(composite.Capabilities)!, $"{list.Name} must join the lists without a repeat.");
+			Assert.AreSequenceEqual(
+				[".", "(", ":"],
+				(IReadOnlyList<string>)list.GetValue(composite.Capabilities)!,
+				$"{list.Name} must join the lists without a repeat."
+			);
 		}
 	}
 
@@ -686,8 +780,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var logger = new RecordingLogger();
 
-		await using (new CompositeLanguageServerFeatureProvider([failing, healthy], logger: logger))
-		{ }
+		await using (new CompositeLanguageServerFeatureProvider([failing, healthy], logger: logger)) { }
 
 		Assert.AreEqual(1, healthy.DisposeCount);
 		Assert.IsTrue(logger.HasEntryAtLeast(Microsoft.Extensions.Logging.LogLevel.Warning));
@@ -717,7 +810,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	private static StubFeatureProvider Member(bool isAvailable = false, LanguageServerFeatureProviderCapabilities? capabilities = null) =>
-		new StubFeatureProvider { IsAvailable = isAvailable, Capabilities = capabilities ?? LanguageServerFeatureProviderCapabilities.None };
+		new() { IsAvailable = isAvailable, Capabilities = capabilities ?? LanguageServerFeatureProviderCapabilities.None };
 
 	private static string Extension(DocumentUri document) => Path.GetExtension(document.LocalPath) ?? string.Empty;
 

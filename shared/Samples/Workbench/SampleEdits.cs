@@ -5,10 +5,12 @@ using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.Samples;
 
-/// <summary>Changes the text of the documents of the tabs: trimming, formatting, commenting, re-indenting and replacing.</summary>
+/// <summary>
+/// Changes the text of the documents of the tabs: trimming, formatting, commenting, re-indenting and replacing.
+/// </summary>
 /// <remarks>
-/// The commands that take a document as an argument answer with data, so a caller with no window reads what they did. Every command an agent reaches
-/// carries a description that says what it does and when to prefer it.
+/// The commands that take a document as an argument answer with data, so a caller with no window reads
+/// what they did. Every command an agent reaches carries a description that says what it does and when to prefer it.
 /// </remarks>
 internal sealed class SampleEdits
 {
@@ -63,7 +65,11 @@ internal sealed class SampleEdits
 				),
 
 			CommandDescriptor
-				.Create<DocumentArguments, ChangedDocument>(SampleCommandIds.UndoDocument, CommandKind.Action, (arguments, _, _) => UndoAsync(arguments))
+				.Create<DocumentArguments, ChangedDocument>(
+					SampleCommandIds.UndoDocument,
+					CommandKind.Action,
+					(arguments, _, _) => UndoAsync(arguments)
+				)
 				.WithTitle("Undo document")
 				.WithCategory("Edit")
 				.WithDescription(
@@ -178,7 +184,8 @@ internal sealed class SampleEdits
 
 	/// <summary>Formats the selection of a document with the range formatting provider of its language.</summary>
 	/// <exception cref="CommandUnavailableException">
-	/// The language has no range formatting provider, nothing is selected, or the formatting applied no edit because something went wrong.
+	/// The language has no range formatting provider, nothing is selected, or the formatting applied no edit
+	/// because something went wrong.
 	/// </exception>
 	internal async Task<ChangedDocument> FormatSelectionAsync(DocumentArguments arguments)
 	{
@@ -222,7 +229,10 @@ internal sealed class SampleEdits
 		return await PublishChangeAsync(pane);
 	}
 
-	/// <summary>Has the views of a document publish their text, then reads the document back as the answer of the command that changed it.</summary>
+	/// <summary>
+	/// Has the views of a document publish their text, then reads the document back as the answer of the command
+	/// that changed it.
+	/// </summary>
 	internal async Task<ChangedDocument> PublishChangeAsync(SamplePane pane)
 	{
 		await _documents.PublishAsync(pane.FilePath);

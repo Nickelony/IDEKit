@@ -8,7 +8,10 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
 #endif
 
-/// <summary>Pins the tables of the Windows keyboard and the read of a layout through the calls of the keyboard, which the adapters share.</summary>
+/// <summary>
+/// Pins the tables of the Windows keyboard and the read of a layout through the calls of the keyboard,
+/// which the adapters share.
+/// </summary>
 /// <remarks>
 /// <c>[TestClass]</c> is deliberate: the suite reads tables and touches no event pipeline of the toolkit.
 /// </remarks>
@@ -95,11 +98,14 @@ public sealed class WindowsKeyLayoutReaderTests
 		Assert.IsNull(layout.GetLabel(KeyCode.D1), "A main-row digit shows its key name under every layout, so it takes no label.");
 	}
 
-	/// <summary>On a German layout under Windows the key at the backslash place is the one that the platform calls Slash, and its cap says the hash sign.</summary>
+	/// <summary>
+	/// On a German layout under Windows the key at the backslash place is the one that the platform calls Slash,
+	/// and its cap says the hash sign.
+	/// </summary>
 	[TestMethod]
 	public void Read_AGermanLayout_GivesThePlaceTheKeyThePlatformReportsAndTheLabelOfItsCap()
 	{
-		var keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(GermanLayout);
+		FakeWindowsKeyboard keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(GermanLayout);
 
 		keyboard
 			.SetPlace(handle: GermanLayout, position: KeyCode.Y, virtualKey: 0x5A)
@@ -117,11 +123,14 @@ public sealed class WindowsKeyLayoutReaderTests
 		Assert.AreEqual("#", layout.GetLabel(KeyCode.Slash));
 	}
 
-	/// <summary>The key that a UK layout gives the grave place is a character that layouts reach by position, so it is a key and no place itself.</summary>
+	/// <summary>
+	/// The key that a UK layout gives the grave place is a character that layouts reach by position, so it is a key
+	/// and no place itself.
+	/// </summary>
 	[TestMethod]
 	public void Read_AUkLayout_GivesTheGravePlaceTheOem8Key()
 	{
-		var keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(UkLayout);
+		FakeWindowsKeyboard keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(UkLayout);
 
 		keyboard
 			.SetPlace(handle: UkLayout, position: KeyCode.Grave, virtualKey: 0xDF, label: "`")
@@ -152,7 +161,10 @@ public sealed class WindowsKeyLayoutReaderTests
 		Assert.AreEqual(KeyCode.E, layout.GetKey(KeyCode.E));
 	}
 
-	/// <summary>The smoke test reads the layout of the machine and asserts what every layout shares: a letter place holds a key of the model.</summary>
+	/// <summary>
+	/// The smoke test reads the layout of the machine and asserts what every layout shares: a letter place holds a key
+	/// of the model.
+	/// </summary>
 	[TestMethod]
 	public void Read_TheLayoutOfTheMachine_FillsThePlacesOfTheLetters()
 	{

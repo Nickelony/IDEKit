@@ -4,7 +4,9 @@ using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.Theming.Wpf.Tests;
 
-/// <summary>Verifies that a template without an essential part writes one trace warning for the type and the part, and no more.</summary>
+/// <summary>
+/// Verifies that a template without an essential part writes one trace warning for the type and the part, and no more.
+/// </summary>
 [STATestClass]
 public sealed class MissingTemplateReporterTests
 {
@@ -19,9 +21,9 @@ public sealed class MissingTemplateReporterTests
 
 		Assert.HasCount(2, listener.Warnings);
 
-		StringAssert.Contains(listener.Warnings[0], nameof(FirstControl));
-		StringAssert.Contains(listener.Warnings[0], "PART_Example");
-		StringAssert.Contains(listener.Warnings[1], "PART_Other");
+		Assert.Contains(nameof(FirstControl), listener.Warnings[0]);
+		Assert.Contains("PART_Example", listener.Warnings[0]);
+		Assert.Contains("PART_Other", listener.Warnings[1]);
 	}
 
 	[TestMethod]
@@ -65,7 +67,14 @@ public sealed class MissingTemplateReporterTests
 				Warnings.Add(message);
 		}
 
-		public override void TraceEvent(TraceEventCache? eventCache, string source, TraceEventType eventType, int id, string? format, params object?[]? args)
+		public override void TraceEvent(
+			TraceEventCache? eventCache,
+			string source,
+			TraceEventType eventType,
+			int id,
+			string? format,
+			params object?[]? args
+		)
 		{
 			if (eventType == TraceEventType.Warning && format is not null)
 				Warnings.Add(args is { Length: > 0 } ? string.Format(CultureInfo.InvariantCulture, format, args) : format);

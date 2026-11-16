@@ -12,8 +12,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the tabs and groups of the editor area, run through the commands of the workbench: the pinned tabs, the close rules, the splits,
-/// the order of use and the places of the navigation history across groups.
+/// Covers the tabs and groups of the editor area, run through the commands of the workbench: the pinned tabs,
+/// the close rules, the splits, the order of use and the places of the navigation history across groups.
 /// </summary>
 [STATestClass]
 public sealed class SampleTabGroupTests
@@ -111,7 +111,9 @@ public sealed class SampleTabGroupTests
 
 				workbench.Tabs.Layout.Pin(workbench.Tabs.TabOf(workbench.SettingsPane())!);
 
-				ClosedFiles closed = Read<ClosedFiles>(await RunAsync(workbench, SampleCommandIds.CloseOtherTabs, new DocumentArguments(readme.FilePath)));
+				ClosedFiles closed = Read<ClosedFiles>(
+					await RunAsync(workbench, SampleCommandIds.CloseOtherTabs, new DocumentArguments(readme.FilePath))
+				);
 
 				Assert.AreSequenceEqual(["sample.lua", "util.lua"], [.. closed.Files.Select(file => file.Title)]);
 				Assert.AreSequenceEqual(["settings.json", "README.md"], Titles(workbench));
@@ -490,7 +492,10 @@ public sealed class SampleTabGroupTests
 				string readme = Path.Combine(directory.Path, "README.md");
 				string util = Path.Combine(directory.Path, "lib", "util.lua");
 
-				OpenedFile first = Read<OpenedFile>(await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme, Preview: true)));
+				OpenedFile first = Read<OpenedFile>(
+					await RunAsync(workbench, SampleCommandIds.OpenFile, new OpenFileArguments(readme, Preview: true))
+				);
+
 				SamplePane firstPane = workbench.Tabs.Panes.Find(readme)!;
 
 				Assert.AreEqual("README.md", first.Title);

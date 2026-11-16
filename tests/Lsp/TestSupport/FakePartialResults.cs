@@ -4,15 +4,22 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Testing;
 
-/// <summary>Keeps the partial-result subscriptions of a client double and delivers the values a test streams, as the real client does.</summary>
+/// <summary>
+/// Keeps the partial-result subscriptions of a client double and delivers the values a test streams, as the real
+/// client does.
+/// </summary>
 /// <remarks>
-/// A value is read with the message options of the protocol, so a handler receives the type the real client would hand it. A delivery runs inline
-/// on the calling thread, as the real client runs a handler on the thread that reads the server's messages.
+/// A value is read with the message options of the protocol, so a handler receives the type the real
+/// client would hand it. A delivery runs inline on the calling thread, as the real client runs a handler on the thread
+/// that reads the server's messages.
 /// </remarks>
 internal sealed class FakePartialResults
 {
 	private readonly ConcurrentDictionary<string, Action<JsonElement>> _subscriptions = new(StringComparer.Ordinal);
-	private readonly JsonSerializerOptions _serializerOptions = LspSerialization.ForMessages(Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+
+	private readonly JsonSerializerOptions _serializerOptions = LspSerialization.ForMessages(
+		Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
+	);
 
 	/// <summary>The number of active subscriptions.</summary>
 	public int SubscriptionCount => _subscriptions.Count;

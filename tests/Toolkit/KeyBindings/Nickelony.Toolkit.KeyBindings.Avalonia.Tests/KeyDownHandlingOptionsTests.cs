@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings.Avalonia.Tests;
 
 /// <summary>
-/// Pins the <see cref="KeyDownHandlingOptions"/> defaults: AltGr strokes are filtered and a consumed press consumes its repeats, as the WPF
-/// options do.
+/// Pins the <see cref="KeyDownHandlingOptions"/> defaults: AltGr strokes are filtered and a consumed press
+/// consumes its repeats, as the WPF options do.
 /// </summary>
 [TestClass]
 public sealed class KeyDownHandlingOptionsTests

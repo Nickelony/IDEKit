@@ -3,13 +3,14 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Runs one file operation on a tracked document from its admission to its completion.</summary>
 /// <remarks>
 /// <para>
-/// The runner admits the operation through the <see cref="OperationGate"/>, so a refused request never starts the plan, and it completes
-/// the admission on every exit. The plan's own reservations are released first, then the operation and its disk gate, which is the order
-/// the gate requires.
+/// The runner admits the operation through the <see cref="OperationGate"/>, so a refused request never starts the plan,
+/// and it completes the admission on every exit. The plan's own reservations are released first, then the operation
+/// and its disk gate, which is the order the gate requires.
 /// </para>
 /// <para>
-/// A plan with <see cref="AdmittedOperationCancellationMode.Linked"/> runs under a token linked to the store lifetime, and its cancellation and fault
-/// hooks map an exception to the operation's own result. A plan without a hook lets that exception propagate.
+/// A plan with <see cref="AdmittedOperationCancellationMode.Linked"/> runs under a token linked to the store lifetime,
+/// and its cancellation and fault hooks map an exception to the operation's own result. A plan without a hook lets
+/// that exception propagate.
 /// </para>
 /// </remarks>
 internal sealed class AdmittedOperationRunner
@@ -29,7 +30,10 @@ internal sealed class AdmittedOperationRunner
 	/// <typeparam name="TResult">The result type of the operation.</typeparam>
 	/// <param name="plan">The steps that differ between operations.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
-	/// <returns>The refusal when the admission failed; otherwise, the result of the step or of the plan's cancellation or fault hook.</returns>
+	/// <returns>
+	/// The refusal when the admission failed; otherwise, the result of the step or of the plan's cancellation
+	/// or fault hook.
+	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal async Task<TResult> RunAsync<TResult>(AdmittedOperationDescriptor<TResult> plan, CancellationToken cancellationToken)
 		where TResult : class

@@ -2,7 +2,8 @@ namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>Pins the validation and copy-on-assign behavior of <see cref="MarkdownRenderTheme"/>.</summary>
 /// <remarks>
-/// The brushes the theme resolves to are toolkit-specific and are covered by the binding suites; everything numeric is covered here.
+/// The brushes the theme resolves to are toolkit-specific and are covered by the binding suites;
+/// everything numeric is covered here.
 /// </remarks>
 [TestClass]
 public sealed class MarkdownRenderThemeTests

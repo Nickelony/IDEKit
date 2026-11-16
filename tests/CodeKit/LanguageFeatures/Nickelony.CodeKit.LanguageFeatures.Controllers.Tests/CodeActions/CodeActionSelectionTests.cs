@@ -3,7 +3,9 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Verifies the code-action editor-state context: storage, offset-only equality, and construction guards.</summary>
+/// <summary>
+/// Verifies the code-action editor-state context: storage, offset-only equality, and construction guards.
+/// </summary>
 [TestClass]
 public sealed class CodeActionSelectionTests
 {

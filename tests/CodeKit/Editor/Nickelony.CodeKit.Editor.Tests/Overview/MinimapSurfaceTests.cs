@@ -57,11 +57,9 @@ public sealed class MinimapSurfaceTests
 	{
 		MinimapSurface surface = Create(1);
 
-		var colors = new FixedColors(
-			[
-				[new LineColorRun(0, 2, s_red), new LineColorRun(3, 1, s_blue)],
-			]
-		);
+		var colors = new FixedColors([
+			[new LineColorRun(0, 2, s_red), new LineColorRun(3, 1, s_blue)],
+		]);
 
 		RenderText(surface, "abcdef", colors);
 
@@ -185,7 +183,10 @@ public sealed class MinimapSurfaceTests
 	[TestMethod]
 	public void Render_OfADocumentPastTheColoredLineBound_PaintsEveryLineInThePlainColorWithoutAskingTheSource()
 	{
-		var colors = new FixedColors([[new LineColorRun(0, 1, s_red)]]);
+		var colors = new FixedColors([
+			[new LineColorRun(0, 1, s_red)],
+		]);
+
 		MinimapSurface surface = Create(1, new MinimapOptions { MaxColoredLineCount = 2 });
 
 		RenderText(surface, "a\nb\nc", colors);

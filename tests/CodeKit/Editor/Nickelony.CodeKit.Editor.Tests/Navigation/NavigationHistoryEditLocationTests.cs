@@ -15,7 +15,7 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 30);
 		host.Edit(a, 70);
 
-		Assert.AreEqual(AtOffset(a, 70 * LineWidth + 1), host.GoToLastEdit(At(a, 150)));
+		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), host.GoToLastEdit(At(a, 150)));
 	}
 
 	[TestMethod]
@@ -34,13 +34,13 @@ public sealed class NavigationHistoryEditLocationTests
 		NavigationLocation? second = host.GoToLastEdit(first!.Value);
 		NavigationLocation? third = host.GoToLastEdit(second!.Value);
 
-		Assert.AreEqual(AtOffset(a, 110 * LineWidth + 1), first);
-		Assert.AreEqual(AtOffset(a, 70 * LineWidth + 1), second);
-		Assert.AreEqual(AtOffset(a, 30 * LineWidth + 1), third);
+		Assert.AreEqual(AtOffset(a, (110 * LineWidth) + 1), first);
+		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), second);
+		Assert.AreEqual(AtOffset(a, (30 * LineWidth) + 1), third);
 		Assert.IsNull(host.GoToLastEdit(third!.Value));
 
-		Assert.AreEqual(AtOffset(a, 70 * LineWidth + 1), host.GoToNextEdit(third.Value));
-		Assert.AreEqual(AtOffset(a, 110 * LineWidth + 1), host.GoToNextEdit(second.Value));
+		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), host.GoToNextEdit(third.Value));
+		Assert.AreEqual(AtOffset(a, (110 * LineWidth) + 1), host.GoToNextEdit(second.Value));
 		Assert.IsNull(host.GoToNextEdit(first.Value));
 	}
 
@@ -90,7 +90,7 @@ public sealed class NavigationHistoryEditLocationTests
 
 		host.Edit(a, 120);
 
-		Assert.AreEqual(AtOffset(a, 120 * LineWidth + 1), host.GoToLastEdit(At(a, 190)));
+		Assert.AreEqual(AtOffset(a, (120 * LineWidth) + 1), host.GoToLastEdit(At(a, 190)));
 	}
 
 	[TestMethod]
@@ -103,7 +103,7 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 70);
 
 		// The person is at the latest edit, so the step goes to the one before it.
-		Assert.AreEqual(AtOffset(a, 30 * LineWidth + 1), host.GoToLastEdit(AtOffset(a, 70 * LineWidth + 1)));
+		Assert.AreEqual(AtOffset(a, (30 * LineWidth) + 1), host.GoToLastEdit(AtOffset(a, (70 * LineWidth) + 1)));
 	}
 
 	[TestMethod]
@@ -135,7 +135,7 @@ public sealed class NavigationHistoryEditLocationTests
 
 		Assert.IsFalse(host.History.CanGoBack);
 		Assert.IsFalse(host.History.CanGoToNextEdit);
-		Assert.AreEqual(AtOffset(a, 70 * LineWidth + 1), host.GoToLastEdit(At(a, 150)));
+		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), host.GoToLastEdit(At(a, 150)));
 	}
 
 	[TestMethod]
@@ -168,7 +168,7 @@ public sealed class NavigationHistoryEditLocationTests
 			here = place;
 		}
 
-		CollectionAssert.AreEqual(new[] { 90, 70, 50 }, lines);
+		Assert.AreSequenceEqual([90, 70, 50], lines);
 	}
 
 	[TestMethod]
@@ -180,7 +180,7 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 70);
 		host.Insert(a, offset: 0, "inserted\n");
 
-		Assert.AreEqual(AtOffset(a, 70 * LineWidth + 1 + 9), host.GoToLastEdit(At(a, 190)));
+		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1 + 9), host.GoToLastEdit(At(a, 190)));
 	}
 
 	[TestMethod]
@@ -201,7 +201,7 @@ public sealed class NavigationHistoryEditLocationTests
 		Assert.IsTrue(host.History.CanGoToLastEdit);
 		Assert.IsFalse(host.History.CanGoToNextEdit);
 
-		host.GoToLastEdit(AtOffset(a, 70 * LineWidth + 1));
+		host.GoToLastEdit(AtOffset(a, (70 * LineWidth) + 1));
 
 		Assert.IsFalse(host.History.CanGoToLastEdit);
 		Assert.IsTrue(host.History.CanGoToNextEdit);

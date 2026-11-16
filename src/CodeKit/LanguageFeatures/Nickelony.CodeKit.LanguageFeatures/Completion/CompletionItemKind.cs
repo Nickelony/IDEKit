@@ -4,10 +4,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 
 /// <summary>Identifies the semantic category of a completion item for icon and styling purposes.</summary>
 /// <remarks>
-/// The well-known members are the shared vocabulary. A member with a protocol <c>CompletionItemKind</c> identifier
-/// mirrors it one-to-one, and a member without one, such as <see cref="Namespace"/>, is never produced from a protocol value. The type is open,
-/// so <see cref="CreateCustom(string)"/> adds a category whose identifier keeps its exact casing, and <see cref="FromIdentifier(string)"/> resolves
-/// a well-known name to its category. The protocol bridge lives in <c>Nickelony.Lsp.Provider</c>, so this package stays protocol-free;
+/// The well-known members are the shared vocabulary. A member with a protocol <c>CompletionItemKind</c>
+/// identifier mirrors it one-to-one, and a member without one, such as <see cref="Namespace"/>,
+/// is never produced from a protocol value. The type is open, so <see cref="CreateCustom(string)"/> adds a category
+/// whose identifier keeps its exact casing, and <see cref="FromIdentifier(string)"/> resolves a well-known name
+/// to its category. The protocol bridge lives in <c>Nickelony.Lsp.Provider</c>, so this package stays protocol-free;
 /// <see cref="Generic"/> is the fallback, not an LSP kind.
 /// </remarks>
 [JsonConverter(typeof(CompletionItemKindJsonConverter))]
@@ -15,8 +16,8 @@ public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 {
 	/// <summary>The presentation fallback for a completion item whose producer cannot supply a category.</summary>
 	/// <remarks>
-	/// This is not an LSP kind. An unrecognized protocol value maps to this member at the protocol boundary, and a producer that cannot supply
-	/// a category uses it directly.
+	/// This is not an LSP kind. An unrecognized protocol value maps to this member at the protocol boundary,
+	/// and a producer that cannot supply a category uses it directly.
 	/// </remarks>
 	public static CompletionItemKind Generic { get; } = new("Generic");
 
@@ -125,9 +126,13 @@ public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 
 	/// <summary>Creates a custom completion category.</summary>
 	/// <param name="identifier">
-	/// The custom identifier. After trimming, it must not be blank and must not match a well-known category case-insensitively.
+	/// The custom identifier. After trimming, it must not be blank and must not match a well-known
+	/// category case-insensitively.
 	/// </param>
-	/// <returns>An immutable custom completion category; repeated calls with the same identifier produce equal (but distinct) instances.</returns>
+	/// <returns>
+	/// An immutable custom completion category; repeated calls with the same identifier produce
+	/// equal (but distinct) instances.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The identifier is blank or reserved for a well-known category.</exception>
 	/// <example>
@@ -145,13 +150,15 @@ public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 		return new CompletionItemKind(normalizedIdentifier);
 	}
 
-	/// <summary>Creates a category from a serialized identifier, retaining unknown identifiers as custom categories.</summary>
+	/// <summary>
+	/// Creates a category from a serialized identifier, retaining unknown identifiers as custom categories.
+	/// </summary>
 	/// <param name="identifier">The well-known or custom identifier.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The identifier is blank.</exception>
 	/// <remarks>
-	/// Well-known identifiers are matched case-insensitively, so a canonical protocol name with a different casing resolves
-	/// to the well-known category; any other identifier becomes a custom category.
+	/// Well-known identifiers are matched case-insensitively, so a canonical protocol name with a different casing
+	/// resolves to the well-known category; any other identifier becomes a custom category.
 	/// </remarks>
 	public static CompletionItemKind FromIdentifier(string identifier)
 	{
@@ -178,7 +185,8 @@ public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 	/// <param name="left">The left category, or <see langword="null"/>.</param>
 	/// <param name="right">The right category, or <see langword="null"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> when the categories are equal, including two <see langword="null"/> values; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the categories are equal,
+	/// including two <see langword="null"/> values; otherwise, <see langword="false"/>.
 	/// </returns>
 	public static bool operator ==(CompletionItemKind? left, CompletionItemKind? right) =>
 		ReferenceEquals(left, right) || (left is not null && left.Equals(right));

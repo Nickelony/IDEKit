@@ -178,7 +178,10 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.IsNull(await rpcTarget.RefreshInlayHintsAsync().ConfigureAwait(false));
 
-		Assert.AreEqual(ServerRefreshKind.InlayHints, await refreshRequested.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(
+			ServerRefreshKind.InlayHints,
+			await refreshRequested.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false)
+		);
 	}
 
 	[TestMethod]

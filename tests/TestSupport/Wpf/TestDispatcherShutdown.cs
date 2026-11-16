@@ -7,18 +7,22 @@ using System.Windows.Threading;
 
 namespace Nickelony.Testing;
 
-/// <summary>Finds the windows that a test left shown on its thread and shuts the dispatcher of the thread down.</summary>
+/// <summary>
+/// Finds the windows that a test left shown on its thread and shuts the dispatcher of the thread down.
+/// </summary>
 /// <remarks>
 /// <para>
-/// WPF keeps hidden windows for each thread that uses a dispatcher, and they live until that dispatcher shuts down. A thread that ends while one
-/// of them is alive can receive a message from another thread in the instant it exits, such as a system broadcast. Windows then runs the managed
-/// window procedure of WPF on a thread that the runtime has already detached, and the runtime terminates the test host with a
-/// <see cref="NullReferenceException"/> whose message lookup recurses.
+/// WPF keeps hidden windows for each thread that uses a dispatcher,
+/// and they live until that dispatcher shuts down. A thread that ends while one of them is alive can receive
+/// a message from another thread in the instant it exits, such as a system broadcast. Windows then runs the managed
+/// window procedure of WPF on a thread that the runtime has already detached, and the runtime terminates the test host
+/// with a <see cref="NullReferenceException"/> whose message lookup recurses.
 /// </para>
 /// <para>
-/// Shutting the dispatcher down on the thread that owns it destroys those windows first, so the thread ends with none. WPF stops its media
-/// system when the last dispatcher that uses it shuts down, and starting it again costs about a tenth of a second, so a hidden window on a
-/// background thread of the process keeps it running between tests.
+/// Shutting the dispatcher down on the thread that owns it destroys
+/// those windows first, so the thread ends with none. WPF stops its media system when the last dispatcher that uses
+/// it shuts down, and starting it again costs about a tenth of a second, so a hidden window on a background thread
+/// of the process keeps it running between tests.
 /// </para>
 /// </remarks>
 internal static class TestDispatcherShutdown
@@ -29,9 +33,10 @@ internal static class TestDispatcherShutdown
 	/// <param name="dispatcher">The dispatcher whose windows to list.</param>
 	/// <returns>One description per window, naming the content it hosts.</returns>
 	/// <remarks>
-	/// A window counts when its source is not disposed and the window is visible. A popup that closed (its <see cref="Popup.IsOpen"/> is
-	/// <see langword="false"/>) keeps its source until the dispatcher runs the deferred disposal, and its window can stay visible until then,
-	/// so it does not count. The hidden windows that WPF keeps for the thread have no source, so they do not count either.
+	/// A window counts when its source is not disposed and the window is visible. A popup that closed
+	/// (its <see cref="Popup.IsOpen"/> is <see langword="false"/>) keeps its source until the dispatcher
+	/// runs the deferred disposal, and its window can stay visible until then, so it does not count. The hidden windows
+	/// that WPF keeps for the thread have no source, so they do not count either.
 	/// </remarks>
 	internal static IReadOnlyList<string> FindShownWindows(Dispatcher dispatcher)
 	{
@@ -48,13 +53,18 @@ internal static class TestDispatcherShutdown
 		return windows;
 	}
 
-	/// <summary>Shuts down the dispatcher of the current thread when it has one, which destroys every window the thread still owns.</summary>
-	/// <returns>The windows that were shown on the thread before the shutdown, as <see cref="FindShownWindows"/> lists them.</returns>
+	/// <summary>
+	/// Shuts down the dispatcher of the current thread when it has one, which destroys every window the thread
+	/// still owns.
+	/// </summary>
+	/// <returns>
+	/// The windows that were shown on the thread before the shutdown, as <see cref="FindShownWindows"/> lists them.
+	/// </returns>
 	internal static IReadOnlyList<string> ShutDownCurrentThread()
 	{
 		_ = s_mediaKeepAlive.Value;
 
-		Dispatcher? dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
+		var dispatcher = Dispatcher.FromThread(Thread.CurrentThread);
 
 		if (dispatcher is null || dispatcher.HasShutdownFinished)
 			return [];
@@ -76,7 +86,14 @@ internal static class TestDispatcherShutdown
 		{
 			try
 			{
-				using var window = new HwndSource(new HwndSourceParameters("test-media-keep-alive") { WindowStyle = 0, Width = 1, Height = 1 });
+				using var window = new HwndSource(
+					new HwndSourceParameters("test-media-keep-alive")
+					{
+						WindowStyle = 0,
+						Width = 1,
+						Height = 1,
+					}
+				);
 
 				ready.Set();
 				Dispatcher.Run();

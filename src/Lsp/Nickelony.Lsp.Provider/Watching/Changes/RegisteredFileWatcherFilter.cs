@@ -4,9 +4,10 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Selects the file changes that the file watchers registered by the server ask for.</summary>
 /// <remarks>
-/// A change is accepted when one watcher wants its kind and its glob matches the path. A string pattern matches the path relative to each workspace
-/// root that holds the file and the absolute path, and a relative pattern matches the path relative to its base, which must hold the file.
-/// <see cref="ServerGlobMatcher"/> owns the glob matching and the patterns it cannot match.
+/// A change is accepted when one watcher wants its kind and its glob matches the path. A string pattern matches
+/// the path relative to each workspace root that holds the file and the absolute path, and a relative pattern matches
+/// the path relative to its base, which must hold the file. <see cref="ServerGlobMatcher"/> owns the glob matching
+/// and the patterns it cannot match.
 /// </remarks>
 internal sealed class RegisteredFileWatcherFilter
 {
@@ -25,7 +26,8 @@ internal sealed class RegisteredFileWatcherFilter
 	/// <param name="change">The change, whose path is normalized.</param>
 	/// <param name="workspaceRoots">The normalized workspace roots.</param>
 	/// <returns>
-	/// <see langword="true"/> when a watcher that wants the kind of the change matches its path; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when a watcher that wants the kind of the change
+	/// matches its path; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal bool Accepts(FileChange change, IReadOnlyList<string> workspaceRoots)
 	{
@@ -77,7 +79,9 @@ internal sealed class RegisteredFileWatcherFilter
 			return new Watcher(glob, BaseDirectory: null, payload.Kind);
 
 		// A base that names no local directory selects nothing, so its watcher matches no change.
-		return DocumentUri.TryParse(payload.BaseUri, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? baseUri) && baseUri.LocalPath is { } baseDirectory
+		return
+			DocumentUri.TryParse(payload.BaseUri, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? baseUri)
+			&& baseUri.LocalPath is { } baseDirectory
 			? new Watcher(glob, baseDirectory, payload.Kind)
 			: new Watcher(glob, BaseDirectory: null, WatchKinds.None);
 	}

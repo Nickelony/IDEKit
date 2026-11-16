@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Media;
 
 /// <summary>Gives the shared drawing code its Avalonia stream-geometry calls.</summary>
 /// <remarks>
-/// The stream-geometry context is the spot where the engines disagree on shape: Avalonia takes the closed flag on the figure call, the stroked flag
-/// on the line call, and needs an explicit end call.
+/// The stream-geometry context is the spot where the engines disagree on shape: Avalonia takes the closed flag
+/// on the figure call, the stroked flag on the line call, and needs an explicit end call.
 /// </remarks>
 internal static class StreamGeometrySeam
 {

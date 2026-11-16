@@ -6,7 +6,8 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Media;
 /// <summary>Gives an Avalonia margin a hit area over its whole strip.</summary>
 /// <remarks>
 /// <para>
-/// Avalonia hit-tests a control against the geometry it paints, so a margin that paints only its markers or chevrons misses the rows without one.
+/// Avalonia hit-tests a control against the geometry it paints, so a margin that paints only its markers or chevrons
+/// misses the rows without one.
 /// </para>
 /// <para>
 /// A transparent fill over the whole bounds makes the entire strip reachable.

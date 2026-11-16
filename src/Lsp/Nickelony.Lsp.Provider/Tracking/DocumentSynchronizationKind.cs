@@ -2,7 +2,8 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Identifies the document-synchronization action that should be sent for a tracked file.</summary>
 /// <remarks>
-/// Each value selects the <c>textDocument/didOpen</c>, <c>didChange</c>, <c>didClose</c>, or <c>didSave</c> notification a synchronization emits.
+/// Each value selects the <c>textDocument/didOpen</c>, <c>didChange</c>, <c>didClose</c>,
+/// or <c>didSave</c> notification a synchronization emits.
 /// </remarks>
 internal enum DocumentSynchronizationKind
 {

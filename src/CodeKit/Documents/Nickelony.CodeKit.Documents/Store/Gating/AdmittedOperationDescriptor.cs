@@ -8,10 +8,14 @@ internal sealed class AdmittedOperationDescriptor<TResult>
 	/// <summary>The document instance and version the request was made against.</summary>
 	internal required DocumentRequestIdentity Identity { get; init; }
 
-	/// <summary>Whether the operation needs the document's file, so a document without one is refused as not on disk.</summary>
+	/// <summary>
+	/// Whether the operation needs the document's file, so a document without one is refused as not on disk.
+	/// </summary>
 	internal bool RequiresFile { get; init; }
 
-	/// <summary>Stops the operation before the disk gate is taken, such as a rename to the document's own path.</summary>
+	/// <summary>
+	/// Stops the operation before the disk gate is taken, such as a rename to the document's own path.
+	/// </summary>
 	internal Func<LogicalDocument, OperationPreGateOutcome>? PreGateCheck { get; init; }
 
 	/// <summary>Runs under the store lock once the gate is held, to publish the operation's reservation.</summary>
@@ -39,7 +43,9 @@ internal sealed class AdmittedOperationDescriptor<TResult>
 /// <summary>Selects the token that an admitted operation's step runs under.</summary>
 internal enum AdmittedOperationCancellationMode
 {
-	/// <summary>The step receives a token linked to the store lifetime, and a canceled token ends it before it starts.</summary>
+	/// <summary>
+	/// The step receives a token linked to the store lifetime, and a canceled token ends it before it starts.
+	/// </summary>
 	Linked,
 
 	/// <summary>The step receives the caller's token and links the lifetime itself where it needs to.</summary>

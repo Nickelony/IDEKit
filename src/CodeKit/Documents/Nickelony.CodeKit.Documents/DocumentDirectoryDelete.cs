@@ -5,10 +5,11 @@ namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests deletion of a directory and the tracked documents it contains.</summary>
 /// <remarks>
-/// The directory operation itself can remove untracked files as part of the recursive delete. Every tracked descendant of the directory
-/// is part of the operation: each descendant's file stamp is validated against the stamp the store currently tracks, and a descendant
-/// whose file changed since the store last observed it stops the operation with <see cref="DocumentDirectoryDeleteOutcome.ExternalFileConflict"/>.
-/// Deletion follows the policy on <see cref="IDocumentFileSystem.DeleteAsync"/>.
+/// The directory operation itself can remove untracked files as part of the recursive delete. Every tracked descendant
+/// of the directory is part of the operation: each descendant's file stamp is validated against the stamp
+/// the store currently tracks, and a descendant whose file changed since the store last observed it stops
+/// the operation with <see cref="DocumentDirectoryDeleteOutcome.ExternalFileConflict"/>. Deletion follows the policy
+/// on <see cref="IDocumentFileSystem.DeleteAsync"/>.
 /// </remarks>
 public sealed record DocumentDirectoryDeleteRequest(string DirectoryPath);
 
@@ -38,8 +39,8 @@ public enum DocumentDirectoryDeleteOutcome
 /// <param name="Outcome">The directory delete outcome.</param>
 /// <param name="DirectoryPath">The directory path supplied with the request.</param>
 /// <param name="Snapshots">
-/// The current snapshots of the affected tracked descendants; for a successful delete, built from the state immediately before removal from tracking;
-/// empty when the path is invalid.
+/// The current snapshots of the affected tracked descendants; for a successful delete, built from the state immediately
+/// before removal from tracking; empty when the path is invalid.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentDirectoryDeleteResult(

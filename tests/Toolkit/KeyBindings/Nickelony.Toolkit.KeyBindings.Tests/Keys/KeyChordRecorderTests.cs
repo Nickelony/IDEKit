@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the recorder of a "define keybinding" box: what it ignores, what it records, how Escape cancels and the live modifiers.</summary>
+/// <summary>
+/// Covers the recorder of a "define keybinding" box: what it ignores, what it records, how Escape cancels
+/// and the live modifiers.
+/// </summary>
 [TestClass]
 public sealed class KeyChordRecorderTests
 {
@@ -105,7 +108,11 @@ public sealed class KeyChordRecorderTests
 	public void Record_ARepeatOfPlainTab_PassesOn()
 	{
 		var recorder = new KeyChordRecorder();
-		Assert.AreEqual(KeyChordRecordOutcome.PassedOn, recorder.Record(new KeyStroke(KeyCode.Tab, KeyModifiers.None), KeyModifiers.None, isRepeat: true));
+
+		Assert.AreEqual(
+			KeyChordRecordOutcome.PassedOn,
+			recorder.Record(new KeyStroke(KeyCode.Tab, KeyModifiers.None), KeyModifiers.None, isRepeat: true)
+		);
 	}
 
 	[TestMethod]

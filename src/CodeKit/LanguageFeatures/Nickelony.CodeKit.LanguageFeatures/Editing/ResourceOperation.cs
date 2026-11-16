@@ -2,16 +2,21 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
-/// <summary>Represents a step of a <see cref="WorkspaceEdit"/> that creates, renames or deletes a file or folder.</summary>
+/// <summary>
+/// Represents a step of a <see cref="WorkspaceEdit"/> that creates, renames or deletes a file or folder.
+/// </summary>
 /// <remarks>
-/// An operation names its resources by URI, and a record compares them by the spelling of the URI, with its options and its annotation.
-/// The options of each case decide whether an existing or a missing target changes the step, skips it, or fails it.
+/// An operation names its resources by URI, and a record compares them by the spelling of the URI,
+/// with its options and its annotation. The options of each case decide whether an existing or a missing target
+/// changes the step, skips it, or fails it.
 /// </remarks>
 public abstract record ResourceOperation : WorkspaceChange
 {
 	private protected ResourceOperation() { }
 
-	/// <summary>The annotation that says why the server makes the change, or <see langword="null"/> when the operation has none.</summary>
+	/// <summary>
+	/// The annotation that says why the server makes the change, or <see langword="null"/> when the operation has none.
+	/// </summary>
 	public ChangeAnnotation? Annotation { get; init; }
 
 	private protected static bool SameSpelling(DocumentUri first, DocumentUri second) =>
@@ -22,8 +27,9 @@ public abstract record ResourceOperation : WorkspaceChange
 
 /// <summary>Creates an empty file.</summary>
 /// <remarks>
-/// When the target exists as a file, <see cref="Overwrite"/> empties it and <see cref="IgnoreIfExists"/> leaves
-/// it as it is; <see cref="Overwrite"/> wins when both are set, and with neither the step fails. A target that is a folder fails the step.
+/// When the target exists as a file, <see cref="Overwrite"/> empties it and <see cref="IgnoreIfExists"/>
+/// leaves it as it is; <see cref="Overwrite"/> wins when both are set, and with neither the step fails.
+/// A target that is a folder fails the step.
 /// </remarks>
 public sealed record CreateFile : ResourceOperation
 {
@@ -50,10 +56,10 @@ public sealed record CreateFile : ResourceOperation
 	public bool Equals(CreateFile? other)
 	{
 		return other is not null
-		&& SameSpelling(DocumentUri, other.DocumentUri)
-		&& Overwrite == other.Overwrite
-		&& IgnoreIfExists == other.IgnoreIfExists
-		&& Equals(Annotation, other.Annotation);
+			&& SameSpelling(DocumentUri, other.DocumentUri)
+			&& Overwrite == other.Overwrite
+			&& IgnoreIfExists == other.IgnoreIfExists
+			&& Equals(Annotation, other.Annotation);
 	}
 
 	/// <summary>Serves as the hash function for <see cref="CreateFile"/>.</summary>
@@ -64,14 +70,17 @@ public sealed record CreateFile : ResourceOperation
 
 /// <summary>Renames or moves a file or folder.</summary>
 /// <remarks>
-/// When the destination exists, <see cref="Overwrite"/> replaces it and <see cref="IgnoreIfExists"/> leaves both resources
-/// as they are; <see cref="Overwrite"/> wins when both are set, and with neither the step fails. A folder is not replaced.
+/// When the destination exists, <see cref="Overwrite"/> replaces it and <see cref="IgnoreIfExists"/>
+/// leaves both resources as they are; <see cref="Overwrite"/> wins when both are set, and with neither the step fails.
+/// A folder is not replaced.
 /// </remarks>
 public sealed record RenameFile : ResourceOperation
 {
 	/// <param name="oldUri">The URI of the resource before the rename.</param>
 	/// <param name="newUri">The URI of the resource after the rename.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="oldUri"/> or <paramref name="newUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="oldUri"/> or <paramref name="newUri"/> is <see langword="null"/>.
+	/// </exception>
 	public RenameFile(DocumentUri oldUri, DocumentUri newUri)
 	{
 		ArgumentNullException.ThrowIfNull(oldUri);
@@ -99,11 +108,11 @@ public sealed record RenameFile : ResourceOperation
 	public bool Equals(RenameFile? other)
 	{
 		return other is not null
-		&& SameSpelling(OldUri, other.OldUri)
-		&& SameSpelling(NewUri, other.NewUri)
-		&& Overwrite == other.Overwrite
-		&& IgnoreIfExists == other.IgnoreIfExists
-		&& Equals(Annotation, other.Annotation);
+			&& SameSpelling(OldUri, other.OldUri)
+			&& SameSpelling(NewUri, other.NewUri)
+			&& Overwrite == other.Overwrite
+			&& IgnoreIfExists == other.IgnoreIfExists
+			&& Equals(Annotation, other.Annotation);
 	}
 
 	/// <summary>Serves as the hash function for <see cref="RenameFile"/>.</summary>
@@ -142,10 +151,10 @@ public sealed record DeleteFile : ResourceOperation
 	public bool Equals(DeleteFile? other)
 	{
 		return other is not null
-		&& SameSpelling(DocumentUri, other.DocumentUri)
-		&& Recursive == other.Recursive
-		&& IgnoreIfNotExists == other.IgnoreIfNotExists
-		&& Equals(Annotation, other.Annotation);
+			&& SameSpelling(DocumentUri, other.DocumentUri)
+			&& Recursive == other.Recursive
+			&& IgnoreIfNotExists == other.IgnoreIfNotExists
+			&& Equals(Annotation, other.Annotation);
 	}
 
 	/// <summary>Serves as the hash function for <see cref="DeleteFile"/>.</summary>

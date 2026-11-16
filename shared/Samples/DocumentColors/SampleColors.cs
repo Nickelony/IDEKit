@@ -12,7 +12,9 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 
 namespace Nickelony.Samples;
 
-/// <summary>Draws a swatch in front of each color of one editor, and lists the ways to write a color that the user pressed.</summary>
+/// <summary>
+/// Draws a swatch in front of each color of one editor, and lists the ways to write a color that the user pressed.
+/// </summary>
 internal sealed class SampleColors : IDisposable
 {
 	private readonly TextEditor _editor;
@@ -21,12 +23,26 @@ internal sealed class SampleColors : IDisposable
 
 	private DocumentColor? _pressed;
 
-	/// <param name="editor">The editor whose text view draws the swatches and whose text a presentation changes.</param>
-	/// <param name="provider">Answers the color requests, and writes a color back when it implements <see cref="IColorPresentationProvider"/>.</param>
+	/// <param name="editor">
+	/// The editor whose text view draws the swatches and whose text a presentation changes.
+	/// </param>
+	/// <param name="provider">
+	/// Answers the color requests, and writes a color back when it implements <see cref="IColorPresentationProvider"/>.
+	/// </param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="runCommand">Runs a command of the window by its id, such as the one that lists the presentations of a color.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
-	internal SampleColors(TextEditor editor, IDocumentColorProvider provider, DocumentUri documentUri, Action<string> runCommand, ILogger? logger = null)
+	/// <param name="runCommand">
+	/// Runs a command of the window by its id, such as the one that lists the presentations of a color.
+	/// </param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
+	internal SampleColors(
+		TextEditor editor,
+		IDocumentColorProvider provider,
+		DocumentUri documentUri,
+		Action<string> runCommand,
+		ILogger? logger = null
+	)
 	{
 		_editor = editor;
 
@@ -61,8 +77,13 @@ internal sealed class SampleColors : IDisposable
 	/// <summary>The colors on show, which a test or an agent reads.</summary>
 	internal IReadOnlyList<DocumentColor> Current => _generator.Colors;
 
-	/// <summary>Takes the color whose swatch the user pressed last, or finds the color that holds the caret when no swatch was pressed.</summary>
-	/// <returns>The color, or <see langword="null"/> when no swatch was pressed and the caret is outside every color.</returns>
+	/// <summary>
+	/// Takes the color whose swatch the user pressed last, or finds the color that holds the caret when no swatch
+	/// was pressed.
+	/// </summary>
+	/// <returns>
+	/// The color, or <see langword="null"/> when no swatch was pressed and the caret is outside every color.
+	/// </returns>
 	internal DocumentColor? TakePressedOrAtCaret()
 	{
 		DocumentColor? pressed = _pressed;

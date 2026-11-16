@@ -6,10 +6,13 @@ using Nickelony.Toolkit.KeyBindings.Wpf;
 
 namespace Nickelony.Toolkit.KeyBindings.Testing;
 
-/// <summary>A Windows keyboard that holds layouts as tables, so a test reads a layout and finds its change without the operating system.</summary>
+/// <summary>
+/// A Windows keyboard that holds layouts as tables, so a test reads a layout and finds its change
+/// without the operating system.
+/// </summary>
 /// <remarks>
-/// Each layout maps the scan code of each place of the position set to a virtual key and each virtual key to the label of its cap. A layout starts as US
-/// QWERTY and the test overrides the places that differ.
+/// Each layout maps the scan code of each place of the position set to a virtual key and each virtual key to the label
+/// of its cap. A layout starts as US QWERTY and the test overrides the places that differ.
 /// </remarks>
 internal sealed class FakeWindowsKeyboard
 {
@@ -28,7 +31,9 @@ internal sealed class FakeWindowsKeyboard
 	/// <summary>The handle of the layout that the thread has now.</summary>
 	internal nint Active { get; set; }
 
-	/// <summary>The number of calls that read a virtual key, which tells a read of a layout from a comparison of handles.</summary>
+	/// <summary>
+	/// The number of calls that read a virtual key, which tells a read of a layout from a comparison of handles.
+	/// </summary>
 	internal int VirtualKeyReads { get; private set; }
 
 	/// <summary>The calls of the keyboard, over the tables.</summary>
@@ -61,7 +66,9 @@ internal sealed class FakeWindowsKeyboard
 		return this;
 	}
 
-	/// <summary>Gives a place of a layout another virtual key and, for a punctuation key, the label of its cap.</summary>
+	/// <summary>
+	/// Gives a place of a layout another virtual key and, for a punctuation key, the label of its cap.
+	/// </summary>
 	internal FakeWindowsKeyboard SetPlace(nint handle, KeyCode position, uint virtualKey, string? label = null)
 	{
 		uint scanCode = (uint)WindowsKeyTable.s_places.Single(place => place.Position == position).ScanCode;
@@ -97,7 +104,10 @@ internal sealed class FakeWindowsKeyboard
 	private string? GetCapLabel(uint virtualKey, uint scanCode, nint layout) =>
 		_labels.TryGetValue(layout, out Dictionary<uint, string>? labels) && labels.TryGetValue(virtualKey, out string? label) ? label : null;
 
-	/// <summary>The virtual key that US QWERTY gives a place: a letter or a digit is its character, a punctuation key an OEM key.</summary>
+	/// <summary>
+	/// The virtual key that US QWERTY gives a place: a letter or a digit is its character, a punctuation key
+	/// an OEM key.
+	/// </summary>
 	internal static uint GetUsVirtualKey(KeyCode position)
 	{
 		return position switch

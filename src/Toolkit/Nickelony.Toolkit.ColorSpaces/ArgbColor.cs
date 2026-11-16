@@ -4,8 +4,9 @@ namespace Nickelony.Toolkit.ColorSpaces;
 
 /// <summary>Describes a color as 8-bit alpha, red, green, and blue channels, independent of any UI toolkit.</summary>
 /// <remarks>
-/// The alpha channel runs from <c>0</c>, fully transparent, to <c>255</c>, fully opaque. An editor binding converts the value to the toolkit's
-/// own color type when it builds a brush or pen, so a shared option or theme never exposes a host color type.
+/// The alpha channel runs from <c>0</c>, fully transparent, to <c>255</c>, fully opaque. An editor binding converts
+/// the value to the toolkit's own color type when it builds a brush or pen, so a shared option or theme never exposes
+/// a host color type.
 /// </remarks>
 public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 {
@@ -20,25 +21,33 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 
 	/// <summary>Tries to parse a color written as hexadecimal digits after <c>#</c>.</summary>
 	/// <returns>
-	/// <see langword="true"/> when the text is a hexadecimal color, surrounding white space ignored; otherwise, <see langword="false"/> and the color
-	/// is the default value.
+	/// <see langword="true"/> when the text is a hexadecimal color,
+	/// surrounding white space ignored; otherwise, <see langword="false"/> and the color is the default value.
 	/// </returns>
 	/// <remarks>
-	/// The accepted forms are <c>#RGB</c>, <c>#ARGB</c>, <c>#RRGGBB</c>, and <c>#AARRGGBB</c>, with digits of either case.
-	/// The alpha channel comes first, as in the WPF and Avalonia notations, and an omitted alpha is fully opaque; a short form
-	/// doubles each digit. Color names, <c>rgb(...)</c> functions, and other toolkit notations are not accepted, so a host that wants one parses
-	/// it itself.
+	/// The accepted forms are <c>#RGB</c>, <c>#ARGB</c>, <c>#RRGGBB</c>, and <c>#AARRGGBB</c>,
+	/// with digits of either case. The alpha channel comes first, as in the WPF and Avalonia notations,
+	/// and an omitted alpha is fully opaque; a short form doubles each digit. Color names, <c>rgb(...)</c> functions,
+	/// and other toolkit notations are not accepted, so a host that wants one parses it itself.
 	/// </remarks>
 	public static bool TryParse(string? text, out ArgbColor color) => TryParse(text, out color, out _);
 
-	/// <summary>Tries to parse a color written as hexadecimal digits after <c>#</c>, and reports whether the text carries an alpha channel.</summary>
-	/// <param name="text">The text to parse; see <see cref="TryParse(string?, out ArgbColor)"/> for the accepted forms.</param>
+	/// <summary>
+	/// Tries to parse a color written as hexadecimal digits after <c>#</c>, and reports whether the text carries
+	/// an alpha channel.
+	/// </summary>
+	/// <param name="text">
+	/// The text to parse; see <see cref="TryParse(string?, out ArgbColor)"/> for the accepted forms.
+	/// </param>
 	/// <param name="color">The parsed color, or the default value when the text is not a hexadecimal color.</param>
 	/// <param name="hasAlpha">
-	/// <see langword="true"/> for <c>#ARGB</c> and <c>#AARRGGBB</c>, and <see langword="false"/> for the forms without alpha, whose color is opaque,
-	/// so an editor that keeps the alpha of the color it edits can tell a typed alpha from an omitted one.
+	/// <see langword="true"/> for <c>#ARGB</c> and <c>#AARRGGBB</c>,
+	/// and <see langword="false"/> for the forms without alpha, whose color is opaque, so an editor that keeps
+	/// the alpha of the color it edits can tell a typed alpha from an omitted one.
 	/// </param>
-	/// <returns><see langword="true"/> when the text is a hexadecimal color; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the text is a hexadecimal color; otherwise, <see langword="false"/>.
+	/// </returns>
 	public static bool TryParse(string? text, out ArgbColor color, out bool hasAlpha)
 	{
 		color = default;
@@ -113,10 +122,12 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 	}
 
 	/// <summary>
-	/// Writes the color as hexadecimal digits after <c>#</c>, in the form that <see cref="TryParse(string?, out ArgbColor)"/> reads back.
+	/// Writes the color as hexadecimal digits after <c>#</c>, in the form
+	/// that <see cref="TryParse(string?, out ArgbColor)"/> reads back.
 	/// </summary>
 	/// <param name="includeAlpha">
-	/// <see langword="true"/> for <c>#AARRGGBB</c>, and <see langword="false"/> for <c>#RRGGBB</c> without the alpha channel.
+	/// <see langword="true"/> for <c>#AARRGGBB</c>, and <see langword="false"/> for <c>#RRGGBB</c>
+	/// without the alpha channel.
 	/// </param>
 	/// <returns>The text, with upper-case digits.</returns>
 	public string ToHex(bool includeAlpha = true)
@@ -126,7 +137,9 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 			: string.Create(CultureInfo.InvariantCulture, $"#{R:X2}{G:X2}{B:X2}");
 	}
 
-	/// <summary>Returns the luma of the color as the weighted average of its gamma-compressed channels (Rec. 601).</summary>
+	/// <summary>
+	/// Returns the luma of the color as the weighted average of its gamma-compressed channels (Rec. 601).
+	/// </summary>
 	/// <returns>The luma in the range <c>0</c> to <c>1</c>.</returns>
 	/// <remarks>
 	/// The exact luminance model does not matter for callers that only decide whether a color is light or dark.
@@ -136,8 +149,12 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 	/// <summary>Blends two colors by the supplied ratio, interpolating every channel.</summary>
 	/// <param name="first">The color at a ratio of <c>0</c>.</param>
 	/// <param name="second">The color at a ratio of <c>1</c>.</param>
-	/// <param name="ratio">The blend ratio; <c>0</c> returns <paramref name="first"/> and <c>1</c> returns <paramref name="second"/>.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="ratio"/> is outside <c>0</c> to <c>1</c>, or is NaN.</exception>
+	/// <param name="ratio">
+	/// The blend ratio; <c>0</c> returns <paramref name="first"/> and <c>1</c> returns <paramref name="second"/>.
+	/// </param>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="ratio"/> is outside <c>0</c> to <c>1</c>, or is NaN.
+	/// </exception>
 	public static ArgbColor Blend(ArgbColor first, ArgbColor second, double ratio)
 	{
 		// A ratio outside the range extrapolates past the channel bounds, and the byte casts below would wrap such a value silently.

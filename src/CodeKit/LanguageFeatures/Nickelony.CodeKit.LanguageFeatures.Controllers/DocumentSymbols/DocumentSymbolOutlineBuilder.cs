@@ -4,9 +4,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 
 /// <summary>Projects flat or grouped item data into <see cref="DocumentSymbol"/> outline entries.</summary>
 /// <remarks>
-/// The flat overload projects each item with no children, and the grouped overload adds one root per group, projecting groups and items
-/// with their own <see cref="DocumentSymbolOutlineHooks{TItem}"/>. The hooks produce at most one group level; a caller that needs deeper nesting
-/// builds its <see cref="DocumentSymbol"/> tree itself. Output and children follow the input order; returned lists are caller-owned snapshots.
+/// The flat overload projects each item with no children, and the grouped overload
+/// adds one root per group, projecting groups and items with their own <see cref="DocumentSymbolOutlineHooks{TItem}"/>.
+/// The hooks produce at most one group level; a caller that needs
+/// deeper nesting builds its <see cref="DocumentSymbol"/> tree itself. Output and children follow the input order;
+/// returned lists are caller-owned snapshots.
 /// </remarks>
 public static class DocumentSymbolOutlineBuilder
 {
@@ -16,13 +18,14 @@ public static class DocumentSymbolOutlineBuilder
 	/// <param name="hooks">The selectors applied to every item.</param>
 	/// <returns>A new caller-owned list with one symbol per item and no children.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="items"/> or <paramref name="hooks"/> is <see langword="null"/>, or the kind selector returned <see langword="null"/>;
-	/// <see cref="DocumentSymbol"/> rejects the kind when the entry is constructed.
+	/// <paramref name="items"/> or <paramref name="hooks"/> is <see langword="null"/>, or the kind
+	/// selector returned <see langword="null"/>; <see cref="DocumentSymbol"/> rejects the kind when the entry
+	/// is constructed.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The name selector returned <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="hooks"/> supplies no name selector or no kind selector, or the name selector returned a blank name;
-	/// <see cref="DocumentSymbol"/> rejects the name when the entry is constructed.
+	/// <paramref name="hooks"/> supplies no name selector or no kind selector, or the name selector returned
+	/// a blank name; <see cref="DocumentSymbol"/> rejects the name when the entry is constructed.
 	/// </exception>
 	public static IReadOnlyList<DocumentSymbol> Build<TItem>(IReadOnlyList<TItem> items, DocumentSymbolOutlineHooks<TItem> hooks)
 	{
@@ -44,20 +47,26 @@ public static class DocumentSymbolOutlineBuilder
 	/// <typeparam name="TItem">The item data type.</typeparam>
 	/// <param name="groups">The group data to project.</param>
 	/// <param name="groupHooks">The selectors applied to every group root.</param>
-	/// <param name="groupItemsSelector">Selects the item data of a group; a <see langword="null"/> return is rejected.</param>
+	/// <param name="groupItemsSelector">
+	/// Selects the item data of a group; a <see langword="null"/> return is rejected.
+	/// </param>
 	/// <param name="itemHooks">The selectors applied to every item.</param>
-	/// <returns>A new caller-owned list with one root per group, carrying the group's projected items as children.</returns>
+	/// <returns>
+	/// A new caller-owned list with one root per group, carrying the group's projected items as children.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="groups"/>, <paramref name="groupHooks"/>, <paramref name="groupItemsSelector"/>,
-	/// or <paramref name="itemHooks"/> is <see langword="null"/>, or a projection's kind selector returned <see langword="null"/>;
-	/// <see cref="DocumentSymbol"/> rejects the kind when the entry is constructed.
+	/// or <paramref name="itemHooks"/> is <see langword="null"/>, or a projection's
+	/// kind selector returned <see langword="null"/>; <see cref="DocumentSymbol"/> rejects the kind when the entry
+	/// is constructed.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// <paramref name="groupItemsSelector"/> returned <see langword="null"/> for a group, or a projection's name selector
-	/// returned <see langword="null"/>.
+	/// <paramref name="groupItemsSelector"/> returned <see langword="null"/> for a group, or a projection's name
+	/// selector returned <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// A projection's name selector returned a blank name; <see cref="DocumentSymbol"/> rejects it when the entry is constructed.
+	/// A projection's name selector returned a blank name; <see cref="DocumentSymbol"/> rejects it when the entry
+	/// is constructed.
 	/// </exception>
 	public static IReadOnlyList<DocumentSymbol> Build<TGroup, TItem>(
 		IReadOnlyList<TGroup> groups,

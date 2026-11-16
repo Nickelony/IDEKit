@@ -32,8 +32,8 @@ public sealed class KeyGestureDisplayTextFormatterTests
 	public void GetDisplayText_UninitializedStroke_Throws() => Assert.ThrowsExactly<ArgumentException>(() => s_formatter.GetDisplayText(default));
 
 	/// <summary>
-	/// Pins that <see cref="KeyGestureDisplayTextFormatter.CurrentCulture"/> renders through the WPF gesture path (<c>Ctrl</c> rather than the base
-	/// formatter's <c>Control</c>).
+	/// Pins that <see cref="KeyGestureDisplayTextFormatter.CurrentCulture"/> renders through the WPF gesture path
+	/// (<c>Ctrl</c> rather than the base formatter's <c>Control</c>).
 	/// </summary>
 	[TestMethod]
 	public void CurrentCulture_RendersThroughTheGesturePath() =>
@@ -50,7 +50,10 @@ public sealed class KeyGestureDisplayTextFormatterTests
 	public void GetDisplayText_UninitializedChord_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => s_formatter.GetDisplayText(default(KeyChord)));
 
-	/// <summary>Pins that a stroke WPF rejects as a gesture renders its fallback text inside the joined chord instead of throwing.</summary>
+	/// <summary>
+	/// Pins that a stroke WPF rejects as a gesture renders its fallback text inside the joined chord
+	/// instead of throwing.
+	/// </summary>
 	[TestMethod]
 	public void GetDisplayText_ChordWithARejectedGestureStroke_RendersTheFallbackTextInTheChord()
 	{
@@ -59,8 +62,8 @@ public sealed class KeyGestureDisplayTextFormatterTests
 	}
 
 	/// <summary>
-	/// Pins that the gesture memo dedups equal-culture instances: a formatter without a fixed culture reuses one render when the current culture
-	/// is replaced by a fresh instance of the same culture.
+	/// Pins that the gesture memo dedups equal-culture instances: a formatter without a fixed culture reuses one render
+	/// when the current culture is replaced by a fresh instance of the same culture.
 	/// </summary>
 	/// <remarks>
 	/// The test mutates process-global state, so it carries <c>[DoNotParallelize]</c>.

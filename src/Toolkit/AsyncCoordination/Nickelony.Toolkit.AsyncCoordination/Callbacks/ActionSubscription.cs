@@ -1,12 +1,13 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 /// <summary>
-/// Turns an unsubscribe action into a single-shot <see cref="IDisposable"/> so an event subscription can be detached with a <c>using</c>
-/// or a stored handle.
+/// Turns an unsubscribe action into a single-shot <see cref="IDisposable"/> so an event subscription can be detached
+/// with a <c>using</c> or a stored handle.
 /// </summary>
 /// <remarks>
-/// Disposing runs the action once, on the first call from any thread, and later calls do nothing. An exception of the action propagates
-/// to that first call, and the action does not run again.
+/// Disposing runs the action once, on the first call from any thread,
+/// and later calls do nothing. An exception of the action propagates to that first call, and the action
+/// does not run again.
 /// </remarks>
 public sealed class ActionSubscription : IDisposable
 {

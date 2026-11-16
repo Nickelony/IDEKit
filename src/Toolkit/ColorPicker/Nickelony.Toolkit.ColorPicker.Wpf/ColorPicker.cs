@@ -87,7 +87,8 @@ public sealed partial class ColorPicker : Control
 	);
 
 	/// <summary>
-	/// Identifies the <c>IsInvalid</c> attached property, which a template reads to show the error border of a field whose text is no value.
+	/// Identifies the <c>IsInvalid</c> attached property, which a template reads to show the error border of a field
+	/// whose text is no value.
 	/// </summary>
 	public static readonly DependencyProperty IsInvalidProperty = DependencyProperty.RegisterAttached(
 		name: "IsInvalid",
@@ -151,7 +152,10 @@ public sealed partial class ColorPicker : Control
 		InitializeState();
 	}
 
-	/// <summary>The committed color, in the range of the picker; defaults to opaque black. A host sets it to open the picker on a color.</summary>
+	/// <summary>
+	/// The committed color, in the range of the picker; defaults to opaque black. A host sets it to open the picker
+	/// on a color.
+	/// </summary>
 	/// <remarks>
 	/// Only <see cref="Commit"/> changes it from the inside, and an assignment resets <see cref="LiveColor"/> to it.
 	/// </remarks>
@@ -161,7 +165,9 @@ public sealed partial class ColorPicker : Control
 		set => SetValue(ColorProperty, value);
 	}
 
-	/// <summary>The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.</summary>
+	/// <summary>
+	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
 	public double Intensity
 	{
@@ -170,8 +176,8 @@ public sealed partial class ColorPicker : Control
 	}
 
 	/// <summary>
-	/// The largest intensity that a person can set; above <c>1</c> the picker shows the intensity parts, and the default of <c>1</c> hides
-	/// them and keeps the intensity at <c>1</c>.
+	/// The largest intensity that a person can set; above <c>1</c> the picker shows the intensity parts,
+	/// and the default of <c>1</c> hides them and keeps the intensity at <c>1</c>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
 	public double MaxIntensity
@@ -181,8 +187,8 @@ public sealed partial class ColorPicker : Control
 	}
 
 	/// <summary>
-	/// Whether the color has an alpha channel; defaults to <see langword="true"/>. Without it the picker keeps the alpha opaque, formats the hex text
-	/// as <c>#RRGGBB</c> and the default template hides the alpha parts.
+	/// Whether the color has an alpha channel; defaults to <see langword="true"/>. Without it the picker keeps
+	/// the alpha opaque, formats the hex text as <c>#RRGGBB</c> and the default template hides the alpha parts.
 	/// </summary>
 	public bool HasAlpha
 	{
@@ -191,7 +197,8 @@ public sealed partial class ColorPicker : Control
 	}
 
 	/// <summary>
-	/// Whether the picker shows the square, the sliders and the numeric fields besides the compact parts; defaults to <see langword="false"/>.
+	/// Whether the picker shows the square, the sliders and the numeric fields besides the compact parts;
+	/// defaults to <see langword="false"/>.
 	/// </summary>
 	public bool IsExpanded
 	{
@@ -199,7 +206,9 @@ public sealed partial class ColorPicker : Control
 		set => SetValue(IsExpandedProperty, value);
 	}
 
-	/// <summary>The palettes that the picker shows below the recent colors, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The palettes that the picker shows below the recent colors, or <see langword="null"/> for none.
+	/// </summary>
 	public IReadOnlyList<ColorPalette>? Palettes
 	{
 		get => (IReadOnlyList<ColorPalette>?)GetValue(PalettesProperty);
@@ -223,7 +232,8 @@ public sealed partial class ColorPicker : Control
 	}
 
 	/// <summary>
-	/// The recent colors, newest first, which each commit updates; a host fills it from its settings and saves it from its change event.
+	/// The recent colors, newest first, which each commit updates; a host fills it from its settings and saves
+	/// it from its change event.
 	/// </summary>
 	public ColorPalette Recent => (ColorPalette)GetValue(RecentProperty);
 
@@ -241,7 +251,10 @@ public sealed partial class ColorPicker : Control
 		return (bool)element.GetValue(IsInvalidProperty);
 	}
 
-	/// <summary>Sets whether the text of a field is no value of its channel, which the default template shows with the error border.</summary>
+	/// <summary>
+	/// Sets whether the text of a field is no value of its channel, which the default template shows
+	/// with the error border.
+	/// </summary>
 	/// <param name="element">The field.</param>
 	/// <param name="value">Whether the text is no value.</param>
 	public static void SetIsInvalid(DependencyObject element, bool value)

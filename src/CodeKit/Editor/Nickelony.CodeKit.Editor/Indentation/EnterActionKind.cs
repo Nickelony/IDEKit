@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Editor.Indentation;
 
-/// <summary>Identifies how the indentation of a line differs from the indentation of the line above it, or that the line is left alone.</summary>
+/// <summary>
+/// Identifies how the indentation of a line differs from the indentation of the line above it, or that the line
+/// is left alone.
+/// </summary>
 public enum EnterActionKind
 {
 	/// <summary>The new line keeps the indentation of the line above; the default value.</summary>
@@ -10,14 +13,16 @@ public enum EnterActionKind
 	Indent = 1,
 
 	/// <summary>
-	/// The new line is indented one unit deeper than the line above, and the text after the caret moves to a further line with the indentation
-	/// of the line above.
+	/// The new line is indented one unit deeper than the line above, and the text after the caret moves
+	/// to a further line with the indentation of the line above.
 	/// </summary>
 	IndentOutdent = 2,
 
 	/// <summary>The new line is indented one unit shallower than the line above.</summary>
 	Outdent = 3,
 
-	/// <summary>The line is left as it is: no indentation edit and no appended text, as inside a multi-line literal.</summary>
+	/// <summary>
+	/// The line is left as it is: no indentation edit and no appended text, as inside a multi-line literal.
+	/// </summary>
 	Keep = 4,
 }

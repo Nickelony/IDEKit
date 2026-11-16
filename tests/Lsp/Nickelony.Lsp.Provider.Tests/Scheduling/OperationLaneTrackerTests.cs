@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the lane table of the scheduler: which lane an operation joins, when a lane is created and when it is removed.</summary>
+/// <summary>
+/// Covers the lane table of the scheduler: which lane an operation joins, when a lane is created
+/// and when it is removed.
+/// </summary>
 [TestClass]
 public sealed class OperationLaneTrackerTests
 {
@@ -9,8 +12,13 @@ public sealed class OperationLaneTrackerTests
 
 	private sealed class TestHost
 	{
-		internal TestHost(LocalPathComparisonPolicy? pathComparison = null) =>
-			Tracker = new OperationLaneTracker(SyncRoot, new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive });
+		internal TestHost(LocalPathComparisonPolicy? pathComparison = null)
+		{
+			Tracker = new OperationLaneTracker(
+				SyncRoot,
+				new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }
+			);
+		}
 
 		internal object SyncRoot { get; } = new();
 
@@ -63,8 +71,8 @@ public sealed class OperationLaneTrackerTests
 		var insensitive = new TestHost(LocalPathComparisonPolicy.CaseInsensitive);
 		var sensitive = new TestHost(LocalPathComparisonPolicy.CaseSensitive);
 
-		DocumentUri lower = DocumentUri.FromLocalPath(TestPaths.Script("case.test"));
-		DocumentUri upper = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
+		var lower = DocumentUri.FromLocalPath(TestPaths.Script("case.test"));
+		var upper = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
 
 		Assert.AreSame(insensitive.Capture([lower])[0], insensitive.Capture([upper])[0]);
 		Assert.AreNotSame(sensitive.Capture([lower])[0], sensitive.Capture([upper])[0]);

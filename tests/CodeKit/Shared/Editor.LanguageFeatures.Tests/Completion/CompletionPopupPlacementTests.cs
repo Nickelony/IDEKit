@@ -13,7 +13,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers where the completion popup sits against its line: the anchor, the visibility of the line, and, in WPF, the flip and shift against a work area.
+/// Covers where the completion popup sits against its line: the anchor, the visibility of the line, and, in WPF,
+/// the flip and shift against a work area.
 /// </summary>
 [TestClass]
 public sealed class CompletionPopupPlacementTests
@@ -132,7 +133,6 @@ public sealed class CompletionPopupPlacementTests
 		Assert.AreEqual(new Point(-500.0, 480.0), flipped);
 		Assert.AreEqual(new Point(-400.0, 116.0), shifted);
 	}
-
 #endif // !AVALONIA
 
 	private static bool IsInView(double top, double bottom) =>

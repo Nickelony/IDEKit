@@ -35,13 +35,12 @@ public sealed class DocumentSymbolPathTests
 
 		IReadOnlyList<DocumentSymbolPathSegment> path = DocumentSymbolPath.Find(roots, offset: 35);
 
-		CollectionAssert.AreEqual(roots, path[0].Siblings.ToArray());
-		CollectionAssert.AreEqual(new[] { inner, otherInner }, path[1].Siblings.ToArray());
+		Assert.AreSequenceEqual(roots, [.. path[0].Siblings]);
+		Assert.AreSequenceEqual([inner, otherInner], [.. path[1].Siblings]);
 	}
 
 	[TestMethod]
-	public void Find_OffsetOutsideEverySymbol_ReturnsAnEmptyPath() =>
-		Assert.IsEmpty(DocumentSymbolPath.Find([Symbol("a", 10, 20)], offset: 25));
+	public void Find_OffsetOutsideEverySymbol_ReturnsAnEmptyPath() => Assert.IsEmpty(DocumentSymbolPath.Find([Symbol("a", 10, 20)], offset: 25));
 
 	[TestMethod]
 	public void Find_OffsetInAParentOnly_StopsAtTheParent()

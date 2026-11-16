@@ -2,7 +2,10 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the reading of the INI-style files of the desktop: comments, sections, the first equals sign and duplicate keys.</summary>
+/// <summary>
+/// Covers the reading of the INI-style files of the desktop: comments, sections, the first equals sign
+/// and duplicate keys.
+/// </summary>
 [TestClass]
 public sealed class IniReaderTests
 {

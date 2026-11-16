@@ -4,7 +4,9 @@ using Nickelony.CodeKit.Markdown.Planning;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
-/// <summary>Pins the fallback of a block that fails to emit, driven with text elements so no toolkit element is needed.</summary>
+/// <summary>
+/// Pins the fallback of a block that fails to emit, driven with text elements so no toolkit element is needed.
+/// </summary>
 [TestClass]
 public sealed class MarkdownBlockFallbackTests
 {

@@ -5,9 +5,10 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Reads and writes <see cref="SignatureHelpParameterLabelPayload"/> in either protocol form.</summary>
 /// <remarks>
-/// Reading never fails: a label that is neither a string nor an array of exactly two integers reads as the empty label, because the offset form
-/// is defined as exactly two numbers and a payload of any other shape is not guessed at. The empty label is written as a JSON <see langword="null"/>;
-/// a parameter payload leaves it out instead.
+/// Reading never fails: a label that is neither a string nor an array of exactly two integers
+/// reads as the empty label, because the offset form is defined as exactly two numbers and a payload of any other shape
+/// is not guessed at. The empty label is written as a JSON <see langword="null"/>; a parameter payload leaves
+/// it out instead.
 /// </remarks>
 internal sealed class SignatureHelpParameterLabelPayloadJsonConverter : JsonConverter<SignatureHelpParameterLabelPayload>
 {

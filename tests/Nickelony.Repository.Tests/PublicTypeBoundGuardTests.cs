@@ -6,8 +6,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A namespace holds at most 30 public types, so a package with more takes feature namespaces and no host imports the types of an audience
-/// it does not serve. A namespace that is larger by design is listed with its reason.
+/// A namespace holds at most 30 public types, so a package with more takes feature namespaces and no host imports
+/// the types of an audience it does not serve. A namespace that is larger by design is listed with its reason.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -26,7 +26,10 @@ public sealed class PublicTypeBoundGuardTests
 			"The store API: its interfaces and its operations, each with a request, a result and an outcome, which a split would put in a cycle with the store interface."
 		),
 
-		("Nickelony.Lsp.Protocol", "The wire model: the records of the specification, which the protocol names flat and no host imports by audience."),
+		(
+			"Nickelony.Lsp.Protocol",
+			"The wire model: the records of the specification, which the protocol names flat and no host imports by audience."
+		),
 
 		(
 			"Nickelony.Toolkit.TreeList",

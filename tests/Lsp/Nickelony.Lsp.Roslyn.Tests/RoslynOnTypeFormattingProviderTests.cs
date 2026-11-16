@@ -7,8 +7,8 @@ using Nickelony.Lsp.Testing;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// Covers the edits that the Roslyn language server writes after a typed character, through a scripted client that replays the answer
-/// of a real server: the documentation skeleton above a method after <c>///</c>.
+/// Covers the edits that the Roslyn language server writes after a typed character, through a scripted client
+/// that replays the answer of a real server: the documentation skeleton above a method after <c>///</c>.
 /// </summary>
 [TestClass]
 public sealed class RoslynOnTypeFormattingProviderTests
@@ -88,7 +88,12 @@ public sealed class RoslynOnTypeFormattingProviderTests
 
 		IOnTypeFormattingTriggerCharacters characters = new RoslynOnTypeFormattingProvider(provider);
 
-		CollectionAssert.AreEquivalent(new[] { "'", "/", "\n", "\"" }, characters.TriggerCharacters.ToArray());
+		Assert.AreSequenceEqual(
+			["'", "/", "\n", "\""],
+			[.. characters.TriggerCharacters],
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
+
 		Assert.AreSequenceEqual(RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters, characters.TriggerCharacters);
 	}
 
@@ -102,7 +107,9 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
 		await Assert
-			.ThrowsExactlyAsync<ArgumentNullException>(() => new RoslynOnTypeFormattingProvider(provider).GetOnTypeFormattingEditsAsync(null!, TestContext.CancellationToken))
+			.ThrowsExactlyAsync<ArgumentNullException>(() =>
+				new RoslynOnTypeFormattingProvider(provider).GetOnTypeFormattingEditsAsync(null!, TestContext.CancellationToken)
+			)
 			.ConfigureAwait(false);
 	}
 
@@ -114,14 +121,14 @@ public sealed class RoslynOnTypeFormattingProviderTests
 	[DataRow("""{"_vs_textEdit":{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}}}}""")]
 	public void AutoInsertAnswerParser_AnAnswerWithoutAUsableEdit_ReadsNoEdit(string json)
 	{
-		using JsonDocument document = JsonDocument.Parse(json);
+		using var document = JsonDocument.Parse(json);
 		Assert.IsNull(AutoInsertAnswerParser.Parse(document.RootElement));
 	}
 
 	[TestMethod]
 	public void AutoInsertAnswerParser_AnEditWithoutTheSnippetFormat_ReadsPlainText()
 	{
-		using JsonDocument document = JsonDocument.Parse(
+		using var document = JsonDocument.Parse(
 			"""{"_vs_textEditFormat":1,"_vs_textEdit":{"range":{"start":{"line":1,"character":2},"end":{"line":3,"character":4}},"newText":"a$0b"}}"""
 		);
 
@@ -144,16 +151,17 @@ public sealed class RoslynOnTypeFormattingProviderTests
 	public void SnippetPlainText_Reduce_DropsTheTabStopsAndKeepsTheirDefaults(string snippet, string expected) =>
 		Assert.AreEqual(expected, SnippetPlainText.Reduce(snippet));
 
-	private static JsonElement SkeletonAnswer { get; } = JsonDocument
-		.Parse(
-			"""
-			{ "_vs_textEditFormat": 2,
-			  "_vs_textEdit": {
-			    "range": { "start": { "line": 2, "character": 7 }, "end": { "line": 2, "character": 7 } },
-			    "newText": " <summary>\r\n    /// $0\r\n    /// </summary>\r\n    /// <param name=\"left\"></param>\r\n    /// <param name=\"right\"></param>\r\n    /// <returns></returns>" } }
-			"""
-		)
-		.RootElement.Clone();
+	private static JsonElement SkeletonAnswer { get; } =
+		JsonDocument
+			.Parse(
+				"""
+				{ "_vs_textEditFormat": 2,
+				  "_vs_textEdit": {
+				    "range": { "start": { "line": 2, "character": 7 }, "end": { "line": 2, "character": 7 } },
+				    "newText": " <summary>\r\n    /// $0\r\n    /// </summary>\r\n    /// <param name=\"left\"></param>\r\n    /// <param name=\"right\"></param>\r\n    /// <returns></returns>" } }
+				"""
+			)
+			.RootElement.Clone();
 
 	private static FakeStatefulLanguageServerClient CreateClient(JsonElement answer, out List<JsonElement> sent)
 	{
@@ -173,7 +181,11 @@ public sealed class RoslynOnTypeFormattingProviderTests
 
 	private static LanguageServerFeatureProvider CreateProvider(FakeStatefulLanguageServerClient client)
 	{
-		var provider = LanguageServerFeatureProvider.Create(RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp), [s_workspaceRoot], client);
+		var provider = LanguageServerFeatureProvider.Create(
+			RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			[s_workspaceRoot],
+			client
+		);
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Source);
 
@@ -183,7 +195,14 @@ public sealed class RoslynOnTypeFormattingProviderTests
 	private Task<WorkspaceEdit?> AskAsync(RoslynOnTypeFormattingProvider provider, string character)
 	{
 		return provider.GetOnTypeFormattingEditsAsync(
-			new OnTypeFormattingRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Source, caretOffset: Caret, triggerCharacter: character, options: s_options),
+			new OnTypeFormattingRequest(
+				documentUri: TestDocumentUris.Of(s_filePath),
+				documentText: Source,
+				caretOffset: Caret,
+				triggerCharacter: character,
+				options: s_options
+			),
+
 			TestContext.CancellationToken
 		);
 	}

@@ -4,9 +4,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
 /// <summary>Replaces one range of a document with new text.</summary>
 /// <remarks>
-/// This is the language-server edit shape: a line and character range with its replacement text. The range uses the line/character unit
-/// model documented on <see cref="TextPosition"/>: zero-based positions whose line counts line breaks and whose character counts UTF-16 code units
-/// within the line.
+/// This is the language-server edit shape: a line and character range with its replacement text. The range uses
+/// the line/character unit model documented on <see cref="TextPosition"/>: zero-based positions whose line counts line
+/// breaks and whose character counts UTF-16 code units within the line.
 /// </remarks>
 public sealed record TextEdit
 {
@@ -25,7 +25,9 @@ public sealed record TextEdit
 
 	public string NewText { get; }
 
-	/// <summary>The annotation that says why the server makes the edit, or <see langword="null"/> when the edit has none.</summary>
+	/// <summary>
+	/// The annotation that says why the server makes the edit, or <see langword="null"/> when the edit has none.
+	/// </summary>
 	/// <remarks>
 	/// The edit compares its annotation by value with the rest of its members.
 	/// </remarks>

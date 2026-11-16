@@ -4,11 +4,13 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Saves the files with unsaved changes as the settings say: when the window loses the focus, after an idle period, and before a close.
+/// Saves the files with unsaved changes as the settings say: when the window loses the focus, after an idle period,
+/// and before a close.
 /// </summary>
 /// <remarks>
 /// An autosave commits the text as it is, so it applies none of the on-save settings that a save of the user applies,
-/// such as the trailing-whitespace fix. A file that changed on disk since the sample read it stays unsaved and keeps its draft.
+/// such as the trailing-whitespace fix. A file that changed on disk since the sample read it stays unsaved and keeps
+/// its draft.
 /// </remarks>
 internal sealed class SampleAutosave : IDisposable
 {

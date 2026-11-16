@@ -1,8 +1,9 @@
 namespace Nickelony.Toolkit.LocalPaths.Tests;
 
 /// <summary>
-/// Covers how a path is resolved to the casing on disk: the spelling named wins, a missing segment keeps its casing, and a resolver that keeps
-/// listings reads each folder once. Where a test needs two names that differ only in case, it runs in a case-sensitive directory.
+/// Covers how a path is resolved to the casing on disk: the spelling named wins, a missing segment keeps its casing,
+/// and a resolver that keeps listings reads each folder once. Where a test needs two names that differ only in case,
+/// it runs in a case-sensitive directory.
 /// </summary>
 [TestClass]
 public sealed class LocalPathResolverTests

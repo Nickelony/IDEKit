@@ -10,9 +10,10 @@ internal static class CompletionResponseParser
 {
 	/// <summary>Parses a sequence of typed completion-item payloads into shared completion items.</summary>
 	/// <remarks>
-	/// The projection is protocol-faithful: every payload with a usable label becomes one item, in response order, and duplicate entries
-	/// stay visible exactly as the server sent them - the protocol permits duplicates and established clients pass the server list through unchanged.
-	/// Each item receives its own priority hint and, when it needs a resolve round trip, its own resolve callback.
+	/// The projection is protocol-faithful: every payload with a usable label becomes one item,
+	/// in response order, and duplicate entries stay visible exactly as the server sent them - the protocol permits
+	/// duplicates and established clients pass the server list through unchanged. Each item receives
+	/// its own priority hint and, when it needs a resolve round trip, its own resolve callback.
 	/// </remarks>
 	internal static IReadOnlyList<CompletionItem> Parse(
 		IEnumerable<Protocol.CompletionItemPayload> itemPayloads,
@@ -57,8 +58,9 @@ internal static class CompletionResponseParser
 	/// <param name="lineMap">The line map of the document content for resolving text-edit offsets.</param>
 	/// <param name="resolveAsync">An optional lazy-resolve callback.</param>
 	/// <param name="command">
-	/// What the item's command comes to, or the default value to drop the command. A client edit that the profile built from the command takes
-	/// the place of the item's own edit, and a command that the server executes becomes the item's command.
+	/// What the item's command comes to, or the default value to drop the command. A client edit that the profile
+	/// built from the command takes the place of the item's own edit, and a command that the server executes becomes
+	/// the item's command.
 	/// </param>
 	/// <returns>The parsed completion item, or <see langword="null"/> when the payload has no usable label.</returns>
 	internal static CompletionItem? ParseItem(
@@ -84,12 +86,14 @@ internal static class CompletionResponseParser
 		// consuming host expands the snippet at commit time.
 		string? insertText = itemPayload.InsertText;
 
-		CompletionInsertTextFormat insertTextFormat = command.Edit?.Format ?? CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat);
+		CompletionInsertTextFormat insertTextFormat =
+			command.Edit?.Format ?? CompletionInsertTextFormatConversion.FromProtocol(itemPayload.InsertTextFormat);
 
 		// An absent mode stays unset, so the merge of a resolved item tells a mode the server named from one it left out. The text of a client edit
 		// carries the indentation the server wrote, so it keeps its whitespace.
-		CompletionInsertTextMode? insertTextMode =
-			command.Edit is not null ? CompletionInsertTextMode.AsIs : CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
+		CompletionInsertTextMode? insertTextMode = command.Edit is not null
+			? CompletionInsertTextMode.AsIs
+			: CompletionInsertTextModeConversion.FromProtocol(itemPayload.InsertTextMode);
 
 		string? detail = BuildDetail(itemPayload);
 		MarkupContent? description = BuildDescription(itemPayload);
@@ -218,9 +222,9 @@ internal static class CompletionResponseParser
 	}
 
 	/// <summary>
-	/// Maps the protocol commit characters into the shared list, dropping <see langword="null"/> entries: the shared model rejects
-	/// a <see langword="null"/> entry because it can never match a typed character, and a malformed payload must degrade instead of failing the whole
-	/// completion request.
+	/// Maps the protocol commit characters into the shared list, dropping <see langword="null"/> entries:
+	/// the shared model rejects a <see langword="null"/> entry because it can never match a typed character,
+	/// and a malformed payload must degrade instead of failing the whole completion request.
 	/// </summary>
 	private static List<string> BuildCommitCharacters(IReadOnlyList<string>? commitCharacters)
 	{
@@ -240,7 +244,8 @@ internal static class CompletionResponseParser
 
 	/// <summary>Resolves the protocol additional text edits into offset-based edits.</summary>
 	/// <remarks>
-	/// A malformed entry is skipped individually - the item and its other edits stay usable, matching the primary-edit contract.
+	/// A malformed entry is skipped individually - the item and its other edits stay usable,
+	/// matching the primary-edit contract.
 	/// </remarks>
 	private static List<CompletionTextEdit> BuildAdditionalEdits(IReadOnlyList<Protocol.TextEditPayload>? additionalTextEdits, TextLineMap lineMap)
 	{

@@ -37,7 +37,10 @@ public sealed class SampleDocumentsTests
 			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
 
 			var edit = new WorkspaceEdit([
-				new TextDocumentEdit(TestDocumentUris.Of(path), [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),
+				new TextDocumentEdit(
+					TestDocumentUris.Of(path),
+					[new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]
+				),
 			]);
 
 			Assert.AreEqual(1, await documents.ApplyEditAsync(edit));
@@ -90,7 +93,10 @@ public sealed class SampleDocumentsTests
 			await documents.AttachAsync(path, new EditorDocumentView("view", new TextEditor()));
 
 			var edit = new WorkspaceEdit([
-				new TextDocumentEdit(TestDocumentUris.Of(path), [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),
+				new TextDocumentEdit(
+					TestDocumentUris.Of(path),
+					[new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]
+				),
 			]);
 
 			Assert.AreEqual(1, await documents.ApplyEditAsync(edit));

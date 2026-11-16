@@ -3,11 +3,15 @@ using System.Xml.Serialization;
 
 namespace Nickelony.Toolkit.KeyBindings.OverrideEntries;
 
-/// <summary>One persisted binding: the ordered <see cref="KeyBindingOverrideStroke"/> sequence that forms a <see cref="KeyChord"/>.</summary>
+/// <summary>
+/// One persisted binding: the ordered <see cref="KeyBindingOverrideStroke"/> sequence that forms
+/// a <see cref="KeyChord"/>.
+/// </summary>
 /// <remarks>
-/// <see cref="Strokes"/> is a mutable <see cref="List{T}"/> property with a public setter so the binding can round-trip through the serializers;
-/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#persistence">key bindings guide</see> explains
-/// the exception to the <c>IReadOnlyList&lt;T&gt;</c> payload rule.
+/// <see cref="Strokes"/> is a mutable
+/// <see cref="List{T}"/> property with a public setter so the binding can round-trip through the serializers; the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#persistence">key bindings guide</see>
+/// explains the exception to the <c>IReadOnlyList&lt;T&gt;</c> payload rule.
 /// </remarks>
 public sealed class KeyBindingOverrideChord
 {

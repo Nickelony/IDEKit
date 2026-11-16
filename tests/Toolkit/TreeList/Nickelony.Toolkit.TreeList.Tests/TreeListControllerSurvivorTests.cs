@@ -1,20 +1,19 @@
 namespace Nickelony.Toolkit.TreeList.Tests;
 
 /// <summary>
-/// An item that survives a reload of its parent keeps its node, and when the source holds its children in memory, the new item carries them.
+/// An item that survives a reload of its parent keeps its node, and when the source holds its children in memory,
+/// the new item carries them.
 /// </summary>
 [TestClass]
 public sealed class TreeListControllerSurvivorTests
 {
 	private static TreeListTestHost CreateHost()
 	{
-		return new(
-			[
-				TreeListTestHost.Folder("a", TreeListTestHost.File("x"), TreeListTestHost.File("y")),
-				TreeListTestHost.Folder("b", TreeListTestHost.Folder("c", TreeListTestHost.File("deep"))),
-				TreeListTestHost.File("z"),
-			]
-		);
+		return new([
+			TreeListTestHost.Folder("a", TreeListTestHost.File("x"), TreeListTestHost.File("y")),
+			TreeListTestHost.Folder("b", TreeListTestHost.Folder("c", TreeListTestHost.File("deep"))),
+			TreeListTestHost.File("z"),
+		]);
 	}
 
 	[TestMethod]
@@ -27,7 +26,7 @@ public sealed class TreeListControllerSurvivorTests
 		host.Roots[0].Children.Add(TreeListTestHost.File("w"));
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
 
-		CollectionAssert.AreEqual(new[] { "a", "  x", "  y", "  w", "b", "z" }, host.Layout());
+		Assert.AreSequenceEqual(["a", "  x", "  y", "  w", "b", "z"], host.Layout());
 	}
 
 	[TestMethod]
@@ -43,7 +42,7 @@ public sealed class TreeListControllerSurvivorTests
 
 		await host.Controller.ExpandAsync("a");
 
-		CollectionAssert.AreEqual(new[] { "a", "  x", "  y", "  w", "b", "z" }, host.Layout());
+		Assert.AreSequenceEqual(["a", "  x", "  y", "  w", "b", "z"], host.Layout());
 	}
 
 	[TestMethod]
@@ -57,7 +56,7 @@ public sealed class TreeListControllerSurvivorTests
 		host.Roots[1].Children[0].Children.Add(TreeListTestHost.File("more"));
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
 
-		CollectionAssert.AreEqual(new[] { "a", "b", "  c", "    deep", "    more", "z" }, host.Layout());
+		Assert.AreSequenceEqual(["a", "b", "  c", "    deep", "    more", "z"], host.Layout());
 	}
 
 	[TestMethod]
@@ -70,7 +69,7 @@ public sealed class TreeListControllerSurvivorTests
 		host.Roots[0].Children.Clear();
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
 
-		CollectionAssert.AreEqual(new[] { "a", "b", "z" }, host.Layout());
+		Assert.AreSequenceEqual(["a", "b", "z"], host.Layout());
 		Assert.IsFalse(host.Controller.GetRows(0, 1)[0].IsExpandable);
 	}
 
@@ -89,7 +88,7 @@ public sealed class TreeListControllerSurvivorTests
 
 		await host.Controller.ExpandAsync("a");
 
-		CollectionAssert.AreEqual(new[] { "a", "  n", "b", "z" }, host.Layout());
+		Assert.AreSequenceEqual(["a", "  n", "b", "z"], host.Layout());
 	}
 
 	[TestMethod]
@@ -106,8 +105,8 @@ public sealed class TreeListControllerSurvivorTests
 		host.Roots[0].Children.Add(moved);
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
 
-		CollectionAssert.AreEqual(new[] { "a", "  x", "  y", "  z", "b" }, host.Layout());
-		CollectionAssert.AreEqual(new[] { "z" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["a", "  x", "  y", "  z", "b"], host.Layout());
+		Assert.AreSequenceEqual(["z"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -124,7 +123,7 @@ public sealed class TreeListControllerSurvivorTests
 		host.Roots.Add(moved);
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
 
-		CollectionAssert.AreEqual(new[] { "a", "  x", "b", "z", "y" }, host.Layout());
-		CollectionAssert.AreEqual(new[] { "y" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["a", "  x", "b", "z", "y"], host.Layout());
+		Assert.AreSequenceEqual(["y"], [.. host.Controller.SelectedKeys]);
 	}
 }

@@ -13,8 +13,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 
 /// <summary>The resource keys of the tree list theme, and the addresses of the theme files.</summary>
 /// <remarks>
-/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it.
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named
+/// exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
+/// one without spelling it.
 /// </remarks>
 public static class TreeListResourceKeys
 {
@@ -36,7 +37,9 @@ public static class TreeListResourceKeys
 	/// <summary>The outline of the rename box and the filter box while they show no issue.</summary>
 	public static ResourceKey TreeListViewEditBorderBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBorderBrush));
 
-	/// <summary>The outline of the rename box while its name has an error, and of the filter box while no row matches.</summary>
+	/// <summary>
+	/// The outline of the rename box while its name has an error, and of the filter box while no row matches.
+	/// </summary>
 	public static ResourceKey TreeListViewEditBorderBrushError { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBorderBrushError));
 
 	/// <summary>The outline of the rename box while its name has a warning.</summary>
@@ -60,7 +63,9 @@ public static class TreeListResourceKeys
 	public static ResourceKey TreeListRowElementMutedForeground { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementMutedForeground));
 
-	/// <summary>The text of a row whose decoration is dimmed, which is a row that a filter marks instead of hiding it.</summary>
+	/// <summary>
+	/// The text of a row whose decoration is dimmed, which is a row that a filter marks instead of hiding it.
+	/// </summary>
 	public static ResourceKey TreeListRowElementForegroundDimmed { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementForegroundDimmed));
 
@@ -68,7 +73,8 @@ public static class TreeListResourceKeys
 	public static ResourceKey TreeListRowElementBorderBrush { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderBrush));
 
 	/// <summary>The thickness of the outline of a row, as a <c>Thickness</c>.</summary>
-	public static ResourceKey TreeListRowElementBorderThickness { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderThickness));
+	public static ResourceKey TreeListRowElementBorderThickness { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderThickness));
 
 	/// <summary>The background of a selected row while the list has the keyboard focus.</summary>
 	public static ResourceKey TreeListRowElementBackgroundSelected { get; } =
@@ -91,15 +97,21 @@ public static class TreeListResourceKeys
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.TreeList.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>
-	/// The fill of the selected text of the rename box and the filter box, a translucent tint so that the text color reads on it; the Avalonia text
-	/// box draws its own selection from the Fluent accent, so only WPF has this key.
+	/// The fill of the selected text of the rename box and the filter box, a translucent tint so that the text color
+	/// reads on it; the Avalonia text box draws its own selection from the Fluent accent, so only WPF has this key.
 	/// </summary>
 	public static ResourceKey TreeListViewEditSelectionBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditSelectionBrush));
 
-	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	/// <summary>
+	/// The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go
+	/// back from Dark.
+	/// </summary>
 	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Light.xaml");
 
-	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	/// <summary>
+	/// The address of the Dark theme dictionary, which a WPF host merges into its application resources
+	/// for a dark look.
+	/// </summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIA
 

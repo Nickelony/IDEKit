@@ -284,9 +284,10 @@ public sealed class ClientRpcTargetTests
 
 		await TestPolling.UntilAsync(() => kinds.Count >= 3, TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		CollectionAssert.AreEquivalent(
-			new[] { ServerRefreshKind.InlayHints, ServerRefreshKind.CodeLenses, ServerRefreshKind.InlineValues },
-			kinds.ToArray()
+		Assert.AreSequenceEqual(
+			[ServerRefreshKind.InlayHints, ServerRefreshKind.CodeLenses, ServerRefreshKind.InlineValues],
+			[.. kinds],
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
 		);
 	}
 

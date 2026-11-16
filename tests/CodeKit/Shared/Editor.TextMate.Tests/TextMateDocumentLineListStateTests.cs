@@ -15,8 +15,9 @@ namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins the tokenization-state invariants of whole-line deletions: the first preserved tail line must be re-tokenized from the state that entered
-/// the deleted block, because nothing else in the changed region is re-tokenized for a pure deletion.
+/// Pins the tokenization-state invariants of whole-line deletions: the first preserved tail line must be re-tokenized
+/// from the state that entered the deleted block, because nothing else in the changed region is re-tokenized
+/// for a pure deletion.
 /// </summary>
 [TestClass]
 public sealed class TextMateDocumentLineListStateTests

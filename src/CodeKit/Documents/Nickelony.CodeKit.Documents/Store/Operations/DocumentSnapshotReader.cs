@@ -4,7 +4,9 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Answers the read-only questions about the tracked documents, each as a snapshot taken under the store lock.</summary>
+/// <summary>
+/// Answers the read-only questions about the tracked documents, each as a snapshot taken under the store lock.
+/// </summary>
 internal sealed class DocumentSnapshotReader
 {
 	private readonly object _syncRoot;
@@ -16,7 +18,8 @@ internal sealed class DocumentSnapshotReader
 	/// <param name="tracker">The tracker of the documents.</param>
 	/// <param name="operationGate">The gate that reports whether the store began stopping.</param>
 	/// <param name="options">
-	/// The document store options whose identity policy orders the snapshots and decides which documents lie under a directory.
+	/// The document store options whose identity policy orders the snapshots and decides which documents lie
+	/// under a directory.
 	/// </param>
 	internal DocumentSnapshotReader(object syncRoot, DocumentTracker tracker, OperationGate operationGate, DocumentStoreOptions options)
 	{
@@ -29,7 +32,9 @@ internal sealed class DocumentSnapshotReader
 	/// <summary>Looks up the snapshot of the document tracked for a URI.</summary>
 	/// <param name="documentUri">The document URI.</param>
 	/// <param name="snapshot">Receives the snapshot of the tracked document.</param>
-	/// <returns><see langword="true"/> when a document is tracked for the URI; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a document is tracked for the URI; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 	{
@@ -79,7 +84,9 @@ internal sealed class DocumentSnapshotReader
 
 	/// <summary>Collects the snapshots of the documents at a directory path and below it.</summary>
 	/// <param name="directoryPath">The directory path, in the caller's spelling.</param>
-	/// <returns>The snapshots sorted by URI under the identity policy; empty for a blank or unnormalizable path.</returns>
+	/// <returns>
+	/// The snapshots sorted by URI under the identity policy; empty for a blank or unnormalizable path.
+	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath)
 	{

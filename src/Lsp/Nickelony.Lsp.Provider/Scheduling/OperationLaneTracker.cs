@@ -2,14 +2,18 @@ using System.Diagnostics;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Holds the serialized operation lane of each document and the one lane that every exclusive operation joins.</summary>
+/// <summary>
+/// Holds the serialized operation lane of each document and the one lane that every exclusive operation joins.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A document lane exists while it holds a queued or running node: the first node to join creates it and the last node
-/// to settle removes it, so an idle scheduler holds no lane. A node waits for the tail its lanes held when it joined and then becomes their new tail.
+/// to settle removes it, so an idle scheduler holds no lane. A node waits for the tail its lanes held when it joined
+/// and then becomes their new tail.
 /// </para>
 /// <para>
-/// The members that change a lane or the table require the caller to hold the scheduler's lock, except <see cref="Release"/>, which takes it itself.
+/// The members that change a lane or the table require the caller to hold
+/// the scheduler's lock, except <see cref="Release"/>, which takes it itself.
 /// </para>
 /// </remarks>
 internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPolicy identity)
@@ -30,9 +34,13 @@ internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPoli
 		}
 	}
 
-	/// <summary>Captures the lanes one operation node joins, creating the document lanes that do not exist yet.</summary>
+	/// <summary>
+	/// Captures the lanes one operation node joins, creating the document lanes that do not exist yet.
+	/// </summary>
 	/// <param name="documentUris">The distinct documents whose lanes the node joins.</param>
-	/// <param name="joinsExclusiveLane">Whether the node also joins the lane that every exclusive operation shares.</param>
+	/// <param name="joinsExclusiveLane">
+	/// Whether the node also joins the lane that every exclusive operation shares.
+	/// </param>
 	/// <returns>The lanes the node joins, with the exclusive lane first when it is joined.</returns>
 	internal OperationLane[] Capture(DocumentUri[] documentUris, bool joinsExclusiveLane)
 	{
@@ -86,7 +94,9 @@ internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPoli
 		lane._tail = node;
 	}
 
-	/// <summary>Clears the tail of a lane when the settled node still owns it, and removes the lane once it drained.</summary>
+	/// <summary>
+	/// Clears the tail of a lane when the settled node still owns it, and removes the lane once it drained.
+	/// </summary>
 	/// <param name="lane">The lane the node was queued on.</param>
 	/// <param name="node">The node that settled.</param>
 	internal void Complete(OperationLane lane, LaneNode node)
@@ -99,7 +109,9 @@ internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPoli
 		Prune(lane);
 	}
 
-	/// <summary>Clears the tails of the lanes a settled operation node was queued on and removes the lanes that drained.</summary>
+	/// <summary>
+	/// Clears the tails of the lanes a settled operation node was queued on and removes the lanes that drained.
+	/// </summary>
 	/// <param name="lanes">The lanes the node joined.</param>
 	/// <param name="node">The node that settled.</param>
 	internal void Release(OperationLane[] lanes, LaneNode node)
@@ -111,7 +123,9 @@ internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPoli
 		}
 	}
 
-	/// <summary>Removes a document lane once it has fully drained and is still the registered lane of its document.</summary>
+	/// <summary>
+	/// Removes a document lane once it has fully drained and is still the registered lane of its document.
+	/// </summary>
 	/// <param name="lane">The lane to remove once it is idle.</param>
 	private void Prune(OperationLane lane)
 	{
@@ -130,11 +144,14 @@ internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPoli
 	private void AssertLockHeld() => Debug.Assert(Monitor.IsEntered(syncRoot), "The scheduler lock must be held.");
 
 	/// <summary>
-	/// One queued node of an operation lane: the start gate the enqueuing call releases and the task its successors await as their predecessor.
+	/// One queued node of an operation lane: the start gate the enqueuing call releases and the task its successors
+	/// await as their predecessor.
 	/// </summary>
 	internal sealed class LaneNode
 	{
-		/// <summary>The gate that keeps the delegate from running while the enqueuing call still holds the scheduler lock.</summary>
+		/// <summary>
+		/// The gate that keeps the delegate from running while the enqueuing call still holds the scheduler lock.
+		/// </summary>
 		internal readonly TaskCompletionSource<bool> _startGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		/// <summary>The task that completes when the node settled.</summary>
@@ -145,7 +162,9 @@ internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPoli
 	}
 
 	/// <summary>Tracks the serialized operation lane of one key.</summary>
-	/// <param name="documentUri">The document this lane serializes, or <see langword="null"/> for the exclusive lane.</param>
+	/// <param name="documentUri">
+	/// The document this lane serializes, or <see langword="null"/> for the exclusive lane.
+	/// </param>
 	internal sealed class OperationLane(DocumentUri? documentUri)
 	{
 		/// <summary>The document this lane serializes, or <see langword="null"/> for the exclusive lane.</summary>

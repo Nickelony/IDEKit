@@ -4,24 +4,27 @@ using System.Globalization;
 namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>
-/// Ends a child process and its descendants shortly after the host process is gone, on Linux and macOS, by starting a small watchdog shell
-/// beside each bound child.
+/// Ends a child process and its descendants shortly after the host process is gone, on Linux and macOS,
+/// by starting a small watchdog shell beside each bound child.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The watchdog polls once a second. Once the host process is gone it stops the child, ends the descendants that <c>pgrep</c> reports,
-/// and then kills the child, so a crashed host strands a child for about a second. The watchdog also ends when the child exits first.
-/// A crash of the host, a signal that ends it and a normal exit of the host all end the child, because the guard cannot tell them apart.
-/// The watchdog ignores the hang-up, interrupt, terminate and quit signals, so a signal sent to the process group of the host or to its terminal ends
-/// the host and leaves the watchdog to end the child. A kill signal sent to the whole group ends the watchdog with the host and the child.
+/// The watchdog polls once a second. Once the host process
+/// is gone it stops the child, ends the descendants that <c>pgrep</c> reports, and then kills the child, so a crashed
+/// host strands a child for about a second. The watchdog also ends when the child exits first. A crash of the host,
+/// a signal that ends it and a normal exit of the host all end the child, because the guard cannot tell them apart.
+/// The watchdog ignores the hang-up, interrupt, terminate and quit signals, so a signal sent to the process
+/// group of the host or to its terminal ends the host and leaves the watchdog to end the child. A kill signal sent
+/// to the whole group ends the watchdog with the host and the child.
 /// </para>
 /// <para>
-/// The guarantee is weaker than the kill-on-close job object of Windows. The watchdog is a process of its own, so a bind costs one process start.
-/// It identifies the host by process ID, so an ID that the operating system reuses within the poll interval defeats it. It identifies the child
-/// by process ID and start time, so a child that exits and whose ID another process reuses is not ended with the host;
-/// a reuse in the moment between the start of the child and the first lookup of its start time is not detected. It ends the descendants
-/// of the child only where <c>pgrep -P</c> exists, and only those that exist when the host is gone. A descendant that left the tree of the child
-/// before then is not ended.
+/// The guarantee is weaker than the kill-on-close job object of Windows. The watchdog is a process
+/// of its own, so a bind costs one process start. It identifies the host by process ID, so an ID that the operating
+/// system reuses within the poll interval defeats it. It identifies the child by process ID and start time, so a child
+/// that exits and whose ID another process reuses is not ended with the host; a reuse in the moment between the start
+/// of the child and the first lookup of its start time is not detected. It ends the descendants of the child
+/// only where <c>pgrep -P</c> exists, and only those that exist when the host is gone. A descendant that left the tree
+/// of the child before then is not ended.
 /// </para>
 /// <para>
 /// On Windows and on any other platform the guard reports <see cref="ChildProcessBindOutcome.NotGuarded"/>
@@ -83,10 +86,13 @@ internal sealed class PosixChildProcessGuard : IChildProcessLifetimeGuard
 		);
 	}
 
-	/// <summary>Starts a watchdog that ends <paramref name="process"/> and its descendants after the host process is gone.</summary>
+	/// <summary>
+	/// Starts a watchdog that ends <paramref name="process"/> and its descendants after the host process is gone.
+	/// </summary>
 	/// <param name="process">The child process to bind.</param>
 	/// <returns>
-	/// <see cref="ChildProcessBindResult.Bound"/> once the watchdog has started. <see cref="ChildProcessBindResult.NotGuarded"/> on a platform
+	/// <see cref="ChildProcessBindResult.Bound"/> once the watchdog has started.
+	/// <see cref="ChildProcessBindResult.NotGuarded"/> on a platform
 	/// other than Linux and macOS. A failure to read the process ID of the child or to start the watchdog
 	/// is in a result with <see cref="ChildProcessBindOutcome.Failed"/>, and the child is not guarded.
 	/// </returns>
@@ -99,7 +105,12 @@ internal sealed class PosixChildProcessGuard : IChildProcessLifetimeGuard
 
 	internal static ProcessStartInfo CreateWatchdogStartInfo(int hostProcessId, int childProcessId, string? script = null)
 	{
-		var startInfo = new ProcessStartInfo { FileName = "/bin/sh", UseShellExecute = false, CreateNoWindow = true };
+		var startInfo = new ProcessStartInfo
+		{
+			FileName = "/bin/sh",
+			UseShellExecute = false,
+			CreateNoWindow = true,
+		};
 
 		startInfo.ArgumentList.Add("-c");
 		startInfo.ArgumentList.Add(script ?? WatchdogScript);
@@ -124,7 +135,7 @@ internal sealed class PosixChildProcessGuard : IChildProcessLifetimeGuard
 
 			int childProcessId = process.Id;
 
-			using Process? watchdog = Process.Start(CreateWatchdogStartInfo(hostProcessId, childProcessId, script));
+			using var watchdog = Process.Start(CreateWatchdogStartInfo(hostProcessId, childProcessId, script));
 
 			return watchdog is null ? Failed("The watchdog process could not be started.") : ChildProcessBindResult.Bound;
 		}

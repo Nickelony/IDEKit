@@ -6,19 +6,22 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 
 /// <summary>Configures the auto-closing pairs and how they behave.</summary>
 /// <remarks>
-/// The pairs are evaluated in order and the first resolving pair wins, so each opening token should be unique. Record equality compares
-/// <see cref="Pairs"/> and <see cref="IdentifierPolicy"/> by reference, and assigning <see cref="Pairs"/> stores a copy, so two content-equal options
-/// are equal only when both keep the default pairs and share one policy instance; compare explicitly when a cache reacts to option changes.
+/// The pairs are evaluated in order and the first resolving pair wins, so each opening token
+/// should be unique. Record equality compares <see cref="Pairs"/> and <see cref="IdentifierPolicy"/> by reference,
+/// and assigning <see cref="Pairs"/> stores a copy, so two content-equal options are equal only when both keep
+/// the default pairs and share one policy instance; compare explicitly when a cache reacts to option changes.
 /// </remarks>
 public sealed record AutoClosingOptions
 {
 	/// <summary>
-	/// The built-in auto-close-before preset for bracket-like pairs, used when <see cref="AutoCloseBefore"/> is <see langword="null"/>.
+	/// The built-in auto-close-before preset for bracket-like pairs, used when <see cref="AutoCloseBefore"/>
+	/// is <see langword="null"/>.
 	/// </summary>
 	public static string DefaultBracketAutoCloseBefore => "\"'`;:.,=}])>";
 
 	/// <summary>
-	/// The built-in auto-close-before preset for quote-like pairs, used when <see cref="AutoCloseBefore"/> is <see langword="null"/>.
+	/// The built-in auto-close-before preset for quote-like pairs, used when <see cref="AutoCloseBefore"/>
+	/// is <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// Excludes the quote characters, so a quote typed in front of a quote is either a skip or a normal insertion.
@@ -61,17 +64,21 @@ public sealed record AutoClosingOptions
 	}
 
 	/// <summary>
-	/// The characters that allow auto-closing when they follow the caret, or <see langword="null"/> to use the built-in preset of the pair's kind.
+	/// The characters that allow auto-closing when they follow the caret, or <see langword="null"/> to use the built-in
+	/// preset of the pair's kind.
 	/// </summary>
 	/// <remarks>
-	/// The character after the caret always allows auto-closing when it is the end of the text or whitespace; otherwise, it must be listed
-	/// here (or belong to the kind's preset when this is <see langword="null"/>). Assigning a set replaces the kind's preset
-	/// rather than narrowing it, so an empty set admits only whitespace and the end of the text; wrapping a selection does not consult this property.
+	/// The character after the caret always allows auto-closing
+	/// when it is the end of the text or whitespace; otherwise, it must be listed here (or belong to the kind's
+	/// preset when this is <see langword="null"/>). Assigning a set replaces the kind's preset
+	/// rather than narrowing it, so an empty set admits only whitespace and the end of the text; wrapping a selection
+	/// does not consult this property.
 	/// </remarks>
 	public string? AutoCloseBefore { get; init; }
 
 	/// <summary>
-	/// Whether an opening token resolves its insert without the gates that inspect the surrounding text; defaults to <see langword="false"/>.
+	/// Whether an opening token resolves its insert without the gates that inspect the surrounding text;
+	/// defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
 	/// When set, the insert resolves without the character-after-the-caret, unmatched-closer, and word-character gates;
@@ -80,12 +87,12 @@ public sealed record AutoClosingOptions
 	public bool AutoCloseUnconditionally { get; init; }
 
 	/// <summary>
-	/// The escape character that marks the following token as part of an escape sequence, or <see langword="null"/> to disable escape handling;
-	/// defaults to the backslash character.
+	/// The escape character that marks the following token as part of an escape sequence,
+	/// or <see langword="null"/> to disable escape handling; defaults to the backslash character.
 	/// </summary>
 	/// <remarks>
-	/// A quote-like token preceded by an odd number of escape characters is neither skipped nor treated as existing closing text, and an escaped
-	/// quote-like pair is not deleted as a pair.
+	/// A quote-like token preceded by an odd number of escape characters is neither skipped nor treated
+	/// as existing closing text, and an escaped quote-like pair is not deleted as a pair.
 	/// </remarks>
 	public char? EscapeCharacter { get; init; } = '\\';
 
@@ -107,33 +114,37 @@ public sealed record AutoClosingOptions
 	}
 
 	/// <summary>
-	/// The tracking mode that must hold before typing existing closing text skips it; defaults to <see cref="AutoClosingTrackingMode.TrackedOnly"/>.
+	/// The tracking mode that must hold before typing existing closing
+	/// text skips it; defaults to <see cref="AutoClosingTrackingMode.TrackedOnly"/>.
 	/// </summary>
 	/// <remarks>
-	/// With <see cref="AutoClosingTrackingMode.TrackedOnly"/>, text is skipped only when an editor-side service inserted and tracked it per document.
-	/// The tracking lives on the service instance, so a caller that resolves without applying through that path gets no skips in this mode
-	/// and should select <see cref="AutoClosingTrackingMode.Always"/> or <see cref="AutoClosingTrackingMode.Never"/>.
+	/// With <see cref="AutoClosingTrackingMode.TrackedOnly"/>, text is skipped only when an editor-side
+	/// service inserted and tracked it per document. The tracking lives on the service instance,
+	/// so a caller that resolves without applying through that path gets no skips in this mode and should select
+	/// <see cref="AutoClosingTrackingMode.Always"/> or <see cref="AutoClosingTrackingMode.Never"/>.
 	/// </remarks>
 	public AutoClosingTrackingMode ClosingTextSkipTracking { get; init; } = AutoClosingTrackingMode.TrackedOnly;
 
 	/// <summary>
-	/// The tracking mode that must hold before a host pair deletion (for example Backspace) removes an auto-closing pair;
-	/// defaults to <see cref="AutoClosingTrackingMode.TrackedOnly"/>.
+	/// The tracking mode that must hold before a host pair deletion (for example Backspace)
+	/// removes an auto-closing pair; defaults to <see cref="AutoClosingTrackingMode.TrackedOnly"/>.
 	/// </summary>
 	/// <remarks>
-	/// With <see cref="AutoClosingTrackingMode.TrackedOnly"/>, the pair is removed only when its closing text was inserted and tracked per document
-	/// by an editor-side service; otherwise, the host deletes a single character.
+	/// With <see cref="AutoClosingTrackingMode.TrackedOnly"/>, the pair is removed only when its closing text
+	/// was inserted and tracked per document by an editor-side service; otherwise, the host deletes a single character.
 	/// </remarks>
 	public AutoClosingTrackingMode PairDeletionTracking { get; init; } = AutoClosingTrackingMode.TrackedOnly;
 
 	private AutoClosingSurroundMode _surroundMode = AutoClosingSurroundMode.LanguageDefined;
 
 	/// <summary>
-	/// Which pair kinds wrap a selection when the opening token is typed over it; defaults to <see cref="AutoClosingSurroundMode.LanguageDefined"/>.
+	/// Which pair kinds wrap a selection when the opening token
+	/// is typed over it; defaults to <see cref="AutoClosingSurroundMode.LanguageDefined"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined mode.</exception>
 	/// <remarks>
-	/// The mode narrows <see cref="AutoClosingPair.WrapSelection"/> and never widens it: a pair that does not wrap stays unwrapped in every mode.
+	/// The mode narrows <see cref="AutoClosingPair.WrapSelection"/> and never widens it: a pair that does not wrap
+	/// stays unwrapped in every mode.
 	/// </remarks>
 	public AutoClosingSurroundMode SurroundMode
 	{
@@ -148,13 +159,14 @@ public sealed record AutoClosingOptions
 	}
 
 	/// <summary>
-	/// Classifies the insertion point at an offset of a snapshot as plain code, a string literal or a comment, or <see langword="null"/> to treat
-	/// all text as code.
+	/// Classifies the insertion point at an offset of a snapshot as plain code, a string literal or a comment,
+	/// or <see langword="null"/> to treat all text as code.
 	/// </summary>
 	/// <remarks>
-	/// An editor service passes the classification to the resolver as <see cref="AutoClosingRequest.ScopeAtOffset"/>, so the pairs
-	/// that name a kind in <see cref="AutoClosingPair.NotIn"/> stay out of it. <see cref="AutoClosingScopeProbe"/> answers from a comment syntax;
-	/// a host with a tokenizer answers from its tokens. Record equality compares the delegate by reference.
+	/// An editor service passes the classification to the resolver as <see cref="AutoClosingRequest.ScopeAtOffset"/>,
+	/// so the pairs that name a kind in <see cref="AutoClosingPair.NotIn"/> stay
+	/// out of it. <see cref="AutoClosingScopeProbe"/> answers from a comment syntax; a host with a tokenizer answers
+	/// from its tokens. Record equality compares the delegate by reference.
 	/// </remarks>
 	public Func<ITextSnapshot, int, AutoClosingScopeKinds>? GetScopeAt { get; init; }
 }

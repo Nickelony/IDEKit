@@ -1,8 +1,8 @@
 namespace Nickelony.CodeKit.Text.Tests;
 
 /// <summary>
-/// Pins the diagnostic segment contract: construction, value semantics, and the documented normalization that consumers apply when they render
-/// a segment.
+/// Pins the diagnostic segment contract: construction, value semantics, and the documented normalization that consumers
+/// apply when they render a segment.
 /// </summary>
 [TestClass]
 public sealed class DiagnosticSegmentTests

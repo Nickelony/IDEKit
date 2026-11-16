@@ -4,10 +4,12 @@ using ModelContextProtocol.Server;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Runs the MCP session of one connected agent over its pipe until the agent disconnects or the server stops.</summary>
+/// <summary>
+/// Runs the MCP session of one connected agent over its pipe until the agent disconnects or the server stops.
+/// </summary>
 /// <remarks>
-/// A command that is running when the agent disconnects gets its token canceled, because nobody waits for its answer. The SDK would let
-/// it run on, and the session would stay until it ended.
+/// A command that is running when the agent disconnects gets its token canceled, because nobody waits for its answer.
+/// The SDK would let it run on, and the session would stay until it ended.
 /// </remarks>
 internal sealed class CommandMcpSession(
 	NamedPipeServerStream pipe,
@@ -18,7 +20,9 @@ internal sealed class CommandMcpSession(
 	ILogger logger
 )
 {
-	/// <summary>Serves the agent until it disconnects, or until <paramref name="cancellationToken"/> is canceled.</summary>
+	/// <summary>
+	/// Serves the agent until it disconnects, or until <paramref name="cancellationToken"/> is canceled.
+	/// </summary>
 	internal async Task RunAsync(CancellationToken cancellationToken)
 	{
 		using var disconnected = new CancellationTokenSource();
@@ -33,7 +37,13 @@ internal sealed class CommandMcpSession(
 			scheduler: TaskScheduler.Default
 		);
 
-		var approvals = new CommandMcpApprovalGate(options, logger, turn: tools.ApprovalTurn, cancellationToken: disconnected.Token, invokeOnHandlerThread: tools.InvokeOnHandlerThreadAsync);
+		var approvals = new CommandMcpApprovalGate(
+			options,
+			logger,
+			turn: tools.ApprovalTurn,
+			cancellationToken: disconnected.Token,
+			invokeOnHandlerThread: tools.InvokeOnHandlerThreadAsync
+		);
 
 		var server = McpServer.Create(transport, CreateOptions(approvals, disconnected.Token));
 
@@ -84,7 +94,9 @@ internal sealed class CommandMcpSession(
 
 					try
 					{
-						return await tools.CallToolAsync(request: context.Params!, approvals, clientName, progress, cancellationToken: linked.Token).ConfigureAwait(false);
+						return await tools
+							.CallToolAsync(request: context.Params!, approvals, clientName, progress, cancellationToken: linked.Token)
+							.ConfigureAwait(false);
 					}
 					finally
 					{

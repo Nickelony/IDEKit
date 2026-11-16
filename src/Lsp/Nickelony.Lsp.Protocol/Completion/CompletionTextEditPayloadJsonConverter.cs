@@ -4,17 +4,18 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>
-/// Reads and writes <see cref="CompletionTextEditPayload"/> values in either legal protocol shape and rejects any payload that mixes or misses them.
+/// Reads and writes <see cref="CompletionTextEditPayload"/> values in either legal protocol shape and rejects
+/// any payload that mixes or misses them.
 /// </summary>
 /// <remarks>
 /// <para>
 /// A payload that carries neither shape, mixes them, or carries only one of the insert/replace ranges is malformed
-/// and fails deserialization with <see cref="JsonException"/>. The completion reader owns the containing list and drops such an item with a warning
-/// instead of failing the response.
+/// and fails deserialization with <see cref="JsonException"/>. The completion reader owns the containing list and drops
+/// such an item with a warning instead of failing the response.
 /// </para>
 /// <para>
-/// Unknown properties are ignored for forward compatibility, and a JSON <see langword="null"/> binds to a <see langword="null"/> nullable edit
-/// without invoking this converter.
+/// Unknown properties are ignored for forward compatibility, and a JSON <see langword="null"/> binds
+/// to a <see langword="null"/> nullable edit without invoking this converter.
 /// </para>
 /// </remarks>
 internal sealed class CompletionTextEditPayloadJsonConverter : JsonConverter<CompletionTextEditPayload>

@@ -16,10 +16,13 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The renderer scenarios that run identically across the editor bindings, declared once over the hooks below.</summary>
+/// <summary>
+/// The renderer scenarios that run identically across the editor bindings, declared once over the hooks below.
+/// </summary>
 /// <remarks>
-/// A binding subclass walks its own content tree and answers each hook with an engine-neutral value, or with a control type both toolkits name alike,
-/// such as <c>Border</c> or <c>TextBlock</c>. A scenario whose content tree has no shared shape stays in the binding's own suite.
+/// A binding subclass walks its own content tree and answers each hook with an engine-neutral value, or with a control
+/// type both toolkits name alike, such as <c>Border</c> or <c>TextBlock</c>. A scenario whose content tree
+/// has no shared shape stays in the binding's own suite.
 /// </remarks>
 public abstract partial class MarkdownRendererTestsBase
 {
@@ -68,10 +71,14 @@ public abstract partial class MarkdownRendererTestsBase
 	/// <summary>Returns the marker text of each item of the only list in the content.</summary>
 	protected abstract IReadOnlyList<string> GetListMarkers(SharedControl content);
 
-	/// <summary>Returns the top and bottom margin of the first block of each item of the only list in the content.</summary>
+	/// <summary>
+	/// Returns the top and bottom margin of the first block of each item of the only list in the content.
+	/// </summary>
 	protected abstract IReadOnlyList<(double Top, double Bottom)> GetListItemMargins(SharedControl content);
 
-	/// <summary>Returns the bar width, the top border width, and the block count of the only blockquote in the content.</summary>
+	/// <summary>
+	/// Returns the bar width, the top border width, and the block count of the only blockquote in the content.
+	/// </summary>
 	protected abstract (double BarWidth, double TopWidth, int BlockCount) GetBlockquote(SharedControl content);
 
 	/// <summary>Returns the row and column count of the only table in the content.</summary>
@@ -86,7 +93,9 @@ public abstract partial class MarkdownRendererTestsBase
 	/// <summary>Returns whether the text in one cell of the only table in the content is bold.</summary>
 	protected abstract bool IsTableCellBold(SharedControl content, int row, int column);
 
-	/// <summary>Returns whether the viewer takes keyboard focus and a tab stop and whether its text is selectable.</summary>
+	/// <summary>
+	/// Returns whether the viewer takes keyboard focus and a tab stop and whether its text is selectable.
+	/// </summary>
 	protected abstract (bool Focusable, bool IsTabStop, bool IsSelectable) GetViewerInteraction(SharedControl content);
 
 	[TestMethod]

@@ -3,26 +3,31 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// The conflict rules a set of chord claims must satisfy: a chord may not be claimed by two commands whose contexts can be active at the same time,
-/// and a claimed chord may not be a strict prefix of another co-active claimed chord.
+/// The conflict rules a set of chord claims must satisfy: a chord may not be claimed by two commands whose contexts
+/// can be active at the same time, and a claimed chord may not be a strict prefix of another co-active claimed chord.
 /// </summary>
 /// <remarks>
-/// The catalog's default-claim validation, a map build (including the catalog default an override shadows), and a mutation's candidate analysis
-/// all evaluate the same rules through this type.
+/// The catalog's default-claim validation, a map build (including the catalog default an override shadows),
+/// and a mutation's candidate analysis all evaluate the same rules through this type.
 /// </remarks>
 internal static class BindingClaimRules
 {
 	/// <summary>
-	/// Finds the existing claim that can be active at the same time as a candidate claim: the claim of the same context,
-	/// the always-active claim, or - for an always-active candidate - a context-scoped claim.
+	/// Finds the existing claim that can be active at the same time as a candidate claim:
+	/// the claim of the same context, the always-active claim, or - for an always-active candidate -
+	/// a context-scoped claim.
 	/// </summary>
 	/// <param name="claims">The claims collected so far.</param>
 	/// <param name="candidate">The claim under test, carrying its context token and chord.</param>
-	/// <param name="conflictingClaim">Receives the co-active claim when the method returns <see langword="true"/>.</param>
+	/// <param name="conflictingClaim">
+	/// Receives the co-active claim when the method returns <see langword="true"/>.
+	/// </param>
 	/// <param name="conflictingOwner">
 	/// Receives the id of the command that owns the co-active claim when the method returns <see langword="true"/>.
 	/// </param>
-	/// <returns><see langword="true"/> when a co-active claim already exists; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a co-active claim already exists; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
 	/// The owner is returned so a map build can describe the shadowed catalog default.
 	/// </remarks>
@@ -79,14 +84,16 @@ internal static class BindingClaimRules
 	}
 
 	/// <summary>
-	/// Determines whether a strict prefix of a claim is already claimed co-actively, which would make the claim unreachable because the shorter chord
-	/// always resolves first.
+	/// Determines whether a strict prefix of a claim is already claimed co-actively, which would make the claim
+	/// unreachable because the shorter chord always resolves first.
 	/// </summary>
 	/// <param name="claims">The claims collected so far.</param>
 	/// <param name="contextScopedChords">The chords that have a context-scoped claim.</param>
 	/// <param name="claim">The claim whose prefix is tested.</param>
 	/// <param name="prefix">A strict prefix of <paramref name="claim"/>'s chord.</param>
-	/// <returns><see langword="true"/> when the prefix is claimed in a co-active context; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the prefix is claimed in a co-active context; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
 	/// A prefix claimed in a different context leaves both chords reachable and is not a conflict.
 	/// </remarks>
@@ -103,18 +110,23 @@ internal static class BindingClaimRules
 	}
 
 	/// <summary>
-	/// Determines whether a proposed chord has a strict prefix relationship with a bound chord of another command, in either direction,
-	/// within a context, under a keyboard layout.
+	/// Determines whether a proposed chord has a strict prefix relationship with a bound chord of another command,
+	/// in either direction, within a context, under a keyboard layout.
 	/// </summary>
 	/// <param name="claims">The claims of the published snapshot, indexed under <paramref name="layout"/>.</param>
 	/// <param name="chord">The proposed chord.</param>
 	/// <param name="command">The id of the command the proposal applies to.</param>
-	/// <param name="context">The context token the proposal would use, or <see langword="null"/> for the always-active context.</param>
+	/// <param name="context">
+	/// The context token the proposal would use, or <see langword="null"/> for the always-active context.
+	/// </param>
 	/// <param name="layout">The layout under which strokes by position and strokes by character pair.</param>
-	/// <returns><see langword="true"/> when a co-active prefix relationship exists; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a co-active prefix relationship exists; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// Chords the command already owns are ignored: the proposal replaces its whole stored set. Only co-active contexts compete, so a prefix
-	/// relationship with a chord in a different context leaves both chords reachable.
+	/// Chords the command already owns are ignored: the proposal replaces its whole stored set.
+	/// Only co-active contexts compete, so a prefix relationship with a chord in a different context leaves
+	/// both chords reachable.
 	/// </remarks>
 	internal static bool HasPrefixRelationship(LayoutClaimIndex claims, KeyChord chord, string command, string? context, KeyLayout layout)
 	{
@@ -145,15 +157,23 @@ internal static class BindingClaimRules
 		return false;
 	}
 
-	/// <summary>Resolves the command a chord dispatches to in a context: the context's own binding first, then the always-active binding.</summary>
+	/// <summary>
+	/// Resolves the command a chord dispatches to in a context: the context's own binding first,
+	/// then the always-active binding.
+	/// </summary>
 	/// <param name="commandsByChord">The id of the command a context-and-chord resolves to.</param>
 	/// <param name="chord">The chord to resolve.</param>
 	/// <param name="context">The active context token, or <see langword="null"/> for the always-active context.</param>
-	/// <param name="owner">Receives the id of the command the chord dispatches to when the method returns <see langword="true"/>.</param>
-	/// <returns><see langword="true"/> when the chord is claimed in a co-active context; otherwise, <see langword="false"/>.</returns>
+	/// <param name="owner">
+	/// Receives the id of the command the chord dispatches to when the method returns <see langword="true"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the chord is claimed in a co-active context; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// Only the requested context and the always-active context can be active at the same time, so those are the only buckets a lookup considers.
-	/// A published snapshot resolves a chord through this method, so a dispatch and a conflict analysis agree on the lookup.
+	/// Only the requested context and the always-active context can be active at the same time,
+	/// so those are the only buckets a lookup considers. A published snapshot resolves a chord through this method,
+	/// so a dispatch and a conflict analysis agree on the lookup.
 	/// </remarks>
 	internal static bool TryGetOwner(
 		IReadOnlyDictionary<ContextChord, string> commandsByChord,
@@ -174,8 +194,8 @@ internal static class BindingClaimRules
 	/// <param name="chord">The chord whose prefixes are enumerated.</param>
 	/// <returns>The strict prefixes, shortest first; empty when the chord has one stroke.</returns>
 	/// <remarks>
-	/// Every scan of a chord against the prefixes of the other chords goes through this method, so the catalog, the map build, and the candidate
-	/// analysis cannot disagree about what a prefix is.
+	/// Every scan of a chord against the prefixes of the other chords goes through this method, so the catalog,
+	/// the map build, and the candidate analysis cannot disagree about what a prefix is.
 	/// </remarks>
 	internal static IEnumerable<KeyChord> GetStrictPrefixes(KeyChord chord)
 	{
@@ -184,13 +204,15 @@ internal static class BindingClaimRules
 	}
 
 	/// <summary>
-	/// Determines whether <paramref name="prefix"/> is a strict prefix of <paramref name="chord"/>, that is whether the strokes
-	/// of <paramref name="prefix"/> match the leading strokes of <paramref name="chord"/> and the latter has more strokes.
+	/// Determines whether <paramref name="prefix"/> is a strict prefix of <paramref name="chord"/>,
+	/// that is whether the strokes of <paramref name="prefix"/> match the leading strokes of <paramref name="chord"/>
+	/// and the latter has more strokes.
 	/// </summary>
 	/// <param name="prefix">The candidate prefix.</param>
 	/// <param name="chord">The chord the prefix is tested against.</param>
 	/// <returns>
-	/// <see langword="true"/> when <paramref name="prefix"/> is a strict prefix of <paramref name="chord"/>; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when <paramref name="prefix"/> is a strict
+	/// prefix of <paramref name="chord"/>; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal static bool IsStrictPrefix(KeyChord prefix, KeyChord chord)
 	{
@@ -210,11 +232,13 @@ internal static class BindingClaimRules
 	}
 
 	/// <summary>
-	/// Determines whether another command claims the chord, or a chord that pairs with it, in a context that is co-active with the given context.
+	/// Determines whether another command claims the chord, or a chord that pairs with it, in a context
+	/// that is co-active with the given context.
 	/// </summary>
 	/// <remarks>
-	/// An always-active proposal collides with any context-scoped claim of the chord without an owner check: a command's bindings all live
-	/// in its single context, so a context-scoped claim never belongs to the command that proposes an always-active binding.
+	/// An always-active proposal collides with any context-scoped claim of the chord without an owner check:
+	/// a command's bindings all live in its single context, so a context-scoped claim never belongs to the command
+	/// that proposes an always-active binding.
 	/// </remarks>
 	private static bool IsChordClaimedByCoActiveBinding(LayoutClaimIndex claims, KeyChord chord, string? context, string command)
 	{

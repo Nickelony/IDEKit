@@ -9,7 +9,8 @@ public sealed record FormattingRequest
 	/// <param name="documentText">The current document snapshot text.</param>
 	/// <param name="options">The formatting options.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="options"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="options"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public FormattingRequest(DocumentUri documentUri, string documentText, FormattingOptions options)
 	{

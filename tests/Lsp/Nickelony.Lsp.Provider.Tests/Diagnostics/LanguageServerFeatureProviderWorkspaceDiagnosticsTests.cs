@@ -17,7 +17,11 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 
 			[
 				.. diagnostics.Select(diagnostic => new DiagnosticPayload(
-					Range: new RangePayload(new PositionPayload(diagnostic.Line, diagnostic.Character), new PositionPayload(diagnostic.Line, diagnostic.Character + 3)),
+					Range: new RangePayload(
+						new PositionPayload(diagnostic.Line, diagnostic.Character),
+						new PositionPayload(diagnostic.Line, diagnostic.Character + 3)
+					),
+
 					Severity: Protocol.DiagnosticSeverity.Warning,
 					Message: diagnostic.Message,
 					Source: "test",
@@ -136,7 +140,11 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			[TestPaths.Root],
 			client,
-			s_reporting with { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
+
+			s_reporting with
+			{
+				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
+			}
 		);
 
 		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
@@ -165,7 +173,11 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			client,
 			options: s_reporting,
-			profile: TestProviders.CreateProfile() with { DiagnosticMappingPolicy = null }
+
+			profile: TestProviders.CreateProfile() with
+			{
+				DiagnosticMappingPolicy = null,
+			}
 		);
 
 		client.PublishDiagnostics(Publish(UnopenedUri, (1, 2, "Unused local.")));
@@ -194,7 +206,11 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			[TestPaths.Root],
 			client,
-			s_reporting with { FileUriAuthority = authority }
+
+			s_reporting with
+			{
+				FileUriAuthority = authority,
+			}
 		);
 
 		client.PublishDiagnostics(Publish("file://server/share/other.test", (1, 2, "Unused local.")));

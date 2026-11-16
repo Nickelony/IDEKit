@@ -1,13 +1,14 @@
+using System.Diagnostics;
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.QuickPick;
-using System.Diagnostics;
 
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers the list of files below the root folders: the first walk, the exclusions, the bound, the changes a watcher reports, the reports that arrive
-/// during a walk, the recovery of a failed watcher, and the thread the walk runs on.
+/// Covers the list of files below the root folders: the first walk, the exclusions, the bound,
+/// the changes a watcher reports, the reports that arrive during a walk, the recovery of a failed watcher,
+/// and the thread the walk runs on.
 /// </summary>
 [TestClass]
 public sealed class FileListTrackerTests

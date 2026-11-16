@@ -61,7 +61,10 @@ internal static class CodeActionTestHelpers
 	/// <param name="menu">The code-action menu.</param>
 	internal static void CloseFromOutside(ContextMenu menu) => menu.IsOpen = false;
 
-	/// <summary>Asserts the default indicator of a margin: the neutral gray brush, a library geometry and the render invalidation.</summary>
+	/// <summary>
+	/// Asserts the default indicator of a margin: the neutral gray brush, a library geometry
+	/// and the render invalidation.
+	/// </summary>
 	/// <param name="margin">The code-action margin.</param>
 	internal static void AssertDefaultIndicator(CodeActionMargin margin)
 	{
@@ -81,7 +84,9 @@ internal static class CodeActionTestHelpers
 		Assert.IsTrue(geometryMetadata.AffectsRender);
 	}
 
-	/// <summary>Raises a left-button press on a margin that no text area hosts and asserts that nothing handles it.</summary>
+	/// <summary>
+	/// Raises a left-button press on a margin that no text area hosts and asserts that nothing handles it.
+	/// </summary>
 	/// <param name="margin">The unattached code-action margin.</param>
 	internal static void AssertUnattachedPressIsIgnored(CodeActionMargin margin)
 	{

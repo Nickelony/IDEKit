@@ -1,7 +1,7 @@
 #if AVALONIA
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia;
 using AvaloniaEdit.Document;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
@@ -24,8 +24,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory builds a code-action controller over a real text area: the selection source, the engine dispatcher,
-/// and the creation rules. The request coordination itself is covered by the controller tests, which run without an editor.
+/// Verifies that the factory builds a code-action controller over a real text area: the selection source,
+/// the engine dispatcher, and the creation rules. The request coordination itself is covered by the controller tests,
+/// which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.

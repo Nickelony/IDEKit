@@ -8,7 +8,9 @@ public sealed record RenamePreparationRequest
 {
 	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
-	/// <param name="symbolOffset">The zero-based UTF-16 offset of the symbol within <paramref name="documentText"/>.</param>
+	/// <param name="symbolOffset">
+	/// The zero-based UTF-16 offset of the symbol within <paramref name="documentText"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>

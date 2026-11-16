@@ -33,7 +33,9 @@ internal sealed class SampleSearch
 	/// <summary>The find bar of the editor, which the window puts over the editor.</summary>
 	internal FindBar Bar { get; }
 
-	/// <summary>Opens the find bar on the editor, starting from the search of the workbench, and focuses its query box.</summary>
+	/// <summary>
+	/// Opens the find bar on the editor, starting from the search of the workbench, and focuses its query box.
+	/// </summary>
 	internal void OpenBar(SampleSearchOptions search, string replacement, bool showReplace)
 	{
 		if (search.FindText.Length > 0)
@@ -43,10 +45,15 @@ internal sealed class SampleSearch
 		Bar.Open(showReplace);
 	}
 
-	/// <summary>Selects the next match after the selection, wrapping to the start of the text, and reports whether a match exists.</summary>
+	/// <summary>
+	/// Selects the next match after the selection, wrapping to the start of the text,
+	/// and reports whether a match exists.
+	/// </summary>
 	internal bool FindNext(SampleSearchOptions options) => Select(Load(options).MoveToNext(ReadSelection()));
 
-	/// <summary>Selects the match before the selection, wrapping to the end of the text, and reports whether a match exists.</summary>
+	/// <summary>
+	/// Selects the match before the selection, wrapping to the end of the text, and reports whether a match exists.
+	/// </summary>
 	internal bool FindPrevious(SampleSearchOptions options) => Select(Load(options).MoveToPrevious(ReadSelection()));
 
 	/// <summary>Returns the range of every match, in text order.</summary>
@@ -87,7 +94,11 @@ internal sealed class SampleSearch
 		{
 			FindFailureKind.None => controller,
 			FindFailureKind.TimedOut => throw new CommandUnavailableException("The search took too long. Use a simpler pattern."),
-			FindFailureKind.ResultTooLarge => throw new CommandUnavailableException(controller.FailureMessage ?? "The replacement would make the text too long."),
+
+			FindFailureKind.ResultTooLarge => throw new CommandUnavailableException(
+				controller.FailureMessage ?? "The replacement would make the text too long."
+			),
+
 			_ => throw new CommandUnavailableException($"The search pattern is not valid: {controller.FailureMessage}"),
 		};
 	}

@@ -20,7 +20,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the style of the editor surface: the colors of an editor come from keys, and a switch of the variant restyles the editor.
+/// Covers the style of the editor surface: the colors of an editor come from keys, and a switch of the variant restyles
+/// the editor.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

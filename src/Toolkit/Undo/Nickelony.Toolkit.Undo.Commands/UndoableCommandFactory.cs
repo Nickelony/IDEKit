@@ -3,10 +3,12 @@ using Nickelony.Toolkit.Commands;
 namespace Nickelony.Toolkit.Undo.Commands;
 
 /// <summary>
-/// Creates a command whose handler returns the answer with the entry that takes its change back, and records the entry in the group of the run.
+/// Creates a command whose handler returns the answer with the entry that takes its change back, and records the entry
+/// in the group of the run.
 /// </summary>
 /// <remarks>
-/// An agent that runs the command sees only the typed answer. The entry stays two-directional, so the history can redo what the command did.
+/// An agent that runs the command sees only the typed answer. The entry stays two-directional, so the history can redo
+/// what the command did.
 /// </remarks>
 public static class UndoableCommandFactory
 {
@@ -15,12 +17,17 @@ public static class UndoableCommandFactory
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
 	/// <param name="id">The id of the command.</param>
 	/// <param name="kind">The kind of the command.</param>
-	/// <param name="history">The history that records the entry; the entry joins the group of the run when one is open.</param>
+	/// <param name="history">
+	/// The history that records the entry; the entry joins the group of the run when one is open.
+	/// </param>
 	/// <param name="handler">
-	/// Does the change and answers with the result and the entry; the entry may be <see langword="null"/> when nothing changed.
+	/// Does the change and answers with the result and the entry; the entry may be <see langword="null"/>
+	/// when nothing changed.
 	/// </param>
 	/// <returns>The descriptor.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="history"/> or <paramref name="handler"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="history"/> or <paramref name="handler"/> is <see langword="null"/>.
+	/// </exception>
 	public static CommandDescriptor Create<TArguments, TResult>(
 		string id,
 		CommandKind kind,

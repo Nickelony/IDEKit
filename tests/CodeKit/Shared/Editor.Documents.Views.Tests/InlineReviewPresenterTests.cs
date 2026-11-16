@@ -48,10 +48,7 @@ public sealed class InlineReviewPresenterTests
 	private const string Before = "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\n";
 	private const string After = "ONE\ntwo\nthree\nfour\nfive\nsix\nseven\nEIGHT\n";
 
-	private static readonly DocumentOpenOptions s_openOptions = new()
-	{
-		NoBomEncodings = [TextEncoding.Utf8],
-	};
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8] };
 
 	public required TestContext TestContext { get; set; }
 
@@ -79,7 +76,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void AnAppliedChange_TintsTheAddedLines_AndShowsTheRemovedLinesAsABlockAboveThem()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		Assert.AreEqual(After, host.Editor.Document.Text);
@@ -105,7 +102,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void AProposal_TintsTheLinesItWouldReplace_AndShowsTheProposedLinesAsABlockAfterThem()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: false, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: false, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		Assert.AreEqual(Before, host.Editor.Document.Text);
@@ -128,14 +125,17 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void Constructor_ADocumentTheReviewDoesNotHold_Throws()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
-		Assert.ThrowsExactly<ArgumentException>(() => new InlineReviewPresenter(host.Editor, host.Session, TestDocumentUris.Of(host.Path + ".other")));
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new InlineReviewPresenter(host.Editor, host.Session, TestDocumentUris.Of(host.Path + ".other"))
+		);
 	}
 
 	[TestMethod]
 	public void RejectingAHunk_OnAnAppliedChange_GivesTheEditorTheEarlierLines_AndTheMarksFollow()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		DiffHunk first = host.Session.Documents[0].Diff.Hunks[0];
@@ -157,7 +157,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void AcceptingAHunk_OnAnAppliedChange_KeepsTheTextAndDropsTheMarksOfThatHunk_AndTheLastOneRaisesResolved()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		int resolved = 0;
@@ -182,7 +182,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void AcceptingAHunk_OnAProposal_ReplacesTheLinesInTheEditorInOneUndoStep()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: false, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: false, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		Await(host.Session.AcceptHunkAsync(host.Uri, host.Session.Documents[0].Diff.Hunks[0]));
@@ -196,7 +196,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void TypingInTheEditor_HidesTheMarksAtOnce_AndTheSessionDiffsTheNewTextAfterThePublication()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		host.Editor.Document.Insert(host.Editor.Document.TextLength, "typed\n");
@@ -217,7 +217,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void TypingInTheEditor_WithAViewThatPublishesOnRequest_ShowsTheMarksAgainOnceTypingPauses()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		host.Editor.Document.Insert(host.Editor.Document.TextLength, "typed\n");
@@ -234,7 +234,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void ARenamedDocument_KeepsTheMarksOfThePresenter_AndTheIconsStillDecide()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		DocumentUri renamed = host.Rename("renamed.txt");
@@ -251,13 +251,17 @@ public sealed class InlineReviewPresenterTests
 		Assert.AreEqual(ChangeReviewOutcome.Completed, Await(host.Session.RejectHunkAsync(renamed, first)).Outcome);
 		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
 
-		Assert.AreEqual(new LineSpan(7, 1), Assert.ContainsSingle(host.Highlights.Highlights.LineSpans).Lines, "The presenter follows the decision under the new URI.");
+		Assert.AreEqual(
+			new LineSpan(7, 1),
+			Assert.ContainsSingle(host.Highlights.Highlights.LineSpans).Lines,
+			"The presenter follows the decision under the new URI."
+		);
 	}
 
 	[TestMethod]
 	public void Dispose_RemovesEveryMarkFromTheEditor()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		TextView textView = host.Editor.TextArea.TextView;
 
 		var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
@@ -278,7 +282,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void ASecondPresenter_OverAnotherEditorOfTheDocument_FollowsTheDecisionOfTheFirst()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using var first = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		TextEditor otherEditor = TestHost.CreateEditor(string.Empty);
@@ -301,7 +305,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void ABlock_MakesItsLineTallerByItsRows_SoTheTextStaysBelowIt()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
@@ -322,7 +326,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void ABlock_AboveALineThatAnotherElementReservesRowsAbove_StandsAboveThem()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
@@ -340,17 +344,33 @@ public sealed class InlineReviewPresenterTests
 
 		VisualLine first = textView.VisualLines.First(line => line.FirstDocumentLine.LineNumber == 1);
 
-		Assert.AreEqual(expected: block + textView.DefaultLineHeight, actual: first.Height, delta: 0.5, message: "The rows of the block and of the other element add up.");
-		Assert.AreEqual(expected: block, actual: first.GetTextLineVisualYPosition(first.TextLines[0], VisualYPosition.TextTop) - first.VisualTop, delta: 0.5, message: "The text starts below both rows.");
+		Assert.AreEqual(
+			expected: block + textView.DefaultLineHeight,
+			actual: first.Height,
+			delta: 0.5,
+			message: "The rows of the block and of the other element add up."
+		);
+
+		Assert.AreEqual(
+			expected: block,
+			actual: first.GetTextLineVisualYPosition(first.TextLines[0], VisualYPosition.TextTop) - first.VisualTop,
+			delta: 0.5,
+			message: "The text starts below both rows."
+		);
 
 		// The engine draws every element from the top of the line, so the row stands below the removed line of the block, not over it.
-		Assert.AreEqual(expected: block - textView.DefaultLineHeight, actual: TopOfRowIn(rowGenerator, textView) - (first.VisualTop - textView.VerticalOffset), delta: 0.5, message: "The other row starts where the rows of the block end.");
+		Assert.AreEqual(
+			expected: block - textView.DefaultLineHeight,
+			actual: TopOfRowIn(rowGenerator, textView) - (first.VisualTop - textView.VerticalOffset),
+			delta: 0.5,
+			message: "The other row starts where the rows of the block end."
+		);
 	}
 
 	[TestMethod]
 	public void TheBlockRows_AfterASwitchToDark_TakeTheDarkValueOfTheRemovedLineKeyOfTheDiffPanel()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
@@ -375,7 +395,7 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void ALineThatCarriesABlock_HasNoCaretStopBeforeTheBlock_SoLeftLeavesTheLineAtOnce()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
@@ -392,7 +412,13 @@ public sealed class InlineReviewPresenterTests
 		int lineStart = host.Editor.TextArea.Caret.VisualColumn;
 
 		Assert.AreEqual(1, lineStart, "The caret at the start of the line stands after the block.");
-		Assert.AreEqual(-1, Next(visualLine, lineStart, LogicalDirection.Backward), "Left goes to the previous line, not to the column before the block.");
+
+		Assert.AreEqual(
+			-1,
+			Next(visualLine, lineStart, LogicalDirection.Backward),
+			"Left goes to the previous line, not to the column before the block."
+		);
+
 		Assert.AreEqual(lineStart, Next(visualLine, -1, LogicalDirection.Forward), "Entering the line from above stops in front of the text.");
 		Assert.AreEqual(lineStart + 1, Next(visualLine, lineStart, LogicalDirection.Forward));
 		Assert.AreEqual(lineStart, Next(visualLine, lineStart + 1, LogicalDirection.Backward));
@@ -401,13 +427,13 @@ public sealed class InlineReviewPresenterTests
 	[TestMethod]
 	public void TheAcceptIcon_KeepsTheHunk_AndTheRejectIcon_GivesTheEditorTheEarlierLines()
 	{
-		using PresenterHost host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
+		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
 		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		ChangeReviewOutcome? outcome = null;
 
-		EventHandler<ReviewActionCompletedEventArgs> completed = (_, e) => outcome = e.Result.Outcome;
+		void completed(object? _, ReviewActionCompletedEventArgs e) => outcome = e.Result.Outcome;
 
 		presenter.ReviewActionCompleted += completed;
 
@@ -502,7 +528,13 @@ public sealed class InlineReviewPresenterTests
 		public override VisualLineElement ConstructElement(int offset)
 		{
 			double lineHeight = textView.DefaultLineHeight;
-			var row = new Canvas { Width = 0.0, Height = lineHeight * 2.0, UseLayoutRounding = false };
+
+			var row = new Canvas
+			{
+				Width = 0.0,
+				Height = lineHeight * 2.0,
+				UseLayoutRounding = false,
+			};
 
 			TextBlock.SetBaselineOffset(row, lineHeight + textView.DefaultBaseline);
 			Row = row;
@@ -548,14 +580,19 @@ public sealed class InlineReviewPresenterTests
 
 			File.WriteAllText(host.Path, Before);
 
-			DocumentViewCoordinatorOpenResult opened = Await(host.Coordinator.OpenWithViewAsync(filePath: host.Path, options: s_openOptions, view: host.View, cancellationToken));
+			DocumentViewCoordinatorOpenResult opened = Await(
+				host.Coordinator.OpenWithViewAsync(filePath: host.Path, options: s_openOptions, view: host.View, cancellationToken)
+			);
 
 			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome, opened.Failure?.Message);
 
 			if (applied)
 			{
 				host.Replace(After, cancellationToken);
-				host.Session = Await(ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(host.Uri, Before)], cancellationToken));
+
+				host.Session = Await(
+					ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(host.Uri, Before)], cancellationToken)
+				);
 			}
 			else
 			{

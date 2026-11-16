@@ -8,9 +8,9 @@ namespace Nickelony.CodeKit.Editor.Comments;
 
 /// <summary>Creates and applies block-comment toggles for the selection of the document of an editor.</summary>
 /// <remarks>
-/// The plan is editor-neutral and lives in <see cref="BlockCommentPlanner"/>, which <see cref="TryCreatePlan"/> delegates to over a snapshot.
-/// <see cref="ApplyEdit"/> applies the plan as one batch, so the editor's anchors keep the folds, bookmarks and markers of the text it leaves
-/// in place.
+/// The plan is editor-neutral and lives in <see cref="BlockCommentPlanner"/>,
+/// which <see cref="TryCreatePlan"/> delegates to over a snapshot. <see cref="ApplyEdit"/> applies the plan
+/// as one batch, so the editor's anchors keep the folds, bookmarks and markers of the text it leaves in place.
 /// </remarks>
 public sealed class BlockCommentService
 {
@@ -21,11 +21,14 @@ public sealed class BlockCommentService
 	/// <param name="snapshot">A snapshot of the editor's document, which holds the selection.</param>
 	/// <param name="selection">The zero-based selection range within the document.</param>
 	/// <param name="commentSyntax">The comment syntax of the language.</param>
-	/// <param name="plan">The created plan when the method returns <see langword="true"/>; otherwise, the default plan.</param>
+	/// <param name="plan">
+	/// The created plan when the method returns <see langword="true"/>; otherwise, the default plan.
+	/// </param>
 	/// <returns><see langword="true"/> when the toggle changes the text; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The offsets of the plan are valid only for the document state at call time, so a caller that applies it later must create it again.
+	/// The offsets of the plan are valid only for the document state at call time, so a caller that applies it later
+	/// must create it again.
 	/// </remarks>
 	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceSeamJustification)]
 	public bool TryCreatePlan(ITextSnapshot snapshot, TextRange selection, CommentSyntax commentSyntax, out BlockCommentPlan plan)
@@ -37,9 +40,12 @@ public sealed class BlockCommentService
 	/// <summary>Toggles a block comment around the editor's current selection, as one undo step.</summary>
 	/// <param name="editor">The editor whose current selection is toggled.</param>
 	/// <param name="commentSyntax">The comment syntax of the language.</param>
-	/// <param name="editTarget">The target that receives the edits, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="editTarget">
+	/// The target that receives the edits, or <see langword="null"/> to edit the editor's document directly.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the text changed; otherwise, <see langword="false"/>, and the document and its undo stack are untouched.
+	/// <see langword="true"/> when the text changed; otherwise, <see langword="false"/>, and the document and its undo
+	/// stack are untouched.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">

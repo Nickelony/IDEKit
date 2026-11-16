@@ -169,9 +169,17 @@ public sealed class DocumentSymbolControllerTests
 		using var host = new Host();
 		var hooks = new DocumentSymbolControllerHooks(() => string.Empty);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolController(documentUri: null!, provider: host.Provider, hooks, dispatcher: host.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolController(DocumentUri, provider: null!, hooks, dispatcher: host.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolController(DocumentUri, provider: host.Provider, hooks, dispatcher: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentSymbolController(documentUri: null!, provider: host.Provider, hooks, dispatcher: host.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentSymbolController(DocumentUri, provider: null!, hooks, dispatcher: host.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentSymbolController(DocumentUri, provider: host.Provider, hooks, dispatcher: null!)
+		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new DocumentSymbolController(DocumentUri, provider: host.Provider, hooks: default, dispatcher: host.Dispatcher)
@@ -199,7 +207,12 @@ public sealed class DocumentSymbolControllerTests
 				Provider,
 				hooks: new DocumentSymbolControllerHooks(GetText: () => Text, Detach: () => DetachCount++),
 				Dispatcher,
-				options: DocumentSymbolControllerOptions.Default with { SettleDelay = s_settleDelay },
+
+				options: DocumentSymbolControllerOptions.Default with
+				{
+					SettleDelay = s_settleDelay,
+				},
+
 				Logger
 			);
 

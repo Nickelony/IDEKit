@@ -4,11 +4,13 @@ using System.Windows.Controls;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf;
 
 /// <summary>
-/// A <see cref="WrapPanel"/> with a gap between the items of a line and between the lines, measured and arranged as the Avalonia 12 wrap panel does.
+/// A <see cref="WrapPanel"/> with a gap between the items of a line and between the lines, measured and arranged
+/// as the Avalonia 12 wrap panel does.
 /// </summary>
 /// <remarks>
-/// A collapsed item takes no gap. An item that would end past the room of the line, by more than a rounding error, starts the next line.
-/// The panel has no counterpart of the Avalonia <c>ItemsAlignment</c>; items start at the beginning of their line.
+/// A collapsed item takes no gap. An item that would end past the room of the line, by more than a rounding error,
+/// starts the next line. The panel has no counterpart of the Avalonia <c>ItemsAlignment</c>;
+/// items start at the beginning of their line.
 /// </remarks>
 public sealed class SpacedWrapPanel : WrapPanel
 {
@@ -20,14 +22,18 @@ public sealed class SpacedWrapPanel : WrapPanel
 	/// <summary>Identifies the <see cref="LineSpacing"/> dependency property.</summary>
 	public static readonly DependencyProperty LineSpacingProperty = PanelSpacing.Register(nameof(LineSpacing), typeof(SpacedWrapPanel));
 
-	/// <summary>The gap between two items of a line, along the orientation, in device-independent pixels; 0 by default.</summary>
+	/// <summary>
+	/// The gap between two items of a line, along the orientation, in device-independent pixels; 0 by default.
+	/// </summary>
 	public double ItemSpacing
 	{
 		get => (double)GetValue(ItemSpacingProperty);
 		set => SetValue(ItemSpacingProperty, value);
 	}
 
-	/// <summary>The gap between two lines, across the orientation, in device-independent pixels; 0 by default.</summary>
+	/// <summary>
+	/// The gap between two lines, across the orientation, in device-independent pixels; 0 by default.
+	/// </summary>
 	public double LineSpacing
 	{
 		get => (double)GetValue(LineSpacingProperty);
@@ -146,7 +152,12 @@ public sealed class SpacedWrapPanel : WrapPanel
 			{
 				double itemAlong = ItemSize(children[i], horizontal).Along;
 
-				children[i].Arrange(horizontal ? new Rect(x: along, y: across, width: itemAlong, height: lineSize) : new Rect(x: across, y: along, width: lineSize, height: itemAlong));
+				children[i]
+					.Arrange(
+						horizontal
+							? new Rect(x: along, y: across, width: itemAlong, height: lineSize)
+							: new Rect(x: across, y: along, width: lineSize, height: itemAlong)
+					);
 
 				along += itemAlong + (PanelSpacing.TakesPlace(children[i]) ? itemGap : 0);
 			}

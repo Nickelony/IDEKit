@@ -4,7 +4,10 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.Themes.Tests;
 
-/// <summary>Pins what <see cref="ColorThemeReader"/> reads from the text of a theme file: the syntax, the colors, the rules and the issues.</summary>
+/// <summary>
+/// Pins what <see cref="ColorThemeReader"/> reads from the text of a theme file: the syntax, the colors,
+/// the rules and the issues.
+/// </summary>
 [TestClass]
 public sealed class ColorThemeReaderTests
 {
@@ -150,7 +153,7 @@ public sealed class ColorThemeReaderTests
 		ColorTheme dark = Read(DarkTheme);
 		ColorTheme light = Read("""{ "type": "light" }""");
 
-		CollectionAssert.AreEquivalent(dark.Colors.Keys.ToArray(), light.Colors.Keys.ToArray());
+		Assert.AreSequenceEqual([.. dark.Colors.Keys], [.. light.Colors.Keys], Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 		Assert.IsGreaterThan(30, dark.Colors.Count);
 	}
 
@@ -158,7 +161,9 @@ public sealed class ColorThemeReaderTests
 	public void Read_UnmappedColors_AreIgnoredAndLoggedOnceForTheFile()
 	{
 		var logger = new RecordingLogger();
-		const string json = """{ "colors": { "list.activeSelectionBackground": "#112233", "tab.activeBackground": "#445566", "editor.background": "#000000" } }""";
+
+		const string json =
+			"""{ "colors": { "list.activeSelectionBackground": "#112233", "tab.activeBackground": "#445566", "editor.background": "#000000" } }""";
 
 		ColorThemeReadResult result = new ColorThemeReader(logger).Read(json);
 
@@ -167,8 +172,8 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual(5000, logger.Entries[0].EventId.Id);
 		Assert.AreEqual(LogLevel.Information, logger.Entries[0].Level);
 
-		StringAssert.Contains(logger.Entries[0].Message, "2 colors");
-		StringAssert.Contains(logger.Entries[0].Message, "list.activeSelectionBackground, tab.activeBackground");
+		Assert.Contains("2 colors", logger.Entries[0].Message);
+		Assert.Contains("list.activeSelectionBackground, tab.activeBackground", logger.Entries[0].Message);
 	}
 
 	[TestMethod]
@@ -328,7 +333,12 @@ public sealed class ColorThemeReaderTests
 	public void ReadFile_AFileWithAByteOrderMark_ReadsTheTheme()
 	{
 		using var directory = new TemporaryDirectory("themes-");
-		File.WriteAllText(directory.GetFilePath("bom.json"), """{ "name": "Marked" }""", new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+
+		File.WriteAllText(
+			directory.GetFilePath("bom.json"),
+			"""{ "name": "Marked" }""",
+			new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true)
+		);
 
 		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("bom.json"));
 
@@ -365,7 +375,7 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual(2, result.Issue.LineNumber);
 		Assert.AreEqual(13, result.Issue.ColumnNumber);
 
-		StringAssert.Contains(result.Issue.Message, "gone.json");
+		Assert.Contains("gone.json", result.Issue.Message);
 	}
 
 	[TestMethod]
@@ -396,7 +406,7 @@ public sealed class ColorThemeReaderTests
 		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("a.json"));
 
 		Assert.IsFalse(result.Succeeded);
-		StringAssert.Contains(result.Issue.Message, "leads back");
+		Assert.Contains("leads back", result.Issue.Message);
 		Assert.AreEqual(directory.GetFilePath("b.json"), result.Issue.FilePath);
 	}
 

@@ -12,12 +12,13 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// <summary>Gives the shared quick-pick presenter its WPF calls: the popup, the subscriptions, and the focus.</summary>
 /// <remarks>
 /// <para>
-/// A WPF popup is a topmost window of its own. The popup stays out of the logical tree of the host, and it learns of the deactivation of the host
-/// window only through the window's event. The two toolkit packages declare the same members, so the shared presenter reads one set of names.
+/// A WPF popup is a topmost window of its own. The popup stays out of the logical tree of the host, and it learns
+/// of the deactivation of the host window only through the window's event. The two toolkit packages declare
+/// the same members, so the shared presenter reads one set of names.
 /// </para>
 /// <para>
-/// A host that no WPF <see cref="Window"/> owns, such as an <c>ElementHost</c>, has no window to report its deactivation. The loss of the keyboard
-/// focus still dismisses the window there.
+/// A host that no WPF <see cref="Window"/> owns, such as an <c>ElementHost</c>, has no window
+/// to report its deactivation. The loss of the keyboard focus still dismisses the window there.
 /// </para>
 /// </remarks>
 internal static class QuickPickSeam
@@ -26,7 +27,8 @@ internal static class QuickPickSeam
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
 	/// <remarks>
-	/// The theme of the box gives it a margin that holds its shadow, because a transparent popup draws nothing outside its child.
+	/// The theme of the box gives it a margin that holds its shadow, because a transparent popup draws
+	/// nothing outside its child.
 	/// </remarks>
 	internal static Popup CreatePopup(UIElement host, QuickPickBox box)
 	{
@@ -58,7 +60,8 @@ internal static class QuickPickSeam
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='ReleasePopup']/*"/>
 	/// <remarks>
-	/// A popup without a parent registers with its placement target, which then holds it, so clearing the target releases that registration.
+	/// A popup without a parent registers with its placement target, which then holds it, so clearing the target
+	/// releases that registration.
 	/// </remarks>
 	internal static void ReleasePopup(Popup popup) => popup.PlacementTarget = null;
 
@@ -83,8 +86,8 @@ internal static class QuickPickSeam
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='FocusInput']/*"/>
 	/// <remarks>
-	/// The popup window exists once the popup opens, but the keyboard focus can move into it only after its content is laid out, so the focus
-	/// is requested at input priority.
+	/// The popup window exists once the popup opens, but the keyboard focus can move into it only after its content
+	/// is laid out, so the focus is requested at input priority.
 	/// </remarks>
 	internal static void FocusInput(TextBox input)
 	{
@@ -120,7 +123,13 @@ internal static class QuickPickSeam
 	internal static bool OpensToSide(ModifierKeys modifiers) => modifiers.HasFlag(ModifierKeys.Control);
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeInput']/*"/>
-	internal static IDisposable SubscribeInput(TextBox input, ListBox list, Func<Key, bool, bool> keyDown, Action textChanged, Action<int, bool> rowClicked)
+	internal static IDisposable SubscribeInput(
+		TextBox input,
+		ListBox list,
+		Func<Key, bool, bool> keyDown,
+		Action textChanged,
+		Action<int, bool> rowClicked
+	)
 	{
 		void KeyHandler(object sender, KeyEventArgs e)
 		{
@@ -162,8 +171,8 @@ internal static class QuickPickSeam
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeDismissal']/*"/>
 	/// <remarks>
-	/// The keyboard focus leaving the window dismisses it too, which covers a click on another control of the host. The subscription starts
-	/// before the focus enters the window, and a focus that never entered raises nothing.
+	/// The keyboard focus leaving the window dismisses it too, which covers a click on another control of the host.
+	/// The subscription starts before the focus enters the window, and a focus that never entered raises nothing.
 	/// </remarks>
 	internal static IDisposable SubscribeDismissal(UIElement host, Popup popup, Action dismiss)
 	{

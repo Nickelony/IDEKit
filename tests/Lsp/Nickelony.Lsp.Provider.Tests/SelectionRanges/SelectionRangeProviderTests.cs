@@ -50,7 +50,9 @@ public sealed class SelectionRangeProviderTests
 
 		var pipeline = new RecordingDocumentRequestPipeline { Response = (IReadOnlyList<SelectionRangePayload>)[chain] };
 
-		IReadOnlyList<TextRange> ranges = await new SelectionRangeProvider(pipeline).GetSelectionRangesAsync(new SelectionRangeRequest(s_documentUri, Document, 15));
+		IReadOnlyList<TextRange> ranges = await new SelectionRangeProvider(pipeline).GetSelectionRangesAsync(
+			new SelectionRangeRequest(s_documentUri, Document, 15)
+		);
 
 		Assert.AreSequenceEqual([TextRange.FromBounds(14, 17), TextRange.FromBounds(10, 17), TextRange.FromBounds(0, 18)], [.. ranges]);
 	}
@@ -63,13 +65,19 @@ public sealed class SelectionRangeProviderTests
 
 			new SelectionRangePayload(
 				Range(10, 17),
-				new SelectionRangePayload(Range(12, 15), new SelectionRangePayload(Range(0, 18), new SelectionRangePayload(null, new SelectionRangePayload(Range(0, 18)))))
+
+				new SelectionRangePayload(
+					Range(12, 15),
+					new SelectionRangePayload(Range(0, 18), new SelectionRangePayload(null, new SelectionRangePayload(Range(0, 18))))
+				)
 			)
 		);
 
 		var pipeline = new RecordingDocumentRequestPipeline { Response = (IReadOnlyList<SelectionRangePayload>)[chain] };
 
-		IReadOnlyList<TextRange> ranges = await new SelectionRangeProvider(pipeline).GetSelectionRangesAsync(new SelectionRangeRequest(s_documentUri, Document, 15));
+		IReadOnlyList<TextRange> ranges = await new SelectionRangeProvider(pipeline).GetSelectionRangesAsync(
+			new SelectionRangeRequest(s_documentUri, Document, 15)
+		);
 
 		Assert.AreSequenceEqual([TextRange.FromBounds(10, 17), TextRange.FromBounds(0, 18)], [.. ranges]);
 	}

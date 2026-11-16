@@ -2,8 +2,9 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Debounces bursts of file changes before dispatching them to the owner.</summary>
 /// <remarks>
-/// Owns the dispatch timer and a <see cref="FileChangeBuffer"/> that keeps replayed changes ahead of newer pending ones. The buffering component
-/// only holds and coalesces changes; this type decides when they are delivered.
+/// Owns the dispatch timer and a <see cref="FileChangeBuffer"/> that keeps replayed
+/// changes ahead of newer pending ones. The buffering component only holds and coalesces changes; this type decides
+/// when they are delivered.
 /// </remarks>
 internal sealed class FileChangeDebouncer : IDisposable
 {
@@ -20,12 +21,16 @@ internal sealed class FileChangeDebouncer : IDisposable
 
 	private readonly ITimer _timer;
 
-	/// <summary>Supplies timestamps and the debounce timer; injectable to substitute a non-system <see cref="TimeProvider"/>.</summary>
+	/// <summary>
+	/// Supplies timestamps and the debounce timer; injectable to substitute a non-system <see cref="TimeProvider"/>.
+	/// </summary>
 	private readonly TimeProvider _timeProvider;
 
 	private readonly object _scheduleSyncRoot = new();
 
-	/// <summary>Stores the tick count when the current pending burst started, or <see langword="null"/> when no burst is active.</summary>
+	/// <summary>
+	/// Stores the tick count when the current pending burst started, or <see langword="null"/> when no burst is active.
+	/// </summary>
 	/// <remarks>
 	/// A nullable sentinel keeps a legitimate timestamp of <c>0</c> (a fresh fake clock) from being read as "no burst".
 	/// </remarks>
@@ -35,23 +40,28 @@ internal sealed class FileChangeDebouncer : IDisposable
 	private bool _retryScheduled;
 
 	/// <summary>
-	/// Stores the due tick count of the installed schedule so an early or superseded tick cannot dispatch ahead of the schedule or consume the newer
-	/// schedule's retry/backoff state.
+	/// Stores the due tick count of the installed schedule so an early or superseded tick cannot dispatch ahead
+	/// of the schedule or consume the newer schedule's retry/backoff state.
 	/// </summary>
 	private long _scheduledDueTimestamp;
 
 	private volatile bool _isDisposed;
 
 	/// <param name="debounceDelay">The delay applied after the most recent change.</param>
-	/// <param name="maxDispatchDelay">The maximum time a change may wait for dispatch while new changes keep arriving.</param>
+	/// <param name="maxDispatchDelay">
+	/// The maximum time a change may wait for dispatch while new changes keep arriving.
+	/// </param>
 	/// <param name="dispatchPendingChanges">The callback that dispatches the pending changes.</param>
 	/// <param name="timeProvider">
 	/// The time provider used for timestamps and the debounce timer, or <see langword="null"/> for the system provider.
 	/// </param>
 	/// <param name="pathComparison">
-	/// The comparison that decides which paths coalesce into one change, or <see langword="null"/> for the current platform's.
+	/// The comparison that decides which paths coalesce into one change,
+	/// or <see langword="null"/> for the current platform's.
 	/// </param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="debounceDelay"/> or <paramref name="maxDispatchDelay"/> is negative.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="debounceDelay"/> or <paramref name="maxDispatchDelay"/> is negative.
+	/// </exception>
 	internal FileChangeDebouncer(
 		TimeSpan debounceDelay,
 		TimeSpan maxDispatchDelay,
@@ -83,9 +93,9 @@ internal sealed class FileChangeDebouncer : IDisposable
 	/// <summary>Reads the current monotonic timestamp in milliseconds from the injected time provider.</summary>
 	/// <returns>The current timestamp in milliseconds.</returns>
 	/// <remarks>
-	/// The conversion divides before multiplying (with an exact remainder term): multiplying the raw high-frequency timestamp by 1000
-	/// first can overflow the 64-bit product on a long-running machine (a 1 GHz provider wraps after roughly 107 days of uptime), which would jump
-	/// the deadlines the debounce scheduling derives from it.
+	/// The conversion divides before multiplying (with an exact remainder term): multiplying the raw high-frequency
+	/// timestamp by 1000 first can overflow the 64-bit product on a long-running machine (a 1 GHz provider wraps
+	/// after roughly 107 days of uptime), which would jump the deadlines the debounce scheduling derives from it.
 	/// </remarks>
 	private long GetTimestampMilliseconds()
 	{
@@ -103,11 +113,14 @@ internal sealed class FileChangeDebouncer : IDisposable
 
 	internal bool IsEmpty => _bufferedChanges.IsEmpty;
 
-	/// <summary>Queues a single file change and restarts the debounce timer without exceeding the maximum dispatch latency.</summary>
+	/// <summary>
+	/// Queues a single file change and restarts the debounce timer without exceeding the maximum dispatch latency.
+	/// </summary>
 	/// <param name="filePath">The changed file path.</param>
 	/// <param name="kind">The change kind.</param>
 	/// <remarks>
-	/// A pending retry backoff is never shortened by an arriving change; the change joins the batch that the scheduled retry drains.
+	/// A pending retry backoff is never shortened by an arriving change; the change joins the batch that the scheduled
+	/// retry drains.
 	/// </remarks>
 	internal void Queue(string filePath, FileChangeKind kind)
 	{
@@ -136,9 +149,9 @@ internal sealed class FileChangeDebouncer : IDisposable
 
 	/// <summary>Drains the currently pending changes into a forwardable batch.</summary>
 	/// <remarks>
-	/// Replayed changes are drained first so changes that failed to dispatch keep their original order ahead of the changes that arrived
-	/// while the dispatch was in flight. Pending changes that arrived during a retry backoff follow in the same batch, so a retry can never strand
-	/// a change that was queued while it was scheduled.
+	/// Replayed changes are drained first so changes that failed to dispatch keep their original order
+	/// ahead of the changes that arrived while the dispatch was in flight. Pending changes that arrived during a retry
+	/// backoff follow in the same batch, so a retry can never strand a change that was queued while it was scheduled.
 	/// </remarks>
 	internal FileChangeBatch DrainBatch() => _bufferedChanges.DrainBatch();
 
@@ -225,7 +238,9 @@ internal sealed class FileChangeDebouncer : IDisposable
 	}
 
 	/// <summary>Schedules the next dispatch at the supplied absolute timestamp.</summary>
-	/// <param name="dueTimestamp">The absolute timestamp in milliseconds from the injected time provider when the dispatch should run.</param>
+	/// <param name="dueTimestamp">
+	/// The absolute timestamp in milliseconds from the injected time provider when the dispatch should run.
+	/// </param>
 	/// <remarks>
 	/// The caller must hold <see cref="_scheduleSyncRoot"/>.
 	/// </remarks>

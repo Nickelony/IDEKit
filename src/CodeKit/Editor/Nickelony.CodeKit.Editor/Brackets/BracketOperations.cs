@@ -4,32 +4,42 @@ namespace Nickelony.CodeKit.Editor.Brackets;
 
 /// <summary>Finds the brackets of a text, pairs them, and looks them up by offset.</summary>
 /// <remarks>
-/// A bracket inside a string literal or a comment is not a bracket, because the scan reads the text through the comment syntax it is given.
+/// A bracket inside a string literal or a comment is not a bracket, because the scan reads the text through the comment
+/// syntax it is given.
 /// </remarks>
 public static class BracketOperations
 {
-	/// <summary>The round, square and curly brackets, which <see cref="Scan(ReadOnlySpan{char}, CommentSyntax)"/> finds.</summary>
+	/// <summary>
+	/// The round, square and curly brackets, which <see cref="Scan(ReadOnlySpan{char}, CommentSyntax)"/> finds.
+	/// </summary>
 	public static IReadOnlyList<BracketPair> StandardPairs { get; } =
 		Array.AsReadOnly([BracketPair.Parentheses, BracketPair.Brackets, BracketPair.Braces]);
 
 	/// <summary>Finds and pairs the round, square and curly brackets of the text.</summary>
 	/// <param name="text">The text to scan.</param>
-	/// <param name="syntax">The comment syntax whose strings and comments are skipped; a <see langword="default"/> syntax skips nothing.</param>
+	/// <param name="syntax">
+	/// The comment syntax whose strings and comments are skipped; a <see langword="default"/> syntax skips nothing.
+	/// </param>
 	/// <returns>The brackets in text order.</returns>
 	/// <remarks>
-	/// Every kind of bracket nests with the others, so the depth counts all the brackets around one. A closing bracket that finds an opening bracket
-	/// of its kind further up the stack leaves the brackets above it unmatched. A closing bracket that finds none is unmatched, and so is an opening
-	/// bracket that nothing closes; an unmatched bracket has a <see cref="BracketToken.PartnerOffset"/> of <c>-1</c>.
+	/// Every kind of bracket nests with the others, so the depth counts all the brackets around one. A closing bracket
+	/// that finds an opening bracket of its kind further up the stack leaves the brackets above it unmatched.
+	/// A closing bracket that finds none is unmatched, and so is an opening bracket that nothing closes;
+	/// an unmatched bracket has a <see cref="BracketToken.PartnerOffset"/> of <c>-1</c>.
 	/// </remarks>
 	public static IReadOnlyList<BracketToken> Scan(ReadOnlySpan<char> text, CommentSyntax syntax) => Scan(text, syntax, StandardPairs);
 
 	/// <summary>Finds and pairs the brackets of the given kinds in the text.</summary>
 	/// <param name="text">The text to scan.</param>
-	/// <param name="syntax">The comment syntax whose strings and comments are skipped; a <see langword="default"/> syntax skips nothing.</param>
+	/// <param name="syntax">
+	/// The comment syntax whose strings and comments are skipped; a <see langword="default"/> syntax skips nothing.
+	/// </param>
 	/// <param name="pairs">The kinds of bracket to find, each with distinct characters.</param>
 	/// <returns>The brackets in text order.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="pairs"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">A pair opens and closes with one character, or two pairs share a character.</exception>
+	/// <exception cref="ArgumentException">
+	/// A pair opens and closes with one character, or two pairs share a character.
+	/// </exception>
 	/// <inheritdoc cref="Scan(ReadOnlySpan{char}, CommentSyntax)" path="/remarks"/>
 	public static IReadOnlyList<BracketToken> Scan(ReadOnlySpan<char> text, CommentSyntax syntax, IReadOnlyList<BracketPair> pairs)
 	{
@@ -70,7 +80,9 @@ public static class BracketOperations
 	/// <summary>Returns the index of the first bracket at or after an offset.</summary>
 	/// <param name="tokens">The brackets of a text, in text order.</param>
 	/// <param name="offset">The zero-based offset to search from.</param>
-	/// <returns>The index of the bracket, or the number of brackets when none lies at or after <paramref name="offset"/>.</returns>
+	/// <returns>
+	/// The index of the bracket, or the number of brackets when none lies at or after <paramref name="offset"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
 	public static int FindFirstAtOrAfter(IReadOnlyList<BracketToken> tokens, int offset)
 	{
@@ -95,7 +107,9 @@ public static class BracketOperations
 	/// <summary>Finds the bracket that a caret touches, preferring the one after the caret.</summary>
 	/// <param name="tokens">The brackets of a text, in text order.</param>
 	/// <param name="caretOffset">The zero-based offset of the caret.</param>
-	/// <returns>The bracket right after or right before the caret, or <see langword="null"/> when the caret touches none.</returns>
+	/// <returns>
+	/// The bracket right after or right before the caret, or <see langword="null"/> when the caret touches none.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
 	public static BracketToken? FindAtCaret(IReadOnlyList<BracketToken> tokens, int caretOffset)
 	{
@@ -116,7 +130,13 @@ public static class BracketOperations
 		return before;
 	}
 
-	private static BracketToken Close(List<BracketToken> tokens, List<(int TokenIndex, int PairIndex)> open, int pairIndex, int offset, char character)
+	private static BracketToken Close(
+		List<BracketToken> tokens,
+		List<(int TokenIndex, int PairIndex)> open,
+		int pairIndex,
+		int offset,
+		char character
+	)
 	{
 		// An opening bracket of the same kind further up the stack is the partner; the brackets above it stay unmatched.
 		for (int position = open.Count - 1; position >= 0; position--)

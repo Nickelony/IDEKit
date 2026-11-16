@@ -14,7 +14,12 @@ public sealed partial class DocumentStoreTests
 		string destinationPath = TestPath("renamed.lua");
 
 		DocumentRenameResult notFound = await store.RenameAsync(
-			new DocumentRenameRequest(new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("absent.lua")), 0), initial.OnDiskStamp, destinationPath),
+			new DocumentRenameRequest(
+				new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("absent.lua")), 0),
+				initial.OnDiskStamp,
+				destinationPath
+			),
+
 			TestContext.CancellationToken
 		);
 
@@ -54,7 +59,12 @@ public sealed partial class DocumentStoreTests
 		string destinationPath = TestPath("copy.lua");
 
 		DocumentSaveAsResult notFound = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("absent.lua")), 0), initial.OnDiskStamp, destinationPath),
+			new DocumentSaveAsRequest(
+				new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("absent.lua")), 0),
+				initial.OnDiskStamp,
+				destinationPath
+			),
+
 			TestContext.CancellationToken
 		);
 

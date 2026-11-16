@@ -23,20 +23,24 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 
-/// <summary>Applies a completion commit plan to the text area's document: the replacements as one atomic document change, then the caret.</summary>
+/// <summary>
+/// Applies a completion commit plan to the text area's document: the replacements as one atomic document change,
+/// then the caret.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The <see cref="CompletionCommitPlanner"/> decides the replacement ranges, the conflict handling of the additional edits,
-/// and the caret offset; this type plans the insertion for the line it lands on with <see cref="CompletionInsertionPlanner"/>, runs the request's
-/// insertion adjustment on the planned insertion before the commit planner, and applies the plan. A plan with more than one replacement is applied
+/// The <see cref="CompletionCommitPlanner"/> decides the replacement ranges,
+/// the conflict handling of the additional edits, and the caret offset; this type plans the insertion for the line
+/// it lands on with <see cref="CompletionInsertionPlanner"/>, runs the request's insertion adjustment on the planned
+/// insertion before the commit planner, and applies the plan. A plan with more than one replacement is applied
 /// inside one document update, so the whole commit is one undo unit and a single undo restores the document.
 /// </para>
 /// <para>
-/// A final insertion whose placeholders hold a tabstop besides the final one starts
-/// a <see cref="SnippetSession"/> after that update: the primary replacement inserts the text of the session, which holds the text of each tabstop
-/// in every repeat of it, and <see cref="CompletionSnippetSession"/> then owns the selection and the keys until the session ends. The plan's caret
-/// offset is not applied then. An adjustment that changed the text without remapping the placeholders has them carried through the change,
-/// so the tabstops follow it.
+/// A final insertion whose placeholders hold a tabstop besides the final one starts a <see cref="SnippetSession"/>
+/// after that update: the primary replacement inserts the text of the session, which holds the text of each tabstop
+/// in every repeat of it, and <see cref="CompletionSnippetSession"/> then owns the selection and the keys
+/// until the session ends. The plan's caret offset is not applied then. An adjustment that changed the text
+/// without remapping the placeholders has them carried through the change, so the tabstops follow it.
 /// </para>
 /// </remarks>
 internal static class CompletionCommitEditApplier
@@ -44,7 +48,8 @@ internal static class CompletionCommitEditApplier
 	/// <summary>Applies the commit to the text area's document.</summary>
 	/// <param name="request">The commit to apply.</param>
 	/// <exception cref="InvalidOperationException">
-	/// The text area has no document to apply the commit to, or the insertion adjustment returned an insertion without text.
+	/// The text area has no document to apply the commit to, or the insertion adjustment returned an insertion
+	/// without text.
 	/// </exception>
 	internal static void Apply(CompletionCommitRequest request)
 	{
@@ -120,7 +125,9 @@ internal static class CompletionCommitEditApplier
 		// The placeholders of the planned insertion describe its own text, so an adjustment that changed the text carries them through the change.
 		IReadOnlyList<SnippetPlaceholder>? placeholders =
 			adjusted.Placeholders
-			?? (planned.Placeholders is { } plannedPlaceholders ? SnippetPlaceholderMapper.Map(plannedPlaceholders, planned.Text, adjustedText) : null);
+			?? (
+				planned.Placeholders is { } plannedPlaceholders ? SnippetPlaceholderMapper.Map(plannedPlaceholders, planned.Text, adjustedText) : null
+			);
 
 		return new CompletionInsertion(adjustedText, adjusted.CaretOffset) { Placeholders = placeholders };
 	}

@@ -6,18 +6,20 @@ namespace Nickelony.Toolkit.NativeIcons.Host;
 /// <summary>Looks up the icon of a file in the system image lists of the Windows shell.</summary>
 /// <remarks>
 /// <para>
-/// The lookup finds the index of the icon of the path, opens the system image list of the size, and asks it for the icon without the overlays.
-/// When that icon carries no alpha channel, it asks again for the icon with its mask. The jumbo list belongs to Windows Vista and later,
-/// and the extra large list stands in where it is missing.
+/// The lookup finds the index of the icon of the path, opens the system image list of the size,
+/// and asks it for the icon without the overlays. When that icon carries no alpha channel, it asks again for the icon
+/// with its mask. The jumbo list belongs to Windows Vista and later, and the extra large list stands
+/// in where it is missing.
 /// </para>
 /// <para>
-/// The size of the image is the size the list holds, which is the nominal edge of the shell size scaled by the display settings of the machine,
-/// and a file with no large icon gets a smaller one.
+/// The size of the image is the size the list holds, which is the nominal edge of the shell size scaled by the display
+/// settings of the machine, and a file with no large icon gets a smaller one.
 /// </para>
 /// <para>
-/// The jumbo list always holds the full edge. For a file whose icon has no image that large, the shell draws the extra large image into the top-left
-/// corner of an empty canvas. The lookup cuts that corner out when nothing else is visible, so the jumbo result has the size of the extra large
-/// one and the widths of the two tell that the file has no larger icon.
+/// The jumbo list always holds the full edge. For a file whose icon has no image that large,
+/// the shell draws the extra large image into the top-left corner of an empty canvas. The lookup cuts that corner
+/// out when nothing else is visible, so the jumbo result has the size of the extra large one and the widths of the two
+/// tell that the file has no larger icon.
 /// </para>
 /// </remarks>
 [SupportedOSPlatform("windows")]
@@ -93,8 +95,9 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 	}
 
 	/// <summary>
-	/// Cuts the extra large image out of a jumbo image that holds nothing else. The jumbo list always has the full edge, and for a file whose icon
-	/// has no image that large the shell draws the extra large image into the top-left corner of an empty canvas.
+	/// Cuts the extra large image out of a jumbo image that holds nothing else. The jumbo list
+	/// always has the full edge, and for a file whose icon has no image that large the shell draws the extra large
+	/// image into the top-left corner of an empty canvas.
 	/// </summary>
 	private static RasterImage CropToExtraLarge(RasterImage jumbo, int index)
 	{
@@ -116,7 +119,9 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 		};
 	}
 
-	/// <summary>Whether the image has an alpha channel that tells shape, which a plain 32-bit image without one lacks.</summary>
+	/// <summary>
+	/// Whether the image has an alpha channel that tells shape, which a plain 32-bit image without one lacks.
+	/// </summary>
 	private static bool HasTransparency(RasterImage image)
 	{
 		ReadOnlySpan<byte> pixels = image.Pixels.Span;

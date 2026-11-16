@@ -49,7 +49,7 @@ public sealed class ColorConversionTests
 				for (int blue = 0; blue < 256; blue += 5)
 				{
 					var argb = new ArgbColor(A: 200, R: (byte)red, G: (byte)green, B: (byte)blue);
-					RgbColor rgb = RgbColor.FromArgb(argb);
+					var rgb = RgbColor.FromArgb(argb);
 
 					Assert.AreEqual(argb, rgb.ToArgb());
 					Assert.AreEqual(argb, rgb.ToHsv().ToRgb().ToArgb(), $"HSV of {argb}");
@@ -132,7 +132,11 @@ public sealed class ColorConversionTests
 	{
 		Assert.AreEqual(new ArgbColor(A: 255, R: 128, G: 0, B: 255), new RgbColor(0.5, -0.5, 7.0).ToArgb());
 		Assert.AreEqual(new ArgbColor(A: 0, R: 0, G: 0, B: 0), new RgbColor(Red: double.NaN, Green: 0.0, Blue: 0.0, Alpha: 0.0).ToArgb());
-		Assert.AreEqual(new ArgbColor(A: 128, R: 1, G: 2, B: 3), new RgbColor(Red: 1.0 / 255.0, Green: 2.0 / 255.0, Blue: 3.0 / 255.0, Alpha: 128.0 / 255.0).ToArgb());
+
+		Assert.AreEqual(
+			new ArgbColor(A: 128, R: 1, G: 2, B: 3),
+			new RgbColor(Red: 1.0 / 255.0, Green: 2.0 / 255.0, Blue: 3.0 / 255.0, Alpha: 128.0 / 255.0).ToArgb()
+		);
 	}
 
 	[TestMethod]

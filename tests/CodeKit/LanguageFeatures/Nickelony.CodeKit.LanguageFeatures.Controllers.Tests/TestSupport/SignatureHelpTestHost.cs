@@ -7,12 +7,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Builds a signature help controller over mutable hooks and records every host callback and provider call the controller makes, so the tests
-/// do not repeat the hook set. The host is the provider the controller asks, and it owns the dispatcher the controller runs on.
+/// Builds a signature help controller over mutable hooks and records every host callback and provider
+/// call the controller makes, so the tests do not repeat the hook set. The host is the provider the controller asks,
+/// and it owns the dispatcher the controller runs on.
 /// </summary>
 /// <remarks>
-/// The caret is a delegate the test sets, so a test states the offset it needs without an editor. The host disposes its dispatcher,
-/// which restores the thread's synchronization context.
+/// The caret is a delegate the test sets, so a test states the offset it needs without an editor.
+/// The host disposes its dispatcher, which restores the thread's synchronization context.
 /// </remarks>
 internal sealed class SignatureHelpTestHost : ISignatureHelpProvider, IDisposable
 {
@@ -23,8 +24,9 @@ internal sealed class SignatureHelpTestHost : ISignatureHelpProvider, IDisposabl
 	public static readonly string DocumentText = new('x', 100);
 
 	/// <param name="installSynchronizationContext">
-	/// Whether the dispatcher is the synchronization context of the test thread, as the dispatcher of a running editor is. A test that needs
-	/// a continuation to resume on the thread pool passes <see langword="false"/>.
+	/// Whether the dispatcher is the synchronization context of the test thread,
+	/// as the dispatcher of a running editor is. A test that needs a continuation to resume on the thread pool
+	/// passes <see langword="false"/>.
 	/// </param>
 	public SignatureHelpTestHost(bool installSynchronizationContext = true) => Dispatcher = new FakePumpedDispatcher(installSynchronizationContext);
 
@@ -34,13 +36,18 @@ internal sealed class SignatureHelpTestHost : ISignatureHelpProvider, IDisposabl
 	/// <summary>The payloads the controller asked the host to show, in order.</summary>
 	public List<SignatureHelpInformation> ShownSignatures { get; } = [];
 
-	/// <summary>The offsets the controller showed the payloads at, in order, one per entry of <see cref="ShownSignatures"/>.</summary>
+	/// <summary>
+	/// The offsets the controller showed the payloads at, in order, one per entry of <see cref="ShownSignatures"/>.
+	/// </summary>
 	public List<int> ShownOffsets { get; } = [];
 
 	/// <summary>The request contexts the controller passed to the provider, in order.</summary>
 	public List<SignatureHelpContext> Contexts { get; } = [];
 
-	/// <summary>The offsets the controller asked the host to build a request for, in order, including those the host then vetoed.</summary>
+	/// <summary>
+	/// The offsets the controller asked the host to build a request for, in order, including those the host
+	/// then vetoed.
+	/// </summary>
 	public List<int> BuildOffsets { get; } = [];
 
 	/// <summary>The offsets the controller requested, in order.</summary>
@@ -52,10 +59,15 @@ internal sealed class SignatureHelpTestHost : ISignatureHelpProvider, IDisposabl
 	/// <summary>The number of times the controller invoked the dismiss callback.</summary>
 	public int DismissCount { get; private set; }
 
-	/// <summary>Holds the caret-offset read, which defaults to offset <c>0</c>; <see langword="null"/> or a negative value means no caret.</summary>
+	/// <summary>
+	/// Holds the caret-offset read, which defaults to offset <c>0</c>; <see langword="null"/> or a negative value means
+	/// no caret.
+	/// </summary>
 	public Func<int?> GetCurrentCaretOffset { get; set; } = static () => 0;
 
-	/// <summary>Holds the request builder, which defaults to a request for the host document that carries the context.</summary>
+	/// <summary>
+	/// Holds the request builder, which defaults to a request for the host document that carries the context.
+	/// </summary>
 	public Func<int, SignatureHelpContext, SignatureHelpRequest?> BuildRequest { get; set; } =
 		static (offset, context) => new SignatureHelpRequest(DocumentUri, DocumentText, caretOffset: offset, context);
 

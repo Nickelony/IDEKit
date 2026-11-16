@@ -1,16 +1,14 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// The selected keys, the anchor of a range and the focused key; it knows no rows, so the controller turns a range of rows into keys.
+/// The selected keys, the anchor of a range and the focused key; it knows no rows, so the controller turns a range
+/// of rows into keys.
 /// </summary>
 internal sealed class TreeListSelectionTracker<TKey>
 	where TKey : notnull
 {
 	private readonly HashSet<TKey> _selected;
 	private readonly IEqualityComparer<TKey> _comparer;
-
-	private TKey? _anchor;
-	private TKey? _focus;
 
 	internal TreeListSelectionTracker(IEqualityComparer<TKey> comparer)
 	{
@@ -26,9 +24,9 @@ internal sealed class TreeListSelectionTracker<TKey>
 
 	internal bool HasFocus { get; private set; }
 
-	internal TKey? Anchor => _anchor;
+	internal TKey? Anchor { get; private set; }
 
-	internal TKey? Focus => _focus;
+	internal TKey? Focus { get; private set; }
 
 	internal bool IsSelected(TKey key) => _selected.Contains(key);
 
@@ -60,33 +58,36 @@ internal sealed class TreeListSelectionTracker<TKey>
 
 	internal void SetAnchor(TKey key)
 	{
-		_anchor = key;
+		Anchor = key;
 		HasAnchor = true;
 	}
 
 	internal void SetFocus(TKey key)
 	{
-		_focus = key;
+		Focus = key;
 		HasFocus = true;
 	}
 
 	internal void ClearFocus()
 	{
-		_focus = default;
+		Focus = default;
 		HasFocus = false;
 	}
 
 	internal void ClearAnchor()
 	{
-		_anchor = default;
+		Anchor = default;
 		HasAnchor = false;
 	}
 
-	internal bool IsFocus(TKey key) => HasFocus && _focus is { } focus && _comparer.Equals(focus, key);
+	internal bool IsFocus(TKey key) => HasFocus && Focus is { } focus && _comparer.Equals(focus, key);
 
-	internal bool IsAnchor(TKey key) => HasAnchor && _anchor is { } anchor && _comparer.Equals(anchor, key);
+	internal bool IsAnchor(TKey key) => HasAnchor && Anchor is { } anchor && _comparer.Equals(anchor, key);
 
-	/// <summary>Moves the selection, the anchor and the focus to the keys that a map gives, which maps a key that did not change to itself.</summary>
+	/// <summary>
+	/// Moves the selection, the anchor and the focus to the keys that a map gives, which maps a key that did not change
+	/// to itself.
+	/// </summary>
 	internal void Rekey(Func<TKey, TKey> map)
 	{
 		TKey[] mapped = [.. _selected.Select(map)];
@@ -94,10 +95,10 @@ internal sealed class TreeListSelectionTracker<TKey>
 		_selected.Clear();
 		_selected.UnionWith(mapped);
 
-		if (HasAnchor && _anchor is { } anchor)
+		if (HasAnchor && Anchor is { } anchor)
 			SetAnchor(map(anchor));
 
-		if (HasFocus && _focus is { } focus)
+		if (HasFocus && Focus is { } focus)
 			SetFocus(map(focus));
 	}
 }

@@ -11,23 +11,46 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the policies of the plain lists: the build steps that stay in their phase, and the shelf that takes models and files.</summary>
+/// <summary>
+/// Covers the policies of the plain lists: the build steps that stay in their phase, and the shelf that takes models
+/// and files.
+/// </summary>
 [STATestClass]
 public sealed class SampleDragListSetTests
 {
 	private static DragPayload Dragging(IList<object> items, IList? origin, IDragSourcePolicy policy, TransferEffects[] allowed)
 	{
 		DragHub hub = new();
-		SystemDragRequest request = new DragSourceCoordinator(hub, policy).Begin(source: "list", items: [.. items], itemType: items[0].GetType(), firstItemLabel: "first", keys: null, origin)!;
+
+		SystemDragRequest request = new DragSourceCoordinator(hub, policy).Begin(
+			source: "list",
+			items: [.. items],
+			itemType: items[0].GetType(),
+			firstItemLabel: "first",
+			keys: null,
+			origin
+		)!;
 
 		Assert.IsTrue(allowed.All(effect => (request.AllowedEffects & effect) == effect));
 
 		return hub.ReadPayload(request.DescriptorText, [], null);
 	}
 
-	private static DropRequest Drop(DragPayload payload, IList target, object? targetItem, int insertIndex, InputModifiers modifiers = InputModifiers.None, TransferEffects allowed = TransferEffects.Move | TransferEffects.Copy)
+	private static DropRequest Drop(
+		DragPayload payload,
+		IList target,
+		object? targetItem,
+		int insertIndex,
+		InputModifiers modifiers = InputModifiers.None,
+		TransferEffects allowed = TransferEffects.Move | TransferEffects.Copy
+	)
 	{
-		return new DropRequest(payload, Position: new DropPosition(TargetKey: null, DropPlacementKind.Before, Level: 0), modifiers, AllowedEffects: allowed)
+		return new DropRequest(
+			payload,
+			Position: new DropPosition(TargetKey: null, DropPlacementKind.Before, Level: 0),
+			modifiers,
+			AllowedEffects: allowed
+		)
 		{
 			TargetItem = targetItem,
 			TargetList = target,
@@ -60,14 +83,20 @@ public sealed class SampleDragListSetTests
 
 		lists.Steps.CollectionChanged += (_, e) => actions.Add(e.Action);
 
-		DragPayload payload = Dragging(items: [lists.Steps[0]], origin: lists.Steps, policy: new ListDragSourcePolicy(), allowed: [TransferEffects.Move]);
+		DragPayload payload = Dragging(
+			items: [lists.Steps[0]],
+			origin: lists.Steps,
+			policy: new ListDragSourcePolicy(),
+			allowed: [TransferEffects.Move]
+		);
+
 		DropRequest request = Drop(payload, target: lists.Steps, targetItem: lists.Steps[1], insertIndex: 2);
 		DropDecision decision = lists.StepDrop.Decide(request);
 
 		TransferResult result = await lists.StepDrop.DropAsync(request, decision, CancellationToken.None);
 
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
-		CollectionAssert.AreEqual(new[] { NotifyCollectionChangedAction.Move }, actions);
+		Assert.AreSequenceEqual([NotifyCollectionChangedAction.Move], actions);
 
 		Assert.AreEqual("Build", lists.Steps[0].Name);
 		Assert.AreEqual("Restore", lists.Steps[1].Name);
@@ -88,7 +117,7 @@ public sealed class SampleDragListSetTests
 		TransferResult result = await lists.ShelfDrop.DropAsync(request, decision, CancellationToken.None);
 
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "Lara", "Panther.wad", "Hawk.wad", "Wolf", "Bear" }, lists.Shelf.Select(model => model.Name).ToArray());
+		Assert.AreSequenceEqual(["Lara", "Panther.wad", "Hawk.wad", "Wolf", "Bear"], [.. lists.Shelf.Select(model => model.Name)]);
 	}
 
 	[TestMethod]
@@ -96,7 +125,14 @@ public sealed class SampleDragListSetTests
 	{
 		SampleDragListSet lists = new();
 		SampleModel model = new(10, "Lara");
-		DragPayload payload = Dragging(items: [model], origin: null, policy: new ListDragSourcePolicy(SampleAssetBins.ModelsKind, ListDropOptions.Default with { CloneItem = static item => item }), allowed: [TransferEffects.Copy]);
+
+		DragPayload payload = Dragging(
+			items: [model],
+			origin: null,
+			policy: new ListDragSourcePolicy(SampleAssetBins.ModelsKind, ListDropOptions.Default with { CloneItem = static item => item }),
+			allowed: [TransferEffects.Copy]
+		);
+
 		DropRequest request = Drop(payload, target: lists.Shelf, targetItem: null, insertIndex: 0, allowed: TransferEffects.Copy);
 
 		DropDecision decision = lists.ShelfDrop.Decide(request);
@@ -114,7 +150,13 @@ public sealed class SampleDragListSetTests
 	{
 		SampleDragListSet lists = new();
 		SampleModel lara = lists.Shelf[0];
-		DragPayload payload = Dragging(items: [lara], origin: lists.Shelf, policy: lists.ModelSource, allowed: [TransferEffects.Move, TransferEffects.Copy]);
+
+		DragPayload payload = Dragging(
+			items: [lara],
+			origin: lists.Shelf,
+			policy: lists.ModelSource,
+			allowed: [TransferEffects.Move, TransferEffects.Copy]
+		);
 
 		DropRequest copy = Drop(payload, target: lists.Spare, targetItem: null, insertIndex: 0, modifiers: InputModifiers.Control);
 		DropDecision copyDecision = lists.SpareDrop.Decide(copy);

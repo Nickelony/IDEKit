@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 
 /// <summary>
-/// Writes a <see cref="CompletionItemKind"/> as its identifier and reads it back through <see cref="CompletionItemKind.FromIdentifier(string)"/>.
+/// Writes a <see cref="CompletionItemKind"/> as its identifier and reads
+/// it back through <see cref="CompletionItemKind.FromIdentifier(string)"/>.
 /// </summary>
 internal sealed class CompletionItemKindJsonConverter : IdentifierJsonConverter<CompletionItemKind>
 {

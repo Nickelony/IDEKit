@@ -34,7 +34,7 @@ public sealed class UndoEntryFactoryTests
 
 		_ = await history.RedoAsync();
 
-		CollectionAssert.AreEqual(new[] { "undo", "redo" }, calls);
+		Assert.AreSequenceEqual(["undo", "redo"], calls);
 	}
 
 	[TestMethod]
@@ -64,7 +64,7 @@ public sealed class UndoEntryFactoryTests
 		_ = await history.UndoAsync();
 		_ = await history.RedoAsync();
 
-		CollectionAssert.AreEqual(new[] { "undo", "redo" }, calls);
+		Assert.AreSequenceEqual(["undo", "redo"], calls);
 	}
 
 	[TestMethod]

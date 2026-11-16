@@ -11,8 +11,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A test project keeps its helpers apart from its tests, so a reader finds a helper in a <c>TestSupport</c> folder, a helper that several projects
-/// compile is written once, and a type that is no test class takes a name from the test vocabulary of <c>CONVENTIONS.md</c>.
+/// A test project keeps its helpers apart from its tests, so a reader finds a helper in a <c>TestSupport</c> folder,
+/// a helper that several projects compile is written once, and a type that is no test class takes a name from the test
+/// vocabulary of <c>CONVENTIONS.md</c>.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -289,9 +290,10 @@ public sealed class TestOrganizationGuardTests
 	}
 
 	/// <summary>
-	/// Resolves where the tests of a folder of internal-only types sit. A folder of a library has the mirrored folder of the library's
-	/// own test project, found through the project that owns the folder by its directory. A folder of a shared home has the mirrored folder
-	/// of each shared test tree that the test projects of the projects compiling the home include.
+	/// Resolves where the tests of a folder of internal-only types sit. A folder of a library has the mirrored
+	/// folder of the library's own test project, found through the project that owns the folder by its directory.
+	/// A folder of a shared home has the mirrored folder of each shared test tree that the test projects
+	/// of the projects compiling the home include.
 	/// </summary>
 	private static bool TryMirror(string folder, [NotNullWhen(true)] out TestMirror? mirror, [NotNullWhen(false)] out string? problem)
 	{
@@ -367,7 +369,8 @@ public sealed class TestOrganizationGuardTests
 	}
 
 	/// <summary>
-	/// The shared test tree a source path sits in, as the folder of the tree, or <see langword="null"/> when the path sits in none.
+	/// The shared test tree a source path sits in, as the folder of the tree, or <see langword="null"/> when the path
+	/// sits in none.
 	/// </summary>
 	private static string? SharedTreeOf(string source)
 	{
@@ -423,7 +426,9 @@ public sealed class TestOrganizationGuardTests
 		);
 	}
 
-	/// <summary>The names of the folders of a project's own directory, at any depth, and of the shared homes it compiles.</summary>
+	/// <summary>
+	/// The names of the folders of a project's own directory, at any depth, and of the shared homes it compiles.
+	/// </summary>
 	private static HashSet<string> SourceFolderNames(ProjectFile project)
 	{
 		HashSet<string> names = new(StringComparer.Ordinal);
@@ -439,7 +444,9 @@ public sealed class TestOrganizationGuardTests
 		return names;
 	}
 
-	/// <summary>The reason a type breaks the vocabulary, or <see langword="null"/> when its name is a word of the table.</summary>
+	/// <summary>
+	/// The reason a type breaks the vocabulary, or <see langword="null"/> when its name is a word of the table.
+	/// </summary>
 	private static string? VocabularyProblem(TestType type)
 	{
 		string name = type.Name;
@@ -473,7 +480,10 @@ public sealed class TestOrganizationGuardTests
 
 	private static bool IsInSupportFolder(string path) => path.Split('/')[..^1].Contains(SupportFolder, StringComparer.Ordinal);
 
-	/// <summary>Reports whether a path sits in <c>tests/TestSupport</c> or in the <c>TestSupport</c> folder of a family below <c>tests</c>.</summary>
+	/// <summary>
+	/// Reports whether a path sits in <c>tests/TestSupport</c> or in the <c>TestSupport</c> folder of a family
+	/// below <c>tests</c>.
+	/// </summary>
 	private static bool IsSharedSupportFolder(string[] segments)
 	{
 		bool inFamilyFolder =
@@ -564,7 +574,9 @@ public sealed class TestOrganizationGuardTests
 		};
 	}
 
-	/// <summary>The folders whose test sources a mirror check reads, and the folders in which the tests of a type may sit.</summary>
+	/// <summary>
+	/// The folders whose test sources a mirror check reads, and the folders in which the tests of a type may sit.
+	/// </summary>
 	private sealed record TestMirror(IReadOnlyList<string> Searched, IReadOnlyList<string> Mirrored);
 
 	private sealed record TestType(

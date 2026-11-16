@@ -4,10 +4,13 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Describes the signature-help trigger context for a signature-help request.</summary>
 /// <param name="TriggerKind">The typed signature-help trigger kind.</param>
-/// <param name="IsRetrigger"><see langword="true"/> when signature help was already showing when it was triggered.</param>
+/// <param name="IsRetrigger">
+/// <see langword="true"/> when signature help was already showing when it was triggered.
+/// </param>
 /// <param name="TriggerCharacter">The trigger character when signature help was character-triggered.</param>
 /// <param name="ActiveSignatureHelp">
-/// The signature help that is currently shown, when available; a server can use it to keep the selected overload stable across retriggers.
+/// The signature help that is currently shown, when available; a server can use it to keep the selected overload stable
+/// across retriggers.
 /// </param>
 public readonly record struct SignatureHelpContextPayload(
 	[property: JsonPropertyName("triggerKind")] SignatureHelpTriggerKind TriggerKind,

@@ -21,11 +21,7 @@ public sealed class ReferenceResponseParserTests
 						range = new { start = new { line = 2, character = 4 }, end = new { line = 2, character = 9 } },
 					},
 
-					new
-					{
-						uri = "not a uri",
-						range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } },
-					},
+					new { uri = "not a uri", range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } } },
 				}
 			)
 		);

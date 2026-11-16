@@ -24,12 +24,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The shared <see cref="LineStatusMarginBase"/> scenarios that run identically across the editor bindings.</summary>
+/// <summary>
+/// The shared <see cref="LineStatusMarginBase"/> scenarios that run identically across the editor bindings.
+/// </summary>
 /// <remarks>
 /// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass,
-/// reading the arranged width, and pumping a render-priority dispatcher frame. The two arrange-invalidation scenarios are compiled
-/// for WPF only, because Avalonia's <c>InvalidateVisual</c> schedules a render and does not invalidate the arrange pass those scenarios observe.
-/// The handlers they exercise are one body in the shared margin source, so the WPF run covers their wiring for every binding.
+/// reading the arranged width, and pumping a render-priority dispatcher frame. The two arrange-invalidation scenarios
+/// are compiled for WPF only, because Avalonia's <c>InvalidateVisual</c> schedules a render and does not invalidate
+/// the arrange pass those scenarios observe. The handlers they exercise are one body in the shared margin source,
+/// so the WPF run covers their wiring for every binding.
 /// </remarks>
 public abstract class LineStatusMarginBaseTestsBase
 {

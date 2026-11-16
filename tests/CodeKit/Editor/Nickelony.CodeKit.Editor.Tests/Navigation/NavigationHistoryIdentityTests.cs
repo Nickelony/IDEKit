@@ -75,7 +75,7 @@ public sealed class NavigationHistoryIdentityTests
 		host.Insert(upper, offset: 0, "inserted\n");
 
 		Assert.AreEqual(At(lower, 50), host.GoBack(At(lower, 150)));
-		Assert.AreEqual(AtOffset(upper, 50 * LineWidth + 9), host.GoBack(At(lower, 50)));
+		Assert.AreEqual(AtOffset(upper, (50 * LineWidth) + 9), host.GoBack(At(lower, 50)));
 	}
 
 	[TestMethod]

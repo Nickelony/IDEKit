@@ -13,16 +13,20 @@ namespace Nickelony.Toolkit.Localization.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>A markup extension that binds a property to a localized string, which refreshes when the language of the localizer changes.</summary>
+/// <summary>
+/// A markup extension that binds a property to a localized string, which refreshes when the language
+/// of the localizer changes.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A key without <c>~</c> is scoped
-/// by the root object of the XAML file: <c>{Localize Title}</c> in <c>TombEditor.Views.MainWindow</c> reads <c>TombEditor.MainWindow.Title</c>,
-/// as <see cref="LocalizationScope"/> builds it. A key that starts with <c>~</c> is absolute. The extension reads <see cref="Localizer.Default"/>
-/// unless <see cref="Source"/> names another localizer.
+/// A key without <c>~</c> is scoped by the root object of the XAML file:
+/// <c>{Localize Title}</c> in <c>TombEditor.Views.MainWindow</c> reads <c>TombEditor.MainWindow.Title</c>,
+/// as <see cref="LocalizationScope"/> builds it. A key that starts with <c>~</c> is absolute. The extension reads
+/// <see cref="Localizer.Default"/> unless <see cref="Source"/> names another localizer.
 /// </para>
 /// <para>
-/// The extension binds to the indexer of the localizer one way and adds no converter, so the string fills in the layout the property already has.
+/// The extension binds to the indexer of the localizer one way and adds no converter, so the string fills in the layout
+/// the property already has.
 /// </para>
 /// </remarks>
 public sealed class LocalizeExtension : MarkupExtension
@@ -49,7 +53,8 @@ public sealed class LocalizeExtension : MarkupExtension
 	/// </exception>
 	public override object ProvideValue(IServiceProvider serviceProvider)
 	{
-		Localizer localizer = Source ?? Localizer.Default ?? throw new InvalidOperationException("Set Localizer.Default before the XAML that uses Localize loads.");
+		Localizer localizer =
+			Source ?? Localizer.Default ?? throw new InvalidOperationException("Set Localizer.Default before the XAML that uses Localize loads.");
 
 		var binding = new Binding($"[{ResolveKey(localizer, serviceProvider)}]") { Mode = BindingMode.OneWay, Source = localizer };
 

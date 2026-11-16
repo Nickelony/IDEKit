@@ -5,11 +5,14 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Produces a language-server session's semantic tokens by refreshing each document after it synchronizes and when the server asks.
+/// Produces a language-server session's semantic tokens by refreshing each document after it synchronizes
+/// and when the server asks.
 /// </summary>
 /// <remarks>
-/// A refresh decodes the full token stream with the legend of the connection generation that negotiated it. It stores the tokens for the text
-/// the request was issued against, also after the document moved on, when the host numbered that text, and it states that number with the tokens.
+/// A refresh decodes the full token stream
+/// with the legend of the connection generation that negotiated it. It stores the tokens for the text the request
+/// was issued against, also after the document moved on, when the host numbered that text, and it states that number
+/// with the tokens.
 /// </remarks>
 internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPayloadRefresher
 {
@@ -25,7 +28,9 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	private readonly ConcurrentDictionary<DocumentUri, int> _fullVersions;
 
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
-	/// <param name="requestRunner">The runner that sends each refresh request under the timeout and restart policy.</param>
+	/// <param name="requestRunner">
+	/// The runner that sends each refresh request under the timeout and restart policy.
+	/// </param>
 	/// <param name="scheduler">The scheduler whose active context a detached refresh must not inherit.</param>
 	/// <param name="events">The events that raise <see cref="SemanticTokensUpdated"/>.</param>
 	internal SemanticTokensSource(ProviderContext context, RequestRunner requestRunner, DocumentOperationScheduler scheduler, ProviderEvents events)
@@ -73,7 +78,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	internal PerDocumentRequestCoordinator Requests { get; }
 
 	/// <summary>
-	/// The coordinator of the range requests, apart from <see cref="Requests"/> so a range request never cancels a refresh of the whole document.
+	/// The coordinator of the range requests, apart from <see cref="Requests"/> so a range request never cancels
+	/// a refresh of the whole document.
 	/// </summary>
 	internal PerDocumentRequestCoordinator RangeRequests { get; }
 
@@ -97,17 +103,21 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		);
 	}
 
-	/// <summary>Refreshes the tokens of every open document after the server invalidated its cached token colors.</summary>
+	/// <summary>
+	/// Refreshes the tokens of every open document after the server invalidated its cached token colors.
+	/// </summary>
 	/// <param name="sender">The client that raised the event.</param>
 	/// <param name="e">The event arguments.</param>
 	/// <remarks>
-	/// A server sends <c>workspace/semanticTokens/refresh</c> when a change invalidates its cached token colors. The fan-out mirrors
-	/// the document-sync trigger but starts from the open-document snapshot.
+	/// A server sends <c>workspace/semanticTokens/refresh</c> when a change invalidates its cached token colors.
+	/// The fan-out mirrors the document-sync trigger but starts from the open-document snapshot.
 	/// </remarks>
 	public void HandleRefreshRequested(object? sender, EventArgs e) =>
 		_context.ObserveBackgroundTask(RefreshTrackedAsync(CancellationToken.None), "Semantic tokens refresh");
 
-	/// <summary>Raises <see cref="SemanticTokensUpdated"/> with the tokens cached for a document that is renamed to a new URI.</summary>
+	/// <summary>
+	/// Raises <see cref="SemanticTokensUpdated"/> with the tokens cached for a document that is renamed to a new URI.
+	/// </summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
 	public void RaiseUpdatedForRename(DocumentUri documentUri)
 	{
@@ -145,11 +155,12 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	}
 
 	/// <summary>
-	/// Refreshes the semantic tokens for a tracked document with a full request, superseding any in-flight request for the same document.
+	/// Refreshes the semantic tokens for a tracked document with a full request, superseding any in-flight request
+	/// for the same document.
 	/// </summary>
 	/// <remarks>
-	/// A failed round trip keeps the cached tokens: the last known token set is a better fallback than dropping the highlighting until the next
-	/// successful refresh.
+	/// A failed round trip keeps the cached tokens: the last known token set is a better fallback than dropping
+	/// the highlighting until the next successful refresh.
 	/// </remarks>
 	private async Task RefreshAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
@@ -182,7 +193,9 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	)
 	{
 		long connectionGeneration = client.ConnectionGeneration;
-		(int[]? data, string? resultId) = await RequestStreamAsync(document, capabilities, connectionGeneration, cancellationToken).ConfigureAwait(false);
+
+		(int[]? data, string? resultId) = await RequestStreamAsync(document, capabilities, connectionGeneration, cancellationToken)
+			.ConfigureAwait(false);
 
 		if (_context.Disposal.IsDisposed || cancellationToken.IsCancellationRequested)
 			return true;
@@ -241,14 +254,17 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	private static bool SupportsSemanticTokens(NegotiatedServerCapabilities capabilities) =>
 		capabilities.SupportsSemanticTokensFull && capabilities.SemanticTokenTypes.Count > 0;
 
-	/// <summary>Asks the server for the token stream of a document, as a delta of the stream it holds when the server answers deltas.</summary>
+	/// <summary>
+	/// Asks the server for the token stream of a document, as a delta of the stream it holds when the server
+	/// answers deltas.
+	/// </summary>
 	/// <param name="document">The tracked document snapshot.</param>
 	/// <param name="capabilities">The negotiated capabilities the request starts from.</param>
 	/// <param name="connectionGeneration">The connection generation the request starts on.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The complete token stream and its result id, or a <see langword="null"/> stream when the server answered nothing usable. A delta that fails
-	/// drops the stored stream, so the retry asks for the full set.
+	/// The complete token stream and its result id, or a <see langword="null"/> stream when the server
+	/// answered nothing usable. A delta that fails drops the stored stream, so the retry asks for the full set.
 	/// </returns>
 	private async Task<(int[]? Data, string? ResultId)> RequestStreamAsync(
 		MirroredDocumentSnapshot document,
@@ -311,8 +327,9 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// <param name="edits">The edits, whose starts and counts index <paramref name="previous"/>.</param>
 	/// <param name="result">Receives the edited stream.</param>
 	/// <returns>
-	/// <see langword="true"/> when the edits are ordered, disjoint and inside the stream; otherwise, <see langword="false"/>, because an edit
-	/// that does not fit means the server and the client disagree about the stream.
+	/// <see langword="true"/> when the edits are ordered,
+	/// disjoint and inside the stream; otherwise, <see langword="false"/>, because an edit that does not fit means
+	/// the server and the client disagree about the stream.
 	/// </returns>
 	internal static bool TryApplyEdits(int[] previous, IReadOnlyList<SemanticTokensEditPayload> edits, out int[] result)
 	{
@@ -341,21 +358,31 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		return true;
 	}
 
-	/// <summary>Requests the tokens of one range of a tracked document, so the lines a reader sees color before the whole document does.</summary>
+	/// <summary>
+	/// Requests the tokens of one range of a tracked document, so the lines a reader sees color before the whole
+	/// document does.
+	/// </summary>
 	/// <param name="documentUri">The document.</param>
 	/// <param name="startOffset">The offset where the range starts, clamped to the document.</param>
 	/// <param name="endOffset">The offset where the range ends, clamped to the document.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>A task that completes once the tokens were stored or the request was skipped.</returns>
 	/// <remarks>
-	/// A document that the provider does not track, a server that answers no range request, a token legend that is empty, and text whose full
-	/// or delta result is held already skip the request. A range result never replaces the tokens of a full or delta result for the same version,
+	/// A document that the provider does not track, a server that answers no range request,
+	/// a token legend that is empty, and text whose full or delta result is held already skip the request.
+	/// A range result never replaces the tokens of a full or delta result for the same version,
 	/// because it covers less. It supersedes only an earlier range request of the same document.
 	/// </remarks>
 	internal async Task RequestRangeAsync(DocumentUri documentUri, int startOffset, int endOffset, CancellationToken cancellationToken)
 	{
-		if (_context.Disposal.IsDisposed || _context.Client is not { } client || !_context.AcceptsDocument(documentUri, "Semantic-token range request"))
+		if (
+			_context.Disposal.IsDisposed
+			|| _context.Client is not { } client
+			|| !_context.AcceptsDocument(documentUri, "Semantic-token range request")
+		)
+		{
 			return;
+		}
 
 		NegotiatedServerCapabilities capabilities = client.NegotiatedCapabilities;
 

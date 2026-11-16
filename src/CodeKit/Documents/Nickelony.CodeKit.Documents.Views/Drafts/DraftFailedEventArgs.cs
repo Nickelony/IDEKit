@@ -8,7 +8,9 @@ public sealed class DraftFailedEventArgs : EventArgs
 {
 	/// <param name="documentUri">The document whose draft failed.</param>
 	/// <param name="failure">Explains the failure.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="failure"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="failure"/> is <see langword="null"/>.
+	/// </exception>
 	public DraftFailedEventArgs(DocumentUri documentUri, DocumentOperationFailure failure)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);

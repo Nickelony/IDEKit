@@ -4,7 +4,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Testing;
 
-/// <summary>Reads and writes wire payloads with the message serializer options that a client reads server messages with.</summary>
+/// <summary>
+/// Reads and writes wire payloads with the message serializer options that a client reads server messages with.
+/// </summary>
 internal static class WireJsonTestHelpers
 {
 	private static readonly JsonSerializerOptions s_messageOptions = LspSerialization.ForMessages(NullLogger.Instance);

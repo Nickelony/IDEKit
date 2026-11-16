@@ -2,10 +2,11 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Names the requested document in a parsed response the way the request named it.</summary>
 /// <remarks>
-/// A server names the document of every location by its URI, and the path read back from the URI can differ from the request's URI,
-/// for example in the case of the drive letter that LuaLS writes. A definition in the requested document therefore carries no URI,
-/// as <see cref="DefinitionLocation"/> defines, and a reference or an edit of it carries the request's URI, so a host that compares URIs finds
-/// its own document. The caller passes the request's URI and the comparer of the document identity, so a location is the requested document exactly
+/// A server names the document of every location by its URI, and the path read back from the URI can differ
+/// from the request's URI, for example in the case of the drive letter that LuaLS writes. A definition in the requested
+/// document therefore carries no URI, as <see cref="DefinitionLocation"/> defines, and a reference
+/// or an edit of it carries the request's URI, so a host that compares URIs finds its own document. The caller passes
+/// the request's URI and the comparer of the document identity, so a location is the requested document exactly
 /// when the provider's collections would key it alike.
 /// </remarks>
 internal static class RequestedDocumentUriReplacer
@@ -27,18 +28,12 @@ internal static class RequestedDocumentUriReplacer
 		return
 		[
 			.. locations.Select(location =>
-				comparer.Equals(location.DocumentUri, requestDocumentUri)
-					? new ReferenceLocation(requestDocumentUri, location.Range)
-					: location
+				comparer.Equals(location.DocumentUri, requestDocumentUri) ? new ReferenceLocation(requestDocumentUri, location.Range) : location
 			),
 		];
 	}
 
-	internal static WorkspaceEdit? Replace(
-		WorkspaceEdit? edit,
-		DocumentUri requestDocumentUri,
-		DocumentUriComparer comparer
-	)
+	internal static WorkspaceEdit? Replace(WorkspaceEdit? edit, DocumentUri requestDocumentUri, DocumentUriComparer comparer)
 	{
 		if (edit is null)
 			return null;
@@ -52,11 +47,7 @@ internal static class RequestedDocumentUriReplacer
 		]);
 	}
 
-	internal static IReadOnlyList<CodeAction> Replace(
-		IReadOnlyList<CodeAction> actions,
-		DocumentUri requestDocumentUri,
-		DocumentUriComparer comparer
-	)
+	internal static IReadOnlyList<CodeAction> Replace(IReadOnlyList<CodeAction> actions, DocumentUri requestDocumentUri, DocumentUriComparer comparer)
 	{
 		return
 		[

@@ -8,8 +8,9 @@ using System.Windows.Threading;
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
 /// <summary>
-/// Pins what ends the thread of an STA test safely: a window that a test left shown is found, and the shutdown of the dispatcher leaves the
-/// thread with no window of WPF, so a message sent from another thread as the thread exits finds none.
+/// Pins what ends the thread of an STA test safely: a window that a test left shown is found, and the shutdown
+/// of the dispatcher leaves the thread with no window of WPF, so a message sent from another thread as the thread exits
+/// finds none.
 /// </summary>
 [STATestClass]
 public sealed class TestDispatcherShutdownTests
@@ -35,7 +36,7 @@ public sealed class TestDispatcherShutdownTests
 		}
 
 		Assert.HasCount(1, whileShown);
-		StringAssert.Contains(whileShown[0], nameof(HostWindow));
+		Assert.Contains(nameof(HostWindow), whileShown[0]);
 		Assert.IsEmpty(TestDispatcherShutdown.FindShownWindows(window.Dispatcher));
 	}
 
@@ -61,7 +62,7 @@ public sealed class TestDispatcherShutdownTests
 		IReadOnlyList<string> afterClose = TestDispatcherShutdown.FindShownWindows(window.Dispatcher);
 
 		Assert.HasCount(2, whileOpen);
-		CollectionAssert.Contains(whileOpen.ToList(), "Popup showing Border");
+		Assert.Contains("Popup showing Border", [.. whileOpen]);
 		Assert.HasCount(1, afterClose);
 	}
 
@@ -73,7 +74,10 @@ public sealed class TestDispatcherShutdownTests
 		Dispatcher dispatcher = window.Dispatcher;
 		IntPtr handle = new WindowInteropHelper(window).Handle;
 
-		Assert.IsNotEmpty(WindowClassesOfWpfOnThisThread(), "The shown window leaves WPF windows on the thread, so the shutdown has something to destroy.");
+		Assert.IsNotEmpty(
+			WindowClassesOfWpfOnThisThread(),
+			"The shown window leaves WPF windows on the thread, so the shutdown has something to destroy."
+		);
 
 		IReadOnlyList<string> leftShown = TestDispatcherShutdown.ShutDownCurrentThread();
 
@@ -115,8 +119,8 @@ public sealed class TestDispatcherShutdownTests
 
 		Assert.AreEqual(UnitTestOutcome.Failed, results[0].Outcome);
 
-		StringAssert.Contains(results[0].TestFailureException?.Message, "2 window(s) shown");
-		StringAssert.Contains(results[0].TestFailureException?.Message, "HostWindow 'first', Popup showing Border");
+		Assert.Contains("2 window(s) shown", results[0].TestFailureException?.Message);
+		Assert.Contains("HostWindow 'first', Popup showing Border", results[0].TestFailureException?.Message);
 
 		Assert.AreSame(own, results[1].TestFailureException);
 	}
@@ -139,11 +143,11 @@ public sealed class TestDispatcherShutdownTests
 		List<string> classes = [];
 		uint thread = GetCurrentThreadId();
 
-		EnumThreadWindowsProc collect = (window, _) =>
+		bool collect(nint window, nint _)
 		{
 			classes.Add(ClassOf(window));
 			return true;
-		};
+		}
 
 		EnumThreadWindows(thread, collect, IntPtr.Zero);
 

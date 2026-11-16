@@ -3,8 +3,8 @@ using System.Globalization;
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
 /// <summary>
-/// Compares the order of the ranker with a transcription of the fuzzy scorer of VS Code over a corpus of commands, symbols and file paths,
-/// so a change to the ranking cannot drift from the reference unnoticed.
+/// Compares the order of the ranker with a transcription of the fuzzy scorer of VS Code over a corpus of commands,
+/// symbols and file paths, so a change to the ranking cannot drift from the reference unnoticed.
 /// </summary>
 [TestClass]
 public sealed class QuickPickRankerParityTests

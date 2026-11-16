@@ -26,10 +26,7 @@ public sealed class UndoHistoryTests
 		Assert.AreEqual("second", history.NextUndoDescription);
 		Assert.IsFalse(history.CanRedo);
 
-		CollectionAssert.AreEqual(
-			new[] { "check-undo second", "undo second", "check-redo second", "redo second" },
-			log
-		);
+		Assert.AreSequenceEqual(["check-undo second", "undo second", "check-redo second", "redo second"], log);
 	}
 
 	[TestMethod]
@@ -73,7 +70,7 @@ public sealed class UndoHistoryTests
 		history.Record(new RecordingUndoEntry("b"));
 		history.Record(new RecordingUndoEntry("c"));
 
-		CollectionAssert.AreEqual(new[] { "c", "b", "a" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["c", "b", "a"], [.. history.UndoDescriptions]);
 		Assert.IsEmpty(history.RedoDescriptions);
 	}
 
@@ -88,7 +85,7 @@ public sealed class UndoHistoryTests
 		_ = await history.UndoAsync();
 		_ = await history.UndoAsync();
 
-		CollectionAssert.AreEqual(new[] { "a", "b" }, history.RedoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["a", "b"], [.. history.RedoDescriptions]);
 	}
 
 	[TestMethod]

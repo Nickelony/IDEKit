@@ -5,21 +5,22 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Pulls the diagnostics of tracked documents from a server that advertises pull diagnostics, and applies the reports it answers with.
+/// Pulls the diagnostics of tracked documents from a server that advertises pull diagnostics, and applies the reports
+/// it answers with.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A pull runs only against a server that advertises pull diagnostics, because a push server would receive a request it never advertised. A new pull
-/// for a document supersedes the previous one, and disposal drains them all.
+/// A pull runs only against a server that advertises pull diagnostics, because a push server would receive a request
+/// it never advertised. A new pull for a document supersedes the previous one, and disposal drains them all.
 /// </para>
 /// <para>
-/// Each document keeps the last result id its report carried, so the next pull can answer an unchanged document without resending its diagnostics.
-/// The coordinator drops a document's id when its server copy goes away.
+/// Each document keeps the last result id its report carried, so the next pull can answer an unchanged document
+/// without resending its diagnostics. The coordinator drops a document's id when its server copy goes away.
 /// </para>
 /// <para>
-/// A server that registers several pull sources is pulled once per identifier, all at once, and each report is applied as it arrives, so the quick
-/// source shows before the slow one. A document keeps the result id and the last full report of each source, and the diagnostics it shows
-/// are the reports of all its sources together.
+/// A server that registers several pull sources is pulled once per identifier, all at once, and each report is applied
+/// as it arrives, so the quick source shows before the slow one. A document keeps the result id and the last full
+/// report of each source, and the diagnostics it shows are the reports of all its sources together.
 /// </para>
 /// </remarks>
 internal sealed class DiagnosticsPullCoordinator
@@ -40,17 +41,21 @@ internal sealed class DiagnosticsPullCoordinator
 	private readonly ConcurrentDictionary<DocumentUri, DocumentPullState> _sources;
 
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
-	/// <param name="requestRunner">The runner that sends each pull request under the timeout and restart policy.</param>
+	/// <param name="requestRunner">
+	/// The runner that sends each pull request under the timeout and restart policy.
+	/// </param>
 	/// <param name="scheduler">The scheduler whose active context a detached pull must not inherit.</param>
 	/// <param name="mapAndStore">
-	/// Maps a payload for a tracked document with the provider's policy and stores it, and returns the diagnostics to raise or <see langword="null"/>
-	/// when the payload is dropped.
+	/// Maps a payload for a tracked document with the provider's policy and stores it, and returns the diagnostics
+	/// to raise or <see langword="null"/> when the payload is dropped.
 	/// </param>
 	/// <param name="raiseUpdated">
-	/// Raises the update event for a document with its diagnostics and the number the host gave the text they were computed for.
+	/// Raises the update event for a document with its diagnostics and the number the host gave the text
+	/// they were computed for.
 	/// </param>
 	/// <param name="reportUntracked">
-	/// Reports the diagnostics of a related document that nothing tracks, given its URI as the server sent it, for a host that asks for them.
+	/// Reports the diagnostics of a related document that nothing tracks, given its URI
+	/// as the server sent it, for a host that asks for them.
 	/// </param>
 	internal DiagnosticsPullCoordinator(
 		ProviderContext context,
@@ -82,7 +87,10 @@ internal sealed class DiagnosticsPullCoordinator
 		);
 	}
 
-	/// <summary>Queues a pull-diagnostics request for a document that was synchronized or reopened, when the server is pull-only.</summary>
+	/// <summary>
+	/// Queues a pull-diagnostics request for a document that was synchronized or reopened, when the server
+	/// is pull-only.
+	/// </summary>
 	/// <param name="document">The synchronized tracked document snapshot.</param>
 	/// <remarks>
 	/// The pull starts as <see cref="IServerPayloadRefresher.Trigger"/> describes.
@@ -98,18 +106,20 @@ internal sealed class DiagnosticsPullCoordinator
 		);
 	}
 
-	/// <summary>Pulls the diagnostics of every open document after a pull-only server asks the client to re-pull.</summary>
+	/// <summary>
+	/// Pulls the diagnostics of every open document after a pull-only server asks the client to re-pull.
+	/// </summary>
 	/// <remarks>
-	/// A server asks for a re-pull when workspace state changed outside a document change. The fan-out mirrors the document-sync trigger but starts
-	/// from the open-document snapshot.
+	/// A server asks for a re-pull when workspace state changed outside a document change. The fan-out mirrors
+	/// the document-sync trigger but starts from the open-document snapshot.
 	/// </remarks>
 	internal void RequestRefresh() => _context.ObserveBackgroundTask(PullTrackedAsync(CancellationToken.None), "Diagnostics pull");
 
 	/// <summary>Cancels the in-flight pull for one document and drops the result id threaded for it.</summary>
 	/// <param name="documentUri">The document.</param>
 	/// <remarks>
-	/// The document has no tracked server copy the diagnostics belong to, so a later reopen must not advertise an id the server may have discarded
-	/// when the document closed.
+	/// The document has no tracked server copy the diagnostics belong to, so a later reopen must not advertise an id
+	/// the server may have discarded when the document closed.
 	/// </remarks>
 	internal void Cancel(DocumentUri documentUri)
 	{
@@ -132,13 +142,16 @@ internal sealed class DiagnosticsPullCoordinator
 		await _requests.RunForOpenDocumentsAsync(PullAsync, cancellationToken).ConfigureAwait(false);
 	}
 
-	/// <summary>Pulls the diagnostics for a tracked document, superseding any in-flight pull for the same document.</summary>
+	/// <summary>
+	/// Pulls the diagnostics for a tracked document, superseding any in-flight pull for the same document.
+	/// </summary>
 	/// <param name="document">The tracked document snapshot to pull diagnostics for.</param>
 	/// <param name="cancellationToken">A token that can cancel the pull.</param>
 	/// <remarks>
 	/// A failed round trip keeps the cached diagnostics: the last known report is a better fallback than clearing
-	/// the document until the next successful pull. An unchanged report also keeps the cache, because the server reports that nothing changed
-	/// since the request's <c>previousResultId</c>. The pull is complete only when every source answered; one that did not is pulled again.
+	/// the document until the next successful pull. An unchanged report also keeps the cache, because the server
+	/// reports that nothing changed since the request's <c>previousResultId</c>. The pull is complete
+	/// only when every source answered; one that did not is pulled again.
 	/// </remarks>
 	private async Task PullAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
@@ -151,7 +164,10 @@ internal sealed class DiagnosticsPullCoordinator
 
 				async effectiveToken =>
 				{
-					IReadOnlyList<string?> identifiers = _context.Client?.NegotiatedCapabilities.DiagnosticIdentifiers is { Count: > 0 } stated ? stated : [null];
+					IReadOnlyList<string?> identifiers = _context.Client?.NegotiatedCapabilities.DiagnosticIdentifiers is { Count: > 0 } stated
+						? stated
+						: [null];
+
 					List<Task<bool>> pulls = [.. identifiers.Select(identifier => PullSourceAsync(document, identifier, effectiveToken))];
 
 					bool complete = true;
@@ -174,10 +190,13 @@ internal sealed class DiagnosticsPullCoordinator
 
 	/// <summary>Pulls one diagnostic source of a document and applies its report.</summary>
 	/// <param name="document">The tracked document snapshot to pull for.</param>
-	/// <param name="identifier">The identifier of the source, or <see langword="null"/> for the source that states none.</param>
+	/// <param name="identifier">
+	/// The identifier of the source, or <see langword="null"/> for the source that states none.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the pull.</param>
 	/// <returns>
-	/// <see langword="false"/> when the request was rejected or timed out and the coordinator should pull again; otherwise, <see langword="true"/>.
+	/// <see langword="false"/> when the request was rejected or timed out and the coordinator
+	/// should pull again; otherwise, <see langword="true"/>.
 	/// </returns>
 	private async Task<bool> PullSourceAsync(MirroredDocumentSnapshot document, string? identifier, CancellationToken cancellationToken)
 	{
@@ -204,7 +223,10 @@ internal sealed class DiagnosticsPullCoordinator
 			ServerRequest.Create(
 				LspMethodNames.DocumentDiagnostic,
 
-				new DocumentDiagnosticParams(new TextDocumentIdentifier(document.DocumentUri.ToString()), GetResultId(document.DocumentUri, identifier))
+				new DocumentDiagnosticParams(
+					new TextDocumentIdentifier(document.DocumentUri.ToString()),
+					GetResultId(document.DocumentUri, identifier)
+				)
 				{
 					Identifier = identifier,
 				},
@@ -219,10 +241,11 @@ internal sealed class DiagnosticsPullCoordinator
 
 	/// <summary>Applies one pull-diagnostics report to the diagnostics cache and the update event.</summary>
 	/// <remarks>
-	/// A full report is fed through the same mapping and raise path the push notification uses, so push and pull delivery share one mapping
-	/// and caching path. The report is parsed against the request-time snapshot, so a document that changed while the request was in flight
-	/// is fenced out by the same version check the push path relies on. Related reports name documents the server resolved on this request's behalf;
-	/// each is applied when it maps to a tracked document, and otherwise reaches the workspace set as a published payload does.
+	/// A full report is fed through the same mapping and raise path the push notification uses, so push and pull
+	/// delivery share one mapping and caching path. The report is parsed against the request-time snapshot,
+	/// so a document that changed while the request was in flight is fenced out by the same version check the push
+	/// path relies on. Related reports name documents the server resolved on this request's behalf; each is applied
+	/// when it maps to a tracked document, and otherwise reaches the workspace set as a published payload does.
 	/// </remarks>
 	private void ApplyReport(MirroredDocumentSnapshot document, string? identifier, DocumentDiagnosticReportPayload report)
 	{
@@ -254,7 +277,9 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <summary>Applies one report to its own document without following the related documents.</summary>
 	/// <param name="document">The tracked document snapshot the report was requested for.</param>
 	/// <param name="report">The report the server returned.</param>
-	/// <param name="identifier">The identifier of the source the report answers, or <see langword="null"/> for the source that states none.</param>
+	/// <param name="identifier">
+	/// The identifier of the source the report answers, or <see langword="null"/> for the source that states none.
+	/// </param>
 	internal void ApplyReportCore(MirroredDocumentSnapshot document, DocumentDiagnosticReportPayload report, string? identifier = null)
 	{
 		// An unchanged report means the request's previousResultId still describes the document: the cache is
@@ -307,8 +332,8 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <summary>Determines whether a request-time document snapshot still matches the tracked document.</summary>
 	/// <param name="document">The snapshot the in-flight pull was issued against.</param>
 	/// <returns>
-	/// <see langword="true"/> when the tracked document still has the same synchronization version, meaning no change landed while the pull
-	/// was in flight.
+	/// <see langword="true"/> when the tracked document still has the same synchronization version, meaning no change
+	/// landed while the pull was in flight.
 	/// </returns>
 	private bool IsCurrentDocumentSnapshot(MirroredDocumentSnapshot document) =>
 		_context.Documents.GetDocumentSnapshot(document.DocumentUri) is { } current && current.Version == document.Version;
@@ -320,8 +345,8 @@ internal sealed class DiagnosticsPullCoordinator
 
 	/// <summary>The result id and last full report of each diagnostic source of one document.</summary>
 	/// <remarks>
-	/// A source is keyed by its identifier, and the source that states none shares the empty identifier. The sources keep the order
-	/// in which they first reported, so the merged diagnostics list them in a stable order.
+	/// A source is keyed by its identifier, and the source that states none shares the empty identifier.
+	/// The sources keep the order in which they first reported, so the merged diagnostics list them in a stable order.
 	/// </remarks>
 	private sealed class DocumentPullState
 	{
@@ -344,8 +369,8 @@ internal sealed class DiagnosticsPullCoordinator
 		/// <param name="identifier">The identifier of the source.</param>
 		/// <param name="resultId">The id the report carried.</param>
 		/// <remarks>
-		/// An absent id leaves the last threaded id in place: without a replacement the next request must still advertise the last id
-		/// the server acknowledged, not silently drop to a full report.
+		/// An absent id leaves the last threaded id in place: without a replacement the next request
+		/// must still advertise the last id the server acknowledged, not silently drop to a full report.
 		/// </remarks>
 		internal void StoreResultId(string? identifier, string? resultId)
 		{
@@ -356,7 +381,9 @@ internal sealed class DiagnosticsPullCoordinator
 				GetOrAdd(identifier).ResultId = resultId;
 		}
 
-		/// <summary>Builds the diagnostics of all sources as they would be after a source's report replaced its earlier one.</summary>
+		/// <summary>
+		/// Builds the diagnostics of all sources as they would be after a source's report replaced its earlier one.
+		/// </summary>
 		/// <param name="identifier">The identifier of the reporting source.</param>
 		/// <param name="items">The diagnostics of its report.</param>
 		/// <returns>

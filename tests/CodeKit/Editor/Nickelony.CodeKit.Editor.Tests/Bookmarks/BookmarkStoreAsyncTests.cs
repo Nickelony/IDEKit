@@ -27,7 +27,7 @@ public sealed class BookmarkStoreAsyncTests
 		Assert.IsTrue(await task);
 		Assert.AreEqual(s_document, store.SavedUri);
 
-		CollectionAssert.AreEqual(new[] { 2, 5 }, store.SavedNumbers.ToArray());
+		Assert.AreSequenceEqual([2, 5], [.. store.SavedNumbers]);
 	}
 
 	[TestMethod]
@@ -47,7 +47,7 @@ public sealed class BookmarkStoreAsyncTests
 		BookmarkLoadResult result = await task;
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { 3, 4 }, result.LineNumbers.ToArray());
+		Assert.AreSequenceEqual([3, 4], [.. result.LineNumbers]);
 	}
 
 	[TestMethod]
@@ -105,7 +105,9 @@ public sealed class BookmarkStoreAsyncTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => contract.TryRenameAsync(s_document, null!));
 	}
 
-	/// <summary>A store that implements the synchronous members only, and holds each of them until a gate opens.</summary>
+	/// <summary>
+	/// A store that implements the synchronous members only, and holds each of them until a gate opens.
+	/// </summary>
 	private sealed class GatedStore(ManualResetEventSlim? gate) : IBookmarkStore
 	{
 		public DocumentUri? SavedUri { get; private set; }

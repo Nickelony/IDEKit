@@ -6,37 +6,53 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Creates the hooks that let a <see cref="FileReloadCoordinator{TDecision}"/> reload the documents of a view coordinator.</summary>
+/// <summary>
+/// Creates the hooks that let a <see cref="FileReloadCoordinator{TDecision}"/> reload the documents
+/// of a view coordinator.
+/// </summary>
 public static class DocumentViewReloadHooksFactory
 {
-	/// <summary>Creates hooks that reload a changed file through the coordinator, so every view of its document follows the disk.</summary>
+	/// <summary>
+	/// Creates hooks that reload a changed file through the coordinator, so every view of its document follows
+	/// the disk.
+	/// </summary>
 	/// <param name="coordinator">The coordinator whose documents and views the reloads keep in step.</param>
 	/// <param name="dispatcher">
-	/// The dispatcher of the thread that owns the views, which is the one the coordinator was constructed with. The hooks start
-	/// <paramref name="decideConflict"/> and <paramref name="reportFailure"/> on it, so each may show a dialog.
+	/// The dispatcher of the thread that owns the views,
+	/// which is the one the coordinator was constructed with. The hooks start <paramref name="decideConflict"/>
+	/// and <paramref name="reportFailure"/> on it, so each may show a dialog.
 	/// </param>
 	/// <param name="decideConflict">
-	/// Answers how to resolve a file that changed on disk while its document had unsaved changes, or <see langword="null"/> to keep the conflict,
-	/// which <paramref name="reportFailure"/> then receives. It starts on the dispatcher thread.
+	/// Answers how to resolve a file that changed on disk while its document had unsaved changes,
+	/// or <see langword="null"/> to keep the conflict, which <paramref name="reportFailure"/> then receives.
+	/// It starts on the dispatcher thread.
 	/// </param>
 	/// <param name="reportFailure">
-	/// Receives a reload that failed and a conflict that stayed, or <see langword="null"/> to report nothing. It starts on the dispatcher thread.
+	/// Receives a reload that failed and a conflict that stayed,
+	/// or <see langword="null"/> to report nothing. It starts on the dispatcher thread.
 	/// </param>
 	/// <param name="reportReloaded">
-	/// Receives a reload that replaced the text
-	/// of a document, with the snapshot before and the snapshot after, or <see langword="null"/> to report nothing. It starts on the dispatcher
-	/// thread once every view follows the file, and the reload pass waits for it, so it returns without waiting for a person. A fault of the callback
-	/// does not fail the pass: the hooks post it to the dispatcher, where the toolkit's unhandled-exception handler sees it.
+	/// Receives a reload that replaced the text of a document, with the snapshot
+	/// before and the snapshot after, or <see langword="null"/> to report nothing. It starts on the dispatcher thread
+	/// once every view follows the file, and the reload pass waits for it, so it returns without waiting for a person.
+	/// A fault of the callback does not fail the pass: the hooks post it to the dispatcher, where the toolkit's
+	/// unhandled-exception handler sees it.
 	/// </param>
-	/// <returns>The hooks, which a host decorates to observe a reload or a resolution, for example to move a change-marker baseline.</returns>
+	/// <returns>
+	/// The hooks, which a host decorates to observe a reload or a resolution, for example to move
+	/// a change-marker baseline.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflict"/> is <see langword="null"/>.
+	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflict"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A reload first has the views publish the edits they hold back (<see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/>),
-	/// so the store compares the file with the text the user sees and reports a changed file under unsaved
-	/// text as a conflict. The reload and the resolution touch a view only through the coordinator's own dispatch, so they need no marshaling here.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#reload-coordination">document store guide</see>
+	/// A reload first has the views
+	/// publish the edits they hold back (<see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/>),
+	/// so the store compares the file with the text
+	/// the user sees and reports a changed file under unsaved text as a conflict. The reload and the resolution
+	/// touch a view only through the coordinator's own dispatch, so they need no marshaling here. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#reload-coordination">document store guide</see>
 	/// describes a reload that views blocked and a resolution that left a view unsynchronized.
 	/// </remarks>
 	public static FileReloadHooks<DocumentConflictResolutionMode?> Create(
@@ -80,7 +96,7 @@ public static class DocumentViewReloadHooksFactory
 		CancellationToken cancellationToken
 	)
 	{
-		DocumentUri documentUri = DocumentUri.FromLocalPath(filePath);
+		var documentUri = DocumentUri.FromLocalPath(filePath);
 
 		DocumentViewCoordinatorPublicationResult published = await coordinator
 			.PublishPendingEditsAsync(documentUri, cancellationToken)

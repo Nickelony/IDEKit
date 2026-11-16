@@ -10,7 +10,10 @@ using Nickelony.CodeKit.Editor.Wpf.Themes;
 
 namespace Nickelony.Samples;
 
-/// <summary>Shows the indentation guides of one editor, with the guide of the caret's scope marked, in the colors of the active theme.</summary>
+/// <summary>
+/// Shows the indentation guides of one editor, with the guide of the caret's scope marked, in the colors
+/// of the active theme.
+/// </summary>
 internal sealed class SampleIndentationGuides : IDisposable
 {
 	private readonly TextEditor _editor;

@@ -35,7 +35,12 @@ public sealed class DocumentFileSystemDecoratorTests
 			cancellationToken: CancellationToken.None
 		);
 
-		FileMoveResult directoryMoved = await decorator.MoveDirectoryAsync(sourcePath: "source", destinationPath: "destination", identity, cancellationToken: CancellationToken.None);
+		FileMoveResult directoryMoved = await decorator.MoveDirectoryAsync(
+			sourcePath: "source",
+			destinationPath: "destination",
+			identity,
+			cancellationToken: CancellationToken.None
+		);
 
 		FileDeleteResult directoryDeleted = await decorator.DeleteDirectoryAsync("folder", CancellationToken.None);
 		FileDirectoryCreationResult directoryCreated = await decorator.CreateDirectoryAsync("folder", CancellationToken.None);

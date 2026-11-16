@@ -52,8 +52,8 @@ public sealed class EditorUndoWorkspaceEditTests
 		Assert.AreEqual("-- beta", File.ReadAllText(pathB));
 		Assert.AreEqual("-- gamma", File.ReadAllText(pathC));
 
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, historyB.UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { "Typing in c", "Rename symbol" }, historyC.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Rename symbol"], [.. historyB.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Typing in c", "Rename symbol"], [.. historyC.UndoDescriptions]);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(historyC, TestContext.CancellationToken)).Outcome);
 
@@ -84,15 +84,15 @@ public sealed class EditorUndoWorkspaceEditTests
 		UndoResult here = await historyB.UndoHereOnlyAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, here.Outcome);
-		StringAssert.Contains(here.Message, "cannot be cut");
+		Assert.Contains("cannot be cut", here.Message);
 
 		Assert.AreEqual("-- beta", File.ReadAllText(pathB));
 		Assert.AreEqual("-- gamma", File.ReadAllText(pathC));
 		Assert.AreEqual("typed -- alpha", a.Editor.Text);
 
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, historyB.UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, historyC.UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { "Edit", "Rename symbol" }, a.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Rename symbol"], [.. historyB.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. historyC.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Edit", "Rename symbol"], [.. a.History.UndoDescriptions]);
 	}
 
 	private static (string A, string B, string C) WriteThreeFiles(TemporaryDirectory directory)

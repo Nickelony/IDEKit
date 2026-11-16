@@ -11,7 +11,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 public partial class FindBar : Control
 {
-	/// <summary>Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(FindBar));
 
 	private static readonly DependencyPropertyKey s_isReplaceVisiblePropertyKey = DependencyProperty.RegisterReadOnly(
@@ -40,7 +42,10 @@ public partial class FindBar : Control
 		FocusableProperty.OverrideMetadata(typeof(FindBar), new FrameworkPropertyMetadata(false));
 	}
 
-	/// <summary>The corner radius of the bar, which the default theme reads from <see cref="EditorResourceKeys.FindBarCornerRadius"/>.</summary>
+	/// <summary>
+	/// The corner radius of the bar, which the default theme reads
+	/// from <see cref="EditorResourceKeys.FindBarCornerRadius"/>.
+	/// </summary>
 	public CornerRadius CornerRadius
 	{
 		get => (CornerRadius)GetValue(CornerRadiusProperty);
@@ -48,12 +53,14 @@ public partial class FindBar : Control
 	}
 
 	/// <summary>
-	/// Whether the replace box and its buttons are shown; a WPF template triggers on it, and an Avalonia theme selects <c>:replace-visible</c>.
+	/// Whether the replace box and its buttons are shown; a WPF template triggers on it, and an Avalonia theme
+	/// selects <c>:replace-visible</c>.
 	/// </summary>
 	public bool IsReplaceVisible => (bool)GetValue(IsReplaceVisibleProperty);
 
 	/// <summary>
-	/// Whether the match counter reports a problem, such as no results or an invalid pattern; a template colors the counter for it.
+	/// Whether the match counter reports a problem, such as no results or an invalid pattern; a template colors
+	/// the counter for it.
 	/// </summary>
 	public bool HasProblem => (bool)GetValue(HasProblemProperty);
 
@@ -87,7 +94,7 @@ public partial class FindBar : Control
 
 	private void SetHasProblem(bool hasProblem) => SetValue(s_hasProblemPropertyKey, hasProblem);
 
-	private void SetSummaryToolTip(string? toolTip)
+	private static void SetSummaryToolTip(string? toolTip)
 	{
 		if (_summary is not null)
 			_summary.ToolTip = toolTip;
@@ -129,7 +136,7 @@ public partial class FindBar : Control
 		if (box is null)
 			return;
 
-		TextChangedEventHandler handler = (_, _) => edited();
+		void handler(object _1, TextChangedEventArgs _2) => edited();
 
 		box.TextChanged += handler;
 		_partSubscriptions.Add(new ActionSubscription(() => box.TextChanged -= handler));
@@ -140,7 +147,7 @@ public partial class FindBar : Control
 		if (part is not ButtonBase button)
 			return;
 
-		RoutedEventHandler handler = (_, _) => clicked();
+		void handler(object _1, RoutedEventArgs _2) => clicked();
 
 		button.Click += handler;
 		_partSubscriptions.Add(new ActionSubscription(() => button.Click -= handler));
@@ -159,7 +166,9 @@ public partial class FindBar : Control
 
 	private void AttachKeyHandlers()
 	{
-		PreviewKeyDown += (_, e) => e.Handled |= HandleKeyEvent(e, _replaceBox?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox);
+		PreviewKeyDown += (_, e) =>
+			e.Handled |= HandleKeyEvent(e, _replaceBox?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox);
+
 		_editor.TextArea.PreviewKeyDown += (_, e) => e.Handled |= HandleKeyEvent(e, KeySourceKind.Editor);
 	}
 

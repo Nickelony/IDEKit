@@ -2,24 +2,31 @@
 <doc>
 	<members>
 		<member name="FoldingChevronMargin.Class">
-			<summary>Shows a chevron beside every fold that starts in the view, and toggles a fold when the margin is clicked on its first line.</summary>
+			<summary>
+			  Shows a chevron beside every fold that starts in the view, and toggles a fold when the margin is clicked
+			  on its first line.
+			</summary>
 		</member>
 
 		<member name="FoldingChevronMargin.Remarks">
 			<para>
-			  A chevron points down for an expanded fold and right for a collapsed one. By default an expanded fold fades its chevron in while the
-			  pointer rests anywhere on the gutter, which is every margin left of the text, and fades it out when the pointer leaves. A collapsed
-			  fold keeps its chevron visible so it can be expanded again. Only a fold that starts on a visible line has a chevron, so a fold above
-			  or below the view draws nothing.
+			  A chevron points down for an expanded fold and right for a collapsed one. By default an expanded
+			  fold fades its chevron in while the pointer rests anywhere on the gutter, which is every margin
+			  left of the text, and fades it out when the pointer leaves. A collapsed fold keeps its chevron
+			  visible so it can be expanded again. Only a fold that starts on a visible line has a chevron, so a fold
+			  above or below the view draws nothing.
 			</para>
 			<para>
-			  The margin reads the folds of <see cref="FoldingManager" />, so a host installs a manager and assigns it. A left press anywhere on
-			  the row of a fold's first line toggles that fold, and a press on any other row stays unhandled, so the editor keeps the gesture.
+			  The margin reads the folds of <see cref="FoldingManager" />, so a host installs a manager
+			  and assigns it. A left press anywhere on the row of a fold's first line toggles that fold, and a press
+			  on any other row stays unhandled, so the editor keeps the gesture.
 			</para>
 			<para>
-			  The pen is built from the keys <see cref="EditorResourceKeys.FoldingChevronMarginBrush" /> and <see cref="EditorResourceKeys.FoldingChevronMarginThickness" />,
-			  which the margin resolves through itself, so a switch of the theme variant repaints the chevrons. A pen assigned to <see cref="ChevronPen" /> outranks the keys.
-			  The reserved width follows the editor font size, so the chevron stays proportional to the text.
+			  The pen is built from the keys <see cref="EditorResourceKeys.FoldingChevronMarginBrush" />
+			  and <see cref="EditorResourceKeys.FoldingChevronMarginThickness" />, which the margin
+			  resolves through itself, so a switch of the theme variant repaints the chevrons. A pen assigned
+			  to <see cref="ChevronPen" /> outranks the keys. The reserved width follows the editor font size,
+			  so the chevron stays proportional to the text.
 			</para>
 		</member>
 
@@ -37,8 +44,8 @@
 		<member name="ExpandedChevrons">
 			<summary>When the chevrons of expanded folds show.</summary>
 			<remarks>
-			  The default, <see cref="FoldingChevronMode.OnGutterHover" />, shows them while the pointer rests on the gutter. A collapsed fold
-			  shows its chevron in every mode.
+			  The default, <see cref="FoldingChevronMode.OnGutterHover" />, shows them while the pointer rests
+			  on the gutter. A collapsed fold shows its chevron in every mode.
 			</remarks>
 		</member>
 
@@ -49,8 +56,9 @@
 		<member name="FadeDuration">
 			<summary>The time that the chevrons of expanded folds take to fade from hidden to shown, or back.</summary>
 			<remarks>
-			  <see cref="TimeSpan.Zero" /> shows and hides them at once, as does a system that has animation effects turned off. A fade that turns
-			  back continues from how far it got, and a duration that is negative is refused.
+			  <see cref="TimeSpan.Zero" /> shows and hides them at once, as does a system that has animation
+			  effects turned off. A fade that turns back continues from how far it got, and a duration that is negative
+			  is refused.
 			</remarks>
 		</member>
 
@@ -61,8 +69,9 @@
 		<member name="ChevronPen">
 			<summary>The pen that draws the chevrons.</summary>
 			<remarks>
-			  The getter returns the pen the host assigned, or the pen of the keys of the margin. Assigning <see langword="null" /> returns to the keys.
-			  The chevron is one open figure, so the pen's line join, not its caps, forms the tip.
+			  The getter returns the pen the host assigned, or the pen of the keys
+			  of the margin. Assigning <see langword="null" /> returns to the keys. The chevron is one open figure,
+			  so the pen's line join, not its caps, forms the tip.
 			</remarks>
 		</member>
 	</members>

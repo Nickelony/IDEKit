@@ -22,19 +22,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 #endif // AVALONIA
 
 /// <summary>
-/// Presents the actions of a <see cref="CodeActionController"/> in a text area: an indicator margin and a menu anchored at the indicator
-/// or at a host position; the menu is a context menu unless <see cref="CodeActionPresentationOptions.MenuFactory"/> replaces it.
+/// Presents the actions of a <see cref="CodeActionController"/> in a text area:
+/// an indicator margin and a menu anchored at the indicator or at a host position; the menu is a context menu
+/// unless <see cref="CodeActionPresentationOptions.MenuFactory"/> replaces it.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The presenter must be created and used on the thread that owns the text area. It owns the <see cref="Margin"/> and the menu,
-/// and it does not own the controller: disposing the presenter closes the menu and detaches from the controller, and the host disposes the controller
-/// and removes the margin from the text area when the editor is torn down.
+/// The presenter must be created and used on the thread that owns the text area. It owns the <see cref="Margin"/>
+/// and the menu, and it does not own the controller: disposing the presenter closes the menu and detaches
+/// from the controller, and the host disposes the controller and removes the margin from the text area when the editor
+/// is torn down.
 /// </para>
 /// <para>
-/// A menu presents the action set that was published when it opened. When the controller replaces or clears that set, the presenter closes the menu,
-/// so its items always belong to the current set; a menu that a <see cref="CodeActionController.Changed"/> handler reopened with the new set stays.
-/// With <see cref="CodeActionMenuOptions.RefreshesOpenMenu"/> a replaced set that still holds actions changes the items of the open menu instead.
+/// A menu presents the action set that was published when it opened. When the controller
+/// replaces or clears that set, the presenter closes the menu, so its items always belong to the current set;
+/// a menu that a <see cref="CodeActionController.Changed"/> handler reopened with the new set stays.
+/// With <see cref="CodeActionMenuOptions.RefreshesOpenMenu"/> a replaced set that still holds actions changes the items
+/// of the open menu instead.
 /// </para>
 /// </remarks>
 public sealed class CodeActionPresenter : IDisposable
@@ -59,14 +63,19 @@ public sealed class CodeActionPresenter : IDisposable
 	/// <param name="textArea">The text area the margin and the menu belong to.</param>
 	/// <param name="controller">The controller whose actions the presenter shows.</param>
 	/// <param name="presentation">
-	/// The menu presentation options, or <see langword="null"/> for <see cref="CodeActionPresentationOptions.Default"/>.
+	/// The menu presentation options,
+	/// or <see langword="null"/> for <see cref="CodeActionPresentationOptions.Default"/>.
 	/// </param>
-	/// <param name="hooks">The optional hooks that restyle the menu and its items, or <see langword="null"/> for the plain menu.</param>
+	/// <param name="hooks">
+	/// The optional hooks that restyle the menu and its items, or <see langword="null"/> for the plain menu.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/> or <paramref name="controller"/> is <see langword="null"/>, or the menu options of <paramref name="presentation"/>
-	/// are <see langword="null"/>.
+	/// <paramref name="textArea"/> or <paramref name="controller"/> is <see langword="null"/>, or the menu options
+	/// of <paramref name="presentation"/> are <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	public CodeActionPresenter(
 		TextArea textArea,
 		CodeActionController controller,
@@ -83,9 +92,18 @@ public sealed class CodeActionPresenter : IDisposable
 		textArea.Dispatcher.VerifyAccess();
 
 		if (presentation.MenuFactory is { } menuFactory)
+		{
 			_menu = menuFactory(textArea) ?? throw new InvalidOperationException("The menu factory of the presentation options returned null.");
+		}
 		else
-			_menu = new CodeActionMenuPresenter(textArea, presentation, configureMenu: hooks?.ConfigureMenu, configureMenuItem: hooks?.ConfigureMenuItem);
+		{
+			_menu = new CodeActionMenuPresenter(
+				textArea,
+				presentation,
+				configureMenu: hooks?.ConfigureMenu,
+				configureMenuItem: hooks?.ConfigureMenuItem
+			);
+		}
 
 		_textArea = textArea;
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
@@ -99,18 +117,21 @@ public sealed class CodeActionPresenter : IDisposable
 
 	/// <summary>The margin that renders the indicator for the controller's current context.</summary>
 	/// <remarks>
-	/// The margin shows the indicator when it is added to the text area's left margins; it repaints itself when the controller reports a change.
-	/// Disposing the presenter does not remove the margin from the text area, so the host removes it when the editor is torn down.
+	/// The margin shows the indicator when it is added to the text area's left margins;
+	/// it repaints itself when the controller reports a change. Disposing the presenter does not remove the margin
+	/// from the text area, so the host removes it when the editor is torn down.
 	/// </remarks>
 	public CodeActionMargin Margin { get; }
 
 	/// <summary>Indicates whether a menu created by this presenter is open.</summary>
 	public bool IsMenuOpen => _menu.IsOpen;
 
-	/// <summary>Opens the actions menu for the current context, anchored at the indicator line, when actions are available.</summary>
+	/// <summary>
+	/// Opens the actions menu for the current context, anchored at the indicator line, when actions are available.
+	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the menu opened; otherwise, <see langword="false"/> because no actions are available or the editor
-	/// is not connected to a presentation source.
+	/// <see langword="true"/> when the menu opened; otherwise, <see langword="false"/> because no actions are available
+	/// or the editor is not connected to a presentation source.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread.</exception>
 	public bool TryOpenMenu()
@@ -135,36 +156,40 @@ public sealed class CodeActionPresenter : IDisposable
 		return TryOpenMenu(indicatorLine, GetIndicatorAnchor(indicatorLine));
 	}
 
-	/// <summary>Opens the actions menu for the current context, anchored at the specified position, when actions are available.</summary>
+	/// <summary>
+	/// Opens the actions menu for the current context, anchored at the specified position, when actions are available.
+	/// </summary>
 	/// <param name="anchor">The menu's top-left position in the text area's coordinate space.</param>
 	/// <returns>
-	/// <see langword="true"/> when the menu opened; otherwise, <see langword="false"/> because no actions are available or the editor
-	/// is not connected to a presentation source.
+	/// <see langword="true"/> when the menu opened; otherwise, <see langword="false"/> because no actions are available
+	/// or the editor is not connected to a presentation source.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread.</exception>
 	/// <remarks>
-	/// A host opens the actions of a controller whose context is not the caret, such as a diagnostic's, where the host has no line to name
-	/// and the position is the only place the menu can open at.
+	/// A host opens the actions of a controller whose context is not the caret, such as a diagnostic's, where the host
+	/// has no line to name and the position is the only place the menu can open at.
 	/// </remarks>
 	public bool TryOpenMenu(Point anchor) => TryOpenMenu(GetIndicatorLineNumber(), anchor);
 
 	/// <summary>
-	/// Opens the actions menu for the specified document line, anchored at the specified position, when the current context's actions are available
-	/// for that line.
+	/// Opens the actions menu for the specified document line, anchored at the specified position, when the current
+	/// context's actions are available for that line.
 	/// </summary>
 	/// <param name="lineNumber">The one-based document line the action context belongs to.</param>
 	/// <param name="anchor">The menu's top-left position in the text area's coordinate space.</param>
 	/// <returns>
-	/// <see langword="true"/> when the menu opened; otherwise, <see langword="false"/> because no actions are available for the line or the editor
-	/// is not connected to a presentation source.
+	/// <see langword="true"/> when the menu opened; otherwise, <see langword="false"/> because no actions are available
+	/// for the line or the editor is not connected to a presentation source.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread.</exception>
 	/// <remarks>
-	/// This is the entry point for a host-owned indicator or trigger gesture:
-	/// the host opens the menu at its own click position instead of the caret by passing the line the indicator belongs to and a position in the text
-	/// area's coordinate space. The presenter owns the menu. A host customizes the default menu through <see cref="CodeActionMenuHooks"/>,
-	/// or replaces it with an <see cref="ICodeActionMenu"/> through <see cref="CodeActionPresentationOptions.MenuFactory"/>, and the presenter keeps
-	/// the anchoring and the lifetime either way.
+	/// This is the entry point for a host-owned
+	/// indicator or trigger gesture: the host opens the menu at its own click position instead of the caret
+	/// by passing the line the indicator belongs to and a position in the text area's coordinate space.
+	/// The presenter owns the menu. A host customizes the default menu through <see cref="CodeActionMenuHooks"/>,
+	/// or replaces
+	/// it with an <see cref="ICodeActionMenu"/> through <see cref="CodeActionPresentationOptions.MenuFactory"/>,
+	/// and the presenter keeps the anchoring and the lifetime either way.
 	/// </remarks>
 	public bool TryOpenMenu(int lineNumber, Point anchor)
 	{
@@ -207,8 +232,8 @@ public sealed class CodeActionPresenter : IDisposable
 
 	/// <summary>Closes the menu and detaches from the controller.</summary>
 	/// <remarks>
-	/// The controller, the margin, and the text area stay as they are. A call after disposal does nothing, and every open member
-	/// then returns <see langword="false"/>.
+	/// The controller, the margin, and the text area stay
+	/// as they are. A call after disposal does nothing, and every open member then returns <see langword="false"/>.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -222,7 +247,9 @@ public sealed class CodeActionPresenter : IDisposable
 		_menu.Dispose();
 	}
 
-	/// <summary>Translates a click in the margin to the anchor of the actions menu in the text area's coordinate space.</summary>
+	/// <summary>
+	/// Translates a click in the margin to the anchor of the actions menu in the text area's coordinate space.
+	/// </summary>
 	/// <param name="marginPoint">The click position in the margin's coordinate space.</param>
 	/// <param name="anchor">The anchor of the menu when the translation succeeded.</param>
 	/// <returns><see langword="true"/> when the anchor was computed; otherwise, <see langword="false"/>.</returns>
@@ -240,7 +267,10 @@ public sealed class CodeActionPresenter : IDisposable
 		if (!CodeActionMenuSeam.TryTranslatePoint(source: Margin, point: marginPoint, target: _textArea, translated: out Point areaPoint))
 			return false;
 
-		anchor = new Point(CodeActionMenuSeam.GetTextViewOrigin(_textArea).X + _menuOptions.AnchorXOffset, areaPoint.Y + _menuOptions.MarginAnchorYOffset);
+		anchor = new Point(
+			CodeActionMenuSeam.GetTextViewOrigin(_textArea).X + _menuOptions.AnchorXOffset,
+			areaPoint.Y + _menuOptions.MarginAnchorYOffset
+		);
 
 		return true;
 	}

@@ -3,8 +3,8 @@ using Nickelony.Toolkit.AsyncCoordination.Requests;
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins the request-lifetime gate: requests supersede, cancel, and invalidate through the lifetime, and disposal cancels the request in flight,
-/// rejects later requests, and turns the later lifecycle calls into no-ops.
+/// Pins the request-lifetime gate: requests supersede, cancel, and invalidate through the lifetime,
+/// and disposal cancels the request in flight, rejects later requests, and turns the later lifecycle calls into no-ops.
 /// </summary>
 [TestClass]
 public sealed class RequestLifetimeTests

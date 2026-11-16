@@ -28,12 +28,14 @@ internal sealed class SessionStartNotificationBuilder
 	/// <summary>Builds the notifications of one session start, containing a fault of the host's factory.</summary>
 	/// <param name="cancellationToken">A token that can cancel the build; the factory receives it.</param>
 	/// <returns>
-	/// The method and serialized parameters of each notification in the host's order; empty when the factory throws or a payload does not serialize.
+	/// The method and serialized parameters of each notification in the host's order; empty when the factory throws
+	/// or a payload does not serialize.
 	/// </returns>
 	/// <remarks>
 	/// The parameters are serialized with the protocol serializer options, which apply the lower-camel naming policy,
-	/// as the initialization options are. Serializing here, before anything is sent, keeps a payload that cannot be serialized
-	/// from failing the start. A cancellation that the token requested is not a fault, so it propagates.
+	/// as the initialization options are. Serializing here, before anything is sent, keeps a payload
+	/// that cannot be serialized from failing the start. A cancellation that the token requested is not a fault,
+	/// so it propagates.
 	/// </remarks>
 	internal IReadOnlyList<(string Method, JsonNode? Parameters)> Build(CancellationToken cancellationToken)
 	{

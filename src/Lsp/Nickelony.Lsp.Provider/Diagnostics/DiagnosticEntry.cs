@@ -7,17 +7,18 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Associates one parsed shared diagnostic with the raw protocol payload the server sent.</summary>
 /// <remarks>
-/// A payload reconstructed from the cache (for example a code-action request context) echoes the server's fields exactly, including the ones
-/// the shared diagnostic does not model, such as <c>data</c>, and the related locations in the server's own numbering. A consumer that echoes
-/// the payload back remaps only the range; every other field is preserved verbatim.
+/// A payload reconstructed from the cache (for example a code-action request context)
+/// echoes the server's fields exactly, including the ones the shared diagnostic does not model, such as <c>data</c>,
+/// and the related locations in the server's own numbering. A consumer that echoes the payload back remaps
+/// only the range; every other field is preserved verbatim.
 /// </remarks>
 internal readonly record struct DiagnosticEntry(Diagnostic Diagnostic, DiagnosticPayload Payload)
 {
 	private static readonly ReadOnlyCollection<Diagnostic> s_emptyProjection = Array.AsReadOnly<Diagnostic>([]);
 
 	/// <summary>
-	/// The protocol code element exactly as received, or a default (undefined) element when the server sent none or sent a JSON kind
-	/// other than a string or number.
+	/// The protocol code element exactly as received, or a default (undefined) element when the server sent
+	/// none or sent a JSON kind other than a string or number.
 	/// </summary>
 	/// <remarks>
 	/// The display attribution is <see cref="Diagnostic.Code"/>.
@@ -27,8 +28,8 @@ internal readonly record struct DiagnosticEntry(Diagnostic Diagnostic, Diagnosti
 	internal bool HasCode => Code.ValueKind is JsonValueKind.String or JsonValueKind.Number;
 
 	/// <summary>
-	/// Projects diagnostic entries to a read-only snapshot of the shared diagnostics they wrap, preserving entry order and the shared
-	/// diagnostic instances.
+	/// Projects diagnostic entries to a read-only snapshot of the shared diagnostics they wrap, preserving entry order
+	/// and the shared diagnostic instances.
 	/// </summary>
 	/// <param name="entries">The entries to project.</param>
 	/// <returns>The shared diagnostics in entry order, backed by a read-only collection.</returns>

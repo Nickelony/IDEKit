@@ -192,12 +192,15 @@ public sealed class ChangeTrackerTests
 	}
 
 	[TestMethod]
-	public void TryMap_NullBatch_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new ChangeTracker().TryMap(null!, 0, out _));
+	public void TryMap_NullBatch_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new ChangeTracker().TryMap(null!, 0, out _));
 
 	private static PreparedTextEdits Prepare(params (int Offset, int Length, string NewText)[] edits)
 	{
-		TextEditOperation[] operations = [.. edits.Select((edit, index) => new TextEditOperation(new TextRange(edit.Offset, edit.Length), edit.NewText, index))];
+		TextEditOperation[] operations =
+		[
+			.. edits.Select((edit, index) => new TextEditOperation(new TextRange(edit.Offset, edit.Length), edit.NewText, index)),
+		];
+
 		return TextEditKernel.Prepare(operations).Edits;
 	}
 }

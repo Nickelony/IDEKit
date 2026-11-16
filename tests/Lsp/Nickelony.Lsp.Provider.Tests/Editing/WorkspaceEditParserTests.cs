@@ -244,7 +244,7 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange("untitled:Untitled-1", edit)]
 		);
 
-		Func<DocumentUri, bool> isTracked = static documentUri => documentUri.ToString() == "untitled:Untitled-1";
+		static bool isTracked(DocumentUri documentUri) => documentUri.ToString() == "untitled:Untitled-1";
 
 		foreach (WorkspaceEditPayload response in new[] { byChanges, byDocumentChanges })
 		{
@@ -269,7 +269,12 @@ public sealed class WorkspaceEditParserTests
 		);
 
 		Assert.IsNull(
-			WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, authority: FileUriAuthorityPolicy.LocalOnly, isTracked: static _ => true)
+			WorkspaceEditParser.Parse(
+				response,
+				documentIdentity: TestPaths.Identity,
+				authority: FileUriAuthorityPolicy.LocalOnly,
+				isTracked: static _ => true
+			)
 		);
 	}
 
@@ -413,9 +418,25 @@ public sealed class WorkspaceEditParserTests
 
 			documentChanges:
 			[
-				CreateOperation("create", uri: firstUri, options: new WorkspaceResourceOperationOptionsPayload(Overwrite: true, IgnoreIfExists: true)),
-				CreateOperation(kind: "rename", oldUri: firstUri, newUri: secondUri, options: new WorkspaceResourceOperationOptionsPayload(IgnoreIfExists: true)),
-				CreateOperation("delete", uri: secondUri, options: new WorkspaceResourceOperationOptionsPayload(Recursive: true, IgnoreIfNotExists: true)),
+				CreateOperation(
+					"create",
+					uri: firstUri,
+					options: new WorkspaceResourceOperationOptionsPayload(Overwrite: true, IgnoreIfExists: true)
+				),
+
+				CreateOperation(
+					kind: "rename",
+					oldUri: firstUri,
+					newUri: secondUri,
+					options: new WorkspaceResourceOperationOptionsPayload(IgnoreIfExists: true)
+				),
+
+				CreateOperation(
+					"delete",
+					uri: secondUri,
+					options: new WorkspaceResourceOperationOptionsPayload(Recursive: true, IgnoreIfNotExists: true)
+				),
+
 				CreateOperation("delete", uri: firstUri),
 			]
 		);
@@ -470,7 +491,12 @@ public sealed class WorkspaceEditParserTests
 			documentChanges:
 			[
 				CreateOperation("create", uri: createdUri),
-				CreateVersionedDocumentChange(uri, version: 3, CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "a")),
+
+				CreateVersionedDocumentChange(
+					uri,
+					version: 3,
+					CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "a")
+				),
 			]
 		);
 
@@ -505,14 +531,16 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string fileUri, _) = CreateTarget("file.lua");
 
-		foreach (WorkspaceDocumentChangePayload operation in new[]
-		{
-			CreateOperation("create", uri: "untitled:Untitled-1"),
-			CreateOperation("delete", uri: "untitled:Untitled-1"),
-			CreateOperation("rename", oldUri: fileUri, newUri: "untitled:Untitled-1"),
-			CreateOperation("rename", oldUri: "untitled:Untitled-1", newUri: fileUri),
-			CreateOperation("create", uri: "file://server/share/remote.lua"),
-		})
+		foreach (
+			WorkspaceDocumentChangePayload operation in new[]
+			{
+				CreateOperation("create", uri: "untitled:Untitled-1"),
+				CreateOperation("delete", uri: "untitled:Untitled-1"),
+				CreateOperation("rename", oldUri: fileUri, newUri: "untitled:Untitled-1"),
+				CreateOperation("rename", oldUri: "untitled:Untitled-1", newUri: fileUri),
+				CreateOperation("create", uri: "file://server/share/remote.lua"),
+			}
+		)
 		{
 			var response = new WorkspaceEditPayload(changes: null, documentChanges: [operation]);
 			Assert.IsNull(ParseAllowingOperations(response, logger: null), $"{operation.Kind} {operation.Uri} {operation.OldUri} {operation.NewUri}");
@@ -522,7 +550,11 @@ public sealed class WorkspaceEditParserTests
 	[TestMethod]
 	public void Parse_AHostThatAppliesResourceOperations_FailsClosedForAnOperationWithoutItsMembers()
 	{
-		var response = new WorkspaceEditPayload(changes: null, documentChanges: [CreateOperation("rename", oldUri: CreateTarget("only-old.lua").Uri)]);
+		var response = new WorkspaceEditPayload(
+			changes: null,
+			documentChanges: [CreateOperation("rename", oldUri: CreateTarget("only-old.lua").Uri)]
+		);
+
 		Assert.IsNull(ParseAllowingOperations(response));
 	}
 
@@ -553,7 +585,11 @@ public sealed class WorkspaceEditParserTests
 			documentChanges:
 			[
 				CreateOperation("create", uri: createdUri),
-				CreateDocumentChange("file://server/share/remote.lua", CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x")),
+
+				CreateDocumentChange(
+					"file://server/share/remote.lua",
+					CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x")
+				),
 			]
 		);
 
@@ -576,7 +612,15 @@ public sealed class WorkspaceEditParserTests
 		);
 
 		Assert.IsNull(ParseAllowingOperations(response));
-		Assert.IsNotNull(WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, isTracked: uri => uri.ToString() == "untitled:Untitled-1", allowsResourceOperations: true));
+
+		Assert.IsNotNull(
+			WorkspaceEditParser.Parse(
+				response,
+				documentIdentity: TestPaths.Identity,
+				isTracked: uri => uri.ToString() == "untitled:Untitled-1",
+				allowsResourceOperations: true
+			)
+		);
 	}
 
 	[TestMethod]
@@ -813,11 +857,7 @@ public sealed class WorkspaceEditParserTests
 		// A request carries the text of the editor, which the host has not published or numbered yet.
 		tracker.Synchronize(filePath, "local a = 2");
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
-			Versioned(uri, serverVersion: 2),
-			TestPaths.Identity,
-			hostVersionOf: tracker.GetHostVersion
-		);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 2), TestPaths.Identity, hostVersionOf: tracker.GetHostVersion);
 
 		Assert.AreEqual(long.MinValue, Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -858,11 +898,7 @@ public sealed class WorkspaceEditParserTests
 		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open);
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
-			Versioned(uri, serverVersion: 1),
-			TestPaths.Identity,
-			hostVersionOf: tracker.GetHostVersion
-		);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.Identity, hostVersionOf: tracker.GetHostVersion);
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -1016,7 +1052,15 @@ public sealed class WorkspaceEditParserTests
 		(string uri, _) = CreateTarget("a.cs");
 
 		var response = new WorkspaceEditPayload(
-			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [uri] = [CreateEdit(startLine: 1, startCharacter: 4, endLine: 1, endCharacter: 5, newText: "x"), CreateEdit(startLine: 2, startCharacter: 4, endLine: 2, endCharacter: 5, newText: "y")] },
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
+			{
+				[uri] =
+				[
+					CreateEdit(startLine: 1, startCharacter: 4, endLine: 1, endCharacter: 5, newText: "x"),
+					CreateEdit(startLine: 2, startCharacter: 4, endLine: 2, endCharacter: 5, newText: "y"),
+				],
+			},
+
 			documentChanges: null
 		);
 
@@ -1033,11 +1077,22 @@ public sealed class WorkspaceEditParserTests
 	public void Parse_WithAServerThatCountsLikeTheHost_KeepsThePositions()
 	{
 		(string uri, _) = CreateTarget("a.cs");
-		var response = new WorkspaceEditPayload(changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [uri] = [CreateEdit(startLine: 1, startCharacter: 4, endLine: 1, endCharacter: 5, newText: "x")] }, documentChanges: null);
+
+		var response = new WorkspaceEditPayload(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
+			{
+				[uri] = [CreateEdit(startLine: 1, startCharacter: 4, endLine: 1, endCharacter: 5, newText: "x")],
+			},
+
+			documentChanges: null
+		);
 
 		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.Identity, positions: ServerPositionMapper.None);
 
-		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 4), new TextPosition(1, 5)), Assert.ContainsSingle(edit!.DocumentEdits).TextEdits[0].Range);
+		Assert.AreEqual(
+			new TextPositionRange(new TextPosition(1, 4), new TextPosition(1, 5)),
+			Assert.ContainsSingle(edit!.DocumentEdits).TextEdits[0].Range
+		);
 	}
 
 	private static WorkspaceDocumentChangePayload CreateDocumentChange(string uri, params TextEditPayload[] edits)

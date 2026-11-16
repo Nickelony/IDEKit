@@ -9,7 +9,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the indentation of the sample tabs: what a file shows, what the status bar says and what the commands convert.</summary>
+/// <summary>
+/// Covers the indentation of the sample tabs: what a file shows, what the status bar says
+/// and what the commands convert.
+/// </summary>
 [STATestClass]
 public sealed class SampleIndentationTests
 {

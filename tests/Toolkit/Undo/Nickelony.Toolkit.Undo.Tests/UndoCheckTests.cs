@@ -102,7 +102,7 @@ public sealed class UndoCheckTests
 		Assert.AreEqual("blocked child: busy", result.Message);
 		Assert.AreEqual("Step", history.NextUndoDescription);
 
-		CollectionAssert.DoesNotContain(log, "undo ready child", "Every check runs before any child does.");
+		Assert.DoesNotContain("undo ready child", log, "Every check runs before any child does.");
 	}
 
 	[TestMethod]
@@ -121,7 +121,7 @@ public sealed class UndoCheckTests
 
 		_ = await history.UndoAsync();
 
-		CollectionAssert.AreEqual(new[] { "check-undo three", "check-undo two", "check-undo one" }, log.Take(3).ToArray());
+		Assert.AreSequenceEqual(["check-undo three", "check-undo two", "check-undo one"], [.. log.Take(3)]);
 	}
 
 	[TestMethod]
@@ -152,8 +152,13 @@ public sealed class UndoCheckTests
 
 		_ = await history.UndoAsync();
 
-		CollectionAssert.AreEqual(new[] { "check-undo on the ui thread", "undo on the ui thread" }, entry.Log);
-		CollectionAssert.AreEqual(new[] { dispatcherThread, dispatcherThread }, entry.Calls.Select(call => call.ThreadId).ToArray(), "The check and the undo ran on the dispatcher of the entry.");
+		Assert.AreSequenceEqual(["check-undo on the ui thread", "undo on the ui thread"], entry.Log);
+
+		Assert.AreSequenceEqual(
+			[dispatcherThread, dispatcherThread],
+			[.. entry.Calls.Select(call => call.ThreadId)],
+			"The check and the undo ran on the dispatcher of the entry."
+		);
 
 		history.Clear();
 
@@ -176,7 +181,12 @@ public sealed class UndoCheckTests
 		_ = await history.UndoAsync();
 
 		Assert.HasCount(2, entry.Calls);
-		CollectionAssert.AreEqual(new[] { dispatcherThread, dispatcherThread }, entry.Calls.Select(call => call.ThreadId).ToArray(), "The check and the undo ran on the dispatcher of the history.");
+
+		Assert.AreSequenceEqual(
+			[dispatcherThread, dispatcherThread],
+			[.. entry.Calls.Select(call => call.ThreadId)],
+			"The check and the undo ran on the dispatcher of the history."
+		);
 	}
 
 	[TestMethod]

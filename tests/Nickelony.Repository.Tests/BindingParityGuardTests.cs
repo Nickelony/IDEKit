@@ -7,10 +7,10 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The WPF and Avalonia editor bindings, the WPF and Avalonia key-binding adapters, and the WPF and Avalonia
-/// quick-pick windows declare the same public type and member names, so a feature that exists in one exists in the other. The comparison reads
-/// names from the public API baselines, not signatures, which differ by the toolkit types and, for a key-binding adapter, by an options parameter
-/// that only one side takes.
+/// The WPF and Avalonia editor bindings, the WPF and Avalonia key-binding adapters,
+/// and the WPF and Avalonia quick-pick windows declare the same public type and member names, so a feature
+/// that exists in one exists in the other. The comparison reads names from the public API baselines, not signatures,
+/// which differ by the toolkit types and, for a key-binding adapter, by an options parameter that only one side takes.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -95,41 +95,181 @@ public sealed class BindingParityGuardTests
 			"Only the WPF gesture formatter converts modifiers to the toolkit's modifier type; the Avalonia adapter ships no formatter."
 		),
 
-		("QuickPick: Wpf only: QuickPickBox.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("QuickPick: Wpf only: QuickPickBox.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("QuickPick: Wpf only: QuickPickBox.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("QuickPick: Wpf only: QuickPickBox.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
-		("QuickPick: Wpf only: QuickPickResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
-		("QuickPick: Wpf only: QuickPickResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
-		("QuickPick: Avalonia only: QuickPickResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
-		("Editor: Wpf only: EditorResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
-		("Editor: Wpf only: EditorResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
-		("Editor: Avalonia only: EditorResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
-		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextAreaStyle.get", "WPF applies a keyed style to the text area, and Avalonia selects the same style class."),
-		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextViewStyle.get", "WPF applies a keyed style to the text view, and Avalonia selects the same style class."),
-		("Editor: Wpf only: EditorResourceKeys.EditorSurfaceSelectionForeground.get", "Only the WPF Classic dictionary recolors the selected text, and the Avalonia binding keeps the syntax colors in every variant."),
-		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("Editor: Wpf only: FindReplace.FindBar.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("Editor: Wpf only: FindReplace.FindBar.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("Editor: Avalonia only: FindReplace.FindBar.OnAttachedToVisualTree", "Avalonia reports a missing template when the control is attached, and a WPF control finds its theme in the assembly."),
-		("Editor: Wpf only: Diff.DiffPanel.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
-		("Editor: Wpf only: Diff.MergePanel.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
-		("LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
-		("LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
-		("LanguageFeatures: Wpf only: Breadcrumbs.BreadcrumbBar.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
-		("LanguageFeatures: Wpf only: StickyScroll.StickyScrollStrip.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
-		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.get", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.set", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadiusProperty", "The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."),
-		("LanguageFeatures: Wpf only: FeaturePopupChrome.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
-		("LanguageFeatures: Avalonia only: FeaturePopupChrome.Content.get", "The WPF frame derives from ContentControl and inherits Content, and the Avalonia frame is a TemplatedControl that declares its own."),
-		("LanguageFeatures: Avalonia only: FeaturePopupChrome.Content.set", "The WPF frame derives from ContentControl and inherits Content, and the Avalonia frame is a TemplatedControl that declares its own."),
-		("LanguageFeatures: Avalonia only: FeaturePopupChrome.ContentProperty", "The WPF frame derives from ContentControl and inherits Content, and the Avalonia frame is a TemplatedControl that declares its own."),
-		("Markdown: Wpf only: MarkdownResourceKeys.DarkThemeUri.get", "A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."),
-		("Markdown: Wpf only: MarkdownResourceKeys.LightThemeUri.get", "A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."),
-		("Markdown: Avalonia only: MarkdownResourceKeys.ThemeUri.get", "An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."),
-		("Markdown: Wpf only: ChatTranscriptView.OnApplyTemplate", "WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."),
+		(
+			"QuickPick: Wpf only: QuickPickBox.CornerRadius.get",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"QuickPick: Wpf only: QuickPickBox.CornerRadius.set",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"QuickPick: Wpf only: QuickPickBox.CornerRadiusProperty",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"QuickPick: Wpf only: QuickPickBox.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
+		),
+
+		(
+			"QuickPick: Wpf only: QuickPickResourceKeys.DarkThemeUri.get",
+			"A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."
+		),
+
+		(
+			"QuickPick: Wpf only: QuickPickResourceKeys.LightThemeUri.get",
+			"A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."
+		),
+
+		(
+			"QuickPick: Avalonia only: QuickPickResourceKeys.ThemeUri.get",
+			"An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.DarkThemeUri.get",
+			"A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.LightThemeUri.get",
+			"A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."
+		),
+
+		(
+			"Editor: Avalonia only: EditorResourceKeys.ThemeUri.get",
+			"An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextAreaStyle.get",
+			"WPF applies a keyed style to the text area, and Avalonia selects the same style class."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.EditorSurfaceTextViewStyle.get",
+			"WPF applies a keyed style to the text view, and Avalonia selects the same style class."
+		),
+
+		(
+			"Editor: Wpf only: EditorResourceKeys.EditorSurfaceSelectionForeground.get",
+			"Only the WPF Classic dictionary recolors the selected text, and the Avalonia binding keeps the syntax colors in every variant."
+		),
+
+		(
+			"Editor: Wpf only: FindReplace.FindBar.CornerRadius.get",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"Editor: Wpf only: FindReplace.FindBar.CornerRadius.set",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"Editor: Wpf only: FindReplace.FindBar.CornerRadiusProperty",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"Editor: Avalonia only: FindReplace.FindBar.OnAttachedToVisualTree",
+			"Avalonia reports a missing template when the control is attached, and a WPF control finds its theme in the assembly."
+		),
+
+		(
+			"Editor: Wpf only: Diff.DiffPanel.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
+		),
+
+		(
+			"Editor: Wpf only: Diff.MergePanel.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.DarkThemeUri.get",
+			"A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: LanguageFeaturesResourceKeys.LightThemeUri.get",
+			"A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."
+		),
+
+		(
+			"LanguageFeatures: Avalonia only: LanguageFeaturesResourceKeys.ThemeUri.get",
+			"An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: Breadcrumbs.BreadcrumbBar.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: StickyScroll.StickyScrollStrip.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.get",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadius.set",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: FeaturePopupChrome.CornerRadiusProperty",
+			"The TemplatedControl of Avalonia declares CornerRadius, so only the WPF control adds it with Border.CornerRadiusProperty.AddOwner."
+		),
+
+		(
+			"LanguageFeatures: Wpf only: FeaturePopupChrome.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
+		),
+
+		(
+			"LanguageFeatures: Avalonia only: FeaturePopupChrome.Content.get",
+			"The WPF frame derives from ContentControl and inherits Content, and the Avalonia frame is a TemplatedControl that declares its own."
+		),
+
+		(
+			"LanguageFeatures: Avalonia only: FeaturePopupChrome.Content.set",
+			"The WPF frame derives from ContentControl and inherits Content, and the Avalonia frame is a TemplatedControl that declares its own."
+		),
+
+		(
+			"LanguageFeatures: Avalonia only: FeaturePopupChrome.ContentProperty",
+			"The WPF frame derives from ContentControl and inherits Content, and the Avalonia frame is a TemplatedControl that declares its own."
+		),
+
+		(
+			"Markdown: Wpf only: MarkdownResourceKeys.DarkThemeUri.get",
+			"A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."
+		),
+
+		(
+			"Markdown: Wpf only: MarkdownResourceKeys.LightThemeUri.get",
+			"A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."
+		),
+
+		(
+			"Markdown: Avalonia only: MarkdownResourceKeys.ThemeUri.get",
+			"An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."
+		),
+
+		(
+			"Markdown: Wpf only: ChatTranscriptView.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
+		),
+
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.HitTestCore", "A WPF margin hit-tests through HitTestCore."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeftButtonDown", "A WPF margin takes a click through OnMouseLeftButtonDown."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeave", "A WPF margin follows the pointer through OnMouseLeave."),
@@ -194,7 +334,9 @@ public sealed class BindingParityGuardTests
 	private static bool IsStyleClass(string name, HashSet<string> wpfOnly) =>
 		name.EndsWith("StyleClass.get", StringComparison.Ordinal) && wpfOnly.Contains(name[..^"StyleClass.get".Length] + "Style.get");
 
-	/// <summary>Accepts a name that the list holds, directly or through the type or namespace that contains it.</summary>
+	/// <summary>
+	/// Accepts a name that the list holds, directly or through the type or namespace that contains it.
+	/// </summary>
 	private static void Check(string label, string side, string name, List<string> violations)
 	{
 		for (string path = name; path.Length > 0; path = path[..Math.Max(path.LastIndexOf('.'), 0)])
@@ -207,8 +349,8 @@ public sealed class BindingParityGuardTests
 	}
 
 	/// <summary>
-	/// Reads the declared API of a package and reduces each line to its member path below the package namespace, with the Avalonia package namespace
-	/// mapped to the WPF one.
+	/// Reads the declared API of a package and reduces each line to its member path below the package namespace,
+	/// with the Avalonia package namespace mapped to the WPF one.
 	/// </summary>
 	private static HashSet<string> ApiNames(string package, string wpfPackage, string avaloniaPackage)
 	{

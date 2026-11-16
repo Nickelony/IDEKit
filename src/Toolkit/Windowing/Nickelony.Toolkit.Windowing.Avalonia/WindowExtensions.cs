@@ -6,22 +6,25 @@ using Avalonia.Platform;
 namespace Nickelony.Toolkit.Windowing.Avalonia;
 
 /// <summary>
-/// Fits an Avalonia <see cref="Window"/> to the screens that exist now, asks for the attention of the user and shows progress on its taskbar button.
+/// Fits an Avalonia <see cref="Window"/> to the screens that exist now, asks for the attention of the user and shows
+/// progress on its taskbar button.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The extensions work in the physical pixels of the virtual desktop, which is what <see cref="WindowBounds"/> holds, so a host stores the bounds
-/// it reads with <see cref="GetBounds"/> and hands them back to <see cref="FitToScreens"/> at the next start.
+/// The extensions work in the physical pixels of the virtual desktop, which is what <see cref="WindowBounds"/> holds,
+/// so a host stores the bounds it reads with <see cref="GetBounds"/> and hands them back to <see cref="FitToScreens"/>
+/// at the next start.
 /// </para>
 /// <para>
-/// A window that is fitted before it is shown has no frame yet, so its size is the size of the client area; the host sets
-/// <see cref="Window.WindowStartupLocation"/> to <see cref="WindowStartupLocation.Manual"/> so the fit keeps the position.
+/// A window that is fitted before it is shown has no frame yet, so its size is the size of the client area;
+/// the host sets <see cref="Window.WindowStartupLocation"/> to <see cref="WindowStartupLocation.Manual"/> so the fit
+/// keeps the position.
 /// </para>
 /// </remarks>
 public static class WindowExtensions
 {
 	// The bounds that each window had when it was last read in the normal state, which is what a window that is maximized or minimized returns to.
-	private static readonly ConditionalWeakTable<Window, NormalBounds> s_normalBounds = new();
+	private static readonly ConditionalWeakTable<Window, NormalBounds> s_normalBounds = [];
 
 	/// <summary>Gets the native handle of a window.</summary>
 	/// <param name="window">The window.</param>
@@ -51,8 +54,8 @@ public static class WindowExtensions
 	/// <summary>Asks the desktop to mark the window as one that wants the attention of the user.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
-	/// The request, which the caller disposes when the window has the attention of the user; it is not in force for a window without a native handle
-	/// or on a desktop that lets an application ask for none, such as Wayland.
+	/// The request, which the caller disposes when the window has the attention of the user; it is not in force
+	/// for a window without a native handle or on a desktop that lets an application ask for none, such as Wayland.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -67,8 +70,8 @@ public static class WindowExtensions
 	/// <summary>Creates the progress that the taskbar button of the window shows.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
-	/// The handle, which the caller disposes when the window stops showing the progress; it is not shown for a window without a native handle
-	/// or on a desktop that has no taskbar progress yet.
+	/// The handle, which the caller disposes when the window stops showing the progress; it is not shown for a window
+	/// without a native handle or on a desktop that has no taskbar progress yet.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -83,14 +86,15 @@ public static class WindowExtensions
 	/// <summary>Reads the bounds of the frame of a window in the pixels of the virtual desktop.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
-	/// The position of the window and the size of its frame, or of its client area when the window has no frame yet. A window that is maximized,
-	/// minimized or full screen returns the bounds it returns to, as the WPF adapter does.
+	/// The position of the window and the size of its frame, or of its client
+	/// area when the window has no frame yet. A window that is maximized, minimized or full screen returns the bounds
+	/// it returns to, as the WPF adapter does.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Avalonia reports no restore bounds, so the adapter remembers what it read while the window was in the normal state,
-	/// and what <see cref="FitToScreens"/> set afterward. A window that is first read maximized has nothing to remember and returns
-	/// its current frame.
+	/// Avalonia reports no restore bounds, so the adapter remembers what it read while the window
+	/// was in the normal state, and what <see cref="FitToScreens"/> set afterward. A window that is first read
+	/// maximized has nothing to remember and returns its current frame.
 	/// </remarks>
 	public static WindowBounds GetBounds(this Window window)
 	{
@@ -104,7 +108,12 @@ public static class WindowExtensions
 		Size size = window.FrameSize ?? window.ClientSize;
 		double scaling = window.DesktopScaling;
 
-		var bounds = new WindowBounds(X: window.Position.X, Y: window.Position.Y, Width: (int)Math.Round(size.Width * scaling), Height: (int)Math.Round(size.Height * scaling));
+		var bounds = new WindowBounds(
+			X: window.Position.X,
+			Y: window.Position.Y,
+			Width: (int)Math.Round(size.Width * scaling),
+			Height: (int)Math.Round(size.Height * scaling)
+		);
 
 		if (window.WindowState is WindowState.Normal)
 			remembered.Value = bounds;
@@ -116,15 +125,15 @@ public static class WindowExtensions
 	/// <param name="window">The window.</param>
 	/// <param name="wanted">The bounds the window wants, such as the bounds the host saved when it closed.</param>
 	/// <param name="centerOver">
-	/// The bounds of the window to center this one over, such as the owner of a dialog, or <see langword="null"/> to keep the position
-	/// of <paramref name="wanted"/>.
+	/// The bounds of the window to center this one over, such as the owner of a dialog,
+	/// or <see langword="null"/> to keep the position of <paramref name="wanted"/>.
 	/// </param>
 	/// <returns>The plan the window now follows.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The platform lists no screen.</exception>
 	/// <remarks>
-	/// The minimum size of the window is its <c>MinWidth</c> and <c>MinHeight</c> in pixels. The window state is not changed: a host that saved
-	/// a maximized window sets <see cref="Window.WindowState"/> after this call.
+	/// The minimum size of the window is its <c>MinWidth</c> and <c>MinHeight</c> in pixels. The window state
+	/// is not changed: a host that saved a maximized window sets <see cref="Window.WindowState"/> after this call.
 	/// </remarks>
 	public static WindowFitPlan FitToScreens(this Window window, WindowBounds wanted, WindowBounds? centerOver = null)
 	{
@@ -135,7 +144,13 @@ public static class WindowExtensions
 		ScreenDescriptor[] screens =
 		[
 			.. window.Screens.All.Select(screen => new ScreenDescriptor(
-				new WindowBounds(X: screen.WorkingArea.X, Y: screen.WorkingArea.Y, Width: screen.WorkingArea.Width, Height: screen.WorkingArea.Height),
+				new WindowBounds(
+					X: screen.WorkingArea.X,
+					Y: screen.WorkingArea.Y,
+					Width: screen.WorkingArea.Width,
+					Height: screen.WorkingArea.Height
+				),
+
 				screen.IsPrimary
 			)),
 		];

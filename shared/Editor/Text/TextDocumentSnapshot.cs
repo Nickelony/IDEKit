@@ -13,9 +13,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Text;
 
 /// <summary>An immutable <see cref="ITextSnapshot"/> of the editor's <see cref="TextDocument"/>.</summary>
 /// <remarks>
-/// The capture wraps <see cref="TextDocument.CreateSnapshot()"/> in amortized constant time, so call it on the document's owner thread;
-/// the result itself is safe to read from a background thread and does not observe later document changes. Line metadata is materialized
-/// from the captured text on first access, so a caller that reads only text never pays for the scan.
+/// The capture wraps <see cref="TextDocument.CreateSnapshot()"/> in amortized constant time,
+/// so call it on the document's owner thread; the result itself is safe to read from a background thread
+/// and does not observe later document changes. Line metadata is materialized from the captured text on first access,
+/// so a caller that reads only text never pays for the scan.
 /// </remarks>
 public sealed class TextDocumentSnapshot : ITextSnapshot
 {
@@ -35,12 +36,14 @@ public sealed class TextDocumentSnapshot : ITextSnapshot
 	}
 
 	/// <summary>
-	/// Returns the editor document this snapshot was captured from, or <see langword="null"/> after that document has been collected.
+	/// Returns the editor document this snapshot was captured from, or <see langword="null"/> after that document
+	/// has been collected.
 	/// </summary>
 	/// <remarks>
-	/// The reference is weak, so a snapshot never extends the document's lifetime; the snapshot still reads its text from the detached capture.
-	/// An editing service that keys per-document state (for example auto-closing insertion tracking) uses this to recover the document
-	/// from a snapshot it hands to an editor-neutral resolver.
+	/// The reference is weak, so a snapshot never extends the document's lifetime;
+	/// the snapshot still reads its text from the detached capture. An editing service that keys per-document
+	/// state (for example auto-closing insertion tracking) uses this to recover the document from a snapshot it hands
+	/// to an editor-neutral resolver.
 	/// </remarks>
 	internal TextDocument? SourceDocument => _sourceDocument.TryGetTarget(out TextDocument? document) ? document : null;
 
@@ -95,11 +98,14 @@ public sealed class TextDocumentSnapshot : ITextSnapshot
 	/// <inheritdoc/>
 	public IReadOnlyList<ITextLine> Lines => GetLineSnapshot().Lines;
 
-	/// <summary>Returns the line metadata of the snapshot, materializing it from the captured text on first access.</summary>
+	/// <summary>
+	/// Returns the line metadata of the snapshot, materializing it from the captured text on first access.
+	/// </summary>
 	/// <remarks>
-	/// The field is read and published with <see cref="Volatile"/> so a reader on another thread observes a fully
-	/// constructed snapshot instead of a plain write with no publication guarantee. A racing materialization is harmless: either instance describes
-	/// the same immutable captured text, so whichever wins changes no observable state.
+	/// The field is read and published with <see cref="Volatile"/> so a reader
+	/// on another thread observes a fully constructed snapshot instead of a plain write with no publication guarantee.
+	/// A racing materialization is harmless: either instance describes the same immutable captured text,
+	/// so whichever wins changes no observable state.
 	/// </remarks>
 	private StringTextSnapshot GetLineSnapshot()
 	{

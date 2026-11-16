@@ -217,7 +217,10 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Type("edited");
 		rejectsNestedActions = true;
 
-		DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(path), TestContext.CancellationToken);
+		DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(
+			TestDocumentUris.Of(path),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, published.ViewSynchronization.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewApplyFailed, published.ViewSynchronization.Issues.Single().Failure?.Code);

@@ -3,13 +3,14 @@ using System.Text.Json.Nodes;
 namespace Nickelony.Lsp.Roslyn;
 
 /// <summary>
-/// Builds the settings document the client serves for the Roslyn language server's <c>workspace/configuration</c> requests and pushes
-/// through <c>workspace/didChangeConfiguration</c>.
+/// Builds the settings document the client serves for the Roslyn language server's <c>workspace/configuration</c>
+/// requests and pushes through <c>workspace/didChangeConfiguration</c>.
 /// </summary>
 /// <remarks>
-/// The document is keyed by the exact section names the server asks for. Both language prefixes are always present, because the server
-/// fetches the value for both C# and Visual Basic even when a provider serves only one of them. A section the document does not carry
-/// resolves to <see langword="null"/>, which leaves the server's own default in place.
+/// The document is keyed by the exact section names the server asks for. Both language prefixes
+/// are always present, because the server fetches the value for both C# and Visual Basic even when a provider
+/// serves only one of them. A section the document does not carry resolves to <see langword="null"/>,
+/// which leaves the server's own default in place.
 /// </remarks>
 internal static class SettingsBuilder
 {

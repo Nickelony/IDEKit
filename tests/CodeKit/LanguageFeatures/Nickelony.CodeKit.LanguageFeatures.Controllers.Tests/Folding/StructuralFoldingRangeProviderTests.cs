@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>Verifies the folds that the provider finds by markers, brackets and indentation.</summary>
 [TestClass]
-public sealed class StructuralFoldingRangeProviderTests
+public sealed partial class StructuralFoldingRangeProviderTests
 {
 	private static async Task<(int Start, int End)[]> FoldsAsync(string text, StructuralFoldingOptions? options = null)
 	{
@@ -23,7 +23,7 @@ public sealed class StructuralFoldingRangeProviderTests
 	public async Task AnIndentedBlock_FoldsUpToItsLastLineAndLeavesTheCloserVisible()
 	{
 		const string text = "function f()\n  if x then\n    y()\n  end\nend\n";
-		CollectionAssert.AreEqual(new[] { (0, 3), (1, 2) }, await FoldsAsync(text));
+		Assert.AreSequenceEqual([(0, 3), (1, 2)], await FoldsAsync(text));
 	}
 
 	[TestMethod]
@@ -31,17 +31,15 @@ public sealed class StructuralFoldingRangeProviderTests
 	{
 		const string text = "if x:\n  a\n\n\nb\n";
 
-		CollectionAssert.AreEqual(new[] { (0, 1) }, await FoldsAsync(text));
-		CollectionAssert.AreEqual(new[] { (0, 3) }, await FoldsAsync(text, new StructuralFoldingOptions { IncludeTrailingBlankLines = true }));
+		Assert.AreSequenceEqual([(0, 1)], await FoldsAsync(text));
+		Assert.AreSequenceEqual([(0, 3)], await FoldsAsync(text, new StructuralFoldingOptions { IncludeTrailingBlankLines = true }));
 	}
 
 	[TestMethod]
-	public async Task ABlankLineInsideABlock_DoesNotEndIt() =>
-		CollectionAssert.AreEqual(new[] { (0, 4) }, await FoldsAsync("if x:\n  a\n\n  b\n  c\nd\n"));
+	public async Task ABlankLineInsideABlock_DoesNotEndIt() => Assert.AreSequenceEqual([(0, 4)], await FoldsAsync("if x:\n  a\n\n  b\n  c\nd\n"));
 
 	[TestMethod]
-	public async Task ABlockThatEndsWithTheText_FoldsToTheLastLine() =>
-		CollectionAssert.AreEqual(new[] { (0, 2) }, await FoldsAsync("head\n  one\n  two"));
+	public async Task ABlockThatEndsWithTheText_FoldsToTheLastLine() => Assert.AreSequenceEqual([(0, 2)], await FoldsAsync("head\n  one\n  two"));
 
 	[TestMethod]
 	public async Task ATabCounts_UpToTheNextTabStop()
@@ -49,12 +47,12 @@ public sealed class StructuralFoldingRangeProviderTests
 		const string text = "a\n\tb\n    c\nd\n";
 
 		// With a tab of four columns, b and c sit at one level; with two, c is deeper than b.
-		CollectionAssert.AreEqual(new[] { (0, 2) }, await FoldsAsync(text, new StructuralFoldingOptions { TabSize = 4 }));
-		CollectionAssert.AreEqual(new[] { (0, 2), (1, 2) }, await FoldsAsync(text, new StructuralFoldingOptions { TabSize = 2 }));
+		Assert.AreSequenceEqual([(0, 2)], await FoldsAsync(text, new StructuralFoldingOptions { TabSize = 4 }));
+		Assert.AreSequenceEqual([(0, 2), (1, 2)], await FoldsAsync(text, new StructuralFoldingOptions { TabSize = 2 }));
 	}
 
 	[TestMethod]
-	public async Task ABlockOfOneLine_FoldsThatLine() => CollectionAssert.AreEqual(new[] { (0, 1) }, await FoldsAsync("a\n  b\nc\n"));
+	public async Task ABlockOfOneLine_FoldsThatLine() => Assert.AreSequenceEqual([(0, 1)], await FoldsAsync("a\n  b\nc\n"));
 
 	[TestMethod]
 	public async Task WithIndentationOff_NoIndentedBlockFolds() =>
@@ -71,21 +69,33 @@ public sealed class StructuralFoldingRangeProviderTests
 	public async Task ABracketPair_FoldsTheLinesBetweenItsBrackets()
 	{
 		const string text = "local t = {\n  1,\n  2,\n}\n";
-		CollectionAssert.AreEqual(new[] { (0, 2) }, await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs }));
+
+		Assert.AreSequenceEqual(
+			[(0, 2)],
+			await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
+		);
 	}
 
 	[TestMethod]
 	public async Task ACloserThatSharesItsLineWithText_IsFoldedToo()
 	{
 		const string text = "call(\n  a,\n  b)\n";
-		CollectionAssert.AreEqual(new[] { (0, 2) }, await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs }));
+
+		Assert.AreSequenceEqual(
+			[(0, 2)],
+			await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
+		);
 	}
 
 	[TestMethod]
 	public async Task NestedBracketPairs_FoldOnTheirOwn()
 	{
 		const string text = "{\n  \"a\": [\n    1,\n    2\n  ],\n  \"b\": {\n    \"c\": 1\n  }\n}\n";
-		CollectionAssert.AreEqual(new[] { (0, 7), (1, 3), (5, 6) }, await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs }));
+
+		Assert.AreSequenceEqual(
+			[(0, 7), (1, 3), (5, 6)],
+			await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
+		);
 	}
 
 	[TestMethod]
@@ -94,19 +104,40 @@ public sealed class StructuralFoldingRangeProviderTests
 		const string text = "x = \"{\"\n-- (\ny = 1\n";
 		var comments = new CommentSyntax("--", null, StringLiteralStyles.DoubleQuoted);
 
-		Assert.IsEmpty(await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs, Comments = comments }));
+		Assert.IsEmpty(
+			await FoldsAsync(
+				text,
+
+				new StructuralFoldingOptions
+				{
+					ByIndentation = false,
+					BracketPairs = BracketOperations.StandardPairs,
+					Comments = comments,
+				}
+			)
+		);
 	}
 
 	[TestMethod]
-	public async Task AnUnmatchedBracket_FoldsNothing() =>
-		Assert.IsEmpty(await FoldsAsync("{\n  a\n  b\n", new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs }));
+	public async Task AnUnmatchedBracket_FoldsNothing()
+	{
+		Assert.IsEmpty(
+			await FoldsAsync("{\n  a\n  b\n", new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
+		);
+	}
 
 	[TestMethod]
 	public async Task TheRegionMarkers_FoldARegionIncludingItsEndMarker()
 	{
 		const string text = "-- region a\nx\ny\n-- endregion\nz\n";
 
-		var options = new StructuralFoldingOptions { ByIndentation = false, MarkerStart = new Regex(@"^--\s*region\b"), MarkerEnd = new Regex(@"^--\s*endregion\b") };
+		var options = new StructuralFoldingOptions
+		{
+			ByIndentation = false,
+			MarkerStart = MyRegex(),
+			MarkerEnd = MyRegex1(),
+		};
+
 		var provider = new StructuralFoldingRangeProvider(options);
 
 		FoldingRange range = Assert.ContainsSingle((await provider.GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.NonFile, text)))!);
@@ -120,23 +151,37 @@ public sealed class StructuralFoldingRangeProviderTests
 	{
 		const string text = "#region a\n#region b\nx\n#endregion\ny\n#endregion\n";
 
-		var options = new StructuralFoldingOptions { ByIndentation = false, MarkerStart = new Regex(@"^#region"), MarkerEnd = new Regex(@"^#endregion") };
+		var options = new StructuralFoldingOptions
+		{
+			ByIndentation = false,
+			MarkerStart = MyRegex2(),
+			MarkerEnd = MyRegex3(),
+		};
 
-		CollectionAssert.AreEqual(new[] { (0, 5), (1, 3) }, await FoldsAsync(text, options));
+		Assert.AreSequenceEqual([(0, 5), (1, 3)], await FoldsAsync(text, options));
 	}
 
 	[TestMethod]
 	public async Task AnEndMarkerWithNoStart_AndAStartWithNoEnd_FoldNothing()
 	{
-		var options = new StructuralFoldingOptions { ByIndentation = false, MarkerStart = new Regex(@"^#region"), MarkerEnd = new Regex(@"^#endregion") };
+		var options = new StructuralFoldingOptions
+		{
+			ByIndentation = false,
+			MarkerStart = MyRegex2(),
+			MarkerEnd = MyRegex3(),
+		};
 
 		Assert.IsEmpty(await FoldsAsync("#endregion\nx\n", options));
 		Assert.IsEmpty(await FoldsAsync("#region\nx\ny\n", options));
 	}
 
 	[TestMethod]
-	public async Task AMarkerOptionWithNoEndPattern_FoldsNoRegion() =>
-		Assert.IsEmpty(await FoldsAsync("#region\nx\n#endregion\n", new StructuralFoldingOptions { ByIndentation = false, MarkerStart = new Regex("^#region") }));
+	public async Task AMarkerOptionWithNoEndPattern_FoldsNoRegion()
+	{
+		Assert.IsEmpty(
+			await FoldsAsync("#region\nx\n#endregion\n", new StructuralFoldingOptions { ByIndentation = false, MarkerStart = MyRegex4() })
+		);
+	}
 
 	[TestMethod]
 	public async Task ALineThatStartsAFoldOfAnEarlierSource_StartsNoneOfALaterOne()
@@ -145,8 +190,8 @@ public sealed class StructuralFoldingRangeProviderTests
 
 		var options = new StructuralFoldingOptions
 		{
-			MarkerStart = new Regex("^#region"),
-			MarkerEnd = new Regex("^#endregion"),
+			MarkerStart = MyRegex4(),
+			MarkerEnd = MyRegex5(),
 			BracketPairs = BracketOperations.StandardPairs,
 		};
 
@@ -154,7 +199,7 @@ public sealed class StructuralFoldingRangeProviderTests
 		IReadOnlyList<FoldingRange> ranges = (await provider.GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.NonFile, text)))!;
 
 		// The marker fold, the bracket fold of the call and the indentation fold of the region: each start line once.
-		CollectionAssert.AreEqual(new[] { 0, 1 }, ranges.Select(range => range.StartLine).Order().ToArray());
+		Assert.AreSequenceEqual([0, 1], [.. ranges.Select(range => range.StartLine).Order()]);
 		Assert.AreEqual(FoldingRangeKind.Region, ranges.Single(range => range.StartLine == 0).Kind);
 	}
 
@@ -164,7 +209,18 @@ public sealed class StructuralFoldingRangeProviderTests
 		var slow = new Regex("^(a+)+$", RegexOptions.None, TimeSpan.FromMilliseconds(20));
 		string text = new string('a', 60) + "!\nx\n";
 
-		Assert.IsEmpty(await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, MarkerStart = slow, MarkerEnd = slow }));
+		Assert.IsEmpty(
+			await FoldsAsync(
+				text,
+
+				new StructuralFoldingOptions
+				{
+					ByIndentation = false,
+					MarkerStart = slow,
+					MarkerEnd = slow,
+				}
+			)
+		);
 	}
 
 	[TestMethod]
@@ -184,7 +240,7 @@ public sealed class StructuralFoldingRangeProviderTests
 		Assert.IsTrue(options.IncludeTrailingBlankLines);
 		Assert.AreEqual("--", options.Comments.LineCommentDelimiter);
 
-		CollectionAssert.AreEqual(new[] { BracketPair.Braces }, options.BracketPairs.ToArray());
+		Assert.AreSequenceEqual([BracketPair.Braces], [.. options.BracketPairs]);
 
 		Assert.IsTrue(options.MarkerStart!.IsMatch("-- region x"));
 		Assert.IsTrue(options.MarkerEnd!.IsMatch("-- endregion"));
@@ -212,6 +268,26 @@ public sealed class StructuralFoldingRangeProviderTests
 
 		string text = "a\n  b\n";
 
-		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => new StructuralFoldingRangeProvider().GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.NonFile, text), source.Token));
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
+			new StructuralFoldingRangeProvider().GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.NonFile, text), source.Token)
+		);
 	}
+
+	[GeneratedRegex(@"^--\s*region\b")]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"^--\s*endregion\b")]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"^#region")]
+	private static partial Regex MyRegex2();
+
+	[GeneratedRegex(@"^#endregion")]
+	private static partial Regex MyRegex3();
+
+	[GeneratedRegex("^#region")]
+	private static partial Regex MyRegex4();
+
+	[GeneratedRegex("^#endregion")]
+	private static partial Regex MyRegex5();
 }

@@ -11,7 +11,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers how a character of the Output tab finds its link and how following the link opens a file or reports a web address.</summary>
+/// <summary>
+/// Covers how a character of the Output tab finds its link and how following the link opens a file or reports
+/// a web address.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]

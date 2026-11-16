@@ -2,11 +2,13 @@ using System.IO;
 
 namespace Nickelony.Samples;
 
-/// <summary>The color theme files that the sample writes, in the format of Visual Studio Code, for the import command to read.</summary>
+/// <summary>
+/// The color theme files that the sample writes, in the format of Visual Studio Code, for the import command to read.
+/// </summary>
 /// <remarks>
-/// The night theme is one file with comments and a trailing comma. The day theme includes a base file and overrides three of its colors,
-/// so the import shows the include. Both leave out most keys, which then take the colors of their kind, and the night theme sets keys that no editor
-/// surface reads.
+/// The night theme is one file with comments and a trailing comma. The day theme includes a base file and overrides
+/// three of its colors, so the import shows the include. Both leave out most keys, which then take the colors
+/// of their kind, and the night theme sets keys that no editor surface reads.
 /// </remarks>
 internal static class SampleThemeFiles
 {
@@ -122,7 +124,8 @@ internal static class SampleThemeFiles
 		""";
 
 	/// <summary>
-	/// Writes the theme files into a folder, replacing the files of an earlier run, and returns the paths of the two themes to import.
+	/// Writes the theme files into a folder, replacing the files of an earlier run, and returns the paths of the two
+	/// themes to import.
 	/// </summary>
 	/// <param name="folderPath">The folder to write into, which the method creates when it is missing.</param>
 	/// <returns>The path of the night theme and the path of the day theme, in that order.</returns>

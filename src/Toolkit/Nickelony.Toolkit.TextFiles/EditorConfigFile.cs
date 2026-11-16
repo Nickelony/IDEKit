@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TextFiles;
 
-/// <summary>The parsed text of one <c>.editorconfig</c> file: whether it ends the search upward, and its sections in file order.</summary>
+/// <summary>
+/// The parsed text of one <c>.editorconfig</c> file: whether it ends the search upward, and its sections in file order.
+/// </summary>
 internal sealed class EditorConfigFile
 {
 	private EditorConfigFile(bool isRoot, List<EditorConfigSection> sections)
@@ -16,9 +18,9 @@ internal sealed class EditorConfigFile
 
 	/// <summary>Parses the lines of a file.</summary>
 	/// <remarks>
-	/// A line that starts with <c>#</c> or <c>;</c> is a comment, a line in brackets opens a section, and any other line
-	/// with an <c>=</c> or a <c>:</c> is a property whose key and value are trimmed. A key is case-insensitive, so it is lower-cased.
-	/// A line that is none of these is ignored.
+	/// A line that starts with <c>#</c> or <c>;</c> is a comment, a line in brackets opens a section,
+	/// and any other line with an <c>=</c> or a <c>:</c> is a property whose key and value are trimmed.
+	/// A key is case-insensitive, so it is lower-cased. A line that is none of these is ignored.
 	/// </remarks>
 	internal static EditorConfigFile Parse(IEnumerable<string> lines)
 	{

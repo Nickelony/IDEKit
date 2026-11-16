@@ -24,17 +24,23 @@ public sealed class RequestedDocument
 
 		DocumentUri = documentUri;
 
-		Positions = lineTerminators == LineTerminatorMode.Standard ? ServerPositionMapper.None : new ServerPositionMapper(lineTerminators, _ => documentText);
+		Positions =
+			lineTerminators == LineTerminatorMode.Standard ? ServerPositionMapper.None : new ServerPositionMapper(lineTerminators, _ => documentText);
 	}
 
 	/// <summary>The URI of the document under which the server holds it.</summary>
 	/// <remarks>
-	/// It is the URI that the request addresses the server with, which can differ from the one the host passed in its spelling.
+	/// It is the URI that the request addresses the server with, which can differ from the one the host passed
+	/// in its spelling.
 	/// </remarks>
 	public DocumentUri DocumentUri { get; }
 
-	/// <summary>Converts the positions of a response whose locations can lie in any document to the host's line numbering.</summary>
-	/// <param name="trackedPositions">Converts the positions of every other document, over the text the provider tracks for it.</param>
+	/// <summary>
+	/// Converts the positions of a response whose locations can lie in any document to the host's line numbering.
+	/// </summary>
+	/// <param name="trackedPositions">
+	/// Converts the positions of every other document, over the text the provider tracks for it.
+	/// </param>
 	/// <param name="comparer">Tells whether a location names this document.</param>
 	/// <returns>The cache that converts the ranges of one response, which is not safe for concurrent use.</returns>
 	internal ServerLineMapCache BeginLocationPositions(ServerPositionMapper trackedPositions, DocumentUriComparer comparer) =>
@@ -43,6 +49,8 @@ public sealed class RequestedDocument
 	/// <summary>The line map of the document text, counted the way the server counts lines.</summary>
 	public TextLineMap LineMap => _lineMap ??= TextLineMap.Build(_documentText, _lineTerminators);
 
-	/// <summary>Converts the positions of a response that edits only this document to the host's line numbering.</summary>
+	/// <summary>
+	/// Converts the positions of a response that edits only this document to the host's line numbering.
+	/// </summary>
 	internal ServerPositionMapper Positions { get; }
 }

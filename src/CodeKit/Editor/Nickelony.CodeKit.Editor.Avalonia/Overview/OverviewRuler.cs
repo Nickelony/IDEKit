@@ -95,7 +95,13 @@ public partial class OverviewRuler : Control
 
 		if (_bitmap is null || _bitmap.PixelSize.Width != _surface.Width || _bitmap.PixelSize.Height != _surface.Height)
 		{
-			_bitmap = new WriteableBitmap(size: new PixelSize(_surface.Width, _surface.Height), dpi: new Vector(96.0, 96.0), format: PixelFormat.Bgra8888, alphaFormat: AlphaFormat.Unpremul);
+			_bitmap = new WriteableBitmap(
+				size: new PixelSize(_surface.Width, _surface.Height),
+				dpi: new Vector(96.0, 96.0),
+				format: PixelFormat.Bgra8888,
+				alphaFormat: AlphaFormat.Unpremul
+			);
+
 			dirtyRows = (0, _surface.Height);
 		}
 
@@ -105,7 +111,12 @@ public partial class OverviewRuler : Control
 		var rectangle = new Rect(x: 0.0, y: 0.0, width: _surface.Width, height: _surface.Height);
 
 		context.DrawImage(_bitmap, rectangle, rectangle);
-		context.DrawRectangle(ViewportBrush, null, new Rect(x: 0.0, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height));
+
+		context.DrawRectangle(
+			ViewportBrush,
+			null,
+			new Rect(x: 0.0, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height)
+		);
 	}
 
 	private void CopyRows(WriteableBitmap bitmap, int firstRow, int rowCount)

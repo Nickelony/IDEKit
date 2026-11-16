@@ -11,8 +11,8 @@ internal enum DocumentCloseOutcome
 	Untracked = 0,
 
 	/// <summary>
-	/// The close released the last lease, or cleaned up an idle record that held none; the tracked record was removed and the server copy
-	/// can be closed.
+	/// The close released the last lease, or cleaned up an idle record that held none; the tracked record was removed
+	/// and the server copy can be closed.
 	/// </summary>
 	Closed = 1,
 
@@ -20,15 +20,18 @@ internal enum DocumentCloseOutcome
 	StillOpen = 2,
 
 	/// <summary>
-	/// The close released the last host-open lease, but temporary request leases remain, so the tracked record is kept until the caller retries
-	/// the close after the leases drain.
+	/// The close released the last host-open lease, but temporary request leases remain, so the tracked record is kept
+	/// until the caller retries the close after the leases drain.
 	/// </summary>
 	BusyWithRequests = 3,
 }
 
-/// <summary>Reports what an explicit close did to a tracked document and the snapshot to close the server copy with.</summary>
+/// <summary>
+/// Reports what an explicit close did to a tracked document and the snapshot to close the server copy with.
+/// </summary>
 /// <remarks>
-/// A <see cref="DocumentCloseOutcome.Closed"/> outcome can carry a <see langword="null"/> document: the tracked record was removed, but the server
-/// copy was not open (a restart had closed it locally), so no close notification is owed.
+/// A <see cref="DocumentCloseOutcome.Closed"/> outcome can carry a <see langword="null"/> document:
+/// the tracked record was removed, but the server copy was not open (a restart had closed it locally), so no close
+/// notification is owed.
 /// </remarks>
 internal readonly record struct DocumentCloseResult(DocumentCloseOutcome Outcome, MirroredDocumentSnapshot? ClosingDocument);

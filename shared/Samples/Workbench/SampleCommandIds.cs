@@ -1,6 +1,8 @@
 namespace Nickelony.Samples;
 
-/// <summary>The identifiers of the sample commands, which the menus, the key bindings and the tests name them by.</summary>
+/// <summary>
+/// The identifiers of the sample commands, which the menus, the key bindings and the tests name them by.
+/// </summary>
 internal static class SampleCommandIds
 {
 	internal const string NewFile = "file.newFile";

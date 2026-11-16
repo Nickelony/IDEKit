@@ -13,8 +13,8 @@ public sealed record WorkspaceEditApplierOptions
 	private long _maxKeptContentBytes = 1024 * 1024;
 
 	/// <summary>
-	/// The options that plan only the tracked documents, refuse an edit that addresses an older version of its document, and stop at the first
-	/// document that is not replaced.
+	/// The options that plan only the tracked documents, refuse an edit that addresses an older version
+	/// of its document, and stop at the first document that is not replaced.
 	/// </summary>
 	public static WorkspaceEditApplierOptions Default { get; } = new();
 
@@ -23,37 +23,42 @@ public sealed record WorkspaceEditApplierOptions
 	/// is a <see cref="WorkspaceEditPlanIssueKind.DocumentChanged"/> issue; <see langword="true"/> by default.
 	/// </summary>
 	/// <remarks>
-	/// The edit states the version of the text it addresses in <see cref="TextDocumentEdit.Version"/>, so a refused edit would have addressed older
-	/// text than the document holds. An edit that states no version is planned whatever this is, and one that states <see cref="long.MinValue"/>
-	/// addresses a text whose version the provider lost, so it is refused as well. With <see langword="false"/> a stated version is ignored,
+	/// The edit states the version of the text it addresses in <see cref="TextDocumentEdit.Version"/>,
+	/// so a refused edit would have addressed older text than the document holds. An edit that states no version
+	/// is planned whatever this is, and one that states <see cref="long.MinValue"/> addresses a text whose version
+	/// the provider lost, so it is refused as well. With <see langword="false"/> a stated version is ignored,
 	/// and the edit is planned against the text the document holds.
 	/// </remarks>
 	public bool ChecksDocumentVersions { get; init; } = true;
 
 	/// <summary>
-	/// The options that open a document the store does not track before the plan; <see langword="null"/> (the default) reports the document
-	/// as <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/>.
+	/// The options that open a document the store does not track before the plan; <see langword="null"/> (the default)
+	/// reports the document as <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/>.
 	/// </summary>
 	/// <remarks>
-	/// With <see cref="DocumentOpenOptions.CreateIfMissing"/> set, an edit that names a missing file opens it as a new empty document; a failed open
-	/// is a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> issue that carries the open result. The file operations of an edit open
-	/// the files they act on with these options, apart from <see cref="DocumentOpenOptions.CreateIfMissing"/>, which each operation decides itself.
+	/// With <see cref="DocumentOpenOptions.CreateIfMissing"/> set, an edit that names a missing file opens
+	/// it as a new empty document; a failed open is a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> issue
+	/// that carries the open result. The file operations of an edit open the files they act on with these options,
+	/// apart from <see cref="DocumentOpenOptions.CreateIfMissing"/>, which each operation decides itself.
 	/// </remarks>
 	public DocumentOpenOptions? OpenOptions { get; init; }
 
 	/// <summary>
-	/// Whether the apply commits each document that no view shows and that the replacement changed, so the change reaches the file;
-	/// <see langword="false"/> by default, which leaves such a document changed in the store and unsaved.
+	/// Whether the apply commits each document that no view shows and that the replacement changed, so the change
+	/// reaches the file; <see langword="false"/> by default, which leaves such a document changed in the store
+	/// and unsaved.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The apply commits only after a replacement that completed, so a partial or canceled replacement never writes half an edit: the result lists
-	/// those documents as <see cref="WorkspaceEditApplyResult.UncommittedDocuments"/> for the host to save or discard. A document that a view shows
-	/// keeps its change unsaved, because the person who sees it decides whether to save.
+	/// The apply commits only after a replacement that completed, so a partial or canceled replacement never writes
+	/// half an edit: the result lists those documents as <see cref="WorkspaceEditApplyResult.UncommittedDocuments"/>
+	/// for the host to save or discard. A document that a view shows keeps its change unsaved, because the person
+	/// who sees it decides whether to save.
 	/// </para>
 	/// <para>
-	/// The result names the documents that were committed and the commits that failed. A committed document is clean, so the host releases
-	/// it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/> when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
+	/// The result names the documents that were committed and the commits that failed. A committed document is clean,
+	/// so the host releases it through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>
+	/// when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
 	/// </para>
 	/// </remarks>
 	public bool CommitsUnattachedDocuments { get; init; }
@@ -64,33 +69,38 @@ public sealed record WorkspaceEditApplierOptions
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The hook gets the annotated changes of the edit grouped by label, with the documents each group touches, and answers <see langword="true"/>
-	/// to apply the whole edit or <see langword="false"/> to leave every document and file as it is. The apply asks once, before it opens,
-	/// publishes or changes anything, and only for an edit with an annotation that needs confirmation. A canceled token ends the apply
-	/// without an answer.
+	/// The hook gets the annotated changes of the edit grouped by label, with the documents each group touches,
+	/// and answers <see langword="true"/> to apply the whole edit or <see langword="false"/> to leave every document
+	/// and file as it is. The apply asks once, before it opens, publishes or changes anything, and only for an edit
+	/// with an annotation that needs confirmation. A canceled token ends the apply without an answer.
 	/// </para>
 	/// <para>
-	/// The hook runs on the thread that called <c>ApplyAsync</c>, before the apply first awaits, so it can show a window. Two applies at once can run
-	/// the hook at once, so the hook is reentrant. An exception of the hook ends the apply with that exception, and no document changed.
-	/// A host that sets this also sets <c>LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits</c>, which tells the server that annotations
-	/// are welcome.
+	/// The hook runs on the thread that called <c>ApplyAsync</c>, before the apply first awaits,
+	/// so it can show a window. Two applies at once can run the hook at once, so the hook is reentrant.
+	/// An exception of the hook ends the apply with that exception, and no document changed. A host that sets
+	/// this also sets <c>LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits</c>, which tells the server
+	/// that annotations are welcome.
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? ConfirmAnnotatedEditAsync { get; init; }
 
 	/// <summary>
-	/// The tracker whose histories record the changes of an apply as one undo step, or <see langword="null"/> (the default) to record nothing.
+	/// The tracker whose histories record the changes of an apply as one undo step,
+	/// or <see langword="null"/> (the default) to record nothing.
 	/// </summary>
 	/// <remarks>
 	/// The apply joins the group that the calling flow opened,
-	/// such as the group of a command run, and otherwise opens one named <see cref="UndoDescription"/>. A recorder of the view of a document records
-	/// the change of that document, and one entry records the change of the files that no recorder carries, with the created files and the renames.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#undoing-an-edit-across-files">document views guide</see>
+	/// such as the group of a command run, and otherwise opens one named <see cref="UndoDescription"/>.
+	/// A recorder of the view of a document records the change of that document, and one entry
+	/// records the change of the files that no recorder carries, with the created files and the renames. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#undoing-an-edit-across-files">document views guide</see>
 	/// owns the rules.
 	/// </remarks>
 	public DocumentHistoryTracker? Histories { get; init; }
 
-	/// <summary>The name of the undo step of an apply that no group of the calling flow named; <c>Workspace edit</c> by default.</summary>
+	/// <summary>
+	/// The name of the undo step of an apply that no group of the calling flow named; <c>Workspace edit</c> by default.
+	/// </summary>
 	/// <exception cref="ArgumentException">The value is <see langword="null"/>, empty or whitespace-only.</exception>
 	public string UndoDescription
 	{
@@ -103,12 +113,13 @@ public sealed record WorkspaceEditApplierOptions
 	}
 
 	/// <summary>
-	/// The largest text, in bytes of UTF-8, of a deleted file that the undo step keeps so the undo can write the file again; one megabyte by default.
+	/// The largest text, in bytes of UTF-8, of a deleted file that the undo step keeps so the undo can write
+	/// the file again; one megabyte by default.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	/// <remarks>
-	/// A deleted file above the limit, a deleted folder and a file that a rename replaced record a barrier in the histories of the files
-	/// they deleted or overwrote, because no undo can bring their content back.
+	/// A deleted file above the limit, a deleted folder and a file that a rename replaced record a barrier
+	/// in the histories of the files they deleted or overwrote, because no undo can bring their content back.
 	/// </remarks>
 	public long MaxKeptContentBytes
 	{
@@ -120,7 +131,9 @@ public sealed record WorkspaceEditApplierOptions
 		}
 	}
 
-	/// <summary>The choices of the replacement, such as whether it continues past a document that is not replaced.</summary>
+	/// <summary>
+	/// The choices of the replacement, such as whether it continues past a document that is not replaced.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public DocumentReplacementApplierOptions Replacement
 	{

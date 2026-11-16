@@ -4,15 +4,16 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>
-/// Collects the close requests of one dispatcher turn into one close, so the person is asked once for each unsaved document and a kept document stops
-/// the rest.
+/// Collects the close requests of one dispatcher turn into one close, so the person is asked once for each unsaved
+/// document and a kept document stops the rest.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A docking library asks to close a window through one request for each document in it, or for the window itself, and the question
-/// about unsaved text is asynchronous. The adapter cancels each request, hands it to the coalescer, and the coalescer closes everything it collected
-/// through the <see cref="EditorTabCloser"/> when the turn ends: the tabs of a single window by area, and any other set by tab. The tabs close
-/// pinned or not, as a person who closes a window means.
+/// A docking library asks to close a window through one request
+/// for each document in it, or for the window itself, and the question about unsaved text is asynchronous.
+/// The adapter cancels each request, hands it to the coalescer, and the coalescer closes everything it collected
+/// through the <see cref="EditorTabCloser"/> when the turn ends: the tabs of a single window by area,
+/// and any other set by tab. The tabs close pinned or not, as a person who closes a window means.
 /// </para>
 /// </remarks>
 public sealed class DockingCloseCoalescer
@@ -27,7 +28,9 @@ public sealed class DockingCloseCoalescer
 
 	/// <param name="closer">The closer that applies the close rules and asks the host.</param>
 	/// <param name="dispatcher">The dispatcher of the thread that owns the layout, on which the close starts.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="closer"/> or <paramref name="dispatcher"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="closer"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
+	/// </exception>
 	public DockingCloseCoalescer(EditorTabCloser closer, IUiDispatcher dispatcher)
 	{
 		ArgumentNullException.ThrowIfNull(closer);
@@ -105,9 +108,10 @@ public sealed class DockingCloseCoalescer
 		{
 			EditorTab[] chosen = [.. tabs.Concat(areas.SelectMany(static area => area.Groups.SelectMany(static group => group.Tabs))).Distinct()];
 
-			EditorTabCloseResult result = tabs.Length == 0 && areas.Length == 1
-				? await _closeAreaAsync(areas[0]).ConfigureAwait(false)
-				: await _closeTabsAsync(chosen).ConfigureAwait(false);
+			EditorTabCloseResult result =
+				tabs.Length == 0 && areas.Length == 1
+					? await _closeAreaAsync(areas[0]).ConfigureAwait(false)
+					: await _closeTabsAsync(chosen).ConfigureAwait(false);
 
 			batch.SetResult(result);
 		}

@@ -16,7 +16,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers a menu that <see cref="CodeActionPresentationOptions.MenuFactory"/> supplies in place of the themed context menu.</summary>
+/// <summary>
+/// Covers a menu that <see cref="CodeActionPresentationOptions.MenuFactory"/> supplies in place of the themed
+/// context menu.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -123,14 +126,21 @@ public sealed class CodeActionPresenterMenuFactoryTests
 		using var presenter = new CodeActionPresenter(
 			host.Editor.TextArea,
 			controller,
-			new CodeActionPresentationOptions { MenuFactory = _ => menu, MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } }
+
+			new CodeActionPresentationOptions
+			{
+				MenuFactory = _ => menu,
+				MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true },
+			}
 		);
 
 		host.Editor.CaretOffset = 4;
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(1.0, 1.0)));
 
-		host.RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Extract")]);
+		host.RequestCodeActionsAsync = static (_, _) =>
+			Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Extract")]);
+
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 
 		Assert.AreEqual(1, menu.RefreshCount);
@@ -149,14 +159,21 @@ public sealed class CodeActionPresenterMenuFactoryTests
 		using var presenter = new CodeActionPresenter(
 			host.Editor.TextArea,
 			controller,
-			new CodeActionPresentationOptions { MenuFactory = _ => menu, MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } }
+
+			new CodeActionPresentationOptions
+			{
+				MenuFactory = _ => menu,
+				MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true },
+			}
 		);
 
 		host.Editor.CaretOffset = 4;
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 		Assert.IsTrue(presenter.TryOpenMenu(2, new Point(1.0, 1.0)));
 
-		host.RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Extract")]);
+		host.RequestCodeActionsAsync = static (_, _) =>
+			Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Extract")]);
+
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 
 		Assert.AreEqual(0, menu.RefreshCount);

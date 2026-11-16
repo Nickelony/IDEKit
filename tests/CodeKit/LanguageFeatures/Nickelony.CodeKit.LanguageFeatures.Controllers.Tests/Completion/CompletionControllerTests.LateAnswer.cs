@@ -102,7 +102,9 @@ public sealed partial class CompletionControllerTests
 		Assert.AreEqual(new TextRange(MemberAccess.Length, 0), host.Host.Presenter.Applied.Single().ReplacementRange);
 	}
 
-	/// <summary>A controller whose first request is held back, so the test types or moves the caret before the provider answers.</summary>
+	/// <summary>
+	/// A controller whose first request is held back, so the test types or moves the caret before the provider answers.
+	/// </summary>
 	private sealed class LateAnswerHost : IDisposable
 	{
 		private readonly CompletionController _controller;
@@ -127,7 +129,9 @@ public sealed partial class CompletionControllerTests
 
 		internal CompletionControllerTestHost Host { get; }
 
-		/// <summary>Lets the provider answer and waits until the controller has applied or discarded the answer.</summary>
+		/// <summary>
+		/// Lets the provider answer and waits until the controller has applied or discarded the answer.
+		/// </summary>
 		/// <returns>Whether the answer was presented.</returns>
 		internal bool Answer()
 		{

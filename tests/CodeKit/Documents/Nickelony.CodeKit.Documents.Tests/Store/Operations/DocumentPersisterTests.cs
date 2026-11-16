@@ -4,7 +4,9 @@ using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the persister directly: what a commit writes and installs, and how an external conflict resolves.</summary>
+/// <summary>
+/// Covers the persister directly: what a commit writes and installs, and how an external conflict resolves.
+/// </summary>
 [TestClass]
 public sealed class DocumentPersisterTests
 {

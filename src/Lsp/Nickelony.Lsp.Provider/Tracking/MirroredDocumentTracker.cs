@@ -3,17 +3,18 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Tracks the documents a provider mirrors to its language server: their content, version and leases, and the payloads the server published for them.
+/// Tracks the documents a provider mirrors to its language server: their content, version and leases, and the payloads
+/// the server published for them.
 /// </summary>
 /// <remarks>
 /// <para>
-/// One lock guards every tracked document, and the tracker never blocks inside it on work that needs another thread to take that lock.
-/// The lock is shared with the <see cref="TrackedDocumentSet"/> that holds the records and with the <see cref="DocumentSynchronizationCommitter"/>
-/// that commits a synchronization.
+/// One lock guards every tracked document, and the tracker never blocks inside it on work that needs another thread
+/// to take that lock. The lock is shared with the <see cref="TrackedDocumentSet"/> that holds the records
+/// and with the <see cref="DocumentSynchronizationCommitter"/> that commits a synchronization.
 /// </para>
 /// <para>
-/// Every member takes the URI of a document and finds its record under the comparer of the document identity, so any spelling the identity treats
-/// as equal reaches the same record.
+/// Every member takes the URI of a document and finds its record under the comparer of the document identity,
+/// so any spelling the identity treats as equal reaches the same record.
 /// </para>
 /// </remarks>
 internal sealed class MirroredDocumentTracker
@@ -26,9 +27,12 @@ internal sealed class MirroredDocumentTracker
 	private readonly DocumentSynchronizationCommitter _committer;
 
 	/// <param name="identity">
-	/// The policy that decides which spellings of a URI identify one document, or <see langword="null"/> for the platform default.
+	/// The policy that decides which spellings of a URI identify one document,
+	/// or <see langword="null"/> for the platform default.
 	/// </param>
-	/// <param name="serverLineTerminators">The characters that end a line for the server, which the incremental change ranges are counted in.</param>
+	/// <param name="serverLineTerminators">
+	/// The characters that end a line for the server, which the incremental change ranges are counted in.
+	/// </param>
 	/// <param name="initialDocumentVersion">The version a document gets when it is first tracked.</param>
 	internal MirroredDocumentTracker(
 		DocumentIdentityPolicy? identity = null,
@@ -40,7 +44,13 @@ internal sealed class MirroredDocumentTracker
 
 		_comparer = identity.Comparer;
 		_documents = new TrackedDocumentSet(_syncRoot, identity);
-		_committer = new DocumentSynchronizationCommitter(syncRoot: _syncRoot, documents: _documents, serverLineTerminators, initialVersion: initialDocumentVersion);
+
+		_committer = new DocumentSynchronizationCommitter(
+			syncRoot: _syncRoot,
+			documents: _documents,
+			serverLineTerminators,
+			initialVersion: initialDocumentVersion
+		);
 	}
 
 	/// <summary>Returns the current snapshot for a tracked document.</summary>
@@ -51,14 +61,18 @@ internal sealed class MirroredDocumentTracker
 
 	/// <summary>Returns the URI that the provider's events carry for a document.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <returns>The URI the host supplied for the tracked document, or <paramref name="documentUri"/> when the document is not tracked.</returns>
+	/// <returns>
+	/// The URI the host supplied for the tracked document, or <paramref name="documentUri"/> when the document
+	/// is not tracked.
+	/// </returns>
 	internal DocumentUri GetHostDocumentUri(DocumentUri documentUri) =>
 		WithTrackedDocument(documentUri, static state => state.HostDocumentUri, documentUri);
 
 	/// <summary>Returns the tracked document's current content without building a snapshot.</summary>
 	/// <remarks>
-	/// A content comparison does not need the URIs and version a <see cref="MirroredDocumentSnapshot"/> carries, so this predicate avoids
-	/// the snapshot allocation a content-only check would otherwise pay on the completion-resolve hot path.
+	/// A content comparison does not need the URIs and version a <see cref="MirroredDocumentSnapshot"/> carries,
+	/// so this predicate avoids the snapshot allocation a content-only check would otherwise pay
+	/// on the completion-resolve hot path.
 	/// </remarks>
 	internal bool TryGetContent(DocumentUri documentUri, out string? content)
 	{
@@ -68,15 +82,16 @@ internal sealed class MirroredDocumentTracker
 
 	/// <summary>Indicates whether a tracked document currently holds exactly the supplied content.</summary>
 	/// <remarks>
-	/// A resolved answer addresses the text it was requested against, so a caller applies it only while the document still holds that text.
+	/// A resolved answer addresses the text it was requested against, so a caller applies it only while the document
+	/// still holds that text.
 	/// </remarks>
 	internal bool HoldsContent(DocumentUri documentUri, string content) =>
 		TryGetContent(documentUri, out string? trackedContent) && string.Equals(trackedContent, content, StringComparison.Ordinal);
 
 	/// <summary>Indicates whether a document is currently tracked.</summary>
 	/// <remarks>
-	/// Prefer this predicate over testing <see cref="GetDocumentSnapshot"/> for <see langword="null"/> when the snapshot is not needed:
-	/// it performs no snapshot allocation.
+	/// Prefer this predicate over testing <see cref="GetDocumentSnapshot"/> for <see langword="null"/>
+	/// when the snapshot is not needed: it performs no snapshot allocation.
 	/// </remarks>
 	internal bool IsTracked(DocumentUri documentUri)
 	{
@@ -86,18 +101,24 @@ internal sealed class MirroredDocumentTracker
 
 	/// <summary>Returns the snapshot of a tracked document whose server copy is open.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <returns>The current snapshot, or <see langword="null"/> when the document is not tracked or the server does not hold it open.</returns>
+	/// <returns>
+	/// The current snapshot, or <see langword="null"/> when the document is not tracked or the server does not hold
+	/// it open.
+	/// </returns>
 	internal MirroredDocumentSnapshot? GetOpenDocumentSnapshot(DocumentUri documentUri)
 	{
 		lock (_syncRoot)
 			return _documents.TryGet(documentUri, out TrackedDocumentState? state) && state.IsOpen ? state.CreateSnapshot() : null;
 	}
 
-	/// <summary>Returns snapshots for all documents that are currently considered open, in the order of the document identity's comparer.</summary>
+	/// <summary>
+	/// Returns snapshots for all documents that are currently considered open, in the order of the document
+	/// identity's comparer.
+	/// </summary>
 	/// <returns>The open-document snapshots.</returns>
 	/// <remarks>
-	/// The diagnostics-pull and semantic-token fan-outs each take one such list per refresh, which is the deliberate cost of snapshotting the open
-	/// set while still holding the tracker lock only briefly.
+	/// The diagnostics-pull and semantic-token fan-outs each take one such list per refresh, which is the deliberate
+	/// cost of snapshotting the open set while still holding the tracker lock only briefly.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> GetOpenDocuments()
 	{
@@ -120,22 +141,25 @@ internal sealed class MirroredDocumentTracker
 
 	/// <summary>Returns the host's version of the text that a tracked version of a document held.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <param name="version">The tracked version, which is the version the server states for the text it computed an answer for.</param>
+	/// <param name="version">
+	/// The tracked version, which is the version the server states for the text it computed an answer for.
+	/// </param>
 	/// <returns>
-	/// The version the host stated for that text; <see langword="null"/> when the document is not tracked or the host never stated
-	/// a version for it; otherwise, <see cref="TrackedDocumentState.UnmappedHostVersion"/> when the host stated none for that text or the version
-	/// is older than the tracker remembers.
+	/// The version the host stated for that text; <see langword="null"/> when the document is not tracked or the host
+	/// never stated a version for it; otherwise, <see cref="TrackedDocumentState.UnmappedHostVersion"/> when the host
+	/// stated none for that text or the version is older than the tracker remembers.
 	/// </returns>
 	internal long? GetHostVersion(DocumentUri documentUri, int version) =>
 		WithTrackedDocument(documentUri, state => state.GetHostVersion(version), fallbackValue: (long?)null);
 
 	/// <summary>
-	/// Releases one temporary request-driven lease acquired through <see cref="Synchronize"/> by identity, so the release also finds the record
-	/// after a rename relocated it.
+	/// Releases one temporary request-driven lease acquired through <see cref="Synchronize"/> by identity,
+	/// so the release also finds the record after a rename relocated it.
 	/// </summary>
 	/// <remarks>
-	/// The lease is released exactly once; releasing an unbound lease or releasing the same lease again is a no-op.
-	/// The record is not evicted here: idle records are removed by <see cref="Close"/> or <see cref="TrimIdleDocuments"/>.
+	/// The lease is released exactly once; releasing an unbound lease or releasing
+	/// the same lease again is a no-op. The record is not evicted here: idle records are removed by <see cref="Close"/>
+	/// or <see cref="TrimIdleDocuments"/>.
 	/// </remarks>
 	internal void ReleaseRequestByLease(DocumentRequestLease requestLease)
 	{
@@ -157,13 +181,16 @@ internal sealed class MirroredDocumentTracker
 		}
 	}
 
-	/// <summary>Evicts the oldest idle documents until at most <paramref name="maxCount"/> idle documents remain tracked.</summary>
+	/// <summary>
+	/// Evicts the oldest idle documents until at most <paramref name="maxCount"/> idle documents remain tracked.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maxCount"/> is negative.</exception>
 	/// <remarks>
-	/// Idle means the document has no open or request leases, so idle server-open records are also eligible. The snapshots of open evicted
-	/// records are returned so the caller can close the server copies; an evicted record that was already closed is removed without a snapshot.
-	/// Deliver each close through the same serialization the host uses for that document (for example the document's lane) and re-check the tracked
-	/// state when it runs. A concurrent open can recreate the record, and an unguarded closing notification would close a server document
+	/// Idle means the document has no open or request leases, so idle server-open records are also eligible.
+	/// The snapshots of open evicted records are returned so the caller can close the server copies; an evicted record
+	/// that was already closed is removed without a snapshot. Deliver each close through the same serialization
+	/// the host uses for that document (for example the document's lane) and re-check the tracked state when it runs.
+	/// A concurrent open can recreate the record, and an unguarded closing notification would close a server document
 	/// that the client considers open again.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> TrimIdleDocuments(int maxCount)
@@ -175,24 +202,26 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>
-	/// Releases one open lease for <paramref name="documentUri"/>, or all of them, and removes the document from local tracking
-	/// when no leases remain.
+	/// Releases one open lease for <paramref name="documentUri"/>, or all of them, and removes the document from local
+	/// tracking when no leases remain.
 	/// </summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="releaseAllOpenLeases">
-	/// <see langword="true"/> to release every open lease, as a document does that leaves the schemes the provider serves; otherwise, one lease.
+	/// <see langword="true"/> to release every open lease, as a document does that leaves the schemes
+	/// the provider serves; otherwise, one lease.
 	/// </param>
 	/// <returns>
 	/// <see cref="DocumentCloseOutcome.Closed"/> when the tracked
 	/// record was removed; <see cref="DocumentCloseOutcome.StillOpen"/> when other host-open leases remain;
-	/// <see cref="DocumentCloseOutcome.BusyWithRequests"/> when only temporary request
-	/// leases remain and the close is therefore deferred; otherwise, <see cref="DocumentCloseOutcome.Untracked"/>. The closing snapshot is present
+	/// <see cref="DocumentCloseOutcome.BusyWithRequests"/> when only temporary request leases remain and the close
+	/// is therefore deferred; otherwise, <see cref="DocumentCloseOutcome.Untracked"/>. The closing snapshot is present
 	/// only for a <see cref="DocumentCloseOutcome.Closed"/> outcome whose server copy is open.
 	/// </returns>
 	/// <remarks>
-	/// A call made after the state has already been removed is a no-op. Any existing idle
-	/// record is treated as explicit cleanup even when it has no open lease, so this method is also the explicit close path for an idle record.
-	/// A <see cref="DocumentCloseOutcome.BusyWithRequests"/> outcome means the caller should retry the close once the request leases are released.
+	/// A call made after the state has already been removed is a no-op. Any existing idle record is treated as explicit
+	/// cleanup even when it has no open lease, so this method is also the explicit close path for an idle record.
+	/// A <see cref="DocumentCloseOutcome.BusyWithRequests"/> outcome means the caller should retry the close
+	/// once the request leases are released.
 	/// </remarks>
 	internal DocumentCloseResult Close(DocumentUri documentUri, bool releaseAllOpenLeases = false)
 	{
@@ -201,8 +230,7 @@ internal sealed class MirroredDocumentTracker
 			if (!_documents.TryGet(documentUri, out TrackedDocumentState? state))
 				return new(DocumentCloseOutcome.Untracked, ClosingDocument: null);
 
-			do
-				_documents.ReleaseOpenLease(state);
+			do _documents.ReleaseOpenLease(state);
 			while (releaseAllOpenLeases && state.Leases.HasOpenLeases);
 
 			if (state.Leases.HasOpenLeases)
@@ -223,23 +251,30 @@ internal sealed class MirroredDocumentTracker
 
 	/// <summary>Renames a tracked document to a new URI.</summary>
 	/// <returns>
-	/// The rename outcome and, when the rename landed, the request that should be mirrored to the server. URIs that identify the same document
-	/// under the document identity, an untracked source, and an already-tracked destination each leave every record untouched and carry no request.
+	/// The rename outcome and, when the rename landed, the request that should be mirrored to the server.
+	/// URIs that identify the same document under the document identity, an untracked source, and an already-tracked
+	/// destination each leave every record untouched and carry no request.
 	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// When the old and new URIs identify the same document (for example a case-only rename on a case-insensitive host),
-	/// the call leaves the tracked record in place and takes <paramref name="newDocumentUri"/> as its host URI, which the provider's events carry.
-	/// The server still holds the document under the same URI, and no request could carry the change. Deliver content changes
-	/// through <see cref="Synchronize"/> instead, so the tracked content stays equal to what the server received and incremental change ranges
-	/// remain valid.
+	/// When the old and new URIs identify the same document (for example a case-only
+	/// rename on a case-insensitive host), the call leaves the tracked record in place and takes
+	/// <paramref name="newDocumentUri"/> as its host URI, which the provider's events carry. The server still holds
+	/// the document under the same URI, and no request could carry the change. Deliver content changes
+	/// through <see cref="Synchronize"/> instead, so the tracked content stays equal to what the server received
+	/// and incremental change ranges remain valid.
 	/// </para>
 	/// <para>
 	/// The renamed record takes the latest host content, <paramref name="newDocumentUri"/> as its URI,
 	/// and <paramref name="hostVersion"/> as the host's version of the content.
 	/// </para>
 	/// </remarks>
-	internal MirroredDocumentRenameResult Rename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, string? content = null, long? hostVersion = null)
+	internal MirroredDocumentRenameResult Rename(
+		DocumentUri oldDocumentUri,
+		DocumentUri newDocumentUri,
+		string? content = null,
+		long? hostVersion = null
+	)
 	{
 		// A same-document rename mirrors nothing to the server. Committing supplied content here would advance the
 		// tracked content without any request reaching the server, so a later incremental change would compute its
@@ -290,11 +325,14 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>Marks every tracked document as locally closed before a language-server restart.</summary>
-	/// <returns>The snapshots of the documents that hold an open or a request lease, which should be reopened on the next successful start.</returns>
+	/// <returns>
+	/// The snapshots of the documents that hold an open or a request lease, which should be reopened on the next
+	/// successful start.
+	/// </returns>
 	/// <remarks>
-	/// Replay these snapshots through <see cref="ReopenAfterRestart"/> after the restart: a document that was closed or retracked while the restart
-	/// was in flight must not be reopened on the server. A document that only a request holds is included, because that request may retry
-	/// on the new connection.
+	/// Replay these snapshots through <see cref="ReopenAfterRestart"/> after the restart: a document that was closed
+	/// or retracked while the restart was in flight must not be reopened on the server. A document that only a request
+	/// holds is included, because that request may retry on the new connection.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> PrepareForRestart()
 	{
@@ -302,11 +340,15 @@ internal sealed class MirroredDocumentTracker
 			return _documents.MarkAllClosedForRestart();
 	}
 
-	/// <summary>Returns the snapshots of the documents that hold an open or a request lease and are not open on the server.</summary>
-	/// <returns>The snapshots under the URI each record has now, in the order of the comparer of the document identity.</returns>
+	/// <summary>
+	/// Returns the snapshots of the documents that hold an open or a request lease and are not open on the server.
+	/// </summary>
+	/// <returns>
+	/// The snapshots under the URI each record has now, in the order of the comparer of the document identity.
+	/// </returns>
 	/// <remarks>
-	/// After <see cref="PrepareForRestart"/> these are the documents the replay still owes the server. A document renamed after the capture
-	/// is among them under its new URI, which the captured snapshot does not name.
+	/// After <see cref="PrepareForRestart"/> these are the documents the replay still owes the server.
+	/// A document renamed after the capture is among them under its new URI, which the captured snapshot does not name.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> GetDocumentsAwaitingReopen()
 	{
@@ -315,16 +357,18 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>
-	/// Reopens one document captured by <see cref="PrepareForRestart"/> when it is still tracked, still holds an open or a request lease,
-	/// and is not open on the server again yet.
+	/// Reopens one document captured by <see cref="PrepareForRestart"/> when it is still tracked, still holds an open
+	/// or a request lease, and is not open on the server again yet.
 	/// </summary>
 	/// <returns>
-	/// The open to send for the current tracked content, or <see langword="null"/> when the document is untracked, holds no lease (it was closed
-	/// or its request finished while the restart was in flight), or is already open on the server again.
+	/// The open to send for the current tracked content, or <see langword="null"/> when the document is untracked,
+	/// holds no lease (it was closed or its request finished while the restart was in flight), or is already open
+	/// on the server again.
 	/// </returns>
 	/// <remarks>
-	/// This is the guarded replay counterpart of <see cref="PrepareForRestart"/>. Unlike <see cref="Synchronize"/> it never creates
-	/// a new tracked record, so replaying a snapshot for a document the host stopped tracking cannot leave a phantom server-open document behind.
+	/// This is the guarded replay counterpart of <see cref="PrepareForRestart"/>.
+	/// Unlike <see cref="Synchronize"/> it never creates a new tracked record, so replaying a snapshot for a document
+	/// the host stopped tracking cannot leave a phantom server-open document behind.
 	/// </remarks>
 	internal DocumentReopenDirective? ReopenAfterRestart(DocumentUri documentUri)
 	{
@@ -347,58 +391,95 @@ internal sealed class MirroredDocumentTracker
 	/// <typeparam name="TResult">The type the read returns.</typeparam>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="slot">The slot that names the feature's cache.</param>
-	/// <param name="read">Reads the cache; it runs under the tracker lock, so it must not call back into the tracker.</param>
+	/// <param name="read">
+	/// Reads the cache; it runs under the tracker lock, so it must not call back into the tracker.
+	/// </param>
 	/// <param name="fallbackValue">The value returned when the document is not tracked.</param>
-	/// <returns>The value the read returned, or <paramref name="fallbackValue"/> when the document is not tracked.</returns>
-	internal TResult ReadPayload<TCache, TResult>(DocumentUri documentUri, PayloadSlot<TCache> slot, Func<TCache, TResult> read, TResult fallbackValue)
+	/// <returns>
+	/// The value the read returned, or <paramref name="fallbackValue"/> when the document is not tracked.
+	/// </returns>
+	internal TResult ReadPayload<TCache, TResult>(
+		DocumentUri documentUri,
+		PayloadSlot<TCache> slot,
+		Func<TCache, TResult> read,
+		TResult fallbackValue
+	)
 		where TCache : class, IPayloadCache, new()
 	{
 		return WithTrackedDocument(documentUri, state => read(state.GetPayloadCache(slot)), fallbackValue);
 	}
 
-	/// <summary>Stores a payload into one feature's cache when it is not stale for the tracked document version.</summary>
+	/// <summary>
+	/// Stores a payload into one feature's cache when it is not stale for the tracked document version.
+	/// </summary>
 	/// <remarks>
-	/// The <paramref name="store"/> delegate stores the payload and reports whether the cache accepted it; it runs under the tracker lock.
-	/// The producer compared the payload version against the snapshot it read. Inside the tracked-document lock, the first check
-	/// fences the produce-to-store window: the tracked version must still equal the snapshot version, so a payload produced against an older snapshot
-	/// cannot overwrite a payload stored for a newer one. The cache then applies its own version rule.
+	/// The <paramref name="store"/> delegate stores
+	/// the payload and reports whether the cache accepted it; it runs under the tracker lock. The producer compared
+	/// the payload version against the snapshot it read. Inside the tracked-document lock, the first check
+	/// fences the produce-to-store window: the tracked version must still equal the snapshot version, so a payload
+	/// produced against an older snapshot cannot overwrite a payload stored for a newer one. The cache then applies
+	/// its own version rule.
 	/// </remarks>
 	internal bool TryStorePayload<TCache>(DocumentUri documentUri, PayloadSlot<TCache> slot, int expectedDocumentVersion, Func<TCache, bool> store)
 		where TCache : class, IPayloadCache, new()
 	{
-		return TryStorePayload(documentUri, slot, accepts: state => DocumentVersionPolicy.IsPayloadCurrent(state.Version, expectedDocumentVersion), store);
+		return TryStorePayload(
+			documentUri,
+			slot,
+			accepts: state => DocumentVersionPolicy.IsPayloadCurrent(state.Version, expectedDocumentVersion),
+			store
+		);
 	}
 
-	/// <summary>Stores a payload into one feature's cache when the feature's rule accepts the tracked document.</summary>
+	/// <summary>
+	/// Stores a payload into one feature's cache when the feature's rule accepts the tracked document.
+	/// </summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="slot">The slot that names the feature's cache.</param>
-	/// <param name="accepts">Decides from the tracked state whether the payload may be stored; it runs under the tracker lock.</param>
-	/// <param name="store">Stores the payload and reports whether the cache accepted it; it runs under the tracker lock.</param>
+	/// <param name="accepts">
+	/// Decides from the tracked state whether the payload may be stored; it runs under the tracker lock.
+	/// </param>
+	/// <param name="store">
+	/// Stores the payload and reports whether the cache accepted it; it runs under the tracker lock.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the document is tracked, the rule accepted it and the cache
 	/// stored the payload; otherwise, <see langword="false"/>.
 	/// </returns>
-	internal bool TryStorePayload<TCache>(DocumentUri documentUri, PayloadSlot<TCache> slot, Func<TrackedDocumentState, bool> accepts, Func<TCache, bool> store)
+	internal bool TryStorePayload<TCache>(
+		DocumentUri documentUri,
+		PayloadSlot<TCache> slot,
+		Func<TrackedDocumentState, bool> accepts,
+		Func<TCache, bool> store
+	)
 		where TCache : class, IPayloadCache, new()
 	{
 		return WithTrackedDocument(documentUri, state => accepts(state) && store(state.GetPayloadCache(slot)), fallbackValue: false);
 	}
 
-	/// <summary>Marks the specified document as closed on the server, so the next synchronization opens it again.</summary>
+	/// <summary>
+	/// Marks the specified document as closed on the server, so the next synchronization opens it again.
+	/// </summary>
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <returns><see langword="true"/> when the document was found and invalidated; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the document was found and invalidated; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// A connection boundary calls this, because the new session never saw the document. A canceled send on a live connection
-	/// calls <see cref="MarkServerContentUnknown"/> instead, because the server still holds the document open.
+	/// A connection boundary calls this, because the new session never saw the document. A canceled send
+	/// on a live connection calls <see cref="MarkServerContentUnknown"/> instead, because the server still holds
+	/// the document open.
 	/// </remarks>
 	internal bool InvalidateServerSynchronization(DocumentUri documentUri) =>
 		ResetServerSynchronization(documentUri, static state => state.MarkDocumentClosed());
 
-	/// <summary>Marks the text the server holds for a document as unknown, so the next synchronization sends the whole text.</summary>
+	/// <summary>
+	/// Marks the text the server holds for a document as unknown, so the next synchronization sends the whole text.
+	/// </summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns><see langword="true"/> when the document was found; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The record stays open, so closing the document still reports the server copy to close. A record the server does not hold open stays closed.
+	/// The record stays open, so closing the document still reports the server copy to close. A record the server
+	/// does not hold open stays closed.
 	/// </remarks>
 	internal bool MarkServerContentUnknown(DocumentUri documentUri) =>
 		ResetServerSynchronization(documentUri, static state => state.MarkServerContentUnknown());
@@ -424,7 +505,8 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>
-	/// Executes a callback against a tracked document while holding the tracker lock, or returns the fallback value when the document is not tracked.
+	/// Executes a callback against a tracked document while holding the tracker lock, or returns the fallback value
+	/// when the document is not tracked.
 	/// </summary>
 	private TResult WithTrackedDocument<TResult>(
 		DocumentUri documentUri,

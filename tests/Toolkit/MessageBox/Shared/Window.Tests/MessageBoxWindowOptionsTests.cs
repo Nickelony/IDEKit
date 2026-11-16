@@ -13,8 +13,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the options record of a box: every option has the documented default, a <c>with</c> expression copies the record, and an option
-/// that does not fit its type fails where it is assigned. The record holds what a box says and does and no look.
+/// Verifies the options record of a box: every option has the documented default, a <c>with</c> expression
+/// copies the record, and an option that does not fit its type fails where it is assigned. The record holds what a box
+/// says and does and no look.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxWindowOptionsTests
@@ -26,12 +27,14 @@ public sealed class MessageBoxWindowOptionsTests
 	{
 		Dictionary<string, Action<object?>> expected = ExpectedDefaults();
 
-		string[] settings = typeof(MessageBoxWindowOptions)
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Select(property => property.Name)
-			.Where(name => name != "EqualityContract")
-			.Order(StringComparer.Ordinal)
-			.ToArray();
+		string[] settings =
+		[
+			.. typeof(MessageBoxWindowOptions)
+				.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+				.Select(property => property.Name)
+				.Where(name => name != "EqualityContract")
+				.Order(StringComparer.Ordinal),
+		];
 
 		Assert.AreSequenceEqual(expected.Keys.Order(StringComparer.Ordinal), settings);
 
@@ -56,25 +59,18 @@ public sealed class MessageBoxWindowOptionsTests
 	[TestMethod]
 	public void TheRecord_HoldsNoLook()
 	{
-		string[] lookNames =
-		[
-			"Brush",
-			"Geometry",
-			"Padding",
-			"Spacing",
-			"Orientation",
-			"Alignment",
-			"Width",
-			"Height",
-			"Background",
-			"StyleKey",
-		];
+		string[] lookNames = ["Brush", "Geometry", "Padding", "Spacing", "Orientation", "Alignment", "Width", "Height", "Background", "StyleKey"];
 
-		string[] looks = typeof(MessageBoxWindowOptions)
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Select(property => property.Name)
-			.Where(name => name != nameof(MessageBoxWindowOptions.WindowStyleOverrideKey) && lookNames.Any(look => name.Contains(look, StringComparison.Ordinal)))
-			.ToArray();
+		string[] looks =
+		[
+			.. typeof(MessageBoxWindowOptions)
+				.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+				.Select(property => property.Name)
+				.Where(name =>
+					name != nameof(MessageBoxWindowOptions.WindowStyleOverrideKey)
+					&& lookNames.Any(look => name.Contains(look, StringComparison.Ordinal))
+				),
+		];
 
 		Assert.IsEmpty(looks, "A look is a property or a key of the content: " + string.Join(", ", looks));
 	}

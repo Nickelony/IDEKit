@@ -3,7 +3,10 @@ using System.IO.Compression;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Builds PNG files of any color type, depth, filter and interlace from known samples, and the pixels each must decode to.</summary>
+/// <summary>
+/// Builds PNG files of any color type, depth, filter and interlace from known samples, and the pixels
+/// each must decode to.
+/// </summary>
 internal static class PngTestHelpers
 {
 	private static readonly int[] s_columnStart = [0, 4, 0, 2, 0, 1, 0];
@@ -24,8 +27,12 @@ internal static class PngTestHelpers
 		};
 	}
 
-	/// <summary>Builds a PNG whose scanlines cycle through the five filter types, so every filter meets every neighbor rule.</summary>
-	/// <param name="samples">The samples of every pixel in row order, one value below <c>2^depth</c> for each channel.</param>
+	/// <summary>
+	/// Builds a PNG whose scanlines cycle through the five filter types, so every filter meets every neighbor rule.
+	/// </summary>
+	/// <param name="samples">
+	/// The samples of every pixel in row order, one value below <c>2^depth</c> for each channel.
+	/// </param>
 	/// <param name="palette">The PLTE bytes of a palette image.</param>
 	/// <param name="transparency">The tRNS bytes, or <see langword="null"/> for none.</param>
 	internal static byte[] Build(
@@ -43,15 +50,23 @@ internal static class PngTestHelpers
 		int channels = Channels(colorType);
 		using var raw = new MemoryStream();
 
-		foreach (var pass in Passes(width, height, interlaced))
+		foreach ((int ColumnStart, int ColumnStep, int RowStart, int RowStep) pass in Passes(width, height, interlaced))
 		{
 			byte[] previous = [];
 			int rowIndex = 0;
 
 			for (int y = pass.RowStart; y < height; y += pass.RowStep)
 			{
-				int[] rowSamples = [.. Enumerable.Range(0, PassWidth(width, pass)).SelectMany(column =>
-					Enumerable.Range(0, channels).Select(channel => samples[((y * width) + pass.ColumnStart + (column * pass.ColumnStep)) * channels + channel]))];
+				int[] rowSamples =
+				[
+					.. Enumerable
+						.Range(0, PassWidth(width, pass))
+						.SelectMany(column =>
+							Enumerable
+								.Range(0, channels)
+								.Select(channel => samples[(((y * width) + pass.ColumnStart + (column * pass.ColumnStep)) * channels) + channel])
+						),
+				];
 
 				byte[] packed = Pack(rowSamples, depth);
 				previous = previous.Length == 0 ? new byte[packed.Length] : previous;
@@ -96,14 +111,21 @@ internal static class PngTestHelpers
 		return file.ToArray();
 	}
 
-	/// <summary>Builds a PNG that holds only its IHDR and IEND chunks, with the width and height the header states.</summary>
+	/// <summary>
+	/// Builds a PNG that holds only its IHDR and IEND chunks, with the width and height the header states.
+	/// </summary>
 	internal static byte[] HeaderOnly(uint width, uint height, int depth = 8, int colorType = 6) =>
 		Assemble(width, height, depth, colorType, imageData: null);
 
-	/// <summary>A valid 8192 by 8192 PNG of 16-bit RGBA whose compressed data is about half a megabyte and whose raw scanlines fill over 500 MiB.</summary>
+	/// <summary>
+	/// A valid 8192 by 8192 PNG of 16-bit RGBA whose compressed data is about half a megabyte and whose raw scanlines
+	/// fill over 500 MiB.
+	/// </summary>
 	internal static byte[] DecompressionBomb() => s_decompressionBomb.Value;
 
-	/// <summary>Builds a valid PNG whose every scanline is zero, which deflate shrinks by a factor of about a thousand.</summary>
+	/// <summary>
+	/// Builds a valid PNG whose every scanline is zero, which deflate shrinks by a factor of about a thousand.
+	/// </summary>
 	internal static byte[] ZeroImage(int width, int height, int depth = 8, int colorType = 6)
 	{
 		byte[] scanline = new byte[1 + (((width * Channels(colorType) * depth) + 7) / 8)];
@@ -144,7 +166,15 @@ internal static class PngTestHelpers
 	}
 
 	/// <summary>Computes the 8-bit RGBA pixels that the specification gives for the samples.</summary>
-	internal static byte[] Expected(int width, int height, int depth, int colorType, int[] samples, byte[]? palette = null, byte[]? transparency = null)
+	internal static byte[] Expected(
+		int width,
+		int height,
+		int depth,
+		int colorType,
+		int[] samples,
+		byte[]? palette = null,
+		byte[]? transparency = null
+	)
 	{
 		int channels = Channels(colorType);
 		byte[] rgba = new byte[width * height * 4];
@@ -160,7 +190,14 @@ internal static class PngTestHelpers
 			{
 				0 => (Scale(s0, depth), Scale(s0, depth), Scale(s0, depth), IsTransparent(transparency, s0) ? 0 : 255),
 				2 => (Scale(s0, depth), Scale(s1, depth), Scale(s2, depth), IsTransparent(transparency, s0, s1, s2) ? 0 : 255),
-				3 => (palette![s0 * 3], palette[(s0 * 3) + 1], palette[(s0 * 3) + 2], transparency is not null && s0 < transparency.Length ? transparency[s0] : 255),
+
+				3 => (
+					palette![s0 * 3],
+					palette[(s0 * 3) + 1],
+					palette[(s0 * 3) + 2],
+					transparency is not null && s0 < transparency.Length ? transparency[s0] : 255
+				),
+
 				4 => (Scale(s0, depth), Scale(s0, depth), Scale(s0, depth), Scale(s1, depth)),
 				_ => (Scale(s0, depth), Scale(s1, depth), Scale(s2, depth), Scale(s3, depth)),
 			};
@@ -211,7 +248,7 @@ internal static class PngTestHelpers
 
 		for (int pass = 0; pass < 7; pass++)
 		{
-			var candidate = (s_columnStart[pass], s_columnStep[pass], s_rowStart[pass], s_rowStep[pass]);
+			(int, int, int, int) candidate = (s_columnStart[pass], s_columnStep[pass], s_rowStart[pass], s_rowStep[pass]);
 
 			if (candidate.Item1 < width && candidate.Item3 < height)
 				yield return candidate;
@@ -272,6 +309,8 @@ internal static class PngTestHelpers
 		int pb = Math.Abs(p - b);
 		int pc = Math.Abs(p - c);
 
-		return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+		return pa <= pb && pa <= pc ? a
+			: pb <= pc ? b
+			: c;
 	}
 }

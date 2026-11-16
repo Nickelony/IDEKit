@@ -7,7 +7,10 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the transitions of a logical document directly: the fields each one changes, the version pair and the store lock.</summary>
+/// <summary>
+/// Covers the transitions of a logical document directly: the fields each one changes, the version pair
+/// and the store lock.
+/// </summary>
 [TestClass]
 public sealed class LogicalDocumentTests
 {
@@ -237,8 +240,8 @@ public sealed class LogicalDocumentTests
 	[TestMethod]
 	public void AnUntitledDocument_HasNoFile_AndRetargetsOntoAFileKeepingItsKeyAndItsContent()
 	{
-		var syncRoot = new object();
-		DocumentUri untitled = DocumentUri.Untitled("Untitled-1");
+		object syncRoot = new();
+		var untitled = DocumentUri.Untitled("Untitled-1");
 
 		var document = new LogicalDocument(
 			syncRoot,
@@ -386,7 +389,14 @@ public sealed class LogicalDocumentTests
 					break;
 
 				case 4:
-					host.Locked(d => d.Retarget(TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "logical-document-tests", $"doc {random.Next(3)}.lua")), "path", stamp));
+					host.Locked(d =>
+						d.Retarget(
+							TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "logical-document-tests", $"doc {random.Next(3)}.lua")),
+							"path",
+							stamp
+						)
+					);
+
 					break;
 
 				default:

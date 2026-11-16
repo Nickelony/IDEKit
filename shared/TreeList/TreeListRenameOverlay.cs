@@ -9,9 +9,12 @@ using System.Windows.Controls;
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
 #endif // AVALONIA
-/// <summary>The inline rename box of a list: a text box over the label of the row being edited, and the message below it.</summary>
+/// <summary>
+/// The inline rename box of a list: a text box over the label of the row being edited, and the message below it.
+/// </summary>
 /// <remarks>
-/// The boxes are parts of the template of the view, so the overlay positions and fills them and leaves their look to the theme.
+/// The boxes are parts of the template of the view, so the overlay positions and fills them and leaves their look
+/// to the theme.
 /// </remarks>
 internal sealed class TreeListRenameOverlay
 {
@@ -19,14 +22,9 @@ internal sealed class TreeListRenameOverlay
 	private readonly Action _focusList;
 	private readonly Action<Exception>? _reportFault;
 	private readonly Action<TreeListEditSeverity?> _issueChanged;
-	private readonly TextBox _box;
-	private readonly Border _messageFrame;
-	private readonly TextBlock _message;
 
-	private bool _isOpen;
 	private bool _isUpdating;
 	private bool _isCommitting;
-	private bool _isComposing;
 
 	// The selection of the state follows the text, so it applies when the box opens and when the user cycles it, and never while the user types.
 	private bool _isSelectionRequested;
@@ -44,40 +42,52 @@ internal sealed class TreeListRenameOverlay
 		Action<TreeListEditSeverity?> issueChanged
 	)
 	{
-		_box = box;
-		_messageFrame = messageFrame;
-		_message = message;
+		EditBox = box;
+		MessageFrame = messageFrame;
+		MessageText = message;
+
 		_controller = controller;
 		_focusList = focusList;
 		_reportFault = reportFault;
 		_issueChanged = issueChanged;
 
-		TreeListSeam.SetVisible(_box, false);
-		TreeListSeam.SetVisible(_messageFrame, false);
+		TreeListSeam.SetVisible(EditBox, false);
+		TreeListSeam.SetVisible(MessageFrame, false);
 
-		TreeListSeam.SetZIndex(_box, 20);
-		TreeListSeam.SetZIndex(_messageFrame, 21);
+		TreeListSeam.SetZIndex(EditBox, 20);
+		TreeListSeam.SetZIndex(MessageFrame, 21);
 
-		TreeListSeam.AttachEditBox(box: _box, changed: HandleTextChanged, key: HandleKey, lostFocus: HandleLostFocus, compositionChanged: HandleCompositionChanged);
+		TreeListSeam.AttachEditBox(
+			box: EditBox,
+			changed: HandleTextChanged,
+			key: HandleKey,
+			lostFocus: HandleLostFocus,
+			compositionChanged: HandleCompositionChanged
+		);
 	}
 
 	/// <summary>Whether the box is open.</summary>
-	internal bool IsOpen => _isOpen;
+	internal bool IsOpen { get; private set; }
 
-	/// <summary>Whether an input method editor is composing text in the box, which is not part of the name yet.</summary>
-	internal bool IsComposing => _isComposing;
+	/// <summary>
+	/// Whether an input method editor is composing text in the box, which is not part of the name yet.
+	/// </summary>
+	internal bool IsComposing { get; private set; }
 
 	/// <summary>The text box, which a test types into.</summary>
-	internal TextBox EditBox => _box;
+	internal TextBox EditBox { get; }
 
 	/// <summary>The frame and the text of the message below the box, which a test reads.</summary>
-	internal Border MessageFrame => _messageFrame;
+	internal Border MessageFrame { get; }
 
-	internal TextBlock MessageText => _message;
+	internal TextBlock MessageText { get; }
 
-	/// <summary>Tells whether a point of the list is inside the open box, so a press on the box does not count as a press on the list.</summary>
+	/// <summary>
+	/// Tells whether a point of the list is inside the open box, so a press on the box does not count as a press
+	/// on the list.
+	/// </summary>
 	internal bool Contains(double x, double y) =>
-		_isOpen && x >= _boxLeft && x <= _boxLeft + _box.Width && y >= _boxTop && y <= _boxTop + _box.Height;
+		IsOpen && x >= _boxLeft && x <= _boxLeft + EditBox.Width && y >= _boxTop && y <= _boxTop + EditBox.Height;
 
 	internal void Update(TreeListEditState? state, TreeListViewLayout layout, double offset)
 	{
@@ -99,33 +109,33 @@ internal sealed class TreeListRenameOverlay
 		double left = (row.Depth * layout.IndentWidth) + TreeListRowElement.ExpanderWidth + TreeListRowElement.IconWidth - 2.0;
 		double top = (state.RowIndex * layout.RowHeight) - offset;
 
-		bool opening = !_isOpen;
+		bool opening = !IsOpen;
 
 		_isUpdating = true;
 
 		try
 		{
-			_box.Width = Math.Max(120.0, layout.Width - left - 8.0);
-			_box.Height = layout.RowHeight;
+			EditBox.Width = Math.Max(120.0, layout.Width - left - 8.0);
+			EditBox.Height = layout.RowHeight;
 
 			_boxLeft = left;
 			_boxTop = top;
 
-			Canvas.SetLeft(_box, left);
-			Canvas.SetTop(_box, top);
-			TreeListSeam.SetVisible(_box, true);
+			Canvas.SetLeft(EditBox, left);
+			Canvas.SetTop(EditBox, top);
+			TreeListSeam.SetVisible(EditBox, true);
 
 			if (opening)
 			{
-				_isOpen = true;
-				_box.Text = state.Text;
+				IsOpen = true;
+				EditBox.Text = state.Text;
 			}
 
 			if (opening || _isSelectionRequested)
 			{
 				NameSelectionRange selection = state.Selection;
 
-				TreeListSeam.SelectRange(_box, selection.Start, selection.Length);
+				TreeListSeam.SelectRange(EditBox, selection.Start, selection.Length);
 				_isSelectionRequested = false;
 			}
 
@@ -138,21 +148,21 @@ internal sealed class TreeListRenameOverlay
 
 		if (opening)
 		{
-			TreeListSeam.FocusElement(_box);
-			TreeListSeam.FocusElementLater(_box, () => _isOpen);
+			TreeListSeam.FocusElement(EditBox);
+			TreeListSeam.FocusElementLater(EditBox, () => IsOpen);
 		}
 	}
 
 	internal void Close()
 	{
-		if (!_isOpen)
+		if (!IsOpen)
 			return;
 
-		_isOpen = false;
-		_isComposing = false;
+		IsOpen = false;
+		IsComposing = false;
 
-		TreeListSeam.SetVisible(_box, false);
-		TreeListSeam.SetVisible(_messageFrame, false);
+		TreeListSeam.SetVisible(EditBox, false);
+		TreeListSeam.SetVisible(MessageFrame, false);
 
 		_issueChanged(null);
 	}
@@ -163,20 +173,20 @@ internal sealed class TreeListRenameOverlay
 
 		if (issue is null)
 		{
-			TreeListSeam.SetVisible(_messageFrame, false);
+			TreeListSeam.SetVisible(MessageFrame, false);
 			return;
 		}
 
-		_message.Text = issue.Message;
+		MessageText.Text = issue.Message;
 
-		Canvas.SetLeft(_messageFrame, left);
-		Canvas.SetTop(_messageFrame, top);
-		TreeListSeam.SetVisible(_messageFrame, true);
+		Canvas.SetLeft(MessageFrame, left);
+		Canvas.SetTop(MessageFrame, top);
+		TreeListSeam.SetVisible(MessageFrame, true);
 	}
 
 	private void HandleTextChanged(string text)
 	{
-		if (!_isUpdating && _isOpen && !_isComposing)
+		if (!_isUpdating && IsOpen && !IsComposing)
 			_controller.SetEditText(text);
 	}
 
@@ -186,23 +196,23 @@ internal sealed class TreeListRenameOverlay
 	/// </remarks>
 	internal void HandleCompositionChanged(bool isComposing)
 	{
-		if (_isComposing == isComposing)
+		if (IsComposing == isComposing)
 			return;
 
-		_isComposing = isComposing;
+		IsComposing = isComposing;
 
-		if (!isComposing && _isOpen && !_isUpdating)
-			_controller.SetEditText(_box.Text ?? string.Empty);
+		if (!isComposing && IsOpen && !_isUpdating)
+			_controller.SetEditText(EditBox.Text ?? string.Empty);
 	}
 
 	/// <summary>Reacts to a key of the box.</summary>
 	/// <returns>
-	/// <see langword="false"/> while a composition runs, because the input method editor owns Enter, Escape and F2 then and the key
-	/// must reach it; otherwise, <see langword="true"/>.
+	/// <see langword="false"/> while a composition runs, because the input method editor owns Enter, Escape and F2
+	/// then and the key must reach it; otherwise, <see langword="true"/>.
 	/// </returns>
 	internal bool HandleKey(TreeListEditBoxKind key)
 	{
-		if (_isComposing)
+		if (IsComposing)
 			return false;
 
 		switch (key)
@@ -227,7 +237,7 @@ internal sealed class TreeListRenameOverlay
 
 	private void HandleLostFocus()
 	{
-		if (_isOpen && !_isUpdating && !_isCommitting)
+		if (IsOpen && !_isUpdating && !_isCommitting)
 			_ = CommitAsync(cancelWhenRefused: true);
 	}
 
@@ -240,14 +250,14 @@ internal sealed class TreeListRenameOverlay
 
 		try
 		{
-			TreeListEditOutcome outcome = await _controller.CommitEditAsync(_box.Text ?? string.Empty).ConfigureAwait(true);
+			TreeListEditOutcome outcome = await _controller.CommitEditAsync(EditBox.Text ?? string.Empty).ConfigureAwait(true);
 
 			if (outcome is TreeListEditOutcome.Rejected or TreeListEditOutcome.Failed)
 			{
 				if (cancelWhenRefused)
 					_controller.CancelEdit();
 				else
-					TreeListSeam.FocusElement(_box);
+					TreeListSeam.FocusElement(EditBox);
 			}
 
 			if (_controller.Edit is null)

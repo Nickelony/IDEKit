@@ -7,8 +7,8 @@ using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="ChangeMarkerMarginTestsBase"/> change-marker margin scenarios; it supplies the arranged-width
-/// and marker-bounds hooks and adds the styled-property registration scenarios.
+/// The AvaloniaEdit binding of the shared <see cref="ChangeMarkerMarginTestsBase"/> change-marker margin scenarios;
+/// it supplies the arranged-width and marker-bounds hooks and adds the styled-property registration scenarios.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class ChangeMarkerMarginTests : ChangeMarkerMarginTestsBase

@@ -16,5 +16,7 @@ internal enum RequestAttemptOutcome
 /// <summary>Carries the outcome of one request attempt and, when it succeeded, the response.</summary>
 /// <typeparam name="TResponse">The expected response type.</typeparam>
 /// <param name="Outcome">The attempt outcome.</param>
-/// <param name="Response">The response when <paramref name="Outcome"/> is <see cref="RequestAttemptOutcome.Succeeded"/>.</param>
+/// <param name="Response">
+/// The response when <paramref name="Outcome"/> is <see cref="RequestAttemptOutcome.Succeeded"/>.
+/// </param>
 internal readonly record struct RequestAttemptResult<TResponse>(RequestAttemptOutcome Outcome, TResponse? Response);

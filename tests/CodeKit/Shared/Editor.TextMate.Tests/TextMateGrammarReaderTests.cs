@@ -54,8 +54,12 @@ public sealed class TextMateGrammarReaderTests
 	}
 
 	[TestMethod]
-	public void AMissingFile_Throws() =>
-		Assert.ThrowsExactly<FileNotFoundException>(() => TextMateGrammarReader.ReadFile(Path.Combine(Path.GetTempPath(), "no-such-grammar.tmLanguage.json")));
+	public void AMissingFile_Throws()
+	{
+		Assert.ThrowsExactly<FileNotFoundException>(() =>
+			TextMateGrammarReader.ReadFile(Path.Combine(Path.GetTempPath(), "no-such-grammar.tmLanguage.json"))
+		);
+	}
 
 	[TestMethod]
 	[DataRow(null)]

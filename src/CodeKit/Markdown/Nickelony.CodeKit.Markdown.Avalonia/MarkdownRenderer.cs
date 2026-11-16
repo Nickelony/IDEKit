@@ -17,7 +17,8 @@ namespace Nickelony.CodeKit.Markdown.Avalonia;
 public static class MarkdownRenderer
 {
 	/// <summary>
-	/// Creates an Avalonia control that renders the given Markdown content, wrapped in a scroll viewer configured for tooltip hosting.
+	/// Creates an Avalonia control that renders the given Markdown content, wrapped in a scroll viewer configured
+	/// for tooltip hosting.
 	/// </summary>
 	/// <param name="content">The Markdown content to render.</param>
 	/// <param name="theme">The theme to render with, or <see langword="null"/> for the default theme.</param>
@@ -170,8 +171,11 @@ public static class MarkdownRenderer
 			Margin = new Thickness(0.0),
 			FlowDirection = MarkdownFlowDirectionConversion.ToEngine(theme.FlowDirection),
 			VerticalScrollBarVisibility = options.AllowScrolling ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled,
+
 			// Content that the emitter gave a fixed width for a table scrolls to its right edge, while any other content wraps at the viewer width.
-			HorizontalScrollBarVisibility = options.AllowScrolling && !double.IsNaN(content.Width) ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled,
+			HorizontalScrollBarVisibility =
+				options.AllowScrolling && !double.IsNaN(content.Width) ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled,
+
 			HorizontalAlignment = HorizontalAlignment.Left,
 			MaxHeight = theme.MaxHeight,
 			MaxWidth = theme.MaxWidth,

@@ -31,7 +31,13 @@ public sealed class RenameProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
-			new RenameRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolOffset: 18, newName: "renamed"),
+			new RenameRequest(
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				documentText: Document,
+				symbolOffset: 18,
+				newName: "renamed"
+			),
+
 			CancellationToken.None
 		);
 
@@ -48,7 +54,13 @@ public sealed class RenameProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
-			new RenameRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolOffset: 0, newName: "renamed"),
+			new RenameRequest(
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				documentText: Document,
+				symbolOffset: 0,
+				newName: "renamed"
+			),
+
 			CancellationToken.None
 		);
 
@@ -275,7 +287,13 @@ public sealed class RenameProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		WorkspaceEdit? edit = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
-			new RenameRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolOffset: 0, newName: "renamed"),
+			new RenameRequest(
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				documentText: Document,
+				symbolOffset: 0,
+				newName: "renamed"
+			),
+
 			CancellationToken.None
 		);
 

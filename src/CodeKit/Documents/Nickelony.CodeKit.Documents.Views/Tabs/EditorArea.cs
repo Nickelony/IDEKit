@@ -2,12 +2,16 @@ using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.CodeKit.Documents.Views.Tabs;
 
-/// <summary>A root arrangement of groups with a place of its own: the area a host draws in its window, or a floating window of groups.</summary>
+/// <summary>
+/// A root arrangement of groups with a place of its own: the area a host draws in its window, or a floating window
+/// of groups.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="EditorLayout.MainArea"/> is the one the host draws in its window, and it always holds a group. A floating area is a window that holds
-/// a group or a split of groups, and it leaves the layout when it loses its last group. <see cref="Bounds"/> and <see cref="IsMaximized"/> belong
-/// to floating areas, because the host places its own window itself.
+/// <see cref="EditorLayout.MainArea"/> is the one the host draws in its window, and it always holds a group.
+/// A floating area is a window that holds a group or a split of groups, and it leaves the layout when it loses
+/// its last group. <see cref="Bounds"/> and <see cref="IsMaximized"/> belong to floating areas, because the host places
+/// its own window itself.
 /// </para>
 /// </remarks>
 public sealed class EditorArea
@@ -24,18 +28,25 @@ public sealed class EditorArea
 		Root = createRoot(this);
 	}
 
-	/// <summary>The name of the area within its layout, which a restore keeps and which no other area of the layout has.</summary>
+	/// <summary>
+	/// The name of the area within its layout, which a restore keeps and which no other area of the layout has.
+	/// </summary>
 	/// <remarks>
-	/// The layout assigns an opaque text when it creates the area, so a host stores the id and never reads a meaning from it.
+	/// The layout assigns an opaque text when it creates the area, so a host stores the id and never reads a meaning
+	/// from it.
 	/// </remarks>
 	public string Id { get; internal set; }
 
 	/// <summary>The arrangement of the area: one group, or the split that holds every group.</summary>
 	public EditorLayoutNode Root { get; internal set; }
 
-	/// <summary>Every group of the area, from the first child of each split to the last, which is left to right and top to bottom.</summary>
+	/// <summary>
+	/// Every group of the area, from the first child of each split to the last, which is left to right and top
+	/// to bottom.
+	/// </summary>
 	/// <remarks>
-	/// An area that left the layout lists none, though <see cref="Root"/> still names the group it held, which may live on in another area.
+	/// An area that left the layout lists none, though <see cref="Root"/> still names the group it held, which may live
+	/// on in another area.
 	/// </remarks>
 	public IReadOnlyList<EditorGroup> Groups => IsLive ? [.. EditorTree.EnumerateGroups(Root)] : [];
 
@@ -43,12 +54,14 @@ public sealed class EditorArea
 	public bool IsFloating { get; }
 
 	/// <summary>
-	/// Where the window of a floating area stands, in the pixels of the virtual desktop, or <see langword="null"/> while no place is chosen.
+	/// Where the window of a floating area stands, in the pixels of the virtual desktop,
+	/// or <see langword="null"/> while no place is chosen.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The area is the main area, which has no bounds.</exception>
 	/// <remarks>
-	/// Setting a value that differs raises <see cref="EditorLayout.Changed"/>. A host that tracks a window sets it when a move ends, so a saved
-	/// layout reopens the window where the person left it, and fits a restored value to the screens that exist with <see cref="WindowFitPlanner"/>.
+	/// Setting a value that differs raises <see cref="EditorLayout.Changed"/>. A host that tracks a window sets
+	/// it when a move ends, so a saved layout reopens the window where the person left it, and fits a restored value
+	/// to the screens that exist with <see cref="WindowFitPlanner"/>.
 	/// </remarks>
 	public WindowBounds? Bounds
 	{
@@ -66,7 +79,9 @@ public sealed class EditorArea
 	}
 
 	/// <summary>Whether the window of a floating area is maximized.</summary>
-	/// <exception cref="InvalidOperationException">The area is the main area, which is never maximized by the layout.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The area is the main area, which is never maximized by the layout.
+	/// </exception>
 	/// <remarks>
 	/// Setting a value that differs raises <see cref="EditorLayout.Changed"/>.
 	/// </remarks>
@@ -86,7 +101,8 @@ public sealed class EditorArea
 	}
 
 	/// <summary>
-	/// The host's object for the area, such as the window that shows it; the layout never reads it and a restore leaves it <see langword="null"/>.
+	/// The host's object for the area, such as the window that shows it; the layout never reads it and a restore leaves
+	/// it <see langword="null"/>.
 	/// </summary>
 	public object? Tag { get; set; }
 

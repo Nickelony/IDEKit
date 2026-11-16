@@ -4,12 +4,14 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Caches the host's settings as one serialized element that the settings push and the configuration answers share.</summary>
+/// <summary>
+/// Caches the host's settings as one serialized element that the settings push and the configuration answers share.
+/// </summary>
 /// <remarks>
 /// The snapshot is captured lazily from the host, refreshed from the host before each settings push,
-/// and refreshed whenever a <c>workspace/didChangeConfiguration</c> notification is sent successfully, so the pushed notification
-/// and the <c>workspace/configuration</c> answers carry the same settings. The host's settings factory runs synchronously under the snapshot lock,
-/// so it must be cheap, non-blocking, and must not re-enter the client.
+/// and refreshed whenever a <c>workspace/didChangeConfiguration</c> notification is sent successfully, so the pushed
+/// notification and the <c>workspace/configuration</c> answers carry the same settings. The host's settings factory
+/// runs synchronously under the snapshot lock, so it must be cheap, non-blocking, and must not re-enter the client.
 /// </remarks>
 internal sealed class SettingsSnapshotCache
 {
@@ -22,8 +24,12 @@ internal sealed class SettingsSnapshotCache
 	private CachedSettingsSnapshot? _cachedSettingsSnapshot;
 
 	/// <param name="settingsFactory">Produces the current settings document.</param>
-	/// <param name="logger">The logger for the faults of the host's settings factory and of an outgoing settings notification.</param>
-	/// <param name="resourceSettingsFactory">Produces the settings of one resource, or <see langword="null"/> to answer every item globally.</param>
+	/// <param name="logger">
+	/// The logger for the faults of the host's settings factory and of an outgoing settings notification.
+	/// </param>
+	/// <param name="resourceSettingsFactory">
+	/// Produces the settings of one resource, or <see langword="null"/> to answer every item globally.
+	/// </param>
 	internal SettingsSnapshotCache(Func<JsonNode> settingsFactory, ILogger logger, Func<string, JsonNode?>? resourceSettingsFactory = null)
 	{
 		_settingsFactory = settingsFactory;
@@ -31,11 +37,13 @@ internal sealed class SettingsSnapshotCache
 		_resourceSettingsFactory = resourceSettingsFactory;
 	}
 
-	/// <summary>Returns the settings of one resource, which the answer to a scoped <c>workspace/configuration</c> item reads.</summary>
+	/// <summary>
+	/// Returns the settings of one resource, which the answer to a scoped <c>workspace/configuration</c> item reads.
+	/// </summary>
 	/// <param name="scopeUri">The <c>scopeUri</c> of the item.</param>
 	/// <returns>
-	/// The serialized settings of the resource, or <see langword="null"/> when the host set no resource factory, the factory has no settings
-	/// for the resource, or it threw.
+	/// The serialized settings of the resource, or <see langword="null"/> when the host set no resource factory,
+	/// the factory has no settings for the resource, or it threw.
 	/// </returns>
 	internal JsonElement? ForScope(string scopeUri)
 	{
@@ -86,9 +94,16 @@ internal sealed class SettingsSnapshotCache
 	/// </summary>
 	internal JsonElement RefreshFromProvider() => RefreshCachedSettingsSnapshotFromProvider().SettingsElement;
 
-	/// <summary>Refreshes the cached settings snapshot from the host, containing a fault of the host's settings factory.</summary>
-	/// <param name="settingsElement">The serialized settings element when the refresh succeeded; otherwise, <see langword="default"/>.</param>
-	/// <returns><see langword="true"/> when the host produced the settings; otherwise, <see langword="false"/> after logging the fault.</returns>
+	/// <summary>
+	/// Refreshes the cached settings snapshot from the host, containing a fault of the host's settings factory.
+	/// </summary>
+	/// <param name="settingsElement">
+	/// The serialized settings element when the refresh succeeded; otherwise, <see langword="default"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the host produced the settings; otherwise, <see langword="false"/> after logging
+	/// the fault.
+	/// </returns>
 	internal bool TryRefreshFromProvider(out JsonElement settingsElement)
 	{
 		try
@@ -126,12 +141,15 @@ internal sealed class SettingsSnapshotCache
 	}
 
 	/// <summary>
-	/// Normalizes an outgoing <c>workspace/didChangeConfiguration</c> payload to the serialized settings element the cache
-	/// and the <c>workspace/configuration</c> answers share, so the pushed notification and the configuration answers use the same member casing.
+	/// Normalizes an outgoing <c>workspace/didChangeConfiguration</c> payload to the serialized settings element
+	/// the cache and the <c>workspace/configuration</c> answers share, so the pushed notification and the configuration
+	/// answers use the same member casing.
 	/// </summary>
 	/// <param name="method">The JSON-RPC method name.</param>
 	/// <param name="parameters">The notification payload supplied by the host.</param>
-	/// <returns>The normalized notification payload, or the original payload for other methods or when normalization fails.</returns>
+	/// <returns>
+	/// The normalized notification payload, or the original payload for other methods or when normalization fails.
+	/// </returns>
 	internal object? NormalizeDidChangeConfigurationParameters(string method, object? parameters)
 	{
 		if (parameters is null || !string.Equals(method, LspMethodNames.DidChangeConfiguration, StringComparison.Ordinal))

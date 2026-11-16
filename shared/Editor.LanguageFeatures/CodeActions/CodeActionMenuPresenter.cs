@@ -23,20 +23,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 #endif // AVALONIA
 
 /// <summary>
-/// Creates and manages the single code-action menu of a text area: standard menu items in a keyed menu style, anchored at the requested point,
-/// with focus restored to the editor after closing.
+/// Creates and manages the single code-action menu of a text area: standard menu items in a keyed menu style,
+/// anchored at the requested point, with focus restored to the editor after closing.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The presenter must be created and used on the thread that owns the text area. Opening a menu replaces an open menu. The menu takes keyboard
-/// focus while it is open - standard menu behavior - and the element that had focus before the menu opened is restored when it closes, so a margin
-/// click that opened the menu never moves the caret and the editor keeps working after the menu closes. A refresh replaces the items of the open menu
-/// and gives the focus to an item of the new set, so the focus never passes through the editor.
+/// The presenter must be created and used on the thread that owns the text area. Opening a menu replaces an open menu.
+/// The menu takes keyboard focus while it is open - standard menu behavior - and the element that had focus
+/// before the menu opened is restored when it closes, so a margin click that opened the menu never moves the caret
+/// and the editor keeps working after the menu closes. A refresh replaces the items of the open menu and gives
+/// the focus to an item of the new set, so the focus never passes through the editor.
 /// </para>
 /// <para>
-/// The item containers are the standard <see cref="MenuItem"/> ones, so the selection highlight follows the platform menu highlight
-/// like the package's other windows; the keyed style supplies the menu chrome colors only. The optional item hook receives every created container
-/// before the menu opens, so a host can restyle an item without replacing the menu pipeline.
+/// The item containers are the standard <see cref="MenuItem"/> ones, so the selection
+/// highlight follows the platform menu highlight like the package's other windows; the keyed style supplies the menu
+/// chrome colors only. The optional item hook receives every created container before the menu opens, so a host
+/// can restyle an item without replacing the menu pipeline.
 /// </para>
 /// </remarks>
 internal sealed class CodeActionMenuPresenter : ICodeActionMenu
@@ -80,8 +82,9 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 	/// <inheritdoc/>
 	/// <returns>
-	/// <see langword="true"/> when the menu was created, shown, and is still open; otherwise, <see langword="false"/> when the presenter
-	/// has been disposed or the host closed the menu while opening it.
+	/// <see langword="true"/> when the menu was created, shown,
+	/// and is still open; otherwise, <see langword="false"/> when the presenter has been disposed or the host closed
+	/// the menu while opening it.
 	/// </returns>
 	public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
 	{
@@ -154,7 +157,10 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 		if (_actionItems.Count > 0 && current is not null)
 		{
-			int targetIndex = currentTitle is null ? -1 : _actionItems.FindIndex(entry => string.Equals(entry.Action.Title, currentTitle, StringComparison.Ordinal));
+			int targetIndex = currentTitle is null
+				? -1
+				: _actionItems.FindIndex(entry => string.Equals(entry.Action.Title, currentTitle, StringComparison.Ordinal));
+
 			CodeActionMenuSeam.FocusItem(menu, _actionItems[Math.Max(targetIndex, 0)].Item);
 		}
 
@@ -190,7 +196,10 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		Close();
 	}
 
-	private List<(MenuItem Item, CodeAction Action)> CreateItems(IReadOnlyList<CodeAction> actions, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
+	private List<(MenuItem Item, CodeAction Action)> CreateItems(
+		IReadOnlyList<CodeAction> actions,
+		Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked
+	)
 	{
 		List<(MenuItem Item, CodeAction Action)> items = [];
 

@@ -25,22 +25,23 @@ namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 #endif // AVALONIA
 
 /// <summary>
-/// Applies auto-closing (including overtype), pair deletion, and selection wrapping to a <see cref="TextEditor"/> for the pairs configured
-/// through <see cref="AutoClosingOptions"/>.
+/// Applies auto-closing (including overtype), pair deletion, and selection wrapping to a <see cref="TextEditor"/>
+/// for the pairs configured through <see cref="AutoClosingOptions"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Resolution is delegated to the editor-neutral <see cref="AutoClosingPlanner"/>:
-/// this service snapshots the document, hands the snapshot and its insertion-tracking callback to the resolver, and applies the resolved
-/// action as document edits. The pairs from <see cref="AutoClosingOptions.Pairs"/> are evaluated in order, and the resolution gates
-/// are documented on <see cref="IAutoClosingService.TryPlanAction"/>. The caret and selection are applied to the editor's document.
+/// Resolution is delegated to the editor-neutral <see cref="AutoClosingPlanner"/>: this service snapshots the document,
+/// hands the snapshot and its insertion-tracking callback to the resolver, and applies the resolved action
+/// as document edits. The pairs from <see cref="AutoClosingOptions.Pairs"/> are evaluated in order, and the resolution
+/// gates are documented on <see cref="IAutoClosingService.TryPlanAction"/>. The caret and selection are applied
+/// to the editor's document.
 /// </para>
 /// <para>
-/// Typing existing closing text and Backspace
-/// pair deletion follow <see cref="AutoClosingOptions.ClosingTextSkipTracking"/> and <see cref="AutoClosingOptions.PairDeletionTracking"/>.
+/// Typing existing closing text and Backspace pair deletion follow
+/// <see cref="AutoClosingOptions.ClosingTextSkipTracking"/> and <see cref="AutoClosingOptions.PairDeletionTracking"/>.
 /// Each defaults to <see cref="AutoClosingTrackingMode.TrackedOnly"/>, so they apply only to closing text this service
-/// inserted and tracks per document. Text written through any other path is not tracked, so typing over it inserts normally and Backspace is left
-/// to the editor.
+/// inserted and tracks per document. Text written through any other path is not tracked, so typing over it inserts
+/// normally and Backspace is left to the editor.
 /// </para>
 /// </remarks>
 public sealed class AutoClosingService : IAutoClosingService
@@ -194,17 +195,23 @@ public sealed class AutoClosingService : IAutoClosingService
 		return true;
 	}
 
-	/// <summary>Binds the host's classification of text to the snapshot a request reads, or reports none when the host supplies none.</summary>
+	/// <summary>
+	/// Binds the host's classification of text to the snapshot a request reads, or reports none when the host
+	/// supplies none.
+	/// </summary>
 	private static Func<int, AutoClosingScopeKinds>? BindScope(AutoClosingOptions options, ITextSnapshot snapshot) =>
 		options.GetScopeAt is { } getScope ? offset => getScope(snapshot, offset) : null;
 
-	/// <summary>Dispatches a resolved action to the matching applier, ignoring actions that carry no closing text.</summary>
+	/// <summary>
+	/// Dispatches a resolved action to the matching applier, ignoring actions that carry no closing text.
+	/// </summary>
 	/// <param name="editor">The editor receiving the change.</param>
 	/// <param name="e">The text-input event being handled.</param>
 	/// <param name="inputText">The text the user is entering, already known to be non-<see langword="null"/>.</param>
 	/// <param name="action">The action to apply.</param>
 	/// <param name="editTarget">
-	/// The host-owned target to which an applied pair is routed, or <see langword="null"/> to edit the editor's document directly.
+	/// The host-owned target to which an applied pair is routed, or <see langword="null"/> to edit the editor's
+	/// document directly.
 	/// </param>
 	/// <returns>The applied result; <see cref="AppliedAutoClosing.None"/> when the action cannot be applied.</returns>
 	private AppliedAutoClosing ApplyAction(
@@ -240,8 +247,8 @@ public sealed class AutoClosingService : IAutoClosingService
 
 	/// <summary>
 	/// Inserts the typed text and the closing text as one edit (through the supplied target when one is provided),
-	/// keeping the caret between them; with the built-in target the pair travels as one undo step, so a single undo removes or restores
-	/// the whole pair.
+	/// keeping the caret between them; with the built-in target the pair travels as one undo step, so a single undo
+	/// removes or restores the whole pair.
 	/// </summary>
 	private AppliedAutoClosing ApplyInsertAction(
 		TextEditor editor,
@@ -294,13 +301,15 @@ public sealed class AutoClosingService : IAutoClosingService
 	}
 
 	/// <summary>
-	/// Applies an insert action to a non-empty selection by wrapping the selection in the typed opening token and the closing text,
-	/// keeping the enclosed text selected.
+	/// Applies an insert action to a non-empty selection by wrapping the selection in the typed opening token
+	/// and the closing text, keeping the enclosed text selected.
 	/// </summary>
 	/// <remarks>
-	/// A selection of other quote characters is still wrapped; a host that follows an editor disabling wrapping for cross-quote cases must apply
-	/// that policy in its own selection handling. Wrapping replaces the whole selection, so it applies only when the editor's read-only section
-	/// provider allows replacing the whole range, and the wrap travels as one edit through the supplied target, so a single undo removes it.
+	/// A selection of other quote characters is still wrapped; a host that follows
+	/// an editor disabling wrapping for cross-quote cases must apply that policy in its own selection handling.
+	/// Wrapping replaces the whole selection, so it applies only when the editor's read-only section provider
+	/// allows replacing the whole range, and the wrap travels as one edit through the supplied target, so a single undo
+	/// removes it.
 	/// </remarks>
 	private AppliedAutoClosing ApplySelectionAction(
 		TextEditor editor,
@@ -362,13 +371,14 @@ public sealed class AutoClosingService : IAutoClosingService
 	/// <param name="document">The document to inspect.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Stale entries are retired before the count is read, so the value reflects the closing texts that are still present.
+	/// Stale entries are retired before the count is read, so the value reflects the closing texts
+	/// that are still present.
 	/// </remarks>
 	internal int GetTrackedClosingTextCount(TextDocument document) => _tracking.GetTrackedCount(document);
 
 	/// <summary>
-	/// Determines whether the read-only section provider allows replacing the whole range, so pair deletion and selection wrapping never apply
-	/// to a partially or fully read-only range.
+	/// Determines whether the read-only section provider allows replacing the whole range, so pair deletion
+	/// and selection wrapping never apply to a partially or fully read-only range.
 	/// </summary>
 	private bool IsRangeEditable(TextEditor editor, int startOffset, int length)
 	{

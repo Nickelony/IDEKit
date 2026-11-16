@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the type definition, declaration and implementation requests are sent, gated and read back.</summary>
+/// <summary>
+/// Covers how the type definition, declaration and implementation requests are sent, gated and read back.
+/// </summary>
 [TestClass]
 public sealed class RelatedDefinitionProviderTests
 {
@@ -17,14 +19,8 @@ public sealed class RelatedDefinitionProviderTests
 	private static RelatedDefinitionProvider CreateProvider(RecordingDocumentRequestPipeline pipeline) =>
 		new(pipeline, TestProviderContext.Create(client: null));
 
-	private static object Location(string path, int line)
-	{
-		return new
-		{
-			uri = new Uri(path).AbsoluteUri,
-			range = new { start = new { line, character = 0 }, end = new { line, character = 1 } },
-		};
-	}
+	private static object Location(string path, int line) =>
+		new { uri = new Uri(path).AbsoluteUri, range = new { start = new { line, character = 0 }, end = new { line, character = 1 } } };
 
 	[TestMethod]
 	public async Task GetTypeDefinitionAsync_SendsATypeDefinitionRequestAtTheCaretGatedOnTheFlag()
@@ -38,7 +34,11 @@ public sealed class RelatedDefinitionProviderTests
 		Assert.AreEqual(LspMethodNames.TypeDefinition, request.Method);
 		Assert.AreEqual(new TextPosition(1, 6), request.Position);
 
-		AssertGate(request, new FakeLanguageServerClient { SupportsTypeDefinition = true }, new FakeLanguageServerClient { SupportsDeclaration = true });
+		AssertGate(
+			request,
+			new FakeLanguageServerClient { SupportsTypeDefinition = true },
+			new FakeLanguageServerClient { SupportsDeclaration = true }
+		);
 	}
 
 	[TestMethod]
@@ -53,7 +53,11 @@ public sealed class RelatedDefinitionProviderTests
 		Assert.AreEqual(LspMethodNames.Declaration, request.Method);
 		Assert.AreEqual(new TextPosition(1, 6), request.Position);
 
-		AssertGate(request, new FakeLanguageServerClient { SupportsDeclaration = true }, new FakeLanguageServerClient { SupportsImplementation = true });
+		AssertGate(
+			request,
+			new FakeLanguageServerClient { SupportsDeclaration = true },
+			new FakeLanguageServerClient { SupportsImplementation = true }
+		);
 	}
 
 	[TestMethod]
@@ -68,7 +72,11 @@ public sealed class RelatedDefinitionProviderTests
 		Assert.AreEqual(LspMethodNames.Implementation, request.Method);
 		Assert.AreEqual(new TextPosition(1, 6), request.Position);
 
-		AssertGate(request, new FakeLanguageServerClient { SupportsImplementation = true }, new FakeLanguageServerClient { SupportsTypeDefinition = true });
+		AssertGate(
+			request,
+			new FakeLanguageServerClient { SupportsImplementation = true },
+			new FakeLanguageServerClient { SupportsTypeDefinition = true }
+		);
 	}
 
 	[TestMethod]
@@ -98,7 +106,10 @@ public sealed class RelatedDefinitionProviderTests
 	{
 		string otherPath = TestPaths.Script("types.lua");
 
-		var pipeline = new RecordingDocumentRequestPipeline { Response = PayloadTestHelpers.DeserializeDefinitionResponse(Location(otherPath, line: 3)) };
+		var pipeline = new RecordingDocumentRequestPipeline
+		{
+			Response = PayloadTestHelpers.DeserializeDefinitionResponse(Location(otherPath, line: 3)),
+		};
 
 		DefinitionLocation? location = await CreateProvider(pipeline).GetTypeDefinitionAsync(Request());
 
@@ -109,7 +120,10 @@ public sealed class RelatedDefinitionProviderTests
 	[TestMethod]
 	public async Task GetDeclarationAsync_ALocationInTheRequestedDocument_NamesNoDocument()
 	{
-		var pipeline = new RecordingDocumentRequestPipeline { Response = PayloadTestHelpers.DeserializeDefinitionResponse(Location(s_path, line: 0)) };
+		var pipeline = new RecordingDocumentRequestPipeline
+		{
+			Response = PayloadTestHelpers.DeserializeDefinitionResponse(Location(s_path, line: 0)),
+		};
 
 		DefinitionLocation? location = await CreateProvider(pipeline).GetDeclarationAsync(Request());
 
@@ -128,7 +142,13 @@ public sealed class RelatedDefinitionProviderTests
 				new object[]
 				{
 					Location(otherPath, line: 2),
-					new { uri = "file://other-machine/share/c.lua", range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } } },
+
+					new
+					{
+						uri = "file://other-machine/share/c.lua",
+						range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } },
+					},
+
 					Location(s_path, line: 0),
 				}
 			),
@@ -141,7 +161,11 @@ public sealed class RelatedDefinitionProviderTests
 		Assert.IsNull(locations[1].DocumentUri);
 	}
 
-	private static void AssertGate(RecordingDocumentRequestPipeline.RecordedRequest request, FakeLanguageServerClient advertising, FakeLanguageServerClient other)
+	private static void AssertGate(
+		RecordingDocumentRequestPipeline.RecordedRequest request,
+		FakeLanguageServerClient advertising,
+		FakeLanguageServerClient other
+	)
 	{
 		using (advertising)
 		using (other)

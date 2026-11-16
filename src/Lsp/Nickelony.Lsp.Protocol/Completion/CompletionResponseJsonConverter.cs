@@ -4,10 +4,12 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>
-/// Accepts completion responses in either LSP wire form when reading and serializes the typed response using the completion-list form.
+/// Accepts completion responses in either LSP wire form when reading and serializes the typed response using
+/// the completion-list form.
 /// </summary>
 /// <remarks>
-/// Accepts an item array or a completion list; malformed elements are skipped with a warning. Writing emits the completion-list shape.
+/// Accepts an item array or a completion list; malformed elements are skipped with a warning.
+/// Writing emits the completion-list shape.
 /// </remarks>
 internal sealed class CompletionResponseJsonConverter : TolerantPayloadJsonConverter<CompletionResponse>
 {

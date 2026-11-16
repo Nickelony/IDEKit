@@ -3,12 +3,14 @@ using Nickelony.CodeKit.Editor.Notifications;
 namespace Nickelony.CodeKit.Editor.LineStatus;
 
 /// <summary>
-/// Coalesces the visual invalidations that a line-status margin and its notifying source request into one queued invalidation at a time.
+/// Coalesces the visual invalidations that a line-status margin and its notifying source request into one queued
+/// invalidation at a time.
 /// </summary>
 /// <remarks>
-/// A change of the source requests an invalidation only while the margin is connected to a text view, and a connection stamp discards
-/// an invalidation that was queued for an earlier connection. The editor bindings share the gate across engines: a margin keeps its text-view wiring,
-/// measuring and painting, and supplies the engine-specific parts as delegates.
+/// A change of the source requests an invalidation only while the margin is connected
+/// to a text view, and a connection stamp discards an invalidation that was queued for an earlier connection.
+/// The editor bindings share the gate across engines: a margin keeps its text-view wiring, measuring and painting,
+/// and supplies the engine-specific parts as delegates.
 /// </remarks>
 public sealed class LineStatusInvalidationGate
 {
@@ -27,8 +29,8 @@ public sealed class LineStatusInvalidationGate
 	/// <param name="invalidate">The callback that invalidates the margin's visual.</param>
 	/// <param name="post">The callback that posts an action to the engine dispatcher at render priority.</param>
 	/// <param name="canPost">
-	/// An optional predicate that reports whether a post can still run; a binding whose dispatcher exposes a shutdown probe
-	/// passes it here, while a dispatcher that exposes none keeps the default (always true).
+	/// An optional predicate that reports whether a post can still run; a binding whose dispatcher exposes a shutdown
+	/// probe passes it here, while a dispatcher that exposes none keeps the default (always true).
 	/// </param>
 	public LineStatusInvalidationGate(Func<bool> isConnected, Action invalidate, Action<Action> post, Func<bool>? canPost = null)
 	{
@@ -65,7 +67,9 @@ public sealed class LineStatusInvalidationGate
 		UpdateSourceSubscription(_isConnected());
 	}
 
-	/// <summary>Advances the connection stamp so a queued invalidation for the previous connection is discarded.</summary>
+	/// <summary>
+	/// Advances the connection stamp so a queued invalidation for the previous connection is discarded.
+	/// </summary>
 	public void BumpConnectionVersion() => Interlocked.Increment(ref _textViewConnectionVersion);
 
 	/// <summary>Aligns the source subscription with the margin's connection state.</summary>

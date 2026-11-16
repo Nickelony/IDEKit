@@ -4,7 +4,8 @@ using Nickelony.Toolkit.AtomicFiles;
 namespace Nickelony.Toolkit.Settings.Tests;
 
 /// <summary>
-/// Covers the settings store: the round trip, the defaults, the rejected-file rule, the normalize step, the reload and a failed save.
+/// Covers the settings store: the round trip, the defaults, the rejected-file rule, the normalize step,
+/// the reload and a failed save.
 /// </summary>
 [TestClass]
 public sealed class JsonDocumentStoreTests
@@ -99,7 +100,7 @@ public sealed class JsonDocumentStoreTests
 		await store.SaveAsync(new FakeSettings { Size = -5 }, Token);
 
 		Assert.AreEqual(1, store.Current.Size);
-		StringAssert.Contains(await File.ReadAllTextAsync(path, Token), "\"Size\": 1");
+		Assert.Contains("\"Size\": 1", await File.ReadAllTextAsync(path, Token));
 	}
 
 	[TestMethod]
@@ -139,7 +140,7 @@ public sealed class JsonDocumentStoreTests
 		Assert.AreEqual(JsonDocumentSaveOutcome.Rejected, saved.Outcome);
 		Assert.AreEqual(store.RejectionReason, saved.RejectionReason);
 
-		CollectionAssert.AreEqual(original, await File.ReadAllBytesAsync(path, Token));
+		Assert.AreSequenceEqual(original, await File.ReadAllBytesAsync(path, Token));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
 
@@ -237,7 +238,7 @@ public sealed class JsonDocumentStoreTests
 		Assert.IsInstanceOfType<UnauthorizedAccessException>(saved.Exception);
 		Assert.AreEqual("first", crashed.Current.Name);
 
-		CollectionAssert.AreEqual(before, await File.ReadAllBytesAsync(path, Token));
+		Assert.AreSequenceEqual(before, await File.ReadAllBytesAsync(path, Token));
 
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 		Assert.AreEqual("first", (await CreateStore(path).LoadAsync(Token)).Value.Name);
@@ -412,7 +413,7 @@ public sealed class JsonDocumentStoreTests
 		JsonDocumentStore<FakeSettings> store = CreateStore(path);
 		List<JsonDocumentLoadResult<FakeSettings>> changes = [];
 
-		store.Changed += (object? _, ChangedEventArgs<FakeSettings> e) => changes.Add(e.Load);
+		store.Changed += (_, e) => changes.Add(e.Load);
 
 		await store.SaveAsync(new FakeSettings { Name = "saved" }, Token);
 		Assert.IsEmpty(changes);
@@ -433,7 +434,11 @@ public sealed class JsonDocumentStoreTests
 
 		var dispatcher = new RecordingUiDispatcher();
 
-		JsonDocumentStore<FakeSettings> store = CreateStore(temp.GetFilePath("settings.json"), options: new JsonDocumentStoreOptions { Dispatcher = dispatcher });
+		JsonDocumentStore<FakeSettings> store = CreateStore(
+			temp.GetFilePath("settings.json"),
+			options: new JsonDocumentStoreOptions { Dispatcher = dispatcher }
+		);
+
 		int raised = 0;
 
 		store.Changed += (_, _) => raised++;

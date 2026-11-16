@@ -5,25 +5,31 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 
 /// <summary>Maps an offset through the edits of an indentation conversion by visual column.</summary>
 /// <remarks>
-/// A conversion replaces the leading whitespace of a line with whitespace of the same width, so an offset inside it keeps its column.
-/// An offset outside every replaced indentation maps as <see cref="PreparedTextEdits.MapOffset(int)"/> does.
+/// A conversion replaces the leading whitespace of a line with whitespace
+/// of the same width, so an offset inside it keeps its column. An offset outside every replaced indentation maps
+/// as <see cref="PreparedTextEdits.MapOffset(int)"/> does.
 /// </remarks>
 public static class IndentationCaretMapper
 {
-	/// <summary>Maps an offset of the converted text so that a position inside a replaced indentation keeps its visual column.</summary>
+	/// <summary>
+	/// Maps an offset of the converted text so that a position inside a replaced indentation keeps its visual column.
+	/// </summary>
 	/// <param name="edits">The edits of the conversion, prepared against <paramref name="before"/>.</param>
 	/// <param name="before">The text the edits were prepared against.</param>
 	/// <param name="offset">The offset in <paramref name="before"/> to map.</param>
 	/// <param name="indentationSize">The number of columns between two tab stops.</param>
 	/// <returns>The offset in the edited text.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="edits"/> or <paramref name="before"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="edits"/> or <paramref name="before"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="offset"/> is negative or beyond <paramref name="before"/>, or <paramref name="indentationSize"/> is not positive
-	/// or exceeds <see cref="IndentationOperations.MaxSize"/>.
+	/// <paramref name="offset"/> is negative or beyond <paramref name="before"/>,
+	/// or <paramref name="indentationSize"/> is not positive or exceeds <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
-	/// An offset at either end of a replaced indentation, or inside it, takes the new indentation up to the column that the old text reached,
-	/// and a column that falls inside a tab stops before that tab. The column of the old text counts a tab up to the next tab stop.
+	/// An offset at either end of a replaced indentation, or inside it, takes the new indentation up to the column
+	/// that the old text reached, and a column that falls inside a tab stops before that tab. The column of the old
+	/// text counts a tab up to the next tab stop.
 	/// </remarks>
 	public static int MapOffset(PreparedTextEdits edits, ITextSnapshot before, int offset, int indentationSize)
 	{

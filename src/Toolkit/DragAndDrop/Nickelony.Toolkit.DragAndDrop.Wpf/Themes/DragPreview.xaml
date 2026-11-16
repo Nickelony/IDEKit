@@ -20,6 +20,7 @@
 		<Setter Property="Padding" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewPadding}}" />
 		<Setter Property="CornerRadius" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewCornerRadius}}" />
 		<Setter Property="Opacity" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DragPreviewOpacity}}" />
+
 		<Setter Property="ContentTemplate">
 			<Setter.Value>
 				<DataTemplate>
@@ -27,6 +28,7 @@
 				</DataTemplate>
 			</Setter.Value>
 		</Setter>
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:DragPreview}">

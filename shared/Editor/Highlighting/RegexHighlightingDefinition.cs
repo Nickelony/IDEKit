@@ -16,30 +16,34 @@ namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 /// <summary>Provides a highlighting definition from regex-based rules.</summary>
 /// <remarks>
 /// <para>
-/// The main rule set is built lazily and is safe for concurrent access; <see cref="RuleSetCache{TRuleSet}"/> owns the build, the cache version
-/// and the change event. A definition over static data (no cache version) builds once; a definition over live data is rebuilt when its cache
+/// The main rule set is built lazily and is safe
+/// for concurrent access; <see cref="RuleSetCache{TRuleSet}"/> owns the build, the cache version and the change event.
+/// A definition over static data (no cache version) builds once; a definition over live data is rebuilt when its cache
 /// version changes.
 /// </para>
 /// <para>
 /// A definition is created either from providers through the
 /// <see cref="Create(string, Func{IEnumerable{RegexHighlightingRule}}, Func{IEnumerable{RegexHighlightingSpan}}, RegexHighlightingDefinitionOptions?)"/>
-/// factories, or by subclassing and supplying the rules and spans through <see cref="BuildRules"/> and <see cref="BuildSpans"/>; either shape feeds
-/// the same lazily built, version-aware rule set.
+/// factories, or by subclassing and supplying the rules
+/// and spans through <see cref="BuildRules"/> and <see cref="BuildSpans"/>; either shape feeds the same lazily built,
+/// version-aware rule set.
 /// </para>
 /// <para>
-/// A rule style without a color leaves the foreground unset so the editor's theme color is used,
-/// and font styles are overridden only when the style requests them. While a span is open, the rule set of the innermost open span applies
-/// instead of this definition's per-line rules; see <see cref="RegexHighlightingSpan"/> for how a span's rules and its nesting behave.
+/// A rule style without a color leaves the foreground unset so the editor's theme color is used, and font styles
+/// are overridden only when the style requests them. While a span is open, the rule set of the innermost open span
+/// applies instead of this definition's per-line rules; see <see cref="RegexHighlightingSpan"/> for how a span's rules
+/// and its nesting behave.
 /// </para>
 /// <para>
-/// Rules and spans are evaluated during rendering, so hosts should supply regexes
-/// with a bounded match timeout; see <see cref="RegexHighlightingRule"/>. A pattern that uses <see cref="RegexOptions.RightToLeft"/>, or that matches
-/// empty text on a probe string, is rejected when the rule set is built; see <see cref="RegexHighlightingRuleSet.Create"/>.
+/// Rules and spans are evaluated during rendering,
+/// so hosts should supply regexes with a bounded match timeout; see <see cref="RegexHighlightingRule"/>.
+/// A pattern that uses <see cref="RegexOptions.RightToLeft"/>, or that matches empty text on a probe string,
+/// is rejected when the rule set is built; see <see cref="RegexHighlightingRuleSet.Create"/>.
 /// </para>
 /// <para>
-/// The first matching rule wins: when two rules match at the same position, the rule returned first by <see cref="BuildRules"/> is used.
-/// A rule match spans only the current line; delimiter-based spans that stay highlighted across lines, such as block comments and long strings,
-/// belong to <see cref="BuildSpans"/>.
+/// The first matching rule wins: when two rules match at the same position, the rule returned
+/// first by <see cref="BuildRules"/> is used. A rule match spans only the current line; delimiter-based spans that stay
+/// highlighted across lines, such as block comments and long strings, belong to <see cref="BuildSpans"/>.
 /// </para>
 /// </remarks>
 public abstract class RegexHighlightingDefinition : IHighlightingDefinition
@@ -51,7 +55,8 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 
 	/// <param name="name">The definition name and the name of its main rule set.</param>
 	/// <param name="options">
-	/// The optional cache-version setting. <see langword="null"/> builds the rule set once; see <see cref="RegexHighlightingDefinitionOptions"/>.
+	/// The optional cache-version setting.
+	/// <see langword="null"/> builds the rule set once; see <see cref="RegexHighlightingDefinitionOptions"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
 	protected RegexHighlightingDefinition(string name, RegexHighlightingDefinitionOptions? options = null)
@@ -68,24 +73,26 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 	/// <summary>Raised after the main rule set is rebuilt because the configured cache version changed.</summary>
 	/// <remarks>
 	/// <para>
-	/// The editor caches highlighted lines and does not observe a rebuilt rule set by itself, so a host can subscribe and refresh
-	/// the editor's highlighting, for example by reinstalling the highlighter. A handler that reads <see cref="MainRuleSet"/> receives the freshly
-	/// published rule set. The initial build of a definition does not raise the event.
+	/// The editor caches highlighted lines and does not observe a rebuilt rule set by itself, so a host can subscribe
+	/// and refresh the editor's highlighting, for example by reinstalling the highlighter. A handler that reads
+	/// <see cref="MainRuleSet"/> receives the freshly published rule set. The initial build of a definition
+	/// does not raise the event.
 	/// </para>
 	/// <para>
-	/// The event is raised on the thread that triggered the rebuild, so a host must marshal the refresh to the editor's thread. A handler that throws
-	/// propagates the exception out of the <see cref="MainRuleSet"/> access that triggered the rebuild.
+	/// The event is raised on the thread that triggered the rebuild, so a host must marshal the refresh
+	/// to the editor's thread. A handler that throws propagates the exception out of the <see cref="MainRuleSet"/>
+	/// access that triggered the rebuild.
 	/// </para>
 	/// </remarks>
 	public event EventHandler? RuleSetChanged;
 
 	/// <exception cref="InvalidOperationException">
-	/// The property was accessed re-entrantly from the cache version callback, or from <see cref="BuildRules"/> or <see cref="BuildSpans"/>
-	/// on the building thread; the access site throws instead of recursing.
+	/// The property was accessed re-entrantly from the cache version callback, or from <see cref="BuildRules"/>
+	/// or <see cref="BuildSpans"/> on the building thread; the access site throws instead of recursing.
 	/// </exception>
 	/// <remarks>
-	/// The rule set is built on first access, is cached, and is rebuilt when the configured cache version changes. The cache-version callback is read
-	/// once per access.
+	/// The rule set is built on first access, is cached, and is rebuilt when the configured cache version changes.
+	/// The cache-version callback is read once per access.
 	/// </remarks>
 	public HighlightingRuleSet MainRuleSet => _ruleSets.Value;
 
@@ -107,7 +114,8 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 	}
 
 	/// <summary>
-	/// Returns the main rule set when <paramref name="name"/> matches <see cref="Name"/>; otherwise, returns <see langword="null"/>.
+	/// Returns the main rule set
+	/// when <paramref name="name"/> matches <see cref="Name"/>; otherwise, returns <see langword="null"/>.
 	/// </summary>
 	/// <returns>The main rule set for <see cref="Name"/>, or <see langword="null"/> when no match exists.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
@@ -125,20 +133,23 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 	/// <summary>Provides the rules for the main rule set.</summary>
 	/// <returns>The rules that build the main rule set.</returns>
 	/// <remarks>
-	/// Invoked while the main rule set is built, so accessing <see cref="MainRuleSet"/>, or <see cref="GetNamedRuleSet(string)"/> with a name
-	/// that matches <see cref="Name"/>, from this method throws <see cref="InvalidOperationException"/> instead of recursing. Other names return
-	/// <see langword="null"/> without touching the rule set. Concurrent first accesses can build concurrently, so an implementation that shares host
-	/// state must be thread-safe.
+	/// Invoked while the main rule set is built, so accessing <see cref="MainRuleSet"/>,
+	/// or <see cref="GetNamedRuleSet(string)"/> with a name that matches <see cref="Name"/>, from this method
+	/// throws <see cref="InvalidOperationException"/> instead of recursing. Other names return <see langword="null"/>
+	/// without touching the rule set. Concurrent first accesses can build concurrently, so an implementation
+	/// that shares host state must be thread-safe.
 	/// </remarks>
 	protected abstract IEnumerable<RegexHighlightingRule> BuildRules();
 
 	/// <summary>Provides the delimiter-based spans for the main rule set.</summary>
 	/// <returns>The spans that build the main rule set; the default is an empty sequence.</returns>
 	/// <remarks>
-	/// Each span carries its own rule set while it is open, so the main rules do not apply inside a span
-	/// unless the span supplies <see cref="RegexHighlightingSpan.Rules"/>; see <see cref="RegexHighlightingSpan"/> for the span semantics.
+	/// Each span carries its own rule set while it is open,
+	/// so the main rules do not apply inside a span unless the span supplies <see cref="RegexHighlightingSpan.Rules"/>;
+	/// see <see cref="RegexHighlightingSpan"/> for the span semantics.
 	/// The same build-time constraints as for <see cref="BuildRules"/> apply: accessing the main rule set
-	/// from this method throws <see cref="InvalidOperationException"/>, and an implementation that shares host state must be thread-safe.
+	/// from this method throws <see cref="InvalidOperationException"/>, and an implementation that shares host state
+	/// must be thread-safe.
 	/// </remarks>
 	protected virtual IEnumerable<RegexHighlightingSpan> BuildSpans() => [];
 
@@ -146,13 +157,17 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 	/// <param name="name">The definition name and the name of its main rule set.</param>
 	/// <param name="rulesProvider">Provides the rules, invoked while the main rule set is built.</param>
 	/// <param name="spansProvider">
-	/// Provides the spans, invoked while the main rule set is built, or <see langword="null"/> for a definition with no spans.
+	/// Provides the spans, invoked while the main rule set is built, or <see langword="null"/> for a definition
+	/// with no spans.
 	/// </param>
 	/// <param name="options">
-	/// The optional cache-version setting. <see langword="null"/> builds the rule set once; see <see cref="RegexHighlightingDefinitionOptions"/>.
+	/// The optional cache-version setting.
+	/// <see langword="null"/> builds the rule set once; see <see cref="RegexHighlightingDefinitionOptions"/>.
 	/// </param>
 	/// <returns>The created definition.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="rulesProvider"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="name"/> or <paramref name="rulesProvider"/> is <see langword="null"/>.
+	/// </exception>
 	public static RegexHighlightingDefinition Create(
 		string name,
 		Func<IEnumerable<RegexHighlightingRule>> rulesProvider,
@@ -188,13 +203,15 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 		protected override IEnumerable<RegexHighlightingSpan> BuildSpans() => _spansProvider is null ? [] : _spansProvider();
 	}
 
-	/// <summary>Builds the neutral rule set from the definition's rules and spans, then converts it to the editor's rule set.</summary>
+	/// <summary>
+	/// Builds the neutral rule set from the definition's rules and spans, then converts it to the editor's rule set.
+	/// </summary>
 	/// <returns>The built rule set.</returns>
 	/// <remarks>
 	/// The neutral build validates every pattern and rejects an invalid one before any rule
-	/// enters the set; see <see cref="RegexHighlightingRuleSet.Create"/>. A span without an end pattern enters the converted set with an expression
-	/// that cannot match, so the span stays open to the document end, and a span with <see cref="RegexHighlightingSpan.Rules"/> enters the set
-	/// with those rules as its nested rule set.
+	/// enters the set; see <see cref="RegexHighlightingRuleSet.Create"/>. A span without an end pattern enters
+	/// the converted set with an expression that cannot match, so the span stays open to the document end, and a span
+	/// with <see cref="RegexHighlightingSpan.Rules"/> enters the set with those rules as its nested rule set.
 	/// </remarks>
 	private HighlightingRuleSet BuildRuleSet() =>
 		RegexHighlightingRuleSetConversion.Convert(RegexHighlightingRuleSet.Create(Name, BuildRules(), BuildSpans()));

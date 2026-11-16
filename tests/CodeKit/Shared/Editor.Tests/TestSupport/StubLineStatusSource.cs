@@ -19,8 +19,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// A line-status source test double with fixed line numbers that also supports bookmark toggling and optional change notifications, so the bookmark
-/// and change-marker margin tests share one double.
+/// A line-status source test double with fixed line numbers that also supports bookmark toggling
+/// and optional change notifications, so the bookmark and change-marker margin tests share one double.
 /// </summary>
 internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource
 {
@@ -29,11 +29,14 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 
 	/// <summary>Initializes a new instance of the <see cref="StubLineStatusSource"/> class.</summary>
 	/// <param name="documentProvider">
-	/// Provides the document the fixed line numbers resolve against, or <see langword="null"/> when no document is current; reads report no lines
+	/// Provides the document the fixed
+	/// line numbers resolve against, or <see langword="null"/> when no document is current; reads report no lines
 	/// in that state.
 	/// </param>
 	/// <param name="lineNumbers">The one-based line numbers the source reports.</param>
-	/// <param name="notifiesChanges">Whether <see cref="ToggleBookmark"/> raises <see cref="Changed"/>. Defaults to <see langword="true"/>.</param>
+	/// <param name="notifiesChanges">
+	/// Whether <see cref="ToggleBookmark"/> raises <see cref="Changed"/>. Defaults to <see langword="true"/>.
+	/// </param>
 	public StubLineStatusSource(Func<TextDocument?> documentProvider, IReadOnlyList<int> lineNumbers, bool notifiesChanges = true)
 	{
 		_documentProvider = documentProvider;

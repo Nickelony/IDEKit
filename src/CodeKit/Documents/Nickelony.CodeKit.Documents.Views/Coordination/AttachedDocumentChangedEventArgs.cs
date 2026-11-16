@@ -8,7 +8,9 @@ public sealed class AttachedDocumentChangedEventArgs : EventArgs
 {
 	/// <param name="kind">The kind of change.</param>
 	/// <param name="snapshot">The snapshot of the document after the change.</param>
-	/// <param name="oldDocumentUri">The URI the document had before a rename, or <see langword="null"/> for any other change.</param>
+	/// <param name="oldDocumentUri">
+	/// The URI the document had before a rename, or <see langword="null"/> for any other change.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="oldDocumentUri"/> is <see langword="null"/> for a rename, or set for another change.
@@ -27,7 +29,9 @@ public sealed class AttachedDocumentChangedEventArgs : EventArgs
 
 	public AttachedDocumentChangeKind Kind { get; }
 
-	/// <summary>The snapshot of the document after the change; a close carries the last snapshot the coordinator saw.</summary>
+	/// <summary>
+	/// The snapshot of the document after the change; a close carries the last snapshot the coordinator saw.
+	/// </summary>
 	public DocumentSnapshot Snapshot { get; }
 
 	/// <summary>The URI the document had before a rename, or <see langword="null"/> for any other change.</summary>

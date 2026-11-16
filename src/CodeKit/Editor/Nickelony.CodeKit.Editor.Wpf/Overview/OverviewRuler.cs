@@ -80,7 +80,15 @@ public partial class OverviewRuler : FrameworkElement
 
 		if (_bitmap is null || _bitmap.PixelWidth != _surface.Width || _bitmap.PixelHeight != _surface.Height)
 		{
-			_bitmap = new WriteableBitmap(pixelWidth: _surface.Width, pixelHeight: _surface.Height, dpiX: 96.0, dpiY: 96.0, pixelFormat: PixelFormats.Bgra32, palette: null);
+			_bitmap = new WriteableBitmap(
+				pixelWidth: _surface.Width,
+				pixelHeight: _surface.Height,
+				dpiX: 96.0,
+				dpiY: 96.0,
+				pixelFormat: PixelFormats.Bgra32,
+				palette: null
+			);
+
 			dirtyRows = (0, _surface.Height);
 		}
 
@@ -95,7 +103,12 @@ public partial class OverviewRuler : FrameworkElement
 		}
 
 		drawingContext.DrawImage(_bitmap, new Rect(x: 0.0, y: 0.0, width: _surface.Width, height: _surface.Height));
-		drawingContext.DrawRectangle(ViewportBrush, null, new Rect(x: 0.0, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height));
+
+		drawingContext.DrawRectangle(
+			ViewportBrush,
+			null,
+			new Rect(x: 0.0, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height)
+		);
 	}
 
 	private void HandleMouseDown(MouseButtonEventArgs e)

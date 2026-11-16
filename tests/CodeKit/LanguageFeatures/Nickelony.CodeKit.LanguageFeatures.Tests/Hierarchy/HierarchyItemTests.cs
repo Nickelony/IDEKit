@@ -32,16 +32,37 @@ public sealed class HierarchyItemTests
 	[TestMethod]
 	public void Detail_ABlankValueIsAbsent_AndAnotherIsTrimmed()
 	{
-		Assert.IsNull(new HierarchyItem(name: "run", kind: DocumentSymbolKind.Function, documentUri: s_uri, range: s_range, selectionRange: s_name) { Detail = "  " }.Detail);
-		Assert.AreEqual("main.lua", new HierarchyItem(name: "run", kind: DocumentSymbolKind.Function, documentUri: s_uri, range: s_range, selectionRange: s_name) { Detail = " main.lua " }.Detail);
+		Assert.IsNull(
+			new HierarchyItem(name: "run", kind: DocumentSymbolKind.Function, documentUri: s_uri, range: s_range, selectionRange: s_name)
+			{
+				Detail = "  ",
+			}.Detail
+		);
+
+		Assert.AreEqual(
+			"main.lua",
+
+			new HierarchyItem(name: "run", kind: DocumentSymbolKind.Function, documentUri: s_uri, range: s_range, selectionRange: s_name)
+			{
+				Detail = " main.lua ",
+			}.Detail
+		);
 	}
 
 	[TestMethod]
 	public void Constructor_RejectsABlankNameANullUriAndANullKind()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => new HierarchyItem(name: " ", kind: DocumentSymbolKind.Function, documentUri: s_uri, range: s_range, selectionRange: s_name));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new HierarchyItem(name: "run", kind: DocumentSymbolKind.Function, documentUri: null!, range: s_range, selectionRange: s_name));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new HierarchyItem(name: "run", kind: null!, documentUri: s_uri, range: s_range, selectionRange: s_name));
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new HierarchyItem(name: " ", kind: DocumentSymbolKind.Function, documentUri: s_uri, range: s_range, selectionRange: s_name)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new HierarchyItem(name: "run", kind: DocumentSymbolKind.Function, documentUri: null!, range: s_range, selectionRange: s_name)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new HierarchyItem(name: "run", kind: null!, documentUri: s_uri, range: s_range, selectionRange: s_name)
+		);
 	}
 
 	[TestMethod]

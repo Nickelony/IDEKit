@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FileWatching.Tests;
 
-/// <summary>Covers the argument checks, the optional logger and the stock factories of the supervisor constructor.</summary>
+/// <summary>
+/// Covers the argument checks, the optional logger and the stock factories of the supervisor constructor.
+/// </summary>
 [TestClass]
 public sealed class FileWatchSupervisorRequestTests
 {
@@ -123,7 +125,16 @@ public sealed class FileWatchSupervisorRequestTests
 	[TestMethod]
 	public void Constructor_WithARootRetryIntervalAndNoTimeProvider_UsesTheSystemClock()
 	{
-		using var supervisor = new FileWatchSupervisor(CreateRequest() with { RootRetryInterval = TimeSpan.FromSeconds(1), TimeProvider = null }, CreateHooks());
+		using var supervisor = new FileWatchSupervisor(
+			CreateRequest() with
+			{
+				RootRetryInterval = TimeSpan.FromSeconds(1),
+				TimeProvider = null,
+			},
+
+			CreateHooks()
+		);
+
 		Assert.AreEqual(TestPaths.Root, supervisor.RootFolderPath);
 	}
 
@@ -224,7 +235,12 @@ public sealed class FileWatchSupervisorRequestTests
 				RootFolderPath: root,
 				DisplayName: "Test",
 				WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
-				WatcherOptions: new FileWatcherOptions { DispatchDebounce = TimeSpan.FromMilliseconds(20), MaxLockedFileWait = TimeSpan.FromSeconds(30) }
+
+				WatcherOptions: new FileWatcherOptions
+				{
+					DispatchDebounce = TimeSpan.FromMilliseconds(20),
+					MaxLockedFileWait = TimeSpan.FromSeconds(30),
+				}
 			),
 
 			hooks

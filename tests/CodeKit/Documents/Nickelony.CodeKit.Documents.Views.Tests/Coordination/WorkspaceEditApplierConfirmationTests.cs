@@ -10,7 +10,9 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>Covers the confirmation that an edit with a change annotation needs before the applier changes a document or a file.</summary>
+/// <summary>
+/// Covers the confirmation that an edit with a change annotation needs before the applier changes a document or a file.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceEditApplierConfirmationTests
 {
@@ -23,7 +25,12 @@ public sealed class WorkspaceEditApplierConfirmationTests
 		NewFileFormat = TestSnapshots.FileFormat,
 	};
 
-	private static readonly ChangeAnnotation s_confirmed = new("Changes in comments") { Description = "Touches text that is not code.", NeedsConfirmation = true };
+	private static readonly ChangeAnnotation s_confirmed = new("Changes in comments")
+	{
+		Description = "Touches text that is not code.",
+		NeedsConfirmation = true,
+	};
+
 	private static readonly ChangeAnnotation s_unconfirmed = new("Changes in tests");
 
 	public required TestContext TestContext { get; set; }
@@ -42,7 +49,13 @@ public sealed class WorkspaceEditApplierConfirmationTests
 	{
 		return new(
 			host.Coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true, ConfirmAnnotatedEditAsync = confirm }
+
+			new WorkspaceEditApplierOptions
+			{
+				OpenOptions = s_openOptions,
+				CommitsUnattachedDocuments = true,
+				ConfirmAnnotatedEditAsync = confirm,
+			}
 		);
 	}
 
@@ -126,7 +139,10 @@ public sealed class WorkspaceEditApplierConfirmationTests
 	{
 		using var host = new TestHost();
 
-		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(EditOfBoth(host, s_confirmed), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
+			EditOfBoth(host, s_confirmed),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.NoHook, result.Confirmation);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
@@ -295,7 +311,8 @@ public sealed class WorkspaceEditApplierConfirmationTests
 		using var host = new TestHost();
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
-			await Applier(host, (_, _) => throw new InvalidOperationException("The dialog failed.")).ApplyAsync(EditOfBoth(host, s_confirmed), TestContext.CancellationToken)
+			await Applier(host, (_, _) => throw new InvalidOperationException("The dialog failed."))
+				.ApplyAsync(EditOfBoth(host, s_confirmed), TestContext.CancellationToken)
 		);
 
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
@@ -309,7 +326,10 @@ public sealed class WorkspaceEditApplierConfirmationTests
 		using var host = new TestHost();
 		string path = host.PathOf("created.lua");
 
-		var edit = new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path)) { Annotation = s_confirmed }, InsertInto(path, "return 1", s_confirmed)]);
+		var edit = new WorkspaceEdit([
+			new CreateFile(TestDocumentUris.Of(path)) { Annotation = s_confirmed },
+			InsertInto(path, "return 1", s_confirmed),
+		]);
 
 		WorkspaceEditApplyResult declined = await Applier(host, (_, _) => Task.FromResult(false)).ApplyAsync(edit, TestContext.CancellationToken);
 

@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Controls;
 using Nickelony.Toolkit.Theming.Avalonia;
@@ -15,19 +14,27 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>A lookless button that shows a color as a swatch and opens a <see cref="ColorPicker"/> in a popup when it is clicked.</summary>
+/// <summary>
+/// A lookless button that shows a color as a swatch and opens a <see cref="ColorPicker"/> in a popup
+/// when it is clicked.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The default template names one part, <c>PART_Swatch</c> (a border), whose background the control paints with <see cref="Color"/>;
-/// a template that lacks it logs one warning for the type. The look of the frame is the standard properties of the button and the keys
-/// of <see cref="ColorPickerResourceKeys"/>.
+/// The default template names one part, <c>PART_Swatch</c> (a border), whose background the control
+/// paints with <see cref="Color"/>; a template that lacks it logs one warning for the type. The look of the frame
+/// is the standard properties of the button and the keys of <see cref="ColorPickerResourceKeys"/>.
 /// </para>
 /// <para>
-/// A commit of the picker in the popup sets <see cref="Color"/>, and a cancel leaves it as it was. The popup opens below the button,
-/// and <see cref="Picker"/> is the picker that it shows, which a host configures with its palettes and its intensity.
+/// A commit of the picker in the popup sets <see cref="Color"/>, and a cancel leaves it as it was. The popup opens
+/// below the button, and <see cref="Picker"/> is the picker that it shows, which a host configures with its palettes
+/// and its intensity.
 /// </para>
 /// </remarks>
-[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The popup lives as long as the button and the picker that the button owns, and a control is never disposed.")]
+[SuppressMessage(
+	"Design",
+	"CA1001:Types that own disposable fields should be disposable",
+	Justification = "The popup lives as long as the button and the picker that the button owns, and a control is never disposed."
+)]
 public sealed partial class ColorPickerButton
 {
 	internal const string SwatchPartName = "PART_Swatch";
@@ -35,22 +42,20 @@ public sealed partial class ColorPickerButton
 	// The click that dismisses the popup of a button reaches the button too, and it would open the popup again at once.
 	private const long ReopenGuardMilliseconds = 250;
 
-	private Border? _swatch;
 	private CheckerboardSource? _checkerboard;
-	private ColorPickerPopup? _popup;
 	private long? _closedAt;
 
 	/// <summary>The picker that the popup shows.</summary>
 	public ColorPicker Picker { get; } = new();
 
 	/// <summary>Whether the popup is open.</summary>
-	public bool IsPickerOpen => _popup?.IsOpen == true;
+	public bool IsPickerOpen => PickerPopup?.IsOpen == true;
 
 	/// <summary>The swatch, or <see langword="null"/> while the template lacks it.</summary>
-	internal Border? SwatchPart => _swatch;
+	internal Border? SwatchPart { get; private set; }
 
 	/// <summary>The popup, or <see langword="null"/> until the picker opened once.</summary>
-	internal ColorPickerPopup? PickerPopup => _popup;
+	internal ColorPickerPopup? PickerPopup { get; private set; }
 
 	/// <summary>Opens the popup below the button.</summary>
 	/// <remarks>
@@ -61,14 +66,14 @@ public sealed partial class ColorPickerButton
 		if (IsPickerOpen || (_closedAt is { } closedAt && Environment.TickCount64 - closedAt < ReopenGuardMilliseconds))
 			return;
 
-		if (_popup is null)
+		if (PickerPopup is null)
 		{
-			_popup = new ColorPickerPopup(this, Picker);
-			_popup.Closed += HandlePopupClosed;
+			PickerPopup = new ColorPickerPopup(this, Picker);
+			PickerPopup.Closed += HandlePopupClosed;
 		}
 
 		Picker.Color = Color;
-		_popup.Open();
+		PickerPopup.Open();
 	}
 
 	private void InitializeButton()
@@ -79,7 +84,7 @@ public sealed partial class ColorPickerButton
 
 	private void AttachParts(Border? swatch)
 	{
-		_swatch = swatch;
+		SwatchPart = swatch;
 
 		if (swatch is null)
 			MissingTemplateReporter.ReportMissingPart(this, SwatchPartName);
@@ -108,8 +113,8 @@ public sealed partial class ColorPickerButton
 
 	private void UpdateSwatch()
 	{
-		if (_swatch is not null)
-			_swatch.Background = GetCheckerboard().Paint(Color);
+		if (SwatchPart is not null)
+			SwatchPart.Background = GetCheckerboard().Paint(Color);
 	}
 
 	private CheckerboardSource GetCheckerboard()

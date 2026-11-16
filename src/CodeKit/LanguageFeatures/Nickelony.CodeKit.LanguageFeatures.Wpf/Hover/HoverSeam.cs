@@ -9,15 +9,17 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 /// <summary>
-/// Gives the hover presenter and its pointer source their WPF calls: the pointer subscriptions on a text area and the quick-fix row.
+/// Gives the hover presenter and its pointer source their WPF calls: the pointer subscriptions on a text area
+/// and the quick-fix row.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The pointer source is shared binding source, and the pointer events are the spot where the engines disagree on names: WPF raises the previewed
-/// mouse move and the mouse leave.
+/// The pointer source is shared binding source, and the pointer events are the spot where the engines
+/// disagree on names: WPF raises the previewed mouse move and the mouse leave.
 /// </para>
 /// <para>
-/// The link of the quick-fix row is a hyperlink in a text block, which WPF announces as a hyperlink and invokes without code of its own.
+/// The link of the quick-fix row is a hyperlink in a text block, which WPF announces as a hyperlink and invokes
+/// without code of its own.
 /// </para>
 /// </remarks>
 internal static class HoverSeam
@@ -57,6 +59,8 @@ internal static class HoverSeam
 
 		hyperlink.Click += (_, _) => invoked();
 
-		((StackPanel)panel).Children.Add(new TextBlock(hyperlink) { Margin = new Thickness(left: 0, top: 6, right: 0, bottom: 0), HorizontalAlignment = HorizontalAlignment.Left });
+		((StackPanel)panel).Children.Add(
+			new TextBlock(hyperlink) { Margin = new Thickness(left: 0, top: 6, right: 0, bottom: 0), HorizontalAlignment = HorizontalAlignment.Left }
+		);
 	}
 }

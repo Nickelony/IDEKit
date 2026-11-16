@@ -2,7 +2,9 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Represents one filter of a file operation: the files whose operation the server wants to hear about.</summary>
+/// <summary>
+/// Represents one filter of a file operation: the files whose operation the server wants to hear about.
+/// </summary>
 /// <param name="Scheme">The URI scheme the file must have, or <see langword="null"/> for any scheme.</param>
 /// <param name="Pattern">The pattern the path of the file must match.</param>
 public readonly record struct FileOperationFilterPayload(
@@ -12,7 +14,9 @@ public readonly record struct FileOperationFilterPayload(
 
 /// <summary>Represents the pattern of a file operation filter.</summary>
 /// <param name="Glob">The glob pattern, in the grammar of the specification.</param>
-/// <param name="Matches">Whether the pattern selects files (<c>file</c>), folders (<c>folder</c>), or both when it is <see langword="null"/>.</param>
+/// <param name="Matches">
+/// Whether the pattern selects files (<c>file</c>), folders (<c>folder</c>), or both when it is <see langword="null"/>.
+/// </param>
 /// <param name="Options">The matching options, or <see langword="null"/> for the defaults.</param>
 public readonly record struct FileOperationPatternPayload(
 	[property: JsonPropertyName("glob")] string Glob,

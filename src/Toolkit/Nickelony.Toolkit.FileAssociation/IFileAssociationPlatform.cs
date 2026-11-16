@@ -3,7 +3,9 @@ namespace Nickelony.Toolkit.FileAssociation;
 /// <summary>The association of extensions with applications on one operating system.</summary>
 internal interface IFileAssociationPlatform
 {
-	/// <summary>Whether <see cref="Set"/> and <see cref="Clear"/> change the operating system while the application runs.</summary>
+	/// <summary>
+	/// Whether <see cref="Set"/> and <see cref="Clear"/> change the operating system while the application runs.
+	/// </summary>
 	bool CanApplyAtRunTime { get; }
 
 	FileAssociationResult Set(FileAssociationRequest request);
@@ -11,6 +13,8 @@ internal interface IFileAssociationPlatform
 	FileAssociationResult Clear(string extension);
 
 	/// <summary>Finds the executable the operating system opens files of the extension with.</summary>
-	/// <returns>The full path of the executable, or <see langword="null"/> when none is associated or the platform cannot tell.</returns>
+	/// <returns>
+	/// The full path of the executable, or <see langword="null"/> when none is associated or the platform cannot tell.
+	/// </returns>
 	string? GetAssociatedExecutable(string extension);
 }

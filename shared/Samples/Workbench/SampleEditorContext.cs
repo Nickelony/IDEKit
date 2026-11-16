@@ -12,14 +12,17 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
-/// <summary>Lets an agent read what the person sees in the editor, move around the open documents and propose a change to them.</summary>
+/// <summary>
+/// Lets an agent read what the person sees in the editor, move around the open documents and propose a change to them.
+/// </summary>
 /// <remarks>
-/// The service follows the open tabs: each document is the pane that shows it, the active pane
-/// when a split shows the document twice, and the diagnostics are the ones the language session of that pane shows. The editor commands refuse a path
-/// outside the open folder, and the command that runs an editor command by id reaches only the editing commands of a fixed list, because its run is
-/// outside the approval of the bridge. The diagnostics of a file
-/// that no tab shows are the ones the running language servers hold, and the version of the diagnostics of a tab is the version of the text its
-/// producer computed them for when the producer states one, and otherwise the version of the document store when the controller last delivered them.
+/// The service follows the open tabs: each document is the pane that shows it, the active pane when a split shows
+/// the document twice, and the diagnostics are the ones the language session of that pane shows. The editor commands
+/// refuse a path outside the open folder, and the command that runs an editor command by id reaches only the editing
+/// commands of a fixed list, because its run is outside the approval of the bridge. The diagnostics of a file
+/// that no tab shows are the ones the running language servers hold, and the version of the diagnostics of a tab
+/// is the version of the text its producer computed them for when the producer states one, and otherwise the version
+/// of the document store when the controller last delivered them.
 /// </remarks>
 internal sealed class SampleEditorContext : IDisposable
 {
@@ -71,12 +74,23 @@ internal sealed class SampleEditorContext : IDisposable
 	private readonly Dictionary<DocumentUri, long> _stamps = new(SampleDocuments.UriComparer);
 
 	/// <param name="tabs">Holds the panes the context follows and the commands show.</param>
-	/// <param name="documents">Numbers the text of the documents, which the version of a diagnostics answer names.</param>
-	/// <param name="servers">Holds the diagnostics of the files that no tab shows and the providers of the workspace symbols.</param>
+	/// <param name="documents">
+	/// Numbers the text of the documents, which the version of a diagnostics answer names.
+	/// </param>
+	/// <param name="servers">
+	/// Holds the diagnostics of the files that no tab shows and the providers of the workspace symbols.
+	/// </param>
 	/// <param name="reviews">Shows a proposed change to the person.</param>
 	/// <param name="root">The open folder, which bounds the paths of the commands.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
-	internal SampleEditorContext(SampleTabs tabs, SampleDocuments documents, SampleServerSet servers, SampleReviews reviews, string root, IUiDispatcher dispatcher)
+	internal SampleEditorContext(
+		SampleTabs tabs,
+		SampleDocuments documents,
+		SampleServerSet servers,
+		SampleReviews reviews,
+		string root,
+		IUiDispatcher dispatcher
+	)
 	{
 		_tabs = tabs;
 		_documents = documents;
@@ -96,7 +110,9 @@ internal sealed class SampleEditorContext : IDisposable
 	/// <summary>Reads the context of the open documents and announces when it changed.</summary>
 	internal EditorContextService Service { get; }
 
-	/// <summary>The runner that runs the editor command of an id, which the command set sets once the runner exists.</summary>
+	/// <summary>
+	/// The runner that runs the editor command of an id, which the command set sets once the runner exists.
+	/// </summary>
 	internal CommandRunner? Runner { get; set; }
 
 	/// <summary>The ids that <c>editor.runCommand</c> runs, which the approval of that one command covers.</summary>
@@ -117,7 +133,12 @@ internal sealed class SampleEditorContext : IDisposable
 			ReviewChangeAsync = _reviews.ReviewChangeAsync,
 		};
 
-		return EditorCommandFactory.CreateCommands(context: Service, hooks, identity: SampleDocuments.Identity, options: new EditorCommandOptions { WorkspaceRoots = [_root] });
+		return EditorCommandFactory.CreateCommands(
+			context: Service,
+			hooks,
+			identity: SampleDocuments.Identity,
+			options: new EditorCommandOptions { WorkspaceRoots = [_root] }
+		);
 	}
 
 	public void Dispose()
@@ -163,8 +184,14 @@ internal sealed class SampleEditorContext : IDisposable
 	{
 		CommandRunner runner = Runner ?? throw new CommandUnavailableException("The commands are not ready yet.");
 
-		if (!s_runnableByAgents.Contains(id) || !runner.Catalog.TryGetDescriptor(id, out CommandDescriptor? descriptor) || descriptor.Kind != CommandKind.Action)
+		if (
+			!s_runnableByAgents.Contains(id)
+			|| !runner.Catalog.TryGetDescriptor(id, out CommandDescriptor? descriptor)
+			|| descriptor.Kind != CommandKind.Action
+		)
+		{
 			return false;
+		}
 
 		CommandRunResult result = await runner.RunAsync(new CommandRunRequest(id), cancellationToken);
 
@@ -203,7 +230,10 @@ internal sealed class SampleEditorContext : IDisposable
 			DocumentUri uri = SampleDocuments.UriOf(pane.FilePath);
 
 			// A rename gives the pane another URI, and a document keeps the URI it was built with.
-			if (_contextDocuments.TryGetValue(pane, out EditorContextDocument? existing) && !SampleDocuments.UriComparer.Equals(existing.DocumentUri, uri))
+			if (
+				_contextDocuments.TryGetValue(pane, out EditorContextDocument? existing)
+				&& !SampleDocuments.UriComparer.Equals(existing.DocumentUri, uri)
+			)
 			{
 				existing.Dispose();
 				_contextDocuments.Remove(pane);
@@ -249,7 +279,7 @@ internal sealed class SampleEditorContext : IDisposable
 
 	private void Attach(DocumentUri uri, DiagnosticsController controller)
 	{
-		EventHandler stamp = (_, _) => _ = StampAsync(uri, controller);
+		void stamp(object? _1, EventArgs _2) => _ = StampAsync(uri, controller);
 
 		_diagnostics.Attach(uri, controller);
 
@@ -324,7 +354,10 @@ internal sealed class SampleEditorContext : IDisposable
 		if (!File.Exists(path))
 			return Task.FromResult<DocumentDiagnostics?>(null);
 
-		WorkspaceDiagnostic[] held = [.. _servers.WorkspaceDiagnostics.Where(file => SampleDocuments.PathComparer.Equals(file.Path, path)).SelectMany(file => file.Diagnostics)];
+		WorkspaceDiagnostic[] held =
+		[
+			.. _servers.WorkspaceDiagnostics.Where(file => SampleDocuments.PathComparer.Equals(file.Path, path)).SelectMany(file => file.Diagnostics),
+		];
 
 		return Task.FromResult<DocumentDiagnostics?>(DescribeClosed(uri, held));
 	}
@@ -347,7 +380,12 @@ internal sealed class SampleEditorContext : IDisposable
 		DocumentUri uri = SampleDocuments.UriOf(pane.FilePath);
 		long? version = _stamps.TryGetValue(uri, out long stamp) ? stamp : null;
 
-		return new DocumentDiagnostics(DocumentUri: uri, IsOpen: true, version, Diagnostics: _diagnostics.GetDiagnostics(uri, TextLineMap.Build(pane.Editor.Text)));
+		return new DocumentDiagnostics(
+			DocumentUri: uri,
+			IsOpen: true,
+			version,
+			Diagnostics: _diagnostics.GetDiagnostics(uri, TextLineMap.Build(pane.Editor.Text))
+		);
 	}
 
 	private static DocumentDiagnostics DescribeClosed(DocumentUri uri, IReadOnlyList<WorkspaceDiagnostic> held)

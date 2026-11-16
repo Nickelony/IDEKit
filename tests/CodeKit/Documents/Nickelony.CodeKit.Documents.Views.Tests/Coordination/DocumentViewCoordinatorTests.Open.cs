@@ -643,10 +643,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		string missingPath = Path.Combine(fixture.DirectoryPath, "missing.txt");
 
-		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenAsync(
-			missingPath,
-			cancellationToken: TestContext.CancellationToken
-		);
+		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenAsync(missingPath, cancellationToken: TestContext.CancellationToken);
 
 		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: missingPath,

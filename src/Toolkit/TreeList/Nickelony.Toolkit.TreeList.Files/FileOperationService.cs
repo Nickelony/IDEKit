@@ -1,17 +1,19 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// The host-facing facade of the file operations of a tree: it plans an operation, asks the user about conflicts, runs the steps
-/// through the participants, records the undo entry and tells the tree which folders changed.
+/// The host-facing facade of the file operations of a tree: it plans an operation, asks the user about conflicts,
+/// runs the steps through the participants, records the undo entry and tells the tree which folders changed.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The methods run their file work on pool threads and may raise <see cref="FoldersChanged"/> on one, so a host
-/// that updates a window from the event marshals to its UI thread; a <see cref="TreeListController{TItem, TKey}"/> given a dispatcher
-/// does it for its source. An operation that cannot be undone, such as a permanent delete or a move that replaces an item, records a barrier
-/// in the undo history, because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/> deletes
-/// into the trash instead, and that delete undoes. The entry of an operation joins the group that is open in the calling flow, so an operation
-/// that a command runs is part of the step of that command.
+/// The methods
+/// run their file work on pool threads and may raise <see cref="FoldersChanged"/> on one, so a host that updates
+/// a window from the event marshals to its UI thread; a <see cref="TreeListController{TItem, TKey}"/> given
+/// a dispatcher does it for its source. An operation that cannot be undone, such as a permanent delete or a move
+/// that replaces an item, records a barrier in the undo history, because an undo of an older entry would act on a state
+/// that is gone. A service with a <see cref="IFileTrash"/> deletes into the trash instead, and that delete undoes.
+/// The entry of an operation joins the group that is open in the calling flow, so an operation that a command runs
+/// is part of the step of that command.
 /// </para>
 /// </remarks>
 public sealed class FileOperationService
@@ -23,15 +25,23 @@ public sealed class FileOperationService
 
 	/// <summary>Creates a service.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
-	/// <param name="namePolicy">The naming rules, or <see langword="null"/> for the rules of the current platform.</param>
+	/// <param name="namePolicy">
+	/// The naming rules, or <see langword="null"/> for the rules of the current platform.
+	/// </param>
 	/// <param name="participants">The participants that follow each step, or <see langword="null"/> for none.</param>
-	/// <param name="conflictResolver">Settles the conflicts of a move or a copy, or <see langword="null"/> to keep both items.</param>
-	/// <param name="history">The undo history to record in, or <see langword="null"/> for the history of a tracker that the service creates.</param>
+	/// <param name="conflictResolver">
+	/// Settles the conflicts of a move or a copy, or <see langword="null"/> to keep both items.
+	/// </param>
+	/// <param name="history">
+	/// The undo history to record in, or <see langword="null"/> for the history of a tracker that the service creates.
+	/// </param>
 	/// <param name="trash">
-	/// Receives the items that <see cref="DeleteAsync"/> removes, so the delete can be undone, or <see langword="null"/> to delete for good.
+	/// Receives the items that <see cref="DeleteAsync"/> removes, so the delete can be undone,
+	/// or <see langword="null"/> to delete for good.
 	/// </param>
 	/// <param name="nesting">
-	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename of one item.
+	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename
+	/// of one item.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
 	public FileOperationService(
@@ -58,7 +68,9 @@ public sealed class FileOperationService
 	/// <summary>Raised after an operation, an undo or a redo changed the content of folders.</summary>
 	public event EventHandler<FoldersChangedEventArgs>? FoldersChanged;
 
-	/// <summary>The planner the service plans with, which a policy also uses to check a name while the user types.</summary>
+	/// <summary>
+	/// The planner the service plans with, which a policy also uses to check a name while the user types.
+	/// </summary>
 	public FileOperationPlanner Planner { get; }
 
 	/// <summary>The operations that can be undone and redone.</summary>
@@ -72,14 +84,18 @@ public sealed class FileOperationService
 	public Task<FileOperationResult> CreateAsync(string parentFolder, string rawInput, bool isFolder, CancellationToken cancellationToken) =>
 		RunAsync(Planner.PlanCreate(parentFolder, rawInput, isFolder), cancellationToken);
 
-	/// <summary>Renames a file or a folder, and the files nested under a file when the service has a nesting policy.</summary>
+	/// <summary>
+	/// Renames a file or a folder, and the files nested under a file when the service has a nesting policy.
+	/// </summary>
 	/// <param name="path">The item.</param>
 	/// <param name="newName">The new name.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken) =>
 		RunAsync(Planner.PlanRename(path, newName), cancellationToken);
 
-	/// <summary>Moves or copies items into a folder, asking the resolver what to do with an item that lands on an existing one.</summary>
+	/// <summary>
+	/// Moves or copies items into a folder, asking the resolver what to do with an item that lands on an existing one.
+	/// </summary>
 	/// <param name="sourcePaths">The items.</param>
 	/// <param name="targetFolder">The folder that receives them.</param>
 	/// <param name="effect"><see cref="TransferEffects.Copy"/> copies and any other effect moves.</param>
@@ -122,13 +138,17 @@ public sealed class FileOperationService
 		return await RunAsync(Planner.PlanTransfer(sourcePaths, targetFolder, effect, resolutions), cancellationToken).ConfigureAwait(false);
 	}
 
-	/// <summary>Deletes items into the trash when the service has one, so the delete undoes; otherwise, deletes them for good.</summary>
+	/// <summary>
+	/// Deletes items into the trash when the service has one, so the delete undoes; otherwise, deletes them for good.
+	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
 		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
 
-	/// <summary>Deletes items for good, whether or not the service has a trash, which empties the undo history.</summary>
+	/// <summary>
+	/// Deletes items for good, whether or not the service has a trash, which empties the undo history.
+	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
@@ -163,7 +183,11 @@ public sealed class FileOperationService
 
 		History.Record(
 			new FileOperationUndoEntry(
-				forward: plan with { Steps = result.CompletedSteps },
+				forward: plan with
+				{
+					Steps = result.CompletedSteps,
+				},
+
 				inverse,
 				runner: _runner,
 				fileSystem: _fileSystem,
@@ -208,7 +232,13 @@ public sealed class FileOperationService
 
 		FoldersChanged?.Invoke(
 			this,
-			new FoldersChangedEventArgs(folderPaths: result.ChangedFolders, createdPaths: created, deletedPaths: deleted, steps: result.CompletedSteps)
+
+			new FoldersChangedEventArgs(
+				folderPaths: result.ChangedFolders,
+				createdPaths: created,
+				deletedPaths: deleted,
+				steps: result.CompletedSteps
+			)
 		);
 	}
 }

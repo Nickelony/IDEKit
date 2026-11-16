@@ -31,7 +31,8 @@ internal static class CompletionTestHelpers
 	internal static readonly DocumentUri TestDocumentUri = TestDocumentUris.Of("file:///test.lua");
 
 	/// <summary>
-	/// The controller options used by most tests: the defaults with a one-millisecond debounce delay so the timer path runs promptly.
+	/// The controller options used by most tests: the defaults with a one-millisecond debounce delay so the timer path
+	/// runs promptly.
 	/// </summary>
 	internal static readonly CompletionControllerOptions s_fastOptions = CompletionControllerOptions.Default with
 	{
@@ -44,29 +45,30 @@ internal static class CompletionTestHelpers
 	/// <summary>
 	/// Creates the fixed test presentation with a one-millisecond tooltip delay and the given window options.
 	/// </summary>
-	/// <param name="windowOptions">The window options, or <see langword="null"/> for <see cref="CompletionWindowOptions.Default"/>.</param>
-	internal static CompletionPresentationOptions CreatePresentation(CompletionWindowOptions? windowOptions = null)
-	{
-		return new()
-		{
-			WindowOptions = windowOptions ?? CompletionWindowOptions.Default,
-			TooltipResolveDelay = TimeSpan.FromMilliseconds(1.0),
-		};
-	}
+	/// <param name="windowOptions">
+	/// The window options, or <see langword="null"/> for <see cref="CompletionWindowOptions.Default"/>.
+	/// </param>
+	internal static CompletionPresentationOptions CreatePresentation(CompletionWindowOptions? windowOptions = null) =>
+		new() { WindowOptions = windowOptions ?? CompletionWindowOptions.Default, TooltipResolveDelay = TimeSpan.FromMilliseconds(1.0) };
 
 	/// <summary>Creates a window presenter bound to the editor's text area.</summary>
 	/// <param name="editor">The editor whose text area the presenter serves.</param>
-	/// <param name="showWindow">The action that replaces showing a created window, or <see langword="null"/> to show it.</param>
+	/// <param name="showWindow">
+	/// The action that replaces showing a created window, or <see langword="null"/> to show it.
+	/// </param>
 	internal static CompletionWindowPresenter CreateWindowPresenter(TextEditor editor, Action<CompletionPopup>? showWindow = null) =>
 		new(editor.TextArea, showWindow);
 
 	/// <summary>
-	/// Creates a completion presenter and the controller that shows its decisions, with the given options, hooks, logger, and presentation;
-	/// the default presentation is <see cref="CreatePresentation"/>.
+	/// Creates a completion presenter and the controller
+	/// that shows its decisions, with the given options, hooks, logger, and presentation; the default presentation
+	/// is <see cref="CreatePresentation"/>.
 	/// </summary>
 	/// <param name="options">The controller options, or <see langword="null"/> for <see cref="s_fastOptions"/>.</param>
 	/// <param name="hooks">The presenter hooks, or <see langword="null"/> for none.</param>
-	/// <param name="presentation">The presentation, or <see langword="null"/> for <see cref="CreatePresentation"/>.</param>
+	/// <param name="presentation">
+	/// The presentation, or <see langword="null"/> for <see cref="CreatePresentation"/>.
+	/// </param>
 	/// <param name="provider">The provider, or <see langword="null"/> for one that answers no items.</param>
 	/// <param name="controllerHooks">The controller hooks, or <see langword="null"/> for none.</param>
 	/// <returns>The controller and its presenter, which the caller disposes together.</returns>
@@ -105,8 +107,13 @@ internal static class CompletionTestHelpers
 
 	/// <summary>Creates an editor shown in a host window together with its controller and window presenter.</summary>
 	/// <param name="options">The controller options, or <see langword="null"/> for <see cref="s_fastOptions"/>.</param>
-	/// <param name="presentation">The presentation, or <see langword="null"/> for <see cref="CreatePresentation"/>.</param>
-	/// <returns>The controller, window presenter, host window and completion presenter; dispose the host window when the test ends.</returns>
+	/// <param name="presentation">
+	/// The presentation, or <see langword="null"/> for <see cref="CreatePresentation"/>.
+	/// </param>
+	/// <returns>
+	/// The controller, window presenter, host window and completion presenter; dispose the host window
+	/// when the test ends.
+	/// </returns>
 	internal static (
 		CompletionController Controller,
 		CompletionWindowPresenter Presenter,
@@ -141,13 +148,19 @@ internal static class CompletionTestHelpers
 		return (hosted.Controller, hosted.Presenter, hosted.HostWindow, hosted.Completion);
 	}
 
-	/// <summary>Creates an editor shown in a host window with its controller and presenters, and returns the editor itself.</summary>
+	/// <summary>
+	/// Creates an editor shown in a host window with its controller and presenters, and returns the editor itself.
+	/// </summary>
 	/// <param name="options">The controller options, or <see langword="null"/> for <see cref="s_fastOptions"/>.</param>
-	/// <param name="configureEditor">An optional callback that runs after the editor is shown and before the controller is created.</param>
-	/// <param name="presentation">The presentation, or <see langword="null"/> for <see cref="CreatePresentation"/>.</param>
+	/// <param name="configureEditor">
+	/// An optional callback that runs after the editor is shown and before the controller is created.
+	/// </param>
+	/// <param name="presentation">
+	/// The presentation, or <see langword="null"/> for <see cref="CreatePresentation"/>.
+	/// </param>
 	/// <returns>
-	/// The editor, controller, window presenter, host window and completion presenter; dispose the host window when the test ends,
-	/// and the controller, then the completion presenter, to end the session.
+	/// The editor, controller, window presenter, host window and completion presenter; dispose the host window
+	/// when the test ends, and the controller, then the completion presenter, to end the session.
 	/// </returns>
 	internal static (
 		TextEditor Editor,
@@ -175,7 +188,10 @@ internal static class CompletionTestHelpers
 		return (editor, session.Controller, session.Completion.WindowPresenter, hostWindow, session.Completion);
 	}
 
-	/// <summary>A completion controller and the presenter that shows its decisions, which dispose in the order the contract asks for.</summary>
+	/// <summary>
+	/// A completion controller and the presenter that shows its decisions, which dispose in the order the contract
+	/// asks for.
+	/// </summary>
 	/// <param name="Controller">The controller.</param>
 	/// <param name="Completion">The presenter, which the controller never disposes.</param>
 	internal readonly record struct CompletionSession(CompletionController Controller, CompletionPresenter Completion) : IDisposable
@@ -196,7 +212,8 @@ internal static class CompletionTestHelpers
 	internal static ToolTip GetCompletionTooltip(CompletionPopup completionWindow) => completionWindow.Tooltip;
 
 	/// <summary>
-	/// Pumps dispatcher frames until the controller's tooltip resolve timer has run, with a deadline so a broken timer cannot hang the test.
+	/// Pumps dispatcher frames until the controller's tooltip resolve timer has run, with a deadline so a broken timer
+	/// cannot hang the test.
 	/// </summary>
 	internal static void PumpPastTooltipDebounce(CompletionPresenter completion)
 	{

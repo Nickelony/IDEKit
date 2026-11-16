@@ -4,8 +4,8 @@ using System.Threading.Channels;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// The server end of a scripted connection: a read stream that yields the frames a test pushes and then blocks, so the JSON-RPC read loop
-/// of the client stays alive while the test decides what the server says next.
+/// The server end of a scripted connection: a read stream that yields the frames a test pushes and then blocks,
+/// so the JSON-RPC read loop of the client stays alive while the test decides what the server says next.
 /// </summary>
 /// <remarks>
 /// A read that the client cancels throws, as a read of a pipe does.

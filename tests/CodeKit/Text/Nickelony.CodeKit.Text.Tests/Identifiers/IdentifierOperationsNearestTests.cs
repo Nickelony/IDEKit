@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Text.Tests;
 
-/// <summary>Verifies the nearest-token lookup of <see cref="IdentifierSpanMode.Nearest"/>: touching tokens, distances, ties and line limits.</summary>
+/// <summary>
+/// Verifies the nearest-token lookup of <see cref="IdentifierSpanMode.Nearest"/>: touching tokens, distances,
+/// ties and line limits.
+/// </summary>
 [TestClass]
 public sealed class IdentifierOperationsNearestTests
 {

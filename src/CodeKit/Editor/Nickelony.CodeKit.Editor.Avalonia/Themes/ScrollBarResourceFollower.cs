@@ -8,12 +8,16 @@ using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
-/// <summary>Gives the scroll bars inside one editor the size and the colors of the editor theme, and no other scroll bar of the host.</summary>
+/// <summary>
+/// Gives the scroll bars inside one editor the size and the colors of the editor theme, and no other scroll bar
+/// of the host.
+/// </summary>
 /// <remarks>
-/// The scroll bar of the Fluent theme reads its size and its thumb colors from resources that it names itself, and a resource that a style
-/// adds reaches every control of the host. <see cref="EditorSurface.ApplyStyle"/> gives the editor one follower, which keeps those resources
-/// in the resources of the editor in step with the keys of the editor theme, so a switch of the theme variant and a key that a host overrides
-/// both reach the bars.
+/// The scroll bar of the Fluent theme reads its size and its thumb
+/// colors from resources that it names itself, and a resource that a style adds reaches every control of the host.
+/// <see cref="EditorSurface.ApplyStyle"/> gives the editor one follower, which keeps those resources in the resources
+/// of the editor in step with the keys of the editor theme, so a switch of the theme variant and a key that a host
+/// overrides both reach the bars.
 /// </remarks>
 internal sealed class ScrollBarResourceFollower
 {
@@ -24,7 +28,7 @@ internal sealed class ScrollBarResourceFollower
 	private static readonly Brush s_fallbackThumbHoverBrush = new ArgbColor(A: 0xB3, R: 0x64, G: 0x64, B: 0x64).ToBrush();
 	private static readonly Brush s_fallbackThumbPressedBrush = new ArgbColor(A: 0x99, R: 0x00, G: 0x00, B: 0x00).ToBrush();
 
-	private static readonly ConditionalWeakTable<TextEditor, ScrollBarResourceFollower> s_followers = new();
+	private static readonly ConditionalWeakTable<TextEditor, ScrollBarResourceFollower> s_followers = [];
 
 	private readonly TextEditor _editor;
 	private readonly ThemeResourceSource<double> _thicknessSource;
@@ -39,8 +43,18 @@ internal sealed class ScrollBarResourceFollower
 
 		_thicknessSource = new ThemeResourceSource<double>(editor, EditorResourceKeys.EditorSurfaceScrollBarThickness, FallbackThickness);
 		_thumbSource = new ThemeResourceSource<Brush>(editor, EditorResourceKeys.EditorSurfaceScrollBarThumbBackground, s_fallbackThumbBrush);
-		_thumbHoverSource = new ThemeResourceSource<Brush>(editor, EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover, s_fallbackThumbHoverBrush);
-		_thumbPressedSource = new ThemeResourceSource<Brush>(editor, EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed, s_fallbackThumbPressedBrush);
+
+		_thumbHoverSource = new ThemeResourceSource<Brush>(
+			editor,
+			EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover,
+			s_fallbackThumbHoverBrush
+		);
+
+		_thumbPressedSource = new ThemeResourceSource<Brush>(
+			editor,
+			EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed,
+			s_fallbackThumbPressedBrush
+		);
 
 		_thicknessSource.Changed += (_, _) => Assign();
 		_thumbSource.Changed += (_, _) => Assign();
@@ -50,7 +64,10 @@ internal sealed class ScrollBarResourceFollower
 		Assign();
 	}
 
-	/// <summary>Gives the scroll bars inside an editor the keys of the editor theme; the editor keeps one follower for as long as it lives.</summary>
+	/// <summary>
+	/// Gives the scroll bars inside an editor the keys of the editor theme; the editor keeps one follower for as long
+	/// as it lives.
+	/// </summary>
 	/// <param name="editor">The editor whose scroll bars get the size and the colors.</param>
 	internal static void Follow(TextEditor editor) => s_followers.GetValue(editor, static view => new ScrollBarResourceFollower(view));
 

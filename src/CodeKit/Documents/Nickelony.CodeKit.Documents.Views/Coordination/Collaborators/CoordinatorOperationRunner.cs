@@ -3,12 +3,13 @@ using Nickelony.Toolkit.AsyncCoordination.Teardown;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Runs each operation of a coordinator as an active operation, so a stop waits for it, and raises the attached-document changes it queued.
+/// Runs each operation of a coordinator as an active operation, so a stop
+/// waits for it, and raises the attached-document changes it queued.
 /// </summary>
 /// <remarks>
 /// The runner raises the changes of an operation before the operation completes, and the changes
-/// of a failed operation too. It admits under the coordinator's lock, which also orders the view tracker, and the exception that rejects an operation
-/// after a stop began names the coordinator.
+/// of a failed operation too. It admits under the coordinator's lock, which also orders the view tracker,
+/// and the exception that rejects an operation after a stop began names the coordinator.
 /// </remarks>
 internal sealed class CoordinatorOperationRunner
 {
@@ -27,11 +28,13 @@ internal sealed class CoordinatorOperationRunner
 	}
 
 	/// <summary>Runs an asynchronous operation while it is registered with the stop gate.</summary>
-	/// <returns>The result of <paramref name="body"/>, after the raise of the queued changes or after its contained fault.</returns>
+	/// <returns>
+	/// The result of <paramref name="body"/>, after the raise of the queued changes or after its contained fault.
+	/// </returns>
 	/// <exception cref="ObjectDisposedException">The coordinator began stopping.</exception>
 	/// <remarks>
-	/// A body that changes a document and whose result must reach its caller sets <paramref name="containRaiseFault"/>, so a fault of the raise
-	/// that follows it is contained and the queued changes wait for the next operation.
+	/// A body that changes a document and whose result must reach its caller sets <paramref name="containRaiseFault"/>,
+	/// so a fault of the raise that follows it is contained and the queued changes wait for the next operation.
 	/// </remarks>
 	internal async Task<T> RunAsync<T>(Func<Task<T>> body, bool containRaiseFault = false)
 	{

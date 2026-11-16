@@ -1,8 +1,9 @@
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Provides the subscriber list management shared by the sequential subscriber sets: one lock guards the subscriber list so addition and removal
-/// are atomic with respect to dispatch, and completion is terminal so a later addition cannot re-enable delivery during teardown.
+/// Provides the subscriber list management shared by the sequential subscriber sets: one lock guards the subscriber
+/// list so addition and removal are atomic with respect to dispatch, and completion is terminal so a later addition
+/// cannot re-enable delivery during teardown.
 /// </summary>
 /// <typeparam name="THandler">The subscriber delegate type.</typeparam>
 /// <typeparam name="TSubscription">The per-subscriber subscription type this set stores.</typeparam>
@@ -61,8 +62,9 @@ internal abstract class SequentialSubscriberSet<THandler, TSubscription>
 	}
 
 	/// <summary>
-	/// Completes the set for disposal: the set is sealed against further additions, every subscription is marked disposed, and its pending work
-	/// is dropped so no further work is delivered to any subscriber.
+	/// Completes the set for disposal: the set is sealed against further additions,
+	/// every subscription is marked disposed, and its pending work is dropped so no further work is delivered
+	/// to any subscriber.
 	/// </summary>
 	internal void Complete()
 	{
@@ -83,7 +85,10 @@ internal abstract class SequentialSubscriberSet<THandler, TSubscription>
 			subscriptions[i].Dispose();
 	}
 
-	/// <summary>Whether every subscription has drained its pending work; tests read it through <see cref="ServerMessageRouter.IsDrained"/>.</summary>
+	/// <summary>
+	/// Whether every subscription has drained its pending work;
+	/// tests read it through <see cref="ServerMessageRouter.IsDrained"/>.
+	/// </summary>
 	internal bool IsIdle
 	{
 		get

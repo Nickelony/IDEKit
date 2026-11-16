@@ -3,7 +3,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the snapshot reader directly: the lookup by path, the full and the subtree listing and their order.</summary>
+/// <summary>
+/// Covers the snapshot reader directly: the lookup by path, the full and the subtree listing and their order.
+/// </summary>
 [TestClass]
 public sealed class DocumentSnapshotReaderTests
 {
@@ -108,7 +110,11 @@ public sealed class DocumentSnapshotReaderTests
 		host.AddDocument(PathOf("src", "a.txt"));
 		host.AddUntitledDocument();
 
-		Assert.AreSequenceEqual(["file", "untitled"], host.Reader.GetSnapshots().Select(snapshot => snapshot.DocumentUri.Scheme).Order(StringComparer.Ordinal));
+		Assert.AreSequenceEqual(
+			["file", "untitled"],
+			host.Reader.GetSnapshots().Select(snapshot => snapshot.DocumentUri.Scheme).Order(StringComparer.Ordinal)
+		);
+
 		Assert.AreEqual(PathOf("src", "a.txt"), Assert.ContainsSingle(host.Reader.GetSnapshotsUnderDirectory(PathOf("src"))).DocumentUri.LocalPath);
 		Assert.AreEqual(PathOf("src", "a.txt"), Assert.ContainsSingle(host.Reader.GetSnapshotsUnderDirectory(s_root)).DocumentUri.LocalPath);
 	}

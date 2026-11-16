@@ -4,18 +4,23 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.TextMate;
 
-/// <summary>The parsed, validated, and ranked selector rules of a <see cref="TextMateTokenTheme"/>, together with the theme's defaults.</summary>
+/// <summary>
+/// The parsed, validated, and ranked selector rules of a <see cref="TextMateTokenTheme"/>,
+/// together with the theme's defaults.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Rules are parsed once per resolver. Each comma-separated selector becomes its own rule, repeated selectors merge with later values overwriting
-/// earlier ones for each property the later rule sets, and the rules are sorted into the order VS Code's theme parser uses, which also breaks
-/// specificity ties at match time. Selectors that use an operator theme selectors do not support can never match, so they are reported and dropped
-/// while parsing instead of being re-checked on every resolution.
+/// Rules are parsed once per resolver. Each comma-separated selector becomes its own rule, repeated selectors merge
+/// with later values overwriting earlier ones for each property the later rule sets, and the rules are sorted
+/// into the order VS Code's theme parser uses, which also breaks specificity ties at match time. Selectors that use
+/// an operator theme selectors do not support can never match, so they are reported and dropped while parsing
+/// instead of being re-checked on every resolution.
 /// </para>
 /// <para>
-/// A blank scope makes a rule a theme defaults rule, as <see cref="TextMateTokenThemeRule.Scope"/> describes. A selector whose parts are separated
-/// by repeated spaces keeps an empty parent part, exactly as vscode-textmate's theme parser splits selectors, so such a malformed selector
-/// never matches instead of being collapsed into a wider match. A blank comma-separated part is skipped.
+/// A blank scope makes a rule a theme defaults rule, as <see cref="TextMateTokenThemeRule.Scope"/> describes.
+/// A selector whose parts are separated by repeated spaces keeps an empty parent part, exactly as vscode-textmate's
+/// theme parser splits selectors, so such a malformed selector never matches instead of being collapsed
+/// into a wider match. A blank comma-separated part is skipped.
 /// </para>
 /// </remarks>
 internal sealed partial class TextMateSelectorRuleSet
@@ -101,14 +106,17 @@ internal sealed partial class TextMateSelectorRuleSet
 	/// <summary>The theme's default font traits; an unset trait stays <see langword="null"/>.</summary>
 	internal TextMateFontTraits DefaultTraits { get; }
 
-	/// <summary>Adds the rules that match the scope at an index of a token's scope stack as their innermost scope.</summary>
+	/// <summary>
+	/// Adds the rules that match the scope at an index of a token's scope stack as their innermost scope.
+	/// </summary>
 	/// <param name="scopes">The token scopes, ordered from the root scope to the innermost scope.</param>
 	/// <param name="anchorIndex">The index of the scope that acts as the innermost scope.</param>
 	/// <param name="parentScoped">Receives the matching rules that have parent selector parts.</param>
 	/// <param name="bare">Receives the matching rules that have none.</param>
 	/// <remarks>
-	/// A rule matches only when its rightmost selector part is the scope or a prefix of it that ends before a dot, so only the buckets
-	/// of those parts are tested, not the whole rule list. The rules are added in rule order within each bucket, which is not the precedence order.
+	/// A rule matches only when its rightmost selector part is the scope or a prefix of it that ends before a dot,
+	/// so only the buckets of those parts are tested, not the whole rule list. The rules are added in rule order
+	/// within each bucket, which is not the precedence order.
 	/// </remarks>
 	internal void CollectMatches(
 		IReadOnlyList<string> scopes,
@@ -172,7 +180,9 @@ internal sealed partial class TextMateSelectorRuleSet
 
 	/// <summary>Parses and ranks the rules of a token theme.</summary>
 	/// <param name="theme">The token theme whose rules drive style resolution.</param>
-	/// <param name="logger">The logger that receives the warnings for malformed theme data, or <see langword="null"/> to discard them.</param>
+	/// <param name="logger">
+	/// The logger that receives the warnings for malformed theme data, or <see langword="null"/> to discard them.
+	/// </param>
 	/// <returns>The parsed rule set and the theme defaults.</returns>
 	internal static TextMateSelectorRuleSet Create(TextMateTokenTheme theme, ILogger? logger)
 	{
@@ -295,7 +305,8 @@ internal sealed partial class TextMateSelectorRuleSet
 	}
 
 	/// <summary>
-	/// Sorts the rules into the order VS Code's theme parser uses and re-indexes them, so the specificity tie-break follows that order.
+	/// Sorts the rules into the order VS Code's theme parser uses and re-indexes them, so the specificity tie-break
+	/// follows that order.
 	/// </summary>
 	/// <param name="rules">The parsed rules.</param>
 	/// <returns>The sorted rules with their final sequence indices.</returns>
@@ -313,8 +324,8 @@ internal sealed partial class TextMateSelectorRuleSet
 	}
 
 	/// <summary>
-	/// Merges a rule that repeats an already parsed selector into the existing rule: the later values overwrite the earlier ones for each property
-	/// the later rule sets.
+	/// Merges a rule that repeats an already parsed selector into the existing rule: the later values overwrite
+	/// the earlier ones for each property the later rule sets.
 	/// </summary>
 	/// <param name="existing">The rule parsed from the first occurrence of the selector.</param>
 	/// <param name="foreground">The foreground of the later rule, or <see langword="null"/> when it sets none.</param>
@@ -338,7 +349,9 @@ internal sealed partial class TextMateSelectorRuleSet
 	}
 
 	/// <summary>Parses a <c>fontStyle</c> value into font traits.</summary>
-	/// <param name="fontStyleValue">The space-separated trait list, or <see langword="null"/> when the rule does not set the field.</param>
+	/// <param name="fontStyleValue">
+	/// The space-separated trait list, or <see langword="null"/> when the rule does not set the field.
+	/// </param>
 	/// <param name="logger">The logger that receives a warning for each unrecognized trait.</param>
 	/// <param name="traits">The parsed traits.</param>
 	private static void ParseFontStyle(string? fontStyleValue, ILogger logger, out TextMateFontTraits traits)
@@ -394,7 +407,9 @@ internal sealed partial class TextMateSelectorRuleSet
 		traits = new TextMateFontTraits(Bold: isBold, Italic: isItalic, Underline: isUnderline, Strikethrough: isStrikethrough);
 	}
 
-	/// <summary>Determines whether the selector parts place a child combinator anywhere other than between two scope names.</summary>
+	/// <summary>
+	/// Determines whether the selector parts place a child combinator anywhere other than between two scope names.
+	/// </summary>
 	/// <param name="parts">The selector parts, ordered from the outermost part to the anchored part.</param>
 	/// <returns><see langword="true"/> when a child combinator is misplaced.</returns>
 	private static bool HasMisplacedChildCombinator(string[] parts)
@@ -414,7 +429,9 @@ internal sealed partial class TextMateSelectorRuleSet
 		return false;
 	}
 
-	/// <summary>Determines whether the selector parts contain an operator that theme selectors do not support.</summary>
+	/// <summary>
+	/// Determines whether the selector parts contain an operator that theme selectors do not support.
+	/// </summary>
 	/// <param name="parts">The selector parts, ordered from the outermost part to the anchored part.</param>
 	/// <returns><see langword="true"/> when an unsupported operator is present.</returns>
 	private static bool HasUnsupportedOperator(string[] parts)

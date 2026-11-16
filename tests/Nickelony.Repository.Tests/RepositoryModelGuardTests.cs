@@ -6,8 +6,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The folders, packages and names that the guard model spells out exist and hold something, so a renamed folder fails a run instead of leaving
-/// a guard that reads nothing and passes.
+/// The folders, packages and names that the guard model spells out exist and hold something, so a renamed folder fails
+/// a run instead of leaving a guard that reads nothing and passes.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

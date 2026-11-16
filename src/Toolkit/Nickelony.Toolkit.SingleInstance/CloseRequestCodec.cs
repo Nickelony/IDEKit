@@ -3,9 +3,13 @@ using System.Text;
 
 namespace Nickelony.Toolkit.SingleInstance;
 
-/// <summary>Writes and reads a close request and its answer: a marker and a text for the request, a status byte and a text for the answer.</summary>
+/// <summary>
+/// Writes and reads a close request and its answer: a marker and a text for the request, a status byte and a text
+/// for the answer.
+/// </summary>
 /// <remarks>
-/// The reader refuses a length past its bound before it allocates, so a peer that sends garbage costs one refused message and no memory.
+/// The reader refuses a length past its bound before it allocates, so a peer that sends garbage costs one refused
+/// message and no memory.
 /// </remarks>
 internal static class CloseRequestCodec
 {
@@ -28,7 +32,8 @@ internal static class CloseRequestCodec
 	}
 
 	/// <returns>
-	/// The reason text of the request, which is empty when none was sent; <see langword="null"/> when the message breaks the marker or a bound.
+	/// The reason text of the request, which is empty when none was sent; <see langword="null"/> when the message
+	/// breaks the marker or a bound.
 	/// </returns>
 	internal static async Task<string?> ReadRequestAsync(Stream stream, CancellationToken cancellationToken)
 	{

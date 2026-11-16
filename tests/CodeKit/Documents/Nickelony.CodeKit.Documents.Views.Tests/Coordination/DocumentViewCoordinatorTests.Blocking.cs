@@ -394,10 +394,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(fixture.View.ViewId, issue.ViewId);
 		Assert.IsNull(issue.Failure);
 
-		Assert.AreEqual(
-			hasConflict ? DocumentViewSynchronizationIssueKind.Conflict : DocumentViewSynchronizationIssueKind.PendingEdits,
-			issue.Kind
-		);
+		Assert.AreEqual(hasConflict ? DocumentViewSynchronizationIssueKind.Conflict : DocumentViewSynchronizationIssueKind.PendingEdits, issue.Kind);
 
 		Assert.IsTrue(File.Exists(fixture.DocumentPath));
 	}

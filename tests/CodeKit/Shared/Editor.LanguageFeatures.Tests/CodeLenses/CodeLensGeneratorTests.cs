@@ -33,7 +33,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies that the generator draws a row of lenses above a line of a laid-out text view, and that the controller wires it to a text area.</summary>
+/// <summary>
+/// Verifies that the generator draws a row of lenses above a line of a laid-out text view, and that the controller
+/// wires it to a text area.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -131,7 +134,13 @@ public sealed class CodeLensGeneratorTests
 			double textTop = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop) - line.VisualTop;
 			double band = Math.Max(plain, editor.FontSize * MinimumRowToFontSizeRatio);
 
-			Assert.AreEqual(expected: plain + band, actual: line.Height, delta: 0.5, message: "The row adds its own height to the line, whatever gap the engine puts around a line.");
+			Assert.AreEqual(
+				expected: plain + band,
+				actual: line.Height,
+				delta: 0.5,
+				message: "The row adds its own height to the line, whatever gap the engine puts around a line."
+			);
+
 			Assert.AreEqual(expected: band, actual: textTop, delta: 0.5, message: "The text starts where the row ends.");
 		}
 	}
@@ -147,11 +156,35 @@ public sealed class CodeLensGeneratorTests
 
 			RowMeasurement row = MeasureTheRow(editor, generator);
 
-			Assert.AreEqual(expected: editor.FontSize * 0.9, actual: row.Title.FontSize, delta: 0.01, message: "The title is drawn at 90 percent of the editor font.");
-			Assert.AreEqual(expected: ExpectedBandHeight(row, editor, scale: 0.9), actual: row.BandHeight, delta: 0.5, message: "The row is as tall as the scaled title, the scaled line, or the floor needs.");
+			Assert.AreEqual(
+				expected: editor.FontSize * 0.9,
+				actual: row.Title.FontSize,
+				delta: 0.01,
+				message: "The title is drawn at 90 percent of the editor font."
+			);
+
+			Assert.AreEqual(
+				expected: ExpectedBandHeight(row, editor, scale: 0.9),
+				actual: row.BandHeight,
+				delta: 0.5,
+				message: "The row is as tall as the scaled title, the scaled line, or the floor needs."
+			);
+
 			Assert.IsLessThan(row.PlainHeight - 0.5, row.BandHeight, "The row is shorter than a line of the editor.");
-			Assert.AreEqual(expected: row.BandHeight + row.PlainHeight, actual: row.LineHeight, delta: 0.5, message: "The text keeps its own line below the row.");
-			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5, message: "The title sits on the vertical middle of its row.");
+
+			Assert.AreEqual(
+				expected: row.BandHeight + row.PlainHeight,
+				actual: row.LineHeight,
+				delta: 0.5,
+				message: "The text keeps its own line below the row."
+			);
+
+			Assert.AreEqual(
+				expected: row.BandHeight / 2.0,
+				actual: row.TitleCenter,
+				delta: 0.5,
+				message: "The title sits on the vertical middle of its row."
+			);
 		}
 	}
 
@@ -165,8 +198,20 @@ public sealed class CodeLensGeneratorTests
 			RowMeasurement row = MeasureTheRow(editor, generator);
 
 			Assert.AreEqual(expected: editor.FontSize, actual: row.Title.FontSize, delta: 0.01);
-			Assert.AreEqual(expected: Math.Max(row.PlainHeight, editor.FontSize * MinimumRowToFontSizeRatio), actual: row.BandHeight, delta: 0.5, message: "The row is one editor line tall, or the floor when that is taller.");
-			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5, message: "The title sits on the vertical middle of its row, whatever height the engine measures its text at.");
+
+			Assert.AreEqual(
+				expected: Math.Max(row.PlainHeight, editor.FontSize * MinimumRowToFontSizeRatio),
+				actual: row.BandHeight,
+				delta: 0.5,
+				message: "The row is one editor line tall, or the floor when that is taller."
+			);
+
+			Assert.AreEqual(
+				expected: row.BandHeight / 2.0,
+				actual: row.TitleCenter,
+				delta: 0.5,
+				message: "The title sits on the vertical middle of its row, whatever height the engine measures its text at."
+			);
 		}
 	}
 
@@ -215,10 +260,32 @@ public sealed class CodeLensGeneratorTests
 
 			double floor = editor.FontSize * scale * MinimumRowToFontSizeRatio;
 
-			Assert.AreEqual(expected: floor, actual: row.BandHeight, delta: 0.5, message: "The floor decides the row, because the scaled line is shorter than it.");
-			Assert.IsGreaterThan(row.PlainHeight * scale + 0.5, row.BandHeight, "The row is taller than the editor's line spacing alone would make it.");
-			Assert.AreEqual(expected: row.BandHeight + row.PlainHeight, actual: row.LineHeight, delta: 0.5, message: "The text keeps its own line below the row.");
-			Assert.AreEqual(expected: row.BandHeight / 2.0, actual: row.TitleCenter, delta: 0.5, message: "The title sits on the vertical middle of its row.");
+			Assert.AreEqual(
+				expected: floor,
+				actual: row.BandHeight,
+				delta: 0.5,
+				message: "The floor decides the row, because the scaled line is shorter than it."
+			);
+
+			Assert.IsGreaterThan(
+				(row.PlainHeight * scale) + 0.5,
+				row.BandHeight,
+				"The row is taller than the editor's line spacing alone would make it."
+			);
+
+			Assert.AreEqual(
+				expected: row.BandHeight + row.PlainHeight,
+				actual: row.LineHeight,
+				delta: 0.5,
+				message: "The text keeps its own line below the row."
+			);
+
+			Assert.AreEqual(
+				expected: row.BandHeight / 2.0,
+				actual: row.TitleCenter,
+				delta: 0.5,
+				message: "The title sits on the vertical middle of its row."
+			);
 		}
 	}
 
@@ -274,7 +341,14 @@ public sealed class CodeLensGeneratorTests
 		);
 	}
 
-	private sealed record RowMeasurement(TextBlock Title, double TitleHeight, double TitleCenter, double BandHeight, double LineHeight, double PlainHeight);
+	private sealed record RowMeasurement(
+		TextBlock Title,
+		double TitleHeight,
+		double TitleCenter,
+		double BandHeight,
+		double LineHeight,
+		double PlainHeight
+	);
 
 	[TestMethod]
 	public void CodeLensDisplayOptions_DefaultToANinetyPercentScaleAndTheFontOfTheEditor()
@@ -307,7 +381,11 @@ public sealed class CodeLensGeneratorTests
 				provider: new ScriptedProvider(),
 				tryRunAsync: (_, _) => Task.FromResult(true),
 				display: new CodeLensDisplayOptions { FontScale = 0.75, FontFamily = "Consolas" },
-				options: CodeLensControllerOptions.Default with { SettleDelay = TimeSpan.Zero }
+
+				options: CodeLensControllerOptions.Default with
+				{
+					SettleDelay = TimeSpan.Zero,
+				}
 			);
 
 			CodeLensGenerator generator = editor.TextArea.TextView.ElementGenerators.OfType<CodeLensGenerator>().Single();
@@ -344,7 +422,12 @@ public sealed class CodeLensGeneratorTests
 			VisualLine line = VisualLineOf(editor, 2);
 			VisualLineElement row = line.Elements.First(element => element.DocumentLength == 0);
 
-			Assert.AreEqual(expected: indent, actual: line.GetTextLineVisualXPosition(line.TextLines[0], row.VisualColumn), delta: 0.5, message: "The row starts above the first character, not at the margin.");
+			Assert.AreEqual(
+				expected: indent,
+				actual: line.GetTextLineVisualXPosition(line.TextLines[0], row.VisualColumn),
+				delta: 0.5,
+				message: "The row starts above the first character, not at the margin."
+			);
 		}
 	}
 
@@ -389,7 +472,17 @@ public sealed class CodeLensGeneratorTests
 
 			var bitmap = TestBitmapRendering.PumpAndRender(editor);
 
-			Assert.IsTrue(TestBitmapRendering.TryGetColorRowBounds(bitmap, stripWidth: int.MaxValue, target: selected, minRow: out int top, maxRow: out int bottom), "The selection draws.");
+			Assert.IsTrue(
+				TestBitmapRendering.TryGetColorRowBounds(
+					bitmap,
+					stripWidth: int.MaxValue,
+					target: selected,
+					minRow: out int top,
+					maxRow: out int bottom
+				),
+
+				"The selection draws."
+			);
 
 			// The line is two rows tall, and the highlight is the row of the text only.
 			Assert.AreEqual(expected: plain, actual: bottom - top + 1, delta: 3.0, message: "The selection leaves the row of the lens uncolored.");
@@ -409,10 +502,29 @@ public sealed class CodeLensGeneratorTests
 			VisualLineElement row = line.Elements.First(element => element.DocumentLength == 0);
 
 			Assert.AreEqual(0, row.VisualColumn);
-			Assert.AreEqual(2, line.GetNextCaretPosition(visualColumn: 0, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+
+			Assert.AreEqual(
+				2,
+
+				line.GetNextCaretPosition(
+					visualColumn: 0,
+					direction: LogicalDirection.Forward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 
 			// The start of the line stays a caret stop of its own, so the caret leaves a line start in one extra step.
-			Assert.AreEqual(0, line.GetNextCaretPosition(visualColumn: 1, direction: LogicalDirection.Backward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+			Assert.AreEqual(
+				0,
+
+				line.GetNextCaretPosition(
+					visualColumn: 1,
+					direction: LogicalDirection.Backward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 		}
 	}
 
@@ -456,7 +568,11 @@ public sealed class CodeLensGeneratorTests
 				provider,
 				tryRunAsync: (_, _) => Task.FromResult(true),
 				display: new CodeLensDisplayOptions { Style = style, LensesShown = lenses => shown = lenses },
-				options: CodeLensControllerOptions.Default with { SettleDelay = TimeSpan.Zero }
+
+				options: CodeLensControllerOptions.Default with
+				{
+					SettleDelay = TimeSpan.Zero,
+				}
 			);
 
 			DispatcherTestHelpers.PumpUntil(() => shown.Count == 1 && shown[0].Title == "1 reference");
@@ -466,7 +582,7 @@ public sealed class CodeLensGeneratorTests
 			Assert.AreEqual(new TextRange(0, 0), shown[0].Range);
 			Assert.AreEqual(style, generator.Style);
 
-			CollectionAssert.AreEqual(shown.ToList(), generator.Lenses.ToList());
+			Assert.AreSequenceEqual([.. shown], [.. generator.Lenses]);
 
 			Assert.AreEqual(Source, provider.Requests[0].DocumentText);
 			Assert.Contains(generator, editor.TextArea.TextView.ElementGenerators);
@@ -493,7 +609,12 @@ public sealed class CodeLensGeneratorTests
 			generator.SetLenses([withCommand, withoutCommand]);
 
 			var row = (System.Windows.Controls.Canvas)VisualLineOf(editor, 1).Elements.OfType<InlineObjectElement>().Single().Element;
-			var blocks = row.Children.OfType<System.Windows.Controls.StackPanel>().Single().Children.Cast<System.Windows.Controls.TextBlock>().ToList();
+
+			var blocks = row
+				.Children.OfType<System.Windows.Controls.StackPanel>()
+				.Single()
+				.Children.Cast<System.Windows.Controls.TextBlock>()
+				.ToList();
 
 			foreach (System.Windows.Controls.TextBlock block in blocks)
 			{

@@ -1,13 +1,15 @@
 namespace Nickelony.Testing;
 
 /// <summary>
-/// Regular-expression searches over text with LF and CRLF line breaks, each with the text that wrapping every match in brackets leaves. The find bar
-/// of an editor and the search of a folder build their regular expressions apart, and both pass this table, so one query cannot find different text
-/// in the two.
+/// Regular-expression searches over text with LF and CRLF line breaks, each with the text that wrapping every match
+/// in brackets leaves. The find bar of an editor and the search of a folder build their regular expressions apart,
+/// and both pass this table, so one query cannot find different text in the two.
 /// </summary>
 internal static class TestLineAnchors
 {
-	/// <summary>Each case is a text, a regular expression and the text with every match wrapped in <c>[</c> and <c>]</c>.</summary>
+	/// <summary>
+	/// Each case is a text, a regular expression and the text with every match wrapped in <c>[</c> and <c>]</c>.
+	/// </summary>
 	internal static IReadOnlyList<(string Text, string Pattern, string Bracketed)> All { get; } =
 	[
 		("foo\nfoo\nfoo\n", "^foo", "[foo]\n[foo]\n[foo]\n"),

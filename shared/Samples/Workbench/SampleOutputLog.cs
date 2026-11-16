@@ -3,7 +3,9 @@ using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Samples;
 
-/// <summary>The text of the Output tab: the log of every command run, and the output of the command line that the settings name.</summary>
+/// <summary>
+/// The text of the Output tab: the log of every command run, and the output of the command line that the settings name.
+/// </summary>
 /// <remarks>
 /// The tab keeps the end of the text, so a long session does not grow the text box without bound.
 /// </remarks>
@@ -38,11 +40,12 @@ internal sealed class SampleOutputLog
 	}
 
 	/// <summary>Runs a command line in a folder and adds its output to the text.</summary>
-	/// <remarks>
-	/// The command that calls it is a single-run command, so the runner turns a second call away while one is under way.
-	/// </remarks>
 	/// <param name="commandLine">The command line of the settings.</param>
 	/// <param name="folder">The folder to run in.</param>
+	/// <remarks>
+	/// The command that calls it is a single-run command, so the runner turns a second call away
+	/// while one is under way.
+	/// </remarks>
 	internal async Task RunAsync(string commandLine, string folder)
 	{
 		_statusBar.Report($"Running: {commandLine}");

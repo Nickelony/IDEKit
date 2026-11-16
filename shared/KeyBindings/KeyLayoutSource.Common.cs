@@ -24,8 +24,8 @@ public sealed partial class KeyLayoutSource
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Raised on the thread that found the change, which is the UI thread of the key press or the language switch, or the thread that read
-	/// <see cref="Current"/> first after a switch that raised no event.
+	/// Raised on the thread that found the change, which is the UI thread of the key press or the language switch,
+	/// or the thread that read <see cref="Current"/> first after a switch that raised no event.
 	/// </remarks>
 	public event EventHandler? Changed;
 
@@ -45,11 +45,13 @@ public sealed partial class KeyLayoutSource
 	}
 
 	/// <summary>
-	/// Reads the layout again when the handle of the layout of the UI thread differs from the one it read last, and raises <see cref="Changed"/>.
+	/// Reads the layout again when the handle of the layout of the UI thread differs from the one it read last,
+	/// and raises <see cref="Changed"/>.
 	/// </summary>
 	/// <remarks>
-	/// A switch within one input language, such as US to US International, may raise no language event, so the source compares the handle
-	/// on each read of <see cref="Current"/> and on each key press of its scope. A source that learns its layout from presses has nothing to compare.
+	/// A switch within one input language, such as US to US International, may raise no language event,
+	/// so the source compares the handle on each read of <see cref="Current"/> and on each key press of its scope.
+	/// A source that learns its layout from presses has nothing to compare.
 	/// </remarks>
 	public void Refresh()
 	{

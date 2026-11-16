@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the rejection of scheduler calls that a queued operation issues, and the detached start that escapes the rejection.</summary>
+/// <summary>
+/// Covers the rejection of scheduler calls that a queued operation issues, and the detached start that escapes
+/// the rejection.
+/// </summary>
 [TestClass]
 public sealed class OperationReentrancyGateTests
 {

@@ -66,8 +66,8 @@ public sealed class KeyDisplayTextFormatterTests
 		Assert.ThrowsExactly<ArgumentException>(() => KeyDisplayTextFormatter.Default.GetDisplayText(default(KeyChord)));
 
 	/// <summary>
-	/// Pins the extension point: a formatter that only relabels keys and modifiers derives from the default and inherits its stroke sequencing
-	/// and its uninitialized-stroke contract.
+	/// Pins the extension point: a formatter that only relabels keys and modifiers derives from the default
+	/// and inherits its stroke sequencing and its uninitialized-stroke contract.
 	/// </summary>
 	[TestMethod]
 	public void GetDisplayText_DerivedFormatter_RelabelsKeysAndModifiers()
@@ -84,7 +84,10 @@ public sealed class KeyDisplayTextFormatterTests
 		Assert.ThrowsExactly<ArgumentException>(() => formatter.GetDisplayText(default));
 	}
 
-	/// <summary>A formatter that relabels the control modifier and the S key, and falls back to the base text for everything else.</summary>
+	/// <summary>
+	/// A formatter that relabels the control modifier and the S key, and falls back to the base text
+	/// for everything else.
+	/// </summary>
 	private sealed class RelabelingFormatter : KeyDisplayTextFormatter
 	{
 		protected override string GetKeyText(KeyCode key, KeyLayout? layout) => key == KeyCode.S ? "s" : base.GetKeyText(key, layout);
@@ -94,8 +97,9 @@ public sealed class KeyDisplayTextFormatterTests
 	}
 
 	/// <summary>
-	/// Pins the order, separator, and stroke-separator extension points: a formatter that renders the modifiers in another order,
-	/// joins them with another separator, and separates the chord strokes differently still inherits the uninitialized-stroke contract.
+	/// Pins the order, separator, and stroke-separator extension points: a formatter that renders the modifiers
+	/// in another order, joins them with another separator, and separates the chord strokes differently still inherits
+	/// the uninitialized-stroke contract.
 	/// </summary>
 	[TestMethod]
 	public void GetDisplayText_DerivedFormatter_CanChangeOrderAndSeparators()
@@ -117,8 +121,8 @@ public sealed class KeyDisplayTextFormatterTests
 	}
 
 	/// <summary>
-	/// Pins that a formatter whose convention order omits a modifier still renders it: the omitted flag is appended in the base order
-	/// instead of being silently dropped from the text.
+	/// Pins that a formatter whose convention order omits a modifier still renders it: the omitted flag is appended
+	/// in the base order instead of being silently dropped from the text.
 	/// </summary>
 	[TestMethod]
 	public void GetDisplayText_ShortenedModifierOrder_RendersTheOmittedModifier()
@@ -134,8 +138,8 @@ public sealed class KeyDisplayTextFormatterTests
 	}
 
 	/// <summary>
-	/// A formatter that renders only the Control modifier in its order, so the other defined modifiers are leftovers the base order
-	/// must still render.
+	/// A formatter that renders only the Control modifier in its order, so the other defined modifiers are leftovers
+	/// the base order must still render.
 	/// </summary>
 	private sealed class ShortenedOrderFormatter : KeyDisplayTextFormatter
 	{
@@ -143,7 +147,8 @@ public sealed class KeyDisplayTextFormatterTests
 	}
 
 	/// <summary>
-	/// A formatter that renders the modifiers in a custom order, joins them with a hyphen, and separates the chord strokes with a comma.
+	/// A formatter that renders the modifiers in a custom order, joins them with a hyphen, and separates the chord
+	/// strokes with a comma.
 	/// </summary>
 	private sealed class ReorderingFormatter : KeyDisplayTextFormatter
 	{

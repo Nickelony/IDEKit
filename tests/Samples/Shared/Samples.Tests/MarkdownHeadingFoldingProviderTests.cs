@@ -8,7 +8,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the folds of a Markdown file, which the sample serves from its headings without a language server.</summary>
+/// <summary>
+/// Covers the folds of a Markdown file, which the sample serves from its headings without a language server.
+/// </summary>
 [STATestClass]
 public sealed class MarkdownHeadingFoldingProviderTests
 {

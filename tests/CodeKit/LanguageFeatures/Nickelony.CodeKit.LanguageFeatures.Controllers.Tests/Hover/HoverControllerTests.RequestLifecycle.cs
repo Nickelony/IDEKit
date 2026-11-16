@@ -6,8 +6,9 @@ using Nickelony.Testing;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers the hover controller's request lifecycle: how cancel, invalidate, dispose, and a newer evaluation supersede an in-flight hover request,
-/// and how the request-offset and liveness hooks decide whether a completed result still belongs to the current request.
+/// Covers the hover controller's request lifecycle: how cancel, invalidate, dispose, and a newer evaluation supersede
+/// an in-flight hover request, and how the request-offset and liveness hooks decide whether a completed result
+/// still belongs to the current request.
 /// </summary>
 public sealed partial class HoverControllerTests
 {

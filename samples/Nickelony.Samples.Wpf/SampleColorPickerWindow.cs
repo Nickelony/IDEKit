@@ -7,19 +7,58 @@ using Nickelony.Toolkit.ColorSpaces;
 namespace Nickelony.Samples.Wpf;
 
 /// <summary>
-/// Shows the color picker three ways: as a swatch button whose popup holds the compact picker, as a popup anchored to a rectangle of an element,
-/// and as an inline panel, with the live and the committed colors reported below.
+/// Shows the color picker three ways: as a swatch button whose popup holds the compact picker, as a popup anchored
+/// to a rectangle of an element, and as an inline panel, with the live and the committed colors reported below.
 /// </summary>
 internal sealed class SampleColorPickerWindow : Window
 {
-	private static readonly string[] s_basicColors = ["#FF0000", "#FF8800", "#FFFF00", "#00C800", "#00FFFF", "#0000FF", "#8000FF", "#FF00FF", "#FFFFFF", "#808080", "#404040", "#000000", "#80FF0000", "#6000A0FF"];
+	private static readonly string[] s_basicColors =
+	[
+		"#FF0000",
+		"#FF8800",
+		"#FFFF00",
+		"#00C800",
+		"#00FFFF",
+		"#0000FF",
+		"#8000FF",
+		"#FF00FF",
+		"#FFFFFF",
+		"#808080",
+		"#404040",
+		"#000000",
+		"#80FF0000",
+		"#6000A0FF",
+	];
 
 	private readonly TextBlock _status = new() { Margin = new Thickness(left: 0, top: 10, right: 0, bottom: 0), TextWrapping = TextWrapping.Wrap };
-	private readonly ColorPickerButton _button = new() { Color = ArgbColor.FromRgb(0xFF, 0x88, 0x00), HorizontalAlignment = HorizontalAlignment.Left };
-	private readonly ColorPicker _inline = new() { IsExpanded = true, MaxIntensity = 2.0, Color = new ArgbColor(A: 0x90, R: 0x20, G: 0x90, B: 0xE0) };
 
-	private readonly Border _anchorBar = new() { Width = 220, Height = 30, BorderThickness = new Thickness(1) };
-	private readonly Border _anchorSwatch = new() { Width = 28, Height = 20, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(4) };
+	private readonly ColorPickerButton _button = new()
+	{
+		Color = ArgbColor.FromRgb(0xFF, 0x88, 0x00),
+		HorizontalAlignment = HorizontalAlignment.Left,
+	};
+
+	private readonly ColorPicker _inline = new()
+	{
+		IsExpanded = true,
+		MaxIntensity = 2.0,
+		Color = new ArgbColor(A: 0x90, R: 0x20, G: 0x90, B: 0xE0),
+	};
+
+	private readonly Border _anchorBar = new()
+	{
+		Width = 220,
+		Height = 30,
+		BorderThickness = new Thickness(1),
+	};
+
+	private readonly Border _anchorSwatch = new()
+	{
+		Width = 28,
+		Height = 20,
+		HorizontalAlignment = HorizontalAlignment.Right,
+		Margin = new Thickness(4),
+	};
 
 	internal SampleColorPickerWindow()
 	{
@@ -50,18 +89,54 @@ internal sealed class SampleColorPickerWindow : Window
 
 		anchoredPopup.Picker.ColorCommitted += (_, _) => PaintAnchor(anchoredPopup.Picker.Color);
 
-		var open = new Button { Content = "Open at the swatch", Margin = new Thickness(left: 0, top: 6, right: 0, bottom: 0), HorizontalAlignment = HorizontalAlignment.Left };
+		var open = new Button
+		{
+			Content = "Open at the swatch",
+			Margin = new Thickness(left: 0, top: 6, right: 0, bottom: 0),
+			HorizontalAlignment = HorizontalAlignment.Left,
+		};
 
 		open.Click += (_, _) => anchoredPopup.Open(AnchorRectangle());
 
-		_anchorBar.Child = new Grid { Children = { new TextBlock { Text = "Accent color", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(left: 6, top: 0, right: 0, bottom: 0) }, _anchorSwatch } };
+		_anchorBar.Child = new Grid
+		{
+			Children =
+			{
+				new TextBlock
+				{
+					Text = "Accent color",
+					VerticalAlignment = VerticalAlignment.Center,
+					Margin = new Thickness(left: 6, top: 0, right: 0, bottom: 0),
+				},
+
+				_anchorSwatch,
+			},
+		};
 
 		var left = new StackPanel { Width = 240, Margin = new Thickness(right: 14, left: 0, top: 0, bottom: 0) };
 
 		left.Children.Add(new TextBlock { Text = "A swatch button with a compact picker in a popup" });
-		left.Children.Add(new Border { Margin = new Thickness(left: 0, top: 4, right: 0, bottom: 14), HorizontalAlignment = HorizontalAlignment.Left, Child = _button });
+
+		left.Children.Add(
+			new Border
+			{
+				Margin = new Thickness(left: 0, top: 4, right: 0, bottom: 14),
+				HorizontalAlignment = HorizontalAlignment.Left,
+				Child = _button,
+			}
+		);
+
 		left.Children.Add(new TextBlock { Text = "A popup anchored to the swatch of a rectangle" });
-		left.Children.Add(new Border { Margin = new Thickness(left: 0, top: 4, right: 0, bottom: 0), HorizontalAlignment = HorizontalAlignment.Left, Child = _anchorBar });
+
+		left.Children.Add(
+			new Border
+			{
+				Margin = new Thickness(left: 0, top: 4, right: 0, bottom: 0),
+				HorizontalAlignment = HorizontalAlignment.Left,
+				Child = _anchorBar,
+			}
+		);
+
 		left.Children.Add(open);
 		left.Children.Add(_status);
 
@@ -78,7 +153,12 @@ internal sealed class SampleColorPickerWindow : Window
 	private static IReadOnlyList<ColorPalette> CreatePalettes()
 	{
 		ArgbColor?[] basic = [.. s_basicColors.Select(text => ArgbColor.TryParse(text, out ArgbColor color) ? color : (ArgbColor?)null)];
-		return [new ColorPalette("Basic", basic), new ColorPalette("Custom", [ArgbColor.FromRgb(0x33, 0x66, 0x99), null, null, null, null, null, null, null], isEditable: true)];
+
+		return
+		[
+			new ColorPalette("Basic", basic),
+			new ColorPalette("Custom", [ArgbColor.FromRgb(0x33, 0x66, 0x99), null, null, null, null, null, null, null], isEditable: true),
+		];
 	}
 
 	private void PaintAnchor(ArgbColor color) =>
@@ -93,7 +173,12 @@ internal sealed class SampleColorPickerWindow : Window
 
 	private void Report(string what, ColorPicker picker)
 	{
-		string who = picker == _inline ? "inline" : picker == _button.Picker ? "button" : "anchored";
-		_status.Text = $"{who} {what}: live {picker.LiveColor.ToHex()} x{picker.LiveIntensity:0.##}, committed {picker.Color.ToHex()} x{picker.Intensity:0.##}";
+		string who =
+			picker == _inline ? "inline"
+			: picker == _button.Picker ? "button"
+			: "anchored";
+
+		_status.Text =
+			$"{who} {what}: live {picker.LiveColor.ToHex()} x{picker.LiveIntensity:0.##}, committed {picker.Color.ToHex()} x{picker.Intensity:0.##}";
 	}
 }

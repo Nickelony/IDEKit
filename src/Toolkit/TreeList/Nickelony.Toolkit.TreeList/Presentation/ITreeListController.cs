@@ -1,9 +1,13 @@
 namespace Nickelony.Toolkit.TreeList;
 
-/// <summary>The part of a tree list controller that an adapter drives, with no item or key type, so the adapters stay free of generics.</summary>
+/// <summary>
+/// The part of a tree list controller that an adapter drives, with no item or key type, so the adapters stay free
+/// of generics.
+/// </summary>
 /// <remarks>
-/// An adapter reads the rows of its viewport with <see cref="GetRows"/> when <see cref="StateChanged"/> is raised, and reports the input of the user
-/// through the other members. Every member belongs to the thread that created the controller.
+/// An adapter reads the rows of its viewport with <see cref="GetRows"/> when <see cref="StateChanged"/> is raised,
+/// and reports the input of the user through the other members. Every member belongs to the thread that created
+/// the controller.
 /// </remarks>
 public interface ITreeListController
 {
@@ -29,13 +33,15 @@ public interface ITreeListController
 	TreeListEditState? Edit { get; }
 
 	/// <summary>
-	/// The text of the filter box, or <see langword="null"/> while the box is closed. An empty text keeps every row; any other text keeps the rows
-	/// whose label matches it, by the <see cref="FilterMode"/>, and the ancestors of those rows.
+	/// The text of the filter box, or <see langword="null"/> while the box is closed. An empty text keeps every row;
+	/// any other text keeps the rows whose label matches it, by the <see cref="FilterMode"/>, and the ancestors
+	/// of those rows.
 	/// </summary>
 	string? FilterText { get; }
 
 	/// <summary>
-	/// How the filter text matches the label of a row; <see cref="TreeListFilterMode.Substring"/> until <see cref="SetFilterMode"/> changes it.
+	/// How the filter text matches the label of a row;
+	/// <see cref="TreeListFilterMode.Substring"/> until <see cref="SetFilterMode"/> changes it.
 	/// </summary>
 	TreeListFilterMode FilterMode { get; }
 
@@ -53,8 +59,9 @@ public interface ITreeListController
 	/// <param name="rowIndex">The index of the row.</param>
 	/// <param name="modifiers">The modifier keys held down.</param>
 	/// <returns>
-	/// <see langword="true"/> when the press landed on one of several selected rows, so the selection stays until the release, because the press
-	/// may start a drag of all of them; otherwise, <see langword="false"/> and the selection changed already.
+	/// <see langword="true"/> when the press landed
+	/// on one of several selected rows, so the selection stays until the release, because the press may start a drag
+	/// of all of them; otherwise, <see langword="false"/> and the selection changed already.
 	/// </returns>
 	bool BeginPress(int rowIndex, InputModifiers modifiers);
 
@@ -115,20 +122,24 @@ public interface ITreeListController
 	/// <summary>Sets the text of the filter box, which filters the rows and opens the box when it is closed.</summary>
 	/// <param name="text">The text; empty keeps every row.</param>
 	/// <remarks>
-	/// A source that implements <see cref="ITreeListFilterSource{TKey}"/> adds the matches in folders that were never loaded, whose rows appear
-	/// once the folders above them load.
+	/// A source that implements <see cref="ITreeListFilterSource{TKey}"/> adds the matches in folders
+	/// that were never loaded, whose rows appear once the folders above them load.
 	/// </remarks>
 	void SetFilterText(string text);
 
-	/// <summary>Sets how the filter text matches the label of a row, which filters the rows again when a text is set.</summary>
+	/// <summary>
+	/// Sets how the filter text matches the label of a row, which filters the rows again when a text is set.
+	/// </summary>
 	/// <param name="mode">The mode.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="mode"/> is not a defined value.</exception>
 	/// <remarks>
-	/// The window draws the characters that matched in bold in either mode. A source that implements <see cref="ITreeListFilterSource{TKey}"/>
-	/// searches again with the new mode.
+	/// The window draws the characters that matched in bold in either mode. A source that implements
+	/// <see cref="ITreeListFilterSource{TKey}"/> searches again with the new mode.
 	/// </remarks>
 	void SetFilterMode(TreeListFilterMode mode);
 
-	/// <summary>Closes the filter box and shows every row again, with the expand state and the selection from before the filter.</summary>
+	/// <summary>
+	/// Closes the filter box and shows every row again, with the expand state and the selection from before the filter.
+	/// </summary>
 	void ClearFilter();
 }

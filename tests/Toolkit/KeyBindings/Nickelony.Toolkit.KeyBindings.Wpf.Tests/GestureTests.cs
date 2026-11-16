@@ -14,7 +14,9 @@ public sealed class GestureTests
 	{
 		var press = new MouseButtonEventArgs(Mouse.PrimaryDevice, timestamp: 0, button) { RoutedEvent = Mouse.MouseDownEvent };
 
-		typeof(MouseButtonEventArgs).GetProperty(nameof(MouseButtonEventArgs.ClickCount), BindingFlags.Instance | BindingFlags.Public)!.SetValue(press, clickCount);
+		typeof(MouseButtonEventArgs)
+			.GetProperty(nameof(MouseButtonEventArgs.ClickCount), BindingFlags.Instance | BindingFlags.Public)!
+			.SetValue(press, clickCount);
 
 		return press;
 	}
@@ -29,7 +31,7 @@ public sealed class GestureTests
 	[DataRow(MouseButton.XButton2, 1, KeyCode.MouseForward)]
 	public void ToKeyStroke_AMousePress_NamesTheButton(MouseButton button, int clickCount, KeyCode expected)
 	{
-		KeyStroke? stroke = CreatePress(button, clickCount).ToKeyStroke();
+		var stroke = CreatePress(button, clickCount).ToKeyStroke();
 		Assert.AreEqual(new KeyStroke(expected, KeyModifiers.None), stroke);
 	}
 
@@ -70,7 +72,10 @@ public sealed class GestureTests
 		(KeyBindingDispatcher dispatcher, _, _) = CreateDispatcher();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.HandleMouseDown(null!, null));
-		Assert.ThrowsExactly<ArgumentNullException>(() => KeyBindingDispatcherExtensions.HandleMouseDown(null!, CreatePress(MouseButton.Middle), null));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			KeyBindingDispatcherExtensions.HandleMouseDown(null!, CreatePress(MouseButton.Middle), null)
+		);
 	}
 
 	[TestMethod]
@@ -129,15 +134,26 @@ public sealed class GestureTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => detector.HandleKeyDown(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => detector.HandleKeyUp(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => ModifierDoubleTapDetectorExtensions.HandleKeyDown(null!, TestKeyEvents.CreateKeyDown(Key.A)));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			ModifierDoubleTapDetectorExtensions.HandleKeyDown(null!, TestKeyEvents.CreateKeyDown(Key.A))
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => ModifierDoubleTapDetectorExtensions.HandleKeyUp(null!, TestKeyEvents.CreateKeyDown(Key.A)));
 	}
 
 	[TestMethod]
 	public void TheGestureDisplayFormatter_RendersAGestureWithTheWindowsText()
 	{
-		Assert.AreEqual("Ctrl+Click", KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(new KeyStroke(KeyCode.MouseLeft, KeyModifiers.Control)));
-		Assert.AreEqual("Double Shift", KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None)));
+		Assert.AreEqual(
+			"Ctrl+Click",
+			KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(new KeyStroke(KeyCode.MouseLeft, KeyModifiers.Control))
+		);
+
+		Assert.AreEqual(
+			"Double Shift",
+			KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None))
+		);
 	}
 
 	[TestMethod]

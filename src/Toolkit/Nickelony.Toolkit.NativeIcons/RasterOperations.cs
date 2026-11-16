@@ -104,7 +104,10 @@ internal static class RasterOperations
 		}
 	}
 
-	/// <summary>Lists, for each target position, the first source position it reads and the weight of each source position from there.</summary>
+	/// <summary>
+	/// Lists, for each target position, the first source position it reads and the weight of each source position
+	/// from there.
+	/// </summary>
 	private static (int First, float[] Weights)[] BuildTaps(int sourceLength, int targetLength)
 	{
 		var taps = new (int First, float[] Weights)[targetLength];
@@ -123,7 +126,9 @@ internal static class RasterOperations
 		return taps;
 	}
 
-	/// <summary>Weights the source pixels that the span from <paramref name="start"/> covers by the length they share with it.</summary>
+	/// <summary>
+	/// Weights the source pixels that the span from <paramref name="start"/> covers by the length they share with it.
+	/// </summary>
 	private static (int First, float[] Weights) AreaTaps(double start, double length, int sourceLength)
 	{
 		double end = start + length;
@@ -182,5 +187,4 @@ internal static class RasterOperations
 
 		return table;
 	}
-
 }

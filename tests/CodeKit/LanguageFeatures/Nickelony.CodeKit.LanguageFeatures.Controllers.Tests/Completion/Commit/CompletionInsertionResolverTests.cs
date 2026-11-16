@@ -39,10 +39,7 @@ public sealed class CompletionInsertionResolverTests
 	[TestMethod]
 	public void Resolve_PlainItemWhoseEditNamesACaret_PlacesTheCaretThere()
 	{
-		var item = new CompletionItem("print")
-		{
-			TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "print()") { CaretOffset = 6 },
-		};
+		var item = new CompletionItem("print") { TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "print()") { CaretOffset = 6 } };
 
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
 
@@ -202,7 +199,7 @@ public sealed class CompletionInsertionResolverTests
 
 	[TestMethod]
 	public void Resolve_DefaultExpansion_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionInsertionResolver.Resolve(default(SnippetExpansion)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionInsertionResolver.Resolve(default));
 
 	[TestMethod]
 	public void Resolve_PlainItemWithTabstopSyntax_InsertsTheTextVerbatim()

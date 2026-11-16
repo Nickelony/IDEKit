@@ -35,39 +35,47 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// <summary>Renders a vertical guide at each indentation level of the visible lines in a text view.</summary>
 /// <remarks>
 /// <para>
-/// A guide sits at every level that the leading whitespace of a line reaches, counted in the columns of the editor's indentation size, so a tab
-/// advances to the next level. The guides end before the line's own text. A wrapped visual line keeps them on every row.
+/// A guide sits at every level that the leading whitespace of a line reaches, counted in the columns
+/// of the editor's indentation size, so a tab advances to the next level. The guides end before the line's own text.
+/// A wrapped visual line keeps them on every row.
 /// </para>
 /// <para>
-/// A whitespace-only line takes its guides from the nearest content lines, by the rule of <see cref="IndentationOperations.CountBlankLineGuides"/>.
+/// A whitespace-only line takes its guides from the nearest content lines, by the rule
+/// of <see cref="IndentationOperations.CountBlankLineGuides"/>.
 /// </para>
 /// <para>
 /// The search covers a bounded number of lines, so a line in a long run of blank lines can draw no guides.
 /// </para>
 /// <para>
-/// A renderer made with a text area also marks the guide of the caret's scope with <see cref="ActivePen"/>: the block that the caret line opens,
-/// or else the block it sits in, by the rule of <see cref="IndentationOperations.GetActiveGuideLevel"/>. The mark spans the lines around the caret
-/// that stay deeper than that guide, and the renderer redraws the view when the caret changes line. Dispose the renderer to stop that.
+/// A renderer made with a text area also marks
+/// the guide of the caret's scope with <see cref="ActivePen"/>: the block that the caret line opens, or else the block
+/// it sits in, by the rule of <see cref="IndentationOperations.GetActiveGuideLevel"/>. The mark spans the lines
+/// around the caret that stay deeper than that guide, and the renderer redraws the view when the caret changes line.
+/// Dispose the renderer to stop that.
 /// </para>
 /// <para>
 /// The pens are the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/>
-/// and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/> for a guide, and the keys that end in <c>Active</c> for the guide
-/// of the caret's scope. The text view resolves them, so a switch of the theme variant repaints the view, and a pen that the host assigns
-/// outranks its keys. The host adds the renderer to the background renderers of the text view, so a text view shows no guides until it does.
+/// and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/> for a guide, and the keys that end
+/// in <c>Active</c> for the guide of the caret's scope. The text view resolves them, so a switch of the theme variant
+/// repaints the view, and a pen that the host assigns outranks its keys. The host adds the renderer to the background
+/// renderers of the text view, so a text view shows no guides until it does.
 /// </para>
 /// </remarks>
 public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 {
-	/// <summary>The number of document lines that a whitespace-only line searches in each direction for a content line.</summary>
+	/// <summary>
+	/// The number of document lines that a whitespace-only line searches in each direction for a content line.
+	/// </summary>
 	/// <remarks>
-	/// The bound keeps the work of one draw pass small, so a long run of blank lines can leave its middle lines without guides.
+	/// The bound keeps the work of one draw pass small, so a long run of blank lines can leave its middle lines
+	/// without guides.
 	/// </remarks>
 	private const int MaxNeighborScanLines = 64;
 
 	/// <summary>The number of document lines that the search for the extent of the active guide reads in all.</summary>
 	/// <remarks>
-	/// The bound keeps the work of one draw pass small, so a block that is longer than the bound from the caret to the edge of the view shows
-	/// no mark.
+	/// The bound keeps the work of one draw pass small, so a block that is longer than the bound from the caret
+	/// to the edge of the view shows no mark.
 	/// </remarks>
 	private const int MaxActiveScanLines = 20000;
 
@@ -121,7 +129,9 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	}
 
 	/// <summary>Creates a renderer that also marks the guide of the caret's scope.</summary>
-	/// <param name="textArea">The text area whose caret decides the scope, and whose text view the renderer redraws.</param>
+	/// <param name="textArea">
+	/// The text area whose caret decides the scope, and whose text view the renderer redraws.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	public IndentationGuideRenderer(TextArea textArea)
 		: this(textArea?.TextView ?? throw new ArgumentNullException(nameof(textArea)))
@@ -134,8 +144,9 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 
 	/// <summary>The pen that draws the guides.</summary>
 	/// <remarks>
-	/// The getter returns the pen the host assigned, or a pen of the keys
-	/// <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/> and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/>.
+	/// The getter returns
+	/// the pen the host assigned, or a pen of the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/>
+	/// and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/>.
 	/// Assigning <see langword="null"/> returns to the keys. Changing the pen does not redraw
 	/// the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
 	/// </remarks>
@@ -146,10 +157,13 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		set => _pen = value;
 	}
 
-	/// <summary>The pen that draws the guide of the caret's scope, which a renderer made without a text area never marks.</summary>
+	/// <summary>
+	/// The pen that draws the guide of the caret's scope, which a renderer made without a text area never marks.
+	/// </summary>
 	/// <remarks>
-	/// The getter returns the pen the host assigned, or a pen of the keys
-	/// <see cref="EditorResourceKeys.IndentationGuideRendererBrushActive"/> and <see cref="EditorResourceKeys.IndentationGuideRendererThicknessActive"/>.
+	/// The getter returns the pen
+	/// the host assigned, or a pen of the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrushActive"/>
+	/// and <see cref="EditorResourceKeys.IndentationGuideRendererThicknessActive"/>.
 	/// Assigning <see langword="null"/> returns to the keys. Changing the pen does not redraw
 	/// the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
 	/// </remarks>
@@ -305,12 +319,16 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		return null;
 	}
 
-	/// <summary>Counts the columns of the leading whitespace of a line, and says whether the line holds text after it.</summary>
+	/// <summary>
+	/// Counts the columns of the leading whitespace of a line, and says whether the line holds text after it.
+	/// </summary>
 	/// <param name="document">The document that holds the line.</param>
 	/// <param name="line">The line whose leading whitespace is counted.</param>
 	/// <param name="indentationSize">The number of columns between two tab stops.</param>
 	/// <param name="columns">The indentation columns the leading whitespace reaches.</param>
-	/// <returns><see langword="true"/> when the line holds text after the whitespace; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the line holds text after the whitespace; otherwise, <see langword="false"/>.
+	/// </returns>
 	private static bool HasTextAfterIndentation(TextDocument document, DocumentLine line, int indentationSize, out int columns)
 	{
 		columns = 0;

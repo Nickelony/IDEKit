@@ -27,7 +27,10 @@ using Nickelony.CodeKit.Editor.Wpf.Indentation;
 
 namespace Nickelony.Samples;
 
-/// <summary>Wires typing assistance and text commands to one editor: auto-closing pairs, indentation, line comments and formatting.</summary>
+/// <summary>
+/// Wires typing assistance and text commands to one editor: auto-closing pairs, indentation,
+/// line comments and formatting.
+/// </summary>
 internal sealed class SampleEditingFeatures : IDisposable
 {
 	private static readonly CommentSyntax s_cSharpComments = new(
@@ -65,7 +68,9 @@ internal sealed class SampleEditingFeatures : IDisposable
 	private AutoClosingScopeProbe? _scopeProbe;
 
 	/// <param name="editor">The editor control the features serve.</param>
-	/// <param name="kind">The language of the document, which selects the comment syntax and the indentation rules.</param>
+	/// <param name="kind">
+	/// The language of the document, which selects the comment syntax and the indentation rules.
+	/// </param>
 	internal SampleEditingFeatures(TextEditor editor, SampleDocumentKind kind)
 	{
 		_editor = editor;
@@ -91,9 +96,13 @@ internal sealed class SampleEditingFeatures : IDisposable
 	}
 
 	/// <summary>
-	/// The comment and string syntax of a language, or <see langword="null"/> for a document that holds no code, such as JSON or Markdown.
+	/// The comment and string syntax of a language, or <see langword="null"/> for a document that holds no code,
+	/// such as JSON or Markdown.
 	/// </summary>
-	/// <remarks>The syntax of Lua is the one its language configuration file declares, and the syntax of the other languages is set in code.</remarks>
+	/// <remarks>
+	/// The syntax of Lua is the one its language configuration file declares, and the syntax of the other languages
+	/// is set in code.
+	/// </remarks>
 	internal static CommentSyntax? CodeSyntaxOf(SampleDocumentKind kind)
 	{
 		return kind switch
@@ -105,7 +114,10 @@ internal sealed class SampleEditingFeatures : IDisposable
 		};
 	}
 
-	/// <summary>Selects the comment syntax, the auto-closing pairs and the indentation rules of a language, which a rename to another extension changes.</summary>
+	/// <summary>
+	/// Selects the comment syntax, the auto-closing pairs and the indentation rules of a language, which a rename
+	/// to another extension changes.
+	/// </summary>
 	internal void ApplyKind(SampleDocumentKind kind)
 	{
 		LanguageConfiguration? configuration = SampleLanguages.Shared.ConfigurationOf(kind);
@@ -164,8 +176,16 @@ internal sealed class SampleEditingFeatures : IDisposable
 				AutoClosingPair.Parentheses,
 				AutoClosingPair.Brackets,
 				AutoClosingPair.Braces,
-				AutoClosingPair.DoubleQuotes with { NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment },
-				AutoClosingPair.SingleQuotes with { NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment },
+
+				AutoClosingPair.DoubleQuotes with
+				{
+					NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment,
+				},
+
+				AutoClosingPair.SingleQuotes with
+				{
+					NotIn = AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment,
+				},
 			],
 
 			// A closing character skips or deletes with its opener only when this service inserted the pair.
@@ -189,26 +209,46 @@ internal sealed class SampleEditingFeatures : IDisposable
 		return _scopeProbe.GetScopeAt(offset);
 	}
 
-	/// <summary>Comments the selected lines, or uncomments them when every one is already commented; the delimiters line up.</summary>
-	internal void ToggleLineComment() =>
-		_lineComments.ApplyEdit(editor: _codeEditor, commentSyntax: _comments, action: LineCommentActionKind.Toggle, placement: LineCommentPlacementMode.AtMinimumIndentation);
+	/// <summary>
+	/// Comments the selected lines, or uncomments them when every one is already commented; the delimiters line up.
+	/// </summary>
+	internal void ToggleLineComment()
+	{
+		_lineComments.ApplyEdit(
+			editor: _codeEditor,
+			commentSyntax: _comments,
+			action: LineCommentActionKind.Toggle,
+			placement: LineCommentPlacementMode.AtMinimumIndentation
+		);
+	}
 
-	/// <summary>Wraps the selection in a block comment, or removes the block comment around it; a language with only line comments comments the lines.</summary>
+	/// <summary>
+	/// Wraps the selection in a block comment, or removes the block comment around it; a language with only line
+	/// comments comments the lines.
+	/// </summary>
 	internal void ToggleBlockComment() => _blockComments.ApplyEdit(_codeEditor, _comments);
 
 	/// <summary>
-	/// Duplicates, moves, joins, deletes or starts lines, deletes to the end of a line, or toggles case, as one undo step; a collapsed fold counts as one line.
+	/// Duplicates, moves, joins, deletes or starts lines, deletes to the end of a line, or toggles case,
+	/// as one undo step; a collapsed fold counts as one line.
 	/// </summary>
 	/// <returns>Whether the text changed.</returns>
 	internal bool EditLines(LineEditKind kind) => _codeEditor.ApplyLineEdit(kind, indentationPolicy: _policy);
 
-	/// <summary>Cuts the text from the caret to the end of its line, or the line break when the caret is at the end, to the clipboard.</summary>
+	/// <summary>
+	/// Cuts the text from the caret to the end of its line, or the line break when the caret is at the end,
+	/// to the clipboard.
+	/// </summary>
 	/// <returns>Whether anything was cut.</returns>
 	internal bool CutToLineEnd()
 	{
 		int caret = _editor.CaretOffset;
 
-		var request = new LineEditRequest(_codeEditor.CreateSnapshot(), new EditorSelection(caret, new TextRange(caret, 0)), LineEditKind.DeleteToLineEnd);
+		var request = new LineEditRequest(
+			_codeEditor.CreateSnapshot(),
+			new EditorSelection(caret, new TextRange(caret, 0)),
+			LineEditKind.DeleteToLineEnd
+		);
 
 		if (!LineEditPlanner.TryPlan(request, out LineEditPlan plan))
 			return false;
@@ -229,12 +269,16 @@ internal sealed class SampleEditingFeatures : IDisposable
 	/// <summary>Trims the trailing whitespace of every line as one undo step.</summary>
 	internal void TrimTrailingWhitespace() => _formatting.FormatDocument(_codeEditor, TrimTrailingWhitespaceFormatter.Instance);
 
-	/// <summary>Applies the final newline, the trim that spares the caret's line and the line terminators of a save as one undo step.</summary>
+	/// <summary>
+	/// Applies the final newline, the trim that spares the caret's line and the line terminators of a save
+	/// as one undo step.
+	/// </summary>
 	/// <returns>Whether the text changed.</returns>
 	internal bool ApplySavePass(SavePassOptions options) => _codeEditor.ApplySavePass(options);
 
 	/// <summary>
-	/// Sets the editor's indentation to the one the text shows, and to spaces of <paramref name="defaultSize"/> columns for what it does not show.
+	/// Sets the editor's indentation to the one the text shows, and to spaces of <paramref name="defaultSize"/> columns
+	/// for what it does not show.
 	/// </summary>
 	/// <param name="defaultSize">The number of spaces of one level in a text that shows no size.</param>
 	internal void DetectIndentation(int defaultSize)
@@ -243,11 +287,17 @@ internal sealed class SampleEditingFeatures : IDisposable
 		_isIndentationChosen = false;
 	}
 
-	/// <summary>Describes the indentation of the editor for the status bar: the number of spaces of one level, or the width of a tab.</summary>
+	/// <summary>
+	/// Describes the indentation of the editor for the status bar: the number of spaces of one level, or the width
+	/// of a tab.
+	/// </summary>
 	internal string DescribeIndentation() =>
 		_editor.Options.ConvertTabsToSpaces ? $"Spaces: {_editor.Options.IndentationSize}" : $"Tab Size: {_editor.Options.IndentationSize}";
 
-	/// <summary>Says where the indentation of the editor comes from: the file, the defaults of the settings, or a choice made for this tab.</summary>
+	/// <summary>
+	/// Says where the indentation of the editor comes from: the file, the defaults of the settings, or a choice made
+	/// for this tab.
+	/// </summary>
 	internal string DescribeIndentationSource()
 	{
 		if (_isIndentationChosen)
@@ -262,7 +312,9 @@ internal sealed class SampleEditingFeatures : IDisposable
 		};
 	}
 
-	/// <summary>Whether the editor indents with spaces or with a tab as given, and with the given number of columns per level.</summary>
+	/// <summary>
+	/// Whether the editor indents with spaces or with a tab as given, and with the given number of columns per level.
+	/// </summary>
 	internal bool UsesIndentation(bool insertSpaces, int size) =>
 		_editor.Options.ConvertTabsToSpaces == insertSpaces && _editor.Options.IndentationSize == size;
 
@@ -275,7 +327,9 @@ internal sealed class SampleEditingFeatures : IDisposable
 		_isIndentationChosen = true;
 	}
 
-	/// <summary>Gives this editor the indentation of another editor of the same document, which received the same text.</summary>
+	/// <summary>
+	/// Gives this editor the indentation of another editor of the same document, which received the same text.
+	/// </summary>
 	internal void FollowIndentation(SampleEditingFeatures other)
 	{
 		UseIndentation(other._editor.Options.ConvertTabsToSpaces, other._editor.Options.IndentationSize);
@@ -285,13 +339,15 @@ internal sealed class SampleEditingFeatures : IDisposable
 	}
 
 	/// <summary>
-	/// The lines of the text that begin inside a string, whose indentation is the string's own, or <see langword="null"/> for a document
-	/// with no grammar or one whose grammar has not read the whole text yet. A conversion of the indentation leaves them as they are.
+	/// The lines of the text that begin
+	/// inside a string, whose indentation is the string's own, or <see langword="null"/> for a document with no grammar
+	/// or one whose grammar has not read the whole text yet. A conversion of the indentation leaves them as they are.
 	/// </summary>
 	internal Func<IReadOnlySet<int>?>? LiteralLines { get; init; }
 
 	/// <summary>
-	/// Converts the leading tabs to spaces as one undo step, leaving the lines inside a string, and makes the editor insert spaces.
+	/// Converts the leading tabs to spaces as one undo step, leaving the lines inside a string, and makes the editor
+	/// insert spaces.
 	/// </summary>
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToSpaces()
@@ -303,8 +359,8 @@ internal sealed class SampleEditingFeatures : IDisposable
 	}
 
 	/// <summary>
-	/// Converts the leading runs of spaces that fill a tab stop to tabs as one undo step, leaving the lines inside a string, and makes the editor
-	/// insert tabs.
+	/// Converts the leading runs of spaces that fill a tab stop to tabs as one undo step, leaving the lines
+	/// inside a string, and makes the editor insert tabs.
 	/// </summary>
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToTabs()
@@ -319,8 +375,14 @@ internal sealed class SampleEditingFeatures : IDisposable
 	private IndentationConversionOptions ConversionOptions() =>
 		LiteralLines?.Invoke() is { } lines ? new IndentationConversionOptions { LiteralLineNumbers = lines } : IndentationConversionOptions.Default;
 
-	/// <summary>Gives the space indentation the text shows the number of columns per level that the editor uses, as one undo step.</summary>
-	/// <returns>Whether any line changed: it does not when the text shows no space indentation, or shows the size the editor uses.</returns>
+	/// <summary>
+	/// Gives the space indentation the text shows the number of columns per level that the editor uses,
+	/// as one undo step.
+	/// </summary>
+	/// <returns>
+	/// Whether any line changed: it does not when the text shows no space indentation, or shows the size
+	/// the editor uses.
+	/// </returns>
 	internal bool ReindentSpaces()
 	{
 		int newSize = _editor.Options.IndentationSize;

@@ -18,9 +18,10 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the transcript view in its binding: that a streamed answer renders each closed block once and the open block no more than once for each
-/// turn of the dispatcher, that the buttons of a code block and of a tool call reach the host, that a long transcript renders the messages in view,
-/// and that the end stays in view while the answer grows until the person scrolls up.
+/// Covers the transcript view in its binding: that a streamed answer renders each closed block once and the open
+/// block no more than once for each turn of the dispatcher, that the buttons of a code block and of a tool call
+/// reach the host, that a long transcript renders the messages in view, and that the end stays in view while the answer
+/// grows until the person scrolls up.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -30,7 +31,12 @@ public sealed class ChatTranscriptViewTests
 {
 	private static (ChatTranscriptView View, HostWindow Window) Show(ChatTranscript transcript, ChatCodeBlockHooks? hooks = null)
 	{
-		var view = new ChatTranscriptView { Width = 640.0, Height = 320.0, Transcript = transcript };
+		var view = new ChatTranscriptView
+		{
+			Width = 640.0,
+			Height = 320.0,
+			Transcript = transcript,
+		};
 
 		if (hooks is not null)
 			view.CodeBlockHooks = hooks;

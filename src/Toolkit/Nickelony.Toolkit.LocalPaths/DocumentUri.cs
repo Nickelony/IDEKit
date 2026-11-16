@@ -3,13 +3,17 @@ using LocalPathRules = Nickelony.Toolkit.LocalPaths.LocalPath;
 
 namespace Nickelony.Toolkit.LocalPaths;
 
-/// <summary>Names one document by the URI a language server uses for it, whether the document is a file on disk or not.</summary>
+/// <summary>
+/// Names one document by the URI a language server uses for it, whether the document is a file on disk or not.
+/// </summary>
 /// <remarks>
-/// A <c>file</c> URI carries the normalized local path it names, and its text is the form <see cref="FileUriConversion.FromPath"/> builds
-/// for that path. A URI of any other scheme is opaque text with no local path: only the scheme is lowercased and the percent-escapes are uppercased.
-/// Equality is ordinal over the normalized text, so two URIs built from one spelling are equal and hash alike, which makes the type a safe key
-/// of a record or a default dictionary. Whether two different spellings name one document, such as two paths that differ by case, depends on the case
-/// rules of a host, so compare, hash and order documents with <see cref="DocumentIdentityPolicy.Comparer"/> wherever a host's policy applies.
+/// A <c>file</c> URI carries the normalized local path it names, and its text
+/// is the form <see cref="FileUriConversion.FromPath"/> builds for that path. A URI of any other scheme is opaque
+/// text with no local path: only the scheme is lowercased and the percent-escapes are uppercased. Equality is ordinal
+/// over the normalized text, so two URIs built from one spelling are equal and hash alike, which makes the type
+/// a safe key of a record or a default dictionary. Whether two different spellings name one document,
+/// such as two paths that differ by case, depends on the case rules of a host, so compare, hash and order documents
+/// with <see cref="DocumentIdentityPolicy.Comparer"/> wherever a host's policy applies.
 /// </remarks>
 public sealed class DocumentUri : IEquatable<DocumentUri>
 {
@@ -29,10 +33,14 @@ public sealed class DocumentUri : IEquatable<DocumentUri>
 	/// <summary>The scheme of the URI in lowercase, such as <c>file</c> or <c>untitled</c>.</summary>
 	public string Scheme { get; }
 
-	/// <summary>The normalized local path of a <c>file</c> URI, or <see langword="null"/> for any other scheme.</summary>
+	/// <summary>
+	/// The normalized local path of a <c>file</c> URI, or <see langword="null"/> for any other scheme.
+	/// </summary>
 	public string? LocalPath { get; }
 
-	/// <summary>Whether the URI has the <c>file</c> scheme, which is when <see cref="LocalPath"/> is not <see langword="null"/>.</summary>
+	/// <summary>
+	/// Whether the URI has the <c>file</c> scheme, which is when <see cref="LocalPath"/> is not <see langword="null"/>.
+	/// </summary>
 	[MemberNotNullWhen(true, nameof(LocalPath))]
 	public bool IsFile => LocalPath is not null;
 
@@ -43,9 +51,12 @@ public sealed class DocumentUri : IEquatable<DocumentUri>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="filePath"/> is empty, whitespace-only, relative, or invalid on the current platform.
 	/// </exception>
-	/// <exception cref="PathTooLongException">The resolved absolute path exceeds the platform-specific maximum length.</exception>
+	/// <exception cref="PathTooLongException">
+	/// The resolved absolute path exceeds the platform-specific maximum length.
+	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// <paramref name="filePath"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
+	/// <paramref name="filePath"/> contains a colon that is not part of a volume identifier, or names a device
+	/// on Windows.
 	/// </exception>
 	/// <exception cref="UriFormatException">The resolved path cannot be represented as a file URI.</exception>
 	public static DocumentUri FromLocalPath(string filePath)
@@ -56,18 +67,26 @@ public sealed class DocumentUri : IEquatable<DocumentUri>
 		return new DocumentUri(FileScheme, FileUriConversion.FromNormalizedPath(normalizedPath), normalizedPath);
 	}
 
-	/// <summary>Tries to read the text of a URI that a server, a host or a persisted state named a document with.</summary>
+	/// <summary>
+	/// Tries to read the text of a URI that a server, a host or a persisted state named a document with.
+	/// </summary>
 	/// <param name="text">The URI text.</param>
-	/// <param name="authority">Whether a <c>file</c> URI with a remote authority may become a UNC path on Windows.</param>
+	/// <param name="authority">
+	/// Whether a <c>file</c> URI with a remote authority may become a UNC path on Windows.
+	/// </param>
 	/// <param name="documentUri">The URI when successful; otherwise, <see langword="null"/>.</param>
-	/// <returns><see langword="true"/> when the text is a URI this type can name; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the text is a URI this type can name; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// A <c>file</c> URI is read through <see cref="FileUriConversion.TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>, so the same text
-	/// is rejected here: a remote authority under <see cref="FileUriAuthorityPolicy.LocalOnly"/>, a stream name, or a device on Windows.
-	/// Any other URI needs a scheme of letters, digits, plus signs, hyphens and dots that opens with a letter, followed by a colon and a non-empty
-	/// remainder without a space, a backslash or a control character. A single-letter scheme is the drive of a Windows path, whether a separator
-	/// follows it or not (<c>C:\a.cs</c>, <c>C:/a.cs</c>, <c>C:a.cs</c>), and no URI. The authority has no effect on a scheme other than <c>file</c>.
-	/// Leading whitespace makes the text no URI.
+	/// A <c>file</c>
+	/// URI is read through <see cref="FileUriConversion.TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>,
+	/// so the same text is rejected here: a remote authority under <see cref="FileUriAuthorityPolicy.LocalOnly"/>,
+	/// a stream name, or a device on Windows. Any other URI needs a scheme of letters, digits, plus signs,
+	/// hyphens and dots that opens with a letter, followed by a colon and a non-empty remainder without a space,
+	/// a backslash or a control character. A single-letter scheme is the drive of a Windows path, whether a separator
+	/// follows it or not (<c>C:\a.cs</c>, <c>C:/a.cs</c>, <c>C:a.cs</c>), and no URI. The authority has no effect
+	/// on a scheme other than <c>file</c>. Leading whitespace makes the text no URI.
 	/// </remarks>
 	public static bool TryParse(string? text, FileUriAuthorityPolicy authority, [NotNullWhen(true)] out DocumentUri? documentUri)
 	{
@@ -93,9 +112,15 @@ public sealed class DocumentUri : IEquatable<DocumentUri>
 		return true;
 	}
 
-	/// <summary>Creates the URI of a document that has no file yet, such as a new document the user has not saved.</summary>
-	/// <param name="name">The name that tells the document from other untitled documents, such as <c>Untitled-1</c>.</param>
-	/// <returns>The <c>untitled</c> URI, whose text escapes every character of <paramref name="name"/> that a URI reserves.</returns>
+	/// <summary>
+	/// Creates the URI of a document that has no file yet, such as a new document the user has not saved.
+	/// </summary>
+	/// <param name="name">
+	/// The name that tells the document from other untitled documents, such as <c>Untitled-1</c>.
+	/// </param>
+	/// <returns>
+	/// The <c>untitled</c> URI, whose text escapes every character of <paramref name="name"/> that a URI reserves.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="name"/> is empty or whitespace-only.</exception>
 	public static DocumentUri Untitled(string name)
@@ -111,22 +136,29 @@ public sealed class DocumentUri : IEquatable<DocumentUri>
 	/// <summary>Determines whether two URIs have the same normalized text.</summary>
 	/// <param name="left">The first URI, or <see langword="null"/>.</param>
 	/// <param name="right">The second URI, or <see langword="null"/>.</param>
-	/// <returns><see langword="true"/> when both are <see langword="null"/> or their text is equal; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when both are <see langword="null"/>
+	/// or their text is equal; otherwise, <see langword="false"/>.
+	/// </returns>
 	public static bool operator ==(DocumentUri? left, DocumentUri? right) => left is null ? right is null : left.Equals(right);
 
 	/// <summary>Determines whether two URIs differ in their normalized text.</summary>
 	/// <param name="left">The first URI, or <see langword="null"/>.</param>
 	/// <param name="right">The second URI, or <see langword="null"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> when exactly one is <see langword="null"/> or their text differs; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when exactly one is <see langword="null"/>
+	/// or their text differs; otherwise, <see langword="false"/>.
 	/// </returns>
 	public static bool operator !=(DocumentUri? left, DocumentUri? right) => !(left == right);
 
 	/// <summary>Determines whether another URI has the same normalized text.</summary>
 	/// <param name="other">The URI to compare with, or <see langword="null"/>.</param>
-	/// <returns><see langword="true"/> when the text is equal, compared ordinally; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the text is equal, compared ordinally; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// Every <see cref="DocumentIdentityPolicy"/> treats URIs that are equal here as one document, so a policy only widens this equality.
+	/// Every <see cref="DocumentIdentityPolicy"/> treats URIs that are equal here as one document, so a policy
+	/// only widens this equality.
 	/// </remarks>
 	public bool Equals(DocumentUri? other) =>
 		other is not null && (ReferenceEquals(this, other) || string.Equals(_text, other._text, StringComparison.Ordinal));
@@ -134,13 +166,16 @@ public sealed class DocumentUri : IEquatable<DocumentUri>
 	/// <inheritdoc cref="Equals(DocumentUri?)"/>
 	public override bool Equals(object? obj) => obj is DocumentUri other && Equals(other);
 
-	/// <summary>Gets a hash code over the normalized text, which is the same for every URI that is equal to this one.</summary>
+	/// <summary>
+	/// Gets a hash code over the normalized text, which is the same for every URI that is equal to this one.
+	/// </summary>
 	/// <returns>The hash code.</returns>
 	public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(_text);
 
 	/// <summary>Returns the text a server sees as the URI of the document.</summary>
 	/// <returns>
-	/// The URI text, which <see cref="TryParse"/> reads back to the same document, a UNC path under <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
+	/// The URI text, which <see cref="TryParse"/> reads back to the same document, a UNC path
+	/// under <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
 	/// </returns>
 	public override string ToString() => _text;
 
@@ -183,7 +218,7 @@ public sealed class DocumentUri : IEquatable<DocumentUri>
 	{
 		foreach (char character in remainder)
 		{
-			if (character <= ' ' || character == '\u007F' || character == '\\')
+			if (character is <= ' ' or '\u007F' or '\\')
 				return false;
 		}
 

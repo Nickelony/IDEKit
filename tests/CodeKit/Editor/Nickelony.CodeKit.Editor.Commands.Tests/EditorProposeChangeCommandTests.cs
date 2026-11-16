@@ -5,8 +5,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
 /// <summary>
-/// Covers the command that proposes edits for the person to review: the unique text that names each edit, the line terminators of the document,
-/// what the host receives, what the person decided and the refusals before any review opens.
+/// Covers the command that proposes edits for the person to review: the unique text that names each edit,
+/// the line terminators of the document, what the host receives, what the person decided and the refusals
+/// before any review opens.
 /// </summary>
 [TestClass]
 public sealed class EditorProposeChangeCommandTests
@@ -17,14 +18,26 @@ public sealed class EditorProposeChangeCommandTests
 	private static readonly DocumentUri s_first = TestDocumentUris.Of(s_firstPath);
 	private static readonly DocumentUri s_second = TestDocumentUris.Of(s_secondPath);
 
-	private static object Edit(string path, string oldText, string newText) => new { path, oldText, newText };
+	private static object Edit(string path, string oldText, string newText)
+	{
+		return new
+		{
+			path,
+			oldText,
+			newText,
+		};
+	}
 
 	// Plays the host: it reads the given texts, records the requests it is asked to review and decides each document with the given counts.
 	private sealed class ReviewingHost : IDisposable
 	{
 		private readonly Dictionary<string, string> _texts;
 
-		internal ReviewingHost(Dictionary<string, string> texts, Func<ChangeReviewRequest, IReadOnlyList<DocumentReviewDecision>>? decide = null, EditorCommandOptions? options = null)
+		internal ReviewingHost(
+			Dictionary<string, string> texts,
+			Func<ChangeReviewRequest, IReadOnlyList<DocumentReviewDecision>>? decide = null,
+			EditorCommandOptions? options = null
+		)
 		{
 			_texts = new Dictionary<string, string>(texts, StringComparer.OrdinalIgnoreCase);
 
@@ -35,7 +48,19 @@ public sealed class EditorProposeChangeCommandTests
 				reviewChange: (request, _) =>
 				{
 					Requests.Add(request);
-					return Task.FromResult(decide?.Invoke(request) ?? [.. request.Documents.Select(document => new DocumentReviewDecision(DocumentUri: document.DocumentUri, Accepted: 1, Rejected: 0, Pending: 0))]);
+
+					return Task.FromResult(
+						decide?.Invoke(request)
+							??
+							[
+								.. request.Documents.Select(document => new DocumentReviewDecision(
+									DocumentUri: document.DocumentUri,
+									Accepted: 1,
+									Rejected: 0,
+									Pending: 0
+								)),
+							]
+					);
 				}
 			);
 		}
@@ -50,7 +75,9 @@ public sealed class EditorProposeChangeCommandTests
 	[TestMethod]
 	public void CreateCommands_AReviewHookWithoutAWayToReadText_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandTestHost(reviewChange: (_, _) => Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([])));
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new EditorCommandTestHost(reviewChange: (_, _) => Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([]))
+		);
 	}
 
 	[TestMethod]
@@ -68,7 +95,10 @@ public sealed class EditorProposeChangeCommandTests
 	{
 		var texts = new Dictionary<string, string> { [s_firstPath] = "alpha\nbeta\ngamma\n" };
 
-		using var host = new ReviewingHost(texts, request => [new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 1, Rejected: 1, Pending: 0)]);
+		using var host = new ReviewingHost(
+			texts,
+			request => [new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 1, Rejected: 1, Pending: 0)]
+		);
 
 		JsonElement answer = EditorCommandTestHost.ValueOf(
 			await host.Host.RunAsync(
@@ -104,7 +134,10 @@ public sealed class EditorProposeChangeCommandTests
 			reviewNoticeInterval: TimeSpan.FromMilliseconds(20)
 		);
 
-		Task<CommandRunResult> running = host.RunWithProgressAsync($"editor.proposeChange {System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })}", progress);
+		Task<CommandRunResult> running = host.RunWithProgressAsync(
+			$"editor.proposeChange {System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })}",
+			progress
+		);
 
 		await TestPolling.UntilAsync(() => progress.Count >= 3, TimeSpan.FromSeconds(10));
 
@@ -133,7 +166,10 @@ public sealed class EditorProposeChangeCommandTests
 			reviewNoticeInterval: TimeSpan.FromMilliseconds(20)
 		);
 
-		string edits = System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "beta"), Edit(s_secondPath, "alpha", "beta") } });
+		string edits = System.Text.Json.JsonSerializer.Serialize(
+			new { edits = new[] { Edit(s_firstPath, "alpha", "beta"), Edit(s_secondPath, "alpha", "beta") } }
+		);
+
 		Task<CommandRunResult> running = host.RunWithProgressAsync($"editor.proposeChange {edits}", progress);
 
 		await TestPolling.UntilAsync(() => progress.Count >= 1, TimeSpan.FromSeconds(10));
@@ -155,7 +191,10 @@ public sealed class EditorProposeChangeCommandTests
 			reviewNoticeInterval: TimeSpan.FromMilliseconds(20)
 		);
 
-		CommandRunResult result = await host.RunWithProgressAsync($"editor.proposeChange {System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "alpha") } })}", progress);
+		CommandRunResult result = await host.RunWithProgressAsync(
+			$"editor.proposeChange {System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "alpha") } })}",
+			progress
+		);
 
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
 		Assert.AreEqual(0, progress.Count);
@@ -175,7 +214,9 @@ public sealed class EditorProposeChangeCommandTests
 				reviewClosed = true;
 				version = 5;
 
-				return Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 1, Rejected: 0, Pending: 0)]);
+				return Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([
+					new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 1, Rejected: 0, Pending: 0),
+				]);
 			},
 
 			getDocumentVersion: (_, _) =>
@@ -185,7 +226,9 @@ public sealed class EditorProposeChangeCommandTests
 			}
 		);
 
-		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } }));
+		JsonElement answer = EditorCommandTestHost.ValueOf(
+			await host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })
+		);
 
 		Assert.AreEqual(5, answer.GetProperty("files")[0].GetProperty("version").GetInt64());
 	}
@@ -195,7 +238,9 @@ public sealed class EditorProposeChangeCommandTests
 	{
 		using var host = new ReviewingHost(new Dictionary<string, string> { [s_firstPath] = "alpha" });
 
-		JsonElement answer = EditorCommandTestHost.ValueOf(await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } }));
+		JsonElement answer = EditorCommandTestHost.ValueOf(
+			await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })
+		);
 
 		Assert.AreEqual(JsonValueKind.Null, answer.GetProperty("files")[0].GetProperty("version").ValueKind);
 	}
@@ -216,7 +261,10 @@ public sealed class EditorProposeChangeCommandTests
 		using var host = new ReviewingHost(new Dictionary<string, string> { [s_firstPath] = "one two" });
 
 		EditorCommandTestHost.ValueOf(
-			await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "one", "two"), Edit(s_firstPath, "two two", "three") } })
+			await host.Host.RunAsync(
+				"editor.proposeChange",
+				new { edits = new[] { Edit(s_firstPath, "one", "two"), Edit(s_firstPath, "two two", "three") } }
+			)
 		);
 
 		Assert.AreEqual("three", Assert.ContainsSingle(host.Requests).Documents[0].Text);
@@ -331,7 +379,11 @@ public sealed class EditorProposeChangeCommandTests
 		using var host = new ReviewingHost([], options: new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
 
 		CommandRunResult blank = await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(" ", "a", "b") } });
-		CommandRunResult outside = await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(Path.Combine(TestPaths.SecondaryRoot, "x.lua"), "a", "b") } });
+
+		CommandRunResult outside = await host.Host.RunAsync(
+			"editor.proposeChange",
+			new { edits = new[] { Edit(Path.Combine(TestPaths.SecondaryRoot, "x.lua"), "a", "b") } }
+		);
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, blank.Outcome);
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, outside.Outcome);
@@ -355,9 +407,14 @@ public sealed class EditorProposeChangeCommandTests
 	{
 		string expected = Path.Combine(TestPaths.Root, "Scripts", "first.lua");
 
-		using var host = new ReviewingHost(new Dictionary<string, string> { [expected] = "alpha" }, options: new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+		using var host = new ReviewingHost(
+			new Dictionary<string, string> { [expected] = "alpha" },
+			options: new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }
+		);
 
-		EditorCommandTestHost.ValueOf(await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(Path.Combine("Scripts", "first.lua"), "alpha", "beta") } }));
+		EditorCommandTestHost.ValueOf(
+			await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(Path.Combine("Scripts", "first.lua"), "alpha", "beta") } })
+		);
 
 		Assert.AreEqual("beta", Assert.ContainsSingle(host.Requests).Documents[0].Text);
 	}
@@ -367,7 +424,9 @@ public sealed class EditorProposeChangeCommandTests
 	{
 		using var host = new ReviewingHost(new Dictionary<string, string> { [s_firstPath] = "alpha" });
 
-		JsonElement answer = EditorCommandTestHost.ValueOf(await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "alpha") } }));
+		JsonElement answer = EditorCommandTestHost.ValueOf(
+			await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "alpha") } })
+		);
 
 		Assert.IsEmpty(host.Requests);
 		Assert.IsTrue(answer.GetProperty("resolved").GetBoolean());
@@ -383,7 +442,9 @@ public sealed class EditorProposeChangeCommandTests
 			request => [new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 0, Rejected: 1, Pending: 2)]
 		);
 
-		JsonElement answer = EditorCommandTestHost.ValueOf(await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } }));
+		JsonElement answer = EditorCommandTestHost.ValueOf(
+			await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })
+		);
 
 		Assert.IsFalse(answer.GetProperty("resolved").GetBoolean());
 		Assert.AreEqual(2, answer.GetProperty("files")[0].GetProperty("pending").GetInt32());
@@ -409,7 +470,15 @@ public sealed class EditorProposeChangeCommandTests
 
 		using var cancellation = new CancellationTokenSource();
 
-		Assert.IsTrue(CommandRunRequest.TryParse($"editor.proposeChange {JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })}", out CommandRunRequest? request, out string? error), error);
+		Assert.IsTrue(
+			CommandRunRequest.TryParse(
+				$"editor.proposeChange {JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })}",
+				out CommandRunRequest? request,
+				out string? error
+			),
+
+			error
+		);
 
 		Task<CommandRunResult> run = host.Runner.RunAsync(request, cancellation.Token);
 

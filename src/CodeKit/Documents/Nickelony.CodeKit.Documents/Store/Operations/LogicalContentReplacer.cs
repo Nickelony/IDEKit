@@ -3,10 +3,12 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Replaces the logical content of a tracked document, or discards it in favor of the persisted content.</summary>
+/// <summary>
+/// Replaces the logical content of a tracked document, or discards it in favor of the persisted content.
+/// </summary>
 /// <remarks>
-/// Both members run synchronously under the store lock and take no disk gate: a replace is refused only while a delete is in flight, and a discard
-/// is refused while any file operation holds the document's gate.
+/// Both members run synchronously under the store lock and take no disk gate: a replace is refused only while a delete
+/// is in flight, and a discard is refused while any file operation holds the document's gate.
 /// </remarks>
 internal sealed class LogicalContentReplacer
 {

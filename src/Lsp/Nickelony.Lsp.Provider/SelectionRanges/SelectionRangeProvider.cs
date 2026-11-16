@@ -4,11 +4,13 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Answers selection range requests with the language server's <c>textDocument/selectionRange</c> response.</summary>
+/// <summary>
+/// Answers selection range requests with the language server's <c>textDocument/selectionRange</c> response.
+/// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <remarks>
-/// The chain ends at the first step that has no usable range, and a step that does not hold the one before it or repeats
-/// it is left out, so each range of the answer holds the one before it.
+/// The chain ends at the first step that has no usable range, and a step that does not hold
+/// the one before it or repeats it is left out, so each range of the answer holds the one before it.
 /// </remarks>
 internal sealed class SelectionRangeProvider(IDocumentRequestPipeline pipeline) : ISelectionRangeProvider
 {

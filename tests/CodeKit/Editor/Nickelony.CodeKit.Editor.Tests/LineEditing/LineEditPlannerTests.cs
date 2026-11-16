@@ -1,12 +1,17 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies the line commands over text snapshots: the selected lines, the first and last line, terminators and folds.</summary>
+/// <summary>
+/// Verifies the line commands over text snapshots: the selected lines, the first and last line, terminators and folds.
+/// </summary>
 [TestClass]
 public sealed class LineEditPlannerTests
 {
 	private const string Unchanged = "<unchanged>";
 
-	/// <summary>Plans the command and applies its edits; the caret is marked <c>|</c> and a selection <c>[</c>...<c>]</c> in the text.</summary>
+	/// <summary>
+	/// Plans the command and applies its edits; the caret is marked <c>|</c>
+	/// and a selection <c>[</c>...<c>]</c> in the text.
+	/// </summary>
 	/// <param name="marked">The text with its caret or selection marked.</param>
 	/// <param name="kind">The command to plan.</param>
 	/// <param name="folds">The collapsed fold ranges, in offsets of the unmarked text.</param>

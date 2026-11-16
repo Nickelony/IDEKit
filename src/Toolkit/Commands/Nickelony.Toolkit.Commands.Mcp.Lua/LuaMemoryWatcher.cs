@@ -2,22 +2,29 @@ using Lua;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
-/// <summary>Cancels a script whose allocation outgrows the bound, which the interpreter cannot report because it counts no allocation.</summary>
+/// <summary>
+/// Cancels a script whose allocation outgrows the bound, which the interpreter cannot report because it counts
+/// no allocation.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The interpreter calls a count hook every few instructions. The watcher reads the allocation of the executing thread there, which is cheap,
-/// and reads the size of the managed heap only after a few megabytes of allocation. A heap above the bound is collected once, and the script ends
-/// when it still lies above the bound, so garbage, such as the arrays that a growing table leaves behind, is not mistaken for growth.
+/// The interpreter calls a count hook every few instructions.
+/// The watcher reads the allocation of the executing thread there, which is cheap, and reads the size of the managed
+/// heap only after a few megabytes of allocation. A heap above the bound is collected once, and the script
+/// ends when it still lies above the bound, so garbage, such as the arrays that a growing
+/// table leaves behind, is not mistaken for growth.
 /// </para>
 /// <para>
-/// The bound is checked between instructions, so one instruction can pass it by what it allocates: a concatenation that doubles a string
-/// takes the heap to twice the string before the next check, and a few doublings can come between two checks. The heap therefore passes the bound
-/// by a small factor at most before the script ends.
+/// The bound is checked between instructions, so one instruction can pass it by what it allocates:
+/// a concatenation that doubles a string takes the heap to twice the string before the next check, and a few doublings
+/// can come between two checks. The heap therefore passes the bound by a small factor at most before the script ends.
 /// </para>
 /// </remarks>
 internal sealed class LuaMemoryWatcher
 {
-	/// <summary>The instructions between two calls of the hook, which keeps the overshoot of a doubling to a few steps.</summary>
+	/// <summary>
+	/// The instructions between two calls of the hook, which keeps the overshoot of a doubling to a few steps.
+	/// </summary>
 	private const int HookInterval = 8;
 
 	private const long HeapProbeStepBytes = 8L * 1024 * 1024;
@@ -88,6 +95,8 @@ internal sealed class LuaMemoryWatcher
 	private bool IsHeapOverBound()
 	{
 		_bytesSinceProbe = 0;
-		return GC.GetTotalMemory(forceFullCollection: false) - _baselineBytes > _maxBytes && GC.GetTotalMemory(forceFullCollection: true) - _baselineBytes > _maxBytes;
+
+		return GC.GetTotalMemory(forceFullCollection: false) - _baselineBytes > _maxBytes
+			&& GC.GetTotalMemory(forceFullCollection: true) - _baselineBytes > _maxBytes;
 	}
 }

@@ -7,8 +7,9 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Identifies the outcome of multi-file workspace-edit application.</summary>
 /// <remarks>
-/// <see cref="ValidationFailed"/> comes from the host's edit-preparation layer before any mutation, together with the preparation issues;
-/// the library's <see cref="DocumentReplacementApplier"/> produces only the remaining outcomes.
+/// <see cref="ValidationFailed"/> comes from the host's edit-preparation layer before any mutation,
+/// together with the preparation issues; the library's <see cref="DocumentReplacementApplier"/> produces
+/// only the remaining outcomes.
 /// </remarks>
 public enum DocumentReplacementOutcome
 {
@@ -16,8 +17,8 @@ public enum DocumentReplacementOutcome
 	Unknown = 0,
 
 	/// <summary>
-	/// Target resolution or edit preparation failed before mutation; the host populates <see cref="DocumentReplacementResult.Issues"/>
-	/// for this outcome.
+	/// Target resolution or edit preparation failed before mutation; the host populates
+	/// <see cref="DocumentReplacementResult.Issues"/> for this outcome.
 	/// </summary>
 	ValidationFailed = 1,
 
@@ -25,22 +26,24 @@ public enum DocumentReplacementOutcome
 	Completed = 2,
 
 	/// <summary>
-	/// The application was canceled before any target changed a document; a target already satisfied as a no-op may still be listed as applied.
+	/// The application was canceled before any target changed a document; a target already satisfied as a no-op
+	/// may still be listed as applied.
 	/// </summary>
 	Canceled = 3,
 
 	/// <summary>
-	/// A runtime target failure occurred after preflight, or the application was canceled after a confirmed change, so not all targets were applied
-	/// or confirmed.
+	/// A runtime target failure occurred after preflight, or the application was canceled after a confirmed change,
+	/// so not all targets were applied or confirmed.
 	/// </summary>
 	PartiallyApplied = 4,
 }
 
 /// <summary>Describes the outcome of applying prepared whole-content replacements to several documents.</summary>
 /// <remarks>
-/// The changed and unknown document URIs are de-duplicated with the identity policy of the options supplied
-/// to the factory, preserving first-occurrence order; supply the options that the store uses so the comparison cannot drift from document identity.
-/// The static factories produce well-formed outcomes, so the outcome, failure, and changes members cannot contradict each other.
+/// The changed and unknown document URIs are de-duplicated with the identity policy of the options
+/// supplied to the factory, preserving first-occurrence order; supply the options that the store uses so the comparison
+/// cannot drift from document identity. The static factories produce well-formed outcomes, so the outcome, failure,
+/// and changes members cannot contradict each other.
 /// </remarks>
 public sealed class DocumentReplacementResult
 {
@@ -81,10 +84,13 @@ public sealed class DocumentReplacementResult
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
 	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="options">
-	/// The options whose identity policy de-duplicates <see cref="ChangedDocumentUris"/>; the default follows the operating system.
-	/// Supply the options that the store uses so the comparison cannot drift from document identity.
+	/// The options whose identity policy de-duplicates <see cref="ChangedDocumentUris"/>;
+	/// the default follows the operating system. Supply the options that the store uses so the comparison cannot drift
+	/// from document identity.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="targetResults"/> or <paramref name="changes"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="targetResults"/> or <paramref name="changes"/> is <see langword="null"/>.
+	/// </exception>
 	public static DocumentReplacementResult Completed(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		DocumentReplacementChanges changes,
@@ -94,7 +100,15 @@ public sealed class DocumentReplacementResult
 		ArgumentNullException.ThrowIfNull(targetResults);
 		ArgumentNullException.ThrowIfNull(changes);
 
-		return new(outcome: DocumentReplacementOutcome.Completed, targetResults, unknownDocumentUris: [], issues: [], failure: null, changes, options);
+		return new(
+			outcome: DocumentReplacementOutcome.Completed,
+			targetResults,
+			unknownDocumentUris: [],
+			issues: [],
+			failure: null,
+			changes,
+			options
+		);
 	}
 
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
@@ -102,8 +116,10 @@ public sealed class DocumentReplacementResult
 	/// <param name="failure">The failure detail that stopped the application.</param>
 	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="options">
-	/// The options whose identity policy de-duplicates <see cref="ChangedDocumentUris"/> and <see cref="UnknownDocumentUris"/>; the default follows
-	/// the operating system. Supply the options that the store uses so the comparison cannot drift from document identity.
+	/// The options
+	/// whose identity policy de-duplicates <see cref="ChangedDocumentUris"/> and <see cref="UnknownDocumentUris"/>;
+	/// the default follows the operating system. Supply the options that the store uses so the comparison cannot drift
+	/// from document identity.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="targetResults"/>, <paramref name="unknownDocumentUris"/>, <paramref name="failure"/>,
@@ -127,7 +143,9 @@ public sealed class DocumentReplacementResult
 
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
 	/// <param name="failure">The optional failure detail that describes the cancellation.</param>
-	/// <param name="options">The options whose identity policy is used for the document URI lists; the default follows the operating system.</param>
+	/// <param name="options">
+	/// The options whose identity policy is used for the document URI lists; the default follows the operating system.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="targetResults"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The changes and the document URI lists are always empty for this outcome.
@@ -153,7 +171,9 @@ public sealed class DocumentReplacementResult
 
 	/// <param name="issues">The edit-preparation issues that describe the validation failure.</param>
 	/// <param name="failure">The optional failure detail.</param>
-	/// <param name="options">The options whose identity policy is used for the document URI lists; the default follows the operating system.</param>
+	/// <param name="options">
+	/// The options whose identity policy is used for the document URI lists; the default follows the operating system.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="issues"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The changes and the document URI lists are always empty for this outcome.
@@ -180,8 +200,9 @@ public sealed class DocumentReplacementResult
 	public DocumentReplacementOutcome Outcome { get; }
 
 	/// <summary>
-	/// The total number of prepared replacement operations across all targets:
-	/// the sum of <see cref="DocumentReplacementTargetResult.PreparedOperationCount"/> over <see cref="TargetResults"/>.
+	/// The total number of prepared replacement
+	/// operations across all targets: the sum of <see cref="DocumentReplacementTargetResult.PreparedOperationCount"/>
+	/// over <see cref="TargetResults"/>.
 	/// </summary>
 	/// <remarks>
 	/// A prepared operation is not necessarily an applied one: an operation rejected before it changed content
@@ -194,15 +215,18 @@ public sealed class DocumentReplacementResult
 
 	/// <summary>The URIs of the documents for which a content change was confirmed.</summary>
 	/// <remarks>
-	/// A target the document store accepted as <see cref="DocumentMutationOutcome.NoChange"/> is not listed, because the applier
-	/// did not transform the document. The URIs are derived from <see cref="Changes"/> and de-duplicated with the configured identity policy.
+	/// A target the document store accepted as <see cref="DocumentMutationOutcome.NoChange"/> is not listed,
+	/// because the applier did not transform the document. The URIs are derived from <see cref="Changes"/>
+	/// and de-duplicated with the configured identity policy.
 	/// </remarks>
 	public IReadOnlyList<DocumentUri> ChangedDocumentUris { get; }
 
 	/// <summary>The URIs of the documents whose final content could not be confirmed.</summary>
 	public IReadOnlyList<DocumentUri> UnknownDocumentUris { get; }
 
-	/// <summary>The edit-preparation issues produced with <see cref="DocumentReplacementOutcome.ValidationFailed"/>.</summary>
+	/// <summary>
+	/// The edit-preparation issues produced with <see cref="DocumentReplacementOutcome.ValidationFailed"/>.
+	/// </summary>
 	public IReadOnlyList<TextEditPreparationIssue> Issues { get; }
 
 	/// <summary>The failure detail for a failed or canceled application, when a detail is available.</summary>

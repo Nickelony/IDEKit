@@ -94,13 +94,6 @@ public sealed class LanguageServerLaunchOptionsTests
 	}
 
 	[TestMethod]
-	public void EnvironmentVariableNameComparer_RejectsNull()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			LanguageServerLaunchOptions.Default with
-			{
-				EnvironmentVariableNameComparer = null!,
-			}
-		);
-	}
+	public void EnvironmentVariableNameComparer_RejectsNull() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => LanguageServerLaunchOptions.Default with { EnvironmentVariableNameComparer = null! });
 }

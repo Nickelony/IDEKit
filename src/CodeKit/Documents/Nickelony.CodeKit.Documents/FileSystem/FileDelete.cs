@@ -22,6 +22,8 @@ public enum FileDeleteOutcome
 
 /// <summary>Contains the outcome of deleting a file or directory.</summary>
 /// <param name="Outcome">The delete outcome.</param>
-/// <param name="ObservedOnDiskStamp">The stamp observed when a conflict or failure was detected, when available.</param>
+/// <param name="ObservedOnDiskStamp">
+/// The stamp observed when a conflict or failure was detected, when available.
+/// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record FileDeleteResult(FileDeleteOutcome Outcome, FileStamp? ObservedOnDiskStamp = null, DocumentOperationFailure? Failure = null);

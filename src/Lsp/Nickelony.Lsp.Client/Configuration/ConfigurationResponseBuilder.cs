@@ -8,12 +8,16 @@ internal static class ConfigurationResponseBuilder
 {
 	/// <summary>Builds the configuration response payload requested by the language server.</summary>
 	/// <param name="parameters">The requested configuration sections.</param>
-	/// <param name="settings">The cache whose snapshot answers the sections; a request without items does not read it.</param>
+	/// <param name="settings">
+	/// The cache whose snapshot answers the sections; a request without items does not read it.
+	/// </param>
 	/// <param name="logger">The logger for the sections that cannot be answered.</param>
-	/// <param name="describeSection">Writes the section name that a log line carries, which may cut a name the server supplied.</param>
+	/// <param name="describeSection">
+	/// Writes the section name that a log line carries, which may cut a name the server supplied.
+	/// </param>
 	/// <returns>
-	/// The configuration response elements in request order, one per requested entry; a <see langword="null"/> or malformed request entry is answered
-	/// with <see langword="null"/>.
+	/// The configuration response elements in request order, one per requested entry;
+	/// a <see langword="null"/> or malformed request entry is answered with <see langword="null"/>.
 	/// </returns>
 	internal static JsonElement?[] Build(
 		WorkspaceConfigurationParams parameters,
@@ -43,7 +47,9 @@ internal static class ConfigurationResponseBuilder
 				}
 
 				string? section = items[i].Section;
-				JsonElement scopedSettings = items[i].ScopeUri is { } scopeUri && settings.ForScope(scopeUri) is { } resourceSettings ? resourceSettings : settingsElement;
+
+				JsonElement scopedSettings =
+					items[i].ScopeUri is { } scopeUri && settings.ForScope(scopeUri) is { } resourceSettings ? resourceSettings : settingsElement;
 
 				try
 				{

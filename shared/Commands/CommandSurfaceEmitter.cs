@@ -22,28 +22,35 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Writes the menus and the toolbars of a <see cref="CommandSurface"/> as controls that follow the surface.</summary>
+/// <summary>
+/// Writes the menus and the toolbars of a <see cref="CommandSurface"/> as controls that follow the surface.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A menu item binds to the <see cref="SurfaceCommand.Command"/> of its command, so the control enables and disables with the command,
-/// and the emitter copies the text, the shortcut and the checked state of the command onto it each time the command raises a change. A checked item
-/// shows the state of the command and not a toggle of its own, so the check mark follows the host.
+/// A menu item binds to the <see cref="SurfaceCommand.Command"/> of its command, so the control enables
+/// and disables with the command, and the emitter copies the text, the shortcut and the checked state of the command
+/// onto it each time the command raises a change. A checked item shows the state of the command and not a toggle
+/// of its own, so the check mark follows the host.
 /// </para>
 /// <para>
-/// A menu that opens asks the surface to refresh, so a command whose availability the host changed without a notice is accurate on display.
-/// After a <see cref="CommandSurface.Rebuilt"/> the controls are written again from the new lists. The controls belong to the UI thread,
-/// and the surface refreshes on the thread that raised the notice, so a runner that raises on another thread has a dispatcher configured.
+/// A menu that opens asks the surface to refresh, so a command whose availability
+/// the host changed without a notice is accurate on display. After a <see cref="CommandSurface.Rebuilt"/> the controls
+/// are written again from the new lists. The controls belong to the UI thread, and the surface refreshes on the thread
+/// that raised the notice, so a runner that raises on another thread has a dispatcher configured.
 /// </para>
 /// <para>
-/// A control follows the surface from its creation until it leaves its window, so a window that closes does not stay alive through the surface.
-/// A control that is shown again is written from the surface at once, and a control that was never shown follows the surface until it is.
+/// A control follows the surface from its creation until it leaves its window, so a window that closes does not stay
+/// alive through the surface. A control that is shown again is written from the surface at once, and a control
+/// that was never shown follows the surface until it is.
 /// </para>
 /// </remarks>
 public static class CommandSurfaceEmitter
 {
 	/// <summary>Writes the menu bar of a surface.</summary>
 	/// <param name="surface">The surface whose menus the bar lists.</param>
-	/// <param name="createIcon">Creates the icon for a command from its icon key, or <see langword="null"/> to show no icons.</param>
+	/// <param name="createIcon">
+	/// Creates the icon for a command from its icon key, or <see langword="null"/> to show no icons.
+	/// </param>
 	/// <returns>The menu bar, which fills itself again when the surface is rebuilt.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="surface"/> is <see langword="null"/>.</exception>
 	public static Menu CreateMenu(CommandSurface surface, Func<string, object?>? createIcon = null)
@@ -73,9 +80,16 @@ public static class CommandSurfaceEmitter
 	/// <summary>Writes one toolbar of a surface.</summary>
 	/// <param name="surface">The surface whose toolbar the control lists.</param>
 	/// <param name="name">The name that the placements of the commands give the toolbar.</param>
-	/// <param name="createIcon">Creates the icon for a command from its icon key, or <see langword="null"/> to show the title.</param>
-	/// <returns>The toolbar, which is empty when the surface has none of that name and fills itself again when the surface is rebuilt.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="surface"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+	/// <param name="createIcon">
+	/// Creates the icon for a command from its icon key, or <see langword="null"/> to show the title.
+	/// </param>
+	/// <returns>
+	/// The toolbar, which is empty when the surface has none of that name and fills itself again when the surface
+	/// is rebuilt.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="surface"/> or <paramref name="name"/> is <see langword="null"/>.
+	/// </exception>
 	public static Toolbar CreateToolbar(CommandSurface surface, string name, Func<string, object?>? createIcon = null)
 	{
 		ArgumentNullException.ThrowIfNull(surface);
@@ -105,19 +119,28 @@ public static class CommandSurfaceEmitter
 	/// <summary>Writes a context menu that asks the host for its entries each time it opens.</summary>
 	/// <param name="surface">The surface that supplies the commands.</param>
 	/// <param name="getEntries">
-	/// Returns the commands, separators and submenus of the menu for the state of the host now. It runs on the UI thread when the menu
-	/// is about to open.
+	/// Returns the commands, separators and submenus of the menu for the state of the host now. It runs on the UI
+	/// thread when the menu is about to open.
 	/// </param>
-	/// <param name="createIcon">Creates the icon for a command from its icon key, or <see langword="null"/> to show no icons.</param>
+	/// <param name="createIcon">
+	/// Creates the icon for a command from its icon key, or <see langword="null"/> to show no icons.
+	/// </param>
 	/// <returns>The context menu, which a host assigns to the <c>ContextMenu</c> of a control.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="surface"/> or <paramref name="getEntries"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="surface"/> or <paramref name="getEntries"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The menu is written each time it opens, from the entries of that moment and the state of the commands then, and it opens
-	/// on a right click and on the menu key of the control it belongs to, which is the toolkit's own behavior for a <c>ContextMenu</c>.
-	/// An empty list does not open it. The surface follows the commands of an open menu until it closes, so the menu holds nothing of the surface
-	/// while it is closed.
+	/// The menu is written each time it opens, from the entries
+	/// of that moment and the state of the commands then, and it opens on a right click and on the menu
+	/// key of the control it belongs to, which is the toolkit's own behavior for a <c>ContextMenu</c>. An empty list
+	/// does not open it. The surface follows the commands of an open menu until it closes, so the menu holds
+	/// nothing of the surface while it is closed.
 	/// </remarks>
-	public static ContextMenu CreateContextMenu(CommandSurface surface, Func<IReadOnlyList<ContextMenuEntry>> getEntries, Func<string, object?>? createIcon = null)
+	public static ContextMenu CreateContextMenu(
+		CommandSurface surface,
+		Func<IReadOnlyList<ContextMenuEntry>> getEntries,
+		Func<string, object?>? createIcon = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(surface);
 		ArgumentNullException.ThrowIfNull(getEntries);
@@ -146,7 +169,13 @@ public static class CommandSurfaceEmitter
 			menu.Items.Add(CreateMenuItem(surfaceMenu, subscription, createIcon));
 	}
 
-	private static void FillToolbar(Toolbar toolbar, CommandSurface surface, string name, SurfaceSubscription subscription, Func<string, object?>? createIcon)
+	private static void FillToolbar(
+		Toolbar toolbar,
+		CommandSurface surface,
+		string name,
+		SurfaceSubscription subscription,
+		Func<string, object?>? createIcon
+	)
 	{
 #if AVALONIA
 		toolbar.Children.Clear();
@@ -199,7 +228,13 @@ public static class CommandSurfaceEmitter
 
 #if AVALONIA
 		// The shortcut and the title share one header, because the Avalonia menu item shows the text of a key gesture and not a host's text.
-		var shortcut = new TextBlock { Margin = new Thickness(left: 32, top: 0, right: 0, bottom: 0), Opacity = 0.6, VerticalAlignment = VerticalAlignment.Center };
+		var shortcut = new TextBlock
+		{
+			Margin = new Thickness(left: 32, top: 0, right: 0, bottom: 0),
+			Opacity = 0.6,
+			VerticalAlignment = VerticalAlignment.Center,
+		};
+
 		var title = new AccessText { VerticalAlignment = VerticalAlignment.Center };
 		var header = new DockPanel();
 
@@ -312,7 +347,12 @@ public static class CommandSurfaceEmitter
 
 	// One stay of a context menu: the model is built when the menu is about to open, so the entries and the states are those of that moment, and it
 	// is released when the menu closes, so the surface keeps no command of a menu nobody sees.
-	private sealed class ContextMenuSession(ContextMenu menu, CommandSurface surface, Func<IReadOnlyList<ContextMenuEntry>> getEntries, Func<string, object?>? createIcon)
+	private sealed class ContextMenuSession(
+		ContextMenu menu,
+		CommandSurface surface,
+		Func<IReadOnlyList<ContextMenuEntry>> getEntries,
+		Func<string, object?>? createIcon
+	)
 	{
 		private SurfaceContextMenu? _model;
 		private SurfaceSubscription? _subscription;
@@ -348,7 +388,12 @@ public static class CommandSurfaceEmitter
 		}
 	}
 
-	private static void FillContextMenu(ContextMenu menu, SurfaceContextMenu model, SurfaceSubscription subscription, Func<string, object?>? createIcon)
+	private static void FillContextMenu(
+		ContextMenu menu,
+		SurfaceContextMenu model,
+		SurfaceSubscription subscription,
+		Func<string, object?>? createIcon
+	)
 	{
 		menu.Items.Clear();
 

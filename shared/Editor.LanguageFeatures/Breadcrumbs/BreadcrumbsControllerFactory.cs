@@ -16,16 +16,24 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 #endif
 
 /// <summary>
-/// Creates a <see cref="BreadcrumbsController"/> that shows the symbol path of the caret of an editor in a <see cref="BreadcrumbBar"/>.
+/// Creates a <see cref="BreadcrumbsController"/> that shows the symbol path of the caret of an editor
+/// in a <see cref="BreadcrumbBar"/>.
 /// </summary>
 /// <remarks>
 /// The controller must be created on the thread that owns the editor.
 /// </remarks>
 public static class BreadcrumbsControllerFactory
 {
-	/// <summary>Connects the caret of <paramref name="editor"/> and the symbols of <paramref name="symbols"/> to <paramref name="bar"/>.</summary>
-	/// <param name="editor">The editor whose caret the path follows and which a picked symbol moves the caret of.</param>
-	/// <param name="symbols">The controller that keeps the symbols of the document of the editor; the caller keeps it and disposes it.</param>
+	/// <summary>
+	/// Connects the caret of <paramref name="editor"/> and the symbols of <paramref name="symbols"/>
+	/// to <paramref name="bar"/>.
+	/// </summary>
+	/// <param name="editor">
+	/// The editor whose caret the path follows and which a picked symbol moves the caret of.
+	/// </param>
+	/// <param name="symbols">
+	/// The controller that keeps the symbols of the document of the editor; the caller keeps it and disposes it.
+	/// </param>
 	/// <param name="bar">The bar that shows the path and raises the pick.</param>
 	/// <param name="logger">An optional logger for hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal disconnects the caret and the bar.</returns>
@@ -52,9 +60,7 @@ public static class BreadcrumbsControllerFactory
 			if (!editor.HasDocument || range.EndOffset > editor.TextLength)
 				return;
 
-			editor.ApplyLocation(
-				new NavigationLocation(DocumentUri: null, CaretOffset: range.Offset, Selection: range, PreferredDocumentLine: null)
-			);
+			editor.ApplyLocation(new NavigationLocation(DocumentUri: null, CaretOffset: range.Offset, Selection: range, PreferredDocumentLine: null));
 		}
 
 		void Detach()

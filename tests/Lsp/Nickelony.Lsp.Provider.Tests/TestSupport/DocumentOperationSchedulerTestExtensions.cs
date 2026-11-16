@@ -1,13 +1,22 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Drives a <see cref="DocumentOperationScheduler"/> by local file paths, naming each document by the file URI the provider uses for the path.</summary>
+/// <summary>
+/// Drives a <see cref="DocumentOperationScheduler"/> by local file paths, naming each document by the file URI
+/// the provider uses for the path.
+/// </summary>
 internal static class DocumentOperationSchedulerTestExtensions
 {
 	internal static CallOrderTracker.CallReservation ReserveCall(this DocumentOperationScheduler scheduler, string filePath) =>
 		scheduler.ReserveCall(DocumentUri.FromLocalPath(filePath));
 
-	internal static CallOrderTracker.CallReservation ReserveCall(this DocumentOperationScheduler scheduler, string firstFilePath, string secondFilePath) =>
-		scheduler.ReserveCall(DocumentUri.FromLocalPath(firstFilePath), DocumentUri.FromLocalPath(secondFilePath));
+	internal static CallOrderTracker.CallReservation ReserveCall(
+		this DocumentOperationScheduler scheduler,
+		string firstFilePath,
+		string secondFilePath
+	)
+	{
+		return scheduler.ReserveCall(DocumentUri.FromLocalPath(firstFilePath), DocumentUri.FromLocalPath(secondFilePath));
+	}
 
 	internal static Task<TResult> EnqueuePerDocumentAsync<TResult>(
 		this DocumentOperationScheduler scheduler,
@@ -27,7 +36,12 @@ internal static class DocumentOperationSchedulerTestExtensions
 		CancellationToken cancellationToken
 	)
 	{
-		return scheduler.EnqueueExclusivePerDocumentAsync(firstDocumentUri: DocumentUri.FromLocalPath(firstFilePath), secondDocumentUri: DocumentUri.FromLocalPath(secondFilePath), operation, cancellationToken);
+		return scheduler.EnqueueExclusivePerDocumentAsync(
+			firstDocumentUri: DocumentUri.FromLocalPath(firstFilePath),
+			secondDocumentUri: DocumentUri.FromLocalPath(secondFilePath),
+			operation,
+			cancellationToken
+		);
 	}
 
 	internal static Task EnqueueLatestUpdateAsync(

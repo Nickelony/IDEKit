@@ -11,8 +11,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the state that the sample keeps about its folder in a hidden folder of the folder: the bookmarks of its documents and its open tabs,
-/// and that the explorer, the file list, the search and the file watching leave that folder out.
+/// Covers the state that the sample keeps about its folder in a hidden folder of the folder:
+/// the bookmarks of its documents and its open tabs, and that the explorer, the file list, the search and the file
+/// watching leave that folder out.
 /// </summary>
 [STATestClass]
 public sealed class SampleWorkspaceStateTests
@@ -360,7 +361,10 @@ public sealed class SampleWorkspaceStateTests
 
 				workbench.Tabs.Layout.Pin(workbench.Tabs.TabOf(util)!);
 
-				await SampleTestHost.WaitUntilAsync(() => PinnedKeysOf(ReadTabsState(workbench)) is ["lib/util.lua"], "The pinned tab was not written.");
+				await SampleTestHost.WaitUntilAsync(
+					() => PinnedKeysOf(ReadTabsState(workbench)) is ["lib/util.lua"],
+					"The pinned tab was not written."
+				);
 
 				// The pinned tab leads the strip, so it leads the remembered tabs too.
 				string[] keys = TabKeysOf(ReadTabsState(workbench));
@@ -484,7 +488,9 @@ public sealed class SampleWorkspaceStateTests
 				Assert.DoesNotContain(SampleFiles.StateFolderName, workbench.Explorer.Source.GetRoots().Select(item => item.Name));
 
 				// The bookmark file holds the word "documents", and the search reads every file of the folder but the state folder.
-				LocationsReading reading = await workbench.FindAndReplace.FindInFilesAsync(new FindInFilesArguments(new SampleSearchOptions("documents")));
+				LocationsReading reading = await workbench.FindAndReplace.FindInFilesAsync(
+					new FindInFilesArguments(new SampleSearchOptions("documents"))
+				);
 
 				Assert.IsFalse(reading.Locations.Any(location => workbench.Files.IsInStateFolder(location.Path)));
 			}
@@ -513,7 +519,7 @@ public sealed class SampleWorkspaceStateTests
 	{
 		try
 		{
-			using JsonDocument document = JsonDocument.Parse(state);
+			using var document = JsonDocument.Parse(state);
 
 			return document.RootElement.TryGetProperty(property, out JsonElement keys) && keys.ValueKind == JsonValueKind.Array
 				? [.. keys.EnumerateArray().Select(key => key.GetString() ?? string.Empty)]

@@ -32,10 +32,16 @@ public sealed partial class ChangeReviewPanel : Control
 		FocusableProperty.OverrideMetadata(typeof(ChangeReviewPanel), new FrameworkPropertyMetadata(false));
 	}
 
-	/// <summary>The line that says how many changes are left to review, and what the last action did; a template shows it by binding it.</summary>
+	/// <summary>
+	/// The line that says how many changes are left to review, and what the last action did; a template shows
+	/// it by binding it.
+	/// </summary>
 	public string StatusText => (string)GetValue(StatusTextProperty);
 
-	/// <summary>Whether the review holds more than one document, so the list of the documents shows; a WPF template triggers on it.</summary>
+	/// <summary>
+	/// Whether the review holds more than one document, so the list of the documents shows; a WPF template triggers
+	/// on it.
+	/// </summary>
 	public bool HasSeveralDocuments => (bool)GetValue(HasSeveralDocumentsProperty);
 
 	/// <inheritdoc/>

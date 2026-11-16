@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>Covers <see cref="LanguageServerClient.StopAsync"/>, which ends the connection and leaves the client able to start another.</summary>
+/// <summary>
+/// Covers <see cref="LanguageServerClient.StopAsync"/>, which ends the connection and leaves the client able
+/// to start another.
+/// </summary>
 public sealed partial class LanguageServerClientTests
 {
 	[TestMethod]
@@ -9,16 +12,15 @@ public sealed partial class LanguageServerClientTests
 		RecordingLanguageServerConnection? createdConnection = null;
 
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(
-				connect: attempt =>
-				{
-					createdConnection = new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording);
-					return createdConnection;
-				}
-			)
+			.StartAsync(connect: attempt =>
+			{
+				createdConnection = new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording);
+				return createdConnection;
+			})
 			.ConfigureAwait(false);
 
-		RecordingLanguageServerConnection connection = createdConnection ?? throw new InvalidOperationException("The transport created no connection.");
+		RecordingLanguageServerConnection connection =
+			createdConnection ?? throw new InvalidOperationException("The transport created no connection.");
 
 		var lost = new List<long>();
 		scripted.Client.ConnectionUnavailable += (_, eventArgs) => lost.Add(eventArgs.ConnectionGeneration);
@@ -48,7 +50,8 @@ public sealed partial class LanguageServerClientTests
 		int attemptIndex = scripted.Attempts.Count;
 		Task<LanguageServerStartupResult> restart = scripted.Client.EnsureStartedAsync(TestContext.CancellationToken);
 
-		await CompleteScriptedStartupAsync(startTask: restart, attempts: scripted.Attempts, attemptIndex, initializeResultJson: ReadyCapabilitiesJson).ConfigureAwait(false);
+		await CompleteScriptedStartupAsync(startTask: restart, attempts: scripted.Attempts, attemptIndex, initializeResultJson: ReadyCapabilitiesJson)
+			.ConfigureAwait(false);
 
 		Assert.IsTrue(scripted.Client.IsReady);
 		Assert.AreEqual(2L, scripted.Client.ConnectionGeneration);
@@ -74,16 +77,15 @@ public sealed partial class LanguageServerClientTests
 		RecordingLanguageServerConnection? createdConnection = null;
 
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(
-				connect: attempt =>
-				{
-					createdConnection = new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording);
-					return createdConnection;
-				}
-			)
+			.StartAsync(connect: attempt =>
+			{
+				createdConnection = new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording);
+				return createdConnection;
+			})
 			.ConfigureAwait(false);
 
-		RecordingLanguageServerConnection connection = createdConnection ?? throw new InvalidOperationException("The transport created no connection.");
+		RecordingLanguageServerConnection connection =
+			createdConnection ?? throw new InvalidOperationException("The transport created no connection.");
 
 		int announcements = 0;
 		scripted.Client.ConnectionUnavailable += (_, _) => announcements++;

@@ -5,8 +5,9 @@ namespace Nickelony.Testing;
 /// <summary>Records <see cref="ILogger"/> output for test assertions, from any thread.</summary>
 /// <remarks>
 /// It is also an <see cref="ILoggerFactory"/> that hands out itself, so a typed
-/// logger from <see cref="LoggerFactoryExtensions.CreateLogger{T}(ILoggerFactory)"/> and a plain <see cref="ILogger"/> parameter share one capture.
-/// <see cref="Entries"/> holds each entry as a typed record, and <see cref="Logs"/> renders the same entries as text.
+/// logger from <see cref="LoggerFactoryExtensions.CreateLogger{T}(ILoggerFactory)"/> and a plain
+/// <see cref="ILogger"/> parameter share one capture. <see cref="Entries"/> holds each entry as a typed record,
+/// and <see cref="Logs"/> renders the same entries as text.
 /// </remarks>
 internal sealed class RecordingLogger : IDisposable, ILogger, ILoggerFactory
 {
@@ -17,7 +18,9 @@ internal sealed class RecordingLogger : IDisposable, ILogger, ILoggerFactory
 	/// <param name="minLevel">The lowest level that the logger captures.</param>
 	public RecordingLogger(LogLevel minLevel = LogLevel.Trace) => _minLevel = minLevel;
 
-	/// <summary>A thread-safe snapshot of the captured entries, in log order, including each entry's level and event id.</summary>
+	/// <summary>
+	/// A thread-safe snapshot of the captured entries, in log order, including each entry's level and event id.
+	/// </summary>
 	public IReadOnlyList<LogEntry> Entries
 	{
 		get
@@ -37,9 +40,12 @@ internal sealed class RecordingLogger : IDisposable, ILogger, ILoggerFactory
 		}
 	}
 
-	/// <summary>A thread-safe snapshot of the entries rendered as <c>Level|Message|ExceptionMessage</c>, in log order.</summary>
+	/// <summary>
+	/// A thread-safe snapshot of the entries rendered as <c>Level|Message|ExceptionMessage</c>, in log order.
+	/// </summary>
 	/// <remarks>
-	/// A failure message can print the whole list, and a test can search it for the text of a message or of its exception.
+	/// A failure message can print the whole list, and a test can search it for the text of a message
+	/// or of its exception.
 	/// </remarks>
 	public IReadOnlyList<string> Logs
 	{
@@ -52,9 +58,10 @@ internal sealed class RecordingLogger : IDisposable, ILogger, ILoggerFactory
 
 	/// <summary>Determines whether any captured entry was written at <paramref name="level"/> or higher.</summary>
 	/// <remarks>
-	/// Tests that only need to observe that a diagnostic was emitted assert through this member instead of matching message wording, so a reworded
-	/// message does not break the test while the level stays pinned. A test that must distinguish several diagnostics in one window, or that asserts
-	/// a message is absent, still matches the wording deliberately.
+	/// Tests that only need to observe that a diagnostic was emitted assert through this member
+	/// instead of matching message wording, so a reworded message does not break the test while the level stays pinned.
+	/// A test that must distinguish several diagnostics in one window, or that asserts a message is absent,
+	/// still matches the wording deliberately.
 	/// </remarks>
 	public bool HasEntryAtLeast(LogLevel level)
 	{
@@ -109,6 +116,8 @@ internal sealed class RecordingLogger : IDisposable, ILogger, ILoggerFactory
 
 	/// <summary>Describes one captured log entry.</summary>
 	/// <param name="EventId">The entry's event id, including its name when the producer supplied one.</param>
-	/// <param name="ExceptionMessage">The message of the entry's exception, or <see langword="null"/> when it carried none.</param>
+	/// <param name="ExceptionMessage">
+	/// The message of the entry's exception, or <see langword="null"/> when it carried none.
+	/// </param>
 	public readonly record struct LogEntry(LogLevel Level, EventId EventId, string Message, string? ExceptionMessage);
 }

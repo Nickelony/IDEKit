@@ -2,7 +2,9 @@ using Nickelony.CodeKit.Markdown.Planning;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
-/// <summary>Pins the heading-scale lookup and the padding-and-border arithmetic that both Markdown emitters share.</summary>
+/// <summary>
+/// Pins the heading-scale lookup and the padding-and-border arithmetic that both Markdown emitters share.
+/// </summary>
 [TestClass]
 public sealed class MarkdownLayoutTests
 {

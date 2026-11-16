@@ -5,10 +5,14 @@ using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua.Tests;
 
-/// <summary>Starts a bridge with the <c>run_script</c> tool, runs one script through a real client and reads the answer.</summary>
+/// <summary>
+/// Starts a bridge with the <c>run_script</c> tool, runs one script through a real client and reads the answer.
+/// </summary>
 internal static class LuaScriptToolTestHost
 {
-	/// <summary>How long a test waits for an answer, so a script that is not bounded fails the test and never hangs it.</summary>
+	/// <summary>
+	/// How long a test waits for an answer, so a script that is not bounded fails the test and never hangs it.
+	/// </summary>
 	internal static TimeSpan AnswerWait { get; } = TimeSpan.FromSeconds(60.0);
 
 	internal static async Task<(CallToolResult Result, List<RanEventArgs> Ran)> RunAsync(
@@ -31,7 +35,7 @@ internal static class LuaScriptToolTestHost
 				ran.Add(e);
 		};
 
-		await using CommandMcpServer server = CommandMcpServer.Start(
+		await using var server = CommandMcpServer.Start(
 			name,
 			runner,
 			isExposed: isExposed ?? (_ => true),
@@ -51,10 +55,7 @@ internal static class LuaScriptToolTestHost
 			foreach ((string key, object? value) in extraArguments ?? new Dictionary<string, object?>())
 				arguments[key] = value;
 
-			CallToolResult result = await client
-				.CallToolAsync(LuaScriptToolFactory.ToolName, arguments)
-				.AsTask()
-				.WaitAsync(AnswerWait);
+			CallToolResult result = await client.CallToolAsync(LuaScriptToolFactory.ToolName, arguments).AsTask().WaitAsync(AnswerWait);
 
 			lock (ran)
 				return (result, [.. ran]);

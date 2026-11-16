@@ -6,12 +6,14 @@ namespace Nickelony.Toolkit.Settings;
 /// <remarks>
 /// <para>
 /// The merge has three inputs: the file as it is now, the document as this process
-/// last read or wrote it, and the document it saves now. A value that this process changed comes from the document, and any other value stays
-/// as the file has it. A property that only the file holds stays unless this process removed it from the document it had read.
+/// last read or wrote it, and the document it saves now. A value that this process changed comes from the document,
+/// and any other value stays as the file has it. A property that only the file holds stays unless this process removed
+/// it from the document it had read.
 /// </para>
 /// <para>
-/// The lists named as sets merge by what each side added and took away. Inside a nested object, an entry that this process left unchanged
-/// and that the file dropped was removed by the other process, and stays removed.
+/// The lists named as sets merge by what each side added and took away. Inside a nested object,
+/// an entry that this process left unchanged and that the file dropped was removed by the other process,
+/// and stays removed.
 /// </para>
 /// </remarks>
 internal static class JsonDocumentMerger
@@ -29,7 +31,8 @@ internal static class JsonDocumentMerger
 		{
 			if (saved.TryGetPropertyValue(name, out JsonNode? inSaved))
 			{
-				merged[name] = !known.TryGetPropertyValue(name, out JsonNode? inKnown) ? inSaved?.DeepClone()
+				merged[name] =
+					!known.TryGetPropertyValue(name, out JsonNode? inKnown) ? inSaved?.DeepClone()
 					: !nested && sets.Contains(name) ? MergeSet(inFile, inKnown, inSaved)
 					: MergeValues(inFile, inKnown, inSaved);
 			}

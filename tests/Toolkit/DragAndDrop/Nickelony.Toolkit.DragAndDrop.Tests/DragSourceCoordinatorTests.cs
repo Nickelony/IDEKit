@@ -28,8 +28,8 @@ public sealed class DragSourceCoordinatorTests
 
 		Assert.IsNotNull(request);
 
-		CollectionAssert.AreEqual(new object[] { "x", "y" }, request.Session.Items.ToArray());
-		CollectionAssert.AreEqual(new object[] { 1, 2 }, request.Session.Keys.ToArray());
+		Assert.AreSequenceEqual(["x", "y"], request.Session.Items.ToArray());
+		Assert.AreSequenceEqual([1, 2], request.Session.Keys.ToArray());
 
 		Assert.AreEqual("things", request.Session.SourceKind);
 		Assert.AreEqual(typeof(string), request.Session.ItemType);
@@ -43,7 +43,7 @@ public sealed class DragSourceCoordinatorTests
 	public void Begin_WithoutKeys_UsesTheItemsAsTheirOwnKeys()
 	{
 		SystemDragRequest? request = Begin(CreateCoordinator(), "x", "y");
-		CollectionAssert.AreEqual(new object[] { "x", "y" }, request!.Session.Keys.ToArray());
+		Assert.AreSequenceEqual(["x", "y"], request!.Session.Keys.ToArray());
 	}
 
 	[TestMethod]
@@ -70,7 +70,7 @@ public sealed class DragSourceCoordinatorTests
 
 		SystemDragRequest? request = Begin(CreateCoordinator(), "x");
 
-		CollectionAssert.AreEqual(new[] { "C:\\a.txt" }, request!.FilePaths.ToArray());
+		Assert.AreSequenceEqual(["C:\\a.txt"], [.. request!.FilePaths]);
 
 		Assert.AreEqual(TransferEffects.Copy, request.AllowedEffects);
 		Assert.AreEqual(TransferEffects.Copy, request.Session.AllowedEffects);
@@ -81,10 +81,11 @@ public sealed class DragSourceCoordinatorTests
 	{
 		_policy.Items = ["supplied"];
 
-		SystemDragRequest? request = CreateCoordinator().Begin(source: "list", items: ["found"], itemType: typeof(string), firstItemLabel: "first", keys: ["key"]);
+		SystemDragRequest? request = CreateCoordinator()
+			.Begin(source: "list", items: ["found"], itemType: typeof(string), firstItemLabel: "first", keys: ["key"]);
 
-		CollectionAssert.AreEqual(new object[] { "supplied" }, request!.Session.Items.ToArray());
-		CollectionAssert.AreEqual(new object[] { "supplied" }, request.Session.Keys.ToArray());
+		Assert.AreSequenceEqual(["supplied"], request!.Session.Items.ToArray());
+		Assert.AreSequenceEqual(["supplied"], request.Session.Keys.ToArray());
 	}
 
 	[TestMethod]

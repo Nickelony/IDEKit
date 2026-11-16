@@ -4,10 +4,11 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Watches a root folder for configured file patterns and forwards coalesced changes to the owner.</summary>
 /// <remarks>
-/// A failed dispatch is retried with bounded exponential backoff; when the attempt limit is reached
-/// the pending changes are dropped, the watchers stop, and the owner is notified once so it can dispose this watcher and create a replacement.
-/// If creation or activation fails, this instance is disposed and recovery likewise needs a replacement. Disposal is idempotent,
-/// can be initiated from any context (including the callbacks), and does not wait for in-flight dispatch. The full lifecycle and its rationale live
+/// A failed dispatch is retried with bounded exponential backoff; when the attempt limit
+/// is reached the pending changes are dropped, the watchers stop, and the owner is notified once so it can dispose
+/// this watcher and create a replacement. If creation or activation fails, this instance is disposed
+/// and recovery likewise needs a replacement. Disposal is idempotent, can be initiated from any context
+/// (including the callbacks), and does not wait for in-flight dispatch. The full lifecycle and its rationale live
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md">file-watching guide</see>.
 /// </remarks>
 public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
@@ -42,20 +43,25 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// The explicit file patterns that should be watched under the root folder. The list is copied on assignment.
 	/// </param>
 	/// <param name="onWatcherFailed">
-	/// The callback that reports a watcher failure to the owner. It runs under the watcher's notification lock, so it returns promptly and leaves
-	/// long work to a background task.
+	/// The callback that reports a watcher failure to the owner. It runs under the watcher's notification lock,
+	/// so it returns promptly and leaves long work to a background task.
 	/// </param>
 	/// <param name="pathComparison">
-	/// The comparison that decides whether file-name casing matters, or <see langword="null"/> for the current platform's.
+	/// The comparison that decides whether file-name casing matters,
+	/// or <see langword="null"/> for the current platform's.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
-	/// <param name="options">The debounce, retry and buffer choices, or <see langword="null"/> for <see cref="FileWatcherOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The debounce, retry and buffer choices, or <see langword="null"/> for <see cref="FileWatcherOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="rootFolderPath"/>, <paramref name="dispatchAsync"/> or <paramref name="watchSpecifications"/> is <see langword="null"/>.
+	/// <paramref name="rootFolderPath"/>, <paramref name="dispatchAsync"/> or <paramref name="watchSpecifications"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="watchSpecifications"/> contains no entries,
-	/// or one of its filters is <see langword="null"/>, empty, whitespace-only, <c>.</c>, <c>..</c>, rooted, or contains a directory separator.
+	/// or one of its filters is <see langword="null"/>, empty, whitespace-only, <c>.</c>, <c>..</c>, rooted,
+	/// or contains a directory separator.
 	/// </exception>
 	public FileWatcher(
 		string rootFolderPath,
@@ -79,9 +85,12 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 	/// <param name="rootFolderPath">The root folder to watch.</param>
 	/// <param name="dispatchAsync">The callback that forwards coalesced changes to the owner.</param>
-	/// <param name="watchSpecifications">The explicit file patterns that should be watched under the root folder.</param>
+	/// <param name="watchSpecifications">
+	/// The explicit file patterns that should be watched under the root folder.
+	/// </param>
 	/// <param name="createFileSystemWatcher">
-	/// Creates the file-system watcher of one scope from its synthesized specification, so a test can force the creation to fail.
+	/// Creates the file-system watcher of one scope from its synthesized specification, so a test can force
+	/// the creation to fail.
 	/// </param>
 	internal FileWatcher(
 		string rootFolderPath,
@@ -98,8 +107,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			onWatcherFailed: null,
 			pathComparison: null,
 			logger: null
-		)
-	{ }
+		) { }
 
 	private FileWatcher(
 		string rootFolderPath,
@@ -162,9 +170,12 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		);
 	}
 
-	/// <summary>The internal test hooks at the start path's nondeterministic seams, or <see cref="FileWatcherTestHooks.None"/>.</summary>
+	/// <summary>
+	/// The internal test hooks at the start path's nondeterministic seams, or <see cref="FileWatcherTestHooks.None"/>.
+	/// </summary>
 	/// <remarks>
-	/// Internal and reachable only through <c>InternalsVisibleTo</c>; production leaves the default, so every hook branch is skipped.
+	/// Internal and reachable only through <c>InternalsVisibleTo</c>; production leaves the default, so every hook
+	/// branch is skipped.
 	/// </remarks>
 	internal FileWatcherTestHooks TestHooks { get; init; } = FileWatcherTestHooks.None;
 
@@ -179,11 +190,17 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// </remarks>
 	internal bool IsDisposed => _isDisposed;
 
-	/// <summary>Starts watching the configured folder for external file changes and reports the startup result.</summary>
-	/// <returns>The watcher startup result, carrying the outcome and the startup exception when a start failed.</returns>
+	/// <summary>
+	/// Starts watching the configured folder for external file changes and reports the startup result.
+	/// </summary>
+	/// <returns>
+	/// The watcher startup result, carrying the outcome and the startup exception when a start failed.
+	/// </returns>
 	/// <remarks>
-	/// Only a <see cref="FileWatcherStartOutcome.StartupFailed"/> result disposes this watcher instance, so later retries should use
-	/// a replacement watcher; a <see cref="FileWatcherStartOutcome.RootFolderMissing"/> result leaves the instance startable once the root exists.
+	/// Only a <see cref="FileWatcherStartOutcome.StartupFailed"/>
+	/// result disposes this watcher instance, so later retries should use a replacement watcher;
+	/// a <see cref="FileWatcherStartOutcome.RootFolderMissing"/> result leaves the instance startable
+	/// once the root exists.
 	/// </remarks>
 	public FileWatcherStartResult Start()
 	{
@@ -244,11 +261,12 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 	/// <summary>Stops watching and releases the watcher without waiting for in-flight dispatch operations.</summary>
 	/// <remarks>
-	/// Disposal is idempotent and non-blocking: changes that are still buffered or scheduled for a retry are dropped, and the dispatch cancellation
-	/// token is canceled so in-flight callbacks can observe disposal. The lifetime token source and the dispatch gate are deliberately not disposed:
-	/// an in-flight dispatch may still be waiting on the gate or passing the token to its callback, and disposal must not fault
-	/// it with an <see cref="ObjectDisposedException"/>. These objects become garbage together with the watcher once the in-flight
-	/// operation releases them. See the class remarks for the shared disposal contract.
+	/// Disposal is idempotent and non-blocking: changes that are still buffered or scheduled for a retry are dropped,
+	/// and the dispatch cancellation token is canceled so in-flight callbacks can observe disposal.
+	/// The lifetime token source and the dispatch gate are deliberately not disposed: an in-flight dispatch
+	/// may still be waiting on the gate or passing the token to its callback, and disposal must not fault
+	/// it with an <see cref="ObjectDisposedException"/>. These objects become garbage together with the watcher
+	/// once the in-flight operation releases them. See the class remarks for the shared disposal contract.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -294,8 +312,9 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// <summary>Stops all active watchers and reports the failure to the owner once.</summary>
 	/// <param name="exception">The watcher error, if one was provided.</param>
 	/// <param name="watcher">
-	/// The file-system watcher that raised the error, or <see langword="null"/> when the caller does not know it. An error raised by a watcher
-	/// that is not registered is ignored because it belongs to a watcher set that has already been superseded or stopped.
+	/// The file-system watcher that raised the error, or <see langword="null"/> when the caller
+	/// does not know it. An error raised by a watcher that is not registered is ignored because it belongs to a watcher
+	/// set that has already been superseded or stopped.
 	/// </param>
 	internal void HandleWatcherFailure(Exception? exception, FileSystemWatcher? watcher = null)
 	{
@@ -322,9 +341,12 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		RaiseWatcherFailure(exception);
 	}
 
-	/// <summary>Clears the failure latch and the dispatch failure count once a start succeeded, under the set's lock.</summary>
+	/// <summary>
+	/// Clears the failure latch and the dispatch failure count once a start succeeded, under the set's lock.
+	/// </summary>
 	/// <remarks>
-	/// A failure that the new watchers raise is handled only after the activation released that lock, so it cannot be cleared by this reset.
+	/// A failure that the new watchers raise is handled only after the activation released that lock,
+	/// so it cannot be cleared by this reset.
 	/// </remarks>
 	private void ResetFailureTracking()
 	{
@@ -372,10 +394,12 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// <summary>Raises the watcher failure notification and dispatches any pending batch afterwards.</summary>
 	/// <param name="exception">The watcher error, if one was provided.</param>
 	/// <remarks>
-	/// The notification runs under the notification lock, so disposal that starts afterwards waits for a running callback and no callback can start
-	/// once disposal returned; the owner may dispose this watcher from inside the callback because disposal never waits for dispatch operations.
-	/// The callback therefore must not block on lengthy work such as a full enumeration of the root folder: an owner that needs one offloads
-	/// it to a background task so a concurrent disposal is not held behind the notification lock.
+	/// The notification runs under the notification lock, so disposal that starts
+	/// afterwards waits for a running callback and no callback can start once disposal returned; the owner may dispose
+	/// this watcher from inside the callback because disposal never waits for dispatch operations.
+	/// The callback therefore must not block on lengthy work such as a full enumeration of the root folder:
+	/// an owner that needs one offloads it to a background task so a concurrent disposal is not held
+	/// behind the notification lock.
 	/// </remarks>
 	private void RaiseWatcherFailure(Exception? exception)
 	{

@@ -3,10 +3,17 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace Nickelony.Toolkit.Commands;
 
-/// <summary>Binds and serializes the types of one command, by reflection or with the type information of a source-generated context.</summary>
+/// <summary>
+/// Binds and serializes the types of one command, by reflection or with the type information
+/// of a source-generated context.
+/// </summary>
 /// <param name="handler">Runs the command.</param>
-/// <param name="argumentsInfo">The type information of the arguments, or <see langword="null"/> to read the type by reflection.</param>
-/// <param name="resultInfo">The type information of the answer, or <see langword="null"/> to read the type by reflection.</param>
+/// <param name="argumentsInfo">
+/// The type information of the arguments, or <see langword="null"/> to read the type by reflection.
+/// </param>
+/// <param name="resultInfo">
+/// The type information of the answer, or <see langword="null"/> to read the type by reflection.
+/// </param>
 internal sealed class TypedCommandInvoker<TArguments, TResult>(
 	Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handler,
 	JsonTypeInfo<TArguments>? argumentsInfo = null,
@@ -14,7 +21,9 @@ internal sealed class TypedCommandInvoker<TArguments, TResult>(
 ) : CommandInvoker
 {
 	// The schema is generated on first use, so registering a catalog of hundreds of commands pays for none of it.
-	private readonly Lazy<JsonElement> _schema = new(() => argumentsInfo is null ? CommandJson.CreateSchema(typeof(TArguments)) : CommandJson.CreateSchema(argumentsInfo));
+	private readonly Lazy<JsonElement> _schema = new(() =>
+		argumentsInfo is null ? CommandJson.CreateSchema(typeof(TArguments)) : CommandJson.CreateSchema(argumentsInfo)
+	);
 
 	private readonly Lazy<JsonElement?> _resultSchema = new(() =>
 	{
@@ -26,7 +35,9 @@ internal sealed class TypedCommandInvoker<TArguments, TResult>(
 
 	// The runner binds a request with no arguments as an empty object, so binding that object answers the question exactly.
 	private readonly Lazy<bool> _bindsWithoutArguments = new(() =>
-		argumentsInfo is null ? CommandJson.TryBind<TArguments>(null, out _, out _) : CommandJson.TryBind(json: null, typeInfo: argumentsInfo, arguments: out _, error: out _)
+		argumentsInfo is null
+			? CommandJson.TryBind<TArguments>(null, out _, out _)
+			: CommandJson.TryBind(json: null, typeInfo: argumentsInfo, arguments: out _, error: out _)
 	);
 
 	internal override string? PresetTargetId => null;

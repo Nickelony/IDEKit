@@ -15,7 +15,9 @@ public sealed record InlayHintRequest
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="range"/> does not fit within <paramref name="documentText"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="range"/> does not fit within <paramref name="documentText"/>.
+	/// </exception>
 	public InlayHintRequest(DocumentUri documentUri, string documentText, TextRange range)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);

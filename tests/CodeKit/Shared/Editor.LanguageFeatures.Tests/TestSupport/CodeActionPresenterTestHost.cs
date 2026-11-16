@@ -27,13 +27,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Hosts a code-action controller and presenter over a test editor shown in a host window and records every hook call, so the presenter and margin
-/// tests share one host instead of repeating the full hook set.
+/// Hosts a code-action controller and presenter over a test editor shown in a host window and records every hook call,
+/// so the presenter and margin tests share one host instead of repeating the full hook set.
 /// </summary>
 /// <remarks>
-/// The delegate properties are mutable on purpose: a test starts from the defaults and swaps in the behavior it needs, and the recorder
-/// lists observe what the controller and the presenter reported. The controller coordination itself is covered by the controller tests,
-/// which run without an editor.
+/// The delegate properties are mutable on purpose: a test starts from the defaults and swaps in the behavior it needs,
+/// and the recorder lists observe what the controller and the presenter reported. The controller coordination
+/// itself is covered by the controller tests, which run without an editor.
 /// </remarks>
 internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProvider
 {
@@ -41,14 +41,18 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	internal static readonly DocumentUri DocumentUri = TestDocumentUris.Of("code-action-test.lua");
 
 	/// <summary>
-	/// The options used by most tests: the defaults with a one-millisecond debounce delay so the debounced request path runs promptly.
+	/// The options used by most tests: the defaults with a one-millisecond debounce delay so the debounced request path
+	/// runs promptly.
 	/// </summary>
 	internal static readonly CodeActionControllerOptions s_fastOptions = CodeActionControllerOptions.Default with
 	{
 		RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
-	/// <summary>Initializes a new instance of the <see cref="CodeActionPresenterTestHost"/> class and shows the editor in a host window.</summary>
+	/// <summary>
+	/// Initializes a new instance of the <see cref="CodeActionPresenterTestHost"/> class and shows the editor
+	/// in a host window.
+	/// </summary>
 	/// <param name="text">The initial editor text.</param>
 	internal CodeActionPresenterTestHost(string text = "one\ntwo\nthree")
 	{
@@ -108,7 +112,9 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	internal static CodeAction CreateItem(string title, bool isPreferred = false, string? kind = "quickfix", object? payload = null) =>
 		new(title, kind: kind, isPreferred: isPreferred, data: payload);
 
-	/// <summary>Runs an asynchronously completing controller operation to completion without blocking the dispatcher.</summary>
+	/// <summary>
+	/// Runs an asynchronously completing controller operation to completion without blocking the dispatcher.
+	/// </summary>
 	/// <param name="task">The operation to complete.</param>
 	internal static void RunToCompletion(Task task)
 	{
@@ -123,7 +129,9 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 		return await RequestCodeActionsAsync(request, cancellationToken).ConfigureAwait(true);
 	}
 
-	/// <summary>Creates a controller over the editor through the factory, wired to this host's hooks and provider.</summary>
+	/// <summary>
+	/// Creates a controller over the editor through the factory, wired to this host's hooks and provider.
+	/// </summary>
 	/// <param name="options">The options, or <see langword="null"/> for <see cref="s_fastOptions"/>.</param>
 	/// <param name="logger">The optional logger.</param>
 	/// <returns>The created controller.</returns>
@@ -150,7 +158,9 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 		);
 	}
 
-	/// <summary>Creates a presenter over the editor for <paramref name="controller"/>, wired to this host's menu hooks.</summary>
+	/// <summary>
+	/// Creates a presenter over the editor for <paramref name="controller"/>, wired to this host's menu hooks.
+	/// </summary>
 	/// <param name="controller">The controller whose actions the presenter shows.</param>
 	/// <param name="menuOptions">The menu presentation options, or <see langword="null"/> for the defaults.</param>
 	/// <returns>The created presenter.</returns>
@@ -203,7 +213,9 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	/// <inheritdoc/>
 	public void Dispose() => HostWindow.Close();
 
-	/// <summary>A provider that answers every request with the supplied behavior, or with an empty result when none is supplied.</summary>
+	/// <summary>
+	/// A provider that answers every request with the supplied behavior, or with an empty result when none is supplied.
+	/// </summary>
 	private sealed class DelegateCodeActionProvider(
 		Func<CodeActionRequest, CancellationToken, Task<IReadOnlyList<CodeAction>>>? requestCodeActionsAsync
 	) : ICodeActionProvider

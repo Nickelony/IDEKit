@@ -2,11 +2,14 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Carries what a provider's features and collaborators share: the client, the tracked documents, the disposal and the logger.</summary>
+/// <summary>
+/// Carries what a provider's features and collaborators share: the client, the tracked documents,
+/// the disposal and the logger.
+/// </summary>
 /// <remarks>
 /// The provider builds one context and hands it to every feature, so a feature reads no field of the provider
-/// that composes it. The context also holds the helpers that several collaborators need identically: the document check at the entry points,
-/// the background-task observation and the log of a best-effort failure.
+/// that composes it. The context also holds the helpers that several collaborators need identically: the document check
+/// at the entry points, the background-task observation and the log of a best-effort failure.
 /// </remarks>
 internal sealed class ProviderContext(
 	ILanguageServerClient? client,
@@ -30,10 +33,14 @@ internal sealed class ProviderContext(
 	/// <summary>The tracker of the documents mirrored to the server, with the payloads cached for them.</summary>
 	internal MirroredDocumentTracker Documents { get; } = documents;
 
-	/// <summary>The characters that end a line for the server, which every line map of the provider is built in.</summary>
+	/// <summary>
+	/// The characters that end a line for the server, which every line map of the provider is built in.
+	/// </summary>
 	internal LineTerminatorMode LineTerminators { get; } = lineTerminators;
 
-	/// <summary>Converts the positions of a server edit to the host's line numbering, over the text of the tracked documents.</summary>
+	/// <summary>
+	/// Converts the positions of a server edit to the host's line numbering, over the text of the tracked documents.
+	/// </summary>
 	internal ServerPositionMapper PositionMapper { get; } =
 		lineTerminators == LineTerminatorMode.Standard
 			? ServerPositionMapper.None
@@ -51,40 +58,55 @@ internal sealed class ProviderContext(
 	/// <summary>The provider display name used in log and diagnostic text.</summary>
 	internal string ProviderDisplayName { get; } = providerDisplayName;
 
-	/// <summary>The clock of the provider's timers and waits, which is the system clock unless a test supplies another one.</summary>
+	/// <summary>
+	/// The clock of the provider's timers and waits, which is the system clock unless a test supplies another one.
+	/// </summary>
 	internal TimeProvider TimeProvider { get; } = timeProvider ?? TimeProvider.System;
 
 	/// <summary>
-	/// The number of observed background tasks that have not finished, which is zero once the provider's detached work has settled.
+	/// The number of observed background tasks that have not finished, which is zero once the provider's detached work
+	/// has settled.
 	/// </summary>
 	/// <remarks>
-	/// A task counts from the call that observes it until its observer has finished, so a task that an observed task observes
-	/// in turn is already counted when the first one ends, and the count does not reach zero between the two. A test reads this state to tell
-	/// that a background effect did not happen; production code never branches on it.
+	/// A task counts from the call that observes it until its observer has finished, so a task that an observed task
+	/// observes in turn is already counted when the first one ends, and the count does not reach zero between the two.
+	/// A test reads this state to tell that a background effect did not happen; production code never branches on it.
 	/// </remarks>
 	internal int PendingBackgroundTaskCount => Volatile.Read(ref _pendingBackgroundTasks);
 
-	/// <summary>Cuts server-supplied text to the length that one log line may carry, so a server cannot make the log grow without bound.</summary>
-	/// <param name="text">A title, label, name, URI or command that the server supplied, or <see langword="null"/>.</param>
+	/// <summary>
+	/// Cuts server-supplied text to the length that one log line may carry, so a server cannot make the log grow
+	/// without bound.
+	/// </summary>
+	/// <param name="text">
+	/// A title, label, name, URI or command that the server supplied, or <see langword="null"/>.
+	/// </param>
 	/// <returns>
-	/// The text to log; it ends with a note of the cut when the text passed <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/>.
+	/// The text to log; it ends with a note of the cut when the text
+	/// passed <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/>.
 	/// </returns>
 	internal string? CutServerText(string? text) => TextTruncator.Truncate(text, Options.ServerOutput.MaxLoggedTextCharacters);
 
 	/// <summary>Determines whether a document URI has a scheme the profile serves.</summary>
 	/// <param name="documentUri">The document URI.</param>
 	/// <returns>
-	/// <see langword="true"/> when <see cref="LanguageServerProfile.DocumentSchemes"/> names the scheme; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when <see cref="LanguageServerProfile.DocumentSchemes"/>
+	/// names the scheme; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal bool ServesScheme(DocumentUri documentUri) => _documentSchemes.Contains(documentUri.Scheme);
 
-	/// <summary>Determines whether a caller-supplied document URI is one the provider serves, logging the rejection when it is not.</summary>
+	/// <summary>
+	/// Determines whether a caller-supplied document URI is one the provider serves, logging the rejection
+	/// when it is not.
+	/// </summary>
 	/// <param name="documentUri">The caller-supplied document URI.</param>
 	/// <param name="operation">The operation description used in log text.</param>
-	/// <returns><see langword="true"/> when the profile serves the scheme of the URI; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the profile serves the scheme of the URI; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// Every public entry point checks its document here, so the provider past this boundary works on the URI as it is and ignores a document
-	/// whose scheme the profile does not serve.
+	/// Every public entry point checks its document here, so the provider past this boundary works on the URI
+	/// as it is and ignores a document whose scheme the profile does not serve.
 	/// </remarks>
 	internal bool AcceptsDocument(DocumentUri documentUri, string operation)
 	{
@@ -102,12 +124,16 @@ internal sealed class ProviderContext(
 		return false;
 	}
 
-	/// <summary>Observes a provider-owned background task so faults are logged instead of surfacing as unobserved task exceptions.</summary>
+	/// <summary>
+	/// Observes a provider-owned background task so faults are logged instead of surfacing as unobserved
+	/// task exceptions.
+	/// </summary>
 	/// <param name="task">The background task to observe.</param>
 	/// <param name="operation">The operation description used in log text.</param>
 	/// <remarks>
-	/// Cancellation is an expected outcome, and <see cref="BackgroundFailurePolicy"/> decides the level of any other fault, so a fault
-	/// on a provider-owned background task is observed and logged unless the policy calls it expected.
+	/// Cancellation is an expected outcome, and <see cref="BackgroundFailurePolicy"/> decides the level
+	/// of any other fault, so a fault on a provider-owned background task is observed and logged unless the policy
+	/// calls it expected.
 	/// </remarks>
 	internal void ObserveBackgroundTask(Task task, string operation)
 	{
@@ -133,7 +159,9 @@ internal sealed class ProviderContext(
 			Logger.Log(level, exception, "Background operation '{Operation}' failed.", operation);
 	}
 
-	/// <summary>Logs a best-effort notification failure at the level that <see cref="BackgroundFailurePolicy"/> gives it.</summary>
+	/// <summary>
+	/// Logs a best-effort notification failure at the level that <see cref="BackgroundFailurePolicy"/> gives it.
+	/// </summary>
 	/// <param name="operation">The operation description used in log text.</param>
 	/// <param name="documentUri">The document the failed operation targeted.</param>
 	/// <param name="exception">The failure to log.</param>
@@ -142,6 +170,13 @@ internal sealed class ProviderContext(
 		if (BackgroundFailurePolicy.LevelOf(exception, Disposal) is not { } level)
 			return;
 
-		Logger.Log(level, exception, "{DisplayName} best-effort {Operation} failed for '{DocumentUri}'.", ProviderDisplayName, operation, documentUri);
+		Logger.Log(
+			level,
+			exception,
+			"{DisplayName} best-effort {Operation} failed for '{DocumentUri}'.",
+			ProviderDisplayName,
+			operation,
+			documentUri
+		);
 	}
 }

@@ -9,9 +9,10 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A package keeps one of two logging styles: it logs direct diagnostics through the <c>ILogger</c> extension methods and suppresses CA1848
-/// with a rationale in its project file, or it logs through <c>LoggerMessage</c> methods that name their event id and event name. A component takes
-/// the host's plain <c>ILogger</c> and never a generic logger or a logger factory, so the host's category survives.
+/// A package keeps one of two logging styles: it logs direct diagnostics through the <c>ILogger</c> extension
+/// methods and suppresses CA1848 with a rationale in its project file, or it logs through <c>LoggerMessage</c> methods
+/// that name their event id and event name. A component takes the host's plain <c>ILogger</c> and never a generic
+/// logger or a logger factory, so the host's category survives.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -166,8 +167,8 @@ public sealed class LoggingGuardTests
 		node is GenericNameSyntax { Identifier.ValueText: "ILogger" } or IdentifierNameSyntax { Identifier.ValueText: "ILoggerFactory" };
 
 	/// <summary>
-	/// Reports whether the call is an <c>ILogger</c> extension call that writes an event directly: one of the named level methods,
-	/// or <c>Log</c> with a <c>LogLevel</c> first argument.
+	/// Reports whether the call is an <c>ILogger</c> extension call that writes an event directly:
+	/// one of the named level methods, or <c>Log</c> with a <c>LogLevel</c> first argument.
 	/// </summary>
 	private static bool IsDirectLogCall(InvocationExpressionSyntax call)
 	{
@@ -187,7 +188,8 @@ public sealed class LoggingGuardTests
 		root.DescendantNodes().OfType<AttributeSyntax>().Where(attribute => attribute.Name.ToString() is "LoggerMessage" or "LoggerMessageAttribute");
 
 	/// <summary>
-	/// The <c>NoWarn</c> element of the project file that lists CA1848, or <see langword="null"/> when the project does not suppress it.
+	/// The <c>NoWarn</c> element of the project file that lists CA1848, or <see langword="null"/> when the project
+	/// does not suppress it.
 	/// </summary>
 	private static XElement? Ca1848Suppression(ProjectFile project)
 	{

@@ -9,7 +9,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers how the Output tab of the sample receives the warnings and the errors that the libraries log.</summary>
+/// <summary>
+/// Covers how the Output tab of the sample receives the warnings and the errors that the libraries log.
+/// </summary>
 [TestClass]
 public sealed class SampleOutputLoggerTests
 {

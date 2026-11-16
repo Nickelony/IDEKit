@@ -1,8 +1,9 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins the dispatcher over a thread of its own: the work reaches that thread in order, a call from another thread marshals to it, a scheduled
-/// callback runs there unless its handle was disposed, and disposal stops the thread and rejects later work as the contract allows.
+/// Pins the dispatcher over a thread of its own: the work reaches that thread in order, a call from another thread
+/// marshals to it, a scheduled callback runs there unless its handle was disposed, and disposal stops the thread
+/// and rejects later work as the contract allows.
 /// </summary>
 [TestClass]
 public sealed class DedicatedThreadDispatcherTests
@@ -36,10 +37,10 @@ public sealed class DedicatedThreadDispatcherTests
 			dispatcher.Post(() => order.Add(value));
 		}
 
-		dispatcher.Post(() => done.SetResult());
+		dispatcher.Post(done.SetResult);
 		await done.Task.WaitAsync(s_timeout);
 
-		CollectionAssert.AreEqual(Enumerable.Range(0, 20).ToArray(), order.ToArray());
+		Assert.AreSequenceEqual([.. Enumerable.Range(0, 20)], [.. order]);
 	}
 
 	[TestMethod]
@@ -47,7 +48,7 @@ public sealed class DedicatedThreadDispatcherTests
 	{
 		using var dispatcher = new DedicatedThreadDispatcher();
 
-		bool onDispatcherThread = dispatcher.Invoke(() => dispatcher.CheckAccess());
+		bool onDispatcherThread = dispatcher.Invoke(dispatcher.CheckAccess);
 
 		Assert.IsTrue(onDispatcherThread);
 		Assert.IsFalse(dispatcher.CheckAccess());

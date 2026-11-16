@@ -52,8 +52,8 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconGeometry']/*"/>
 	/// <remarks>
 	/// Avalonia cannot freeze a geometry, so the getter returns the assigned instance itself: the value is the property
-	/// store's instance and, for a derived margin's default, the same instance shared by every instance of that margin. Treat the returned geometry
-	/// as read-only and assign a new instance instead of mutating it in place.
+	/// store's instance and, for a derived margin's default, the same instance shared by every instance of that margin.
+	/// Treat the returned geometry as read-only and assign a new instance instead of mutating it in place.
 	/// </remarks>
 	public Geometry IconGeometry
 	{
@@ -122,7 +122,8 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 
 	/// <summary>Reports whether the geometry's bounds describe a paintable icon.</summary>
 	/// <remarks>
-	/// Avalonia's <c>Rect.IsEmpty</c> is not public, so an empty icon (the base default) is detected by its non-positive or non-finite size instead.
+	/// Avalonia's <c>Rect.IsEmpty</c> is not public, so an empty icon (the base default)
+	/// is detected by its non-positive or non-finite size instead.
 	/// </remarks>
 	private static partial bool HasUsableBounds(Rect bounds) =>
 		NumericValidation.IsFinitePositive(bounds.Width) && NumericValidation.IsFinitePositive(bounds.Height);
@@ -138,7 +139,8 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 
 	/// <summary>Draws the icon under a matrix built for this draw.</summary>
 	/// <remarks>
-	/// Avalonia's drawing context records the transform by value, so a fresh matrix is built per marker from the shared layout.
+	/// Avalonia's drawing context records the transform by value, so a fresh matrix is built per marker
+	/// from the shared layout.
 	/// </remarks>
 	private partial void DrawIcon(DrawingContext drawingContext, Geometry iconGeometry, MarkerLayout layout, double iconTop)
 	{
@@ -155,7 +157,9 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 			drawingContext.DrawGeometry(IconBrush, null, iconGeometry);
 	}
 
-	/// <summary>Draws the icon of the preview under a matrix built for this draw, inside the drawing context's opacity scope.</summary>
+	/// <summary>
+	/// Draws the icon of the preview under a matrix built for this draw, inside the drawing context's opacity scope.
+	/// </summary>
 	private partial void DrawPreviewIcon(DrawingContext drawingContext, Geometry iconGeometry, MarkerLayout layout, double iconTop)
 	{
 		using (drawingContext.PushOpacity(HoverPreviewOpacity))

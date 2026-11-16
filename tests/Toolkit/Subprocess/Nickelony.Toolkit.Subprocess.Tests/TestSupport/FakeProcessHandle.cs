@@ -2,9 +2,9 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 
 /// <summary>A controllable process handle used by the runner tests.</summary>
 /// <remarks>
-/// The handle models the pieces of <see cref="IProcessHandle"/> the runner depends on: an exit source that a kill call completes,
-/// immediately or after a delay; capture sources that can stay pending or fault; and counters that pin which operations ran.
-/// Configure it with an object initializer.
+/// The handle models the pieces of <see cref="IProcessHandle"/> the runner depends on: an exit source
+/// that a kill call completes, immediately or after a delay; capture sources that can stay pending or fault;
+/// and counters that pin which operations ran. Configure it with an object initializer.
 /// </remarks>
 internal sealed class FakeProcessHandle : IProcessHandle
 {
@@ -34,7 +34,9 @@ internal sealed class FakeProcessHandle : IProcessHandle
 	/// <summary>Whether a kill call completes the exit source.</summary>
 	public bool CompletesExitOnKill { get; init; } = true;
 
-	/// <summary>The delay between a kill call and the completed exit; <see langword="null"/> completes it immediately.</summary>
+	/// <summary>
+	/// The delay between a kill call and the completed exit; <see langword="null"/> completes it immediately.
+	/// </summary>
 	public TimeSpan? KillExitDelay { get; init; }
 
 	/// <summary>The fault that the standard-output capture produces instead of text.</summary>
@@ -48,11 +50,15 @@ internal sealed class FakeProcessHandle : IProcessHandle
 
 	public int ExitCode => Exited ? ExitCodeValue : throw new InvalidOperationException("The process has not exited.");
 
-	/// <summary>The captured standard output; throws while the capture is pending, so a test never blocks on it.</summary>
+	/// <summary>
+	/// The captured standard output; throws while the capture is pending, so a test never blocks on it.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The capture has not completed with text.</exception>
 	public string StandardOutput => Captured(StandardOutputSource, "standard output");
 
-	/// <summary>The captured standard error; throws while the capture is pending, so a test never blocks on it.</summary>
+	/// <summary>
+	/// The captured standard error; throws while the capture is pending, so a test never blocks on it.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The capture has not completed with text.</exception>
 	public string StandardError => Captured(StandardErrorSource, "standard error");
 

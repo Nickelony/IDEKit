@@ -2,10 +2,13 @@ using System.Runtime.InteropServices;
 
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
-/// <summary>Places the window of the drag preview in physical pixels, and keeps it from taking the focus or a pointer event.</summary>
+/// <summary>
+/// Places the window of the drag preview in physical pixels, and keeps it from taking the focus or a pointer event.
+/// </summary>
 /// <remarks>
-/// A WPF <c>Popup</c> converts its offsets with the DPI of the monitor it opened on, so it lands in the wrong place on a monitor with another scale.
-/// A window that <c>SetWindowPos</c> places goes where the cursor position of the same process says, whatever scale each monitor has.
+/// A WPF <c>Popup</c> converts its offsets with the DPI of the monitor it opened on, so it lands in the wrong
+/// place on a monitor with another scale. A window that <c>SetWindowPos</c> places goes where the cursor position
+/// of the same process says, whatever scale each monitor has.
 /// </remarks>
 internal static class PreviewWindowInterop
 {
@@ -19,7 +22,9 @@ internal static class PreviewWindowInterop
 
 	private static readonly IntPtr s_topmost = new(-1);
 
-	/// <summary>Makes a window click-through, keeps it out of the activation order, and leaves it out of the Alt+Tab list.</summary>
+	/// <summary>
+	/// Makes a window click-through, keeps it out of the activation order, and leaves it out of the Alt+Tab list.
+	/// </summary>
 	/// <param name="handle">The handle of the window.</param>
 	internal static void MakeClickThrough(IntPtr handle)
 	{

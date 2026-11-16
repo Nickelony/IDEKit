@@ -4,8 +4,8 @@ using Nickelony.Toolkit.KeyBindings;
 namespace Nickelony.Benchmarks;
 
 /// <summary>
-/// The cost of the service operations that rebuild the published maps: construction, the <c>Validate</c> dry run and the <c>Apply</c>
-/// publish, over a small and a large catalog.
+/// The cost of the service operations that rebuild the published maps: construction, the <c>Validate</c> dry run
+/// and the <c>Apply</c> publish, over a small and a large catalog.
 /// </summary>
 [MemoryDiagnoser]
 public class KeyBindingServiceBenchmarks
@@ -31,7 +31,12 @@ public class KeyBindingServiceBenchmarks
 
 		_freeChord = [KeyBindingWorkloads.UnboundChord(0)];
 		_ownedChord = [KeyBindingWorkloads.DefaultChord(1)];
-		_alternatingBindings = [[KeyBindingWorkloads.UnboundChord(0)], [KeyBindingWorkloads.UnboundChord(1)]];
+
+		_alternatingBindings =
+		[
+			[KeyBindingWorkloads.UnboundChord(0)],
+			[KeyBindingWorkloads.UnboundChord(1)],
+		];
 
 		// The first stroke of a two-stroke chord, which is a prefix of every chord that starts with it.
 		_prefixOfOtherChords = [new KeyChord(KeyBindingWorkloads.DefaultChord(KeyBindingWorkloads.TwoStrokeCommandIndex).Strokes[0])];
@@ -40,7 +45,11 @@ public class KeyBindingServiceBenchmarks
 
 		KeyBindingWorkloads.Require(_service.Validate(command, _freeChord) == KeyBindingOutcome.Succeeded, "a free chord validates");
 		KeyBindingWorkloads.Require(_service.Validate(command, _ownedChord) == KeyBindingOutcome.Conflict, "an owned chord conflicts");
-		KeyBindingWorkloads.Require(_service.Validate(command, _prefixOfOtherChords) == KeyBindingOutcome.PrefixConflict, "a prefix chord conflicts as a prefix");
+
+		KeyBindingWorkloads.Require(
+			_service.Validate(command, _prefixOfOtherChords) == KeyBindingOutcome.PrefixConflict,
+			"a prefix chord conflicts as a prefix"
+		);
 	}
 
 	[Benchmark]
@@ -55,7 +64,9 @@ public class KeyBindingServiceBenchmarks
 	[Benchmark]
 	public KeyBindingOutcome ValidateChordThatIsAPrefix() => _service.Validate(KeyBindingWorkloads.CommandId(0), _prefixOfOtherChords);
 
-	/// <summary>Each call moves the command between two free chords, so every call changes the bindings and publishes new maps.</summary>
+	/// <summary>
+	/// Each call moves the command between two free chords, so every call changes the bindings and publishes new maps.
+	/// </summary>
 	[Benchmark]
 	public Task<KeyBindingOutcome> ApplyAndPublish()
 	{

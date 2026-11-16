@@ -3,7 +3,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
 /// <summary>
-/// Covers the places a workspace's state can live in: a folder below the root, the application data of the user, and any other folder.
+/// Covers the places a workspace's state can live in: a folder below the root, the application data of the user,
+/// and any other folder.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreLocationTests

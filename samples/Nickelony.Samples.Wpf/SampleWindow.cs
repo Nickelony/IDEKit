@@ -44,14 +44,18 @@ using Nickelony.Toolkit.Windowing.Wpf;
 namespace Nickelony.Samples.Wpf;
 
 /// <summary>
-/// The main window of the WPF sample: a menu, the explorer and the outline, the editor tabs with a second group for split views and previews,
-/// the lists of the workbench and a status bar.
+/// The main window of the WPF sample: a menu, the explorer and the outline, the editor tabs with a second group
+/// for split views and previews, the lists of the workbench and a status bar.
 /// </summary>
 /// <remarks>
-/// The window lays out WPF controls over the workbench, whose collaborators own every feature, so the Avalonia head shows the same menus and rows.
-/// The window chrome takes the Fluent light or dark theme of the editor theme.
+/// The window lays out WPF controls over the workbench, whose collaborators own every feature, so the Avalonia head
+/// shows the same menus and rows. The window chrome takes the Fluent light or dark theme of the editor theme.
 /// </remarks>
-[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The window disposes the dock and the taskbar progress when it closes.")]
+[SuppressMessage(
+	"Design",
+	"CA1001:Types that own disposable fields should be disposable",
+	Justification = "The window disposes the dock and the taskbar progress when it closes."
+)]
 internal sealed class SampleWindow : Window
 {
 	private ResourceDictionary? _messageBoxDark;
@@ -64,15 +68,10 @@ internal sealed class SampleWindow : Window
 	private readonly Dictionary<Uri, ResourceDictionary> _variantDictionaries = [];
 
 	private readonly EditorAvalonDockPresenter _dock;
-	private readonly SampleDockState _dockState;
-
-	private MenuItem _layoutMenu = new();
-
 	private readonly TabControl _lists = new();
 	private readonly List<ListBox> _dragLists = [];
 	private readonly ChatTranscriptView _chat = new();
 
-	private readonly TreeListView _explorer;
 	private readonly TreeListView _models;
 	private readonly TreeListView _slots;
 
@@ -137,13 +136,14 @@ internal sealed class SampleWindow : Window
 			}
 		);
 
-		_dockState = new SampleDockState(Workbench, _dock);
+		DockState = new SampleDockState(Workbench, _dock);
 
 		Title = "Nickelony sample (WPF)";
 		Width = 1280;
 		Height = 840;
 
-		_explorer = CreateTreeList(Workbench.Explorer.Controller, Workbench.Explorer.Coordinator, ExplorerGlyph);
+		ExplorerView = CreateTreeList(Workbench.Explorer.Controller, Workbench.Explorer.Coordinator, ExplorerGlyph);
+
 		_models = CreateTreeList(Workbench.Assets.Models, Workbench.Assets.ModelsDrag, static _ => "■");
 		_slots = CreateTreeList(Workbench.Assets.Slots, Workbench.Assets.SlotsDrag, static _ => "□");
 
@@ -193,13 +193,13 @@ internal sealed class SampleWindow : Window
 		layout.Children.Add(statusBar);
 		layout.Children.Add(CreateBody());
 
-		_ = _dockState.RestoreAsync();
+		_ = DockState.RestoreAsync();
 
 		Content = layout;
 		Workbench.Commands.QuickPick.Attach(layout);
 
-		Workbench.Explorer.UseClipboard(new TreeListFileClipboard(_explorer));
-		_explorer.ContextMenu = CreateExplorerMenu();
+		Workbench.Explorer.UseClipboard(new TreeListFileClipboard(ExplorerView));
+		ExplorerView.ContextMenu = CreateExplorerMenu();
 		_ = ExpandAsync(Path.Combine(workbench.Files.Root, "lib"));
 		SyncTabs();
 		SelectActiveTab();
@@ -248,7 +248,7 @@ internal sealed class SampleWindow : Window
 			{
 				// The state is saved while the layout holds every tab, and the dock stops following the layout before the window closes, so the floating
 				// windows that close with this window close no tab and the saved state is the layout the next start gets back.
-				await _dockState.SaveAsync();
+				await DockState.SaveAsync();
 
 				_dock.Dispose();
 
@@ -264,7 +264,9 @@ internal sealed class SampleWindow : Window
 		}
 	}
 
-	/// <summary>Stops the dock following the layout, which a test does before it disposes the workbench under the window.</summary>
+	/// <summary>
+	/// Stops the dock following the layout, which a test does before it disposes the workbench under the window.
+	/// </summary>
 	internal void StopDock() => _dock.Dispose();
 
 	protected override void OnClosed(EventArgs e)
@@ -390,13 +392,13 @@ internal sealed class SampleWindow : Window
 		Workbench.Explorer.MoveQuestion = AskMoveAsync;
 
 		// A click on a file opens it in the preview tab, and the double click that may follow opens it to stay through the activation of the row.
-		_explorer.PreviewMouseLeftButtonUp += (_, e) =>
+		ExplorerView.PreviewMouseLeftButtonUp += (_, e) =>
 		{
 			if (e.ClickCount == 1 && Keyboard.Modifiers == ModifierKeys.None && SelectedEntry() is { } path && File.Exists(path))
 				_ = Workbench.Commands.PreviewFromExplorerAsync(path);
 		};
 
-		_explorer.KeyDown += (_, e) =>
+		ExplorerView.KeyDown += (_, e) =>
 		{
 			if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && e.Key is Key.Z or Key.Y)
 			{
@@ -406,7 +408,7 @@ internal sealed class SampleWindow : Window
 		};
 
 		// Edit > Undo and Redo act on the explorer while it has the keyboard focus, and on the document of the focused editor otherwise.
-		_explorer.IsKeyboardFocusWithinChanged += (_, e) =>
+		ExplorerView.IsKeyboardFocusWithinChanged += (_, e) =>
 		{
 			if (e.NewValue is true)
 				Workbench.Tabs.IsExplorerFocused = true;
@@ -456,7 +458,12 @@ internal sealed class SampleWindow : Window
 
 	private DockPanel CreateProblemsPanel()
 	{
-		var filter = new TextBox { Margin = new Thickness(left: 0, top: 0, right: 0, bottom: 4), ToolTip = "Filter the problems by message, code, source or file" };
+		var filter = new TextBox
+		{
+			Margin = new Thickness(left: 0, top: 0, right: 0, bottom: 4),
+			ToolTip = "Filter the problems by message, code, source or file",
+		};
+
 		filter.TextChanged += (_, _) => Workbench.Panels.ProblemFilterText = filter.Text;
 
 		var panel = new DockPanel();
@@ -868,7 +875,7 @@ internal sealed class SampleWindow : Window
 	{
 		// A document without a file is in no folder.
 		if (Workbench.Tabs.ActivePane is { IsUntitled: false } pane)
-			Workbench.Explorer.RequestReveal(pane.FilePath, _explorer.ScrollIntoView);
+			Workbench.Explorer.RequestReveal(pane.FilePath, ExplorerView.ScrollIntoView);
 
 		ShowCaret();
 		ShowIndentation();
@@ -916,13 +923,8 @@ internal sealed class SampleWindow : Window
 	}
 
 	// The explorer is a tree list over the tree of the workbench, so it keeps the folders the user opened and its selection through every change.
-	private TreeListView CreateTreeList(ITreeListController controller, ITreeListDragCoordinator coordinator, Func<string?, string?> glyphs)
-	{
-		return new(controller, coordinator, exception => Workbench.StatusBar.Report($"Failed: {exception.Message}"))
-		{
-			IconGlyphs = glyphs,
-		};
-	}
+	private TreeListView CreateTreeList(ITreeListController controller, ITreeListDragCoordinator coordinator, Func<string?, string?> glyphs) =>
+		new(controller, coordinator, exception => Workbench.StatusBar.Report($"Failed: {exception.Message}")) { IconGlyphs = glyphs };
 
 	private static string? ExplorerGlyph(string? iconKey) => iconKey is null ? null : (iconKey == "folder" ? "\U0001F4C1" : "\U0001F4C4");
 
@@ -970,11 +972,7 @@ internal sealed class SampleWindow : Window
 		grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 		grid.RowDefinitions.Add(new RowDefinition());
 
-		var steps = new ListBox
-		{
-			ItemsSource = Workbench.DragLists.Steps,
-			SelectionMode = SelectionMode.Extended,
-		};
+		var steps = new ListBox { ItemsSource = Workbench.DragLists.Steps, SelectionMode = SelectionMode.Extended };
 
 		AutomationProperties.SetAutomationId(steps, "StepsList");
 
@@ -985,7 +983,11 @@ internal sealed class SampleWindow : Window
 		DragDropBehavior.SetDropPolicy(steps, Workbench.DragLists.StepDrop);
 		DragDropBehavior.SetReportFault(steps, ReportDragFault);
 
-		var caption = new TextBlock { Text = "Build steps stay in their phase; Alt+Up and Alt+Down move the selected steps", Margin = new Thickness(4) };
+		var caption = new TextBlock
+		{
+			Text = "Build steps stay in their phase; Alt+Up and Alt+Down move the selected steps",
+			Margin = new Thickness(4),
+		};
 
 		Grid.SetRow(steps, 1);
 
@@ -1030,7 +1032,8 @@ internal sealed class SampleWindow : Window
 		DragDropBehavior.SetDropPolicy(tree, Workbench.DragLists.OutlineDrop);
 		DragDropBehavior.SetReportFault(tree, ReportDragFault);
 
-		var inbox = CreateModelList("InboxList", Workbench.DragLists.Inbox, Workbench.DragLists.InboxDrop);
+		ListBox inbox = CreateModelList("InboxList", Workbench.DragLists.Inbox, Workbench.DragLists.InboxDrop);
+
 		var treeCaption = new TextBlock { Text = "Groups (drop before, after or inside a node)", Margin = new Thickness(4) };
 		var inboxCaption = new TextBlock { Text = "Inbox (models move to and from the tree)", Margin = new Thickness(4) };
 
@@ -1050,11 +1053,7 @@ internal sealed class SampleWindow : Window
 
 	private ListBox CreateModelList(string id, ObservableCollection<SampleModel> models, IDropPolicy dropPolicy)
 	{
-		var list = new ListBox
-		{
-			ItemsSource = models,
-			SelectionMode = SelectionMode.Extended,
-		};
+		var list = new ListBox { ItemsSource = models, SelectionMode = SelectionMode.Extended };
 
 		AutomationProperties.SetAutomationId(list, id);
 
@@ -1088,7 +1087,11 @@ internal sealed class SampleWindow : Window
 	// A menu that opens takes the keyboard focus while it is open, and the command it runs belongs to the part that had the focus before.
 	private static bool IsInMenu(DependencyObject? element)
 	{
-		for (DependencyObject? node = element; node is not null; node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
+		for (
+			DependencyObject? node = element;
+			node is not null;
+			node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node)
+		)
 		{
 			if (node is Menu or System.Windows.Controls.ContextMenu or MenuItem)
 				return true;
@@ -1171,7 +1174,15 @@ internal sealed class SampleWindow : Window
 			return;
 		}
 
-		new SampleMergeWindow(title: $"Merge {Path.GetFileName(currentFile)} and {Path.GetFileName(incomingFile)}", baseFile, currentFile, incomingFile) { Owner = this }.Show();
+		new SampleMergeWindow(
+			title: $"Merge {Path.GetFileName(currentFile)} and {Path.GetFileName(incomingFile)}",
+			baseFile,
+			currentFile,
+			incomingFile
+		)
+		{
+			Owner = this,
+		}.Show();
 	}
 
 	// The person accepts or rejects each hunk of the selected file as a change to the active document.
@@ -1241,7 +1252,9 @@ internal sealed class SampleWindow : Window
 	// The menu acts on the selection as the keys do: cut and copy take the selected entries, and a paste goes into the selected one.
 	private void RunExplorerClipboard(TreeListClipboardKind kind)
 	{
-		IReadOnlyList<string> paths = kind == TreeListClipboardKind.Paste ? (SelectedEntry() is { } selected ? [selected] : []) : Workbench.Explorer.SelectedRootPaths;
+		IReadOnlyList<string> paths =
+			kind == TreeListClipboardKind.Paste ? (SelectedEntry() is { } selected ? [selected] : []) : Workbench.Explorer.SelectedRootPaths;
+
 		_ = Workbench.Entries.RunClipboardAsync(kind, paths);
 	}
 
@@ -1252,12 +1265,20 @@ internal sealed class SampleWindow : Window
 
 		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 			owner: this,
-			message: conflicts.Count == 1 ? $"{first} exists already in the target folder." : $"{first} and {conflicts.Count - 1} more exist already in the target folder.",
+
+			message: conflicts.Count == 1
+				? $"{first} exists already in the target folder."
+				: $"{first} and {conflicts.Count - 1} more exist already in the target folder.",
+
 			caption: "Name conflict",
 			buttons: MessageBoxButtons.YesNoCancel,
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button2,
-			options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = "_Replace", No = "_Keep both" } }
+
+			options: MessageBoxWindowOptions.Default with
+			{
+				Labels = MessageBoxLabels.Default with { Yes = "_Replace", No = "_Keep both" },
+			}
 		);
 
 		return answer switch
@@ -1278,7 +1299,11 @@ internal sealed class SampleWindow : Window
 			buttons: MessageBoxButtons.YesNoCancel,
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button1,
-			options: MessageBoxWindowOptions.Default with { Labels = MessageBoxLabels.Default with { Yes = "_Move", No = "Move, _do not ask again" } }
+
+			options: MessageBoxWindowOptions.Default with
+			{
+				Labels = MessageBoxLabels.Default with { Yes = "_Move", No = "Move, _do not ask again" },
+			}
 		);
 
 		if (answer == MessageBoxOutcome.No)
@@ -1348,21 +1373,24 @@ internal sealed class SampleWindow : Window
 		Put();
 	}
 
-	/// <summary>The saved layouts and the commands that save, switch and delete them, which the window lists each time the menu opens.</summary>
-	internal SampleDockState DockState => _dockState;
+	/// <summary>
+	/// The saved layouts and the commands that save, switch and delete them, which the window lists each time
+	/// the menu opens.
+	/// </summary>
+	internal SampleDockState DockState { get; }
 
 	/// <summary>The list of the explorer, which a test focuses.</summary>
-	internal TreeListView ExplorerView => _explorer;
+	internal TreeListView ExplorerView { get; }
 
 	// The menu is the window's: the store of layouts keeps the names and the state, and the menu lists them and runs the four things a person does.
 	/// <summary>The Layout menu, which a test opens.</summary>
-	internal MenuItem LayoutMenu => _layoutMenu;
+	internal MenuItem LayoutMenu { get; private set; } = new();
 
 	private MenuItem CreateLayoutMenu()
 	{
 		var menu = new MenuItem { Header = "_Layout" };
 
-		_layoutMenu = menu;
+		LayoutMenu = menu;
 
 		// A menu with no item shows no submenu, so one placeholder stands until the menu opens and lists the layouts.
 		_ = menu.Items.Add(new MenuItem());
@@ -1374,10 +1402,17 @@ internal sealed class SampleWindow : Window
 
 	private void FillLayoutMenu(MenuItem menu)
 	{
-		DockingLayoutStore layouts = _dockState.Layouts;
+		DockingLayoutStore layouts = DockState.Layouts;
 		menu.Items.Clear();
-		var defaults = new MenuItem { Header = "_Default layout", IsCheckable = true, IsChecked = layouts.ActiveName is null };
-		defaults.Click += (_, _) => _ = _dockState.SwitchLayout(name: null);
+
+		var defaults = new MenuItem
+		{
+			Header = "_Default layout",
+			IsCheckable = true,
+			IsChecked = layouts.ActiveName is null,
+		};
+
+		defaults.Click += (_, _) => _ = DockState.SwitchLayout(name: null);
 		_ = menu.Items.Add(defaults);
 
 		if (layouts.Layouts.Count > 0)
@@ -1386,9 +1421,15 @@ internal sealed class SampleWindow : Window
 		foreach (DockingNamedLayout layout in layouts.Layouts)
 		{
 			string name = layout.Name;
-			var item = new MenuItem { Header = name.Replace("_", "__", StringComparison.Ordinal), IsCheckable = true, IsChecked = string.Equals(name, layouts.ActiveName, StringComparison.OrdinalIgnoreCase) };
 
-			item.Click += (_, _) => _ = _dockState.SwitchLayout(name);
+			var item = new MenuItem
+			{
+				Header = name.Replace("_", "__", StringComparison.Ordinal),
+				IsCheckable = true,
+				IsChecked = string.Equals(name, layouts.ActiveName, StringComparison.OrdinalIgnoreCase),
+			};
+
+			item.Click += (_, _) => _ = DockState.SwitchLayout(name);
 
 			_ = menu.Items.Add(item);
 		}
@@ -1399,7 +1440,7 @@ internal sealed class SampleWindow : Window
 		var delete = new MenuItem { Header = "De_lete layout", IsEnabled = layouts.ActiveName is not null };
 
 		save.Click += (_, _) => SaveLayoutAs();
-		delete.Click += (_, _) => _ = _dockState.DeleteLayout();
+		delete.Click += (_, _) => _ = DockState.DeleteLayout();
 
 		_ = menu.Items.Add(save);
 		_ = menu.Items.Add(delete);
@@ -1407,10 +1448,15 @@ internal sealed class SampleWindow : Window
 
 	private void SaveLayoutAs()
 	{
-		string? name = new SampleInputWindow(title: "Save layout", prompt: "Name of the layout", accept: "Save", initialText: _dockState.Layouts.ActiveName ?? string.Empty).Ask(this);
+		string? name = new SampleInputWindow(
+			title: "Save layout",
+			prompt: "Name of the layout",
+			accept: "Save",
+			initialText: DockState.Layouts.ActiveName ?? string.Empty
+		).Ask(this);
 
 		if (!string.IsNullOrWhiteSpace(name))
-			_dockState.SaveLayout(name);
+			DockState.SaveLayout(name);
 	}
 
 	private MenuItem CreateMenuItem(SampleCommand command)
@@ -1441,9 +1487,41 @@ internal sealed class SampleWindow : Window
 		outline.Children.Add(filter);
 		outline.Children.Add(_outline);
 
-		_dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = _explorer, Side = DockedPanelSide.Left, Size = 250, MinWidth = 120 });
-		_dock.AddPanel(new DockedPanel { Id = "outline", Title = "Outline", Content = outline, Side = DockedPanelSide.Left, Size = 250, MinWidth = 120 });
-		_dock.AddPanel(new DockedPanel { Id = "lists", Title = "Lists", Content = _lists, Side = DockedPanelSide.Bottom, Size = 180, MinHeight = 80 });
+		_dock.AddPanel(
+			new DockedPanel
+			{
+				Id = "explorer",
+				Title = "Explorer",
+				Content = ExplorerView,
+				Side = DockedPanelSide.Left,
+				Size = 250,
+				MinWidth = 120,
+			}
+		);
+
+		_dock.AddPanel(
+			new DockedPanel
+			{
+				Id = "outline",
+				Title = "Outline",
+				Content = outline,
+				Side = DockedPanelSide.Left,
+				Size = 250,
+				MinWidth = 120,
+			}
+		);
+
+		_dock.AddPanel(
+			new DockedPanel
+			{
+				Id = "lists",
+				Title = "Lists",
+				Content = _lists,
+				Side = DockedPanelSide.Bottom,
+				Size = 180,
+				MinHeight = 80,
+			}
+		);
 
 		// A double click on the header of a tab keeps it open.
 		_dock.Root.MouseDoubleClick += (_, e) =>
@@ -1513,7 +1591,13 @@ internal sealed class SampleWindow : Window
 
 	private async Task<bool> ConfirmAnnotatedEditAsync(IReadOnlyList<ChangeAnnotationGroup> groups, CancellationToken cancellationToken)
 	{
-		string changes = string.Join(Environment.NewLine, groups.Select(group => $"{group.Label} ({group.DocumentUris.Count} file(s)){(group.NeedsConfirmation ? " - needs confirmation" : string.Empty)}"));
+		string changes = string.Join(
+			Environment.NewLine,
+
+			groups.Select(group =>
+				$"{group.Label} ({group.DocumentUris.Count} file(s)){(group.NeedsConfirmation ? " - needs confirmation" : string.Empty)}"
+			)
+		);
 
 		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 			owner: this,
@@ -1543,7 +1627,11 @@ internal sealed class SampleWindow : Window
 			buttons: MessageBoxButtons.YesNoCancel,
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button1,
-			options: defaults with { Labels = defaults.Labels with { Yes = saveCaption, No = "_Don't save" } }
+
+			options: defaults with
+			{
+				Labels = defaults.Labels with { Yes = saveCaption, No = "_Don't save" },
+			}
 		);
 
 		return answer switch
@@ -1564,7 +1652,9 @@ internal sealed class SampleWindow : Window
 			prompt: $"File name in {Path.GetFileName(folder)}",
 			accept: "_Save",
 			initialText: SampleDocuments.DisplayNameOf(pane.FilePath)
-		).Ask(this)?.Trim();
+		)
+			.Ask(this)
+			?.Trim();
 
 		return Task.FromResult(string.IsNullOrEmpty(name) ? null : Path.Combine(folder, name));
 	}
@@ -1591,8 +1681,13 @@ internal sealed class SampleWindow : Window
 				if (await Workbench.Navigation.PrepareRenameAsync(pane) is not { } offeredName)
 					break;
 
-				if (new SampleInputWindow(title: "Rename symbol", prompt: "New name", accept: "_Rename", initialText: offeredName).Ask(this) is { } newName)
+				if (
+					new SampleInputWindow(title: "Rename symbol", prompt: "New name", accept: "_Rename", initialText: offeredName).Ask(this) is
+					{ } newName
+				)
+				{
 					await Workbench.Commands.RenameSymbolAsync(newName);
+				}
 
 				break;
 
@@ -1689,7 +1784,11 @@ internal sealed class SampleWindow : Window
 						caption: "Delete",
 						buttons: MessageBoxButtons.OKCancel,
 						icon: MessageBoxIcon.Warning,
-						options: MessageBoxWindow.DefaultOptions with { Labels = MessageBoxWindow.DefaultOptions.Labels with { OK = "_Delete" } }
+
+						options: MessageBoxWindow.DefaultOptions with
+						{
+							Labels = MessageBoxWindow.DefaultOptions.Labels with { OK = "_Delete" },
+						}
 					) == MessageBoxOutcome.OK
 				)
 				{
@@ -1730,7 +1829,12 @@ internal sealed class SampleWindow : Window
 			buttons: MessageBoxButtons.YesNoCancel,
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button1,
-			options: MessageBoxWindowOptions.Default with { Presentation = presentation, ConfigureContent = (MessageBoxContent content) => content.MaxTextWidth = 420 }
+
+			options: MessageBoxWindowOptions.Default with
+			{
+				Presentation = presentation,
+				ConfigureContent = content => content.MaxTextWidth = 420,
+			}
 		);
 
 		Workbench.StatusBar.Report($"The message box answered {answer}.");

@@ -25,7 +25,11 @@ public sealed class ListDropPolicyTests
 		TransferEffects allowed = Both
 	)
 	{
-		return new(payload, Position: new DropPosition(TargetKey: null, DropPlacementKind.Before, Level: 0), modifiers, AllowedEffects: allowed) { TargetList = target, InsertIndex = insertIndex };
+		return new(payload, Position: new DropPosition(TargetKey: null, DropPlacementKind.Before, Level: 0), modifiers, AllowedEffects: allowed)
+		{
+			TargetList = target,
+			InsertIndex = insertIndex,
+		};
 	}
 
 	private static async Task<TransferResult> RunAsync(IDropPolicy policy, DropRequest request)
@@ -44,9 +48,9 @@ public sealed class ListDropPolicyTests
 
 		TransferResult result = await RunAsync(policy, Drop(Dragging(list, items: "a"), list, insertIndex: 3));
 
-		CollectionAssert.AreEqual(new[] { "b", "c", "a", "d" }, list);
+		Assert.AreSequenceEqual(["b", "c", "a", "d"], list);
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
-		CollectionAssert.AreEqual(new object[] { "a" }, result.NewKeys.ToArray());
+		Assert.AreSequenceEqual(["a"], result.NewKeys.ToArray());
 	}
 
 	[TestMethod]
@@ -57,8 +61,8 @@ public sealed class ListDropPolicyTests
 
 		TransferResult result = await RunAsync(policy, Drop(Dragging(list, items: ["a", "c"]), list, insertIndex: 4));
 
-		CollectionAssert.AreEqual(new[] { "b", "d", "a", "c", "e" }, list);
-		CollectionAssert.AreEqual(new object[] { "a", "c" }, result.NewKeys.ToArray());
+		Assert.AreSequenceEqual(["b", "d", "a", "c", "e"], list);
+		Assert.AreSequenceEqual(["a", "c"], result.NewKeys.ToArray());
 	}
 
 	[TestMethod]
@@ -68,7 +72,7 @@ public sealed class ListDropPolicyTests
 
 		_ = await RunAsync(new ListDropPolicy(), Drop(Dragging(list, items: "d"), list, insertIndex: 1));
 
-		CollectionAssert.AreEqual(new[] { "a", "d", "b", "c" }, list);
+		Assert.AreSequenceEqual(["a", "d", "b", "c"], list);
 	}
 
 	[TestMethod]
@@ -89,7 +93,9 @@ public sealed class ListDropPolicyTests
 		List<string> list = ["a", "b", "c"];
 		ListDropOptions options = ListDropOptions.Default with { CloneItem = item => item };
 
-		DropDecision decision = new ListDropPolicy(options).Decide(Drop(payload: Dragging(list, options, items: "a"), target: list, insertIndex: 3, modifiers: InputModifiers.Control));
+		DropDecision decision = new ListDropPolicy(options).Decide(
+			Drop(payload: Dragging(list, options, items: "a"), target: list, insertIndex: 3, modifiers: InputModifiers.Control)
+		);
 
 		Assert.AreEqual(TransferEffects.Move, decision.Effect);
 	}
@@ -102,8 +108,8 @@ public sealed class ListDropPolicyTests
 
 		TransferResult result = await RunAsync(new ListDropPolicy(), Drop(Dragging(origin, items: ["a", "c"]), target, insertIndex: 1));
 
-		CollectionAssert.AreEqual(new[] { "x", "a", "c", "y" }, target);
-		CollectionAssert.AreEqual(new[] { "b" }, origin);
+		Assert.AreSequenceEqual(["x", "a", "c", "y"], target);
+		Assert.AreSequenceEqual(["b"], origin);
 
 		Assert.AreEqual(TransferEffects.Move, result.Effect);
 	}
@@ -119,11 +125,11 @@ public sealed class ListDropPolicyTests
 		DropRequest request = Drop(payload: Dragging(origin, options, items: ["a", "b"]), target, insertIndex: 1, modifiers: InputModifiers.Control);
 		TransferResult result = await RunAsync(new ListDropPolicy(options), request);
 
-		CollectionAssert.AreEqual(new[] { "x", "a'", "b'" }, target);
-		CollectionAssert.AreEqual(new[] { "a", "b" }, origin);
+		Assert.AreSequenceEqual(["x", "a'", "b'"], target);
+		Assert.AreSequenceEqual(["a", "b"], origin);
 
 		Assert.AreEqual(TransferEffects.Copy, result.Effect);
-		CollectionAssert.AreEqual(new object[] { "a'", "b'" }, result.NewKeys.ToArray());
+		Assert.AreSequenceEqual(["a'", "b'"], result.NewKeys.ToArray());
 	}
 
 	[TestMethod]
@@ -132,7 +138,9 @@ public sealed class ListDropPolicyTests
 		List<string> origin = ["a"];
 		List<string> target = [];
 
-		DropDecision decision = new ListDropPolicy().Decide(Drop(payload: Dragging(origin, items: "a"), target, insertIndex: 0, modifiers: InputModifiers.Control));
+		DropDecision decision = new ListDropPolicy().Decide(
+			Drop(payload: Dragging(origin, items: "a"), target, insertIndex: 0, modifiers: InputModifiers.Control)
+		);
 
 		Assert.AreEqual(TransferEffects.Move, decision.Effect);
 	}
@@ -171,8 +179,8 @@ public sealed class ListDropPolicyTests
 
 		TransferResult result = await RunAsync(new ListDropPolicy<string>(), Drop(Dragging(origin, items: "b"), target, insertIndex: 0));
 
-		CollectionAssert.AreEqual(new[] { "b", "x" }, target);
-		CollectionAssert.AreEqual(new[] { "a" }, origin);
+		Assert.AreSequenceEqual(["b", "x"], target);
+		Assert.AreSequenceEqual(["a"], origin);
 
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 	}
@@ -193,7 +201,7 @@ public sealed class ListDropPolicyTests
 
 		TransferResult result = await RunAsync(new ListDropPolicy<string>(), Drop(Dragging(origin: null, items: "a"), target, insertIndex: 1));
 
-		CollectionAssert.AreEqual(new[] { "x", "a" }, target);
+		Assert.AreSequenceEqual(["x", "a"], target);
 		Assert.AreEqual(TransferEffects.Move, result.Effect);
 	}
 
@@ -220,8 +228,8 @@ public sealed class ListDropPolicyTests
 
 		_ = await RunAsync(new ListDropPolicy(options), Drop(Dragging(list, options, items: ["a", "b"]), list, insertIndex: 3));
 
-		CollectionAssert.AreEqual(new[] { "remove at 1", "remove at 0", "insert a at 1", "insert b at 2" }, calls);
-		CollectionAssert.AreEqual(new[] { "c", "a", "b" }, list);
+		Assert.AreSequenceEqual(["remove at 1", "remove at 0", "insert a at 1", "insert b at 2"], calls);
+		Assert.AreSequenceEqual(["c", "a", "b"], list);
 	}
 
 	[TestMethod]
@@ -244,8 +252,8 @@ public sealed class ListDropPolicyTests
 
 		_ = await RunAsync(new ListDropPolicy(options), Drop(Dragging(list, options, items: "a"), list, insertIndex: 3));
 
-		CollectionAssert.AreEqual(new[] { "b", "c", "a" }, list);
-		CollectionAssert.AreEqual(new[] { (0, 2) }, moves);
+		Assert.AreSequenceEqual(["b", "c", "a"], list);
+		Assert.AreSequenceEqual([(0, 2)], moves);
 
 		Assert.AreEqual(1, changes);
 	}
@@ -266,7 +274,11 @@ public sealed class ListDropPolicyTests
 
 		DragPayload payload = Dragging(list, items: "a");
 
-		DropRequest inside = Drop(payload, other, insertIndex: 1) with { Position = new DropPosition(TargetKey: 0, DropPlacementKind.Inside, Level: 1) };
+		DropRequest inside = Drop(payload, other, insertIndex: 1) with
+		{
+			Position = new DropPosition(TargetKey: 0, DropPlacementKind.Inside, Level: 1),
+		};
+
 		DropRequest beside = Drop(payload, other, insertIndex: 1);
 
 		Assert.IsTrue(new ListDropPolicy<string>().Decide(inside).ExpandsTarget);
@@ -281,12 +293,12 @@ public sealed class ListDropPolicyTests
 
 		TransferResult down = await policy.MoveAsync(list, ["b"], offset: 1);
 
-		CollectionAssert.AreEqual(new[] { "a", "c", "b", "d" }, list);
+		Assert.AreSequenceEqual(["a", "c", "b", "d"], list);
 		Assert.AreEqual(TransferOutcome.Completed, down.Outcome);
 
 		TransferResult up = await policy.MoveAsync(list, ["c", "b"], offset: -1);
 
-		CollectionAssert.AreEqual(new[] { "c", "b", "a", "d" }, list);
+		Assert.AreSequenceEqual(["c", "b", "a", "d"], list);
 		Assert.AreEqual(TransferOutcome.Completed, up.Outcome);
 	}
 
@@ -302,7 +314,7 @@ public sealed class ListDropPolicyTests
 		Assert.AreEqual(TransferOutcome.Canceled, up.Outcome);
 		Assert.AreEqual(TransferOutcome.Canceled, down.Outcome);
 
-		CollectionAssert.AreEqual(new[] { "a", "b", "c" }, list);
+		Assert.AreSequenceEqual(["a", "b", "c"], list);
 	}
 
 	[TestMethod]
@@ -314,7 +326,7 @@ public sealed class ListDropPolicyTests
 		Assert.AreEqual(TransferOutcome.Canceled, (await policy.MoveAsync(list, ["zzz"], offset: 1)).Outcome);
 		Assert.AreEqual(TransferOutcome.Canceled, (await policy.MoveAsync(list, ["a"], offset: 0)).Outcome);
 
-		CollectionAssert.AreEqual(new[] { "a", "b" }, list);
+		Assert.AreSequenceEqual(["a", "b"], list);
 	}
 
 	[TestMethod]
@@ -324,7 +336,7 @@ public sealed class ListDropPolicyTests
 
 		TransferResult result = await new ListDropPolicy<string>().MoveAsync(list, ["a"], offset: 2);
 
-		CollectionAssert.AreEqual(new[] { "b", "c", "a" }, list);
+		Assert.AreSequenceEqual(["b", "c", "a"], list);
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 	}
 
@@ -365,7 +377,10 @@ public sealed class ListDropPolicyTests
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(list: null!, ["a"], offset: 1));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(new List<string> { "a" }, items: null!, offset: 1));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(list: new List<string> { "a" }, items: ["a"], offset: 1, sourceKind: null!));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = DropRequest.CreateMove(list: new List<string> { "a" }, items: ["a"], offset: 1, sourceKind: null!)
+		);
 	}
 
 	[TestMethod]
@@ -373,10 +388,16 @@ public sealed class ListDropPolicyTests
 	{
 		List<string> list = ["a", "b", "c"];
 
-		TransferResult result = await ListDropKernel.MoveAsync(policy: new RefusingPolicy(), list, items: ["a"], offset: 1, cancellationToken: CancellationToken.None);
+		TransferResult result = await ListDropKernel.MoveAsync(
+			policy: new RefusingPolicy(),
+			list,
+			items: ["a"],
+			offset: 1,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "a", "b", "c" }, list);
+		Assert.AreSequenceEqual(["a", "b", "c"], list);
 	}
 
 	[TestMethod]
@@ -389,7 +410,7 @@ public sealed class ListDropPolicyTests
 		DropDecision decision = policy.Decide(request);
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => policy.DropAsync(request, decision, new CancellationToken(canceled: true)));
-		CollectionAssert.AreEqual(new[] { "a", "b", "c" }, list);
+		Assert.AreSequenceEqual(["a", "b", "c"], list);
 	}
 
 	[TestMethod]

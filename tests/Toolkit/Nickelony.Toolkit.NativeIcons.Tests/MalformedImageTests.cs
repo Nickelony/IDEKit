@@ -2,7 +2,10 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Sweeps hostile values through every field of the bitmap, ICO and ICNS headers, and expects only an <see cref="InvalidDataException"/>.</summary>
+/// <summary>
+/// Sweeps hostile values through every field of the bitmap, ICO and ICNS headers,
+/// and expects only an <see cref="InvalidDataException"/>.
+/// </summary>
 [TestClass]
 public sealed class MalformedImageTests
 {
@@ -22,14 +25,20 @@ public sealed class MalformedImageTests
 	[TestMethod]
 	public void Decode_AnIconFileWithAnyDirectoryFieldSetToAnExtremeValue_ThrowsOnlyInvalidData()
 	{
-		byte[] file = IconFileCodec.Encode(new IconImageSet([PeImageTestHelpers.Square(16, 1), IconImage.FromBitmap(IcnsTestHelpers.Pattern(16, 2))]));
+		byte[] file = IconFileCodec.Encode(
+			new IconImageSet([PeImageTestHelpers.Square(16, 1), IconImage.FromBitmap(IcnsTestHelpers.Pattern(16, 2))])
+		);
+
 		Sweep(file, length: 6 + 32, data => IconFileCodec.Decode(data).Select(image => image.BitsPerPixel).ToArray());
 	}
 
 	[TestMethod]
 	public void Decode_AnIcnsFileWithAnyHeaderFieldSetToAnExtremeValue_ThrowsOnlyInvalidData()
 	{
-		byte[] file = IcnsCodec.Encode(new IconImageSet([IconImage.FromPng(IcnsTestHelpers.Pattern(16, 1)), IconImage.FromPng(IcnsTestHelpers.Pattern(32, 2))]));
+		byte[] file = IcnsCodec.Encode(
+			new IconImageSet([IconImage.FromPng(IcnsTestHelpers.Pattern(16, 1)), IconImage.FromPng(IcnsTestHelpers.Pattern(32, 2))])
+		);
+
 		Sweep(file, length: 24, data => IcnsCodec.Decode(data));
 	}
 

@@ -5,10 +5,12 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Tracks a new document that has no file, under the lowest untitled name that no tracked document holds.</summary>
+/// <summary>
+/// Tracks a new document that has no file, under the lowest untitled name that no tracked document holds.
+/// </summary>
 /// <remarks>
-/// The creation is one step under the store lock and reaches no file system, so two creations never take the same name, and the name of a document
-/// that was saved elsewhere or released is free again.
+/// The creation is one step under the store lock and reaches no file system, so two creations never take the same name,
+/// and the name of a document that was saved elsewhere or released is free again.
 /// </remarks>
 internal sealed class UntitledDocumentCreator
 {
@@ -30,8 +32,12 @@ internal sealed class UntitledDocumentCreator
 
 	/// <summary>Tracks a new untitled document.</summary>
 	/// <param name="initialText">The text the document starts with, which is also its persisted baseline.</param>
-	/// <param name="options">The format the document starts with, and the candidates that a later reload of its file decodes with.</param>
-	/// <returns>The open result of the new document: a snapshot whose display name is the untitled name, and the missing stamp.</returns>
+	/// <param name="options">
+	/// The format the document starts with, and the candidates that a later reload of its file decodes with.
+	/// </param>
+	/// <returns>
+	/// The open result of the new document: a snapshot whose display name is the untitled name, and the missing stamp.
+	/// </returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal DocumentOpenResult Create(string initialText, DocumentOpenOptions options)
 	{

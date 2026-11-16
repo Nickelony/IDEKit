@@ -4,21 +4,26 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.LineEditing;
 
-/// <summary>Plans the commands that <see cref="LineEditKind"/> names, such as moving, joining and sorting lines and converting case.</summary>
+/// <summary>
+/// Plans the commands that <see cref="LineEditKind"/> names, such as moving, joining and sorting lines
+/// and converting case.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The planner is stateless and engine-free:
-/// a binding captures its document into a snapshot, calls <see cref="TryPlan"/>, prepares the edits against the snapshot
-/// and applies them as one undo step. The commands that work on lines act on the lines the selection touches: a non-empty selection that ends
-/// at the start of a line excludes that line, and a collapsed selection acts on the caret's line. <see cref="LineEditKind.DeleteToLineEnd"/>,
-/// <see cref="LineEditKind.SwapCharacters"/> and <see cref="LineEditKind.SwapWords"/> act from the caret, and the case commands act
-/// on the selected text, or on the word at the caret when nothing is selected.
+/// The planner
+/// is stateless and engine-free: a binding captures its document into a snapshot, calls <see cref="TryPlan"/>,
+/// prepares the edits against the snapshot and applies them as one undo step. The commands that work
+/// on lines act on the lines the selection touches: a non-empty selection that ends at the start of a line
+/// excludes that line, and a collapsed selection acts on the caret's line. <see cref="LineEditKind.DeleteToLineEnd"/>,
+/// <see cref="LineEditKind.SwapCharacters"/> and <see cref="LineEditKind.SwapWords"/> act from the caret, and the case
+/// commands act on the selected text, or on the word at the caret when nothing is selected.
 /// </para>
 /// <para>
-/// A copy takes the terminator of the block's last line,
-/// otherwise the nearest earlier terminator, otherwise <see cref="LineEditRequest.FallbackTerminator"/>, otherwise <see cref="Environment.NewLine"/>.
-/// A move or a join never changes the number of terminators, so a text without a final terminator stays without one, and a move keeps the terminator
-/// of every line it moves, so a move down followed by a move up restores the text.
+/// A copy takes the terminator of the block's last line, otherwise the nearest earlier
+/// terminator, otherwise <see cref="LineEditRequest.FallbackTerminator"/>, otherwise <see cref="Environment.NewLine"/>.
+/// A move or a join never changes the number of terminators, so a text without a final terminator
+/// stays without one, and a move keeps the terminator of every line it moves, so a move down followed by a move
+/// up restores the text.
 /// </para>
 /// </remarks>
 public static class LineEditPlanner
@@ -26,18 +31,25 @@ public static class LineEditPlanner
 	/// <summary>Tries to plan a line command.</summary>
 	/// <param name="request">The command and the text it acts on.</param>
 	/// <param name="plan">
-	/// The planned edits and selection when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
+	/// The planned edits and selection
+	/// when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the command changes the text; otherwise, <see langword="false"/>, for example for a move above the first line,
-	/// a move below the last line, a join on the last line, or a delete in an empty text.
+	/// <see langword="true"/> when the command changes the text; otherwise, <see langword="false"/>,
+	/// for example for a move above the first line, a move below the last line, a join on the last line, or a delete
+	/// in an empty text.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><see cref="LineEditRequest.Snapshot"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><see cref="LineEditRequest.Kind"/> is not a member of <see cref="LineEditKind"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <see cref="LineEditRequest.Snapshot"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <see cref="LineEditRequest.Kind"/> is not a member of <see cref="LineEditKind"/>.
+	/// </exception>
 	/// <remarks>
-	/// A move deletes the line it steps over and inserts it on the other side of the block, so the block keeps its own text.
-	/// The caret and the selection keep their place in the block, except after a join, which collapses them to the last junction, and after a delete,
-	/// which places the caret on the line that took the block's place, in the same column when the line is long enough.
+	/// A move deletes the line it steps over and inserts it on the other side of the block,
+	/// so the block keeps its own text. The caret and the selection keep their place in the block, except after a join,
+	/// which collapses them to the last junction, and after a delete, which places the caret on the line that took
+	/// the block's place, in the same column when the line is long enough.
 	/// </remarks>
 	public static bool TryPlan(in LineEditRequest request, out LineEditPlan plan)
 	{
@@ -47,7 +59,12 @@ public static class LineEditPlanner
 		if (!Enum.IsDefined(request.Kind))
 			throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command is not a member of LineEditKind.");
 
-		var context = new PlanContext(snapshot, selection: request.Selection, foldedRanges: request.FoldedRanges, fallbackTerminator: request.FallbackTerminator)
+		var context = new PlanContext(
+			snapshot,
+			selection: request.Selection,
+			foldedRanges: request.FoldedRanges,
+			fallbackTerminator: request.FallbackTerminator
+		)
 		{
 			IndentationPolicy = request.IndentationPolicy,
 			IndentationUnit = request.IndentationUnit,
@@ -102,7 +119,12 @@ public static class LineEditPlanner
 
 		internal string? IndentationUnit { get; init; }
 
-		internal PlanContext(ITextSnapshot snapshot, EditorSelection selection, IReadOnlyList<TextRange>? foldedRanges, LineTerminatorStyle? fallbackTerminator)
+		internal PlanContext(
+			ITextSnapshot snapshot,
+			EditorSelection selection,
+			IReadOnlyList<TextRange>? foldedRanges,
+			LineTerminatorStyle? fallbackTerminator
+		)
 		{
 			_snapshot = snapshot;
 
@@ -220,7 +242,13 @@ public static class LineEditPlanner
 			// The terminators differ, so the one after the stepped lines moves with them and the block's terminator moves behind the block.
 			IReadOnlyList<TextIncrementalEdit> mixedEdits =
 				blockStart == blockEnd
-					? [new TextIncrementalEdit(TextRange.FromBounds(blockStart, stepEnd + steppedTerminatorLength), steppedLines + steppedTerminator + blockTerminator)]
+					?
+					[
+						new TextIncrementalEdit(
+							TextRange.FromBounds(blockStart, stepEnd + steppedTerminatorLength),
+							steppedLines + steppedTerminator + blockTerminator
+						),
+					]
 					:
 					[
 						Insert(blockStart, steppedLines + steppedTerminator),
@@ -425,7 +453,11 @@ public static class LineEditPlanner
 			if (action.Kind == EnterActionKind.Keep)
 				return besideIndentation;
 
-			string indentation = IndentationOperations.ApplyEnterIndent(LineTextOperations.GetLeadingWhitespace(previousText), IndentationUnit, action.Kind);
+			string indentation = IndentationOperations.ApplyEnterIndent(
+				LineTextOperations.GetLeadingWhitespace(previousText),
+				IndentationUnit,
+				action.Kind
+			);
 
 			return appendsText ? indentation + action.AppendText : indentation;
 		}
@@ -498,9 +530,13 @@ public static class LineEditPlanner
 			return (first, last);
 		}
 
-		/// <summary>Finds a fold that holds a line the move steps onto and reaches past it, away from the block.</summary>
+		/// <summary>
+		/// Finds a fold that holds a line the move steps onto and reaches past it, away from the block.
+		/// </summary>
 		/// <param name="line">The line that the move steps onto.</param>
-		/// <param name="startsAbove"><see langword="true"/> for a fold that starts above the line, otherwise for one that ends below it.</param>
+		/// <param name="startsAbove">
+		/// <see langword="true"/> for a fold that starts above the line, otherwise for one that ends below it.
+		/// </param>
 		private (int First, int Last)? FindFold(int line, bool startsAbove)
 		{
 			foreach ((int first, int last) in _folds)
@@ -524,7 +560,9 @@ public static class LineEditPlanner
 		/// <summary>The text of the block without the terminator of its last line.</summary>
 		private string BlockText() => _snapshot.GetText(LineStart(_firstLine), LineEnd(_lastLine) - LineStart(_firstLine));
 
-		/// <summary>The terminator after a line, or the nearest earlier one, or the one the request names, or the platform's.</summary>
+		/// <summary>
+		/// The terminator after a line, or the nearest earlier one, or the one the request names, or the platform's.
+		/// </summary>
 		private string TerminatorAtOrBefore(int number)
 		{
 			for (int line = number; line >= 1; line--)

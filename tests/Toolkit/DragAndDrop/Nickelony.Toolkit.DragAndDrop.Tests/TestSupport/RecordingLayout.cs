@@ -1,12 +1,17 @@
 namespace Nickelony.Toolkit.DragAndDrop.Tests;
 
-/// <summary>A layout of items in a flat order whose answers a test sets, and which records the expansions the coordinator asked for.</summary>
+/// <summary>
+/// A layout of items in a flat order whose answers a test sets, and which records the expansions the coordinator
+/// asked for.
+/// </summary>
 internal sealed class RecordingLayout : IDropTargetLayout
 {
 	/// <summary>The keys of the items in their order.</summary>
 	public List<object> Keys { get; } = [];
 
-	/// <summary>The number of positions an item and its descendants fill, by key; an item with no entry fills one.</summary>
+	/// <summary>
+	/// The number of positions an item and its descendants fill, by key; an item with no entry fills one.
+	/// </summary>
 	public Dictionary<object, int> SubtreeCounts { get; } = [];
 
 	/// <summary>The items that expand when hovered, by key.</summary>
@@ -29,7 +34,11 @@ internal sealed class RecordingLayout : IDropTargetLayout
 			return null;
 
 		object key = Keys[index];
-		return new DropItemDescriptor(key, Depth: 0, IsContainer: Expandable.Contains(key), IsExpanded: false) { IsExpandable = Expandable.Contains(key) };
+
+		return new DropItemDescriptor(key, Depth: 0, IsContainer: Expandable.Contains(key), IsExpanded: false)
+		{
+			IsExpandable = Expandable.Contains(key),
+		};
 	}
 
 	public Task ExpandAsync(object key)

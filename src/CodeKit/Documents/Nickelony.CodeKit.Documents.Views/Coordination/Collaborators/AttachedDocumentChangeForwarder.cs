@@ -2,16 +2,19 @@ using System.Runtime.ExceptionServices;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Raises the attached-document changes the view tracker queued, on the dispatcher and in the order the tracker queued them.</summary>
+/// <summary>
+/// Raises the attached-document changes the view tracker queued, on the dispatcher and in the order the tracker
+/// queued them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// One raise runs at a time. A raise that starts while another runs, such as one from a handler that calls the coordinator, leaves its changes
-/// to the running one, which takes changes until the queue is empty.
+/// One raise runs at a time. A raise that starts while another runs, such as one from a handler
+/// that calls the coordinator, leaves its changes to the running one, which takes changes until the queue is empty.
 /// </para>
 /// <para>
-/// Each handler of the invocation list runs on its own, so a handler that throws costs no other handler a change and no operation its outcome.
-/// The fault is posted to the dispatcher and rethrown there, where the toolkit's unhandled-exception handler sees it; a dispatcher that rejects
-/// the post or runs it inline drops it.
+/// Each handler of the invocation list runs on its own, so a handler that throws costs no other handler
+/// a change and no operation its outcome. The fault is posted to the dispatcher and rethrown there, where the toolkit's
+/// unhandled-exception handler sees it; a dispatcher that rejects the post or runs it inline drops it.
 /// </para>
 /// </remarks>
 internal sealed class AttachedDocumentChangeForwarder
@@ -30,7 +33,9 @@ internal sealed class AttachedDocumentChangeForwarder
 	/// <param name="dispatch">The dispatch that runs actions on the coordinator's dispatcher.</param>
 	/// <param name="sender">The coordinator, which each handler receives as the sender.</param>
 	/// <param name="readHandlers">Reads the coordinator's current handlers.</param>
-	/// <param name="post">Queues an action on the dispatcher without waiting for it, which rethrows a handler fault there.</param>
+	/// <param name="post">
+	/// Queues an action on the dispatcher without waiting for it, which rethrows a handler fault there.
+	/// </param>
 	internal AttachedDocumentChangeForwarder(
 		object syncRoot,
 		ViewTracker views,
@@ -48,7 +53,9 @@ internal sealed class AttachedDocumentChangeForwarder
 		_post = post;
 	}
 
-	/// <summary>Raises the queued changes through the dispatcher, which is not invoked when the queue is empty.</summary>
+	/// <summary>
+	/// Raises the queued changes through the dispatcher, which is not invoked when the queue is empty.
+	/// </summary>
 	internal Task RaisePendingAsync() => _views.HasPendingChanges ? _dispatch.InvokeAsync(RaisePending) : Task.CompletedTask;
 
 	private void RaisePending()

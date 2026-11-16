@@ -9,8 +9,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
 /// <summary>
-/// Covers the editor commands through the agent bridge with a stock MCP client, as an agent reaches them: the commands it lists, the diagnostics
-/// of a file that is not open, and a proposed change that a scripted review accepts.
+/// Covers the editor commands through the agent bridge with a stock MCP client,
+/// as an agent reaches them: the commands it lists, the diagnostics of a file that is not open, and a proposed change
+/// that a scripted review accepts.
 /// </summary>
 [TestClass]
 public sealed class EditorCommandMcpTests
@@ -31,8 +32,17 @@ public sealed class EditorCommandMcpTests
 
 		return new EditorCommandTestHost(
 			options,
-			readDiagnostics: (uri, _) => Task.FromResult<DocumentDiagnostics?>(new DocumentDiagnostics(DocumentUri: uri, IsOpen: false, Version: null, Diagnostics: [problem])),
-			readWorkspaceDiagnostics: _ => Task.FromResult<IReadOnlyList<DocumentDiagnostics>>([new DocumentDiagnostics(DocumentUri: s_closed, IsOpen: false, Version: null, Diagnostics: [problem])]),
+
+			readDiagnostics: (uri, _) =>
+				Task.FromResult<DocumentDiagnostics?>(
+					new DocumentDiagnostics(DocumentUri: uri, IsOpen: false, Version: null, Diagnostics: [problem])
+				),
+
+			readWorkspaceDiagnostics: _ =>
+				Task.FromResult<IReadOnlyList<DocumentDiagnostics>>([
+					new DocumentDiagnostics(DocumentUri: s_closed, IsOpen: false, Version: null, Diagnostics: [problem]),
+				]),
+
 			readText: (_, _) => Task.FromResult<string?>("local x = 1\n  prnt(x)\n"),
 			symbolProviderFor: _ => new RecordingDocumentSymbolProvider([]),
 			workspaceSymbolProviders: () => [new FakeWorkspaceSymbolProvider([])],
@@ -40,7 +50,15 @@ public sealed class EditorCommandMcpTests
 			reviewChange: (request, _) =>
 			{
 				reviews.Add(request);
-				return Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([.. request.Documents.Select(document => new DocumentReviewDecision(DocumentUri: document.DocumentUri, Accepted: 1, Rejected: 0, Pending: 0))]);
+
+				return Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([
+					.. request.Documents.Select(document => new DocumentReviewDecision(
+						DocumentUri: document.DocumentUri,
+						Accepted: 1,
+						Rejected: 0,
+						Pending: 0
+					)),
+				]);
 			}
 		);
 	}
@@ -49,7 +67,7 @@ public sealed class EditorCommandMcpTests
 	public async Task ListCommands_ShowsEveryEditorCommandTheHostOffersWithItsKind()
 	{
 		using EditorCommandTestHost host = CreateHost([]);
-		await using EditorMcpTestHost bridge = EditorMcpTestHost.Start(host);
+		await using var bridge = EditorMcpTestHost.Start(host);
 
 		McpClient client = await bridge.ConnectAsync();
 
@@ -77,11 +95,13 @@ public sealed class EditorCommandMcpTests
 	public async Task DescribeCommand_TheProposeCommand_ShowsTheEditsAndTheTextThatMustOccurOnce()
 	{
 		using EditorCommandTestHost host = CreateHost([]);
-		await using EditorMcpTestHost bridge = EditorMcpTestHost.Start(host);
+		await using var bridge = EditorMcpTestHost.Start(host);
 
 		McpClient client = await bridge.ConnectAsync();
 
-		string description = EditorMcpTestHost.TextOf(await EditorMcpTestHost.CallAsync(client, "describe_command", """{"id":"editor.proposeChange"}"""));
+		string description = EditorMcpTestHost.TextOf(
+			await EditorMcpTestHost.CallAsync(client, "describe_command", """{"id":"editor.proposeChange"}""")
+		);
 
 		Assert.Contains("oldText", description);
 		Assert.Contains("occur once", description);
@@ -92,11 +112,15 @@ public sealed class EditorCommandMcpTests
 	public async Task QueryCommand_TheDiagnosticsOfAFileThatIsNotOpen_AnswersThemThroughTheBridge()
 	{
 		using EditorCommandTestHost host = CreateHost([]);
-		await using EditorMcpTestHost bridge = EditorMcpTestHost.Start(host);
+		await using var bridge = EditorMcpTestHost.Start(host);
 
 		McpClient client = await bridge.ConnectAsync();
 
-		CallToolResult result = await EditorMcpTestHost.CallAsync(client, "query_command", JsonSerializer.Serialize(new { id = "editor.getDiagnostics", arguments = new { path = s_closedPath } }));
+		CallToolResult result = await EditorMcpTestHost.CallAsync(
+			client,
+			"query_command",
+			JsonSerializer.Serialize(new { id = "editor.getDiagnostics", arguments = new { path = s_closedPath } })
+		);
 
 		Assert.AreNotEqual(true, result.IsError, EditorMcpTestHost.TextOf(result));
 
@@ -114,11 +138,15 @@ public sealed class EditorCommandMcpTests
 	public async Task QueryCommand_AnActionLikeTheProposedChange_IsRefusedBecauseItChangesState()
 	{
 		using EditorCommandTestHost host = CreateHost([]);
-		await using EditorMcpTestHost bridge = EditorMcpTestHost.Start(host);
+		await using var bridge = EditorMcpTestHost.Start(host);
 
 		McpClient client = await bridge.ConnectAsync();
 
-		CallToolResult result = await EditorMcpTestHost.CallAsync(client, "query_command", """{"id":"editor.proposeChange","arguments":{"edits":[]}}""");
+		CallToolResult result = await EditorMcpTestHost.CallAsync(
+			client,
+			"query_command",
+			"""{"id":"editor.proposeChange","arguments":{"edits":[]}}"""
+		);
 
 		Assert.AreEqual(true, result.IsError);
 		Assert.StartsWith("Refused", EditorMcpTestHost.TextOf(result));
@@ -130,7 +158,7 @@ public sealed class EditorCommandMcpTests
 		var reviews = new List<ChangeReviewRequest>();
 
 		using EditorCommandTestHost host = CreateHost(reviews);
-		await using EditorMcpTestHost bridge = EditorMcpTestHost.Start(host);
+		await using var bridge = EditorMcpTestHost.Start(host);
 
 		McpClient client = await bridge.ConnectAsync();
 
@@ -138,7 +166,21 @@ public sealed class EditorCommandMcpTests
 			new
 			{
 				id = "editor.proposeChange",
-				arguments = new { edits = new[] { new { path = s_closedPath, oldText = "prnt(x)", newText = "print(x)" } }, description = "Fix the call" },
+
+				arguments = new
+				{
+					edits = new[]
+					{
+						new
+						{
+							path = s_closedPath,
+							oldText = "prnt(x)",
+							newText = "print(x)",
+						},
+					},
+
+					description = "Fix the call",
+				},
 			}
 		);
 
@@ -165,12 +207,28 @@ public sealed class EditorCommandMcpTests
 		var reviews = new List<ChangeReviewRequest>();
 
 		using EditorCommandTestHost host = CreateHost(reviews);
-		await using EditorMcpTestHost bridge = EditorMcpTestHost.Start(host);
+		await using var bridge = EditorMcpTestHost.Start(host);
 
 		McpClient client = await bridge.ConnectAsync();
 
 		string arguments = JsonSerializer.Serialize(
-			new { id = "editor.proposeChange", arguments = new { edits = new[] { new { path = s_closedPath, oldText = "x", newText = "y" } } } }
+			new
+			{
+				id = "editor.proposeChange",
+
+				arguments = new
+				{
+					edits = new[]
+					{
+						new
+						{
+							path = s_closedPath,
+							oldText = "x",
+							newText = "y",
+						},
+					},
+				},
+			}
 		);
 
 		CallToolResult result = await EditorMcpTestHost.CallAsync(client, "run_command", arguments);
@@ -185,11 +243,13 @@ public sealed class EditorCommandMcpTests
 	public async Task QueryCommand_APathOutsideTheWorkspaceFolders_AnswersInvalidArgumentsWithTheFolders()
 	{
 		using EditorCommandTestHost host = CreateHost([], new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
-		await using EditorMcpTestHost bridge = EditorMcpTestHost.Start(host);
+		await using var bridge = EditorMcpTestHost.Start(host);
 
 		McpClient client = await bridge.ConnectAsync();
 
-		string arguments = JsonSerializer.Serialize(new { id = "editor.getDiagnostics", arguments = new { path = Path.Combine(TestPaths.SecondaryRoot, "x.lua") } });
+		string arguments = JsonSerializer.Serialize(
+			new { id = "editor.getDiagnostics", arguments = new { path = Path.Combine(TestPaths.SecondaryRoot, "x.lua") } }
+		);
 
 		CallToolResult result = await EditorMcpTestHost.CallAsync(client, "query_command", arguments);
 

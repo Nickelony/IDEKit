@@ -11,12 +11,14 @@ using Nickelony.CodeKit.Editor.Wpf.Themes;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Gives one editor the look of a modern code editor, and takes it off again so that the engine's own look can be compared.
+/// Gives one editor the look of a modern code editor, and takes it off again so that the engine's own look
+/// can be compared.
 /// </summary>
 /// <remarks>
-/// The library gives every editor that <c>EditorSurface.ApplyStyle</c> styled its selection, its current line and its scroll bars, and its
-/// default line height. The look adds what stays with a host: the gutter call, two options of the engine, a caret that glides, wheel scrolling that
-/// eases and a mark on the other occurrences of the selection, and it follows the theme the session applies.
+/// The library gives every editor that <c>EditorSurface.ApplyStyle</c> styled its selection, its current line
+/// and its scroll bars, and its default line height. The look adds what stays with a host: the gutter call,
+/// two options of the engine, a caret that glides, wheel scrolling that eases and a mark on the other occurrences
+/// of the selection, and it follows the theme the session applies.
 /// </remarks>
 internal sealed class SampleEditorLook : IDisposable
 {

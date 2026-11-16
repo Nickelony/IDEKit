@@ -5,8 +5,9 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>Decodes a PNG file to 8-bit RGBA pixels.</summary>
 /// <remarks>
-/// Every color type and bit depth the PNG specification defines is read, with the palette, <c>tRNS</c> transparency and Adam7 interlacing.
-/// Color management chunks are ignored, so the values are taken as sRGB. An animated PNG decodes as its default image.
+/// Every color type and bit depth the PNG specification defines is read,
+/// with the palette, <c>tRNS</c> transparency and Adam7 interlacing. Color management chunks are ignored, so the values
+/// are taken as sRGB. An animated PNG decodes as its default image.
 /// </remarks>
 internal static class PngDecoder
 {
@@ -21,7 +22,9 @@ internal static class PngDecoder
 	private static readonly int[] s_passColumnStep = [8, 8, 4, 4, 2, 2, 1];
 	private static readonly int[] s_passRowStep = [8, 8, 8, 4, 4, 2, 2];
 
-	/// <summary>Reads the width and height that the IHDR chunk of a PNG file states, without reading the image data.</summary>
+	/// <summary>
+	/// Reads the width and height that the IHDR chunk of a PNG file states, without reading the image data.
+	/// </summary>
 	/// <exception cref="InvalidDataException">
 	/// The bytes are no PNG file, or the header is damaged or states a size this decoder does not read.
 	/// </exception>
@@ -34,7 +37,9 @@ internal static class PngDecoder
 	}
 
 	/// <param name="data">The complete content of the file.</param>
-	/// <param name="maxPixels">The most pixels the image may have; a larger image is refused before any pixel is allocated.</param>
+	/// <param name="maxPixels">
+	/// The most pixels the image may have; a larger image is refused before any pixel is allocated.
+	/// </param>
 	/// <exception cref="InvalidDataException">
 	/// The bytes are no PNG file, the file is damaged, or the image has more than <paramref name="maxPixels"/> pixels.
 	/// </exception>
@@ -109,7 +114,10 @@ internal static class PngDecoder
 		}
 	}
 
-	/// <summary>Checks the signature, reads the IHDR chunk that must follow it, and refuses an image of more than the allowed pixels.</summary>
+	/// <summary>
+	/// Checks the signature, reads the IHDR chunk that must follow it, and refuses an image
+	/// of more than the allowed pixels.
+	/// </summary>
 	private static PngLayout ReadFileHeader(ReadOnlySpan<byte> data, ref int position, int maxPixels)
 	{
 		if (!data.StartsWith(PngChunkOperations.Signature))
@@ -159,7 +167,11 @@ internal static class PngDecoder
 		int colorType = chunk[9];
 
 		if (width < 1 || width > RasterImage.MaxSize || height < 1 || height > RasterImage.MaxSize)
-			throw new InvalidDataException($"The PNG image is {width} by {height} pixels, and this decoder reads sizes from 1 to {RasterImage.MaxSize}.");
+		{
+			throw new InvalidDataException(
+				$"The PNG image is {width} by {height} pixels, and this decoder reads sizes from 1 to {RasterImage.MaxSize}."
+			);
+		}
 
 		if ((long)width * height > maxPixels)
 			throw new InvalidDataException($"The PNG image is {width} by {height} pixels, which is more than the {maxPixels} pixels allowed.");
@@ -192,7 +204,10 @@ internal static class PngDecoder
 		return chunk.ToArray();
 	}
 
-	/// <summary>Refuses an image whose size needs more raw data than the compressed data can honestly hold, before any pixel is allocated.</summary>
+	/// <summary>
+	/// Refuses an image whose size needs more raw data than the compressed data can honestly hold, before any pixel
+	/// is allocated.
+	/// </summary>
 	private static void EnsureEnoughData(PngLayout header, long compressedLength)
 	{
 		long expected = 0;
@@ -208,7 +223,8 @@ internal static class PngDecoder
 	}
 
 	/// <summary>
-	/// Reads the scanlines one at a time from the inflater and unfilters each into the pixels, so the raw data is never held whole.
+	/// Reads the scanlines one at a time from the inflater and unfilters each into the pixels, so the raw data
+	/// is never held whole.
 	/// </summary>
 	private static RasterImage Build(PngLayout header, byte[]? palette, byte[]? transparency, Stream inflater)
 	{

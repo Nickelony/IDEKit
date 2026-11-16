@@ -5,10 +5,12 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Adopts a file's content into a tracked document, or reports the conflict when the document has unsaved changes.</summary>
+/// <summary>
+/// Adopts a file's content into a tracked document, or reports the conflict when the document has unsaved changes.
+/// </summary>
 /// <remarks>
-/// Every operation runs through the <see cref="AdmittedOperationRunner"/>, so a document has at most one file operation in flight.
-/// Reads run outside the store lock, and the tracked document changes only under it.
+/// Every operation runs through the <see cref="AdmittedOperationRunner"/>, so a document has at most one file
+/// operation in flight. Reads run outside the store lock, and the tracked document changes only under it.
 /// </remarks>
 internal sealed class DocumentReloader
 {
@@ -42,7 +44,9 @@ internal sealed class DocumentReloader
 		_lifetime = lifetime;
 	}
 
-	/// <summary>Adopts the file's content into a document, or reports the conflict when the document is dirty.</summary>
+	/// <summary>
+	/// Adopts the file's content into a document, or reports the conflict when the document is dirty.
+	/// </summary>
 	/// <param name="request">The reload request.</param>
 	/// <param name="cancellationToken">A token that can cancel the reload.</param>
 	/// <returns>The outcome and the snapshot of the document after the reload.</returns>
@@ -183,7 +187,8 @@ internal sealed class DocumentReloader
 	{
 		LogicalDocument document = operation.Document;
 
-		DocumentReadResult read = await _io.ReadDocumentFileAsync(operation.CapturedSnapshot.DocumentUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
+		DocumentReadResult read = await _io.ReadDocumentFileAsync(operation.CapturedSnapshot.DocumentUri.GetFilePath(), cancellationToken)
+			.ConfigureAwait(false);
 
 		if (read.IsCanceled)
 		{

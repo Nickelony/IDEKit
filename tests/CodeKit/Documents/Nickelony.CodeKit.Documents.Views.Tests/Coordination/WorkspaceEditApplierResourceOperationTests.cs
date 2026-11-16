@@ -37,7 +37,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 		string path = host.PathOf("created.lua");
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path))]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path))]), TestContext.CancellationToken);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
 		Assert.IsTrue(result.Plan.Succeeded);
@@ -54,7 +55,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 		string path = host.PathOf(Path.Combine("deep", "er", "created.lua"));
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path))]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path))]), TestContext.CancellationToken);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome, Only(result).Failure?.Message);
 		Assert.IsTrue(File.Exists(path));
@@ -81,7 +83,10 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 
 		WorkspaceEditApplyResult result = await Applier(host)
-			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(host.First)), EditOf(host.Second, "-- ")]), TestContext.CancellationToken);
+			.ApplyAsync(
+				new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(host.First)), EditOf(host.Second, "-- ")]),
+				TestContext.CancellationToken
+			);
 
 		ResourceOperationResult create = Only(result);
 
@@ -114,7 +119,10 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 
 		WorkspaceEditApplyResult result = await Applier(host)
-			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(host.First)) { Overwrite = true, IgnoreIfExists = true }]), TestContext.CancellationToken);
+			.ApplyAsync(
+				new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(host.First)) { Overwrite = true, IgnoreIfExists = true }]),
+				TestContext.CancellationToken
+			);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
 		Assert.AreEqual(string.Empty, File.ReadAllText(host.First));
@@ -125,7 +133,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	{
 		using var host = new TestHost();
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(host.Root))]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(host.Root))]), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ResourceIsFolder, Only(result).Failure?.Code);
 	}
@@ -141,7 +150,10 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		string moved = host.PathOf("moved.lua");
 
 		WorkspaceEditApplyResult result = await Applier(host)
-			.ApplyAsync(new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(moved))]), TestContext.CancellationToken);
+			.ApplyAsync(
+				new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(moved))]),
+				TestContext.CancellationToken
+			);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
 		Assert.IsFalse(File.Exists(host.First));
@@ -158,7 +170,10 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		string moved = host.PathOf("moved.lua");
 
 		WorkspaceEditApplyResult result = await Applier(host, commits: false)
-			.ApplyAsync(new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.Second), TestDocumentUris.Of(moved))]), TestContext.CancellationToken);
+			.ApplyAsync(
+				new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.Second), TestDocumentUris.Of(moved))]),
+				TestContext.CancellationToken
+			);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
 		Assert.AreEqual(TestHost.SecondText, File.ReadAllText(moved));
@@ -194,16 +209,18 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	{
 		using var host = new TestHost();
 
-		var from = TestDocumentUris.Of(host.First);
-		var to = TestDocumentUris.Of(host.Second);
+		DocumentUri from = TestDocumentUris.Of(host.First);
+		DocumentUri to = TestDocumentUris.Of(host.Second);
 
-		WorkspaceEditApplyResult refused = await Applier(host).ApplyAsync(new WorkspaceEdit([new RenameFile(from, to)]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult refused = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new RenameFile(from, to)]), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ResourceExists, Only(refused).Failure?.Code);
 		Assert.AreEqual(TestHost.FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual(TestHost.SecondText, File.ReadAllText(host.Second));
 
-		WorkspaceEditApplyResult ignored = await Applier(host).ApplyAsync(new WorkspaceEdit([new RenameFile(from, to) { IgnoreIfExists = true }]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult ignored = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new RenameFile(from, to) { IgnoreIfExists = true }]), TestContext.CancellationToken);
 
 		Assert.AreEqual(ResourceOperationOutcome.Ignored, Only(ignored).Outcome);
 		Assert.AreEqual(TestHost.FirstText, File.ReadAllText(host.First));
@@ -222,7 +239,10 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 
 		WorkspaceEditApplyResult result = await Applier(host)
-			.ApplyAsync(new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.PathOf("missing.lua")), TestDocumentUris.Of(host.PathOf("x.lua")))]), TestContext.CancellationToken);
+			.ApplyAsync(
+				new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.PathOf("missing.lua")), TestDocumentUris.Of(host.PathOf("x.lua")))]),
+				TestContext.CancellationToken
+			);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ResourceNotFound, Only(result).Failure?.Code);
 	}
@@ -234,7 +254,10 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		string moved = host.PathOf(Path.Combine("sub", "moved.lua"));
 
 		WorkspaceEditApplyResult result = await Applier(host)
-			.ApplyAsync(new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(moved))]), TestContext.CancellationToken);
+			.ApplyAsync(
+				new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(moved))]),
+				TestContext.CancellationToken
+			);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome, Only(result).Failure?.Message);
 		Assert.AreEqual(TestHost.FirstText, File.ReadAllText(moved));
@@ -271,7 +294,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 
 		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, view);
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))]), TestContext.CancellationToken);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome, Only(result).Failure?.Message);
 		Assert.IsFalse(File.Exists(host.First));
@@ -284,7 +308,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	{
 		using var host = new TestHost();
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.Second))]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.Second))]), TestContext.CancellationToken);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
 		Assert.IsFalse(File.Exists(host.Second));
@@ -294,10 +319,12 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	public async Task ApplyAsync_ADeleteOfAMissingFile_FailsUnlessItIgnoresIt()
 	{
 		using var host = new TestHost();
-		var missing = TestDocumentUris.Of(host.PathOf("missing.lua"));
+		DocumentUri missing = TestDocumentUris.Of(host.PathOf("missing.lua"));
 
 		WorkspaceEditApplyResult failed = await Applier(host).ApplyAsync(new WorkspaceEdit([new DeleteFile(missing)]), TestContext.CancellationToken);
-		WorkspaceEditApplyResult ignored = await Applier(host).ApplyAsync(new WorkspaceEdit([new DeleteFile(missing) { IgnoreIfNotExists = true }]), TestContext.CancellationToken);
+
+		WorkspaceEditApplyResult ignored = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new DeleteFile(missing) { IgnoreIfNotExists = true }]), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ResourceNotFound, Only(failed).Failure?.Code);
 		Assert.AreEqual(ResourceOperationOutcome.Ignored, Only(ignored).Outcome);
@@ -312,7 +339,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		Directory.CreateDirectory(folder);
 		File.WriteAllText(Path.Combine(folder, "inner.lua"), "return 1");
 
-		WorkspaceEditApplyResult refused = await Applier(host).ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(folder))]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult refused = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(folder))]), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ResourceIsFolder, Only(refused).Failure?.Code);
 		Assert.IsTrue(Directory.Exists(folder));
@@ -333,7 +361,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, view);
 		view.HasPendingEdits = true;
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))]), TestContext.CancellationToken);
 
 		Assert.AreEqual(ResourceOperationOutcome.Failed, Only(result).Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, Only(result).Failure?.Code);
@@ -396,7 +425,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 
 		await canceled.CancelAsync();
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))]), canceled.Token);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))]), canceled.Token);
 
 		Assert.AreEqual(ResourceOperationOutcome.Failed, Only(result).Outcome);
 		Assert.AreEqual("Canceled", Only(result).Failure?.Code);
@@ -408,7 +438,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	{
 		using var host = new TestHost();
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.NonFile)]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.NonFile)]), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ResourceNotLocal, Only(result).Failure?.Code);
 	}
@@ -418,7 +449,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	{
 		using var host = new TestHost();
 
-		WorkspaceEditApplyResult result = await Applier(host).ApplyAsync(new WorkspaceEdit([EditOf(host.First, "-- ")]), TestContext.CancellationToken);
+		WorkspaceEditApplyResult result = await Applier(host)
+			.ApplyAsync(new WorkspaceEdit([EditOf(host.First, "-- ")]), TestContext.CancellationToken);
 
 		Assert.IsEmpty(result.ResourceOperations);
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);

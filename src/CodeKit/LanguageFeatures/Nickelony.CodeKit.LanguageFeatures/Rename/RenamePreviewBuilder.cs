@@ -6,20 +6,26 @@ namespace Nickelony.CodeKit.LanguageFeatures.Rename;
 
 /// <summary>Builds the <see cref="RenamePreview"/> of a rename edit from the texts the edit addresses.</summary>
 /// <remarks>
-/// The builder reads the texts and applies nothing, and it lists the text edits of the edit alone, not its file operations. A document whose text
-/// the host cannot supply still appears with its changes, which carry no original text, so the preview lists every document that the rename
-/// would touch.
+/// The builder reads the texts and applies nothing, and it lists the text edits of the edit alone,
+/// not its file operations. A document whose text the host cannot supply still appears with its changes,
+/// which carry no original text, so the preview lists every document that the rename would touch.
 /// </remarks>
 public static class RenamePreviewBuilder
 {
 	/// <summary>Builds the preview of an edit.</summary>
 	/// <param name="edit">The edit that a rename provider returned.</param>
-	/// <param name="getDocumentText">Returns the current text of a document, or <see langword="null"/> when the host has none for it.</param>
-	/// <returns>The preview, with the changes of each document ordered by position and a document without edits left out.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="edit"/> or <paramref name="getDocumentText"/> is <see langword="null"/>.</exception>
+	/// <param name="getDocumentText">
+	/// Returns the current text of a document, or <see langword="null"/> when the host has none for it.
+	/// </param>
+	/// <returns>
+	/// The preview, with the changes of each document ordered by position and a document without edits left out.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="edit"/> or <paramref name="getDocumentText"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The callback is called once for each entry of the edit that holds changes. A document that appears twice in the edit keeps its two entries,
-	/// in the order of the edit.
+	/// The callback is called once for each entry of the edit that holds changes. A document that appears twice
+	/// in the edit keeps its two entries, in the order of the edit.
 	/// </remarks>
 	public static RenamePreview Build(WorkspaceEdit edit, Func<DocumentUri, string?> getDocumentText)
 	{
@@ -67,7 +73,12 @@ public static class RenamePreviewBuilder
 		{
 			OriginalText = text.Substring(range.Offset, range.Length),
 			OriginalLine = lineMap.GetLineText(startLine),
-			ResultLine = string.Concat(text.AsSpan(lineStart, range.Offset - lineStart), textEdit.NewText, text.AsSpan(range.EndOffset, endLineEnd - range.EndOffset)),
+
+			ResultLine = string.Concat(
+				text.AsSpan(lineStart, range.Offset - lineStart),
+				textEdit.NewText,
+				text.AsSpan(range.EndOffset, endLineEnd - range.EndOffset)
+			),
 		};
 	}
 }

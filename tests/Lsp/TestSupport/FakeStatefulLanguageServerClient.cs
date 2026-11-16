@@ -4,16 +4,18 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Testing;
 
 /// <summary>
-/// In-memory <see cref="ILanguageServerClient"/> test double that models the connection session of the real client, replays configured responses,
-/// and records the traffic the provider produces.
+/// In-memory <see cref="ILanguageServerClient"/> test double that models the connection session of the real client,
+/// replays configured responses, and records the traffic the provider produces.
 /// </summary>
 /// <remarks>
-/// The double completes sends and raises <see cref="DiagnosticsPublished"/> and the semantic-token refresh of <see cref="ServerRefreshRequested"/> synchronously,
+/// The double completes sends and raises <see cref="DiagnosticsPublished"/>
+/// and the semantic-token refresh of <see cref="ServerRefreshRequested"/> synchronously,
 /// so a provider test observes the trigger and its effects in one call instead of racing a delivery loop.
-/// <see cref="DeliverSemanticTokensRefreshConcurrently"/> switches the second one to the delivery of the real client for a test that needs
-/// its thread hop and its coalescing. Capability reads fall back to their unnegotiated defaults until a start succeeds, and again after the active
-/// connection becomes unhealthy, mirroring the real client contract. A start issues the next connection generation and publishes the capabilities,
-/// a send requires a ready connection, a simulated connection failure detaches the session, and responses are canned per method.
+/// <see cref="DeliverSemanticTokensRefreshConcurrently"/> switches the second one to the delivery of the real client
+/// for a test that needs its thread hop and its coalescing. Capability reads fall back to their unnegotiated defaults
+/// until a start succeeds, and again after the active connection becomes unhealthy, mirroring the real client contract.
+/// A start issues the next connection generation and publishes the capabilities, a send requires
+/// a ready connection, a simulated connection failure detaches the session, and responses are canned per method.
 /// <see cref="FakeLanguageServerClient"/> is the contrasting double.
 /// </remarks>
 internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
@@ -54,8 +56,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	private bool _isReady = true;
 
 	/// <summary>
-	/// Whether the fake reports a ready connection session. Setting it to <see langword="false"/> clears the published capability snapshot,
-	/// mirroring the real client contract where capabilities read their unnegotiated defaults once the active connection is gone.
+	/// Whether the fake reports a ready connection session. Setting it to <see langword="false"/> clears
+	/// the published capability snapshot, mirroring the real client contract where capabilities read their unnegotiated
+	/// defaults once the active connection is gone.
 	/// </summary>
 	public bool IsReady
 	{
@@ -76,16 +79,18 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public JsonElement CodeActionResolveResponse { get; set; }
 
 	/// <summary>
-	/// Answers a <c>codeAction/resolve</c> request with the result of the handler, which receives the request parameters,
-	/// instead of the fixed <see cref="CodeActionResolveResponse"/>; a handler can hold the answer back while the test changes a document.
+	/// Answers a <c>codeAction/resolve</c> request with the result of the handler,
+	/// which receives the request parameters, instead of the fixed <see cref="CodeActionResolveResponse"/>;
+	/// a handler can hold the answer back while the test changes a document.
 	/// </summary>
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? CodeActionResolveHandler { get; set; }
 	public JsonElement CompletionResponse { get; set; }
 	public JsonElement CompletionResolveResponse { get; set; }
 
 	/// <summary>
-	/// Answers a <c>completionItem/resolve</c> request with the result of the handler, which receives the request parameters,
-	/// instead of the fixed <see cref="CompletionResolveResponse"/>; a handler can restart the connection while the server computes.
+	/// Answers a <c>completionItem/resolve</c> request with the result of the handler,
+	/// which receives the request parameters, instead of the fixed <see cref="CompletionResolveResponse"/>;
+	/// a handler can restart the connection while the server computes.
 	/// </summary>
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? CompletionResolveHandler { get; set; }
 	public JsonElement DefinitionResponse { get; set; }
@@ -93,14 +98,15 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public JsonElement FoldingRangeResponse { get; set; }
 
 	/// <summary>
-	/// Answers a <c>textDocument/foldingRange</c> request with the result of the handler, which receives the request parameters,
-	/// instead of the fixed <see cref="FoldingRangeResponse"/>; a handler can reject the request or hold it until the request token is canceled.
+	/// Answers a <c>textDocument/foldingRange</c> request with the result
+	/// of the handler, which receives the request parameters, instead of the fixed <see cref="FoldingRangeResponse"/>;
+	/// a handler can reject the request or hold it until the request token is canceled.
 	/// </summary>
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? FoldingRangeHandler { get; set; }
 
 	/// <summary>
-	/// Answers a request of a method outside the standard set with the result of the handler registered for that method, which receives the
-	/// request parameters.
+	/// Answers a request of a method outside the standard set with the result of the handler registered
+	/// for that method, which receives the request parameters.
 	/// </summary>
 	public Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement>>> CustomRequestHandlers { get; } = new(StringComparer.Ordinal);
 
@@ -109,21 +115,24 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	/// <summary>
 	/// Answers a <c>workspace/symbol</c> request with the result of the handler, which receives the request parameters,
-	/// instead of the fixed <see cref="WorkspaceSymbolResponse"/>; a handler can hold the answer back until the request token is canceled.
+	/// instead of the fixed <see cref="WorkspaceSymbolResponse"/>; a handler can hold the answer back until the request
+	/// token is canceled.
 	/// </summary>
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? WorkspaceSymbolHandler { get; set; }
 
 	/// <summary>
-	/// Answers a <c>workspaceSymbol/resolve</c> request with the result of the handler, which receives the request parameters,
-	/// instead of the fixed <see cref="WorkspaceSymbolResolveResponse"/>; a handler can restart the connection while the server computes.
+	/// Answers a <c>workspaceSymbol/resolve</c> request with the result of the handler,
+	/// which receives the request parameters, instead of the fixed <see cref="WorkspaceSymbolResolveResponse"/>;
+	/// a handler can restart the connection while the server computes.
 	/// </summary>
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? WorkspaceSymbolResolveHandler { get; set; }
 
 	public JsonElement FormattingResponse { get; set; }
 
 	/// <summary>
-	/// The hover response. Defaults to a JSON <c>null</c> payload, the "no hover content" answer that tests driving document synchronization
-	/// through hover requests rely on; tests that assert hover content assign their own payload.
+	/// The hover response. Defaults to a JSON <c>null</c> payload, the "no hover content" answer that tests
+	/// driving document synchronization through hover requests rely on; tests that assert hover content assign
+	/// their own payload.
 	/// </summary>
 	public JsonElement HoverResponse { get; set; } = JsonSerializer.SerializeToElement<object?>(null);
 
@@ -132,20 +141,23 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public JsonElement SignatureHelpResponse { get; set; }
 
 	/// <summary>
-	/// Answers a <c>workspace/executeCommand</c> request with the result of the handler, which receives the request parameters, or with JSON
-	/// <c>null</c> when no handler is set. A handler can do what a server does while it runs a command, such as asking the host to apply an edit.
+	/// Answers a <c>workspace/executeCommand</c> request with the result
+	/// of the handler, which receives the request parameters, or with JSON <c>null</c> when no handler is set.
+	/// A handler can do what a server does while it runs a command, such as asking the host to apply an edit.
 	/// </summary>
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? ExecuteCommandHandler { get; set; }
 
 	/// <summary>
 	/// The capabilities the double publishes once a start succeeds.
-	/// <see cref="NegotiatedCapabilities"/> reads <see cref="NegotiatedServerCapabilities.None"/> until then, and again after the active
+	/// <see cref="NegotiatedCapabilities"/> reads
+	/// <see cref="NegotiatedServerCapabilities.None"/> until then, and again after the active
 	/// connection becomes unhealthy, like the real client.
 	/// </summary>
 	public TextDocumentSyncKind TextDocumentSyncKind { get; set; } = TextDocumentSyncKind.Incremental;
 
 	/// <summary>
-	/// Whether the published capabilities say that the server asked for open and close notifications, or <see langword="null"/> for no statement.
+	/// Whether the published capabilities say that the server asked for open and close notifications,
+	/// or <see langword="null"/> for no statement.
 	/// </summary>
 	public bool? SupportsDidOpenClose { get; set; }
 
@@ -238,9 +250,10 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public int ConnectionChangedRequestFailuresRemaining { get; set; }
 
 	/// <summary>
-	/// Whether a simulated connection change also detaches the connection. The default (<see langword="true"/>) models a send
-	/// that crossed onto a connection that has failed, so the provider restarts; set it to <see langword="false"/> to model a send that crossed
-	/// onto an already-ready newer connection, where the provider retries without restarting.
+	/// Whether a simulated connection change also detaches the connection. The default (<see langword="true"/>)
+	/// models a send that crossed onto a connection that has failed, so the provider restarts;
+	/// set it to <see langword="false"/> to model a send that crossed onto an already-ready newer connection,
+	/// where the provider retries without restarting.
 	/// </summary>
 	public bool ConnectionChangedFailureDetachesConnection { get; set; } = true;
 
@@ -265,8 +278,17 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			return Task.FromResult(false);
 
 		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
-		WorkspaceFolders = new WorkspaceFoldersSnapshot(previous.Version + 1, [.. previous.Paths, directoryPath], [.. previous.Folders, new WorkspaceFolder(directoryPath, directoryPath)]);
-		WorkspaceFoldersChanged?.Invoke(this, new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [directoryPath], removedPaths: []));
+
+		WorkspaceFolders = new WorkspaceFoldersSnapshot(
+			previous.Version + 1,
+			[.. previous.Paths, directoryPath],
+			[.. previous.Folders, new WorkspaceFolder(directoryPath, directoryPath)]
+		);
+
+		WorkspaceFoldersChanged?.Invoke(
+			this,
+			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [directoryPath], removedPaths: [])
+		);
 
 		return Task.FromResult(true);
 	}
@@ -279,8 +301,17 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			return Task.FromResult(false);
 
 		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
-		WorkspaceFolders = new WorkspaceFoldersSnapshot(previous.Version + 1, [.. previous.Paths.Where(path => path != directoryPath)], [.. previous.Folders.Where(folder => folder.Uri != directoryPath)]);
-		WorkspaceFoldersChanged?.Invoke(this, new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [directoryPath]));
+
+		WorkspaceFolders = new WorkspaceFoldersSnapshot(
+			previous.Version + 1,
+			[.. previous.Paths.Where(path => path != directoryPath)],
+			[.. previous.Folders.Where(folder => folder.Uri != directoryPath)]
+		);
+
+		WorkspaceFoldersChanged?.Invoke(
+			this,
+			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [directoryPath])
+		);
 
 		return Task.FromResult(true);
 	}
@@ -339,9 +370,10 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	}
 
 	/// <summary>
-	/// Drops the current connection session without counting a <see cref="TryMarkConnectionUnhealthy"/> call. Setting <see cref="IsReady"/> clears
-	/// the published capability snapshot; <paramref name="raiseUnavailable"/> selects whether the unavailability event is raised, mirroring a real
-	/// send failure that detaches the session.
+	/// Drops the current connection session without counting a <see cref="TryMarkConnectionUnhealthy"/> call.
+	/// Setting <see cref="IsReady"/> clears the published capability snapshot;
+	/// <paramref name="raiseUnavailable"/> selects whether the unavailability event is raised, mirroring a real send
+	/// failure that detaches the session.
 	/// </summary>
 	private void DetachConnection(bool raiseUnavailable = true)
 	{
@@ -442,7 +474,10 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public Task PushSettingsAsync(CancellationToken cancellationToken) =>
 		SendNotificationAsync(LspMethodNames.DidChangeConfiguration, new DidChangeConfigurationParams(new { }), cancellationToken);
 
-	/// <summary>The partial-result subscriptions of the client; a test streams a value to a token through <see cref="PartialResults"/>.</summary>
+	/// <summary>
+	/// The partial-result subscriptions of the client; a test streams a value to a token
+	/// through <see cref="PartialResults"/>.
+	/// </summary>
 	public FakePartialResults PartialResults { get; } = new();
 
 	public IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler)
@@ -707,8 +742,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public void BlockNextSemanticTokensFullRequest() => BlockNextSemanticTokensFullRequest(response: null);
 
 	/// <summary>
-	/// Blocks the next semantic-token full request and pins <paramref name="response"/> as its reply, so tests can resume gated requests in any order
-	/// and still know which response each one receives.
+	/// Blocks the next semantic-token full request and pins <paramref name="response"/> as its reply,
+	/// so tests can resume gated requests in any order and still know which response each one receives.
 	/// </summary>
 	public void BlockNextSemanticTokensFullRequest(JsonElement? response)
 	{
@@ -737,7 +772,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	}
 
 	/// <summary>
-	/// Releases the oldest semantic-token full request that is currently parked on a block gate, so gated requests resume in the order they arrived.
+	/// Releases the oldest semantic-token full request that is currently parked on a block gate, so gated requests
+	/// resume in the order they arrived.
 	/// </summary>
 	public void ReleaseSemanticTokensFullRequest()
 	{
@@ -774,8 +810,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		DiagnosticsPublished?.Invoke(this, new DiagnosticsPublishedEventArgs(parameters));
 
 	/// <summary>
-	/// Raises <see cref="ServerRefreshRequested"/> for the semantic tokens on the calling thread, or through the delivery
-	/// that <see cref="DeliverSemanticTokensRefreshConcurrently"/> installed.
+	/// Raises <see cref="ServerRefreshRequested"/> for the semantic tokens on the calling thread,
+	/// or through the delivery that <see cref="DeliverSemanticTokensRefreshConcurrently"/> installed.
 	/// </summary>
 	public void RaiseSemanticTokensRefreshRequested()
 	{
@@ -786,8 +822,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	}
 
 	/// <summary>
-	/// Makes <see cref="RaiseSemanticTokensRefreshRequested"/> deliver the way the real client does: on the thread pool, one handler call at a time,
-	/// with the requests raised while a call is pending collapsed into one more call.
+	/// Makes <see cref="RaiseSemanticTokensRefreshRequested"/> deliver the way
+	/// the real client does: on the thread pool, one handler call at a time, with the requests raised while a call
+	/// is pending collapsed into one more call.
 	/// </summary>
 	/// <returns>The delivery, whose counts and hold a test reads and drives.</returns>
 	public FakeCoalescingSignalDelivery DeliverSemanticTokensRefreshConcurrently() =>
@@ -972,8 +1009,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	/// <summary>
 	/// Marks the fake as disposed and releases every parked operation, mirroring the real client's teardown:
-	/// use after disposal throws <see cref="ObjectDisposedException"/>, and no blocked test operation can leak a permanently parked task.
-	/// Only the first caller performs the teardown; later callers (sync or async) are no-ops.
+	/// use after disposal throws <see cref="ObjectDisposedException"/>, and no blocked test operation
+	/// can leak a permanently parked task. Only the first caller performs the teardown; later callers (sync or async)
+	/// are no-ops.
 	/// </summary>
 	public void Dispose()
 	{

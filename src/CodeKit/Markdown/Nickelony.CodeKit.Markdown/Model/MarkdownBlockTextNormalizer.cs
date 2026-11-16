@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.Markdown.Model;
 internal static class MarkdownBlockTextNormalizer
 {
 	/// <summary>
-	/// Normalizes block text: line endings become line feeds, a block whose whole content is blank becomes empty, and the single line feed
-	/// that terminates the last line is removed.
+	/// Normalizes block text: line endings become line feeds, a block whose whole content is blank becomes empty,
+	/// and the single line feed that terminates the last line is removed.
 	/// </summary>
 	/// <param name="text">The raw text of the block.</param>
 	/// <returns>The normalized text.</returns>

@@ -60,7 +60,7 @@ public sealed partial class EditorLayoutTests
 
 		Assert.AreSame(first, layout.ActiveTab);
 		Assert.AreEqual("a b", Names(layout.ActiveGroup));
-		Assert.AreSequenceEqual(new[] { "a", "b" }, layout.ActiveGroup.RecentTabs.Select(Name));
+		Assert.AreSequenceEqual(["a", "b"], layout.ActiveGroup.RecentTabs.Select(Name));
 	}
 
 	[TestMethod]
@@ -244,11 +244,11 @@ public sealed partial class EditorLayoutTests
 		EditorTab a = layout.Open(Uri("a"), tag: "first");
 		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "second");
 
-		var split = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit split = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, split.Orientation);
-		Assert.AreSequenceEqual(new[] { a.Group, beside.Group }, split.Children);
-		Assert.AreSequenceEqual(new[] { 0.5, 0.5 }, split.Sizes);
+		Assert.AreSequenceEqual([a.Group, beside.Group], split.Children);
+		Assert.AreSequenceEqual([0.5, 0.5], split.Sizes);
 		Assert.AreSame(split, a.Group!.Parent);
 		Assert.AreSame(split, beside.Group!.Parent);
 		Assert.IsNull(split.Parent);
@@ -257,7 +257,7 @@ public sealed partial class EditorLayoutTests
 		Assert.AreNotSame(a, beside);
 		Assert.AreSame(beside, layout.ActiveTab);
 		Assert.AreSame(beside.Group, layout.ActiveGroup);
-		Assert.AreSequenceEqual(new[] { a.Group, beside.Group }, layout.Groups);
+		Assert.AreSequenceEqual([a.Group, beside.Group], layout.Groups);
 	}
 
 	[TestMethod]
@@ -294,17 +294,17 @@ public sealed partial class EditorLayoutTests
 		EditorTab right = layout.Split(a, EditorSplitKind.Right, tag: "right");
 		EditorTab below = layout.Split(right, EditorSplitKind.Down, tag: "below");
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
-		var nested = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit nested = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
 		Assert.AreSame(a.Group, root.Children[0]);
 		Assert.AreEqual(EditorSplitOrientation.Rows, nested.Orientation);
-		Assert.AreSequenceEqual(new[] { right.Group, below.Group }, nested.Children);
+		Assert.AreSequenceEqual([right.Group, below.Group], nested.Children);
 		Assert.AreSame(root, nested.Parent);
-		Assert.AreSequenceEqual(new[] { 0.5, 0.5 }, root.Sizes);
-		Assert.AreSequenceEqual(new[] { 0.5, 0.5 }, nested.Sizes);
-		Assert.AreSequenceEqual(new[] { a.Group, right.Group, below.Group }, layout.Groups);
+		Assert.AreSequenceEqual([0.5, 0.5], root.Sizes);
+		Assert.AreSequenceEqual([0.5, 0.5], nested.Sizes);
+		Assert.AreSequenceEqual([a.Group, right.Group, below.Group], layout.Groups);
 	}
 
 	[TestMethod]
@@ -316,11 +316,11 @@ public sealed partial class EditorLayoutTests
 		EditorTab b = layout.Split(a, EditorSplitKind.Right);
 		EditorTab c = layout.Split(a, EditorSplitKind.Right);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
-		Assert.AreSequenceEqual(new[] { a.Group, c.Group, b.Group }, root.Children);
-		Assert.AreSequenceEqual(new[] { 0.25, 0.25, 0.5 }, root.Sizes);
-		Assert.AreSequenceEqual(new[] { a.Group, c.Group, b.Group }, layout.Groups);
+		Assert.AreSequenceEqual([a.Group, c.Group, b.Group], root.Children);
+		Assert.AreSequenceEqual([0.25, 0.25, 0.5], root.Sizes);
+		Assert.AreSequenceEqual([a.Group, c.Group, b.Group], layout.Groups);
 	}
 
 	[TestMethod]
@@ -332,13 +332,13 @@ public sealed partial class EditorLayoutTests
 		EditorTab left = layout.Split(a, EditorSplitKind.Left);
 		EditorTab up = layout.Split(a, EditorSplitKind.Up);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
-		var column = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit column = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
 		Assert.AreSame(left.Group, root.Children[0]);
 		Assert.AreEqual(EditorSplitOrientation.Rows, column.Orientation);
-		Assert.AreSequenceEqual(new[] { up.Group, a.Group }, column.Children);
+		Assert.AreSequenceEqual([up.Group, a.Group], column.Children);
 	}
 
 	[TestMethod]
@@ -443,9 +443,9 @@ public sealed partial class EditorLayoutTests
 
 		layout.Remove(below);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
-		Assert.AreSequenceEqual(new[] { a.Group, right.Group }, root.Children);
+		Assert.AreSequenceEqual([a.Group, right.Group], root.Children);
 		Assert.AreSame(root, right.Group!.Parent);
 		Assert.AreSame(right.Group, layout.ActiveGroup, "The group used most recently takes the focus.");
 
@@ -486,7 +486,7 @@ public sealed partial class EditorLayoutTests
 		layout.Remove(a);
 		layout.Remove(beside);
 
-		Assert.AreSequenceEqual(new[] { false, true }, isLast);
+		Assert.AreSequenceEqual([false, true], isLast);
 	}
 
 	[TestMethod]
@@ -533,7 +533,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Remove(a);
 
-		Assert.AreSequenceEqual(new[] { "b c", "c" }, seen);
+		Assert.AreSequenceEqual(["b c", "c"], seen);
 		Assert.AreEqual("c", Names(layout.ActiveGroup));
 		Assert.AreSame(c, layout.ActiveTab);
 	}
@@ -547,13 +547,13 @@ public sealed partial class EditorLayoutTests
 		EditorTab b = layout.Open(Uri("b"), tag: "b");
 		EditorTab c = layout.Open(Uri("c"), tag: "c");
 
-		Assert.AreSequenceEqual(new[] { "c", "b", "a" }, layout.ActiveGroup.RecentTabs.Select(Name));
+		Assert.AreSequenceEqual(["c", "b", "a"], layout.ActiveGroup.RecentTabs.Select(Name));
 
 		Assert.AreSame(b, layout.ActivateRecent(1));
 		Assert.AreSame(b, layout.ActiveTab);
 		Assert.AreSame(c, layout.ActivateRecent(1), "The next step goes back to the tab that was shown before.");
 		Assert.AreSame(a, layout.ActivateRecent(-1), "A negative step counts from the tab used least recently.");
-		Assert.AreSequenceEqual(new[] { "a", "c", "b" }, layout.ActiveGroup.RecentTabs.Select(Name));
+		Assert.AreSequenceEqual(["a", "c", "b"], layout.ActiveGroup.RecentTabs.Select(Name));
 	}
 
 	[TestMethod]
@@ -606,7 +606,7 @@ public sealed partial class EditorLayoutTests
 		Assert.IsFalse(after.IsPreview);
 		Assert.IsFalse(first.IsOpen);
 		Assert.AreEqual("kept b after", Names(layout.ActiveGroup), "The new preview takes the place of the one it replaced.");
-		Assert.AreSequenceEqual(new[] { "a" }, closed);
+		Assert.AreSequenceEqual(["a"], closed);
 		Assert.AreSame(second, layout.ActiveTab);
 	}
 
@@ -623,7 +623,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Open(Uri("b"), tag: "b", isPreview: true);
 
-		Assert.AreSequenceEqual(new[] { "closed a last=True", "changed" }, events);
+		Assert.AreSequenceEqual(["closed a last=True", "changed"], events);
 	}
 
 	[TestMethod]
@@ -872,7 +872,7 @@ public sealed partial class EditorLayoutTests
 		Assert.AreSame(first, layout.FindTab(Uri("a")));
 		Assert.AreSame(beside, layout.FindTab(Uri("a"), beside.Group));
 		Assert.IsNull(layout.FindTab(Uri("b")));
-		Assert.AreSequenceEqual(new[] { first, beside }, layout.FindTabs(Uri("a")));
+		Assert.AreSequenceEqual([first, beside], layout.FindTabs(Uri("a")));
 	}
 
 	[TestMethod]

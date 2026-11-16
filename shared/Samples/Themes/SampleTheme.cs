@@ -5,9 +5,13 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Samples;
 
-/// <summary>A look for the sample: a palette of <see cref="ArgbColor"/> values and the neutral themes derived from it.</summary>
+/// <summary>
+/// A look for the sample: a palette of <see cref="ArgbColor"/> values and the neutral themes derived from it.
+/// </summary>
 /// <param name="Name">The name the theme catalog looks the theme up by.</param>
-/// <param name="IsDark">Whether the theme is dark, which selects the variant of the window chrome that follows it.</param>
+/// <param name="IsDark">
+/// Whether the theme is dark, which selects the variant of the window chrome that follows it.
+/// </param>
 /// <param name="Background">The editor background.</param>
 /// <param name="Foreground">The editor text color.</param>
 /// <param name="Surface">The background of popups, menus and the completion window.</param>
@@ -20,11 +24,12 @@ namespace Nickelony.Samples;
 /// <param name="TokenTheme">The TextMate rules that color the document.</param>
 /// <param name="MarkdownTheme">The theme the hover and signature-help popups render Markdown with.</param>
 /// <param name="EditorColors">
-/// The colors of an imported theme keyed by theme resource key, which the editor surfaces read, or <see langword="null"/> for a theme whose colors
-/// come from the Light or Dark theme files.
+/// The colors of an imported theme keyed by theme resource key, which the editor surfaces read,
+/// or <see langword="null"/> for a theme whose colors come from the Light or Dark theme files.
 /// </param>
 /// <param name="SemanticStyles">
-/// The styles that an imported theme gives to semantic tokens, or <see langword="null"/> for a theme that styles function names only.
+/// The styles that an imported theme gives to semantic tokens, or <see langword="null"/> for a theme that styles
+/// function names only.
 /// </param>
 internal sealed record SampleTheme(
 	string Name,

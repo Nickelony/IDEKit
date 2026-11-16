@@ -2,7 +2,9 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons;
 
-/// <summary>The byte layout shared by the PNG decoder and the PNG writer: the signature, the chunk frame and its checksum.</summary>
+/// <summary>
+/// The byte layout shared by the PNG decoder and the PNG writer: the signature, the chunk frame and its checksum.
+/// </summary>
 internal static class PngChunkOperations
 {
 	internal const int SignatureLength = 8;
@@ -23,7 +25,9 @@ internal static class PngChunkOperations
 		return crc ^ 0xFFFFFFFF;
 	}
 
-	/// <summary>Picks the neighbor that the Paeth filter predicts from, which is the one nearest to <c>left + up - upLeft</c>.</summary>
+	/// <summary>
+	/// Picks the neighbor that the Paeth filter predicts from, which is the one nearest to <c>left + up - upLeft</c>.
+	/// </summary>
 	internal static int Paeth(int left, int up, int upLeft)
 	{
 		int estimate = left + up - upLeft;

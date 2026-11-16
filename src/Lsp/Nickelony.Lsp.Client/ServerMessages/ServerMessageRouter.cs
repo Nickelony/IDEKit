@@ -7,9 +7,10 @@ namespace Nickelony.Lsp.Client;
 /// of <see cref="ILanguageServerClient"/>.
 /// </summary>
 /// <remarks>
-/// Diagnostics flow through the diagnostics coalescer,
-/// which keeps the newest payload per document, into the server-message dispatcher, which also delivers the refresh requests; both are observed
-/// background loops whose unexpected termination marks the connection unhealthy rather than recreating locally. The recovery model is documented
+/// Diagnostics flow
+/// through the diagnostics coalescer, which keeps the newest payload per document, into the server-message dispatcher,
+/// which also delivers the refresh requests; both are observed background loops whose unexpected
+/// termination marks the connection unhealthy rather than recreating locally. The recovery model is documented
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class ServerMessageRouter
@@ -24,9 +25,15 @@ internal sealed class ServerMessageRouter
 	private Task _serverMessageDispatcherTask = Task.CompletedTask;
 
 	/// <param name="subscribers">The subscribers that the dispatcher delivers each message to.</param>
-	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
-	/// <param name="documentKeyComparer">The identity under which diagnostics payloads are for one document, in every stage of the router.</param>
-	/// <param name="backgroundTaskObserver">Observes the background loops, so a loop that ends while the client is active is reported.</param>
+	/// <param name="canAcceptServerMessagesForGeneration">
+	/// Reports whether a connection generation still accepts server messages.
+	/// </param>
+	/// <param name="documentKeyComparer">
+	/// The identity under which diagnostics payloads are for one document, in every stage of the router.
+	/// </param>
+	/// <param name="backgroundTaskObserver">
+	/// Observes the background loops, so a loop that ends while the client is active is reported.
+	/// </param>
 	/// <param name="lifetimeToken">Signals client disposal to the loops.</param>
 	internal ServerMessageRouter(
 		ServerMessageSubscriberSet subscribers,
@@ -57,7 +64,8 @@ internal sealed class ServerMessageRouter
 	}
 
 	/// <summary>
-	/// The coalescer that keeps the newest diagnostics payload per document and hands the deliverable ones to the server-message dispatcher.
+	/// The coalescer that keeps the newest diagnostics payload per document and hands the deliverable ones
+	/// to the server-message dispatcher.
 	/// </summary>
 	internal DiagnosticsCoalescer DiagnosticsCoalescer { get; }
 
@@ -81,11 +89,15 @@ internal sealed class ServerMessageRouter
 		set => Volatile.Write(ref _diagnosticsCoalescerTask, value);
 	}
 
-	/// <summary>Whether the router has delivered every queued payload: both loops are idle and every subscription has finished draining.</summary>
+	/// <summary>
+	/// Whether the router has delivered every queued payload: both loops are idle and every subscription
+	/// has finished draining.
+	/// </summary>
 	/// <remarks>
-	/// The diagnostics coalescer is read before the server-message dispatcher and the subscribers, because a payload moves from the first
-	/// to the second to the third: reading in the opposite order could miss a payload that moves between two reads. It is an internal state property
-	/// that tests read to wait for quiescence; production code never branches on it.
+	/// The diagnostics coalescer is read before the server-message dispatcher and the subscribers,
+	/// because a payload moves from the first to the second to the third: reading in the opposite order could miss
+	/// a payload that moves between two reads. It is an internal state property that tests read to wait for quiescence;
+	/// production code never branches on it.
 	/// </remarks>
 	internal bool IsDrained => DiagnosticsCoalescer.IsIdle && ServerMessageDispatcher.IsIdle && _subscribers.IsIdle;
 
@@ -99,7 +111,9 @@ internal sealed class ServerMessageRouter
 	/// <param name="kind">The feature the server asked the client to request again.</param>
 	internal void QueueServerRefreshRequested(ServerRefreshKind kind) => ServerMessageDispatcher.QueueServerRefreshRequested(kind);
 
-	/// <summary>Queues the notice that the negotiated capabilities changed for background subscriber dispatch.</summary>
+	/// <summary>
+	/// Queues the notice that the negotiated capabilities changed for background subscriber dispatch.
+	/// </summary>
 	internal void QueueNegotiatedCapabilitiesChanged() => ServerMessageDispatcher.QueueNegotiatedCapabilitiesChanged();
 
 	/// <summary>Ensures the server-message dispatcher is running for the current client instance.</summary>
@@ -108,13 +122,17 @@ internal sealed class ServerMessageRouter
 	/// </remarks>
 	internal void EnsureServerMessageDispatcherRunning() => EnsureLoopsRunning(includeDiagnosticsCoalescer: false);
 
-	/// <summary>Ensures the server-message dispatcher and the diagnostics coalescer are running for the current client instance.</summary>
+	/// <summary>
+	/// Ensures the server-message dispatcher and the diagnostics coalescer are running for the current client instance.
+	/// </summary>
 	/// <remarks>
 	/// Completed or faulted loops are recreated so a connection restart can recover server-message delivery.
 	/// </remarks>
 	internal void EnsureServerMessageAndDiagnosticsLoopsRunning() => EnsureLoopsRunning(includeDiagnosticsCoalescer: true);
 
-	/// <summary>Completes the wake signals so the background loops finish during disposal, and drops what is still queued.</summary>
+	/// <summary>
+	/// Completes the wake signals so the background loops finish during disposal, and drops what is still queued.
+	/// </summary>
 	internal void CompleteSignalChannels()
 	{
 		ServerMessageDispatcher.Complete();
@@ -122,7 +140,8 @@ internal sealed class ServerMessageRouter
 	}
 
 	/// <summary>
-	/// Ensures the server-message dispatcher and, optionally, the diagnostics coalescer are running for the current client instance.
+	/// Ensures the server-message dispatcher and, optionally, the diagnostics coalescer are running for the current
+	/// client instance.
 	/// </summary>
 	/// <param name="includeDiagnosticsCoalescer">Whether the diagnostics coalescer should also be ensured.</param>
 	/// <remarks>

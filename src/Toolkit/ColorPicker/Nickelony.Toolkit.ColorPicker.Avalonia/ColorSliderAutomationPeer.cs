@@ -4,10 +4,14 @@ using Avalonia.Automation.Provider;
 
 namespace Nickelony.Toolkit.ColorPicker.Avalonia;
 
-/// <summary>Exposes a color slider as a slider whose range value is its channel, so a screen reader reads it and a client sets it.</summary>
+/// <summary>
+/// Exposes a color slider as a slider whose range value is its channel, so a screen reader reads it and a client
+/// sets it.
+/// </summary>
 /// <remarks>
-/// The scale is the one of the numeric fields of the picker: degrees for the hue, percent for the saturation and the value, and 0 to 255
-/// for the other channels. The name is the <c>AutomationProperties.Name</c> that the host or the template sets, and the channel without one.
+/// The scale is the one of the numeric fields of the picker: degrees for the hue, percent for the saturation
+/// and the value, and 0 to 255 for the other channels. The name is the <c>AutomationProperties.Name</c> that the host
+/// or the template sets, and the channel without one.
 /// </remarks>
 internal sealed class ColorSliderAutomationPeer : ControlAutomationPeer, IRangeValueProvider
 {

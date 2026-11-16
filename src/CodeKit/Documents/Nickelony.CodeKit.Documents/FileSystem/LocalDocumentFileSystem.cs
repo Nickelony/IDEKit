@@ -3,14 +3,18 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Provides the default local-disk <see cref="IDocumentFileSystem"/> implementation used by the document store.</summary>
+/// <summary>
+/// Provides the default local-disk <see cref="IDocumentFileSystem"/> implementation used by the document store.
+/// </summary>
 /// <remarks>
-/// The deletion policy is documented on <see cref="IDocumentFileSystem.DeleteAsync"/>. A delete validates
-/// the path kind, so a directory passed to a file delete, or a file passed to a directory delete, fails instead of succeeding silently.
-/// Permission failures are reported through the operation result where it can carry one and surface as <see cref="UnauthorizedAccessException"/>
-/// where it cannot. On Windows, a replace, a move or a file delete that fails with a sharing or lock violation, which leaves every file
-/// under its own name, runs again a bounded number of times after short delays. The operation's precondition is checked again before each retry.
-/// A directory delete is not retried, because a recursive delete that fails midway has already removed part of the tree.
+/// The deletion policy is documented on <see cref="IDocumentFileSystem.DeleteAsync"/>.
+/// A delete validates the path kind, so a directory passed to a file delete,
+/// or a file passed to a directory delete, fails instead of succeeding silently. Permission failures are reported
+/// through the operation result where it can carry one and surface as <see cref="UnauthorizedAccessException"/>
+/// where it cannot. On Windows, a replace, a move or a file delete that fails with a sharing or lock violation,
+/// which leaves every file under its own name, runs again a bounded number of times after short delays.
+/// The operation's precondition is checked again before each retry. A directory delete is not retried,
+/// because a recursive delete that fails midway has already removed part of the tree.
 /// </remarks>
 public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 {
@@ -20,8 +24,9 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <summary>Initializes the file system of the local disk.</summary>
 	/// <remarks>
-	/// The file system holds no identity policy. The store passes its own to each move, so the case rule that decides how a case-only move
-	/// (for example <c>document.txt</c> to <c>Document.txt</c>) runs is the one that decides which spellings are one document.
+	/// The file system holds no identity policy. The store passes its own to each move, so the case rule that decides
+	/// how a case-only move (for example <c>document.txt</c> to <c>Document.txt</c>) runs is the one that decides
+	/// which spellings are one document.
 	/// </remarks>
 	public LocalDocumentFileSystem()
 		: this(FileSystemPrimitives.Default) { }
@@ -35,8 +40,8 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// For an existing file, the result carries raw bytes in the <see cref="FileReadResult.FromBytes"/> state; decoding is deferred
-	/// to the document store. A missing file returns <see cref="FileReadResult.Missing"/>.
+	/// For an existing file, the result carries raw bytes in the <see cref="FileReadResult.FromBytes"/> state;
+	/// decoding is deferred to the document store. A missing file returns <see cref="FileReadResult.Missing"/>.
 	/// </remarks>
 	public async Task<FileReadResult> ReadAsync(string path, CancellationToken cancellationToken = default)
 	{
@@ -53,11 +58,12 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Stages the bytes in a temporary file beside the destination and flushes them to the physical device before the destination is touched,
-	/// so a crash after a reported write cannot expose a zero-length or partial destination. The temporary file is removed on every path,
-	/// except when it holds the only copy of the new content or another process keeps it open past the cleanup's retries. A stale destination
-	/// is rejected before staging by a cheap metadata probe, so a stale expectation never flushes a temporary file only to discard it, and the probe
-	/// runs again after staging.
+	/// Stages the bytes in a temporary file beside the destination and flushes them to the physical
+	/// device before the destination is touched, so a crash after a reported write cannot expose a zero-length
+	/// or partial destination. The temporary file is removed on every path, except when it holds the only copy
+	/// of the new content or another process keeps it open past the cleanup's retries. A stale destination
+	/// is rejected before staging by a cheap metadata probe, so a stale expectation never flushes a temporary file
+	/// only to discard it, and the probe runs again after staging.
 	/// </remarks>
 	public async Task<FileReplacementResult> WriteFileAsync(
 		string destinationPath,
@@ -72,10 +78,11 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A case-only move on a case-insensitive volume, as <paramref name="identity"/> decides, uses a temporary intermediate path, so the file
-	/// is briefly moved to it before it receives the requested spelling. When the rollback move of that path also fails, the file can be left
-	/// at the intermediate path and the failure is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception that aggregates
-	/// the original move failure and the rollback failure.
+	/// A case-only move on a case-insensitive volume, as <paramref name="identity"/> decides,
+	/// uses a temporary intermediate path, so the file is briefly moved to it before it receives
+	/// the requested spelling. When the rollback move of that path also fails, the file can be left at the intermediate
+	/// path and the failure is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception
+	/// that aggregates the original move failure and the rollback failure.
 	/// </remarks>
 	public async Task<FileMoveResult> MoveAsync(
 		string sourcePath,
@@ -89,14 +96,16 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 		ArgumentNullException.ThrowIfNull(destinationPath);
 		ArgumentNullException.ThrowIfNull(identity);
 
-		return await _mover.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, comparer: identity.Comparer, cancellationToken).ConfigureAwait(false);
+		return await _mover
+			.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, comparer: identity.Comparer, cancellationToken)
+			.ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// A path that is absent after a matching stamp reports <see cref="FileDeleteOutcome.Deleted"/>
-	/// because the requested end state already holds; a path that exists as a directory reports <see cref="FileDeleteOutcome.DeleteFailed"/>
-	/// with <see cref="DocumentOperationFailureCodes.IsDirectory"/>.
+	/// because the requested end state already holds; a path that exists as a directory reports
+	/// <see cref="FileDeleteOutcome.DeleteFailed"/> with <see cref="DocumentOperationFailureCodes.IsDirectory"/>.
 	/// </remarks>
 	public async Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default)
 	{
@@ -106,7 +115,8 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run off the calling thread.
+	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run
+	/// off the calling thread.
 	/// </remarks>
 	public Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken = default)
 	{
@@ -116,9 +126,10 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The returned task may complete synchronously: a move whose first attempt succeeds or fails for good can finish
-	/// before the call returns, and a retry after a sharing or lock violation completes it later. <paramref name="cancellationToken"/> is observed
-	/// before the move starts and during the delay before a retry. A case-only move on a case-insensitive volume uses a temporary intermediate path
+	/// The returned task may complete synchronously: a move whose first attempt
+	/// succeeds or fails for good can finish before the call returns, and a retry after a sharing or lock violation
+	/// completes it later. <paramref name="cancellationToken"/> is observed before the move starts and during the delay
+	/// before a retry. A case-only move on a case-insensitive volume uses a temporary intermediate path
 	/// like <see cref="MoveAsync(string, string, FileStamp, DocumentIdentityPolicy, CancellationToken)"/>.
 	/// </remarks>
 	public Task<FileMoveResult> MoveDirectoryAsync(
@@ -137,9 +148,11 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A path that is absent reports <see cref="FileDeleteOutcome.Deleted"/> because the requested end state already holds; a path that exists
-	/// as a file reports <see cref="FileDeleteOutcome.DeleteFailed"/> with <see cref="DocumentOperationFailureCodes.NotDirectory"/>.
-	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run off the calling thread.
+	/// A path that is absent reports <see cref="FileDeleteOutcome.Deleted"/>
+	/// because the requested end state already holds; a path that exists as a file reports
+	/// <see cref="FileDeleteOutcome.DeleteFailed"/> with <see cref="DocumentOperationFailureCodes.NotDirectory"/>.
+	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run
+	/// off the calling thread.
 	/// </remarks>
 	public Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken = default)
 	{

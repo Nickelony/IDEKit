@@ -19,7 +19,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the wiring of the inline value controller to a text area: which lines it asks for, when, and what it draws.</summary>
+/// <summary>
+/// Verifies the wiring of the inline value controller to a text area: which lines it asks for, when, and what it draws.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -110,7 +112,13 @@ public sealed class InlineValueControllerFactoryTests
 		{
 			var provider = new ScriptedProvider();
 
-			using InlineValueController controller = InlineValueControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: 0, options: s_options);
+			using InlineValueController controller = InlineValueControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				marginLines: 0,
+				options: s_options
+			);
 
 			editor.TextArea.TextView.EnsureVisualLines();
 			controller.Context = s_stopped;
@@ -133,7 +141,13 @@ public sealed class InlineValueControllerFactoryTests
 		{
 			var provider = new ScriptedProvider();
 
-			using InlineValueController controller = InlineValueControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: 0, options: s_options);
+			using InlineValueController controller = InlineValueControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				marginLines: 0,
+				options: s_options
+			);
 
 			editor.TextArea.TextView.EnsureVisualLines();
 			controller.Context = s_stopped;
@@ -191,7 +205,12 @@ public sealed class InlineValueControllerFactoryTests
 		{
 			var provider = new ScriptedProvider();
 
-			using InlineValueController controller = InlineValueControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, options: s_options);
+			using InlineValueController controller = InlineValueControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				options: s_options
+			);
 
 			editor.TextArea.TextView.EnsureVisualLines();
 			controller.Context = s_stopped;
@@ -285,7 +304,10 @@ public sealed class InlineValueControllerFactoryTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => InlineValueControllerFactory.Create(textArea: null!, DocumentUri, provider));
 		Assert.ThrowsExactly<ArgumentNullException>(() => InlineValueControllerFactory.Create(editor.TextArea, documentUri: null!, provider));
 		Assert.ThrowsExactly<ArgumentNullException>(() => InlineValueControllerFactory.Create(editor.TextArea, DocumentUri, provider: null!));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => InlineValueControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: -1));
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			InlineValueControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: -1)
+		);
 	}
 
 	private sealed class ScriptedProvider : IInlineValueProvider

@@ -3,7 +3,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Context;
 
-/// <summary>Gives <see cref="EditorContextService"/> one document the host has open, which an editor shows or a store holds.</summary>
+/// <summary>
+/// Gives <see cref="EditorContextService"/> one document the host has open, which an editor shows or a store holds.
+/// </summary>
 /// <remarks>
 /// Every member runs on the dispatcher thread of the service. <see cref="IChangeNotificationSource.Changed"/> is raised
 /// when the caret, the selection, the text, the visible lines or a member of the document changed.

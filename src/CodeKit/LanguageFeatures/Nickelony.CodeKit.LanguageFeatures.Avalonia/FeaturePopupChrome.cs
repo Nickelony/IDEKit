@@ -8,7 +8,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 
 public sealed partial class FeaturePopupChrome : TemplatedControl
 {
-	/// <summary>Identifies the <see cref="Content"/> styled property, which is the one of <see cref="ContentControl"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="Content"/> styled property, which is the one of <see cref="ContentControl"/>.
+	/// </summary>
 	public static readonly StyledProperty<object?> ContentProperty = ContentControl.ContentProperty.AddOwner<FeaturePopupChrome>();
 
 	static FeaturePopupChrome() => FocusableProperty.OverrideDefaultValue<FeaturePopupChrome>(false);

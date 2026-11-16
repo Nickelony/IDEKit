@@ -4,16 +4,19 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.Markdown;
 
 /// <summary>
-/// Runs the steps the Markdown renderers share around their toolkit-specific emitters: line-terminator normalization, the whitespace test,
-/// the guarded render with its failure report, and the plain-text fallback.
+/// Runs the steps the Markdown renderers share around their toolkit-specific emitters: line-terminator normalization,
+/// the whitespace test, the guarded render with its failure report, and the plain-text fallback.
 /// </summary>
 /// <remarks>
-/// A renderer supplies the toolkit-specific steps as delegates, so the order of the steps and the failure policy are defined once. A fatal exception
-/// (out of memory, or a canceled operation) is not absorbed by the guarded render and propagates to the caller.
+/// A renderer supplies the toolkit-specific steps as delegates, so the order of the steps and the failure policy
+/// are defined once. A fatal exception (out of memory, or a canceled operation) is not absorbed by the guarded render
+/// and propagates to the caller.
 /// </remarks>
 public static class MarkdownRenderPipeline
 {
-	/// <summary>Renders the content into an element, or into the fallback element when the content is blank or the render fails.</summary>
+	/// <summary>
+	/// Renders the content into an element, or into the fallback element when the content is blank or the render fails.
+	/// </summary>
 	/// <returns>The viewer of the emitted tree, or the plain-text element.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -44,7 +47,9 @@ public static class MarkdownRenderPipeline
 		return tree is null ? createFallback(normalizedContent) : createViewer(tree);
 	}
 
-	/// <summary>Renders the content into the toolkit's content tree, or into its plain-text tree when the render fails.</summary>
+	/// <summary>
+	/// Renders the content into the toolkit's content tree, or into its plain-text tree when the render fails.
+	/// </summary>
 	/// <returns>The emitted tree, the empty tree, or the plain-text tree.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	public static TTree CreateContentTree<TTree>(
@@ -89,7 +94,12 @@ public static class MarkdownRenderPipeline
 	{
 		try
 		{
-			MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(normalizedContent, options.SupportedHyperlinkSchemes, options.ImagePlaceholderText);
+			MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(
+				normalizedContent,
+				options.SupportedHyperlinkSchemes,
+				options.ImagePlaceholderText
+			);
+
 			return emit(model);
 		}
 		catch (Exception exception) when (exception is not (OutOfMemoryException or OperationCanceledException))

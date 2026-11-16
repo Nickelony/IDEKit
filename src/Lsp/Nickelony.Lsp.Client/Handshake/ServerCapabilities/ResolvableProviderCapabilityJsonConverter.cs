@@ -5,12 +5,13 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Converts a provider capability that the server may advertise as either a boolean or an options object with a <c>resolveProvider</c> flag.
+/// Converts a provider capability that the server may advertise as either a boolean or an options object
+/// with a <c>resolveProvider</c> flag.
 /// </summary>
 /// <typeparam name="TCapability">The capability value the converter reads and writes.</typeparam>
 /// <remarks>
-/// Reading accepts a boolean or an options object; writing always emits the boolean form. A non-boolean <c>resolveProvider</c> counts
-/// as not advertised.
+/// Reading accepts a boolean or an options object; writing always emits the boolean form.
+/// A non-boolean <c>resolveProvider</c> counts as not advertised.
 /// </remarks>
 internal abstract class ResolvableProviderCapabilityJsonConverter<TCapability> : JsonConverter<TCapability>
 	where TCapability : struct
@@ -34,7 +35,9 @@ internal abstract class ResolvableProviderCapabilityJsonConverter<TCapability> :
 
 	/// <summary>Creates the capability value.</summary>
 	/// <param name="isSupported">Whether the server supports the feature.</param>
-	/// <param name="resolveProvider">Whether the server supports resolving, or <see langword="null"/> when it did not advertise the flag.</param>
+	/// <param name="resolveProvider">
+	/// Whether the server supports resolving, or <see langword="null"/> when it did not advertise the flag.
+	/// </param>
 	protected abstract TCapability Create(bool isSupported, bool? resolveProvider);
 
 	/// <summary>Reports whether the capability value says that the server supports the feature.</summary>

@@ -8,7 +8,9 @@ public sealed record SelectionRangeRequest
 {
 	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
-	/// <param name="offset">The zero-based UTF-16 offset within <paramref name="documentText"/> to answer the enclosing ranges of.</param>
+	/// <param name="offset">
+	/// The zero-based UTF-16 offset within <paramref name="documentText"/> to answer the enclosing ranges of.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
@@ -33,6 +35,8 @@ public sealed record SelectionRangeRequest
 	/// <summary>The current document snapshot text.</summary>
 	public string DocumentText { get; }
 
-	/// <summary>The zero-based UTF-16 offset within <see cref="DocumentText"/> to answer the enclosing ranges of.</summary>
+	/// <summary>
+	/// The zero-based UTF-16 offset within <see cref="DocumentText"/> to answer the enclosing ranges of.
+	/// </summary>
 	public int Offset { get; }
 }

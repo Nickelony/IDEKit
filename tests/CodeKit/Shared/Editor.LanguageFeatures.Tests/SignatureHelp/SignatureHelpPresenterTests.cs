@@ -20,8 +20,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the signature-help popup over a shown editor: where it anchors, the closes it owns and reports, the typed text it survives, and the refusal
-/// while its window is inactive.
+/// Covers the signature-help popup over a shown editor: where it anchors, the closes it owns and reports,
+/// the typed text it survives, and the refusal while its window is inactive.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -180,7 +180,9 @@ public sealed class SignatureHelpPresenterTests
 #endif
 	}
 
-	/// <summary>A signature-help presenter over the editor of a popup host, which counts the presenter's dismissals.</summary>
+	/// <summary>
+	/// A signature-help presenter over the editor of a popup host, which counts the presenter's dismissals.
+	/// </summary>
 	private sealed class PresenterHost : IDisposable
 	{
 		private readonly PopupTestHost _host;

@@ -3,7 +3,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Lua.Tests;
 
-/// <summary>Pins the diagnostic mapping rules of the profile that the Lua factory creates by publishing LuaLS diagnostics through it.</summary>
+/// <summary>
+/// Pins the diagnostic mapping rules of the profile that the Lua factory creates by publishing LuaLS diagnostics
+/// through it.
+/// </summary>
 [TestClass]
 public sealed class LuaLanguageServerProfileFactoryDiagnosticMappingTests
 {

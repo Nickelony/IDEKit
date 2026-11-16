@@ -761,7 +761,13 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileMoveResult result = await MoveAsync(fileSystem, sourcePath, destinationPath, cancellationToken: CancellationToken.None, identity: CaseInsensitiveIdentity);
+		FileMoveResult result = await MoveAsync(
+			fileSystem,
+			sourcePath,
+			destinationPath,
+			cancellationToken: CancellationToken.None,
+			identity: CaseInsensitiveIdentity
+		);
 
 		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.AreEqual(3, calls);
@@ -799,7 +805,13 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileMoveResult result = await MoveAsync(fileSystem, sourcePath, destinationPath, cancellationToken: CancellationToken.None, identity: CaseInsensitiveIdentity);
+		FileMoveResult result = await MoveAsync(
+			fileSystem,
+			sourcePath,
+			destinationPath,
+			cancellationToken: CancellationToken.None,
+			identity: CaseInsensitiveIdentity
+		);
 
 		Assert.AreEqual(FileMoveOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(4, calls);
@@ -825,7 +837,15 @@ public sealed partial class LocalDocumentFileSystemTests
 		// The destination resolves to the source itself, so a failed source capture is a move failure, not an
 		// existing destination.
 		using (new FileStream(path: sourcePath, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None))
-			result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identity: CaseInsensitiveIdentity, cancellationToken: CancellationToken.None);
+		{
+			result = await fileSystem.MoveAsync(
+				sourcePath,
+				destinationPath,
+				expectedSourceStamp,
+				identity: CaseInsensitiveIdentity,
+				cancellationToken: CancellationToken.None
+			);
+		}
 
 		Assert.AreEqual(FileMoveOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.MoveFailed, result.Failure!.Code);
@@ -1028,6 +1048,13 @@ public sealed partial class LocalDocumentFileSystemTests
 	)
 	{
 		FileStamp expectedSourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
-		return await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identity: identity ?? DocumentFileSystemTestExtensions.PlatformIdentity, cancellationToken);
+
+		return await fileSystem.MoveAsync(
+			sourcePath,
+			destinationPath,
+			expectedSourceStamp,
+			identity: identity ?? DocumentFileSystemTestExtensions.PlatformIdentity,
+			cancellationToken
+		);
 	}
 }

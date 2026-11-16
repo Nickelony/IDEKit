@@ -4,12 +4,15 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Links every whole-name occurrence of the identifier at the caret, so a typed edit renames all of them at once.</summary>
+/// <summary>
+/// Links every whole-name occurrence of the identifier at the caret, so a typed edit renames all of them at once.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The provider reads the names of the document with a pattern, after the comments and strings are blanked, so a name inside either never links.
-/// A name after a dot is a member and links only with the members of that name, and a keyword links nothing.
-/// The word pattern is an identifier, so an edit that leaves a space or a symbol in the name ends the linking.
+/// The provider reads the names of the document with a pattern, after the comments and strings are blanked,
+/// so a name inside either never links. A name after a dot is a member and links only with the members of that name,
+/// and a keyword links nothing. The word pattern is an identifier, so an edit that leaves a space or a symbol
+/// in the name ends the linking.
 /// </para>
 /// <para>
 /// LuaLS answers no linked editing, so the sample works through this provider only.

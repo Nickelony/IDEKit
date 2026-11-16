@@ -3,19 +3,21 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// One dispatched section of a coordinator operation: the code that reads, checks and calls views as a single step, and the steps that follow
-/// the calls of a view that has not completed.
+/// One dispatched section of a coordinator operation: the code that reads, checks and calls views as a single step,
+/// and the steps that follow the calls of a view that has not completed.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The section code starts every view call inside a dispatched action of the coordinator's dispatcher, and a call to a view with a dispatcher
-/// of its own starts on that dispatcher. A call that completed by the time it returned runs its continuation at once, in the same action, so a view
-/// that completes synchronously keeps the whole section atomic. A call that has not completed is awaited outside the dispatcher, and its continuation
-/// runs in a new dispatched action, so the coordinator's state is never touched off the coordinator's dispatcher.
+/// The section code starts every view call inside a dispatched action of the coordinator's dispatcher,
+/// and a call to a view with a dispatcher of its own starts on that dispatcher. A call that completed by the time
+/// it returned runs its continuation at once, in the same action, so a view that completes synchronously keeps
+/// the whole section atomic. A call that has not completed is awaited outside the dispatcher, and its continuation runs
+/// in a new dispatched action, so the coordinator's state is never touched off the coordinator's dispatcher.
 /// </para>
 /// <para>
 /// <see cref="Then"/> orders the steps that depend on the calls before it. Call it only from the section code
-/// or from another <see cref="Then"/> step, never from a call continuation, and call it last in the code that started the calls it waits for.
+/// or from another <see cref="Then"/> step, never from a call continuation, and call it last in the code that started
+/// the calls it waits for.
 /// </para>
 /// </remarks>
 internal sealed class ViewSection
@@ -31,24 +33,28 @@ internal sealed class ViewSection
 		_cancellationToken = cancellationToken;
 	}
 
-	/// <summary>The token that is canceled when the coordinator starts to stop, for a call that no caller may cancel.</summary>
+	/// <summary>
+	/// The token that is canceled when the coordinator starts to stop, for a call that no caller may cancel.
+	/// </summary>
 	internal CancellationToken Lifetime => _dispatch.Lifetime;
 
 	/// <summary>
-	/// Whether the code that runs now was resumed after a view call that had not completed, so a state it read before the call may have changed.
+	/// Whether the code that runs now was resumed after a view call that had not completed, so a state it read
+	/// before the call may have changed.
 	/// </summary>
 	internal bool IsResumed { get; private set; }
 
 	/// <summary>
-	/// Runs a section: the dispatched action that holds the section code, then the actions that resume it after pending view calls.
+	/// Runs a section: the dispatched action that holds the section code, then the actions that resume it after pending
+	/// view calls.
 	/// </summary>
 	/// <param name="dispatch">
 	/// The dispatch that runs the section on the coordinator's dispatcher and starts the calls where the views may run.
 	/// </param>
 	/// <param name="section">The section code, which runs in a dispatched action.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel the wait for a view call that has not completed, and that the calls of the section observe, linked with the lifetime
-	/// of the coordinator.
+	/// A token that can cancel the wait for a view call that has not completed, and that the calls
+	/// of the section observe, linked with the lifetime of the coordinator.
 	/// </param>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> was canceled while a view call had not completed.
@@ -77,33 +83,46 @@ internal sealed class ViewSection
 		}
 	}
 
-	/// <summary>Starts a call to a view where its members may run, and runs <paramref name="completed"/> with its result.</summary>
+	/// <summary>
+	/// Starts a call to a view where its members may run, and runs <paramref name="completed"/> with its result.
+	/// </summary>
 	/// <typeparam name="T">The result type of the call.</typeparam>
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="start">The call, which touches only the members of <paramref name="view"/>.</param>
-	/// <param name="completed">The continuation, which runs inside a dispatched action of the coordinator's dispatcher.</param>
+	/// <param name="completed">
+	/// The continuation, which runs inside a dispatched action of the coordinator's dispatcher.
+	/// </param>
 	/// <param name="unavailable">
-	/// Builds the result that <paramref name="completed"/> receives when the dispatcher of <paramref name="view"/> refuses the call, from the failure
-	/// that says so.
+	/// Builds the result that <paramref name="completed"/> receives when the dispatcher of <paramref name="view"/>
+	/// refuses the call, from the failure that says so.
 	/// </param>
 	/// <remarks>
-	/// A call to a view with a dispatcher of its own starts on that dispatcher, so it has not completed when this member returns and the continuation
-	/// runs in a later action. A call to any other view starts inline in the running action.
+	/// A call to a view with a dispatcher of its own starts on that dispatcher, so it has not completed
+	/// when this member returns and the continuation runs in a later action. A call to any other view starts inline
+	/// in the running action.
 	/// </remarks>
 	internal void Call<T>(IDocumentView view, Func<ValueTask<T>> start, Action<T> completed, Func<DocumentOperationFailure, T> unavailable) =>
 		Call(_dispatch.StartAsync(view, start, unavailable), completed);
 
-	/// <summary>Starts a call to a view that observes the token of the section, and runs <paramref name="completed"/> with its result.</summary>
+	/// <summary>
+	/// Starts a call to a view that observes the token of the section, and runs <paramref name="completed"/>
+	/// with its result.
+	/// </summary>
 	/// <typeparam name="T">The result type of the call.</typeparam>
 	/// <param name="view">The view the call is for.</param>
-	/// <param name="start">The call, which receives the token of the section and touches only the members of <paramref name="view"/>.</param>
-	/// <param name="completed">The continuation, which runs inside a dispatched action of the coordinator's dispatcher.</param>
+	/// <param name="start">
+	/// The call, which receives the token of the section and touches only the members of <paramref name="view"/>.
+	/// </param>
+	/// <param name="completed">
+	/// The continuation, which runs inside a dispatched action of the coordinator's dispatcher.
+	/// </param>
 	/// <param name="unavailable">
-	/// Builds the result that <paramref name="completed"/> receives when the dispatcher of <paramref name="view"/> refuses the call, from the failure
-	/// that says so.
+	/// Builds the result that <paramref name="completed"/> receives when the dispatcher of <paramref name="view"/>
+	/// refuses the call, from the failure that says so.
 	/// </param>
 	/// <remarks>
-	/// The token of the section is canceled when the token that started the section is canceled and when the coordinator starts to stop.
+	/// The token of the section is canceled when the token that started the section is canceled
+	/// and when the coordinator starts to stop.
 	/// </remarks>
 	internal void Call<T>(
 		IDocumentView view,
@@ -115,12 +134,17 @@ internal sealed class ViewSection
 		Call(view, start: () => start(_cancellationToken), completed, unavailable);
 	}
 
-	/// <summary>Starts a call to a view where its members may run, and runs <paramref name="completed"/> after it.</summary>
+	/// <summary>
+	/// Starts a call to a view where its members may run, and runs <paramref name="completed"/> after it.
+	/// </summary>
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="start">The call, which touches only the members of <paramref name="view"/>.</param>
-	/// <param name="completed">The continuation, which runs inside a dispatched action of the coordinator's dispatcher.</param>
+	/// <param name="completed">
+	/// The continuation, which runs inside a dispatched action of the coordinator's dispatcher.
+	/// </param>
 	/// <param name="unavailable">
-	/// Receives the failure when the dispatcher of <paramref name="view"/> refuses the call, in place of <paramref name="completed"/>.
+	/// Receives the failure when the dispatcher of <paramref name="view"/> refuses the call,
+	/// in place of <paramref name="completed"/>.
 	/// </param>
 	internal void Call(IDocumentView view, Func<ValueTask> start, Action completed, Action<DocumentOperationFailure> unavailable)
 	{
@@ -137,13 +161,16 @@ internal sealed class ViewSection
 		);
 	}
 
-	/// <summary>Observes a view call and runs <paramref name="completed"/> with its result, inline when the call already completed.</summary>
+	/// <summary>
+	/// Observes a view call and runs <paramref name="completed"/> with its result, inline when the call
+	/// already completed.
+	/// </summary>
 	/// <typeparam name="T">The result type of the call.</typeparam>
 	/// <param name="call">The call, started by the caller inside the dispatched action.</param>
 	/// <param name="completed">The continuation, which runs inside a dispatched action.</param>
 	/// <remarks>
-	/// A call that faulted or was canceled rethrows from here, or from the resumed action when it had not completed, as a synchronous throw
-	/// of the member would.
+	/// A call that faulted or was canceled rethrows from here, or from the resumed action when it had not completed,
+	/// as a synchronous throw of the member would.
 	/// </remarks>
 	internal void Call<T>(ValueTask<T> call, Action<T> completed)
 	{
@@ -175,7 +202,8 @@ internal sealed class ViewSection
 
 			await call.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
 
-			await _dispatch.InvokeAsync(() =>
+			await _dispatch
+				.InvokeAsync(() =>
 				{
 					IsResumed = true;
 

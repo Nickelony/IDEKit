@@ -2,14 +2,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>Names the kinds of text a typed character can land in, which decide whether it opens completion.</summary>
 /// <remarks>
-/// A host answers one scope for an offset through the controller's scope hook, and a <see cref="CompletionTriggerPolicy"/> combines scopes to say
-/// where typed word characters open completion.
+/// A host answers one scope for an offset through the controller's scope hook,
+/// and a <see cref="CompletionTriggerPolicy"/> combines scopes to say where typed word characters open completion.
 /// </remarks>
 [Flags]
 public enum CompletionScopes
 {
 	/// <summary>
-	/// No scope: as a policy's word scopes, no typed word character opens completion, and as the scope at the caret, no character does.
+	/// No scope: as a policy's word scopes, no typed word character opens completion, and as the scope at the caret,
+	/// no character does.
 	/// </summary>
 	None = 0,
 

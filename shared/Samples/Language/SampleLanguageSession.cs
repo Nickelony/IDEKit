@@ -18,7 +18,10 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.Samples;
 
-/// <summary>Connects one editor to its language features through one collaborator per feature, which the folder of that feature holds.</summary>
+/// <summary>
+/// Connects one editor to its language features through one collaborator per feature, which the folder
+/// of that feature holds.
+/// </summary>
 internal sealed class SampleLanguageSession : IDisposable
 {
 	private readonly TextEditor _editor;
@@ -32,15 +35,21 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <param name="editor">The editor control the session serves.</param>
 	/// <param name="features">The language-feature contracts that answer the editor's requests.</param>
 	/// <param name="documentId">The identity of the edited document: its local file path.</param>
-	/// <param name="breadcrumbBar">The bar of the editor that the session fills with the symbol path, and empties and hides on disposal.</param>
+	/// <param name="breadcrumbBar">
+	/// The bar of the editor that the session fills with the symbol path, and empties and hides on disposal.
+	/// </param>
 	/// <param name="theme">The look of the popups, the windows and the menus.</param>
 	/// <param name="hoverDelay">How long the pointer rests over a name before its hover shows.</param>
 	/// <param name="applyEditAsync">Applies a code action's edit to every document it names.</param>
 	/// <param name="navigateToDocumentAsync">
 	/// Shows a definition in another document, or <see langword="null"/> to report such a definition as not navigated.
 	/// </param>
-	/// <param name="logger">Receives the controllers' contained failures, or <see langword="null"/> to log nothing.</param>
-	/// <param name="openLinkAsync">Opens the target of a document link, or <see langword="null"/> to report such a target as not opened.</param>
+	/// <param name="logger">
+	/// Receives the controllers' contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
+	/// <param name="openLinkAsync">
+	/// Opens the target of a document link, or <see langword="null"/> to report such a target as not opened.
+	/// </param>
 	/// <param name="runCommand">Runs a command of the window by its id, or <see langword="null"/> to run none.</param>
 	internal SampleLanguageSession(
 		TextEditor editor,
@@ -104,12 +113,24 @@ internal sealed class SampleLanguageSession : IDisposable
 
 		SemanticTokens = features.SemanticTokens is null
 			? null
-			: new SampleSemanticTokens(editor, source: features.SemanticTokens, documentUri: _documentUri, theme, serverVersions: features.ServerVersions);
+			: new SampleSemanticTokens(
+				editor,
+				source: features.SemanticTokens,
+				documentUri: _documentUri,
+				theme,
+				serverVersions: features.ServerVersions
+			);
 
 		// A Ctrl+click on a link opens it and one elsewhere navigates to the definition, whichever of the two attaches first.
 		Links = features.DocumentLinks is null
 			? null
-			: new SampleDocumentLinks(editor, provider: features.DocumentLinks, documentUri: _documentUri, openAsync: openLinkAsync ?? NotOpened, logger);
+			: new SampleDocumentLinks(
+				editor,
+				provider: features.DocumentLinks,
+				documentUri: _documentUri,
+				openAsync: openLinkAsync ?? NotOpened,
+				logger
+			);
 
 		Hints = features.InlayHints is null ? null : new SampleInlayHints(editor, provider: features.InlayHints, documentUri: _documentUri, logger);
 
@@ -125,11 +146,23 @@ internal sealed class SampleLanguageSession : IDisposable
 
 		Lenses = features.CodeLenses is null
 			? null
-			: new SampleCodeLenses(editor, provider: features.CodeLenses, documentUri: _documentUri, runCommand: runCommand ?? (static _ => { }), logger);
+			: new SampleCodeLenses(
+				editor,
+				provider: features.CodeLenses,
+				documentUri: _documentUri,
+				runCommand: runCommand ?? (static _ => { }),
+				logger
+			);
 
 		Colors = features.DocumentColors is null
 			? null
-			: new SampleColors(editor, provider: features.DocumentColors, documentUri: _documentUri, runCommand: runCommand ?? (static _ => { }), logger);
+			: new SampleColors(
+				editor,
+				provider: features.DocumentColors,
+				documentUri: _documentUri,
+				runCommand: runCommand ?? (static _ => { }),
+				logger
+			);
 
 		Linked = features.LinkedEditing is null
 			? null
@@ -158,7 +191,13 @@ internal sealed class SampleLanguageSession : IDisposable
 		// The breadcrumbs and the sticky scroll read the same symbols, so one controller asks for them.
 		if (features.DocumentSymbols is { } documentSymbols)
 		{
-			Symbols = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), documentUri: _documentUri, provider: documentSymbols, logger: logger);
+			Symbols = DocumentSymbolControllerFactory.Create(
+				editor: editor.GetCodeEditor(),
+				documentUri: _documentUri,
+				provider: documentSymbols,
+				logger: logger
+			);
+
 			Breadcrumbs = new SampleBreadcrumbs(editor, bar: breadcrumbBar, Symbols, logger);
 			StickyScroll = new SampleStickyScroll(editor, Symbols, logger);
 		}
@@ -168,27 +207,42 @@ internal sealed class SampleLanguageSession : IDisposable
 		}
 
 		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentUri: _documentUri, logger);
-		Highlights = features.DocumentHighlights is null ? null : new SampleDocumentHighlights(editor, provider: features.DocumentHighlights, documentUri: _documentUri, logger);
+
+		Highlights = features.DocumentHighlights is null
+			? null
+			: new SampleDocumentHighlights(editor, provider: features.DocumentHighlights, documentUri: _documentUri, logger);
+
 		Selection = features.SelectionRanges is null ? null : new SampleSelectionRanges(editor, features.SelectionRanges, _documentUri);
 
-		Formatting = new SampleFormatting(editor, provider: features.Formatting, rangeProvider: features.RangeFormatting, onTypeProvider: features.OnTypeFormatting, documentUri: _documentUri);
+		Formatting = new SampleFormatting(
+			editor,
+			provider: features.Formatting,
+			rangeProvider: features.RangeFormatting,
+			onTypeProvider: features.OnTypeFormatting,
+			documentUri: _documentUri
+		);
+
 		Rename = new SampleRename(editor, features.Rename, _documentUri);
 	}
 
 	/// <summary>The completion window, or <see langword="null"/> when the features complete nothing.</summary>
 	internal SampleCompletion? Completion { get; }
 
-	/// <summary>The hover popup, or <see langword="null"/> when the features answer no hover and produce no diagnostic.</summary>
+	/// <summary>
+	/// The hover popup, or <see langword="null"/> when the features answer no hover and produce no diagnostic.
+	/// </summary>
 	internal SampleHover? Hover { get; private set; }
 
 	internal SampleSignatureHelp SignatureHelp { get; }
 
-	/// <summary>The light bulb and its menu, or <see langword="null"/> when the features offer no code action.</summary>
+	/// <summary>
+	/// The light bulb and its menu, or <see langword="null"/> when the features offer no code action.
+	/// </summary>
 	internal SampleCodeActions? CodeActions { get; }
 
 	/// <summary>
-	/// The quick fixes that the hover of a diagnostic opens, or <see langword="null"/> when the features offer no code action or produce
-	/// no diagnostic.
+	/// The quick fixes that the hover of a diagnostic opens, or <see langword="null"/> when the features offer no code
+	/// action or produce no diagnostic.
 	/// </summary>
 	internal SampleQuickFixes? QuickFixes { get; }
 
@@ -208,46 +262,68 @@ internal sealed class SampleLanguageSession : IDisposable
 	internal SampleOutline Outline { get; }
 
 	/// <summary>
-	/// The symbols that the breadcrumbs and the sticky scroll share, or <see langword="null"/> when the features answer no symbols.
+	/// The symbols that the breadcrumbs and the sticky scroll share, or <see langword="null"/> when the features answer
+	/// no symbols.
 	/// </summary>
 	private DocumentSymbolController? Symbols { get; }
 
-	/// <summary>The bar of the symbol path above the editor, or <see langword="null"/> when the features answer no symbols.</summary>
+	/// <summary>
+	/// The bar of the symbol path above the editor, or <see langword="null"/> when the features answer no symbols.
+	/// </summary>
 	internal SampleBreadcrumbs? Breadcrumbs { get; }
 
-	/// <summary>The pinned header lines over the editor's view, or <see langword="null"/> when the features answer no symbols.</summary>
+	/// <summary>
+	/// The pinned header lines over the editor's view, or <see langword="null"/> when the features answer no symbols.
+	/// </summary>
 	internal SampleStickyScroll? StickyScroll { get; }
 
 	/// <summary>The folding margin, or <see langword="null"/> when the features answer no folding range.</summary>
 	internal SampleFolding? Folding { get; }
 
-	/// <summary>The marks of the symbol at the caret, or <see langword="null"/> when the features answer no highlights.</summary>
+	/// <summary>
+	/// The marks of the symbol at the caret, or <see langword="null"/> when the features answer no highlights.
+	/// </summary>
 	internal SampleDocumentHighlights? Highlights { get; }
 
-	/// <summary>The growing and shrinking of the selection, or <see langword="null"/> when the features answer no selection ranges.</summary>
+	/// <summary>
+	/// The growing and shrinking of the selection, or <see langword="null"/> when the features answer
+	/// no selection ranges.
+	/// </summary>
 	internal SampleSelectionRanges? Selection { get; }
 
 	/// <summary>The underlined links, or <see langword="null"/> when the features answer no links.</summary>
 	internal SampleDocumentLinks? Links { get; }
 
-	/// <summary>The labels between the characters, or <see langword="null"/> when the features answer no inlay hints.</summary>
+	/// <summary>
+	/// The labels between the characters, or <see langword="null"/> when the features answer no inlay hints.
+	/// </summary>
 	internal SampleInlayHints? Hints { get; }
 
-	/// <summary>The faded suggestion after the caret, or <see langword="null"/> when the features answer no inline completions.</summary>
+	/// <summary>
+	/// The faded suggestion after the caret, or <see langword="null"/> when the features answer no inline completions.
+	/// </summary>
 	internal SampleInlineCompletions? InlineCompletions { get; }
 
-	/// <summary>The lines of text above the declarations, or <see langword="null"/> when the features answer no code lenses.</summary>
+	/// <summary>
+	/// The lines of text above the declarations, or <see langword="null"/> when the features answer no code lenses.
+	/// </summary>
 	internal SampleCodeLenses? Lenses { get; }
 
-	/// <summary>The swatches in front of the colors, or <see langword="null"/> when the features answer no document colors.</summary>
+	/// <summary>
+	/// The swatches in front of the colors, or <see langword="null"/> when the features answer no document colors.
+	/// </summary>
 	internal SampleColors? Colors { get; }
 
 	/// <summary>
-	/// The edit of a name that goes into its linked occurrences, or <see langword="null"/> when the features answer no linked ranges.
+	/// The edit of a name that goes into its linked occurrences, or <see langword="null"/> when the features answer
+	/// no linked ranges.
 	/// </summary>
 	internal SampleLinkedEditing? Linked { get; }
 
-	/// <summary>The values of a debugger at the end of the lines, or <see langword="null"/> when the features answer no inline values.</summary>
+	/// <summary>
+	/// The values of a debugger at the end of the lines, or <see langword="null"/> when the features answer
+	/// no inline values.
+	/// </summary>
 	internal SampleInlineValues? Values { get; }
 
 	internal SampleFormatting Formatting { get; }
@@ -255,7 +331,8 @@ internal sealed class SampleLanguageSession : IDisposable
 	internal SampleRename Rename { get; }
 
 	/// <summary>
-	/// Builds the hover again with another rest delay, which the hover controller takes when it is built; the other features keep running.
+	/// Builds the hover again with another rest delay, which the hover controller takes when it is built;
+	/// the other features keep running.
 	/// </summary>
 	internal void ApplyHoverDelay(TimeSpan hoverDelay)
 	{

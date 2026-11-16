@@ -2,9 +2,12 @@ namespace Nickelony.CodeKit.Documents.Views.Tabs;
 
 /// <summary>Contains how a close of one or several tabs ended.</summary>
 /// <param name="Outcome">How the close ended.</param>
-/// <param name="ClosedTabs">The tabs that left the layout, in the order they closed, which are empty when nothing closed.</param>
+/// <param name="ClosedTabs">
+/// The tabs that left the layout, in the order they closed, which are empty when nothing closed.
+/// </param>
 /// <param name="DeclinedTab">
-/// The tab that the host kept open, or <see langword="null"/> unless <paramref name="Outcome"/> is <see cref="EditorTabCloseOutcome.Declined"/>.
+/// The tab that the host kept open, or <see langword="null"/> unless <paramref name="Outcome"/>
+/// is <see cref="EditorTabCloseOutcome.Declined"/>.
 /// </param>
 /// <remarks>
 /// A close that stops at a tab leaves the tabs after it open, and the tabs before it stay closed.
@@ -17,7 +20,8 @@ public sealed record EditorTabCloseResult(EditorTabCloseOutcome Outcome, IReadOn
 
 /// <summary>Describes how a close of tabs ended.</summary>
 /// <remarks>
-/// A <see langword="switch"/> over the outcome treats <see cref="Unknown"/> as a failure and needs no other default branch.
+/// A <see langword="switch"/> over the outcome treats <see cref="Unknown"/> as a failure and needs
+/// no other default branch.
 /// </remarks>
 public enum EditorTabCloseOutcome
 {
@@ -34,7 +38,9 @@ public enum EditorTabCloseOutcome
 	Canceled = 3,
 }
 
-/// <summary>The host's answer to the question whether a tab that holds the last view of an unsaved document may close.</summary>
+/// <summary>
+/// The host's answer to the question whether a tab that holds the last view of an unsaved document may close.
+/// </summary>
 /// <remarks>
 /// The default value is <see cref="Keep"/>, so an answer that nothing set never loses text.
 /// </remarks>

@@ -5,10 +5,12 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Changes where a tracked document lives: a rename moves its file, and a save-as writes it to another path.</summary>
+/// <summary>
+/// Changes where a tracked document lives: a rename moves its file, and a save-as writes it to another path.
+/// </summary>
 /// <remarks>
-/// A rename and a save-as publish a destination reservation before they start, so an open or a move to the same path waits or reports
-/// a busy destination. Each operation releases its reservation before its admission completes.
+/// A rename and a save-as publish a destination reservation before they start, so an open or a move to the same path
+/// waits or reports a busy destination. Each operation releases its reservation before its admission completes.
 /// </remarks>
 internal sealed class DocumentRelocator
 {
@@ -337,7 +339,12 @@ internal sealed class DocumentRelocator
 	// created under the state lock before the operation, excluded tracked documents, destination
 	// reservations, and in-flight open reservations for the destination, so the identity-path update
 	// cannot orphan the document by failing the dictionary add.
-	private DocumentRenameResult CompleteRename(DocumentRenameRequest request, LogicalDocument document, DocumentUri destinationUri, FileStamp onDiskStamp)
+	private DocumentRenameResult CompleteRename(
+		DocumentRenameRequest request,
+		LogicalDocument document,
+		DocumentUri destinationUri,
+		FileStamp onDiskStamp
+	)
 	{
 		lock (_syncRoot)
 		{

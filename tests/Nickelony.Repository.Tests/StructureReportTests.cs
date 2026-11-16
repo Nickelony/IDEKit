@@ -81,7 +81,9 @@ public sealed class StructureReportTests
 			TestContext.WriteLine($"{lines, 4}  {path}");
 	}
 
-	/// <summary>Counts the lines covered by outermost conditional blocks that start inside a method, accessor or lambda body.</summary>
+	/// <summary>
+	/// Counts the lines covered by outermost conditional blocks that start inside a method, accessor or lambda body.
+	/// </summary>
 	private static int BodyConditionalLines(SourceFile source)
 	{
 		SortedDictionary<int, int> ranges = [];
@@ -127,8 +129,8 @@ public sealed class StructureReportTests
 	}
 
 	/// <summary>
-	/// Reports whether the directive sits strictly inside a member that is not a type or a namespace, so a directive that precedes a member
-	/// does not count.
+	/// Reports whether the directive sits strictly inside a member that is not a type or a namespace, so a directive
+	/// that precedes a member does not count.
 	/// </summary>
 	private static bool IsInsideBody(SyntaxTrivia trivia)
 	{

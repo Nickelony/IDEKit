@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
 /// <summary>
-/// The commands of the suite and the counters that show which handlers ran, so a refusal is proven by a handler that never started.
+/// The commands of the suite and the counters that show which handlers ran, so a refusal is proven by a handler
+/// that never started.
 /// </summary>
 internal sealed class RecordingMcpCommands : IDisposable
 {
@@ -38,16 +39,23 @@ internal sealed class RecordingMcpCommands : IDisposable
 	/// <summary>Lets one run of <c>test.hold</c> finish.</summary>
 	public void ReleaseHold() => _holdTickets.Release();
 
-	/// <summary>Completes when <c>test.wait</c> has started, so a test cancels or disconnects while the handler runs.</summary>
+	/// <summary>
+	/// Completes when <c>test.wait</c> has started, so a test cancels or disconnects while the handler runs.
+	/// </summary>
 	public TaskCompletionSource WaitStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-	/// <summary>Completes when the token of <c>test.wait</c> was canceled, which a test reads as the cancellation reaching the handler.</summary>
+	/// <summary>
+	/// Completes when the token of <c>test.wait</c> was canceled, which a test reads as the cancellation reaching
+	/// the handler.
+	/// </summary>
 	public TaskCompletionSource WaitCanceled { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	/// <summary>Holds <c>test.block</c> on the thread that runs its handler until a test completes it.</summary>
 	public ManualResetEventSlim BlockRelease { get; } = new(false);
 
-	/// <summary>Completes when <c>test.block</c> has started, with the managed thread identifier that runs it.</summary>
+	/// <summary>
+	/// Completes when <c>test.block</c> has started, with the managed thread identifier that runs it.
+	/// </summary>
 	public TaskCompletionSource<int> BlockStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	/// <summary>The thread that ran <c>rooms.rotate</c> last, or zero before it ran.</summary>

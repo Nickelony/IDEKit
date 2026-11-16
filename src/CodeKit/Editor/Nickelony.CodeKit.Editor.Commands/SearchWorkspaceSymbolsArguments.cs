@@ -6,7 +6,9 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <param name="Query">The text to search for.</param>
 /// <param name="MaxCount">The most symbols to return.</param>
 internal sealed record SearchWorkspaceSymbolsArguments(
-	[property: Description("The text to search symbol names for. The language server decides how it matches, which is usually a fuzzy match on the name.")]
+	[property: Description(
+		"The text to search symbol names for. The language server decides how it matches, which is usually a fuzzy match on the name."
+	)]
 		string Query,
 
 	[property: Description(

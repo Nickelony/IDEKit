@@ -7,7 +7,8 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Covers how a host changes the line terminators and the encoding of a document: a replacement with another format, and a reload with an encoding.
+/// Covers how a host changes the line terminators and the encoding of a document: a replacement with another format,
+/// and a reload with an encoding.
 /// </summary>
 [TestClass]
 public sealed class DocumentStoreFormatChangeTests

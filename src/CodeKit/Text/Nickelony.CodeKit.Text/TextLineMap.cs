@@ -2,9 +2,10 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>Provides a precomputed table of line start offsets and lengths for document content.</summary>
 /// <remarks>
-/// Line indexes are zero-based, and LF, CRLF, and lone CR are line terminators unless the map is built with <see cref="LineTerminatorMode.Unicode"/>,
-/// which adds U+0085, U+2028 and U+2029. Out-of-range line indexes and offsets are clamped rather than rejected, so a caller that tolerates stale
-/// host coordinates need not pre-validate them.
+/// Line indexes are zero-based, and LF, CRLF, and lone CR are line terminators
+/// unless the map is built with <see cref="LineTerminatorMode.Unicode"/>, which adds U+0085, U+2028 and U+2029.
+/// Out-of-range line indexes and offsets are clamped rather than rejected, so a caller that tolerates stale host
+/// coordinates need not pre-validate them.
 /// </remarks>
 public sealed class TextLineMap
 {
@@ -39,7 +40,8 @@ public sealed class TextLineMap
 	/// <summary>Returns the document offset for the supplied zero-based line and character indices.</summary>
 	/// <param name="lineIndex">The zero-based line index. Values outside the line range are clamped.</param>
 	/// <param name="character">
-	/// The zero-based character index within the line. Negative values clamp to 0; values beyond the line length clamp to the line length.
+	/// The zero-based character index within the line. Negative values clamp to 0; values beyond the line length clamp
+	/// to the line length.
 	/// </param>
 	/// <returns>The absolute document offset.</returns>
 	public int GetOffset(int lineIndex, int character)
@@ -51,15 +53,18 @@ public sealed class TextLineMap
 	}
 
 	/// <summary>Returns the document offset for the supplied zero-based position.</summary>
-	/// <param name="position">The zero-based line and character position. Values outside the document are clamped.</param>
+	/// <param name="position">
+	/// The zero-based line and character position. Values outside the document are clamped.
+	/// </param>
 	/// <returns>The absolute document offset.</returns>
 	public int GetOffset(TextPosition position) => GetOffset(position.Line, position.Character);
 
 	/// <summary>Converts a position range to the corresponding offset range.</summary>
 	/// <remarks>
-	/// Each endpoint is converted like <see cref="GetOffset(TextPosition)"/>, so values outside the document are clamped. An empty range
-	/// (both endpoints mapping to the same offset) succeeds with a zero-length result, because that conversion is exact; the conversion fails
-	/// only when the mapped end precedes the mapped start, because <see cref="TextRange"/> cannot represent an inverted range.
+	/// Each endpoint is converted like <see cref="GetOffset(TextPosition)"/>,
+	/// so values outside the document are clamped. An empty range (both endpoints mapping to the same offset)
+	/// succeeds with a zero-length result, because that conversion is exact; the conversion fails only when the mapped
+	/// end precedes the mapped start, because <see cref="TextRange"/> cannot represent an inverted range.
 	/// </remarks>
 	public bool TryGetOffsets(TextPositionRange range, out TextRange offsetRange)
 	{
@@ -76,7 +81,9 @@ public sealed class TextLineMap
 		return true;
 	}
 
-	/// <summary>Returns the text of the specified zero-based line as a memory slice without its trailing line terminator.</summary>
+	/// <summary>
+	/// Returns the text of the specified zero-based line as a memory slice without its trailing line terminator.
+	/// </summary>
 	/// <param name="lineIndex">The zero-based line index. Values outside the line range are clamped.</param>
 	/// <returns>The line text as a memory slice over the source text.</returns>
 	/// <remarks>
@@ -88,7 +95,9 @@ public sealed class TextLineMap
 		return _text.AsMemory(_lineStartOffsets[safeLine], _lineLengths[safeLine]);
 	}
 
-	/// <summary>Returns the text of the specified zero-based line as a span without its trailing line terminator.</summary>
+	/// <summary>
+	/// Returns the text of the specified zero-based line as a span without its trailing line terminator.
+	/// </summary>
 	/// <param name="lineIndex">The zero-based line index. Values outside the line range are clamped.</param>
 	/// <returns>The line text as a span over the source text.</returns>
 	/// <remarks>
@@ -108,10 +117,10 @@ public sealed class TextLineMap
 	/// <param name="offset">The zero-based UTF-16 document offset. Values outside the document are clamped.</param>
 	/// <returns>The containing position.</returns>
 	/// <remarks>
-	/// The character index is measured from the line start and clamped to the line length, so the result is always a position
-	/// a host or protocol can accept. The offset between the CR and the LF of a CRLF terminator maps to the end of the preceding line,
-	/// so converting that position back with <see cref="GetOffset(int, int)"/> returns the CR's offset. The conversion is lossless
-	/// for every other offset in the document.
+	/// The character index is measured from the line start and clamped to the line length, so the result
+	/// is always a position a host or protocol can accept. The offset between the CR and the LF of a CRLF terminator
+	/// maps to the end of the preceding line, so converting that position back with <see cref="GetOffset(int, int)"/>
+	/// returns the CR's offset. The conversion is lossless for every other offset in the document.
 	/// </remarks>
 	public TextPosition GetPosition(int offset)
 	{
@@ -130,25 +139,31 @@ public sealed class TextLineMap
 	/// </remarks>
 	public TextPositionRange GetPositionRange(TextRange range) => new(GetPosition(range.Offset), GetPosition(range.EndOffset));
 
-	/// <summary>Converts an offset range into the positions of its start and end with one forward scan and no line map.</summary>
+	/// <summary>
+	/// Converts an offset range into the positions of its start and end with one forward scan and no line map.
+	/// </summary>
 	/// <param name="text">The document text the range belongs to.</param>
 	/// <param name="range">The offset range to convert. An endpoint past the end of the text clamps to it.</param>
 	/// <returns>The positions of the range start and the range end.</returns>
 	/// <remarks>
-	/// The scan stops at the range end and allocates nothing, so a caller that sees each text version once, such as a per-keystroke path,
-	/// avoids building a line map. The results equal those of <see cref="GetPositionRange(TextRange)"/> on a map built from the same text,
-	/// including the position between the CR and the LF of a CRLF terminator, which is the end of the preceding line.
+	/// The scan stops at the range end and allocates nothing, so a caller
+	/// that sees each text version once, such as a per-keystroke path, avoids building a line map. The results equal
+	/// those of <see cref="GetPositionRange(TextRange)"/> on a map built from the same text, including the position
+	/// between the CR and the LF of a CRLF terminator, which is the end of the preceding line.
 	/// </remarks>
 	public static TextPositionRange GetPositionRange(ReadOnlySpan<char> text, TextRange range) =>
 		GetPositionRange(text, range, LineTerminatorMode.Standard);
 
-	/// <summary>Converts an offset range into the positions of its start and end with one forward scan and no line map.</summary>
+	/// <summary>
+	/// Converts an offset range into the positions of its start and end with one forward scan and no line map.
+	/// </summary>
 	/// <param name="text">The document text the range belongs to.</param>
 	/// <param name="range">The offset range to convert. An endpoint past the end of the text clamps to it.</param>
 	/// <param name="mode">The mode whose terminators end a line.</param>
 	/// <returns>The positions of the range start and the range end.</returns>
 	/// <remarks>
-	/// The results equal those of <see cref="GetPositionRange(TextRange)"/> on a map built from the same text in the same mode.
+	/// The results equal those of <see cref="GetPositionRange(TextRange)"/> on a map built from the same text
+	/// in the same mode.
 	/// </remarks>
 	public static TextPositionRange GetPositionRange(ReadOnlySpan<char> text, TextRange range, LineTerminatorMode mode)
 	{

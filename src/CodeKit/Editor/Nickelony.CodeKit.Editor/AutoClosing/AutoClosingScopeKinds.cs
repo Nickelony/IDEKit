@@ -1,8 +1,11 @@
 namespace Nickelony.CodeKit.Editor.AutoClosing;
 
-/// <summary>Classifies the text around a caret for auto-closing: code, a string literal, a comment, or a set of the last two.</summary>
+/// <summary>
+/// Classifies the text around a caret for auto-closing: code, a string literal, a comment, or a set of the last two.
+/// </summary>
 /// <remarks>
-/// A host that tokenizes its text reports one value for a position; <see cref="AutoClosingPair.NotIn"/> combines the values a pair stays out of.
+/// A host that tokenizes its text reports one value for a position;
+/// <see cref="AutoClosingPair.NotIn"/> combines the values a pair stays out of.
 /// </remarks>
 [Flags]
 public enum AutoClosingScopeKinds : byte

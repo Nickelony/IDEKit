@@ -5,11 +5,13 @@ using System.Linq;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A list of entries a guard tolerates, each with a one-line reason. An entry that matches nothing is reported, so a list shrinks when the code
-/// it excuses changes, and a new offender forces a decision instead of passing unnoticed.
+/// A list of entries a guard tolerates, each with a one-line reason. An entry that matches
+/// nothing is reported, so a list shrinks when the code it excuses changes, and a new offender forces a decision
+/// instead of passing unnoticed.
 /// </summary>
 /// <remarks>
-/// An entry that ends in <c>*</c> is a prefix entry and covers every offender whose key starts with the text before the star.
+/// An entry that ends in <c>*</c> is a prefix entry and covers every offender whose key starts with the text
+/// before the star.
 /// </remarks>
 internal sealed class AllowList
 {
@@ -43,7 +45,8 @@ internal sealed class AllowList
 	internal IEnumerable<KeyValuePair<string, string>> Reasons => _reasons;
 
 	/// <summary>
-	/// Reports whether the list holds the entry or a prefix entry that covers it, and records the match so the entry is not reported as unused.
+	/// Reports whether the list holds the entry or a prefix entry that covers it, and records the match so the entry
+	/// is not reported as unused.
 	/// </summary>
 	internal bool Allows(string entry)
 	{

@@ -5,9 +5,10 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 /// <summary>Finds the place of the keyboard that a WPF key event names, from the scan code of the press.</summary>
 /// <remarks>
-/// WPF reports the virtual key and no scan code, so the reader takes the scan code from the keyboard message that WPF is routing and, for an event
-/// that code synthesized or that follows no key message, derives it from the virtual key under the layout of the calling thread.
-/// No key of the position set is an extended key, so a scan code with the extended prefix names no place.
+/// WPF reports the virtual key and no scan code, so the reader takes the scan code from the keyboard message that WPF
+/// is routing and, for an event that code synthesized or that follows no key message, derives it from the virtual
+/// key under the layout of the calling thread. No key of the position set is an extended key, so a scan code
+/// with the extended prefix names no place.
 /// </remarks>
 internal static class KeyPositionReader
 {
@@ -23,8 +24,12 @@ internal static class KeyPositionReader
 	private const int ExtendedPrefixMask = 0xFF00;
 
 	/// <summary>Finds the place of the key of an event.</summary>
-	/// <param name="key">The key that the press is of: the key of the event, or the key an input method or a dead key processed.</param>
-	/// <param name="message">The keyboard message that WPF is routing, which is the default value outside the handling of a key message.</param>
+	/// <param name="key">
+	/// The key that the press is of: the key of the event, or the key an input method or a dead key processed.
+	/// </param>
+	/// <param name="message">
+	/// The keyboard message that WPF is routing, which is the default value outside the handling of a key message.
+	/// </param>
 	/// <param name="primitives">The calls of the keyboard, which supply the scan code when no message does.</param>
 	/// <returns>The place, or <see langword="null"/> when the key sits at no place of the position set.</returns>
 	internal static KeyCode? GetPosition(Key key, MSG message, KeyboardLayoutPrimitives primitives)

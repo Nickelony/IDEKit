@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -44,7 +45,7 @@ public sealed class CodeLensTests
 	[TestMethod]
 	public void Request_RejectsAMissingArgument()
 	{
-		var documentUri = TestDocumentUris.Of("scripts/main.lua");
+		DocumentUri documentUri = TestDocumentUris.Of("scripts/main.lua");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new CodeLensRequest(null!, "text"));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new CodeLensRequest(documentUri, null!));

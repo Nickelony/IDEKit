@@ -39,29 +39,66 @@ public sealed class FileAssociationRequestTests
 	public void Description_Blank_Throws() => Assert.ThrowsExactly<ArgumentException>(() => FileAssociationTestHelpers.Request(description: "  "));
 
 	[TestMethod]
-	public void IconPath_ARelativePath_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new FileAssociationRequest { Extension = ".a", OpenWith = FileAssociationTestHelpers.Executable, Description = "A", IconPath = "a.ico" });
+	public void IconPath_ARelativePath_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new FileAssociationRequest
+			{
+				Extension = ".a",
+				OpenWith = FileAssociationTestHelpers.Executable,
+				Description = "A",
+				IconPath = "a.ico",
+			}
+		);
+	}
 
 	[TestMethod]
 	[DataRow("")]
 	[DataRow("my icon")]
 	[DataRow("a/b")]
 	[DataRow("a\nb")]
-	public void IconName_AnInvalidName_Throws(string name) =>
-		Assert.ThrowsExactly<ArgumentException>(() => new FileAssociationRequest { Extension = ".a", OpenWith = FileAssociationTestHelpers.Executable, Description = "A", IconName = name });
+	public void IconName_AnInvalidName_Throws(string name)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new FileAssociationRequest
+			{
+				Extension = ".a",
+				OpenWith = FileAssociationTestHelpers.Executable,
+				Description = "A",
+				IconName = name,
+			}
+		);
+	}
 
 	[TestMethod]
 	public void IconName_AReverseDomainName_IsAccepted()
 	{
 		Assert.AreEqual(
 			"org.example.App-1_x+y",
-			new FileAssociationRequest { Extension = ".a", OpenWith = FileAssociationTestHelpers.Executable, Description = "A", IconName = "org.example.App-1_x+y" }.IconName
+
+			new FileAssociationRequest
+			{
+				Extension = ".a",
+				OpenWith = FileAssociationTestHelpers.Executable,
+				Description = "A",
+				IconName = "org.example.App-1_x+y",
+			}.IconName
 		);
 	}
 
 	[TestMethod]
-	public void Identifier_WithASpace_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new FileAssociationRequest { Extension = ".a", OpenWith = FileAssociationTestHelpers.Executable, Description = "A", Identifier = "a b" });
+	public void Identifier_WithASpace_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new FileAssociationRequest
+			{
+				Extension = ".a",
+				OpenWith = FileAssociationTestHelpers.Executable,
+				Description = "A",
+				Identifier = "a b",
+			}
+		);
+	}
 
 	[TestMethod]
 	public void ResolveIdentifier_WithoutAnIdentifier_JoinsTheExecutableNameAndTheExtension() =>
@@ -90,7 +127,9 @@ public sealed class FileAssociationRequestTests
 	[TestMethod]
 	public void ResolveIdentifier_OfALongExecutableName_KeepsTheEndWithinTheBound()
 	{
-		FileAssociationRequest request = FileAssociationTestHelpers.Request(executable: Path.Combine(Path.GetTempPath(), new string('a', 100) + ".exe"));
+		FileAssociationRequest request = FileAssociationTestHelpers.Request(
+			executable: Path.Combine(Path.GetTempPath(), new string('a', 100) + ".exe")
+		);
 
 		Assert.AreEqual(64, request.ResolveIdentifier().Length);
 		Assert.EndsWith(".prj2", request.ResolveIdentifier());

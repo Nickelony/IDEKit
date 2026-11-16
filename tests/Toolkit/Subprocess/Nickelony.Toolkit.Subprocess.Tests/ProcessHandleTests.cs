@@ -3,7 +3,8 @@ using System.Diagnostics;
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
 /// <summary>
-/// Verifies the process-handle adapter over real short-lived processes: capture accessors, redirection requirements, exit observation, cancellation,
+/// Verifies the process-handle adapter
+/// over real short-lived processes: capture accessors, redirection requirements, exit observation, cancellation,
 /// and the disposal contract.
 /// </summary>
 [TestClass]

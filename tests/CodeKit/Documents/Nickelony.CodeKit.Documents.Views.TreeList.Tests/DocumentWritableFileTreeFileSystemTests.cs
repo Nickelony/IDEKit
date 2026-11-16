@@ -125,9 +125,11 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 
 		await host.OpenAsync(source);
 
-		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(source, destination, overwrite: false)));
+		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() =>
+			Task.Run(() => host.FileSystem.Move(source, destination, overwrite: false))
+		);
 
-		StringAssert.Contains(failure.Message, "a.txt");
+		Assert.Contains("a.txt", failure.Message);
 
 		Assert.IsTrue(host.IsTracked(source));
 		Assert.AreEqual("alpha", File.ReadAllText(source));
@@ -210,7 +212,7 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 
 		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: true)));
 
-		StringAssert.Contains(failure.Message, "not empty");
+		Assert.Contains("not empty", failure.Message);
 
 		Assert.IsTrue(File.Exists(path));
 		Assert.IsTrue(host.IsTracked(path));
@@ -259,7 +261,7 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 
 		IOException failure = await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Delete(path, onlyIfEmpty: false)));
 
-		StringAssert.Contains(failure.Message, "not published");
+		Assert.Contains("not published", failure.Message);
 
 		Assert.IsTrue(File.Exists(path));
 		Assert.IsFalse(view.IsClosed);

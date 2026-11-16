@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
 /// <summary>
-/// Covers how the quick-pick controller is built and how it picks the provider of a typed text: the prefix routing, the longest prefix,
-/// the list of modes, and the validation of the modes it is given.
+/// Covers how the quick-pick controller is built and how it picks the provider of a typed text: the prefix routing,
+/// the longest prefix, the list of modes, and the validation of the modes it is given.
 /// </summary>
 [TestClass]
 public sealed partial class QuickPickControllerTests

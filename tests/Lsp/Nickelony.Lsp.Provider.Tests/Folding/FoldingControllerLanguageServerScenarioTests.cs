@@ -6,8 +6,8 @@ using Nickelony.CodeKit.LanguageFeatures.Folding;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Drives a folding controller over the language-server provider, so a request that fails shows what the editor keeps: the folds on show stay,
-/// where an answer that holds no range removes them.
+/// Drives a folding controller over the language-server provider, so a request that fails shows what the editor keeps:
+/// the folds on show stay, where an answer that holds no range removes them.
 /// </summary>
 [TestClass]
 public sealed class FoldingControllerLanguageServerScenarioTests
@@ -132,7 +132,10 @@ public sealed class FoldingControllerLanguageServerScenarioTests
 
 	public required TestContext TestContext { get; set; }
 
-	/// <summary>A folding controller over a provider over a fake server, which has answered one range once the scenario has started.</summary>
+	/// <summary>
+	/// A folding controller over a provider over a fake server, which has answered one range once the scenario
+	/// has started.
+	/// </summary>
 	private sealed class Scenario : IDisposable
 	{
 		private readonly FakeUiDispatcher _dispatcher = new();
@@ -174,7 +177,9 @@ public sealed class FoldingControllerLanguageServerScenarioTests
 			await TestPolling.UntilAsync(() => _shown.Count == 1, TestPolling.DefaultTimeout, "The first answer was not shown.");
 		}
 
-		/// <summary>Reports an edit and lets the settle delay pass, so the controller asks the provider again.</summary>
+		/// <summary>
+		/// Reports an edit and lets the settle delay pass, so the controller asks the provider again.
+		/// </summary>
 		internal void AskAgain()
 		{
 			Assert.IsNotNull(_controller);

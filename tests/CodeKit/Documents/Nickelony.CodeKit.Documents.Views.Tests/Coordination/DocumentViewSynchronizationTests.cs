@@ -4,7 +4,8 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>
-/// Verifies the construction leases and convenience members of the view-synchronization result records that the coordinator composes for its callers.
+/// Verifies the construction leases and convenience members of the view-synchronization result records
+/// that the coordinator composes for its callers.
 /// </summary>
 [TestClass]
 public sealed class DocumentViewSynchronizationTests
@@ -28,11 +29,31 @@ public sealed class DocumentViewSynchronizationTests
 		Assert.AreEqual(kind, new DocumentViewSynchronizationIssue("a", kind).Kind);
 
 	[TestMethod]
-	[DataRow(DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.PendingEdits)]
-	[DataRow(DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.PendingEdits)]
-	[DataRow(DocumentViewSynchronizationIssueKind.Conflict, DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.Conflict)]
-	[DataRow(DocumentViewSynchronizationIssueKind.PendingEdits, DocumentViewSynchronizationIssueKind.Conflict, DocumentViewSynchronizationIssueKind.Conflict)]
-	[DataRow(DocumentViewSynchronizationIssueKind.Conflict, DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.Conflict)]
+	[DataRow(
+		DocumentViewSynchronizationIssueKind.PendingEdits,
+		DocumentViewSynchronizationIssueKind.Failed,
+		DocumentViewSynchronizationIssueKind.PendingEdits
+	)]
+	[DataRow(
+		DocumentViewSynchronizationIssueKind.Failed,
+		DocumentViewSynchronizationIssueKind.PendingEdits,
+		DocumentViewSynchronizationIssueKind.PendingEdits
+	)]
+	[DataRow(
+		DocumentViewSynchronizationIssueKind.Conflict,
+		DocumentViewSynchronizationIssueKind.PendingEdits,
+		DocumentViewSynchronizationIssueKind.Conflict
+	)]
+	[DataRow(
+		DocumentViewSynchronizationIssueKind.PendingEdits,
+		DocumentViewSynchronizationIssueKind.Conflict,
+		DocumentViewSynchronizationIssueKind.Conflict
+	)]
+	[DataRow(
+		DocumentViewSynchronizationIssueKind.Conflict,
+		DocumentViewSynchronizationIssueKind.Failed,
+		DocumentViewSynchronizationIssueKind.Conflict
+	)]
 	[DataRow(DocumentViewSynchronizationIssueKind.Attached, DocumentViewSynchronizationIssueKind.Failed, DocumentViewSynchronizationIssueKind.Failed)]
 	public void Factories_NormalizeTheIssues_KeepTheKindThatTakesPrecedenceOverTheFailure(
 		DocumentViewSynchronizationIssueKind first,

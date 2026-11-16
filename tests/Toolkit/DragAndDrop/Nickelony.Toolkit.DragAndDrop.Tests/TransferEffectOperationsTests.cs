@@ -25,8 +25,15 @@ public sealed class TransferEffectOperationsTests
 	{
 		DragOptions options = s_options with { CopyModifier = InputModifiers.Alt };
 
-		Assert.AreEqual(TransferEffects.Copy, TransferEffectOperations.Choose(allowed: All, modifiers: InputModifiers.Alt, preferred: TransferEffects.Move, options));
-		Assert.AreEqual(TransferEffects.Move, TransferEffectOperations.Choose(allowed: All, modifiers: InputModifiers.Control, preferred: TransferEffects.Move, options));
+		Assert.AreEqual(
+			TransferEffects.Copy,
+			TransferEffectOperations.Choose(allowed: All, modifiers: InputModifiers.Alt, preferred: TransferEffects.Move, options)
+		);
+
+		Assert.AreEqual(
+			TransferEffects.Move,
+			TransferEffectOperations.Choose(allowed: All, modifiers: InputModifiers.Control, preferred: TransferEffects.Move, options)
+		);
 	}
 
 	[TestMethod]

@@ -3,11 +3,14 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Suggests the statement templates of Lua that start with the word before the caret, such as a loop or a function.</summary>
+/// <summary>
+/// Suggests the statement templates of Lua that start with the word before the caret, such as a loop or a function.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The provider suggests only at the end of a line, because a template is a whole statement and the faded text would otherwise sit in front of
-/// code. Typing the first letters of several templates offers all of them, which Alt+] and Alt+[ step through.
+/// The provider suggests only at the end of a line, because a template is a whole statement and the faded text
+/// would otherwise sit in front of code. Typing the first letters of several templates offers all of them, which Alt+]
+/// and Alt+[ step through.
 /// </para>
 /// <para>
 /// The Lua server of the sample advertises no inline completion, so with the server running no suggestion appears.
@@ -27,7 +30,10 @@ internal sealed class TemplateInlineCompletionProvider : IInlineCompletionProvid
 		"print(\"\")",
 	];
 
-	public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(InlineCompletionRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(
+		InlineCompletionRequest request,
+		CancellationToken cancellationToken = default
+	)
 	{
 		string text = request.DocumentText;
 		int caret = request.CaretOffset;
@@ -56,7 +62,9 @@ internal sealed class TemplateInlineCompletionProvider : IInlineCompletionProvid
 
 		IReadOnlyList<InlineCompletionItem> items =
 		[
-			.. s_templates.Where(template => template.Length > word.Length && template.StartsWith(word, StringComparison.Ordinal)).Select(template => new InlineCompletionItem(template, range)),
+			.. s_templates
+				.Where(template => template.Length > word.Length && template.StartsWith(word, StringComparison.Ordinal))
+				.Select(template => new InlineCompletionItem(template, range)),
 		];
 
 		return Task.FromResult<IReadOnlyList<InlineCompletionItem>?>(items);

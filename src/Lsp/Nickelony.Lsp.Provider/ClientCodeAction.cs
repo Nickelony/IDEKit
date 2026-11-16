@@ -4,11 +4,14 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>An action that a language package offers in place of a server action whose command only the client can run.</summary>
+/// <summary>
+/// An action that a language package offers in place of a server action whose command only the client can run.
+/// </summary>
 /// <remarks>
 /// <para>
-/// An entry is a submenu when it has <see cref="Children"/> and an action the user can choose when it has <see cref="ResolveParameters"/>;
-/// the provider drops an entry that has neither, and a submenu that is left without an action.
+/// An entry is a submenu when it has <see cref="Children"/> and an action the user
+/// can choose when it has <see cref="ResolveParameters"/>; the provider drops an entry that has neither, and a submenu
+/// that is left without an action.
 /// </para>
 /// <para>
 /// Choosing an action sends <see cref="ResolveMethod"/> with <see cref="ResolveParameters"/>, and the answer is read
@@ -39,7 +42,8 @@ public sealed record ClientCodeAction
 	public string? Kind { get; init; }
 
 	/// <summary>
-	/// The actions of the submenu that this entry opens, in menu order, or an empty list when the user can choose the entry itself.
+	/// The actions of the submenu that this entry opens, in menu order, or an empty list when the user can choose
+	/// the entry itself.
 	/// </summary>
 	/// <exception cref="ArgumentException">An element is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -77,7 +81,8 @@ public sealed record ClientCodeAction
 	}
 
 	/// <summary>
-	/// The parameters that <see cref="ResolveMethod"/> is sent with, or <see langword="null"/> for an entry the user cannot choose.
+	/// The parameters that <see cref="ResolveMethod"/> is sent with, or <see langword="null"/> for an entry the user
+	/// cannot choose.
 	/// </summary>
 	public JsonElement? ResolveParameters { get; init; }
 }

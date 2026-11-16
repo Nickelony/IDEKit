@@ -5,13 +5,18 @@ using Nickelony.Toolkit.WorkspaceState;
 
 namespace Nickelony.Samples.Avalonia;
 
-/// <summary>Remembers where the groups, the floating windows and the panels of the dock stand, and puts them back when the sample starts.</summary>
+/// <summary>
+/// Remembers where the groups, the floating windows and the panels of the dock stand,
+/// and puts them back when the sample starts.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The editor layout is saved as the <see cref="EditorLayoutState"/> that <see cref="EditorLayout.Capture"/> writes, and the panels as the records
-/// of the dock, because the serializers of Dock read back neither. The tabs themselves come from the state of the tabs, which opens each remembered
-/// file in one group, so a restore moves those tabs into the groups and windows of the saved state and arranges them. A file that a saved group names
-/// and that has no open tab leaves its place empty, and a document that stood in several groups keeps its tab in the first one.
+/// The editor layout is saved as the <see cref="EditorLayoutState"/>
+/// that <see cref="EditorLayout.Capture"/> writes, and the panels as the records of the dock, because the serializers
+/// of Dock read back neither. The tabs themselves come from the state of the tabs, which opens each remembered
+/// file in one group, so a restore moves those tabs into the groups and windows of the saved state
+/// and arranges them. A file that a saved group names and that has no open tab leaves its place empty, and a document
+/// that stood in several groups keeps its tab in the first one.
 /// </para>
 /// <para>
 /// Every member runs on the UI thread.
@@ -44,17 +49,22 @@ internal sealed class SampleDockState
 	/// <summary>Reads the state and arranges the open tabs and the panels by it.</summary>
 	/// <remarks>
 	/// <para>
-	/// A folder with no state, a file that holds another version, and a file whose text is damaged all keep the dock as it starts, and the next
-	/// save replaces the file, without a message: the arrangement is cheap to rebuild and the file holds nothing the sample can read back.
+	/// A folder with no state, a file that holds another version, and a file whose text is damaged all keep the dock
+	/// as it starts, and the next save replaces the file, without a message: the arrangement is cheap to rebuild
+	/// and the file holds nothing the sample can read back.
 	/// </para>
 	/// <para>
-	/// Two outcomes report to the status bar, because the person loses something. A file that could not be opened or read may be intact, so it stays as
-	/// it is and nothing is written over it. A saved arrangement that could not be applied is replaced at the next save.
+	/// Two outcomes report to the status bar, because the person loses something. A file that could not be opened
+	/// or read may be intact, so it stays as it is and nothing is written over it. A saved arrangement
+	/// that could not be applied is replaced at the next save.
 	/// </para>
 	/// </remarks>
 	internal async Task RestoreAsync()
 	{
-		WorkspaceStateReadResult<SampleDockLayout> read = await _workbench.Files.State.ReadAsync(FileName, SampleDockSerialization.Default.SampleDockLayout);
+		WorkspaceStateReadResult<SampleDockLayout> read = await _workbench.Files.State.ReadAsync(
+			FileName,
+			SampleDockSerialization.Default.SampleDockLayout
+		);
 
 		if (read.Outcome == WorkspaceStateReadOutcome.Read && read.Value is { Version: SampleDockLayout.CurrentVersion } state)
 		{
@@ -71,7 +81,10 @@ internal sealed class SampleDockState
 		else if (IsOpenFailure(read))
 		{
 			_mayWrite = false;
-			_workbench.StatusBar.Report($"The remembered layout could not be read ({read.Exception?.Message ?? "unknown reason"}); it stays as it is.");
+
+			_workbench.StatusBar.Report(
+				$"The remembered layout could not be read ({read.Exception?.Message ?? "unknown reason"}); it stays as it is."
+			);
 		}
 
 		_isRestored = true;
@@ -118,7 +131,11 @@ internal sealed class SampleDockState
 	{
 		await previous;
 
-		WorkspaceStateWriteResult result = await _workbench.Files.State.WriteAsync(FileName, layout, SampleDockSerialization.Default.SampleDockLayout);
+		WorkspaceStateWriteResult result = await _workbench.Files.State.WriteAsync(
+			FileName,
+			layout,
+			SampleDockSerialization.Default.SampleDockLayout
+		);
 
 		if (result.Outcome is WorkspaceStateWriteOutcome.Failed or WorkspaceStateWriteOutcome.PublishStateUnknown)
 			_workbench.StatusBar.Report($"The layout could not be remembered: {result.Exception?.Message}");

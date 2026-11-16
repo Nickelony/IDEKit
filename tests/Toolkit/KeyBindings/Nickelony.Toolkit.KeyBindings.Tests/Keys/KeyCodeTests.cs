@@ -4,8 +4,8 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 public sealed class KeyCodeTests
 {
 	/// <summary>
-	/// Pins a sample of the canonical members' dense values, so a renumbering fails loudly, and names each sampled member, so a rename or removal
-	/// of one breaks the build.
+	/// Pins a sample of the canonical members' dense values, so a renumbering fails loudly,
+	/// and names each sampled member, so a rename or removal of one breaks the build.
 	/// </summary>
 	[TestMethod]
 	[DataRow(KeyCode.Backspace, 2)]
@@ -39,8 +39,8 @@ public sealed class KeyCodeTests
 	}
 
 	/// <summary>
-	/// Pins the serialized-name contract for every member neutrally, without a framework adapter: the name of a defined value parses
-	/// back to that same value, so a persisted override never resolves to a different key after a rename.
+	/// Pins the serialized-name contract for every member neutrally, without a framework adapter: the name of a defined
+	/// value parses back to that same value, so a persisted override never resolves to a different key after a rename.
 	/// </summary>
 	[TestMethod]
 	public void EveryDefinedMember_RoundTripsThroughItsSerializedName()
@@ -59,8 +59,8 @@ public sealed class KeyCodeTests
 	}
 
 	/// <summary>
-	/// Pins that no two members share a value or a name, so a serialized name identifies exactly one key and <see cref="Enum.GetName"/>
-	/// can never be ambiguous.
+	/// Pins that no two members share a value or a name, so a serialized name identifies exactly one key
+	/// and <see cref="Enum.GetName"/> can never be ambiguous.
 	/// </summary>
 	[TestMethod]
 	public void Members_HaveDistinctNamesAndValues()

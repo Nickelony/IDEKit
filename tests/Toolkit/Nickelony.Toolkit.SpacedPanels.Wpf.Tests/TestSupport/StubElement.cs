@@ -3,7 +3,8 @@ using System.Windows;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 
 /// <summary>
-/// A child of fixed size that never asks for more than it is offered, and that records how it was measured and how often it was arranged.
+/// A child of fixed size that never asks for more than it is offered, and that records how it was measured
+/// and how often it was arranged.
 /// </summary>
 internal sealed class StubElement(double width, double height) : FrameworkElement
 {

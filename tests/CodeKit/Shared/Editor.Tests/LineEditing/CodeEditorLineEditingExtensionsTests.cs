@@ -102,7 +102,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	public void ApplyLineEdit_MoveDown_StepsOverACollapsedFold()
 	{
 		TextEditor editor = CreateEditor("a\nb\nc\nd\ne", caret: 0);
-		FoldingManager manager = FoldingManager.Install(editor.TextArea);
+		var manager = FoldingManager.Install(editor.TextArea);
 		FoldingSection fold = manager.CreateFolding(3, 7);
 
 		fold.IsFolded = true;
@@ -118,7 +118,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	public void ApplyLineEdit_MoveDown_StepsOverAnExpandedFoldOneLineAtATime()
 	{
 		TextEditor editor = CreateEditor("a\nb\nc\nd\ne", caret: 0);
-		FoldingManager manager = FoldingManager.Install(editor.TextArea);
+		var manager = FoldingManager.Install(editor.TextArea);
 
 		manager.CreateFolding(3, 7);
 

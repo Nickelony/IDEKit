@@ -5,12 +5,13 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Runs a seeded, deterministic sequence of store operations over a real local file system and checks the invariants after every step.
+/// Runs a seeded, deterministic sequence of store operations over a real local file system and checks the invariants
+/// after every step.
 /// </summary>
 /// <remarks>
-/// A failure reports its seed, and the same seed replays the exact sequence, so a failing seed can be turned into a deterministic regression test.
-/// Every step is awaited, so the harness fuzzes the operation order, not thread interleavings, except the one step that runs a reopen
-/// with a replacement at the same time.
+/// A failure reports its seed, and the same seed replays the exact sequence, so a failing seed can be turned
+/// into a deterministic regression test. Every step is awaited, so the harness fuzzes the operation order,
+/// not thread interleavings, except the one step that runs a reopen with a replacement at the same time.
 /// </remarks>
 [TestClass]
 public sealed class DocumentStoreInterleavingHarnessTests
@@ -23,7 +24,10 @@ public sealed class DocumentStoreInterleavingHarnessTests
 		NewFileFormat = TestSnapshots.FileFormat,
 	};
 
-	/// <summary>Runs one seeded operation sequence over a temporary directory and re-checks the store's invariants after every step.</summary>
+	/// <summary>
+	/// Runs one seeded operation sequence over a temporary directory and re-checks the store's invariants
+	/// after every step.
+	/// </summary>
 	/// <param name="seed">The sequence seed; it selects the operations and the paths they act on.</param>
 	[TestMethod]
 	[DataRow(1)]
@@ -63,12 +67,13 @@ public sealed class DocumentStoreInterleavingHarnessTests
 	}
 
 	/// <summary>
-	/// Runs one seeded operation against the store and returns the snapshot the operation affected, or <see langword="null"/> when the operation
-	/// produced none.
+	/// Runs one seeded operation against the store and returns the snapshot the operation affected,
+	/// or <see langword="null"/> when the operation produced none.
 	/// </summary>
 	/// <remarks>
-	/// Every documented outcome is accepted: the harness asserts the state the store reports, not which outcome a given operation order produces.
-	/// Requests are built from the store's own snapshots, so the documented argument errors stay out of the sequence.
+	/// Every documented outcome is accepted: the harness asserts the state the store reports, not which outcome a given
+	/// operation order produces. Requests are built from the store's own snapshots, so the documented argument errors
+	/// stay out of the sequence.
 	/// </remarks>
 	private static async Task<DocumentSnapshot?> RunStepAsync(DocumentStore store, Random random, string[] paths, string root)
 	{
@@ -175,11 +180,13 @@ public sealed class DocumentStoreInterleavingHarnessTests
 		}
 	}
 
-	/// <summary>Asserts that a clean document the store reports as persisted is visible to an independent store.</summary>
+	/// <summary>
+	/// Asserts that a clean document the store reports as persisted is visible to an independent store.
+	/// </summary>
 	/// <returns><see langword="true"/> when the snapshot was checked; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Only a document that reports an on-disk state and no unsaved content makes a claim about the file's bytes, so a dirty or not-yet-written
-	/// document is skipped.
+	/// Only a document that reports an on-disk state and no unsaved content makes a claim about the file's bytes,
+	/// so a dirty or not-yet-written document is skipped.
 	/// </remarks>
 	private static async Task<bool> CheckPersistedContentIsIndependentlyVisibleAsync(DocumentSnapshot snapshot, int step, int seed)
 	{

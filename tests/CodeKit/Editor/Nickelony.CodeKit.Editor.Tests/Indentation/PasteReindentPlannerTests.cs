@@ -1,12 +1,18 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies the re-indentation of a pasted block: the target indentation, the relative indentation of the lines and the cases that stay as they are.</summary>
+/// <summary>
+/// Verifies the re-indentation of a pasted block: the target indentation, the relative indentation of the lines
+/// and the cases that stay as they are.
+/// </summary>
 [TestClass]
 public sealed class PasteReindentPlannerTests
 {
 	private const string Unchanged = "<unchanged>";
 
-	/// <summary>Plans the re-indentation and applies it; the pasted range is marked <c>&lt;&lt;</c>...<c>&gt;&gt;</c> in the text.</summary>
+	/// <summary>
+	/// Plans the re-indentation and applies it; the pasted range
+	/// is marked <c>&lt;&lt;</c>...<c>&gt;&gt;</c> in the text.
+	/// </summary>
 	private static string Run(string marked, string unit = "    ", int tabSize = 4, IIndentationPolicy? policy = null)
 	{
 		int open = marked.IndexOf("<<", StringComparison.Ordinal);
@@ -15,7 +21,11 @@ public sealed class PasteReindentPlannerTests
 		string text = marked.Remove(close, 2).Remove(open, 2);
 
 		var snapshot = new StringTextSnapshot(text);
-		var request = new PasteReindentRequest(snapshot, Pasted: TextRange.FromBounds(open, close - 2), IndentationUnit: unit, tabSize) { IndentationPolicy = policy };
+
+		var request = new PasteReindentRequest(snapshot, Pasted: TextRange.FromBounds(open, close - 2), IndentationUnit: unit, tabSize)
+		{
+			IndentationPolicy = policy,
+		};
 
 		IReadOnlyList<TextIncrementalEdit> edits = PasteReindentPlanner.Plan(request);
 
@@ -31,8 +41,7 @@ public sealed class PasteReindentPlannerTests
 		Assert.AreEqual("a\n  b\nc", Run("<<        a\n          b\n        c>>"));
 
 	[TestMethod]
-	public void Plan_AtTheStartOfALine_TakesTheIndentationOfTheLineAbove() =>
-		Assert.AreEqual("    x\n    a\n    b", Run("    x\n<<a\nb>>"));
+	public void Plan_AtTheStartOfALine_TakesTheIndentationOfTheLineAbove() => Assert.AreEqual("    x\n    a\n    b", Run("    x\n<<a\nb>>"));
 
 	[TestMethod]
 	public void Plan_AtTheStartOfALine_AsksThePolicyForTheIndentation() =>
@@ -101,22 +110,32 @@ public sealed class PasteReindentPlannerTests
 	public void Plan_PastedTabs_AreMeasuredByTheTabSize() => Assert.AreEqual("    x\n    y\n      z", Run("    <<x\n\ty\n\t  z>>", tabSize: 2));
 
 	[TestMethod]
-	public void Plan_ARangePastTheText_IsClampedToIt() =>
-		Assert.AreEqual("    a\n    b", PasteIndented("    a\nb", new TextRange(4, 100)));
+	public void Plan_ARangePastTheText_IsClampedToIt() => Assert.AreEqual("    a\n    b", PasteIndented("    a\nb", new TextRange(4, 100)));
 
 	[TestMethod]
 	public void Plan_WithoutASnapshotOrAUnit_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => PasteReindentPlanner.Plan(default));
-		Assert.ThrowsExactly<ArgumentNullException>(() => PasteReindentPlanner.Plan(new PasteReindentRequest(Snapshot: new StringTextSnapshot("a"), Pasted: default, IndentationUnit: null!, TabSize: 4)));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			PasteReindentPlanner.Plan(
+				new PasteReindentRequest(Snapshot: new StringTextSnapshot("a"), Pasted: default, IndentationUnit: null!, TabSize: 4)
+			)
+		);
 	}
 
 	[TestMethod]
 	[DataRow(0)]
 	[DataRow(-1)]
 	[DataRow(100_000)]
-	public void Plan_ATabSizeOutsideTheBounds_Throws(int tabSize) =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PasteReindentPlanner.Plan(new PasteReindentRequest(Snapshot: new StringTextSnapshot("a"), Pasted: default, IndentationUnit: "    ", tabSize)));
+	public void Plan_ATabSizeOutsideTheBounds_Throws(int tabSize)
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			PasteReindentPlanner.Plan(
+				new PasteReindentRequest(Snapshot: new StringTextSnapshot("a"), Pasted: default, IndentationUnit: "    ", tabSize)
+			)
+		);
+	}
 
 	private static string PasteIndented(string text, TextRange pasted)
 	{

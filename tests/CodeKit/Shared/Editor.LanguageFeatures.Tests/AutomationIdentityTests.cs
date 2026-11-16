@@ -42,8 +42,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers what each editor popup and bar reports to assistive technology through the automation API of the engine: a name and a role that a screen
-/// reader announces, and the text or the items below them.
+/// Covers what each editor popup and bar reports to assistive technology through the automation API of the engine:
+/// a name and a role that a screen reader announces, and the text or the items below them.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -61,7 +61,7 @@ public sealed class AutomationIdentityTests
 			Assert.AreEqual("ToolTip", RoleOf(chrome));
 			Assert.AreEqual("A hover about the symbol.", NameOf(chrome));
 
-			CollectionAssert.Contains(NamesBelow(PeerOf(chrome)), "A hover about the symbol.");
+			Assert.Contains("A hover about the symbol.", NamesBelow(PeerOf(chrome)));
 		}
 	}
 
@@ -94,7 +94,10 @@ public sealed class AutomationIdentityTests
 	{
 		using var host = new PopupTestHost("first line");
 
-		using var presenter = new SignatureHelpPresenter(host.Editor.TextArea, static information => new TextBlock { Text = information.ActiveSignature.Label });
+		using var presenter = new SignatureHelpPresenter(
+			host.Editor.TextArea,
+			static information => new TextBlock { Text = information.ActiveSignature.Label }
+		);
 
 		presenter.Show(new SignatureHelpInformation([new SignatureInformation("call(alpha, beta)")]), 0);
 
@@ -116,7 +119,8 @@ public sealed class AutomationIdentityTests
 				{
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("alpha"), CreateItem("beta")], TextRange.FromBounds(0, 0)));
 
-					CompletionPopup window = hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+					CompletionPopup window =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
 					AwaitPopulatedList(window);
 					SettleDeferredSelection();
@@ -221,7 +225,7 @@ public sealed class AutomationIdentityTests
 			string[] names = NamesBelow(PeerOf(bar));
 
 			Assert.AreEqual("main.lua", names[0]);
-			CollectionAssert.Contains(names, "f");
+			Assert.Contains("f", names);
 		}
 	}
 

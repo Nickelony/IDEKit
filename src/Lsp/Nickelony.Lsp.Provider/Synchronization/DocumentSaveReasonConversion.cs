@@ -7,7 +7,9 @@ internal static class DocumentSaveReasonConversion
 {
 	/// <summary>Maps a save kind onto the protocol's reason.</summary>
 	/// <param name="kind">The save kind of the host.</param>
-	/// <returns>The protocol reason, which is <see cref="TextDocumentSaveReason.Manual"/> for a kind this mapping does not know.</returns>
+	/// <returns>
+	/// The protocol reason, which is <see cref="TextDocumentSaveReason.Manual"/> for a kind this mapping does not know.
+	/// </returns>
 	internal static TextDocumentSaveReason ToProtocol(DocumentSaveKind kind)
 	{
 		return kind switch

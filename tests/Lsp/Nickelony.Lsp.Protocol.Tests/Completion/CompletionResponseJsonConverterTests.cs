@@ -125,7 +125,7 @@ public sealed class CompletionResponseJsonConverterTests
 		Assert.IsNotNull(response.Items);
 
 		CompletionItemPayload item = Assert.ContainsSingle(response.Items);
-		var edit = Assert.IsInstanceOfType<CompletionRangeTextEditPayload>(item.TextEdit);
+		CompletionRangeTextEditPayload edit = Assert.IsInstanceOfType<CompletionRangeTextEditPayload>(item.TextEdit);
 
 		Assert.AreEqual(string.Empty, edit.NewText);
 		Assert.AreEqual(8, edit.Range.Start.Line);
@@ -860,7 +860,10 @@ public sealed class CompletionResponseJsonConverterTests
 		Assert.IsNull(response.Items[1].TextEdit);
 	}
 
-	/// <summary>Counts the ranges that the serializer reads and binds them by hand, so a test sees how often a list default is read.</summary>
+	/// <summary>
+	/// Counts the ranges that the serializer reads and binds them by hand, so a test sees how often a list default
+	/// is read.
+	/// </summary>
 	private sealed class RecordingRangeConverter : JsonConverter<RangePayload>
 	{
 		public int ReadCount { get; private set; }

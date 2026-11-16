@@ -6,13 +6,14 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <summary>A PE image held in memory, whose resource section can be read and rewritten.</summary>
 /// <remarks>
 /// <para>
-/// A rewrite keeps the virtual address of every other section, so nothing that refers to an address is touched. The new resource section
-/// stays in place when it is the last section or still fits before the next one. Otherwise, it moves behind the last section, the old range stays
-/// as an empty section, and the file offsets of what follows the old section move up.
+/// A rewrite keeps the virtual address of every other section, so nothing that refers
+/// to an address is touched. The new resource section stays in place when it is the last section or still fits
+/// before the next one. Otherwise, it moves behind the last section, the old range stays as an empty section,
+/// and the file offsets of what follows the old section move up.
 /// </para>
 /// <para>
-/// Every file offset that points behind the old section is mapped to its new place: the section table, the security directory, and the debug
-/// directory entries.
+/// Every file offset that points behind the old section is mapped to its new place: the section table,
+/// the security directory, and the debug directory entries.
 /// </para>
 /// </remarks>
 internal sealed class PeImage
@@ -46,7 +47,9 @@ internal sealed class PeImage
 	}
 
 	/// <summary>Opens the image.</summary>
-	/// <exception cref="InvalidDataException">The bytes are no PE image, or the resource directory points outside the file.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The bytes are no PE image, or the resource directory points outside the file.
+	/// </exception>
 	internal static PeImage Open(byte[] bytes)
 	{
 		PEHeaders headers;
@@ -92,8 +95,13 @@ internal sealed class PeImage
 
 	/// <summary>Writes the image with another resource tree.</summary>
 	/// <param name="resources">The tree that takes the place of the resource section.</param>
-	/// <returns>The bytes of the new image; the checksum is recomputed when the image had one, and a signature stops being valid.</returns>
-	/// <exception cref="NotSupportedException">The image has no resource section, or its resource directory is not the whole section.</exception>
+	/// <returns>
+	/// The bytes of the new image; the checksum is recomputed when the image had one, and a signature stops
+	/// being valid.
+	/// </returns>
+	/// <exception cref="NotSupportedException">
+	/// The image has no resource section, or its resource directory is not the whole section.
+	/// </exception>
 	internal byte[] WithResources(ResourceDirectory resources)
 	{
 		if (_resourceSection < 0)
@@ -145,7 +153,11 @@ internal sealed class PeImage
 
 		if (!fits)
 		{
-			int tableEnd = _headers.PEHeaderStartOffset + _headers.CoffHeader.SizeOfOptionalHeader + ((_headers.SectionHeaders.Length + 1) * SectionHeaderLength);
+			int tableEnd =
+				_headers.PEHeaderStartOffset
+				+ _headers.CoffHeader.SizeOfOptionalHeader
+				+ ((_headers.SectionHeaders.Length + 1) * SectionHeaderLength);
+
 			int firstData = peHeader.SizeOfHeaders;
 
 			foreach (SectionHeader other in _headers.SectionHeaders)
@@ -188,13 +200,30 @@ internal sealed class PeImage
 
 			tree.CopyTo(result, newStart);
 			_bytes.AsSpan(rawEnd).CopyTo(result.AsSpan(newStart + newRawSize));
-			map = offset => offset < oldEnd ? offset : offset < rawEnd ? offset - oldRawSize : offset - oldRawSize + newRawSize;
+
+			map = offset =>
+				offset < oldEnd ? offset
+				: offset < rawEnd ? offset - oldRawSize
+				: offset - oldRawSize + newRawSize;
 		}
 
 		int rawStart = fits ? oldStart : oldStart + (rawEnd - oldEnd);
 		int resourceEnd = newAddress + Align(tree.Length, peHeader.SectionAlignment);
 
-		PatchHeaders(result, old: section, placement: new ResourcePlacement(VirtualSize: tree.Length, RawSize: newRawSize, Address: newAddress, rawStart, ImageSize: isLast || !fits ? resourceEnd : 0), map);
+		PatchHeaders(
+			result,
+			old: section,
+
+			placement: new ResourcePlacement(
+				VirtualSize: tree.Length,
+				RawSize: newRawSize,
+				Address: newAddress,
+				rawStart,
+				ImageSize: isLast || !fits ? resourceEnd : 0
+			),
+
+			map
+		);
 
 		return result;
 	}
@@ -257,7 +286,11 @@ internal sealed class PeImage
 		if (moved)
 		{
 			Span<byte> uninitialized = result.AsSpan(optional + 12);
-			BinaryPrimitives.WriteUInt32LittleEndian(uninitialized, BinaryPrimitives.ReadUInt32LittleEndian(uninitialized) + (uint)Align(old.VirtualSize, peHeader.SectionAlignment));
+
+			BinaryPrimitives.WriteUInt32LittleEndian(
+				uninitialized,
+				BinaryPrimitives.ReadUInt32LittleEndian(uninitialized) + (uint)Align(old.VirtualSize, peHeader.SectionAlignment)
+			);
 		}
 
 		if (old.SectionCharacteristics.HasFlag(SectionCharacteristics.ContainsInitializedData))
@@ -311,7 +344,7 @@ internal sealed class PeImage
 	{
 		uint value = BinaryPrimitives.ReadUInt32LittleEndian(field);
 
-		if (value != 0 && value <= int.MaxValue)
+		if (value is not 0 and <= int.MaxValue)
 			BinaryPrimitives.WriteUInt32LittleEndian(field, (uint)map((int)value));
 	}
 
@@ -343,13 +376,15 @@ internal sealed class PeImage
 		if (alignment <= 1)
 			return value;
 
-		long aligned = (((long)value + alignment - 1) / alignment) * alignment;
+		long aligned = ((long)value + alignment - 1) / alignment * alignment;
 
 		return aligned > int.MaxValue
 			? throw new InvalidDataException("The layout of the executable passes the 2 GiB that an image holds.")
 			: (int)aligned;
 	}
 
-	/// <summary>Where the rewritten resource section lies in the new image, and the new size of the image or 0 where it stays.</summary>
+	/// <summary>
+	/// Where the rewritten resource section lies in the new image, and the new size of the image or 0 where it stays.
+	/// </summary>
 	private readonly record struct ResourcePlacement(int VirtualSize, int RawSize, int Address, int RawStart, int ImageSize);
 }

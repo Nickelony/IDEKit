@@ -7,13 +7,17 @@ using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Applies a language-server <see cref="WorkspaceEdit"/> through a view coordinator, so every attached view follows the change.</summary>
+/// <summary>
+/// Applies a language-server <see cref="WorkspaceEdit"/> through a view coordinator, so every attached view follows
+/// the change.
+/// </summary>
 /// <remarks>
-/// An apply opens the documents the store does not track, has the views
-/// of each document publish their pending edits, and then plans the edit against the published text. The plan is all or nothing, but the replacements
-/// run one document at a time and are not atomic, so a confirmed change stays applied when a later document
-/// is not replaced. An edit with file operations applies its steps in order and stops at the first step that fails, keeping the steps before it.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#language-server-edits">document views guide</see>
+/// An apply opens
+/// the documents the store does not track, has the views of each document publish their pending edits, and then plans
+/// the edit against the published text. The plan is all or nothing, but the replacements run one document at a time
+/// and are not atomic, so a confirmed change stays applied when a later document is not replaced. An edit with file
+/// operations applies its steps in order and stops at the first step that fails, keeping the steps before it. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#language-server-edits">document views guide</see>
 /// describes the steps and the result.
 /// </remarks>
 public sealed class WorkspaceEditApplier
@@ -26,10 +30,12 @@ public sealed class WorkspaceEditApplier
 	private readonly WorkspaceEditApplierOptions _options;
 	private readonly Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? _confirmAnnotatedEditAsync;
 
-	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow the replacements.</param>
+	/// <param name="coordinator">
+	/// The coordinator whose store holds the documents and whose views follow the replacements.
+	/// </param>
 	/// <param name="options">
-	/// The open, version and replacement choices; the default plans only the documents the store tracks and refuses an edit that addresses an older
-	/// version of its document.
+	/// The open, version and replacement choices; the default plans only the documents the store tracks and refuses
+	/// an edit that addresses an older version of its document.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	public WorkspaceEditApplier(IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions? options = null)
@@ -48,39 +54,52 @@ public sealed class WorkspaceEditApplier
 	}
 
 	/// <summary>
-	/// Applies the edit when every document it names can be changed as asked, and the host confirmed it when an annotation asks for that.
+	/// Applies the edit when every document it names can be changed as asked, and the host confirmed
+	/// it when an annotation asks for that.
 	/// </summary>
 	/// <param name="edit">The edit a language-server provider returned.</param>
 	/// <param name="cancellationToken">A token that can cancel the apply.</param>
 	/// <returns>
-	/// The plan, and the replacement result when the plan succeeded; a canceled token ends the apply
-	/// with a <see cref="DocumentReplacementOutcome.Canceled"/> or <see cref="DocumentReplacementOutcome.PartiallyApplied"/> replacement result.
+	/// The plan, and the replacement result when the plan succeeded;
+	/// a canceled token ends the apply with a <see cref="DocumentReplacementOutcome.Canceled"/>
+	/// or <see cref="DocumentReplacementOutcome.PartiallyApplied"/> replacement result.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="edit"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ObjectDisposedException">The coordinator was stopped or disposed before the plan, so no document changed.</exception>
+	/// <exception cref="ObjectDisposedException">
+	/// The coordinator was stopped or disposed before the plan, so no document changed.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// An edit with a change annotation that needs confirmation goes to <see cref="WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync"/> first.
-	/// A declined edit, and one that needs confirmation while the applier has no hook, change no document and no file, and the result says
-	/// which in <see cref="WorkspaceEditApplyResult.Confirmation"/>.
+	/// An edit with a change annotation that needs
+	/// confirmation goes to <see cref="WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync"/> first. A declined edit,
+	/// and one that needs confirmation while the applier has no hook, change no document and no file, and the result
+	/// says which in <see cref="WorkspaceEditApplyResult.Confirmation"/>.
 	/// </para>
 	/// <para>
-	/// A canceled token never throws. A cancellation before the plan
-	/// returns a plan that names no target and no issue, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result,
-	/// so no document changed. From the first replacement on, a cancellation or a stop of the coordinator ends the apply with a canceled
-	/// or partial <see cref="WorkspaceEditApplyResult.Replacement"/>. A document the apply opened stays tracked with its changes unsaved,
-	/// a canceled apply included, and <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
+	/// A canceled token never throws. A cancellation before the plan returns a plan
+	/// that names no target and no issue, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result,
+	/// so no document changed. From the first replacement on, a cancellation or a stop
+	/// of the coordinator ends the apply with a canceled or partial <see cref="WorkspaceEditApplyResult.Replacement"/>.
+	/// A document the apply opened stays tracked with its changes unsaved, a canceled apply included,
+	/// and <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
 	/// </para>
 	/// </remarks>
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(edit);
-		return _options.Histories is { } histories ? ApplyRecordedAsync(edit, histories, cancellationToken) : ApplyConfirmedAsync(edit, observer: null, cancellationToken);
+
+		return _options.Histories is { } histories
+			? ApplyRecordedAsync(edit, histories, cancellationToken)
+			: ApplyConfirmedAsync(edit, observer: null, cancellationToken);
 	}
 
 	// The apply joins the undo group of the calling flow, or opens its own, so the recorders of the views and the entry of the other files land in
 	// one step, and the group commits whatever happened, because the changes that were made are made.
-	private async Task<WorkspaceEditApplyResult> ApplyRecordedAsync(WorkspaceEdit edit, DocumentHistoryTracker histories, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyRecordedAsync(
+		WorkspaceEdit edit,
+		DocumentHistoryTracker histories,
+		CancellationToken cancellationToken
+	)
 	{
 		using UndoGroup group = histories.Tracker.BeginGroup(_options.UndoDescription);
 
@@ -98,7 +117,11 @@ public sealed class WorkspaceEditApplier
 
 	// The confirmation comes first and runs before the first await, on the thread of the caller, so nothing is opened, published or changed
 	// for an edit that the host declines.
-	private async Task<WorkspaceEditApplyResult> ApplyConfirmedAsync(WorkspaceEdit edit, IWorkspaceEditObserver? observer, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyConfirmedAsync(
+		WorkspaceEdit edit,
+		IWorkspaceEditObserver? observer,
+		CancellationToken cancellationToken
+	)
 	{
 		WorkspaceEditConfirmationOutcome confirmation = WorkspaceEditConfirmationOutcome.NotRequired;
 
@@ -111,14 +134,21 @@ public sealed class WorkspaceEditApplier
 		}
 
 		WorkspaceEditApplyResult applied = await (
-			edit.HasResourceOperations ? ApplyOrderedAsync(edit, observer, cancellationToken) : ApplyObservedTextAsync(edit, observer, cancellationToken)
-		)
-			.ConfigureAwait(false);
+			edit.HasResourceOperations
+				? ApplyOrderedAsync(edit, observer, cancellationToken)
+				: ApplyObservedTextAsync(edit, observer, cancellationToken)
+		).ConfigureAwait(false);
 
-		return applied with { Confirmation = confirmation };
+		return applied with
+		{
+			Confirmation = confirmation,
+		};
 	}
 
-	private async Task<WorkspaceEditConfirmationOutcome> ConfirmAsync(IReadOnlyList<ChangeAnnotationGroup> groups, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditConfirmationOutcome> ConfirmAsync(
+		IReadOnlyList<ChangeAnnotationGroup> groups,
+		CancellationToken cancellationToken
+	)
 	{
 		if (_confirmAnnotatedEditAsync is not { } confirmAsync)
 			return WorkspaceEditConfirmationOutcome.NoHook;
@@ -159,7 +189,11 @@ public sealed class WorkspaceEditApplier
 	// Carries out the steps in the order the edit lists them: a run of text edits is planned and replaced as a whole, each file operation
 	// runs on its own, and the first step that does not complete ends the apply, which keeps the steps before it. That is the abort handling
 	// the client advertises.
-	private async Task<WorkspaceEditApplyResult> ApplyOrderedAsync(WorkspaceEdit edit, IWorkspaceEditObserver? observer, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyOrderedAsync(
+		WorkspaceEdit edit,
+		IWorkspaceEditObserver? observer,
+		CancellationToken cancellationToken
+	)
 	{
 		var runner = new ResourceOperationRunner(_coordinator, _openOptions);
 
@@ -190,7 +224,8 @@ public sealed class WorkspaceEditApplier
 			for (; index < changes.Count && changes[index] is TextDocumentEdit documentEdit; index++)
 				run.Add(documentEdit);
 
-			WorkspaceEditApplyResult applied = await ApplyObservedTextAsync(new WorkspaceEdit(run), observer, cancellationToken).ConfigureAwait(false);
+			WorkspaceEditApplyResult applied = await ApplyObservedTextAsync(new WorkspaceEdit(run), observer, cancellationToken)
+				.ConfigureAwait(false);
 
 			texts.Add(applied);
 
@@ -240,7 +275,11 @@ public sealed class WorkspaceEditApplier
 		};
 	}
 
-	private static DocumentReplacementResult? CombineReplacements(List<WorkspaceEditApplyResult> texts, bool planSucceeded, DocumentStoreOptions options)
+	private static DocumentReplacementResult? CombineReplacements(
+		List<WorkspaceEditApplyResult> texts,
+		bool planSucceeded,
+		DocumentStoreOptions options
+	)
 	{
 		List<DocumentReplacementResult> replacements = [.. texts.Select(static text => text.Replacement).OfType<DocumentReplacementResult>()];
 
@@ -265,13 +304,20 @@ public sealed class WorkspaceEditApplier
 		return DocumentReplacementResult.PartiallyApplied(
 			targetResults,
 			unknownDocumentUris: [.. replacements.SelectMany(static replacement => replacement.UnknownDocumentUris)],
-			failure: last.Failure ?? new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The apply ended before every text step completed."),
+
+			failure: last.Failure
+				?? new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The apply ended before every text step completed."),
+
 			changes,
 			options
 		);
 	}
 
-	private async Task<WorkspaceEditApplyResult> ApplyObservedTextAsync(WorkspaceEdit edit, IWorkspaceEditObserver? observer, CancellationToken cancellationToken)
+	private async Task<WorkspaceEditApplyResult> ApplyObservedTextAsync(
+		WorkspaceEdit edit,
+		IWorkspaceEditObserver? observer,
+		CancellationToken cancellationToken
+	)
 	{
 		WorkspaceEditApplyResult result = await ApplyTextAsync(edit, cancellationToken).ConfigureAwait(false);
 
@@ -285,7 +331,10 @@ public sealed class WorkspaceEditApplier
 		List<DocumentUri> opened = [];
 		WorkspaceEditApplyResult result = await ApplyTextCoreAsync(edit, opened, cancellationToken).ConfigureAwait(false);
 
-		return result with { OpenedDocuments = opened };
+		return result with
+		{
+			OpenedDocuments = opened,
+		};
 	}
 
 	private async Task<WorkspaceEditApplyResult> ApplyTextCoreAsync(WorkspaceEdit edit, List<DocumentUri> opened, CancellationToken cancellationToken)
@@ -314,9 +363,7 @@ public sealed class WorkspaceEditApplier
 					continue;
 				}
 
-				DocumentViewCoordinatorOpenResult open = await _coordinator
-					.OpenAsync(filePath, openOptions, cancellationToken)
-					.ConfigureAwait(false);
+				DocumentViewCoordinatorOpenResult open = await _coordinator.OpenAsync(filePath, openOptions, cancellationToken).ConfigureAwait(false);
 
 				if (open.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
 					issues[documentUri] = new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentNotTracked, open);
@@ -376,7 +423,9 @@ public sealed class WorkspaceEditApplier
 
 		WorkspaceEditApplyResult applied = new(plan, replacement, viewSynchronization);
 
-		return _commitsUnattachedDocuments ? await CommitUnattachedDocumentsAsync(applied, replacement, documents, cancellationToken).ConfigureAwait(false) : applied;
+		return _commitsUnattachedDocuments
+			? await CommitUnattachedDocumentsAsync(applied, replacement, documents, cancellationToken).ConfigureAwait(false)
+			: applied;
 	}
 
 	// Each changed document that no view shows is committed on its own, and a failed commit is reported without touching the others: the
@@ -417,7 +466,12 @@ public sealed class WorkspaceEditApplier
 				failed[changed] = rejected;
 		}
 
-		return applied with { CommittedDocuments = committed, UncommittedDocuments = uncommitted, FailedCommits = failed };
+		return applied with
+		{
+			CommittedDocuments = committed,
+			UncommittedDocuments = uncommitted,
+			FailedCommits = failed,
+		};
 	}
 
 	// A cancellation before the plan reports what a cancellation before the first replacement does: a canceled replacement result, here with no

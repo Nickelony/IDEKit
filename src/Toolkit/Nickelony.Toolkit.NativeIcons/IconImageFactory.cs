@@ -2,7 +2,9 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons;
 
-/// <summary>Builds an <see cref="IconImage"/> from the directory fields of an ICO file or of a group icon resource.</summary>
+/// <summary>
+/// Builds an <see cref="IconImage"/> from the directory fields of an ICO file or of a group icon resource.
+/// </summary>
 internal static class IconImageFactory
 {
 	private const int PngHeaderLength = 26;

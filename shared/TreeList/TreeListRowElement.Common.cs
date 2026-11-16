@@ -15,24 +15,28 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>The element of one row of the list, a lookless control that assistive technology reads as a tree item.</summary>
+/// <summary>
+/// The element of one row of the list, a lookless control that assistive technology reads as a tree item.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The list reuses a few of these for whichever rows are on screen, so the element holds
-/// the row it shows now, applies its template once, and a rebind sets its states and its text. The element has no public constructor; a host restyles
-/// the rows with a style or a template of this type.
+/// The list reuses a few of these for whichever rows are on screen,
+/// so the element holds the row it shows now, applies its template once, and a rebind sets its states and its text.
+/// The element has no public constructor; a host restyles the rows with a style or a template of this type.
 /// </para>
 /// <para>
-/// The default template names these parts: <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a text block), <c>PART_Icon</c> (a content presenter
-/// whose content is the glyph text), <c>PART_Label</c> (a stack panel that the element fills with one text block for each segment of the label,
-/// whose matched characters are bold runs) and <c>PART_Badge</c> (a text block that shows the badge of the decoration of the row, and is collapsed
+/// The default template names these parts: <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a text block),
+/// <c>PART_Icon</c> (a content presenter whose content is the glyph text), <c>PART_Label</c> (a stack panel
+/// that the element fills with one text block for each segment of the label, whose matched characters are bold runs)
+/// and <c>PART_Badge</c> (a text block that shows the badge of the decoration of the row, and is collapsed
 /// while it has none). A template that lacks a part leaves what the part shows out.
 /// </para>
 /// <para>
 /// The row is described by states: WPF templates trigger on the properties, and Avalonia themes
-/// select the pseudo-classes <c>:selected</c>, <c>:selection-active</c>, <c>:current</c>, <c>:muted</c>, <c>:read-only</c> and one for the kind
-/// of the decoration of the row, such as <c>:dimmed</c>, which WPF templates read from <c>DecorationKind</c>. A look is a key
-/// of <see cref="TreeListResourceKeys"/> or a standard property of the control.
+/// select the pseudo-classes <c>:selected</c>, <c>:selection-active</c>, <c>:current</c>, <c>:muted</c>,
+/// <c>:read-only</c> and one for the kind of the decoration of the row, such as <c>:dimmed</c>, which WPF templates
+/// read from <c>DecorationKind</c>. A look is a key of <see cref="TreeListResourceKeys"/> or a standard property
+/// of the control.
 /// </para>
 /// </remarks>
 public sealed partial class TreeListRowElement
@@ -50,15 +54,6 @@ public sealed partial class TreeListRowElement
 	private static readonly string s_expandedGlyph = char.ConvertFromUtf32(0x25BE);
 	private static readonly string s_collapsedGlyph = char.ConvertFromUtf32(0x25B8);
 
-	private Border? _indent;
-
-	private TextBlock? _expander;
-	private ContentPresenter? _icon;
-
-	private StackPanel? _label;
-	private TextBlock? _badge;
-
-	private TreeListRow? _row;
 	private TreeListViewLayout _layout;
 	private string _iconGlyph = string.Empty;
 
@@ -66,26 +61,35 @@ public sealed partial class TreeListRowElement
 	internal TreeListView View { get; }
 
 	/// <summary>The row the element shows, or <see langword="null"/> while the element is unused.</summary>
-	internal TreeListRow? Row => _row;
+	internal TreeListRow? Row { get; private set; }
 
 	/// <summary>The index of the row that the element shows, or -1 while it is unused.</summary>
 	internal int RowIndex { get; private set; } = -1;
 
-	/// <summary>The rows that nest under this row and the row this row nests under, which assistive technology reads as the level.</summary>
+	/// <summary>
+	/// The rows that nest under this row and the row this row nests under, which assistive technology reads
+	/// as the level.
+	/// </summary>
 	internal TreeListRowPlacement Placement { get; } = new();
 
-	/// <summary>The parts of the applied template, which a test reads; each is <see langword="null"/> while the template lacks it.</summary>
-	internal Border? IndentPart => _indent;
+	/// <summary>
+	/// The parts of the applied template, which a test reads; each is <see langword="null"/> while the template
+	/// lacks it.
+	/// </summary>
+	internal Border? IndentPart { get; private set; }
 
-	internal TextBlock? ExpanderPart => _expander;
+	internal TextBlock? ExpanderPart { get; private set; }
 
-	internal ContentPresenter? IconPart => _icon;
+	internal ContentPresenter? IconPart { get; private set; }
 
-	internal StackPanel? LabelPart => _label;
+	internal StackPanel? LabelPart { get; private set; }
 
-	internal TextBlock? BadgePart => _badge;
+	internal TextBlock? BadgePart { get; private set; }
 
-	/// <summary>The number of times the template of this element was applied, which stays at one while the list recycles the element.</summary>
+	/// <summary>
+	/// The number of times the template of this element was applied, which stays at one while the list recycles
+	/// the element.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
 	/// <summary>Binds the element to a row and tells assistive technology what changed.</summary>
@@ -124,26 +128,29 @@ public sealed partial class TreeListRowElement
 
 	private void SetRow(TreeListRow? row, bool listHasFocus)
 	{
-		TreeListRow? previous = _row;
+		TreeListRow? previous = Row;
 
-		_row = row;
+		Row = row;
 		NotifyRowChanged(previous, row, listHasFocus);
 	}
 
-	/// <summary>Gets the index of the segment of a compact label under a horizontal position, or -1 when the label has no segments.</summary>
+	/// <summary>
+	/// Gets the index of the segment of a compact label under a horizontal position, or -1 when the label
+	/// has no segments.
+	/// </summary>
 	/// <param name="x">The position relative to the left edge of the row.</param>
 	/// <param name="row">The row that the element shows.</param>
 	/// <param name="layout">The measures of the list.</param>
 	internal int GetSegmentAt(double x, TreeListRow row, TreeListViewLayout layout)
 	{
-		if (_label is null || row.Descriptor.Segments.Count < 2)
+		if (LabelPart is null || row.Descriptor.Segments.Count < 2)
 			return -1;
 
 		double left = (row.Depth * layout.IndentWidth) + ExpanderWidth + IconWidth;
 
-		for (int index = 0; index < _label.Children.Count; index++)
+		for (int index = 0; index < LabelPart.Children.Count; index++)
 		{
-			double width = TreeListSeam.GetWidth((Element)_label.Children[index]);
+			double width = TreeListSeam.GetWidth((Element)LabelPart.Children[index]);
 
 			if (index % 2 == 0 && x < left + width)
 				return index / 2;
@@ -156,17 +163,17 @@ public sealed partial class TreeListRowElement
 
 	private void AttachParts(Border? indent, TextBlock? expander, ContentPresenter? icon, StackPanel? label, TextBlock? badge)
 	{
-		_indent = indent;
-		_expander = expander;
-		_icon = icon;
-		_label = label;
-		_badge = badge;
+		IndentPart = indent;
+		ExpanderPart = expander;
+		IconPart = icon;
+		LabelPart = label;
+		BadgePart = badge;
 
-		if (_expander is not null)
-			_expander.Width = ExpanderWidth;
+		if (ExpanderPart is not null)
+			ExpanderPart.Width = ExpanderWidth;
 
-		if (_icon is not null)
-			_icon.Width = IconWidth;
+		if (IconPart is not null)
+			IconPart.Width = IconWidth;
 
 		TemplateApplyCount++;
 		ShowRow();
@@ -175,27 +182,27 @@ public sealed partial class TreeListRowElement
 	// The parts hold what the bound row shows, so a template that arrives after the bind shows the row too.
 	private void ShowRow()
 	{
-		if (_row is not { } row)
+		if (Row is not { } row)
 			return;
 
-		if (_indent is not null)
-			_indent.Width = row.Depth * _layout.IndentWidth;
+		if (IndentPart is not null)
+			IndentPart.Width = row.Depth * _layout.IndentWidth;
 
-		if (_expander is not null)
-			_expander.Text = row.IsExpandable ? (row.IsExpanded ? s_expandedGlyph : s_collapsedGlyph) : string.Empty;
+		if (ExpanderPart is not null)
+			ExpanderPart.Text = row.IsExpandable ? (row.IsExpanded ? s_expandedGlyph : s_collapsedGlyph) : string.Empty;
 
-		if (_icon is not null)
-			_icon.Content = _iconGlyph;
+		if (IconPart is not null)
+			IconPart.Content = _iconGlyph;
 
-		if (_label is not null)
-			ShowLabel(_label, row);
+		if (LabelPart is not null)
+			ShowLabel(LabelPart, row);
 
-		if (_badge is not null)
+		if (BadgePart is not null)
 		{
 			string badge = row.Decoration?.Badge ?? string.Empty;
 
-			_badge.Text = badge;
-			TreeListSeam.SetVisible(_badge, badge.Length > 0);
+			BadgePart.Text = badge;
+			TreeListSeam.SetVisible(BadgePart, badge.Length > 0);
 		}
 	}
 

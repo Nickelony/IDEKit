@@ -6,14 +6,16 @@ namespace Nickelony.Toolkit.Windowing.Operations;
 /// <summary>Shows the progress of the running operations of a tracker on the taskbar button of a window.</summary>
 /// <remarks>
 /// <para>
-/// The button shows the mean progress of the running operations that report a fraction, and the indeterminate bar while operations
-/// run and none reports one. It shows no progress while no operation runs. A failed or canceled operation is not running, so it leaves no mark;
-/// a host that wants one sets the state of the <see cref="TaskbarProgressHandle"/> itself.
+/// The button shows the mean progress of the running operations that report a fraction,
+/// and the indeterminate bar while operations run and none reports one. It shows no progress while no operation runs.
+/// A failed or canceled operation is not running, so it leaves no mark; a host that wants one sets the state
+/// of the <see cref="TaskbarProgressHandle"/> itself.
 /// </para>
 /// <para>
-/// Every change of the tracker queues one refresh on the dispatcher, and changes that arrive before it runs share it, so the button follows
-/// the operations without a call for each report. Create and dispose the synchronizer on the thread of the user interface, because the taskbar list
-/// of the shell is a single-threaded object. Disposing it stops the mirroring and clears the progress it showed.
+/// Every change of the tracker queues one refresh on the dispatcher, and changes that arrive
+/// before it runs share it, so the button follows the operations without a call for each report.
+/// Create and dispose the synchronizer on the thread of the user interface, because the taskbar list of the shell
+/// is a single-threaded object. Disposing it stops the mirroring and clears the progress it showed.
 /// </para>
 /// </remarks>
 public sealed class TaskbarProgressSynchronizer : IDisposable
@@ -29,10 +31,13 @@ public sealed class TaskbarProgressSynchronizer : IDisposable
 
 	/// <summary>Starts to mirror the running operations of a tracker, and shows the ones that run now.</summary>
 	/// <param name="tracker">The tracker whose running operations the button shows.</param>
-	/// <param name="taskbar">The progress of the taskbar button, which the synchronizer drives until it is disposed.</param>
+	/// <param name="taskbar">
+	/// The progress of the taskbar button, which the synchronizer drives until it is disposed.
+	/// </param>
 	/// <param name="dispatcher">The dispatcher of the user interface, which every update of the button runs on.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="tracker"/>, <paramref name="taskbar"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
+	/// <paramref name="tracker"/>, <paramref name="taskbar"/> or <paramref name="dispatcher"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public TaskbarProgressSynchronizer(OperationTracker tracker, TaskbarProgressHandle taskbar, IUiDispatcher dispatcher)
 	{
@@ -41,7 +46,7 @@ public sealed class TaskbarProgressSynchronizer : IDisposable
 		ArgumentNullException.ThrowIfNull(dispatcher);
 
 		_tracker = tracker;
-		_show = (state, fraction) => taskbar.Set(state, fraction);
+		_show = taskbar.Set;
 		_dispatcher = dispatcher;
 
 		Start();
@@ -66,13 +71,19 @@ public sealed class TaskbarProgressSynchronizer : IDisposable
 		Show(TaskbarProgressState.None, 0);
 	}
 
-	/// <summary>Decides what the button shows for the operations that run: the mean of the known fractions, or an indeterminate bar.</summary>
+	/// <summary>
+	/// Decides what the button shows for the operations that run: the mean of the known fractions,
+	/// or an indeterminate bar.
+	/// </summary>
 	internal static (TaskbarProgressState State, double Fraction) Decide(IReadOnlyList<OperationSnapshot> running)
 	{
 		if (running.Count == 0)
 			return (TaskbarProgressState.None, 0);
 
-		double[] known = [.. running.Select(operation => operation.Progress).Where(progress => progress.HasValue).Select(progress => progress.GetValueOrDefault())];
+		double[] known =
+		[
+			.. running.Select(operation => operation.Progress).Where(progress => progress.HasValue).Select(progress => progress.GetValueOrDefault()),
+		];
 
 		return known.Length == 0 ? (TaskbarProgressState.Indeterminate, 0) : (TaskbarProgressState.Normal, known.Average());
 	}

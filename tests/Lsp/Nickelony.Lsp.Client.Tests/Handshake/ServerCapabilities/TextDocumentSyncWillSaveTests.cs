@@ -2,7 +2,10 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>Covers the willSave members of the text-document synchronization options and the payload that carries the save reason.</summary>
+/// <summary>
+/// Covers the willSave members of the text-document synchronization options and the payload that carries
+/// the save reason.
+/// </summary>
 [TestClass]
 public sealed class TextDocumentSyncWillSaveTests
 {
@@ -13,8 +16,13 @@ public sealed class TextDocumentSyncWillSaveTests
 			"""{ "textDocumentSync": { "change": 2, "openClose": true, "willSave": true, "willSaveWaitUntil": true } }"""
 		);
 
-		ServerCapabilities onlyNotification = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "textDocumentSync": { "change": 1, "willSave": true } }""");
-		ServerCapabilities neither = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "textDocumentSync": { "change": 1, "willSave": "yes" } }""");
+		ServerCapabilities onlyNotification = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			"""{ "textDocumentSync": { "change": 1, "willSave": true } }"""
+		);
+
+		ServerCapabilities neither = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			"""{ "textDocumentSync": { "change": 1, "willSave": "yes" } }"""
+		);
 
 		Assert.IsTrue(both.TextDocumentSync!.Value.WillSave);
 		Assert.IsTrue(both.TextDocumentSync.Value.WillSaveWaitUntil);

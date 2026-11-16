@@ -17,7 +17,12 @@ internal sealed class PrepareRenameResponseJsonConverter : JsonConverter<Prepare
 
 		if (JsonElementReader.TryGetProperty(root, "range", out _))
 		{
-			RangePayload? range = RangePayloadJsonConverter.ReadRangeProperty(payloadElement: root, propertyName: "range", allowNegative: false, allowInverted: false);
+			RangePayload? range = RangePayloadJsonConverter.ReadRangeProperty(
+				payloadElement: root,
+				propertyName: "range",
+				allowNegative: false,
+				allowInverted: false
+			);
 
 			string? placeholder =
 				JsonElementReader.TryGetProperty(root, "placeholder", out JsonElement placeholderElement)
@@ -29,8 +34,18 @@ internal sealed class PrepareRenameResponseJsonConverter : JsonConverter<Prepare
 		}
 
 		if (
-			RangePayloadJsonConverter.TryReadPosition(element: root, propertyName: "start", position: out PositionPayload start, requireNonNegativeCoordinates: true)
-			&& RangePayloadJsonConverter.TryReadPosition(element: root, propertyName: "end", position: out PositionPayload end, requireNonNegativeCoordinates: true)
+			RangePayloadJsonConverter.TryReadPosition(
+				element: root,
+				propertyName: "start",
+				position: out PositionPayload start,
+				requireNonNegativeCoordinates: true
+			)
+			&& RangePayloadJsonConverter.TryReadPosition(
+				element: root,
+				propertyName: "end",
+				position: out PositionPayload end,
+				requireNonNegativeCoordinates: true
+			)
 		)
 		{
 			var bare = new RangePayload(start, end);

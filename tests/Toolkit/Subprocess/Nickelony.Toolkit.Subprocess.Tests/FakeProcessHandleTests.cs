@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
-/// <summary>Verifies that the capture accessors of <see cref="FakeProcessHandle"/> report a pending capture instead of blocking on it.</summary>
+/// <summary>
+/// Verifies that the capture accessors of <see cref="FakeProcessHandle"/> report a pending capture instead of blocking
+/// on it.
+/// </summary>
 [TestClass]
 public sealed class FakeProcessHandleTests
 {

@@ -16,9 +16,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <summary>Groups the window options and the settings that configure a <see cref="CompletionPresenter"/>.</summary>
 /// <remarks>
 /// <para>
-/// Grouping them gives the presenter's constructor one presentation argument instead of one adjacent argument per option. The window options
-/// reject <see langword="null"/> and validate their own values when they are assigned, and the tooltip delay and offset reject a negative
-/// or non-finite value, so a presentation that exists is valid on its own. The presenter still rejects window options whose maximum width cannot hold
+/// Grouping them gives the presenter's constructor one presentation argument instead of one adjacent
+/// argument per option. The window options reject <see langword="null"/> and validate their own values
+/// when they are assigned, and the tooltip delay and offset reject a negative or non-finite value, so a presentation
+/// that exists is valid on its own. The presenter still rejects window options whose maximum width cannot hold
 /// the minimum content width plus the chrome, because only the constructor sees those members together.
 /// </para>
 /// <para>
@@ -38,7 +39,9 @@ public sealed record CompletionPresentationOptions
 	/// <summary>The presentation with the default window options and tooltip settings.</summary>
 	public static CompletionPresentationOptions Default { get; } = new();
 
-	/// <summary>The completion window's sizing and behavior options; defaults to <see cref="CompletionWindowOptions.Default"/>.</summary>
+	/// <summary>
+	/// The completion window's sizing and behavior options; defaults to <see cref="CompletionWindowOptions.Default"/>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public CompletionWindowOptions WindowOptions
 	{
@@ -46,9 +49,12 @@ public sealed record CompletionPresentationOptions
 		init => _windowOptions = value ?? throw new ArgumentNullException(nameof(WindowOptions));
 	}
 
-	/// <summary>The side of the item list the tooltip is placed on; defaults to the right of the list, aligned with its top.</summary>
+	/// <summary>
+	/// The side of the item list the tooltip is placed on; defaults to the right of the list, aligned with its top.
+	/// </summary>
 	/// <remarks>
-	/// The presenter anchors the tooltip to the item list, not to the completion window, and applies the placement unconditionally.
+	/// The presenter
+	/// anchors the tooltip to the item list, not to the completion window, and applies the placement unconditionally.
 	/// <see cref="CompletionPresenterHooks.ConfigureTooltip"/> runs after it and can override the value.
 	/// </remarks>
 	public PlacementMode TooltipPlacement { get; init; } =
@@ -58,7 +64,9 @@ public sealed record CompletionPresentationOptions
 		PlacementMode.Right;
 #endif // AVALONIA
 
-	/// <summary>The horizontal offset between the item list and the tooltip, in device-independent pixels; defaults to 10.</summary>
+	/// <summary>
+	/// The horizontal offset between the item list and the tooltip, in device-independent pixels; defaults to 10.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not finite.</exception>
 	public double TooltipHorizontalOffset
 	{
@@ -69,8 +77,8 @@ public sealed record CompletionPresentationOptions
 	/// <summary>The delay before the tooltip of the selected item is updated; defaults to 120 milliseconds.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
-	/// The delay debounces the description resolve after each selection change, so moving through the list quickly resolves only the item
-	/// it stops on.
+	/// The delay debounces the description resolve after each selection change, so moving through the list quickly
+	/// resolves only the item it stops on.
 	/// </remarks>
 	public TimeSpan TooltipResolveDelay
 	{
@@ -78,40 +86,50 @@ public sealed record CompletionPresentationOptions
 		init => _tooltipResolveDelay = NumericValidation.NonNegative(value, nameof(TooltipResolveDelay));
 	}
 
-	/// <summary>Whether the engine narrows the list of the window against the typed word, <see langword="true"/> by default.</summary>
+	/// <summary>
+	/// Whether the engine narrows the list of the window against the typed word, <see langword="true"/> by default.
+	/// </summary>
 	/// <remarks>
-	/// The engine hides an item whose text its own match rejects, after the session kernel filtered the items.
-	/// A host that keeps items the engine would reject, such as the subsequence matches of <see cref="CompletionFilter.FilterByFuzzyWord"/>,
-	/// sets this option to <see langword="false"/>, so the list shows every item the kernel kept in the kernel's order. The engine selects
-	/// its best match, and the first item when its match rejects every item.
+	/// The engine hides an item whose text its own match rejects, after the session
+	/// kernel filtered the items. A host that keeps items the engine would reject, such as the subsequence
+	/// matches of <see cref="CompletionFilter.FilterByFuzzyWord"/>, sets this option to <see langword="false"/>,
+	/// so the list shows every item the kernel kept in the kernel's order. The engine selects its best match,
+	/// and the first item when its match rejects every item.
 	/// </remarks>
 	public bool FiltersList { get; init; } = true;
 
 	/// <summary>
-	/// Whether a character that the selected item declares as a commit character accepts the item while the character is typed;
-	/// defaults to <see langword="true"/>.
+	/// Whether a character that the selected item declares as a commit character accepts the item
+	/// while the character is typed; defaults to <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
 	/// The presenter consults the selected item through <see cref="ICompletionCommitCharacters"/>:
-	/// when the typed character is one of the item's declared characters, the item is committed and the character is typed in the same input step.
-	/// Items that declare no characters, and hosts whose item mapping does not implement the interface, are unaffected; a host that wants the editor
-	/// to never accept an item on a typed character sets this option to <see langword="false"/>.
+	/// when the typed character is one of the item's declared characters, the item is committed
+	/// and the character is typed in the same input step. Items that declare no characters, and hosts whose item
+	/// mapping does not implement the interface, are unaffected; a host that wants the editor to never accept an item
+	/// on a typed character sets this option to <see langword="false"/>.
 	/// </remarks>
 	public bool AcceptOnCommitCharacters { get; init; } = true;
 
-	/// <summary>Whether a single click on an item inserts it, <see langword="false"/> by default, where a double click inserts it.</summary>
+	/// <summary>
+	/// Whether a single click on an item inserts it, <see langword="false"/> by default, where a double click
+	/// inserts it.
+	/// </summary>
 	/// <remarks>
-	/// A click selects the item whichever way the option is set, and the list never takes the keyboard focus from the editor. Enter,
-	/// Tab and the commit characters insert the selected item either way.
+	/// A click selects the item whichever way the option is set, and the list never takes the keyboard focus
+	/// from the editor. Enter, Tab and the commit characters insert the selected item either way.
 	/// </remarks>
 	public bool AcceptOnSingleClick { get; init; }
 
-	/// <summary>How long a commit by Enter or Tab waits for the resolve of an item that needs one; defaults to 250 milliseconds.</summary>
+	/// <summary>
+	/// How long a commit by Enter or Tab waits for the resolve of an item that needs one; defaults to 250 milliseconds.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
-	/// Only an item with <see cref="CompletionItem.ResolveBeforeCommit"/> waits. When the bound passes first, the commit inserts the item as listed
-	/// and the late resolve changes nothing. A value of <see cref="TimeSpan.Zero"/> never waits, as VS Code never does: it inserts the listed item
-	/// at once.
+	/// Only an item
+	/// with <see cref="CompletionItem.ResolveBeforeCommit"/> waits. When the bound passes first, the commit inserts
+	/// the item as listed and the late resolve changes nothing. A value of <see cref="TimeSpan.Zero"/> never waits,
+	/// as VS Code never does: it inserts the listed item at once.
 	/// </remarks>
 	public TimeSpan CommitResolveTimeout
 	{

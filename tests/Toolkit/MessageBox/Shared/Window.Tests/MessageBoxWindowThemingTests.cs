@@ -1,14 +1,18 @@
 #if AVALONIA
+using Avalonia.Styling;
+
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 
 #else
+using System.Windows;
+
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that a host restyles the window and the buttons of a box through keys: a WPF window looks them up as resources, and an Avalonia window
-/// adds them as style classes.
+/// Verifies that a host restyles the window and the buttons of a box through keys: a WPF window looks
+/// them up as resources, and an Avalonia window adds them as style classes.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxWindowThemingTests
@@ -44,7 +48,7 @@ public sealed class MessageBoxWindowThemingTests
 			window.Close();
 		}
 #else
-		var style = MessageBoxWindowTestHelpers.CreateWindowStyle();
+		Style style = MessageBoxWindowTestHelpers.CreateWindowStyle();
 
 		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
 			MessageBoxWindowOptions.Default,
@@ -65,8 +69,8 @@ public sealed class MessageBoxWindowThemingTests
 	[TestMethod]
 	public void TheWindowStyleOverrideKey_WinsOverTheWindowStyleKey()
 	{
-		var themed = MessageBoxWindowTestHelpers.CreateWindowStyle();
-		var overridden = MessageBoxWindowTestHelpers.CreateWindowStyle();
+		Style themed = MessageBoxWindowTestHelpers.CreateWindowStyle();
+		Style overridden = MessageBoxWindowTestHelpers.CreateWindowStyle();
 
 		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
 			MessageBoxWindowOptions.Default with
@@ -103,7 +107,7 @@ public sealed class MessageBoxWindowThemingTests
 	public void TheButtonStyleKeyOfTheContent_StylesEveryButton()
 	{
 #if !AVALONIA
-		var style = MessageBoxWindowTestHelpers.CreateButtonStyle();
+		Style style = MessageBoxWindowTestHelpers.CreateButtonStyle();
 #endif // AVALONIA
 
 		MessageBoxWindow window = MessageBoxWindowTestHelpers.Open(
@@ -133,9 +137,9 @@ public sealed class MessageBoxWindowThemingTests
 	public void TheStyleKeyOfAButton_AppliesToThatButtonOnly_AndTheOthersTakeTheButtonStyleKeyOfTheContent()
 	{
 #if !AVALONIA
-		var contentStyle = MessageBoxWindowTestHelpers.CreateButtonStyle();
+		Style contentStyle = MessageBoxWindowTestHelpers.CreateButtonStyle();
 #endif // AVALONIA
-		var own = MessageBoxWindowTestHelpers.CreateButtonStyle();
+		Style own = MessageBoxWindowTestHelpers.CreateButtonStyle();
 
 		MessageBoxWindow window = MessageBoxWindowTestHelpers.Create(
 			message: "Keep it?",

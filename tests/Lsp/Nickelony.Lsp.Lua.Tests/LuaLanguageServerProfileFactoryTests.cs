@@ -6,8 +6,9 @@ namespace Nickelony.Lsp.Lua.Tests;
 
 /// <summary>
 /// Covers what only the Lua package decides: the language identifier, the display name in the failure reports,
-/// the profile the public factory creates, the capabilities and initialization options it adds to the shared baseline, and the files it mirrors
-/// to the server. The framework behavior behind them, such as the baseline capabilities, is covered by the Provider suite.
+/// the profile the public factory creates, the capabilities and initialization options it adds to the shared baseline,
+/// and the files it mirrors to the server. The framework behavior behind them, such as the baseline capabilities,
+/// is covered by the Provider suite.
 /// </summary>
 [TestClass]
 public sealed class LuaLanguageServerProfileFactoryTests
@@ -31,7 +32,11 @@ public sealed class LuaLanguageServerProfileFactoryTests
 		Assert.AreEqual("Unknown Lua diagnostic.", policy.UnknownMessage);
 
 		Assert.AreSequenceEqual([".luarc.json", ".luarc.jsonc"], profile.ConfigurationFileNames);
-		Assert.IsFalse(profile.Hooks.IsConfigurationPath(Path.Combine(TestPaths.Root, ".luarc.json")), "The names decide, so the code hook stays unset.");
+
+		Assert.IsFalse(
+			profile.Hooks.IsConfigurationPath(Path.Combine(TestPaths.Root, ".luarc.json")),
+			"The names decide, so the code hook stays unset."
+		);
 	}
 
 	[TestMethod]
@@ -39,8 +44,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 		Assert.AreSame(ResponsivenessProbe.UnknownRequest, LuaLanguageServerProfileFactory.Create().Hooks.ResponsivenessProbe);
 
 	[TestMethod]
-	public void Create_ServesFileDocumentsOnly() =>
-		Assert.AreSequenceEqual(["file"], LuaLanguageServerProfileFactory.Create().DocumentSchemes);
+	public void Create_ServesFileDocumentsOnly() => Assert.AreSequenceEqual(["file"], LuaLanguageServerProfileFactory.Create().DocumentSchemes);
 
 	[TestMethod]
 	public void Create_AdvertisesTheLuaCodeActionKindsAndNoPullDiagnostics()
@@ -303,7 +307,10 @@ public sealed class LuaLanguageServerProfileFactoryTests
 	private static JsonElement BuildCapabilities(LanguageServerProfile profile) =>
 		JsonSerializer.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities));
 
-	/// <summary>Reads the launch probe the stand-in server writes, or <see langword="null"/> while it is missing or still being written.</summary>
+	/// <summary>
+	/// Reads the launch probe the stand-in server writes, or <see langword="null"/> while it is missing
+	/// or still being written.
+	/// </summary>
 	private static string? ReadProbe(string probePath)
 	{
 		try

@@ -23,13 +23,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// <summary>Applies the styles that a resolver gives semantic tokens while the editor renders the text view.</summary>
 /// <remarks>
 /// <para>
-/// The host removes the colorizer from the text view's
-/// line transformers before the view is torn down. <see cref="ApplyTokens"/> and <see cref="ClearTokens"/> must be called on the UI thread and throw
+/// The host removes the colorizer from the text view's line transformers before the view
+/// is torn down. <see cref="ApplyTokens"/> and <see cref="ClearTokens"/> must be called on the UI thread and throw
 /// <see cref="InvalidOperationException"/> off it.
 /// </para>
 /// <para>
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#semantic-tokens">guide</see> owns how a token
-/// set follows the edits, how it is drawn and ordered, and what a push redraws.
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#semantic-tokens">guide</see>
+/// owns how a token set follows the edits, how it is drawn and ordered, and what a push redraws.
 /// </para>
 /// </remarks>
 public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
@@ -52,7 +53,9 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 
 	/// <param name="textView">The text view that will be redrawn when semantic styles change.</param>
 	/// <param name="styleResolver">The resolver that maps tokens to visual styles.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="textView"/> or <paramref name="styleResolver"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textView"/> or <paramref name="styleResolver"/> is <see langword="null"/>.
+	/// </exception>
 	public SemanticTokensColorizer(TextView textView, ISemanticTokenStyleResolver styleResolver)
 	{
 		ArgumentNullException.ThrowIfNull(textView);
@@ -64,18 +67,20 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 
 	/// <summary>Replaces the semantic tokens shown in the text view.</summary>
 	/// <param name="tokens">
-	/// The semantic tokens to show, whose ranges address the text as it is now; an empty collection clears the shown tokens.
+	/// The semantic tokens to show, whose ranges address the text as it is now; an empty collection clears
+	/// the shown tokens.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the shown tokens changed
-	/// (or were cleared); <see langword="false"/> when the push changed nothing, because the tokens shown now are the pushed ones, because an empty
-	/// collection cleared nothing, or because the view has no document.
+	/// <see langword="true"/> when the shown tokens changed (or were cleared);
+	/// <see langword="false"/> when the push changed nothing, because the tokens shown now are the pushed ones,
+	/// because an empty collection cleared nothing, or because the view has no document.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// The token collection is copied, so mutating the caller's list afterwards does not affect the colorizer. The text view redraws only the lines
-	/// that hold a token which the push adds, removes or restyles, so an equal push redraws nothing.
+	/// The token collection is copied, so mutating the caller's list afterwards does not affect the colorizer.
+	/// The text view redraws only the lines that hold a token which the push adds, removes or restyles, so an equal
+	/// push redraws nothing.
 	/// </remarks>
 	public bool ApplyTokens(IReadOnlyList<SemanticToken> tokens)
 	{
@@ -113,7 +118,8 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 
 	/// <summary>Removes all semantic token styling from the text view.</summary>
 	/// <returns>
-	/// <see langword="true"/> when shown tokens were removed and their lines were redrawn; <see langword="false"/> when no tokens are shown.
+	/// <see langword="true"/> when shown tokens were removed and their lines were redrawn;
+	/// <see langword="false"/> when no tokens are shown.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	public bool ClearTokens()

@@ -20,13 +20,13 @@ public sealed class TreeListDragCoordinatorDeferredTests
 	private static TransferEffects Over(TreeListDragCoordinator<FakeNode, string> coordinator, int row)
 	{
 		return coordinator.HandleDragOver(
-		payload: ExternalFiles(),
-		hit: new DropHit(ItemIndex: row, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
-		modifiers: InputModifiers.None,
-		allowedEffects: Both,
-		pointerY: 100.0,
-		viewportHeight: 400.0
-	);
+			payload: ExternalFiles(),
+			hit: new DropHit(ItemIndex: row, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 	}
 
 	// The answer returns to the thread of the test through its synchronization context, so the wait yields that thread instead of blocking it.
@@ -251,7 +251,7 @@ public sealed class TreeListDragCoordinatorDeferredTests
 	[TestMethod]
 	public void ADeferredDecision_IsNeitherAcceptedNorFinal()
 	{
-		DropDecision decision = DropDecision.Defer(_ => Task.FromResult(DropDecision.Reject()));
+		var decision = DropDecision.Defer(_ => Task.FromResult(DropDecision.Reject()));
 
 		Assert.IsTrue(decision.IsPending);
 		Assert.IsFalse(decision.IsAccepted);

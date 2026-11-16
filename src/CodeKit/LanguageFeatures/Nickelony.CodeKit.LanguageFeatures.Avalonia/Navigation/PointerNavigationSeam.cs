@@ -6,10 +6,13 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 
-/// <summary>Gives the pointer navigation session its Avalonia calls: the left-press subscription on a text area.</summary>
+/// <summary>
+/// Gives the pointer navigation session its Avalonia calls: the left-press subscription on a text area.
+/// </summary>
 /// <remarks>
-/// The handler listens to the pointer press on the text area while it tunnels, before the bubbling press that the engine's selection handler takes.
-/// An Avalonia pointer event carries the modifiers held at the press, so the handler reads them from the event.
+/// The handler listens to the pointer press on the text area while it tunnels, before the bubbling
+/// press that the engine's selection handler takes. An Avalonia pointer event carries the modifiers held at the press,
+/// so the handler reads them from the event.
 /// </remarks>
 internal static class PointerNavigationSeam
 {

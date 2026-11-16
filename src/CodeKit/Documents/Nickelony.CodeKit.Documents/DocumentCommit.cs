@@ -15,7 +15,8 @@ public enum DocumentCommitOutcome
 	Unknown = 0,
 
 	/// <summary>
-	/// The captured logical content and format were installed as the persisted baseline; a clean existing document commits as a no-op.
+	/// The captured logical content and format were installed as the persisted baseline; a clean existing document
+	/// commits as a no-op.
 	/// </summary>
 	Committed = 1,
 
@@ -29,8 +30,8 @@ public enum DocumentCommitOutcome
 	OperationInProgress = 5,
 
 	/// <summary>
-	/// The stamp expected by the commit disagrees with the store's state: it is validated against a fresh capture when the commit writes,
-	/// or against the tracked stamp for a clean no-op.
+	/// The stamp expected by the commit disagrees with the store's state: it is validated against a fresh capture
+	/// when the commit writes, or against the tracked stamp for a clean no-op.
 	/// </summary>
 	ExternalFileConflict = 6,
 
@@ -41,7 +42,10 @@ public enum DocumentCommitOutcome
 
 	Canceled = 9,
 
-	/// <summary>The document has no file, as an untitled document has none, so there is nothing to write; save it as a file first.</summary>
+	/// <summary>
+	/// The document has no file, as an untitled document has none, so there is nothing to write;
+	/// save it as a file first.
+	/// </summary>
 	NotOnDisk = 10,
 }
 
@@ -50,10 +54,11 @@ public enum DocumentCommitOutcome
 /// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp that closes the operation. After a successful write it is the resulting on-disk stamp,
-/// reported by the replacement or re-captured when the file system does not report one; a completed replacement whose stamp
-/// cannot be established reports <see cref="DocumentCommitOutcome.ReplacementStateUnknown"/>. Otherwise, it is the stamp observed when a conflict
-/// or failure was detected, and <see langword="null"/> when none was observed.
+/// The stamp
+/// that closes the operation. After a successful write it is the resulting on-disk stamp, reported by the replacement
+/// or re-captured when the file system does not report one; a completed replacement whose stamp
+/// cannot be established reports <see cref="DocumentCommitOutcome.ReplacementStateUnknown"/>. Otherwise, it is the stamp
+/// observed when a conflict or failure was detected, and <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentCommitResult(

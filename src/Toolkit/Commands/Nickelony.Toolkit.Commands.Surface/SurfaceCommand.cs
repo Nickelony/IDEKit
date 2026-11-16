@@ -2,9 +2,12 @@ using System.Windows.Input;
 
 namespace Nickelony.Toolkit.Commands.Surface;
 
-/// <summary>A command as a menu item or a toolbar button: its text, shortcut, state and the <see cref="ICommand"/> that runs it.</summary>
+/// <summary>
+/// A command as a menu item or a toolbar button: its text, shortcut, state and the <see cref="ICommand"/> that runs it.
+/// </summary>
 /// <remarks>
-/// The surface updates the state members when the host calls <see cref="CommandRunner.NotifyStateChanged"/> or <see cref="CommandSurface.Refresh"/>,
+/// The surface updates the state
+/// members when the host calls <see cref="CommandRunner.NotifyStateChanged"/> or <see cref="CommandSurface.Refresh"/>,
 /// and raises <see cref="Changed"/> once when any of them changed, on the thread that refreshed.
 /// </remarks>
 public sealed class SurfaceCommand : SurfaceEntry
@@ -12,14 +15,6 @@ public sealed class SurfaceCommand : SurfaceEntry
 	private readonly CommandRunner _runner;
 	private readonly CommandDescriptor _descriptor;
 	private readonly RunCommand _command;
-
-	private string _title;
-	private string _headerText;
-	private string _shortcutText;
-
-	private bool _isEnabled;
-	private string? _disabledReason;
-	private bool _isChecked;
 
 	internal SurfaceCommand(CommandRunner runner, CommandDescriptor descriptor)
 	{
@@ -32,9 +27,9 @@ public sealed class SurfaceCommand : SurfaceEntry
 		IconId = descriptor.IconId;
 		IsCheckable = descriptor.IsCheckable;
 
-		_title = descriptor.Title ?? descriptor.Id;
-		_headerText = AccessKeyText.Mark(_title, AccessKey);
-		_shortcutText = string.Empty;
+		Title = descriptor.Title ?? descriptor.Id;
+		HeaderText = AccessKeyText.Mark(Title, AccessKey);
+		ShortcutText = string.Empty;
 	}
 
 	/// <summary>Raised after the title, the shortcut, the availability or the checked state changed.</summary>
@@ -44,37 +39,50 @@ public sealed class SurfaceCommand : SurfaceEntry
 	public string CommandId { get; }
 
 	/// <summary>
-	/// The plain text of the item: the title of the hook, else the context title of the descriptor, else its title, else the id of the command.
+	/// The plain text of the item: the title of the hook, else the context title of the descriptor, else its title,
+	/// else the id of the command.
 	/// </summary>
-	public string Title => _title;
+	public string Title { get; private set; }
 
-	/// <summary>The character of <see cref="Title"/> that is the access key, or <see langword="null"/> when the command has none.</summary>
+	/// <summary>
+	/// The character of <see cref="Title"/> that is the access key, or <see langword="null"/> when the command
+	/// has none.
+	/// </summary>
 	public char? AccessKey { get; }
 
 	/// <summary>
-	/// The title with the access key marked by an underscore before it, which a WPF or an Avalonia header displays as an access key.
+	/// The title with the access key marked by an underscore before it, which a WPF or an Avalonia header displays
+	/// as an access key.
 	/// </summary>
-	public string HeaderText => _headerText;
+	public string HeaderText { get; private set; }
 
 	/// <summary>The host's key of the icon, or <see langword="null"/> when the command has none.</summary>
 	public string? IconId { get; }
 
-	/// <summary>The display text of the shortcut that runs the command, or an empty string when the host reports none.</summary>
-	public string ShortcutText => _shortcutText;
+	/// <summary>
+	/// The display text of the shortcut that runs the command, or an empty string when the host reports none.
+	/// </summary>
+	public string ShortcutText { get; private set; }
 
 	/// <summary>Whether a run without arguments can start now.</summary>
-	public bool IsEnabled => _isEnabled;
+	public bool IsEnabled { get; private set; }
 
-	/// <summary>The reason the command cannot start now, or <see langword="null"/> when it can or declares no check.</summary>
-	public string? DisabledReason => _disabledReason;
+	/// <summary>
+	/// The reason the command cannot start now, or <see langword="null"/> when it can or declares no check.
+	/// </summary>
+	public string? DisabledReason { get; private set; }
 
 	/// <summary>Whether the command has a checked state.</summary>
 	public bool IsCheckable { get; }
 
-	/// <summary>Whether the command is on now, which is always <see langword="false"/> for a command that is not checkable.</summary>
-	public bool IsChecked => _isChecked;
+	/// <summary>
+	/// Whether the command is on now, which is always <see langword="false"/> for a command that is not checkable.
+	/// </summary>
+	public bool IsChecked { get; private set; }
 
-	/// <summary>The command that a menu item or a button binds to: it starts the command and follows <see cref="IsEnabled"/>.</summary>
+	/// <summary>
+	/// The command that a menu item or a button binds to: it starts the command and follows <see cref="IsEnabled"/>.
+	/// </summary>
 	public ICommand Command => _command;
 
 	internal void Refresh(CommandSurfaceHooks hooks)
@@ -87,23 +95,23 @@ public sealed class SurfaceCommand : SurfaceEntry
 		bool isChecked = IsCheckable && ReadChecked(_descriptor);
 
 		bool changed =
-			!string.Equals(title, _title, StringComparison.Ordinal)
-			|| !string.Equals(shortcut, _shortcutText, StringComparison.Ordinal)
-			|| enabled != _isEnabled
-			|| reason != _disabledReason
-			|| isChecked != _isChecked;
+			!string.Equals(title, Title, StringComparison.Ordinal)
+			|| !string.Equals(shortcut, ShortcutText, StringComparison.Ordinal)
+			|| enabled != IsEnabled
+			|| reason != DisabledReason
+			|| isChecked != IsChecked;
 
 		if (!changed)
 			return;
 
-		bool enabledChanged = enabled != _isEnabled;
+		bool enabledChanged = enabled != IsEnabled;
 
-		_title = title;
-		_headerText = AccessKeyText.Mark(title, AccessKey);
-		_shortcutText = shortcut;
-		_isEnabled = enabled;
-		_disabledReason = reason;
-		_isChecked = isChecked;
+		Title = title;
+		HeaderText = AccessKeyText.Mark(title, AccessKey);
+		ShortcutText = shortcut;
+		IsEnabled = enabled;
+		DisabledReason = reason;
+		IsChecked = isChecked;
 
 		if (enabledChanged)
 			_command.RaiseCanExecuteChanged();
@@ -148,7 +156,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 			remove => _canExecuteChanged -= value;
 		}
 
-		bool ICommand.CanExecute(object? parameter) => owner._isEnabled;
+		bool ICommand.CanExecute(object? parameter) => owner.IsEnabled;
 
 		void ICommand.Execute(object? parameter) => owner._runner.Start(new CommandRunRequest(owner.CommandId));
 

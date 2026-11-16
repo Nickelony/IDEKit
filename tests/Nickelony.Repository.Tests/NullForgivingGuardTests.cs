@@ -9,8 +9,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The null-forgiving operator marks an invariant that is proven but out of the compiler's reach, so each use in product code is listed
-/// with the invariant it relies on, and a new use reaches a reviewer as a decision.
+/// The null-forgiving operator marks an invariant that is proven but out of the compiler's reach, so each use
+/// in product code is listed with the invariant it relies on, and a new use reaches a reviewer as a decision.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

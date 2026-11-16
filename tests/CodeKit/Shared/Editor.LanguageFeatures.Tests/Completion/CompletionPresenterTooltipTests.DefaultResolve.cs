@@ -23,7 +23,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the tooltip's default resolve: an item of the default adapter that carries a resolve callback resolves itself.</summary>
+/// <summary>
+/// Verifies the tooltip's default resolve: an item of the default adapter that carries a resolve callback
+/// resolves itself.
+/// </summary>
 public sealed partial class CompletionPresenterTooltipTests
 {
 	[TestMethod]

@@ -18,15 +18,17 @@ public sealed record DocumentViewIdentityChange(DocumentKey OldDocumentKey, Docu
 /// <param name="Outcome">The identity update outcome.</param>
 /// <param name="Failure">Explains a failed identity update, when one occurred.</param>
 /// <remarks>
-/// A failed result causes the coordinator to retain the view's prior registration and mark it unsynchronized; a successful result updates
-/// the registration and clears that state.
+/// A failed result causes the coordinator to retain the view's prior registration and mark it unsynchronized;
+/// a successful result updates the registration and clears that state.
 /// </remarks>
 public sealed record DocumentViewIdentityResult(DocumentViewIdentityOutcome Outcome, DocumentOperationFailure? Failure = null);
 
 /// <summary>Describes the outcome of updating a view's document identity.</summary>
 /// <remarks>
-/// The set is closed: a view reports <see cref="Updated"/> or <see cref="Failed"/>, and <see cref="DocumentViewIdentityResult.Failure"/> carries
-/// the detail of a failure. A <see langword="switch"/> over the outcome treats <see cref="Unknown"/> as a failure and needs no other default branch.
+/// The set is closed: a view reports <see cref="Updated"/> or <see cref="Failed"/>,
+/// and <see cref="DocumentViewIdentityResult.Failure"/> carries the detail
+/// of a failure. A <see langword="switch"/> over the outcome treats <see cref="Unknown"/> as a failure and needs
+/// no other default branch.
 /// </remarks>
 public enum DocumentViewIdentityOutcome
 {

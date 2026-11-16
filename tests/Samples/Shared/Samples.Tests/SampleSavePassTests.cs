@@ -8,7 +8,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers what a save writes: the pass before it takes the final newline, the trim and the line endings from the <c>.editorconfig</c> of the file.</summary>
+/// <summary>
+/// Covers what a save writes: the pass before it takes the final newline, the trim and the line endings
+/// from the <c>.editorconfig</c> of the file.
+/// </summary>
 [STATestClass]
 public sealed class SampleSavePassTests
 {
@@ -20,7 +23,10 @@ public sealed class SampleSavePassTests
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
-		File.WriteAllText(Path.Combine(directory.Path, ".editorconfig"), "root = true\n[*]\ninsert_final_newline = true\ntrim_trailing_whitespace = true\nend_of_line = crlf\n");
+		File.WriteAllText(
+			Path.Combine(directory.Path, ".editorconfig"),
+			"root = true\n[*]\ninsert_final_newline = true\ntrim_trailing_whitespace = true\nend_of_line = crlf\n"
+		);
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,

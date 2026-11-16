@@ -2,14 +2,17 @@ namespace Nickelony.Toolkit.Localization;
 
 /// <summary>Supplies the JSON text of the localization files of each language.</summary>
 /// <remarks>
-/// A file is the first segment of a key, so the source answers for <c>TombEditor</c> in <c>TombEditor.MainWindow.Title</c>.
-/// The shipped <see cref="FolderLocalizationFileSource"/> reads a folder with one subfolder per language, and a host or a test supplies
-/// another to keep the files in memory or in resources.
+/// A file is the first segment of a key, so the source answers
+/// for <c>TombEditor</c> in <c>TombEditor.MainWindow.Title</c>. The shipped <see cref="FolderLocalizationFileSource"/>
+/// reads a folder with one subfolder per language, and a host or a test supplies another to keep the files in memory
+/// or in resources.
 /// </remarks>
 public interface ILocalizationFileSource
 {
 	/// <summary>Tells whether the source holds any file of a language.</summary>
-	/// <param name="languageTag">The language tag, such as <c>en</c> or <c>pt-BR</c>; the comparison ignores casing.</param>
+	/// <param name="languageTag">
+	/// The language tag, such as <c>en</c> or <c>pt-BR</c>; the comparison ignores casing.
+	/// </param>
 	/// <returns><see langword="true"/> when the language exists; otherwise, <see langword="false"/>.</returns>
 	bool HasLanguage(string languageTag);
 

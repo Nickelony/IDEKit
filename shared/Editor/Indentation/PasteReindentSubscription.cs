@@ -23,14 +23,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// <remarks>
 /// <para>
 /// The paste of the engine inserts the text, and the re-indentation follows inside the undo step of the paste,
-/// so one undo removes both. The rules are those of <see cref="PasteReindentPlanner"/>, and the editor's indentation settings give the unit
-/// and the tab size.
+/// so one undo removes both. The rules are those of <see cref="PasteReindentPlanner"/>, and the editor's indentation
+/// settings give the unit and the tab size.
 /// </para>
 /// <para>
-/// The engines raise no event with the range that a paste inserted. The handler therefore reads the last
-/// change of the document, and re-indents only when that change inserted the text of the paste, so a paste that the engine turned into other text
-/// is left as it is. AvalonEdit raises <c>DataObject.Pasting</c> before the paste, and the handler works on the next turn of the dispatcher.
-/// AvaloniaEdit raises <c>TextPasted</c> after the paste. Create the handler on the thread of the editor and dispose it before the editor goes.
+/// The engines raise no event with the range that a paste inserted. The handler therefore reads the last change
+/// of the document, and re-indents only when that change inserted the text of the paste, so a paste that the engine
+/// turned into other text is left as it is. AvalonEdit raises <c>DataObject.Pasting</c> before the paste,
+/// and the handler works on the next turn of the dispatcher. AvaloniaEdit raises <c>TextPasted</c> after the paste.
+/// Create the handler on the thread of the editor and dispose it before the editor goes.
 /// </para>
 /// </remarks>
 public sealed class PasteReindentSubscription : IDisposable
@@ -72,10 +73,12 @@ public sealed class PasteReindentSubscription : IDisposable
 #endif
 	}
 
-	/// <summary>The policy that decides the indentation of the line a paste starts on, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The policy that decides the indentation of the line a paste starts on, or <see langword="null"/> for none.
+	/// </summary>
 	/// <remarks>
-	/// A host that changes the policy of the editor, for example for another language, assigns the new one here too. A policy that keeps a line,
-	/// such as one inside a multi-line string, keeps a paste into it.
+	/// A host that changes the policy of the editor, for example for another language, assigns the new
+	/// one here too. A policy that keeps a line, such as one inside a multi-line string, keeps a paste into it.
 	/// </remarks>
 	public IIndentationPolicy? IndentationPolicy { get; set; }
 

@@ -4,14 +4,14 @@ using Nickelony.Toolkit.UserPipes;
 namespace Nickelony.Toolkit.Commands.Mcp;
 
 /// <summary>
-/// Connects the standard input and output of a process to the agent bridge of a running application, so an agent that starts the process talks
-/// to the application.
+/// Connects the standard input and output of a process to the agent bridge of a running application, so an agent
+/// that starts the process talks to the application.
 /// </summary>
 /// <remarks>
-/// An agent starts an MCP server as a process and speaks to it over standard input and output, and a running desktop application
-/// cannot be started that way. The host's own executable bridges the gap: its entry point calls <see cref="RunAsync(string, CancellationToken)"/>
-/// before it creates any window when it is started with a flag, such as <c>--mcp-relay</c>, and the agent's configuration names the executable
-/// and the flag.
+/// An agent starts an MCP server as a process and speaks to it over standard input and output, and a running
+/// desktop application cannot be started that way. The host's own executable bridges the gap: its entry point
+/// calls <see cref="RunAsync(string, CancellationToken)"/> before it creates any window when it is started with a flag,
+/// such as <c>--mcp-relay</c>, and the agent's configuration names the executable and the flag.
 /// </remarks>
 public static class CommandMcpRelay
 {
@@ -19,15 +19,22 @@ public static class CommandMcpRelay
 
 	private static readonly TimeSpan s_connectTimeout = TimeSpan.FromSeconds(5);
 
-	/// <summary>Copies standard input to the bridge of the application and its answers to standard output, until either side ends.</summary>
+	/// <summary>
+	/// Copies standard input to the bridge of the application and its answers to standard output,
+	/// until either side ends.
+	/// </summary>
 	/// <param name="name">The name that the application gave to <see cref="CommandMcpServer.Start"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the relay.</param>
 	/// <returns>
-	/// <c>0</c> when the agent closed its input or the token was canceled; otherwise, <c>1</c> after a sentence on standard error that says why.
+	/// <c>0</c> when the agent closed its input or the token was canceled; otherwise, <c>1</c> after a sentence
+	/// on standard error that says why.
 	/// </returns>
-	/// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.
+	/// </exception>
 	/// <remarks>
-	/// The relay waits a few seconds for the application to listen, and it writes nothing to standard output except what the application sends.
+	/// The relay waits a few seconds for the application to listen, and it writes nothing to standard output
+	/// except what the application sends.
 	/// </remarks>
 	public static async Task<int> RunAsync(string name, CancellationToken cancellationToken = default)
 	{

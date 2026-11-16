@@ -4,7 +4,9 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the mutation surface: apply, the conflict policies, persistence failures, and the change notification.</summary>
+/// <summary>
+/// Covers the mutation surface: apply, the conflict policies, persistence failures, and the change notification.
+/// </summary>
 public partial class KeyBindingServiceTests
 {
 	[TestMethod]
@@ -71,8 +73,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins the documented throw channel of the mutation APIs: an exception from the overrides store is the host's to handle, and the runtime state
-	/// is left untouched.
+	/// Pins the documented throw channel of the mutation APIs: an exception from the overrides store
+	/// is the host's to handle, and the runtime state is left untouched.
 	/// </summary>
 	[TestMethod]
 	public async Task Apply_StoreThrows_PropagatesAndKeepsState()
@@ -82,7 +84,9 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)])
+		);
 
 		Assert.AreEqual(0, fired);
 		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? command));
@@ -90,8 +94,9 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins the documented save-then-throw divergence window: the service persists before it publishes, so a store that writes the snapshot
-	/// and then throws leaves the document ahead of the runtime state instead of rolling either of them back.
+	/// Pins the documented save-then-throw divergence window: the service persists before it publishes, so a store
+	/// that writes the snapshot and then throws leaves the document ahead of the runtime state instead of rolling
+	/// either of them back.
 	/// </summary>
 	[TestMethod]
 	public async Task Apply_StorePersistsThenThrows_LeavesTheDocumentAheadOfTheRuntimeState()
@@ -108,7 +113,9 @@ public partial class KeyBindingServiceTests
 			}
 		);
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)])
+		);
 
 		Assert.IsNotNull(persisted);
 		Assert.AreEqual("X", persisted.Entries[0].Bindings[0].Strokes[0].KeyName);
@@ -140,8 +147,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins the commit ordering: the display text formatter runs before anything is committed, so a formatter that throws cannot leave the document,
-	/// the applied overrides, and the published maps disagreeing.
+	/// Pins the commit ordering: the display text formatter runs before anything is committed, so a formatter
+	/// that throws cannot leave the document, the applied overrides, and the published maps disagreeing.
 	/// </summary>
 	[TestMethod]
 	public async Task Apply_ThrowingFormatter_DoesNotPersistOrPublish()
@@ -163,7 +170,9 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => fired++;
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)])
+		);
 
 		Assert.AreEqual(0, saveCount);
 		Assert.AreEqual(0, fired);
@@ -177,8 +186,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that the overrides store receives its own copy of the candidate: a store that mutates the snapshot it is handed during <c>Save</c>
-	/// cannot reach the state the service applies.
+	/// Pins that the overrides store receives its own copy of the candidate: a store that mutates the snapshot
+	/// it is handed during <c>Save</c> cannot reach the state the service applies.
 	/// </summary>
 	[TestMethod]
 	public async Task Apply_StoreMutatesTheSnapshotDuringSave_DoesNotAffectTheService()
@@ -473,7 +482,11 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingService service = CreateService();
 
-		KeyBindingOutcome outcome = await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.F4, KeyModifiers.Alt)], KeyBindingConflictPolicy.Replace);
+		KeyBindingOutcome outcome = await service.ApplyAsync(
+			TestCommand.Save,
+			[new KeyStroke(KeyCode.F4, KeyModifiers.Alt)],
+			KeyBindingConflictPolicy.Replace
+		);
 
 		Assert.AreEqual(KeyBindingOutcome.Conflict, outcome);
 		Assert.AreEqual(new KeyStroke(KeyCode.F4, KeyModifiers.Alt), service.GetBindings(TestCommand.Exit)[0]);
@@ -660,8 +673,9 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins the documented handler-exception channel: a throwing handler does not roll the mutation back - the state is committed before the event
-	/// is raised - and the exception propagates to the operation that raised it.
+	/// Pins the documented handler-exception channel: a throwing handler does not roll the mutation back -
+	/// the state is committed before the event is raised - and the exception propagates to the operation
+	/// that raised it.
 	/// </summary>
 	[TestMethod]
 	public async Task BindingsChanged_HandlerThrows_StateStaysCommittedAndTheExceptionPropagates()
@@ -680,7 +694,9 @@ public partial class KeyBindingServiceTests
 
 		service.BindingsChanged += (_, _) => throw new InvalidOperationException("The handler failed.");
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)])
+		);
 
 		// The rebinding is live and persisted even though the handler threw.
 		Assert.IsNotNull(saved);
@@ -805,7 +821,9 @@ public partial class KeyBindingServiceTests
 		Assert.IsTrue(reloaded.IsChordPrefix(stroke, null, _ => true));
 	}
 
-	/// <summary>A formatter that throws for one key, so the commit path can be exercised with a formatter failure.</summary>
+	/// <summary>
+	/// A formatter that throws for one key, so the commit path can be exercised with a formatter failure.
+	/// </summary>
 	private sealed class ThrowingFormatter : IKeyDisplayTextFormatter
 	{
 		private readonly KeyCode _throwingKey;

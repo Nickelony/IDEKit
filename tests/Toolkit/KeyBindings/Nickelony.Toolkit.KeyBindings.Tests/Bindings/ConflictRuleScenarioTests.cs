@@ -4,9 +4,9 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Drift guard for the conflict rules: the same co-active and prefix scenario is driven through the three entry
-/// points that share <c>BindingClaimRules</c> - catalog construction, a service built from a document, and proposal validation - and each must reach
-/// the same verdict.
+/// Drift guard for the conflict rules: the same co-active and prefix scenario is driven through the three
+/// entry points that share <c>BindingClaimRules</c> - catalog construction, a service built from a document,
+/// and proposal validation - and each must reach the same verdict.
 /// </summary>
 [TestClass]
 public sealed class ConflictRuleScenarioTests
@@ -28,10 +28,16 @@ public sealed class ConflictRuleScenarioTests
 
 	/// <summary>The two claims a scenario compares, and the verdict the rules must reach.</summary>
 	/// <param name="ExistingChord">The chord the claim already present covers.</param>
-	/// <param name="ExistingContext">The context of the claim already present, or <see langword="null"/> for the always-active context.</param>
+	/// <param name="ExistingContext">
+	/// The context of the claim already present, or <see langword="null"/> for the always-active context.
+	/// </param>
 	/// <param name="CandidateChord">The chord the candidate claim covers.</param>
-	/// <param name="CandidateContext">The context of the candidate claim, or <see langword="null"/> for the always-active context.</param>
-	/// <param name="ExpectConflict"><see langword="true"/> when the rules reject the pair; otherwise, <see langword="false"/>.</param>
+	/// <param name="CandidateContext">
+	/// The context of the candidate claim, or <see langword="null"/> for the always-active context.
+	/// </param>
+	/// <param name="ExpectConflict">
+	/// <see langword="true"/> when the rules reject the pair; otherwise, <see langword="false"/>.
+	/// </param>
 	/// <param name="ExpectedOutcome">The outcome proposal validation must report.</param>
 	private sealed record Scenario(
 		KeyChord ExistingChord,
@@ -169,8 +175,8 @@ public sealed class ConflictRuleScenarioTests
 	}
 
 	/// <summary>
-	/// Drives the pair through catalog construction: the claim already present is declared first, then the candidate, so the candidate
-	/// is the one the rules test.
+	/// Drives the pair through catalog construction: the claim already present is declared first, then the candidate,
+	/// so the candidate is the one the rules test.
 	/// </summary>
 	private static bool CatalogRejects(Scenario scenario)
 	{
@@ -193,8 +199,9 @@ public sealed class ConflictRuleScenarioTests
 	}
 
 	/// <summary>
-	/// Drives the pair through service construction from a document: the claim already present is the catalog default of a host-managed command
-	/// and the candidate is the override, so a document is rejected exactly when the rules do not let the override take the default's chord over.
+	/// Drives the pair through service construction from a document: the claim already present is the catalog default
+	/// of a host-managed command and the candidate is the override, so a document is rejected exactly when the rules
+	/// do not let the override take the default's chord over.
 	/// </summary>
 	private static bool DocumentRejects(Scenario scenario)
 	{
@@ -221,8 +228,8 @@ public sealed class ConflictRuleScenarioTests
 	}
 
 	/// <summary>
-	/// Drives the candidate through proposal validation against the same kind of catalog the document path uses, under the reject policy so an exact
-	/// collision reports <c>Conflict</c>.
+	/// Drives the candidate through proposal validation against the same kind of catalog the document path uses,
+	/// under the reject policy so an exact collision reports <c>Conflict</c>.
 	/// </summary>
 	private static KeyBindingOutcome ValidateCandidate(Scenario scenario)
 	{

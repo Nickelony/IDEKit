@@ -2,24 +2,32 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileEnumeration;
 
-/// <summary>Decides which files and folders below a root folder the <c>.gitignore</c> files of the root and of its subfolders exclude.</summary>
+/// <summary>
+/// Decides which files and folders below a root folder the <c>.gitignore</c> files of the root
+/// and of its subfolders exclude.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The filter reads <c>.gitignore</c> files through an <see cref="IFileTreeFileSystem"/>, each when the first entry
-/// below its folder is asked about, and keeps them for its own lifetime. It follows the pattern format of Git: a blank line and a line that starts
-/// with <c>#</c> are skipped, a pattern with a slash before its last name, or at its start, is anchored at the folder of its file, any other pattern
-/// matches the name of an entry at any depth below that folder, a trailing slash limits a pattern to folders, and <c>*</c>, <c>?</c>, <c>[set]</c>,
-/// <c>**</c> and a backslash escape work as Git reads them. A later pattern overrides an earlier one, a pattern of a deeper <c>.gitignore</c>
-/// overrides one of a shallower file, and a leading <c>!</c> includes what an earlier pattern excluded.
+/// The filter reads <c>.gitignore</c> files through an <see cref="IFileTreeFileSystem"/>, each when the first
+/// entry below its folder is asked about, and keeps them for its own lifetime. It follows the pattern format of Git:
+/// a blank line and a line that starts with <c>#</c> are skipped, a pattern with a slash before its last name,
+/// or at its start, is anchored at the folder of its file, any other pattern matches the name of an entry
+/// at any depth below that folder, a trailing slash limits a pattern to folders, and <c>*</c>, <c>?</c>, <c>[set]</c>,
+/// <c>**</c> and a backslash escape work as Git reads them. A later pattern overrides
+/// an earlier one, a pattern of a deeper <c>.gitignore</c> overrides one of a shallower file, and a leading <c>!</c>
+/// includes what an earlier pattern excluded.
 /// </para>
 /// <para>
-/// A folder that is excluded excludes everything below it, whatever a pattern includes again, as Git does. An entry named <c>.git</c> at any depth
-/// is always excluded, because Git never tracks its own folder, and no pattern includes it again. The patterns of <c>.git/info/exclude</c>,
-/// of the global ignore file and of an <c>.gitignore</c> above the root are not read, and a POSIX class such as <c>[[:alpha:]]</c> is not supported.
+/// A folder
+/// that is excluded excludes everything below it, whatever a pattern includes again, as Git does. An entry named
+/// <c>.git</c> at any depth is always excluded, because Git never tracks its own folder, and no pattern
+/// includes it again. The patterns of <c>.git/info/exclude</c>, of the global ignore file and of an <c>.gitignore</c>
+/// above the root are not read, and a POSIX class such as <c>[[:alpha:]]</c> is not supported.
 /// </para>
 /// <para>
-/// The filter caches what it read and is safe to share across threads, so each <c>.gitignore</c> is read once however many threads ask.
-/// It does not see a later change of a <c>.gitignore</c>. Create one filter for each walk or each batch of changes.
+/// The filter caches what it read and is safe to share across threads, so each <c>.gitignore</c>
+/// is read once however many threads ask. It does not see a later change of a <c>.gitignore</c>. Create one filter
+/// for each walk or each batch of changes.
 /// </para>
 /// </remarks>
 public sealed class GitIgnoreFilter
@@ -38,8 +46,12 @@ public sealed class GitIgnoreFilter
 
 	/// <param name="root">The root folder, as a normalized absolute path.</param>
 	/// <param name="fileSystem">Reads the <c>.gitignore</c> files.</param>
-	/// <param name="pathComparison">The comparison that decides whether casing matters and which paths lie below the root.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="root"/> or <paramref name="fileSystem"/> is <see langword="null"/>.</exception>
+	/// <param name="pathComparison">
+	/// The comparison that decides whether casing matters and which paths lie below the root.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="root"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
+	/// </exception>
 	public GitIgnoreFilter(string root, IFileTreeFileSystem fileSystem, LocalPathComparisonPolicy pathComparison)
 	{
 		ArgumentNullException.ThrowIfNull(root);
@@ -58,7 +70,10 @@ public sealed class GitIgnoreFilter
 	/// <summary>Tells whether a file or a folder is excluded, itself or by a folder above it.</summary>
 	/// <param name="path">The full path of the entry, in the same form as the root.</param>
 	/// <param name="isDirectory"><see langword="true"/> when the entry is a folder.</param>
-	/// <returns><see langword="true"/> when the entry is excluded; <see langword="false"/> when it is included or lies outside the root.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the entry is excluded; <see langword="false"/> when it is included or lies
+	/// outside the root.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	public bool Excludes(string path, bool isDirectory)
 	{
@@ -207,7 +222,9 @@ public sealed class GitIgnoreFilter
 			if (_isDirectoryOnly && !isDirectory)
 				return false;
 
-			return _isAnchored ? MatchesFrom(segments: _segments, index: 0, path: relativePath, ignoreCase) : GlobMatches(_segments[0], name, ignoreCase);
+			return _isAnchored
+				? MatchesFrom(segments: _segments, index: 0, path: relativePath, ignoreCase)
+				: GlobMatches(_segments[0], name, ignoreCase);
 		}
 
 		private static IgnoreRule? Parse(string line)
@@ -290,7 +307,8 @@ public sealed class GitIgnoreFilter
 			int separator = path.IndexOf('/');
 			ReadOnlySpan<char> segment = separator < 0 ? path : path[..separator];
 
-			return GlobMatches(segments[index], segment, ignoreCase) && MatchesFrom(segments, index: index + 1, path: AfterFirstSegment(path), ignoreCase);
+			return GlobMatches(segments[index], segment, ignoreCase)
+				&& MatchesFrom(segments, index: index + 1, path: AfterFirstSegment(path), ignoreCase);
 		}
 
 		private static ReadOnlySpan<char> AfterFirstSegment(ReadOnlySpan<char> path)

@@ -13,8 +13,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers what a host sees of the sample commands: one catalog and one runner serve a key, a menu item and the palette, so each of them starts
-/// the same request and ends in one entry of <see cref="CommandRunner.Ran"/>, and the commands follow the rules of the commands guide.
+/// Covers what a host sees of the sample commands: one catalog and one runner serve a key, a menu item and the palette,
+/// so each of them starts the same request and ends in one entry of <see cref="CommandRunner.Ran"/>, and the commands
+/// follow the rules of the commands guide.
 /// </summary>
 [STATestClass]
 public sealed class SampleCommandTests
@@ -98,8 +99,8 @@ public sealed class SampleCommandTests
 				Assert.AreEqual("_Save", save.HeaderText);
 				Assert.AreEqual(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save), save.ShortcutText);
 
-				SurfaceCommand theme = surface.Menus
-					.SelectMany(menu => menu.Entries.OfType<SurfaceCommand>())
+				SurfaceCommand theme = surface
+					.Menus.SelectMany(menu => menu.Entries.OfType<SurfaceCommand>())
 					.Single(command => command.CommandId == SampleCommandIds.ToggleTheme);
 
 				bool wasDark = workbench.Tabs.Theme.IsDark;
@@ -127,7 +128,8 @@ public sealed class SampleCommandTests
 			workbench =>
 			{
 				SampleInlineCompletions completions =
-					workbench.LuaPane().Session.Language.InlineCompletions ?? throw new InvalidOperationException("The Lua pane shows no inline completions.");
+					workbench.LuaPane().Session.Language.InlineCompletions
+					?? throw new InvalidOperationException("The Lua pane shows no inline completions.");
 
 				Assert.IsTrue(workbench.Tabs.InlineCompletionsEnabled);
 				Assert.IsTrue(completions.IsEnabled);
@@ -161,7 +163,8 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				SampleInlayHints hints = workbench.LuaPane().Session.Language.Hints ?? throw new InvalidOperationException("The Lua pane shows no hints.");
+				SampleInlayHints hints =
+					workbench.LuaPane().Session.Language.Hints ?? throw new InvalidOperationException("The Lua pane shows no hints.");
 
 				Assert.IsTrue(workbench.Tabs.InlayHintsEnabled);
 				Assert.IsTrue(hints.IsEnabled);
@@ -196,7 +199,8 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				SampleColors colors = workbench.LuaPane().Session.Language.Colors ?? throw new InvalidOperationException("The Lua pane shows no colors.");
+				SampleColors colors =
+					workbench.LuaPane().Session.Language.Colors ?? throw new InvalidOperationException("The Lua pane shows no colors.");
 
 				Assert.IsTrue(workbench.Tabs.DocumentColorsEnabled);
 				Assert.IsTrue(colors.IsEnabled);
@@ -231,7 +235,8 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				SampleInlineValues values = workbench.LuaPane().Session.Language.Values ?? throw new InvalidOperationException("The Lua pane shows no values.");
+				SampleInlineValues values =
+					workbench.LuaPane().Session.Language.Values ?? throw new InvalidOperationException("The Lua pane shows no values.");
 
 				Assert.IsFalse(workbench.Tabs.InlineValuesEnabled);
 				Assert.IsFalse(values.IsEnabled);
@@ -266,7 +271,8 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				SampleLinkedEditing linked = workbench.LuaPane().Session.Language.Linked ?? throw new InvalidOperationException("The Lua pane links nothing.");
+				SampleLinkedEditing linked =
+					workbench.LuaPane().Session.Language.Linked ?? throw new InvalidOperationException("The Lua pane links nothing.");
 
 				Assert.IsFalse(workbench.Tabs.LinkedEditingEnabled);
 				Assert.IsFalse(linked.IsEnabled);

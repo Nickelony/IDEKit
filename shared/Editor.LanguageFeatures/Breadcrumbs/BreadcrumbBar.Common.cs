@@ -20,24 +20,28 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 #endif // AVALONIA
 
-/// <summary>A bar of the segments of a symbol path, each of which opens the list of its sibling symbols, a lookless control.</summary>
+/// <summary>
+/// A bar of the segments of a symbol path, each of which opens the list of its sibling symbols, a lookless control.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The bar draws what <see cref="ShowPath"/> hands it and raises <see cref="SymbolPicked"/> for a symbol the user picks from a list;
-/// a <c>BreadcrumbsController</c> connects it to the caret of an editor. The segments take the foreground, the font and the font size of the bar,
-/// and the bar builds them again when the <see cref="Separator"/> changes. The bar keeps its height while its path is empty, so the text view
-/// under it does not move when the caret leaves a symbol; only the host hides it. A bar with a <see cref="FileName"/> shows the name of the document
+/// The bar draws what <see cref="ShowPath"/> hands it and raises <see cref="SymbolPicked"/> for a symbol the user picks
+/// from a list; a <c>BreadcrumbsController</c> connects it to the caret of an editor. The segments take the foreground,
+/// the font and the font size of the bar, and the bar builds them again when the <see cref="Separator"/> changes.
+/// The bar keeps its height while its path is empty, so the text view under it does not move when the caret
+/// leaves a symbol; only the host hides it. A bar with a <see cref="FileName"/> shows the name of the document
 /// before the path, so an empty path still shows where the caret is.
 /// </para>
 /// <para>
-/// The look is a key of <see cref="LanguageFeaturesResourceKeys"/> or a standard property of the control. The default template
-/// names the part <c>PART_SegmentsHost</c>, a content presenter that shows the panel of the segments, and a template that lacks it shows no segments.
-/// The bar creates its segments itself, so a test or a host reads and configures them without a template.
+/// The look is a key of <see cref="LanguageFeaturesResourceKeys"/> or a standard property of the control.
+/// The default template names the part <c>PART_SegmentsHost</c>, a content presenter that shows the panel
+/// of the segments, and a template that lacks it shows no segments. The bar creates its segments itself, so a test
+/// or a host reads and configures them without a template.
 /// </para>
 /// <para>
-/// The bar must be created and used on the thread that owns it. Its segments do not take keyboard focus, but the list of a segment is a context menu,
-/// which does while it is open, so a host that wants the editor focused after a pick moves the focus when it handles <see cref="SymbolPicked"/>,
-/// as the factory of the controller does.
+/// The bar must be created and used on the thread that owns it. Its segments do not take keyboard focus, but the list
+/// of a segment is a context menu, which does while it is open, so a host that wants the editor focused after a pick
+/// moves the focus when it handles <see cref="SymbolPicked"/>, as the factory of the controller does.
 /// </para>
 /// </remarks>
 public sealed partial class BreadcrumbBar
@@ -50,7 +54,6 @@ public sealed partial class BreadcrumbBar
 	private readonly StackPanel _segments = new() { Orientation = Orientation.Horizontal };
 
 	private ContentPresenter? _segmentsHost;
-	private IReadOnlyList<DocumentSymbolPathSegment> _path = [];
 
 	private string _separator = "›";
 	private string _fileName = string.Empty;
@@ -82,7 +85,9 @@ public sealed partial class BreadcrumbBar
 		}
 	}
 
-	/// <summary>The name of the document, which the bar shows as a segment that picks nothing before the segments of the path.</summary>
+	/// <summary>
+	/// The name of the document, which the bar shows as a segment that picks nothing before the segments of the path.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// An empty name shows no such segment. A change builds the segments on show again.
@@ -104,22 +109,29 @@ public sealed partial class BreadcrumbBar
 	}
 
 	/// <summary>The segments on show, from the outermost to the innermost.</summary>
-	public IReadOnlyList<DocumentSymbolPathSegment> Path => _path;
+	public IReadOnlyList<DocumentSymbolPathSegment> Path { get; private set; } = [];
 
-	/// <summary>The number of times the template was applied, which stays at one while the control shows its content again and again.</summary>
+	/// <summary>
+	/// The number of times the template was applied, which stays at one while the control shows its content
+	/// again and again.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
-	/// <summary>The panel that holds the segments and the separators, which the template shows in its host part.</summary>
+	/// <summary>
+	/// The panel that holds the segments and the separators, which the template shows in its host part.
+	/// </summary>
 	internal Panel Segments => _segments;
 
 	/// <summary>Replaces the segments on show.</summary>
-	/// <param name="path">The segments from the outermost to the innermost; an empty list shows an empty row as high as a row of segments.</param>
+	/// <param name="path">
+	/// The segments from the outermost to the innermost; an empty list shows an empty row as high as a row of segments.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	public void ShowPath(IReadOnlyList<DocumentSymbolPathSegment> path)
 	{
 		ArgumentNullException.ThrowIfNull(path);
 
-		_path = path;
+		Path = path;
 
 		BuildSegments();
 	}
@@ -149,15 +161,15 @@ public sealed partial class BreadcrumbBar
 		// to show keeps one invisible segment that gives the row the height of a row of segments.
 		if (hasFileName)
 			_segments.Children.Add(CreateLabel(_fileName));
-		else if (_path.Count == 0)
+		else if (Path.Count == 0)
 			_segments.Children.Add(CreateGap());
 
-		for (int i = 0; i < _path.Count; i++)
+		for (int i = 0; i < Path.Count; i++)
 		{
 			if (i > 0 || hasFileName)
 				_segments.Children.Add(CreateSeparator());
 
-			_segments.Children.Add(CreateSegment(_path[i]));
+			_segments.Children.Add(CreateSegment(Path[i]));
 		}
 	}
 
@@ -222,7 +234,10 @@ public sealed partial class BreadcrumbBar
 #endif
 	}
 
-	/// <summary>Creates the list of the siblings of a segment, with an item for each sibling that raises <see cref="SymbolPicked"/>.</summary>
+	/// <summary>
+	/// Creates the list of the siblings of a segment, with an item for each sibling
+	/// that raises <see cref="SymbolPicked"/>.
+	/// </summary>
 	/// <param name="segment">The segment whose siblings the list shows.</param>
 	/// <returns>The list, which is not open yet.</returns>
 	internal ContextMenu CreateMenu(DocumentSymbolPathSegment segment)

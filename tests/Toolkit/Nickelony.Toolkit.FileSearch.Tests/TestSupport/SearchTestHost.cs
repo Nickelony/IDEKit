@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FileSearch.Tests;
 
-/// <summary>A folder of files on disk for the search tests, deleted with the host, and a way to run a search over it.</summary>
+/// <summary>
+/// A folder of files on disk for the search tests, deleted with the host, and a way to run a search over it.
+/// </summary>
 internal sealed class SearchTestHost : IDisposable
 {
 	private readonly TemporaryDirectory _folder = new("file-search-");

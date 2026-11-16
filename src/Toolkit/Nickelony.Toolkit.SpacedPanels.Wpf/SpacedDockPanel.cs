@@ -3,11 +3,15 @@ using System.Windows.Controls;
 
 namespace Nickelony.Toolkit.SpacedPanels.Wpf;
 
-/// <summary>A <see cref="DockPanel"/> with a gap between its docked children, measured and arranged as the Avalonia 12 dock panel does.</summary>
+/// <summary>
+/// A <see cref="DockPanel"/> with a gap between its docked children, measured and arranged as the Avalonia 12 dock
+/// panel does.
+/// </summary>
 /// <remarks>
-/// A gap follows each visible docked child, on its docked side, so it lies between that child and everything docked after it, including the child
-/// that fills the rest. When <see cref="DockPanel.LastChildFill"/> is <see langword="false"/>, the gap after the last visible child on each axis
-/// is left out of the desired size. A collapsed child takes no gap.
+/// A gap follows each visible docked child, on its docked side,
+/// so it lies between that child and everything docked after it, including the child that fills the rest.
+/// When <see cref="DockPanel.LastChildFill"/> is <see langword="false"/>, the gap after the last visible child
+/// on each axis is left out of the desired size. A collapsed child takes no gap.
 /// </remarks>
 public sealed class SpacedDockPanel : DockPanel
 {

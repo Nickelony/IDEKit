@@ -20,7 +20,12 @@ public sealed class CoordinatorOperationRunnerTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } },
+
+				options: new DocumentStoreOptions
+				{
+					DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+				},
+
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -34,7 +39,16 @@ public sealed class CoordinatorOperationRunnerTests
 			);
 
 			Operations = new CoordinatorOperationRunner(owner: this, SyncRoot, stopGate: Gate, attachedChanges: changes);
-			Teardown = new CoordinatorTeardown(SyncRoot, lifetime: new CancellationTokenSource(), stopGate: Gate, views: Tracker, dispatch: new ViewDispatcher(Dispatch), attachedChanges: changes);
+
+			Teardown = new CoordinatorTeardown(
+				SyncRoot,
+				lifetime: new CancellationTokenSource(),
+				stopGate: Gate,
+				views: Tracker,
+				dispatch: new ViewDispatcher(Dispatch),
+				attachedChanges: changes
+			);
+
 			ChangeRaised += (_, change) => Changes.Add(change);
 		}
 
@@ -53,7 +67,9 @@ public sealed class CoordinatorOperationRunnerTests
 		/// <summary>The changes the forwarder raised, in order.</summary>
 		internal List<AttachedDocumentChangedEventArgs> Changes { get; } = [];
 
-		/// <summary>Whether the dispatcher faults before it runs an action, as a dispatcher that is shutting down does.</summary>
+		/// <summary>
+		/// Whether the dispatcher faults before it runs an action, as a dispatcher that is shutting down does.
+		/// </summary>
 		internal bool FailDispatch { get; set; }
 
 		/// <summary>Queues an attached-document change, as the attach of a first view does.</summary>

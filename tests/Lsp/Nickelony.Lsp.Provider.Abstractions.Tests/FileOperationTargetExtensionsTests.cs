@@ -3,7 +3,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Provider.Abstractions.Tests;
 
-/// <summary>Covers the sequence in which a host asks the server, applies its edit, runs the operation and tells the server.</summary>
+/// <summary>
+/// Covers the sequence in which a host asks the server, applies its edit, runs the operation and tells the server.
+/// </summary>
 [TestClass]
 public sealed class FileOperationTargetExtensionsTests
 {
@@ -11,13 +13,21 @@ public sealed class FileOperationTargetExtensionsTests
 
 	private sealed class RecordingTarget(List<string> steps, WorkspaceEdit? edit) : IFileOperationTarget
 	{
-		public Task<WorkspaceEdit?> WillRunFileOperationAsync(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files, CancellationToken cancellationToken)
+		public Task<WorkspaceEdit?> WillRunFileOperationAsync(
+			FileOperationKind kind,
+			IReadOnlyList<FileOperationDescriptor> files,
+			CancellationToken cancellationToken
+		)
 		{
 			steps.Add($"will {kind}");
 			return Task.FromResult(edit);
 		}
 
-		public Task DidRunFileOperationAsync(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files, CancellationToken cancellationToken)
+		public Task DidRunFileOperationAsync(
+			FileOperationKind kind,
+			IReadOnlyList<FileOperationDescriptor> files,
+			CancellationToken cancellationToken
+		)
 		{
 			// The provider refuses to dispatch the notification for a token that is already canceled.
 			cancellationToken.ThrowIfCancellationRequested();
@@ -102,7 +112,12 @@ public sealed class FileOperationTargetExtensionsTests
 		var target = new RecordingTarget(steps, edit: null);
 
 		await Assert.ThrowsExactlyAsync<IOException>(() =>
-			target.RunFileOperationAsync(kind: FileOperationKind.Create, files: s_files, applyEdit: static (_, _) => Task.FromResult(true), perform: static _ => throw new IOException("The disk is full."))
+			target.RunFileOperationAsync(
+				kind: FileOperationKind.Create,
+				files: s_files,
+				applyEdit: static (_, _) => Task.FromResult(true),
+				perform: static _ => throw new IOException("The disk is full.")
+			)
 		);
 
 		Assert.AreSequenceEqual(["will Create"], steps);
@@ -173,14 +188,35 @@ public sealed class FileOperationTargetExtensionsTests
 		var target = new RecordingTarget([], edit: null);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			FileOperationTargetExtensions.RunFileOperationAsync(target: null!, kind: FileOperationKind.Create, files: s_files, applyEdit: static (_, _) => Task.FromResult(true), perform: static _ => Task.CompletedTask)
+			FileOperationTargetExtensions.RunFileOperationAsync(
+				target: null!,
+				kind: FileOperationKind.Create,
+				files: s_files,
+				applyEdit: static (_, _) => Task.FromResult(true),
+				perform: static _ => Task.CompletedTask
+			)
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			target.RunFileOperationAsync(kind: FileOperationKind.Create, files: null!, applyEdit: static (_, _) => Task.FromResult(true), perform: static _ => Task.CompletedTask)
+			target.RunFileOperationAsync(
+				kind: FileOperationKind.Create,
+				files: null!,
+				applyEdit: static (_, _) => Task.FromResult(true),
+				perform: static _ => Task.CompletedTask
+			)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => target.RunFileOperationAsync(kind: FileOperationKind.Create, files: s_files, applyEdit: null!, perform: static _ => Task.CompletedTask));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => target.RunFileOperationAsync(kind: FileOperationKind.Create, files: s_files, applyEdit: static (_, _) => Task.FromResult(true), perform: null!));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			target.RunFileOperationAsync(kind: FileOperationKind.Create, files: s_files, applyEdit: null!, perform: static _ => Task.CompletedTask)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			target.RunFileOperationAsync(
+				kind: FileOperationKind.Create,
+				files: s_files,
+				applyEdit: static (_, _) => Task.FromResult(true),
+				perform: null!
+			)
+		);
 	}
 }

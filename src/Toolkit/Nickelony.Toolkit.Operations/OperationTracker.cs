@@ -4,16 +4,20 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.Toolkit.Operations;
 
-/// <summary>Tracks the operations an application runs, so one surface shows the title, the progress and the cancel request of each.</summary>
+/// <summary>
+/// Tracks the operations an application runs, so one surface shows the title, the progress and the cancel request
+/// of each.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="Begin"/> hands the running code an <see cref="OperationHandle"/> that reports progress and the end, and the tracker
-/// keeps a snapshot of every running operation for a surface to read. Every begin, report and end raises <see cref="Changed"/> once, in the order
-/// the changes were made, so a surface that applies the events in order stays in step. The tracker coalesces nothing, so a host that reports
-/// at a high rate throttles the reports itself.
+/// <see cref="Begin"/> hands the running code an <see cref="OperationHandle"/> that reports progress and the end,
+/// and the tracker keeps a snapshot of every running operation for a surface to read. Every begin, report and end
+/// raises <see cref="Changed"/> once, in the order the changes were made, so a surface that applies the events in order
+/// stays in step. The tracker coalesces nothing, so a host that reports at a high rate throttles the reports itself.
 /// </para>
 /// <para>
-/// The tracker is safe to use from several threads. A subscriber that throws changes no operation, and its exception goes to the fault report.
+/// The tracker is safe to use from several threads. A subscriber that throws changes no operation, and its exception
+/// goes to the fault report.
 /// </para>
 /// </remarks>
 [SuppressMessage(
@@ -23,7 +27,6 @@ namespace Nickelony.Toolkit.Operations;
 )]
 public sealed class OperationTracker
 {
-	private readonly object _gate = new();
 	private readonly Dictionary<long, OperationHandle> _running = [];
 	private readonly IUiDispatcher? _dispatcher;
 	private readonly Action<Exception> _reportFault;
@@ -46,8 +49,8 @@ public sealed class OperationTracker
 
 	/// <summary>Raised after an operation began, reported progress or ended.</summary>
 	/// <remarks>
-	/// With a dispatcher, the event is posted to its thread, so a handler that touches the UI is safe. The snapshot in the event is the operation
-	/// at the moment of the change, not at the moment the handler runs.
+	/// With a dispatcher, the event is posted to its thread, so a handler that touches the UI is safe.
+	/// The snapshot in the event is the operation at the moment of the change, not at the moment the handler runs.
 	/// </remarks>
 	public event EventHandler<ChangedEventArgs>? Changed;
 
@@ -64,7 +67,7 @@ public sealed class OperationTracker
 
 		OperationHandle handle;
 
-		lock (_gate)
+		lock (Gate)
 		{
 			handle = new OperationHandle(tracker: this, id: ++_lastId, title, isCancelable);
 
@@ -81,27 +84,30 @@ public sealed class OperationTracker
 	/// <returns>An immutable copy that later changes do not touch.</returns>
 	public IReadOnlyList<OperationSnapshot> CaptureRunning()
 	{
-		lock (_gate)
+		lock (Gate)
 			return [.. _running.Values.OrderBy(handle => handle.Id).Select(handle => handle.CaptureLocked())];
 	}
 
 	/// <summary>Asks a running operation to stop by canceling its token.</summary>
 	/// <param name="operationId">The <see cref="OperationSnapshot.Id"/> of the operation.</param>
 	/// <returns>
-	/// <see langword="true"/> when the operation runs and is cancelable; otherwise, <see langword="false"/>. The operation ends
-	/// as <see cref="OperationState.Canceled"/> when the code that runs it observes the token and calls <see cref="OperationHandle.Cancel"/>.
+	/// <see langword="true"/> when the operation runs and is cancelable; otherwise, <see langword="false"/>.
+	/// The operation ends as <see cref="OperationState.Canceled"/> when the code that runs it observes the token
+	/// and calls <see cref="OperationHandle.Cancel"/>.
 	/// </returns>
 	public bool RequestCancel(long operationId)
 	{
 		OperationHandle? handle;
 
-		lock (_gate)
+		lock (Gate)
 			_running.TryGetValue(operationId, out handle);
 
 		return handle?.RequestCancel(_reportFault) ?? false;
 	}
 
-	/// <summary>Queues the event of a change. The caller holds the lock, so the events keep the order of the changes.</summary>
+	/// <summary>
+	/// Queues the event of a change. The caller holds the lock, so the events keep the order of the changes.
+	/// </summary>
 	internal void Publish(OperationSnapshot snapshot)
 	{
 		var args = new ChangedEventArgs(snapshot);
@@ -113,11 +119,12 @@ public sealed class OperationTracker
 	}
 
 	/// <summary>
-	/// Raises the queued events on the calling thread, in order, outside the lock; a thread that finds another one raising leaves them to it.
+	/// Raises the queued events on the calling thread, in order, outside the lock; a thread that finds
+	/// another one raising leaves them to it.
 	/// </summary>
 	internal void Drain()
 	{
-		lock (_gate)
+		lock (Gate)
 		{
 			if (_isDraining)
 				return;
@@ -129,7 +136,7 @@ public sealed class OperationTracker
 		{
 			ChangedEventArgs? next;
 
-			lock (_gate)
+			lock (Gate)
 			{
 				if (!_pending.TryDequeue(out next))
 				{
@@ -144,7 +151,7 @@ public sealed class OperationTracker
 
 	internal void Forget(long operationId) => _running.Remove(operationId);
 
-	internal object Gate => _gate;
+	internal object Gate { get; } = new();
 
 	private void Raise(ChangedEventArgs args)
 	{

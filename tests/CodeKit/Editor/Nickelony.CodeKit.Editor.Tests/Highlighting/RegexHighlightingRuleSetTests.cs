@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Pins the editor-neutral <see cref="RegexHighlightingRuleSet"/> that every editor binding converts into its engine's highlighting rule set:
-/// the validation of rule, span, and nested-rule patterns, and the order-preserving materialization of the supplied rules and spans.
+/// Pins the editor-neutral <see cref="RegexHighlightingRuleSet"/> that every editor binding converts into its engine's
+/// highlighting rule set: the validation of rule, span, and nested-rule patterns, and the order-preserving
+/// materialization of the supplied rules and spans.
 /// </summary>
 [TestClass]
 public sealed partial class RegexHighlightingRuleSetTests

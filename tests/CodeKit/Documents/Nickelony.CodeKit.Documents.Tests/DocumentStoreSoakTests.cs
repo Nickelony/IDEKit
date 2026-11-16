@@ -6,13 +6,14 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Runs several tasks at once against one store over a real local directory, each on documents of its own and all of them on a few shared paths,
-/// and checks what the contracts promise once they finish.
+/// Runs several tasks at once against one store over a real local directory, each on documents
+/// of its own and all of them on a few shared paths, and checks what the contracts promise once they finish.
 /// </summary>
 /// <remarks>
-/// The seeded harness awaits every step, so it fuzzes the order of operations. The soak overlaps them on the shared paths,
-/// with stale identities among them. A task on its own documents expects every operation to succeed, because no other task touches them, so the soak
-/// also proves that the load on the shared paths does not reach an unrelated document. The seed is logged and the environment variable
+/// The seeded harness awaits every step, so it fuzzes the order of operations.
+/// The soak overlaps them on the shared paths, with stale identities among them. A task on its own documents
+/// expects every operation to succeed, because no other task touches them, so the soak also proves that the load
+/// on the shared paths does not reach an unrelated document. The seed is logged and the environment variable
 /// <see cref="TestSoak.SeedVariable"/> replays it; the replay repeats each task's operations, not the interleaving.
 /// </remarks>
 [TestClass]
@@ -194,8 +195,8 @@ public sealed class DocumentStoreSoakTests
 	}
 
 	/// <summary>
-	/// Runs one operation on a shared path. A third of the operations use the snapshot the task saw earlier, so stale identities race
-	/// with fresh ones.
+	/// Runs one operation on a shared path. A third of the operations use the snapshot the task saw earlier,
+	/// so stale identities race with fresh ones.
 	/// </summary>
 	private static async Task RunSharedStepAsync(
 		DocumentStore store,
@@ -325,7 +326,10 @@ public sealed class DocumentStoreSoakTests
 			log.Violate(message);
 	}
 
-	/// <summary>Checks that a document only its task touched ended as the task left it: its text, its file, and the store's view of both.</summary>
+	/// <summary>
+	/// Checks that a document only its task touched ended as the task left it: its text, its file, and the store's view
+	/// of both.
+	/// </summary>
 	private static void VerifyOwnDocument(DocumentStore store, RecordingSoakLog log, OwnDocument own)
 	{
 		bool tracked = store.TryGetSnapshot(TestDocumentUris.Of(own.Path), out DocumentSnapshot? snapshot);
@@ -349,7 +353,8 @@ public sealed class DocumentStoreSoakTests
 	}
 
 	/// <summary>
-	/// A document that one task alone opens, edits, saves, reloads, renames between two paths and deletes, with the state it expects.
+	/// A document that one task alone opens, edits, saves, reloads, renames between two paths and deletes,
+	/// with the state it expects.
 	/// </summary>
 	private sealed class OwnDocument(string first, string second)
 	{

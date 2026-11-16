@@ -8,7 +8,7 @@ public sealed class NameMatcherTests
 	[TestMethod]
 	public void AParentWithAStar_CapturesTheTextThatTheStarMatches()
 	{
-		NameMatcher pattern = NameMatcher.ParseParent("*.razor");
+		var pattern = NameMatcher.ParseParent("*.razor");
 
 		Assert.IsTrue(pattern.HasCapture);
 		Assert.IsTrue(pattern.TryMatch("Counter.razor", Ordinal, out string? capture));
@@ -18,7 +18,7 @@ public sealed class NameMatcherTests
 	[TestMethod]
 	public void TheCapture_NeedsAtLeastOneCharacter()
 	{
-		NameMatcher pattern = NameMatcher.ParseParent("*.razor");
+		var pattern = NameMatcher.ParseParent("*.razor");
 
 		Assert.IsFalse(pattern.TryMatch(".razor", Ordinal, out string? capture));
 		Assert.IsNull(capture);
@@ -27,7 +27,7 @@ public sealed class NameMatcherTests
 	[TestMethod]
 	public void TheCapture_TakesTheShortestTextThatLetsThePatternMatch()
 	{
-		NameMatcher pattern = NameMatcher.ParseChild("${capture}.cs");
+		var pattern = NameMatcher.ParseChild("${capture}.cs");
 
 		Assert.IsTrue(pattern.TryMatch("a.b.cs", Ordinal, out string? capture));
 		Assert.AreEqual("a.b", capture);
@@ -36,7 +36,7 @@ public sealed class NameMatcherTests
 	[TestMethod]
 	public void AParentWithoutAStar_NamesOneFile()
 	{
-		NameMatcher pattern = NameMatcher.ParseParent("package.json");
+		var pattern = NameMatcher.ParseParent("package.json");
 
 		Assert.IsFalse(pattern.HasCapture);
 		Assert.IsTrue(pattern.TryMatch("package.json", Ordinal, out string? capture));
@@ -48,7 +48,7 @@ public sealed class NameMatcherTests
 	[TestMethod]
 	public void AStarOfAChild_MatchesAnyTextIncludingNone()
 	{
-		NameMatcher pattern = NameMatcher.ParseChild("appsettings.*.json");
+		var pattern = NameMatcher.ParseChild("appsettings.*.json");
 
 		Assert.IsTrue(pattern.HasWildcard);
 		Assert.IsTrue(pattern.TryMatch("appsettings.Development.json", Ordinal, out _));
@@ -59,7 +59,7 @@ public sealed class NameMatcherTests
 	[TestMethod]
 	public void APatternThatHoldsTheCaptureAndAStar_MatchesBoth()
 	{
-		NameMatcher pattern = NameMatcher.ParseChild("${capture}.*.js");
+		var pattern = NameMatcher.ParseChild("${capture}.*.js");
 
 		Assert.IsTrue(pattern.TryMatch("app.min.js", Ordinal, out string? capture));
 		Assert.AreEqual("app", capture);
@@ -68,7 +68,7 @@ public sealed class NameMatcherTests
 	[TestMethod]
 	public void TheComparison_DecidesWhetherLetterCaseCounts()
 	{
-		NameMatcher pattern = NameMatcher.ParseParent("*.razor");
+		var pattern = NameMatcher.ParseParent("*.razor");
 
 		Assert.IsFalse(pattern.TryMatch("Counter.RAZOR", Ordinal, out _));
 		Assert.IsTrue(pattern.TryMatch("Counter.RAZOR", StringComparison.OrdinalIgnoreCase, out string? capture));
@@ -78,7 +78,7 @@ public sealed class NameMatcherTests
 	[TestMethod]
 	public void APrefixAndASuffixThatWouldOverlap_DoNotMatchAShortName()
 	{
-		NameMatcher pattern = NameMatcher.ParseChild("a*a");
+		var pattern = NameMatcher.ParseChild("a*a");
 
 		Assert.IsFalse(pattern.TryMatch("a", Ordinal, out _));
 		Assert.IsTrue(pattern.TryMatch("aa", Ordinal, out _));

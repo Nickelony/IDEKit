@@ -12,7 +12,9 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 		bool supportsChangeAnnotations = false
 	)
 	{
-		return JsonSerializer.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(options, applyResourceOperations, supportsChangeAnnotations));
+		return JsonSerializer.SerializeToElement(
+			LanguageServerClientCapabilitiesBuilder.Build(options, applyResourceOperations, supportsChangeAnnotations)
+		);
 	}
 
 	private static string?[] Strings(JsonElement array) => [.. array.EnumerateArray().Select(entry => entry.GetString())];
@@ -28,9 +30,15 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 
 		Assert.IsTrue(capabilities.GetProperty("workspace").GetProperty("inlayHint").GetProperty("refreshSupport").GetBoolean());
 
-		string?[] properties = Strings(capabilities.GetProperty("textDocument").GetProperty("inlayHint").GetProperty("resolveSupport").GetProperty("properties"));
+		string?[] properties = Strings(
+			capabilities.GetProperty("textDocument").GetProperty("inlayHint").GetProperty("resolveSupport").GetProperty("properties")
+		);
 
-		CollectionAssert.AreEquivalent(new[] { "tooltip", "textEdits", "label.tooltip", "label.location", "label.command" }, properties);
+		Assert.AreSequenceEqual(
+			["tooltip", "textEdits", "label.tooltip", "label.location", "label.command"],
+			properties,
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -387,7 +395,11 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	{
 		Assert.IsTrue(capability.GetProperty("relatedInformation").GetBoolean());
 		Assert.IsTrue(capability.GetProperty("codeDescriptionSupport").GetBoolean());
-		Assert.AreSequenceEqual([1, 2], capability.GetProperty("tagSupport").GetProperty("valueSet").EnumerateArray().Select(tag => tag.GetInt32()).ToArray());
+
+		Assert.AreSequenceEqual(
+			[1, 2],
+			[.. capability.GetProperty("tagSupport").GetProperty("valueSet").EnumerateArray().Select(tag => tag.GetInt32())]
+		);
 	}
 
 	[TestMethod]
@@ -440,7 +452,11 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	[TestMethod]
 	public void Create_ForAHostThatAlsoAppliesResourceOperations_KeepsBothDeclarationsInOneWorkspaceEdit()
 	{
-		JsonElement workspaceEdit = Build(LanguageServerClientCapabilitiesOptions.Default, applyResourceOperations: true, supportsChangeAnnotations: true)
+		JsonElement workspaceEdit = Build(
+				LanguageServerClientCapabilitiesOptions.Default,
+				applyResourceOperations: true,
+				supportsChangeAnnotations: true
+			)
 			.GetProperty("workspace")
 			.GetProperty("workspaceEdit");
 
@@ -452,7 +468,10 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	public void Create_ForAHostThatSuppliesNoConfirmation_AdvertisesNoChangeAnnotation()
 	{
 		JsonElement plain = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("workspace");
-		JsonElement applying = Build(LanguageServerClientCapabilitiesOptions.Default, applyResourceOperations: true).GetProperty("workspace").GetProperty("workspaceEdit");
+
+		JsonElement applying = Build(LanguageServerClientCapabilitiesOptions.Default, applyResourceOperations: true)
+			.GetProperty("workspace")
+			.GetProperty("workspaceEdit");
 
 		Assert.IsFalse(plain.TryGetProperty("workspaceEdit", out _));
 		Assert.IsFalse(applying.TryGetProperty("changeAnnotationSupport", out _));

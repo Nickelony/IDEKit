@@ -1,11 +1,16 @@
 namespace Nickelony.CodeKit.Text;
 
 /// <summary>Represents a text range using zero-based line and character positions.</summary>
-/// <param name="Start">The zero-based position where the range starts; the endpoint is inclusive when the range is ordered.</param>
-/// <param name="End">The zero-based position where the range ends; the endpoint is exclusive when the range is ordered.</param>
+/// <param name="Start">
+/// The zero-based position where the range starts; the endpoint is inclusive when the range is ordered.
+/// </param>
+/// <param name="End">
+/// The zero-based position where the range ends; the endpoint is exclusive when the range is ordered.
+/// </param>
 /// <remarks>
-/// The pair is stored as supplied: no bounds check is performed and no ordering is enforced, and each endpoint uses the unit
-/// model of <see cref="TextPosition"/>. Callers interpret the range as half-open - <see cref="Start"/> included, <see cref="End"/> excluded -
+/// The pair is stored as supplied: no bounds check
+/// is performed and no ordering is enforced, and each endpoint uses the unit model of <see cref="TextPosition"/>.
+/// Callers interpret the range as half-open - <see cref="Start"/> included, <see cref="End"/> excluded -
 /// and <see cref="TextLineMap.TryGetOffsets"/> clamps out-of-document endpoints and fails for a reversed range.
 /// </remarks>
 public readonly record struct TextPositionRange(TextPosition Start, TextPosition End)
@@ -18,8 +23,8 @@ public readonly record struct TextPositionRange(TextPosition Start, TextPosition
 
 	/// <summary>Indicates whether the range ends before it starts.</summary>
 	/// <remarks>
-	/// A reversed range identifies no content, so a caller that converts or applies a range rejects it instead of reading it as the range
-	/// between its endpoints.
+	/// A reversed range identifies no content, so a caller that converts or applies a range rejects
+	/// it instead of reading it as the range between its endpoints.
 	/// </remarks>
 	public bool IsReversed => End < Start;
 

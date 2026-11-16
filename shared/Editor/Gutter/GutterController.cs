@@ -23,12 +23,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Gutter;
 #endif // AVALONIA
 
 /// <summary>
-/// Holds the gutter of one editor in the shape of its <see cref="EditorGutterOptions"/>, and keeps it there while the engine and the host change
-/// the list.
+/// Holds the gutter of one editor in the shape of its <see cref="EditorGutterOptions"/>,
+/// and keeps it there while the engine and the host change the list.
 /// </summary>
 /// <remarks>
-/// The list of margins is an <c>ObservableCollection</c> that refuses a change made inside its own change event once two handlers are subscribed,
-/// which the text area of the editor and this controller are. The controller therefore reshapes the list on the dispatcher after the event,
+/// The list of margins is an <c>ObservableCollection</c>
+/// that refuses a change made inside its own change event once two handlers are subscribed, which the text area
+/// of the editor and this controller are. The controller therefore reshapes the list on the dispatcher after the event,
 /// and ignores the events its own changes raise.
 /// </remarks>
 internal sealed class GutterController : IDisposable
@@ -61,7 +62,10 @@ internal sealed class GutterController : IDisposable
 		_textArea.LeftMargins.CollectionChanged += HandleMarginsChanged;
 	}
 
-	/// <summary>Puts the margins of the engine back: the plain line number margin, the dotted line that was removed, and no spacer.</summary>
+	/// <summary>
+	/// Puts the margins of the engine back: the plain line number margin, the dotted line that was removed,
+	/// and no spacer.
+	/// </summary>
 	public void Dispose()
 	{
 		if (_isDisposed)

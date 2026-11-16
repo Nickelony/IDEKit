@@ -28,7 +28,13 @@ public sealed class DefinitionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
-			new DefinitionRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolName: "a", symbolOffset: 18),
+			new DefinitionRequest(
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				documentText: Document,
+				symbolName: "a",
+				symbolOffset: 18
+			),
+
 			CancellationToken.None
 		);
 
@@ -45,7 +51,13 @@ public sealed class DefinitionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
-			new DefinitionRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolName: "a", symbolOffset: 18),
+			new DefinitionRequest(
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				documentText: Document,
+				symbolName: "a",
+				symbolOffset: 18
+			),
+
 			CancellationToken.None
 		);
 
@@ -131,7 +143,13 @@ public sealed class DefinitionProviderTests
 		};
 
 		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
-			new DefinitionRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolName: "a", symbolOffset: 18),
+			new DefinitionRequest(
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				documentText: Document,
+				symbolName: "a",
+				symbolOffset: 18
+			),
+
 			CancellationToken.None
 		);
 

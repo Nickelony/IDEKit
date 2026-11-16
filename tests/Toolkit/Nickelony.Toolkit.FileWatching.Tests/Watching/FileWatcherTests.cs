@@ -1586,7 +1586,10 @@ public sealed class FileWatcherTests
 		Assert.IsGreaterThanOrEqualTo(2, Volatile.Read(ref notificationCount));
 	}
 
-	/// <summary>Runs a file-system mutation and waits for its watcher effect, repeating both once when the first wait observes no event.</summary>
+	/// <summary>
+	/// Runs a file-system mutation and waits for its watcher effect, repeating both once when the first wait observes
+	/// no event.
+	/// </summary>
 	/// <typeparam name="TResult">The effect the watcher is expected to dispatch.</typeparam>
 	/// <param name="fileOperation">The file-system mutation that raises the watcher event.</param>
 	/// <param name="waitForDispatch">Waits for the debounced dispatch that observes the effect.</param>

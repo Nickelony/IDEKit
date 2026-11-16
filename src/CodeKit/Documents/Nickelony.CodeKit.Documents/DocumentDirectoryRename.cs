@@ -6,9 +6,10 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="SourceDirectoryPath">The directory path that is moved.</param>
 /// <param name="DestinationDirectoryPath">The path that receives the moved directory.</param>
 /// <remarks>
-/// Every tracked descendant of the source directory is part of the operation: the directory move applies to the complete directory on disk,
-/// so each descendant's identity path is rebased onto the destination and each descendant's file stamp is validated against the stamp
-/// the store currently tracks before the move starts. A descendant whose file changed since the store last observed it stops the operation
+/// Every tracked descendant of the source directory is part
+/// of the operation: the directory move applies to the complete directory on disk, so each descendant's identity path
+/// is rebased onto the destination and each descendant's file stamp is validated against the stamp the store currently
+/// tracks before the move starts. A descendant whose file changed since the store last observed it stops the operation
 /// with <see cref="DocumentDirectoryRenameOutcome.ExternalFileConflict"/>.
 /// </remarks>
 public sealed record DocumentDirectoryRenameRequest(string SourceDirectoryPath, string DestinationDirectoryPath);
@@ -22,7 +23,10 @@ public enum DocumentDirectoryRenameOutcome
 	/// <summary>The directory rename landed and the tracked descendants were rebased onto the destination.</summary>
 	Renamed = 1,
 
-	/// <summary>The destination path is identical to the source path after normalization; a case-only difference is a real rename.</summary>
+	/// <summary>
+	/// The destination path is identical to the source path after normalization; a case-only difference
+	/// is a real rename.
+	/// </summary>
 	NoChange = 2,
 
 	InvalidPath = 3,
@@ -34,18 +38,24 @@ public enum DocumentDirectoryRenameOutcome
 
 	DestinationExists = 6,
 
-	/// <summary>A tracked document already uses a destination identity, or two moving documents would take the same one.</summary>
+	/// <summary>
+	/// A tracked document already uses a destination identity, or two moving documents would take the same one.
+	/// </summary>
 	DestinationInUse = 7,
 
 	/// <summary>
-	/// Another operation reserves one of the destination identity paths, or an in-flight directory rename or recursive delete covers the destination.
+	/// Another operation reserves one of the destination identity paths, or an in-flight directory rename or recursive
+	/// delete covers the destination.
 	/// </summary>
 	DestinationBusy = 8,
 
 	/// <summary>The move did not complete because of an unexpected error.</summary>
 	MoveFailed = 9,
 
-	/// <summary>The move failed and its final state could not be established; the tracked descendants keep their previous identities.</summary>
+	/// <summary>
+	/// The move failed and its final state could not be established; the tracked descendants keep
+	/// their previous identities.
+	/// </summary>
 	MoveStateUnknown = 10,
 
 	Canceled = 11,
@@ -55,7 +65,9 @@ public enum DocumentDirectoryRenameOutcome
 /// <param name="Outcome">The directory rename outcome.</param>
 /// <param name="SourceDirectoryPath">The source directory path supplied with the request.</param>
 /// <param name="DestinationDirectoryPath">The destination directory path supplied with the request.</param>
-/// <param name="Snapshots">The current snapshots of the affected tracked descendants; empty when the path is invalid.</param>
+/// <param name="Snapshots">
+/// The current snapshots of the affected tracked descendants; empty when the path is invalid.
+/// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentDirectoryRenameResult(
 	DocumentDirectoryRenameOutcome Outcome,

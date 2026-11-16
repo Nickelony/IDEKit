@@ -326,11 +326,15 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.RaiseApply(new DocumentReplaceRequest(opened.Identity, "typed", opened.FileFormat));
 
 		await TestPolling.UntilAsync(
-			() => fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out DocumentSnapshot? current) && current.Content == "typed",
+			() =>
+				fixture.Store.TryGetSnapshot(TestDocumentUris.Of(fixture.DocumentPath), out DocumentSnapshot? current) && current.Content == "typed",
+
 			TimeSpan.FromSeconds(10)
 		);
 
-		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(fixture.DocumentPath));
+		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
+			TestDocumentUris.Of(fixture.DocumentPath)
+		);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
 	}
@@ -437,7 +441,9 @@ public sealed partial class DocumentViewCoordinatorTests
 			new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, oldDocumentUri: null)
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(() => new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, TestDocumentUris.Of("old")));
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, TestDocumentUris.Of("old"))
+		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, null!, oldDocumentUri: null)

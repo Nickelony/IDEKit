@@ -8,7 +8,9 @@ namespace Nickelony.CodeKit.Testing;
 /// <summary>Provides WPF bitmap-rendering and pixel-scanning helpers for hosted UI tests.</summary>
 internal static class TestBitmapRendering
 {
-	/// <summary>Pumps queued render-priority dispatcher work and then renders the element (after layout) into a 96-DPI bitmap.</summary>
+	/// <summary>
+	/// Pumps queued render-priority dispatcher work and then renders the element (after layout) into a 96-DPI bitmap.
+	/// </summary>
 	public static BitmapSource PumpAndRender(FrameworkElement element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -35,7 +37,8 @@ internal static class TestBitmapRendering
 	}
 
 	/// <summary>
-	/// Determines whether any pixel in the leftmost <paramref name="stripWidth"/> columns approximately matches <paramref name="target"/>.
+	/// Determines whether any pixel in the leftmost <paramref name="stripWidth"/> columns approximately
+	/// matches <paramref name="target"/>.
 	/// </summary>
 	public static bool HasColorInLeftStrip(BitmapSource bitmap, int stripWidth, Color target)
 	{
@@ -56,8 +59,9 @@ internal static class TestBitmapRendering
 	}
 
 	/// <summary>
-	/// Counts the contiguous vertical runs of rows (segments) within the leftmost <paramref name="stripWidth"/> columns that each contain
-	/// at least one pixel matching <paramref name="target"/>. Runs separated by at least one row without a match are counted separately.
+	/// Counts the contiguous vertical runs of rows (segments) within the leftmost <paramref name="stripWidth"/> columns
+	/// that each contain at least one pixel matching <paramref name="target"/>. Runs separated by at least one row
+	/// without a match are counted separately.
 	/// </summary>
 	public static int CountColorRowSegments(BitmapSource bitmap, int stripWidth, Color target)
 	{
@@ -90,7 +94,8 @@ internal static class TestBitmapRendering
 	}
 
 	/// <summary>
-	/// Determines the horizontal extent of pixels matching <paramref name="target"/> within the leftmost <paramref name="stripWidth"/> columns.
+	/// Determines the horizontal extent of pixels matching <paramref name="target"/> within the leftmost
+	/// <paramref name="stripWidth"/> columns.
 	/// </summary>
 	/// <param name="minColumn">The smallest matching column when a match exists.</param>
 	/// <param name="maxColumn">The largest matching column when a match exists.</param>
@@ -126,7 +131,8 @@ internal static class TestBitmapRendering
 	}
 
 	/// <summary>
-	/// Determines the vertical extent of pixels matching <paramref name="target"/> within the leftmost <paramref name="stripWidth"/> columns.
+	/// Determines the vertical extent of pixels matching <paramref name="target"/> within the leftmost
+	/// <paramref name="stripWidth"/> columns.
 	/// </summary>
 	/// <param name="minRow">The smallest matching row when a match exists.</param>
 	/// <param name="maxRow">The largest matching row when a match exists.</param>

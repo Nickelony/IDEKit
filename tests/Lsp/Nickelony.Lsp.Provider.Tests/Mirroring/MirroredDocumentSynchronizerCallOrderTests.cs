@@ -1,8 +1,8 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers that the calls the host makes on one document reach the scheduler in the order it made them, also while the first of them waits
-/// for the connection to start.
+/// Covers that the calls the host makes on one document reach the scheduler in the order
+/// it made them, also while the first of them waits for the connection to start.
 /// </summary>
 [TestClass]
 public sealed class MirroredDocumentSynchronizerCallOrderTests

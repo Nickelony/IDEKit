@@ -5,7 +5,10 @@ using System.Security.Principal;
 
 namespace Nickelony.Toolkit.UserPipes.Tests;
 
-/// <summary>Covers the per-user pipe: its name, the rules of a name, the probe of a served pipe and the creation of the server ends.</summary>
+/// <summary>
+/// Covers the per-user pipe: its name, the rules of a name, the probe of a served pipe and the creation
+/// of the server ends.
+/// </summary>
 [TestClass]
 public sealed class UserPipeTests
 {
@@ -123,7 +126,12 @@ public sealed class UserPipeTests
 		PipeSecurity security = pipe.GetAccessControl();
 		PipeAccessRule[] rules = [.. security.GetAccessRules(true, false, typeof(SecurityIdentifier)).Cast<PipeAccessRule>()];
 
-		Assert.AreEqual(owner, security.GetOwner(typeof(SecurityIdentifier)), "The owner is the default owner of the token, which the client end checks.");
+		Assert.AreEqual(
+			owner,
+			security.GetOwner(typeof(SecurityIdentifier)),
+			"The owner is the default owner of the token, which the client end checks."
+		);
+
 		Assert.HasCount(2, rules, "The descriptor holds a rule for the user and one that denies the network, and none for anyone else.");
 
 		PipeAccessRule deny = rules.Single(rule => rule.AccessControlType == AccessControlType.Deny);
@@ -132,6 +140,11 @@ public sealed class UserPipeTests
 		Assert.AreEqual(PipeAccessRights.FullControl, deny.PipeAccessRights);
 
 		PipeAccessRule allow = rules.Single(rule => rule.AccessControlType == AccessControlType.Allow);
-		Assert.AreEqual(user, allow.IdentityReference, "The rule names the user and not the default owner, which is the Administrators group when the token is elevated.");
+
+		Assert.AreEqual(
+			user,
+			allow.IdentityReference,
+			"The rule names the user and not the default owner, which is the Administrators group when the token is elevated."
+		);
 	}
 }

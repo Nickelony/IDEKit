@@ -2,17 +2,24 @@ using Nickelony.CodeKit.LanguageFeatures.Markup;
 
 namespace Nickelony.CodeKit.LanguageFeatures.InlayHints;
 
-/// <summary>Represents a label shown between two characters of a document, such as the name of a parameter or an inferred type.</summary>
+/// <summary>
+/// Represents a label shown between two characters of a document, such as the name of a parameter or an inferred type.
+/// </summary>
 /// <remarks>
-/// A hint is drawn but not part of the text: a host takes horizontal space for it and leaves the caret, the selection and the document unchanged.
-/// Instances use reference equality, and <see cref="Data"/> carries an opaque provider payload that the resolver reads.
+/// A hint is drawn but not part of the text: a host takes horizontal space for it and leaves the caret,
+/// the selection and the document unchanged. Instances use reference equality, and <see cref="Data"/> carries an opaque
+/// provider payload that the resolver reads.
 /// </remarks>
 public sealed class InlayHint
 {
-	/// <param name="offset">The zero-based UTF-16 offset in the text of the request that the hint is drawn before.</param>
+	/// <param name="offset">
+	/// The zero-based UTF-16 offset in the text of the request that the hint is drawn before.
+	/// </param>
 	/// <param name="label">The text of the hint.</param>
 	/// <param name="kind">What the hint tells.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative, or <paramref name="kind"/> is not defined.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="offset"/> is negative, or <paramref name="kind"/> is not defined.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="label"/> is empty.</exception>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	public InlayHint(int offset, string label, InlayHintKind kind = InlayHintKind.Other)
@@ -45,7 +52,8 @@ public sealed class InlayHint
 
 	/// <summary>The text that explains the hint, or <see langword="null"/> when the provider lists none.</summary>
 	/// <remarks>
-	/// A provider that computes the tooltip on demand lists the hint without one, and <see cref="IInlayHintResolver"/> completes it.
+	/// A provider that computes the tooltip on demand lists
+	/// the hint without one, and <see cref="IInlayHintResolver"/> completes it.
 	/// </remarks>
 	public MarkupContent? Tooltip { get; init; }
 

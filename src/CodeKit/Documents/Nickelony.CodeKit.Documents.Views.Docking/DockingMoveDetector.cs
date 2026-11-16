@@ -2,10 +2,13 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
-/// <summary>Finds the groups that the layout moved since a docking library last showed it, so the layout decides where they stand.</summary>
+/// <summary>
+/// Finds the groups that the layout moved since a docking library last showed it, so the layout decides
+/// where they stand.
+/// </summary>
 /// <remarks>
-/// The place of a group is its area and its path through the splits of that area. Both snapshots are cut down to the groups
-/// that stand in both, so a group that the layout gained or lost does not move the groups beside it.
+/// The place of a group is its area and its path through the splits of that area. Both snapshots are cut
+/// down to the groups that stand in both, so a group that the layout gained or lost does not move the groups beside it.
 /// </remarks>
 internal static class DockingMoveDetector
 {

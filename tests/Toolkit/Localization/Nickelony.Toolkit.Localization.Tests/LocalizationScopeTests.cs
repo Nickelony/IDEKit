@@ -45,7 +45,11 @@ public sealed class LocalizationScopeTests
 	public void For_AViewModelType_LooksUpInTheScopeAndHonorsTheTilde()
 	{
 		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
-			.With("en", "Nickelony", """{ "StubSettings": { "Title": "Settings", "Count": { "one": "{count} option", "other": "{count} options" } } }""")
+			.With(
+				"en",
+				"Nickelony",
+				"""{ "StubSettings": { "Title": "Settings", "Count": { "one": "{count} option", "other": "{count} options" } } }"""
+			)
 			.With("en", "Common", """{ "Close": "Close" }""");
 
 		var localizer = new Localizer(source);

@@ -3,18 +3,22 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Admits operations on tracked documents under the store's lock, holding each one until it completes.</summary>
+/// <summary>
+/// Admits operations on tracked documents under the store's lock, holding each one until it completes.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The store passes the lock that orders its other state. <see cref="Begin"/> takes that lock and keeps it from the stop check to the registration,
-/// so an operation is admitted only while the store is not stopping, and a stop that begins afterwards waits for every registered operation.
-/// A request that fails validation holds nothing: the document's disk gate is taken, and the operation registered, only after every check passed.
-/// Every admitted operation holds the gate, because a file operation on the document, a stamp capture included, must not interleave with another.
+/// The store passes the lock that orders its other state. <see cref="Begin"/> takes that lock
+/// and keeps it from the stop check to the registration, so an operation is admitted
+/// only while the store is not stopping, and a stop that begins afterwards waits for every registered operation.
+/// A request that fails validation holds nothing: the document's disk gate is taken, and the operation registered,
+/// only after every check passed. Every admitted operation holds the gate, because a file operation on the document,
+/// a stamp capture included, must not interleave with another.
 /// </para>
 /// <para>
-/// <see cref="Admit"/> requires the caller to hold the lock, and the stop gate throws when it does not. The completion members
-/// take the lock themselves, release what the operation held and complete the waiter task last, so a waiter that resumes finds the state
-/// after the operation.
+/// <see cref="Admit"/> requires the caller to hold the lock, and the stop gate throws
+/// when it does not. The completion members take the lock themselves, release what the operation held and complete
+/// the waiter task last, so a waiter that resumes finds the state after the operation.
 /// </para>
 /// </remarks>
 internal sealed class OperationGate
@@ -36,19 +40,28 @@ internal sealed class OperationGate
 		_owner = owner;
 	}
 
-	/// <summary>Validates a request against the tracked document, then takes the document's disk gate and registers the operation.</summary>
+	/// <summary>
+	/// Validates a request against the tracked document, then takes the document's disk gate and registers
+	/// the operation.
+	/// </summary>
 	/// <param name="identity">The document instance and version the request was made against.</param>
 	/// <param name="captureSnapshot">Whether to capture the document's snapshot under the lock for the caller.</param>
-	/// <param name="preGateCheck">A check that stops the operation before the gate is taken, such as a rename to the document's own path.</param>
-	/// <param name="postGateSetup">Runs under the lock once the gate is held, to publish the operation's reservation.</param>
+	/// <param name="preGateCheck">
+	/// A check that stops the operation before the gate is taken, such as a rename to the document's own path.
+	/// </param>
+	/// <param name="postGateSetup">
+	/// Runs under the lock once the gate is held, to publish the operation's reservation.
+	/// </param>
 	/// <param name="requiresFile">
-	/// Whether the operation needs the document's file, so a document that has none, such as an untitled one, stops it before the pre-gate check.
+	/// Whether the operation needs the document's file, so a document
+	/// that has none, such as an untitled one, stops it before the pre-gate check.
 	/// </param>
 	/// <returns>The begun operation, or the outcome and the snapshot of the state that failed validation.</returns>
 	/// <exception cref="ArgumentNullException">The identity names no document URI.</exception>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	/// <remarks>
-	/// A setup that throws releases the gate and completes the document's delete reservation before the exception propagates.
+	/// A setup that throws releases the gate and completes the document's delete reservation
+	/// before the exception propagates.
 	/// </remarks>
 	internal OperationBeginResult Begin(
 		DocumentRequestIdentity identity,
@@ -131,12 +144,14 @@ internal sealed class OperationGate
 	}
 
 	/// <summary>Registers an operation that holds the given disk gates, which its completion releases.</summary>
-	/// <param name="gates">The gates the caller acquired for the operation; empty for an operation that holds none.</param>
+	/// <param name="gates">
+	/// The gates the caller acquired for the operation; empty for an operation that holds none.
+	/// </param>
 	/// <returns>The registration the operation completes.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	/// <remarks>
-	/// The caller holds the store's lock. A caller that already acquired a resource for the operation checks for a stop earlier
-	/// in the same critical section, because a throw here would leave the resource held.
+	/// The caller holds the store's lock. A caller that already acquired a resource for the operation checks for a stop
+	/// earlier in the same critical section, because a throw here would leave the resource held.
 	/// </remarks>
 	internal OperationLease Admit(IReadOnlyList<SemaphoreSlim> gates)
 	{
@@ -147,7 +162,9 @@ internal sealed class OperationGate
 		return operation;
 	}
 
-	/// <summary>Releases an admitted operation: its disk gates, its place in the stop gate and its waiter task.</summary>
+	/// <summary>
+	/// Releases an admitted operation: its disk gates, its place in the stop gate and its waiter task.
+	/// </summary>
 	/// <param name="operation">The registration the operation received.</param>
 	internal void Complete(OperationLease operation)
 	{

@@ -7,7 +7,8 @@ using StreamJsonRpc;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// A connection session whose server is a JSON-RPC peer in the same process, so a test answers, delays, rejects or drops what a collaborator sends.
+/// A connection session whose server is a JSON-RPC peer in the same process, so a test answers, delays,
+/// rejects or drops what a collaborator sends.
 /// </summary>
 internal sealed class FakeServerLink : IDisposable
 {
@@ -35,10 +36,14 @@ internal sealed class FakeServerLink : IDisposable
 	/// <summary>The parameters of every <c>test/note</c> notification the server received, in order.</summary>
 	internal IReadOnlyList<JsonElement> Notes => [.. _target.Notes];
 
-	/// <summary>The parameters of every <c>workspace/didChangeConfiguration</c> notification the server received, in order.</summary>
+	/// <summary>
+	/// The parameters of every <c>workspace/didChangeConfiguration</c> notification the server received, in order.
+	/// </summary>
 	internal IReadOnlyList<JsonElement> ConfigurationChanges => [.. _target.ConfigurationChanges];
 
-	/// <summary>Makes <c>test/request</c> answer with the supplied value once <paramref name="release"/> completes.</summary>
+	/// <summary>
+	/// Makes <c>test/request</c> answer with the supplied value once <paramref name="release"/> completes.
+	/// </summary>
 	/// <param name="result">The value the server answers with.</param>
 	/// <param name="release">Completes when the server may answer; none answers immediately.</param>
 	internal void AnswerRequestsWith(string result, Task? release = null)

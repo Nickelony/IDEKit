@@ -33,7 +33,13 @@ public sealed class BracketPairColorizerTests
 	private static (TextEditor Editor, BracketPairColorizer Colorizer, HostWindow Window) CreateHosted(string text)
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(text);
-		var colorizer = new BracketPairColorizer(editor.TextArea) { PairBrushes = s_depthBrushes, UnmatchedBrush = Brushes.Red, MatchBackground = Brushes.Gray };
+
+		var colorizer = new BracketPairColorizer(editor.TextArea)
+		{
+			PairBrushes = s_depthBrushes,
+			UnmatchedBrush = Brushes.Red,
+			MatchBackground = Brushes.Gray,
+		};
 
 		return (editor, colorizer, window);
 	}
@@ -401,7 +407,9 @@ public sealed class BracketPairColorizerTests
 	{
 		public override int GetFirstInterestedOffset(int startOffset)
 		{
-			bool isInThisLine = offset >= CurrentContext.VisualLine.FirstDocumentLine.Offset && offset <= CurrentContext.VisualLine.LastDocumentLine.EndOffset;
+			bool isInThisLine =
+				offset >= CurrentContext.VisualLine.FirstDocumentLine.Offset && offset <= CurrentContext.VisualLine.LastDocumentLine.EndOffset;
+
 			return isInThisLine && startOffset <= offset ? offset : -1;
 		}
 

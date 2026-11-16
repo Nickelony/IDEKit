@@ -118,13 +118,17 @@ public sealed partial class LanguageServerClientTests
 		client.Dispose();
 
 		await Assert
-			.ThrowsExactlyAsync<ObjectDisposedException>(async () => await client.SetTraceAsync(TraceValue.Off, CancellationToken.None).ConfigureAwait(false))
+			.ThrowsExactlyAsync<ObjectDisposedException>(async () =>
+				await client.SetTraceAsync(TraceValue.Off, CancellationToken.None).ConfigureAwait(false)
+			)
 			.ConfigureAwait(false);
 	}
 
 	private static JsonElement ReadWrittenParameters(RecordingStream recordingStream, string method)
 	{
-		(string? _, string bodyJson) = JsonRpcFrameTestHelpers.ExtractWrittenMessages(recordingStream.GetWrittenText()).First(message => message.Method == method);
+		(string? _, string bodyJson) = JsonRpcFrameTestHelpers
+			.ExtractWrittenMessages(recordingStream.GetWrittenText())
+			.First(message => message.Method == method);
 
 		using var document = JsonDocument.Parse(bodyJson);
 

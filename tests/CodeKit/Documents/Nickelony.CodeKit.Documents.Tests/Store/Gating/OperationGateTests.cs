@@ -2,7 +2,10 @@ using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the store's operation gate directly: the preamble checks, the stop check and the release of what an operation held.</summary>
+/// <summary>
+/// Covers the store's operation gate directly: the preamble checks, the stop check and the release
+/// of what an operation held.
+/// </summary>
 [TestClass]
 public sealed class OperationGateTests
 {
@@ -119,8 +122,9 @@ public sealed class OperationGateTests
 	public void Begin_ForAnOperationThatRequiresAFile_StopsADocumentWithoutOneBeforeTheGateAndTheOtherChecks()
 	{
 		var fixture = new TestHost();
+
 		LogicalDocument untitled = fixture.AddUntitledDocument();
-		var checkRan = false;
+		bool checkRan = false;
 
 		OperationBeginResult begin = fixture.OperationGate.Begin(
 			identity: TestHost.IdentityOf(untitled),
@@ -166,7 +170,11 @@ public sealed class OperationGateTests
 		var fixture = new TestHost();
 		LogicalDocument untitled = fixture.AddUntitledDocument();
 
-		OperationBeginResult begin = fixture.OperationGate.Begin(TestHost.IdentityOf(untitled, version: 5), captureSnapshot: false, requiresFile: true);
+		OperationBeginResult begin = fixture.OperationGate.Begin(
+			TestHost.IdentityOf(untitled, version: 5),
+			captureSnapshot: false,
+			requiresFile: true
+		);
 
 		Assert.AreEqual(OperationBeginOutcome.StaleDocument, begin.Outcome);
 		Assert.IsNull(begin.PreGateOutcome);

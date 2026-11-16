@@ -62,7 +62,11 @@ public sealed class RequestedDocumentUriReplacerTests
 	{
 		var location = new DefinitionLocation(RangeOf(2, 0, 5), TestDocumentUris.Of(s_requestPathInOtherCase));
 
-		DefinitionLocation? replaced = RequestedDocumentUriReplacer.Replace(location, RequestDocumentUri, ComparerOf(new LocalPathComparisonPolicy(ignoreCase)));
+		DefinitionLocation? replaced = RequestedDocumentUriReplacer.Replace(
+			location,
+			RequestDocumentUri,
+			ComparerOf(new LocalPathComparisonPolicy(ignoreCase))
+		);
 
 		Assert.AreEqual(expectedRequested, replaced!.DocumentUri is null);
 	}
@@ -77,11 +81,7 @@ public sealed class RequestedDocumentUriReplacerTests
 			new(TestDocumentUris.Of(s_requestPath), RangeOf(9, 3, 7)),
 		];
 
-		IReadOnlyList<ReferenceLocation> replaced = RequestedDocumentUriReplacer.Replace(
-			locations,
-			RequestDocumentUri,
-			comparer: s_sensitive
-		);
+		IReadOnlyList<ReferenceLocation> replaced = RequestedDocumentUriReplacer.Replace(locations, RequestDocumentUri, comparer: s_sensitive);
 
 		Assert.HasCount(3, replaced);
 		Assert.AreEqual(RequestDocumentUri, replaced[0].DocumentUri);
@@ -92,12 +92,8 @@ public sealed class RequestedDocumentUriReplacerTests
 	}
 
 	[TestMethod]
-	public void Replace_ForNoReferences_ReturnsAnEmptyList()
-	{
-		Assert.IsEmpty(
-			RequestedDocumentUriReplacer.Replace(locations: [], RequestDocumentUri, comparer: s_sensitive)
-		);
-	}
+	public void Replace_ForNoReferences_ReturnsAnEmptyList() =>
+		Assert.IsEmpty(RequestedDocumentUriReplacer.Replace(locations: [], RequestDocumentUri, comparer: s_sensitive));
 
 	[TestMethod]
 	[DataRow(true, true)]
@@ -116,16 +112,8 @@ public sealed class RequestedDocumentUriReplacerTests
 	}
 
 	[TestMethod]
-	public void Replace_ForANullEdit_ReturnsNull()
-	{
-		Assert.IsNull(
-			RequestedDocumentUriReplacer.Replace(
-				edit: (WorkspaceEdit?)null,
-				RequestDocumentUri,
-				comparer: s_sensitive
-			)
-		);
-	}
+	public void Replace_ForANullEdit_ReturnsNull() =>
+		Assert.IsNull(RequestedDocumentUriReplacer.Replace(edit: (WorkspaceEdit?)null, RequestDocumentUri, comparer: s_sensitive));
 
 	[TestMethod]
 	public void Replace_ForAnEdit_GivesTheRequestedDocumentTheIdentifierOfTheRequestAndKeepsItsTextEditsAndVersion()
@@ -135,11 +123,7 @@ public sealed class RequestedDocumentUriReplacerTests
 
 		var edit = new WorkspaceEdit([requested, other]);
 
-		WorkspaceEdit? replaced = RequestedDocumentUriReplacer.Replace(
-			edit,
-			RequestDocumentUri,
-			comparer: s_sensitive
-		);
+		WorkspaceEdit? replaced = RequestedDocumentUriReplacer.Replace(edit, RequestDocumentUri, comparer: s_sensitive);
 
 		Assert.IsNotNull(replaced);
 		Assert.HasCount(2, replaced.DocumentEdits);
@@ -154,11 +138,7 @@ public sealed class RequestedDocumentUriReplacerTests
 	{
 		var edit = new WorkspaceEdit([EditOf(TestDocumentUris.Of(s_requestPath))]);
 
-		WorkspaceEdit? replaced = RequestedDocumentUriReplacer.Replace(
-			edit,
-			RequestDocumentUri,
-			comparer: s_sensitive
-		);
+		WorkspaceEdit? replaced = RequestedDocumentUriReplacer.Replace(edit, RequestDocumentUri, comparer: s_sensitive);
 
 		Assert.IsNull(replaced!.DocumentEdits.Single().Version);
 	}
@@ -168,17 +148,9 @@ public sealed class RequestedDocumentUriReplacerTests
 	{
 		var edit = new WorkspaceEdit([EditOf(TestDocumentUris.Of(s_requestPathInOtherCase))]);
 
-		WorkspaceEdit? caseInsensitive = RequestedDocumentUriReplacer.Replace(
-			edit,
-			RequestDocumentUri,
-			comparer: s_insensitive
-		);
+		WorkspaceEdit? caseInsensitive = RequestedDocumentUriReplacer.Replace(edit, RequestDocumentUri, comparer: s_insensitive);
 
-		WorkspaceEdit? caseSensitive = RequestedDocumentUriReplacer.Replace(
-			edit,
-			RequestDocumentUri,
-			comparer: s_sensitive
-		);
+		WorkspaceEdit? caseSensitive = RequestedDocumentUriReplacer.Replace(edit, RequestDocumentUri, comparer: s_sensitive);
 
 		Assert.AreEqual(RequestDocumentUri, caseInsensitive!.DocumentEdits.Single().DocumentUri);
 		Assert.AreEqual(TestDocumentUris.Of(s_requestPathInOtherCase).ToString(), caseSensitive!.DocumentEdits.Single().DocumentUri.ToString());
@@ -189,11 +161,7 @@ public sealed class RequestedDocumentUriReplacerTests
 	{
 		CodeAction[] actions = [new CodeAction("Remove the call")];
 
-		IReadOnlyList<CodeAction> replaced = RequestedDocumentUriReplacer.Replace(
-			actions,
-			RequestDocumentUri,
-			comparer: s_sensitive
-		);
+		IReadOnlyList<CodeAction> replaced = RequestedDocumentUriReplacer.Replace(actions, RequestDocumentUri, comparer: s_sensitive);
 
 		Assert.AreSame(actions[0], replaced.Single());
 	}
@@ -216,16 +184,18 @@ public sealed class RequestedDocumentUriReplacerTests
 			),
 		];
 
-		CodeAction replaced = RequestedDocumentUriReplacer
-			.Replace(actions, RequestDocumentUri, comparer: s_sensitive)
-			.Single();
+		CodeAction replaced = RequestedDocumentUriReplacer.Replace(actions, RequestDocumentUri, comparer: s_sensitive).Single();
 
 		Assert.AreEqual("Fix it", replaced.Title);
 		Assert.AreEqual("quickfix", replaced.Kind);
 		Assert.IsTrue(replaced.IsPreferred);
 		Assert.AreSame(data, replaced.Data);
 		Assert.AreEqual(command, replaced.Command);
-		Assert.AreSequenceEqual([RequestDocumentUri, TestDocumentUris.Of(s_otherPath)], [.. replaced.Edit!.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri)]);
+
+		Assert.AreSequenceEqual(
+			[RequestDocumentUri, TestDocumentUris.Of(s_otherPath)],
+			[.. replaced.Edit!.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri)]
+		);
 	}
 
 	[TestMethod]
@@ -238,11 +208,7 @@ public sealed class RequestedDocumentUriReplacerTests
 			new CodeAction("Third", new WorkspaceEdit([EditOf(TestDocumentUris.Of(s_requestPath))])),
 		];
 
-		IReadOnlyList<CodeAction> replaced = RequestedDocumentUriReplacer.Replace(
-			actions,
-			RequestDocumentUri,
-			comparer: s_sensitive
-		);
+		IReadOnlyList<CodeAction> replaced = RequestedDocumentUriReplacer.Replace(actions, RequestDocumentUri, comparer: s_sensitive);
 
 		Assert.AreSequenceEqual(["First", "Second", "Third"], [.. replaced.Select(action => action.Title)]);
 	}

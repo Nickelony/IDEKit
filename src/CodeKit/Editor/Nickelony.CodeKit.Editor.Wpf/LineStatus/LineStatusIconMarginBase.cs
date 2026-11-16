@@ -48,8 +48,8 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconGeometry']/*"/>
 	/// <exception cref="ArgumentException">
 	/// The value assigned through <c>SetValue</c> or XAML is <see langword="null"/>; the property's validation
-	/// callback rejects it. A direct assignment of <see langword="null"/> throws <see cref="ArgumentNullException"/> from the setter
-	/// before the callback runs.
+	/// callback rejects it. A direct assignment of <see langword="null"/> throws <see cref="ArgumentNullException"/>
+	/// from the setter before the callback runs.
 	/// </exception>
 	public Geometry IconGeometry
 	{
@@ -122,8 +122,8 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 
 	/// <summary>Reports whether a layout computed for the geometry can be cached.</summary>
 	/// <remarks>
-	/// Only a frozen geometry, whose bounds are fixed, is cached; a mutable geometry's layout is recomputed on every draw, so a change to its bounds
-	/// is seen without relying on a property change.
+	/// Only a frozen geometry, whose bounds are fixed, is cached; a mutable geometry's layout is recomputed
+	/// on every draw, so a change to its bounds is seen without relying on a property change.
 	/// </remarks>
 	private static partial bool IsLayoutCacheable(Geometry iconGeometry) => iconGeometry.IsFrozen;
 
@@ -132,8 +132,8 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 
 	/// <summary>Draws the icon under a transform built for this draw.</summary>
 	/// <remarks>
-	/// The drawing context records a pushed transform by reference, so each marker needs its own transform; it is frozen so the render thread
-	/// can read it without a copy.
+	/// The drawing context records a pushed transform by reference, so each marker needs its own transform;
+	/// it is frozen so the render thread can read it without a copy.
 	/// </remarks>
 	private partial void DrawIcon(DrawingContext drawingContext, Geometry iconGeometry, MarkerLayout layout, double iconTop)
 	{
@@ -148,7 +148,9 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 		drawingContext.Pop();
 	}
 
-	/// <summary>Draws the icon of the preview under a transform built for this draw, with the drawing context's opacity lowered.</summary>
+	/// <summary>
+	/// Draws the icon of the preview under a transform built for this draw, with the drawing context's opacity lowered.
+	/// </summary>
 	private partial void DrawPreviewIcon(DrawingContext drawingContext, Geometry iconGeometry, MarkerLayout layout, double iconTop)
 	{
 		drawingContext.PushOpacity(HoverPreviewOpacity);
@@ -164,6 +166,8 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 		}
 	}
 
-	/// <summary>Rejects <see langword="null"/> so XAML and <c>SetValue</c> assignments cannot crash the render pass.</summary>
+	/// <summary>
+	/// Rejects <see langword="null"/> so XAML and <c>SetValue</c> assignments cannot crash the render pass.
+	/// </summary>
 	private static bool ValidateIconGeometry(object value) => RejectNullValue(value);
 }

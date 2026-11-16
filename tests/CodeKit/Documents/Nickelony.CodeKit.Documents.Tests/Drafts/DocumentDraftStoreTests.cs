@@ -22,7 +22,8 @@ public sealed class DocumentDraftStoreTests
 
 		await using var documents = new DocumentStore(new LocalDocumentFileSystem());
 
-		TextEncoding windows1250 = TextEncoding.FromCodePage(1250);
+		var windows1250 = TextEncoding.FromCodePage(1250);
+
 		DocumentOpenOptions options = DocumentOpenOptions.Default with { NoBomEncodings = [windows1250] };
 		DocumentSnapshot opened = (await documents.OpenAsync(path, options, TestContext.CancellationToken)).Snapshot!;
 		TextFileFormat crlf = opened.FileFormat with { LineTerminatorStyle = LineTerminatorStyle.CrLf };

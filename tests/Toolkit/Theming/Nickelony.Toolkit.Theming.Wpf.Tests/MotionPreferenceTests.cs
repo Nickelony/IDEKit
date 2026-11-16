@@ -3,7 +3,9 @@ using System.Windows;
 
 namespace Nickelony.Toolkit.Theming.Wpf.Tests;
 
-/// <summary>Covers the reduced-motion source: it answers with the system setting and raises its event only for that setting.</summary>
+/// <summary>
+/// Covers the reduced-motion source: it answers with the system setting and raises its event only for that setting.
+/// </summary>
 [STATestClass]
 public sealed class MotionPreferenceTests
 {
@@ -15,7 +17,7 @@ public sealed class MotionPreferenceTests
 	public void Changed_WhenTheSystemReportsTheAnimationSetting_IsRaised()
 	{
 		int count = 0;
-		EventHandler handler = (_, _) => count++;
+		void handler(object? _1, EventArgs _2) => count++;
 
 		MotionPreference.Changed += handler;
 
@@ -36,7 +38,7 @@ public sealed class MotionPreferenceTests
 	public void Changed_WhenTheSystemReportsAnotherSetting_IsNotRaised()
 	{
 		int count = 0;
-		EventHandler handler = (_, _) => count++;
+		void handler(object? _1, EventArgs _2) => count++;
 
 		MotionPreference.Changed += handler;
 

@@ -130,7 +130,11 @@ public sealed class WorkspaceRootsTests
 
 		(IReadOnlyList<WorkspaceFolder> added, IReadOnlyList<WorkspaceFolder> removed) = WorkspaceRoots.Difference(before, roots.Snapshot);
 
-		Assert.AreSequenceEqual([FileUriConversion.FromPath(LocalPath.Normalize(TestPaths.SecondaryRoot))], [.. added.Select(static folder => folder.Uri)]);
+		Assert.AreSequenceEqual(
+			[FileUriConversion.FromPath(LocalPath.Normalize(TestPaths.SecondaryRoot))],
+			[.. added.Select(static folder => folder.Uri)]
+		);
+
 		Assert.AreSequenceEqual([FileUriConversion.FromPath(LocalPath.Normalize(TestPaths.Root))], [.. removed.Select(static folder => folder.Uri)]);
 	}
 
@@ -176,10 +180,7 @@ public sealed class WorkspaceRootsTests
 	[TestMethod]
 	public void Create_WithARelativeRoot_NamesTheParameter()
 	{
-		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			WorkspaceRoots.Create(["relative/root"], TestPaths.Identity)
-		);
-
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create(["relative/root"], TestPaths.Identity));
 		Assert.AreEqual("workspaceRootDirectoryPaths", exception.ParamName);
 	}
 

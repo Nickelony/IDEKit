@@ -1,17 +1,24 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
-/// <summary>The source policy of an items control: it drags the items the control found, offers a move and, where the items clone, a copy.</summary>
+/// <summary>
+/// The source policy of an items control: it drags the items the control found,
+/// offers a move and, where the items clone, a copy.
+/// </summary>
 /// <remarks>
-/// The policy keeps no state between two drags, so one instance serves several controls. A move out of the list is completed by the target,
-/// which removes the items from the origin of the session once they arrived.
+/// The policy keeps no state between two drags, so one instance serves several controls. A move out of the list
+/// is completed by the target, which removes the items from the origin of the session once they arrived.
 /// </remarks>
 public sealed class ListDragSourcePolicy : IDragSourcePolicy
 {
 	private readonly ListDropOptions _options;
 
 	/// <summary>Creates a policy.</summary>
-	/// <param name="sourceKind">The host's name for the kind of items the control holds, which a target reads to decide what it accepts.</param>
-	/// <param name="options">The options whose clone decides whether the items offer a copy, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="sourceKind">
+	/// The host's name for the kind of items the control holds, which a target reads to decide what it accepts.
+	/// </param>
+	/// <param name="options">
+	/// The options whose clone decides whether the items offer a copy, or <see langword="null"/> to use the defaults.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="sourceKind"/> is <see langword="null"/>.</exception>
 	public ListDragSourcePolicy(string sourceKind = "items", ListDropOptions? options = null)
 	{

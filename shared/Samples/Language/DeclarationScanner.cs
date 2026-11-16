@@ -4,7 +4,8 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Finds the functions, parameters and local variables a text declares, with regular expressions, which is all the sample language needs.
+/// Finds the functions, parameters and local variables a text declares, with regular expressions,
+/// which is all the sample language needs.
 /// </summary>
 internal static partial class DeclarationScanner
 {
@@ -41,7 +42,9 @@ internal static partial class DeclarationScanner
 		return functions;
 	}
 
-	/// <summary>Finds the variables that a <c>local</c> statement or a numeric <c>for</c> loop declares, in text order.</summary>
+	/// <summary>
+	/// Finds the variables that a <c>local</c> statement or a numeric <c>for</c> loop declares, in text order.
+	/// </summary>
 	internal static IReadOnlyList<VariableDeclaration> FindVariables(string text)
 	{
 		return
@@ -72,7 +75,9 @@ internal static partial class DeclarationScanner
 			.FirstOrDefault();
 	}
 
-	/// <summary>Blanks the comments and string literals of a text, so a pattern that runs over it finds code only.</summary>
+	/// <summary>
+	/// Blanks the comments and string literals of a text, so a pattern that runs over it finds code only.
+	/// </summary>
 	/// <remarks>
 	/// The blanks keep every offset, so a match in the stripped text addresses the same range of the original.
 	/// </remarks>

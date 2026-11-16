@@ -5,13 +5,19 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>Covers the state and validation that the coordinator results share, and the typed members of each result.</summary>
+/// <summary>
+/// Covers the state and validation that the coordinator results share, and the typed members of each result.
+/// </summary>
 [TestClass]
 public sealed class DocumentViewCoordinatorResultTests
 {
-	private static readonly DocumentViewSynchronizationResult s_unsynchronized = DocumentViewSynchronizationResult.Unsynchronized([DocumentViewSynchronizationIssue.FailedView("view")]);
+	private static readonly DocumentViewSynchronizationResult s_unsynchronized = DocumentViewSynchronizationResult.Unsynchronized([
+		DocumentViewSynchronizationIssue.FailedView("view"),
+	]);
 
-	private static readonly DocumentViewSynchronizationResult s_blocked = DocumentViewSynchronizationResult.Blocked([DocumentViewSynchronizationIssue.FailedView("view")]);
+	private static readonly DocumentViewSynchronizationResult s_blocked = DocumentViewSynchronizationResult.Blocked([
+		DocumentViewSynchronizationIssue.FailedView("view"),
+	]);
 
 	private static readonly DocumentSnapshot s_snapshot = TestSnapshots.Create("doc.lua", "content");
 	private static readonly DocumentSnapshot s_blockedSnapshot = TestSnapshots.Create("blocked.lua", "content");

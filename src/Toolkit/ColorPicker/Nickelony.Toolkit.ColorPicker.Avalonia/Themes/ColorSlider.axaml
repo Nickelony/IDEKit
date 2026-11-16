@@ -38,6 +38,7 @@
 		<Setter Property="MinHeight" Value="18" />
 		<Setter Property="Focusable" Value="True" />
 		<Setter Property="FocusAdorner" Value="{x:Null}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
@@ -59,6 +60,7 @@
 		<Style Selector="^:focus">
 			<Setter Property="BorderBrush" Value="{DynamicResource ColorSliderBorderBrushActive}" />
 		</Style>
+
 		<Style Selector="^:dragging /template/ Border#PART_Thumb">
 			<Setter Property="BorderThickness" Value="2" />
 		</Style>

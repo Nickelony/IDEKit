@@ -18,8 +18,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory builds a signature help controller over a real text area: the caret read, the engine dispatcher, and the creation rules.
-/// The request coordination itself is covered by the controller tests, which run without an editor.
+/// Verifies that the factory builds a signature help controller over a real text area: the caret read,
+/// the engine dispatcher, and the creation rules. The request coordination itself is covered by the controller tests,
+/// which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -188,7 +189,12 @@ public sealed class SignatureHelpControllerFactoryTests
 	{
 		return new SignatureHelpControllerHooks(
 			BuildRequest: (offset, context) =>
-				new SignatureHelpRequest(documentUri: TestDocumentUris.Of("factory-test.lua"), documentText: editor.Text, caretOffset: offset, context),
+				new SignatureHelpRequest(
+					documentUri: TestDocumentUris.Of("factory-test.lua"),
+					documentText: editor.Text,
+					caretOffset: offset,
+					context
+				),
 
 			ShowSignatureHelp: (information, _) => show?.Invoke(information),
 			DismissSignatureHelp: static () => { }

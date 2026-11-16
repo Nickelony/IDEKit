@@ -18,20 +18,26 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 /// <summary>Provides the line numbers of document lines inserted or modified relative to a recorded baseline.</summary>
 /// <remarks>
-/// Until <see cref="SetBaseline"/> sets a baseline it is empty, so every line is reported as changed; line terminators are normalized
-/// before comparison (CRLF, LF, and lone CR compare equal), and deletion-only edits produce no marked line because only lines present
-/// in the current document are returned. <see cref="SetBaseline"/> may run on any thread and raises <see cref="Changed"/> on the calling thread,
-/// while <see cref="GetMarkedLineNumbers"/> reads the document and must run on the document's owner thread. The tracker subscribes
-/// to a document on the first <see cref="GetMarkedLineNumbers"/> call that reads it, so edits made before that call raise no <see cref="Changed"/>.
-/// <see cref="Follow"/> sets the baseline from the saved text of a source instead of by hand. Disposal is optional and releases
-/// the source and document subscriptions and the maintained line view; after disposal the read returns an empty list and <see cref="SetBaseline"/>
-/// throws <see cref="ObjectDisposedException"/>.
+/// Until <see cref="SetBaseline"/> sets a baseline it is empty, so every line
+/// is reported as changed; line terminators are normalized before comparison (CRLF, LF, and lone CR compare equal),
+/// and deletion-only edits produce no marked line because only lines present in the current document are returned.
+/// <see cref="SetBaseline"/> may run on any thread and raises <see cref="Changed"/> on the calling thread,
+/// while <see cref="GetMarkedLineNumbers"/> reads the document and must run on the document's owner thread.
+/// The tracker subscribes to a document on the first <see cref="GetMarkedLineNumbers"/> call
+/// that reads it, so edits made before that call raise no <see cref="Changed"/>. <see cref="Follow"/> sets the baseline
+/// from the saved text of a source instead of by hand. Disposal is optional and releases
+/// the source and document subscriptions and the maintained line view; after disposal the read returns an empty list
+/// and <see cref="SetBaseline"/> throws <see cref="ObjectDisposedException"/>.
 /// </remarks>
 public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificationSource, IDisposable
 {
 	// The markers need whole lines only. The search runs on the thread that reads the marks, so a pathological document gets the coarser
 	// diff of an expired budget and not a stalled editor.
-	private static readonly DiffOptions s_lineOnlyOptions = new() { ComputeInlineChanges = false, MaxComputationTime = TimeSpan.FromMilliseconds(500) };
+	private static readonly DiffOptions s_lineOnlyOptions = new()
+	{
+		ComputeInlineChanges = false,
+		MaxComputationTime = TimeSpan.FromMilliseconds(500),
+	};
 
 	private ISavedTextSource? _savedTextSource;
 
@@ -69,22 +75,26 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	internal int MarkedLinesComputationCount { get; private set; }
 
 	/// <summary>
-	/// Raised after <see cref="SetBaseline"/> replaces the comparison baseline, and after every document change once the first
-	/// <see cref="GetMarkedLineNumbers"/> call has attached the tracker to the document, because either can change the marked lines.
+	/// Raised after <see cref="SetBaseline"/> replaces the comparison baseline, and after every document
+	/// change once the first <see cref="GetMarkedLineNumbers"/> call has attached the tracker to the document,
+	/// because either can change the marked lines.
 	/// </summary>
 	/// <remarks>
-	/// The event is raised on the thread that caused it - the calling thread for <see cref="SetBaseline"/> and the document's
-	/// owner thread for edits, where it arrives inside the document's change notification. A host subscriber that touches the editor
-	/// must marshal the work itself and must not edit the document synchronously, because the document rejects a change inside another change;
+	/// The event is raised on the thread that caused it - the calling thread for <see cref="SetBaseline"/>
+	/// and the document's owner thread for edits, where it arrives inside the document's change notification.
+	/// A host subscriber that touches the editor must marshal the work itself and must not edit
+	/// the document synchronously, because the document rejects a change inside another change;
 	/// an attached <see cref="ChangeMarkerMargin"/> marshals to its dispatcher and repaints on its own.
 	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <param name="documentProvider">
-	/// Provides the document whose lines are tracked, or <see langword="null"/> when no document is current; the tracker marks nothing in that state
-	/// instead of throwing.
+	/// Provides the document whose lines are tracked, or <see langword="null"/> when no document is current;
+	/// the tracker marks nothing in that state instead of throwing.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentProvider"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentProvider"/> is <see langword="null"/>.
+	/// </exception>
 	public UnsavedChangesTracker(Func<TextDocument?> documentProvider)
 	{
 		ArgumentNullException.ThrowIfNull(documentProvider);
@@ -114,14 +124,19 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
-	/// <summary>Makes the saved text of a source the baseline, now and each time the source reports a new saved text.</summary>
-	/// <param name="source">The source whose saved text the baseline follows, such as a document view that follows the store.</param>
+	/// <summary>
+	/// Makes the saved text of a source the baseline, now and each time the source reports a new saved text.
+	/// </summary>
+	/// <param name="source">
+	/// The source whose saved text the baseline follows, such as a document view that follows the store.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The tracker is disposed.</exception>
 	/// <remarks>
-	/// The tracker follows one source: a call replaces the source it followed before. A source with no saved text leaves the baseline
-	/// as it is, and <see cref="SetBaseline"/> still sets one by hand. The baseline changes on the thread that raises the source's event, so a source
-	/// that raises it off the thread of the document makes <see cref="Changed"/> fire there.
+	/// The tracker follows one source: a call replaces the source it followed before. A source with no saved
+	/// text leaves the baseline as it is, and <see cref="SetBaseline"/> still sets one by hand. The baseline changes
+	/// on the thread that raises the source's event, so a source that raises it off the thread of the document makes
+	/// <see cref="Changed"/> fire there.
 	/// </remarks>
 	public void Follow(ISavedTextSource source)
 	{
@@ -139,10 +154,11 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 	/// <summary>Returns the current document line numbers inserted or modified relative to the baseline.</summary>
 	/// <remarks>
-	/// Only lines present in the current document are returned, so deletion-only changes produce no marked line and an empty baseline
-	/// marks every line; the numbers are one-based, ascending, and refer to the current document. A result is reused while the document, its version,
-	/// and the baseline revision are unchanged. A provider that returns <see langword="null"/> or a disposed tracker yields an empty list,
-	/// because this read runs in a margin's render pass and must not throw.
+	/// Only lines present in the current document are returned, so deletion-only changes produce no marked line
+	/// and an empty baseline marks every line; the numbers are one-based, ascending, and refer to the current document.
+	/// A result is reused while the document, its version, and the baseline revision are unchanged.
+	/// A provider that returns <see langword="null"/> or a disposed tracker yields an empty list, because this read
+	/// runs in a margin's render pass and must not throw.
 	/// </remarks>
 	public IReadOnlyList<int> GetMarkedLineNumbers()
 	{
@@ -163,8 +179,9 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 	/// <summary>Detaches the tracker from its document and drops the cached lines and result.</summary>
 	/// <remarks>
-	/// Disposal is optional, because the editor typically owns the tracker and its document together; it releases an abandoned
-	/// tracker from the document's change subscription. <see cref="SetBaseline"/> throws <see cref="ObjectDisposedException"/> after disposal,
+	/// Disposal is optional, because the editor typically owns
+	/// the tracker and its document together; it releases an abandoned tracker from the document's change subscription.
+	/// <see cref="SetBaseline"/> throws <see cref="ObjectDisposedException"/> after disposal,
 	/// <see cref="GetMarkedLineNumbers"/> keeps returning an empty list, and repeated calls have no effect.
 	/// </remarks>
 	public void Dispose()
@@ -225,8 +242,9 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	}
 
 	/// <summary>
-	/// Returns the incrementally maintained line view of <paramref name="document"/>, attaching to the document and rebuilding the view
-	/// when the subscription is new, the view is dirty, or a version difference shows that changes were not observed.
+	/// Returns the incrementally maintained line view of <paramref name="document"/>, attaching to the document
+	/// and rebuilding the view when the subscription is new, the view is dirty, or a version difference shows
+	/// that changes were not observed.
 	/// </summary>
 	private List<string> EnsureDocumentLines(TextDocument document)
 	{
@@ -270,7 +288,10 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		_isViewDirty = false;
 	}
 
-	/// <summary>Handles a change of the tracked document; a test calls it to drive a change whose arguments fault the incremental update.</summary>
+	/// <summary>
+	/// Handles a change of the tracked document; a test calls it to drive a change whose arguments fault
+	/// the incremental update.
+	/// </summary>
 	/// <param name="sender">The document the change is attributed to.</param>
 	/// <param name="e">The change arguments.</param>
 	internal void HandleDocumentChanged(object? sender, DocumentChangeEventArgs e)
@@ -308,9 +329,9 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 	/// <summary>Computes the marked lines once for a finished document update.</summary>
 	/// <remarks>
-	/// The whole-document diff runs here, off the render path and once per update however many changes the update held, so an attached margin's
-	/// render pass reads a ready list instead of running the diff inside its OnRender. A change outside an update is its own update, and a read
-	/// that arrives first computes the list itself.
+	/// The whole-document diff runs here, off the render path and once per update however many changes the update held,
+	/// so an attached margin's render pass reads a ready list instead of running the diff inside its OnRender.
+	/// A change outside an update is its own update, and a read that arrives first computes the list itself.
 	/// </remarks>
 	internal void HandleDocumentUpdateFinished(object? sender, EventArgs e)
 	{
@@ -333,9 +354,10 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 	/// <summary>Replaces the lines affected by one change with the lines that change produced.</summary>
 	/// <remarks>
-	/// The replaced window is located by line structure, not by counting line breaks in the changed fragments, because a fragment holding
-	/// half a CRLF pair is not a complete break. The first affected line is the new document's line at the change's offset, and the last is the line
-	/// containing the end of the inserted text. The matching old window ends at the same line index plus the line-count difference of the change,
+	/// The replaced window is located by line structure, not by counting line breaks in the changed fragments,
+	/// because a fragment holding half a CRLF pair is not a complete break. The first affected line is the new
+	/// document's line at the change's offset, and the last is the line containing the end of the inserted text.
+	/// The matching old window ends at the same line index plus the line-count difference of the change,
 	/// because the unchanged lines after the window keep their line numbers.
 	/// </remarks>
 	private void UpdateDocumentLines(TextDocument document, DocumentChangeEventArgs e)

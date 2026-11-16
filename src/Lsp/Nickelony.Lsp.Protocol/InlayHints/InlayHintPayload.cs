@@ -3,12 +3,14 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Represents one inlay hint, as <c>textDocument/inlayHint</c> returns it and <c>inlayHint/resolve</c> completes it.</summary>
+/// <summary>
+/// Represents one inlay hint, as <c>textDocument/inlayHint</c> returns it and <c>inlayHint/resolve</c> completes it.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Each member keeps what the server sent, so a hint that goes back in an <c>inlayHint/resolve</c> request is the one the server produced.
-/// <see cref="Position"/> and <see cref="Label"/> stay nullable although LSP marks them required, so a missing member does not fail deserialization
-/// of an entire response.
+/// Each member keeps what the server sent, so a hint that goes back in an <c>inlayHint/resolve</c>
+/// request is the one the server produced. <see cref="Position"/> and <see cref="Label"/> stay nullable although LSP
+/// marks them required, so a missing member does not fail deserialization of an entire response.
 /// </para>
 /// <para>
 /// <see cref="Data"/> is an opaque detached clone that stays valid after its source document is disposed.
@@ -26,12 +28,17 @@ public sealed record InlayHintPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public InlayHintLabelPayload? Label { get; init; }
 
-	/// <summary>The kind of the hint as the protocol numbers it (type, parameter), or <see langword="null"/> when the server named none.</summary>
+	/// <summary>
+	/// The kind of the hint as the protocol numbers it (type, parameter), or <see langword="null"/> when the server
+	/// named none.
+	/// </summary>
 	[JsonPropertyName("kind")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public int? Kind { get; init; }
 
-	/// <summary>The edits that accepting the hint applies, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The edits that accepting the hint applies, or <see langword="null"/> when the server sent none.
+	/// </summary>
 	[JsonPropertyName("textEdits")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public IReadOnlyList<TextEditPayload>? TextEdits { get; init; }
@@ -41,17 +48,24 @@ public sealed record InlayHintPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public MarkupContentPayload? Tooltip { get; init; }
 
-	/// <summary>Whether the hint takes a space before it, or <see langword="null"/> when the server said nothing.</summary>
+	/// <summary>
+	/// Whether the hint takes a space before it, or <see langword="null"/> when the server said nothing.
+	/// </summary>
 	[JsonPropertyName("paddingLeft")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public bool? PaddingLeft { get; init; }
 
-	/// <summary>Whether the hint takes a space after it, or <see langword="null"/> when the server said nothing.</summary>
+	/// <summary>
+	/// Whether the hint takes a space after it, or <see langword="null"/> when the server said nothing.
+	/// </summary>
 	[JsonPropertyName("paddingRight")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public bool? PaddingRight { get; init; }
 
-	/// <summary>The opaque server state that <c>inlayHint/resolve</c> sends back, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The opaque server state that <c>inlayHint/resolve</c> sends back, or <see langword="null"/> when the server
+	/// sent none.
+	/// </summary>
 	[JsonPropertyName("data")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	[JsonConverter(typeof(JsonElementJsonConverter))]

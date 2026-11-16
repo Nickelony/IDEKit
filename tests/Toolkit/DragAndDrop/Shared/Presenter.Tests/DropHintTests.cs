@@ -18,9 +18,9 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless hint beside the pointer: the default template draws the text and is applied once, the theme gives the Light,
-/// Dark and high-contrast values, a key set by the host wins without touching the template, and the effect is a state that rejects a flag
-/// no effect has.
+/// Verifies the lookless hint beside the pointer: the default template draws
+/// the text and is applied once, the theme gives the Light, Dark and high-contrast values, a key set by the host wins
+/// without touching the template, and the effect is a state that rejects a flag no effect has.
 /// </summary>
 [STATestClass]
 public sealed class DropHintTests

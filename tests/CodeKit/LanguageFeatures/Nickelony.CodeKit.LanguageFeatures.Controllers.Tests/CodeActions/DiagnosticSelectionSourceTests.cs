@@ -6,8 +6,9 @@ using Nickelony.CodeKit.Text.Diagnostics;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies that the source reports the range of the pinned diagnostic as the selection wherever the caret is, reports none while nothing is pinned,
-/// and unpins the diagnostic when the text it addresses changes.
+/// Verifies that the source reports the range of the pinned diagnostic as the selection
+/// wherever the caret is, reports none while nothing is pinned, and unpins the diagnostic when the text
+/// it addresses changes.
 /// </summary>
 [TestClass]
 public sealed class DiagnosticSelectionSourceTests

@@ -22,7 +22,10 @@ public sealed class CompletionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await CreateProvider(pipeline)
-			.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, caretOffset: 18), CancellationToken.None);
+			.GetCompletionItemsAsync(
+				new CompletionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, caretOffset: 18),
+				CancellationToken.None
+			);
 
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 		JsonElement context = request.Parameters.GetProperty("context");
@@ -87,7 +90,10 @@ public sealed class CompletionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		IReadOnlyList<CompletionItem> items = await CreateProvider(pipeline)
-			.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, caretOffset: 0), CancellationToken.None);
+			.GetCompletionItemsAsync(
+				new CompletionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, caretOffset: 0),
+				CancellationToken.None
+			);
 
 		Assert.IsEmpty(items);
 	}
@@ -101,7 +107,10 @@ public sealed class CompletionProviderTests
 		};
 
 		IReadOnlyList<CompletionItem> items = await CreateProvider(pipeline)
-			.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, caretOffset: 0), CancellationToken.None);
+			.GetCompletionItemsAsync(
+				new CompletionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, caretOffset: 0),
+				CancellationToken.None
+			);
 
 		Assert.AreEqual("print", Assert.ContainsSingle(items).Label);
 	}

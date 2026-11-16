@@ -10,12 +10,14 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Watches a folder and reloads each tracked document whose file changes on disk through a <see cref="FileReloadCoordinator{TDecision}"/>.
+/// Watches a folder and reloads each tracked document whose file changes on disk
+/// through a <see cref="FileReloadCoordinator{TDecision}"/>.
 /// </summary>
 /// <remarks>
-/// A <see cref="FileWatchSupervisor"/> owns each watcher, so a watcher error restarts the watching and replays the changes it missed.
-/// The watcher queues the changed paths and starts a pass without waiting for it, because a conflict prompt would stall the watcher and a failing
-/// pass would count as a failed dispatch. The coordinator serializes the passes and drains every path queued while one runs.
+/// A <see cref="FileWatchSupervisor"/> owns each watcher, so a watcher
+/// error restarts the watching and replays the changes it missed. The watcher queues the changed paths and starts
+/// a pass without waiting for it, because a conflict prompt would stall the watcher and a failing pass would count
+/// as a failed dispatch. The coordinator serializes the passes and drains every path queued while one runs.
 /// </remarks>
 internal sealed class SampleFileReloader : IAsyncDisposable
 {
@@ -31,17 +33,24 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	private Task _lastPass = Task.CompletedTask;
 	private volatile bool _isDisposed;
 
-	/// <param name="documents">The store whose documents the hooks reload, whose path comparison the watchers share.</param>
+	/// <param name="documents">
+	/// The store whose documents the hooks reload, whose path comparison the watchers share.
+	/// </param>
 	/// <param name="hooks">Reload a document, resolve a conflict and report a failed reload.</param>
-	/// <param name="reportAsync">Reports a pass that failed outside the hooks, and a watcher that could not be restarted.</param>
+	/// <param name="reportAsync">
+	/// Reports a pass that failed outside the hooks, and a watcher that could not be restarted.
+	/// </param>
 	/// <param name="watcherFactory">
 	/// Creates the watcher of a folder, or <see langword="null"/> for a <see cref="FileWatcher"/> over every file.
 	/// </param>
 	/// <param name="ignoredFolderPath">
-	/// The normalized folder whose changes neither reload a document nor raise <see cref="FilesChanged"/>, such as the folder that holds the state
-	/// of the watched folder, or <see langword="null"/> to react to every change.
+	/// The normalized folder whose changes neither reload a document nor raise <see cref="FilesChanged"/>,
+	/// such as the folder that holds the state of the watched folder, or <see langword="null"/> to react
+	/// to every change.
 	/// </param>
-	/// <param name="logger">Receives what the watchers and the supervisor log, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives what the watchers and the supervisor log, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleFileReloader(
 		IDocumentReader documents,
 		FileReloadHooks<DocumentConflictResolutionMode?> hooks,
@@ -62,7 +71,10 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	/// <summary>Raised on a background thread after each batch of changes the watcher saw.</summary>
 	internal event EventHandler? FilesChanged;
 
-	/// <summary>Watches every file of a folder and its subfolders, and queues a tracked one for a reload when it changes on disk.</summary>
+	/// <summary>
+	/// Watches every file of a folder and its subfolders, and queues a tracked one for a reload when it changes
+	/// on disk.
+	/// </summary>
 	/// <exception cref="IOException">The folder cannot be watched.</exception>
 	internal async Task WatchFolderAsync(string folder)
 	{
@@ -133,8 +145,15 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		);
 	}
 
-	private FileSnapshotTracker CreateTracker(string folder, IReadOnlyList<FileWatchSpecification> specifications) =>
-		new(rootFolderPath: folder, watchSpecifications: specifications, pathComparison: _documents.Options.DocumentIdentity.FileDefault, logger: _logger);
+	private FileSnapshotTracker CreateTracker(string folder, IReadOnlyList<FileWatchSpecification> specifications)
+	{
+		return new(
+			rootFolderPath: folder,
+			watchSpecifications: specifications,
+			pathComparison: _documents.Options.DocumentIdentity.FileDefault,
+			logger: _logger
+		);
+	}
 
 	private Task DispatchAsync(FileWatchSupervisor supervisor, FileChangeBatch batch, CancellationToken cancellationToken)
 	{
@@ -159,8 +178,11 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		return Task.CompletedTask;
 	}
 
-	private bool IsIgnored(string filePath) =>
-		_ignoredFolderPath is not null && LocalPath.IsDirectoryOrDescendant(filePath, _ignoredFolderPath, _documents.Options.DocumentIdentity.FileDefault);
+	private bool IsIgnored(string filePath)
+	{
+		return _ignoredFolderPath is not null
+			&& LocalPath.IsDirectoryOrDescendant(filePath, _ignoredFolderPath, _documents.Options.DocumentIdentity.FileDefault);
+	}
 
 	private async Task RunPassAsync()
 	{

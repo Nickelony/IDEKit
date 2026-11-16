@@ -68,7 +68,9 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		client.PublishDiagnostics(CreateDiagnostics(filePath: TestPaths.Script("test.test"), version: 1, startCharacter: 6, endCharacter: 11, message: "Warning."));
+		client.PublishDiagnostics(
+			CreateDiagnostics(filePath: TestPaths.Script("test.test"), version: 1, startCharacter: 6, endCharacter: 11, message: "Warning.")
+		);
 
 		lock (raisedUris)
 			Assert.AreSequenceEqual([secondDocumentUri], raisedUris);

@@ -26,7 +26,7 @@ public sealed class HierarchyPayloadTests
 		Assert.AreEqual("run", item.Name);
 		Assert.AreEqual(SymbolKind.Function, item.Kind);
 
-		CollectionAssert.AreEqual(new[] { SymbolTag.Deprecated }, item.Tags!.ToArray());
+		Assert.AreSequenceEqual([SymbolTag.Deprecated], [.. item.Tags!]);
 
 		Assert.AreEqual("main.lua", item.Detail);
 		Assert.AreEqual("file:///c:/scripts/main.lua", item.Uri);

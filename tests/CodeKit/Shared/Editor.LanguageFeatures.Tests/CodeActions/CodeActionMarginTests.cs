@@ -375,7 +375,9 @@ public sealed class CodeActionMarginTests
 		return line.VisualTop - textView.VerticalOffset;
 	}
 
-	/// <summary>A line-status source that marks no line and counts the handlers attached to its change notification.</summary>
+	/// <summary>
+	/// A line-status source that marks no line and counts the handlers attached to its change notification.
+	/// </summary>
 	private sealed class RecordingNotificationSource : ILineStatusSource, IChangeNotificationSource
 	{
 		private EventHandler? _changed;
@@ -392,7 +394,8 @@ public sealed class CodeActionMarginTests
 	}
 
 	/// <summary>
-	/// A shown editor with a controller that published one action on line 2, a presenter, and the presenter's margin in the text area.
+	/// A shown editor with a controller that published one action on line 2, a presenter, and the presenter's margin
+	/// in the text area.
 	/// </summary>
 	private sealed class HostedMargin : IDisposable
 	{

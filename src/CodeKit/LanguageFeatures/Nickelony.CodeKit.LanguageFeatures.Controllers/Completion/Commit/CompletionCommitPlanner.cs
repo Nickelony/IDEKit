@@ -7,18 +7,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 /// <summary>Plans the document changes and the caret of a completion commit without touching a document.</summary>
 /// <remarks>
 /// <para>
-/// The primary replacement range is the item's edit range while that range still fits the snapshot, because a range produced
-/// against an earlier snapshot can fall outside it. The edit contributes its insert range normally and its replacement range in overstrike mode.
-/// The supplied completion segment is the fallback for a missing or stale range, and a range that ends before the caret extends up to the caret,
-/// never past the segment's end, because the word was typed further after the item was answered. Without additional edits the plan holds
+/// The primary replacement range is the item's edit range while that range still fits the snapshot,
+/// because a range produced against an earlier snapshot can fall outside it. The edit contributes its insert range
+/// normally and its replacement range in overstrike mode. The supplied completion segment is the fallback for a missing
+/// or stale range, and a range that ends before the caret extends up to the caret, never past the segment's end,
+/// because the word was typed further after the item was answered. Without additional edits the plan holds
 /// the one primary replacement and applies it even when it changes nothing.
 /// </para>
 /// <para>
-/// With additional edits, the primary replacement and every additional edit form one batch that <see cref="TextEditKernel"/> prepares,
-/// so the conflict conventions are the kernel's. An insertion that only touches a replacement's boundaries is accepted, an insertion strictly
-/// inside a replacement is dropped, and a replacement is ordered before an insertion that shares its start offset. An entry that cannot be applied
-/// is skipped individually instead of failing the commit, because a commit must not be lost to one bad secondary edit. The primary replacement
-/// is the batch's first entry, so a conflict is resolved in its favor, and it is accepted unless it changes nothing.
+/// With additional edits, the primary replacement
+/// and every additional edit form one batch that <see cref="TextEditKernel"/> prepares, so the conflict conventions
+/// are the kernel's. An insertion that only touches a replacement's boundaries is accepted, an insertion strictly
+/// inside a replacement is dropped, and a replacement is ordered before an insertion that shares its start offset.
+/// An entry that cannot be applied is skipped individually instead of failing the commit, because a commit
+/// must not be lost to one bad secondary edit. The primary replacement is the batch's first entry, so a conflict
+/// is resolved in its favor, and it is accepted unless it changes nothing.
 /// </para>
 /// </remarks>
 public static class CompletionCommitPlanner
@@ -26,11 +29,12 @@ public static class CompletionCommitPlanner
 	/// <summary>Plans a completion commit against a snapshot of the document.</summary>
 	/// <param name="request">The complete input of the commit.</param>
 	/// <returns>
-	/// The operations to apply, in application order (highest source offset first, each against its original coordinates), and the caret offset
-	/// to set afterwards.
+	/// The operations to apply, in application order (highest source offset first,
+	/// each against its original coordinates), and the caret offset to set afterwards.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// The snapshot, the insertion text, or the additional edit list of <paramref name="request"/> is <see langword="null"/>.
+	/// The snapshot, the insertion text, or the additional edit list of <paramref name="request"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public static CompletionCommitPlan Plan(in CompletionCommitPlanRequest request)
 	{
@@ -84,16 +88,22 @@ public static class CompletionCommitPlanner
 		return operations.Count;
 	}
 
-	/// <summary>Resolves the range that the commit's insertion replaces, the range <see cref="Plan"/> uses for the primary replacement.</summary>
+	/// <summary>
+	/// Resolves the range that the commit's insertion replaces, the range <see cref="Plan"/> uses
+	/// for the primary replacement.
+	/// </summary>
 	/// <param name="request">The complete input of the commit.</param>
 	/// <returns>
-	/// The item's edit range while it fits the snapshot, extended toward the caret and no further than the end of the completion segment
-	/// when the range ends before the caret; otherwise, the completion segment of <paramref name="request"/>.
+	/// The item's edit range while it fits the snapshot, extended toward the caret and no further than the end
+	/// of the completion segment when the range ends before the caret; otherwise, the completion segment
+	/// of <paramref name="request"/>.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">The snapshot of <paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// The snapshot of <paramref name="request"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The range does not depend on the insertion text, so a caller that rewrites the insertion for its target offset resolves the range first
-	/// and plans the rewritten request.
+	/// The range does not depend on the insertion text, so a caller that rewrites the insertion for its target offset
+	/// resolves the range first and plans the rewritten request.
 	/// </remarks>
 	public static TextRange ResolvePrimaryRange(in CompletionCommitPlanRequest request)
 	{

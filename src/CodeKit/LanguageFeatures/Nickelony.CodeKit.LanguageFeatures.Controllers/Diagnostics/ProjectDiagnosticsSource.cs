@@ -8,26 +8,31 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
-/// <summary>Produces the diagnostics of the documents of a project from a host analysis that it reruns after each reported change settles.</summary>
+/// <summary>
+/// Produces the diagnostics of the documents of a project from a host analysis that it reruns after each reported
+/// change settles.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The host reports each change of any document with <see cref="HandleProjectChanged"/>. The source then calls
-/// the analysis hook once, on the dispatcher thread, after <see cref="ProjectDiagnosticsSourceOptions.SettleDelay"/>. A change reported
-/// while the analysis runs cancels its token and drops its result even if it completes, so the source raises a result only when no change
-/// was reported after its analysis started.
+/// the analysis hook once, on the dispatcher thread, after <see cref="ProjectDiagnosticsSourceOptions.SettleDelay"/>.
+/// A change reported while the analysis runs cancels its token and drops its result even if it completes, so the source
+/// raises a result only when no change was reported after its analysis started.
 /// </para>
 /// <para>
-/// At most one analysis runs and one waits: the source starts the next analysis only after the canceled one returned. The source raises
-/// <see cref="DiagnosticsUpdated"/> on the dispatcher thread, once for each document whose diagnostics differ from the previous analysis;
-/// a document that had diagnostics and has none now gets an empty set. An analysis that fails keeps the previous diagnostics and is logged.
+/// At most one analysis runs and one waits: the source starts the next analysis only after the canceled one returned.
+/// The source raises <see cref="DiagnosticsUpdated"/> on the dispatcher thread, once for each document
+/// whose diagnostics differ from the previous analysis; a document that had diagnostics and has none now gets
+/// an empty set. An analysis that fails keeps the previous diagnostics and is logged.
 /// </para>
 /// <para>
-/// The identity policy of the host decides which URIs of the analysis result name one document: the source adds up their diagnostics
-/// under the first spelling, and <see cref="GetDiagnostics"/> finds a document by any spelling the policy treats as equal.
+/// The identity policy of the host decides which URIs of the analysis result name one document: the source adds
+/// up their diagnostics under the first spelling, and <see cref="GetDiagnostics"/> finds a document by any spelling
+/// the policy treats as equal.
 /// </para>
 /// <para>
-/// A change that a subscriber reports during a raise takes effect from the next analysis,
-/// and the rest of the current raise still happens. Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
+/// A change that a subscriber reports during a raise takes effect from the next analysis, and the rest of the current
+/// raise still happens. Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
 /// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/> and the event subscription are safe from any thread.
 /// </para>
 /// </remarks>
@@ -64,15 +69,19 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	private bool _isStartPending;
 
 	/// <param name="hooks">The host hook that analyzes the project.</param>
-	/// <param name="identity">The identity policy of the host, which decides whether two document URIs name one document.</param>
+	/// <param name="identity">
+	/// The identity policy of the host, which decides whether two document URIs name one document.
+	/// </param>
 	/// <param name="dispatcher">The dispatcher whose thread runs the settle timer, the members and the event.</param>
 	/// <param name="options">The source options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for failed analyses and failed subscribers.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="identity"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or the hook of <paramref name="hooks"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="identity"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or the hook
+	/// of <paramref name="hooks"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public ProjectDiagnosticsSource(
 		ProjectDiagnosticsSourceHooks hooks,
 		DocumentIdentityPolicy identity,
@@ -114,10 +123,14 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 			: DiagnosticsSnapshot.Empty;
 	}
 
-	/// <summary>Reports a change of any document of the project, which supersedes the analysis in flight and restarts the settle delay.</summary>
+	/// <summary>
+	/// Reports a change of any document of the project, which supersedes the analysis in flight and restarts
+	/// the settle delay.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the source's dispatcher thread.</exception>
 	/// <remarks>
-	/// A call after disposal does nothing. The source has no analysis until the first call, so a host reports once when it opens the project.
+	/// A call after disposal does nothing. The source has no analysis until the first call, so a host reports
+	/// once when it opens the project.
 	/// </remarks>
 	public void HandleProjectChanged()
 	{
@@ -133,13 +146,16 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 		_debouncer.Arm(StartAnalysis);
 	}
 
-	/// <summary>Cancels the pending and the running analysis, drops the held diagnostics, and raises nothing afterwards.</summary>
+	/// <summary>
+	/// Cancels the pending and the running analysis, drops the held diagnostics, and raises nothing afterwards.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the source's dispatcher thread, and the source is not disposed yet.
 	/// </exception>
 	/// <remarks>
-	/// The method is idempotent. A subscriber that disposes the source is the last one the source calls. The method does not wait for the analysis
-	/// that is running, which stops raising at once and ends when its hook returns.
+	/// The method is idempotent. A subscriber that disposes the source is the last one the source calls.
+	/// The method does not wait for the analysis that is running, which stops raising at once and ends
+	/// when its hook returns.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -156,15 +172,19 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IDisp
 	}
 
 	/// <summary>
-	/// Disposes the source like <see cref="Dispose"/>, then waits until the analysis that was running has returned from the host hook.
+	/// Disposes the source like <see cref="Dispose"/>, then waits until the analysis that was running has returned
+	/// from the host hook.
 	/// </summary>
-	/// <returns>A task that completes once no call of the hook is left, which a host awaits before it releases what the hook reads.</returns>
+	/// <returns>
+	/// A task that completes once no call of the hook is left, which a host awaits before it releases
+	/// what the hook reads.
+	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the source's dispatcher thread, and the source is not disposed yet.
 	/// </exception>
 	/// <remarks>
-	/// The hook sees its token canceled at once, and a hook that ignores it keeps the task pending until it returns. A source that was disposed
-	/// earlier waits for the call that was still running at that time.
+	/// The hook sees its token canceled at once, and a hook that ignores it keeps the task pending until it returns.
+	/// A source that was disposed earlier waits for the call that was still running at that time.
 	/// </remarks>
 	public async ValueTask DisposeAsync()
 	{

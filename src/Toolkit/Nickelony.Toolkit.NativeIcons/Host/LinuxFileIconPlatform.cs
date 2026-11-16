@@ -5,16 +5,17 @@ namespace Nickelony.Toolkit.NativeIcons.Host;
 /// <summary>Looks up the icon of a file from its MIME type and the icon theme of the desktop.</summary>
 /// <remarks>
 /// <para>
-/// The lookup finds the MIME type of the path, lists the icon names for the type, and tries each name in turn:
-/// first the theme the desktop is set to, then its parents and <c>hicolor</c>, and finally the loose files of the pixmaps folder. Each theme tries
-/// a PNG file and, when the request allows, an SVG file in every size folder before the lookup moves on to the next theme, so a theme
-/// that holds only SVG files wins over a parent that holds a PNG file. The image has the size of the nearest folder of the theme, which can differ
-/// from the size asked for. A PNG that has more pixels than a square of 1024 pixels or of the size asked for, whichever is larger, counts as damaged
-/// and is skipped.
+/// The lookup finds the MIME type of the path, lists the icon names for the type,
+/// and tries each name in turn: first the theme the desktop is set to, then its parents and <c>hicolor</c>,
+/// and finally the loose files of the pixmaps folder. Each theme tries a PNG file and, when the request allows,
+/// an SVG file in every size folder before the lookup moves on to the next theme, so a theme
+/// that holds only SVG files wins over a parent that holds a PNG file. The image has the size of the nearest folder
+/// of the theme, which can differ from the size asked for. A PNG that has more pixels than a square of 1024 pixels
+/// or of the size asked for, whichever is larger, counts as damaged and is skipped.
 /// </para>
 /// <para>
-/// The platform reads the setting of the icon theme when it first needs it and keeps the name, so a host that follows a change of theme at run time
-/// creates a new service.
+/// The platform reads the setting of the icon theme when it first needs it and keeps the name, so a host that follows
+/// a change of theme at run time creates a new service.
 /// </para>
 /// </remarks>
 internal sealed class LinuxFileIconPlatform : IFileIconPlatform
@@ -43,8 +44,14 @@ internal sealed class LinuxFileIconPlatform : IFileIconPlatform
 	public bool IsAvailable => true;
 
 	/// <summary>Creates the platform for the user that runs the host.</summary>
-	internal static LinuxFileIconPlatform ForCurrentUser(IProcessRunner runner) =>
-		new(XdgRoots.FromEnvironment(Environment.GetEnvironmentVariable, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)), Environment.GetEnvironmentVariable, runner);
+	internal static LinuxFileIconPlatform ForCurrentUser(IProcessRunner runner)
+	{
+		return new(
+			XdgRoots.FromEnvironment(Environment.GetEnvironmentVariable, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
+			Environment.GetEnvironmentVariable,
+			runner
+		);
+	}
 
 	public FileIconResult Get(string filePath, FileIconSizeKind sizeKind, int pixelSize, bool allowVector)
 	{

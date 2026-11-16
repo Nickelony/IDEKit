@@ -3,7 +3,9 @@ using StreamJsonRpc;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Stores all process and connection objects associated with one language-server connection generation.</summary>
+/// <summary>
+/// Stores all process and connection objects associated with one language-server connection generation.
+/// </summary>
 internal sealed class ConnectionSession
 {
 	private const int MaxRecentStandardErrorLines = 5;
@@ -20,7 +22,9 @@ internal sealed class ConnectionSession
 	/// <param name="connectionGeneration">The monotonically increasing connection generation.</param>
 	/// <param name="process">The owned language-server process, when available.</param>
 	/// <param name="readStream">The stream the client reads server output from.</param>
-	/// <param name="writeStream">The stream the client writes requests and notifications to (the server's standard input).</param>
+	/// <param name="writeStream">
+	/// The stream the client writes requests and notifications to (the server's standard input).
+	/// </param>
 	internal ConnectionSession(long connectionGeneration, Process? process, Stream readStream, Stream writeStream)
 	{
 		ConnectionGeneration = connectionGeneration;
@@ -35,14 +39,18 @@ internal sealed class ConnectionSession
 	/// <summary>The owned server process when the session is backed by a spawned process.</summary>
 	internal Process? Process { get; }
 
-	/// <summary>Whether the owned server process has exited, which is <see langword="false"/> for a session without a process.</summary>
+	/// <summary>
+	/// Whether the owned server process has exited, which is <see langword="false"/> for a session without a process.
+	/// </summary>
 	internal bool HasProcessExited => Process is { HasExited: true };
 
 	/// <summary>
-	/// The exit code of the owned server process, or <see langword="null"/> when it has not exited or the process is not available.
+	/// The exit code of the owned server process, or <see langword="null"/> when it has not exited or the process
+	/// is not available.
 	/// </summary>
 	/// <remarks>
-	/// The first successful read is kept, so a read after the process was disposed still reports the code a read before the disposal saw.
+	/// The first successful read is kept, so a read after the process was disposed still reports the code a read
+	/// before the disposal saw.
 	/// </remarks>
 	internal int? ProcessExitCode
 	{
@@ -69,13 +77,16 @@ internal sealed class ConnectionSession
 	}
 
 	/// <summary>
-	/// Reads the exit code of the owned server process now, so <see cref="ProcessExitCode"/> still reports it after the process is disposed.
+	/// Reads the exit code of the owned server process now, so <see cref="ProcessExitCode"/> still reports
+	/// it after the process is disposed.
 	/// </summary>
 	internal void CaptureProcessExitCode() => _ = ProcessExitCode;
 
 	/// <summary>Waits up to a bound for the owned server process to exit and returns its exit code.</summary>
 	/// <param name="timeout">The longest wait for a process that has not exited.</param>
-	/// <returns>The exit code, or <see langword="null"/> when the process did not exit within the bound or is not available.</returns>
+	/// <returns>
+	/// The exit code, or <see langword="null"/> when the process did not exit within the bound or is not available.
+	/// </returns>
 	internal async Task<int?> WaitForProcessExitCodeAsync(TimeSpan timeout)
 	{
 		if (ProcessExitCode is { } exitCode)
@@ -102,23 +113,31 @@ internal sealed class ConnectionSession
 		return ProcessExitCode;
 	}
 
-	/// <summary>The stream for reading responses and notifications from the server (the server's standard output).</summary>
+	/// <summary>
+	/// The stream for reading responses and notifications from the server (the server's standard output).
+	/// </summary>
 	internal Stream ReadStream { get; }
 
-	/// <summary>The stream for writing requests and notifications to the server (the server's standard input).</summary>
+	/// <summary>
+	/// The stream for writing requests and notifications to the server (the server's standard input).
+	/// </summary>
 	internal Stream WriteStream { get; }
 
 	/// <summary>The connection this session was created from.</summary>
 	/// <remarks>
-	/// A connection owns its streams and process, so teardown disposes it instead of the individual resources. The client treats a session
-	/// that has no process as a live protocol channel for the graceful shutdown sequence until the connection is disposed.
+	/// A connection owns its streams and process, so teardown disposes it instead of the individual resources.
+	/// The client treats a session that has no process as a live protocol channel for the graceful shutdown sequence
+	/// until the connection is disposed.
 	/// </remarks>
 	internal required ILanguageServerConnection Connection { get; init; }
 
 	/// <summary>The message handler bound to the connection streams.</summary>
 	internal TolerantHeaderDelimitedMessageHandler? MessageHandler { get; set; }
 
-	/// <summary>The tracker of the messages and waiting requests of the session, or <see langword="null"/> when the hang report is off.</summary>
+	/// <summary>
+	/// The tracker of the messages and waiting requests of the session, or <see langword="null"/> when the hang report
+	/// is off.
+	/// </summary>
 	internal WireTrafficTracker? WireTraffic => (MessageHandler?.Formatter as TolerantSystemTextJsonFormatter)?.WireTraffic;
 
 	/// <summary>The JSON-RPC instance driving the session.</summary>
@@ -136,14 +155,19 @@ internal sealed class ConnectionSession
 	/// <summary>The standard-error read loop task for orderly shutdown.</summary>
 	internal Task? StandardErrorLoopTask { get; set; }
 
-	/// <summary>The bound that the server exceeded to end this session, or <see langword="null"/> when it exceeded none.</summary>
+	/// <summary>
+	/// The bound that the server exceeded to end this session, or <see langword="null"/> when it exceeded none.
+	/// </summary>
 	/// <remarks>
-	/// The failure is recorded before the connection reports its loss, so a request or startup attempt that fails with the loss reads
-	/// it as the cause.
+	/// The failure is recorded before the connection reports its loss, so a request or startup attempt that fails
+	/// with the loss reads it as the cause.
 	/// </remarks>
 	internal ServerOutputLimitException? ServerOutputFailure => Volatile.Read(ref _serverOutputFailure);
 
-	/// <summary>Whether the host reported that the server stopped answering, which makes teardown skip the graceful shutdown sequence.</summary>
+	/// <summary>
+	/// Whether the host reported that the server stopped answering, which makes teardown skip the graceful
+	/// shutdown sequence.
+	/// </summary>
 	internal bool IsServerUnresponsive => Volatile.Read(ref _isServerUnresponsive);
 
 	/// <summary>Records that the host reported the server as unresponsive.</summary>

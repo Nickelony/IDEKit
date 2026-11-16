@@ -20,27 +20,31 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows a <see cref="ChangeReviewSession"/> in a <see cref="DiffPanel"/> and lets the person accept or reject each hunk or all of them.
+/// Shows a <see cref="ChangeReviewSession"/> in a <see cref="DiffPanel"/> and lets the person accept or reject
+/// each hunk or all of them.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The panel lists the reviewed documents beside a diff of the selected one, with the text before the change on the original side and the text
-/// after it on the modified side. The stage icon of a hunk accepts it and the revert icon rejects it; the document changes in one undo step
-/// with whichever of the two its change needs. A change that someone else makes to a reviewed document diffs the review again, and the panel says so.
+/// The panel lists the reviewed documents beside a diff of the selected one, with the text
+/// before the change on the original side and the text after it on the modified side. The stage icon of a hunk accepts
+/// it and the revert icon rejects it; the document changes in one undo step with whichever of the two its change needs.
+/// A change that someone else makes to a reviewed document diffs the review again, and the panel says so.
 /// </para>
 /// <para>
-/// Every action runs through the session, so the panel keeps no state of its own besides the selected document and the texts it shows.
-/// The panel follows a decision that was made elsewhere, such as in an inline presenter or by a command, and it awaits on the context of the thread
-/// that owns it. A click on a hunk of texts that the session has left behind decides nothing and shows the review again.
+/// Every action runs through the session, so the panel keeps no state of its own besides the selected
+/// document and the texts it shows. The panel follows a decision that was made elsewhere, such as in an inline
+/// presenter or by a command, and it awaits on the context of the thread that owns it. A click on a hunk of texts
+/// that the session has left behind decides nothing and shows the review again.
 /// </para>
 /// <para>
-/// The panel is a lookless control. It creates its <see cref="DiffPanel"/> itself, so a test
-/// or a host configures the editors without a template, and the default template names these parts: <c>PART_DiffHost</c> (a content presenter
-/// that shows the diff panel), <c>PART_DocumentList</c> (a list box), and <c>PART_AcceptAll</c>, <c>PART_RejectAll</c>, <c>PART_Restore</c>,
-/// <c>PART_Previous</c> and <c>PART_Next</c> (buttons). A template that lacks
-/// a part leaves its behavior off. The state is <see cref="HasSeveralDocuments"/>: a WPF template triggers on it, and an Avalonia
-/// theme selects <c>:has-several-documents</c>, and a template shows <see cref="StatusText"/> by binding it. The look is a key
-/// of <see cref="DocumentViewsResourceKeys"/> or a standard property of the control.
+/// The panel is a lookless control.
+/// It creates its <see cref="DiffPanel"/> itself, so a test or a host configures the editors without a template,
+/// and the default template names these parts: <c>PART_DiffHost</c> (a content presenter that shows the diff panel),
+/// <c>PART_DocumentList</c> (a list box), and <c>PART_AcceptAll</c>, <c>PART_RejectAll</c>, <c>PART_Restore</c>,
+/// <c>PART_Previous</c> and <c>PART_Next</c> (buttons). A template that lacks a part leaves
+/// its behavior off. The state is <see cref="HasSeveralDocuments"/>: a WPF template triggers on it, and an Avalonia
+/// theme selects <c>:has-several-documents</c>, and a template shows <see cref="StatusText"/>
+/// by binding it. The look is a key of <see cref="DocumentViewsResourceKeys"/> or a standard property of the control.
 /// </para>
 /// </remarks>
 public sealed partial class ChangeReviewPanel
@@ -59,17 +63,7 @@ public sealed partial class ChangeReviewPanel
 	private const string UndoAcceptedCaption = "_Undo accepted";
 	private const string UndoRejectedCaption = "_Undo rejected";
 
-	private readonly DiffPanel _diff = new() { IsModifiedReadOnly = true };
 	private readonly UiDispatcher _dispatcher;
-
-	private Button? _acceptAll;
-	private Button? _rejectAll;
-	private Button? _restore;
-	private Button? _previous;
-	private Button? _next;
-
-	private ListBox? _documents;
-	private ContentPresenter? _diffHost;
 
 	private ChangeReviewSession? _session;
 	private int _selectedIndex = -1;
@@ -83,19 +77,23 @@ public sealed partial class ChangeReviewPanel
 	public ChangeReviewPanel()
 	{
 		_dispatcher = UiDispatcher.From(Dispatcher);
-		_diff.HunkActionRequested += HandleHunkActionRequested;
+		DiffPanel.HunkActionRequested += HandleHunkActionRequested;
 	}
 
 	/// <summary>Raised after the person settled the last pending hunk of the review.</summary>
 	public event EventHandler? Resolved;
 
-	/// <summary>The diff panel that shows the selected document, for the host to set the highlighting or the font of its editors.</summary>
-	public DiffPanel DiffPanel => _diff;
+	/// <summary>
+	/// The diff panel that shows the selected document, for the host to set the highlighting or the font
+	/// of its editors.
+	/// </summary>
+	public DiffPanel DiffPanel { get; } = new() { IsModifiedReadOnly = true };
 
 	/// <summary>The review the panel shows, or <see langword="null"/> for none.</summary>
 	/// <remarks>
-	/// The panel subscribes to the session and shows its first document with a pending hunk. The host disposes the session, and the panel follows
-	/// every change of the session until the host assigns another review or <see langword="null"/>.
+	/// The panel subscribes to the session and shows its first document with a pending hunk.
+	/// The host disposes the session, and the panel follows every change of the session until the host assigns
+	/// another review or <see langword="null"/>.
 	/// </remarks>
 	public ChangeReviewSession? Session
 	{
@@ -123,29 +121,42 @@ public sealed partial class ChangeReviewPanel
 		}
 	}
 
-	/// <summary>The number of times the template was applied, which stays at one while the panel shows other reviews and other documents.</summary>
+	/// <summary>
+	/// The number of times the template was applied, which stays at one while the panel shows other reviews
+	/// and other documents.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
-	/// <summary>The button that accepts every pending hunk, or <see langword="null"/> while the template lacks it.</summary>
-	internal Button? AcceptAllPart => _acceptAll;
+	/// <summary>
+	/// The button that accepts every pending hunk, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal Button? AcceptAllPart { get; private set; }
 
-	/// <summary>The button that rejects every pending hunk, or <see langword="null"/> while the template lacks it.</summary>
-	internal Button? RejectAllPart => _rejectAll;
+	/// <summary>
+	/// The button that rejects every pending hunk, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal Button? RejectAllPart { get; private set; }
 
-	/// <summary>The button that restores the texts of the review, or <see langword="null"/> while the template lacks it.</summary>
-	internal Button? RestorePart => _restore;
+	/// <summary>
+	/// The button that restores the texts of the review, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal Button? RestorePart { get; private set; }
 
-	/// <summary>The button that moves to the previous change, or <see langword="null"/> while the template lacks it.</summary>
-	internal Button? PreviousPart => _previous;
+	/// <summary>
+	/// The button that moves to the previous change, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal Button? PreviousPart { get; private set; }
 
-	/// <summary>The button that moves to the next change, or <see langword="null"/> while the template lacks it.</summary>
-	internal Button? NextPart => _next;
+	/// <summary>
+	/// The button that moves to the next change, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal Button? NextPart { get; private set; }
 
 	/// <summary>The list of the reviewed documents, or <see langword="null"/> while the template lacks it.</summary>
-	internal ListBox? DocumentListPart => _documents;
+	internal ListBox? DocumentListPart { get; private set; }
 
 	/// <summary>The part that shows the diff panel, or <see langword="null"/> while the template lacks it.</summary>
-	internal ContentPresenter? DiffHostPart => _diffHost;
+	internal ContentPresenter? DiffHostPart { get; private set; }
 
 	/// <summary>Accepts every pending hunk of every document.</summary>
 	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
@@ -156,12 +167,15 @@ public sealed partial class ChangeReviewPanel
 	public Task RejectAllAsync() => RunAsync(static (session, cancellationToken) => session.RejectAllAsync(cancellationToken));
 
 	/// <summary>
-	/// Gives every document the text it held when the review started or last diffed it again, so the decisions that changed it are pending again.
+	/// Gives every document the text it held when the review started or last diffed it again, so the decisions
+	/// that changed it are pending again.
 	/// </summary>
 	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
 	public Task RestoreAsync() => RunAsync(static (session, cancellationToken) => session.RestoreAsync(cancellationToken));
 
-	/// <summary>Compares the documents with the text the review addressed, and shows the review again when one changed.</summary>
+	/// <summary>
+	/// Compares the documents with the text the review addressed, and shows the review again when one changed.
+	/// </summary>
 	/// <returns>A task that completes once the panel shows the result.</returns>
 	public Task RefreshAsync() => RunAsync(static (session, cancellationToken) => session.RefreshAsync(cancellationToken));
 
@@ -172,7 +186,10 @@ public sealed partial class ChangeReviewPanel
 	{
 		int pending = documents.Sum(document => document.Diff.Hunks.Count);
 
-		string state = pending == 0 ? "No change is left to review." : $"{pending} change(s) to review in {documents.Count(document => !document.IsResolved)} file(s).";
+		string state =
+			pending == 0
+				? "No change is left to review."
+				: $"{pending} change(s) to review in {documents.Count(document => !document.IsResolved)} file(s).";
 
 		return result?.Outcome switch
 		{
@@ -201,13 +218,13 @@ public sealed partial class ChangeReviewPanel
 	{
 		DetachParts();
 
-		_acceptAll = acceptAll;
-		_rejectAll = rejectAll;
-		_restore = restore;
-		_previous = previous;
-		_next = next;
-		_documents = documents;
-		_diffHost = diffHost;
+		AcceptAllPart = acceptAll;
+		RejectAllPart = rejectAll;
+		RestorePart = restore;
+		PreviousPart = previous;
+		NextPart = next;
+		DocumentListPart = documents;
+		DiffHostPart = diffHost;
 
 		if (acceptAll is not null)
 			acceptAll.Click += HandleAcceptAllClick;
@@ -228,7 +245,7 @@ public sealed partial class ChangeReviewPanel
 			documents.SelectionChanged += HandleListSelectionChanged;
 
 		if (diffHost is not null)
-			diffHost.Content = _diff;
+			diffHost.Content = DiffPanel;
 
 		IReadOnlyList<ChangeReviewDocument> shown = _shownDocuments ?? [];
 
@@ -238,26 +255,26 @@ public sealed partial class ChangeReviewPanel
 
 	private void DetachParts()
 	{
-		if (_acceptAll is not null)
-			_acceptAll.Click -= HandleAcceptAllClick;
+		if (AcceptAllPart is not null)
+			AcceptAllPart.Click -= HandleAcceptAllClick;
 
-		if (_rejectAll is not null)
-			_rejectAll.Click -= HandleRejectAllClick;
+		if (RejectAllPart is not null)
+			RejectAllPart.Click -= HandleRejectAllClick;
 
-		if (_restore is not null)
-			_restore.Click -= HandleRestoreClick;
+		if (RestorePart is not null)
+			RestorePart.Click -= HandleRestoreClick;
 
-		if (_previous is not null)
-			_previous.Click -= HandlePreviousClick;
+		if (PreviousPart is not null)
+			PreviousPart.Click -= HandlePreviousClick;
 
-		if (_next is not null)
-			_next.Click -= HandleNextClick;
+		if (NextPart is not null)
+			NextPart.Click -= HandleNextClick;
 
-		if (_documents is not null)
-			_documents.SelectionChanged -= HandleListSelectionChanged;
+		if (DocumentListPart is not null)
+			DocumentListPart.SelectionChanged -= HandleListSelectionChanged;
 
-		if (_diffHost is not null)
-			_diffHost.Content = null;
+		if (DiffHostPart is not null)
+			DiffHostPart.Content = null;
 	}
 
 	private void HandleAcceptAllClick(object? sender, EventArgs e) => _ = AcceptAllAsync();
@@ -266,9 +283,9 @@ public sealed partial class ChangeReviewPanel
 
 	private void HandleRestoreClick(object? sender, EventArgs e) => _ = RestoreAsync();
 
-	private void HandlePreviousClick(object? sender, EventArgs e) => _diff.GoToPreviousChange();
+	private void HandlePreviousClick(object? sender, EventArgs e) => DiffPanel.GoToPreviousChange();
 
-	private void HandleNextClick(object? sender, EventArgs e) => _diff.GoToNextChange();
+	private void HandleNextClick(object? sender, EventArgs e) => DiffPanel.GoToNextChange();
 
 	private void HandleHunkActionRequested(object? sender, HunkActionRequestedEventArgs e)
 	{
@@ -290,8 +307,9 @@ public sealed partial class ChangeReviewPanel
 		DiffHunk hunk = e.Hunk;
 		DocumentUri documentUri = current.DocumentUri;
 
-		_ = RunAsync((target, cancellationToken) =>
-			accept ? target.AcceptHunkAsync(documentUri, hunk, cancellationToken) : target.RejectHunkAsync(documentUri, hunk, cancellationToken)
+		_ = RunAsync(
+			(target, cancellationToken) =>
+				accept ? target.AcceptHunkAsync(documentUri, hunk, cancellationToken) : target.RejectHunkAsync(documentUri, hunk, cancellationToken)
 		);
 	}
 
@@ -314,10 +332,10 @@ public sealed partial class ChangeReviewPanel
 
 	private void HandleListSelectionChanged(object? sender, EventArgs e)
 	{
-		if (_isUpdatingList || _documents is null)
+		if (_isUpdatingList || DocumentListPart is null)
 			return;
 
-		_selectedIndex = _documents.SelectedIndex;
+		_selectedIndex = DocumentListPart.SelectedIndex;
 
 		ShowSelectedDocument();
 	}
@@ -376,7 +394,7 @@ public sealed partial class ChangeReviewPanel
 	// The list part shows the documents and the selection that the panel holds, and the panel keeps both while the template lacks the part.
 	private void ApplyDocumentList(IReadOnlyList<ChangeReviewDocument> documents)
 	{
-		if (_documents is not { } list)
+		if (DocumentListPart is not { } list)
 			return;
 
 		_isUpdatingList = true;
@@ -395,7 +413,7 @@ public sealed partial class ChangeReviewPanel
 	// Restoring gives a document its original text, so it does something only where the document differs from it.
 	private void UpdateRestore(IReadOnlyList<ChangeReviewDocument> documents)
 	{
-		if (_restore is not { } restore)
+		if (RestorePart is not { } restore)
 			return;
 
 		restore.IsEnabled = documents.Any(document => !string.Equals(document.OriginalText, document.CurrentText, StringComparison.Ordinal));
@@ -410,8 +428,8 @@ public sealed partial class ChangeReviewPanel
 		{
 			_shownDocument = null;
 
-			_diff.OriginalText = string.Empty;
-			_diff.ModifiedText = string.Empty;
+			DiffPanel.OriginalText = string.Empty;
+			DiffPanel.ModifiedText = string.Empty;
 
 			return;
 		}
@@ -420,7 +438,7 @@ public sealed partial class ChangeReviewPanel
 
 		_shownDocument = document;
 
-		_diff.OriginalText = document.BeforeText;
-		_diff.ModifiedText = document.AfterText;
+		DiffPanel.OriginalText = document.BeforeText;
+		DiffPanel.ModifiedText = document.AfterText;
 	}
 }

@@ -18,7 +18,9 @@ public sealed class FileTreePolicyMoveQuestionTests
 		};
 	}
 
-	private static async Task<(FileTreeTestHost Host, DragPayload Payload)> StartDragOfAFileAsync(Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove)
+	private static async Task<(FileTreeTestHost Host, DragPayload Payload)> StartDragOfAFileAsync(
+		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove
+	)
 	{
 		FileTreeTestHost host = new(confirmMove: confirmMove);
 
@@ -48,11 +50,11 @@ public sealed class FileTreePolicyMoveQuestionTests
 			TransferResult result = await drop.Completion;
 
 			Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
-			CollectionAssert.AreEqual(new[] { "target", "target/a.txt" }, host.Tree.Paths().ToArray());
+			Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
 
 			FileMoveRequest question = _questions.Single();
 
-			CollectionAssert.AreEqual(new[] { host.Tree.PathOf("a.txt") }, question.SourcePaths.ToArray());
+			Assert.AreSequenceEqual([host.Tree.PathOf("a.txt")], [.. question.SourcePaths]);
 			Assert.AreEqual(host.Tree.PathOf("target"), question.TargetFolder);
 		}
 	}
@@ -69,7 +71,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 			TransferResult result = await drop.Completion;
 
 			Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
-			CollectionAssert.AreEqual(new[] { "a.txt", "target" }, host.Tree.Paths().ToArray());
+			Assert.AreSequenceEqual(["a.txt", "target"], [.. host.Tree.Paths()]);
 
 			Assert.AreEqual(0, host.Service.History.UndoDescriptions.Count);
 			Assert.HasCount(1, _questions);
@@ -88,7 +90,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 			TransferResult result = await drop.Completion;
 
 			Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
-			CollectionAssert.AreEqual(new[] { "a.txt", "target", "target/a.txt" }, host.Tree.Paths().ToArray());
+			Assert.AreSequenceEqual(["a.txt", "target", "target/a.txt"], [.. host.Tree.Paths()]);
 			Assert.IsEmpty(_questions);
 		}
 	}
@@ -100,7 +102,14 @@ public sealed class FileTreePolicyMoveQuestionTests
 
 		using (host)
 		{
-			TransferEffects effect = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+			TransferEffects effect = host.Coordinator.HandleDragOver(
+				payload,
+				hit: Over(0),
+				modifiers: InputModifiers.None,
+				allowedEffects: MoveOrCopy,
+				pointerY: 100.0,
+				viewportHeight: 400.0
+			);
 
 			Assert.AreEqual(TransferEffects.Move, effect);
 			Assert.IsEmpty(_questions);
@@ -135,7 +144,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 			TransferResult result = await drop.Completion;
 
 			Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
-			CollectionAssert.AreEqual(new[] { "target", "target/a.txt" }, host.Tree.Paths().ToArray());
+			Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
 		}
 	}
 
@@ -150,7 +159,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 			TransferResult result = await drop.Completion;
 
 			Assert.AreEqual(TransferOutcome.Failed, result.Outcome);
-			CollectionAssert.AreEqual(new[] { "a.txt", "target" }, host.Tree.Paths().ToArray());
+			Assert.AreSequenceEqual(["a.txt", "target"], [.. host.Tree.Paths()]);
 			Assert.HasCount(1, host.Faults);
 		}
 	}

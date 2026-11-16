@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 
 /// <summary>Resolves the implementations of a symbol in the current document context.</summary>
 /// <remarks>
-/// The request and its rules are those of <see cref="IDefinitionProvider"/>. An abstract member or an interface has any number of implementations,
-/// so the answer is a list that a host shows when it holds more than one location.
+/// The request and its rules are those of <see cref="IDefinitionProvider"/>. An abstract member or an interface
+/// has any number of implementations, so the answer is a list that a host shows when it holds more than one location.
 /// </remarks>
 public interface IImplementationProvider
 {

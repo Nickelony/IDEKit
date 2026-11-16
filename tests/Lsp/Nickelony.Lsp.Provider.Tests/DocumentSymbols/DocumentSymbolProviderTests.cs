@@ -59,7 +59,10 @@ public sealed class DocumentSymbolProviderTests
 		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
 			pipeline,
 			TestProviderContext.Create(client: null)
-		).GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, filterText: string.Empty), CancellationToken.None);
+		).GetDocumentSymbolsAsync(
+			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, filterText: string.Empty),
+			CancellationToken.None
+		);
 
 		Assert.IsEmpty(symbols);
 	}
@@ -94,7 +97,10 @@ public sealed class DocumentSymbolProviderTests
 		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
 			pipeline,
 			TestProviderContext.Create(client: null)
-		).GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, filterText: "alp"), CancellationToken.None);
+		).GetDocumentSymbolsAsync(
+			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, filterText: "alp"),
+			CancellationToken.None
+		);
 
 		Assert.AreEqual("alpha", Assert.ContainsSingle(symbols).Name);
 	}
@@ -139,7 +145,10 @@ public sealed class DocumentSymbolProviderTests
 		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
 			pipeline,
 			TestProviderContext.Create(client: null)
-		).GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.Of(filePath), Document, filterText: string.Empty), CancellationToken.None);
+		).GetDocumentSymbolsAsync(
+			new DocumentSymbolRequest(TestDocumentUris.Of(filePath), Document, filterText: string.Empty),
+			CancellationToken.None
+		);
 
 		// The pipeline hands the normalized path of the requested document, which decides which flat entry belongs to it.
 		Assert.AreEqual("alpha", Assert.ContainsSingle(symbols).Name);

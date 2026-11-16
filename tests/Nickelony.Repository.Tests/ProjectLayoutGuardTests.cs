@@ -6,10 +6,12 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A project sits in the folder its id names: <c>src/{Family}/</c> for a package, <c>tests/{Family}/</c> for its test project,
-/// directly below <c>samples/</c> for a sample host, and directly below <c>benchmarks/</c> for a benchmark project. Inside <c>CodeKit</c> every project sits in the folder of its feature,
-/// and inside <c>Toolkit</c> a package of a group sits in the group's folder, so a reader finds a project from its id alone.
-/// Packages form a group when a folder of that name exists or when two of them share the third segment of their id.
+/// A project sits in the folder its id names: <c>src/{Family}/</c> for a package,
+/// <c>tests/{Family}/</c> for its test project, directly below <c>samples/</c> for a sample host,
+/// and directly below <c>benchmarks/</c> for a benchmark project. Inside <c>CodeKit</c> every project sits
+/// in the folder of its feature, and inside <c>Toolkit</c> a package of a group sits in the group's folder, so a reader
+/// finds a project from its id alone. Packages form a group when a folder of that name exists or when two of them share
+/// the third segment of their id.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -90,7 +92,11 @@ public sealed class ProjectLayoutGuardTests
 
 	[TestMethod]
 	[DataRow("Nickelony.Toolkit.LocalPaths", "src/CodeKit/Nickelony.Toolkit.LocalPaths", DisplayName = "a package below another family")]
-	[DataRow("Nickelony.CodeKit.Editor.Wpf", "src/CodeKit/Nickelony.CodeKit.Editor.Wpf", DisplayName = "an engine project outside its feature folder")]
+	[DataRow(
+		"Nickelony.CodeKit.Editor.Wpf",
+		"src/CodeKit/Nickelony.CodeKit.Editor.Wpf",
+		DisplayName = "an engine project outside its feature folder"
+	)]
 	[DataRow("Nickelony.CodeKit.Text", "src/CodeKit/Nickelony.CodeKit.Text", DisplayName = "a feature project directly below its family")]
 	[DataRow(
 		"Nickelony.CodeKit.Editor.Wpf",
@@ -146,7 +152,9 @@ public sealed class ProjectLayoutGuardTests
 		Assert.HasCount(projects.Length, violations, "Every project of a group that sits outside the group's folder must be reported once.");
 	}
 
-	/// <summary>The checks of one project list: each entry gets the folder its id derives, or a message naming what differs.</summary>
+	/// <summary>
+	/// The checks of one project list: each entry gets the folder its id derives, or a message naming what differs.
+	/// </summary>
 	private static IReadOnlyList<string> LayoutViolations(IEnumerable<(string Name, string Directory)> projects, IReadOnlySet<string> groups)
 	{
 		List<string> violations = [];
@@ -205,7 +213,9 @@ public sealed class ProjectLayoutGuardTests
 	private static IReadOnlySet<string> SharedPackageGroups(IEnumerable<(string Name, string Directory)> projects)
 	{
 		return projects
-			.Where(project => project.Directory.StartsWith("src/", StringComparison.Ordinal) && !project.Name.EndsWith(".Tests", StringComparison.Ordinal))
+			.Where(project =>
+				project.Directory.StartsWith("src/", StringComparison.Ordinal) && !project.Name.EndsWith(".Tests", StringComparison.Ordinal)
+			)
 			.Select(project => project.Name.Split('.'))
 			.Where(id => id is ["Nickelony", "Toolkit", _, ..])
 			.GroupBy(id => id[2], StringComparer.Ordinal)

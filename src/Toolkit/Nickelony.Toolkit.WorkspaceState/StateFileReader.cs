@@ -3,18 +3,26 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.WorkspaceState;
 
-/// <summary>Reads the bytes of a state file and reports a missing file, an unreadable file and a canceled read as outcomes.</summary>
+/// <summary>
+/// Reads the bytes of a state file and reports a missing file, an unreadable file and a canceled read as outcomes.
+/// </summary>
 internal static class StateFileReader
 {
-	/// <summary>The largest state file a read accepts, in bytes; a larger file reads as failed instead of filling memory.</summary>
+	/// <summary>
+	/// The largest state file a read accepts, in bytes; a larger file reads as failed instead of filling memory.
+	/// </summary>
 	internal const long MaxStateFileBytes = 64L * 1024 * 1024;
 
-	/// <summary>Reads a state file, or its recovery file when the state file is missing and the recovery file exists.</summary>
+	/// <summary>
+	/// Reads a state file, or its recovery file when the state file is missing and the recovery file exists.
+	/// </summary>
 	/// <remarks>
-	/// A recovery file exists only after a publish removed the state file and could not move the new content onto it, so it holds the newest content.
-	/// A recovery file that cannot be read makes the read fail rather than report the file as missing, so no caller builds on a state
-	/// that omits it. A writer may publish the state file and remove the recovery file between the two reads, so a read that finds both missing reads
-	/// the state file once more. The two fallback reads probe for the file first, so a state file that was never written costs one failed open.
+	/// A recovery file exists only after a publish removed the state file and could not move
+	/// the new content onto it, so it holds the newest content. A recovery file that cannot be read makes the read
+	/// fail rather than report the file as missing, so no caller builds on a state that omits it. A writer may publish
+	/// the state file and remove the recovery file between the two reads, so a read that finds
+	/// both missing reads the state file once more. The two fallback reads probe for the file first, so a state file
+	/// that was never written costs one failed open.
 	/// </remarks>
 	internal static async Task<StateFileReadResult> ReadAsync(string filePath, CancellationToken cancellationToken)
 	{
@@ -51,8 +59,9 @@ internal static class StateFileReader
 	/// <param name="filePath">The path of the file.</param>
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <remarks>
-	/// The file is opened with write and delete sharing, so a read neither blocks nor fails a publish that replaces the file meanwhile.
-	/// An open that meets a sharing violation, such as a backup tool that holds the file without sharing, is retried.
+	/// The file is opened with write and delete sharing, so a read neither blocks nor fails a publish
+	/// that replaces the file meanwhile. An open that meets a sharing violation, such as a backup tool that holds
+	/// the file without sharing, is retried.
 	/// </remarks>
 	private static async Task<WorkspaceStateReadResult<ReadOnlyMemory<byte>>> ReadFileAsync(string filePath, CancellationToken cancellationToken)
 	{

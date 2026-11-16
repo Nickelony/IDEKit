@@ -15,9 +15,9 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 /// <summary>Pins the resolution of host-registered highlighting definitions for Markdown code blocks.</summary>
 /// <remarks>
 /// These tests register definitions on <see cref="HighlightingManager.Instance"/>, which is process-global
-/// and has no unregister API, so a registration made here stays visible for the rest of the test process. They therefore live in their own class,
-/// marked <c>[DoNotParallelize]</c> so that enabling assembly-level parallelization later cannot let a suite that runs alongside them resolve
-/// the registered tokens.
+/// and has no unregister API, so a registration made here stays visible for the rest of the test process.
+/// They therefore live in their own class, marked <c>[DoNotParallelize]</c> so that enabling assembly-level
+/// parallelization later cannot let a suite that runs alongside them resolve the registered tokens.
 /// </remarks>
 [STATestClass]
 [DoNotParallelize]

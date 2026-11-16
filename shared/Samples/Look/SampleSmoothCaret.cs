@@ -28,21 +28,21 @@ using EngineElement = System.Windows.FrameworkElement;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Draws the caret of one editor in a text-view layer of its own, two pixels wide, gliding to each new position and fading in and out instead
-/// of switching, and hides the caret that the engine draws.
+/// Draws the caret of one editor in a text-view layer of its own, two pixels wide, gliding to each new position
+/// and fading in and out instead of switching, and hides the caret that the engine draws.
 /// </summary>
 /// <remarks>
-/// The engine's caret is a one-pixel rectangle (WPF: the system caret width; Avalonia: half a unit) that blinks on and off, and neither the
-/// width nor the blink is a property. The layer asks the caret for its rectangle and follows its position, so editing, selection and the input
-/// method are unaffected.
+/// The engine's caret is a one-pixel rectangle (WPF: the system caret width; Avalonia:
+/// half a unit) that blinks on and off, and neither the width nor the blink is a property. The layer asks the caret
+/// for its rectangle and follows its position, so editing, selection and the input method are unaffected.
 /// </remarks>
 internal sealed class SampleSmoothCaret : IDisposable
 {
 	private const double CaretWidth = 2.0;
 
 	/// <summary>
-	/// The time in which the drawn caret covers about two thirds of the way to the caret, so that it settles in about the 80 milliseconds of the
-	/// smooth caret animation of Visual Studio Code.
+	/// The time in which the drawn caret covers about two thirds of the way to the caret, so that it settles
+	/// in about the 80 milliseconds of the smooth caret animation of Visual Studio Code.
 	/// </summary>
 	private const double GlideSeconds = 0.025;
 
@@ -236,7 +236,12 @@ internal sealed class SampleSmoothCaret : IDisposable
 			if (!IsCaretVisible || Shown is not { } shown || CaretBrush is null)
 				return;
 
-			var rectangle = new Rect(x: shown.X - _textView.HorizontalOffset, y: shown.Y - _textView.VerticalOffset, width: CaretWidth, height: shown.Height);
+			var rectangle = new Rect(
+				x: shown.X - _textView.HorizontalOffset,
+				y: shown.Y - _textView.VerticalOffset,
+				width: CaretWidth,
+				height: shown.Height
+			);
 
 			drawingContext.DrawRectangle(CaretBrush, pen: null, rectangle);
 		}

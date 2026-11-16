@@ -23,7 +23,8 @@ public abstract partial class MarkdownRendererTestsBase
 	protected abstract IReadOnlyList<string> GetParagraphTexts(SharedControl content);
 
 	/// <summary>
-	/// Renders the Markdown with <c>CreateContentTree</c> and returns the text of every paragraph, in document order, without list markers.
+	/// Renders the Markdown with <c>CreateContentTree</c> and returns the text of every paragraph, in document order,
+	/// without list markers.
 	/// </summary>
 	protected abstract IReadOnlyList<string> GetTreeParagraphTexts(
 		string markdown,

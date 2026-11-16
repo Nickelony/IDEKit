@@ -5,15 +5,20 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>An editor over a string that moves its caret and selection and raises the events of the contract when a test changes them.</summary>
+/// <summary>
+/// An editor over a string that moves its caret and selection and raises the events of the contract when a test
+/// changes them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A test changes the editor through <see cref="Edit"/>, <see cref="ReplaceDocument"/> and the caret and selection members, and the editor raises
-/// the event that the same change raises on a real editor. A document replacement raises its event after the new text is in place, and a missing
-/// document reads as an editor with no document.
+/// A test changes the editor through <see cref="Edit"/>, <see cref="ReplaceDocument"/> and the caret
+/// and selection members, and the editor raises the event that the same change raises on a real editor.
+/// A document replacement raises its event after the new text is in place, and a missing document reads as an editor
+/// with no document.
 /// </para>
 /// <para>
-/// The members that no feature test reads are inert: the viewport and the options hold fixed values, and the edit target and the dispatcher throw.
+/// The members that no feature test reads are inert: the viewport and the options hold fixed values, and the edit
+/// target and the dispatcher throw.
 /// </para>
 /// </remarks>
 internal sealed class FakeBufferCodeEditor(string? text) : CodeEditor
@@ -87,7 +92,10 @@ internal sealed class FakeBufferCodeEditor(string? text) : CodeEditor
 		remove { }
 	}
 
-	/// <summary>Replaces <paramref name="removedLength"/> characters at <paramref name="offset"/> and raises the edit and text-change events.</summary>
+	/// <summary>
+	/// Replaces <paramref name="removedLength"/> characters at <paramref name="offset"/> and raises the edit
+	/// and text-change events.
+	/// </summary>
 	public void Edit(int offset, int removedLength, string inserted)
 	{
 		RequireDocument();
@@ -98,7 +106,10 @@ internal sealed class FakeBufferCodeEditor(string? text) : CodeEditor
 		TextChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	/// <summary>Shows another document, or none, with the caret at its start, and raises the replacement event once the text is in place.</summary>
+	/// <summary>
+	/// Shows another document, or none, with the caret at its start, and raises the replacement event once the text
+	/// is in place.
+	/// </summary>
 	public void ReplaceDocument(string? newText)
 	{
 		_text = newText;

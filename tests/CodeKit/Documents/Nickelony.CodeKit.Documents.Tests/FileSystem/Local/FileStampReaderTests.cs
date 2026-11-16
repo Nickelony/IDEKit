@@ -4,7 +4,8 @@ using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Covers the stamp reader directly: that a stamp describes the bytes it came with, and the states of a missing path and a directory.
+/// Covers the stamp reader directly: that a stamp describes the bytes it came with, and the states of a missing path
+/// and a directory.
 /// </summary>
 [TestClass]
 public sealed class FileStampReaderTests

@@ -5,9 +5,10 @@ namespace Nickelony.Toolkit.FileSearch;
 
 /// <summary>Builds the regular expression of a query, so the search and the replacement find the same text.</summary>
 /// <remarks>
-/// The pattern and the options follow <c>FindReplaceOperations.BuildPattern</c> and <c>BuildRegexOptions</c> of <c>Nickelony.CodeKit.Editor</c>,
-/// so one query finds the same text in the find bar of an editor and in a search of a folder; this package references no editor package and keeps
-/// its own copy of that rule.
+/// The pattern and the options follow <c>FindReplaceOperations.BuildPattern</c>
+/// and <c>BuildRegexOptions</c> of <c>Nickelony.CodeKit.Editor</c>, so one query finds the same text in the find
+/// bar of an editor and in a search of a folder; this package references no editor package and keeps its own copy
+/// of that rule.
 /// </remarks>
 internal static class FileSearchMatcher
 {
@@ -37,7 +38,8 @@ internal static class FileSearchMatcher
 		if (query.MatchWholeWord)
 			pattern = query.UseRegex ? @"\b(?:" + pattern + @")\b" : @"\b" + pattern + @"\b";
 
-		RegexOptions options = RegexOptions.Multiline | (query.MatchCase ? RegexOptions.None : RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+		RegexOptions options =
+			RegexOptions.Multiline | (query.MatchCase ? RegexOptions.None : RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
 		return new Regex(pattern, options, MatchTimeout);
 	}

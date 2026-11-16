@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using SwatchBrush = Avalonia.Media.IBrush;
 
@@ -13,31 +12,33 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>What the template of a swatch reads: the color of one slot of a palette, its brush and the states that mark it.</summary>
+/// <summary>
+/// What the template of a swatch reads: the color of one slot of a palette, its brush and the states that mark it.
+/// </summary>
 /// <remarks>
-/// The grid creates one model for each slot and keeps the models while the palette stays the same, so a change of the selected color, of the swatch
-/// that the keyboard is on or of the checkerboard behind a color with alpha raises <see cref="INotifyPropertyChanged.PropertyChanged"/> and creates
-/// no model.
+/// The grid creates one model for each slot and keeps the models while the palette stays the same, so a change
+/// of the selected color, of the swatch that the keyboard is on or of the checkerboard behind a color with alpha raises
+/// <see cref="INotifyPropertyChanged.PropertyChanged"/> and creates no model.
 /// </remarks>
 public sealed class ColorSwatchModel : INotifyPropertyChanged
 {
 	private bool _isSelected;
 	private bool _isCurrent;
 
-	private SwatchBrush? _brush;
-
 	internal ColorSwatchModel(int index, ArgbColor? color, CheckerboardSource? checkerboard = null)
 	{
 		Index = index;
 		Color = color;
 
-		_brush = Paint(color, checkerboard);
+		Brush = Paint(color, checkerboard);
 		Name = color?.ToHex(includeAlpha: color.Value.A != 255);
 	}
 
 	private PropertyChangedEventHandler? _propertyChanged;
 
-	/// <summary>Raised after <see cref="IsSelected"/>, <see cref="IsCurrent"/> or <see cref="Brush"/> changed.</summary>
+	/// <summary>
+	/// Raised after <see cref="IsSelected"/>, <see cref="IsCurrent"/> or <see cref="Brush"/> changed.
+	/// </summary>
 	event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
 	{
 		add => _propertyChanged += value;
@@ -51,12 +52,14 @@ public sealed class ColorSwatchModel : INotifyPropertyChanged
 	public ArgbColor? Color { get; }
 
 	/// <summary>
-	/// The brush that paints the swatch, or <see langword="null"/> for an empty slot; a color with alpha is drawn over a checkerboard.
+	/// The brush that paints the swatch, or <see langword="null"/> for an empty slot; a color with alpha is drawn
+	/// over a checkerboard.
 	/// </summary>
-	public SwatchBrush? Brush => _brush;
+	public SwatchBrush? Brush { get; private set; }
 
 	/// <summary>
-	/// The color as hexadecimal text, which names the swatch for a tooltip and a screen reader, or <see langword="null"/> for an empty slot.
+	/// The color as hexadecimal text, which names the swatch for a tooltip and a screen reader,
+	/// or <see langword="null"/> for an empty slot.
 	/// </summary>
 	public string? Name { get; }
 
@@ -82,7 +85,7 @@ public sealed class ColorSwatchModel : INotifyPropertyChanged
 		if (Color is not { A: not 255 })
 			return;
 
-		_brush = Paint(Color, checkerboard);
+		Brush = Paint(Color, checkerboard);
 		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Brush)));
 	}
 

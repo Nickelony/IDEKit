@@ -2,8 +2,9 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Holds the timing and buffer choices of a <see cref="FileWatcher"/>.</summary>
 /// <remarks>
-/// The values bound how long a burst of changes waits before it reaches the owner, how often a failed dispatch is tried, how long a locked file
-/// is waited for, and how much the operating system queues for a watcher. The <see cref="Default"/> options suit an interactive host.
+/// The values bound how long a burst of changes waits before it reaches the owner, how often a failed
+/// dispatch is tried, how long a locked file is waited for, and how much the operating system queues for a watcher.
+/// The <see cref="Default"/> options suit an interactive host.
 /// </remarks>
 public sealed record FileWatcherOptions
 {
@@ -15,11 +16,14 @@ public sealed record FileWatcherOptions
 	private readonly int _bufferSize = 64 * 1024;
 
 	/// <summary>
-	/// The options that debounce for 250 ms, dispatch at least every 2 s, try a dispatch 3 times, buffer 64 KiB and wait for no locked file.
+	/// The options that debounce for 250 ms, dispatch at least every 2 s, try a dispatch 3 times, buffer 64 KiB
+	/// and wait for no locked file.
 	/// </summary>
 	public static FileWatcherOptions Default { get; } = new();
 
-	/// <summary>How long changes wait for a further change before they are dispatched as one batch; 250 ms by default.</summary>
+	/// <summary>
+	/// How long changes wait for a further change before they are dispatched as one batch; 250 ms by default.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
 	/// It is also the delay before the first retry of a failed dispatch, and each further retry doubles it.
@@ -37,7 +41,8 @@ public sealed record FileWatcherOptions
 	/// <summary>How long a sustained stream of changes may postpone a dispatch; 2 s by default.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
-	/// A value below <see cref="DispatchDebounce"/> dispatches a batch after this delay even when no further change arrives.
+	/// A value below <see cref="DispatchDebounce"/> dispatches a batch after this delay
+	/// even when no further change arrives.
 	/// </remarks>
 	public TimeSpan MaxDispatchDelay
 	{
@@ -49,7 +54,9 @@ public sealed record FileWatcherOptions
 		}
 	}
 
-	/// <summary>How many times in a row a batch is tried before it is dropped and the owner is told; 3 by default.</summary>
+	/// <summary>
+	/// How many times in a row a batch is tried before it is dropped and the owner is told; 3 by default.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is below 1.</exception>
 	/// <remarks>
 	/// A value of 1 tries a batch once and drops it at its first failure.
@@ -65,19 +72,22 @@ public sealed record FileWatcherOptions
 	}
 
 	/// <summary>
-	/// How long a created or changed file that another program holds open is waited for before it is reported as locked; zero by default.
+	/// How long a created or changed file that another program holds open is waited
+	/// for before it is reported as locked; zero by default.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	/// <remarks>
 	/// <para>
-	/// Zero reports every change as soon as its debounce ends and never opens the file. A greater value holds a change back while the file
-	/// does not open for reading, because the program that saves it may still hold it, and probes again after each <see cref="DispatchDebounce"/>.
+	/// Zero reports every change as soon as its debounce
+	/// ends and never opens the file. A greater value holds a change back while the file does not open for reading,
+	/// because the program that saves it may still hold it, and probes again after each <see cref="DispatchDebounce"/>.
 	/// The change is reported once the file opens, and a file that stays locked until the wait runs out is reported
 	/// in <see cref="FileChangeBatch.LockedChanges"/>.
 	/// </para>
 	/// <para>
-	/// The probe opens the file for reading and allows other readers, writers and deleters, so it fails only while a program holds the file
-	/// without read sharing. It never opens a file that a cloud provider keeps online only, because reading it would download it.
+	/// The probe opens the file for reading and allows other readers, writers and deleters, so it fails
+	/// only while a program holds the file without read sharing. It never opens a file that a cloud provider
+	/// keeps online only, because reading it would download it.
 	/// </para>
 	/// </remarks>
 	public TimeSpan MaxLockedFileWait
@@ -90,12 +100,14 @@ public sealed record FileWatcherOptions
 		}
 	}
 
-	/// <summary>The size in bytes of the buffer the operating system keeps for each native watcher; 64 KiB by default.</summary>
+	/// <summary>
+	/// The size in bytes of the buffer the operating system keeps for each native watcher; 64 KiB by default.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is below 4 KiB or above 64 KiB.</exception>
 	/// <exception cref="ArgumentException">The value is no multiple of 4 KiB.</exception>
 	/// <remarks>
-	/// A larger buffer survives a burst of changes on a large folder, and a buffer that overflows is reported as a watcher failure.
-	/// Windows applies the size in full, and other platforms treat it as a hint.
+	/// A larger buffer survives a burst of changes on a large folder, and a buffer that overflows is reported
+	/// as a watcher failure. Windows applies the size in full, and other platforms treat it as a hint.
 	/// </remarks>
 	public int BufferSize
 	{

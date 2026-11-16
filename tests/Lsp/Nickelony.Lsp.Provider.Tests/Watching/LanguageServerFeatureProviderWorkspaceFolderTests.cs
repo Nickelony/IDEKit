@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the provider passes a change of the workspace folders on to its client and follows it with the file watching.</summary>
+/// <summary>
+/// Covers how the provider passes a change of the workspace folders on to its client and follows
+/// it with the file watching.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 {
@@ -69,7 +72,11 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 		await provider.Composition.WorkspaceChanges.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None);
 		await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot);
 
-		await TestPolling.UntilAsync(() => watchers.CreationsFor(TestPaths.SecondaryRoot).Count == 1, TestPolling.DefaultTimeout, "The new folder should get a watcher.");
+		await TestPolling.UntilAsync(
+			() => watchers.CreationsFor(TestPaths.SecondaryRoot).Count == 1,
+			TestPolling.DefaultTimeout,
+			"The new folder should get a watcher."
+		);
 
 		Assert.IsNotNull(watchers.GetActiveWatcher(TestPaths.SecondaryRoot));
 

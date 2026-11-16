@@ -6,9 +6,10 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 
 /// <summary>Provides the bounded regex cache that backs the <see cref="FindReplaceOperations"/> helpers.</summary>
 /// <remarks>
-/// Keyed by pattern, options, the effective timeout, and - for case-insensitive patterns that keep the current culture - the captured culture,
-/// so repeated searches do not re-parse the pattern. Bounded and insertion-ordered: a full cache evicts the oldest entry, and an insert
-/// that overflows the limit trims it back, so the count cannot grow without bound under concurrency.
+/// Keyed by pattern, options, the effective timeout, and - for case-insensitive patterns
+/// that keep the current culture - the captured culture, so repeated searches do not re-parse the pattern.
+/// Bounded and insertion-ordered: a full cache evicts the oldest entry, and an insert that overflows the limit
+/// trims it back, so the count cannot grow without bound under concurrency.
 /// </remarks>
 internal static class RegexCache
 {
@@ -64,8 +65,8 @@ internal static class RegexCache
 
 	/// <summary>Evicts entries until the cache is at or below the limit.</summary>
 	/// <remarks>
-	/// The trim is serialized so racing inserts cannot starve one another's evictions, and runs only after an insert overflowed the cache,
-	/// so the read path stays lock-free.
+	/// The trim is serialized so racing inserts cannot starve one another's evictions, and runs only after an insert
+	/// overflowed the cache, so the read path stays lock-free.
 	/// </remarks>
 	private static void TrimToMaxCount()
 	{
@@ -80,10 +81,12 @@ internal static class RegexCache
 	}
 
 	/// <summary>Evicts the earliest inserted cached regex.</summary>
-	/// <returns><see langword="true"/> when an entry was evicted, or <see langword="false"/> when the cache was empty.</returns>
+	/// <returns>
+	/// <see langword="true"/> when an entry was evicted, or <see langword="false"/> when the cache was empty.
+	/// </returns>
 	/// <remarks>
-	/// Eviction is insertion-ordered rather than least-recently-used: a hit does not reorder the cache, keeping the read path allocation-
-	/// and write-free.
+	/// Eviction is insertion-ordered rather than least-recently-used: a hit does not reorder the cache,
+	/// keeping the read path allocation- and write-free.
 	/// </remarks>
 	private static bool EvictOldestCachedRegex()
 	{

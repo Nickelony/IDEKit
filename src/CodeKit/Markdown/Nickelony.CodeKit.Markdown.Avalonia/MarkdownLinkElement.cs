@@ -11,15 +11,18 @@ namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 /// <summary>The inline element a rendered hyperlink is shown as.</summary>
 /// <remarks>
-/// The toolkit has no inline hyperlink, so a link is an <c>InlineUIContainer</c> hosting this text block. It opens through the renderer's opener
-/// chain on a pointer press, the Enter or Space key, or an invoke from assistive technology; the renderer never opens a link on its own.
+/// The toolkit has no inline hyperlink, so a link is an <c>InlineUIContainer</c> hosting this text block.
+/// It opens through the renderer's opener chain on a pointer press, the Enter or Space key, or an invoke
+/// from assistive technology; the renderer never opens a link on its own.
 /// </remarks>
 internal sealed class MarkdownLinkElement : TextBlock
 {
 	// The hand cursor is shared by every openable link instead of being recreated for each rendered link.
 	private static readonly Cursor s_handCursor = new(StandardCursorType.Hand);
 
-	/// <summary>The absolute target this link can open, or <see langword="null"/> when the renderer cannot open it.</summary>
+	/// <summary>
+	/// The absolute target this link can open, or <see langword="null"/> when the renderer cannot open it.
+	/// </summary>
 	/// <remarks>
 	/// The link keeps its link affordances either way and is only activatable when the target is present.
 	/// </remarks>
@@ -28,7 +31,9 @@ internal sealed class MarkdownLinkElement : TextBlock
 	/// <summary>The callback that opens this link's target through the renderer's opener chain.</summary>
 	internal Action<Uri>? OpenLink { get; private init; }
 
-	/// <summary>Creates the element for a link plan, which is activatable only when the link has an openable target.</summary>
+	/// <summary>
+	/// Creates the element for a link plan, which is activatable only when the link has an openable target.
+	/// </summary>
 	/// <param name="resources">The resolved theme resources that supply the link foreground.</param>
 	/// <param name="plan">The link plan being rendered.</param>
 	/// <param name="open">The callback that opens an openable target through the opener chain.</param>
@@ -83,7 +88,9 @@ internal sealed class MarkdownLinkElement : TextBlock
 	/// <inheritdoc/>
 	protected override AutomationPeer OnCreateAutomationPeer() => new MarkdownLinkAutomationPeer(this);
 
-	/// <summary>Opens the target through the opener chain when the link has an openable one, and does nothing otherwise.</summary>
+	/// <summary>
+	/// Opens the target through the opener chain when the link has an openable one, and does nothing otherwise.
+	/// </summary>
 	internal void Open()
 	{
 		if (OpenLink is not null && OpenableUri is not null)

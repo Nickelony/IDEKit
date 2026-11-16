@@ -9,18 +9,24 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
 #endif
 
-/// <summary>Reads the position of the cursor on the screen, which no toolkit reports while the operating system runs a drag.</summary>
+/// <summary>
+/// Reads the position of the cursor on the screen, which no toolkit reports while the operating system runs a drag.
+/// </summary>
 internal static class CursorInterop
 {
-	/// <summary>Gets the cursor position on the screen, in the unit that the windows of the toolkit are placed in.</summary>
+	/// <summary>
+	/// Gets the cursor position on the screen, in the unit that the windows of the toolkit are placed in.
+	/// </summary>
 	/// <param name="x">The horizontal position when the call returns <see langword="true"/>.</param>
 	/// <param name="y">The vertical position when the call returns <see langword="true"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> on Windows, and in the Avalonia package on macOS and under X11; otherwise, <see langword="false"/>,
-	/// because no other system tells an application where the pointer is outside its own windows.
+	/// <see langword="true"/> on Windows, and in the Avalonia
+	/// package on macOS and under X11; otherwise, <see langword="false"/>, because no other system tells an application
+	/// where the pointer is outside its own windows.
 	/// </returns>
 	/// <remarks>
-	/// The unit is the physical pixel on Windows and under X11, and the point on macOS, where Avalonia places a window in points.
+	/// The unit is the physical pixel on Windows and under X11, and the point on macOS, where Avalonia places a window
+	/// in points.
 	/// </remarks>
 	internal static bool TryGetPosition(out double x, out double y)
 	{

@@ -10,7 +10,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints;
 
-/// <summary>Keeps the inlay hints of one editor current, from a provider it asks for the lines the editor shows.</summary>
+/// <summary>
+/// Keeps the inlay hints of one editor current, from a provider it asks for the lines the editor shows.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The controller asks once on the dispatcher turn after its creation, and again after each edit or scroll settles. A scroll to lines that
@@ -34,7 +36,12 @@ public sealed partial class InlayHintController : IDisposable
 	[LoggerMessage(EventId = 1120, EventName = "InlayHintRequestFailed", Level = LogLevel.Warning, Message = "The inlay hint request failed.")]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1121, EventName = "InlayHintHostCallbackFailed", Level = LogLevel.Warning, Message = "An inlay hint host callback failed.")]
+	[LoggerMessage(
+		EventId = 1121,
+		EventName = "InlayHintHostCallbackFailed",
+		Level = LogLevel.Warning,
+		Message = "An inlay hint host callback failed."
+	)]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
 	private readonly DocumentUri _documentUri;
@@ -61,13 +68,15 @@ public sealed partial class InlayHintController : IDisposable
 	private (TextRange Range, int TextVersion)? _pending;
 
 	/// <param name="documentUri">
-	/// The document whose hints the controller shows: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document
+	/// whose hints the controller shows: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also resolves a hint when it implements <see cref="IInlayHintResolver"/> and asks
-	/// again when it implements <see cref="IFeatureRefreshSource"/>.
+	/// The provider the controller asks, which also resolves a hint when it implements <see cref="IInlayHintResolver"/>
+	/// and asks again when it implements <see cref="IFeatureRefreshSource"/>.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
 	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
@@ -75,9 +84,12 @@ public sealed partial class InlayHintController : IDisposable
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public InlayHintController(
 		DocumentUri documentUri,
 		IInlayHintProvider provider,
@@ -120,8 +132,9 @@ public sealed partial class InlayHintController : IDisposable
 	/// <summary>Whether the controller asks for hints and shows them; defaults to <see langword="true"/>.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// Setting it to <see langword="false"/> cancels the request in flight and removes the shown hints. Setting it to <see langword="true"/>
-	/// asks at once. A host binds it to a command, so the user turns hints off without losing the controller.
+	/// Setting it to <see langword="false"/> cancels the request in flight and removes the shown hints.
+	/// Setting it to <see langword="true"/> asks at once. A host binds it to a command, so the user turns hints
+	/// off without losing the controller.
 	/// </remarks>
 	public bool IsEnabled
 	{
@@ -146,7 +159,9 @@ public sealed partial class InlayHintController : IDisposable
 		}
 	}
 
-	/// <summary>Reports an edit of the document, which drops the answer in flight and restarts the settle delay.</summary>
+	/// <summary>
+	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -172,7 +187,8 @@ public sealed partial class InlayHintController : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The request in flight keeps running when it asks about the lines now on show of the same text;
-	/// a request for other lines supersedes it. A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// a request for other lines supersedes it. A call after disposal or after <see cref="HandleDocumentReplaced"/>
+	/// does nothing.
 	/// </remarks>
 	public void HandleViewportChanged()
 	{
@@ -184,7 +200,9 @@ public sealed partial class InlayHintController : IDisposable
 		_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller removes the shown hints, cancels the request in flight
@@ -204,11 +222,15 @@ public sealed partial class InlayHintController : IDisposable
 		ShowNothing();
 	}
 
-	/// <summary>Completes the tooltip of a hint the user pointed at, when the provider implements <see cref="IInlayHintResolver"/>.</summary>
+	/// <summary>
+	/// Completes the tooltip of a hint the user pointed at, when the provider
+	/// implements <see cref="IInlayHintResolver"/>.
+	/// </summary>
 	/// <param name="hint">A hint the provider listed.</param>
 	/// <param name="cancellationToken">A token that can cancel the resolution.</param>
 	/// <returns>
-	/// The resolved hint, or <paramref name="hint"/> when it carries a tooltip already, the provider cannot resolve, or the controller is disposed.
+	/// The resolved hint, or <paramref name="hint"/> when it carries a tooltip already, the provider cannot resolve,
+	/// or the controller is disposed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="hint"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -224,9 +246,12 @@ public sealed partial class InlayHintController : IDisposable
 		return await resolver.ResolveAsync(hint, cancellationToken).ConfigureAwait(true);
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="InlayHintControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight and the scheduled one, and calls <see cref="InlayHintControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="InlayHintControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="InlayHintControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -360,11 +385,21 @@ public sealed partial class InlayHintController : IDisposable
 	}
 
 	// An answer for the current text covers every request inside its range.
-	private bool IsCovered(TextRange range) =>
-		_covered is { } covered && covered.TextVersion == _textVersion && covered.Range.Offset <= range.Offset && range.EndOffset <= covered.Range.EndOffset;
+	private bool IsCovered(TextRange range)
+	{
+		return _covered is { } covered
+			&& covered.TextVersion == _textVersion
+			&& covered.Range.Offset <= range.Offset
+			&& range.EndOffset <= covered.Range.EndOffset;
+	}
 
-	private bool IsPending(TextRange range) =>
-		_pending is { } pending && pending.TextVersion == _textVersion && pending.Range.Offset <= range.Offset && range.EndOffset <= pending.Range.EndOffset;
+	private bool IsPending(TextRange range)
+	{
+		return _pending is { } pending
+			&& pending.TextVersion == _textVersion
+			&& pending.Range.Offset <= range.Offset
+			&& range.EndOffset <= pending.Range.EndOffset;
+	}
 
 	private void ShowNothing()
 	{

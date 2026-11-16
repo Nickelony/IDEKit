@@ -4,10 +4,13 @@ using Nickelony.Toolkit.TreeList.Files;
 
 namespace Nickelony.Samples;
 
-/// <summary>Creates, renames and deletes the files and folders of the explorer through its file operations, so the open tabs follow.</summary>
+/// <summary>
+/// Creates, renames and deletes the files and folders of the explorer through its file operations, so the open
+/// tabs follow.
+/// </summary>
 /// <remarks>
-/// The explorer runs the same operations from its inline rename box, its keys and its drag and drop. This type serves the commands and the dialogs,
-/// which name the folder or the entry themselves.
+/// The explorer runs the same operations from its inline rename box, its keys and its drag and drop. This type serves
+/// the commands and the dialogs, which name the folder or the entry themselves.
 /// </remarks>
 internal sealed class SampleEntries
 {
@@ -28,35 +31,53 @@ internal sealed class SampleEntries
 		_statusBar = statusBar;
 	}
 
-	/// <summary>Returns the folder of the active document, or the open folder when no tab is open or the document has no file.</summary>
-	internal string ActiveFolder() =>
-		_tabs.ActivePane is { IsUntitled: false } pane ? Path.GetDirectoryName(pane.FilePath) ?? _root : _root;
+	/// <summary>
+	/// Returns the folder of the active document, or the open folder when no tab is open or the document has no file.
+	/// </summary>
+	internal string ActiveFolder() => _tabs.ActivePane is { IsUntitled: false } pane ? Path.GetDirectoryName(pane.FilePath) ?? _root : _root;
 
-	/// <summary>Creates an empty file in a folder and opens it; a name such as <c>a/b/c.txt</c> creates the folders it names.</summary>
-	internal async Task CreateFileAsync(string folder, string name) =>
-		Report(await _explorer.Service.CreateAsync(parentFolder: folder, rawInput: name, isFolder: false, cancellationToken: CancellationToken.None), $"Creating {name}");
+	/// <summary>
+	/// Creates an empty file in a folder and opens it; a name such as <c>a/b/c.txt</c> creates the folders it names.
+	/// </summary>
+	internal async Task CreateFileAsync(string folder, string name)
+	{
+		Report(
+			await _explorer.Service.CreateAsync(parentFolder: folder, rawInput: name, isFolder: false, cancellationToken: CancellationToken.None),
+			$"Creating {name}"
+		);
+	}
 
 	/// <summary>Creates a folder; a name such as <c>a/b</c> creates the folders it names.</summary>
-	internal async Task CreateFolderAsync(string folder, string name) =>
-		Report(await _explorer.Service.CreateAsync(parentFolder: folder, rawInput: name, isFolder: true, cancellationToken: CancellationToken.None), $"Creating {name}");
+	internal async Task CreateFolderAsync(string folder, string name)
+	{
+		Report(
+			await _explorer.Service.CreateAsync(parentFolder: folder, rawInput: name, isFolder: true, cancellationToken: CancellationToken.None),
+			$"Creating {name}"
+		);
+	}
 
-	/// <summary>Renames a file or a folder through the store, and the tabs and the bookmarks of every document it renames follow it.</summary>
+	/// <summary>
+	/// Renames a file or a folder through the store, and the tabs and the bookmarks of every document it renames
+	/// follow it.
+	/// </summary>
 	internal async Task RenameEntryAsync(string path, string newName) =>
 		Report(await _explorer.Service.RenameAsync(path, newName, CancellationToken.None), $"Rename of {Path.GetFileName(path)}");
 
 	/// <summary>
-	/// Moves a file or a folder into the trash through the store, closes the tabs of every document it removes, and clears the bookmarks
-	/// that the store holds for them. The undo of the explorer puts the entry back.
+	/// Moves a file or a folder into the trash through the store, closes the tabs of every document it removes,
+	/// and clears the bookmarks that the store holds for them. The undo of the explorer puts the entry back.
 	/// </summary>
 	internal async Task DeleteEntryAsync(string path) =>
 		Report(await _explorer.Service.DeleteAsync([path], CancellationToken.None), $"Delete of {Path.GetFileName(path)}");
 
 	/// <summary>
-	/// Cuts or copies entries to the clipboard of the system, or pastes what it holds into the folder of an entry and selects what arrived,
-	/// as the clipboard keys and the menu of the explorer ask.
+	/// Cuts or copies entries to the clipboard of the system, or pastes what it holds into the folder of an entry
+	/// and selects what arrived, as the clipboard keys and the menu of the explorer ask.
 	/// </summary>
 	/// <param name="kind">What to do.</param>
-	/// <param name="paths">The entries to cut or copy, or the focused entry to paste into, which none means the sample folder.</param>
+	/// <param name="paths">
+	/// The entries to cut or copy, or the focused entry to paste into, which none means the sample folder.
+	/// </param>
 	internal async Task RunClipboardAsync(TreeListClipboardKind kind, IReadOnlyList<string> paths)
 	{
 		if (_explorer.Clipboard is not { } clipboard)

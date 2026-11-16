@@ -2,14 +2,18 @@ namespace Nickelony.Toolkit.Undo;
 
 /// <summary>Tells the history that an entry refused to run before it changed anything.</summary>
 /// <remarks>
-/// An entry throws it from <see cref="IUndoEntry.UndoAsync"/> or <see cref="IUndoEntry.RedoAsync"/> when the state it needs
-/// is not there and no change was made. The run ends as <see cref="UndoOutcome.Refused"/> with no barrier. An exception thrown after a change
-/// is a failure, whatever its type.
+/// An entry throws it from <see cref="IUndoEntry.UndoAsync"/> or <see cref="IUndoEntry.RedoAsync"/> when the state
+/// it needs is not there and no change was made. The run ends as <see cref="UndoOutcome.Refused"/> with no barrier.
+/// An exception thrown after a change is a failure, whatever its type.
 /// </remarks>
 public sealed class UndoRefusedException : Exception
 {
-	/// <param name="readiness">How the refusal ends: a blocked entry stays in the history, and an obsolete one is dropped.</param>
-	/// <exception cref="ArgumentException"><paramref name="readiness"/> is <see cref="UndoReadinessKind.Ready"/>, which refuses nothing.</exception>
+	/// <param name="readiness">
+	/// How the refusal ends: a blocked entry stays in the history, and an obsolete one is dropped.
+	/// </param>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="readiness"/> is <see cref="UndoReadinessKind.Ready"/>, which refuses nothing.
+	/// </exception>
 	public UndoRefusedException(UndoReadiness readiness)
 		: base(readiness.Reason)
 	{

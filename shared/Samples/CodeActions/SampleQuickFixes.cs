@@ -18,12 +18,13 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Finds the quick fixes of a diagnostic that the pointer rests on, and shows them in a menu where the hover of the diagnostic was.
+/// Finds the quick fixes of a diagnostic that the pointer rests on, and shows them in a menu where the hover
+/// of the diagnostic was.
 /// </summary>
 /// <remarks>
-/// The hover of a diagnostic asks <see cref="Hooks"/> whether the diagnostic has quick fixes, and shows a row that opens them when it has. The menu
-/// belongs to a controller of its own, so it never moves the caret or replaces the actions of the light bulb, and it replaces its items in place
-/// when the quick fixes of the diagnostic change.
+/// The hover of a diagnostic asks <see cref="Hooks"/> whether the diagnostic has quick fixes, and shows a row
+/// that opens them when it has. The menu belongs to a controller of its own, so it never moves the caret or replaces
+/// the actions of the light bulb, and it replaces its items in place when the quick fixes of the diagnostic change.
 /// </remarks>
 internal sealed class SampleQuickFixes : IDisposable
 {
@@ -34,8 +35,16 @@ internal sealed class SampleQuickFixes : IDisposable
 	/// <param name="provider">Answers the code-action requests.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="applyEditAsync">Applies an action's edit to every document it names.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
-	internal SampleQuickFixes(TextEditor editor, ICodeActionProvider provider, DocumentUri documentUri, Func<WorkspaceEdit, Task> applyEditAsync, ILogger? logger = null)
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
+	internal SampleQuickFixes(
+		TextEditor editor,
+		ICodeActionProvider provider,
+		DocumentUri documentUri,
+		Func<WorkspaceEdit, Task> applyEditAsync,
+		ILogger? logger = null
+	)
 	{
 		_controller = DiagnosticQuickFixControllerFactory.Create(
 			editor: editor.GetCodeEditor(),

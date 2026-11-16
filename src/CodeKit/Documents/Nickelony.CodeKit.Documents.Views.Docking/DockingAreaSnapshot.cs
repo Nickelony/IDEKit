@@ -4,11 +4,15 @@ using Nickelony.Toolkit.Windowing;
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>
-/// An area of panes, as a docking library shows it or as the editor layout wants it shown: the main area, or the window of a floating area.
+/// An area of panes, as a docking library shows it or as the editor layout wants it shown: the main area, or the window
+/// of a floating area.
 /// </summary>
 public sealed record DockingAreaSnapshot
 {
-	/// <summary>The library window of a floating area, or <see langword="null"/> for the main area and for a window that the library lacks.</summary>
+	/// <summary>
+	/// The library window of a floating area, or <see langword="null"/> for the main area and for a window
+	/// that the library lacks.
+	/// </summary>
 	public object? Key { get; init; }
 
 	/// <summary>The area of the layout; a snapshot of the library leaves it <see langword="null"/>.</summary>
@@ -18,7 +22,8 @@ public sealed record DockingAreaSnapshot
 	public DockingNodeSnapshot Root { get; init; } = new();
 
 	/// <summary>
-	/// Where the window stands in the pixels of the virtual desktop, or <see langword="null"/> for the main area and for a window that reports none.
+	/// Where the window stands in the pixels of the virtual desktop, or <see langword="null"/> for the main area
+	/// and for a window that reports none.
 	/// </summary>
 	public WindowBounds? Bounds { get; init; }
 

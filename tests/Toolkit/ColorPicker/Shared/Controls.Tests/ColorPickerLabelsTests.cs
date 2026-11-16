@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the texts of the picker: the defaults are English, a text is replaced with a <c>with</c> expression, and a text
-/// refuses <see langword="null"/>.
+/// Verifies the texts of the picker: the defaults are English, a text is replaced with a <c>with</c> expression,
+/// and a text refuses <see langword="null"/>.
 /// </summary>
 [TestClass]
 public sealed class ColorPickerLabelsTests

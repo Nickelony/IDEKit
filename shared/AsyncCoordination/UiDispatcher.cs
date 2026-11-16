@@ -11,10 +11,13 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Adapts the <see cref="Dispatcher"/> of the UI framework to the UI-framework-neutral <see cref="IUiDispatcher"/> interface.</summary>
+/// <summary>
+/// Adapts the <see cref="Dispatcher"/> of the UI framework to the UI-framework-neutral
+/// <see cref="IUiDispatcher"/> interface.
+/// </summary>
 /// <remarks>
-/// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes it to <see cref="From"/>.
-/// The adapter holds no state beyond the wrapped dispatcher and is safe to share.
+/// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes
+/// it to <see cref="From"/>. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
 /// </remarks>
 public sealed class UiDispatcher : IUiDispatcher
 {
@@ -29,10 +32,13 @@ public sealed class UiDispatcher : IUiDispatcher
 	public static UiDispatcher FromCurrent() => new(Dispatcher.UIThread);
 #else
 	/// <summary>An adapter over the dispatcher of the calling thread.</summary>
-	/// <exception cref="InvalidOperationException">The calling thread is a thread-pool thread that owns no dispatcher.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The calling thread is a thread-pool thread that owns no dispatcher.
+	/// </exception>
 	/// <remarks>
-	/// Call it on the UI thread. A thread-pool thread that owns no dispatcher would get a new one that nothing pumps, so a call marshaled
-	/// to it would wait forever; it is refused instead, and a host that composes off the UI thread passes the dispatcher to <see cref="From"/>.
+	/// Call it on the UI thread. A thread-pool thread that owns no dispatcher would get a new one that nothing pumps,
+	/// so a call marshaled to it would wait forever; it is refused instead, and a host that composes off the UI thread
+	/// passes the dispatcher to <see cref="From"/>.
 	/// </remarks>
 	public static UiDispatcher FromCurrent()
 	{

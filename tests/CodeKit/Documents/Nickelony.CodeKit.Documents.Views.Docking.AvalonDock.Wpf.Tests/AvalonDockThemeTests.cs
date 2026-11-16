@@ -8,14 +8,17 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
-/// <summary>Covers the look of the tab strip, the tabs and the menu button of a document pane: the keys of each variant, a host override of a key and a change of the theme of the manager.</summary>
+/// <summary>
+/// Covers the look of the tab strip, the tabs and the menu button of a document pane: the keys of each variant,
+/// a host override of a key and a change of the theme of the manager.
+/// </summary>
 [STATestClass]
 public sealed class AvalonDockThemeTests
 {
 	[TestMethod]
 	public async Task TheTabStripTheTabsAndTheMenuButton_TakeTheLightValuesOfTheKeysByDefault()
 	{
-		await using var scene = OpenTwoTabs();
+		await using AvalonDockTestHost scene = OpenTwoTabs();
 
 		Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(StripBackground(scene)));
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(Selected(scene).Background));
@@ -28,7 +31,7 @@ public sealed class AvalonDockThemeTests
 	[TestMethod]
 	public async Task TheTabStripTheTabsAndTheMenuButton_TakeTheDarkValuesWhenTheDarkDictionaryIsMerged()
 	{
-		await using var scene = OpenTwoTabs();
+		await using AvalonDockTestHost scene = OpenTwoTabs();
 
 		scene.Window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = EditorAvalonDockResourceKeys.DarkThemeUri });
 
@@ -45,9 +48,14 @@ public sealed class AvalonDockThemeTests
 	[TestMethod]
 	public async Task TheClassicDictionary_ReadsEveryKeyFromTheSystemColors()
 	{
-		await using var scene = OpenTwoTabs();
+		await using AvalonDockTestHost scene = OpenTwoTabs();
 
-		scene.Window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;component/Themes/Classic.xaml") });
+		scene.Window.Resources.MergedDictionaries.Add(
+			new ResourceDictionary
+			{
+				Source = new Uri("pack://application:,,,/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;component/Themes/Classic.xaml"),
+			}
+		);
 
 		AvalonDockTestHost.Settle();
 
@@ -61,7 +69,7 @@ public sealed class AvalonDockThemeTests
 	[TestMethod]
 	public async Task AKeyOverriddenOnTheHostWindow_ReachesTheStripTheSelectedTabAndTheMenuButton()
 	{
-		await using var scene = OpenTwoTabs();
+		await using AvalonDockTestHost scene = OpenTwoTabs();
 
 		var strip = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
 		var selected = new SolidColorBrush(Color.FromRgb(0x65, 0x43, 0x21));
@@ -81,7 +89,7 @@ public sealed class AvalonDockThemeTests
 	[TestMethod]
 	public async Task ADisabledTab_TakesTheDisabledForeground()
 	{
-		await using var scene = OpenTwoTabs();
+		await using AvalonDockTestHost scene = OpenTwoTabs();
 
 		scene.DocumentOf("b").IsEnabled = false;
 
@@ -93,7 +101,7 @@ public sealed class AvalonDockThemeTests
 	[TestMethod]
 	public async Task AChangeOfTheThemeOfTheManager_KeepsTheTemplatesOfTheAdapter()
 	{
-		await using var scene = OpenTwoTabs();
+		await using AvalonDockTestHost scene = OpenTwoTabs();
 
 		scene.Manager.Theme = new Vs2013DarkTheme();
 
@@ -101,7 +109,12 @@ public sealed class AvalonDockThemeTests
 
 		Assert.AreEqual(new Thickness(left: 1, top: 1, right: 1, bottom: 0), Selected(scene).BorderThickness);
 		Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(StripBackground(scene)));
-		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(TitleBrush(scene, selected: true)), "The title keeps the color of the key and not the one that the theme gives the item.");
+
+		Assert.AreEqual(
+			Color.FromRgb(0x1E, 0x1E, 0x1E),
+			ColorOf(TitleBrush(scene, selected: true)),
+			"The title keeps the color of the key and not the one that the theme gives the item."
+		);
 
 		scene.Manager.Theme = new GenericTheme();
 
@@ -126,26 +139,28 @@ public sealed class AvalonDockThemeTests
 	private static Color ColorOf(object? brush) => ((SolidColorBrush)brush!).Color;
 
 	// The header of the pane is the grid that holds the strip of the adapter.
-	private static Brush StripBackground(AvalonDockTestHost scene) =>
-		((Panel)Find<EditorTabStrip>(scene.Manager).First().Parent).Background;
+	private static Brush StripBackground(AvalonDockTestHost scene) => ((Panel)Find<EditorTabStrip>(scene.Manager).First().Parent).Background;
 
 	private static Border MenuButton(AvalonDockTestHost scene) =>
 		Find<Border>(scene.Manager).First(border => border.Width == 16 && border.Height == 16);
 
-	private static Border Selected(AvalonDockTestHost scene) =>
-		Find<TabItem>(scene.Manager).Where(tab => tab.IsSelected).Select(BorderOf).First();
+	private static Border Selected(AvalonDockTestHost scene) => Find<TabItem>(scene.Manager).Where(tab => tab.IsSelected).Select(BorderOf).First();
 
-	private static Border Unselected(AvalonDockTestHost scene) =>
-		Find<TabItem>(scene.Manager).Where(tab => !tab.IsSelected).Select(BorderOf).First();
+	private static Border Unselected(AvalonDockTestHost scene) => Find<TabItem>(scene.Manager).Where(tab => !tab.IsSelected).Select(BorderOf).First();
 
 	private static Brush TitleBrush(AvalonDockTestHost scene, bool selected) =>
 		Find<TabItem>(scene.Manager).Where(tab => tab.IsSelected == selected).Select(TitleOf).First().Foreground;
 
-	private static Brush TitleBrushOf(AvalonDockTestHost scene, string title) =>
-		Find<TabItem>(scene.Manager).Where(tab => tab.DataContext is LayoutDocument document && document.Title == title).Select(TitleOf).First().Foreground;
+	private static Brush TitleBrushOf(AvalonDockTestHost scene, string title)
+	{
+		return Find<TabItem>(scene.Manager)
+			.Where(tab => tab.DataContext is LayoutDocument document && document.Title == title)
+			.Select(TitleOf)
+			.First()
+			.Foreground;
+	}
 
-	private static TextBlock TitleOf(TabItem tab) =>
-		Find<TextBlock>(tab).First(text => text.Text == ((LayoutDocument)tab.DataContext).Title);
+	private static TextBlock TitleOf(TabItem tab) => Find<TextBlock>(tab).First(text => text.Text == ((LayoutDocument)tab.DataContext).Title);
 
 	private static Border BorderOf(TabItem tab) => (Border)tab.Template.FindName("Bd", tab);
 

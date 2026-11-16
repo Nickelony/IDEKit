@@ -4,18 +4,21 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Testing;
 
 /// <summary>
-/// An <see cref="ILanguageServerClient"/> double whose readiness, connection generation and capabilities are plain settable values,
-/// with handler hooks for requests, notifications, startup and disposal, recorded sends and default fallback responses.
+/// An <see cref="ILanguageServerClient"/> double whose readiness, connection generation and capabilities
+/// are plain settable values, with handler hooks for requests, notifications, startup and disposal,
+/// recorded sends and default fallback responses.
 /// </summary>
 /// <remarks>
 /// <para>
-/// It stays apart from <see cref="FakeStatefulLanguageServerClient"/>, which models the session contract of the real client and replays
-/// canned per-method responses. Here nothing couples the values: a send needs only an undisposed client, and a start, a loss or a request result
-/// happens when a test sets a value or supplies a handler. A test can therefore build states that the real session never reaches, such as a ready
-/// client with connection generation zero, or sends on a client that is not ready.
+/// It stays apart from <see cref="FakeStatefulLanguageServerClient"/>, which models the session
+/// contract of the real client and replays canned per-method responses. Here nothing couples the values:
+/// a send needs only an undisposed client, and a start, a loss or a request result happens when a test sets a value
+/// or supplies a handler. A test can therefore build states that the real session never reaches, such as a ready client
+/// with connection generation zero, or sends on a client that is not ready.
 /// </para>
 /// <para>
-/// A test that scripts requests through <see cref="SendRequestHandler"/> and reads the recorded sends, as the Roslyn tests do, uses this double.
+/// A test that scripts requests through <see cref="SendRequestHandler"/> and reads the recorded sends,
+/// as the Roslyn tests do, uses this double.
 /// </para>
 /// </remarks>
 internal sealed class FakeLanguageServerClient : ILanguageServerClient
@@ -40,7 +43,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	/// <summary>Whether the client reports a ready session.</summary>
 	/// <remarks>
-	/// A ready session is a started session, so a test that constructs the client ready must also set a nonzero <see cref="ConnectionGeneration"/>.
+	/// A ready session is a started session, so a test that constructs the client ready must also set
+	/// a nonzero <see cref="ConnectionGeneration"/>.
 	/// </remarks>
 	public bool IsReady { get; set; } = true;
 
@@ -51,29 +55,34 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public long ConnectionGeneration { get; set; }
 
 	/// <summary>
-	/// The handler that produces one request result, or <see langword="null"/> to return the default response so the framework's documented fallback
-	/// values surface.
+	/// The handler that produces one request result, or <see langword="null"/> to return the default response
+	/// so the framework's documented fallback values surface.
 	/// </summary>
 	public Func<string, object, CancellationToken, Task<object?>>? SendRequestHandler { get; set; }
 
 	/// <summary>
-	/// The handler that runs for one notification before it is recorded, or <see langword="null"/> to record notifications directly.
-	/// Set a handler to inject connection failures (throw <see cref="IOException"/>/<see cref="OperationCanceledException"/>) or to gate a send
+	/// The handler that runs for one notification
+	/// before it is recorded, or <see langword="null"/> to record notifications directly. Set a handler to inject
+	/// connection failures (throw <see cref="IOException"/>/<see cref="OperationCanceledException"/>) or to gate a send
 	/// on test coordination.
 	/// </summary>
 	public Func<string, object?, CancellationToken, Task>? SendNotificationHandler { get; set; }
 
-	/// <summary>The settings document <see cref="PushSettingsAsync"/> sends, standing in for the real client's settings factory.</summary>
+	/// <summary>
+	/// The settings document <see cref="PushSettingsAsync"/> sends, standing in for the real client's settings factory.
+	/// </summary>
 	public object PushedSettings { get; set; } = new { };
 
 	/// <summary>
-	/// When <see langword="false"/>, <see cref="TryMarkConnectionUnhealthy"/> returns <see langword="false"/> without detaching.
+	/// When <see langword="false"/>,
+	/// <see cref="TryMarkConnectionUnhealthy"/> returns <see langword="false"/> without detaching.
 	/// Defaults to <see langword="true"/>, which applies the real generation-matching semantics.
 	/// </summary>
 	public bool TryMarkConnectionUnhealthyResult { get; set; } = true;
 
 	/// <summary>
-	/// When <see langword="true"/>, <see cref="TryMarkConnectionUnhealthy"/> throws an <see cref="InvalidOperationException"/> after it records
+	/// When <see langword="true"/>,
+	/// <see cref="TryMarkConnectionUnhealthy"/> throws an <see cref="InvalidOperationException"/> after it records
 	/// the generation.
 	/// </summary>
 	public bool ThrowOnTryMarkConnectionUnhealthy { get; set; }
@@ -96,7 +105,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		}
 	}
 
-	/// <summary>A stable snapshot of the generations passed to <see cref="TryMarkConnectionUnhealthy"/>, in call order.</summary>
+	/// <summary>
+	/// A stable snapshot of the generations passed to <see cref="TryMarkConnectionUnhealthy"/>, in call order.
+	/// </summary>
 	public IReadOnlyList<long> MarkedUnhealthyGenerations
 	{
 		get
@@ -106,7 +117,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		}
 	}
 
-	/// <summary>A stable snapshot of the generations passed to <see cref="TryMarkConnectionUnresponsive"/>, in call order.</summary>
+	/// <summary>
+	/// A stable snapshot of the generations passed to <see cref="TryMarkConnectionUnresponsive"/>, in call order.
+	/// </summary>
 	public IReadOnlyList<long> MarkedUnresponsiveGenerations
 	{
 		get
@@ -118,14 +131,16 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	/// <summary>Whether <see cref="EnsureStartedAsync"/> succeeds.</summary>
 	/// <remarks>
-	/// Defaults to <see langword="true"/>. Ignored when <see cref="EnsureStartedAsyncHandler"/> is set, and while <see cref="IsReady"/>
-	/// is <see langword="true"/> because a ready client returns before it reads this value.
+	/// Defaults to <see langword="true"/>. Ignored when <see cref="EnsureStartedAsyncHandler"/> is set,
+	/// and while <see cref="IsReady"/> is <see langword="true"/> because a ready client returns before it reads
+	/// this value.
 	/// </remarks>
 	public bool StartResult { get; set; } = true;
 
 	/// <summary>
-	/// A handler that replaces the default <see cref="EnsureStartedAsync"/> behavior for tests that gate, fault, or fail a startup attempt.
-	/// Every start runs the handler and activates a fresh connection generation on success, even when the client currently reports a ready session.
+	/// A handler that replaces the default <see cref="EnsureStartedAsync"/> behavior for tests that gate, fault,
+	/// or fail a startup attempt. Every start runs the handler and activates a fresh connection generation on success,
+	/// even when the client currently reports a ready session.
 	/// </summary>
 	public Func<CancellationToken, Task<bool>>? EnsureStartedAsyncHandler { get; set; }
 
@@ -134,13 +149,15 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public int DisposeCallCount => Volatile.Read(ref _disposeCallCount);
 
 	/// <summary>
-	/// An optional task both <see cref="Dispose"/> and <see cref="DisposeAsync"/> wait on (blocking for the synchronous overload)
-	/// before reporting the client disposed. A test holds this to keep a provider teardown in progress while it asserts that a later dispose caller
-	/// waits for it.
+	/// An optional task both <see cref="Dispose"/> and <see cref="DisposeAsync"/>
+	/// wait on (blocking for the synchronous overload) before reporting the client disposed. A test holds this to keep
+	/// a provider teardown in progress while it asserts that a later dispose caller waits for it.
 	/// </summary>
 	public Task? DisposeGate { get; set; }
 
-	/// <summary>An optional callback that runs when a dispose call starts, before the client reports itself disposed.</summary>
+	/// <summary>
+	/// An optional callback that runs when a dispose call starts, before the client reports itself disposed.
+	/// </summary>
 	public Action? DisposeObserver { get; set; }
 
 	/// <summary>The synchronization mode <see cref="NegotiatedCapabilities"/> reports.</summary>
@@ -155,16 +172,25 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// </summary>
 	public bool? SupportsDidOpenClose { get; set; }
 
-	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server asked for <c>textDocument/didSave</c>.</summary>
+	/// <summary>
+	/// Whether <see cref="NegotiatedCapabilities"/> reports that the server asked for <c>textDocument/didSave</c>.
+	/// </summary>
 	public bool SupportsDidSave { get; set; }
 
-	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server asked for the saved text.</summary>
+	/// <summary>
+	/// Whether <see cref="NegotiatedCapabilities"/> reports that the server asked for the saved text.
+	/// </summary>
 	public bool DidSaveIncludesText { get; set; }
 
-	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server wants <c>textDocument/willSave</c>.</summary>
+	/// <summary>
+	/// Whether <see cref="NegotiatedCapabilities"/> reports that the server wants <c>textDocument/willSave</c>.
+	/// </summary>
 	public bool SupportsWillSave { get; set; }
 
-	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server answers <c>textDocument/willSaveWaitUntil</c>.</summary>
+	/// <summary>
+	/// Whether <see cref="NegotiatedCapabilities"/> reports that the server
+	/// answers <c>textDocument/willSaveWaitUntil</c>.
+	/// </summary>
 	public bool SupportsWillSaveWaitUntil { get; set; }
 
 	public IReadOnlyList<string> SemanticTokenTypes { get; set; } = [];
@@ -243,16 +269,21 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsSemanticTokensFull { get; set; }
 
-	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server answers semantic-token deltas.</summary>
+	/// <summary>
+	/// Whether <see cref="NegotiatedCapabilities"/> reports that the server answers semantic-token deltas.
+	/// </summary>
 	public bool SupportsSemanticTokensDelta { get; set; }
 
-	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server answers semantic-token range requests.</summary>
+	/// <summary>
+	/// Whether <see cref="NegotiatedCapabilities"/> reports that the server answers semantic-token range requests.
+	/// </summary>
 	public bool SupportsSemanticTokensRange { get; set; }
 
 	public bool SupportsPullDiagnostics { get; set; }
 
 	/// <summary>
-	/// The diagnostic sources <see cref="NegotiatedCapabilities"/> reports; empty reports none, as a server with one unnamed source does.
+	/// The diagnostic sources <see cref="NegotiatedCapabilities"/> reports; empty reports none, as a server
+	/// with one unnamed source does.
 	/// </summary>
 	public IReadOnlyList<string?> DiagnosticIdentifiers { get; set; } = [];
 
@@ -337,8 +368,17 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			return Task.FromResult(false);
 
 		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
-		WorkspaceFolders = new WorkspaceFoldersSnapshot(previous.Version + 1, [.. previous.Paths, directoryPath], [.. previous.Folders, new WorkspaceFolder(directoryPath, directoryPath)]);
-		WorkspaceFoldersChanged?.Invoke(this, new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [directoryPath], removedPaths: []));
+
+		WorkspaceFolders = new WorkspaceFoldersSnapshot(
+			previous.Version + 1,
+			[.. previous.Paths, directoryPath],
+			[.. previous.Folders, new WorkspaceFolder(directoryPath, directoryPath)]
+		);
+
+		WorkspaceFoldersChanged?.Invoke(
+			this,
+			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [directoryPath], removedPaths: [])
+		);
 
 		return Task.FromResult(true);
 	}
@@ -352,8 +392,17 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			return Task.FromResult(false);
 
 		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
-		WorkspaceFolders = new WorkspaceFoldersSnapshot(previous.Version + 1, [.. previous.Paths.Where(path => path != directoryPath)], [.. previous.Folders.Where(folder => folder.Uri != directoryPath)]);
-		WorkspaceFoldersChanged?.Invoke(this, new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [directoryPath]));
+
+		WorkspaceFolders = new WorkspaceFoldersSnapshot(
+			previous.Version + 1,
+			[.. previous.Paths.Where(path => path != directoryPath)],
+			[.. previous.Folders.Where(folder => folder.Uri != directoryPath)]
+		);
+
+		WorkspaceFoldersChanged?.Invoke(
+			this,
+			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [directoryPath])
+		);
 
 		return Task.FromResult(true);
 	}
@@ -362,13 +411,14 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished;
 
 	/// <summary>
-	/// Raises <see cref="ServerRefreshRequested"/> for the semantic tokens, so a provider test can drive the semantic-token refresh fan-out the way a server would.
+	/// Raises <see cref="ServerRefreshRequested"/> for the semantic tokens, so a provider test can drive
+	/// the semantic-token refresh fan-out the way a server would.
 	/// </summary>
 	public void RaiseSemanticTokensRefreshRequested() => RaiseServerRefreshRequested(ServerRefreshKind.SemanticTokens);
 
 	/// <summary>
-	/// Raises <see cref="ServerRefreshRequested"/> for the pull diagnostics, so a provider test can drive the pull-diagnostics refresh fan-out the way a pull-only
-	/// server would.
+	/// Raises <see cref="ServerRefreshRequested"/> for the pull diagnostics, so a provider test can drive
+	/// the pull-diagnostics refresh fan-out the way a pull-only server would.
 	/// </summary>
 	public void RaiseDiagnosticRefreshRequested() => RaiseServerRefreshRequested(ServerRefreshKind.Diagnostics);
 
@@ -388,12 +438,15 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	private EventHandler<ServerRefreshRequestedEventArgs>? _serverRefreshRequested;
 
 	/// <summary>
-	/// Whether removing a handler of <see cref="ServerRefreshRequested"/> throws, simulating a host client whose event accessor fails
-	/// while the provider detaches from it.
+	/// Whether removing a handler of <see cref="ServerRefreshRequested"/> throws, simulating a host client whose event
+	/// accessor fails while the provider detaches from it.
 	/// </summary>
 	public bool ThrowOnServerRefreshRequestedRemoval { get; set; }
 
-	/// <summary>Raises <see cref="ServerRefreshRequested"/> for one feature, so a provider test can drive the refresh fan-out the way a server would.</summary>
+	/// <summary>
+	/// Raises <see cref="ServerRefreshRequested"/> for one feature, so a provider test can drive the refresh fan-out
+	/// the way a server would.
+	/// </summary>
 	/// <param name="kind">The one feature the server asked about.</param>
 	public void RaiseServerRefreshRequested(ServerRefreshKind kind) =>
 		_serverRefreshRequested?.Invoke(this, new ServerRefreshRequestedEventArgs(kind));
@@ -411,7 +464,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	private EventHandler? _negotiatedCapabilitiesChanged;
 
 	/// <summary>
-	/// Raises <see cref="NegotiatedCapabilitiesChanged"/>, so a provider test can drive the reaction to a registration the way a server would.
+	/// Raises <see cref="NegotiatedCapabilitiesChanged"/>, so a provider test can drive the reaction to a registration
+	/// the way a server would.
 	/// </summary>
 	public void RaiseNegotiatedCapabilitiesChanged() => _negotiatedCapabilitiesChanged?.Invoke(this, EventArgs.Empty);
 
@@ -436,13 +490,14 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public bool IsDisposed { get; private set; }
 
 	/// <summary>
-	/// Whether didClose notifications throw <see cref="ObjectDisposedException"/>, simulating a disposal race on the best-effort close paths.
+	/// Whether didClose notifications throw <see cref="ObjectDisposedException"/>, simulating a disposal race
+	/// on the best-effort close paths.
 	/// </summary>
 	public bool ThrowObjectDisposedOnDidClose { get; set; }
 
 	/// <summary>
-	/// Raises <see cref="ConnectionUnavailable"/> for one generation, applying the capability snapshot the real client reports before raising
-	/// the event when the generation matches the active one.
+	/// Raises <see cref="ConnectionUnavailable"/> for one generation, applying the capability snapshot the real client
+	/// reports before raising the event when the generation matches the active one.
 	/// </summary>
 	/// <param name="connectionGeneration">The generation reported as unavailable.</param>
 	public void RaiseConnectionUnavailable(long connectionGeneration)
@@ -521,7 +576,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		return true;
 	}
 
-	/// <summary>Records the generation, then marks it unhealthy exactly as <see cref="TryMarkConnectionUnhealthy"/> does.</summary>
+	/// <summary>
+	/// Records the generation, then marks it unhealthy exactly as <see cref="TryMarkConnectionUnhealthy"/> does.
+	/// </summary>
 	public bool TryMarkConnectionUnresponsive(long connectionGeneration)
 	{
 		lock (_sentSyncRoot)
@@ -531,8 +588,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	}
 
 	/// <summary>
-	/// Applies the capability snapshot the real client reports after its active connection is lost: no ready session and no negotiated capabilities.
-	/// The synchronization mode is deliberately kept so tests can drive post-loss document flows; see <see cref="TextDocumentSyncKind"/>.
+	/// Applies the capability snapshot the real client reports after its active connection is lost: no ready session
+	/// and no negotiated capabilities. The synchronization mode is deliberately kept so tests can drive
+	/// post-loss document flows; see <see cref="TextDocumentSyncKind"/>.
 	/// </summary>
 	private void ApplyConnectionLossSnapshot()
 	{
@@ -614,12 +672,16 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// <inheritdoc/>
 	/// <remarks>
 	/// Sends a <c>workspace/didChangeConfiguration</c> notification that carries <see cref="PushedSettings"/>,
-	/// through the same path as <see cref="SendNotificationAsync"/>, so a handler and a recorded send observe it like any other notification.
+	/// through the same path as <see cref="SendNotificationAsync"/>, so a handler and a recorded send observe
+	/// it like any other notification.
 	/// </remarks>
 	public Task PushSettingsAsync(CancellationToken cancellationToken) =>
 		SendNotificationAsync(LspMethodNames.DidChangeConfiguration, new DidChangeConfigurationParams(PushedSettings), cancellationToken);
 
-	/// <summary>The partial-result subscriptions of the client; a test streams a value to a token through <see cref="PartialResults"/>.</summary>
+	/// <summary>
+	/// The partial-result subscriptions of the client; a test streams a value to a token
+	/// through <see cref="PartialResults"/>.
+	/// </summary>
 	public FakePartialResults PartialResults { get; } = new();
 
 	/// <inheritdoc/>
@@ -706,7 +768,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			return _sentMethodNames.Count(sentMethod => string.Equals(sentMethod, method, StringComparison.Ordinal));
 	}
 
-	/// <summary>Returns the number of sent notifications of a method whose <c>textDocument.uri</c> names one document.</summary>
+	/// <summary>
+	/// Returns the number of sent notifications of a method whose <c>textDocument.uri</c> names one document.
+	/// </summary>
 	/// <param name="method">The LSP method name.</param>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>The number of recorded notifications of the method for the document.</returns>
@@ -768,10 +832,13 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		throw new InvalidOperationException($"No request for method '{method}' was sent.");
 	}
 
-	/// <summary>Returns a snapshot of the notification methods that reached <see cref="SendNotificationHandler"/>.</summary>
+	/// <summary>
+	/// Returns a snapshot of the notification methods that reached <see cref="SendNotificationHandler"/>.
+	/// </summary>
 	/// <returns>The attempted notification method names in send order.</returns>
 	/// <remarks>
-	/// The snapshot includes notifications that were abandoned or failed before they were recorded as sent. It stays empty while no handler is set.
+	/// The snapshot includes notifications that were abandoned or failed before they were recorded as sent.
+	/// It stays empty while no handler is set.
 	/// </remarks>
 	public string[] GetAttemptedNotificationMethodNames()
 	{
@@ -783,16 +850,22 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// <param name="method">The LSP method name.</param>
 	/// <param name="expectedCount">The expected minimum send count.</param>
 	/// <param name="timeout">The maximum wait time.</param>
-	/// <returns><see langword="true"/> when the expected count was reached; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the expected count was reached; otherwise, <see langword="false"/>.
+	/// </returns>
 	public Task<bool> WaitForMethodCountAsync(string method, int expectedCount, TimeSpan timeout) =>
 		TestPolling.ForConditionAsync(() => GetSentMethodCount(method) >= expectedCount, timeout);
 
-	/// <summary>Waits until at least <paramref name="expectedCount"/> notifications of a method were recorded for one document.</summary>
+	/// <summary>
+	/// Waits until at least <paramref name="expectedCount"/> notifications of a method were recorded for one document.
+	/// </summary>
 	/// <param name="method">The LSP method name.</param>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="expectedCount">The expected minimum send count.</param>
 	/// <param name="timeout">The maximum wait time.</param>
-	/// <returns><see langword="true"/> when the expected count was reached; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the expected count was reached; otherwise, <see langword="false"/>.
+	/// </returns>
 	public Task<bool> WaitForDocumentMethodCountAsync(string method, string documentUri, int expectedCount, TimeSpan timeout) =>
 		TestPolling.ForConditionAsync(() => GetSentDocumentMethodCount(method, documentUri) >= expectedCount, timeout);
 }

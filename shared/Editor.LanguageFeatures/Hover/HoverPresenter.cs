@@ -20,25 +20,30 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 #endif // AVALONIA
 
-/// <summary>Shows the hover and the diagnostic under the pointer in a popup below their text, with content the host builds.</summary>
+/// <summary>
+/// Shows the hover and the diagnostic under the pointer in a popup below their text, with content the host builds.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="Show"/> matches <see cref="HoverControllerHooks.ShowHover"/>, so a host passes it as the hook. The popup anchors
-/// at the start of the hover's range, else of the diagnostic's range, else at the offset the controller targets. It closes on any change
-/// of the document's text, typed, deleted, pasted or applied from another view, when the text area replaces its document, on Esc, when the text area
-/// loses keyboard focus and when its window deactivates, and a show while the window is inactive hides it instead.
+/// <see cref="Show"/> matches <see cref="HoverControllerHooks.ShowHover"/>, so a host passes it as the hook.
+/// The popup anchors at the start of the hover's range, else of the diagnostic's range, else at the offset
+/// the controller targets. It closes on any change of the document's text, typed, deleted, pasted or applied
+/// from another view, when the text area replaces its document, on Esc, when the text area loses keyboard focus
+/// and when its window deactivates, and a show while the window is inactive hides it instead.
 /// </para>
 /// <para>
-/// The popup takes the text area as its logical parent where the toolkit needs one to style the content, so a code block of the content renders.
-/// The presenter must be created and used on the text area's thread, and the host disposes it with the editor.
+/// The popup takes the text area as its logical parent where the toolkit needs one to style the content, so a code
+/// block of the content renders. The presenter must be created and used on the text area's thread, and the host
+/// disposes it with the editor.
 /// </para>
 /// <para>
 /// <see cref="HoverPresentationOptions.KeepOpenOverPopup"/> lets the pointer move onto the popup,
 /// and <see cref="HoverPresentationOptions.AnchorAtPointer"/> opens the popup under the pointer.
 /// </para>
 /// <para>
-/// With <see cref="HoverQuickFixHooks"/> the popup of a diagnostic asks the host after it showed whether the diagnostic has quick fixes,
-/// and adds a row below the content that opens them when it has; a popup without a diagnostic shows no row.
+/// With <see cref="HoverQuickFixHooks"/> the popup of a diagnostic asks the host after it showed whether the diagnostic
+/// has quick fixes, and adds a row below the content that opens them when it has; a popup without a diagnostic shows
+/// no row.
 /// </para>
 /// </remarks>
 public sealed class HoverPresenter : IDisposable
@@ -61,15 +66,23 @@ public sealed class HoverPresenter : IDisposable
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
 	/// <param name="buildContent">
-	/// Builds the content for a hover, a diagnostic or both, such as rendered Markdown; it returns <see langword="null"/>
-	/// to show nothing, which hides the popup. It is never called with both arguments <see langword="null"/>.
+	/// Builds the content for a hover, a diagnostic or both, such as rendered Markdown;
+	/// it returns <see langword="null"/> to show nothing, which hides the popup. It is never called
+	/// with both arguments <see langword="null"/>.
 	/// </param>
-	/// <param name="presentation">The presentation, or <see langword="null"/> for <see cref="HoverPresentationOptions.Default"/>.</param>
+	/// <param name="presentation">
+	/// The presentation, or <see langword="null"/> for <see cref="HoverPresentationOptions.Default"/>.
+	/// </param>
 	/// <param name="quickFixes">
-	/// The hooks that add the row of the quick fixes to the popup of a diagnostic, or <see langword="null"/> for a popup that shows none.
+	/// The hooks that add the row of the quick fixes to the popup of a diagnostic,
+	/// or <see langword="null"/> for a popup that shows none.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">A hook of <paramref name="quickFixes"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// A hook of <paramref name="quickFixes"/> is <see langword="null"/>.
+	/// </exception>
 	public HoverPresenter(
 		TextArea textArea,
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
@@ -89,7 +102,8 @@ public sealed class HoverPresenter : IDisposable
 	/// <param name="presentation">The presentation, or <see langword="null"/> for the defaults.</param>
 	/// <param name="quickFixes">The hooks of the quick-fix row, or <see langword="null"/> for none.</param>
 	/// <param name="readsPointerOverPopup">
-	/// Replaces the engine's answer to whether the pointer is over the popup, or <see langword="null"/> to ask the engine.
+	/// Replaces the engine's answer to whether the pointer is over the popup, or <see langword="null"/> to ask
+	/// the engine.
 	/// </param>
 	internal HoverPresenter(
 		TextArea textArea,
@@ -133,10 +147,12 @@ public sealed class HoverPresenter : IDisposable
 	/// <param name="information">The hover content, or <see langword="null"/> when there is none.</param>
 	/// <param name="diagnostic">The diagnostic under the pointer, or <see langword="null"/> when there is none.</param>
 	/// <param name="offset">
-	/// The document offset to anchor at when neither argument carries a range, or <see langword="null"/> when the evaluation found no target.
+	/// The document offset to anchor at when neither argument carries a range,
+	/// or <see langword="null"/> when the evaluation found no target.
 	/// </param>
 	/// <remarks>
-	/// The content is built only for a show that can succeed, so a show while the window is inactive or after disposal calls no builder.
+	/// The content is built only for a show that can succeed, so a show while the window is inactive or after disposal
+	/// calls no builder.
 	/// </remarks>
 	public void Show(HoverInformation? information, Diagnostic? diagnostic, int? offset)
 	{
@@ -217,7 +233,14 @@ public sealed class HoverPresenter : IDisposable
 				.InvokeAsync(() =>
 				{
 					if (!token.IsCancellationRequested && Popup.IsOpen)
-						HoverSeam.AddQuickFixLink(panel, textArea: _textArea, label: _quickFixLabel, invoked: () => OpenQuickFixes(hooks, diagnostic));
+					{
+						HoverSeam.AddQuickFixLink(
+							panel,
+							textArea: _textArea,
+							label: _quickFixLabel,
+							invoked: () => OpenQuickFixes(hooks, diagnostic)
+						);
+					}
 				})
 				.ConfigureAwait(true);
 		}

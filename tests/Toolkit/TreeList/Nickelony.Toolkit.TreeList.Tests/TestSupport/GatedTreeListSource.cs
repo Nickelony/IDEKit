@@ -1,15 +1,16 @@
 namespace Nickelony.Toolkit.TreeList.Tests;
 
-/// <summary>A source whose children arrive when the test releases them, so a test controls the order of the answers.</summary>
+/// <summary>
+/// A source whose children arrive when the test releases them, so a test controls the order of the answers.
+/// </summary>
 internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
 {
-	private readonly List<FakeNode> _roots;
 	private readonly Dictionary<string, Queue<TaskCompletionSource<IReadOnlyList<FakeNode>>>> _pending = new(StringComparer.Ordinal);
 
-	public GatedTreeListSource(IEnumerable<FakeNode> roots) => _roots = [.. roots];
+	public GatedTreeListSource(IEnumerable<FakeNode> roots) => Roots = [.. roots];
 
 	/// <summary>The items at the top level, which a test edits before it raises a change.</summary>
-	public List<FakeNode> Roots => _roots;
+	public List<FakeNode> Roots { get; }
 
 	public IEqualityComparer<string> KeyComparer { get; } = StringComparer.Ordinal;
 
@@ -19,7 +20,7 @@ internal sealed class GatedTreeListSource : ITreeListSource<FakeNode, string>
 
 	public string GetKey(FakeNode item) => item.Name;
 
-	public IReadOnlyList<FakeNode> GetRoots() => _roots;
+	public IReadOnlyList<FakeNode> GetRoots() => Roots;
 
 	public bool HasChildren(FakeNode item) => item.IsFolder;
 

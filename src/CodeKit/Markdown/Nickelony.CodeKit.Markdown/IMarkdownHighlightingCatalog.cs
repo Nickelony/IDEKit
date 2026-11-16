@@ -1,14 +1,16 @@
 namespace Nickelony.CodeKit.Markdown;
 
 /// <summary>
-/// Supplies an editor engine's syntax-highlighting definitions to <see cref="MarkdownHighlightingResolver"/>, so the resolution rules stay
-/// engine-neutral while the definition lookup stays engine-specific.
+/// Supplies an editor engine's syntax-highlighting definitions to <see cref="MarkdownHighlightingResolver"/>,
+/// so the resolution rules stay engine-neutral while the definition lookup stays engine-specific.
 /// </summary>
 /// <typeparam name="TDefinition">The engine's highlighting-definition type.</typeparam>
 public interface IMarkdownHighlightingCatalog<TDefinition>
 	where TDefinition : class
 {
-	/// <summary>Returns the definition registered under the exact given name, or <see langword="null"/> when none is.</summary>
+	/// <summary>
+	/// Returns the definition registered under the exact given name, or <see langword="null"/> when none is.
+	/// </summary>
 	/// <param name="name">The definition name.</param>
 	/// <returns>The matching definition, or <see langword="null"/>.</returns>
 	TDefinition? GetDefinition(string name);
@@ -18,7 +20,8 @@ public interface IMarkdownHighlightingCatalog<TDefinition>
 	IReadOnlyList<TDefinition> GetDefinitions();
 
 	/// <summary>
-	/// Returns the definition registered for the given file extension (including its leading dot), or <see langword="null"/> when none is.
+	/// Returns the definition registered for the given file extension (including its leading dot),
+	/// or <see langword="null"/> when none is.
 	/// </summary>
 	/// <param name="extension">The file extension, including its leading dot.</param>
 	/// <returns>The matching definition, or <see langword="null"/>.</returns>

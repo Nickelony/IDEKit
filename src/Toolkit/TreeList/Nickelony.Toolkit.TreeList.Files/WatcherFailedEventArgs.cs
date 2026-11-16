@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>The payload of the event that a file tree source raises after its watcher failed and was replaced.</summary>
+/// <summary>
+/// The payload of the event that a file tree source raises after its watcher failed and was replaced.
+/// </summary>
 public sealed class WatcherFailedEventArgs : EventArgs
 {
 	/// <summary>Creates the payload.</summary>

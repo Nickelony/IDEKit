@@ -1,5 +1,9 @@
 <!-- The Light, Dark and HighContrast values of the keys of CodeLensControllerFactory, which colors the text of a code lens, whose owner is the factory because the generator is internal. -->
-<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="CodeLensControllerFactoryLensForeground" Color="#808080" />

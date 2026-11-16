@@ -1,6 +1,6 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
-using System.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Toolkit.Subprocess;
 
@@ -76,7 +76,10 @@ public sealed class TcpLanguageServerTransportTests
 			}
 		);
 
-		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => transport.ConnectAsync(s_request, cancellation.Token)).ConfigureAwait(false);
+		await Assert
+			.ThrowsExactlyAsync<OperationCanceledException>(() => transport.ConnectAsync(s_request, cancellation.Token))
+			.ConfigureAwait(false);
+
 		Assert.AreEqual(0, guardRequests);
 	}
 
@@ -248,13 +251,18 @@ public sealed class TcpLanguageServerTransportTests
 	public void Options_ListenTimeoutThatIsNotPositive_Throws(int milliseconds)
 	{
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			TcpLanguageServerTransportOptions.Default with { ListenTimeout = TimeSpan.FromMilliseconds(milliseconds) }
+			TcpLanguageServerTransportOptions.Default with
+			{
+				ListenTimeout = TimeSpan.FromMilliseconds(milliseconds),
+			}
 		);
 
 		Assert.AreEqual("ListenTimeout", exception.ParamName);
 	}
 
-	/// <summary>The arguments that start the compiled fake server on a loopback port, followed by the extra arguments.</summary>
+	/// <summary>
+	/// The arguments that start the compiled fake server on a loopback port, followed by the extra arguments.
+	/// </summary>
 	/// <param name="port">The port the fake server listens on.</param>
 	/// <param name="extra">The further arguments.</param>
 	internal static string[] FakeServerArguments(int port, params string[] extra)

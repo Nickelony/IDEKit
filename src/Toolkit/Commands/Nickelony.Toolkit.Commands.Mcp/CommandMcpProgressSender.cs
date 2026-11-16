@@ -4,19 +4,24 @@ using ModelContextProtocol.Server;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Sends the progress of one tool call to the client that asked for it, as MCP progress notifications.</summary>
+/// <summary>
+/// Sends the progress of one tool call to the client that asked for it, as MCP progress notifications.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The client asks for progress by sending a progress token with the call. The sender queues each report, so the notifications leave
-/// in the order the handler made them, and <see cref="DrainAsync"/> ends when the last one has left, so a tool call answers after its notifications.
-/// A notification that cannot be sent, because the client went away, is dropped.
+/// The client asks for progress by sending a progress token with the call. The sender queues each report,
+/// so the notifications leave in the order the handler made them, and <see cref="DrainAsync"/> ends
+/// when the last one has left, so a tool call answers after its notifications. A notification that cannot be sent,
+/// because the client went away, is dropped.
 /// </para>
 /// <para>
-/// The protocol requires each notification to carry a higher progress value than the one before. A fraction goes out as a percentage of 100,
-/// and a report whose value does not rise, such as a status line without a fraction, goes out as the next value above the last one.
+/// The protocol requires each notification to carry a higher progress value than the one before. A fraction goes
+/// out as a percentage of 100, and a report whose value does not rise, such as a status line without a fraction,
+/// goes out as the next value above the last one.
 /// </para>
 /// </remarks>
-internal sealed class CommandMcpProgressSender(McpServer server, ProgressToken token, ILogger logger, CancellationToken cancellationToken) : IProgress<CommandProgress>
+internal sealed class CommandMcpProgressSender(McpServer server, ProgressToken token, ILogger logger, CancellationToken cancellationToken)
+	: IProgress<CommandProgress>
 {
 	private const float Percent = 100;
 
@@ -28,13 +33,21 @@ internal sealed class CommandMcpProgressSender(McpServer server, ProgressToken t
 	private bool _hasSent;
 	private bool _hasFraction;
 
-	/// <summary>Reports a message at once and again at each interval until the token is canceled, so a client that waits keeps waiting.</summary>
+	/// <summary>
+	/// Reports a message at once and again at each interval until the token is canceled, so a client that waits
+	/// keeps waiting.
+	/// </summary>
 	/// <param name="progress">Receives the message.</param>
 	/// <param name="message">The status line to repeat.</param>
 	/// <param name="interval">The time between two reports.</param>
 	/// <param name="cancellationToken">A token that ends the repetition, which is how it normally ends.</param>
 	/// <returns>A task that completes once the repetition has ended.</returns>
-	internal static async Task RepeatAsync(IProgress<CommandProgress> progress, string message, TimeSpan interval, CancellationToken cancellationToken)
+	internal static async Task RepeatAsync(
+		IProgress<CommandProgress> progress,
+		string message,
+		TimeSpan interval,
+		CancellationToken cancellationToken
+	)
 	{
 		try
 		{

@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TreeList;
 
-/// <summary>One node of the row structure: an item with its place in the tree and the number of rows its subtree shows.</summary>
+/// <summary>
+/// One node of the row structure: an item with its place in the tree and the number of rows its subtree shows.
+/// </summary>
 internal sealed class RowNode<TItem, TKey>
 	where TKey : notnull
 {
@@ -15,7 +17,9 @@ internal sealed class RowNode<TItem, TKey>
 
 	internal TItem Item { get; set; }
 
-	/// <summary>The key of the item; a loading, error or placeholder node holds the key of the node that owns it.</summary>
+	/// <summary>
+	/// The key of the item; a loading, error or placeholder node holds the key of the node that owns it.
+	/// </summary>
 	internal TKey Key { get; }
 
 	internal RowNode<TItem, TKey>? Parent { get; }
@@ -28,8 +32,8 @@ internal sealed class RowNode<TItem, TKey>
 	internal bool IsRoot => Parent is null;
 
 	/// <summary>
-	/// Whether the node left the tree. A detached node keeps its parent and index, so a change of its rows is never counted in the ancestors,
-	/// whose sizes do not include it.
+	/// Whether the node left the tree. A detached node keeps its parent and index, so a change of its rows
+	/// is never counted in the ancestors, whose sizes do not include it.
 	/// </summary>
 	internal bool IsDetached { get; set; }
 

@@ -19,8 +19,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers what an editor gives the editor context in its binding: the text, the caret, the selection with a selection across lines, the lines on
-/// screen, the members the host supplies, and the change notice for the caret, the selection, the text and the scroll position.
+/// Covers what an editor gives the editor context in its binding: the text, the caret,
+/// the selection with a selection across lines, the lines on screen, the members the host supplies, and the change
+/// notice for the caret, the selection, the text and the scroll position.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -50,7 +51,13 @@ public sealed class EditorContextDocumentTests
 		bool isActive = false;
 		bool isDirty = false;
 
-		using var document = new EditorContextDocument(editor: editor.GetCodeEditor(), documentUri: s_uri, isActive: () => isActive, languageId: "lua", isDirty: () => isDirty);
+		using var document = new EditorContextDocument(
+			editor: editor.GetCodeEditor(),
+			documentUri: s_uri,
+			isActive: () => isActive,
+			languageId: "lua",
+			isDirty: () => isDirty
+		);
 
 		Assert.AreSame(s_uri, document.DocumentUri);
 		Assert.AreEqual("lua", document.LanguageId);

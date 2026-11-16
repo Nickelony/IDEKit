@@ -3,10 +3,12 @@ using System.Diagnostics;
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
 /// <summary>
-/// Verifies the watchdog guard of Linux and macOS. The start-up arguments are checked on every platform, and the tests that run the watchdog
-/// name a helper process as the host, so ending the host leaves the test host alive.
+/// Verifies the watchdog guard of Linux and macOS. The start-up arguments are checked on every platform, and the tests
+/// that run the watchdog name a helper process as the host, so ending the host leaves the test host alive.
 /// </summary>
-/// <remarks>The watchdog polls once a second, so the tests that wait for it allow several polls.</remarks>
+/// <remarks>
+/// The watchdog polls once a second, so the tests that wait for it allow several polls.
+/// </remarks>
 [TestClass]
 public sealed class PosixChildProcessGuardTests
 {
@@ -22,7 +24,7 @@ public sealed class PosixChildProcessGuardTests
 		ProcessStartInfo startInfo = PosixChildProcessGuard.CreateWatchdogStartInfo(hostProcessId: 4321, childProcessId: 8765);
 
 		Assert.AreEqual("/bin/sh", startInfo.FileName);
-		CollectionAssert.AreEqual(new[] { "-c", PosixChildProcessGuard.WatchdogScript, "sh", "4321", "8765" }, startInfo.ArgumentList.ToArray());
+		Assert.AreSequenceEqual(["-c", PosixChildProcessGuard.WatchdogScript, "sh", "4321", "8765"], [.. startInfo.ArgumentList]);
 
 		Assert.IsFalse(startInfo.UseShellExecute);
 		Assert.IsFalse(startInfo.RedirectStandardOutput);
@@ -147,7 +149,10 @@ public sealed class PosixChildProcessGuardTests
 			host.Kill();
 			host.WaitForExit();
 
-			Assert.IsFalse(child.WaitForExit((int)s_stillRunningWindow.TotalMilliseconds), "A process that reuses the ID of the child must not be ended.");
+			Assert.IsFalse(
+				child.WaitForExit((int)s_stillRunningWindow.TotalMilliseconds),
+				"A process that reuses the ID of the child must not be ended."
+			);
 		}
 		finally
 		{
@@ -166,7 +171,7 @@ public sealed class PosixChildProcessGuardTests
 		using Process host = StartShell("sleep 60");
 		using Process child = StartShell("sleep 60");
 
-		using Process? watchdog = Process.Start(PosixChildProcessGuard.CreateWatchdogStartInfo(host.Id, child.Id));
+		using var watchdog = Process.Start(PosixChildProcessGuard.CreateWatchdogStartInfo(host.Id, child.Id));
 
 		Assert.IsNotNull(watchdog);
 
@@ -292,8 +297,14 @@ public sealed class PosixChildProcessGuardTests
 
 	private static Process StartShell(string script)
 	{
-		return Process.Start(new ProcessStartInfo { FileName = "/bin/sh", ArgumentList = { "-c", script }, UseShellExecute = false })
-			?? throw new InvalidOperationException("The helper process could not be started.");
+		return Process.Start(
+				new ProcessStartInfo
+				{
+					FileName = "/bin/sh",
+					ArgumentList = { "-c", script },
+					UseShellExecute = false,
+				}
+			) ?? throw new InvalidOperationException("The helper process could not be started.");
 	}
 
 	// Runs the function of the watchdog that reads a start time for each of the process IDs and returns what it printed for each.
@@ -302,7 +313,7 @@ public sealed class PosixChildProcessGuardTests
 		// Each call prints one line, which is empty for a process that is gone.
 		string calls = string.Join("; ", processIds.Select(id => $"echo \"$(start_time {id})\""));
 
-		using var shell = Process.Start(
+		using Process shell = Process.Start(
 			new ProcessStartInfo
 			{
 				FileName = "/bin/sh",
@@ -337,7 +348,7 @@ public sealed class PosixChildProcessGuardTests
 
 		while (DateTime.UtcNow < deadline)
 		{
-			using var lookup = Process.Start(
+			using Process lookup = Process.Start(
 				new ProcessStartInfo
 				{
 					FileName = "/bin/sh",

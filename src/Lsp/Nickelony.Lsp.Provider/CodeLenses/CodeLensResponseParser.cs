@@ -8,8 +8,9 @@ internal static class CodeLensResponseParser
 {
 	/// <summary>Parses the lenses of a <c>textDocument/codeLens</c> response into the shared model.</summary>
 	/// <remarks>
-	/// A lens without a usable range is dropped individually. A lens without a command is kept, because the server resolves it when the host asks,
-	/// and a command that the server does not execute is kept too, because the client is to interpret it and the host's run hook receives it.
+	/// A lens without a usable range is dropped individually. A lens without a command is kept, because the server
+	/// resolves it when the host asks, and a command that the server does not execute is kept too, because the client
+	/// is to interpret it and the host's run hook receives it.
 	/// </remarks>
 	internal static IReadOnlyList<CodeLens> Parse(
 		IReadOnlyList<CodeLensPayload>? response,
@@ -37,7 +38,9 @@ internal static class CodeLensResponseParser
 	/// <summary>Parses the lens that a <c>codeLens/resolve</c> request answered.</summary>
 	/// <param name="resolved">The resolved lens payload.</param>
 	/// <param name="lens">The lens that was resolved, whose range the answer keeps.</param>
-	/// <param name="offer">The offer of the lens that was resolved, whose owner and generation the answer inherits.</param>
+	/// <param name="offer">
+	/// The offer of the lens that was resolved, whose owner and generation the answer inherits.
+	/// </param>
 	/// <returns>The resolved lens, or <see langword="null"/> when the answer carries no text.</returns>
 	internal static CodeLens? ParseResolved(CodeLensPayload resolved, CodeLens lens, CodeLensOffer offer)
 	{

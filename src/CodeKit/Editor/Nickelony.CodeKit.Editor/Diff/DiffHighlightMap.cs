@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.Editor.Diff;
 /// <summary>The lines and words of one editor's document that a diff view paints, read from a diff.</summary>
 /// <remarks>
 /// A changed run on the original side is <see cref="DiffHighlightKind.Removed"/>, and one on the modified
-/// side is <see cref="DiffHighlightKind.Added"/>. A hunk that has no lines on this side becomes an empty line span of the opposite kind,
-/// which marks where the other side has lines this side lacks.
+/// side is <see cref="DiffHighlightKind.Added"/>. A hunk that has no lines on this side becomes an empty line span
+/// of the opposite kind, which marks where the other side has lines this side lacks.
 /// </remarks>
 public sealed class DiffHighlightMap
 {
@@ -32,7 +32,14 @@ public sealed class DiffHighlightMap
 	public static DiffHighlightMap ForOriginal(DiffResult result)
 	{
 		ArgumentNullException.ThrowIfNull(result);
-		return Create(result, lines: hunk => hunk.Original, characters: change => change.Original, kind: DiffHighlightKind.Removed, markerKind: DiffHighlightKind.Added);
+
+		return Create(
+			result,
+			lines: hunk => hunk.Original,
+			characters: change => change.Original,
+			kind: DiffHighlightKind.Removed,
+			markerKind: DiffHighlightKind.Added
+		);
 	}
 
 	/// <summary>Reads the runs of the modified text.</summary>
@@ -41,10 +48,19 @@ public sealed class DiffHighlightMap
 	public static DiffHighlightMap ForModified(DiffResult result)
 	{
 		ArgumentNullException.ThrowIfNull(result);
-		return Create(result, lines: hunk => hunk.Modified, characters: change => change.Modified, kind: DiffHighlightKind.Added, markerKind: DiffHighlightKind.Removed);
+
+		return Create(
+			result,
+			lines: hunk => hunk.Modified,
+			characters: change => change.Modified,
+			kind: DiffHighlightKind.Added,
+			markerKind: DiffHighlightKind.Removed
+		);
 	}
 
-	/// <summary>Creates a map from runs that a caller computed, such as those of an <see cref="InlineDiffDocument"/>.</summary>
+	/// <summary>
+	/// Creates a map from runs that a caller computed, such as those of an <see cref="InlineDiffDocument"/>.
+	/// </summary>
 	/// <param name="lineSpans">The line runs in document order.</param>
 	/// <param name="wordSpans">The word runs in document order.</param>
 	/// <exception cref="ArgumentNullException">A list is <see langword="null"/>.</exception>

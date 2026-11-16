@@ -11,9 +11,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
 #endif // AVALONIA
 
-/// <summary>Reports the time that passed since the previous frame while it runs, on the thread that created it.</summary>
+/// <summary>
+/// Reports the time that passed since the previous frame while it runs, on the thread that created it.
+/// </summary>
 /// <remarks>
-/// A frame arrives later than its interval while the machine is busy, so an animation advances by the reported time and never by a count of frames.
+/// A frame arrives later than its interval while the machine is busy, so an animation advances by the reported time
+/// and never by a count of frames.
 /// </remarks>
 internal sealed class FrameSource
 {

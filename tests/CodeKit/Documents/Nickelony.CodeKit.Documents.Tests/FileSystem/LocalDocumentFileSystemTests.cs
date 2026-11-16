@@ -198,7 +198,12 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		var caseInsensitive = new LocalDocumentFileSystem();
 
-		FileMoveResult moved = await caseInsensitive.MoveDirectoryAsync(sourcePath, destinationPath, identity: CaseInsensitiveIdentity, cancellationToken: CancellationToken.None);
+		FileMoveResult moved = await caseInsensitive.MoveDirectoryAsync(
+			sourcePath,
+			destinationPath,
+			identity: CaseInsensitiveIdentity,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.AreEqual(FileMoveOutcome.Moved, moved.Outcome);
 
@@ -818,7 +823,13 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		FileStamp sourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
 
-		FileMoveResult result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp: sourceStamp, identity, cancellationToken: CancellationToken.None);
+		FileMoveResult result = await fileSystem.MoveAsync(
+			sourcePath,
+			destinationPath,
+			expectedSourceStamp: sourceStamp,
+			identity,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.HasCount(2, moves);
@@ -852,7 +863,13 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		FileStamp sourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
 
-		FileMoveResult result = await fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp: sourceStamp, identity, cancellationToken: CancellationToken.None);
+		FileMoveResult result = await fileSystem.MoveAsync(
+			sourcePath,
+			destinationPath,
+			expectedSourceStamp: sourceStamp,
+			identity,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.AreEqual(hostResolvesCaseVariants ? FileMoveOutcome.DestinationExists : FileMoveOutcome.Moved, result.Outcome);
 
@@ -913,7 +930,12 @@ public sealed partial class LocalDocumentFileSystemTests
 		string destinationPath =
 			directory.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.AltDirectorySeparatorChar + "folder";
 
-		FileMoveResult result = await fileSystem.MoveDirectoryAsync(sourcePath, destinationPath, identity: CaseInsensitiveIdentity, cancellationToken: CancellationToken.None);
+		FileMoveResult result = await fileSystem.MoveDirectoryAsync(
+			sourcePath,
+			destinationPath,
+			identity: CaseInsensitiveIdentity,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.HasCount(2, moves);

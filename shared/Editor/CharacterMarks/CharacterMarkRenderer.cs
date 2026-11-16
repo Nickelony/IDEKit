@@ -36,25 +36,31 @@ namespace Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 
 #endif // AVALONIA
 
-/// <summary>Draws each marked character of a text view as a box that names it, and shows its code point and name in a tooltip.</summary>
+/// <summary>
+/// Draws each marked character of a text view as a box that names it, and shows its code point and name in a tooltip.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A mark replaces its character with a box that holds its <see cref="CharacterMark.Label"/>, so a character with no width shows.
+/// A mark replaces its character with a box that holds its <see cref="CharacterMark.Label"/>, so a character
+/// with no width shows.
 /// </para>
 /// <para>
 /// The text of the document is unchanged, and the caret, the selection and the clipboard see the character.
 /// </para>
 /// <para>
-/// The colors are the keys of <see cref="EditorResourceKeys"/> that start with <c>CharacterMarkRenderer</c>, so a theme switch repaints the view.
+/// The colors are the keys of <see cref="EditorResourceKeys"/> that start with <c>CharacterMarkRenderer</c>, so a theme
+/// switch repaints the view.
 /// </para>
 /// <para>
-/// The renderer adds itself to the element generators and the background renderers of the text view, and reads its kinds from <see cref="Options"/>.
+/// The renderer adds itself to the element generators and the background renderers of the text view,
+/// and reads its kinds from <see cref="Options"/>.
 /// </para>
 /// <para>
 /// Set <see cref="Comments"/> to leave out the comments or the strings of a language.
 /// </para>
 /// <para>
-/// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextLength"/> shows no marks.
+/// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextLength"/> shows
+/// no marks.
 /// </para>
 /// <para>
 /// Use the renderer on the thread of its text view.
@@ -119,7 +125,9 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 		_textView.BackgroundRenderers.Add(this);
 	}
 
-	/// <summary>The kinds of character to mark and the scopes to leave out; every kind in code, comments and strings by default.</summary>
+	/// <summary>
+	/// The kinds of character to mark and the scopes to leave out; every kind in code, comments and strings by default.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public CharacterMarkOptions Options
 	{
@@ -133,7 +141,9 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 		}
 	}
 
-	/// <summary>The comment syntax that tells a comment and a string from code; the default leaves nothing out.</summary>
+	/// <summary>
+	/// The comment syntax that tells a comment and a string from code; the default leaves nothing out.
+	/// </summary>
 	public CommentSyntax Comments
 	{
 		get => _comments;
@@ -144,10 +154,13 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 		}
 	}
 
-	/// <summary>The length of the longest document that is scanned, in UTF-16 code units; a longer document shows no marks.</summary>
+	/// <summary>
+	/// The length of the longest document that is scanned, in UTF-16 code units; a longer document shows no marks.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned length is negative.</exception>
 	/// <remarks>
-	/// The default is 1,000,000. Each edit rescans the document on the UI thread, so a larger bound costs time on every keystroke.
+	/// The default is 1,000,000. Each edit rescans the document on the UI thread, so a larger bound costs time
+	/// on every keystroke.
 	/// </remarks>
 	public int MaxTextLength
 	{
@@ -224,7 +237,13 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 			_segment.EndOffset = offset + 1;
 
 			foreach (Rect rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, _segment))
-				drawingContext.DrawRectangle(background, border, new Rect(x: rect.X - BoxPadding, y: rect.Y, width: rect.Width + (2 * BoxPadding), height: rect.Height));
+			{
+				drawingContext.DrawRectangle(
+					background,
+					border,
+					new Rect(x: rect.X - BoxPadding, y: rect.Y, width: rect.Width + (2 * BoxPadding), height: rect.Height)
+				);
+			}
 		}
 	}
 
@@ -244,7 +263,9 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 		_textView.Redraw();
 	}
 
-	/// <summary>Returns the marks of the document in its current version, or none when the document is absent or too long.</summary>
+	/// <summary>
+	/// Returns the marks of the document in its current version, or none when the document is absent or too long.
+	/// </summary>
 	private IReadOnlyList<CharacterMark> GetMarks()
 	{
 		if (_isDisposed || _textArea.Document is not { } document || document.TextLength > _maxTextLength)
@@ -255,7 +276,9 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 
 	private IReadOnlyList<CharacterMark> CreateMarks(TextDocument document) => CharacterMarkOperations.Scan(document.Text, _options, _comments);
 
-	/// <summary>Forgets the marks that were found and redraws, which a new option or a new comment syntax makes necessary.</summary>
+	/// <summary>
+	/// Forgets the marks that were found and redraws, which a new option or a new comment syntax makes necessary.
+	/// </summary>
 	private void Invalidate()
 	{
 		_revision++;

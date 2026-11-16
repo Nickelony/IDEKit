@@ -6,9 +6,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Contains the outcome of a coordinator operation that attached views never block.</summary>
 /// <typeparam name="TStoreResult">The store result type of the operation.</typeparam>
 /// <remarks>
-/// A discard, a rename and a save-as ask attached views to follow the change instead of refusing it, so the store is always reached
-/// and <see cref="StoreResult"/> is never <see langword="null"/>. A completed operation that left a view unsynchronized reports its store outcome
-/// together with <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/>.
+/// A discard, a rename and a save-as ask attached views to follow the change instead of refusing it, so the store
+/// is always reached and <see cref="StoreResult"/> is never <see langword="null"/>.
+/// A completed operation that left a view unsynchronized reports its store outcome together
+/// with <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/>.
 /// </remarks>
 [SuppressMessage(
 	"Design",
@@ -27,7 +28,8 @@ public sealed class DocumentViewCoordinatorUnblockedResult<TStoreResult> : Docum
 	/// <summary>Creates the result of an operation that reached the document store.</summary>
 	/// <param name="storeResult">The store result.</param>
 	/// <param name="viewSynchronization">
-	/// The view-synchronization outcome, which is never <see cref="DocumentViewSynchronizationOutcome.Blocked"/> for these operations.
+	/// The view-synchronization outcome, which is never <see cref="DocumentViewSynchronizationOutcome.Blocked"/>
+	/// for these operations.
 	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="viewSynchronization"/> reports <see cref="DocumentViewSynchronizationOutcome.Blocked"/>.

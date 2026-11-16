@@ -6,16 +6,21 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Represents a single diagnostic entry from a publish-diagnostics notification.</summary>
 /// <param name="Range">The affected document range.</param>
 /// <param name="Severity">
-/// The typed protocol severity, or <see langword="null"/> when the server omitted it. LSP leaves a missing severity to the client and this payload
-/// keeps it <see langword="null"/> instead of defaulting it, so a host can apply its own interpretation. An unknown protocol value stays
-/// representable as an unnamed <see cref="DiagnosticSeverity"/> value.
+/// The typed protocol severity, or <see langword="null"/> when the server omitted it. LSP leaves a missing
+/// severity to the client and this payload keeps it <see langword="null"/> instead of defaulting it, so a host
+/// can apply its own interpretation. An unknown protocol value stays representable as an unnamed
+/// <see cref="DiagnosticSeverity"/> value.
 /// </param>
 /// <param name="Message">The user-facing diagnostic message.</param>
 /// <param name="Source">The diagnostic source identifier.</param>
 /// <param name="Code">The optional diagnostic code value.</param>
-/// <param name="Tags">The optional LSP tags (for example unnecessary or deprecated). A malformed element is skipped with a warning.</param>
+/// <param name="Tags">
+/// The optional LSP tags (for example unnecessary or deprecated). A malformed element is skipped with a warning.
+/// </param>
 /// <param name="CodeDescription">The optional link to the diagnostic's documentation.</param>
-/// <param name="RelatedInformation">The optional related locations attached to the diagnostic. A malformed element is skipped with a warning.</param>
+/// <param name="RelatedInformation">
+/// The optional related locations attached to the diagnostic. A malformed element is skipped with a warning.
+/// </param>
 /// <param name="Data">The optional server-specific data payload.</param>
 public sealed record DiagnosticPayload(
 	[property: JsonPropertyName("range")] RangePayload? Range,

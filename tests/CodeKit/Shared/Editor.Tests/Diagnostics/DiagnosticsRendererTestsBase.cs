@@ -26,16 +26,21 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The shared <see cref="DiagnosticsRenderer"/> scenarios that run identically across the editor bindings.</summary>
+/// <summary>
+/// The shared <see cref="DiagnosticsRenderer"/> scenarios that run identically across the editor bindings.
+/// </summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: running the renderer's draw pass into a captured drawing,
-/// creating a frozen pen, and asserting the underline geometry's shape (one engine records a <c>StreamGeometry</c>, the other a platform geometry).
-/// The default-pen scenario stays in each binding's own suite, because one engine asserts <c>IsFrozen</c> and the other the immutable
+/// A binding supplies the engine-specific operations through the hooks below: running the renderer's
+/// draw pass into a captured drawing, creating a frozen pen, and asserting the underline geometry's
+/// shape (one engine records a <c>StreamGeometry</c>, the other a platform geometry). The default-pen scenario
+/// stays in each binding's own suite, because one engine asserts <c>IsFrozen</c> and the other the immutable
 /// sample-pen identity.
 /// </remarks>
 public abstract partial class DiagnosticsRendererTestsBase
 {
-	/// <summary>Runs the renderer's draw pass into a captured drawing, so the recorded drawings can be inspected.</summary>
+	/// <summary>
+	/// Runs the renderer's draw pass into a captured drawing, so the recorded drawings can be inspected.
+	/// </summary>
 	/// <param name="renderer">The renderer to run.</param>
 	/// <param name="textView">The text view to draw against.</param>
 	/// <returns>The captured drawing, or <see langword="null"/> when nothing was drawn.</returns>

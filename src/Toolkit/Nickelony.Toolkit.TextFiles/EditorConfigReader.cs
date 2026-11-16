@@ -3,19 +3,22 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>
-/// Reads the indentation, line ending, charset and final-newline settings that the <c>.editorconfig</c> files of a path give a file.
+/// Reads the indentation, line ending, charset and final-newline settings that the <c>.editorconfig</c> files of a path
+/// give a file.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The reader looks for <c>.editorconfig</c> in the directory of the file and in each directory above it, up to the first file
-/// that sets <c>root = true</c> or the root of the file system. It applies the files from the farthest to the nearest, and the sections of a file
-/// from top to bottom, so a nearer file and a later section win. A property that a section sets to <c>unset</c> removes the value that an earlier
+/// The reader looks for <c>.editorconfig</c> in the directory of the file
+/// and in each directory above it, up to the first file that sets <c>root = true</c> or the root of the file system.
+/// It applies the files from the farthest to the nearest, and the sections of a file from top to bottom, so a nearer
+/// file and a later section win. A property that a section sets to <c>unset</c> removes the value that an earlier
 /// section or file gave it. A key and a value are case-insensitive, and the glob of a section is case-sensitive.
 /// </para>
 /// <para>
-/// The reader opens a file when it is called and caches nothing, so a host that reads many files of one tree keeps the result
-/// per directory itself. A file that cannot be read is skipped as if it were absent, a section whose glob holds a set that the specification leaves
-/// undefined (<c>[z-a]</c>) applies to no file, and a value that the specification does not define leaves its setting unset.
+/// The reader opens a file when it is called and caches nothing, so a host that reads many files of one tree keeps
+/// the result per directory itself. A file that cannot be read is skipped as if it were absent, a section whose glob
+/// holds a set that the specification leaves undefined (<c>[z-a]</c>) applies to no file, and a value
+/// that the specification does not define leaves its setting unset.
 /// </para>
 /// </remarks>
 public static class EditorConfigReader
@@ -109,8 +112,8 @@ public static class EditorConfigReader
 		// An indent size of "tab", or no size with tabs, follows the tab width, and a tab width that no file sets follows a numeric indent size.
 		if (sizeText == "tab" || (sizeText is null && style == IndentStyle.Tabs))
 			indentSize = tabWidth;
-		else if (tabWidth is null)
-			tabWidth = indentSize;
+		else
+			tabWidth ??= indentSize;
 
 		return new EditorConfigSettings
 		{

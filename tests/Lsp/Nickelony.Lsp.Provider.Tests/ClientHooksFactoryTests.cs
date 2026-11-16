@@ -133,7 +133,10 @@ public sealed class ClientHooksFactoryTests
 			}
 		);
 
-		await hooks.ShowDocument!(new ShowDocumentParams(Uri: "https://example.com/docs", External: true, TakeFocus: null, Selection: null), CancellationToken.None);
+		await hooks.ShowDocument!(
+			new ShowDocumentParams(Uri: "https://example.com/docs", External: true, TakeFocus: null, Selection: null),
+			CancellationToken.None
+		);
 
 		Assert.IsTrue(received!.IsExternal);
 		Assert.IsFalse(received.TakeFocus);
@@ -157,14 +160,18 @@ public sealed class ClientHooksFactoryTests
 			}
 		);
 
-		Assert.IsFalse(await hooks.ShowDocument!(new ShowDocumentParams(Uri: " ", External: null, TakeFocus: null, Selection: null), CancellationToken.None));
+		Assert.IsFalse(
+			await hooks.ShowDocument!(new ShowDocumentParams(Uri: " ", External: null, TakeFocus: null, Selection: null), CancellationToken.None)
+		);
+
 		Assert.AreEqual(0, calls);
 	}
 
 	[TestMethod]
 	public void TelemetryEvent_PassesTheHostHookThrough()
 	{
-		Action<System.Text.Json.JsonElement> hook = static _ => { };
+		static void hook(System.Text.Json.JsonElement _) { }
+
 		Assert.AreSame(hook, Create(new LanguageServerFeatureProviderHooks { TelemetryEvent = hook }).TelemetryEvent);
 	}
 
@@ -370,8 +377,23 @@ public sealed class ClientHooksFactoryTests
 
 				documentChanges:
 				[
-					new WorkspaceDocumentChangePayload(textDocument: null, edits: null, kind: "create", uri: FileUriConversion.FromPath(created), oldUri: null, newUri: null),
-					new WorkspaceDocumentChangePayload(textDocument: null, edits: null, kind: "rename", uri: null, oldUri: FileUriConversion.FromPath(created), newUri: FileUriConversion.FromPath(moved)),
+					new WorkspaceDocumentChangePayload(
+						textDocument: null,
+						edits: null,
+						kind: "create",
+						uri: FileUriConversion.FromPath(created),
+						oldUri: null,
+						newUri: null
+					),
+
+					new WorkspaceDocumentChangePayload(
+						textDocument: null,
+						edits: null,
+						kind: "rename",
+						uri: null,
+						oldUri: FileUriConversion.FromPath(created),
+						newUri: FileUriConversion.FromPath(moved)
+					),
 				]
 			)
 		);

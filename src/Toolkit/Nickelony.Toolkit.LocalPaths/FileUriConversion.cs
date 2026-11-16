@@ -1,9 +1,12 @@
 namespace Nickelony.Toolkit.LocalPaths;
 
-/// <summary>Converts between local file paths and <c>file:</c> URIs, such as a dropped file or a resource an agent names.</summary>
+/// <summary>
+/// Converts between local file paths and <c>file:</c> URIs, such as a dropped file or a resource an agent names.
+/// </summary>
 /// <remarks>
-/// The path side follows the rules of <see cref="LocalPath"/>, which are fully qualified paths only: a relative path is rejected
-/// instead of being resolved against the process's current directory. A host that compares the resulting paths applies its own case policy.
+/// The path side follows the rules of <see cref="LocalPath"/>, which are fully qualified paths only: a relative path
+/// is rejected instead of being resolved against the process's current directory. A host that compares the resulting
+/// paths applies its own case policy.
 /// </remarks>
 public static class FileUriConversion
 {
@@ -14,17 +17,22 @@ public static class FileUriConversion
 	/// <exception cref="ArgumentException">
 	/// <paramref name="filePath"/> is empty, whitespace-only, relative, or invalid on the current platform.
 	/// </exception>
-	/// <exception cref="PathTooLongException">The resolved absolute path exceeds the platform-specific maximum length.</exception>
+	/// <exception cref="PathTooLongException">
+	/// The resolved absolute path exceeds the platform-specific maximum length.
+	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// <paramref name="filePath"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
+	/// <paramref name="filePath"/> contains a colon that is not part of a volume identifier, or names a device
+	/// on Windows.
 	/// </exception>
 	/// <exception cref="UriFormatException">The resolved path cannot be represented as a file URI.</exception>
 	/// <remarks>
-	/// The file URI is built textually from an explicitly escaped path, because the <see cref="Uri"/> DOS-path parser decodes a literal percent-hex
-	/// sequence in a file name (<c>a%41b.txt</c> would become <c>aAb.txt</c>). The percent, hash, and question-mark characters are therefore escaped
-	/// before the URI is parsed, which keeps path-to-URI-to-path round trips lossless. A UNC path keeps its two leading separators
-	/// as the URI authority, while drive-letter and rooted POSIX paths are authority-less and carry exactly three slashes. Where a backslash
-	/// is not a separator, as on Unix, a backslash in a file name is escaped as <c>%5C</c> and never becomes a directory boundary.
+	/// The file URI is built textually from an explicitly escaped path,
+	/// because the <see cref="Uri"/> DOS-path parser decodes a literal percent-hex sequence
+	/// in a file name (<c>a%41b.txt</c> would become <c>aAb.txt</c>). The percent, hash, and question-mark characters
+	/// are therefore escaped before the URI is parsed, which keeps path-to-URI-to-path round trips lossless.
+	/// A UNC path keeps its two leading separators as the URI authority, while drive-letter and rooted POSIX
+	/// paths are authority-less and carry exactly three slashes. Where a backslash is not a separator, as on Unix,
+	/// a backslash in a file name is escaped as <c>%5C</c> and never becomes a directory boundary.
 	/// </remarks>
 	public static string FromPath(string filePath)
 	{
@@ -32,7 +40,9 @@ public static class FileUriConversion
 		return FromNormalizedPath(LocalPath.Normalize(filePath));
 	}
 
-	/// <summary>Builds the absolute file URI for a path that <see cref="LocalPath.Normalize(string)"/> already produced.</summary>
+	/// <summary>
+	/// Builds the absolute file URI for a path that <see cref="LocalPath.Normalize(string)"/> already produced.
+	/// </summary>
 	/// <param name="normalizedPath">The normalized absolute local path.</param>
 	/// <returns>The absolute file URI.</returns>
 	internal static string FromNormalizedPath(string normalizedPath) =>
@@ -41,30 +51,40 @@ public static class FileUriConversion
 	/// <summary>Tries to extract and normalize a local file path from a file URI.</summary>
 	/// <param name="uriText">The file URI text.</param>
 	/// <param name="normalizedFilePath">The normalized local file path when successful.</param>
-	/// <returns><see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// A file URI with a remote authority (<c>file://server/share/...</c>) is rejected,
-	/// as <see cref="FileUriAuthorityPolicy.LocalOnly"/> says, because a UNC path can make Windows authenticate to the machine
-	/// a server named. An empty authority and the <c>localhost</c> authority are local on every platform; a host that accepts a path on a network
-	/// share passes <see cref="FileUriAuthorityPolicy.AllowRemote"/> to <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
-	/// A URI whose path <see cref="LocalPath.Normalize(string)"/> rejects, such as a stream name or a device on Windows,
-	/// is not a local path either, so the method returns <see langword="false"/> and never throws. Text without the <c>file:</c> scheme
-	/// is no file URI, so a bare path such as <c>C:\a\b.lua</c> or <c>/etc/hosts</c> returns <see langword="false"/>.
+	/// A file URI with a remote
+	/// authority (<c>file://server/share/...</c>) is rejected, as <see cref="FileUriAuthorityPolicy.LocalOnly"/> says,
+	/// because a UNC path can make Windows authenticate to the machine
+	/// a server named. An empty authority and the <c>localhost</c> authority are local on every platform;
+	/// a host that accepts a path on a network share passes <see cref="FileUriAuthorityPolicy.AllowRemote"/>
+	/// to <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
+	/// A URI whose path <see cref="LocalPath.Normalize(string)"/> rejects, such as a stream
+	/// name or a device on Windows, is not a local path either, so the method returns <see langword="false"/>
+	/// and never throws. Text without the <c>file:</c> scheme is no file URI, so a bare path such as <c>C:\a\b.lua</c>
+	/// or <c>/etc/hosts</c> returns <see langword="false"/>.
 	/// </remarks>
 	public static bool TryGetPath(string? uriText, out string normalizedFilePath) =>
 		TryGetPath(uriText, FileUriAuthorityPolicy.LocalOnly, out normalizedFilePath);
 
-	/// <summary>Tries to extract and normalize a local file path from a file URI under a policy for its authority.</summary>
+	/// <summary>
+	/// Tries to extract and normalize a local file path from a file URI under a policy for its authority.
+	/// </summary>
 	/// <param name="uriText">The file URI text.</param>
 	/// <param name="authority">Whether a remote authority may become a UNC path on Windows.</param>
 	/// <param name="normalizedFilePath">The normalized local file path when successful.</param>
-	/// <returns><see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> rejects <c>file://server/share/a.lua</c> on every platform, so a host
-	/// that wants no path on another machine never receives one, and that includes a URI whose escaped separators decode to a UNC or extended-length
-	/// path (<c>file:///%5C%5Cserver%5Cshare%5Ca.lua</c>). The empty and <c>localhost</c> authorities are local under either policy.
-	/// A caller that only matches the result against a document it already tracks, and never opens it, may accept a remote authority.
-	/// Under either policy, text without the <c>file:</c> scheme is no file URI, and a path that decodes to three or more leading separators
+	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> rejects <c>file://server/share/a.lua</c>
+	/// on every platform, so a host that wants no path on another machine never receives one, and that includes a URI
+	/// whose escaped separators decode to a UNC or extended-length path (<c>file:///%5C%5Cserver%5Cshare%5Ca.lua</c>).
+	/// The empty and <c>localhost</c> authorities are local under either policy. A caller that only matches the result
+	/// against a document it already tracks, and never opens it, may accept a remote authority. Under either policy,
+	/// text without the <c>file:</c> scheme is no file URI, and a path that decodes to three or more leading separators
 	/// is no UNC path, so both return <see langword="false"/>.
 	/// </remarks>
 	public static bool TryGetPath(string? uriText, FileUriAuthorityPolicy authority, out string normalizedFilePath)
@@ -100,12 +120,13 @@ public static class FileUriConversion
 	/// <summary>Builds the absolute file URI for one normalized local path.</summary>
 	/// <param name="normalizedPath">The normalized absolute local path.</param>
 	/// <param name="backslashIsSeparator">
-	/// Whether a backslash separates path segments, as on Windows; otherwise, it is an ordinary name character and is escaped as <c>%5C</c>.
+	/// Whether a backslash separates path segments, as on Windows; otherwise, it is an ordinary name character
+	/// and is escaped as <c>%5C</c>.
 	/// </param>
 	/// <returns>The absolute file URI.</returns>
 	/// <remarks>
-	/// Internal so the platform-shaped URI construction can be tested with POSIX and UNC inputs on every platform; the production entry point
-	/// is <see cref="FromPath"/>.
+	/// Internal so the platform-shaped URI construction can be tested with POSIX and UNC inputs on every platform;
+	/// the production entry point is <see cref="FromPath"/>.
 	/// </remarks>
 	internal static string BuildFileUri(string normalizedPath, bool backslashIsSeparator)
 	{
@@ -155,16 +176,21 @@ public static class FileUriConversion
 		}
 	}
 
-	/// <summary>Normalizes a file URI into the absolute local-path form that <see cref="LocalPath.Normalize(string)"/> produces.</summary>
+	/// <summary>
+	/// Normalizes a file URI into the absolute local-path form that <see cref="LocalPath.Normalize(string)"/> produces.
+	/// </summary>
 	/// <param name="uri">The file URI to normalize.</param>
-	/// <param name="supportsUncAuthority">Whether a remote file-URI authority can be represented as a local path.</param>
+	/// <param name="supportsUncAuthority">
+	/// Whether a remote file-URI authority can be represented as a local path.
+	/// </param>
 	/// <returns>The normalized absolute local path.</returns>
 	/// <exception cref="ArgumentException">
-	/// The URI is not an absolute file URI, or it carries a remote authority that cannot be represented as a local path under the current policy.
+	/// The URI is not an absolute file URI, or it carries a remote authority that cannot be represented as a local path
+	/// under the current policy.
 	/// </exception>
 	/// <remarks>
-	/// Internal so the authority policy can be tested with POSIX and UNC inputs on every platform; the production entry point
-	/// is <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
+	/// Internal so the authority policy can be tested with POSIX and UNC inputs on every platform; the production entry
+	/// point is <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
 	/// </remarks>
 	internal static string NormalizeLocalPath(Uri uri, bool supportsUncAuthority)
 	{
@@ -206,13 +232,20 @@ public static class FileUriConversion
 		return LocalPath.Normalize(localPath);
 	}
 
-	/// <summary>Removes the separator in front of a drive letter that the URI parser leaves in a decoded path.</summary>
+	/// <summary>
+	/// Removes the separator in front of a drive letter that the URI parser leaves in a decoded path.
+	/// </summary>
 	/// <param name="localPath">The path that <see cref="Uri.LocalPath"/> returned.</param>
-	/// <param name="hasDriveLetters">Whether the platform has drive letters; elsewhere, a letter and a colon are a folder name.</param>
-	/// <returns>The path without the separator before a drive letter, or <paramref name="localPath"/> unchanged.</returns>
+	/// <param name="hasDriveLetters">
+	/// Whether the platform has drive letters; elsewhere, a letter and a colon are a folder name.
+	/// </param>
+	/// <returns>
+	/// The path without the separator before a drive letter, or <paramref name="localPath"/> unchanged.
+	/// </returns>
 	/// <remarks>
-	/// An escaped drive colon (<c>file:///c%3A/...</c>), which VS Code and the Lua language server send, hides the drive from the URI parser,
-	/// so the path arrives as <c>/c:/...</c> behind a separator that a drive path does not have. Internal so the rule is tested on every platform.
+	/// An escaped drive colon (<c>file:///c%3A/...</c>), which VS Code and the Lua language server send,
+	/// hides the drive from the URI parser, so the path arrives as <c>/c:/...</c> behind a separator that a drive path
+	/// does not have. Internal so the rule is tested on every platform.
 	/// </remarks>
 	internal static string StripSeparatorBeforeDrive(string localPath, bool hasDriveLetters)
 	{

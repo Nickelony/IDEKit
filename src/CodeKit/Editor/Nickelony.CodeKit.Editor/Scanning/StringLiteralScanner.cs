@@ -3,13 +3,14 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.Editor.Scanning;
 
 /// <summary>
-/// Scans the string-literal styles of <see cref="StringLiteralStyles"/> for the comment scanner, so the dialect approximations live apart
-/// from the incremental comment walk.
+/// Scans the string-literal styles of <see cref="StringLiteralStyles"/> for the comment scanner, so the dialect
+/// approximations live apart from the incremental comment walk.
 /// </summary>
 /// <remarks>
-/// The styles deliberately approximate dialect groups by the quote shape they need rather than parsing, and each exists because its opener or closer
-/// shape cannot be expressed by another style. Interpolated string holes are not modeled, so a quote inside a hole can end the string early,
-/// and a quote or quote run directly preceded by a backslash opens no string.
+/// The styles deliberately approximate dialect groups by the quote shape they need rather than parsing, and each exists
+/// because its opener or closer shape cannot be expressed by another style. Interpolated string holes are not modeled,
+/// so a quote inside a hole can end the string early, and a quote or quote run directly preceded by a backslash opens
+/// no string.
 /// </remarks>
 internal ref struct StringLiteralScanner
 {
@@ -65,22 +66,26 @@ internal ref struct StringLiteralScanner
 	internal readonly bool IsInString => _state != StringState.None;
 
 	/// <summary>
-	/// Whether a closer detected by the most recent move left characters of its closing delimiter pending, which are string content rather than code.
+	/// Whether a closer detected by the most recent move left characters of its closing delimiter pending,
+	/// which are string content rather than code.
 	/// </summary>
 	internal readonly bool HasPendingCloserCharacter => _closerCharactersRemaining > 0;
 
 	/// <summary>Consumes one pending character of a closing delimiter.</summary>
 	internal void ConsumePendingCloserCharacter() => _closerCharactersRemaining--;
 
-	/// <summary>Tries to open a string literal with the character at <paramref name="index"/>, which the caller read in code.</summary>
+	/// <summary>
+	/// Tries to open a string literal with the character at <paramref name="index"/>, which the caller read in code.
+	/// </summary>
 	/// <returns>
-	/// The number of characters after the first one that the opener consumed, or <c>-1</c> when no opener starts here; an escaped quote
-	/// of a configured style returns <c>0</c> and opens nothing.
+	/// The number of characters after the first one that the opener consumed,
+	/// or <c>-1</c> when no opener starts here; an escaped quote of a configured style returns <c>0</c>
+	/// and opens nothing.
 	/// </returns>
 	/// <remarks>
-	/// The openers are checked in a fixed precedence order, because a raw string and a single-line quote start with the same character:
-	/// raw strings come first. An escaped quote opens nothing, and a long-bracket opener that does not match leaves the character to the caller's
-	/// comment checks.
+	/// The openers are checked in a fixed precedence order, because a raw string and a single-line quote
+	/// start with the same character: raw strings come first. An escaped quote opens nothing, and a long-bracket opener
+	/// that does not match leaves the character to the caller's comment checks.
 	/// </remarks>
 	internal int ScanOpener(int index, char c)
 	{
@@ -163,8 +168,8 @@ internal ref struct StringLiteralScanner
 	/// <param name="index">The index of the character, which the caller's move already consumed.</param>
 	/// <param name="c">The character at <paramref name="index"/>.</param>
 	/// <returns>
-	/// The number of characters after <paramref name="c"/> that this move consumed as well - a quote run inside a raw string
-	/// that cannot close it, or a doubled quote inside a verbatim string.
+	/// The number of characters after <paramref name="c"/> that this move consumed as well - a quote run inside a raw
+	/// string that cannot close it, or a doubled quote inside a verbatim string.
 	/// </returns>
 	internal int Consume(int index, char c)
 	{
@@ -180,7 +185,9 @@ internal ref struct StringLiteralScanner
 		return ConsumeInQuotedString(index, c);
 	}
 
-	/// <summary>Consumes a character inside a long-bracket string; only a closer matching the opener can end it.</summary>
+	/// <summary>
+	/// Consumes a character inside a long-bracket string; only a closer matching the opener can end it.
+	/// </summary>
 	private int ConsumeInLongBracket(int index, char c)
 	{
 		// A closer is a ']', the opener's equals count, and another ']'
@@ -197,10 +204,13 @@ internal ref struct StringLiteralScanner
 		return 0;
 	}
 
-	/// <summary>Consumes a character inside a raw (multi-line) string; only a matching quote run can close it.</summary>
+	/// <summary>
+	/// Consumes a character inside a raw (multi-line) string; only a matching quote run can close it.
+	/// </summary>
 	/// <remarks>
-	/// The quote run is measured once from its first quote: a run shorter than the delimiter is skipped in one move, a run of at least the delimiter
-	/// length closes the string, and surplus quotes in a longer run are rescanned as code.
+	/// The quote run is measured once from its first quote: a run shorter than the delimiter is skipped in one move,
+	/// a run of at least the delimiter length closes the string, and surplus quotes in a longer run are rescanned
+	/// as code.
 	/// </remarks>
 	private int ConsumeInRawString(int index, char c)
 	{
@@ -245,7 +255,10 @@ internal ref struct StringLiteralScanner
 		return 0;
 	}
 
-	/// <summary>Consumes a character inside a verbatim string; a doubled quote is an escaped quote, and any other quote closes the string.</summary>
+	/// <summary>
+	/// Consumes a character inside a verbatim string; a doubled quote is an escaped quote, and any other quote closes
+	/// the string.
+	/// </summary>
 	private int ConsumeInVerbatimString(int index, char c)
 	{
 		if (c != '"')
@@ -262,11 +275,13 @@ internal ref struct StringLiteralScanner
 	}
 
 	/// <summary>
-	/// Determines whether the character at <paramref name="quoteIndex"/> is escaped by an odd number of immediately preceding backslashes.
+	/// Determines whether the character at <paramref name="quoteIndex"/> is escaped by an odd number of immediately
+	/// preceding backslashes.
 	/// </summary>
 	/// <remarks>
-	/// Only the openers of the raw and single-line quote styles and the closer of a single-line quote call this check. Verbatim strings read
-	/// a doubled quote as the escape instead, and raw and long-bracket strings have no backslash escapes.
+	/// Only the openers of the raw and single-line quote styles and the closer of a single-line quote
+	/// call this check. Verbatim strings read a doubled quote as the escape instead, and raw and long-bracket strings
+	/// have no backslash escapes.
 	/// </remarks>
 	private readonly bool IsEscapedQuote(int quoteIndex)
 	{
@@ -279,7 +294,9 @@ internal ref struct StringLiteralScanner
 		return probe.IsEscaped;
 	}
 
-	/// <summary>Counts the maximal run of <paramref name="quote"/> characters starting at <paramref name="index"/>.</summary>
+	/// <summary>
+	/// Counts the maximal run of <paramref name="quote"/> characters starting at <paramref name="index"/>.
+	/// </summary>
 	private readonly int CountQuoteRun(int index, char quote)
 	{
 		int run = 0;
@@ -291,8 +308,8 @@ internal ref struct StringLiteralScanner
 	}
 
 	/// <summary>
-	/// Determines whether a long-bracket opener - <c>[</c> followed by any number of <c>=</c> followed by <c>[</c> - begins at the <c>[</c>
-	/// at <paramref name="openerIndex"/>.
+	/// Determines whether a long-bracket opener - <c>[</c> followed by any number of <c>=</c> followed by <c>[</c> -
+	/// begins at the <c>[</c> at <paramref name="openerIndex"/>.
 	/// </summary>
 	/// <param name="openerIndex">The index of the <c>[</c> that may start a long-bracket opener.</param>
 	/// <param name="equalsCount">Receives the number of equals signs (<c>0</c> for <c>[[</c>).</param>
@@ -312,8 +329,8 @@ internal ref struct StringLiteralScanner
 	}
 
 	/// <summary>
-	/// Determines whether a long-bracket closer - <c>]</c> followed by the opener's number of equals signs followed by <c>]</c> -
-	/// matching <paramref name="equalsCount"/> begins at the <c>]</c> at <paramref name="closerIndex"/>.
+	/// Determines whether a long-bracket closer - <c>]</c> followed by the opener's number of equals signs followed
+	/// by <c>]</c> - matching <paramref name="equalsCount"/> begins at the <c>]</c> at <paramref name="closerIndex"/>.
 	/// </summary>
 	/// <param name="closerIndex">The index of the <c>]</c> that may start a long-bracket closer.</param>
 	/// <param name="equalsCount">The opener's number of equals signs the closer must match.</param>

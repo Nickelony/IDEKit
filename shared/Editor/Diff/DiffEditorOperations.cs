@@ -34,4 +34,3 @@ internal static class DiffEditorOperations
 		editor.TextArea.Caret.Offset = 0;
 	}
 }
-

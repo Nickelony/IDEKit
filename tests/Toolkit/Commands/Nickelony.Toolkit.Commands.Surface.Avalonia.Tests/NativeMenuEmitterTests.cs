@@ -6,8 +6,8 @@ using Avalonia.Input;
 namespace Nickelony.Toolkit.Commands.Surface.Avalonia.Tests;
 
 /// <summary>
-/// Verifies the native menu the emitter writes, which the macOS menu bar shows: the model and the emitter are driven with no platform, because
-/// a <see cref="NativeMenu"/> is a plain object until the platform exports it.
+/// Verifies the native menu the emitter writes, which the macOS menu bar shows: the model and the emitter are driven
+/// with no platform, because a <see cref="NativeMenu"/> is a plain object until the platform exports it.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class NativeMenuEmitterTests
@@ -27,7 +27,12 @@ public sealed class NativeMenuEmitterTests
 
 	private static NativeMenuItem Item(NativeMenu menu, int index) => (NativeMenuItem)menu.Items[index];
 
-	private static CommandSurface CreateSurface(out CommandRunner runner, List<string>? runs = null, Func<string?>? saveAvailability = null, Func<bool>? wordWrap = null)
+	private static CommandSurface CreateSurface(
+		out CommandRunner runner,
+		List<string>? runs = null,
+		Func<string?>? saveAvailability = null,
+		Func<bool>? wordWrap = null
+	)
 	{
 		runner = new CommandRunner(TestSurfaceCatalogs.Create(runs ?? [], saveAvailability, wordWrap));
 		return new CommandSurface(runner);
@@ -182,7 +187,10 @@ public sealed class NativeMenuEmitterTests
 
 		Assert.HasCount(1, menu.Items);
 
-		catalog.Replace([TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two"), TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("Three")]);
+		catalog.Replace([
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two"),
+			TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("Three"),
+		]);
 
 		Assert.HasCount(2, menu.Items, "The platform keeps the one native menu it was given, so the emitter refills it.");
 		Assert.AreEqual("Two", Item(menu, 0).Header);
@@ -237,6 +245,6 @@ public sealed class NativeMenuEmitterTests
 		using CommandSurface surface = CreateSurface(out _);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => NativeMenuEmitter.Attach(null!, surface));
-		Assert.ThrowsExactly<ArgumentNullException>(() => NativeMenuEmitter.Attach(new NativeMenu(), null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NativeMenuEmitter.Attach([], null!));
 	}
 }

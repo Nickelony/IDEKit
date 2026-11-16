@@ -117,7 +117,11 @@ public sealed class WorkspaceChangeSenderTests
 	public async Task SendAsync_WhenNoRegisteredWatcherAsksForTheBatch_SendsNothing()
 	{
 		using var fixture = new TestHost();
-		fixture.Client!.FileWatchers = [new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete)];
+
+		fixture.Client!.FileWatchers =
+		[
+			new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete),
+		];
 
 		await fixture.Sender.SendAsync([Change("a.lua"), Change("b.lua")], CancellationToken.None);
 
@@ -128,7 +132,11 @@ public sealed class WorkspaceChangeSenderTests
 	public async Task SendAsync_AConfigurationPathNoRegisteredWatcherAsksFor_StillPushesTheSettings()
 	{
 		using var fixture = new TestHost();
-		fixture.Client!.FileWatchers = [new FileSystemWatcherPayload("**/*.lua", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete)];
+
+		fixture.Client!.FileWatchers =
+		[
+			new FileSystemWatcherPayload("**/*.lua", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete),
+		];
 
 		await fixture.Sender.SendAsync([Change("settings.json")], CancellationToken.None);
 
@@ -139,7 +147,11 @@ public sealed class WorkspaceChangeSenderTests
 	public async Task SendAsync_AfterTheRegistrationsChange_FiltersByTheNewWatchers()
 	{
 		using var fixture = new TestHost();
-		fixture.Client!.FileWatchers = [new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete)];
+
+		fixture.Client!.FileWatchers =
+		[
+			new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete),
+		];
 
 		await fixture.Sender.SendAsync([Change("a.lua")], CancellationToken.None);
 		Assert.IsEmpty(fixture.Client.GetSentMethodNames());

@@ -2,14 +2,20 @@ using System.Globalization;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Cuts server text to the length that <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/> allows in one log line.</summary>
+/// <summary>
+/// Cuts server text to the length that <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/> allows
+/// in one log line.
+/// </summary>
 /// <remarks>
-/// This package references no <c>CodeKit</c> package, so it keeps its own copy of <c>Nickelony.CodeKit.Text.TextTruncator</c>, and the two write
-/// the same note.
+/// This package references no <c>CodeKit</c> package, so it keeps
+/// its own copy of <c>Nickelony.CodeKit.Text.TextTruncator</c>, and the two write the same note.
 /// </remarks>
 internal static class LoggedServerText
 {
-	/// <summary>Returns the text unchanged when it fits the bound, and its first characters followed by a note of the cut otherwise.</summary>
+	/// <summary>
+	/// Returns the text unchanged when it fits the bound, and its first characters followed by a note
+	/// of the cut otherwise.
+	/// </summary>
 	/// <param name="text">The text a server supplied, or <see langword="null"/>.</param>
 	/// <param name="maximum">The most characters to keep, or <see langword="null"/> to keep all of them.</param>
 	/// <returns>The text to log; <see langword="null"/> when <paramref name="text"/> is.</returns>

@@ -505,8 +505,8 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	/// <summary>
-	/// Starts the supervisor over a tracker that publishes its captures and holds one file, then scripts the next capture to find
-	/// that file rewritten, so a recovery reports one changed file.
+	/// Starts the supervisor over a tracker that publishes its captures and holds one file, then scripts the next
+	/// capture to find that file rewritten, so a recovery reports one changed file.
 	/// </summary>
 	private async Task<StubFileWatcher> StartWithChangedFileAsync(TestHost fixture, string path)
 	{
@@ -525,8 +525,8 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	/// <summary>
-	/// Waits for every background task the supervisor handed to its observer, including the ones a waited task hands over meanwhile,
-	/// and ignores the fault of a task that a test made fail.
+	/// Waits for every background task the supervisor handed to its observer, including the ones a waited task
+	/// hands over meanwhile, and ignores the fault of a task that a test made fail.
 	/// </summary>
 	private async Task AwaitBackgroundTasksAsync(TestHost fixture)
 	{

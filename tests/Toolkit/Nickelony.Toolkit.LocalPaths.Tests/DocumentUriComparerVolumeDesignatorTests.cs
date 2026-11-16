@@ -1,17 +1,23 @@
 namespace Nickelony.Toolkit.LocalPaths.Tests;
 
-/// <summary>Covers the drive letter, and the server and share of a UNC path, which Windows reads without regard to case under any policy.</summary>
+/// <summary>
+/// Covers the drive letter, and the server and share of a UNC path, which Windows reads without regard to case
+/// under any policy.
+/// </summary>
 [TestClass]
 public sealed class DocumentUriComparerVolumeDesignatorTests
 {
-	private static readonly DocumentUriComparer s_sensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer;
+	private static readonly DocumentUriComparer s_sensitive = new DocumentIdentityPolicy
+	{
+		FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+	}.Comparer;
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	public void ADriveLetter_UnderACaseSensitiveDefault_NamesOneVolumeWhateverItsCase()
 	{
-		DocumentUri lower = DocumentUri.FromLocalPath(@"c:\Work\A.cs");
-		DocumentUri upper = DocumentUri.FromLocalPath(@"C:\Work\A.cs");
+		var lower = DocumentUri.FromLocalPath(@"c:\Work\A.cs");
+		var upper = DocumentUri.FromLocalPath(@"C:\Work\A.cs");
 
 		Assert.IsTrue(s_sensitive.Equals(lower, upper));
 		Assert.AreEqual(0, s_sensitive.Compare(lower, upper));
@@ -26,8 +32,8 @@ public sealed class DocumentUriComparerVolumeDesignatorTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void TheServerAndTheShareOfAUncPath_UnderACaseSensitiveDefault_NameOneVolumeWhateverTheirCase()
 	{
-		DocumentUri first = DocumentUri.FromLocalPath(@"\\Server\Share\Work\A.cs");
-		DocumentUri second = DocumentUri.FromLocalPath(@"\\SERVER\share\Work\A.cs");
+		var first = DocumentUri.FromLocalPath(@"\\Server\Share\Work\A.cs");
+		var second = DocumentUri.FromLocalPath(@"\\SERVER\share\Work\A.cs");
 
 		Assert.IsTrue(s_sensitive.Equals(first, second));
 		Assert.AreEqual(s_sensitive.GetHashCode(first), s_sensitive.GetHashCode(second));
@@ -58,8 +64,6 @@ public sealed class DocumentUriComparerVolumeDesignatorTests
 		};
 
 		// Under the volume the rule ignores case, so the two spellings are one document whichever spelling of the drive leads into it.
-		Assert.IsTrue(
-			policy.Comparer.Equals(DocumentUri.FromLocalPath(@"C:\Work\wsl\SRC\a.cs"), DocumentUri.FromLocalPath(@"c:\Work\wsl\src\A.cs"))
-		);
+		Assert.IsTrue(policy.Comparer.Equals(DocumentUri.FromLocalPath(@"C:\Work\wsl\SRC\a.cs"), DocumentUri.FromLocalPath(@"c:\Work\wsl\src\A.cs")));
 	}
 }

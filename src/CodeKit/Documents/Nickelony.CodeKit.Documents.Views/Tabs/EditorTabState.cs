@@ -3,7 +3,9 @@ namespace Nickelony.CodeKit.Documents.Views.Tabs;
 /// <summary>One tab in an <see cref="EditorGroupState"/>.</summary>
 public sealed record EditorTabState
 {
-	/// <summary>The text of the <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/> of the document that the tab showed.</summary>
+	/// <summary>
+	/// The text of the <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/> of the document that the tab showed.
+	/// </summary>
 	public string Document { get; init; } = string.Empty;
 
 	/// <summary>Whether the tab was pinned.</summary>

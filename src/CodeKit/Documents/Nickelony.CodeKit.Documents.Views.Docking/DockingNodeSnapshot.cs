@@ -3,11 +3,13 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>
-/// A part of the arrangement of an area, as a docking library shows it or as the editor layout wants it shown: a pane, or a split of nodes.
+/// A part of the arrangement of an area, as a docking library shows it or as the editor layout wants it shown: a pane,
+/// or a split of nodes.
 /// </summary>
 /// <remarks>
-/// A pane node sets <see cref="Pane"/> and nothing else. A split node sets <see cref="Orientation"/> and <see cref="Children"/>,
-/// and may set <see cref="Sizes"/>. A node that sets neither stands for an area that shows nothing.
+/// A pane node sets <see cref="Pane"/> and nothing else. A split node
+/// sets <see cref="Orientation"/> and <see cref="Children"/>, and may set <see cref="Sizes"/>. A node that sets
+/// neither stands for an area that shows nothing.
 /// </remarks>
 public sealed record DockingNodeSnapshot
 {
@@ -24,14 +26,19 @@ public sealed record DockingNodeSnapshot
 	public IReadOnlyList<DockingNodeSnapshot>? Children { get; init; }
 
 	/// <summary>
-	/// The share of each child of a split node, in any scale, or <see langword="null"/> for equal shares. A share that is not positive and finite,
-	/// such as the not-a-number proportion of a dock that no layout pass has measured, makes every share equal.
+	/// The share of each child of a split node, in any scale, or <see langword="null"/> for equal shares.
+	/// A share that is not positive and finite, such as the not-a-number proportion of a dock that no layout
+	/// pass has measured, makes every share equal.
 	/// </summary>
 	public IReadOnlyList<double>? Sizes { get; init; }
 
-	/// <summary>Reads the share of each child of a split node as a fraction, so a target sets the proportions of the library from it.</summary>
+	/// <summary>
+	/// Reads the share of each child of a split node as a fraction, so a target sets the proportions of the library
+	/// from it.
+	/// </summary>
 	/// <returns>
-	/// One share for each child, which sum to 1 and are equal when <see cref="Sizes"/> cannot be read; an empty list for a node with no children.
+	/// One share for each child, which sum to 1 and are equal when <see cref="Sizes"/> cannot be read; an empty list
+	/// for a node with no children.
 	/// </returns>
 	public IReadOnlyList<double> GetShares() => Children is { } children ? Shares(Sizes, children.Count) : [];
 

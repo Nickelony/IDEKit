@@ -4,7 +4,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the relocator directly: the retarget of a rename and a save-as, and the reservations each one releases.</summary>
+/// <summary>
+/// Covers the relocator directly: the retarget of a rename and a save-as, and the reservations each one releases.
+/// </summary>
 [TestClass]
 public sealed class DocumentRelocatorTests
 {

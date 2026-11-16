@@ -2,7 +2,9 @@ using System.Globalization;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
-/// <summary>Pins the numeric value of every member of the enums of the package, because a host can persist or log them.</summary>
+/// <summary>
+/// Pins the numeric value of every member of the enums of the package, because a host can persist or log them.
+/// </summary>
 [TestClass]
 public sealed class EnumValueStabilityTests
 {
@@ -43,8 +45,7 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void CompletionItemTagValues_AreStable() =>
-		AssertPinnedValues((CompletionItemTag.Deprecated, 1));
+	public void CompletionItemTagValues_AreStable() => AssertPinnedValues((CompletionItemTag.Deprecated, 1));
 
 	[TestMethod]
 	public void CompletionTriggerKindValues_AreStable()
@@ -68,8 +69,7 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void DiagnosticTagValues_AreStable() =>
-		AssertPinnedValues((DiagnosticTag.Unnecessary, 1), (DiagnosticTag.Deprecated, 2));
+	public void DiagnosticTagValues_AreStable() => AssertPinnedValues((DiagnosticTag.Unnecessary, 1), (DiagnosticTag.Deprecated, 2));
 
 	[TestMethod]
 	public void FileChangeTypeValues_AreStable() =>
@@ -80,16 +80,13 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((InlineCompletionTriggerKind.Invoked, 1), (InlineCompletionTriggerKind.Automatic, 2));
 
 	[TestMethod]
-	public void InsertTextFormatValues_AreStable() =>
-		AssertPinnedValues((InsertTextFormat.PlainText, 1), (InsertTextFormat.Snippet, 2));
+	public void InsertTextFormatValues_AreStable() => AssertPinnedValues((InsertTextFormat.PlainText, 1), (InsertTextFormat.Snippet, 2));
 
 	[TestMethod]
-	public void InsertTextModeValues_AreStable() =>
-		AssertPinnedValues((InsertTextMode.AsIs, 1), (InsertTextMode.AdjustIndentation, 2));
+	public void InsertTextModeValues_AreStable() => AssertPinnedValues((InsertTextMode.AsIs, 1), (InsertTextMode.AdjustIndentation, 2));
 
 	[TestMethod]
-	public void MarkupKindValues_AreStable() =>
-		AssertPinnedValues((MarkupKind.PlainText, 0), (MarkupKind.Markdown, 1));
+	public void MarkupKindValues_AreStable() => AssertPinnedValues((MarkupKind.PlainText, 0), (MarkupKind.Markdown, 1));
 
 	[TestMethod]
 	public void MessageTypeValues_AreStable()
@@ -147,8 +144,7 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void SymbolTagValues_AreStable() =>
-		AssertPinnedValues((SymbolTag.Deprecated, 1));
+	public void SymbolTagValues_AreStable() => AssertPinnedValues((SymbolTag.Deprecated, 1));
 
 	[TestMethod]
 	public void TextDocumentSaveReasonValues_AreStable() =>
@@ -159,16 +155,15 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((TextDocumentSyncKind.None, 0), (TextDocumentSyncKind.Full, 1), (TextDocumentSyncKind.Incremental, 2));
 
 	[TestMethod]
-	public void TraceValueValues_AreStable() =>
-		AssertPinnedValues((TraceValue.Off, 0), (TraceValue.Messages, 1), (TraceValue.Verbose, 2));
+	public void TraceValueValues_AreStable() => AssertPinnedValues((TraceValue.Off, 0), (TraceValue.Messages, 1), (TraceValue.Verbose, 2));
 
 	[TestMethod]
 	public void WatchKindsValues_AreStable() =>
 		AssertPinnedValues((WatchKinds.None, 0), (WatchKinds.Create, 1), (WatchKinds.Change, 2), (WatchKinds.Delete, 4));
 
 	/// <summary>
-	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or (for non-flags enums)
-	/// a duplicated numeric value all fail the test.
+	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
+	/// or (for non-flags enums) a duplicated numeric value all fail the test.
 	/// </summary>
 	private static void AssertPinnedValues<TEnum>(params (TEnum Member, int Value)[] pinned)
 		where TEnum : struct, Enum

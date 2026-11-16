@@ -3,13 +3,16 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Reads and writes <see cref="RangePayload"/> values, requiring the endpoints and their coordinates.</summary>
+/// <summary>
+/// Reads and writes <see cref="RangePayload"/> values, requiring the endpoints and their coordinates.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A range element that is not an object, lacks <c>start</c> or <c>end</c>, or carries a non-integer <c>line</c> or <c>character</c>
-/// is malformed and fails deserialization with <see cref="JsonException"/>. The tolerant converters that skip malformed elements decide
-/// whether a malformed entry is dropped; payloads bound directly by the protocol serializer fail loudly instead. A JSON <see langword="null"/> binds
-/// to a <see langword="null"/> nullable range without invoking this converter.
+/// A range element that is not an object, lacks <c>start</c> or <c>end</c>, or carries a non-integer <c>line</c>
+/// or <c>character</c> is malformed and fails deserialization with <see cref="JsonException"/>. The tolerant converters
+/// that skip malformed elements decide whether a malformed entry is dropped; payloads bound directly by the protocol
+/// serializer fail loudly instead. A JSON <see langword="null"/> binds to a <see langword="null"/> nullable range
+/// without invoking this converter.
 /// </para>
 /// <para>
 /// Negative coordinates remain representable and round-trip unchanged; hosts validate the values.
@@ -43,8 +46,8 @@ internal sealed class RangePayloadJsonConverter : JsonConverter<RangePayload>
 	/// <param name="writer">The writer that receives the range object.</param>
 	/// <param name="range">The range to write.</param>
 	/// <remarks>
-	/// Every converter that round-trips a <see cref="RangePayload"/> writes it through this method, so the wire shape of positions and ranges
-	/// is identical across them.
+	/// Every converter that round-trips a <see cref="RangePayload"/> writes it through this method, so the wire shape
+	/// of positions and ranges is identical across them.
 	/// </remarks>
 	internal static void WriteRange(Utf8JsonWriter writer, RangePayload range)
 	{
@@ -60,17 +63,22 @@ internal sealed class RangePayloadJsonConverter : JsonConverter<RangePayload>
 	/// <param name="payloadElement">The payload element to read from.</param>
 	/// <param name="propertyName">The property that carries the range.</param>
 	/// <param name="allowNegative">Whether negative coordinates are accepted instead of rejected.</param>
-	/// <param name="allowInverted">Whether an end position that precedes the start is accepted instead of rejected.</param>
-	/// <returns>The parsed range, or <see langword="null"/> when the property is absent or carries no usable range.</returns>
+	/// <param name="allowInverted">
+	/// Whether an end position that precedes the start is accepted instead of rejected.
+	/// </param>
+	/// <returns>
+	/// The parsed range, or <see langword="null"/> when the property is absent or carries no usable range.
+	/// </returns>
 	/// <remarks>
 	/// <para>
 	/// The document-symbol and hover readers accept negative or inverted ranges because the consuming conversion
-	/// validates and clamps them. The definition reader rejects them because a definition target is dereferenced to open a document, and a range
-	/// that identifies no content is not a usable target. The policy is passed explicitly so the tolerance is visible at the call site.
+	/// validates and clamps them. The definition reader rejects them because a definition target is dereferenced
+	/// to open a document, and a range that identifies no content is not a usable target. The policy is passed
+	/// explicitly so the tolerance is visible at the call site.
 	/// </para>
 	/// <para>
-	/// A missing or malformed end position always degrades to an empty range at the start, so an otherwise usable entry keeps its range
-	/// under every policy.
+	/// A missing or malformed end position always degrades to an empty range at the start, so an otherwise usable entry
+	/// keeps its range under every policy.
 	/// </para>
 	/// </remarks>
 	internal static RangePayload? ReadRangeProperty(JsonElement payloadElement, string propertyName, bool allowNegative, bool allowInverted)

@@ -9,7 +9,9 @@ public enum SingleInstanceSendOutcome
 	/// <summary>The owner received the arguments and acknowledged them.</summary>
 	Delivered = 1,
 
-	/// <summary>No owner answered before the timeout, such as when the owner exited since the lock was probed.</summary>
+	/// <summary>
+	/// No owner answered before the timeout, such as when the owner exited since the lock was probed.
+	/// </summary>
 	Unavailable = 2,
 
 	/// <summary>The connection broke or the owner refused the message.</summary>

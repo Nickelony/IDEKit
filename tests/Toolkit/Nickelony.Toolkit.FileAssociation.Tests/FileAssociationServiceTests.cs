@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.FileAssociation.Tests;
 
-/// <summary>Covers the facade over each platform: the macOS and unsupported outcomes, the argument checks and the path comparison.</summary>
+/// <summary>
+/// Covers the facade over each platform: the macOS and unsupported outcomes, the argument checks
+/// and the path comparison.
+/// </summary>
 [TestClass]
 public sealed class FileAssociationServiceTests
 {

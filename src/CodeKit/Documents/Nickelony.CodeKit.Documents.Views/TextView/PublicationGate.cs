@@ -2,17 +2,23 @@ using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
-/// <summary>Holds a text view's publication back while an earlier one awaits its acknowledgment, and recognizes that acknowledgment.</summary>
+/// <summary>
+/// Holds a text view's publication back while an earlier one awaits its acknowledgment,
+/// and recognizes that acknowledgment.
+/// </summary>
 /// <remarks>
-/// A second publication raised before the first is acknowledged would carry the same base version, so the store would reject it and an acknowledgment
-/// of the first could be taken for the second. The gate keeps one publication in flight and marks a republish instead.
+/// A second publication raised before the first is acknowledged would carry the same base version, so the store
+/// would reject it and an acknowledgment of the first could be taken for the second. The gate keeps one publication
+/// in flight and marks a republish instead.
 /// </remarks>
 internal sealed class PublicationGate
 {
 	private DocumentReplaceRequest? _inFlight;
 	private bool _isRepublishMarked;
 
-	/// <summary>Holds a publication back and marks a republish when one is in flight, and returns whether it held it back.</summary>
+	/// <summary>
+	/// Holds a publication back and marks a republish when one is in flight, and returns whether it held it back.
+	/// </summary>
 	internal bool TryHoldBack()
 	{
 		if (_inFlight is null)
@@ -34,7 +40,8 @@ internal sealed class PublicationGate
 	/// <param name="result">The mutation result the view acknowledges.</param>
 	/// <param name="applied">Whether the store applied the mutation.</param>
 	/// <remarks>
-	/// An applied result must also carry the published text, because a discard requested against the same version is not this publication.
+	/// An applied result must also carry the published text, because a discard requested against the same version
+	/// is not this publication.
 	/// </remarks>
 	internal bool Acknowledges(DocumentMutationResult result, bool applied)
 	{
@@ -44,7 +51,8 @@ internal sealed class PublicationGate
 	}
 
 	/// <summary>
-	/// Ends the publication in flight, as its acknowledgment or a close does, and returns whether a republish was marked meanwhile.
+	/// Ends the publication in flight, as its acknowledgment or a close does, and returns whether a republish
+	/// was marked meanwhile.
 	/// </summary>
 	internal bool Complete()
 	{

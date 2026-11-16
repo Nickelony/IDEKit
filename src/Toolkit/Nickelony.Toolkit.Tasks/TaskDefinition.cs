@@ -2,15 +2,18 @@ using System.Collections.Frozen;
 
 namespace Nickelony.Toolkit.Tasks;
 
-/// <summary>Describes a task: a tool to run with its arguments, folder and environment, and the matchers that read its output.</summary>
+/// <summary>
+/// Describes a task: a tool to run with its arguments, folder and environment, and the matchers that read its output.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The command, each argument, the working folder, each value of the environment and the <see cref="ProblemMatcher.FileRootPath"/> of each matcher
-/// may hold variables, which <see cref="TaskVariableExpander"/> documents and <see cref="TaskRunner"/> expands before it starts the tool.
+/// The command, each argument, the working folder,
+/// each value of the environment and the <see cref="ProblemMatcher.FileRootPath"/> of each matcher may hold variables,
+/// which <see cref="TaskVariableExpander"/> documents and <see cref="TaskRunner"/> expands before it starts the tool.
 /// </para>
 /// <para>
-/// The record is immutable, and its collections are copied when it is constructed. A record compares its collections by reference, so two definitions
-/// are equal only when they share their collections.
+/// The record is immutable, and its collections are copied when it is constructed. A record compares
+/// its collections by reference, so two definitions are equal only when they share their collections.
 /// </para>
 /// </remarks>
 public sealed record TaskDefinition
@@ -39,7 +42,10 @@ public sealed record TaskDefinition
 		}
 	}
 
-	/// <summary>The executable to run; a name without a directory is searched as <see cref="Subprocess.ProcessRunRequest.FileName"/> says.</summary>
+	/// <summary>
+	/// The executable to run; a name without a directory is searched
+	/// as <see cref="Subprocess.ProcessRunRequest.FileName"/> says.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is blank.</exception>
 	public required string Command
@@ -52,7 +58,9 @@ public sealed record TaskDefinition
 		}
 	}
 
-	/// <summary>The arguments of the command, one entry for each argument, which the runtime escapes for the platform.</summary>
+	/// <summary>
+	/// The arguments of the command, one entry for each argument, which the runtime escapes for the platform.
+	/// </summary>
 	/// <exception cref="ArgumentException">The collection contains a <see langword="null"/> entry.</exception>
 	public IReadOnlyList<string> ArgumentList
 	{
@@ -74,20 +82,26 @@ public sealed record TaskDefinition
 		}
 	}
 
-	/// <summary>The folder the tool runs in, or <see langword="null"/> for <see cref="TaskContext.WorkspaceFolderPath"/>.</summary>
+	/// <summary>
+	/// The folder the tool runs in, or <see langword="null"/> for <see cref="TaskContext.WorkspaceFolderPath"/>.
+	/// </summary>
 	/// <remarks>
 	/// Without a workspace folder either, the tool inherits the working folder of the host.
 	/// </remarks>
 	public string? WorkingFolderPath { get; init; }
 
-	/// <summary>The environment variables to add or replace for the tool, or an empty collection when none are requested.</summary>
+	/// <summary>
+	/// The environment variables to add or replace for the tool, or an empty collection when none are requested.
+	/// </summary>
 	public IReadOnlyDictionary<string, string> EnvironmentVariables
 	{
 		get => _environmentVariables;
 		init => _environmentVariables = value is null || value.Count == 0 ? s_emptyEnvironment : value.ToFrozenDictionary();
 	}
 
-	/// <summary>The matchers that read each line of the output, which together give the problems of a run; none by default.</summary>
+	/// <summary>
+	/// The matchers that read each line of the output, which together give the problems of a run; none by default.
+	/// </summary>
 	/// <exception cref="ArgumentException">The collection contains a <see langword="null"/> entry.</exception>
 	public IReadOnlyList<ProblemMatcher> Matchers
 	{
@@ -110,11 +124,12 @@ public sealed record TaskDefinition
 	}
 
 	/// <summary>
-	/// Whether the tool keeps running and prints its problems in cycles, as a compiler in watch mode does; a run then ends when its token
-	/// is canceled.
+	/// Whether the tool keeps running and prints its problems in cycles, as a compiler
+	/// in watch mode does; a run then ends when its token is canceled.
 	/// </summary>
 	/// <remarks>
-	/// A background task needs a matcher with <see cref="ProblemMatcher.Background"/>, and <see cref="TaskRunner"/> rejects one without.
+	/// A background task needs a matcher with <see cref="ProblemMatcher.Background"/>,
+	/// and <see cref="TaskRunner"/> rejects one without.
 	/// </remarks>
 	public bool IsBackground { get; init; }
 }

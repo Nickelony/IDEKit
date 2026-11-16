@@ -10,8 +10,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A source file of a library holds one top-level type unless its types form one of the groups that CONVENTIONS.md allows, so unrelated types
-/// never share a file and a reader finds a type by its file name.
+/// A source file of a library holds one top-level type unless its types form one of the groups
+/// that CONVENTIONS.md allows, so unrelated types never share a file and a reader finds a type by its file name.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

@@ -51,19 +51,19 @@ public sealed class SnippetPlaceholderMapperTests
 	[TestMethod]
 	public void Map_KeepsTheIndexAndTheChoicesOfEachPlaceholder()
 	{
-		SnippetPlaceholder mapped = SnippetPlaceholderMapper.Map(
-			[new SnippetPlaceholder(3, new TextRange(2, 1), ["a", "b"])],
-			"f(a)",
-			"xf(a)"
-		)[0];
+		SnippetPlaceholder mapped = SnippetPlaceholderMapper.Map([new SnippetPlaceholder(3, new TextRange(2, 1), ["a", "b"])], "f(a)", "xf(a)")[0];
 
 		Assert.AreEqual(3, mapped.Index);
 		Assert.AreSequenceEqual(["a", "b"], [.. mapped.Choices!]);
 	}
 
 	[TestMethod]
-	public void Map_PlaceholderOutsideTheOldText_Throws() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SnippetPlaceholderMapper.Map([new SnippetPlaceholder(1, new TextRange(2, 5), null)], "f(a)", "xf(a)"));
+	public void Map_PlaceholderOutsideTheOldText_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			SnippetPlaceholderMapper.Map([new SnippetPlaceholder(1, new TextRange(2, 5), null)], "f(a)", "xf(a)")
+		);
+	}
 
 	[TestMethod]
 	public void Map_NullArgument_Throws()

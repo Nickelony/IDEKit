@@ -5,8 +5,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 
 /// <summary>Represents a symbol found anywhere in a workspace, with the document that declares it.</summary>
 /// <remarks>
-/// A workspace symbol is flat: it names the symbol that contains it through <see cref="ContainerName"/> and carries no children.
-/// Instances use reference equality, and <see cref="Data"/> carries an opaque provider payload that <see cref="IWorkspaceSymbolResolver"/> reads.
+/// A workspace symbol is flat: it names the symbol that contains it through <see cref="ContainerName"/>
+/// and carries no children. Instances use reference equality, and <see cref="Data"/> carries an opaque provider payload
+/// that <see cref="IWorkspaceSymbolResolver"/> reads.
 /// </remarks>
 public sealed class WorkspaceSymbol
 {
@@ -41,7 +42,8 @@ public sealed class WorkspaceSymbol
 	public WorkspaceSymbolLocation Location { get; }
 
 	/// <summary>
-	/// The name of the symbol that contains this one, such as its type or namespace; blank values are treated as absent and others are trimmed.
+	/// The name of the symbol that contains this one, such as its type or namespace; blank values are treated as absent
+	/// and others are trimmed.
 	/// </summary>
 	public string? ContainerName
 	{
@@ -49,7 +51,9 @@ public sealed class WorkspaceSymbol
 		init => _containerName = OptionalTextNormalizer.Normalize(value);
 	}
 
-	/// <summary>Indicates whether the server marks the symbol deprecated, which the quick pick draws struck through.</summary>
+	/// <summary>
+	/// Indicates whether the server marks the symbol deprecated, which the quick pick draws struck through.
+	/// </summary>
 	public bool IsDeprecated { get; init; }
 
 	/// <summary>The opaque provider payload, which the provider reads again when it resolves the symbol.</summary>

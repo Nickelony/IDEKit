@@ -7,7 +7,9 @@ public enum InputModifiers
 	/// <summary>No modifier is held.</summary>
 	None = 0,
 
-	/// <summary>The Control key; on macOS the adapters report the Command key here for selection and Option for copying.</summary>
+	/// <summary>
+	/// The Control key; on macOS the adapters report the Command key here for selection and Option for copying.
+	/// </summary>
 	Control = 1,
 
 	/// <summary>The Shift key.</summary>

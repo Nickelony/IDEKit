@@ -5,12 +5,14 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
-/// <summary>Gives the editor context the diagnostics that the diagnostics controllers of the open documents show.</summary>
+/// <summary>
+/// Gives the editor context the diagnostics that the diagnostics controllers of the open documents show.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The host attaches the controller of each document and detaches it when the document closes. A diagnostic is read
-/// at the range its controller shows now, so an edit that moved the text moves the diagnostic, and a diagnostic whose text an edit removed
-/// is left out. A range that reaches past the end of the text ends there.
+/// at the range its controller shows now, so an edit that moved the text moves the diagnostic, and a diagnostic
+/// whose text an edit removed is left out. A range that reaches past the end of the text ends there.
 /// </para>
 /// <para>
 /// Every member runs on the dispatcher thread of the controllers.
@@ -20,7 +22,9 @@ public sealed class DiagnosticsContextSource : IContextDiagnosticsSource, IDispo
 {
 	private readonly Dictionary<DocumentUri, DiagnosticsController> _controllers;
 
-	/// <param name="identity">The identity policy of the host, which decides whether two document URIs name one document.</param>
+	/// <param name="identity">
+	/// The identity policy of the host, which decides whether two document URIs name one document.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
 	public DiagnosticsContextSource(DocumentIdentityPolicy identity)
 	{
@@ -34,8 +38,12 @@ public sealed class DiagnosticsContextSource : IContextDiagnosticsSource, IDispo
 	/// <summary>Reads the diagnostics of a document from the controller attached for it.</summary>
 	/// <param name="documentUri">The document to read.</param>
 	/// <param name="lines">The line map of the text the editor shows now.</param>
-	/// <returns>The diagnostics in document order, or an empty list when no controller is attached for the document.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="lines"/> is <see langword="null"/>.</exception>
+	/// <returns>
+	/// The diagnostics in document order, or an empty list when no controller is attached for the document.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="lines"/> is <see langword="null"/>.
+	/// </exception>
 	public IReadOnlyList<DiagnosticContext> GetDiagnostics(DocumentUri documentUri, TextLineMap lines)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -56,7 +64,19 @@ public sealed class DiagnosticsContextSource : IContextDiagnosticsSource, IDispo
 
 			Diagnostic diagnostic = controller.Current[index];
 
-			found.Add((range, new DiagnosticContext(Severity: diagnostic.Severity, Message: diagnostic.Message, Code: diagnostic.Code, Source: diagnostic.Source, Range: lines.GetPositionRange(range))));
+			found.Add(
+				(
+					range,
+
+					new DiagnosticContext(
+						Severity: diagnostic.Severity,
+						Message: diagnostic.Message,
+						Code: diagnostic.Code,
+						Source: diagnostic.Source,
+						Range: lines.GetPositionRange(range)
+					)
+				)
+			);
 		}
 
 		return [.. found.OrderBy(entry => entry.Range.Offset).ThenBy(entry => entry.Range.Length).Select(entry => entry.Context)];
@@ -65,7 +85,9 @@ public sealed class DiagnosticsContextSource : IContextDiagnosticsSource, IDispo
 	/// <summary>Reads the diagnostics that a controller shows for a document, and follows its changes.</summary>
 	/// <param name="documentUri">The document the controller serves.</param>
 	/// <param name="controller">The controller to read.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="controller"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="controller"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// A controller attached for a document replaces the one attached before it.
 	/// </remarks>

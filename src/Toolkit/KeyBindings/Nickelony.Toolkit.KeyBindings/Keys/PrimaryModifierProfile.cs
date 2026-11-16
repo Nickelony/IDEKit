@@ -1,9 +1,12 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Names the modifier a primary shortcut uses on a platform: Control on Windows and Linux, Meta (Command) on macOS.</summary>
+/// <summary>
+/// Names the modifier a primary shortcut uses on a platform: Control on Windows and Linux, Meta (Command) on macOS.
+/// </summary>
 /// <remarks>
-/// A host builds the strokes of its key binding catalog with <see cref="Stroke"/>. The presets carry no operating-system check, so the host decides
-/// which platform it targets; <see cref="ForCurrentPlatform"/> picks the preset of the running system.
+/// A host builds the strokes of its key binding catalog with <see cref="Stroke"/>.
+/// The presets carry no operating-system check, so the host decides which platform it targets;
+/// <see cref="ForCurrentPlatform"/> picks the preset of the running system.
 /// </remarks>
 public sealed record PrimaryModifierProfile
 {
@@ -19,7 +22,8 @@ public sealed record PrimaryModifierProfile
 	public static PrimaryModifierProfile MacOS { get; } = new() { Modifier = KeyModifiers.Meta };
 
 	/// <summary>
-	/// The preset of the operating system the process runs on: <see cref="MacOS"/>, <see cref="Windows"/>, or <see cref="Linux"/> for any other.
+	/// The preset of the operating system the process runs on: <see cref="MacOS"/>, <see cref="Windows"/>,
+	/// or <see cref="Linux"/> for any other.
 	/// </summary>
 	public static PrimaryModifierProfile ForCurrentPlatform =>
 		OperatingSystem.IsMacOS() ? MacOS
@@ -40,13 +44,15 @@ public sealed record PrimaryModifierProfile
 		}
 	}
 
-	/// <summary>Builds a stroke whose key carries the primary modifier together with any additional modifiers.</summary>
+	/// <summary>
+	/// Builds a stroke whose key carries the primary modifier together with any additional modifiers.
+	/// </summary>
 	/// <param name="key">The stroke's primary key.</param>
 	/// <param name="additionalModifiers">Any further modifiers to hold with the primary modifier.</param>
 	/// <returns>The stroke, which converts implicitly to a one-stroke <see cref="KeyChord"/>.</returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="key"/> is not a defined <see cref="KeyCode"/> member, or <paramref name="additionalModifiers"/> sets bits outside the defined
-	/// <see cref="KeyModifiers"/> flags.
+	/// <paramref name="key"/> is not a defined <see cref="KeyCode"/> member,
+	/// or <paramref name="additionalModifiers"/> sets bits outside the defined <see cref="KeyModifiers"/> flags.
 	/// </exception>
 	public KeyStroke Stroke(KeyCode key, KeyModifiers additionalModifiers = KeyModifiers.None)
 	{

@@ -3,7 +3,9 @@ using Nickelony.Toolkit.Operations;
 
 namespace Nickelony.Toolkit.Windowing.Operations.Tests;
 
-/// <summary>Verifies what the taskbar button shows for the operations that a tracker runs, and when it is asked to show it.</summary>
+/// <summary>
+/// Verifies what the taskbar button shows for the operations that a tracker runs, and when it is asked to show it.
+/// </summary>
 [TestClass]
 public sealed class TaskbarProgressSynchronizerTests
 {
@@ -174,7 +176,7 @@ public sealed class TaskbarProgressSynchronizerTests
 		var dispatcher = new RecordingUiDispatcher();
 		var tracker = new OperationTracker(dispatcher);
 
-		TaskbarProgressHandle taskbar = TaskbarProgressHandle.Create(new NativeWindow(0, NativeWindowKind.Unknown));
+		var taskbar = TaskbarProgressHandle.Create(new NativeWindow(0, NativeWindowKind.Unknown));
 		var synchronizer = new TaskbarProgressSynchronizer(tracker, taskbar, dispatcher);
 
 		using OperationHandle build = tracker.Begin("Build the level");
@@ -191,8 +193,9 @@ public sealed class TaskbarProgressSynchronizerTests
 		var dispatcher = new RecordingUiDispatcher();
 		var tracker = new OperationTracker(dispatcher);
 
-		using TaskbarProgressHandle taskbar = TaskbarProgressHandle.Create(new NativeWindow(0, NativeWindowKind.Unknown));
+		using var taskbar = TaskbarProgressHandle.Create(new NativeWindow(0, NativeWindowKind.Unknown));
 		using var synchronizer = new TaskbarProgressSynchronizer(tracker, taskbar, dispatcher);
+
 		using OperationHandle build = tracker.Begin("Build the level");
 
 		build.Report(0.5);
@@ -205,10 +208,14 @@ public sealed class TaskbarProgressSynchronizerTests
 	public void Create_WithoutATrackerAHandleOrADispatcher_Throws()
 	{
 		var dispatcher = new RecordingUiDispatcher();
-		TaskbarProgressHandle taskbar = TaskbarProgressHandle.Create(new NativeWindow(0, NativeWindowKind.Unknown));
+		var taskbar = TaskbarProgressHandle.Create(new NativeWindow(0, NativeWindowKind.Unknown));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => new TaskbarProgressSynchronizer(null!, taskbar, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new TaskbarProgressSynchronizer(new OperationTracker(), (TaskbarProgressHandle)null!, dispatcher));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new TaskbarProgressSynchronizer(new OperationTracker(), (TaskbarProgressHandle)null!, dispatcher)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => new TaskbarProgressSynchronizer(new OperationTracker(), taskbar, null!));
 	}
 

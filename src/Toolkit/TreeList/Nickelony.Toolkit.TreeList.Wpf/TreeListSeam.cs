@@ -12,10 +12,13 @@ using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
-/// <summary>Gives the shared tree list view its WPF calls: the input events, the scroll bar, the rename box and the clipboard.</summary>
+/// <summary>
+/// Gives the shared tree list view its WPF calls: the input events, the scroll bar, the rename box and the clipboard.
+/// </summary>
 /// <remarks>
-/// The drag of the operating system, the reading of a drop and the preview belong to <c>Nickelony.Toolkit.DragAndDrop.Wpf</c>. The two toolkit
-/// packages declare the same members, so the shared view reads one set of names.
+/// The drag of the operating system, the reading of a drop and the preview
+/// belong to <c>Nickelony.Toolkit.DragAndDrop.Wpf</c>. The two toolkit packages declare the same members, so the shared
+/// view reads one set of names.
 /// </remarks>
 internal static class TreeListSeam
 {
@@ -133,7 +136,11 @@ internal static class TreeListSeam
 		TextCompositionManager.AddPreviewTextInputUpdateHandler(box, (_, e) => compositionChanged(IsComposing(e)));
 
 		// The finished text reaches the box before this bubbling event does, even though the box marks the event handled.
-		box.AddHandler(TextCompositionManager.TextInputEvent, new TextCompositionEventHandler((_, _) => compositionChanged(false)), handledEventsToo: true);
+		box.AddHandler(
+			TextCompositionManager.TextInputEvent,
+			new TextCompositionEventHandler((_, _) => compositionChanged(false)),
+			handledEventsToo: true
+		);
 
 		box.PreviewKeyDown += (_, e) =>
 		{
@@ -233,14 +240,22 @@ internal static class TreeListSeam
 
 		view.TextInput += (_, e) =>
 		{
-			if (!string.IsNullOrEmpty(e.Text) && !char.IsControl(e.Text[0]) && hooks.Key(new TreeListKeyInput(Key: null, e.Text, ReadModifiers(Keyboard.Modifiers))))
+			if (
+				!string.IsNullOrEmpty(e.Text)
+				&& !char.IsControl(e.Text[0])
+				&& hooks.Key(new TreeListKeyInput(Key: null, e.Text, ReadModifiers(Keyboard.Modifiers)))
+			)
+			{
 				e.Handled = true;
+			}
 		};
 	}
 
 	internal static void AttachSurfaceInput(Element surface, TreeListInputHooks hooks)
 	{
-		surface.MouseDown += (_, e) => hooks.Pressed(ReadPointer(e, surface, isPrimary: e.ChangedButton == MouseButton.Left, clickCount: e.ClickCount));
+		surface.MouseDown += (_, e) =>
+			hooks.Pressed(ReadPointer(e, surface, isPrimary: e.ChangedButton == MouseButton.Left, clickCount: e.ClickCount));
+
 		surface.MouseMove += (_, e) => hooks.Moved(ReadPointer(e, surface, isPrimary: e.LeftButton == MouseButtonState.Pressed, clickCount: 0));
 		surface.MouseUp += (_, e) => hooks.Released(ReadPointer(e, surface, isPrimary: e.ChangedButton == MouseButton.Left, clickCount: 0));
 		surface.LostMouseCapture += (_, _) => hooks.CaptureLost();

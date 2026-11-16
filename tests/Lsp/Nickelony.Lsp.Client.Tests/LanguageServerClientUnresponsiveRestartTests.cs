@@ -222,8 +222,7 @@ public sealed class LanguageServerClientUnresponsiveRestartTests
 	}
 
 	[TestMethod]
-	public void TheUnknownRequestProbe_NamesAMethodOfTheReservedNamespace() =>
-		Assert.StartsWith("$/", ResponsivenessProbe.UnknownRequest.Method);
+	public void TheUnknownRequestProbe_NamesAMethodOfTheReservedNamespace() => Assert.StartsWith("$/", ResponsivenessProbe.UnknownRequest.Method);
 
 	[TestMethod]
 	public void TheProbe_RejectsAMethodThatIsBlankAndATimeoutThatIsNotPositive()

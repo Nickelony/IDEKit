@@ -5,9 +5,10 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Describes one target's prepared and runtime application state.</summary>
 /// <remarks>
-/// <see cref="ActualVersion"/> is <see langword="null"/> when no post-application version was observed: an unknown outcome,
-/// a target that was not applied, or one that was not attempted. <see cref="Failure"/> is set only for a deterministic rejection, an unknown outcome,
-/// or the cascade rejection of a later target of a document whose replacement was not applied; a target that was not attempted carries no failure.
+/// <see cref="ActualVersion"/> is <see langword="null"/> when no post-application version was observed:
+/// an unknown outcome, a target that was not applied, or one that was not attempted. <see cref="Failure"/> is set
+/// only for a deterministic rejection, an unknown outcome, or the cascade rejection of a later target of a document
+/// whose replacement was not applied; a target that was not attempted carries no failure.
 /// </remarks>
 public sealed record DocumentReplacementTargetResult
 {
@@ -31,11 +32,15 @@ public sealed record DocumentReplacementTargetResult
 	/// <summary>The target version captured during preflight.</summary>
 	public required long ExpectedVersion { get; init; }
 
-	/// <summary>The document version observed while applying this target, from the store result or an earlier target of the same document.</summary>
+	/// <summary>
+	/// The document version observed while applying this target, from the store result or an earlier target
+	/// of the same document.
+	/// </summary>
 	public long? ActualVersion { get; init; }
 
 	/// <summary>
-	/// The number of replacement operations the target contributes: one when its content or format differs from the before state, otherwise zero.
+	/// The number of replacement operations the target contributes: one when its content or format differs
+	/// from the before state, otherwise zero.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	public required int PreparedOperationCount

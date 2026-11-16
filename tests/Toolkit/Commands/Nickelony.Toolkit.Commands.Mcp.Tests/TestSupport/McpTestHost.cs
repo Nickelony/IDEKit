@@ -7,7 +7,8 @@ using ModelContextProtocol.Protocol;
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
 /// <summary>
-/// Starts a server on a pipe of its own and connects stock MCP clients to it through the real pipe, as an agent does through the relay.
+/// Starts a server on a pipe of its own and connects stock MCP clients to it through the real pipe, as an agent
+/// does through the relay.
 /// </summary>
 internal sealed class McpTestHost : IAsyncDisposable
 {
@@ -48,14 +49,19 @@ internal sealed class McpTestHost : IAsyncDisposable
 
 	/// <param name="commands">The commands of the catalog of the runner.</param>
 	/// <param name="options">The options of the runner, such as a dispatcher.</param>
-	/// <param name="isExposed">The rule that picks the commands an agent reaches, or <see langword="null"/> to expose every command.</param>
+	/// <param name="isExposed">
+	/// The rule that picks the commands an agent reaches, or <see langword="null"/> to expose every command.
+	/// </param>
 	/// <param name="instructions">The text of the host for the agent, or <see langword="null"/> for none.</param>
 	/// <param name="logger">The logger of the server, or <see langword="null"/> for none.</param>
 	/// <param name="name">The name of the bridge, or <see langword="null"/> for a name no other test uses.</param>
 	/// <param name="catalog">
-	/// A catalog of its own for the runner in place of one over <paramref name="commands"/>, such as one that changes while the server runs.
+	/// A catalog of its own for the runner in place of one over <paramref name="commands"/>, such as one that changes
+	/// while the server runs.
 	/// </param>
-	/// <param name="serverOptions">The options of the server in place of ones that carry <paramref name="instructions"/>.</param>
+	/// <param name="serverOptions">
+	/// The options of the server in place of ones that carry <paramref name="instructions"/>.
+	/// </param>
 	public static McpTestHost Start(
 		IReadOnlyList<CommandDescriptor> commands,
 		CommandRunnerOptions? options = null,
@@ -96,7 +102,9 @@ internal sealed class McpTestHost : IAsyncDisposable
 		return client;
 	}
 
-	/// <summary>Closes the connection of a client, as an agent does when it exits: the client, and then its end of the pipe.</summary>
+	/// <summary>
+	/// Closes the connection of a client, as an agent does when it exits: the client, and then its end of the pipe.
+	/// </summary>
 	public async Task DisconnectAsync(McpClient client)
 	{
 		NamedPipeClientStream? pipe;

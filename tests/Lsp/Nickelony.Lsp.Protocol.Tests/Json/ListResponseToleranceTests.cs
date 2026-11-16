@@ -4,14 +4,17 @@ using Microsoft.Extensions.Logging;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 /// <summary>
-/// Covers the list responses that skip a null entry and an entry with a member of the wrong type instead of failing the whole answer.
+/// Covers the list responses that skip a <see langword="null"/> entry and an entry with a member of the wrong type
+/// instead of failing the whole answer.
 /// </summary>
 [TestClass]
 public sealed class ListResponseToleranceTests
 {
 	private const string Range = """{ "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }""";
 	private const string Position = """{ "line": 0, "character": 1 }""";
-	private const string Item = """{ "name": "run", "kind": 12, "uri": "file:///workspace/a.lua", "range": """ + Range + """, "selectionRange": """ + Range + " }";
+
+	private const string Item =
+		"""{ "name": "run", "kind": 12, "uri": "file:///workspace/a.lua", "range": """ + Range + """, "selectionRange": """ + Range + " }";
 
 	private static JsonSerializerOptions CreateOptions(ILogger? logger = null) =>
 		LspSerialization.ForMessages(logger ?? new RecordingLogger(LogLevel.Warning));
@@ -45,7 +48,10 @@ public sealed class ListResponseToleranceTests
 	[TestMethod]
 	public void DocumentLinks_AnEntryWithAMalformedRange_IsSkippedAndTheOthersStay()
 	{
-		DocumentLinkPayload[] links = Read<DocumentLinkPayload>("""[ { "range": """ + Range + """, "target": "file:///a" }, { "range": 5 }, null ]""");
+		DocumentLinkPayload[] links = Read<DocumentLinkPayload>(
+			"""[ { "range": """ + Range + """, "target": "file:///a" }, { "range": 5 }, null ]"""
+		);
+
 		Assert.AreEqual("file:///a", Assert.ContainsSingle(links).Target);
 	}
 

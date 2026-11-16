@@ -5,7 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Converts a <see cref="TraceValue"/> to and from the lower-case string of the protocol.</summary>
 /// <remarks>
-/// Reading maps an unknown string, and any token that is not a string, to <see cref="TraceValue.Off"/> without failing the payload.
+/// Reading maps an unknown string, and any token that is not a string, to <see cref="TraceValue.Off"/> without failing
+/// the payload.
 /// </remarks>
 internal sealed class TraceValueJsonConverter : JsonConverter<TraceValue>
 {

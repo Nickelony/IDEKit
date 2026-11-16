@@ -19,24 +19,33 @@ public sealed record DropState
 	public DropIndicatorKind Indicator { get; init; }
 
 	/// <summary>
-	/// The index of the item of the indicator: the line is drawn at its start edge, or at its end edge when <see cref="IsIndicatorBelow"/> is set.
+	/// The index of the item of the indicator: the line is drawn at its start edge, or at its end edge
+	/// when <see cref="IsIndicatorBelow"/> is set.
 	/// </summary>
 	public int IndicatorIndex { get; init; } = -1;
 
 	/// <summary>Whether a <see cref="DropIndicatorKind.Line"/> sits at the end edge of its item.</summary>
 	public bool IsIndicatorBelow { get; init; }
 
-	/// <summary>The depth at which the dropped items would appear, which the adapter turns into the indent of a line.</summary>
+	/// <summary>
+	/// The depth at which the dropped items would appear, which the adapter turns into the indent of a line.
+	/// </summary>
 	public int IndicatorLevel { get; init; }
 
-	/// <summary>The number of items a <see cref="DropIndicatorKind.Subtree"/> highlights, starting at the indicator item.</summary>
+	/// <summary>
+	/// The number of items a <see cref="DropIndicatorKind.Subtree"/> highlights, starting at the indicator item.
+	/// </summary>
 	public int IndicatorCount { get; init; }
 
-	/// <summary>The text beside the pointer, such as the hint of the policy or the reason a drop is refused, or <see langword="null"/>.</summary>
+	/// <summary>
+	/// The text beside the pointer, such as the hint of the policy or the reason a drop is refused,
+	/// or <see langword="null"/>.
+	/// </summary>
 	public string? Hint { get; init; }
 
 	/// <summary>
-	/// The distance the adapter scrolls on each tick of its frame timer, negative toward the start; zero when the pointer is away from the edges.
+	/// The distance the adapter scrolls on each tick of its frame timer, negative toward the start;
+	/// zero when the pointer is away from the edges.
 	/// </summary>
 	public double AutoScrollStep { get; init; }
 }

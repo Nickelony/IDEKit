@@ -24,8 +24,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that each look property of the content reaches the template: the table below names a property, the change that sets
-/// it and what the realized template then shows, and one test runs every row. A property without a row fails the completeness test.
+/// Verifies that each look property of the content reaches the template: the table below names a property,
+/// the change that sets it and what the realized template then shows, and one test runs every row.
+/// A property without a row fails the completeness test.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxContentPropertyTests
@@ -49,7 +50,10 @@ public sealed class MessageBoxContentPropertyTests
 		PropertyCase row = s_cases[index];
 		var content = new MessageBoxContent { Icon = MessageBoxIcon.Question, Message = "Message" };
 
-		content.SetButtons(new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) }, _ => { });
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) },
+			_ => { }
+		);
 
 		row.Change(content);
 
@@ -61,14 +65,16 @@ public sealed class MessageBoxContentPropertyTests
 	[TestMethod]
 	public void EveryLookProperty_HasARowInTheTable()
 	{
-		string[] properties = typeof(MessageBoxContent)
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-			.Select(property => property.Name)
-			.Where(name => name is not "Icon" and not "CornerRadius" and not "HasInput")
-			.Order(StringComparer.Ordinal)
-			.ToArray();
+		string[] properties =
+		[
+			.. typeof(MessageBoxContent)
+				.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+				.Select(property => property.Name)
+				.Where(name => name is not "Icon" and not "CornerRadius" and not "HasInput")
+				.Order(StringComparer.Ordinal),
+		];
 
-		string[] rows = s_cases.Select(row => row.Property).Order(StringComparer.Ordinal).ToArray();
+		string[] rows = [.. s_cases.Select(row => row.Property).Order(StringComparer.Ordinal)];
 
 		Assert.AreSequenceEqual(properties, rows);
 	}
@@ -177,34 +183,165 @@ public sealed class MessageBoxContentPropertyTests
 	{
 		return
 		[
-			Row(nameof(MessageBoxContent.Message), c => c.Message = "Changed", c => Assert.AreEqual("Changed", ((TextBlock)c.MessagePart!.Content!).Text)),
-			Row(nameof(MessageBoxContent.IconImage), c => c.IconImage = MessageBoxWindowTestHelpers.CreateImage(), c => Assert.IsNotNull(c.IconPicturePart!.Source)),
+			Row(
+				nameof(MessageBoxContent.Message),
+				c => c.Message = "Changed",
+				c => Assert.AreEqual("Changed", ((TextBlock)c.MessagePart!.Content!).Text)
+			),
+
+			Row(
+				nameof(MessageBoxContent.IconImage),
+				c => c.IconImage = MessageBoxWindowTestHelpers.CreateImage(),
+				c => Assert.IsNotNull(c.IconPicturePart!.Source)
+			),
+
 			Row(nameof(MessageBoxContent.MaxIconWidth), c => c.MaxIconWidth = 40, c => Assert.AreEqual(40.0, c.IconHostPart!.Width)),
 			Row(nameof(MessageBoxContent.MaxIconHeight), c => c.MaxIconHeight = 41, c => Assert.AreEqual(41.0, c.IconHostPart!.Height)),
-			Row(nameof(MessageBoxContent.MinButtonWidth), c => c.MinButtonWidth = 111, c => Assert.IsTrue(c.Buttons.All(button => button.MinWidth == 111.0))),
-			Row(nameof(MessageBoxContent.MinButtonHeight), c => c.MinButtonHeight = 33, c => Assert.IsTrue(c.Buttons.All(button => button.MinHeight == 33.0))),
-			Row(nameof(MessageBoxContent.MaxTextWidth), c => c.MaxTextWidth = 222, c => Assert.AreEqual(222.0, ((TextBlock)c.MessagePart!.Content!).MaxWidth)),
-			Row(nameof(MessageBoxContent.IconToMessageSpacing), c => c.IconToMessageSpacing = 7, c => Assert.AreEqual(7.0, SpacingOf(ParentOf(c.IconHostPart!)))),
+
+			Row(
+				nameof(MessageBoxContent.MinButtonWidth),
+				c => c.MinButtonWidth = 111,
+				c => Assert.IsTrue(c.Buttons.All(button => button.MinWidth == 111.0))
+			),
+
+			Row(
+				nameof(MessageBoxContent.MinButtonHeight),
+				c => c.MinButtonHeight = 33,
+				c => Assert.IsTrue(c.Buttons.All(button => button.MinHeight == 33.0))
+			),
+
+			Row(
+				nameof(MessageBoxContent.MaxTextWidth),
+				c => c.MaxTextWidth = 222,
+				c => Assert.AreEqual(222.0, ((TextBlock)c.MessagePart!.Content!).MaxWidth)
+			),
+
+			Row(
+				nameof(MessageBoxContent.IconToMessageSpacing),
+				c => c.IconToMessageSpacing = 7,
+				c => Assert.AreEqual(7.0, SpacingOf(ParentOf(c.IconHostPart!)))
+			),
+
 			Row(nameof(MessageBoxContent.ButtonSpacing), c => c.ButtonSpacing = 9, c => Assert.AreEqual(9.0, SpacingOf(c.ButtonsPart!))),
-			Row(nameof(MessageBoxContent.MessagePanelToButtonsPanelSpacing), c => c.MessagePanelToButtonsPanelSpacing = 11, c => Assert.AreEqual(11.0, SpacingOf(ParentOf(ParentOf(c.IconHostPart!))))),
-			Row(nameof(MessageBoxContent.MinInputWidth), c => c.MinInputWidth = 123, c => { Assert.AreEqual(123.0, c.InputPart!.MinWidth); Assert.AreEqual(123.0, c.InputMessagePart!.MaxWidth); }),
-			Row(nameof(MessageBoxContent.MessageToInputSpacing), c => c.MessageToInputSpacing = 5, c => Assert.AreEqual(5.0, SpacingOf(ParentOf(c.MessagePart!)))),
-			Row(nameof(MessageBoxContent.MessagePanelPadding), c => c.MessagePanelPadding = new Thickness(left: 1, top: 2, right: 3, bottom: 4), c => Assert.AreEqual(new Thickness(left: 1, top: 2, right: 3, bottom: 4), ParentOf(c.IconHostPart!).Margin)),
-			Row(nameof(MessageBoxContent.ButtonsPanelPadding), c => c.ButtonsPanelPadding = new Thickness(left: 5, top: 6, right: 7, bottom: 8), c => Assert.AreEqual(new Thickness(left: 5, top: 6, right: 7, bottom: 8), ((Border)ParentOf(c.ButtonsPart!)).Padding)),
-			Row(nameof(MessageBoxContent.ButtonsPanelBackground), c => c.ButtonsPanelBackground = new SolidColorBrush(Colors.Magenta), c => Assert.AreEqual(Colors.Magenta, ColorOf(((Border)ParentOf(c.ButtonsPart!)).Background))),
-			Row(nameof(MessageBoxContent.DialogContentOrientation), c => c.DialogContentOrientation = Orientation.Horizontal, c => Assert.AreEqual(Orientation.Horizontal, OrientationOf(ParentOf(ParentOf(c.IconHostPart!))))),
-			Row(nameof(MessageBoxContent.MessagePanelOrientation), c => c.MessagePanelOrientation = Orientation.Vertical, c => Assert.AreEqual(Orientation.Vertical, OrientationOf(ParentOf(c.IconHostPart!)))),
-			Row(nameof(MessageBoxContent.ButtonsPanelOrientation), c => c.ButtonsPanelOrientation = Orientation.Vertical, c => Assert.AreEqual(Orientation.Vertical, OrientationOf(c.ButtonsPart!))),
-			Row(nameof(MessageBoxContent.HorizontalMessagePanelAlignment), c => c.HorizontalMessagePanelAlignment = HorizontalAlignment.Left, c => Assert.AreEqual(HorizontalAlignment.Left, ParentOf(c.IconHostPart!).HorizontalAlignment)),
-			Row(nameof(MessageBoxContent.VerticalMessagePanelAlignment), c => c.VerticalMessagePanelAlignment = VerticalAlignment.Top, c => Assert.AreEqual(VerticalAlignment.Top, ParentOf(c.IconHostPart!).VerticalAlignment)),
-			Row(nameof(MessageBoxContent.HorizontalButtonsPanelAlignment), c => c.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left, c => Assert.AreEqual(HorizontalAlignment.Left, c.ButtonsPart!.HorizontalAlignment)),
-			Row(nameof(MessageBoxContent.VerticalButtonsPanelAlignment), c => c.VerticalButtonsPanelAlignment = VerticalAlignment.Bottom, c => Assert.AreEqual(VerticalAlignment.Bottom, c.ButtonsPart!.VerticalAlignment)),
-			Row(nameof(MessageBoxContent.HorizontalIconAlignment), c => c.HorizontalIconAlignment = HorizontalAlignment.Right, c => Assert.AreEqual(HorizontalAlignment.Right, c.IconHostPart!.HorizontalAlignment)),
-			Row(nameof(MessageBoxContent.VerticalIconAlignment), c => c.VerticalIconAlignment = VerticalAlignment.Top, c => Assert.AreEqual(VerticalAlignment.Top, c.IconHostPart!.VerticalAlignment)),
-			Row(nameof(MessageBoxContent.HorizontalMessageAlignment), c => c.HorizontalMessageAlignment = HorizontalAlignment.Left, c => Assert.AreEqual(HorizontalAlignment.Left, ParentOf(c.MessagePart!).HorizontalAlignment)),
-			Row(nameof(MessageBoxContent.VerticalMessageAlignment), c => c.VerticalMessageAlignment = VerticalAlignment.Bottom, c => Assert.AreEqual(VerticalAlignment.Bottom, ParentOf(c.MessagePart!).VerticalAlignment)),
-			Row(nameof(MessageBoxContent.HorizontalButtonContentAlignment), c => c.HorizontalButtonContentAlignment = HorizontalAlignment.Left, c => Assert.IsTrue(c.Buttons.All(button => button.HorizontalContentAlignment == HorizontalAlignment.Left))),
-			Row(nameof(MessageBoxContent.VerticalButtonContentAlignment), c => c.VerticalButtonContentAlignment = VerticalAlignment.Top, c => Assert.IsTrue(c.Buttons.All(button => button.VerticalContentAlignment == VerticalAlignment.Top))),
+
+			Row(
+				nameof(MessageBoxContent.MessagePanelToButtonsPanelSpacing),
+				c => c.MessagePanelToButtonsPanelSpacing = 11,
+				c => Assert.AreEqual(11.0, SpacingOf(ParentOf(ParentOf(c.IconHostPart!))))
+			),
+
+			Row(
+				nameof(MessageBoxContent.MinInputWidth),
+				c => c.MinInputWidth = 123,
+
+				c =>
+				{
+					Assert.AreEqual(123.0, c.InputPart!.MinWidth);
+					Assert.AreEqual(123.0, c.InputMessagePart!.MaxWidth);
+				}
+			),
+
+			Row(
+				nameof(MessageBoxContent.MessageToInputSpacing),
+				c => c.MessageToInputSpacing = 5,
+				c => Assert.AreEqual(5.0, SpacingOf(ParentOf(c.MessagePart!)))
+			),
+
+			Row(
+				nameof(MessageBoxContent.MessagePanelPadding),
+				c => c.MessagePanelPadding = new Thickness(left: 1, top: 2, right: 3, bottom: 4),
+				c => Assert.AreEqual(new Thickness(left: 1, top: 2, right: 3, bottom: 4), ParentOf(c.IconHostPart!).Margin)
+			),
+
+			Row(
+				nameof(MessageBoxContent.ButtonsPanelPadding),
+				c => c.ButtonsPanelPadding = new Thickness(left: 5, top: 6, right: 7, bottom: 8),
+				c => Assert.AreEqual(new Thickness(left: 5, top: 6, right: 7, bottom: 8), ((Border)ParentOf(c.ButtonsPart!)).Padding)
+			),
+
+			Row(
+				nameof(MessageBoxContent.ButtonsPanelBackground),
+				c => c.ButtonsPanelBackground = new SolidColorBrush(Colors.Magenta),
+				c => Assert.AreEqual(Colors.Magenta, ColorOf(((Border)ParentOf(c.ButtonsPart!)).Background))
+			),
+
+			Row(
+				nameof(MessageBoxContent.DialogContentOrientation),
+				c => c.DialogContentOrientation = Orientation.Horizontal,
+				c => Assert.AreEqual(Orientation.Horizontal, OrientationOf(ParentOf(ParentOf(c.IconHostPart!))))
+			),
+
+			Row(
+				nameof(MessageBoxContent.MessagePanelOrientation),
+				c => c.MessagePanelOrientation = Orientation.Vertical,
+				c => Assert.AreEqual(Orientation.Vertical, OrientationOf(ParentOf(c.IconHostPart!)))
+			),
+
+			Row(
+				nameof(MessageBoxContent.ButtonsPanelOrientation),
+				c => c.ButtonsPanelOrientation = Orientation.Vertical,
+				c => Assert.AreEqual(Orientation.Vertical, OrientationOf(c.ButtonsPart!))
+			),
+
+			Row(
+				nameof(MessageBoxContent.HorizontalMessagePanelAlignment),
+				c => c.HorizontalMessagePanelAlignment = HorizontalAlignment.Left,
+				c => Assert.AreEqual(HorizontalAlignment.Left, ParentOf(c.IconHostPart!).HorizontalAlignment)
+			),
+
+			Row(
+				nameof(MessageBoxContent.VerticalMessagePanelAlignment),
+				c => c.VerticalMessagePanelAlignment = VerticalAlignment.Top,
+				c => Assert.AreEqual(VerticalAlignment.Top, ParentOf(c.IconHostPart!).VerticalAlignment)
+			),
+
+			Row(
+				nameof(MessageBoxContent.HorizontalButtonsPanelAlignment),
+				c => c.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
+				c => Assert.AreEqual(HorizontalAlignment.Left, c.ButtonsPart!.HorizontalAlignment)
+			),
+
+			Row(
+				nameof(MessageBoxContent.VerticalButtonsPanelAlignment),
+				c => c.VerticalButtonsPanelAlignment = VerticalAlignment.Bottom,
+				c => Assert.AreEqual(VerticalAlignment.Bottom, c.ButtonsPart!.VerticalAlignment)
+			),
+
+			Row(
+				nameof(MessageBoxContent.HorizontalIconAlignment),
+				c => c.HorizontalIconAlignment = HorizontalAlignment.Right,
+				c => Assert.AreEqual(HorizontalAlignment.Right, c.IconHostPart!.HorizontalAlignment)
+			),
+
+			Row(
+				nameof(MessageBoxContent.VerticalIconAlignment),
+				c => c.VerticalIconAlignment = VerticalAlignment.Top,
+				c => Assert.AreEqual(VerticalAlignment.Top, c.IconHostPart!.VerticalAlignment)
+			),
+
+			Row(
+				nameof(MessageBoxContent.HorizontalMessageAlignment),
+				c => c.HorizontalMessageAlignment = HorizontalAlignment.Left,
+				c => Assert.AreEqual(HorizontalAlignment.Left, ParentOf(c.MessagePart!).HorizontalAlignment)
+			),
+
+			Row(
+				nameof(MessageBoxContent.VerticalMessageAlignment),
+				c => c.VerticalMessageAlignment = VerticalAlignment.Bottom,
+				c => Assert.AreEqual(VerticalAlignment.Bottom, ParentOf(c.MessagePart!).VerticalAlignment)
+			),
+
+			Row(
+				nameof(MessageBoxContent.HorizontalButtonContentAlignment),
+				c => c.HorizontalButtonContentAlignment = HorizontalAlignment.Left,
+				c => Assert.IsTrue(c.Buttons.All(button => button.HorizontalContentAlignment == HorizontalAlignment.Left))
+			),
+
+			Row(
+				nameof(MessageBoxContent.VerticalButtonContentAlignment),
+				c => c.VerticalButtonContentAlignment = VerticalAlignment.Top,
+				c => Assert.IsTrue(c.Buttons.All(button => button.VerticalContentAlignment == VerticalAlignment.Top))
+			),
 		];
 	}
 

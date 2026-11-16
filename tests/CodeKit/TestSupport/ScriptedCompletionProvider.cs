@@ -2,7 +2,10 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 
 namespace Nickelony.CodeKit.Testing;
 
-/// <summary>A completion provider that answers each request through its script, records the requests, and names trigger characters.</summary>
+/// <summary>
+/// A completion provider that answers each request through its script, records the requests,
+/// and names trigger characters.
+/// </summary>
 internal sealed class ScriptedCompletionProvider : ICompletionProvider, ICompletionTriggerCharacters
 {
 	private readonly List<CompletionRequest> _requests = [];

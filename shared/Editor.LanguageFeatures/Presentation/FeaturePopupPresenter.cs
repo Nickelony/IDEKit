@@ -27,19 +27,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows the content of one feature in a framed popup below a document offset of a text area, and closes it by the rules every feature popup shares.
+/// Shows the content of one feature in a framed popup below a document offset of a text area,
+/// and closes it by the rules every feature popup shares.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The popup closes on its own on Esc, when the text area loses keyboard focus, when its window deactivates, when the text
-/// area replaces its document, when the toolkit closes it, and, when the presenter is created with <c>closesOnTextChange</c>, on any change
-/// of the document's text, typed or not. Each such close raises <see cref="Dismissed"/>, and <see cref="Hide"/> raises nothing. The close handlers
-/// are subscribed only while the popup is open.
+/// The popup closes on its own on Esc,
+/// when the text area loses keyboard focus, when its window deactivates, when the text area replaces its document,
+/// when the toolkit closes it, and, when the presenter is created with <c>closesOnTextChange</c>,
+/// on any change of the document's text, typed or not. Each such close raises <see cref="Dismissed"/>,
+/// and <see cref="Hide"/> raises nothing. The close handlers are subscribed only while the popup is open.
 /// </para>
 /// <para>
-/// One popup serves every show, so a show while the popup is open replaces its content and its anchor at once. The anchor is a text anchor,
-/// so it follows an edit before it, and the popup moves with the text when the view scrolls. A show while the text area's window is inactive,
-/// or while the text area has no document, hides the popup instead, because a topmost popup of an inactive window would cover the application
+/// One popup serves every show, so a show while the popup is open replaces
+/// its content and its anchor at once. The anchor is a text anchor, so it follows an edit before it, and the popup
+/// moves with the text when the view scrolls. A show while the text area's window is inactive, or while the text area
+/// has no document, hides the popup instead, because a topmost popup of an inactive window would cover the application
 /// in the foreground. The presenter must be used on the text area's thread.
 /// </para>
 /// </remarks>
@@ -51,7 +54,6 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	private readonly TextArea _textArea;
 	private readonly bool _closesOnTextChange;
 	private readonly Func<bool>? _readsPointerOver;
-	private readonly FeaturePopupChrome _chrome = new();
 
 	private IDisposable? _closing;
 	private TextDocument? _document;
@@ -61,12 +63,12 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 	/// <param name="textArea">The text area the popup is placed against and whose events close it.</param>
 	/// <param name="closesOnTextChange">
-	/// Whether a change of the document's text closes the popup, as it does for a hover, whose text moved, and not for a signature,
-	/// whose call goes on.
+	/// Whether a change of the document's text closes the popup, as it does for a hover, whose text moved,
+	/// and not for a signature, whose call goes on.
 	/// </param>
 	/// <param name="readsPointerOver">
-	/// Replaces the engine's answer to whether the pointer is over the frame, which a test uses because it has no pointer
-	/// to put there, or <see langword="null"/> to ask the engine.
+	/// Replaces the engine's answer to whether the pointer is over the frame, which a test uses
+	/// because it has no pointer to put there, or <see langword="null"/> to ask the engine.
 	/// </param>
 	internal FeaturePopupPresenter(TextArea textArea, bool closesOnTextChange, Func<bool>? readsPointerOver = null)
 	{
@@ -74,14 +76,14 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		_closesOnTextChange = closesOnTextChange;
 		_readsPointerOver = readsPointerOver;
 
-		Popup = PopupSeam.CreatePopup(textArea, _chrome);
+		Popup = PopupSeam.CreatePopup(textArea, Chrome);
 
 		// A popup the toolkit closes by itself counts as a close on its own.
 		Popup.Closed += (_, _) => Close(raiseDismissed: true);
 
 #if AVALONIA
-		_chrome.PointerEntered += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
-		_chrome.PointerExited += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		Chrome.PointerEntered += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+		Chrome.PointerExited += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 #else
 		_chrome.MouseEnter += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 		_chrome.MouseLeave += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
@@ -99,13 +101,14 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 	/// <summary>Whether the pointer is over the frame of the popup.</summary>
 #if AVALONIA
-	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _chrome.IsPointerOver;
+	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? Chrome.IsPointerOver;
 #else
 	internal bool IsPointerOver => _readsPointerOver?.Invoke() ?? _chrome.IsMouseOver;
 #endif // AVALONIA
 
 	/// <summary>
-	/// The point below the line that the popup is placed at, in the coordinate space of the text area, or <see langword="null"/> while it is closed.
+	/// The point below the line that the popup is placed at, in the coordinate space of the text area,
+	/// or <see langword="null"/> while it is closed.
 	/// </summary>
 	/// <remarks>
 	/// A menu that replaces the popup opens here, so it takes the place of the content it replaces.
@@ -116,9 +119,12 @@ internal sealed class FeaturePopupPresenter : IDisposable
 	internal Popup Popup { get; }
 
 	/// <summary>The frame of the popup, which a test reads for its theme and its content.</summary>
-	internal FeaturePopupChrome Chrome => _chrome;
+	internal FeaturePopupChrome Chrome { get; } = new();
 
-	/// <summary>Reports whether a show would open or update the popup, so a caller builds content only for a show that can succeed.</summary>
+	/// <summary>
+	/// Reports whether a show would open or update the popup, so a caller builds content only for a show
+	/// that can succeed.
+	/// </summary>
 	/// <returns>
 	/// <see langword="false"/> when the presenter is disposed, the text area has no document,
 	/// or its window is inactive; otherwise, <see langword="true"/>.
@@ -127,13 +133,15 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 	/// <summary>Shows the content below the line of a document offset, which is clamped to the document.</summary>
 	/// <returns>
-	/// <see langword="true"/> when the popup shows the content; <see langword="false"/> when <see cref="CanShow"/> refused, which hides the popup,
-	/// or when the toolkit refused to open it.
+	/// <see langword="true"/> when the popup shows the content;
+	/// <see langword="false"/> when <see cref="CanShow"/> refused, which hides the popup, or when the toolkit refused
+	/// to open it.
 	/// </returns>
 	internal bool Show(PopupContent content, int anchorOffset) => Show(content, anchorOffset, pointerAnchor: null);
 
 	/// <summary>
-	/// Shows the content under a point of the text area, such as the pointer, which the popup does not follow when the view scrolls.
+	/// Shows the content under a point of the text area, such as the pointer, which the popup does not follow
+	/// when the view scrolls.
 	/// </summary>
 	/// <param name="content">The content to show.</param>
 	/// <param name="pointerAnchor">The point in the coordinates of the text area.</param>
@@ -150,7 +158,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		TextDocument document = _textArea.Document!;
 
-		_chrome.Content = content;
+		Chrome.Content = content;
 		_anchor = anchorOffset is { } offset ? document.CreateAnchor(Math.Clamp(offset, 0, document.TextLength)) : null;
 
 		_placement = _anchor is { } anchor ? AnchorBelow(document, anchor.Offset) : AnchorBelow(pointerAnchor ?? default);
@@ -166,7 +174,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		if (!Popup.IsOpen)
 		{
-			_chrome.Content = null;
+			Chrome.Content = null;
 			_anchor = null;
 
 			return false;
@@ -186,7 +194,9 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		return true;
 	}
 
-	/// <summary>Closes the popup without raising <see cref="Dismissed"/>; a call while it is closed does nothing.</summary>
+	/// <summary>
+	/// Closes the popup without raising <see cref="Dismissed"/>; a call while it is closed does nothing.
+	/// </summary>
 	internal void Hide() => Close(raiseDismissed: false);
 
 	/// <inheritdoc/>
@@ -224,7 +234,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		_placement = null;
 
 		Popup.IsOpen = false;
-		_chrome.Content = null;
+		Chrome.Content = null;
 
 		if (raiseDismissed)
 			Dismissed?.Invoke(this, EventArgs.Empty);

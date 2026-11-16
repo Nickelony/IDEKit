@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Drives the mirroring collaborators by local file paths, naming each document by the file URI the provider uses for the path.</summary>
+/// <summary>
+/// Drives the mirroring collaborators by local file paths, naming each document by the file URI the provider uses
+/// for the path.
+/// </summary>
 internal static class MirroringTestExtensions
 {
 	internal static void Open(this MirroredDocumentSynchronizer synchronizer, string filePath, string content, long? hostVersion = null) =>
@@ -15,8 +18,21 @@ internal static class MirroringTestExtensions
 	internal static void Save(this MirroredDocumentSynchronizer synchronizer, string filePath) =>
 		synchronizer.Save(DocumentUri.FromLocalPath(filePath));
 
-	internal static void Rename(this MirroredDocumentSynchronizer synchronizer, string oldFilePath, string newFilePath, string content, long? hostVersion = null) =>
-		synchronizer.Rename(oldDocumentUri: DocumentUri.FromLocalPath(oldFilePath), newDocumentUri: DocumentUri.FromLocalPath(newFilePath), content, hostVersion);
+	internal static void Rename(
+		this MirroredDocumentSynchronizer synchronizer,
+		string oldFilePath,
+		string newFilePath,
+		string content,
+		long? hostVersion = null
+	)
+	{
+		synchronizer.Rename(
+			oldDocumentUri: DocumentUri.FromLocalPath(oldFilePath),
+			newDocumentUri: DocumentUri.FromLocalPath(newFilePath),
+			content,
+			hostVersion
+		);
+	}
 
 	internal static Task<bool> SynchronizeForRequestAsync(
 		this MirroredDocumentSynchronizer synchronizer,
@@ -55,7 +71,13 @@ internal static class MirroringTestExtensions
 		long? hostVersion = null
 	)
 	{
-		return renamer.RenameAsync(oldDocumentUri: DocumentUri.FromLocalPath(oldFilePath), newDocumentUri: DocumentUri.FromLocalPath(newFilePath), content, cancellationToken, hostVersion);
+		return renamer.RenameAsync(
+			oldDocumentUri: DocumentUri.FromLocalPath(oldFilePath),
+			newDocumentUri: DocumentUri.FromLocalPath(newFilePath),
+			content,
+			cancellationToken,
+			hostVersion
+		);
 	}
 
 	internal static void Cancel(this DocumentRefreshDebouncer debouncer, string filePath) => debouncer.Cancel(DocumentUri.FromLocalPath(filePath));

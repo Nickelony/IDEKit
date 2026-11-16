@@ -3,20 +3,20 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Identifies one temporary request-driven lease acquired from a tracked document, so the lease can be released by identity even when the document
-/// record is renamed after the acquisition.
+/// Identifies one temporary request-driven lease acquired from a tracked document, so the lease can be released
+/// by identity even when the document record is renamed after the acquisition.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The document tracker binds the lease under its tracker lock, in the same step that acquires the request lease, so an acquired lease
-/// is always releasable.
+/// The document tracker binds the lease under its tracker lock, in the same step that acquires the request lease,
+/// so an acquired lease is always releasable.
 /// </para>
 /// <para>
 /// A lease is single-use: an instance can be bound once, and binding an already-bound
-/// or released lease fails with an <see cref="InvalidOperationException"/> instead of silently losing
-/// the release handle. <see cref="MirroredDocumentTracker.ReleaseRequestByLease"/> releases a bound lease exactly once; later calls are no-ops.
-/// <see cref="CurrentDocumentUri"/> keeps reporting the record's current URI after the release, so callers can still follow a record whose lease
-/// has been released, even after a rename.
+/// or released lease fails with an <see cref="InvalidOperationException"/> instead of silently
+/// losing the release handle. <see cref="MirroredDocumentTracker.ReleaseRequestByLease"/> releases a bound
+/// lease exactly once; later calls are no-ops. <see cref="CurrentDocumentUri"/> keeps reporting the record's current
+/// URI after the release, so callers can still follow a record whose lease has been released, even after a rename.
 /// </para>
 /// </remarks>
 internal sealed class DocumentRequestLease
@@ -27,7 +27,9 @@ internal sealed class DocumentRequestLease
 	/// <summary>Indicates whether the lease was bound to a tracked document record.</summary>
 	internal bool IsAcquired => Volatile.Read(ref _state) is not null;
 
-	/// <summary>The current URI of the bound document record, or <see langword="null"/> when no lease was acquired.</summary>
+	/// <summary>
+	/// The current URI of the bound document record, or <see langword="null"/> when no lease was acquired.
+	/// </summary>
 	internal DocumentUri? CurrentDocumentUri => Volatile.Read(ref _state)?.DocumentUri;
 
 	internal bool CanBind => Volatile.Read(ref _state) is null && Volatile.Read(ref _released) == 0;

@@ -1,5 +1,9 @@
 <!-- The Light, Dark and HighContrast values of the keys of CharacterMarkRenderer, which draw the box of a marked character. -->
-<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="CharacterMarkRendererForeground" Color="#6B5700" />

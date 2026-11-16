@@ -4,11 +4,12 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 
 /// <summary>Guesses from a text whether it indents with tabs or spaces, and by how many columns.</summary>
 /// <remarks>
-/// The style and the size are detected independently, so a text can show its size
-/// and leave the style to the default. A half the text does not show takes the default, and its flag in the result stays <see langword="false"/>.
-/// Blank lines and lines that hold only spaces and tabs are ignored, and only the first <see cref="MaxScannedLineCount"/> lines are read.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#how-detection-votes">editor guide</see> describes
-/// how the lines vote.
+/// The style and the size
+/// are detected independently, so a text can show its size and leave the style to the default. A half the text
+/// does not show takes the default, and its flag in the result stays <see langword="false"/>. Blank lines and lines
+/// that hold only spaces and tabs are ignored, and only the first <see cref="MaxScannedLineCount"/> lines are read. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#how-detection-votes">editor guide</see>
+/// describes how the lines vote.
 /// </remarks>
 public static class IndentationDetector
 {
@@ -27,7 +28,8 @@ public static class IndentationDetector
 	/// <param name="defaultSize">The size to report when the text does not show one.</param>
 	/// <returns>The indentation of the text, with a flag for each half that the text showed.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="defaultSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
+	/// <paramref name="defaultSize"/> is less than or equal to zero or greater
+	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
 	/// The scan reads the text in place, so it allocates nothing per line and a host can run it on every open.
@@ -135,13 +137,14 @@ public static class IndentationDetector
 	}
 
 	/// <summary>
-	/// Returns the number of columns by which the indentation of <paramref name="line"/> differs from that of <paramref name="previousLine"/>,
-	/// or zero when the difference is not a whole number of levels or one side mixes tabs and spaces.
+	/// Returns the number of columns by which the indentation of <paramref name="line"/> differs
+	/// from that of <paramref name="previousLine"/>, or zero when the difference is not a whole number of levels
+	/// or one side mixes tabs and spaces.
 	/// </summary>
 	/// <remarks>
 	/// The common prefix of both indentations is skipped, so a tab against a tab and four spaces counts
-	/// the four spaces. <paramref name="looksLikeAlignment"/> is set for a line that aligns with a token of a previous line that ends in a comma,
-	/// because such a difference says nothing about the size of a level.
+	/// the four spaces. <paramref name="looksLikeAlignment"/> is set for a line that aligns with a token of a previous
+	/// line that ends in a comma, because such a difference says nothing about the size of a level.
 	/// </remarks>
 	internal static int GetSizeDifference(
 		ReadOnlySpan<char> previousLine,

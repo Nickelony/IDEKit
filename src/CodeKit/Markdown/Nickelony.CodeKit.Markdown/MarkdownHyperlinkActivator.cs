@@ -4,8 +4,8 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.Markdown;
 
 /// <summary>
-/// Runs the Markdown emitters' shared hyperlink-activation chain: the configured opener callbacks in order, the failure report,
-/// and the handled result.
+/// Runs the Markdown emitters' shared hyperlink-activation chain: the configured opener callbacks in order,
+/// the failure report, and the handled result.
 /// </summary>
 public static partial class MarkdownHyperlinkActivator
 {
@@ -13,11 +13,15 @@ public static partial class MarkdownHyperlinkActivator
 	private static partial void LogHyperlinkOpenFailed(ILogger logger, string uri, Exception? exception);
 
 	/// <summary>Runs the opener chain for an openable hyperlink target.</summary>
-	/// <returns><see langword="true"/> when a callback handled the activation; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="uri"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+	/// <returns>
+	/// <see langword="true"/> when a callback handled the activation; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="uri"/> or <paramref name="options"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The link is already known to be openable when this runs: the activation is attached only for a supported target, so the support check
-	/// is not repeated here.
+	/// The link is already known to be openable when this runs: the activation is attached only for a supported target,
+	/// so the support check is not repeated here.
 	/// </remarks>
 	public static bool TryOpenHyperlink(Uri uri, MarkdownRenderOptions options)
 	{

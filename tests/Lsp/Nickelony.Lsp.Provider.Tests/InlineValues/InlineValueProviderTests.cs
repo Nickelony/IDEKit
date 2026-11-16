@@ -68,14 +68,24 @@ public sealed class InlineValueProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, InlineValueProvider provider) = Create();
 
-		pipeline.Response = (IReadOnlyList<InlineValuePayload>)
-			[
-				Payload(new { range = RangeAt(0, 6, 7), text = "a = 1" }),
-				Payload(new { range = RangeAt(1, 10, 11), variableName = "a", caseSensitiveLookup = true }),
-				Payload(new { range = RangeAt(1, 14, 15), caseSensitiveLookup = false }),
-				Payload(new { range = RangeAt(2, 6, 7), expression = "b * 2" }),
-				Payload(new { range = RangeAt(1, 10, 15) }),
-			];
+		pipeline.Response =
+			(IReadOnlyList<InlineValuePayload>)
+				[
+					Payload(new { range = RangeAt(0, 6, 7), text = "a = 1" }),
+
+					Payload(
+						new
+						{
+							range = RangeAt(1, 10, 11),
+							variableName = "a",
+							caseSensitiveLookup = true,
+						}
+					),
+
+					Payload(new { range = RangeAt(1, 14, 15), caseSensitiveLookup = false }),
+					Payload(new { range = RangeAt(2, 6, 7), expression = "b * 2" }),
+					Payload(new { range = RangeAt(1, 10, 15) }),
+				];
 
 		IReadOnlyList<InlineValue>? values = await provider.GetInlineValuesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -96,16 +106,26 @@ public sealed class InlineValueProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, InlineValueProvider provider) = Create();
 
-		pipeline.Response = (IReadOnlyList<InlineValuePayload>)
-			[
-				// No range, an empty text, an empty variable name, an empty expression and a range that ends before it starts.
-				Payload(new { text = "x" }),
-				Payload(new { range = RangeAt(0, 6, 7), text = "" }),
-				Payload(new { range = RangeAt(0, 6, 7), variableName = "", caseSensitiveLookup = true }),
-				Payload(new { range = RangeAt(0, 6, 7), expression = "" }),
-				Payload(new { range = RangeAt(1, 5, 2), text = "y" }),
-				Payload(new { range = RangeAt(0, 6, 7), text = "kept" }),
-			];
+		pipeline.Response =
+			(IReadOnlyList<InlineValuePayload>)
+				[
+					// No range, an empty text, an empty variable name, an empty expression and a range that ends before it starts.
+					Payload(new { text = "x" }),
+					Payload(new { range = RangeAt(0, 6, 7), text = "" }),
+
+					Payload(
+						new
+						{
+							range = RangeAt(0, 6, 7),
+							variableName = "",
+							caseSensitiveLookup = true,
+						}
+					),
+
+					Payload(new { range = RangeAt(0, 6, 7), expression = "" }),
+					Payload(new { range = RangeAt(1, 5, 2), text = "y" }),
+					Payload(new { range = RangeAt(0, 6, 7), text = "kept" }),
+				];
 
 		IReadOnlyList<InlineValue>? values = await provider.GetInlineValuesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false);
 

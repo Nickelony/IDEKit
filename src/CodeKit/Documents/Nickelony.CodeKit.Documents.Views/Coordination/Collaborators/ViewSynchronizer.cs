@@ -5,12 +5,15 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Synchronizes attached views with the document store's state, reporting the views that stay out of sync.</summary>
+/// <summary>
+/// Synchronizes attached views with the document store's state, reporting the views that stay out of sync.
+/// </summary>
 /// <remarks>
 /// A view that throws or faults from a probe, a refresh or an acknowledgment is recorded as unsynchronized
-/// and reported as an issue instead of faulting the operation, and so is a view whose dispatcher refuses the call. A member that starts a view
-/// access dispatches it through the dispatch; a member that the coordinator calls from inside its own dispatched action says so, and one that takes
-/// a <see cref="ViewSection"/> starts view calls whose continuations run in that section. None reads a view while the coordinator's lock is held.
+/// and reported as an issue instead of faulting the operation, and so is a view whose dispatcher refuses the call.
+/// A member that starts a view access dispatches it through the dispatch; a member that the coordinator calls
+/// from inside its own dispatched action says so, and one that takes a <see cref="ViewSection"/> starts view calls
+/// whose continuations run in that section. None reads a view while the coordinator's lock is held.
 /// </remarks>
 internal sealed class ViewSynchronizer
 {
@@ -20,7 +23,9 @@ internal sealed class ViewSynchronizer
 
 	/// <param name="views">The tracker of the attached views.</param>
 	/// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
-	/// <param name="documents">The reader of the store whose newest snapshot a view follows after it acknowledges an identity change.</param>
+	/// <param name="documents">
+	/// The reader of the store whose newest snapshot a view follows after it acknowledges an identity change.
+	/// </param>
 	internal ViewSynchronizer(ViewTracker views, ViewDispatcher dispatch, IDocumentReader documents)
 	{
 		_views = views;
@@ -29,7 +34,11 @@ internal sealed class ViewSynchronizer
 	}
 
 	// Start the call inside a dispatched action. A view that throws, synchronously or through its task, answers with the failed outcome.
-	private static async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(IDocumentView view, DocumentMutationResult result, CancellationToken cancellationToken)
+	private static async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(
+		IDocumentView view,
+		DocumentMutationResult result,
+		CancellationToken cancellationToken
+	)
 	{
 		try
 		{
@@ -44,7 +53,11 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
-	private static async ValueTask<DocumentViewRefreshResult> RefreshAsync(IDocumentView view, DocumentSnapshot snapshot, CancellationToken cancellationToken)
+	private static async ValueTask<DocumentViewRefreshResult> RefreshAsync(
+		IDocumentView view,
+		DocumentSnapshot snapshot,
+		CancellationToken cancellationToken
+	)
 	{
 		try
 		{
@@ -138,7 +151,10 @@ internal sealed class ViewSynchronizer
 
 	// Runs through the dispatcher: returns the issues of the views that block a store
 	// operation, or null when none block.
-	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(DocumentUri documentUri, bool includeUnsynchronizedState = true)
+	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(
+		DocumentUri documentUri,
+		bool includeUnsynchronizedState = true
+	)
 	{
 		return GetBlockingIssuesAsync(_views.GetPeers(documentUri, sourceView: null), includeUnsynchronizedState);
 	}
@@ -215,12 +231,20 @@ internal sealed class ViewSynchronizer
 	}
 
 	// A view that holds unpublished state is skipped, and any other view is refreshed, in one call.
-	private static async ValueTask<ProbedRefreshResult> ProbeAndRefreshAsync(IDocumentView view, DocumentSnapshot snapshot, CancellationToken cancellationToken)
+	private static async ValueTask<ProbedRefreshResult> ProbeAndRefreshAsync(
+		IDocumentView view,
+		DocumentSnapshot snapshot,
+		CancellationToken cancellationToken
+	)
 	{
 		if (ProbeUnpublishedState(view, out DocumentOperationFailure? probeFailure) is { } stateKind)
 			return new ProbedRefreshResult(stateKind, probeFailure, Refresh: null);
 
-		return new ProbedRefreshResult(Skipped: null, ProbeFailure: null, await RefreshAsync(view, snapshot, cancellationToken).ConfigureAwait(false));
+		return new ProbedRefreshResult(
+			Skipped: null,
+			ProbeFailure: null,
+			await RefreshAsync(view, snapshot, cancellationToken).ConfigureAwait(false)
+		);
 	}
 
 	// What a view answered to a probe and a refresh: either the state that kept the refresh from running, or the result of the refresh.
@@ -307,7 +331,14 @@ internal sealed class ViewSynchronizer
 		await ViewSection
 			.RunAsync(
 				_dispatch,
-				section => CollectBlockingViewIssues(section, views: _views.GetPeers(documentUri, sourceView: null), includeUnsynchronizedState: true, blockingIssues: issues)
+
+				section =>
+					CollectBlockingViewIssues(
+						section,
+						views: _views.GetPeers(documentUri, sourceView: null),
+						includeUnsynchronizedState: true,
+						blockingIssues: issues
+					)
 			)
 			.ConfigureAwait(false);
 
@@ -391,13 +422,17 @@ internal sealed class ViewSynchronizer
 
 					// The peers follow once the view that published learned the outcome, and they are read then, so a view registered meanwhile follows too.
 					section.Then(() =>
-						{
-							if (result.Snapshot is null || !result.Applied)
-								return;
+					{
+						if (result.Snapshot is null || !result.Applied)
+							return;
 
-							RefreshPeerViews(section, views: _views.GetPeers(result.Snapshot.DocumentUri, sourceView), snapshot: result.Snapshot, failedViewIssues);
-						}
-					);
+						RefreshPeerViews(
+							section,
+							views: _views.GetPeers(result.Snapshot.DocumentUri, sourceView),
+							snapshot: result.Snapshot,
+							failedViewIssues
+						);
+					});
 				}
 			)
 			.ConfigureAwait(false);
@@ -552,7 +587,12 @@ internal sealed class ViewSynchronizer
 					if (lateDocumentUri is null)
 						return;
 
-					AcknowledgeIdentity(section, view, change: new DocumentViewIdentityChange(documentKey, lateDocumentUri, lateSnapshot), failedViewIssues);
+					AcknowledgeIdentity(
+						section,
+						view,
+						change: new DocumentViewIdentityChange(documentKey, lateDocumentUri, lateSnapshot),
+						failedViewIssues
+					);
 				},
 
 				unavailable: _ => null

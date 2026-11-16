@@ -22,30 +22,39 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
 #endif // AVALONIA
 
-/// <summary>Merges two edits of one text in editors: the incoming and the current side above, the base on request, and the result below.</summary>
+/// <summary>
+/// Merges two edits of one text in editors: the incoming and the current side above, the base on request,
+/// and the result below.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="Load(string, string, string)"/> merges the three texts with <see cref="ThreeWayMerger"/>. The result editor starts
-/// with the merged text, and each conflict shows the conflict markers until it has a decision. The sides tint the lines and the words each changed
-/// against the base like a <see cref="DiffPanel"/> does, and a gutter icon beside each conflict of a side takes that side for the result.
+/// <see cref="Load(string, string, string)"/> merges the three
+/// texts with <see cref="ThreeWayMerger"/>. The result editor starts with the merged text, and each conflict shows
+/// the conflict markers until it has a decision. The sides tint the lines and the words each changed against the base
+/// like a <see cref="DiffPanel"/> does, and a gutter icon beside each conflict of a side takes that side
+/// for the result.
 /// </para>
 /// <para>
-/// <see cref="Resolve(MergeSegment, MergeResolution)"/> settles a conflict
-/// as one change of the result, so one undo step reopens it. The result editor is the source of truth: a manual edit that removes the conflict
-/// markers makes the conflict <see cref="MergeConflictState.Edited"/>, an edit that restores a rendering the panel knows restores that state,
-/// and <see cref="ResultText"/> holds exactly what the editor shows. Edits outside a conflict never settle anything.
+/// <see cref="Resolve(MergeSegment, MergeResolution)"/> settles a conflict as one change of the result, so one undo
+/// step reopens it. The result editor is the source of truth: a manual edit that removes the conflict markers
+/// makes the conflict <see cref="MergeConflictState.Edited"/>, an edit that restores a rendering the panel knows
+/// restores that state, and <see cref="ResultText"/> holds exactly what the editor shows. Edits outside a conflict
+/// never settle anything.
 /// </para>
 /// <para>
-/// The panel configures its editors only for the merge, so a host sets the syntax highlighting of all of them with <see cref="SyntaxHighlighting"/>
-/// and the font and the other editor options with <see cref="ConfigureEditors"/>.
+/// The panel configures its editors only for the merge, so a host sets the syntax
+/// highlighting of all of them with <see cref="SyntaxHighlighting"/> and the font and the other editor options
+/// with <see cref="ConfigureEditors"/>.
 /// </para>
 /// <para>
-/// The panel is a lookless control. It creates its four editors itself, so a test or a host configures them without a template,
-/// and the default template shows each in a content presenter that it names <c>PART_IncomingEditorHost</c>, <c>PART_CurrentEditorHost</c>,
+/// The panel is a lookless control.
+/// It creates its four editors itself, so a test or a host configures them without a template, and the default template
+/// shows each in a content presenter that it names <c>PART_IncomingEditorHost</c>, <c>PART_CurrentEditorHost</c>,
 /// <c>PART_BaseEditorHost</c> and <c>PART_ResultEditorHost</c>, and it names
-/// the grid that holds the sides <c>PART_Sides</c>, whose fifth column holds the base and which the panel widens while <see cref="ShowBase"/> is set.
-/// A template that lacks a part shows no editor there. The captions are properties that the template binds, and the state is <see cref="ShowBase"/>:
-/// a WPF template triggers on it, and an Avalonia theme selects <c>:show-base</c>. The look is a key of <see cref="EditorResourceKeys"/>
+/// the grid that holds the sides <c>PART_Sides</c>, whose fifth column holds the base and which the panel widens
+/// while <see cref="ShowBase"/> is set. A template that lacks a part shows no editor there. The captions are properties
+/// that the template binds, and the state is <see cref="ShowBase"/>: a WPF template triggers on it, and an Avalonia
+/// theme selects <c>:show-base</c>. The look is a key of <see cref="EditorResourceKeys"/>
 /// that starts with <c>MergePanel</c>, or a standard property of the control.
 /// </para>
 /// </remarks>
@@ -67,11 +76,6 @@ public sealed partial class MergePanel
 
 	private static readonly DiffOptions s_sideOptions = new() { MaxComputationTime = TimeSpan.FromSeconds(1) };
 
-	private readonly TextEditor _baseEditor = new();
-	private readonly TextEditor _currentEditor = new();
-	private readonly TextEditor _incomingEditor = new();
-	private readonly TextEditor _resultEditor = new();
-
 	private readonly MergeRegionRenderer _currentRegions;
 	private readonly MergeRegionRenderer _incomingRegions;
 	private readonly MergeRegionRenderer _resultRegions;
@@ -87,8 +91,6 @@ public sealed partial class MergePanel
 	private ContentPresenter? _baseHost;
 	private ContentPresenter? _resultHost;
 
-	private Grid? _sides;
-
 	private MergeSession _session = new(ThreeWayMerger.Merge(string.Empty, string.Empty, string.Empty));
 
 	private bool _isApplyingEdit;
@@ -97,28 +99,28 @@ public sealed partial class MergePanel
 	/// <summary>Creates a panel that shows a merge of three empty texts.</summary>
 	public MergePanel()
 	{
-		DiffEditorOperations.Configure(_baseEditor, isReadOnly: true);
-		DiffEditorOperations.Configure(_currentEditor, isReadOnly: true);
-		DiffEditorOperations.Configure(_incomingEditor, isReadOnly: true);
-		DiffEditorOperations.Configure(_resultEditor, isReadOnly: false);
+		DiffEditorOperations.Configure(BaseEditor, isReadOnly: true);
+		DiffEditorOperations.Configure(CurrentEditor, isReadOnly: true);
+		DiffEditorOperations.Configure(IncomingEditor, isReadOnly: true);
+		DiffEditorOperations.Configure(ResultEditor, isReadOnly: false);
 
-		_currentRegions = AttachRegions(_currentEditor);
-		_incomingRegions = AttachRegions(_incomingEditor);
-		_resultRegions = AttachRegions(_resultEditor);
+		_currentRegions = AttachRegions(CurrentEditor);
+		_incomingRegions = AttachRegions(IncomingEditor);
+		_resultRegions = AttachRegions(ResultEditor);
 
-		_currentWords = AttachWords(_currentEditor);
-		_incomingWords = AttachWords(_incomingEditor);
+		_currentWords = AttachWords(CurrentEditor);
+		_incomingWords = AttachWords(IncomingEditor);
 
-		Geometry icon = Geometry.Parse(AcceptIconData);
+		var icon = Geometry.Parse(AcceptIconData);
 
 		_currentMargin = new MergeConflictMargin(icon, index => Resolve(index, MergeResolution.AcceptCurrent));
 		_incomingMargin = new MergeConflictMargin(icon, index => Resolve(index, MergeResolution.AcceptIncoming));
 
-		_currentEditor.TextArea.LeftMargins.Add(_currentMargin);
-		_incomingEditor.TextArea.LeftMargins.Add(_incomingMargin);
+		CurrentEditor.TextArea.LeftMargins.Add(_currentMargin);
+		IncomingEditor.TextArea.LeftMargins.Add(_incomingMargin);
 
-		_resultEditor.Document.Changed += HandleResultChanged;
-		_resultEditor.Document.TextChanged += (_, _) => ResultTextChanged?.Invoke(this, EventArgs.Empty);
+		ResultEditor.Document.Changed += HandleResultChanged;
+		ResultEditor.Document.TextChanged += (_, _) => ResultTextChanged?.Invoke(this, EventArgs.Empty);
 
 		Load(_session.Result);
 	}
@@ -126,68 +128,92 @@ public sealed partial class MergePanel
 	/// <summary>Raised after the result text changed, whether by a load, by an action or by the user.</summary>
 	public event EventHandler? ResultTextChanged;
 
-	/// <summary>Raised after a merge was loaded, or after a conflict changed its state by an action, by an edit or by an undo.</summary>
+	/// <summary>
+	/// Raised after a merge was loaded, or after a conflict changed its state by an action, by an edit or by an undo.
+	/// </summary>
 	public event EventHandler<ResolutionChangedEventArgs>? ResolutionChanged;
 
-	/// <summary>The read-only editor of the common ancestor, which is hidden until <see cref="ShowBase"/> is set.</summary>
-	public TextEditor BaseEditor => _baseEditor;
+	/// <summary>
+	/// The read-only editor of the common ancestor, which is hidden until <see cref="ShowBase"/> is set.
+	/// </summary>
+	public TextEditor BaseEditor { get; } = new();
 
 	/// <summary>The read-only editor of the current side, which a text merge calls ours.</summary>
-	public TextEditor CurrentEditor => _currentEditor;
+	public TextEditor CurrentEditor { get; } = new();
 
 	/// <summary>The read-only editor of the incoming side, which a text merge calls theirs.</summary>
-	public TextEditor IncomingEditor => _incomingEditor;
+	public TextEditor IncomingEditor { get; } = new();
 
 	/// <summary>The editor of the result, which the user edits.</summary>
-	public TextEditor ResultEditor => _resultEditor;
+	public TextEditor ResultEditor { get; } = new();
 
 	/// <summary>The merge with the decisions taken so far.</summary>
 	public MergeResult Result => _session.Result;
 
-	/// <summary>The text of the result editor, with the conflict markers of every conflict that has no decision.</summary>
-	public string ResultText => _resultEditor.Document.Text;
+	/// <summary>
+	/// The text of the result editor, with the conflict markers of every conflict that has no decision.
+	/// </summary>
+	public string ResultText => ResultEditor.Document.Text;
 
 	/// <summary>The number of conflicts that have no decision.</summary>
 	public int UnresolvedCount => _session.UnresolvedCount;
 
-	/// <summary>Whether every conflict has a decision, so the result text holds none of the markers of this merge.</summary>
+	/// <summary>
+	/// Whether every conflict has a decision, so the result text holds none of the markers of this merge.
+	/// </summary>
 	public bool IsResolved => _session.IsResolved;
 
-	/// <summary>The conflict that holds the caret of the result editor, or <see langword="null"/> when the caret is outside every conflict.</summary>
-	public MergeSegment? ConflictAtCaret => FindConflict(_resultEditor.CaretOffset);
+	/// <summary>
+	/// The conflict that holds the caret of the result editor, or <see langword="null"/> when the caret
+	/// is outside every conflict.
+	/// </summary>
+	public MergeSegment? ConflictAtCaret => FindConflict(ResultEditor.CaretOffset);
 
-	/// <summary>The number of times the template was applied, which stays at one while the panel loads merges and resolves conflicts.</summary>
+	/// <summary>
+	/// The number of times the template was applied, which stays at one while the panel loads merges
+	/// and resolves conflicts.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
-	/// <summary>The part that shows <see cref="IncomingEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	/// <summary>
+	/// The part that shows <see cref="IncomingEditor"/>, or <see langword="null"/> while the template lacks it.
+	/// </summary>
 	internal ContentPresenter? IncomingHostPart => _incomingHost;
 
-	/// <summary>The part that shows <see cref="CurrentEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	/// <summary>
+	/// The part that shows <see cref="CurrentEditor"/>, or <see langword="null"/> while the template lacks it.
+	/// </summary>
 	internal ContentPresenter? CurrentHostPart => _currentHost;
 
-	/// <summary>The part that shows <see cref="BaseEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	/// <summary>
+	/// The part that shows <see cref="BaseEditor"/>, or <see langword="null"/> while the template lacks it.
+	/// </summary>
 	internal ContentPresenter? BaseHostPart => _baseHost;
 
-	/// <summary>The part that shows <see cref="ResultEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	/// <summary>
+	/// The part that shows <see cref="ResultEditor"/>, or <see langword="null"/> while the template lacks it.
+	/// </summary>
 	internal ContentPresenter? ResultHostPart => _resultHost;
 
-	/// <summary>The grid that holds the sides above the result, or <see langword="null"/> while the template lacks it.</summary>
-	internal Grid? SidesPart => _sides;
+	/// <summary>
+	/// The grid that holds the sides above the result, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal Grid? SidesPart { get; private set; }
 
 	/// <summary>The syntax highlighting of the base, current, incoming and result editors.</summary>
 	/// <remarks>
-	/// Assigning it sets the highlighting of every editor of the panel. A highlighting that is not a definition, such as a TextMate session,
-	/// is installed with <see cref="ConfigureEditors"/>.
+	/// Assigning it sets the highlighting of every editor of the panel. A highlighting that is not a definition,
+	/// such as a TextMate session, is installed with <see cref="ConfigureEditors"/>.
 	/// </remarks>
 	public IHighlightingDefinition? SyntaxHighlighting
 	{
-		get => _resultEditor.SyntaxHighlighting;
+		get => ResultEditor.SyntaxHighlighting;
 		set
 		{
-			_baseEditor.SyntaxHighlighting = value;
-			_currentEditor.SyntaxHighlighting = value;
-			_incomingEditor.SyntaxHighlighting = value;
-			_resultEditor.SyntaxHighlighting = value;
+			BaseEditor.SyntaxHighlighting = value;
+			CurrentEditor.SyntaxHighlighting = value;
+			IncomingEditor.SyntaxHighlighting = value;
+			ResultEditor.SyntaxHighlighting = value;
 		}
 	}
 
@@ -195,16 +221,17 @@ public sealed partial class MergePanel
 	/// <param name="configure">Sets the font, the options or the highlighting of the editor it receives.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The documents of the editors stay the same for the life of the panel, so a highlighting that binds to a document survives a load.
+	/// The documents of the editors stay the same for the life of the panel, so a highlighting that binds to a document
+	/// survives a load.
 	/// </remarks>
 	public void ConfigureEditors(Action<TextEditor> configure)
 	{
 		ArgumentNullException.ThrowIfNull(configure);
 
-		configure(_baseEditor);
-		configure(_currentEditor);
-		configure(_incomingEditor);
-		configure(_resultEditor);
+		configure(BaseEditor);
+		configure(CurrentEditor);
+		configure(IncomingEditor);
+		configure(ResultEditor);
 	}
 
 	/// <summary>Merges two edits of a base text and shows the merge, with every conflict undecided.</summary>
@@ -215,8 +242,7 @@ public sealed partial class MergePanel
 	/// <remarks>
 	/// Loading clears the undo history of every editor and raises <see cref="ResolutionChanged"/>.
 	/// </remarks>
-	public void Load(string baseText, string currentText, string incomingText) =>
-		Load(ThreeWayMerger.Merge(baseText, currentText, incomingText));
+	public void Load(string baseText, string currentText, string incomingText) => Load(ThreeWayMerger.Merge(baseText, currentText, incomingText));
 
 	/// <summary>Shows a merge, with the decisions it already holds applied to the result text.</summary>
 	/// <param name="result">The merge, such as one a host settled with <see cref="MergeResult.DecideAll"/>.</param>
@@ -233,10 +259,10 @@ public sealed partial class MergePanel
 
 		try
 		{
-			DiffEditorOperations.ReplaceText(_baseEditor, _session.GetSideText(MergeSide.Base));
-			DiffEditorOperations.ReplaceText(_currentEditor, _session.GetSideText(MergeSide.Current));
-			DiffEditorOperations.ReplaceText(_incomingEditor, _session.GetSideText(MergeSide.Incoming));
-			DiffEditorOperations.ReplaceText(_resultEditor, _session.InitialText);
+			DiffEditorOperations.ReplaceText(BaseEditor, _session.GetSideText(MergeSide.Base));
+			DiffEditorOperations.ReplaceText(CurrentEditor, _session.GetSideText(MergeSide.Current));
+			DiffEditorOperations.ReplaceText(IncomingEditor, _session.GetSideText(MergeSide.Incoming));
+			DiffEditorOperations.ReplaceText(ResultEditor, _session.InitialText);
 		}
 		finally
 		{
@@ -246,7 +272,10 @@ public sealed partial class MergePanel
 		string baseText = _session.GetSideText(MergeSide.Base);
 
 		_currentWords.Highlights = DiffHighlightMap.ForModified(LineDiffer.Compare(baseText, _session.GetSideText(MergeSide.Current), s_sideOptions));
-		_incomingWords.Highlights = DiffHighlightMap.ForModified(LineDiffer.Compare(baseText, _session.GetSideText(MergeSide.Incoming), s_sideOptions));
+
+		_incomingWords.Highlights = DiffHighlightMap.ForModified(
+			LineDiffer.Compare(baseText, _session.GetSideText(MergeSide.Incoming), s_sideOptions)
+		);
 
 		_currentMargin.SetConflicts(CreateConflicts(MergeSide.Current));
 		_incomingMargin.SetConflicts(CreateConflicts(MergeSide.Incoming));
@@ -258,7 +287,9 @@ public sealed partial class MergePanel
 	/// <summary>Returns how a conflict stands.</summary>
 	/// <param name="conflict">A conflict of <see cref="Result"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="conflict"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="conflict"/> belongs to another merge or is no conflict.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="conflict"/> belongs to another merge or is no conflict.
+	/// </exception>
 	public MergeConflictState GetState(MergeSegment conflict)
 	{
 		ArgumentNullException.ThrowIfNull(conflict);
@@ -269,10 +300,13 @@ public sealed partial class MergePanel
 	/// <param name="conflict">A conflict of <see cref="Result"/>.</param>
 	/// <param name="resolution">The lines to write.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="conflict"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="conflict"/> belongs to another merge or is no conflict.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="conflict"/> belongs to another merge or is no conflict.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="resolution"/> is not a defined value.</exception>
 	/// <remarks>
-	/// A conflict that already has a decision, or that the user edited, takes the new lines. The change is one undo step of the result editor.
+	/// A conflict that already has a decision, or that the user edited, takes the new lines. The change is one undo
+	/// step of the result editor.
 	/// </remarks>
 	public void Resolve(MergeSegment conflict, MergeResolution resolution)
 	{
@@ -280,13 +314,17 @@ public sealed partial class MergePanel
 		Resolve(GetConflictIndex(conflict), resolution);
 	}
 
-	/// <summary>Writes the lines of a resolution into the result for the conflict that holds the caret of the result editor.</summary>
+	/// <summary>
+	/// Writes the lines of a resolution into the result for the conflict that holds the caret of the result editor.
+	/// </summary>
 	/// <param name="resolution">The lines to write.</param>
-	/// <returns><see langword="true"/> when the caret is in a conflict; otherwise, <see langword="false"/> and nothing changes.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the caret is in a conflict; otherwise, <see langword="false"/> and nothing changes.
+	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="resolution"/> is not a defined value.</exception>
 	public bool ResolveAtCaret(MergeResolution resolution)
 	{
-		int index = _session.FindConflictAt(_resultEditor.CaretOffset);
+		int index = _session.FindConflictAt(ResultEditor.CaretOffset);
 
 		if (index < 0)
 			return false;
@@ -295,19 +333,25 @@ public sealed partial class MergePanel
 		return true;
 	}
 
-	/// <summary>Moves the caret to the next conflict that has no decision, and shows the same conflict in the other editors.</summary>
+	/// <summary>
+	/// Moves the caret to the next conflict that has no decision, and shows the same conflict in the other editors.
+	/// </summary>
 	/// <returns><see langword="true"/> when a conflict has no decision; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The search starts after the caret line of the result and continues from the top of the text, so it finds a conflict while any is left.
+	/// The search starts after the caret line of the result and continues from the top of the text, so it finds
+	/// a conflict while any is left.
 	/// </remarks>
-	public bool GoToNextConflict() => GoTo(_session.FindNextUnresolved(_resultEditor.CaretOffset));
+	public bool GoToNextConflict() => GoTo(_session.FindNextUnresolved(ResultEditor.CaretOffset));
 
-	/// <summary>Moves the caret to the previous conflict that has no decision, and shows the same conflict in the other editors.</summary>
+	/// <summary>
+	/// Moves the caret to the previous conflict that has no decision, and shows the same conflict in the other editors.
+	/// </summary>
 	/// <returns><see langword="true"/> when a conflict has no decision; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The search starts before the caret line of the result and continues from the bottom of the text, so it finds a conflict while any is left.
+	/// The search starts before the caret line of the result and continues from the bottom of the text, so it finds
+	/// a conflict while any is left.
 	/// </remarks>
-	public bool GoToPreviousConflict() => GoTo(_session.FindPreviousUnresolved(_resultEditor.CaretOffset));
+	public bool GoToPreviousConflict() => GoTo(_session.FindPreviousUnresolved(ResultEditor.CaretOffset));
 
 	// An editor has one parent, so the host of an earlier template lets it go before the host of the new template takes it.
 	private static void Host(ref ContentPresenter? current, ContentPresenter? next, TextEditor editor)
@@ -323,14 +367,20 @@ public sealed partial class MergePanel
 
 	private void CountTemplate() => TemplateApplyCount++;
 
-	private void AttachParts(ContentPresenter? incomingHost, ContentPresenter? currentHost, ContentPresenter? baseHost, ContentPresenter? resultHost, Grid? sides)
+	private void AttachParts(
+		ContentPresenter? incomingHost,
+		ContentPresenter? currentHost,
+		ContentPresenter? baseHost,
+		ContentPresenter? resultHost,
+		Grid? sides
+	)
 	{
-		Host(ref _incomingHost, incomingHost, _incomingEditor);
-		Host(ref _currentHost, currentHost, _currentEditor);
-		Host(ref _baseHost, baseHost, _baseEditor);
-		Host(ref _resultHost, resultHost, _resultEditor);
+		Host(ref _incomingHost, incomingHost, IncomingEditor);
+		Host(ref _currentHost, currentHost, CurrentEditor);
+		Host(ref _baseHost, baseHost, BaseEditor);
+		Host(ref _resultHost, resultHost, ResultEditor);
 
-		_sides = sides;
+		SidesPart = sides;
 
 		UpdateBaseColumn();
 	}
@@ -338,7 +388,7 @@ public sealed partial class MergePanel
 	// The base takes an equal share of the width beside the two sides while it shows, and none while it does not.
 	private void UpdateBaseColumn()
 	{
-		if (_sides is { } sides && sides.ColumnDefinitions.Count > BaseColumnIndex)
+		if (SidesPart is { } sides && sides.ColumnDefinitions.Count > BaseColumnIndex)
 			sides.ColumnDefinitions[BaseColumnIndex].Width = ShowBase ? new GridLength(1.0, GridUnitType.Star) : new GridLength(0.0);
 	}
 
@@ -382,7 +432,7 @@ public sealed partial class MergePanel
 
 		try
 		{
-			_resultEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
+			ResultEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
 		}
 		finally
 		{
@@ -398,8 +448,14 @@ public sealed partial class MergePanel
 		if (_isApplyingEdit || _isLoading)
 			return;
 
-		TextDocument document = _resultEditor.Document;
-		bool changed = _session.ApplyChange(offset: e.Offset, removedLength: e.RemovalLength, insertedLength: e.InsertionLength, readText: range => document.GetText(range.Offset, range.Length));
+		TextDocument document = ResultEditor.Document;
+
+		bool changed = _session.ApplyChange(
+			offset: e.Offset,
+			removedLength: e.RemovalLength,
+			insertedLength: e.InsertionLength,
+			readText: range => document.GetText(range.Offset, range.Length)
+		);
 
 		RefreshRegions();
 
@@ -412,12 +468,12 @@ public sealed partial class MergePanel
 		if (segmentIndex < 0)
 			return false;
 
-		_resultEditor.CaretOffset = _session.GetResultRange(segmentIndex).Offset;
-		_resultEditor.ScrollToLine(_resultEditor.TextArea.Caret.Line);
+		ResultEditor.CaretOffset = _session.GetResultRange(segmentIndex).Offset;
+		ResultEditor.ScrollToLine(ResultEditor.TextArea.Caret.Line);
 
-		ShowConflictIn(_currentEditor, segmentIndex, MergeSide.Current);
-		ShowConflictIn(_incomingEditor, segmentIndex, MergeSide.Incoming);
-		ShowConflictIn(_baseEditor, segmentIndex, MergeSide.Base);
+		ShowConflictIn(CurrentEditor, segmentIndex, MergeSide.Current);
+		ShowConflictIn(IncomingEditor, segmentIndex, MergeSide.Incoming);
+		ShowConflictIn(BaseEditor, segmentIndex, MergeSide.Base);
 
 		return true;
 	}

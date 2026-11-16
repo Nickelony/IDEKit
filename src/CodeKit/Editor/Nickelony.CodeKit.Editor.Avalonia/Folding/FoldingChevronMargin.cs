@@ -24,10 +24,10 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 	);
 
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ExpandedChevronsProperty']/*"/>
-	public static readonly StyledProperty<FoldingChevronMode> ExpandedChevronsProperty = AvaloniaProperty.Register<FoldingChevronMargin, FoldingChevronMode>(
-		nameof(ExpandedChevrons),
-		defaultValue: FoldingChevronMode.OnGutterHover
-	);
+	public static readonly StyledProperty<FoldingChevronMode> ExpandedChevronsProperty = AvaloniaProperty.Register<
+		FoldingChevronMargin,
+		FoldingChevronMode
+	>(nameof(ExpandedChevrons), defaultValue: FoldingChevronMode.OnGutterHover);
 
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='FadeDurationProperty']/*"/>
 	public static readonly StyledProperty<TimeSpan> FadeDurationProperty = AvaloniaProperty.Register<FoldingChevronMargin, TimeSpan>(
@@ -106,7 +106,13 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 			return;
 
 		// The text area sees every move over the gutter, whichever margin sits under the pointer and whether or not that margin handled it.
-		_gutterArea.AddHandler(routedEvent: PointerMovedEvent, handler: HandleGutterPointerMoved, routes: RoutingStrategies.Bubble, handledEventsToo: true);
+		_gutterArea.AddHandler(
+			routedEvent: PointerMovedEvent,
+			handler: HandleGutterPointerMoved,
+			routes: RoutingStrategies.Bubble,
+			handledEventsToo: true
+		);
+
 		_gutterArea.PointerExited += HandleGutterPointerExited;
 	}
 

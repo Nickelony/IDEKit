@@ -11,7 +11,8 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Underlines the diagnostics of one editor, which the in-process provider answers after each edit settles or a language server pushes.
+/// Underlines the diagnostics of one editor, which the in-process provider answers after each edit settles
+/// or a language server pushes.
 /// </summary>
 internal static class SampleDiagnostics
 {

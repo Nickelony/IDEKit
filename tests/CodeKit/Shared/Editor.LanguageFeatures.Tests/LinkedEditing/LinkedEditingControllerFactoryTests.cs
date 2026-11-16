@@ -21,7 +21,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the wiring of the linked editing controller to an editor: the typed edit reaches the other ranges in one undo step.</summary>
+/// <summary>
+/// Verifies the wiring of the linked editing controller to an editor: the typed edit reaches the other ranges
+/// in one undo step.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -37,7 +40,10 @@ public sealed class LinkedEditingControllerFactoryTests
 
 	private static readonly TextRange[] s_names = [new(0, 4), new(7, 4), new(14, 4)];
 
-	private static (LinkedEditingController Controller, ScriptedProvider Provider, DocumentHighlightRenderer Renderer) CreateLinked(TextEditor editor, int caret)
+	private static (LinkedEditingController Controller, ScriptedProvider Provider, DocumentHighlightRenderer Renderer) CreateLinked(
+		TextEditor editor,
+		int caret
+	)
 	{
 		var provider = new ScriptedProvider { Answer = new LinkedEditingRanges(s_names) };
 		DocumentHighlightRenderer? renderer = null;
@@ -227,7 +233,10 @@ public sealed class LinkedEditingControllerFactoryTests
 
 		internal LinkedEditingRanges? Answer { get; set; }
 
-		public Task<LinkedEditingRanges?> GetLinkedEditingRangesAsync(LinkedEditingRangeRequest request, CancellationToken cancellationToken = default)
+		public Task<LinkedEditingRanges?> GetLinkedEditingRangesAsync(
+			LinkedEditingRangeRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			Requests.Add(request);
 			return Task.FromResult(Answer);

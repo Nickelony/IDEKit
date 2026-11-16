@@ -440,7 +440,11 @@ public sealed partial class MirroredDocumentTrackerTests
 		MirroredDocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(filePath);
 		Assert.IsNotNull(trackedDocument);
 
-		var published = new ParsedDiagnostics(DocumentUri.FromLocalPath(filePath), [CreateDiagnosticEntry("Shared")], version: trackedDocument.Version);
+		var published = new ParsedDiagnostics(
+			DocumentUri.FromLocalPath(filePath),
+			[CreateDiagnosticEntry("Shared")],
+			version: trackedDocument.Version
+		);
 
 		Assert.IsTrue(tracker.TryStoreDiagnostics(published, expectedDocumentVersion: trackedDocument.Version, sourceContent: "return 1"));
 
@@ -525,7 +529,9 @@ public sealed partial class MirroredDocumentTrackerTests
 		Assert.HasCount(1, tracker.GetSemanticTokens(filePath));
 	}
 
-	/// <summary>Returns a synthetic absolute path below the tracker's test root; nothing here touches the file system.</summary>
+	/// <summary>
+	/// Returns a synthetic absolute path below the tracker's test root; nothing here touches the file system.
+	/// </summary>
 	/// <param name="fileName">The file name to place inside the synthetic <c>Scripts</c> folder.</param>
 	/// <returns>An absolute path below the tracker's test root.</returns>
 	private static string Script(string fileName) => Path.Combine(s_workspaceRoot, "Scripts", fileName);

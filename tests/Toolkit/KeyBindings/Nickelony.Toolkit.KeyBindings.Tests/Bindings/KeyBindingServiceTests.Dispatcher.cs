@@ -4,7 +4,10 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the thread that raises <see cref="IKeyBindingService.BindingsChanged"/> over a store that completes on the thread pool.</summary>
+/// <summary>
+/// Covers the thread that raises <see cref="IKeyBindingService.BindingsChanged"/> over a store that completes
+/// on the thread pool.
+/// </summary>
 public partial class KeyBindingServiceTests
 {
 	[TestMethod]
@@ -25,7 +28,13 @@ public partial class KeyBindingServiceTests
 	public async Task ApplyAsync_WithADispatcherOverAPoolStore_RaisesOnTheDispatcherThreadForEveryMutation()
 	{
 		using var dispatcher = new DedicatedThreadDispatcher("Key bindings UI");
-		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), new PoolOverrideStore(), new KeyBindingServiceOptions { Dispatcher = dispatcher });
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			CreateCatalog(),
+			new PoolOverrideStore(),
+			new KeyBindingServiceOptions { Dispatcher = dispatcher }
+		);
+
 		var raisedOnTheDispatcher = new List<bool>();
 
 		service.BindingsChanged += (_, _) => raisedOnTheDispatcher.Add(dispatcher.CheckAccess());
@@ -43,7 +52,13 @@ public partial class KeyBindingServiceTests
 	public async Task ReloadAsync_WithADispatcherOverAPoolStore_RaisesOnTheDispatcherThread()
 	{
 		using var dispatcher = new DedicatedThreadDispatcher("Key bindings UI");
-		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), new PoolOverrideStore(), new KeyBindingServiceOptions { Dispatcher = dispatcher });
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			CreateCatalog(),
+			new PoolOverrideStore(),
+			new KeyBindingServiceOptions { Dispatcher = dispatcher }
+		);
+
 		var raisedOnTheDispatcher = new List<bool>();
 
 		service.BindingsChanged += (_, _) => raisedOnTheDispatcher.Add(dispatcher.CheckAccess());
@@ -58,7 +73,13 @@ public partial class KeyBindingServiceTests
 	public async Task ApplyAsync_WithADispatcher_PublishesTheBindingsBeforeTheHandlerRuns()
 	{
 		using var dispatcher = new DedicatedThreadDispatcher("Key bindings UI");
-		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), new PoolOverrideStore(), new KeyBindingServiceOptions { Dispatcher = dispatcher });
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			CreateCatalog(),
+			new PoolOverrideStore(),
+			new KeyBindingServiceOptions { Dispatcher = dispatcher }
+		);
+
 		var seenByTheHandler = new List<KeyChord>();
 
 		service.BindingsChanged += (_, _) => seenByTheHandler.AddRange(service.GetBindings(TestCommand.Save));
@@ -69,7 +90,9 @@ public partial class KeyBindingServiceTests
 		Assert.AreSequenceEqual([new KeyChord(new KeyStroke(KeyCode.F5, KeyModifiers.None))], seenByTheHandler);
 	}
 
-	/// <summary>A store whose load and saves complete on a thread of the pool, as the JSON store of the settings package does.</summary>
+	/// <summary>
+	/// A store whose load and saves complete on a thread of the pool, as the JSON store of the settings package does.
+	/// </summary>
 	private sealed class PoolOverrideStore : IKeyBindingOverrideStore
 	{
 		public async Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken)

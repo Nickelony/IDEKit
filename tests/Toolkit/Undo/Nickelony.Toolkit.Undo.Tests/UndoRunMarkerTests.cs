@@ -47,7 +47,7 @@ public sealed class UndoRunMarkerTests
 		Assert.AreSame(entry, seenDuringTheRun);
 		Assert.IsNull(seenAfterTheRun, "The run ended, so the flow that it started is no longer the run.");
 
-		CollectionAssert.AreEqual(new[] { "Background step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Background step"], [.. history.UndoDescriptions]);
 		Assert.IsFalse(history.CanRedo, "The record cleared the redo list as any record does.");
 	}
 
@@ -76,7 +76,7 @@ public sealed class UndoRunMarkerTests
 		});
 
 		Assert.IsNull(seen);
-		CollectionAssert.AreEqual(new[] { "Later group", "Later step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Later group", "Later step"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -118,7 +118,12 @@ public sealed class UndoRunMarkerTests
 
 		Task<UndoResult> next = history.RedoAsync(TestContext.CancellationToken).AsTask();
 
-		Assert.AreSame(next, await Task.WhenAny(next, Task.Delay(TimeSpan.FromSeconds(10), TestContext.CancellationToken)), "The lane of the history was released.");
-		CollectionAssert.AreEqual(new[] { "after the fault" }, history.UndoDescriptions.ToArray());
+		Assert.AreSame(
+			next,
+			await Task.WhenAny(next, Task.Delay(TimeSpan.FromSeconds(10), TestContext.CancellationToken)),
+			"The lane of the history was released."
+		);
+
+		Assert.AreSequenceEqual(["after the fault"], [.. history.UndoDescriptions]);
 	}
 }

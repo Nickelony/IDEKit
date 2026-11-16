@@ -9,12 +9,12 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Pins the permission failures of a store over the local file system by denying the current user access to a real file or folder, where the suites
-/// that script the file system only simulate the exception.
+/// Pins the permission failures of a store over the local file system by denying the current user access to a real
+/// file or folder, where the suites that script the file system only simulate the exception.
 /// </summary>
 /// <remarks>
-/// Each test denies access through an access-control rule inside its own temporary folder and removes the rule before the folder goes.
-/// A session that cannot deny the access reliably reports the test inconclusive.
+/// Each test denies access through an access-control rule inside its own temporary folder and removes the rule
+/// before the folder goes. A session that cannot deny the access reliably reports the test inconclusive.
 /// </remarks>
 [TestClass]
 [OSCondition(OperatingSystems.Windows)]
@@ -151,12 +151,13 @@ public sealed class DocumentStorePermissionTests
 		/// <param name="path">A file or folder inside the test's own temporary folder.</param>
 		/// <param name="rights">The right to deny.</param>
 		/// <param name="probe">
-		/// An action that does what the right allows; the denial holds only if it throws <see cref="UnauthorizedAccessException"/>.
+		/// An action that does what the right allows; the denial holds
+		/// only if it throws <see cref="UnauthorizedAccessException"/>.
 		/// </param>
 		/// <returns>The scope that removes the denial.</returns>
 		/// <remarks>
-		/// A session that cannot set the rule, or one in which the denial does not stop the probe, such as a process that bypasses the access check,
-		/// reports the test inconclusive after it removed the rule.
+		/// A session that cannot set the rule, or one in which the denial does not stop the probe, such as a process
+		/// that bypasses the access check, reports the test inconclusive after it removed the rule.
 		/// </remarks>
 		internal static AccessDenial Apply(string path, FileSystemRights rights, Action probe)
 		{

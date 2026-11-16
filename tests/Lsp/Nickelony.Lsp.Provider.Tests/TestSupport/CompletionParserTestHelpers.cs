@@ -3,7 +3,9 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Parses completion payloads against document text, which the tests give as a string instead of a line map.</summary>
+/// <summary>
+/// Parses completion payloads against document text, which the tests give as a string instead of a line map.
+/// </summary>
 internal static class CompletionParserTestHelpers
 {
 	internal static IReadOnlyList<CompletionItem> Parse(

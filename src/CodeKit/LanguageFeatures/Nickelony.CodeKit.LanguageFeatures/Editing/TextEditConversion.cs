@@ -3,10 +3,13 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
-/// <summary>Converts the line and character edits of a language server into the validated offset batch of one text.</summary>
+/// <summary>
+/// Converts the line and character edits of a language server into the validated offset batch of one text.
+/// </summary>
 /// <remarks>
-/// The edits address the text by line and character. They become offset edits against that text, and <see cref="TextEditKernel"/> validates
-/// them as one batch, so a batch with a reversed range or two conflicting edits is rejected in full. A position outside the text clamps to its end.
+/// The edits address the text by line and character. They become offset edits against that text,
+/// and <see cref="TextEditKernel"/> validates them as one batch, so a batch with a reversed range or two conflicting
+/// edits is rejected in full. A position outside the text clamps to its end.
 /// </remarks>
 public static class TextEditConversion
 {
@@ -14,10 +17,13 @@ public static class TextEditConversion
 	/// <param name="text">The text the edits address.</param>
 	/// <param name="edits">The edits to convert; an empty list yields an empty batch.</param>
 	/// <param name="prepared">
-	/// Receives the validated batch, or an empty batch unless the method returns <see cref="TextEditConversionOutcome.Converted"/>.
+	/// Receives the validated batch, or an empty batch unless the method
+	/// returns <see cref="TextEditConversionOutcome.Converted"/>.
 	/// </param>
 	/// <returns>How the conversion ended.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="edits"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="text"/> or <paramref name="edits"/> is <see langword="null"/>.
+	/// </exception>
 	public static TextEditConversionOutcome Convert(string text, IReadOnlyList<TextEdit> edits, out PreparedTextEdits prepared)
 	{
 		ArgumentNullException.ThrowIfNull(text);

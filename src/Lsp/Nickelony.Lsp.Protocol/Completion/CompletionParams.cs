@@ -15,7 +15,9 @@ public readonly record struct CompletionContextPayload(
 
 /// <param name="TextDocument">The targeted document.</param>
 /// <param name="Position">The caret position for the completion request.</param>
-/// <param name="Context">The completion trigger context, or <see langword="null"/> when the request carries none.</param>
+/// <param name="Context">
+/// The completion trigger context, or <see langword="null"/> when the request carries none.
+/// </param>
 public readonly record struct CompletionParams(
 	[property: JsonPropertyName("textDocument")] TextDocumentIdentifier TextDocument,
 	[property: JsonPropertyName("position")] PositionPayload Position,

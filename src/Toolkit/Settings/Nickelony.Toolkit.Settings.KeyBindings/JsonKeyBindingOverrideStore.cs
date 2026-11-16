@@ -4,18 +4,22 @@ using Nickelony.Toolkit.KeyBindings;
 
 namespace Nickelony.Toolkit.Settings.KeyBindings;
 
-/// <summary>Keeps the key-binding overrides of an application in a JSON settings file that a rejected file protects.</summary>
+/// <summary>
+/// Keeps the key-binding overrides of an application in a JSON settings file that a rejected file protects.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A file that cannot be read as an override document is refused: <see cref="LoadAsync"/> throws <see cref="InvalidDataException"/>,
+/// A file that cannot be read
+/// as an override document is refused: <see cref="LoadAsync"/> throws <see cref="InvalidDataException"/>,
 /// so <see cref="KeyBindingService.CreateAsync"/> propagates it, and <see cref="IKeyBindingService.ReloadAsync"/> answers
-/// <see cref="KeyBindingOutcome.InvalidOverrides"/> and keeps the bindings it holds. The store refuses every save until a load reads the file,
-/// so the user's edit stays until the user fixes or removes it.
+/// <see cref="KeyBindingOutcome.InvalidOverrides"/> and keeps the bindings it holds. The store refuses every save
+/// until a load reads the file, so the user's edit stays until the user fixes or removes it.
 /// </para>
 /// <para>
-/// A host calls <see cref="Reject"/> after the service refused a document, or to start the service over a file it cannot read,
-/// so the file stays as it is and a load returns no overrides without reading it. That rejection lasts for the life of the store: the host creates
-/// the service again over the same store, with <see cref="KeyBindingService.Create"/> over an empty document, to start with the catalog defaults,
+/// A host calls <see cref="Reject"/> after the service refused a document, or to start the service over a file
+/// it cannot read, so the file stays as it is and a load returns no overrides without reading it. That rejection lasts
+/// for the life of the store: the host creates the service again over the same store,
+/// with <see cref="KeyBindingService.Create"/> over an empty document, to start with the catalog defaults,
 /// and creates a new store once the user fixed the file.
 /// </para>
 /// </remarks>
@@ -40,7 +44,8 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	/// <param name="filePath">The path of the overrides file. A missing file means no overrides.</param>
 	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank or names no local file.</exception>
 	/// <remarks>
-	/// A host that trims or compiles ahead of time builds the <see cref="JsonDocumentStore{T}"/> over its own metadata instead.
+	/// A host that trims or compiles ahead of time builds the <see cref="JsonDocumentStore{T}"/>
+	/// over its own metadata instead.
 	/// </remarks>
 	public static JsonKeyBindingOverrideStore Create(string filePath)
 	{
@@ -49,10 +54,14 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 		var options = new JsonSerializerOptions { WriteIndented = true, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
 		var typeInfo = (JsonTypeInfo<KeyBindingOverrides>)options.GetTypeInfo(typeof(KeyBindingOverrides));
 
-		return new JsonKeyBindingOverrideStore(new JsonDocumentStore<KeyBindingOverrides>(filePath, typeInfo, static () => new KeyBindingOverrides()));
+		return new JsonKeyBindingOverrideStore(
+			new JsonDocumentStore<KeyBindingOverrides>(filePath, typeInfo, static () => new KeyBindingOverrides())
+		);
 	}
 
-	/// <summary>Rejects the file because the key-binding service refused its overrides, so the file stays as it is.</summary>
+	/// <summary>
+	/// Rejects the file because the key-binding service refused its overrides, so the file stays as it is.
+	/// </summary>
 	/// <param name="reason">Why the service refused the overrides.</param>
 	/// <exception cref="ArgumentException"><paramref name="reason"/> is blank.</exception>
 	public void Reject(string reason)

@@ -10,7 +10,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Pins the validation of the code-action presentation options, which reject a missing member where it is assigned.</summary>
+/// <summary>
+/// Pins the validation of the code-action presentation options, which reject a missing member where it is assigned.
+/// </summary>
 [STATestClass]
 public sealed class CodeActionPresentationOptionsTests
 {

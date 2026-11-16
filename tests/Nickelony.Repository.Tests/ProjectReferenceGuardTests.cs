@@ -7,8 +7,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A project reference points down the tiers, so a lower package never takes a dependency on a higher one, and the families,
-/// the engines and the package references of the libraries stay apart.
+/// A project reference points down the tiers, so a lower package never takes a dependency
+/// on a higher one, and the families, the engines and the package references of the libraries stay apart.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -26,7 +26,21 @@ public sealed class ProjectReferenceGuardTests
 	[
 		("CodeKit.Text", ["Toolkit.TextDiff"]),
 		("CodeKit.Text.Roslyn", ["CodeKit.Text"]),
-		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.ColorSpaces", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.WorkspaceState"]),
+
+		(
+			"CodeKit.Editor",
+
+			[
+				"CodeKit.Text",
+				"Toolkit.AsyncCoordination",
+				"Toolkit.AtomicFiles",
+				"Toolkit.ColorSpaces",
+				"Toolkit.LocalPaths",
+				"Toolkit.TextDiff",
+				"Toolkit.WorkspaceState",
+			]
+		),
+
 		("CodeKit.Editor.Commands", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.LanguageFeatures", "Toolkit.Commands", "Toolkit.LocalPaths"]),
 		("CodeKit.Editor.Tasks", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.LocalPaths", "Toolkit.Tasks"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text", "Toolkit.LocalPaths"]),
@@ -48,13 +62,32 @@ public sealed class ProjectReferenceGuardTests
 		("CodeKit.Markdown", ["CodeKit.Text", "Toolkit.ColorSpaces"]),
 		("CodeKit.TextMate", ["Toolkit.ColorSpaces"]),
 		("CodeKit.Themes", ["CodeKit.TextMate", "Toolkit.ColorSpaces"]),
-		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.FileWatching", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
-		("Toolkit.QuickPick.Files", ["Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+
+		(
+			"CodeKit.Documents",
+			["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.FileWatching", "Toolkit.LocalPaths", "Toolkit.TextFiles"]
+		),
+
+		(
+			"Toolkit.QuickPick.Files",
+			["Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+		),
+
 		("Toolkit.QuickPick.Commands", ["Toolkit.Commands", "Toolkit.QuickPick"]),
 
 		(
 			"CodeKit.Documents.Views",
-			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.TextDiff", "Toolkit.Undo", "Toolkit.Windowing"]
+
+			[
+				"CodeKit.Text",
+				"CodeKit.LanguageFeatures",
+				"CodeKit.Documents",
+				"Toolkit.AsyncCoordination",
+				"Toolkit.LocalPaths",
+				"Toolkit.TextDiff",
+				"Toolkit.Undo",
+				"Toolkit.Windowing",
+			]
 		),
 
 		("CodeKit.Documents.Views.Docking", ["CodeKit.Documents.Views", "Toolkit.AsyncCoordination", "Toolkit.Windowing"]),
@@ -73,14 +106,7 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"CodeKit.Documents.Views.Docking.AvalonDock.Wpf",
-
-			[
-				"CodeKit.Documents.Views",
-				"CodeKit.Documents.Views.Docking",
-				"Toolkit.AsyncCoordination",
-				"Toolkit.Windowing",
-				"Toolkit.Windowing.Wpf",
-			]
+			["CodeKit.Documents.Views", "CodeKit.Documents.Views.Docking", "Toolkit.AsyncCoordination", "Toolkit.Windowing", "Toolkit.Windowing.Wpf"]
 		),
 
 		("CodeKit.Documents.Views.TreeList", ["CodeKit.Documents.Views", "Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TreeList.Files"]),
@@ -133,8 +159,15 @@ public sealed class ProjectReferenceGuardTests
 			]
 		),
 
-		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor.{Engine}", "CodeKit.Markdown", "Toolkit.ColorSpaces", "Toolkit.Theming.Avalonia"]),
-		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}", "Toolkit.ColorSpaces"]),
+		(
+			"CodeKit.Markdown.{Engine}",
+			["CodeKit.Text", "CodeKit.Editor.{Engine}", "CodeKit.Markdown", "Toolkit.ColorSpaces", "Toolkit.Theming.Avalonia"]
+		),
+
+		(
+			"CodeKit.TextMate.{Engine}",
+			["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}", "Toolkit.ColorSpaces"]
+		),
 
 		(
 			"CodeKit.Documents.Views.{Engine}",
@@ -164,8 +197,17 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.DragAndDrop", []),
 		("Toolkit.TreeList", ["Toolkit.AsyncCoordination", "Toolkit.DragAndDrop", "Toolkit.FuzzyMatching"]),
 		("Toolkit.DragAndDrop.{Engine}", ["Toolkit.DragAndDrop", "Toolkit.Theming.Avalonia"]),
-		("Toolkit.TreeList.{Engine}", ["Toolkit.TreeList", "Toolkit.FuzzyMatching", "Toolkit.DragAndDrop", "Toolkit.DragAndDrop.{Engine}", "Toolkit.Theming.{Engine}"]),
-		("Toolkit.TreeList.Files", ["Toolkit.TreeList", "Toolkit.DragAndDrop", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths", "Toolkit.Undo"]),
+
+		(
+			"Toolkit.TreeList.{Engine}",
+			["Toolkit.TreeList", "Toolkit.FuzzyMatching", "Toolkit.DragAndDrop", "Toolkit.DragAndDrop.{Engine}", "Toolkit.Theming.{Engine}"]
+		),
+
+		(
+			"Toolkit.TreeList.Files",
+			["Toolkit.TreeList", "Toolkit.DragAndDrop", "Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.LocalPaths", "Toolkit.Undo"]
+		),
+
 		("Toolkit.Theming", []),
 		("Toolkit.Theming.{Engine}", []),
 		("Toolkit.Undo", ["Toolkit.AsyncCoordination"]),
@@ -396,9 +438,7 @@ public sealed class ProjectReferenceGuardTests
 		[
 			.. changed
 				.Where(project =>
-					project.Name != bridgePackage
-					&& !project.IsBenchmarkProject
-					&& !ProjectGraph.ClosureOf(project.Name).Contains(bridgePackage)
+					project.Name != bridgePackage && !project.IsBenchmarkProject && !ProjectGraph.ClosureOf(project.Name).Contains(bridgePackage)
 				)
 				.Select(project => $"{project.RelativePath}: sets {pinning} and does not reference {bridgePackage}."),
 
@@ -590,7 +630,9 @@ public sealed class ProjectReferenceGuardTests
 		Assert.IsEmpty(violations, "References between unrelated families:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	/// <summary>Reports whether a project name lies in a family, which is the segment that follows <c>Nickelony.</c>.</summary>
+	/// <summary>
+	/// Reports whether a project name lies in a family, which is the segment that follows <c>Nickelony.</c>.
+	/// </summary>
 	private static bool IsOfFamily(string projectName, string family) =>
 		projectName.StartsWith($"{ProjectGraph.Prefix}{family}.", StringComparison.Ordinal);
 
@@ -625,11 +667,15 @@ public sealed class ProjectReferenceGuardTests
 	private static bool References(ProjectFile project, string package) =>
 		project.Document.Descendants("PackageReference").Any(reference => (string?)reference.Attribute("Include") == package);
 
-	/// <summary>Reports whether a project is the package that a prefix names or one of its sub-packages or test projects.</summary>
+	/// <summary>
+	/// Reports whether a project is the package that a prefix names or one of its sub-packages or test projects.
+	/// </summary>
 	private static bool IsFamily(string projectName, string prefix) =>
 		projectName == prefix || projectName.StartsWith(prefix + ".", StringComparison.Ordinal);
 
-	/// <summary>The families that never reference each other: every pair of language packages, derived from the references.</summary>
+	/// <summary>
+	/// The families that never reference each other: every pair of language packages, derived from the references.
+	/// </summary>
 	private static List<(string First, string Second, string Reason)> UnrelatedFamilies()
 	{
 		List<(string First, string Second, string Reason)> families = [];
@@ -674,7 +720,9 @@ public sealed class ProjectReferenceGuardTests
 		}
 	}
 
-	/// <summary>The libraries a project may reference, or <see langword="null"/> when it has no row and is no language package.</summary>
+	/// <summary>
+	/// The libraries a project may reference, or <see langword="null"/> when it has no row and is no language package.
+	/// </summary>
 	private static string[]? AllowedReferences(ProjectFile project)
 	{
 		foreach ((string library, string[] mayReference) in ExpandedRows())

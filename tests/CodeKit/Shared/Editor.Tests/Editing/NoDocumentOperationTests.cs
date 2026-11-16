@@ -32,8 +32,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>Verifies the documented no-document behavior of the editor helpers.</summary>
 /// <remarks>
-/// This class holds only the non-hosted cases, so it carries no interactive-window category and runs on a headless leg. The single hosted case
-/// (a backspace over a real window) lives in <see cref="NoDocumentHostedBehaviorTests"/>.
+/// This class holds only the non-hosted cases, so it carries no interactive-window category and runs on a headless leg.
+/// The single hosted case (a backspace over a real window) lives in <see cref="NoDocumentHostedBehaviorTests"/>.
 /// </remarks>
 [STATestClass]
 public sealed class NoDocumentOperationTests
@@ -42,7 +42,9 @@ public sealed class NoDocumentOperationTests
 
 	private static readonly CommentSyntax s_doubleSlashSyntax = new("//", null, StringLiteralStyles.None);
 
-	/// <summary>Creates an editor without a document by clearing the empty one the parameterless constructor assigns.</summary>
+	/// <summary>
+	/// Creates an editor without a document by clearing the empty one the parameterless constructor assigns.
+	/// </summary>
 	private static TextEditor CreateEditorWithoutDocument() => new() { Document = null };
 
 	[TestMethod]
@@ -60,7 +62,9 @@ public sealed class NoDocumentOperationTests
 	{
 		var editor = CreateEditorWithoutDocument();
 
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(0, 0), "x")));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
+			editor.GetCodeEditor().ApplyEdit(new TextEditRequest(new TextRange(0, 0), "x"))
+		);
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}
@@ -101,7 +105,9 @@ public sealed class NoDocumentOperationTests
 		var editor = CreateEditorWithoutDocument();
 		var service = new DocumentFormatterService();
 
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => service.FormatDocument(editor.GetCodeEditor(), new IdentityFormatter()));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
+			service.FormatDocument(editor.GetCodeEditor(), new IdentityFormatter())
+		);
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}

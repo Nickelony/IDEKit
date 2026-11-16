@@ -11,8 +11,9 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 	internal required IEnumerable<IDocumentView> Views { get; init; }
 
 	/// <summary>
-	/// Starts the checks of the views whose state may block the operation and adds each blocking view to the list; runs in the dispatched action
-	/// that enters the leases, after they are entered. <see langword="null"/> for an operation that no view state blocks.
+	/// Starts the checks of the views whose state may block the operation and adds
+	/// each blocking view to the list; runs in the dispatched action that enters the leases, after they are entered.
+	/// <see langword="null"/> for an operation that no view state blocks.
 	/// </summary>
 	internal Action<ViewSection, List<DocumentViewSynchronizationIssue>>? CollectBlockingIssues { get; init; }
 
@@ -22,10 +23,12 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 	/// <summary>Reports whether the store operation took effect, so the views are updated, not only released.</summary>
 	internal required Func<TStoreResult, bool> IsApplied { get; init; }
 
-	/// <summary>Updates the views after an applied store operation; runs inside a dispatched action of the section it receives.</summary>
+	/// <summary>
+	/// Updates the views after an applied store operation; runs inside a dispatched action of the section it receives.
+	/// </summary>
 	/// <remarks>
-	/// Receives the section that continues after a view call that completes later, the store result and the list that collects the views
-	/// whose update failed.
+	/// Receives the section that continues after a view call that completes later, the store result and the list
+	/// that collects the views whose update failed.
 	/// </remarks>
 	internal required Action<ViewSection, TStoreResult, List<DocumentViewSynchronizationIssue>> UpdateViews { get; init; }
 
@@ -43,10 +46,14 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 internal enum DeleteLeaseReleaseMode
 {
 	/// <summary>
-	/// Before the views update, for views that close afterwards, so a release failure is reported without recording state on a view about to detach.
+	/// Before the views update, for views that close afterwards, so a release failure is reported without recording
+	/// state on a view about to detach.
 	/// </summary>
 	BeforeViewUpdates,
 
-	/// <summary>After the views update, for views that stay attached, so a release failure is recorded as unsynchronized view state.</summary>
+	/// <summary>
+	/// After the views update, for views that stay attached, so a release failure is recorded as unsynchronized
+	/// view state.
+	/// </summary>
 	AfterViewUpdates,
 }

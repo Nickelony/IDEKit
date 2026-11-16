@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
-/// <summary>Verifies that a run hands output lines to the host while a real child process still runs, and that the capture is unchanged.</summary>
+/// <summary>
+/// Verifies that a run hands output lines to the host while a real child process still runs, and that the capture
+/// is unchanged.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
 public sealed class ProcessRunnerOutputStreamingTests

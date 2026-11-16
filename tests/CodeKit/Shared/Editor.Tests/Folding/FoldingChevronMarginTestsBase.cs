@@ -20,11 +20,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The shared <see cref="FoldingChevronMargin"/> scenarios that run identically across the editor bindings.</summary>
+/// <summary>
+/// The shared <see cref="FoldingChevronMargin"/> scenarios that run identically across the editor bindings.
+/// </summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass into a throwaway drawing,
-/// counting the chevrons that drawing holds, and pressing the margin at a row. The property registrations stay in each binding's own suite,
-/// because the engines expose their metadata in different shapes.
+/// A binding supplies the engine-specific operations through the hooks below: running the margin's
+/// draw pass into a throwaway drawing, counting the chevrons that drawing holds, and pressing the margin
+/// at a row. The property registrations stay in each binding's own suite, because the engines expose their metadata
+/// in different shapes.
 /// </remarks>
 public abstract class FoldingChevronMarginTestsBase
 {
@@ -46,9 +49,14 @@ public abstract class FoldingChevronMarginTestsBase
 	/// <returns><see langword="true"/> when the margin handled the press; otherwise, <see langword="false"/>.</returns>
 	protected abstract bool Press(FoldingChevronMargin margin, double rowTop);
 
-	/// <summary>Moves the pointer over the text area of an editor, over its gutter or over its text, and lets the text area see the move.</summary>
+	/// <summary>
+	/// Moves the pointer over the text area of an editor, over its gutter or over its text, and lets the text area see
+	/// the move.
+	/// </summary>
 	/// <param name="editor">The editor whose text area receives the move.</param>
-	/// <param name="overGutter"><see langword="true"/> to move over the gutter; otherwise, <see langword="false"/> to move over the text.</param>
+	/// <param name="overGutter">
+	/// <see langword="true"/> to move over the gutter; otherwise, <see langword="false"/> to move over the text.
+	/// </param>
 	protected abstract void MovePointerOver(TextEditor editor, bool overGutter);
 
 	/// <summary>Raises the event that the text area of an editor gets when the pointer leaves it.</summary>
@@ -57,7 +65,9 @@ public abstract class FoldingChevronMarginTestsBase
 
 	private static readonly TimeSpan s_fullFade = TimeSpan.FromSeconds(1.0);
 
-	/// <summary>Rests the pointer on the margin and lets the fade finish, so the chevrons of the expanded folds show in full.</summary>
+	/// <summary>
+	/// Rests the pointer on the margin and lets the fade finish, so the chevrons of the expanded folds show in full.
+	/// </summary>
 	/// <param name="margin">The margin to reveal.</param>
 	private static void Reveal(FoldingChevronMargin margin)
 	{
@@ -220,7 +230,12 @@ public abstract class FoldingChevronMarginTestsBase
 
 		margin.AdvanceFade(TimeSpan.FromMilliseconds(250.0));
 
-		Assert.AreEqual(expected: 0.5, actual: margin.GetExpandedOpacity(), delta: 1e-9, message: "Half of the default duration is half of the progress.");
+		Assert.AreEqual(
+			expected: 0.5,
+			actual: margin.GetExpandedOpacity(),
+			delta: 1e-9,
+			message: "Half of the default duration is half of the progress."
+		);
 
 		margin.AdvanceFade(TimeSpan.FromMilliseconds(250.0));
 
@@ -414,7 +429,8 @@ public abstract class FoldingChevronMarginTestsBase
 	}
 
 	/// <summary>
-	/// Installs a folding manager and the folds it shows, which also adds the editor's own folding margin beside the chevron margin.
+	/// Installs a folding manager and the folds it shows, which also adds the editor's own folding margin
+	/// beside the chevron margin.
 	/// </summary>
 	/// <param name="editor">The editor whose folds the manager serves.</param>
 	/// <param name="folds">The start and end offsets of each fold.</param>
@@ -431,7 +447,9 @@ public abstract class FoldingChevronMarginTestsBase
 		return manager;
 	}
 
-	/// <summary>Lays the editor out again and pumps the dispatcher until the text view has rebuilt its visual lines.</summary>
+	/// <summary>
+	/// Lays the editor out again and pumps the dispatcher until the text view has rebuilt its visual lines.
+	/// </summary>
 	/// <param name="editor">The editor to settle.</param>
 	private static void SettleLayout(TextEditor editor)
 	{

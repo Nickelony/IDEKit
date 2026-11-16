@@ -2,7 +2,9 @@
 <doc>
 	<members>
 		<member name="CreatePopup">
-			<summary>Creates the popup that holds the window, placed at the top center of <paramref name="host" />.</summary>
+			<summary>
+			  Creates the popup that holds the window, placed at the top center of <paramref name="host" />.
+			</summary>
 			<param name="host">The element the popup is placed against.</param>
 			<param name="box">The box that draws the window; the popup's child.</param>
 			<returns>The popup, closed.</returns>
@@ -15,7 +17,10 @@
 		</member>
 
 		<member name="ReleasePopup">
-			<summary>Releases the references that tie the popup to its host, so the host does not keep a disposed presenter alive.</summary>
+			<summary>
+			  Releases the references that tie the popup to its host, so the host does not keep a disposed
+			  presenter alive.
+			</summary>
 			<param name="popup">The popup to release.</param>
 		</member>
 
@@ -43,36 +48,44 @@
 		</member>
 
 		<member name="GetFocusedElement">
-			<summary>Reads the element that holds the keyboard focus, so the focus can return to it when the window closes.</summary>
+			<summary>
+			  Reads the element that holds the keyboard focus, so the focus can return to it when the window closes.
+			</summary>
 			<param name="host">The host element, whose window or top level the focus belongs to.</param>
 			<returns>The focused element, or <see langword="null" /> when nothing is focused.</returns>
 		</member>
 
 		<member name="RestoreFocus">
-			<summary>Returns the keyboard focus to the element that held it before the window opened, when it can still take it.</summary>
+			<summary>
+			  Returns the keyboard focus to the element that held it before the window opened,
+			  when it can still take it.
+			</summary>
 			<param name="element">The element <see cref="GetFocusedElement" /> returned.</param>
 			<param name="host">The host element.</param>
 		</member>
 
 		<member name="SubscribeInput">
-			<summary>Routes the key presses of the input, the changes of its text and the clicks on the rows to the presenter.</summary>
+			<summary>
+			  Routes the key presses of the input, the changes of its text and the clicks on the rows to the presenter.
+			</summary>
 			<param name="input">The input.</param>
 			<param name="list">The list of rows.</param>
 			<param name="keyDown">
-			  Handles a key press before the input does, given the key and whether the open-to-side modifier is held, and returns whether it handled
-			  the key. The modifier is Ctrl, or Cmd on macOS.
+			  Handles a key press before the input does, given the key and whether the open-to-side modifier is held,
+			  and returns whether it handled the key. The modifier is Ctrl, or Cmd on macOS.
 			</param>
 			<param name="textChanged">Reports that the text of the input changed.</param>
 			<param name="rowClicked">
-			  Reports the index of the row that a click on the list released over, and whether the open-to-side modifier was held for the click.
+			  Reports the index of the row that a click on the list released over, and whether the open-to-side modifier
+			  was held for the click.
 			</param>
 			<returns>A subscription that removes the handlers when it is disposed.</returns>
 		</member>
 
 		<member name="SubscribeDismissal">
 			<summary>
-			  Reports the events that end the session without an accept: the popup closing, the window of the host deactivating, and the keyboard
-			  focus leaving the window.
+			  Reports the events that end the session without an accept: the popup closing,
+			  the window of the host deactivating, and the keyboard focus leaving the window.
 			</summary>
 			<param name="host">The host element.</param>
 			<param name="popup">The popup that holds the window.</param>

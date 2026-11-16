@@ -34,7 +34,9 @@ public sealed partial class FileReloadCoordinatorTests
 	[TestMethod]
 	public void QueueFileChanges_ABatch_QueuesWithoutStartingAPassAndCountsTheQueuedPaths()
 	{
-		FileReloadCoordinator<string> coordinator = CreateCoordinator(CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded)));
+		FileReloadCoordinator<string> coordinator = CreateCoordinator(
+			CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded))
+		);
 
 		int queued = coordinator.QueueFileChanges(
 			new FileChangeBatch([new FileChange(Script("a.txt"), FileChangeKind.Changed), new FileChange(Script("b.txt"), FileChangeKind.Deleted)])
@@ -48,7 +50,9 @@ public sealed partial class FileReloadCoordinatorTests
 	[TestMethod]
 	public void QueueFileChanges_ANullArgument_Throws()
 	{
-		FileReloadCoordinator<string> coordinator = CreateCoordinator(CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded)));
+		FileReloadCoordinator<string> coordinator = CreateCoordinator(
+			CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded))
+		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => coordinator.QueueFileChanges(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => FileReloadCoordinatorExtensions.QueueFileChanges<string>(null!, new FileChangeBatch([])));

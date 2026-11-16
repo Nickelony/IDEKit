@@ -20,7 +20,9 @@ public sealed class DocumentHighlightProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		await new DocumentHighlightProvider(pipeline).GetDocumentHighlightsAsync(new DocumentHighlightRequest(s_documentUri, Document, caretOffset: 22));
+		await new DocumentHighlightProvider(pipeline).GetDocumentHighlightsAsync(
+			new DocumentHighlightRequest(s_documentUri, Document, caretOffset: 22)
+		);
 
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
@@ -48,7 +50,14 @@ public sealed class DocumentHighlightProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
-			Response = (IReadOnlyList<DocumentHighlightPayload>)[Payload(line: 0, start: 6, end: 11, kind: 3), Payload(line: 1, start: 0, end: 5, kind: 2), Payload(line: 1, start: 8, end: 13, kind: 1), Payload(line: 1, start: 14, end: 15, kind: null)],
+			Response =
+				(IReadOnlyList<DocumentHighlightPayload>)
+					[
+						Payload(line: 0, start: 6, end: 11, kind: 3),
+						Payload(line: 1, start: 0, end: 5, kind: 2),
+						Payload(line: 1, start: 8, end: 13, kind: 1),
+						Payload(line: 1, start: 14, end: 15, kind: null),
+					],
 		};
 
 		IReadOnlyList<DocumentHighlight> highlights = await new DocumentHighlightProvider(pipeline).GetDocumentHighlightsAsync(
@@ -74,7 +83,9 @@ public sealed class DocumentHighlightProviderTests
 
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
-			Response = (IReadOnlyList<DocumentHighlightPayload>)[new DocumentHighlightPayload(null, 2), reversed, Payload(line: 0, start: 6, end: 11, kind: 2)],
+			Response =
+				(IReadOnlyList<DocumentHighlightPayload>)
+					[new DocumentHighlightPayload(null, 2), reversed, Payload(line: 0, start: 6, end: 11, kind: 2)],
 		};
 
 		IReadOnlyList<DocumentHighlight> highlights = await new DocumentHighlightProvider(pipeline).GetDocumentHighlightsAsync(

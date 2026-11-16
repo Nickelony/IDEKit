@@ -2,7 +2,10 @@ using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.CodeKit.Editor.Tasks.Tests;
 
-/// <summary>An <see cref="IProcessRunner"/> that answers a run with the lines that the next script prints, as a tool that finished would.</summary>
+/// <summary>
+/// An <see cref="IProcessRunner"/> that answers a run with the lines that the next script prints, as a tool
+/// that finished would.
+/// </summary>
 internal sealed class ScriptedProcessRunner : IProcessRunner
 {
 	private readonly Queue<string[]> _outputs = new();

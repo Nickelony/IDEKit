@@ -5,12 +5,13 @@ using System.Windows.Media;
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
 /// <summary>
-/// Holds the three lookless controls of the drop indicator in the adorner layer over a control, and places them in its coordinates.
+/// Holds the three lookless controls of the drop indicator in the adorner layer over a control,
+/// and places them in its coordinates.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The adorner clips to the bounds of the control, so an item that is scrolled half out of view shows no line outside the control, and it takes
-/// no pointer event. It exists while a drag is over the control.
+/// The adorner clips to the bounds of the control, so an item that is scrolled half out of view shows no line
+/// outside the control, and it takes no pointer event. It exists while a drag is over the control.
 /// </para>
 /// <para>
 /// The members belong to the UI thread.
@@ -51,10 +52,16 @@ internal sealed class DropAdorner : Adorner
 	protected override int VisualChildrenCount => _children.Count;
 
 	/// <summary>Places the line along the edge of an item.</summary>
-	/// <param name="left">The distance from the left edge of the control to the left edge of the line before it turns.</param>
-	/// <param name="top">The distance from the top edge of the control to the top edge of the line before it turns.</param>
+	/// <param name="left">
+	/// The distance from the left edge of the control to the left edge of the line before it turns.
+	/// </param>
+	/// <param name="top">
+	/// The distance from the top edge of the control to the top edge of the line before it turns.
+	/// </param>
 	/// <param name="length">The length of the line.</param>
-	/// <param name="isVertical">Whether the line is turned a quarter around its middle, which a horizontal list needs.</param>
+	/// <param name="isVertical">
+	/// Whether the line is turned a quarter around its middle, which a horizontal list needs.
+	/// </param>
 	internal void PlaceLine(double left, double top, double length, bool isVertical)
 	{
 		Line.RenderTransformOrigin = new Point(0.5, 0.5);
@@ -86,7 +93,16 @@ internal sealed class DropAdorner : Adorner
 		// The hint stays inside the control, because the adorner clips to it.
 		Size room = AdornedElement.RenderSize;
 
-		Place(Hint, new Rect(x: Math.Max(0.0, Math.Min(left, room.Width - Hint.DesiredSize.Width)), y: Math.Max(0.0, Math.Min(top, room.Height - Hint.DesiredSize.Height)), width: Hint.DesiredSize.Width, height: Hint.DesiredSize.Height));
+		Place(
+			Hint,
+
+			new Rect(
+				x: Math.Max(0.0, Math.Min(left, room.Width - Hint.DesiredSize.Width)),
+				y: Math.Max(0.0, Math.Min(top, room.Height - Hint.DesiredSize.Height)),
+				width: Hint.DesiredSize.Width,
+				height: Hint.DesiredSize.Height
+			)
+		);
 	}
 
 	/// <summary>Hides the line.</summary>
@@ -107,7 +123,7 @@ internal sealed class DropAdorner : Adorner
 	/// <inheritdoc/>
 	protected override Size MeasureOverride(Size constraint)
 	{
-		foreach (UIElement child in _children)
+		foreach (UIElement child in _children.Cast<UIElement>())
 		{
 			if (_bounds.TryGetValue(child, out Rect bounds) && child.Visibility == Visibility.Visible)
 				child.Measure(bounds.Size);
@@ -119,7 +135,7 @@ internal sealed class DropAdorner : Adorner
 	/// <inheritdoc/>
 	protected override Size ArrangeOverride(Size finalSize)
 	{
-		foreach (UIElement child in _children)
+		foreach (UIElement child in _children.Cast<UIElement>())
 		{
 			if (_bounds.TryGetValue(child, out Rect bounds) && child.Visibility == Visibility.Visible)
 				child.Arrange(bounds);

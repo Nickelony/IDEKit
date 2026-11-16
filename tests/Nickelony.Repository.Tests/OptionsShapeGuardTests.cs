@@ -9,9 +9,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// An options bag is a sealed record with no positional parameter list, whose members a host sets through <c>init</c> and never through a public
-/// setter or a public field, and it declares a static <c>Default</c> that a consumer substitutes for the all-defaults instance, so no consumer
-/// re-derives a default.
+/// An options bag is a sealed record with no positional parameter list, whose members a host sets through <c>init</c>
+/// and never through a public setter or a public field, and it declares a static <c>Default</c> that a consumer
+/// substitutes for the all-defaults instance, so no consumer re-derives a default.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -146,7 +146,9 @@ public sealed class OptionsShapeGuardTests
 		Assert.IsEmpty(violations, "Options defaults:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	/// <summary>Every type whose name ends in <c>Options</c>, except a private nested type, which no host can name.</summary>
+	/// <summary>
+	/// Every type whose name ends in <c>Options</c>, except a private nested type, which no host can name.
+	/// </summary>
 	private static IEnumerable<(string Key, TypeDeclarationSyntax Type)> OptionsTypes()
 	{
 		HashSet<string> seen = new(StringComparer.Ordinal);
@@ -179,7 +181,9 @@ public sealed class OptionsShapeGuardTests
 			&& record.Modifiers.Any(SyntaxKind.SealedKeyword);
 	}
 
-	/// <summary>Reports whether a host that holds the record can reach the member: it is public, internal or protected.</summary>
+	/// <summary>
+	/// Reports whether a host that holds the record can reach the member: it is public, internal or protected.
+	/// </summary>
 	private static bool IsExposed(SyntaxTokenList modifiers) =>
 		modifiers.Any(SyntaxKind.PublicKeyword) || modifiers.Any(SyntaxKind.InternalKeyword) || modifiers.Any(SyntaxKind.ProtectedKeyword);
 

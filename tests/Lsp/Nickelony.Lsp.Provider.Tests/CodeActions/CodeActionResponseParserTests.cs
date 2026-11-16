@@ -441,9 +441,7 @@ public sealed class CodeActionResponseParserTests
 	[TestMethod]
 	public void Parse_CommandThatTheServerDoesNotExecute_IsDroppedWhenTheFactoryOffersNothingOrOffersNoAction()
 	{
-		var response = new CodeActionResponse([
-			new CodeActionPayload { Title = "Menu", Command = new CommandPayload("Menu", "client.menu", null) },
-		]);
+		var response = new CodeActionResponse([new CodeActionPayload { Title = "Menu", Command = new CommandPayload("Menu", "client.menu", null) }]);
 
 		Assert.IsEmpty(ParseWithClientActions(response, static _ => null));
 		Assert.IsEmpty(ParseWithClientActions(response, static _ => []));
@@ -452,7 +450,10 @@ public sealed class CodeActionResponseParserTests
 		Assert.IsEmpty(ParseWithClientActions(response, static _ => [new ClientCodeAction { Title = "Menu" }]));
 
 		Assert.IsEmpty(
-			ParseWithClientActions(response, static _ => [new ClientCodeAction { Title = "Menu", Children = [new ClientCodeAction { Title = "Empty" }] }])
+			ParseWithClientActions(
+				response,
+				static _ => [new ClientCodeAction { Title = "Menu", Children = [new ClientCodeAction { Title = "Empty" }] }]
+			)
 		);
 	}
 
@@ -479,9 +480,7 @@ public sealed class CodeActionResponseParserTests
 	[TestMethod]
 	public void Parse_CommandThatTheServerDoesNotExecute_IsDroppedWhenTheServerResolvesNothing()
 	{
-		var response = new CodeActionResponse([
-			new CodeActionPayload { Title = "Menu", Command = new CommandPayload("Menu", "client.menu", null) },
-		]);
+		var response = new CodeActionResponse([new CodeActionPayload { Title = "Menu", Command = new CommandPayload("Menu", "client.menu", null) }]);
 
 		bool asked = false;
 
@@ -508,7 +507,10 @@ public sealed class CodeActionResponseParserTests
 			new CodeActionPayload { Title = "Mark as defined global", Command = new CommandPayload("Set config", "lua.setConfig", null) },
 		]);
 
-		IReadOnlyList<CodeAction> actions = ParseWithClientActions(response, static _ => throw new InvalidOperationException("Not for this command."));
+		IReadOnlyList<CodeAction> actions = ParseWithClientActions(
+			response,
+			static _ => throw new InvalidOperationException("Not for this command.")
+		);
 
 		Assert.AreEqual("lua.setConfig", Assert.ContainsSingle(actions).Command?.Name);
 	}
@@ -557,7 +559,12 @@ public sealed class CodeActionResponseParserTests
 			Data = Element("""{ "id": 1 }"""),
 		};
 
-		var offer = new CodeActionOffer(Payload: offered, DocumentUri: TestDocumentUris.Of(targetPath), DocumentText: "local a = 1", ConnectionGeneration: 1);
+		var offer = new CodeActionOffer(
+			Payload: offered,
+			DocumentUri: TestDocumentUris.Of(targetPath),
+			DocumentText: "local a = 1",
+			ConnectionGeneration: 1
+		);
 
 		CodeActionPayload resolved = offered with
 		{
@@ -630,26 +637,22 @@ public sealed class CodeActionResponseParserTests
 	public void ParseResolved_AnswerWithoutAnEditOrACommandTheServerExecutes_ReturnsNull()
 	{
 		var offered = new CodeActionPayload { Title = "Add using", Data = Element("{}") };
-		var offer = new CodeActionOffer(Payload: offered, DocumentUri: TestDocumentUris.Of(TestPaths.Script("test.lua")), DocumentText: "text", ConnectionGeneration: 1);
+
+		var offer = new CodeActionOffer(
+			Payload: offered,
+			DocumentUri: TestDocumentUris.Of(TestPaths.Script("test.lua")),
+			DocumentText: "text",
+			ConnectionGeneration: 1
+		);
 
 		Assert.IsNull(
-			CodeActionResponseParser.ParseResolved(
-				resolved: offered,
-				offer,
-				capabilities: s_resolvingServer,
-				documentIdentity: TestPaths.Identity
-			)
+			CodeActionResponseParser.ParseResolved(resolved: offered, offer, capabilities: s_resolvingServer, documentIdentity: TestPaths.Identity)
 		);
 
 		CodeActionPayload clientSide = offered with { Command = new CommandPayload("Nested", "roslyn.client.nestedCodeAction", null) };
 
 		Assert.IsNull(
-			CodeActionResponseParser.ParseResolved(
-				resolved: clientSide,
-				offer,
-				capabilities: s_resolvingServer,
-				documentIdentity: TestPaths.Identity
-			)
+			CodeActionResponseParser.ParseResolved(resolved: clientSide, offer, capabilities: s_resolvingServer, documentIdentity: TestPaths.Identity)
 		);
 	}
 }

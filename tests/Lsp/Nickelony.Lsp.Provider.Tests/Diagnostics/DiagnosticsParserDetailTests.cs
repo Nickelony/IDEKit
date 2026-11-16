@@ -38,7 +38,12 @@ public sealed class DiagnosticsParserDetailTests
 		DiagnosticPayload obsolete = Payload() with { Code = JsonSerializer.SerializeToElement("CS0618"), Tags = [DiagnosticTag.Unnecessary] };
 
 		Assert.AreEqual(DiagnosticTags.Unnecessary | DiagnosticTags.Deprecated, ParseSingle(obsolete, policy: policy).Tags);
-		Assert.AreEqual(DiagnosticTags.Unnecessary, ParseSingle(obsolete with { Code = JsonSerializer.SerializeToElement("CS0612") }, policy: policy).Tags);
+
+		Assert.AreEqual(
+			DiagnosticTags.Unnecessary,
+			ParseSingle(obsolete with { Code = JsonSerializer.SerializeToElement("CS0612") }, policy: policy).Tags
+		);
+
 		Assert.AreEqual(DiagnosticTags.Unnecessary, ParseSingle(obsolete).Tags);
 	}
 
@@ -87,7 +92,11 @@ public sealed class DiagnosticsParserDetailTests
 		string serverUri = s_document.ToString().ToUpperInvariant().Replace("FILE:", "file:", StringComparison.Ordinal);
 
 		Diagnostic diagnostic = ParseSingle(
-			Payload() with { RelatedInformation = [Related(uri: serverUri, line: 0, startCharacter: 0, endCharacter: 5, message: "same file")] },
+			Payload() with
+			{
+				RelatedInformation = [Related(uri: serverUri, line: 0, startCharacter: 0, endCharacter: 5, message: "same file")],
+			},
+
 			new RelatedInformationContext(FileUriAuthorityPolicy.LocalOnly, ServerPositionMapper.None, spelledDifferently.Comparer)
 		);
 
@@ -118,7 +127,13 @@ public sealed class DiagnosticsParserDetailTests
 	public void TryParse_KeepsARelatedLocationWithoutAMessageAsEmptyText()
 	{
 		Diagnostic diagnostic = ParseSingle(
-			Payload() with { RelatedInformation = [new DiagnosticRelatedInformationPayload(new LocationPayload(s_other.ToString(), Range(0, 0, 1)), Message: null)] }
+			Payload() with
+			{
+				RelatedInformation =
+				[
+					new DiagnosticRelatedInformationPayload(new LocationPayload(s_other.ToString(), Range(0, 0, 1)), Message: null),
+				],
+			}
 		);
 
 		Assert.AreEqual(string.Empty, Assert.ContainsSingle(diagnostic.RelatedInformation).Message);
@@ -132,17 +147,28 @@ public sealed class DiagnosticsParserDetailTests
 		var positions = new ServerPositionMapper(LineTerminatorMode.Unicode, uri => uri == s_other ? otherText : null);
 
 		Diagnostic diagnostic = ParseSingle(
-			Payload() with { RelatedInformation = [Related(uri: s_other, line: 1, startCharacter: 0, endCharacter: 6, message: "second line")] },
+			Payload() with
+			{
+				RelatedInformation = [Related(uri: s_other, line: 1, startCharacter: 0, endCharacter: 6, message: "second line")],
+			},
+
 			new RelatedInformationContext(FileUriAuthorityPolicy.LocalOnly, positions, new DocumentIdentityPolicy().Comparer)
 		);
 
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 12)), Assert.ContainsSingle(diagnostic.RelatedInformation).Range);
+		Assert.AreEqual(
+			new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 12)),
+			Assert.ContainsSingle(diagnostic.RelatedInformation).Range
+		);
 	}
 
 	[TestMethod]
 	public void TryParse_KeepsTheRawPayloadOfTheEntryForTheCodeActionContext()
 	{
-		DiagnosticPayload payload = Payload() with { Tags = [DiagnosticTag.Unnecessary], RelatedInformation = [Related(uri: s_other, line: 1, startCharacter: 1, endCharacter: 2, message: "kept")] };
+		DiagnosticPayload payload = Payload() with
+		{
+			Tags = [DiagnosticTag.Unnecessary],
+			RelatedInformation = [Related(uri: s_other, line: 1, startCharacter: 1, endCharacter: 2, message: "kept")],
+		};
 
 		Assert.IsTrue(TryParse(payload, relatedInformation: null, out ParsedDiagnostics? parsed));
 		Assert.AreSame(payload, parsed!.Entries[0].Payload);
@@ -164,13 +190,21 @@ public sealed class DiagnosticsParserDetailTests
 
 		Assert.AreEqual(DiagnosticTags.Deprecated, diagnostic.Tags);
 		Assert.AreEqual(new Uri("https://example.com/CS0618"), diagnostic.CodeLink);
-		Assert.AreEqual(new DiagnosticRelatedInformation(s_other, new TextPositionRange(new TextPosition(2, 1), new TextPosition(2, 3)), "declared here"), Assert.ContainsSingle(diagnostic.RelatedInformation));
+
+		Assert.AreEqual(
+			new DiagnosticRelatedInformation(s_other, new TextPositionRange(new TextPosition(2, 1), new TextPosition(2, 3)), "declared here"),
+			Assert.ContainsSingle(diagnostic.RelatedInformation)
+		);
 	}
 
 	[TestMethod]
 	public void WorkspaceParse_OfTheSamePayloadTwice_GivesEqualDiagnostics()
 	{
-		DiagnosticPayload payload = Payload() with { Tags = [DiagnosticTag.Unnecessary], RelatedInformation = [Related(uri: s_other, line: 2, startCharacter: 1, endCharacter: 3, message: "declared here")] };
+		DiagnosticPayload payload = Payload() with
+		{
+			Tags = [DiagnosticTag.Unnecessary],
+			RelatedInformation = [Related(uri: s_other, line: 2, startCharacter: 1, endCharacter: 3, message: "declared here")],
+		};
 
 		Assert.AreEqual(
 			Assert.ContainsSingle(WorkspaceDiagnosticsParser.Parse([payload], DiagnosticMappingPolicy.Default, s_document)),
@@ -217,7 +251,11 @@ public sealed class DiagnosticsParserDetailTests
 		);
 	}
 
-	private static Diagnostic ParseSingle(DiagnosticPayload payload, RelatedInformationContext? relatedInformation = null, DiagnosticMappingPolicy? policy = null)
+	private static Diagnostic ParseSingle(
+		DiagnosticPayload payload,
+		RelatedInformationContext? relatedInformation = null,
+		DiagnosticMappingPolicy? policy = null
+	)
 	{
 		Assert.IsTrue(TryParse(payload, relatedInformation, out ParsedDiagnostics? parsed, policy));
 		return Assert.ContainsSingle(parsed!.Diagnostics);

@@ -7,8 +7,9 @@ using Nickelony.Testing;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers the hover controller's diagnostic-fallback and failure-containment behavior: which display decision a provider failure,
-/// an unavailable tooltip, or a canceled evaluation resolves to, and which failures are reported through the documented event ids.
+/// Covers the hover controller's diagnostic-fallback and failure-containment behavior: which display decision
+/// a provider failure, an unavailable tooltip, or a canceled evaluation resolves to, and which failures are reported
+/// through the documented event ids.
 /// </summary>
 public sealed partial class HoverControllerTests
 {

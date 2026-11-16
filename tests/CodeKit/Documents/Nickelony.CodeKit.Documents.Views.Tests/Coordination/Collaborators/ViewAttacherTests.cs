@@ -22,7 +22,12 @@ public sealed class ViewAttacherTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } },
+
+				options: new DocumentStoreOptions
+				{
+					DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+				},
+
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -253,7 +258,12 @@ public sealed class ViewAttacherTests
 		DocumentSnapshot loaded = fixture.Document(version: 1);
 
 		// A replacement reached the store after the open returned its snapshot, and found no view of this document to refresh.
-		DocumentSnapshot newest = TestSnapshots.Create(documentUri: loaded.DocumentUri, content: "edited", version: 2, documentKey: loaded.DocumentKey);
+		DocumentSnapshot newest = TestSnapshots.Create(
+			documentUri: loaded.DocumentUri,
+			content: "edited",
+			version: 2,
+			documentKey: loaded.DocumentKey
+		);
 
 		fixture.Documents.Snapshots[loaded.DocumentUri] = newest;
 
@@ -728,7 +738,17 @@ public sealed class ViewAttacherTests
 		fixture.Register(withoutKey, TestSnapshots.Create("doc", content: "content"));
 
 		await ViewSection
-			.RunAsync(fixture.Probe.Dispatch, section => fixture.Attacher.CloseLateAttachedViews(section, documentUri: TestDocumentUris.Of("doc"), deletedDocumentKey: deletedKey, failedViewIssues: []))
+			.RunAsync(
+				fixture.Probe.Dispatch,
+
+				section =>
+					fixture.Attacher.CloseLateAttachedViews(
+						section,
+						documentUri: TestDocumentUris.Of("doc"),
+						deletedDocumentKey: deletedKey,
+						failedViewIssues: []
+					)
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(1, attachedToDeleted.CloseCount);

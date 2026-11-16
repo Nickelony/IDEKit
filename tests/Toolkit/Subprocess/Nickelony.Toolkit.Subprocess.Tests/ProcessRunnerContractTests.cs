@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
 /// <summary>
-/// Pins the split between waiting for an outcome (<see cref="IProcessRunner"/>) and driving a handle (<see cref="IProcessLauncher"/>).
+/// Pins the split between waiting for an outcome (<see cref="IProcessRunner"/>) and driving a handle
+/// (<see cref="IProcessLauncher"/>).
 /// </summary>
 [TestClass]
 public sealed class ProcessRunnerContractTests

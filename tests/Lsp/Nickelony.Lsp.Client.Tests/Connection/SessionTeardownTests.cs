@@ -690,7 +690,11 @@ public sealed class SessionTeardownTests
 
 		await dispose.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("did not answer the responsiveness probe"), logger.Logs);
+		Assert.Contains(
+			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("did not answer the responsiveness probe"),
+			logger.Logs
+		);
+
 		Assert.DoesNotContain("\"method\":\"shutdown\"", serverInputStream.GetWrittenText());
 	}
 
@@ -735,7 +739,11 @@ public sealed class SessionTeardownTests
 
 		await dispose.ConfigureAwait(false);
 
-		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("did not acknowledge shutdown within 30000 ms"), logger.Logs);
+		Assert.Contains(
+			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("did not acknowledge shutdown within 30000 ms"),
+			logger.Logs
+		);
+
 		Assert.Contains("\"method\":\"exit\"", serverInputStream.GetWrittenText());
 	}
 
@@ -768,7 +776,10 @@ public sealed class SessionTeardownTests
 		public ValueTask DisposeAsync() => throw new IOException("Simulated connection disposal failure.");
 	}
 
-	/// <summary>A connection that closes its streams on disposal, as a stdio transport does, and keeps the text written until then.</summary>
+	/// <summary>
+	/// A connection that closes its streams on disposal, as a stdio transport does, and keeps the text written
+	/// until then.
+	/// </summary>
 	private sealed class FakeStreamClosingConnection : ILanguageServerConnection
 	{
 		private readonly SlowRecordingStream _writeStream;
@@ -799,7 +810,8 @@ public sealed class SessionTeardownTests
 	}
 
 	/// <summary>
-	/// A read stream whose reads ignore their token and end only when the stream is disposed, as a pipe read with no cancellation does.
+	/// A read stream whose reads ignore their token and end only when the stream is disposed, as a pipe read
+	/// with no cancellation does.
 	/// </summary>
 	private sealed class UncancelableReadStream : Stream
 	{

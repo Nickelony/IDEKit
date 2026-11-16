@@ -3,14 +3,15 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Builds the collaborators of one language-server session and wires them to each other.</summary>
 /// <remarks>
 /// <para>
-/// The provider creates one composition from the values its constructor validated,
-/// and reaches every collaborator through it. The lifecycle coordinator reaches the synchronizer's replay and the workspace restore through two
-/// contracts that are attached once the composition has built them, because the lifecycle is built before its participants.
+/// The provider creates one composition from the values
+/// its constructor validated, and reaches every collaborator through it. The lifecycle coordinator reaches
+/// the synchronizer's replay and the workspace restore through two contracts that are attached once the composition
+/// has built them, because the lifecycle is built before its participants.
 /// </para>
 /// <para>
 /// A feature reads no field of the provider: it receives the <see cref="Context"/>, so the same wiring serves
-/// a collaborator test that builds the context by hand. A feature provider takes the request pipeline, then the context when it reads the options,
-/// the logger or the tracked documents, then the runner when it sends a request of its own.
+/// a collaborator test that builds the context by hand. A feature provider takes the request pipeline, then the context
+/// when it reads the options, the logger or the tracked documents, then the runner when it sends a request of its own.
 /// </para>
 /// </remarks>
 internal sealed class ProviderComposition
@@ -74,7 +75,16 @@ internal sealed class ProviderComposition
 		var timeouts = new RequestTimeoutCounter(options.RequestTimeoutRestartThreshold);
 
 		Lifecycle = new ProviderLifecycleCoordinator(
-			new ProviderLifecycleContext(Provider: Context, startupState, Events, failureReporter, testHooks, workspaceRootsDisplayText, timeouts, timeProvider)
+			new ProviderLifecycleContext(
+				Provider: Context,
+				startupState,
+				Events,
+				failureReporter,
+				testHooks,
+				workspaceRootsDisplayText,
+				timeouts,
+				timeProvider
+			)
 		);
 
 		// The provider validates the option values before it composes, so the runner itself does not re-validate them.
@@ -168,7 +178,11 @@ internal sealed class ProviderComposition
 
 		RequestPipeline = new DocumentRequestPipeline(Context, RequestRunner, Lifecycle, Synchronizer, releaseRunner);
 
-		Completion = new CompletionProvider(RequestPipeline, new CompletionItemResolver(Context, RequestRunner, profile.Hooks.ClientCompletionEditFactory));
+		Completion = new CompletionProvider(
+			RequestPipeline,
+			new CompletionItemResolver(Context, RequestRunner, profile.Hooks.ClientCompletionEditFactory)
+		);
+
 		Hover = new HoverProvider(RequestPipeline);
 		Definition = new DefinitionProvider(RequestPipeline, Context);
 		RelatedDefinitions = new RelatedDefinitionProvider(RequestPipeline, Context);
@@ -217,7 +231,13 @@ internal sealed class ProviderComposition
 
 		var sender = new WorkspaceChangeSender(
 			owner: workspaceOwner,
-			isConfigurationPath: ConfigurationPathRule.Create(profile.ConfigurationFileNames, profile.Hooks.IsConfigurationPath, options.DocumentIdentity.FileDefault),
+
+			isConfigurationPath: ConfigurationPathRule.Create(
+				profile.ConfigurationFileNames,
+				profile.Hooks.IsConfigurationPath,
+				options.DocumentIdentity.FileDefault
+			),
+
 			providerDisplayName,
 			logger,
 			workspaceFolders: () => client?.WorkspaceFolders ?? new WorkspaceFoldersSnapshot(Version: 0, [], []),

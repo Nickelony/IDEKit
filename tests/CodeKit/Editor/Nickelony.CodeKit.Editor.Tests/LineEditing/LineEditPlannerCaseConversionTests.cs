@@ -2,7 +2,10 @@ using static Nickelony.CodeKit.Editor.Tests.LineEditPlannerTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies the commands that convert the selected text, or the word at the caret, to title, camel, snake and kebab case.</summary>
+/// <summary>
+/// Verifies the commands that convert the selected text, or the word at the caret, to title, camel,
+/// snake and kebab case.
+/// </summary>
 [TestClass]
 public sealed class LineEditPlannerCaseConversionTests
 {

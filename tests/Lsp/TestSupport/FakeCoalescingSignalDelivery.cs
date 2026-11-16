@@ -1,12 +1,13 @@
 namespace Nickelony.Lsp.Testing;
 
 /// <summary>
-/// Delivers a signal the way the client does: on the thread pool, one handler call at a time, with the requests raised while a call is queued
-/// or running collapsed into one more call.
+/// Delivers a signal the way the client does: on the thread pool, one handler call at a time, with the requests raised
+/// while a call is queued or running collapsed into one more call.
 /// </summary>
 /// <remarks>
-/// The stateful client double raises its signals on the calling thread, so a provider test sees neither the thread hop nor the coalescing.
-/// <see cref="HoldNextDelivery"/> parks the drain before it takes the pending request, so a test can raise a burst that is certain to collapse.
+/// The stateful client double raises its signals on the calling thread, so a provider test sees neither the thread hop
+/// nor the coalescing. <see cref="HoldNextDelivery"/> parks the drain before it takes the pending request, so a test
+/// can raise a burst that is certain to collapse.
 /// </remarks>
 internal sealed class FakeCoalescingSignalDelivery(Action deliver)
 {
@@ -52,7 +53,9 @@ internal sealed class FakeCoalescingSignalDelivery(Action deliver)
 		}
 	}
 
-	/// <summary>Raises a request: it is delivered on a pool thread, or folded into the delivery that is already pending.</summary>
+	/// <summary>
+	/// Raises a request: it is delivered on a pool thread, or folded into the delivery that is already pending.
+	/// </summary>
 	public void Raise()
 	{
 		lock (_syncRoot)
@@ -70,7 +73,9 @@ internal sealed class FakeCoalescingSignalDelivery(Action deliver)
 		ThreadPool.QueueUserWorkItem(static state => ((FakeCoalescingSignalDelivery)state!).Drain(), this, preferLocal: false);
 	}
 
-	/// <summary>Parks the next delivery before it takes the pending request, until <see cref="ReleaseHeldDelivery"/>.</summary>
+	/// <summary>
+	/// Parks the next delivery before it takes the pending request, until <see cref="ReleaseHeldDelivery"/>.
+	/// </summary>
 	public void HoldNextDelivery()
 	{
 		lock (_syncRoot)

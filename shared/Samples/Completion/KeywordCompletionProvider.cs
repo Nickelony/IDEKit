@@ -5,14 +5,17 @@ using Nickelony.CodeKit.LanguageFeatures.Markup;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Offers the snippets, the keywords and the library functions of the sample language, and the words of the open documents that the word completion of
-/// the library finds.
+/// Offers the snippets, the keywords and the library functions of the sample language, and the words of the open
+/// documents that the word completion of the library finds.
 /// </summary>
 internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompletionTriggerCharacters
 {
 	private readonly WordCompletionProvider _words;
 
-	/// <param name="words">The options of the word completion that supplies the words of the documents, or <see langword="null"/> for its defaults.</param>
+	/// <param name="words">
+	/// The options of the word completion that supplies the words of the documents,
+	/// or <see langword="null"/> for its defaults.
+	/// </param>
 	internal KeywordCompletionProvider(WordCompletionOptions? words = null) => _words = new WordCompletionProvider(words);
 
 	// A dot completes a member, such as a function of the string library.
@@ -38,7 +41,16 @@ internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompleti
 		List<CompletionItem> items = [.. s_snippets];
 
 		foreach (string keyword in SampleKeywords.Keywords)
-			items.Add(new CompletionItem(keyword) { Kind = CompletionItemKind.Keyword, Detail = "keyword", LabelDetails = new CompletionLabelDetails { Description = "keyword" } });
+		{
+			items.Add(
+				new CompletionItem(keyword)
+				{
+					Kind = CompletionItemKind.Keyword,
+					Detail = "keyword",
+					LabelDetails = new CompletionLabelDetails { Description = "keyword" },
+				}
+			);
+		}
 
 		foreach (SampleFunction function in SampleKeywords.Functions.Values)
 		{

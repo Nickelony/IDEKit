@@ -10,27 +10,32 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller presents nothing itself. A presenter, or a host window, reads <see cref="State"/> when <see cref="Changed"/> is raised
-/// and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync"/> and <see cref="Dismiss"/>
-/// for the user's input. The controller belongs to the thread that created it, its dispatcher thread: it starts the queries, calls the providers
-/// and publishes its state there, and the continuation of a query returns there through the synchronization context of that thread.
+/// The controller
+/// presents nothing itself. A presenter, or a host window, reads <see cref="State"/> when <see cref="Changed"/>
+/// is raised and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>,
+/// <see cref="AcceptAsync"/> and <see cref="Dismiss"/> for the user's input. The controller belongs
+/// to the thread that created it, its dispatcher thread: it starts the queries, calls the providers and publishes
+/// its state there, and the continuation of a query returns there through the synchronization context of that thread.
 /// Only <see cref="Dispose"/> may run on another thread, and it hands the teardown to the dispatcher thread.
 /// </para>
 /// <para>
-/// Typed text starts a query after <see cref="QuickPickControllerOptions.QueryDebounceDelay"/>, and the first
-/// query of a session starts at once. A provider that cancels its own query is a failed query. While the help mode is on, a text that starts
-/// with the reserved prefix <c>?</c>, or that no mode claims when no mode has an empty prefix, lists the modes instead. A query that leaves no item
-/// shows one row that holds <see cref="IQuickPickProvider.EmptyText"/> and cannot become active.
+/// Typed text starts a query after <see cref="QuickPickControllerOptions.QueryDebounceDelay"/>,
+/// and the first query of a session starts at once. A provider that cancels its own query is a failed query.
+/// While the help mode is on, a text that starts with the reserved prefix <c>?</c>, or that no mode claims
+/// when no mode has an empty prefix, lists the modes instead. A query that leaves no item shows one row that holds
+/// <see cref="IQuickPickProvider.EmptyText"/> and cannot become active.
 /// </para>
 /// <para>
-/// The first selectable row is active after each answer, except that a <see cref="Refresh"/> keeps the item that is active when the answer arrives.
-/// The active item is previewed through its provider; a session that ends without an accept, a change of mode, and an answer without an active
-/// item cancel the preview. <see cref="AcceptAsync"/> records the item as recently used, then calls the provider. The accepts of the providers run
-/// one after another.
+/// The first selectable row is active after each answer, except that a <see cref="Refresh"/>
+/// keeps the item that is active when the answer arrives. The active item is previewed through its provider;
+/// a session that ends without an accept, a change of mode, and an answer without an active item cancel the preview.
+/// <see cref="AcceptAsync"/> records the item as recently used, then calls the provider. The accepts of the providers
+/// run one after another.
 /// </para>
 /// <para>
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#drive-the-controller">guide</see> states the rest
-/// of the contract: stale answers, busy reporting, the accept-once rule, contained failures and disposal.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#drive-the-controller">guide</see>
+/// states the rest of the contract: stale answers, busy reporting, the accept-once rule,
+/// contained failures and disposal.
 /// </para>
 /// </remarks>
 public sealed class QuickPickController : IDisposable
@@ -94,37 +99,41 @@ public sealed class QuickPickController : IDisposable
 	private int _acceptingSession = -1;
 
 	/// <param name="modes">
-	/// The modes the host offers, each a provider under a prefix. No two share a prefix, and a quick pick whose help mode is off needs
-	/// one with the empty prefix.
+	/// The modes the host offers, each a provider under a prefix. No two share a prefix, and a quick pick whose help
+	/// mode is off needs one with the empty prefix.
 	/// </param>
 	/// <param name="recentStore">
-	/// The store that keeps the recently accepted items between runs, or <see langword="null"/> to keep them for the life of the controller.
+	/// The store that keeps the recently accepted items between runs, or <see langword="null"/> to keep
+	/// them for the life of the controller.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="timeProvider">
 	/// The source of the timers behind the debounce and the busy delay, or <see langword="null"/> for the system clock.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives each failure the controller contained: a provider that threw or canceled its own query, a store, a handler of <see cref="Changed"/>.
-	/// It runs on the thread that created the controller, also for a failure that <see cref="Dispose"/> contains. It must not throw.
-	/// A <see langword="null"/> value drops the failures.
+	/// Receives each failure the controller contained: a provider that threw or canceled its own query, a store,
+	/// a handler of <see cref="Changed"/>. It runs on the thread that created the controller, also for a failure
+	/// that <see cref="Dispose"/> contains. It must not throw. A <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="modes"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="modes"/> holds a <see langword="null"/> entry, a mode without a prefix, a mode with the reserved prefix <c>?</c>
-	/// while <see cref="QuickPickControllerOptions.EnableHelpMode"/> is on, two modes with the same prefix, or one provider in two modes; or the help
-	/// mode is off and no mode has the empty prefix.
+	/// <paramref name="modes"/> holds
+	/// a <see langword="null"/> entry, a mode without a prefix, a mode with the reserved prefix
+	/// <c>?</c> while <see cref="QuickPickControllerOptions.EnableHelpMode"/> is on, two modes with the same prefix,
+	/// or one provider in two modes; or the help mode is off and no mode has the empty prefix.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The creating thread has no <see cref="SynchronizationContext.Current"/>, or its context is the base <see cref="SynchronizationContext"/> type.
+	/// The creating thread has no <see cref="SynchronizationContext.Current"/>, or its context is the base
+	/// <see cref="SynchronizationContext"/> type.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The thread that creates the controller is its dispatcher thread, and every member but <see cref="Dispose"/>
-	/// throws when another thread calls it. The controller needs a single-threaded <see cref="SynchronizationContext.Current"/> as its only route
-	/// back to that thread, because its timers, the answers of its providers and its own awaits resume through it. The UI thread of a WPF,
-	/// Avalonia or Windows Forms host has one; a console host installs a pump of its own first. The base <see cref="SynchronizationContext"/> type
-	/// posts to the thread pool, so the controller refuses it.
+	/// The thread that creates the controller is its dispatcher thread,
+	/// and every member but <see cref="Dispose"/> throws when another thread calls it. The controller needs
+	/// a single-threaded <see cref="SynchronizationContext.Current"/> as its only route back to that thread,
+	/// because its timers, the answers of its providers and its own awaits resume through it. The UI thread
+	/// of a WPF, Avalonia or Windows Forms host has one; a console host installs a pump of its own first.
+	/// The base <see cref="SynchronizationContext"/> type posts to the thread pool, so the controller refuses it.
 	/// </para>
 	/// </remarks>
 	public QuickPickController(
@@ -155,7 +164,9 @@ public sealed class QuickPickController : IDisposable
 	public event EventHandler? Changed;
 
 	/// <summary>Opens a session with the given text, replacing an open session.</summary>
-	/// <param name="text">The text of the input, including the prefix that picks the mode; empty for the default mode.</param>
+	/// <param name="text">
+	/// The text of the input, including the prefix that picks the mode; empty for the default mode.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
@@ -203,9 +214,10 @@ public sealed class QuickPickController : IDisposable
 	/// <summary>Runs the current query again and keeps the active item when the new answer holds its key.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// A host calls it when the candidates of the provider changed, such as a file list after a file was created. The item that stays active
-	/// is the one that is active when the answer arrives, so a move of the user while the query runs holds. A refresh that arrives before the answer
-	/// to typed text finds the rows of the older text, so the first row of the new answer is active.
+	/// A host calls it when the candidates of the provider changed, such as a file list after a file was created.
+	/// The item that stays active is the one that is active when the answer arrives, so a move
+	/// of the user while the query runs holds. A refresh that arrives before the answer to typed text finds the rows
+	/// of the older text, so the first row of the new answer is active.
 	/// </remarks>
 	public void Refresh()
 	{
@@ -224,8 +236,9 @@ public sealed class QuickPickController : IDisposable
 	/// <summary>Asks for <see cref="Refresh"/> from any thread, which runs on the dispatcher thread.</summary>
 	/// <remarks>
 	/// A provider event that arrives on a pool thread, such as the <c>FilesChanged</c> event of the files provider,
-	/// calls this member directly. The refresh runs when the dispatcher thread pumps its context, and a controller that is disposed or whose thread
-	/// is gone ignores it. Requests that arrive before the dispatcher runs the posted refresh share it, so a burst of events costs one query.
+	/// calls this member directly. The refresh runs when the dispatcher thread pumps its context, and a controller
+	/// that is disposed or whose thread is gone ignores it. Requests that arrive before the dispatcher runs the posted
+	/// refresh share it, so a burst of events costs one query.
 	/// </remarks>
 	public void RequestRefresh()
 	{
@@ -245,10 +258,12 @@ public sealed class QuickPickController : IDisposable
 	/// <summary>Moves the active row by a number of selectable rows, skipping separators and disabled items.</summary>
 	/// <param name="delta">The number of selectable rows to move; negative moves up.</param>
 	/// <param name="wrap">
-	/// <see langword="true"/> to continue from the opposite end when the move passes an end; <see langword="false"/> to stop at the end, as a page
-	/// move does.
+	/// <see langword="true"/> to continue from the opposite end when the move passes an end;
+	/// <see langword="false"/> to stop at the end, as a page move does.
 	/// </param>
-	/// <returns><see langword="true"/> when a different row became active; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a different row became active; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	public bool MoveActive(int delta, bool wrap = true)
 	{
@@ -283,8 +298,8 @@ public sealed class QuickPickController : IDisposable
 	/// <summary>Makes a row active, as a click or a pointer move does.</summary>
 	/// <param name="rowIndex">The index in <see cref="QuickPickPresentationState.Rows"/> of an enabled item.</param>
 	/// <returns>
-	/// <see langword="true"/> when the row became active; <see langword="false"/> when the row is already active, is a separator,
-	/// holds a disabled item, or does not exist.
+	/// <see langword="true"/> when the row became active; <see langword="false"/> when the row is already active,
+	/// is a separator, holds a disabled item, or does not exist.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	public bool SetActiveRow(int rowIndex)
@@ -297,20 +312,27 @@ public sealed class QuickPickController : IDisposable
 		return _isOpen && rowIndex >= 0 && rowIndex < _rows.Count && _rows[rowIndex].IsSelectable && ActivateRow(rowIndex);
 	}
 
-	/// <summary>Accepts the active item: it waits for the answer to the typed text, closes the session, and calls the provider.</summary>
+	/// <summary>
+	/// Accepts the active item: it waits for the answer to the typed text, closes the session, and calls the provider.
+	/// </summary>
 	/// <param name="opensToSide">
-	/// The value of <see cref="QuickPickAcceptRequest.OpensToSide"/> that the provider reads, which asks it to open the item beside the current view.
+	/// The value of <see cref="QuickPickAcceptRequest.OpensToSide"/> that the provider reads, which asks it to open
+	/// the item beside the current view.
 	/// </param>
 	/// <returns>
-	/// A task that completes after the provider's accept ended, and reports <see langword="true"/>
-	/// when an item was accepted. It reports <see langword="false"/> when no session is open, another call is already accepting, no item is active,
-	/// or the session ended while the call waited. Accepting a mode in the list of modes switches to that mode, keeps the session open,
+	/// A task that completes after the provider's accept ended,
+	/// and reports <see langword="true"/> when an item was accepted. It reports <see langword="false"/>
+	/// when no session is open, another call is already accepting, no item is active, or the session ended
+	/// while the call waited. Accepting a mode in the list of modes switches to that mode, keeps the session open,
 	/// and reports <see langword="true"/>. The task does not fault: a failure of the provider is reported.
 	/// </returns>
-	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the call throws.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the controller's dispatcher thread; the call throws.
+	/// </exception>
 	/// <remarks>
-	/// A session accepts at most once, because the session is closed before the provider runs. A call that waited when its session
-	/// ended accepts nothing, even in a session that opened since. The provider's accept starts when the earlier accept of any session completed.
+	/// A session accepts at most once, because the session is closed before the provider runs. A call that waited
+	/// when its session ended accepts nothing, even in a session that opened since. The provider's accept starts
+	/// when the earlier accept of any session completed.
 	/// </remarks>
 	public Task<bool> AcceptAsync(bool opensToSide = false)
 	{
@@ -343,10 +365,11 @@ public sealed class QuickPickController : IDisposable
 
 	/// <summary>Ends the session, cancels the preview and in-flight query, and stops the controller.</summary>
 	/// <remarks>
-	/// Disposal is idempotent and does not verify the thread, because it runs during the teardown of the host. On the dispatcher
-	/// thread it completes before it returns. From another thread, it makes every member return without effect and cancels the query
-	/// in flight at once, then posts the rest to the dispatcher thread: ending the session, the preview and deactivation hooks, and the closed
-	/// <see cref="State"/> that raises <see cref="Changed"/> run there when the thread pumps its context. A dispatcher thread that is gone drops
+	/// Disposal is idempotent and does not verify the thread, because it runs during the teardown
+	/// of the host. On the dispatcher thread it completes before it returns. From another thread, it makes every member
+	/// return without effect and cancels the query in flight at once, then posts the rest to the dispatcher thread:
+	/// ending the session, the preview and deactivation hooks, and the closed <see cref="State"/> that raises
+	/// <see cref="Changed"/> run there when the thread pumps its context. A dispatcher thread that is gone drops
 	/// the posted part without a fault report.
 	/// </remarks>
 	public void Dispose()
@@ -665,9 +688,7 @@ public sealed class QuickPickController : IDisposable
 			);
 		}
 
-		return items.Count > OffThreadRankingThreshold && _dispatcher.CheckAccess()
-			? Task.Run(Rank, cancellationToken)
-			: Task.FromResult(Rank());
+		return items.Count > OffThreadRankingThreshold && _dispatcher.CheckAccess() ? Task.Run(Rank, cancellationToken) : Task.FromResult(Rank());
 	}
 
 	private void ApplyRows(int generation, IReadOnlyList<QuickPickRow> rows)

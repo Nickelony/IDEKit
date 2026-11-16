@@ -10,9 +10,10 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// An <c>InternalsVisibleTo</c> grant in a library project names only the test assembly of its own project, so a package reaches another package's
-/// public or protected surface and nothing else. The guard reads the project items, the <c>AssemblyAttribute</c> items, the assembly attributes
-/// of every file a project compiles (every branch of its conditional blocks), and the MSBuild files that apply to every project.
+/// An <c>InternalsVisibleTo</c> grant in a library project names only the test assembly of its own project,
+/// so a package reaches another package's public or protected surface and nothing else. The guard reads
+/// the project items, the <c>AssemblyAttribute</c> items, the assembly attributes of every file a project compiles
+/// (every branch of its conditional blocks), and the MSBuild files that apply to every project.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -115,7 +116,8 @@ public sealed class InternalsVisibleToGuardTests
 	}
 
 	/// <summary>
-	/// Every grant the library projects declare, with the project that makes it. A grant in a file that applies to every project has no project.
+	/// Every grant the library projects declare, with the project that makes it. A grant in a file that applies
+	/// to every project has no project.
 	/// </summary>
 	private static IReadOnlyList<Grant> Grants()
 	{
@@ -145,7 +147,8 @@ public sealed class InternalsVisibleToGuardTests
 	}
 
 	/// <summary>
-	/// The MSBuild files that apply to every library project: the props and targets files at the root and every one below <c>src</c>.
+	/// The MSBuild files that apply to every library project: the props and targets files at the root
+	/// and every one below <c>src</c>.
 	/// </summary>
 	private static IEnumerable<string> SharedBuildFiles()
 	{
@@ -169,8 +172,8 @@ public sealed class InternalsVisibleToGuardTests
 	}
 
 	/// <summary>
-	/// Reads the <c>InternalsVisibleTo</c> items and the <c>AssemblyAttribute</c> items that name the attribute, as the assembly name each one names
-	/// and where it is declared.
+	/// Reads the <c>InternalsVisibleTo</c> items and the <c>AssemblyAttribute</c> items that name the attribute,
+	/// as the assembly name each one names and where it is declared.
 	/// </summary>
 	private static IEnumerable<(string Grantee, string Origin)> ReadItemGrants(string relativePath)
 	{
@@ -247,11 +250,14 @@ public sealed class InternalsVisibleToGuardTests
 	}
 
 	/// <summary>
-	/// A grant of internals to the assembly <paramref name="Grantee"/>, made by <paramref name="Project"/> in <paramref name="Origin"/>.
+	/// A grant of internals to the assembly <paramref name="Grantee"/>, made by <paramref name="Project"/>
+	/// in <paramref name="Origin"/>.
 	/// </summary>
 	private sealed record Grant(string? Project, string Grantee, string Origin)
 	{
-		/// <summary>The grant as the known-failure list names it: <c>{granting project} -> {test assembly}</c>.</summary>
+		/// <summary>
+		/// The grant as the known-failure list names it: <c>{granting project} -> {test assembly}</c>.
+		/// </summary>
 		internal string Key => $"{Project ?? EveryProject} -> {Grantee}";
 	}
 }

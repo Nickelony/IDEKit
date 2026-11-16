@@ -6,7 +6,9 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 
 internal sealed partial class ChatMessageElement : ContentControl
 {
-	/// <summary>Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// </summary>
 	internal static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(ChatMessageElement));
 
 	/// <summary>Identifies the <see cref="Role"/> dependency property.</summary>
@@ -31,7 +33,8 @@ internal sealed partial class ChatMessageElement : ContentControl
 	}
 
 	/// <summary>
-	/// The corner radius of the frame, which the default theme reads from <see cref="MarkdownResourceKeys.ChatTranscriptViewMessageCornerRadius"/>.
+	/// The corner radius of the frame, which the default theme reads
+	/// from <see cref="MarkdownResourceKeys.ChatTranscriptViewMessageCornerRadius"/>.
 	/// </summary>
 	internal CornerRadius CornerRadius
 	{
@@ -40,7 +43,8 @@ internal sealed partial class ChatMessageElement : ContentControl
 	}
 
 	/// <summary>
-	/// The role of the message, which the template triggers on to give the frame the background of a user message or a system message.
+	/// The role of the message, which the template triggers on to give the frame the background of a user message
+	/// or a system message.
 	/// </summary>
 	internal ChatRole Role
 	{

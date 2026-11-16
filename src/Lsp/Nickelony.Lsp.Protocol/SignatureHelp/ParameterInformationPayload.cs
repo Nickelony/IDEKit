@@ -4,8 +4,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a single parameter entry within a signature-help response.</summary>
 /// <remarks>
-/// A placeholder produced for a malformed parameter element carries the empty label and serializes as an empty parameter object, so a parsed response
-/// always round-trips.
+/// A placeholder produced for a malformed parameter element carries the empty label and serializes
+/// as an empty parameter object, so a parsed response always round-trips.
 /// </remarks>
 public sealed record ParameterInformationPayload
 {
@@ -16,7 +16,8 @@ public sealed record ParameterInformationPayload
 
 	/// <summary>The optional documentation of the parameter.</summary>
 	/// <remarks>
-	/// A bare string reads as plain text, and the payload writes back as <c>MarkupContent</c>; see <see cref="MarkupContentPayload"/>.
+	/// A bare string reads as plain text, and the payload writes back as <c>MarkupContent</c>;
+	/// see <see cref="MarkupContentPayload"/>.
 	/// </remarks>
 	[JsonPropertyName("documentation")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

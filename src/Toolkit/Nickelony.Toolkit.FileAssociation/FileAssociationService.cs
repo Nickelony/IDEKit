@@ -2,18 +2,23 @@ using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Toolkit.FileAssociation;
 
-/// <summary>Associates file extensions with an application for the current user, on the operating system the host runs on.</summary>
+/// <summary>
+/// Associates file extensions with an application for the current user, on the operating system the host runs on.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Windows writes the association below <c>HKEY_CURRENT_USER</c> and tells the shell, so no administrator rights are needed. Linux writes a desktop
-/// entry and a MIME type below the user's data directory and registers them with <c>update-mime-database</c> and <c>xdg-mime</c>.
-/// macOS has no run-time association: the application declares its document types in the <c>Info.plist</c>
-/// of its bundle, so <see cref="Set"/> and <see cref="Clear"/> write nothing and return <see cref="FileAssociationOutcome.DeclaredAtBuildTime"/>.
-/// A host checks <see cref="CanApplyAtRunTime"/> to hide the control that asks for an association, and renders the plist entries
+/// Windows writes the association below <c>HKEY_CURRENT_USER</c>
+/// and tells the shell, so no administrator rights are needed. Linux writes a desktop entry and a MIME
+/// type below the user's data directory and registers them with <c>update-mime-database</c> and <c>xdg-mime</c>.
+/// macOS has no run-time association: the application declares
+/// its document types in the <c>Info.plist</c> of its bundle, so <see cref="Set"/> and <see cref="Clear"/>
+/// write nothing and return <see cref="FileAssociationOutcome.DeclaredAtBuildTime"/>. A host checks
+/// <see cref="CanApplyAtRunTime"/> to hide the control that asks for an association, and renders the plist entries
 /// with <see cref="InfoPlistDocumentTypeBuilder"/> at build time.
 /// </para>
 /// <para>
-/// The service blocks while it writes or runs a tool, which takes milliseconds, and reports a refusal in the result and never as an exception.
+/// The service blocks while it writes or runs a tool, which takes milliseconds, and reports a refusal in the result
+/// and never as an exception.
 /// </para>
 /// </remarks>
 public sealed class FileAssociationService
@@ -27,16 +32,19 @@ public sealed class FileAssociationService
 	internal FileAssociationService(IFileAssociationPlatform platform) => _platform = platform;
 
 	/// <summary>
-	/// Whether <see cref="Set"/> and <see cref="Clear"/> change the operating system while the application runs, which is so on Windows and Linux.
+	/// Whether <see cref="Set"/> and <see cref="Clear"/> change the operating system while the application runs,
+	/// which is so on Windows and Linux.
 	/// </summary>
 	public bool CanApplyAtRunTime => _platform.CanApplyAtRunTime;
 
-	/// <summary>Associates an extension with an executable, and replaces the association the current user has for it.</summary>
+	/// <summary>
+	/// Associates an extension with an executable, and replaces the association the current user has for it.
+	/// </summary>
 	/// <param name="request">What to associate.</param>
 	/// <returns>
-	/// The result; a refusal of the operating system is in it and is not thrown. On Windows,
-	/// a choice that the user made in the settings stays unless <see cref="FileAssociationRequest.ReplacesUserChoice"/> is set, and the outcome
-	/// is then <see cref="FileAssociationOutcome.OverriddenByUserChoice"/>.
+	/// The result; a refusal of the operating system is in it and is not thrown. On Windows, a choice that the user
+	/// made in the settings stays unless <see cref="FileAssociationRequest.ReplacesUserChoice"/> is set,
+	/// and the outcome is then <see cref="FileAssociationOutcome.OverriddenByUserChoice"/>.
 	/// </returns>
 	public FileAssociationResult Set(FileAssociationRequest request)
 	{
@@ -45,10 +53,13 @@ public sealed class FileAssociationService
 	}
 
 	/// <summary>
-	/// Removes the association that the current user has for an extension, and on Windows leaves a choice for another program alone.
+	/// Removes the association that the current user has for an extension, and on Windows leaves a choice
+	/// for another program alone.
 	/// </summary>
 	/// <param name="extension">The extension with its leading dot, such as <c>.prj2</c>.</param>
-	/// <returns>The result; <see cref="FileAssociationOutcome.Unchanged"/> when the user has no association for the extension.</returns>
+	/// <returns>
+	/// The result; <see cref="FileAssociationOutcome.Unchanged"/> when the user has no association for the extension.
+	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="extension"/> is not a valid extension.</exception>
 	public FileAssociationResult Clear(string extension)
 	{
@@ -61,7 +72,8 @@ public sealed class FileAssociationService
 	/// <summary>Finds the executable that opens files of an extension.</summary>
 	/// <param name="extension">The extension with its leading dot.</param>
 	/// <returns>
-	/// The full path of the executable, or <see langword="null"/> when none is associated or the platform cannot tell, as macOS cannot.
+	/// The full path of the executable, or <see langword="null"/> when none is associated or the platform cannot tell,
+	/// as macOS cannot.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="extension"/> is not a valid extension.</exception>
 	public string? GetAssociatedExecutable(string extension)
@@ -86,7 +98,8 @@ public sealed class FileAssociationService
 		if (GetAssociatedExecutable(extension) is not { } associated)
 			return false;
 
-		StringComparison comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+		StringComparison comparison =
+			OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
 		return string.Equals(Path.GetFullPath(associated), Path.GetFullPath(executablePath), comparison);
 	}

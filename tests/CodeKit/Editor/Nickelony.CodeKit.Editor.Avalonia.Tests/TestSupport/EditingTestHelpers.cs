@@ -6,13 +6,16 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 internal static partial class EditingTestHelpers
 {
-	/// <summary>Builds the text-input event arguments the editor text area raises for typed text, carrying the given text for the editor.</summary>
+	/// <summary>
+	/// Builds the text-input event arguments the editor text area raises for typed text, carrying the given text
+	/// for the editor.
+	/// </summary>
 	/// <param name="editor">The editor the input targets.</param>
 	/// <param name="text">The entered text.</param>
 	/// <returns>The text-input event arguments.</returns>
 	/// <remarks>
-	/// The editor raises <see cref="InputElement.TextInputEvent"/> for typed text. The Avalonia event carries no keyboard device, so a test
-	/// that needs a key event builds the <see cref="KeyEventArgs"/> its code path reads.
+	/// The editor raises <see cref="InputElement.TextInputEvent"/> for typed text. The Avalonia event carries
+	/// no keyboard device, so a test that needs a key event builds the <see cref="KeyEventArgs"/> its code path reads.
 	/// </remarks>
 	public static TextInputEventArgs CreateTextArgs(TextEditor editor, string text)
 	{
@@ -32,9 +35,9 @@ internal static partial class EditingTestHelpers
 	/// <param name="modifiers">The modifiers pressed with the key.</param>
 	/// <returns>The key-down event arguments.</returns>
 	/// <remarks>
-	/// The engines build a key event differently: one needs a presentation source and a keyboard device, the other exposes the key and its modifiers
-	/// as init-only properties and carries no presentation source. The helper exposes one call shape so a shared test names the modifiers
-	/// without an <c>#if</c>.
+	/// The engines build a key event differently: one needs a presentation source and a keyboard device,
+	/// the other exposes the key and its modifiers as init-only properties and carries no presentation source.
+	/// The helper exposes one call shape so a shared test names the modifiers without an <c>#if</c>.
 	/// </remarks>
 	[SuppressMessage(
 		"Style",

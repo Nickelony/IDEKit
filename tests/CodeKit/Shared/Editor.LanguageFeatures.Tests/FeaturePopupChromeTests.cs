@@ -20,7 +20,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the frame of the hover and signature-help popups as a lookless control: its template, its keys and a switch of the theme variant.</summary>
+/// <summary>
+/// Covers the frame of the hover and signature-help popups as a lookless control: its template, its keys and a switch
+/// of the theme variant.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]

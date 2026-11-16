@@ -2,17 +2,21 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Indentation;
 
-/// <summary>Finds the line whose block a conversion of indentation could change, in a language whose blocks are its indentation.</summary>
+/// <summary>
+/// Finds the line whose block a conversion of indentation could change, in a language whose blocks are its indentation.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A conversion keeps the columns that the editor shows. A reader that decides the blocks from the indentation, such as the tokenizer of Python,
-/// counts a tab as eight columns when it orders two lines. A line whose indentation holds a tab is at risk, in both directions, when the editor's tab
-/// is wider than eight columns, or is narrower and a tab sits after a space, because the reader then orders it differently from the editor.
+/// A conversion keeps the columns that the editor shows. A reader that decides the blocks from the indentation,
+/// such as the tokenizer of Python, counts a tab as eight columns when it orders two lines. A line whose indentation
+/// holds a tab is at risk, in both directions, when the editor's tab is wider than eight columns, or is narrower
+/// and a tab sits after a space, because the reader then orders it differently from the editor.
 /// </para>
 /// <para>
-/// Converting to tabs puts a whole number of tabs in front of the spaces that remain, so a line that opens a block at a column
-/// that is not a whole number of levels deep reads deeper than it was, and the lines of its block with it. A line that opens no block is at risk
-/// only through the first rule. A literal line is no block's.
+/// Converting to tabs puts a whole number of tabs in front of the spaces that remain, so a line
+/// that opens a block at a column that is not a whole number of levels deep reads deeper than it was, and the lines
+/// of its block with it. A line that opens no block is at risk only through the first rule. A literal line
+/// is no block's.
 /// </para>
 /// </remarks>
 internal static class IndentationBlockProbe
@@ -21,8 +25,12 @@ internal static class IndentationBlockProbe
 
 	/// <summary>Finds the first line that a conversion could move into another block.</summary>
 	/// <param name="snapshot">The text that the conversion starts from.</param>
-	/// <param name="tabSize">The number of columns per tab stop of the editor, which is also the width of a level.</param>
-	/// <param name="toTabs"><see langword="true"/> for the conversion to tabs; <see langword="false"/> for the conversion to spaces.</param>
+	/// <param name="tabSize">
+	/// The number of columns per tab stop of the editor, which is also the width of a level.
+	/// </param>
+	/// <param name="toTabs">
+	/// <see langword="true"/> for the conversion to tabs; <see langword="false"/> for the conversion to spaces.
+	/// </param>
 	/// <param name="literalLineNumbers">The one-based numbers of the lines that are no block's.</param>
 	/// <param name="blockWords">The words that open a block.</param>
 	/// <returns>The one-based number of the line, or <see langword="null"/> when no line is at risk.</returns>

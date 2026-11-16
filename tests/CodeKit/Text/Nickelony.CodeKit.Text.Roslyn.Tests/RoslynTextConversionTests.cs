@@ -16,7 +16,7 @@ public sealed class RoslynTextConversionTests
 	{
 		var span = new TextSpan(4, 3);
 
-		TextRange range = RoslynTextConversion.ToTextRange(span);
+		var range = RoslynTextConversion.ToTextRange(span);
 
 		Assert.AreEqual(new TextRange(4, 3), range);
 		Assert.AreEqual(span, RoslynTextConversion.ToTextSpan(range));
@@ -46,12 +46,12 @@ public sealed class RoslynTextConversionTests
 	[TestMethod]
 	public void ALinePosition_ConvertsToThePositionOfTheSameOffsetInTheHostsNumbering()
 	{
-		SourceText source = SourceText.From(TextWithANextLine);
-		TextLineMap hostLines = TextLineMap.Build(TextWithANextLine);
+		var source = SourceText.From(TextWithANextLine);
+		var hostLines = TextLineMap.Build(TextWithANextLine);
 
 		// Roslyn numbers "two" as line 1, and the host, which counts one line break fewer, numbers it as line 0.
 		var roslynPosition = new LinePosition(1, 2);
-		TextPosition hostPosition = RoslynTextConversion.ToTextPosition(roslynPosition, source, hostLines);
+		var hostPosition = RoslynTextConversion.ToTextPosition(roslynPosition, source, hostLines);
 
 		Assert.AreEqual(new TextPosition(0, 6), hostPosition);
 		Assert.AreEqual(roslynPosition, RoslynTextConversion.ToLinePosition(hostPosition, hostLines, source));
@@ -60,11 +60,11 @@ public sealed class RoslynTextConversionTests
 	[TestMethod]
 	public void ALinePositionSpan_ConvertsToTheRangeOfTheSameOffsetsInTheHostsNumbering()
 	{
-		SourceText source = SourceText.From(TextWithANextLine);
-		TextLineMap hostLines = TextLineMap.Build(TextWithANextLine);
+		var source = SourceText.From(TextWithANextLine);
+		var hostLines = TextLineMap.Build(TextWithANextLine);
 
 		var roslynSpan = new LinePositionSpan(new LinePosition(1, 0), new LinePosition(2, 2));
-		TextPositionRange hostRange = RoslynTextConversion.ToTextPositionRange(roslynSpan, source, hostLines);
+		var hostRange = RoslynTextConversion.ToTextPositionRange(roslynSpan, source, hostLines);
 
 		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 4), new TextPosition(1, 2)), hostRange);
 		Assert.AreEqual(roslynSpan, RoslynTextConversion.ToLinePositionSpan(hostRange, hostLines, source));
@@ -73,8 +73,8 @@ public sealed class RoslynTextConversionTests
 	[TestMethod]
 	public void ALinePositionOutsideTheText_ThrowsAsRoslynDoes()
 	{
-		SourceText source = SourceText.From("one");
-		TextLineMap hostLines = TextLineMap.Build("one");
+		var source = SourceText.From("one");
+		var hostLines = TextLineMap.Build("one");
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => RoslynTextConversion.ToTextPosition(new LinePosition(5, 0), source, hostLines));
 	}
@@ -87,13 +87,19 @@ public sealed class RoslynTextConversionTests
 	{
 		const string text = "one\ntwo";
 
-		SourceText source = SourceText.From(text);
-		TextLineMap hostLines = TextLineMap.Build(text);
-
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => RoslynTextConversion.ToTextPosition(new LinePosition(line, character), source, hostLines));
+		var source = SourceText.From(text);
+		var hostLines = TextLineMap.Build(text);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			RoslynTextConversion.ToTextPositionRange(new LinePositionSpan(new LinePosition(0, 0), new LinePosition(line, character)), source, hostLines)
+			RoslynTextConversion.ToTextPosition(new LinePosition(line, character), source, hostLines)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			RoslynTextConversion.ToTextPositionRange(
+				new LinePositionSpan(new LinePosition(0, 0), new LinePosition(line, character)),
+				source,
+				hostLines
+			)
 		);
 	}
 
@@ -102,12 +108,18 @@ public sealed class RoslynTextConversionTests
 	[DataRow("one\ntwo", 1, 3, 1, 3)]
 	[DataRow("one\r\ntwo", 0, 4, 0, 3)]
 	[DataRow("one\ntwo\n", 2, 0, 2, 0)]
-	public void TheEndOfALine_ConvertsAndAPositionInsideItsBreakConverts(string text, int line, int character, int expectedLine, int expectedCharacter)
+	public void TheEndOfALine_ConvertsAndAPositionInsideItsBreakConverts(
+		string text,
+		int line,
+		int character,
+		int expectedLine,
+		int expectedCharacter
+	)
 	{
-		SourceText source = SourceText.From(text);
-		TextLineMap hostLines = TextLineMap.Build(text);
+		var source = SourceText.From(text);
+		var hostLines = TextLineMap.Build(text);
 
-		TextPosition position = RoslynTextConversion.ToTextPosition(new LinePosition(line, character), source, hostLines);
+		var position = RoslynTextConversion.ToTextPosition(new LinePosition(line, character), source, hostLines);
 
 		Assert.AreEqual(new TextPosition(expectedLine, expectedCharacter), position);
 	}
@@ -115,8 +127,8 @@ public sealed class RoslynTextConversionTests
 	[TestMethod]
 	public void ANullSourceOrLineMap_Throws()
 	{
-		SourceText source = SourceText.From("one");
-		TextLineMap hostLines = TextLineMap.Build("one");
+		var source = SourceText.From("one");
+		var hostLines = TextLineMap.Build("one");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => RoslynTextConversion.ToTextPosition(default, null!, hostLines));
 		Assert.ThrowsExactly<ArgumentNullException>(() => RoslynTextConversion.ToTextPosition(default, source, null!));

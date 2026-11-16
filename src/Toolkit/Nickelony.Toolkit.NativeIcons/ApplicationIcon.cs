@@ -1,14 +1,18 @@
 namespace Nickelony.Toolkit.NativeIcons;
 
-/// <summary>Names the icon files, bundles and folders to write from one source image set, one property for each target.</summary>
+/// <summary>
+/// Names the icon files, bundles and folders to write from one source image set, one property for each target.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A target is written when its path is set, so a request names the platforms a build produces for: a Windows executable or an <c>.ico</c> file,
-/// a macOS bundle or an <c>.icns</c> file, and a Linux installation prefix. At least one path is required.
+/// A target is written when its path is set, so a request names the platforms
+/// a build produces for: a Windows executable or an <c>.ico</c> file, a macOS bundle or an <c>.icns</c> file,
+/// and a Linux installation prefix. At least one path is required.
 /// </para>
 /// <para>
-/// Each target scales the source to its own sizes: <see cref="WindowsSizes"/> for the executable and the <c>.ico</c> file,
-/// the sizes of <see cref="BundleOptions"/> for the bundle and the <c>.icns</c> file, and the sizes of <see cref="ThemeOptions"/> for the Linux tree.
+/// Each target scales the source to its own sizes: <see cref="WindowsSizes"/> for the executable
+/// and the <c>.ico</c> file, the sizes of <see cref="BundleOptions"/> for the bundle and the <c>.icns</c> file,
+/// and the sizes of <see cref="ThemeOptions"/> for the Linux tree.
 /// </para>
 /// </remarks>
 public sealed record ApplicationIconRequest
@@ -21,8 +25,8 @@ public sealed record ApplicationIconRequest
 	public required IconImageSet Source { get; init; }
 
 	/// <summary>
-	/// Whether a size above the largest square image of the source may be made by enlarging that image, for every target;
-	/// the default is <see langword="false"/>.
+	/// Whether a size above the largest square image of the source may be made by enlarging that image,
+	/// for every target; the default is <see langword="false"/>.
 	/// </summary>
 	public bool AllowUpscaling { get; init; }
 
@@ -39,12 +43,15 @@ public sealed record ApplicationIconRequest
 	public string? IcoFilePath { get; init; }
 
 	/// <summary>
-	/// The edges in pixels of the images in the executable and the <c>.ico</c> file; the default is 16, 20, 24, 32, 40, 48, 64 and 256,
-	/// which cover the display scales of Windows. The sizes below 256 are stored as bitmaps and 256 as PNG.
+	/// The edges in pixels of the images in the executable and the <c>.ico</c> file;
+	/// the default is 16, 20, 24, 32, 40, 48, 64 and 256, which cover the display scales of Windows.
+	/// The sizes below 256 are stored as bitmaps and 256 as PNG.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is empty.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">A size is outside the range from 1 to <see cref="IconFileCodec.MaxImageSize"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// A size is outside the range from 1 to <see cref="IconFileCodec.MaxImageSize"/>.
+	/// </exception>
 	public IReadOnlyList<int> WindowsSizes
 	{
 		get => _windowsSizes;
@@ -65,7 +72,9 @@ public sealed record ApplicationIconRequest
 		}
 	}
 
-	/// <summary>The path of a macOS application bundle (<c>.app</c>) whose icon file and property list are written.</summary>
+	/// <summary>
+	/// The path of a macOS application bundle (<c>.app</c>) whose icon file and property list are written.
+	/// </summary>
 	public string? BundlePath { get; init; }
 
 	/// <summary>
@@ -77,13 +86,18 @@ public sealed record ApplicationIconRequest
 	/// <summary>The path of an <c>.icns</c> file to write.</summary>
 	public string? IcnsFilePath { get; init; }
 
-	/// <summary>The prefix of a Linux installation, such as a staging folder, below which <c>share/icons</c> is written.</summary>
+	/// <summary>
+	/// The prefix of a Linux installation, such as a staging folder, below which <c>share/icons</c> is written.
+	/// </summary>
 	public string? ThemeRootPath { get; init; }
 
 	/// <summary>The name of the Linux icon, which is required with <see cref="ThemeRootPath"/>.</summary>
 	public string? ThemeIconName { get; init; }
 
-	/// <summary>The theme, context, sizes and SVG of the Linux tree; <see langword="null"/> takes <see cref="IconThemeOptions.Default"/>.</summary>
+	/// <summary>
+	/// The theme, context, sizes and SVG of the Linux tree;
+	/// <see langword="null"/> takes <see cref="IconThemeOptions.Default"/>.
+	/// </summary>
 	public IconThemeOptions? ThemeOptions { get; init; }
 }
 
@@ -91,7 +105,8 @@ public sealed record ApplicationIconRequest
 public sealed record ApplicationIconResult
 {
 	/// <summary>
-	/// One result for each target the request named, in the order executable, <c>.ico</c> file, bundle, <c>.icns</c> file, Linux tree.
+	/// One result for each target the request named,
+	/// in the order executable, <c>.ico</c> file, bundle, <c>.icns</c> file, Linux tree.
 	/// </summary>
 	public required IReadOnlyList<IconTargetResult> Targets { get; init; }
 

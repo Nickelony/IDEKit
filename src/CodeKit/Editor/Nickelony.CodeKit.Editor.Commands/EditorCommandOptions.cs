@@ -12,35 +12,41 @@ public sealed record EditorCommandOptions
 	public static EditorCommandOptions Default { get; } = new();
 
 	/// <summary>
-	/// The fully qualified folders that a path argument must lie in, or <see langword="null"/> to accept any path. A relative path starts
-	/// at the first folder.
+	/// The fully qualified folders that a path argument must lie in, or <see langword="null"/> to accept any path.
+	/// A relative path starts at the first folder.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// A path outside every folder is refused before the host sees it, and <c>editor.getContext</c> leaves
 	/// out an open document outside them, so the host sets the folders once and needs no second rule for the context.
-	/// A document that is not a file has no path to test, so only the schemes of <see cref="DocumentSchemes"/> reach the host, and the host decides
-	/// about those in <see cref="EditorCommandHooks.OpenDocumentAsync"/>.
+	/// A document that is not a file has no path to test, so only the schemes of <see cref="DocumentSchemes"/>
+	/// reach the host, and the host decides about those in <see cref="EditorCommandHooks.OpenDocumentAsync"/>.
 	/// </para>
 	/// <para>
-	/// The test compares the text of paths and follows no link, so a path inside a folder reaches whatever a symbolic link or junction
-	/// inside the folder points to. A host whose folders hold links to places outside them keeps those places out of its hooks.
+	/// The test compares the text of paths and follows no link, so a path inside a folder reaches whatever a symbolic
+	/// link or junction inside the folder points to. A host whose folders hold links to places outside them keeps
+	/// those places out of its hooks.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<string>? WorkspaceRoots { get; init; }
 
-	/// <summary>The URI schemes, beside <c>file</c>, that a path argument may name; <c>untitled</c> by default.</summary>
-	/// <exception cref="ArgumentNullException">The assigned list, or an entry of it, is <see langword="null"/>.</exception>
+	/// <summary>
+	/// The URI schemes, beside <c>file</c>, that a path argument may name; <c>untitled</c> by default.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">
+	/// The assigned list, or an entry of it, is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">An entry is no URI scheme.</exception>
 	/// <remarks>
 	/// <para>
-	/// A URI of any other scheme is refused before the host sees it, and so is a document of another scheme that a hook returns, such as a symbol
-	/// or a diagnostic. The commands read a text of one letter and a colon (<c>C:</c>, <c>C:..</c>) as a Windows path, never as a scheme,
-	/// so a drive-relative path is checked against <see cref="WorkspaceRoots"/> like any other.
+	/// A URI of any other scheme is refused before the host sees it, and so is a document
+	/// of another scheme that a hook returns, such as a symbol or a diagnostic. The commands read a text of one letter
+	/// and a colon (<c>C:</c>, <c>C:..</c>) as a Windows path, never as a scheme, so a drive-relative path is checked
+	/// against <see cref="WorkspaceRoots"/> like any other.
 	/// </para>
 	/// <para>
-	/// The folders cannot bound a document that is not a file, so a host that lists a scheme decides in its hooks which documents of it exist.
-	/// An empty list serves no document but files.
+	/// The folders cannot bound a document that is not a file, so a host that lists a scheme decides in its hooks
+	/// which documents of it exist. An empty list serves no document but files.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<string> DocumentSchemes
@@ -60,8 +66,13 @@ public sealed record EditorCommandOptions
 				string lowercase = scheme.ToLowerInvariant();
 
 				// DocumentUri owns the scheme grammar, so a text is a scheme when a URI built from it reads back with that scheme.
-				if (!DocumentUri.TryParse(lowercase + ":scheme", FileUriAuthorityPolicy.LocalOnly, out DocumentUri? probe) || probe.Scheme != lowercase)
+				if (
+					!DocumentUri.TryParse(lowercase + ":scheme", FileUriAuthorityPolicy.LocalOnly, out DocumentUri? probe)
+					|| probe.Scheme != lowercase
+				)
+				{
 					throw new ArgumentException($"'{scheme}' is no URI scheme.", nameof(value));
+				}
 
 				if (!schemes.Contains(lowercase, StringComparer.Ordinal))
 					schemes.Add(lowercase);
@@ -72,12 +83,13 @@ public sealed record EditorCommandOptions
 	}
 
 	/// <summary>
-	/// How long a workspace symbol search that found nothing waits for a provider that is still loading its projects before it asks again.
+	/// How long a workspace symbol search that found nothing waits for a provider that is still loading its projects
+	/// before it asks again.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned wait is negative.</exception>
 	/// <remarks>
-	/// A server that loads a workspace answers an empty list until it has finished, which reads like a search with no match.
-	/// <see cref="TimeSpan.Zero"/> asks once and answers at once.
+	/// A server that loads a workspace answers an empty list until it has finished, which reads like a search
+	/// with no match. <see cref="TimeSpan.Zero"/> asks once and answers at once.
 	/// </remarks>
 	public TimeSpan WorkspaceSymbolLoadWait
 	{

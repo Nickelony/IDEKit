@@ -2,17 +2,19 @@ namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>A validated batch of text edit operations ordered from highest to lowest source offset.</summary>
 /// <remarks>
-/// The constructor validates the batch once - order, overlaps, and the replacement-before-insertion
-/// order at one start offset - so an accepted instance can be applied or mapped without re-validating it. Multiple insertions at one offset
-/// are valid and keep their list order. Create batches through <see cref="TextEditKernel.Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/>
-/// or <see cref="TextEditKernel.Prepare(IReadOnlyList{TextEditOperation})"/>, so a rejected batch is reported as a preparation issue
-/// rather than thrown.
+/// The constructor validates the batch once - order, overlaps,
+/// and the replacement-before-insertion order at one start offset - so an accepted instance can be applied
+/// or mapped without re-validating it. Multiple insertions at one offset are valid and keep their list order.
+/// Create batches through <see cref="TextEditKernel.Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/>
+/// or <see cref="TextEditKernel.Prepare(IReadOnlyList{TextEditOperation})"/>, so a rejected batch is reported
+/// as a preparation issue rather than thrown.
 /// </remarks>
 public sealed class PreparedTextEdits
 {
 	/// <exception cref="ArgumentException">
-	/// <paramref name="operations"/> contains a <see langword="null"/> entry, is not ordered from highest to lowest source offset,
-	/// contains overlapping operations, or orders an insertion before a replacement that starts at the same source offset.
+	/// <paramref name="operations"/> contains a <see langword="null"/> entry, is not ordered from highest
+	/// to lowest source offset, contains overlapping operations, or orders an insertion before a replacement
+	/// that starts at the same source offset.
 	/// </exception>
 	internal PreparedTextEdits(IReadOnlyList<TextEditOperation> operations)
 	{
@@ -26,10 +28,12 @@ public sealed class PreparedTextEdits
 	}
 
 	/// <summary>Creates a batch from an operation array the edit kernel already validated and owns.</summary>
-	/// <param name="operations">The kernel-validated operations in application order; the batch takes ownership of the array.</param>
+	/// <param name="operations">
+	/// The kernel-validated operations in application order; the batch takes ownership of the array.
+	/// </param>
 	/// <remarks>
-	/// Kernel-validated only: the caller must have validated the same rules as the validating constructor and must not keep or mutate
-	/// the array afterwards.
+	/// Kernel-validated only: the caller must have validated the same rules as the validating constructor
+	/// and must not keep or mutate the array afterwards.
 	/// </remarks>
 	internal static PreparedTextEdits CreateKernelValidated(TextEditOperation[] operations) => new(operations);
 
@@ -37,8 +41,9 @@ public sealed class PreparedTextEdits
 
 	/// <summary>The validated operations, ordered from highest to lowest source offset.</summary>
 	/// <remarks>
-	/// Operations that share a start offset are ordered so that applying the list gives their texts the edit-index order; a hand-built batch
-	/// may order them differently, which changes the resulting text correspondingly.
+	/// Operations that share a start offset are ordered so that applying the list gives
+	/// their texts the edit-index order; a hand-built batch may order them differently, which changes the resulting
+	/// text correspondingly.
 	/// </remarks>
 	public IReadOnlyList<TextEditOperation> Operations { get; }
 
@@ -46,9 +51,12 @@ public sealed class PreparedTextEdits
 	/// <param name="text">The text the operations were prepared against.</param>
 	/// <returns>The text with every operation applied.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">An operation range extends beyond the end of <paramref name="text"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// An operation range extends beyond the end of <paramref name="text"/>.
+	/// </exception>
 	/// <remarks>
-	/// The operations do not overlap and arrive highest offset first, so applying them in order keeps each earlier offset valid.
+	/// The operations do not overlap and arrive highest offset first, so applying them in order keeps each earlier
+	/// offset valid.
 	/// </remarks>
 	public string ApplyTo(string text)
 	{
@@ -72,9 +80,10 @@ public sealed class PreparedTextEdits
 	/// <returns>The corresponding zero-based offset in the edited text.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative.</exception>
 	/// <remarks>
-	/// An offset inside a replaced range maps to the same relative position within the replacement text, clamped to its end, and an offset
-	/// at the range end maps after the replacement; an offset coinciding with an insertion stays before the inserted text. Each call walks
-	/// the operations at or below the offset, so use <see cref="MapOffsets(ReadOnlySpan{int})"/> to map several offsets in one pass.
+	/// An offset inside a replaced range maps to the same relative position within the replacement text,
+	/// clamped to its end, and an offset at the range end maps after the replacement; an offset coinciding
+	/// with an insertion stays before the inserted text. Each call walks the operations at or below the offset,
+	/// so use <see cref="MapOffsets(ReadOnlySpan{int})"/> to map several offsets in one pass.
 	/// </remarks>
 	public int MapOffset(int offset)
 	{
@@ -87,17 +96,18 @@ public sealed class PreparedTextEdits
 	}
 
 	/// <summary>
-	/// Maps many offsets with one shared pass over the operations, so mapping several offsets over one large batch is cheaper than calling
-	/// <see cref="MapOffset(int)"/> repeatedly.
+	/// Maps many offsets with one shared pass over the operations, so mapping several offsets over one large batch
+	/// is cheaper than calling <see cref="MapOffset(int)"/> repeatedly.
 	/// </summary>
 	/// <param name="offsets">
-	/// The zero-based source offsets to map; values past the end of the source text are accepted and shifted by the total length delta.
+	/// The zero-based source offsets to map; values past the end of the source text are accepted and shifted
+	/// by the total length delta.
 	/// </param>
 	/// <returns>An array with one mapped offset per input element, in input order.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">Any offset is negative.</exception>
 	/// <remarks>
-	/// Each result equals the <see cref="MapOffset(int)"/> result for the same element, and the walk visits the operations once regardless
-	/// of how many offsets are mapped.
+	/// Each result equals the <see cref="MapOffset(int)"/> result for the same element, and the walk visits
+	/// the operations once regardless of how many offsets are mapped.
 	/// </remarks>
 	public int[] MapOffsets(ReadOnlySpan<int> offsets)
 	{
@@ -133,13 +143,15 @@ public sealed class PreparedTextEdits
 	}
 
 	/// <summary>
-	/// Verifies the input contract (no <see langword="null"/> entry, highest-offset-first order, and the replacement-before-insertion order
-	/// at one start offset) and rejects the conflicts found by the shared conflict detector.
+	/// Verifies the input contract (no <see langword="null"/> entry, highest-offset-first order,
+	/// and the replacement-before-insertion order at one start offset) and rejects the conflicts found by the shared
+	/// conflict detector.
 	/// </summary>
 	/// <remarks>
-	/// At one start offset, the list must place a replacement before an insertion, so an insertion listed before a replacement is rejected.
-	/// Two insertions at one offset are accepted in list order. Overlaps follow the same rule set as the preparation kernel, so a batch prepared
-	/// by the kernel never fails construction.
+	/// At one start offset, the list must place a replacement before an insertion,
+	/// so an insertion listed before a replacement is rejected. Two insertions at one offset are accepted
+	/// in list order. Overlaps follow the same rule set as the preparation kernel, so a batch prepared by the kernel
+	/// never fails construction.
 	/// </remarks>
 	private static void ValidateOperations(IReadOnlyList<TextEditOperation> operations)
 	{

@@ -4,11 +4,14 @@ using AvaloniaEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-/// <summary>Raises the left press of a text area the way the engine does, so a test drives a click without a real pointer.</summary>
+/// <summary>
+/// Raises the left press of a text area the way the engine does, so a test drives a click without a real pointer.
+/// </summary>
 /// <remarks>
-/// The press starts at the text view, as a real press over the text does, so it tunnels through the text area and then bubbles to the engine's
-/// own press handler; the handled state is read where the tunnel reaches the text view. The event reports the text area's origin as its position,
-/// so a test supplies the mapping from position to offset to the code under test.
+/// The press starts at the text view, as a real press over the text does, so it tunnels
+/// through the text area and then bubbles to the engine's own press handler; the handled state is read where the tunnel
+/// reaches the text view. The event reports the text area's origin as its position, so a test supplies the mapping
+/// from position to offset to the code under test.
 /// </remarks>
 internal static class TestPointerPressEvents
 {

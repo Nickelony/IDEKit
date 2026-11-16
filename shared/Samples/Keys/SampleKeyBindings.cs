@@ -16,13 +16,15 @@ using FocusScope = System.Windows.FrameworkElement;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Maps strokes to the commands of the sample: one catalog and one overrides file serve two dispatchers, which a chain tries in order.
-/// The editor tier answers while an editor has the focus, and the window tier answers anywhere for the commands that act on the window.
+/// Maps strokes to the commands of the sample: one catalog and one overrides file serve two dispatchers, which a chain
+/// tries in order. The editor tier answers while an editor has the focus, and the window tier answers anywhere
+/// for the commands that act on the window.
 /// </summary>
 /// <remarks>
-/// The window passes every key press to <see cref="HandleKeyDown"/>, so the tabs can open and close without the bindings following them.
-/// Go Back and Go Forward also bind the places of the two bracket keys, which sit left and right of each other on every layout, so the pair
-/// stays under the same fingers where a layout types the brackets through AltGr.
+/// The window passes every key press to <see cref="HandleKeyDown"/>, so the tabs can open
+/// and close without the bindings following them. Go Back and Go Forward also bind the places of the two bracket keys,
+/// which sit left and right of each other on every layout, so the pair stays under the same fingers where a layout
+/// types the brackets through AltGr.
 /// </remarks>
 internal sealed class SampleKeyBindings
 {
@@ -36,13 +38,23 @@ internal sealed class SampleKeyBindings
 	private readonly DeferredKeyLayoutSource _layout = new();
 
 	/// <param name="overridesStore">
-	/// The store that supplies the saved overrides and persists each change; a rejected file leaves the catalog defaults in force.
+	/// The store that supplies the saved overrides and persists each change; a rejected file leaves the catalog
+	/// defaults in force.
 	/// </param>
-	/// <param name="dispatcher">The dispatcher of the UI thread, on which the service raises <see cref="BindingsChanged"/>.</param>
+	/// <param name="dispatcher">
+	/// The dispatcher of the UI thread, on which the service raises <see cref="BindingsChanged"/>.
+	/// </param>
 	/// <param name="isEditorFocused">Tells whether the editor of the active pane has the keyboard focus.</param>
-	/// <param name="runsAnywhere">Tells whether a command acts on the window, so its shortcut works wherever the focus is.</param>
-	/// <param name="canRun">Tells whether a command can start now; the sample passes the check of its command runner.</param>
-	/// <param name="run">Starts a command by its identifier. The sample passes the line that connects the dispatchers to its command runner.</param>
+	/// <param name="runsAnywhere">
+	/// Tells whether a command acts on the window, so its shortcut works wherever the focus is.
+	/// </param>
+	/// <param name="canRun">
+	/// Tells whether a command can start now; the sample passes the check of its command runner.
+	/// </param>
+	/// <param name="run">
+	/// Starts a command by its identifier. The sample passes the line that connects the dispatchers
+	/// to its command runner.
+	/// </param>
 	internal SampleKeyBindings(
 		JsonKeyBindingOverrideStore overridesStore,
 		IUiDispatcher dispatcher,
@@ -91,7 +103,10 @@ internal sealed class SampleKeyBindings
 	}
 
 #if AVALONIA
-	/// <summary>The gate that ignores the repeat of a key still held, because Avalonia reports no auto-repeat flag. The window sets it.</summary>
+	/// <summary>
+	/// The gate that ignores the repeat of a key still held, because Avalonia reports no auto-repeat flag.
+	/// The window sets it.
+	/// </summary>
 	internal KeyRepeatGate? RepeatGate { get; set; }
 #endif
 
@@ -103,12 +118,12 @@ internal sealed class SampleKeyBindings
 	}
 
 	/// <summary>
-	/// Tells that the overrides file was rejected, which leaves the default bindings in force and the file untouched, or is <see langword="null"/>
-	/// while the file is in use.
+	/// Tells that the overrides file was rejected, which leaves the default bindings in force and the file untouched,
+	/// or is <see langword="null"/> while the file is in use.
 	/// </summary>
 	/// <remarks>
-	/// A rejected file is read once, when the service starts, so a rebinding or a reset is refused with this notice until the user fixes or removes
-	/// the file and restarts the sample.
+	/// A rejected file is read once, when the service starts, so a rebinding or a reset is refused with this notice
+	/// until the user fixes or removes the file and restarts the sample.
 	/// </remarks>
 	internal string? RejectionNotice =>
 		_overridesStore.RejectionReason is { } reason
@@ -116,11 +131,14 @@ internal sealed class SampleKeyBindings
 			: null;
 
 	/// <summary>
-	/// The commands of the sample with their default bindings; the catalog of commands joins them by <see cref="KeyBindingDescriptor.CommandId"/>.
+	/// The commands of the sample with their default bindings; the catalog of commands joins
+	/// them by <see cref="KeyBindingDescriptor.CommandId"/>.
 	/// </summary>
 	internal IReadOnlyList<KeyBindingDescriptor> Descriptors => _catalog.Descriptors;
 
-	/// <summary>Returns each identifier of the catalog that no known command has, which the sample checks when it starts.</summary>
+	/// <summary>
+	/// Returns each identifier of the catalog that no known command has, which the sample checks when it starts.
+	/// </summary>
 	/// <param name="knownIds">The identifiers of the commands the sample can run.</param>
 	internal IReadOnlyList<string> FindUnknownCommands(IEnumerable<string> knownIds) => _catalog.FindUnknownCommands(knownIds);
 
@@ -128,13 +146,13 @@ internal sealed class SampleKeyBindings
 	internal KeyStrokeDispatchOutcome Dispatch(KeyPress keyPress) => _chain.Dispatch(keyPress, context: null);
 
 	/// <summary>
-	/// Starts reading the keyboard layout through the key presses of a window, so the shortcut text names the key that a stroke by position
-	/// finds on the layout in use.
+	/// Starts reading the keyboard layout through the key presses of a window, so the shortcut text names the key
+	/// that a stroke by position finds on the layout in use.
 	/// </summary>
 	/// <param name="window">The window that passes every key press to <see cref="HandleKeyDown"/>.</param>
 	/// <remarks>
-	/// The workbench creates the service before any window exists, so the service starts on US QWERTY and takes the layout of the window
-	/// from here. The result stops the reading.
+	/// The workbench creates the service before any window exists, so the service starts on US QWERTY and takes
+	/// the layout of the window from here. The result stops the reading.
 	/// </remarks>
 	internal IDisposable ObserveLayoutOf(FocusScope window) => _layout.Observe(new KeyLayoutSource(window));
 
@@ -158,12 +176,16 @@ internal sealed class SampleKeyBindings
 #endif
 	}
 
-	/// <summary>Dispatches the double tap of a modifier, such as Shift twice, when the release of a key completes one.</summary>
+	/// <summary>
+	/// Dispatches the double tap of a modifier, such as Shift twice, when the release of a key completes one.
+	/// </summary>
 	/// <param name="e">The key-up event of the window.</param>
 	internal bool HandleKeyUp(KeyEventArgs e) => _doubleTaps.HandleKeyUp(e) is { } stroke && Dispatch(stroke) != KeyStrokeDispatchOutcome.NotHandled;
 
 #if AVALONIA
-	/// <summary>Dispatches a press of a mouse button as a gesture, such as the middle button or a click with Control held.</summary>
+	/// <summary>
+	/// Dispatches a press of a mouse button as a gesture, such as the middle button or a click with Control held.
+	/// </summary>
 	/// <param name="e">The pointer-pressed event of the window.</param>
 	internal bool HandlePointerPressed(PointerPressedEventArgs e)
 	{
@@ -171,7 +193,9 @@ internal sealed class SampleKeyBindings
 		return _chain.HandlePointerPressed(e, context: null) != KeyStrokeDispatchOutcome.NotHandled;
 	}
 #else
-	/// <summary>Dispatches a press of a mouse button as a gesture, such as the middle button or a click with Control held.</summary>
+	/// <summary>
+	/// Dispatches a press of a mouse button as a gesture, such as the middle button or a click with Control held.
+	/// </summary>
 	/// <param name="e">The mouse button-down event of the window.</param>
 	internal bool HandleMouseDown(MouseButtonEventArgs e)
 	{
@@ -183,7 +207,10 @@ internal sealed class SampleKeyBindings
 	/// <summary>Abandons a chord in progress.</summary>
 	internal void CancelPendingChords() => _chain.CancelPendingChord();
 
-	/// <summary>Abandons a chord in progress when the focus leaves the window or the window is deactivated; the result stops that.</summary>
+	/// <summary>
+	/// Abandons a chord in progress when the focus leaves the window or the window is deactivated;
+	/// the result stops that.
+	/// </summary>
 	/// <param name="scope">The window that passes every key press to <see cref="HandleKeyDown"/>.</param>
 	internal IDisposable CancelPendingChordsOnFocusLoss(FocusScope scope) => _chain.CancelPendingChordOnFocusLoss(scope);
 
@@ -194,16 +221,23 @@ internal sealed class SampleKeyBindings
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	internal IReadOnlyList<KeyChord> GetBindings(string commandId) => _service.GetBindings(commandId);
 
-	/// <summary>The display text of one stroke under the layout in use, such as a stroke the key bindings window recorded.</summary>
+	/// <summary>
+	/// The display text of one stroke under the layout in use, such as a stroke the key bindings window recorded.
+	/// </summary>
 	internal string GetDisplayText(KeyStroke keyStroke) => _formatter.GetDisplayText(keyStroke, _layout.Current);
 
 	/// <summary>Picks the stroke that a recorded press binds.</summary>
 	/// <param name="press">The press that the key bindings window recorded.</param>
-	/// <param name="byPosition">Whether the user asked to bind the place of the key, which a key with no place cannot do.</param>
+	/// <param name="byPosition">
+	/// Whether the user asked to bind the place of the key, which a key with no place cannot do.
+	/// </param>
 	internal static KeyStroke? SelectStroke(KeyPress press, bool byPosition) =>
 		byPosition ? press.PositionStroke ?? press.CharacterStroke : press.CharacterStroke;
 
-	/// <summary>Tells whether a binding of a command names the place of a key and not its character, which the key bindings window marks.</summary>
+	/// <summary>
+	/// Tells whether a binding of a command names the place of a key and not its character, which the key bindings
+	/// window marks.
+	/// </summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	internal bool IsBoundByPosition(string commandId)
 	{
@@ -222,7 +256,9 @@ internal sealed class SampleKeyBindings
 	/// <summary>Binds a command to the typed shortcut, and describes what happened.</summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	/// <param name="shortcutText">The shortcut as typed, for example <c>Control+Shift+C</c>.</param>
-	/// <param name="takeOver">Whether the shortcut may take a chord over from another command, which the user confirmed.</param>
+	/// <param name="takeOver">
+	/// Whether the shortcut may take a chord over from another command, which the user confirmed.
+	/// </param>
 	internal Task<string> RebindAsync(string commandId, string shortcutText, bool takeOver = false)
 	{
 		return _parser.TryParseChord(shortcutText, out KeyChord chord)
@@ -230,10 +266,14 @@ internal sealed class SampleKeyBindings
 			: Task.FromResult($"'{shortcutText}' is not a valid shortcut");
 	}
 
-	/// <summary>Binds a command to a chord, such as one recorded from a key press, and describes what happened.</summary>
+	/// <summary>
+	/// Binds a command to a chord, such as one recorded from a key press, and describes what happened.
+	/// </summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	/// <param name="chord">The chord the command takes in place of its bindings.</param>
-	/// <param name="takeOver">Whether the chord may be taken over from another command, which the user confirmed.</param>
+	/// <param name="takeOver">
+	/// Whether the chord may be taken over from another command, which the user confirmed.
+	/// </param>
 	internal async Task<string> RebindAsync(string commandId, KeyChord chord, bool takeOver = false)
 	{
 		if (DeclineRejected("The shortcut was not applied.") is { } declined)
@@ -255,7 +295,7 @@ internal sealed class SampleKeyBindings
 	internal async Task<string> ResetAsync(string commandId)
 	{
 		return DeclineRejected("The shortcuts were not reset.")
-		?? Describe(await _service.ResetAsync(commandId), $"{commandId} has its default shortcut again");
+			?? Describe(await _service.ResetAsync(commandId), $"{commandId} has its default shortcut again");
 	}
 
 	/// <summary>Gives every command its default bindings again, and describes what happened.</summary>

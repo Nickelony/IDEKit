@@ -6,13 +6,14 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <summary>Reads what an agent or a tool may know of the open documents and announces when it changed.</summary>
 /// <remarks>
 /// <para>
-/// The host hands the service the documents it has open with <see cref="SetDocuments"/> whenever a tab opens, closes or takes the focus.
-/// The service captures a snapshot on request and raises <see cref="Changed"/> once after a burst of changes settles, so a consumer that follows
-/// the caret does not read the editor for each keystroke.
+/// The host hands the service the documents it has open with <see cref="SetDocuments"/> whenever a tab opens,
+/// closes or takes the focus. The service captures a snapshot on request and raises <see cref="Changed"/>
+/// once after a burst of changes settles, so a consumer that follows the caret does not read the editor
+/// for each keystroke.
 /// </para>
 /// <para>
-/// The service belongs to the thread of its dispatcher, except that a diagnostics source may raise its change from any thread. The options decide
-/// what a snapshot exposes.
+/// The service belongs to the thread of its dispatcher, except that a diagnostics source may raise its change
+/// from any thread. The options decide what a snapshot exposes.
 /// </para>
 /// </remarks>
 public sealed class EditorContextService : IDisposable
@@ -26,8 +27,12 @@ public sealed class EditorContextService : IDisposable
 	private bool _isDisposed;
 
 	/// <param name="dispatcher">The dispatcher of the thread that owns the open documents.</param>
-	/// <param name="diagnostics">The source of the diagnostics of the open documents, or <see langword="null"/> when the host has none.</param>
-	/// <param name="options">The options, or <see langword="null"/> to use <see cref="EditorContextOptions.Default"/>.</param>
+	/// <param name="diagnostics">
+	/// The source of the diagnostics of the open documents, or <see langword="null"/> when the host has none.
+	/// </param>
+	/// <param name="options">
+	/// The options, or <see langword="null"/> to use <see cref="EditorContextOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> is <see langword="null"/>.</exception>
 	public EditorContextService(IUiDispatcher dispatcher, IContextDiagnosticsSource? diagnostics = null, EditorContextOptions? options = null)
 	{
@@ -43,8 +48,8 @@ public sealed class EditorContextService : IDisposable
 	}
 
 	/// <summary>
-	/// Raised on the dispatcher thread once after the active document, the selection, the visible lines, the diagnostics or the open documents
-	/// stopped changing.
+	/// Raised on the dispatcher thread once after the active document, the selection, the visible lines,
+	/// the diagnostics or the open documents stopped changing.
 	/// </summary>
 	public event EventHandler? Changed;
 
@@ -75,7 +80,10 @@ public sealed class EditorContextService : IDisposable
 		NotifyChanged();
 	}
 
-	/// <summary>Schedules a change notice, for a host whose active document or exposure changed without a document raising its own change.</summary>
+	/// <summary>
+	/// Schedules a change notice, for a host whose active document or exposure changed without a document raising
+	/// its own change.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the dispatcher thread.</exception>
 	public void NotifyChanged()
 	{
@@ -191,7 +199,14 @@ public sealed class EditorContextService : IDisposable
 			diagnostics = count <= _options.MaxDiagnosticsPerDocument ? all : [.. all.Take(_options.MaxDiagnosticsPerDocument)];
 		}
 
-		return new OpenDocumentContext(DocumentUri: document.DocumentUri, LanguageId: document.LanguageId, isActive, IsDirty: document.IsDirty, diagnostics, DiagnosticCount: count);
+		return new OpenDocumentContext(
+			DocumentUri: document.DocumentUri,
+			LanguageId: document.LanguageId,
+			isActive,
+			IsDirty: document.IsDirty,
+			diagnostics,
+			DiagnosticCount: count
+		);
 	}
 
 	private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);

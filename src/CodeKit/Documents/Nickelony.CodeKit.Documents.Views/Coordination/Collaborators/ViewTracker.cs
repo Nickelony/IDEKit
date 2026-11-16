@@ -7,15 +7,18 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Tracks the views attached to documents, by view instance, by view id and by document URI, and keeps the attached documents they imply.
+/// Tracks the views attached to documents, by view instance, by view id and by document URI, and keeps the attached
+/// documents they imply.
 /// </summary>
 /// <remarks>
-/// The tracker shares the coordinator's lock and its stop gate, and admits a registration under the same critical section that checks for a stop,
-/// so a view cannot register after the teardown drained the tracker and keep a live subscription on a stopped coordinator. It never reads or invokes
-/// a view member while it holds the lock: the view-keyed dictionary compares by reference, so a consumer type that overrides value equality
-/// cannot make two distinct views collide. View ids are captured through the dispatcher at registration, so a lookup by id never reads a view.
-/// The attached documents and their queued changes live in an <see cref="AttachedDocumentTracker"/>, which the tracker calls under the lock
-/// that changes the registrations, so the queue order is the operation order.
+/// The tracker shares the coordinator's lock and its stop gate, and admits a registration
+/// under the same critical section that checks for a stop, so a view cannot register after the teardown
+/// drained the tracker and keep a live subscription on a stopped coordinator. It never reads or invokes a view
+/// member while it holds the lock: the view-keyed dictionary compares by reference, so a consumer type that overrides
+/// value equality cannot make two distinct views collide. View ids are captured through the dispatcher at registration,
+/// so a lookup by id never reads a view. The attached documents and their queued changes live
+/// in an <see cref="AttachedDocumentTracker"/>, which the tracker calls under the lock that changes the registrations,
+/// so the queue order is the operation order.
 /// </remarks>
 internal sealed class ViewTracker
 {
@@ -32,10 +35,14 @@ internal sealed class ViewTracker
 	private readonly Dictionary<string, IDocumentView> _viewsByViewId = new(StringComparer.Ordinal);
 	private readonly AttachedDocumentTracker _attachedDocuments;
 
-	/// <param name="owner">The coordinator, named by the exception that rejects a registration after a stop began.</param>
+	/// <param name="owner">
+	/// The coordinator, named by the exception that rejects a registration after a stop began.
+	/// </param>
 	/// <param name="syncRoot">The coordinator's lock, which also orders the stop gate.</param>
 	/// <param name="stopGate">The coordinator's stop gate, read under <paramref name="syncRoot"/>.</param>
-	/// <param name="options">The document store options whose identity policy decides whether two document URIs name one document.</param>
+	/// <param name="options">
+	/// The document store options whose identity policy decides whether two document URIs name one document.
+	/// </param>
 	/// <param name="onApplyRequested">The handler that receives the apply requests of every registered view.</param>
 	internal ViewTracker(
 		object owner,
@@ -75,29 +82,35 @@ internal sealed class ViewTracker
 			CloseDuplicateAttachment = closeDuplicateAttachment;
 		}
 
-		/// <summary>The new entry, which is <see langword="null"/> exactly when the view or its id was already registered.</summary>
+		/// <summary>
+		/// The new entry, which is <see langword="null"/> exactly when the view or its id was already registered.
+		/// </summary>
 		internal ViewEntry? Entry { get; }
 
 		/// <summary>Whether the view instance or its id was already registered.</summary>
 		internal bool AlreadyRegistered => Entry is null;
 
 		/// <summary>
-		/// Whether a different view instance duplicated an existing view id, so the caller closes the new attachment. A second open
-		/// of the same instance must not close the registration the first call created.
+		/// Whether a different view instance duplicated an existing view id, so the caller closes the new attachment.
+		/// A second open of the same instance must not close the registration the first call created.
 		/// </summary>
 		internal bool CloseDuplicateAttachment { get; }
 
 		/// <summary>Reports a view that was registered as <paramref name="entry"/>.</summary>
 		internal static RegisterResult Created(ViewEntry entry) => new(entry, closeDuplicateAttachment: false);
 
-		/// <summary>Reports a second registration of the same view instance, which leaves the first registration alone.</summary>
+		/// <summary>
+		/// Reports a second registration of the same view instance, which leaves the first registration alone.
+		/// </summary>
 		internal static RegisterResult SameView() => new(entry: null, closeDuplicateAttachment: false);
 
 		/// <summary>Reports a different view instance that reported an id another view holds.</summary>
 		internal static RegisterResult DuplicateViewId() => new(entry: null, closeDuplicateAttachment: true);
 	}
 
-	/// <summary>Determines whether a view or a view id is registered, by the instance and the id the view reported.</summary>
+	/// <summary>
+	/// Determines whether a view or a view id is registered, by the instance and the id the view reported.
+	/// </summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="viewId">The id the view reported.</param>
 	internal Claim FindClaim(IDocumentView view, string viewId)
@@ -114,7 +127,9 @@ internal sealed class ViewTracker
 	/// <summary>Describes whether an attach may open a view.</summary>
 	internal enum AttachClaimKind
 	{
-		/// <summary>The caller holds the claim and may open the view, and it ends the claim with <see cref="EndAttach"/>.</summary>
+		/// <summary>
+		/// The caller holds the claim and may open the view, and it ends the claim with <see cref="EndAttach"/>.
+		/// </summary>
 		Granted,
 
 		/// <summary>The view instance is registered.</summary>
@@ -125,16 +140,18 @@ internal sealed class ViewTracker
 	}
 
 	/// <summary>
-	/// Claims the view instance for an attach that is about to open it, unless the coordinator is stopping, the view is registered or another attach
-	/// opens it.
+	/// Claims the view instance for an attach that is about to open it, unless the coordinator is stopping,
+	/// the view is registered or another attach opens it.
 	/// </summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="attachInFlight">
-	/// Receives the task that completes when the attach in flight ended, when <see cref="AttachClaimKind.AttachInFlight"/> is returned.
+	/// Receives the task that completes when the attach in flight ended,
+	/// when <see cref="AttachClaimKind.AttachInFlight"/> is returned.
 	/// </param>
 	/// <exception cref="ObjectDisposedException">The coordinator began stopping.</exception>
 	/// <remarks>
-	/// The caller of a granted claim holds it until <see cref="EndAttach"/>, so a view whose open completes later is never opened twice at once.
+	/// The caller of a granted claim holds it until <see cref="EndAttach"/>, so a view whose open completes later
+	/// is never opened twice at once.
 	/// </remarks>
 	internal AttachClaimKind ClaimAttach(IDocumentView view, out Task? attachInFlight)
 	{
@@ -232,7 +249,9 @@ internal sealed class ViewTracker
 			return _registrations.TryGetValue(view, out ViewEntry? current) && ReferenceEquals(current, registration);
 	}
 
-	/// <summary>Removes a view's registration and returns it, or <see langword="null"/> when the view was not registered.</summary>
+	/// <summary>
+	/// Removes a view's registration and returns it, or <see langword="null"/> when the view was not registered.
+	/// </summary>
 	/// <param name="view">The view instance.</param>
 	/// <remarks>
 	/// The event subscription is not touched here: view accessors must not run while the lock is held.
@@ -248,8 +267,9 @@ internal sealed class ViewTracker
 	/// <param name="registration">The registration an attach created.</param>
 	/// <returns><see langword="true"/> when the registration was removed; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// A rollback therefore cannot detach a registration that a concurrent re-attach created after this attach's own was replaced.
-	/// The event subscription is not touched here: view accessors must not run while the lock is held.
+	/// A rollback therefore cannot detach a registration that a concurrent re-attach created after this attach's
+	/// own was replaced. The event subscription is not touched here: view accessors must not run while the lock
+	/// is held.
 	/// </remarks>
 	internal bool RemoveIfCurrent(IDocumentView view, ViewEntry registration)
 	{
@@ -289,7 +309,9 @@ internal sealed class ViewTracker
 
 	/// <summary>Returns the views registered to a document, optionally without one of them.</summary>
 	/// <param name="documentUri">The document URI.</param>
-	/// <param name="sourceView">The view to leave out, or <see langword="null"/> to return every view of the document.</param>
+	/// <param name="sourceView">
+	/// The view to leave out, or <see langword="null"/> to return every view of the document.
+	/// </param>
 	internal IDocumentView[] GetPeers(DocumentUri documentUri, IDocumentView? sourceView)
 	{
 		lock (_syncRoot)
@@ -319,8 +341,9 @@ internal sealed class ViewTracker
 	/// <summary>Returns the views registered to the document with the given key.</summary>
 	/// <param name="documentKey">The document key.</param>
 	/// <remarks>
-	/// The document key, not the document URI, identifies the document: after a rename or save-as vacates a URI, a concurrent open at that path
-	/// registers a different document under the same URI, so peer matching by URI would rekey the unrelated view.
+	/// The document key, not the document URI, identifies the document: after a rename or save-as vacates a URI,
+	/// a concurrent open at that path registers a different document under the same URI, so peer matching by URI
+	/// would rekey the unrelated view.
 	/// </remarks>
 	internal IDocumentView[] GetPeersByDocumentKey(DocumentKey documentKey)
 	{
@@ -351,7 +374,10 @@ internal sealed class ViewTracker
 	/// <summary>Reads whether a view is marked unsynchronized, with the last failure recorded for it.</summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="failure">Receives the last recorded failure when the view is marked unsynchronized.</param>
-	/// <returns><see langword="true"/> when the view is registered and marked unsynchronized; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the view is registered
+	/// and marked unsynchronized; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryGetUnsynchronized(IDocumentView view, out DocumentOperationFailure? failure)
 	{
 		lock (_syncRoot)
@@ -367,13 +393,15 @@ internal sealed class ViewTracker
 		}
 	}
 
-	/// <summary>Determines whether the snapshot a view last acknowledged is older than <paramref name="snapshot"/>.</summary>
+	/// <summary>
+	/// Determines whether the snapshot a view last acknowledged is older than <paramref name="snapshot"/>.
+	/// </summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="snapshot">The document snapshot to compare against.</param>
 	/// <remarks>
-	/// A commit moves only the persisted version, so a view at the current logical version is behind when its persisted version differs,
-	/// and the refresh hands it the clean snapshot. A snapshot of an older logical version never counts, so a late refresh cannot move
-	/// a view backwards.
+	/// A commit moves only the persisted version, so a view at the current
+	/// logical version is behind when its persisted version differs, and the refresh hands it the clean snapshot.
+	/// A snapshot of an older logical version never counts, so a late refresh cannot move a view backwards.
 	/// </remarks>
 	internal bool IsBehind(IDocumentView view, DocumentSnapshot snapshot)
 	{
@@ -387,12 +415,15 @@ internal sealed class ViewTracker
 		}
 	}
 
-	/// <summary>Determines whether the snapshot a view last acknowledged is newer than <paramref name="snapshot"/>.</summary>
+	/// <summary>
+	/// Determines whether the snapshot a view last acknowledged is newer than <paramref name="snapshot"/>.
+	/// </summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="snapshot">The document snapshot to compare against.</param>
 	/// <remarks>
 	/// An operation hands a view the snapshot it read from the store, and another operation can hand the view a newer
-	/// one before that acknowledgment arrives. The view keeps its content then, so a late acknowledgment cannot move it back.
+	/// one before that acknowledgment arrives. The view keeps its content then, so a late acknowledgment cannot move
+	/// it back.
 	/// </remarks>
 	internal bool IsAhead(IDocumentView view, DocumentSnapshot snapshot)
 	{
@@ -462,18 +493,21 @@ internal sealed class ViewTracker
 		}
 	}
 
-	/// <summary>Moves a view's registration to the identity of the snapshot it acknowledged and clears its unsynchronized state.</summary>
+	/// <summary>
+	/// Moves a view's registration to the identity of the snapshot it acknowledged and clears its unsynchronized state.
+	/// </summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="snapshot">The snapshot the view acknowledged.</param>
 	/// <returns>
-	/// <see langword="true"/> when the registration moved; otherwise, <see langword="false"/>, when the view is not registered or the registration
-	/// already follows a newer snapshot of the same document.
+	/// <see langword="true"/> when the registration moved; otherwise, <see langword="false"/>, when the view
+	/// is not registered or the registration already follows a newer snapshot of the same document.
 	/// </returns>
 	/// <remarks>
-	/// A successful identity acknowledgment makes the view current, exactly like a successful refresh. The previous document
-	/// URI is read from the registration itself, so a stale caller-supplied id cannot leave the view in the vacated list or duplicate
-	/// it in the new one. Two renames can overlap, and an acknowledgment of the older one can complete after the newer one, so an acknowledgment
-	/// of the same document at a lower version leaves the registration alone.
+	/// A successful identity acknowledgment makes the view current, exactly like a successful refresh.
+	/// The previous document URI is read from the registration itself, so a stale caller-supplied id cannot leave
+	/// the view in the vacated list or duplicate it in the new one. Two renames can overlap, and an acknowledgment
+	/// of the older one can complete after the newer one, so an acknowledgment of the same document at a lower version
+	/// leaves the registration alone.
 	/// </remarks>
 	internal bool UpdateIdentity(IDocumentView view, DocumentSnapshot snapshot)
 	{
@@ -518,11 +552,12 @@ internal sealed class ViewTracker
 	}
 
 	/// <summary>
-	/// Removes every registration and returns them, so the stop can release the views, and queues the close of every attached document.
+	/// Removes every registration and returns them, so the stop can release the views, and queues the close
+	/// of every attached document.
 	/// </summary>
 	/// <remarks>
-	/// Every collection that tracks a view is released: leaving any of them populated would retain every view after the teardown and leave
-	/// the stopped state inconsistent.
+	/// Every collection that tracks a view is released: leaving any of them populated would retain every view
+	/// after the teardown and leave the stopped state inconsistent.
 	/// </remarks>
 	internal KeyValuePair<IDocumentView, ViewEntry>[] Drain()
 	{
@@ -540,17 +575,24 @@ internal sealed class ViewTracker
 		}
 	}
 
-	/// <summary>Returns the newest snapshot the tracker holds of each document that has at least one registered view.</summary>
+	/// <summary>
+	/// Returns the newest snapshot the tracker holds of each document that has at least one registered view.
+	/// </summary>
 	internal DocumentSnapshot[] GetAttachedDocuments()
 	{
 		lock (_syncRoot)
 			return _attachedDocuments.GetSnapshots();
 	}
 
-	/// <summary>Moves an attached document to a snapshot an operation produced, and queues its content change or its rename.</summary>
-	/// <param name="snapshot">A snapshot the store returned, or <see langword="null"/> when the operation returned none.</param>
+	/// <summary>
+	/// Moves an attached document to a snapshot an operation produced, and queues its content change or its rename.
+	/// </summary>
+	/// <param name="snapshot">
+	/// A snapshot the store returned, or <see langword="null"/> when the operation returned none.
+	/// </param>
 	/// <remarks>
-	/// A snapshot of a document without a registered view, or one that is not newer than the tracked one, changes nothing.
+	/// A snapshot of a document without a registered view, or one that is not newer
+	/// than the tracked one, changes nothing.
 	/// </remarks>
 	internal void ObserveSnapshot(DocumentSnapshot? snapshot)
 	{
@@ -562,17 +604,21 @@ internal sealed class ViewTracker
 	}
 
 	/// <summary>
-	/// Moves an attached document to a snapshot an operation produced after it wrote the logical text to the file, and queues the save.
+	/// Moves an attached document to a snapshot an operation produced after it wrote the logical text to the file,
+	/// and queues the save.
 	/// </summary>
-	/// <param name="snapshot">A snapshot the store returned, or <see langword="null"/> when the operation returned none.</param>
+	/// <param name="snapshot">
+	/// A snapshot the store returned, or <see langword="null"/> when the operation returned none.
+	/// </param>
 	/// <param name="forcedWrite">
-	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution in favor of the logical
-	/// text does.
+	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution
+	/// in favor of the logical text does.
 	/// </param>
 	/// <remarks>
 	/// A commit that wrote moves the persisted version past the one the tracker holds, or brings a file into existence,
-	/// whereas a commit of a clean document writes nothing and queues no save. A write that leaves unsaved changes, or whose snapshot is older
-	/// than the tracked one, queues no save either, because the file then holds a text other than the one the document carries.
+	/// whereas a commit of a clean document writes nothing and queues no save. A write that leaves unsaved changes,
+	/// or whose snapshot is older than the tracked one, queues no save either, because the file then holds a text
+	/// other than the one the document carries.
 	/// </remarks>
 	internal void ObserveWrite(DocumentSnapshot? snapshot, bool forcedWrite)
 	{

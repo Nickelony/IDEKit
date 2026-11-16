@@ -17,8 +17,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the completion commit applier writes a plan into the text area: the caret derived from a snippet placeholder lands
-/// inside the document, and a text area without a document is rejected.
+/// Verifies that the completion commit applier writes a plan into the text area: the caret derived from a snippet
+/// placeholder lands inside the document, and a text area without a document is rejected.
 /// </summary>
 [STATestClass]
 public sealed class CompletionCommitEditApplierTests

@@ -5,20 +5,23 @@ public sealed class TreeListControllerExpansionTests
 {
 	private static TreeListTestHost CreateHost()
 	{
-		return new(
-			[
-				TreeListTestHost.Folder("src", TreeListTestHost.Folder("lib", TreeListTestHost.File("a.cs"), TreeListTestHost.File("b.cs")), TreeListTestHost.File("main.cs")),
-				TreeListTestHost.Folder("docs", TreeListTestHost.File("readme.md")),
-				TreeListTestHost.File("license"),
-			]
-		);
+		return new([
+			TreeListTestHost.Folder(
+				"src",
+				TreeListTestHost.Folder("lib", TreeListTestHost.File("a.cs"), TreeListTestHost.File("b.cs")),
+				TreeListTestHost.File("main.cs")
+			),
+
+			TreeListTestHost.Folder("docs", TreeListTestHost.File("readme.md")),
+			TreeListTestHost.File("license"),
+		]);
 	}
 
 	[TestMethod]
 	public void NewController_ShowsTheRootsCollapsed()
 	{
 		using TreeListTestHost host = CreateHost();
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, host.Labels());
+		Assert.AreSequenceEqual(["src", "docs", "license"], host.Labels());
 	}
 
 	[TestMethod]
@@ -28,7 +31,7 @@ public sealed class TreeListControllerExpansionTests
 
 		await host.Controller.ExpandAsync("src");
 
-		CollectionAssert.AreEqual(new[] { "src", "  lib", "  main.cs", "docs", "license" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "  lib", "  main.cs", "docs", "license"], host.Layout());
 	}
 
 	[TestMethod]
@@ -54,7 +57,7 @@ public sealed class TreeListControllerExpansionTests
 
 		host.Controller.Collapse("src");
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, host.Labels());
+		Assert.AreSequenceEqual(["src", "docs", "license"], host.Labels());
 
 		await host.Controller.ExpandAsync("src");
 
@@ -105,7 +108,7 @@ public sealed class TreeListControllerExpansionTests
 
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("src"));
 
-		CollectionAssert.AreEqual(new[] { "src", "  lib", "    a.cs", "    b.cs", "  main.cs", "  new.cs", "docs", "license" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "  lib", "    a.cs", "    b.cs", "  main.cs", "  new.cs", "docs", "license"], host.Layout());
 	}
 
 	[TestMethod]
@@ -119,7 +122,7 @@ public sealed class TreeListControllerExpansionTests
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("src"));
 		await host.Controller.ExpandAsync("src");
 
-		CollectionAssert.AreEqual(new[] { "src", "  lib", "docs", "license" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "  lib", "docs", "license"], host.Layout());
 	}
 
 	[TestMethod]
@@ -132,8 +135,8 @@ public sealed class TreeListControllerExpansionTests
 		host.Roots[0].Name = "source";
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("src", "source"));
 
-		CollectionAssert.AreEqual(new[] { "source", "  lib", "  main.cs", "docs", "license" }, host.Layout());
-		CollectionAssert.AreEqual(new[] { "source" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["source", "  lib", "  main.cs", "docs", "license"], host.Layout());
+		Assert.AreSequenceEqual(["source"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -144,7 +147,7 @@ public sealed class TreeListControllerExpansionTests
 
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license", "new" }, host.Labels());
+		Assert.AreSequenceEqual(["src", "docs", "license", "new"], host.Labels());
 	}
 
 	[TestMethod]
@@ -155,7 +158,7 @@ public sealed class TreeListControllerExpansionTests
 			sort: (left, right) => string.CompareOrdinal(left.Name, right.Name)
 		);
 
-		CollectionAssert.AreEqual(new[] { "a", "b", "c" }, host.Labels());
+		Assert.AreSequenceEqual(["a", "b", "c"], host.Labels());
 	}
 
 	[TestMethod]
@@ -249,7 +252,7 @@ public sealed class TreeListControllerExpansionTests
 			}
 
 			Assert.AreEqual(Reference(host.Roots, host.Controller).Count, host.Controller.RowCount, $"step {step}");
-			CollectionAssert.AreEqual(Reference(host.Roots, host.Controller), host.Labels(), $"step {step}");
+			Assert.AreSequenceEqual(Reference(host.Roots, host.Controller), host.Labels(), $"step {step}");
 		}
 	}
 
@@ -273,11 +276,15 @@ public sealed class TreeListControllerExpansionTests
 		inner.Children[0].Name = "R/q/t/f";
 
 		host.Source.RaiseChanged(
-			new ItemsChangedEventArgs<string>(oldKey: "R/s", newKey: "R/q", mapKey: key => key.StartsWith("R/s", StringComparison.Ordinal) ? "R/q" + key[3..] : key)
+			new ItemsChangedEventArgs<string>(
+				oldKey: "R/s",
+				newKey: "R/q",
+				mapKey: key => key.StartsWith("R/s", StringComparison.Ordinal) ? "R/q" + key[3..] : key
+			)
 		);
 
-		CollectionAssert.AreEqual(new[] { "R", "  R/q", "    R/q/t", "      R/q/t/f", "Z" }, host.Layout());
-		CollectionAssert.AreEqual(new[] { "R/q/t/f" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["R", "  R/q", "    R/q/t", "      R/q/t/f", "Z"], host.Layout());
+		Assert.AreSequenceEqual(["R/q/t/f"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -298,7 +305,7 @@ public sealed class TreeListControllerExpansionTests
 
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("R/s", "R/q"));
 
-		CollectionAssert.AreEqual(new[] { "R", "  R/q", "    R/q/t" }, host.Layout());
+		Assert.AreSequenceEqual(["R", "  R/q", "    R/q/t"], host.Layout());
 	}
 
 	private static FakeNode BuildFolder(string name, int depth)

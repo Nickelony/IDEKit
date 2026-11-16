@@ -3,8 +3,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.FileEnumeration.Tests;
 
 /// <summary>
-/// Covers what the local disk lists of a folder that a cloud-sync provider keeps on demand, in a process that sees every placeholder
-/// as a reparse point.
+/// Covers what the local disk lists of a folder that a cloud-sync provider keeps on demand, in a process that sees
+/// every placeholder as a reparse point.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.SyncedFolder)]
@@ -32,7 +32,11 @@ public sealed class LocalFileTreeFileSystemSyncedFolderTests
 		string root = LocalPath.Normalize(synced.Root);
 		var filter = new PathGlobFilter([], LocalPathComparisonPolicy.ForCurrentPlatform);
 
-		string[] listed = [.. FileTreeWalker.List(directory: root, root, filter, cancellationToken: CancellationToken.None).Order(StringComparer.Ordinal)];
+		string[] listed =
+		[
+			.. FileTreeWalker.List(directory: root, root, filter, cancellationToken: CancellationToken.None).Order(StringComparer.Ordinal),
+		];
+
 		string[] expected = [.. synced.ListFiles(root).Select(LocalPath.Normalize).Order(StringComparer.Ordinal)];
 
 		Assert.IsNotEmpty(expected);

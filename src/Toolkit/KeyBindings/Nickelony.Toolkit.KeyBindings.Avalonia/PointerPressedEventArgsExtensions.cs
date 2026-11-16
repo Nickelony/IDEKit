@@ -5,9 +5,10 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// <summary>Converts Avalonia pointer presses to <see cref="KeyStroke"/> values.</summary>
 /// <remarks>
 /// The stroke names the button that went down and the modifiers held with it, so <c>Control</c> and a left
-/// press is <see cref="KeyCode.MouseLeft"/> with <see cref="KeyModifiers.Control"/>. The second press of a quick
-/// left double click is <see cref="KeyCode.MouseLeftDouble"/> and a press with more clicks is none, while every other button reports its own code
-/// whatever its click count. A press of a touch or a pen is no mouse press and converts to <see langword="null"/>.
+/// press is <see cref="KeyCode.MouseLeft"/> with <see cref="KeyModifiers.Control"/>. The second press of a quick left
+/// double click is <see cref="KeyCode.MouseLeftDouble"/> and a press with more clicks is none, while every other button
+/// reports its own code whatever its click count. A press of a touch or a pen is no mouse press and converts
+/// to <see langword="null"/>.
 /// </remarks>
 public static class PointerPressedEventArgsExtensions
 {

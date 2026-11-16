@@ -3,7 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Toolkit.Commands.Tests;
 
-/// <summary>Pins the overloads that read the argument and result types from a source-generated context, and the schema of an answer.</summary>
+/// <summary>
+/// Pins the overloads that read the argument and result types from a source-generated context, and the schema
+/// of an answer.
+/// </summary>
 [TestClass]
 public sealed partial class CommandDescriptorTypeInfoTests
 {
@@ -90,49 +93,79 @@ public sealed partial class CommandDescriptorTypeInfoTests
 	[TestMethod]
 	public async Task Create_WithTypeInfoAndNoArguments_AnswersThroughTheContext()
 	{
-		var command = CommandDescriptor.Create(id: "count", kind: CommandKind.Query, resultInfo: MoveContext.Default.Int32, handler: (_, _) => Task.FromResult(7));
+		var command = CommandDescriptor.Create(
+			id: "count",
+			kind: CommandKind.Query,
+			resultInfo: MoveContext.Default.Int32,
+			handler: (_, _) => Task.FromResult(7)
+		);
+
 		var runner = new CommandRunner(new CommandCatalog([command]));
 
 		CommandRunResult result = await runner.RunAsync(new CommandRunRequest("count", null));
 
 		Assert.AreEqual("7", result.Value?.GetRawText());
 		Assert.AreEqual("""{"type":"integer"}""", command.ResultSchema?.GetRawText());
-		Assert.AreEqual(CommandDescriptor.Create<int>("count", CommandKind.Query, (_, _) => Task.FromResult(7)).ResultSchema?.GetRawText(), command.ResultSchema?.GetRawText());
+
+		Assert.AreEqual(
+			CommandDescriptor.Create<int>("count", CommandKind.Query, (_, _) => Task.FromResult(7)).ResultSchema?.GetRawText(),
+			command.ResultSchema?.GetRawText()
+		);
 	}
 
 	[TestMethod]
 	public void Create_WithTypeInfo_ANullArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			CommandDescriptor.Create<MoveArguments, MoveResult>(id: "move", kind: CommandKind.Action, argumentsInfo: null!, resultInfo: MoveContext.Default.MoveResult, handler: (_, _, _) => Task.FromResult(new MoveResult(0, "")))
+			CommandDescriptor.Create<MoveArguments, MoveResult>(
+				id: "move",
+				kind: CommandKind.Action,
+				argumentsInfo: null!,
+				resultInfo: MoveContext.Default.MoveResult,
+				handler: (_, _, _) => Task.FromResult(new MoveResult(0, ""))
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			CommandDescriptor.Create(id: "move", kind: CommandKind.Action, argumentsInfo: MoveContext.Default.MoveArguments, resultInfo: null!, handler: (_, _, _) => Task.FromResult(new MoveResult(0, "")))
+			CommandDescriptor.Create(
+				id: "move",
+				kind: CommandKind.Action,
+				argumentsInfo: MoveContext.Default.MoveArguments,
+				resultInfo: null!,
+				handler: (_, _, _) => Task.FromResult(new MoveResult(0, ""))
+			)
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => CommandDescriptor.Create(id: "count", kind: CommandKind.Query, resultInfo: null!, handler: (_, _) => Task.FromResult(1)));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			CommandDescriptor.Create(id: "count", kind: CommandKind.Query, resultInfo: null!, handler: (_, _) => Task.FromResult(1))
+		);
 	}
 
 	[TestMethod]
 	public void Create_WithTypeInfoOfANonObjectArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			CommandDescriptor.Create<int, int>(id: "move", kind: CommandKind.Action, argumentsInfo: MoveContext.Default.Int32, resultInfo: MoveContext.Default.Int32, handler: (_, _, _) => Task.FromResult(1))
+			CommandDescriptor.Create<int, int>(
+				id: "move",
+				kind: CommandKind.Action,
+				argumentsInfo: MoveContext.Default.Int32,
+				resultInfo: MoveContext.Default.Int32,
+				handler: (_, _, _) => Task.FromResult(1)
+			)
 		);
 	}
 
 	[TestMethod]
 	public void ResultSchema_OfACommandWithoutAResult_IsNull()
 	{
-		CommandDescriptor command = CommandDescriptor.CreateWithoutResult("reset", CommandKind.Action, (_, _) => Task.CompletedTask);
+		var command = CommandDescriptor.CreateWithoutResult("reset", CommandKind.Action, (_, _) => Task.CompletedTask);
 		Assert.IsNull(command.ResultSchema);
 	}
 
 	[TestMethod]
 	public void ResultSchema_OfADescribedRecord_ListsItsMembersAndDescriptions()
 	{
-		CommandDescriptor command = CommandDescriptor.Create<DescribedResult>("info", CommandKind.Query, (_, _) => Task.FromResult(new DescribedResult(1)));
+		var command = CommandDescriptor.Create<DescribedResult>("info", CommandKind.Query, (_, _) => Task.FromResult(new DescribedResult(1)));
 
 		Assert.AreEqual(
 			"""{"type":"object","properties":{"rooms":{"type":"integer","description":"How many rooms the level has."}},"required":["rooms"],"additionalProperties":false}""",
@@ -143,7 +176,7 @@ public sealed partial class CommandDescriptorTypeInfoTests
 	[TestMethod]
 	public void ResultSchema_OfAPreset_IsTheSchemaOfItsTarget()
 	{
-		CommandDescriptor preset = CommandDescriptor.Preset("move.start", ReflectionMove(), new MoveArguments(Room: 1));
+		var preset = CommandDescriptor.Preset("move.start", ReflectionMove(), new MoveArguments(Room: 1));
 		Assert.AreEqual(ReflectionMove().ResultSchema?.GetRawText(), preset.ResultSchema?.GetRawText());
 	}
 

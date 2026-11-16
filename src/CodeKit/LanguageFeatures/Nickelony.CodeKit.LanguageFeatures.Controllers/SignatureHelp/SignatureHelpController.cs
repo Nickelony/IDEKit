@@ -8,7 +8,8 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 
 /// <summary>
-/// Coordinates shared signature help request state, request scheduling, overload navigation of the shown payload, and optional presentation updates.
+/// Coordinates shared signature help request state, request scheduling, overload navigation of the shown payload,
+/// and optional presentation updates.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -75,8 +76,9 @@ public sealed partial class SignatureHelpController : IDisposable
 	private bool _isVisible;
 
 	/// <param name="getCaretOffset">
-	/// Reads the caret offset of the editor the controller serves on the dispatcher thread; it returns <see langword="null"/> or a negative value
-	/// when the editor has no document and so no caret. On the debounce path a failure is logged and counts as no caret.
+	/// Reads the caret offset of the editor the controller serves on the dispatcher thread;
+	/// it returns <see langword="null"/> or a negative value when the editor has no document and so no caret.
+	/// On the debounce path a failure is logged and counts as no caret.
 	/// </param>
 	/// <param name="provider">The provider that supplies the signature help for a request.</param>
 	/// <param name="hooks">The required signature help callbacks.</param>
@@ -84,10 +86,12 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="getCaretOffset"/>, <paramref name="provider"/>, or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
-	/// is <see langword="null"/>.
+	/// <paramref name="getCaretOffset"/>, <paramref name="provider"/>,
+	/// or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public SignatureHelpController(
 		Func<int?> getCaretOffset,
 		ISignatureHelpProvider provider,
@@ -122,15 +126,21 @@ public sealed partial class SignatureHelpController : IDisposable
 		_requestDebouncer = new DispatcherDebouncer(_options.RequestDebounceDelay, _dispatcher);
 	}
 
-	/// <summary>The presentation state the controller last published: popup visibility, an in-flight request, and a scheduled request.</summary>
+	/// <summary>
+	/// The presentation state the controller last published: popup visibility, an in-flight request,
+	/// and a scheduled request.
+	/// </summary>
 	public SignatureHelpPresentationState CurrentPresentation { get; private set; } = SignatureHelpPresentationState.Empty;
 
-	/// <summary>Dismisses the current signature help presentation, cancels any in-flight provider request, and invalidates pending work.</summary>
+	/// <summary>
+	/// Dismisses the current signature help presentation, cancels any in-flight provider request,
+	/// and invalidates pending work.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The host dismiss callback is invoked even when nothing is visible; <see cref="Dispose"/> also invokes the dismiss
-	/// callback before the controller shuts down. Implementations must therefore be idempotent. A call after the controller was disposed returns
-	/// without touching the dispatcher, so it is safe from any thread.
+	/// The host dismiss callback is invoked even when nothing is visible; <see cref="Dispose"/> also invokes
+	/// the dismiss callback before the controller shuts down. Implementations must therefore be idempotent.
+	/// A call after the controller was disposed returns without touching the dispatcher, so it is safe from any thread.
 	/// </remarks>
 	public void Dismiss()
 	{
@@ -154,19 +164,21 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// <param name="offset">The zero-based document offset to request signature help for.</param>
 	/// <param name="triggerKind">The action that caused the request; the default is an explicit invocation.</param>
 	/// <param name="triggerCharacter">
-	/// The trigger character for <see cref="SignatureHelpTriggerKind.TriggerCharacter"/>, or <see langword="null"/> otherwise.
+	/// The trigger character for <see cref="SignatureHelpTriggerKind.TriggerCharacter"/>,
+	/// or <see langword="null"/> otherwise.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// A task that reports <see langword="true"/> when the request published a signature help presentation and <see langword="false"/>
-	/// when it was superseded, canceled, dismissed (a provider result of <see langword="null"/>), failed, or produced no popup.
-	/// The task does not fault, because the controller contains and logs provider failures.
+	/// A task that reports <see langword="true"/> when the request
+	/// published a signature help presentation and <see langword="false"/> when it was superseded, canceled,
+	/// dismissed (a provider result of <see langword="null"/>), failed, or produced no popup. The task does not fault,
+	/// because the controller contains and logs provider failures.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// Starting the request cancels the previous request's token and drops any scheduled request. The older result is discarded
-	/// even when its provider ignored the cancellation, so the latest request wins.
+	/// Starting the request cancels the previous request's token and drops any scheduled request. The older result
+	/// is discarded even when its provider ignored the cancellation, so the latest request wins.
 	/// </remarks>
 	public Task<bool> RequestAsync(
 		int offset,
@@ -187,19 +199,21 @@ public sealed partial class SignatureHelpController : IDisposable
 
 	/// <summary>Schedules a debounced request at the current caret offset.</summary>
 	/// <param name="triggerKind">
-	/// The action that caused the request; the default is a content change,
-	/// which matches the LSP definition of caret moves and document content changes. A host that debounces a trigger-character request passes
+	/// The action that caused the request; the default is a content change, which matches the LSP
+	/// definition of caret moves and document content changes. A host that debounces a trigger-character request passes
 	/// <see cref="SignatureHelpTriggerKind.TriggerCharacter"/> instead.
 	/// </param>
 	/// <param name="triggerCharacter">
-	/// The trigger character for <see cref="SignatureHelpTriggerKind.TriggerCharacter"/>, or <see langword="null"/> otherwise.
+	/// The trigger character for <see cref="SignatureHelpTriggerKind.TriggerCharacter"/>,
+	/// or <see langword="null"/> otherwise.
 	/// </param>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The request carries the supplied trigger kind and character. Scheduling again restarts the debounce delay; when it elapses, the request runs
-	/// as the latest request, so an in-flight request is superseded instead of delaying it. An editor without a document has no caret,
-	/// so scheduling cancels the scheduled request; the offset the request carries is read when the debounce elapses, so a caret that moved
-	/// during the debounce window is honored.
+	/// The request carries the supplied trigger kind and character. Scheduling again restarts the debounce delay;
+	/// when it elapses, the request runs as the latest request, so an in-flight request is superseded
+	/// instead of delaying it. An editor without a document has no caret, so scheduling cancels the scheduled request;
+	/// the offset the request carries is read when the debounce elapses, so a caret that moved during the debounce
+	/// window is honored.
 	/// </remarks>
 	public void ScheduleRequest(SignatureHelpTriggerKind triggerKind = SignatureHelpTriggerKind.ContentChange, string? triggerCharacter = null)
 	{
@@ -218,12 +232,15 @@ public sealed partial class SignatureHelpController : IDisposable
 		UpdatePresentationState();
 	}
 
-	/// <summary>Evaluates a typed character after its input applied, and schedules a request when the provider names it.</summary>
+	/// <summary>
+	/// Evaluates a typed character after its input applied, and schedules a request when the provider names it.
+	/// </summary>
 	/// <param name="typed">The typed character.</param>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// A trigger character of an <see cref="ISignatureHelpTriggerCharacters"/> provider opens or refreshes signature help, and a retrigger character
-	/// refreshes it only while it is visible. A provider without the interface names no characters, so the call does nothing.
+	/// A trigger character of an <see cref="ISignatureHelpTriggerCharacters"/>
+	/// provider opens or refreshes signature help, and a retrigger character refreshes it only while it is visible.
+	/// A provider without the interface names no characters, so the call does nothing.
 	/// </remarks>
 	public void HandleCharacterTyped(char typed)
 	{
@@ -244,7 +261,8 @@ public sealed partial class SignatureHelpController : IDisposable
 	}
 
 	/// <summary>
-	/// Cancels the scheduled request, if any. The in-flight provider request is left running; use <see cref="CancelInFlightRequest"/> for it.
+	/// Cancels the scheduled request, if any. The in-flight provider request is left running;
+	/// use <see cref="CancelInFlightRequest"/> for it.
 	/// </summary>
 	public void CancelScheduledRequest()
 	{
@@ -255,18 +273,19 @@ public sealed partial class SignatureHelpController : IDisposable
 	}
 
 	/// <summary>
-	/// Selects the next available signature of the currently shown signature help, wrapping around at the end by default, so a host can offer
-	/// overload navigation without another provider request.
+	/// Selects the next available signature of the currently shown signature help,
+	/// wrapping around at the end by default, so a host can offer overload navigation without another provider request.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when a different signature became active; <see langword="false"/> when nothing is visible,
-	/// only one signature is available, or the navigation dismissed the presentation at the last signature
-	/// because <see cref="SignatureHelpControllerOptions.Cycle"/> is disabled.
+	/// <see langword="true"/> when a different signature became active;
+	/// <see langword="false"/> when nothing is visible, only one signature is available, or the navigation dismissed
+	/// the presentation at the last signature because <see cref="SignatureHelpControllerOptions.Cycle"/> is disabled.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The host show callback is invoked again with the updated payload, so a host that recreates its popup on every show sees one recreation
-	/// per overload step. With cycling disabled, navigating past the last signature dismisses the presentation instead of wrapping.
+	/// The host show callback is invoked again with the updated payload, so a host that recreates its popup
+	/// on every show sees one recreation per overload step. With cycling disabled, navigating past the last signature
+	/// dismisses the presentation instead of wrapping.
 	/// </remarks>
 	public bool SelectNextSignature()
 	{
@@ -279,18 +298,20 @@ public sealed partial class SignatureHelpController : IDisposable
 	}
 
 	/// <summary>
-	/// Selects the previous available signature of the currently shown signature help, wrapping around at the start by default, so a host can offer
-	/// overload navigation without another provider request.
+	/// Selects the previous available signature of the currently
+	/// shown signature help, wrapping around at the start by default, so a host can offer overload navigation
+	/// without another provider request.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when a different signature became active; <see langword="false"/> when nothing is visible,
-	/// only one signature is available, or the navigation dismissed the presentation at the first signature
-	/// because <see cref="SignatureHelpControllerOptions.Cycle"/> is disabled.
+	/// <see langword="true"/> when a different signature became active;
+	/// <see langword="false"/> when nothing is visible, only one signature is available, or the navigation dismissed
+	/// the presentation at the first signature because <see cref="SignatureHelpControllerOptions.Cycle"/> is disabled.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// Behaves like <see cref="SelectNextSignature"/> in the opposite direction, including the extra host
-	/// show callback and, with <see cref="SignatureHelpControllerOptions.Cycle"/> disabled, the dismissal at the first signature.
+	/// Behaves like <see cref="SelectNextSignature"/> in the opposite direction,
+	/// including the extra host show callback and, with <see cref="SignatureHelpControllerOptions.Cycle"/> disabled,
+	/// the dismissal at the first signature.
 	/// </remarks>
 	public bool SelectPreviousSignature()
 	{
@@ -363,7 +384,8 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// <summary>Marks outstanding requests as stale so completed results are ignored.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The in-flight provider request is not canceled; use <see cref="CancelInFlightRequest"/> or <see cref="Dismiss"/> for that.
+	/// The in-flight provider request is not canceled; use <see cref="CancelInFlightRequest"/> or <see cref="Dismiss"/>
+	/// for that.
 	/// </remarks>
 	public void InvalidateRequests()
 	{
@@ -386,10 +408,12 @@ public sealed partial class SignatureHelpController : IDisposable
 		UpdatePresentationState();
 	}
 
-	/// <summary>Cancels the in-flight provider request's token, if any, so a cooperative provider can stop early.</summary>
+	/// <summary>
+	/// Cancels the in-flight provider request's token, if any, so a cooperative provider can stop early.
+	/// </summary>
 	/// <remarks>
-	/// The canceled request's result is also rejected because its token is canceled. Canceling does not clear the presentation
-	/// or a scheduled request; use <see cref="Dismiss"/> to hide signature help and drop pending work.
+	/// The canceled request's result is also rejected because its token is canceled. Canceling does not clear
+	/// the presentation or a scheduled request; use <see cref="Dismiss"/> to hide signature help and drop pending work.
 	/// </remarks>
 	public void CancelInFlightRequest()
 	{
@@ -397,10 +421,13 @@ public sealed partial class SignatureHelpController : IDisposable
 		_lifetime.AdvanceGeneration();
 	}
 
-	/// <summary>Dismisses signature help, cancels any scheduled and in-flight request, and invokes the host dismiss callback.</summary>
+	/// <summary>
+	/// Dismisses signature help, cancels any scheduled and in-flight request, and invokes the host dismiss callback.
+	/// </summary>
 	/// <remarks>
-	/// The controller does not invoke any host callback after disposal. After disposal, <see cref="RequestAsync"/> throws only for a negative
-	/// offset and otherwise returns a task that yields <see langword="false"/>, the two selection members return <see langword="false"/>,
+	/// The controller does not invoke any host callback after disposal. After disposal,
+	/// <see cref="RequestAsync"/> throws only for a negative offset and otherwise returns
+	/// a task that yields <see langword="false"/>, the two selection members return <see langword="false"/>,
 	/// and the other members return without effect, so every call after disposal is safe from any thread.
 	/// </remarks>
 	public void Dispose()

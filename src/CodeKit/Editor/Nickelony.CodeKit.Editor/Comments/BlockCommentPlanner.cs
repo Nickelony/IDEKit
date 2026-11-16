@@ -7,13 +7,14 @@ namespace Nickelony.CodeKit.Editor.Comments;
 /// <summary>Plans the toggle of a block comment around a selection or at a caret.</summary>
 /// <remarks>
 /// <para>
-/// The planner wraps the selection in the block-comment delimiters, each followed or preceded by one space, or removes the delimiters
-/// when the selection is a block comment or sits inside one. A caret with no selection inside a block comment removes that comment, and a caret
-/// elsewhere inserts an empty comment with the caret in its middle.
+/// The planner wraps the selection in the block-comment delimiters, each followed or preceded by one space,
+/// or removes the delimiters when the selection is a block comment or sits inside one. A caret with no selection
+/// inside a block comment removes that comment, and a caret elsewhere inserts an empty comment with the caret
+/// in its middle.
 /// </para>
 /// <para>
-/// A syntax with no block comment falls back to the line comment: the planner toggles the selected lines with their delimiters aligned,
-/// as <see cref="LineCommentPlacementMode.AtMinimumIndentation"/> describes.
+/// A syntax with no block comment falls back to the line comment: the planner toggles the selected lines
+/// with their delimiters aligned, as <see cref="LineCommentPlacementMode.AtMinimumIndentation"/> describes.
 /// </para>
 /// </remarks>
 public static class BlockCommentPlanner
@@ -21,16 +22,20 @@ public static class BlockCommentPlanner
 	/// <summary>Tries to plan the toggle of a block comment.</summary>
 	/// <param name="request">The toggle inputs.</param>
 	/// <param name="plan">
-	/// The planned edits and selection when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
+	/// The planned edits and selection
+	/// when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the toggle changes the text; otherwise, <see langword="false"/>, for a syntax with neither block
-	/// nor line comments, or an empty text under the line comment fallback.
+	/// <see langword="true"/> when the toggle changes the text; otherwise, <see langword="false"/>, for a syntax
+	/// with neither block nor line comments, or an empty text under the line comment fallback.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><see cref="BlockCommentRequest.Snapshot"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <see cref="BlockCommentRequest.Snapshot"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// A block comment is found by scanning the whole snapshot, so a delimiter inside a string literal or a line comment starts no comment.
-	/// Whitespace that the toggle adds beside a delimiter is removed again with it, but only one space on each side.
+	/// A block comment is found by scanning the whole snapshot, so a delimiter inside a string
+	/// literal or a line comment starts no comment. Whitespace that the toggle adds beside a delimiter is removed
+	/// again with it, but only one space on each side.
 	/// </remarks>
 	public static bool TryPlan(in BlockCommentRequest request, out BlockCommentPlan plan)
 	{
@@ -84,7 +89,10 @@ public static class BlockCommentPlanner
 		return true;
 	}
 
-	/// <summary>Finds the block comment that the selection sits inside of, or that the selection spells out together with its padding.</summary>
+	/// <summary>
+	/// Finds the block comment that the selection sits inside of, or that the selection spells out together
+	/// with its padding.
+	/// </summary>
 	private static CommentSpan? FindEnclosingComment(string text, CommentSyntax syntax, BlockCommentSyntax block, int start, int end)
 	{
 		TextRange trimmed = Trim(text, start, end);
@@ -122,7 +130,7 @@ public static class BlockCommentPlanner
 	private static bool IsClosed(string text, CommentSpan span, BlockCommentSyntax block)
 	{
 		return span.Range.Length >= block.Open.Length + block.Close.Length
-		&& text.AsSpan(span.DelimiterStart, span.Range.EndOffset - span.DelimiterStart).EndsWith(block.Close, StringComparison.Ordinal);
+			&& text.AsSpan(span.DelimiterStart, span.Range.EndOffset - span.DelimiterStart).EndsWith(block.Close, StringComparison.Ordinal);
 	}
 
 	private static BlockCommentPlan Unwrap(string text, BlockCommentSyntax block, CommentSpan comment)

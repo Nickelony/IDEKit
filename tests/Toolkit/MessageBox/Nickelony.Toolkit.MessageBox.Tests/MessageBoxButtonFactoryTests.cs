@@ -5,7 +5,8 @@ public sealed class MessageBoxButtonFactoryTests
 {
 	private static string[] Describe(MessageBoxButtons buttons, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.None)
 	{
-		return [
+		return
+		[
 			.. MessageBoxButtonFactory
 				.Create(buttons, defaultButton)
 				.Select(button =>
@@ -48,7 +49,11 @@ public sealed class MessageBoxButtonFactoryTests
 	[TestMethod]
 	public void Create_ADefaultButtonTheSetLacks_GivesNoButtonTheDefaultRole()
 	{
-		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.OK, MessageBoxDefaultButton.Button3);
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
+			MessageBoxButtons.OK,
+			MessageBoxDefaultButton.Button3
+		);
+
 		Assert.IsFalse(buttons.Any(button => button.Roles.HasFlag(MessageBoxButtonRoles.Default)));
 	}
 
@@ -67,7 +72,10 @@ public sealed class MessageBoxButtonFactoryTests
 	[DataRow(MessageBoxButtons.CancelTryContinue, MessageBoxOutcome.Cancel)]
 	public void Create_EscapeAndTheCloseButtonAnswerTheCancelButtonOfTheSet(MessageBoxButtons set, MessageBoxOutcome expected)
 	{
-		MessageBoxButton<MessageBoxOutcome> cancel = MessageBoxButtonFactory.Create(set).Single(button => button.Roles.HasFlag(MessageBoxButtonRoles.Cancel));
+		MessageBoxButton<MessageBoxOutcome> cancel = MessageBoxButtonFactory
+			.Create(set)
+			.Single(button => button.Roles.HasFlag(MessageBoxButtonRoles.Cancel));
+
 		Assert.AreEqual(expected, cancel.Outcome);
 	}
 
@@ -80,7 +88,7 @@ public sealed class MessageBoxButtonFactoryTests
 	[TestMethod]
 	public void Create_TheLabelsReplaceTheTextsOfTheButtons()
 	{
-		var labels = MessageBoxLabels.Default with { Yes = "_Ja", No = "_Nein", Cancel = "Abbrechen" };
+		MessageBoxLabels labels = MessageBoxLabels.Default with { Yes = "_Ja", No = "_Nein", Cancel = "Abbrechen" };
 
 		Assert.AreSequenceEqual(
 			["_Ja", "_Nein", "Abbrechen"],
@@ -126,7 +134,12 @@ public sealed class MessageBoxButtonFactoryTests
 	[TestMethod]
 	public void Button_CarriesTheContentTheOutcomeTheRolesAndTheStyleKey()
 	{
-		var button = new MessageBoxButton<MessageBoxOutcome>(Content: "Save", Outcome: MessageBoxOutcome.Yes, Roles: MessageBoxButtonRoles.Default, StyleKey: "accent");
+		var button = new MessageBoxButton<MessageBoxOutcome>(
+			Content: "Save",
+			Outcome: MessageBoxOutcome.Yes,
+			Roles: MessageBoxButtonRoles.Default,
+			StyleKey: "accent"
+		);
 
 		Assert.AreEqual("Save", button.Content);
 		Assert.AreEqual(MessageBoxOutcome.Yes, button.Outcome);

@@ -7,17 +7,19 @@ using Nickelony.Toolkit.Tasks;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The tasks of the Run menu: they run the fake compiler through a <see cref="TaskRunner"/>, show its output in the Output tab and give its problems
-/// to the Problems tab, and one of them stays running as a watch task.
+/// The tasks of the Run menu: they run the fake compiler through a <see cref="TaskRunner"/>, show its output
+/// in the Output tab and give its problems to the Problems tab, and one of them stays running as a watch task.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The tool prints a problem in two forms, which the two matchers read: <c>file(line,column): severity CODE: message</c> on one line, and a file
-/// name followed by an indented line for each of its problems. The output of a run replaces the problems of its task as a whole, and each pass
+/// The tool prints a problem in two forms, which the two matchers read:
+/// <c>file(line,column): severity CODE: message</c> on one line, and a file name followed by an indented
+/// line for each of its problems. The output of a run replaces the problems of its task as a whole, and each pass
 /// of the watch task replaces the problems of the pass before it.
 /// </para>
 /// <para>
-/// The runner calls back on a thread of the pool, so each line and each set of problems is posted to the UI thread, in the order they arrived.
+/// The runner calls back on a thread of the pool, so each line and each set of problems is posted to the UI thread,
+/// in the order they arrived.
 /// </para>
 /// </remarks>
 internal sealed partial class SampleTasks : IAsyncDisposable
@@ -39,7 +41,14 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 	/// <param name="outputLog">Shows the output of a task.</param>
 	/// <param name="statusBar">Receives how a task ended.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread, which every callback of a run is posted to.</param>
-	internal SampleTasks(SampleFiles files, SampleTabs tabs, SamplePanels panels, SampleOutputLog outputLog, SampleStatusBar statusBar, IUiDispatcher dispatcher)
+	internal SampleTasks(
+		SampleFiles files,
+		SampleTabs tabs,
+		SamplePanels panels,
+		SampleOutputLog outputLog,
+		SampleStatusBar statusBar,
+		IUiDispatcher dispatcher
+	)
 	{
 		_files = files;
 		_tabs = tabs;
@@ -59,7 +68,18 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 		Check = CreateTask(command, leadingArguments, name: "check", mode: FakeCompiler.CheckMode, target: "${workspaceFolder}", matcher: ReadFlat());
 		Lint = CreateTask(command, leadingArguments, name: "lint", mode: FakeCompiler.LintMode, target: "${workspaceFolder}", matcher: ReadReport());
 		CheckFile = CreateTask(command, leadingArguments, name: "check file", mode: FakeCompiler.CheckMode, target: "${file}", matcher: ReadFlat());
-		Watch = CreateTask(command, leadingArguments, name: "watch", mode: FakeCompiler.WatchMode, target: "${workspaceFolder}", matcher: ReadFlatInCycles()) with { IsBackground = true };
+
+		Watch = CreateTask(
+			command,
+			leadingArguments,
+			name: "watch",
+			mode: FakeCompiler.WatchMode,
+			target: "${workspaceFolder}",
+			matcher: ReadFlatInCycles()
+		) with
+		{
+			IsBackground = true,
+		};
 	}
 
 	/// <summary>Raised on the UI thread after the watch task started or stopped.</summary>
@@ -68,7 +88,9 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 	/// <summary>Checks every Lua file of the folder and prints each finding on one line.</summary>
 	internal TaskDefinition Check { get; }
 
-	/// <summary>Lints every Lua file of the folder and prints each file once, with an indented line for each of its findings.</summary>
+	/// <summary>
+	/// Lints every Lua file of the folder and prints each file once, with an indented line for each of its findings.
+	/// </summary>
 	internal TaskDefinition Lint { get; }
 
 	/// <summary>Checks the file of the active tab, which the variable <c>${file}</c> names.</summary>
@@ -93,7 +115,9 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 		Report(task, result);
 	}
 
-	/// <summary>Starts the watch task and returns while it runs; a task that is already watching is left as it is.</summary>
+	/// <summary>
+	/// Starts the watch task and returns while it runs; a task that is already watching is left as it is.
+	/// </summary>
 	internal void StartWatch()
 	{
 		if (IsWatching)
@@ -163,7 +187,10 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 				$"Task {task.Name} finished with exit code {result.ExitCode}: {result.Problems.Count} {(result.Problems.Count == 1 ? "problem" : "problems")}",
 
 			TaskRunOutcome.Canceled => $"Task {task.Name} stopped",
-			TaskRunOutcome.UnresolvedVariables => $"Task {task.Name} needs {string.Join(", ", result.UnresolvedVariables.Select(name => $"${{{name}}}"))}: open a file first",
+
+			TaskRunOutcome.UnresolvedVariables =>
+				$"Task {task.Name} needs {string.Join(", ", result.UnresolvedVariables.Select(name => $"${{{name}}}"))}: open a file first",
+
 			TaskRunOutcome.StartFailed => $"Task {task.Name} could not start: {result.Exception?.Message}",
 			_ => $"Task {task.Name} ended: {result.Outcome}",
 		};
@@ -191,13 +218,7 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 	}
 
 	// A problem of the check tool is one line: file(line,column): severity CODE: message.
-	private static ProblemMatcher ReadFlat()
-	{
-		return new ProblemMatcher
-		{
-			Patterns = [new ProblemPattern { Regex = FlatLine() }],
-		};
-	}
+	private static ProblemMatcher ReadFlat() => new ProblemMatcher { Patterns = [new ProblemPattern { Regex = FlatLine() }] };
 
 	// The lint tool prints a file name, then an indented line for each of its findings, which the second pattern repeats for.
 	private static ProblemMatcher ReadReport()
@@ -205,12 +226,7 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 		return new ProblemMatcher
 		{
 			DefaultSeverity = ProblemSeverity.Warning,
-
-			Patterns =
-			[
-				new ProblemPattern { Regex = ReportHeader() },
-				new ProblemPattern { Regex = ReportLine(), IsLoop = true },
-			],
+			Patterns = [new ProblemPattern { Regex = ReportHeader() }, new ProblemPattern { Regex = ReportLine(), IsLoop = true }],
 		};
 	}
 

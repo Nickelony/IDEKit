@@ -2,8 +2,8 @@ using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
-using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -21,7 +21,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the aggregate's feature members: each reaches its feature provider, and each guards a missing request.</summary>
+/// <summary>
+/// Covers the aggregate's feature members: each reaches its feature provider, and each guards a missing request.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderFeatureTests
 {
@@ -162,7 +164,13 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	[TestMethod]
 	public async Task GetInlineCompletionsAsync_SendsAnInlineCompletionRequest()
 	{
-		var request = new InlineCompletionRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, caretOffset: 0, triggerKind: Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind.Invoked);
+		var request = new InlineCompletionRequest(
+			documentUri: TestDocumentUris.Of(s_filePath),
+			documentText: Content,
+			caretOffset: 0,
+			triggerKind: Nickelony.CodeKit.LanguageFeatures.InlineCompletions.InlineCompletionTriggerKind.Invoked
+		);
+
 		await AssertReachesTheServerAsync(provider => provider.GetInlineCompletionsAsync(request), LspMethodNames.InlineCompletion);
 	}
 
@@ -288,7 +296,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		client.RaiseServerRefreshRequested(ServerRefreshKind.CodeLenses);
 		client.RaiseServerRefreshRequested(ServerRefreshKind.InlineValues);
 
-		CollectionAssert.AreEqual(new[] { FeatureRefreshKinds.InlayHints, FeatureRefreshKinds.CodeLenses, FeatureRefreshKinds.InlineValues }, kinds);
+		Assert.AreSequenceEqual([FeatureRefreshKinds.InlayHints, FeatureRefreshKinds.CodeLenses, FeatureRefreshKinds.InlineValues], kinds);
 	}
 
 	[TestMethod]
@@ -349,21 +357,40 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	[TestMethod]
 	public async Task GetRangeFormattingEditsAsync_SendsARangeFormattingRequest()
 	{
-		var request = new RangeFormattingRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, range: new TextRange(0, 5), options: FormattingOptions.Default);
+		var request = new RangeFormattingRequest(
+			documentUri: TestDocumentUris.Of(s_filePath),
+			documentText: Content,
+			range: new TextRange(0, 5),
+			options: FormattingOptions.Default
+		);
+
 		await AssertReachesTheServerAsync(provider => provider.GetRangeFormattingEditsAsync(request), LspMethodNames.RangeFormatting);
 	}
 
 	[TestMethod]
 	public async Task GetOnTypeFormattingEditsAsync_SendsAnOnTypeFormattingRequest()
 	{
-		var request = new OnTypeFormattingRequest(documentUri: TestDocumentUris.Of(s_filePath), documentText: Content, caretOffset: 5, triggerCharacter: "}", options: FormattingOptions.Default);
+		var request = new OnTypeFormattingRequest(
+			documentUri: TestDocumentUris.Of(s_filePath),
+			documentText: Content,
+			caretOffset: 5,
+			triggerCharacter: "}",
+			options: FormattingOptions.Default
+		);
+
 		await AssertReachesTheServerAsync(provider => provider.GetOnTypeFormattingEditsAsync(request), LspMethodNames.OnTypeFormatting);
 	}
 
 	[TestMethod]
 	public async Task TheOnTypeTriggerCharacters_AreTheNegotiatedOnesWhileTheProviderIsAvailable()
 	{
-		using var client = new FakeLanguageServerClient { IsReady = false, SupportsOnTypeFormatting = true, OnTypeFormattingTriggerCharacters = ["}", "\n"] };
+		using var client = new FakeLanguageServerClient
+		{
+			IsReady = false,
+			SupportsOnTypeFormatting = true,
+			OnTypeFormattingTriggerCharacters = ["}", "\n"],
+		};
+
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		Assert.IsEmpty(((IOnTypeFormattingTriggerCharacters)provider).TriggerCharacters);

@@ -1,9 +1,12 @@
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Reports a request outcome that was discarded because it does not belong to the active language-server connection.</summary>
+/// <summary>
+/// Reports a request outcome that was discarded because it does not belong to the active language-server connection.
+/// </summary>
 /// <remarks>
-/// This is the connection-usability failure reported when an outcome completes but is discarded because the connection that produced
-/// it was superseded or marked unhealthy. Catch <see cref="LanguageServerConnectionException"/> for the whole connection-usability family.
+/// This is the connection-usability failure reported when an outcome
+/// completes but is discarded because the connection that produced it was superseded or marked unhealthy.
+/// Catch <see cref="LanguageServerConnectionException"/> for the whole connection-usability family.
 /// </remarks>
 public sealed class LanguageServerConnectionSupersededException : LanguageServerConnectionException
 {

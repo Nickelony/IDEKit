@@ -41,10 +41,10 @@ public static class DocumentSymbolKindExtensions
 	/// <summary>Gets the icon key of a symbol kind, which a host maps to an image.</summary>
 	/// <param name="kind">The kind of a document or workspace symbol.</param>
 	/// <returns>
-	/// The key, which is the codicon identifier that VS Code uses
-	/// for the kind, such as <c>symbol-method</c>. <see cref="DocumentSymbolKind.Generic"/> and every custom kind share the key <c>symbol-misc</c>,
-	/// and <see cref="DocumentSymbolKind.Section"/> takes <c>symbol-section</c>, which VS Code does not define. A host maps the keys it draws
-	/// and falls back to one image for the rest.
+	/// The key, which is the codicon identifier that VS Code uses for the kind, such as <c>symbol-method</c>.
+	/// <see cref="DocumentSymbolKind.Generic"/> and every custom kind share the key <c>symbol-misc</c>,
+	/// and <see cref="DocumentSymbolKind.Section"/> takes <c>symbol-section</c>, which VS Code does not define.
+	/// A host maps the keys it draws and falls back to one image for the rest.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="kind"/> is <see langword="null"/>.</exception>
 	public static string ToIconKey(this DocumentSymbolKind kind)

@@ -2,10 +2,14 @@ using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.CodeKit.Documents.Views.Tabs;
 
-/// <summary>The shape that <see cref="EditorLayout.Arrange"/> gives the groups of a layout: the main area and the floating areas.</summary>
+/// <summary>
+/// The shape that <see cref="EditorLayout.Arrange"/> gives the groups of a layout: the main area
+/// and the floating areas.
+/// </summary>
 /// <remarks>
-/// An arrangement names groups by <see cref="EditorGroup.Id"/> and holds no tab, so applying it reshapes the groups a layout has and loses no tab.
-/// A group that the arrangement omits merges its tabs into the first group of the main area.
+/// An arrangement names groups by <see cref="EditorGroup.Id"/> and holds no tab, so applying it reshapes
+/// the groups a layout has and loses no tab. A group that the arrangement omits merges its tabs into the first group
+/// of the main area.
 /// </remarks>
 public sealed record EditorArrangement
 {

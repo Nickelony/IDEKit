@@ -8,9 +8,10 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// <summary>Reads a local file together with its stamp, and captures the stamp of a path.</summary>
 /// <remarks>
 /// The stamp of a read is built from the bytes that the read returned, so its length and hash describe
-/// the content the caller holds even when a concurrent writer changes the file meanwhile. A directory and a missing file are reported as states
-/// of their own, never as an empty file. The hash covers the whole file, where the content fingerprint of a watcher's <c>FileSnapshotEntry</c>
-/// samples a large one, because the store compares stamps before it overwrites a file and a missed change there would lose data.
+/// the content the caller holds even when a concurrent writer changes the file meanwhile. A directory and a missing
+/// file are reported as states of their own, never as an empty file. The hash covers the whole file, where the content
+/// fingerprint of a watcher's <c>FileSnapshotEntry</c> samples a large one, because the store compares stamps
+/// before it overwrites a file and a missed change there would lose data.
 /// </remarks>
 internal static class FileStampReader
 {

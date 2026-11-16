@@ -4,13 +4,17 @@ using Avalonia.Automation.Provider;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
-/// <summary>Covers how the list reads to assistive technology: a tree whose rows are tree items with their selection and expand state.</summary>
+/// <summary>
+/// Covers how the list reads to assistive technology: a tree whose rows are tree items with their selection
+/// and expand state.
+/// </summary>
 [TestClass]
 public sealed class TreeListAutomationTests
 {
 	private static FakeViewNode[] Tree()
 	{
-		return [
+		return
+		[
 			new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs")),
 			new FakeViewNode("docs", new FakeViewNode("readme")),
 			new FakeViewNode("license"),
@@ -69,14 +73,21 @@ public sealed class TreeListAutomationTests
 
 		TreeListRowAutomationPeer[] rows = RowPeers(host);
 
-		CollectionAssert.AreEqual(new[] { "src", "a.cs", "b.cs", "docs", "license" }, rows.Select(row => row.GetName()).ToArray());
+		Assert.AreSequenceEqual(["src", "a.cs", "b.cs", "docs", "license"], [.. rows.Select(row => row.GetName())]);
 		Assert.IsTrue(rows.All(row => string.IsNullOrEmpty(row.GetItemStatus())), "The level is the nesting of the peers, not a text.");
 
 		Assert.IsTrue(rows.All(row => row.GetAutomationControlType() == AutomationControlType.TreeItem));
 
-		CollectionAssert.AreEqual(
-			new[] { ExpandCollapseState.Expanded, ExpandCollapseState.LeafNode, ExpandCollapseState.LeafNode, ExpandCollapseState.Collapsed, ExpandCollapseState.LeafNode },
-			rows.Select(row => ((IExpandCollapseProvider)row).ExpandCollapseState).ToArray()
+		Assert.AreSequenceEqual(
+			[
+				ExpandCollapseState.Expanded,
+				ExpandCollapseState.LeafNode,
+				ExpandCollapseState.LeafNode,
+				ExpandCollapseState.Collapsed,
+				ExpandCollapseState.LeafNode,
+			],
+
+			[.. rows.Select(row => ((IExpandCollapseProvider)row).ExpandCollapseState)]
 		);
 	}
 
@@ -94,9 +105,9 @@ public sealed class TreeListAutomationTests
 		AutomationPeer list = ControlAutomationPeer.CreatePeerForElement(host.View);
 		TreeListRowAutomationPeer[] rows = RowPeers(host);
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, ChildNames(list));
-		CollectionAssert.AreEqual(new[] { "a.cs", "b.cs" }, ChildNames(rows[0]));
-		CollectionAssert.AreEqual(new[] { "readme" }, ChildNames(rows[3]));
+		Assert.AreSequenceEqual(["src", "docs", "license"], ChildNames(list));
+		Assert.AreSequenceEqual(["a.cs", "b.cs"], ChildNames(rows[0]));
+		Assert.AreSequenceEqual(["readme"], ChildNames(rows[3]));
 
 		Assert.IsEmpty(rows[1].GetChildren());
 
@@ -145,7 +156,7 @@ public sealed class TreeListAutomationTests
 		host.View.HandleWheel(-2);
 		host.View.Refresh();
 
-		CollectionAssert.AreEqual(new[] { "src" }, ChildNames(list));
+		Assert.AreSequenceEqual(["src"], ChildNames(list));
 		Assert.IsTrue(ChildNames(RowPeers(host)[0]).Contains("file0"));
 	}
 
@@ -174,7 +185,7 @@ public sealed class TreeListAutomationTests
 		docs.Select();
 		host.View.Refresh();
 
-		CollectionAssert.AreEqual(new[] { "docs" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["docs"], [.. host.Controller.SelectedKeys]);
 		Assert.IsTrue(docs.IsSelected);
 
 		ISelectionItemProvider license = RowPeers(host)[2];
@@ -182,12 +193,16 @@ public sealed class TreeListAutomationTests
 		license.AddToSelection();
 		host.View.Refresh();
 
-		CollectionAssert.AreEquivalent(new[] { "docs", "license" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(
+			["docs", "license"],
+			[.. host.Controller.SelectedKeys],
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 
 		license.RemoveFromSelection();
 		host.View.Refresh();
 
-		CollectionAssert.AreEqual(new[] { "docs" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["docs"], [.. host.Controller.SelectedKeys]);
 		Assert.AreSame((object)ControlAutomationPeer.CreatePeerForElement(host.View), docs.SelectionContainer);
 	}
 
@@ -202,7 +217,7 @@ public sealed class TreeListAutomationTests
 
 		host.View.Refresh();
 
-		ISelectionProvider selection = (ISelectionProvider)ControlAutomationPeer.CreatePeerForElement(host.View);
+		var selection = (ISelectionProvider)ControlAutomationPeer.CreatePeerForElement(host.View);
 
 		Assert.HasCount(2, selection.GetSelection());
 	}
@@ -244,8 +259,8 @@ public sealed class TreeListAutomationTests
 		host.Controller.SelectRow(0, InputModifiers.None);
 		host.View.Refresh();
 
-		CollectionAssert.Contains(changes, ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty);
-		CollectionAssert.Contains(changes, SelectionItemPatternIdentifiers.IsSelectedProperty);
+		Assert.Contains(ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty, changes);
+		Assert.Contains(SelectionItemPatternIdentifiers.IsSelectedProperty, changes);
 	}
 
 	// The next peer a client reaches from a peer: the sibling after it among the children of its parent, as the Windows provider of Avalonia navigates.
@@ -309,7 +324,12 @@ public sealed class TreeListAutomationTests
 		List<AutomationPeer> visited = WalkLikeAClient(ControlAutomationPeer.CreatePeerForElement(host.View));
 
 		Assert.IsTrue(visited.Any(peer => peer.GetName() == "Filter"), "The open filter box is no part of the list.");
-		Assert.IsTrue(visited.Any(peer => peer.GetAutomationControlType() == AutomationControlType.ScrollBar), "The scroll bar is no part of the list.");
+
+		Assert.IsTrue(
+			visited.Any(peer => peer.GetAutomationControlType() == AutomationControlType.ScrollBar),
+			"The scroll bar is no part of the list."
+		);
+
 		Assert.IsTrue(visited.Count(peer => peer is TreeListRowAutomationPeer) > 3);
 	}
 
@@ -354,6 +374,10 @@ public sealed class TreeListAutomationTests
 		List<AutomationPeer> visited = WalkLikeAClient(ControlAutomationPeer.CreatePeerForElement(host.View));
 
 		Assert.IsTrue(visited.OfType<TreeListRowAutomationPeer>().Count() >= 3);
-		Assert.IsTrue(visited.Any(peer => peer.GetAutomationControlType() == AutomationControlType.Edit), "The open rename box is no part of the list.");
+
+		Assert.IsTrue(
+			visited.Any(peer => peer.GetAutomationControlType() == AutomationControlType.Edit),
+			"The open rename box is no part of the list."
+		);
 	}
 }

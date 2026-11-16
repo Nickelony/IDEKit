@@ -525,11 +525,32 @@ public sealed class DiagnosticsControllerTests
 		var hooks = new DiagnosticsControllerHooks { GetText = static () => string.Empty, ShowDiagnostics = static _ => { } };
 		var source = new RecordingDiagnosticsSource();
 
-		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(documentUri: TestDocumentUris.Of(" "), identity: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentException>(() => new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source: null, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, identity: null!, provider: null, source, hooks, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks: null!, dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher: null!));
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new DiagnosticsController(
+				documentUri: TestDocumentUris.Of(" "),
+				identity: new DocumentIdentityPolicy(),
+				provider: null,
+				source,
+				hooks,
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source: null, hooks, dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DiagnosticsController(DocumentUri, identity: null!, provider: null, source, hooks, dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks: null!, dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher: null!)
+		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new DiagnosticsController(
@@ -652,7 +673,9 @@ public sealed class DiagnosticsControllerTests
 			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version));
 	}
 
-	/// <summary>Owns the dispatcher, the provider, the source and the editor hooks one controller test drives.</summary>
+	/// <summary>
+	/// Owns the dispatcher, the provider, the source and the editor hooks one controller test drives.
+	/// </summary>
 	private sealed class Host : IDisposable
 	{
 		internal FakePumpedDispatcher Dispatcher { get; } = new(installSynchronizationContext: true);

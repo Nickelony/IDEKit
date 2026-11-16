@@ -6,8 +6,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Owns a test-language provider and records what its observers see, so a test asserts the synchronized, invalidated and moved documents,
-/// and sends requests through the framework pipeline.
+/// Owns a test-language provider and records what its observers see, so a test asserts the synchronized,
+/// invalidated and moved documents, and sends requests through the framework pipeline.
 /// </summary>
 internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 {
@@ -15,10 +15,14 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	/// <param name="client">The language-server client, or <see langword="null"/> when unavailable.</param>
 	/// <param name="options">The provider tunables, or <see langword="null"/> for the defaults.</param>
 	/// <param name="workspaceFileWatcherFactory">A workspace file watcher factory that replaces the default.</param>
-	/// <param name="workspaceSnapshotTrackerFactory">A workspace snapshot tracker factory that replaces the default.</param>
+	/// <param name="workspaceSnapshotTrackerFactory">
+	/// A workspace snapshot tracker factory that replaces the default.
+	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <param name="profile">The profile, or <see langword="null"/> for <see cref="TestProviders.Profile"/>.</param>
-	/// <param name="timeProvider">The clock of the refresh debounce timers; see <see cref="TestProviders.Create"/>.</param>
+	/// <param name="timeProvider">
+	/// The clock of the refresh debounce timers; see <see cref="TestProviders.Create"/>.
+	/// </param>
 	public LanguageServerFeatureProviderTestHost(
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
 		ILanguageServerClient? client,
@@ -61,7 +65,9 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 
 	public PositionPayload? LastRequestedPosition { get; private set; }
 
-	/// <summary>Sends a request through the position-based request pipeline and records the protocol position of the offset.</summary>
+	/// <summary>
+	/// Sends a request through the position-based request pipeline and records the protocol position of the offset.
+	/// </summary>
 	/// <param name="filePath">The absolute local file path of the document.</param>
 	/// <param name="content">The current document content.</param>
 	/// <param name="offset">The zero-based document offset.</param>
@@ -118,8 +124,8 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	}
 
 	/// <summary>
-	/// Sends a request through the document-request pipeline and returns the parser result, so tests can verify that a real response reaches
-	/// the response parser instead of only the documented fallback value.
+	/// Sends a request through the document-request pipeline and returns the parser result, so tests can verify
+	/// that a real response reaches the response parser instead of only the documented fallback value.
 	/// </summary>
 	/// <param name="filePath">The absolute local file path of the document.</param>
 	/// <param name="content">The current document content.</param>
@@ -143,8 +149,8 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	}
 
 	/// <summary>
-	/// Sends a request whose expected response payload is a non-nullable struct, so tests can verify that a request-runner fallback returns
-	/// the caller's fallback value instead of a parsed default struct.
+	/// Sends a request whose expected response payload is a non-nullable struct, so tests can verify
+	/// that a request-runner fallback returns the caller's fallback value instead of a parsed default struct.
 	/// </summary>
 	/// <param name="filePath">The absolute local file path of the document.</param>
 	/// <param name="content">The current document content.</param>
@@ -168,8 +174,9 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	}
 
 	/// <summary>
-	/// Sends a request whose response parser can tell a <see langword="null"/> payload apart, so tests can verify that a reference-type
-	/// <see langword="null"/> response returns the caller's fallback value instead of reaching the parser.
+	/// Sends a request whose response parser can tell a <see langword="null"/> payload apart, so tests can verify
+	/// that a reference-type <see langword="null"/> response returns the caller's fallback value instead of reaching
+	/// the parser.
 	/// </summary>
 	/// <param name="filePath">The absolute local file path of the document.</param>
 	/// <param name="content">The current document content.</param>

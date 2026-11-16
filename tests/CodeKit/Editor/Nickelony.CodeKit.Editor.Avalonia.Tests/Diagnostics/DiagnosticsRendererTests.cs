@@ -9,8 +9,8 @@ using Pen = Avalonia.Media.IPen;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="DiagnosticsRendererTestsBase"/> renderer scenarios; it supplies the draw-capture, frozen-pen,
-/// and underline-geometry hooks and adds the immutable default-pen scenario.
+/// The AvaloniaEdit binding of the shared <see cref="DiagnosticsRendererTestsBase"/> renderer scenarios;
+/// it supplies the draw-capture, frozen-pen, and underline-geometry hooks and adds the immutable default-pen scenario.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class DiagnosticsRendererTests : DiagnosticsRendererTestsBase

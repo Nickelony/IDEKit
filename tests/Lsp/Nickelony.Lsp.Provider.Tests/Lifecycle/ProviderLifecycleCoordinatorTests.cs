@@ -97,7 +97,9 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		/// <summary>The documents each reopen call received, in call order.</summary>
 		internal List<IReadOnlyList<MirroredDocumentSnapshot>> ReopenCalls { get; } = [];
 
-		/// <summary>What the reopen delegate returns: <see langword="null"/> when every document was processed.</summary>
+		/// <summary>
+		/// What the reopen delegate returns: <see langword="null"/> when every document was processed.
+		/// </summary>
 		internal Func<IReadOnlyList<MirroredDocumentSnapshot>, IReadOnlyList<MirroredDocumentSnapshot>?> ReopenResult { get; set; } =
 			static _ => null;
 
@@ -105,10 +107,14 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 
 		internal int RestoreCount => Volatile.Read(ref _restoreCount);
 
-		/// <summary>What each workspace-watching restore awaits, or <see langword="null"/> to complete at once.</summary>
+		/// <summary>
+		/// What each workspace-watching restore awaits, or <see langword="null"/> to complete at once.
+		/// </summary>
 		internal Func<CancellationToken, Task>? RestoreHandler { get; set; }
 
-		/// <summary>The generation the timeout tracker applied to at each workspace-watching restore, in call order.</summary>
+		/// <summary>
+		/// The generation the timeout tracker applied to at each workspace-watching restore, in call order.
+		/// </summary>
 		internal IReadOnlyList<long> TrackedGenerationsAtRestore
 		{
 			get

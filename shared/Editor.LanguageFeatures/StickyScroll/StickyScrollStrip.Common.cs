@@ -16,19 +16,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
 #endif // AVALONIA
 
-/// <summary>The rows of the pinned header lines, which a text view shows over its first lines, a lookless control.</summary>
+/// <summary>
+/// The rows of the pinned header lines, which a text view shows over its first lines, a lookless control.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A row is as high as a text line and shows the text of its header line in the font of the editor, so the rows
-/// cover the first lines of the view exactly, also when a line is not a whole number of pixels high. The strip is opaque, because the text
-/// it covers must not show through: its <c>Background</c> and <c>Foreground</c> are the keys of <see cref="LanguageFeaturesResourceKeys"/>
-/// that start with <c>StickyScrollStrip</c>, so a switch of the theme variant restyles the rows on show with no rebuild, and a value that a host
-/// assigns to either property stays. A host whose editor draws with colors of its own sets the same colors on the strip.
+/// A row is as high as a text line and shows the text of its header line in the font of the editor, so the rows cover
+/// the first lines of the view exactly, also when a line is not a whole number of pixels high. The strip is opaque,
+/// because the text it covers must not show through: its <c>Background</c> and <c>Foreground</c> are the keys
+/// of <see cref="LanguageFeaturesResourceKeys"/> that start with <c>StickyScrollStrip</c>, so a switch of the theme
+/// variant restyles the rows on show with no rebuild, and a value that a host assigns to either property stays.
+/// A host whose editor draws with colors of its own sets the same colors on the strip.
 /// </para>
 /// <para>
-/// The default template names the part <c>PART_RowsHost</c>, a content presenter that shows the panel of the rows over the background, and a template
-/// that lacks it shows no rows. The strip creates its rows itself, so a test or a host reads them without a template. The rows are plain elements
-/// and need no template of their own, because they are built again when the view scrolls.
+/// The default template names the part <c>PART_RowsHost</c>, a content presenter
+/// that shows the panel of the rows over the background, and a template that lacks it shows no rows. The strip creates
+/// its rows itself, so a test or a host reads them without a template. The rows are plain elements and need no template
+/// of their own, because they are built again when the view scrolls.
 /// </para>
 /// <para>
 /// The strip must be created and used on the thread that owns the text view. Its rows do not take keyboard focus.
@@ -44,9 +48,6 @@ public sealed partial class StickyScrollStrip
 	private readonly StackPanel _rows = new();
 
 	private ContentPresenter? _rowsHost;
-
-	private IReadOnlyList<StickyScrollHeader> _headers = [];
-
 	private double _rowHeight = 18.0;
 	private int _tabSize = 4;
 
@@ -77,9 +78,12 @@ public sealed partial class StickyScrollStrip
 	}
 
 	/// <summary>The headers on show, from the outermost to the innermost.</summary>
-	public IReadOnlyList<StickyScrollHeader> Headers => _headers;
+	public IReadOnlyList<StickyScrollHeader> Headers { get; private set; } = [];
 
-	/// <summary>The number of times the template was applied, which stays at one while the control shows its content again and again.</summary>
+	/// <summary>
+	/// The number of times the template was applied, which stays at one while the control shows its content
+	/// again and again.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
 	/// <summary>The panel that holds the rows, which the template shows in its host part.</summary>
@@ -104,7 +108,7 @@ public sealed partial class StickyScrollStrip
 	{
 		ArgumentNullException.ThrowIfNull(headers);
 
-		_headers = headers;
+		Headers = headers;
 
 		BuildRows();
 	}
@@ -139,10 +143,10 @@ public sealed partial class StickyScrollStrip
 	{
 		_rows.Children.Clear();
 
-		foreach (StickyScrollHeader header in _headers)
+		foreach (StickyScrollHeader header in Headers)
 			_rows.Children.Add(CreateRow(header));
 
-		SetShown(_headers.Count > 0);
+		SetShown(Headers.Count > 0);
 	}
 
 	private void SetShown(bool isShown)

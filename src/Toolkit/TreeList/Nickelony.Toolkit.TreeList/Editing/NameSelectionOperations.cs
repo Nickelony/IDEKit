@@ -8,8 +8,8 @@ internal static class NameSelectionOperations
 	/// <param name="isContainer">Whether the item is a container, whose name has no extension.</param>
 	/// <param name="mode">Which part to select.</param>
 	/// <returns>
-	/// The span. A leading dot, as in <c>.gitignore</c>, starts the stem and not the extension, and a name without an extension selects
-	/// all of it for every mode.
+	/// The span. A leading dot, as in <c>.gitignore</c>, starts the stem and not the extension, and a name
+	/// without an extension selects all of it for every mode.
 	/// </returns>
 	internal static NameSelectionRange GetRange(string name, bool isContainer, NameSelectionMode mode)
 	{
@@ -26,7 +26,9 @@ internal static class NameSelectionOperations
 		};
 	}
 
-	/// <summary>Gets the mode after <paramref name="mode"/> in the F2 cycle: the stem, the whole name, the extension, the stem.</summary>
+	/// <summary>
+	/// Gets the mode after <paramref name="mode"/> in the F2 cycle: the stem, the whole name, the extension, the stem.
+	/// </summary>
 	/// <param name="mode">The current mode.</param>
 	internal static NameSelectionMode Next(NameSelectionMode mode)
 	{

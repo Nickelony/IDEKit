@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>The entry of a capture: it swaps the held state with the state of the object, in either direction.</summary>
+/// <summary>
+/// The entry of a capture: it swaps the held state with the state of the object, in either direction.
+/// </summary>
 internal sealed class UndoSwapEntry<TState>(UndoCaptureRequest<TState> request, TState held) : IUndoEntry
 {
 	private TState _held = held;

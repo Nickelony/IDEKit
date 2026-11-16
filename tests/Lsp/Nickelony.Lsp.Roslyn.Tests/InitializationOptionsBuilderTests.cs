@@ -2,7 +2,9 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
-/// <summary>Pins the initialization options that the Roslyn language server receives for each session maximum.</summary>
+/// <summary>
+/// Pins the initialization options that the Roslyn language server receives for each session maximum.
+/// </summary>
 [TestClass]
 public sealed class InitializationOptionsBuilderTests
 {

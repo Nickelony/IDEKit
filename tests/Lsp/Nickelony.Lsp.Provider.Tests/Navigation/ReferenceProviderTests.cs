@@ -16,7 +16,13 @@ public sealed class ReferenceProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new ReferenceProvider(pipeline, TestProviderContext.Create(client: null)).GetReferencesAsync(
-			new ReferenceRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolOffset: 18, includeDeclaration),
+			new ReferenceRequest(
+				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				documentText: Document,
+				symbolOffset: 18,
+				includeDeclaration
+			),
+
 			CancellationToken.None
 		);
 

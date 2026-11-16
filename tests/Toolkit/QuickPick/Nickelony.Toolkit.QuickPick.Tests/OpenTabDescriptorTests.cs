@@ -2,7 +2,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
-/// <summary>Covers the guards of an open-tab descriptor, the object a host attaches to it, and the key of its unsaved icon.</summary>
+/// <summary>
+/// Covers the guards of an open-tab descriptor, the object a host attaches to it, and the key of its unsaved icon.
+/// </summary>
 [TestClass]
 public sealed class OpenTabDescriptorTests
 {
@@ -29,7 +31,7 @@ public sealed class OpenTabDescriptorTests
 	[TestMethod]
 	public void Constructor_AnEmptyTitle_IsAccepted_AndADocumentWithoutAFileKeepsItsUri()
 	{
-		DocumentUri untitled = DocumentUri.Untitled("Untitled-1");
+		var untitled = DocumentUri.Untitled("Untitled-1");
 		var tab = new OpenTabDescriptor(string.Empty, untitled, isUnsaved: false);
 
 		Assert.AreEqual(string.Empty, tab.Title);

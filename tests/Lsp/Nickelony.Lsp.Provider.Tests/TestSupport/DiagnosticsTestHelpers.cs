@@ -5,7 +5,9 @@ namespace Nickelony.Lsp.Provider.Tests;
 /// <summary>Builds the diagnostics payloads that tests publish through a client double.</summary>
 internal static class DiagnosticsTestHelpers
 {
-	/// <summary>Creates a <c>textDocument/publishDiagnostics</c> payload with one warning on the first line of a document.</summary>
+	/// <summary>
+	/// Creates a <c>textDocument/publishDiagnostics</c> payload with one warning on the first line of a document.
+	/// </summary>
 	/// <param name="filePath">The local file path of the document.</param>
 	/// <param name="version">The document version the payload claims, or <see langword="null"/> for none.</param>
 	/// <param name="startCharacter">The character the warning starts at.</param>

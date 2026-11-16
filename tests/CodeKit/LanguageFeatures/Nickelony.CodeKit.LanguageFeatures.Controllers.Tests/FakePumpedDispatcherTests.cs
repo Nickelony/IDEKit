@@ -3,7 +3,10 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Verifies the pumped fake dispatcher that the controller tests rely on: affinity, ordering, the virtual clock, and the contexts.</summary>
+/// <summary>
+/// Verifies the pumped fake dispatcher that the controller tests rely on: affinity, ordering, the virtual clock,
+/// and the contexts.
+/// </summary>
 [TestClass]
 public sealed class FakePumpedDispatcherTests
 {

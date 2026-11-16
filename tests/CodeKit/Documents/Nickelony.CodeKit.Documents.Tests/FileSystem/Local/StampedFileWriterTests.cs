@@ -6,8 +6,8 @@ using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Covers the stamp-checked writer directly: that a destination never holds a partial file, that a failed write keeps the original, that a changed
-/// destination is reported as a conflict, and that the new content is never lost.
+/// Covers the stamp-checked writer directly: that a destination never holds a partial file, that a failed write
+/// keeps the original, that a changed destination is reported as a conflict, and that the new content is never lost.
 /// </summary>
 [TestClass]
 public sealed class StampedFileWriterTests

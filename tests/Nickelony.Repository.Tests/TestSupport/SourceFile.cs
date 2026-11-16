@@ -8,7 +8,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>A C# source file of the repository, with its syntax trees parsed once per set of preprocessor symbols.</summary>
+/// <summary>
+/// A C# source file of the repository, with its syntax trees parsed once per set of preprocessor symbols.
+/// </summary>
 internal sealed partial class SourceFile
 {
 	private readonly Dictionary<string, SyntaxTree> _trees = [];
@@ -24,7 +26,9 @@ internal sealed partial class SourceFile
 
 	internal string Text { get; }
 
-	/// <summary>Parses the file with the given preprocessor symbols defined, so a conditional block selects one branch.</summary>
+	/// <summary>
+	/// Parses the file with the given preprocessor symbols defined, so a conditional block selects one branch.
+	/// </summary>
 	internal SyntaxTree Tree(params string[] symbols)
 	{
 		string key = string.Join(';', symbols.Order(StringComparer.Ordinal));
@@ -45,8 +49,8 @@ internal sealed partial class SourceFile
 
 	/// <summary>
 	/// The syntax trees that together read every branch of the file's conditional blocks:
-	/// under the project's own symbols, under none, and under every symbol the file tests, so a declaration inside a block that the project
-	/// does not enable is not missed.
+	/// under the project's own symbols, under none, and under every symbol the file tests, so a declaration
+	/// inside a block that the project does not enable is not missed.
 	/// </summary>
 	internal IReadOnlyList<SyntaxTree> TreesOfEveryBranch(IReadOnlyList<string> projectSymbols)
 	{

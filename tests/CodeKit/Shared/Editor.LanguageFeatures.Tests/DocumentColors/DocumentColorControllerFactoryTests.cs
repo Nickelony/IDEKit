@@ -20,7 +20,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the wiring of the document color controller to an editor: what it asks for, what it draws and how it writes a presentation.</summary>
+/// <summary>
+/// Verifies the wiring of the document color controller to an editor: what it asks for, what it draws and how it writes
+/// a presentation.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -263,14 +266,21 @@ public sealed class DocumentColorControllerFactoryTests
 			return Task.FromResult(Answer);
 		}
 
-		public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(ColorPresentationRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(
+			ColorPresentationRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			var edit = new TextIncrementalEdit(request.Range, "rgb(255, 128, 0)");
 
 			// The second edit lies inside the range of the first, so the batch cannot be applied.
-			TextIncrementalEdit additional = Overlapping ? new TextIncrementalEdit(new TextRange(request.Range.Offset + 1, 2), "zz") : new TextIncrementalEdit(new TextRange(0, 0), "-- colors\n");
+			TextIncrementalEdit additional = Overlapping
+				? new TextIncrementalEdit(new TextRange(request.Range.Offset + 1, 2), "zz")
+				: new TextIncrementalEdit(new TextRange(0, 0), "-- colors\n");
 
-			return Task.FromResult<IReadOnlyList<ColorPresentation>>([new ColorPresentation("rgb(255, 128, 0)", edit) { AdditionalEdits = [additional] }]);
+			return Task.FromResult<IReadOnlyList<ColorPresentation>>([
+				new ColorPresentation("rgb(255, 128, 0)", edit) { AdditionalEdits = [additional] },
+			]);
 		}
 	}
 }

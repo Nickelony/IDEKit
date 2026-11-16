@@ -3,38 +3,53 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 
-/// <summary>Maps semantic tokens through the changes made to a text, and drops the tokens that no change leaves naming the same text.</summary>
+/// <summary>
+/// Maps semantic tokens through the changes made to a text, and drops the tokens that no change leaves naming
+/// the same text.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A change before the span moves it, and a change after it leaves it. A change that crosses the span's boundary, replaces the whole span,
-/// or splits it drops it, because the token would name text that is gone. A deletion inside the span shrinks it.
+/// A change before the span moves it, and a change after it leaves it. A change that crosses
+/// the span's boundary, replaces the whole span, or splits it drops it, because the token would name text that is gone.
+/// A deletion inside the span shrinks it.
 /// </para>
 /// <para>
-/// Text typed inside the span, or at its end, extends it only when the change <see cref="TextChange.InsertsWordCharacters"/>, so the color follows
-/// a word being typed and stops at the punctuation that ends it. Text typed at the start moves the span after the typed text.
+/// Text typed inside the span, or at its end,
+/// extends it only when the change <see cref="TextChange.InsertsWordCharacters"/>, so the color follows a word
+/// being typed and stops at the punctuation that ends it. Text typed at the start moves the span after the typed text.
 /// </para>
 /// </remarks>
 public static class SemanticTokenMapper
 {
 	/// <summary>Carries a token set computed for an earlier version of a text through the changes made since.</summary>
 	/// <param name="tokens">The tokens, whose ranges address the text as it was at <paramref name="version"/>.</param>
-	/// <param name="version">The <see cref="ChangeTracker.Version"/> of <paramref name="changes"/> when the text matched the tokens.</param>
+	/// <param name="version">
+	/// The <see cref="ChangeTracker.Version"/> of <paramref name="changes"/> when the text matched the tokens.
+	/// </param>
 	/// <param name="changes">The changes of the text, which the host records as they happen.</param>
 	/// <param name="textLength">The length of the text now.</param>
-	/// <param name="maxChanges">The most changes since <paramref name="version"/> that the carry maps the tokens through.</param>
+	/// <param name="maxChanges">
+	/// The most changes since <paramref name="version"/> that the carry maps the tokens through.
+	/// </param>
 	/// <param name="carried">
-	/// The tokens at the positions they have in the text now, which are <paramref name="tokens"/> themselves when no change
-	/// was made since; an empty list when the set cannot be carried.
+	/// The tokens at the positions they have in the text now, which are <paramref name="tokens"/>
+	/// themselves when no change was made since; an empty list when the set cannot be carried.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the tokens were carried; <see langword="false"/> when the tracker does not hold
-	/// the changes since <paramref name="version"/>, or more than <paramref name="maxChanges"/> were made since, so the tokens wait for a fresh set.
+	/// <see langword="true"/> when the tokens were carried; <see langword="false"/> when the tracker
+	/// does not hold the changes since <paramref name="version"/>, or more than <paramref name="maxChanges"/>
+	/// were made since, so the tokens wait for a fresh set.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> or <paramref name="changes"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="textLength"/> or <paramref name="maxChanges"/> is negative.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="tokens"/> or <paramref name="changes"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="textLength"/> or <paramref name="maxChanges"/> is negative.
+	/// </exception>
 	/// <remarks>
-	/// A token that a change since the version crosses is left out of <paramref name="carried"/>. The length of the text at the version follows
-	/// from <paramref name="textLength"/> and the changes, so a token that reaches past that text is clipped as the colorizer clips it.
+	/// A token that a change since the version crosses is left out of <paramref name="carried"/>.
+	/// The length of the text at the version follows from <paramref name="textLength"/> and the changes, so a token
+	/// that reaches past that text is clipped as the colorizer clips it.
 	/// </remarks>
 	public static bool TryCarry(
 		IReadOnlyList<SemanticToken> tokens,
@@ -84,7 +99,9 @@ public static class SemanticTokenMapper
 	/// <param name="start">The offset of the first character of the span, which the call moves.</param>
 	/// <param name="end">The offset after the last character of the span, which the call moves.</param>
 	/// <param name="change">The change, whose offset addresses the text the span addresses.</param>
-	/// <returns><see langword="true"/> when the span still names text, at the moved offsets; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the span still names text, at the moved offsets; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal static bool TryMap(ref int start, ref int end, TextChange change)
 	{
 		int removedEnd = change.Offset + change.RemovedLength;

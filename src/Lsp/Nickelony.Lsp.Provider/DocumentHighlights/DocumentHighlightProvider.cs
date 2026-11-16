@@ -4,10 +4,13 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Answers document highlight requests with the language server's <c>textDocument/documentHighlight</c> response.</summary>
+/// <summary>
+/// Answers document highlight requests with the language server's <c>textDocument/documentHighlight</c> response.
+/// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <remarks>
-/// An occurrence without a usable range is left out, and a kind the protocol does not number reads as <see cref="DocumentHighlightKind.Text"/>.
+/// An occurrence without a usable range is left out, and a kind the protocol does not number reads
+/// as <see cref="DocumentHighlightKind.Text"/>.
 /// </remarks>
 internal sealed class DocumentHighlightProvider(IDocumentRequestPipeline pipeline) : IDocumentHighlightProvider
 {

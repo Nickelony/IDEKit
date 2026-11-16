@@ -2,7 +2,6 @@ using System.IO;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Undo;
 using Nickelony.Toolkit.Undo.Commands;
-
 #if AVALONIA
 using Avalonia.Input;
 
@@ -15,7 +14,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers that Edit > Undo and Redo act on the part of the window that has the keyboard focus: the explorer, or else the document of the focused editor.</summary>
+/// <summary>
+/// Covers that Edit > Undo and Redo act on the part of the window that has the keyboard focus: the explorer,
+/// or else the document of the focused editor.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]

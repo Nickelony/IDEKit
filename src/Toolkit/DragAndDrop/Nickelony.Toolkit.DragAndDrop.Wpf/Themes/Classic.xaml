@@ -11,7 +11,11 @@
 	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropLineBackground}" Color="{x:Static SystemColors.HotTrackColor}" />
 
 	<!-- DropHighlight: the fill is translucent, so the rows under it stay readable. -->
-	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHighlightBackground}" Color="{x:Static SystemColors.HotTrackColor}" Opacity="0.4" />
+	<SolidColorBrush
+		x:Key="{x:Static local:DragDropResourceKeys.DropHighlightBackground}"
+		Color="{x:Static SystemColors.HotTrackColor}"
+		Opacity="0.4"
+	/>
 	<SolidColorBrush x:Key="{x:Static local:DragDropResourceKeys.DropHighlightBorderBrush}" Color="{x:Static SystemColors.HotTrackColor}" />
 
 	<!-- DropHint -->

@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 /// <summary>Provides the data for the <see cref="IDiagnosticsSource.DiagnosticsUpdated"/> event.</summary>
 /// <remarks>
-/// The constructor copies the supplied sequence, so the event payload is owned by this instance: the list remains valid after the callback returns
-/// and cannot be mutated through the source collection. The list may be empty.
+/// The constructor copies the supplied sequence, so the event payload is owned by this instance: the list remains valid
+/// after the callback returns and cannot be mutated through the source collection. The list may be empty.
 /// </remarks>
 public sealed class DiagnosticsUpdatedEventArgs : EventArgs
 {
@@ -18,7 +18,9 @@ public sealed class DiagnosticsUpdatedEventArgs : EventArgs
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="diagnostics"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="diagnostics"/> contains a <see langword="null"/> element.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="diagnostics"/> contains a <see langword="null"/> element.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is negative.</exception>
 	public DiagnosticsUpdatedEventArgs(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version)
 	{
@@ -40,12 +42,12 @@ public sealed class DiagnosticsUpdatedEventArgs : EventArgs
 	public IReadOnlyList<Diagnostic> Diagnostics { get; }
 
 	/// <summary>
-	/// The number the host gave the text that the diagnostics were computed for, or <see langword="null"/> when that text has no number
-	/// or the producer states none.
+	/// The number the host gave the text that the diagnostics
+	/// were computed for, or <see langword="null"/> when that text has no number or the producer states none.
 	/// </summary>
 	/// <remarks>
-	/// A host that stamps the diagnostics it reports compares this number with the version of its own text, because the set can describe text
-	/// from before an edit that the producer has not seen yet.
+	/// A host that stamps the diagnostics it reports compares this number with the version of its own text,
+	/// because the set can describe text from before an edit that the producer has not seen yet.
 	/// </remarks>
 	public long? Version { get; }
 }

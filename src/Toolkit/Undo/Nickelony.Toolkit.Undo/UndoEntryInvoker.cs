@@ -2,11 +2,13 @@ using System.Runtime.ExceptionServices;
 
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>Calls the checks and the two directions of an entry on the dispatcher that the entry or its history names.</summary>
+/// <summary>
+/// Calls the checks and the two directions of an entry on the dispatcher that the entry or its history names.
+/// </summary>
 /// <remarks>
-/// An entry that names a dispatcher starts on that thread and continues on the context of the caller, so the entry resumes after its own awaits
-/// wherever it chose. The marker of the run in flight is set again inside the dispatcher call, because a dispatcher need not carry the execution
-/// context of the caller.
+/// An entry that names a dispatcher starts on that thread and continues on the context
+/// of the caller, so the entry resumes after its own awaits wherever it chose. The marker of the run in flight is set
+/// again inside the dispatcher call, because a dispatcher need not carry the execution context of the caller.
 /// </remarks>
 internal static class UndoEntryInvoker
 {
@@ -25,7 +27,13 @@ internal static class UndoEntryInvoker
 			: InvokeOnDispatcherAsync(tracker, dispatcher, () => entry.CheckUndoAsync(cancellationToken));
 	}
 
-	internal static async ValueTask RunAsync(UndoTracker tracker, IUndoEntry entry, bool redo, IUiDispatcher? fallback, CancellationToken cancellationToken)
+	internal static async ValueTask RunAsync(
+		UndoTracker tracker,
+		IUndoEntry entry,
+		bool redo,
+		IUiDispatcher? fallback,
+		CancellationToken cancellationToken
+	)
 	{
 		_ = await InvokeOnDispatcherAsync(
 				tracker,
@@ -44,7 +52,11 @@ internal static class UndoEntryInvoker
 			.ConfigureAwait(true);
 	}
 
-	private static async ValueTask<TResult> InvokeOnDispatcherAsync<TResult>(UndoTracker tracker, IUiDispatcher? dispatcher, Func<ValueTask<TResult>> operation)
+	private static async ValueTask<TResult> InvokeOnDispatcherAsync<TResult>(
+		UndoTracker tracker,
+		IUiDispatcher? dispatcher,
+		Func<ValueTask<TResult>> operation
+	)
 	{
 		if (dispatcher is null || dispatcher.CheckAccess())
 			return await operation().ConfigureAwait(true);

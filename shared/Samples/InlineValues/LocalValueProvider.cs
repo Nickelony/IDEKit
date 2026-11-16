@@ -4,16 +4,21 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Lists the value of each local variable that the script initializes with a literal, on the lines up to the one where the sample stopped.</summary>
+/// <summary>
+/// Lists the value of each local variable that the script initializes with a literal, on the lines
+/// up to the one where the sample stopped.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A <c>local name = literal</c> statement is listed as a text value that holds the whole <c>name = literal</c>, and each later use of
-/// the name on a line is listed once as a variable lookup, which <see cref="Evaluate"/> answers from the literal. The sample has no debugger, so the
-/// value of a variable is the literal it was declared with, and a variable that the script assigns again shows that first value.
+/// A <c>local name = literal</c> statement is listed as a text value that holds the whole <c>name = literal</c>,
+/// and each later use of the name on a line is listed once as a variable lookup, which <see cref="Evaluate"/> answers
+/// from the literal. The sample has no debugger, so the value of a variable is the literal
+/// it was declared with, and a variable that the script assigns again shows that first value.
 /// </para>
 /// <para>
-/// A name after a dot is a member, and a name in a comment or a string is no use, so neither is listed. The language-server provider of the sample
-/// answers the same request from the Lua server, which holds no debugger either and answers no inline values.
+/// A name after a dot is a member, and a name in a comment or a string is no use, so neither is listed.
+/// The language-server provider of the sample answers the same request from the Lua server, which holds no debugger
+/// either and answers no inline values.
 /// </para>
 /// </remarks>
 internal sealed partial class LocalValueProvider : IInlineValueProvider
@@ -46,16 +51,26 @@ internal sealed partial class LocalValueProvider : IInlineValueProvider
 
 			// One value per variable and line is enough, and a second use on the line would only repeat it.
 			if (isUse && listed.Add((use.Value, text.LastIndexOf('\n', use.Index) + 1)))
-				values.Add(new InlineValue(new TextRange(use.Index, use.Length), InlineValueKind.VariableLookup, use.Value) { IsCaseSensitive = true });
+			{
+				values.Add(
+					new InlineValue(new TextRange(use.Index, use.Length), InlineValueKind.VariableLookup, use.Value) { IsCaseSensitive = true }
+				);
+			}
 		}
 
 		return Task.FromResult<IReadOnlyList<InlineValue>?>([.. values.OrderBy(value => value.Range.Offset)]);
 	}
 
-	/// <summary>Returns the literal that the script declares a local variable with, which stands for the value the sample debugger holds.</summary>
+	/// <summary>
+	/// Returns the literal that the script declares a local variable with, which stands for the value the sample
+	/// debugger holds.
+	/// </summary>
 	/// <param name="text">The text of the script.</param>
 	/// <param name="name">The name of the variable.</param>
-	/// <returns>The literal as the script writes it, or <see langword="null"/> when no local statement initializes the name with a literal.</returns>
+	/// <returns>
+	/// The literal as the script writes it, or <see langword="null"/> when no local statement initializes the name
+	/// with a literal.
+	/// </returns>
 	internal static string? Evaluate(string text, string name)
 	{
 		List<LocalLiteral> locals = FindLocals(text, DeclarationScanner.StripCommentsAndStrings(text));

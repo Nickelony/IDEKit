@@ -33,20 +33,26 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// <summary>Renders diagnostic underlines in a text view.</summary>
 /// <remarks>
 /// <see cref="ApplySegments"/> anchors
-/// each segment to the document the view shows, so an underline follows the edits made after it until the next <see cref="ApplySegments"/>
-/// replaces the set: an insertion before a segment moves it, and a deletion over it shrinks it, or removes its underline when the deletion
-/// covers it whole. A document replaced in the view draws nothing until the next <see cref="ApplySegments"/>. The colors of the underlines
-/// are the keys <see cref="EditorResourceKeys.DiagnosticsRendererErrorBrush"/>, <see cref="EditorResourceKeys.DiagnosticsRendererWarningBrush"/>,
-/// <see cref="EditorResourceKeys.DiagnosticsRendererInformationBrush"/> and <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>,
-/// which the text view resolves, so a switch of the theme variant repaints the view. A pen that the host
-/// assigns outranks its key, and its thickness is the host's. The renderer draws in <see cref="KnownLayer.Selection"/> by default,
-/// and <see cref="Layer"/> describes when to change it. The renderer is single-threaded, so call its members from the thread that owns the view.
-/// <see cref="GeometryOptions"/> sets the shape of the underline of each severity and the layout of a squiggle, and leaves the colors
-/// and the thickness to the pens.
+/// each segment to the document the view shows, so an underline follows the edits made after it until the next
+/// <see cref="ApplySegments"/> replaces the set: an insertion before a segment moves it, and a deletion
+/// over it shrinks it, or removes its underline when the deletion
+/// covers it whole. A document replaced in the view draws nothing until the next <see cref="ApplySegments"/>.
+/// The colors of the underlines are the keys <see cref="EditorResourceKeys.DiagnosticsRendererErrorBrush"/>,
+/// <see cref="EditorResourceKeys.DiagnosticsRendererWarningBrush"/>,
+/// <see cref="EditorResourceKeys.DiagnosticsRendererInformationBrush"/> and
+/// <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>, which the text view resolves,
+/// so a switch of the theme variant repaints the view. A pen that the host assigns outranks its key,
+/// and its thickness is the host's. The renderer draws in <see cref="KnownLayer.Selection"/> by default,
+/// and <see cref="Layer"/> describes when to change it. The renderer is single-threaded, so call its members
+/// from the thread that owns the view. <see cref="GeometryOptions"/> sets the shape of the underline of each severity
+/// and the layout of a squiggle, and leaves the colors and the thickness to the pens.
 /// </remarks>
 public sealed class DiagnosticsRenderer : IBackgroundRenderer
 {
-	/// <summary>The width below which an underline rectangle is widened, so a rectangle that would render as a hairline stays visible.</summary>
+	/// <summary>
+	/// The width below which an underline rectangle is widened, so a rectangle that would render as a hairline
+	/// stays visible.
+	/// </summary>
 	internal const double MinimumRenderableRectangleWidth = 2.0;
 
 	// The thickness that the default squiggle layout is sized for: the inset of a squiggle covers half of it and the miter tip of a trough.
@@ -105,7 +111,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>The pen that draws error underlines.</summary>
 	/// <remarks>
-	/// The getter returns the pen the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererErrorBrush"/>.
+	/// The getter returns the pen
+	/// the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererErrorBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key. Changing the pen does not redraw the view by itself.
 	/// </remarks>
 	[AllowNull]
@@ -117,7 +124,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>The pen that draws warning underlines.</summary>
 	/// <remarks>
-	/// The getter returns the pen the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererWarningBrush"/>.
+	/// The getter returns the pen
+	/// the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererWarningBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -129,7 +137,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>The pen that draws information underlines.</summary>
 	/// <remarks>
-	/// The getter returns the pen the host assigned, or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererInformationBrush"/>.
+	/// The getter returns the pen the host assigned,
+	/// or a pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererInformationBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -141,7 +150,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>The pen that draws hint underlines.</summary>
 	/// <remarks>
-	/// The getter returns the pen the host assigned, or a dotted pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>.
+	/// The getter returns the pen the host assigned,
+	/// or a dotted pen of the brush of <see cref="EditorResourceKeys.DiagnosticsRendererHintBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -152,11 +162,13 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	}
 
 	/// <summary>
-	/// The shape of the underline of each severity and the layout of a squiggle; defaults to <see cref="UnderlineGeometryOptions.Default"/>.
+	/// The shape of the underline of each severity and the layout of a squiggle;
+	/// defaults to <see cref="UnderlineGeometryOptions.Default"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned options are <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Assigning options discards the geometry built so far and redraws the layer, so the next pass draws the new shapes.
+	/// Assigning options discards the geometry built so far and redraws the layer, so the next pass draws
+	/// the new shapes.
 	/// </remarks>
 	public UnderlineGeometryOptions GeometryOptions
 	{
@@ -172,7 +184,9 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		}
 	}
 
-	/// <param name="textView">The text view whose document the segments anchor to, and whose layer the renderer redraws when they change.</param>
+	/// <param name="textView">
+	/// The text view whose document the segments anchor to, and whose layer the renderer redraws when they change.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
 	public DiagnosticsRenderer(TextView textView)
 	{
@@ -180,10 +194,34 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 		_textView = textView;
 
-		_errorPenSource = new ThemePenSource(owner: textView, brushKey: EditorResourceKeys.DiagnosticsRendererErrorBrush, fallbackBrush: s_fallbackErrorBrush, thickness: SquiggleThickness);
-		_warningPenSource = new ThemePenSource(owner: textView, brushKey: EditorResourceKeys.DiagnosticsRendererWarningBrush, fallbackBrush: s_fallbackWarningBrush, thickness: SquiggleThickness);
-		_informationPenSource = new ThemePenSource(owner: textView, brushKey: EditorResourceKeys.DiagnosticsRendererInformationBrush, fallbackBrush: s_fallbackInformationBrush, thickness: SquiggleThickness);
-		_hintPenSource = new ThemePenSource(owner: textView, brushKey: EditorResourceKeys.DiagnosticsRendererHintBrush, fallbackBrush: s_fallbackHintBrush, thickness: HintThickness, dashPattern: s_hintDashPattern);
+		_errorPenSource = new ThemePenSource(
+			owner: textView,
+			brushKey: EditorResourceKeys.DiagnosticsRendererErrorBrush,
+			fallbackBrush: s_fallbackErrorBrush,
+			thickness: SquiggleThickness
+		);
+
+		_warningPenSource = new ThemePenSource(
+			owner: textView,
+			brushKey: EditorResourceKeys.DiagnosticsRendererWarningBrush,
+			fallbackBrush: s_fallbackWarningBrush,
+			thickness: SquiggleThickness
+		);
+
+		_informationPenSource = new ThemePenSource(
+			owner: textView,
+			brushKey: EditorResourceKeys.DiagnosticsRendererInformationBrush,
+			fallbackBrush: s_fallbackInformationBrush,
+			thickness: SquiggleThickness
+		);
+
+		_hintPenSource = new ThemePenSource(
+			owner: textView,
+			brushKey: EditorResourceKeys.DiagnosticsRendererHintBrush,
+			fallbackBrush: s_fallbackHintBrush,
+			thickness: HintThickness,
+			dashPattern: s_hintDashPattern
+		);
 
 		void Redraw(object? sender, EventArgs e) => _textView.InvalidateLayer(Layer);
 
@@ -195,21 +233,28 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>The layer the renderer draws in.</summary>
 	/// <remarks>
-	/// Defaults to <see cref="KnownLayer.Selection"/>; assign a different layer before attaching when the view has no text area.
+	/// Defaults to <see cref="KnownLayer.Selection"/>; assign a different layer before attaching when the view
+	/// has no text area.
 	/// </remarks>
 	public KnownLayer Layer { get; set; } = KnownLayer.Selection;
 
 	/// <summary>The number of times the underline geometry was built from the visible segments.</summary>
 	internal int GeometryBuildCount { get; private set; }
 
-	/// <summary>Replaces the underlined segments with a new set, anchored to the document the view shows now, and redraws the layer.</summary>
-	/// <param name="segments">The segments to underline; the renderer copies them, and an empty list underlines nothing.</param>
+	/// <summary>
+	/// Replaces the underlined segments with a new set, anchored to the document
+	/// the view shows now, and redraws the layer.
+	/// </summary>
+	/// <param name="segments">
+	/// The segments to underline; the renderer copies them, and an empty list underlines nothing.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// Each range is clamped to the document. A range that is empty after the clamp marks a position, which underlines one character
-	/// and survives every edit, while a range that a deletion empties underlines nothing, so replacing the whole text empties every span.
-	/// The offsets are read against the document as it is when the call runs, so a set computed for older text underlines at its offsets
+	/// Each range is clamped to the document. A range that is empty
+	/// after the clamp marks a position, which underlines one character and survives every edit, while a range
+	/// that a deletion empties underlines nothing, so replacing the whole text empties every span. The offsets are read
+	/// against the document as it is when the call runs, so a set computed for older text underlines at its offsets
 	/// in the current text until the next set. A view without a document holds no segments.
 	/// </remarks>
 	public void ApplySegments(IReadOnlyList<DiagnosticSegment> segments)
@@ -284,10 +329,13 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>Returns where an applied segment sits in the document as it is now.</summary>
 	/// <param name="index">The position of the segment in the list that <see cref="ApplySegments"/> took.</param>
-	/// <param name="range">Receives the anchored range of the segment; an empty range at its offset for a position.</param>
+	/// <param name="range">
+	/// Receives the anchored range of the segment; an empty range at its offset for a position.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the segment still has text to underline, or marks a position; <see langword="false"/> when a deletion
-	/// removed its text, the index is outside the applied list, or the view shows another document.
+	/// <see langword="true"/> when the segment still has text to underline, or marks a position;
+	/// <see langword="false"/> when a deletion removed its text, the index is outside the applied list, or the view
+	/// shows another document.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	public bool TryGetSegmentRange(int index, out TextRange range)
@@ -311,14 +359,16 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <summary>Finds the applied segment that covers an offset of the document as it is now.</summary>
 	/// <param name="offset">The zero-based offset in the current document.</param>
 	/// <param name="index">
-	/// Receives the position of the segment in the list that <see cref="ApplySegments"/> took, or <c>-1</c> when no segment covers the offset.
+	/// Receives the position of the segment in the list that <see cref="ApplySegments"/> took,
+	/// or <c>-1</c> when no segment covers the offset.
 	/// </param>
 	/// <returns><see langword="true"/> when a segment covers the offset; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// A segment covers the offsets from its anchored start up to its anchored end, and a position covers its own offset,
-	/// as <c>Diagnostic.ContainsOffset</c> reads a range; a position at the end of the document also covers the last character, where it is painted.
-	/// Where several segments cover the offset, the first one in the applied list answers.
+	/// A segment covers the offsets from its anchored start up to its anchored end,
+	/// and a position covers its own offset, as <c>Diagnostic.ContainsOffset</c> reads a range; a position at the end
+	/// of the document also covers the last character, where it is painted. Where several segments cover the offset,
+	/// the first one in the applied list answers.
 	/// </remarks>
 	public bool TryFindSegmentAt(int offset, out int index)
 	{
@@ -355,11 +405,13 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <paramref name="textView"/> or <paramref name="drawingContext"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A position at the end of the document paints its last character. A range paints only the rows that hold one of its characters,
-	/// so a range that ends at the first column of a row, as one over a line break does, paints nothing on that row. Error, Warning,
-	/// and Information draw a zig-zag underline, Hint draws a straight one, and None draws nothing; a host that needs different underline
-	/// shapes adds its own <see cref="IBackgroundRenderer"/>. A pass reuses the previous underline geometry until the view lays out again or scrolls,
-	/// the document changes, or the applied segments change; a pen assigned between passes applies to the next pass.
+	/// A position at the end of the document paints its last character.
+	/// A range paints only the rows that hold one of its characters, so a range that ends at the first
+	/// column of a row, as one over a line break does, paints nothing on that row. Error, Warning, and Information draw
+	/// a zig-zag underline, Hint draws a straight one, and None draws nothing; a host that needs different
+	/// underline shapes adds its own <see cref="IBackgroundRenderer"/>. A pass reuses the previous underline geometry
+	/// until the view lays out again or scrolls, the document changes, or the applied segments change; a pen assigned
+	/// between passes applies to the next pass.
 	/// </remarks>
 	public void Draw(TextView textView, DrawingContext drawingContext)
 	{
@@ -412,7 +464,10 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		DrawUnderline(drawingContext, _hintGeometry, HintPen);
 	}
 
-	/// <summary>Collects the visible rectangles of the applied segments per severity and builds one batched geometry for each severity.</summary>
+	/// <summary>
+	/// Collects the visible rectangles of the applied segments per severity and builds one batched geometry
+	/// for each severity.
+	/// </summary>
 	/// <param name="textView">The text view the rectangles are measured in.</param>
 	/// <param name="document">The document the view shows.</param>
 	/// <param name="visualLines">The visual lines of the view, which bound the visible offset range.</param>
@@ -495,8 +550,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	}
 
 	/// <summary>
-	/// Removes the rectangles that the text view measured on the row where a range ends at the row's first column, because no character of the range
-	/// lies on that row.
+	/// Removes the rectangles that the text view measured on the row where a range ends at the row's first column,
+	/// because no character of the range lies on that row.
 	/// </summary>
 	/// <param name="textView">The text view the rectangles are measured in.</param>
 	/// <param name="document">The document the view shows.</param>
@@ -504,8 +559,9 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <param name="rects">The collected rectangles of one severity.</param>
 	/// <param name="firstRect">The index in <paramref name="rects"/> of the first rectangle of this range.</param>
 	/// <remarks>
-	/// The view measures a zero-width rectangle at the first column of the row that a range ends at, which a range over a line break or over a whole
-	/// wrapped row does. A single rectangle is the mark of a position, such as one at the end of the document, so it stays.
+	/// The view measures a zero-width rectangle at the first column of the row that a range ends at, which a range
+	/// over a line break or over a whole wrapped row does. A single rectangle is the mark of a position,
+	/// such as one at the end of the document, so it stays.
 	/// </remarks>
 	private static void DropRectanglesOfTheRowWhereTheRangeEnds(
 		TextView textView,
@@ -539,11 +595,16 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		}
 	}
 
-	/// <summary>Returns the figure builder that the options select for a severity; a kind that is not defined draws as a squiggle.</summary>
+	/// <summary>
+	/// Returns the figure builder that the options select for a severity; a kind that is not defined draws
+	/// as a squiggle.
+	/// </summary>
 	private Func<Rect, IReadOnlyList<Point>> FigureBuilderFor(DiagnosticSeverity severity) =>
 		_figureBuilder.Options.ShapeSelector(severity) == UnderlineShapeKind.Straight ? _figureBuilder.BuildStraight : _figureBuilder.BuildSquiggle;
 
-	/// <summary>Determines whether the normalized segment can intersect the document range that is currently visible.</summary>
+	/// <summary>
+	/// Determines whether the normalized segment can intersect the document range that is currently visible.
+	/// </summary>
 	private static bool IntersectsVisibleRange(int visibleStartOffset, int visibleEndOffset, int startOffset, int endOffset)
 	{
 		// Segment ends are exclusive, so a segment ending where the visible range starts cannot be visible.
@@ -552,8 +613,9 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	}
 
 	/// <summary>
-	/// Widens a rectangle narrower than <see cref="MinimumRenderableRectangleWidth"/> (an end-of-file diagnostic, an empty line, or a thin glyph)
-	/// so the underline stays visible; a rectangle that is already at least that wide is returned unchanged.
+	/// Widens a rectangle narrower than <see cref="MinimumRenderableRectangleWidth"/> (an end-of-file diagnostic,
+	/// an empty line, or a thin glyph) so the underline stays visible; a rectangle that is already at least that wide
+	/// is returned unchanged.
 	/// </summary>
 	/// <param name="rect">The rectangle measured for the diagnostic segment.</param>
 	/// <returns>The rectangle to draw.</returns>
@@ -564,7 +626,10 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			: new Rect(x: rect.X, y: rect.Y, width: MinimumRenderableRectangleWidth, height: rect.Height);
 	}
 
-	/// <summary>Writes one figure per rectangle into one geometry that stays immutable, so every later pass can stroke the same instance.</summary>
+	/// <summary>
+	/// Writes one figure per rectangle into one geometry that stays immutable, so every later pass can stroke
+	/// the same instance.
+	/// </summary>
 	/// <param name="rects">The rectangles to underline.</param>
 	/// <param name="buildFigure">Builds the open polyline of one rectangle.</param>
 	/// <returns>The finished geometry, or <see langword="null"/> when there is no rectangle to underline.</returns>
@@ -612,7 +677,9 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 		internal DiagnosticSeverity Severity { get; } = severity;
 
-		/// <summary>Whether the applied range was empty, so the segment marks a position that no deletion removes.</summary>
+		/// <summary>
+		/// Whether the applied range was empty, so the segment marks a position that no deletion removes.
+		/// </summary>
 		internal bool MarksPosition { get; } = marksPosition;
 
 		internal bool Covers(int offset) => MarksPosition ? offset == StartOffset : offset >= StartOffset && offset < EndOffset;

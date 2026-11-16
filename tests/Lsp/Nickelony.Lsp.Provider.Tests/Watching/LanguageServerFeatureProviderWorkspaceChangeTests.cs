@@ -385,7 +385,9 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 
 			await watchers.LatestFor(workspaceRoot).DispatchAsync(batch, CancellationToken.None);
 
-			string[] expected = pushesSettings ? ["workspace/didChangeConfiguration", "workspace/didChangeWatchedFiles"] : ["workspace/didChangeWatchedFiles"];
+			string[] expected = pushesSettings
+				? ["workspace/didChangeConfiguration", "workspace/didChangeWatchedFiles"]
+				: ["workspace/didChangeWatchedFiles"];
 
 			Assert.AreSequenceEqual(expected, client.GetSentMethodNames());
 		}

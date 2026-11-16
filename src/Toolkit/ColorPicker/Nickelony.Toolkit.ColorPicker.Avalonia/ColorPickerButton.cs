@@ -21,7 +21,9 @@ public sealed partial class ColorPickerButton : Button
 	/// <summary>Creates a button that shows opaque black.</summary>
 	public ColorPickerButton() => InitializeButton();
 
-	/// <summary>The color that the swatch shows, which a commit of the picker in the popup sets; defaults to opaque black.</summary>
+	/// <summary>
+	/// The color that the swatch shows, which a commit of the picker in the popup sets; defaults to opaque black.
+	/// </summary>
 	public ArgbColor Color
 	{
 		get => GetValue(ColorProperty);

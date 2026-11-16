@@ -89,7 +89,9 @@ public sealed partial class DocumentStoreTests
 	{
 		await using var store = new DocumentStore(new FakeFileSystem("unused", s_defaultFormat));
 
-		DocumentOpenResult[] results = await Task.WhenAll(Enumerable.Range(0, 64).Select(_ => Task.Run(() => store.CreateUntitled("text"), TestContext.CancellationToken)));
+		DocumentOpenResult[] results = await Task.WhenAll(
+			Enumerable.Range(0, 64).Select(_ => Task.Run(() => store.CreateUntitled("text"), TestContext.CancellationToken))
+		);
 
 		string[] expected = [.. Enumerable.Range(1, 64).Select(number => $"untitled:Untitled-{number}").Order(StringComparer.Ordinal)];
 		string[] actual = [.. results.Select(result => result.Snapshot!.DocumentUri.ToString()).Order(StringComparer.Ordinal)];
@@ -195,7 +197,11 @@ public sealed partial class DocumentStoreTests
 
 		DocumentCommitResult commit = await store.CommitAsync(CreateCommitRequest(dirty), TestContext.CancellationToken);
 		DocumentReloadResult reload = await store.ReloadAsync(new DocumentReloadRequest(dirty.Identity), TestContext.CancellationToken);
-		DocumentDeleteResult delete = await store.DeleteAsync(new DocumentDeleteRequest(dirty.Identity, dirty.OnDiskStamp), TestContext.CancellationToken);
+
+		DocumentDeleteResult delete = await store.DeleteAsync(
+			new DocumentDeleteRequest(dirty.Identity, dirty.OnDiskStamp),
+			TestContext.CancellationToken
+		);
 
 		DocumentRenameResult rename = await store.RenameAsync(
 			new DocumentRenameRequest(dirty.Identity, dirty.OnDiskStamp, TestPath("renamed.lua")),
@@ -220,7 +226,15 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentConflictResolutionOutcome.NotOnDisk, withLogical.Outcome);
 
 		// Each refusal reports the document as it is, and nothing changed it.
-		DocumentSnapshot[] reported = [commit.Snapshot!, reload.Snapshot!, delete.Snapshot!, rename.Snapshot!, withDisk.Snapshot!, withLogical.Snapshot!];
+		DocumentSnapshot[] reported =
+		[
+			commit.Snapshot!,
+			reload.Snapshot!,
+			delete.Snapshot!,
+			rename.Snapshot!,
+			withDisk.Snapshot!,
+			withLogical.Snapshot!,
+		];
 
 		foreach (DocumentSnapshot snapshot in reported)
 		{
@@ -273,7 +287,10 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(untitled.DocumentUri, out DocumentSnapshot? stillUntitled));
 		Assert.AreEqual(untitled.Version, stillUntitled.Version);
 
-		DocumentDirectoryDeleteResult deleted = await store.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(TestPath("lib")), TestContext.CancellationToken);
+		DocumentDirectoryDeleteResult deleted = await store.DeleteDirectoryAsync(
+			new DocumentDirectoryDeleteRequest(TestPath("lib")),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, deleted.Outcome);
 		Assert.AreEqual(file.DocumentKey, Assert.ContainsSingle(deleted.Snapshots).DocumentKey);
@@ -292,7 +309,10 @@ public sealed partial class DocumentStoreTests
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(created.Identity, "typed text", created.FileFormat));
 		DocumentSnapshot dirty = edited.Snapshot!;
 
-		DocumentSaveAsResult saved = await store.SaveAsAsync(new DocumentSaveAsRequest(dirty.Identity, dirty.OnDiskStamp, path), TestContext.CancellationToken);
+		DocumentSaveAsResult saved = await store.SaveAsAsync(
+			new DocumentSaveAsRequest(dirty.Identity, dirty.OnDiskStamp, path),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.Outcome);
 		Assert.AreEqual(dirty.Identity, saved.RequestedIdentity);
@@ -326,7 +346,11 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentSnapshot created = CreateUntitledSnapshot(store, "initial");
-		DocumentSaveAsResult saved = await store.SaveAsAsync(new DocumentSaveAsRequest(created.Identity, created.OnDiskStamp, path), TestContext.CancellationToken);
+
+		DocumentSaveAsResult saved = await store.SaveAsAsync(
+			new DocumentSaveAsRequest(created.Identity, created.OnDiskStamp, path),
+			TestContext.CancellationToken
+		);
 
 		DocumentSnapshot file = saved.Snapshot!;
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(file.Identity, "second", file.FileFormat));
@@ -335,7 +359,10 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
 		Assert.AreEqual("second", File.ReadAllText(path));
 
-		DocumentReloadResult reloaded = await store.ReloadAsync(new DocumentReloadRequest(committed.Snapshot!.Identity), TestContext.CancellationToken);
+		DocumentReloadResult reloaded = await store.ReloadAsync(
+			new DocumentReloadRequest(committed.Snapshot!.Identity),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentReloadOutcome.Unchanged, reloaded.Outcome);
 
@@ -356,7 +383,11 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentSnapshot created = CreateUntitledSnapshot(store, "initial");
-		DocumentSaveAsResult saved = await store.SaveAsAsync(new DocumentSaveAsRequest(created.Identity, created.OnDiskStamp, path), TestContext.CancellationToken);
+
+		DocumentSaveAsResult saved = await store.SaveAsAsync(
+			new DocumentSaveAsRequest(created.Identity, created.OnDiskStamp, path),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentSaveAsOutcome.DestinationExists, saved.Outcome);
 		Assert.AreEqual("untitled:Untitled-1", saved.Snapshot!.DocumentUri.ToString());
@@ -394,7 +425,10 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot created = CreateUntitledSnapshot(store, "initial");
 		FileStamp wrong = new(Exists: true, Length: 3, LastWriteTimeUtc: DateTime.UnixEpoch, ContentHash: "other");
 
-		DocumentSaveAsResult saved = await store.SaveAsAsync(new DocumentSaveAsRequest(created.Identity, wrong, TestPath("copy.lua")), TestContext.CancellationToken);
+		DocumentSaveAsResult saved = await store.SaveAsAsync(
+			new DocumentSaveAsRequest(created.Identity, wrong, TestPath("copy.lua")),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentSaveAsOutcome.ExternalFileConflict, saved.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ExternalFileConflict, saved.Failure!.Code);
@@ -413,7 +447,10 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
-		DocumentSaveAsResult saved = await store.SaveAsAsync(new DocumentSaveAsRequest(created.Identity, created.OnDiskStamp, TestPath("copy.lua")), TestContext.CancellationToken);
+		DocumentSaveAsResult saved = await store.SaveAsAsync(
+			new DocumentSaveAsRequest(created.Identity, created.OnDiskStamp, TestPath("copy.lua")),
+			TestContext.CancellationToken
+		);
 
 		// The only capture is the one of the destination.
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.Outcome);

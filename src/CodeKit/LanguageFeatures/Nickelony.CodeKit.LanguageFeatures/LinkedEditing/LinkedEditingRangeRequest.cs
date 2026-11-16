@@ -8,7 +8,9 @@ public sealed record LinkedEditingRangeRequest
 {
 	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
-	/// <param name="caretOffset">The zero-based UTF-16 offset of the caret within <paramref name="documentText"/>.</param>
+	/// <param name="caretOffset">
+	/// The zero-based UTF-16 offset of the caret within <paramref name="documentText"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>

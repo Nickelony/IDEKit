@@ -1,16 +1,21 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>The undo entry of a file operation: the inverse steps revert it, and the original steps do it again.</summary>
+/// <summary>
+/// The undo entry of a file operation: the inverse steps revert it, and the original steps do it again.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The check answers <see cref="UndoReadiness.Obsolete"/> for an item that is gone and <see cref="UndoReadiness.Blocked"/> for a path
-/// that exists or a copy that changed, because the user can still put that right. The undo of a copy deletes the copy, so it is blocked once the copy
-/// differs from what the operation created. The undo of a delete into the trash restores the items, so it is obsolete once the trash lost
-/// one of them; a redo of that delete moves them to the trash again and takes the tokens it gets as the ones to restore from.
+/// The check answers <see cref="UndoReadiness.Obsolete"/>
+/// for an item that is gone and <see cref="UndoReadiness.Blocked"/> for a path that exists or a copy that changed,
+/// because the user can still put that right. The undo of a copy deletes the copy, so it is blocked once the copy
+/// differs from what the operation created. The undo of a delete into the trash restores the items, so it is obsolete
+/// once the trash lost one of them; a redo of that delete moves them to the trash again and takes the tokens it gets
+/// as the ones to restore from.
 /// </para>
 /// <para>
-/// A run that was canceled before its first step ends as a cancellation, one whose first step was refused or failed ends as a refusal,
-/// and one that stopped after a step ends as a failure, so the history sets a barrier only when the disk was changed halfway.
+/// A run that was canceled before its first step ends as a cancellation, one whose first step was refused
+/// or failed ends as a refusal, and one that stopped after a step ends as a failure, so the history sets a barrier
+/// only when the disk was changed halfway.
 /// </para>
 /// </remarks>
 internal sealed class FileOperationUndoEntry : IUndoEntry
@@ -154,7 +159,11 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 		{
 			FileOperationOutcome.Completed => result,
 			FileOperationOutcome.Canceled => throw new OperationCanceledException(cancellationToken),
-			FileOperationOutcome.Refused or FileOperationOutcome.Failed => throw new UndoRefusedException(UndoReadiness.Blocked(result.Message ?? $"{plan.Label} failed.")),
+
+			FileOperationOutcome.Refused or FileOperationOutcome.Failed => throw new UndoRefusedException(
+				UndoReadiness.Blocked(result.Message ?? $"{plan.Label} failed.")
+			),
+
 			_ => throw new IOException(result.Message ?? $"{plan.Label} failed."),
 		};
 	}

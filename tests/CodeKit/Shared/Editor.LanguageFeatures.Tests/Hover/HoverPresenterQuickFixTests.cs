@@ -22,9 +22,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the quick-fix row of the hover popup: that it joins the popup of a diagnostic only when the host answers that the diagnostic
-/// has quick fixes, that the answer never holds the popup back, that an answer of a popup that moved on is dropped, and that activating the row
-/// replaces the popup with the quick fixes at the place the popup had.
+/// Covers the quick-fix row of the hover popup: that it joins the popup of a diagnostic only when the host
+/// answers that the diagnostic has quick fixes, that the answer never holds the popup back, that an answer of a popup
+/// that moved on is dropped, and that activating the row replaces the popup with the quick fixes at the place
+/// the popup had.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

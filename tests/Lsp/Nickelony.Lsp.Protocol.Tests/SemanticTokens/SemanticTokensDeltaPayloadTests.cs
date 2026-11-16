@@ -23,7 +23,9 @@ public sealed class SemanticTokensDeltaPayloadTests
 	[TestMethod]
 	public void SemanticTokensDeltaResponse_ReadsANewTokenSetInPlaceOfEdits()
 	{
-		SemanticTokensDeltaResponse response = WireJsonTestHelpers.Deserialize<SemanticTokensDeltaResponse>("""{ "resultId": "r3", "data": [0, 0, 5, 0, 0] }""");
+		SemanticTokensDeltaResponse response = WireJsonTestHelpers.Deserialize<SemanticTokensDeltaResponse>(
+			"""{ "resultId": "r3", "data": [0, 0, 5, 0, 0] }"""
+		);
 
 		Assert.AreEqual("r3", response.ResultId);
 		Assert.AreSequenceEqual([0, 0, 5, 0, 0], response.Data!);
@@ -53,6 +55,10 @@ public sealed class SemanticTokensDeltaPayloadTests
 		);
 
 		Assert.AreEqual("""{"textDocument":{"uri":"file:///a.lua"},"previousResultId":"r1"}""", delta);
-		Assert.AreEqual("""{"textDocument":{"uri":"file:///a.lua"},"range":{"start":{"line":1,"character":0},"end":{"line":4,"character":0}}}""", range);
+
+		Assert.AreEqual(
+			"""{"textDocument":{"uri":"file:///a.lua"},"range":{"start":{"line":1,"character":0},"end":{"line":4,"character":0}}}""",
+			range
+		);
 	}
 }

@@ -7,9 +7,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 /// or one of its signature options: not specified, explicitly none, or a zero-based parameter index.
 /// </summary>
 /// <remarks>
-/// The value mirrors the protocol's <c>activeParameter</c> states: <see cref="NotSpecified"/> (the default) on a signature defers to the payload's
-/// selection and on the payload selects the first parameter; <see cref="None"/> reports no active parameter, and <see cref="At(int)"/> names
-/// a zero-based index. An index at or beyond the parameter count falls back to the first parameter; a producer reports no active
+/// The value mirrors the protocol's <c>activeParameter</c> states: <see cref="NotSpecified"/> (the default)
+/// on a signature defers to the payload's selection and on the payload selects the first parameter;
+/// <see cref="None"/> reports no active parameter, and <see cref="At(int)"/> names a zero-based index.
+/// An index at or beyond the parameter count falls back to the first parameter; a producer reports no active
 /// parameter with <see cref="None"/>, never a negative index.
 /// </remarks>
 public readonly record struct SignatureActiveParameterSelection
@@ -21,11 +22,14 @@ public readonly record struct SignatureActiveParameterSelection
 	private readonly byte _state;
 
 	/// <summary>
-	/// The selection that does not override the active parameter; the default value of the type, used when the protocol value is absent.
+	/// The selection that does not override the active parameter; the default value of the type, used when the protocol
+	/// value is absent.
 	/// </summary>
 	public static SignatureActiveParameterSelection NotSpecified => default;
 
-	/// <summary>The selection that explicitly reports no active parameter, for example an unmatched named argument.</summary>
+	/// <summary>
+	/// The selection that explicitly reports no active parameter, for example an unmatched named argument.
+	/// </summary>
 	public static SignatureActiveParameterSelection None { get; } = new(NoneState, 0);
 
 	private SignatureActiveParameterSelection(byte state, int index)
@@ -49,7 +53,8 @@ public readonly record struct SignatureActiveParameterSelection
 	public bool IsNone => _state == NoneState;
 
 	/// <summary>
-	/// The selected zero-based parameter index, or <see langword="null"/> when the selection is <see cref="NotSpecified"/> or <see cref="None"/>.
+	/// The selected zero-based parameter index, or <see langword="null"/> when the selection
+	/// is <see cref="NotSpecified"/> or <see cref="None"/>.
 	/// </summary>
 	public int? Index => _state == IndexState ? _index : null;
 

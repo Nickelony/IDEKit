@@ -14,8 +14,8 @@ namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins the runs the colorizer paints for documents with each line terminator: the model's tokens clamped to each line's content,
-/// which is what <see cref="TextMateColorizer"/> applies to the line.
+/// Pins the runs the colorizer paints for documents with each line terminator: the model's tokens clamped
+/// to each line's content, which is what <see cref="TextMateColorizer"/> applies to the line.
 /// </summary>
 [TestClass]
 public sealed class TextMateLineTerminatorTokenizationTests

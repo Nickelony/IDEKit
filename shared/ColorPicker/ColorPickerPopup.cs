@@ -15,32 +15,33 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows a <see cref="ColorPicker"/> in a popup that is anchored to an element, or to a rectangle of the element that the host names.
+/// Shows a <see cref="ColorPicker"/> in a popup that is anchored to an element, or to a rectangle of the element
+/// that the host names.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The popup commits the live color of the picker when it closes without an answer, as a click outside the popup
-/// or a loss of the focus of the window does, so the host reads <see cref="ColorPicker.ColorCommitted"/> for every end except Escape
-/// and the Cancel button, which raise <see cref="ColorPicker.ColorCanceled"/>. The popup takes the keyboard focus into the picker when it opens,
-/// and gives it back to the element that held it when it closes.
+/// or a loss of the focus of the window does, so the host reads <see cref="ColorPicker.ColorCommitted"/> for every end
+/// except Escape and the Cancel button, which raise <see cref="ColorPicker.ColorCanceled"/>. The popup takes
+/// the keyboard focus into the picker when it opens, and gives it back to the element that held it when it closes.
 /// </para>
 /// <para>
-/// The popup resolves the theme through its placement target, so a theme and the keys of the host reach the picker while it is open.
-/// It must be created and used on the thread of the target.
+/// The popup resolves the theme through its placement target, so a theme and the keys of the host reach the picker
+/// while it is open. It must be created and used on the thread of the target.
 /// </para>
 /// </remarks>
 public sealed class ColorPickerPopup : IDisposable
 {
 	private readonly PlacementTarget _target;
-	private readonly Popup _popup;
-
 	private object? _focusBeforeOpen;
 
 	private bool _isEnding;
 	private bool _isDisposed;
 
 	/// <param name="target">The element that the popup is placed against.</param>
-	/// <param name="picker">The picker that the popup shows, or <see langword="null"/> for a new one with its defaults.</param>
+	/// <param name="picker">
+	/// The picker that the popup shows, or <see langword="null"/> for a new one with its defaults.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
 	public ColorPickerPopup(PlacementTarget target, ColorPicker? picker = null)
 	{
@@ -49,30 +50,32 @@ public sealed class ColorPickerPopup : IDisposable
 		_target = target;
 
 		Picker = picker ?? new ColorPicker();
-		_popup = ColorPickerSeam.CreatePopup(target, Picker);
+		Popup = ColorPickerSeam.CreatePopup(target, Picker);
 
 		Picker.ColorCommitted += HandlePickerEnded;
 		Picker.ColorCanceled += HandlePickerEnded;
-		_popup.Closed += HandlePopupClosed;
+		Popup.Closed += HandlePopupClosed;
 	}
 
 	/// <summary>Raised after the popup closed, whichever way it ended.</summary>
 	public event EventHandler? Closed;
 
 	/// <summary>
-	/// The picker that the popup shows, which a host configures with its palettes, its intensity and its labels before it opens the popup.
+	/// The picker that the popup shows, which a host configures with its palettes, its intensity and its labels
+	/// before it opens the popup.
 	/// </summary>
 	public ColorPicker Picker { get; }
 
 	/// <summary>Whether the popup is open.</summary>
-	public bool IsOpen => _popup.IsOpen;
+	public bool IsOpen => Popup.IsOpen;
 
 	/// <summary>The popup, which a test reads for its placement and its content.</summary>
-	internal Popup Popup => _popup;
+	internal Popup Popup { get; }
 
 	/// <summary>Opens the popup below an area of the placement target.</summary>
 	/// <param name="anchor">
-	/// The area in the coordinates of the target that the popup keeps clear and sits below, or <see langword="null"/> for the whole target.
+	/// The area in the coordinates of the target that the popup keeps clear
+	/// and sits below, or <see langword="null"/> for the whole target.
 	/// </param>
 	/// <exception cref="ObjectDisposedException">The popup was disposed.</exception>
 	/// <remarks>
@@ -82,15 +85,15 @@ public sealed class ColorPickerPopup : IDisposable
 	{
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-		if (_popup.IsOpen)
+		if (Popup.IsOpen)
 			return;
 
 		_isEnding = false;
 		_focusBeforeOpen = ColorPickerSeam.GetFocusedElement(_target);
 
-		ColorPickerSeam.Place(_popup, anchor);
+		ColorPickerSeam.Place(Popup, anchor);
 
-		_popup.IsOpen = true;
+		Popup.IsOpen = true;
 
 		ColorPickerSeam.FocusLater(Picker);
 	}
@@ -102,7 +105,7 @@ public sealed class ColorPickerPopup : IDisposable
 	/// </remarks>
 	public void Close()
 	{
-		if (!_popup.IsOpen)
+		if (!Popup.IsOpen)
 			return;
 
 		End(commit: true);
@@ -118,12 +121,12 @@ public sealed class ColorPickerPopup : IDisposable
 
 		Picker.ColorCommitted -= HandlePickerEnded;
 		Picker.ColorCanceled -= HandlePickerEnded;
-		_popup.Closed -= HandlePopupClosed;
+		Popup.Closed -= HandlePopupClosed;
 
-		if (_popup.IsOpen)
-			_popup.IsOpen = false;
+		if (Popup.IsOpen)
+			Popup.IsOpen = false;
 
-		ColorPickerSeam.ReleasePopup(_popup);
+		ColorPickerSeam.ReleasePopup(Popup);
 	}
 
 	private void End(bool commit)
@@ -136,19 +139,19 @@ public sealed class ColorPickerPopup : IDisposable
 				Picker.Commit();
 		}
 
-		_popup.IsOpen = false;
+		Popup.IsOpen = false;
 	}
 
 	private void HandlePickerEnded(object? sender, EventArgs e)
 	{
 		_isEnding = true;
-		_popup.IsOpen = false;
+		Popup.IsOpen = false;
 	}
 
 	private void HandlePopupClosed(object? sender, EventArgs e)
 	{
 		// The event of a close can come after the popup opened again, and it belongs to the close that came before.
-		if (_popup.IsOpen)
+		if (Popup.IsOpen)
 			return;
 
 		// A popup that closes with no answer was dismissed by a click outside or a loss of the window focus, which commits.

@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Tasks.Tests;
 
 /// <summary>Covers a matcher whose problem spans consecutive lines of the output, with and without a loop.</summary>
 [TestClass]
-public sealed class ProblemMatcherMultiLineTests
+public sealed partial class ProblemMatcherMultiLineTests
 {
 	private static readonly string[] s_report =
 	[
@@ -88,8 +88,8 @@ public sealed class ProblemMatcherMultiLineTests
 		{
 			Patterns =
 			[
-				new ProblemPattern { Regex = new Regex(@"^(?<file>\S+):(?<line>\d+): (?<severity>\w+):$", RegexOptions.CultureInvariant) },
-				new ProblemPattern { Regex = new Regex(@"^\s+(?<message>.+)$", RegexOptions.CultureInvariant) },
+				new ProblemPattern { Regex = MyRegex() },
+				new ProblemPattern { Regex = MyRegex1() },
 			],
 		};
 
@@ -111,8 +111,8 @@ public sealed class ProblemMatcherMultiLineTests
 		{
 			Patterns =
 			[
-				new ProblemPattern { Regex = new Regex(@"^(?<file>\S+):(?<line>\d+):$", RegexOptions.CultureInvariant) },
-				new ProblemPattern { Regex = new Regex(@"^\s+(?<message>.+)$", RegexOptions.CultureInvariant) },
+				new ProblemPattern { Regex = MyRegex2() },
+				new ProblemPattern { Regex = MyRegex1() },
 			],
 		};
 
@@ -132,7 +132,7 @@ public sealed class ProblemMatcherMultiLineTests
 		{
 			Patterns =
 			[
-				new ProblemPattern { Regex = new Regex(@"^file: (?<file>.+)$", RegexOptions.CultureInvariant) },
+				new ProblemPattern { Regex = MyRegex3() },
 				new ProblemPattern { Regex = new Regex(@"^at: (?<line>\d+)$", RegexOptions.CultureInvariant) },
 				new ProblemPattern { Regex = new Regex(@"^why: (?<message>.+)$", RegexOptions.CultureInvariant) },
 			],
@@ -177,4 +177,15 @@ public sealed class ProblemMatcherMultiLineTests
 		Assert.IsNull(second.HandleLine("  3:5  error  Orphan  orphan"));
 		Assert.IsNotNull(first.HandleLine("  3:5  error  Unexpected global  no-global"));
 	}
+
+	[GeneratedRegex(@"^(?<file>\S+):(?<line>\d+): (?<severity>\w+):$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"^\s+(?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"^(?<file>\S+):(?<line>\d+):$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex2();
+	[GeneratedRegex(@"^file: (?<file>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex3();
 }

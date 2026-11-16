@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>The entry that <see cref="UndoEntryFactory"/> builds from delegates.</summary>
-internal sealed class UndoDelegateEntry(string description, Func<CancellationToken, ValueTask> undo, Func<CancellationToken, ValueTask>? redo) : IUndoEntry
+internal sealed class UndoDelegateEntry(string description, Func<CancellationToken, ValueTask> undo, Func<CancellationToken, ValueTask>? redo)
+	: IUndoEntry
 {
 	public string Description => description;
 

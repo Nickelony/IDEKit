@@ -13,7 +13,7 @@ public sealed class ColorPaletteTests
 
 		Assert.AreEqual("Custom", palette.Name);
 		Assert.IsTrue(palette.IsEditable);
-		Assert.AreSequenceEqual(new ArgbColor?[] { s_red, null, s_green }, palette.Slots);
+		Assert.AreSequenceEqual([s_red, null, s_green], palette.Slots);
 	}
 
 	[TestMethod]
@@ -93,7 +93,7 @@ public sealed class ColorPaletteTests
 
 		palette.Replace([s_green, s_red, null]);
 
-		Assert.AreSequenceEqual(new ArgbColor?[] { s_green, s_red, null }, palette.Slots);
+		Assert.AreSequenceEqual([s_green, s_red, null], palette.Slots);
 		Assert.AreEqual(1, changes);
 	}
 
@@ -110,6 +110,5 @@ public sealed class ColorPaletteTests
 	}
 
 	[TestMethod]
-	public void Replace_RejectsNullSlots() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new ColorPalette("Recent", []).Replace(null!));
+	public void Replace_RejectsNullSlots() => Assert.ThrowsExactly<ArgumentNullException>(() => new ColorPalette("Recent", []).Replace(null!));
 }

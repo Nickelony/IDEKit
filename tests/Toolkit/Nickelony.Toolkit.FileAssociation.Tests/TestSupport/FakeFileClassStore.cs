@@ -30,7 +30,12 @@ internal sealed class FakeFileClassStore : IFileClassStore
 
 	public bool DeleteTree(string path)
 	{
-		string[] doomed = [.. _keys.Keys.Where(key => key.Equals(path, StringComparison.OrdinalIgnoreCase) || key.StartsWith(path + "\\", StringComparison.OrdinalIgnoreCase))];
+		string[] doomed =
+		[
+			.. _keys.Keys.Where(key =>
+				key.Equals(path, StringComparison.OrdinalIgnoreCase) || key.StartsWith(path + "\\", StringComparison.OrdinalIgnoreCase)
+			),
+		];
 
 		foreach (string key in doomed)
 			_ = _keys.Remove(key);

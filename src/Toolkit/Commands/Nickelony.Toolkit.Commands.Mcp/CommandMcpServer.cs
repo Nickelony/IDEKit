@@ -3,17 +3,19 @@ using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Serves the commands of a catalog to local AI agents as an MCP server, over a pipe that the current user can open.</summary>
+/// <summary>
+/// Serves the commands of a catalog to local AI agents as an MCP server, over a pipe that the current user can open.
+/// </summary>
 /// <remarks>
-/// Nothing listens until a host calls <see cref="Start"/>. Each agent gets a session of its own, and a session
-/// that ends leaves the others running. The commands an agent reaches are those of the catalog of the runner that the host's rule exposes,
-/// and the server refuses interactive commands and presets even then. The server runs one command that changes state at a time across all sessions.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge">commands guide</see> owns the threat model
-/// and shows how <see cref="CommandMcpRelay"/> connects an agent's process to the pipe.
+/// Nothing listens until a host calls <see cref="Start"/>.
+/// Each agent gets a session of its own, and a session that ends leaves the others running. The commands an agent
+/// reaches are those of the catalog of the runner that the host's rule exposes, and the server refuses interactive
+/// commands and presets even then. The server runs one command that changes state at a time across all sessions. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge">commands guide</see>
+/// owns the threat model and shows how <see cref="CommandMcpRelay"/> connects an agent's process to the pipe.
 /// </remarks>
 public sealed class CommandMcpServer : IAsyncDisposable
 {
-	private readonly string _name;
 	private readonly string _pipeName;
 	private readonly string _instructions;
 
@@ -50,7 +52,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	{
 		_createPipe = createPipe;
 		_lifetimeToken = _lifetime.Token;
-		_name = name;
+
+		Name = name;
+
 		_pipeName = CommandMcpPipe.PipeName(name);
 		_logger = logger ?? NullLogger.Instance;
 		_tools = new CommandMcpToolSet(runner, isExposed, options, logger: _logger);
@@ -64,32 +68,46 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		_instructions = string.IsNullOrWhiteSpace(options.Instructions) ? policy : $"{policy}\n\n{options.Instructions}";
 	}
 
-	/// <summary>The name the bridge was started with, which an agent sees as the server name and the relay of the application connects by.</summary>
-	public string Name => _name;
+	/// <summary>
+	/// The name the bridge was started with, which an agent sees as the server name and the relay of the application
+	/// connects by.
+	/// </summary>
+	public string Name { get; }
 
 	/// <summary>
-	/// Starts serving the commands of a runner that a rule exposes and returns at once, while a background loop accepts the agents.
+	/// Starts serving the commands of a runner that a rule exposes and returns at once, while a background loop accepts
+	/// the agents.
 	/// </summary>
 	/// <param name="name">
-	/// The name of the bridge: a short run of letters, digits, <c>.</c>, <c>-</c> or <c>_</c>. An agent sees it as the server name,
-	/// and <see cref="CommandMcpRelay.RunAsync(string, CancellationToken)"/> takes the same name to find the pipe.
+	/// The name of the bridge: a short run of letters, digits, <c>.</c>, <c>-</c> or <c>_</c>. An agent sees
+	/// it as the server name, and <see cref="CommandMcpRelay.RunAsync(string, CancellationToken)"/> takes the same name
+	/// to find the pipe.
 	/// </param>
 	/// <param name="runner">
-	/// The runner of the host, so its dispatcher and undo step apply
-	/// to an agent's run and its <see cref="CommandRunner.Ran"/> reports it. An agent reaches the <see cref="CommandRunner.Catalog"/> of the runner,
-	/// narrowed by <paramref name="isExposed"/>.
+	/// The runner of the host, so its dispatcher and undo step apply to an agent's
+	/// run and its <see cref="CommandRunner.Ran"/> reports it. An agent reaches the <see cref="CommandRunner.Catalog"/>
+	/// of the runner, narrowed by <paramref name="isExposed"/>.
 	/// </param>
 	/// <param name="isExposed">
-	/// Decides whether an agent reaches a command. It has no default, so reaching every command is a visible <c>_ =&gt; true</c>
-	/// in host code. A command it rejects is <c>NotFound</c> to an agent in the list, in a description and in a run, and the server logs a warning
-	/// when an agent asks for one by id. It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state
+	/// Decides whether an agent reaches a command. It has no default, so reaching every command
+	/// is a visible <c>_ =&gt; true</c> in host code. A command it rejects is <c>NotFound</c> to an agent
+	/// in the list, in a description and in a run, and the server logs a warning when an agent asks for one by id.
+	/// It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state
 	/// and stays cheap. A delegate that throws ends that call as <c>Failed</c> and exposes nothing.
 	/// </param>
-	/// <param name="options">The choices of the server, or <see langword="null"/> for <see cref="CommandMcpServerOptions.Default"/>.</param>
-	/// <param name="logger">The logger that records connections and refusals, or <see langword="null"/> for none.</param>
+	/// <param name="options">
+	/// The choices of the server, or <see langword="null"/> for <see cref="CommandMcpServerOptions.Default"/>.
+	/// </param>
+	/// <param name="logger">
+	/// The logger that records connections and refusals, or <see langword="null"/> for none.
+	/// </param>
 	/// <returns>The running server, which the host disposes to stop it.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="runner"/> or <paramref name="isExposed"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="runner"/> or <paramref name="isExposed"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.
+	/// </exception>
 	/// <exception cref="IOException">Another process of the same user serves the name.</exception>
 	public static CommandMcpServer Start(
 		string name,
@@ -136,24 +154,28 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 	/// <summary>Raised when an agent connects and its session opens, before the agent finishes its handshake.</summary>
 	/// <remarks>
-	/// The event runs on a thread-pool thread, the one that serves the session, so a handler that shows anything marshals to its UI thread first.
-	/// A handler that throws is logged and the session goes on.
+	/// The event runs on a thread-pool thread, the one that serves the session, so a handler that shows
+	/// anything marshals to its UI thread first. A handler that throws is logged and the session goes on.
 	/// </remarks>
 	public event EventHandler<AgentConnectedEventArgs>? AgentConnected;
 
 	/// <summary>Raised after the session of an agent ended, whether the agent left or the server stopped it.</summary>
 	/// <remarks>
 	/// The event runs on the thread-pool thread that served the session, after its pipe is closed, and is raised
-	/// once for each <see cref="AgentConnected"/>. A server that is disposed raises it for the sessions it ends, and <see cref="DisposeAsync"/> waits
-	/// for the handler, so a handler must not wait for the disposal of its server. A handler that throws is logged.
+	/// once for each <see cref="AgentConnected"/>. A server that is disposed raises it for the sessions it ends,
+	/// and <see cref="DisposeAsync"/> waits for the handler, so a handler must not wait for the disposal of its server.
+	/// A handler that throws is logged.
 	/// </remarks>
 	public event EventHandler<AgentDisconnectedEventArgs>? AgentDisconnected;
 
-	/// <summary>Raised when the accept loop stopped after an unexpected error and the server was not disposed.</summary>
+	/// <summary>
+	/// Raised when the accept loop stopped after an unexpected error and the server was not disposed.
+	/// </summary>
 	/// <remarks>
-	/// No agent can connect after that, although the server object is still disposable and the pipe name stays served until it is disposed.
-	/// A host that wants agents again disposes the server and starts another. The event runs once, on the thread-pool thread of the loop,
-	/// and the sessions that are open go on. A handler that throws is logged.
+	/// No agent can connect after that, although the server object
+	/// is still disposable and the pipe name stays served until it is disposed. A host that wants agents again disposes
+	/// the server and starts another. The event runs once, on the thread-pool thread of the loop, and the sessions
+	/// that are open go on. A handler that throws is logged.
 	/// </remarks>
 	public event EventHandler<AcceptLoopStoppedEventArgs>? AcceptLoopStopped;
 
@@ -162,9 +184,10 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// up to <see cref="CommandMcpServerOptions.ShutdownGrace"/> in all.
 	/// </summary>
 	/// <remarks>
-	/// A session counts as running until its pipe is closed, its <see cref="AgentDisconnected"/> handler returned and it logged its last line,
-	/// so when this method returns within the grace, no session runs, none can start and nothing is logged afterwards. A command whose handler
-	/// ignores its token keeps running after the wait, and the bridge does not reach it. Disposing again does nothing.
+	/// A session counts as running until its pipe is closed, its <see cref="AgentDisconnected"/> handler returned
+	/// and it logged its last line, so when this method returns within the grace, no session runs, none can start
+	/// and nothing is logged afterwards. A command whose handler ignores its token keeps running after the wait,
+	/// and the bridge does not reach it. Disposing again does nothing.
 	/// </remarks>
 	public async ValueTask DisposeAsync()
 	{
@@ -189,7 +212,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		if (await Task.WhenAny(finished, Task.Delay(_options.ShutdownGrace)).ConfigureAwait(false) != finished)
 		{
-			_logger.LogWarning("The agent bridge '{Name}' stopped while a session was still running a command.", _name);
+			_logger.LogWarning("The agent bridge '{Name}' stopped while a session was still running a command.", Name);
 			return;
 		}
 
@@ -215,13 +238,13 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		}
 
 		_acceptLoop = Task.Run(() => AcceptAsync(first));
-		_logger.LogInformation("The agent bridge '{Name}' is listening.", _name);
+		_logger.LogInformation("The agent bridge '{Name}' is listening.", Name);
 	}
 
 	private IOException InUse(Exception? inner)
 	{
 		return new(
-			$"The agent bridge name '{_name}' is already served, or its pipe belongs to another user. Give each running instance of the application its own name.",
+			$"The agent bridge name '{Name}' is already served, or its pipe belongs to another user. Give each running instance of the application its own name.",
 			inner
 		);
 	}
@@ -261,7 +284,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		}
 		catch (Exception exception)
 		{
-			_logger.LogError(exception, "The agent bridge '{Name}' stopped accepting agents.", _name);
+			_logger.LogError(exception, "The agent bridge '{Name}' stopped accepting agents.", Name);
 
 			if (!_lifetimeToken.IsCancellationRequested)
 				Raise(AcceptLoopStopped, new AcceptLoopStoppedEventArgs(exception));
@@ -285,7 +308,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		}
 		catch (Exception exception)
 		{
-			_logger.LogWarning(exception, "A handler of an event of the agent bridge '{Name}' threw.", _name);
+			_logger.LogWarning(exception, "A handler of an event of the agent bridge '{Name}' threw.", Name);
 		}
 	}
 
@@ -299,13 +322,18 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		}
 		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException && !cancellationToken.IsCancellationRequested)
 		{
-			_logger.LogWarning(exception, "The agent bridge '{Name}' refused a connection.", _name);
+			_logger.LogWarning(exception, "The agent bridge '{Name}' refused a connection.", Name);
 			return false;
 		}
 	}
 
-	/// <summary>Starts the session of an agent that connected, unless the disposal listed the sessions already.</summary>
-	/// <returns><see langword="true"/> when the session runs and owns <paramref name="pipe"/>; otherwise, <see langword="false"/>.</returns>
+	/// <summary>
+	/// Starts the session of an agent that connected, unless the disposal listed the sessions already.
+	/// </summary>
+	/// <returns>
+	/// <see langword="true"/> when the session runs
+	/// and owns <paramref name="pipe"/>; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryStartSession(NamedPipeServerStream pipe)
 	{
 		lock (_sessionsGate)
@@ -324,14 +352,14 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 	private async Task RunSessionAsync(long id, NamedPipeServerStream pipe)
 	{
-		_logger.LogInformation("An agent connected to the agent bridge '{Name}'.", _name);
+		_logger.LogInformation("An agent connected to the agent bridge '{Name}'.", Name);
 		Raise(AgentConnected, new AgentConnectedEventArgs(id));
 
 		try
 		{
-			await new CommandMcpSession(pipe, name: _name, instructions: _instructions, tools: _tools, options: _options, logger: _logger).RunAsync(
-				_lifetimeToken
-			).ConfigureAwait(false);
+			await new CommandMcpSession(pipe, Name, instructions: _instructions, tools: _tools, options: _options, logger: _logger)
+				.RunAsync(_lifetimeToken)
+				.ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
@@ -339,7 +367,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		}
 		catch (Exception exception)
 		{
-			_logger.LogDebug(exception, "A session of the agent bridge '{Name}' ended with an error.", _name);
+			_logger.LogDebug(exception, "A session of the agent bridge '{Name}' ended with an error.", Name);
 		}
 		finally
 		{
@@ -347,7 +375,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 			{
 				await pipe.DisposeAsync().ConfigureAwait(false);
 				_slots.Release();
-				_logger.LogInformation("An agent disconnected from the agent bridge '{Name}'.", _name);
+				_logger.LogInformation("An agent disconnected from the agent bridge '{Name}'.", Name);
 				Raise(AgentDisconnected, new AgentDisconnectedEventArgs(id));
 			}
 			finally

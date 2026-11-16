@@ -83,7 +83,11 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		DefinitionLocation? definition = await provider.GetDefinitionAsync(TestDocumentUris.NonFile.ToString(), "local value = 1", new TextPosition(0, 0));
+		DefinitionLocation? definition = await provider.GetDefinitionAsync(
+			TestDocumentUris.NonFile.ToString(),
+			"local value = 1",
+			new TextPosition(0, 0)
+		);
 
 		Assert.IsNull(definition);
 		Assert.IsEmpty(client.GetSentMethodNames());
@@ -108,18 +112,16 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 						range = new { start = new { line = 2, character = 4 }, end = new { line = 2, character = 9 } },
 					},
 
-					new
-					{
-						uri = "not a uri",
-						range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } },
-					},
+					new { uri = "not a uri", range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } } },
 				}
 			),
 		};
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		IReadOnlyList<ReferenceLocation> references = await provider.GetReferencesAsync(new ReferenceRequest(TestDocumentUris.Of(filePath), "value", 0));
+		IReadOnlyList<ReferenceLocation> references = await provider.GetReferencesAsync(
+			new ReferenceRequest(TestDocumentUris.Of(filePath), "value", 0)
+		);
 
 		Assert.HasCount(1, references);
 		Assert.AreEqual(TestDocumentUris.Of(targetPath).ToString(), references[0].DocumentUri.ToString());

@@ -8,9 +8,10 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="ExpectedOnDiskStamp">The source stamp that must still match before the move.</param>
 /// <param name="DestinationPath">The path that receives the moved file.</param>
 /// <remarks>
-/// The expected source stamp protects the move from an external source-file change. A request whose expected stamp is missing retargets the document
-/// identity without a file-system move and keeps the missing stamp, so a later commit creates the file at the new path. The source is re-checked
-/// before the retarget, reporting <see cref="DocumentRenameOutcome.ExternalFileConflict"/> for a file or directory that appeared
+/// The expected source stamp protects the move from an external source-file change.
+/// A request whose expected stamp is missing retargets the document identity without a file-system move and keeps
+/// the missing stamp, so a later commit creates the file at the new path. The source is re-checked before the retarget,
+/// reporting <see cref="DocumentRenameOutcome.ExternalFileConflict"/> for a file or directory that appeared
 /// and <see cref="DocumentRenameOutcome.DestinationExists"/> for an existing destination.
 /// </remarks>
 public sealed record DocumentRenameRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp, string DestinationPath);
@@ -22,11 +23,15 @@ public enum DocumentRenameOutcome
 	Unknown = 0,
 
 	/// <summary>
-	/// The document rename landed; a rename whose source file was missing retargets the identity to the destination without a file-system move.
+	/// The document rename landed; a rename whose source file was missing retargets the identity to the destination
+	/// without a file-system move.
 	/// </summary>
 	Renamed = 1,
 
-	/// <summary>The destination path is identical to the document's path after normalization; a case-only difference is a real rename.</summary>
+	/// <summary>
+	/// The destination path is identical to the document's path after normalization; a case-only difference
+	/// is a real rename.
+	/// </summary>
 	NoChange = 2,
 
 	InvalidPath = 3,
@@ -49,8 +54,8 @@ public enum DocumentRenameOutcome
 	DestinationInUse = 10,
 
 	/// <summary>
-	/// The destination path is reserved by another operation: a file move or save-as destination reservation, or a directory whose rename
-	/// or recursive delete is in flight.
+	/// The destination path is reserved by another operation: a file move or save-as destination reservation,
+	/// or a directory whose rename or recursive delete is in flight.
 	/// </summary>
 	DestinationBusy = 11,
 
@@ -58,28 +63,34 @@ public enum DocumentRenameOutcome
 	MoveFailed = 12,
 
 	/// <summary>
-	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move also failed.
+	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move
+	/// also failed.
 	/// </summary>
 	MoveStateUnknown = 13,
 
 	Canceled = 14,
 
-	/// <summary>The document has no file, as an untitled document has none, so there is nothing to move; save it as a file instead.</summary>
+	/// <summary>
+	/// The document has no file, as an untitled document has none, so there is nothing to move;
+	/// save it as a file instead.
+	/// </summary>
 	NotOnDisk = 15,
 }
 
 /// <summary>Contains the outcome of renaming a document.</summary>
 /// <param name="Outcome">The rename outcome.</param>
 /// <param name="RequestedIdentity">
-/// The document instance, URI, and version supplied with the request: the identity before the rename. The renamed identity
-/// is in <see cref="Snapshot"/>.
+/// The document instance, URI, and version supplied with the request: the identity before the rename.
+/// The renamed identity is in <see cref="Snapshot"/>.
 /// </param>
-/// <param name="Snapshot">The current document state; <see langword="null"/> when the document was not found or the request path was invalid.</param>
+/// <param name="Snapshot">
+/// The current document state; <see langword="null"/> when the document was not found or the request path was invalid.
+/// </param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp that closes the rename. After a successful move it is the stamp of the moved file (captured at the destination
-/// when the file system reports none, and the request's expected stamp when that capture fails; <see cref="FileStamp.Missing"/> when a missing
-/// source was retargeted). When a conflict or failure was detected it is the stamp observed then. It is <see langword="null"/>
-/// when none was observed.
+/// The stamp that closes the rename. After a successful move it is the stamp
+/// of the moved file (captured at the destination when the file system reports none, and the request's expected stamp
+/// when that capture fails; <see cref="FileStamp.Missing"/> when a missing source was retargeted). When a conflict
+/// or failure was detected it is the stamp observed then. It is <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentRenameResult(

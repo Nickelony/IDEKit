@@ -1,13 +1,14 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Executes language-server requests with timeout enforcement, connection-generation fencing, a single retry after a connection boundary,
-/// and a timeout-driven connection restart threshold; a request that can change state on the server is sent once, without a timeout or a retry.
+/// Executes language-server requests with timeout enforcement, connection-generation fencing, a single retry
+/// after a connection boundary, and a timeout-driven connection restart threshold; a request that can change state
+/// on the server is sent once, without a timeout or a retry.
 /// </summary>
 /// <remarks>
-/// A collaborator internal to the provider framework:
-/// the feature providers and sources send their requests through it by way of <see cref="ProviderContext"/>. The full policy and its rationale live
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
+/// A collaborator internal to the provider framework: the feature providers and sources
+/// send their requests through it by way of <see cref="ProviderContext"/>. The full policy and its rationale live in
+/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
 /// </remarks>
 internal sealed class RequestRunner
 {
@@ -40,12 +41,14 @@ internal sealed class RequestRunner
 	}
 
 	/// <summary>
-	/// Sends a language-server request with timeout tracking and a single retry when the active connection changes or becomes unavailable.
+	/// Sends a language-server request with timeout tracking and a single retry when the active connection changes
+	/// or becomes unavailable.
 	/// </summary>
 	/// <returns>
 	/// The response returned by the language server, or <paramref name="fallbackValue"/> when no client is configured,
-	/// the request times out, the provider is disposed (including a disposal that races the send), the connection is still unavailable
-	/// after the single retry, the server rejects the request, or the response payload cannot be processed.
+	/// the request times out, the provider is disposed (including a disposal that races the send),
+	/// the connection is still unavailable after the single retry, the server rejects the request, or the response
+	/// payload cannot be processed.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal async Task<TResponse> SendAsync<TResponse>(
@@ -59,19 +62,20 @@ internal sealed class RequestRunner
 	}
 
 	/// <summary>
-	/// Sends a language-server request and reports whether a response was received, so the framework can tell a real response apart
-	/// from the documented fallback value without inspecting the response type.
+	/// Sends a language-server request and reports whether a response was received, so the framework can tell a real
+	/// response apart from the documented fallback value without inspecting the response type.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> with the response when the server answered; otherwise, <see langword="false"/> with the default
-	/// value when no response was received. The distinction is required for response types that are non-nullable structs,
+	/// <see langword="true"/> with the response
+	/// when the server answered; otherwise, <see langword="false"/> with the default value
+	/// when no response was received. The distinction is required for response types that are non-nullable structs,
 	/// for which a <see langword="null"/> check cannot detect a fallback.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <remarks>
-	/// <see cref="SendAsync{TResponse}(ServerRequest{TResponse}, TResponse, CancellationToken)"/> collapses each outcome
-	/// into the supplied fallback value, and this outcome path lets the provider framework itself tell a real response apart from that fallback.
-	/// The failure classification is identical.
+	/// <see cref="SendAsync{TResponse}(ServerRequest{TResponse}, TResponse, CancellationToken)"/> collapses
+	/// each outcome into the supplied fallback value, and this outcome path lets the provider framework itself tell
+	/// a real response apart from that fallback. The failure classification is identical.
 	/// </remarks>
 	internal Task<(bool Succeeded, TResponse? Response)> SendOutcomeAsync<TResponse>(
 		ServerRequest<TResponse> request,
@@ -84,12 +88,14 @@ internal sealed class RequestRunner
 
 	/// <summary>
 	/// Sends a request that can change state on the server, once: the request has no timeout, so only the caller's
-	/// token and the disposal of the provider cancel it, and it never counts toward the restart threshold. A connection boundary ends the request
-	/// instead of sending it again, because the server may already have acted on the first send.
+	/// token and the disposal of the provider cancel it, and it never counts toward the restart threshold.
+	/// A connection boundary ends the request instead of sending it again, because the server may already have acted
+	/// on the first send.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> with the response when the server answered; otherwise, <see langword="false"/> with the default value,
-	/// also when a connection boundary ended the request.
+	/// <see langword="true"/> with the response
+	/// when the server answered; otherwise, <see langword="false"/> with the default value, also when a connection
+	/// boundary ended the request.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal Task<(bool Succeeded, TResponse? Response)> SendOnceAsync<TResponse>(

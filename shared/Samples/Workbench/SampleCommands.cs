@@ -13,10 +13,13 @@ using Nickelony.Toolkit.Undo.Commands;
 
 namespace Nickelony.Samples;
 
-/// <summary>Lists the commands of the window, with the runner, the key bindings and the palette that run them.</summary>
+/// <summary>
+/// Lists the commands of the window, with the runner, the key bindings and the palette that run them.
+/// </summary>
 /// <remarks>
-/// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler on the UI thread
-/// and raises <see cref="CommandRunner.Ran"/> there, so the output panel is written from the thread it belongs to.
+/// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler
+/// on the UI thread and raises <see cref="CommandRunner.Ran"/> there, so the output panel is written from the thread
+/// it belongs to.
 /// </remarks>
 internal sealed partial class SampleCommands : IDisposable
 {
@@ -90,9 +93,13 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <param name="agentBridge">Starts and stops the bridge that serves the commands to an agent.</param>
 	/// <param name="queries">Reads the state that a caller with no screen cannot see.</param>
 	/// <param name="reviews">Offers the command that proposes a change for the person to review.</param>
+	/// <param name="editorContext">
+	/// Offers the commands that read the editor context and move around the open documents.
+	/// </param>
 	/// <param name="chat">Streams the scripted answer of the chat panel.</param>
-	/// <param name="editorContext">Offers the commands that read the editor context and move around the open documents.</param>
-	/// <param name="documents">Holds the history of the workspace edits, which one run of a command is one step of.</param>
+	/// <param name="documents">
+	/// Holds the history of the workspace edits, which one run of a command is one step of.
+	/// </param>
 	/// <param name="tasks">Runs the tasks of the Run menu.</param>
 	internal SampleCommands(
 		SampleFiles files,
@@ -229,7 +236,9 @@ internal sealed partial class SampleCommands : IDisposable
 		servers.OpenFileAsync = OpenFromExplorerAsync;
 	}
 
-	/// <summary>Shows a file in the preview tab of the active group, as a click on its row in the explorer does.</summary>
+	/// <summary>
+	/// Shows a file in the preview tab of the active group, as a click on its row in the explorer does.
+	/// </summary>
 	/// <param name="path">The file to show.</param>
 	internal Task PreviewFromExplorerAsync(string path) =>
 		Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.OpenFile, new OpenFileArguments(path, Preview: true)));
@@ -246,14 +255,17 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <summary>Runs the commands of <see cref="Catalog"/> for a key, a menu item, the palette and a window.</summary>
 	internal CommandRunner Runner { get; }
 
-	/// <summary>Tracks each run of <see cref="Runner"/> as an operation, which the taskbar button of a window shows as progress.</summary>
+	/// <summary>
+	/// Tracks each run of <see cref="Runner"/> as an operation, which the taskbar button of a window shows as progress.
+	/// </summary>
 	internal OperationTracker Operations { get; }
 
 	/// <summary>The entries of the context menu of an editor, which the menu lists each time it opens.</summary>
 	internal IReadOnlyList<ContextMenuEntry> EditorContextMenu => s_editorContextMenu;
 
 	/// <summary>
-	/// The entries of the context menu of a tab, which the menu lists each time it opens and which act on the tab the pointer pressed.
+	/// The entries of the context menu of a tab, which the menu lists each time it opens and which act on the tab
+	/// the pointer pressed.
 	/// </summary>
 	internal IReadOnlyList<ContextMenuEntry> TabContextMenu => s_tabContextMenu;
 
@@ -274,25 +286,37 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <summary>The key bindings that run the commands.</summary>
 	internal SampleKeyBindings KeyBindings { get; }
 
-	/// <summary>The command palette, which lists the commands with their shortcuts and runs the one the user picks.</summary>
+	/// <summary>
+	/// The command palette, which lists the commands with their shortcuts and runs the one the user picks.
+	/// </summary>
 	internal SampleQuickPick QuickPick { get; }
 
-	/// <summary>Starts a command and returns, as a key press or a menu click does; <see cref="CommandRunner.Ran"/> reports how it ended.</summary>
+	/// <summary>
+	/// Starts a command and returns, as a key press
+	/// or a menu click does; <see cref="CommandRunner.Ran"/> reports how it ended.
+	/// </summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	internal void RunCommand(string commandId) => Runner.Start(new CommandRunRequest(commandId));
 
 	/// <summary>
-	/// The title of a command as the palette and the key bindings window list it, or its identifier when the catalog lacks the command.
+	/// The title of a command as the palette and the key bindings window list it, or its identifier when the catalog
+	/// lacks the command.
 	/// </summary>
 	internal string GetTitle(string commandId) =>
 		Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? descriptor.Title ?? commandId : commandId;
 
-	/// <summary>Shows a file in a tab as the explorer does, and reports a failure in the status line with the failure code of the store.</summary>
+	/// <summary>
+	/// Shows a file in a tab as the explorer does, and reports a failure in the status line with the failure code
+	/// of the store.
+	/// </summary>
 	/// <param name="path">The file to show.</param>
 	internal Task OpenFromExplorerAsync(string path) =>
 		Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.OpenFile, new OpenFileArguments(path)));
 
-	/// <summary>Runs the command that renames the symbol at the caret, which the rename window does once it has collected the new name.</summary>
+	/// <summary>
+	/// Runs the command that renames the symbol at the caret, which the rename window does once it has collected
+	/// the new name.
+	/// </summary>
 	internal Task RenameSymbolAsync(string newName) =>
 		Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.RenameTo, new RenameToArguments(newName)));
 
@@ -325,7 +349,10 @@ internal sealed partial class SampleCommands : IDisposable
 		if (FindAccessKey(command.Caption) is { } accessKey)
 			descriptor = descriptor.WithAccessKey(accessKey);
 
-		return command with { Descriptor = descriptor };
+		return command with
+		{
+			Descriptor = descriptor,
+		};
 	}
 
 	// A keybindings.json that the store cannot read or that the service rejects, such as one of another schema version or with two commands on one
@@ -338,7 +365,8 @@ internal sealed partial class SampleCommands : IDisposable
 		{
 			return CreateKeyBindings(overridesStore);
 		}
-		catch (Exception exception) when (exception is InvalidDataException or NotSupportedException or InvalidOperationException or ArgumentException)
+		catch (Exception exception)
+			when (exception is InvalidDataException or NotSupportedException or InvalidOperationException or ArgumentException)
 		{
 			LogKeyBindingsRejected(_logger, exception, files.KeyBindingsPath);
 			overridesStore.Reject(exception.Message);
@@ -460,7 +488,15 @@ internal sealed partial class SampleCommands : IDisposable
 		if (arguments.Presentation is not { } index)
 		{
 			QuickPick.OpenColorPresentations(presentations, colors.TryApply);
-			return new ColorReading(Path: pane.FilePath, Offset: color.Range.Offset, Length: color.Range.Length, text, Presentations: labels, Applied: false);
+
+			return new ColorReading(
+				Path: pane.FilePath,
+				Offset: color.Range.Offset,
+				Length: color.Range.Length,
+				text,
+				Presentations: labels,
+				Applied: false
+			);
 		}
 
 		if (index < 0 || index >= presentations.Count)
@@ -471,7 +507,14 @@ internal sealed partial class SampleCommands : IDisposable
 
 		_statusBar.Report($"Wrote the color as {labels[index]}");
 
-		return new ColorReading(Path: pane.FilePath, Offset: color.Range.Offset, Length: color.Range.Length, text, Presentations: labels, Applied: true);
+		return new ColorReading(
+			Path: pane.FilePath,
+			Offset: color.Range.Offset,
+			Length: color.Range.Length,
+			text,
+			Presentations: labels,
+			Applied: true
+		);
 	}
 
 	// The command that shows a file in a tab. It takes the file as an argument, so a key or the palette cannot run it, and the menu runs the
@@ -698,19 +741,13 @@ internal sealed partial class SampleCommands : IDisposable
 	// The descriptor of the command with a change that the factory methods above have no parameter for.
 	private static SampleCommand Described(SampleCommand command, Func<CommandDescriptor, CommandDescriptor> change)
 	{
-		return command with
-		{
-			Descriptor = change(command.Descriptor),
-		};
+		return command with { Descriptor = change(command.Descriptor) };
 	}
 
 	// The menu shows the command with a check mark while the check holds.
 	private static SampleCommand WithChecked(SampleCommand command, Func<bool> isChecked)
 	{
-		return command with
-		{
-			Descriptor = command.Descriptor.WithChecked(isChecked),
-		};
+		return command with { Descriptor = command.Descriptor.WithChecked(isChecked) };
 	}
 
 	// A command that opens a window or a popup waits for a person, so it is Interactive. Every other command is an Action. Each reads the
@@ -1883,7 +1920,12 @@ internal sealed partial class SampleCommands : IDisposable
 
 			Described(
 				ToSampleCommand(
-					created: CommandDescriptor.CreateWithoutResult(id: SampleCommandIds.ShowProgress, kind: CommandKind.Action, handler: ReportProgressAsync),
+					created: CommandDescriptor.CreateWithoutResult(
+						id: SampleCommandIds.ShowProgress,
+						kind: CommandKind.Action,
+						handler: ReportProgressAsync
+					),
+
 					caption: "Show pro_gress",
 					menu: "_Run",
 					beginsGroup: false,

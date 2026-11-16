@@ -21,8 +21,9 @@ public sealed class ClipboardRequestedEventArgs<TKey> : EventArgs
 	public TreeListClipboardKind Kind { get; }
 
 	/// <summary>
-	/// For a cut or a copy, the keys of the selected items in the order of their rows, without an item whose ancestor is in the list, or the focused
-	/// item when nothing is selected; for a paste, the key of the focused item, or none when no row is focused.
+	/// For a cut or a copy, the keys of the selected items in the order of their rows, without an item whose ancestor
+	/// is in the list, or the focused item when nothing is selected; for a paste, the key of the focused item,
+	/// or none when no row is focused.
 	/// </summary>
 	public IReadOnlyList<TKey> Keys { get; }
 }

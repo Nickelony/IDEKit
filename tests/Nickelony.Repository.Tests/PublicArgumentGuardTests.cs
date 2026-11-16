@@ -9,12 +9,14 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A public or protected method or constructor rejects a <see langword="null"/> argument
-/// before it does anything else, with <c>ArgumentNullException.ThrowIfNull</c>, an <c>is null</c> test that throws, or <c>?? throw</c>, so a host
-/// that passes <see langword="null"/> learns it at the call and not later in the library. A member whose first statement hands the argument unchanged
-/// to a call that rejects it counts as guarded. A positional record parameter takes no guard of its own, because a <see langword="default"/>
-/// struct skips the constructor, so such a member also rejects each non-nullable reference member that it reads from a record
-/// the host fills in: a request, query, specification or hooks record.
+/// A public or protected method or constructor rejects
+/// a <see langword="null"/> argument before it does anything else, with <c>ArgumentNullException.ThrowIfNull</c>,
+/// an <c>is null</c> test that throws, or <c>?? throw</c>, so a host
+/// that passes <see langword="null"/> learns it at the call and not later in the library. A member whose first
+/// statement hands the argument unchanged to a call that rejects it counts as guarded. A positional record parameter
+/// takes no guard of its own, because a <see langword="default"/> struct skips the constructor, so such a member
+/// also rejects each non-nullable reference member that it reads from a record the host fills in: a request, query,
+/// specification or hooks record.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -328,7 +330,10 @@ public sealed class PublicArgumentGuardTests
 		Assert.IsEmpty(violations, "Unrejected record members:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	/// <summary>Reports whether a record is the complete input of one call or a bundle of host delegates, by the last word of its name.</summary>
+	/// <summary>
+	/// Reports whether a record is the complete input of one call or a bundle of host delegates, by the last word
+	/// of its name.
+	/// </summary>
 	private static bool IsInputRecord(RecordDeclarationSyntax record) =>
 		s_inputRecordSuffixes.Any(suffix => record.Identifier.ValueText.EndsWith(suffix, StringComparison.Ordinal));
 
@@ -357,8 +362,9 @@ public sealed class PublicArgumentGuardTests
 	}
 
 	/// <summary>
-	/// Reports whether the body rejects a <see langword="null"/> <c>argument.member</c>: a <c>ThrowIf</c> call on it, <c>?? throw</c>,
-	/// or an <c>if</c> that tests it for <see langword="null"/> or emptiness and throws.
+	/// Reports whether the body rejects a <see langword="null"/> <c>argument.member</c>:
+	/// a <c>ThrowIf</c> call on it, <c>?? throw</c>, or an <c>if</c> that tests it for <see langword="null"/>
+	/// or emptiness and throws.
 	/// </summary>
 	private static bool GuardsMember(SyntaxNode body, string argument, string member)
 	{
@@ -410,7 +416,10 @@ public sealed class PublicArgumentGuardTests
 
 	private static bool HasBody(BaseMethodDeclarationSyntax method) => method.Body is not null || method.ExpressionBody is not null;
 
-	/// <summary>The names of the non-nullable reference parameters that neither a guard clause nor a forwarding first statement covers.</summary>
+	/// <summary>
+	/// The names of the non-nullable reference parameters that neither a guard clause nor a forwarding first
+	/// statement covers.
+	/// </summary>
 	private static IEnumerable<string> UnguardedParameters(
 		Callable callable,
 		TypeDeclarationSyntax owner,
@@ -480,7 +489,9 @@ public sealed class PublicArgumentGuardTests
 		}
 	}
 
-	/// <summary>Reports whether a constraint clause of the type parameter names the <c>class</c> or <c>struct</c> keyword.</summary>
+	/// <summary>
+	/// Reports whether a constraint clause of the type parameter names the <c>class</c> or <c>struct</c> keyword.
+	/// </summary>
 	private static bool HasKeywordConstraint(
 		SyntaxList<TypeParameterConstraintClauseSyntax>[] constraintLists,
 		string typeParameter,
@@ -498,8 +509,8 @@ public sealed class PublicArgumentGuardTests
 	}
 
 	/// <summary>
-	/// Reports whether the node hands the parameter unchanged to a call as a direct argument, outside any lambda, so that call rejects
-	/// the <see langword="null"/>.
+	/// Reports whether the node hands the parameter unchanged to a call as a direct argument, outside any lambda,
+	/// so that call rejects the <see langword="null"/>.
 	/// </summary>
 	private static bool IsArgumentOfACall(SyntaxNode node, string parameter)
 	{
@@ -529,7 +540,8 @@ public sealed class PublicArgumentGuardTests
 	}
 
 	/// <summary>
-	/// The kind of each type that the product source declares by name: <c>value</c> for a struct, record struct or enum, otherwise <c>reference</c>.
+	/// The kind of each type that the product source declares by name: <c>value</c> for a struct,
+	/// record struct or enum, otherwise <c>reference</c>.
 	/// </summary>
 	private static Dictionary<string, HashSet<string>> DeclaredTypeKinds()
 	{
@@ -568,8 +580,9 @@ public sealed class PublicArgumentGuardTests
 	}
 
 	/// <summary>
-	/// Reports whether the parameter is a non-nullable reference argument, or a generic one that the constraints do not make a struct.
-	/// A parameter whose type neither the repository's source nor the value-type list names is read as a reference.
+	/// Reports whether the parameter is a non-nullable reference argument, or a generic one that the constraints
+	/// do not make a struct. A parameter whose type neither the repository's source nor the value-type list names
+	/// is read as a reference.
 	/// </summary>
 	private static bool NeedsGuard(
 		ParameterSyntax parameter,
@@ -629,8 +642,8 @@ public sealed class PublicArgumentGuardTests
 
 	/// <summary>
 	/// Reports whether a statement is a guard clause that may precede the <see langword="null"/> guards:
-	/// an <c>Argument...Exception.ThrowIf...</c> call, an assignment or declaration that uses <c>?? throw</c>, or an <c>if</c> without an <c>else</c>
-	/// whose body only throws.
+	/// an <c>Argument...Exception.ThrowIf...</c> call, an assignment or declaration that uses <c>?? throw</c>,
+	/// or an <c>if</c> without an <c>else</c> whose body only throws.
 	/// </summary>
 	private static bool IsGuardClause(StatementSyntax statement)
 	{
@@ -655,8 +668,9 @@ public sealed class PublicArgumentGuardTests
 	}
 
 	/// <summary>
-	/// Reports whether the node rejects a <see langword="null"/> value of the parameter: a <c>ThrowIf</c> call on it, <c>?? throw</c>, or an is-null
-	/// test of an <c>if</c> that throws. A <c>ThrowIfNull</c> call does not count for an argument that <paramref name="boxes"/>.
+	/// Reports whether the node rejects a <see langword="null"/> value
+	/// of the parameter: a <c>ThrowIf</c> call on it, <c>?? throw</c>, or an is-null test of an <c>if</c> that throws.
+	/// A <c>ThrowIfNull</c> call does not count for an argument that <paramref name="boxes"/>.
 	/// </summary>
 	private static bool Guards(SyntaxNode node, string parameter, bool boxes)
 	{

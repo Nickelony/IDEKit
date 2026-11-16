@@ -8,12 +8,13 @@ namespace Nickelony.Samples;
 /// <summary>Finds the names of called functions in a document and publishes them as semantic tokens.</summary>
 /// <remarks>
 /// <para>
-/// With a delay, the source plays a slow language server: it answers for the text it was sent after the delay, whatever was typed meanwhile,
-/// and it answers a request for a range after a quarter of the delay, so the lines on show color before the whole document does.
+/// With a delay, the source plays a slow language server: it answers for the text it was sent after the delay,
+/// whatever was typed meanwhile, and it answers a request for a range after a quarter of the delay, so the lines
+/// on show color before the whole document does.
 /// </para>
 /// <para>
-/// A set carries the version of the text it describes, which the caller states with the text, so the editor can tell how far the text moved
-/// while the answer was on its way.
+/// A set carries the version of the text it describes, which the caller states with the text, so the editor can tell
+/// how far the text moved while the answer was on its way.
 /// </para>
 /// </remarks>
 internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSource
@@ -31,10 +32,16 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri)
 	{
 		lock (_gate)
-			return _published.TryGetValue(documentUri, out Published? published) ? new SemanticTokensSnapshot(published.Tokens, published.Version) : SemanticTokensSnapshot.Empty;
+		{
+			return _published.TryGetValue(documentUri, out Published? published)
+				? new SemanticTokensSnapshot(published.Tokens, published.Version)
+				: SemanticTokensSnapshot.Empty;
+		}
 	}
 
-	/// <summary>Takes the text of a version and publishes the tokens of the whole text once the source has answered.</summary>
+	/// <summary>
+	/// Takes the text of a version and publishes the tokens of the whole text once the source has answered.
+	/// </summary>
 	/// <param name="documentUri">The document.</param>
 	/// <param name="text">The text, which later requests for a range read.</param>
 	/// <param name="version">The version of the text, which the publication carries.</param>
@@ -49,10 +56,14 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 			return;
 		}
 
-		_ = Task.Delay(_delay).ContinueWith(_ => Publish(documentUri, tokens: Find(text, new TextRange(0, text.Length)), version, isWholeDocument: true));
+		_ = Task.Delay(_delay)
+			.ContinueWith(_ => Publish(documentUri, tokens: Find(text, new TextRange(0, text.Length)), version, isWholeDocument: true));
 	}
 
-	/// <summary>Publishes the tokens inside a range of the last text, which a whole-document answer of the same version supersedes.</summary>
+	/// <summary>
+	/// Publishes the tokens inside a range of the last text, which a whole-document answer
+	/// of the same version supersedes.
+	/// </summary>
 	/// <param name="documentUri">The document.</param>
 	/// <param name="range">The range, which the lines on show make.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
@@ -68,7 +79,7 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 
 		await Task.Delay(_delay / 4, cancellationToken).ConfigureAwait(false);
 
-		TextRange clipped = TextRange.FromBounds(Math.Min(range.Offset, latest.Text.Length), Math.Min(range.EndOffset, latest.Text.Length));
+		var clipped = TextRange.FromBounds(Math.Min(range.Offset, latest.Text.Length), Math.Min(range.EndOffset, latest.Text.Length));
 
 		Publish(documentUri, tokens: Find(latest.Text, clipped), version: latest.Version, isWholeDocument: false);
 	}
@@ -78,8 +89,13 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 	{
 		lock (_gate)
 		{
-			if (_published.TryGetValue(documentUri, out Published? known) && (version < known.Version || (!isWholeDocument && known.IsWholeDocument && version == known.Version)))
+			if (
+				_published.TryGetValue(documentUri, out Published? known)
+				&& (version < known.Version || (!isWholeDocument && known.IsWholeDocument && version == known.Version))
+			)
+			{
 				return;
+			}
 
 			_published[documentUri] = new Published(tokens, version, isWholeDocument);
 		}

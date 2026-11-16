@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Tasks.Tests;
 
-/// <summary>Covers a run against a real child process, so the streaming through the process runner is seen end to end.</summary>
+/// <summary>
+/// Covers a run against a real child process, so the streaming through the process runner is seen end to end.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
 public sealed class TaskRunnerRealProcessTests

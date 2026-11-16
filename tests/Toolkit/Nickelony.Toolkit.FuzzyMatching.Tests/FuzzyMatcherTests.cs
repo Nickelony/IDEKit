@@ -1,8 +1,9 @@
 namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
 /// <summary>
-/// Pins the ranking cases of the fuzzy matcher that a ranked list relies on: a subsequence match, a word start over an inner match, a contiguous run
-/// over a scattered one, the file name over its folders in path mode, and the ranges to highlight.
+/// Pins the ranking cases of the fuzzy matcher that a ranked list relies on: a subsequence match, a word start
+/// over an inner match, a contiguous run over a scattered one, the file name over its folders in path mode,
+/// and the ranges to highlight.
 /// </summary>
 [TestClass]
 public sealed class FuzzyMatcherTests

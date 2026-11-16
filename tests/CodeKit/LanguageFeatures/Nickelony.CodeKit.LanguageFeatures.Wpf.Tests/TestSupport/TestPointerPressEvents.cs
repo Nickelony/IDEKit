@@ -5,11 +5,12 @@ using ICSharpCode.AvalonEdit.Editing;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
-/// Raises the left press of a text area the way the engine does while the press tunnels, so a test drives a click without a real pointer.
+/// Raises the left press of a text area the way the engine does while the press tunnels, so a test drives a click
+/// without a real pointer.
 /// </summary>
 /// <remarks>
-/// The event carries no keyboard state and the position of the real pointer, so a test supplies the held modifiers and the mapping from position
-/// to offset to the code under test.
+/// The event carries no keyboard state and the position of the real pointer, so a test supplies the held modifiers
+/// and the mapping from position to offset to the code under test.
 /// </remarks>
 internal static class TestPointerPressEvents
 {

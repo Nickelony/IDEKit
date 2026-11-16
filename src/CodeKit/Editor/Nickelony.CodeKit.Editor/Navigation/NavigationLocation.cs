@@ -3,23 +3,34 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Navigation;
 
-/// <summary>Identifies a navigable position in an editor document and the preferred line for scroll restoration.</summary>
-/// <param name="DocumentUri">The URI of the document the location belongs to, or <see langword="null"/> when the document has none.</param>
+/// <summary>
+/// Identifies a navigable position in an editor document and the preferred line for scroll restoration.
+/// </summary>
+/// <param name="DocumentUri">
+/// The URI of the document the location belongs to, or <see langword="null"/> when the document has none.
+/// </param>
 /// <param name="CaretOffset">The zero-based caret offset within the document.</param>
 /// <param name="Selection">The selected range; an empty range is a caret without a selection.</param>
-/// <param name="PreferredDocumentLine">The one-based document line the host should prefer when restoring the view, when known.</param>
+/// <param name="PreferredDocumentLine">
+/// The one-based document line the host should prefer when restoring the view, when known.
+/// </param>
 /// <remarks>
-/// Equality compares the navigation identity - the document by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/> equality, the caret offset,
-/// and the selection - and ignores <see cref="PreferredDocumentLine"/>, which is view state for scroll restoration rather than part of the position.
-/// Two locations without a document URI match when their offsets and selections match. A host whose identity policy folds case compares
+/// Equality compares
+/// the navigation identity - the document by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/> equality,
+/// the caret offset, and the selection - and ignores <see cref="PreferredDocumentLine"/>,
+/// which is view state for scroll restoration rather than part of the position. Two locations without a document
+/// URI match when their offsets and selections match. A host whose identity policy folds case compares
 /// with <see cref="IsEquivalentTo(NavigationLocation, DocumentIdentityPolicy)"/> instead.
 /// </remarks>
 public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int CaretOffset, TextRange Selection, int? PreferredDocumentLine)
 {
-	/// <summary>Determines whether this location describes the same logical position as <paramref name="other"/>.</summary>
+	/// <summary>
+	/// Determines whether this location describes the same logical position as <paramref name="other"/>.
+	/// </summary>
 	/// <remarks>
 	/// The documents match when their URIs are equal, so two spellings of one path that differ by case
-	/// are two documents here; compare with <see cref="IsEquivalentTo(NavigationLocation, DocumentIdentityPolicy)"/> to apply the policy of a host.
+	/// are two documents here; compare with <see cref="IsEquivalentTo(NavigationLocation, DocumentIdentityPolicy)"/>
+	/// to apply the policy of a host.
 	/// </remarks>
 	public bool Equals(NavigationLocation other) =>
 		DocumentUri == other.DocumentUri && CaretOffset == other.CaretOffset && Selection == other.Selection;
@@ -28,11 +39,15 @@ public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int C
 	public override int GetHashCode() => HashCode.Combine(DocumentUri, CaretOffset, Selection);
 
 	/// <summary>
-	/// Determines whether this location represents the same logical position as <paramref name="other"/>, ignoring the preferred document line.
+	/// Determines whether this location represents the same logical position as <paramref name="other"/>,
+	/// ignoring the preferred document line.
 	/// </summary>
 	/// <param name="other">The location to compare with.</param>
 	/// <param name="identity">Decides whether two document URIs name one document.</param>
-	/// <returns><see langword="true"/> when the documents, the caret offsets and the selections match; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the documents, the caret offsets
+	/// and the selections match; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
 	public bool IsEquivalentTo(NavigationLocation other, DocumentIdentityPolicy identity)
 	{

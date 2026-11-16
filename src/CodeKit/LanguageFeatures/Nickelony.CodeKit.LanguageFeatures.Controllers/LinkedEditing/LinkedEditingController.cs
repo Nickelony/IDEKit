@@ -11,7 +11,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing;
 
-/// <summary>Keeps the ranges that change together with the caret current, and writes an edit of one of them into the others as it is typed.</summary>
+/// <summary>
+/// Keeps the ranges that change together with the caret current, and writes an edit
+/// of one of them into the others as it is typed.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The controller asks for the ranges at the caret once the caret rests, and holds them while the caret stays inside one of them. An edit inside one
@@ -30,10 +33,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing;
 /// </remarks>
 public sealed partial class LinkedEditingController : IDisposable
 {
-	[LoggerMessage(EventId = 1154, EventName = "LinkedEditingRequestFailed", Level = LogLevel.Warning, Message = "The linked editing request failed.")]
+	[LoggerMessage(
+		EventId = 1154,
+		EventName = "LinkedEditingRequestFailed",
+		Level = LogLevel.Warning,
+		Message = "The linked editing request failed."
+	)]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1155, EventName = "LinkedEditingHostCallbackFailed", Level = LogLevel.Warning, Message = "A linked editing host callback failed.")]
+	[LoggerMessage(
+		EventId = 1155,
+		EventName = "LinkedEditingHostCallbackFailed",
+		Level = LogLevel.Warning,
+		Message = "A linked editing host callback failed."
+	)]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
 	private static readonly TimeSpan s_patternTimeout = TimeSpan.FromMilliseconds(100.0);
@@ -62,8 +75,10 @@ public sealed partial class LinkedEditingController : IDisposable
 	private bool _isEnabled = true;
 
 	/// <param name="documentUri">
-	/// The document whose ranges the controller links: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document
+	/// whose ranges the controller links: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
@@ -73,9 +88,12 @@ public sealed partial class LinkedEditingController : IDisposable
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public LinkedEditingController(
 		DocumentUri documentUri,
 		ILinkedEditingRangeProvider provider,
@@ -108,18 +126,24 @@ public sealed partial class LinkedEditingController : IDisposable
 		_showRanges = hooks.ShowRanges;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_defaultPattern = CreatePattern(resolvedOptions.DefaultWordPattern) ?? throw new ArgumentException("The word pattern is not a valid regular expression.", nameof(options));
+
+		_defaultPattern =
+			CreatePattern(resolvedOptions.DefaultWordPattern)
+			?? throw new ArgumentException("The word pattern is not a valid regular expression.", nameof(options));
+
 		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
 
 		dispatcher.Post(() => _ = RequestAsync());
 	}
 
-	/// <summary>Whether the controller links ranges and writes edits into them; defaults to <see langword="true"/>.</summary>
+	/// <summary>
+	/// Whether the controller links ranges and writes edits into them; defaults to <see langword="true"/>.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// Setting it to <see langword="false"/> cancels the request in flight and ends the linking, so a typed edit stays in its own range.
-	/// Setting it to <see langword="true"/> asks at the caret at once. A host binds it to a command, so the user turns the linking off without losing
-	/// the controller.
+	/// Setting it to <see langword="false"/> cancels the request in flight and ends the linking, so a typed edit stays
+	/// in its own range. Setting it to <see langword="true"/> asks at the caret at once. A host binds it to a command,
+	/// so the user turns the linking off without losing the controller.
 	/// </remarks>
 	public bool IsEnabled
 	{
@@ -144,17 +168,23 @@ public sealed partial class LinkedEditingController : IDisposable
 		}
 	}
 
-	/// <summary>The ranges that an edit of one of them is written into now, or an empty list while nothing is linked.</summary>
+	/// <summary>
+	/// The ranges that an edit of one of them is written into now, or an empty list while nothing is linked.
+	/// </summary>
 	/// <remarks>
 	/// The ranges address the current text of the document and move with the edits that the controller writes.
 	/// </remarks>
 	public IReadOnlyList<TextRange> LinkedRanges => _linked?.Ranges ?? [];
 
-	/// <summary>Reports a move of the caret, which drops the answer in flight and, when the caret left the linked ranges, ends the linking.</summary>
+	/// <summary>
+	/// Reports a move of the caret, which drops the answer in flight and, when the caret left the linked ranges,
+	/// ends the linking.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// A caret that stays inside a linked range, or on its boundary, keeps the linking. Otherwise, the controller asks again once the caret rests.
-	/// A call while the controller writes a linked edit, after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// A caret that stays inside a linked range, or on its boundary, keeps the linking. Otherwise, the controller asks
+	/// again once the caret rests. A call while the controller writes a linked edit,
+	/// after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
 	/// </remarks>
 	public void HandleCaretMoved()
 	{
@@ -169,7 +199,11 @@ public sealed partial class LinkedEditingController : IDisposable
 		if (!_isEnabled)
 			return;
 
-		if (_linked is { } linked && CallbackContainment.TryRun(_getCaretOffset, ReportHostCallbackFault, out int caret) && IsInsideARange(linked.Ranges, caret))
+		if (
+			_linked is { } linked
+			&& CallbackContainment.TryRun(_getCaretOffset, ReportHostCallbackFault, out int caret)
+			&& IsInsideARange(linked.Ranges, caret)
+		)
 		{
 			_debouncer.Cancel();
 			return;
@@ -180,11 +214,13 @@ public sealed partial class LinkedEditingController : IDisposable
 	}
 
 	/// <summary>
-	/// Reports a change of the document that the host cannot describe, which ends the linking and asks again where the caret rests.
+	/// Reports a change of the document that the host cannot describe, which ends the linking and asks
+	/// again where the caret rests.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// A call while the controller writes a linked edit, after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// A call while the controller writes a linked edit, after disposal or after <see cref="HandleDocumentReplaced"/>
+	/// does nothing.
 	/// </remarks>
 	public void HandleTextChanged()
 	{
@@ -202,16 +238,20 @@ public sealed partial class LinkedEditingController : IDisposable
 			_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports one edit of the document, which writes it into the other linked ranges when it lies inside one of them.</summary>
-	/// <param name="change">The edit the user made: the range it replaced in the text before the edit, and the text that took its place.</param>
+	/// <summary>
+	/// Reports one edit of the document, which writes it into the other linked ranges when it lies inside one of them.
+	/// </summary>
+	/// <param name="change">
+	/// The edit the user made: the range it replaced in the text before the edit, and the text that took its place.
+	/// </param>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// <para>
 	/// An edit inside one range gives that range new content, and the controller replaces the content
-	/// of every other range with it, as one batch for <see cref="LinkedEditingControllerHooks.ApplyEdits"/>. An edit between the ranges moves
-	/// the ranges behind it. An edit that overlaps a range partly, or that leaves content which does not match the word pattern, ends the linking.
-	/// A call while the controller writes a linked edit, while linking is off, after disposal or after <see cref="HandleDocumentReplaced"/>
-	/// does nothing.
+	/// of every other range with it, as one batch for <see cref="LinkedEditingControllerHooks.ApplyEdits"/>.
+	/// An edit between the ranges moves the ranges behind it. An edit that overlaps a range partly, or that leaves
+	/// content which does not match the word pattern, ends the linking. A call while the controller writes
+	/// a linked edit, while linking is off, after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
 	/// </para>
 	/// <para>
 	/// Without linked ranges, the edit asks again where the caret rests, like <see cref="HandleTextChanged()"/>.
@@ -244,7 +284,9 @@ public sealed partial class LinkedEditingController : IDisposable
 		_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller ends the linking, cancels the request in flight
@@ -265,9 +307,13 @@ public sealed partial class LinkedEditingController : IDisposable
 		SetLinked(null);
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="LinkedEditingControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight
+	/// and the scheduled one, and calls <see cref="LinkedEditingControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="LinkedEditingControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="LinkedEditingControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -332,7 +378,8 @@ public sealed partial class LinkedEditingController : IDisposable
 		{
 			TextRange range = ranges[index];
 
-			after[index] = index < sourceIndex ? range
+			after[index] =
+				index < sourceIndex ? range
 				: index == sourceIndex ? new TextRange(range.Offset, range.Length + delta)
 				: new TextRange(range.Offset + delta, range.Length);
 		}
@@ -377,7 +424,10 @@ public sealed partial class LinkedEditingController : IDisposable
 		if (ranges.Any(range => range.Offset < change.Range.EndOffset && change.Range.Offset < range.EndOffset))
 			return false;
 
-		TextRange[] moved = [.. ranges.Select(range => range.Offset >= change.Range.EndOffset ? new TextRange(range.Offset + delta, range.Length) : range)];
+		TextRange[] moved =
+		[
+			.. ranges.Select(range => range.Offset >= change.Range.EndOffset ? new TextRange(range.Offset + delta, range.Length) : range),
+		];
 
 		if (moved.Any(range => !range.FitsWithin(textLength)))
 			return false;

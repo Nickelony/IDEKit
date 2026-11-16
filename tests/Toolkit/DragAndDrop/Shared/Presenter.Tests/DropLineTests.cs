@@ -18,8 +18,9 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless insertion line: the default template is applied once, the theme gives the Light, Dark and high-contrast values, a key set
-/// by the host wins without touching the template, and the thickness is a property that rejects values no layout can use.
+/// Verifies the lookless insertion line: the default template is applied once, the theme gives the Light,
+/// Dark and high-contrast values, a key set by the host wins without touching the template, and the thickness
+/// is a property that rejects values no layout can use.
 /// </summary>
 [STATestClass]
 public sealed class DropLineTests
@@ -94,9 +95,9 @@ public sealed class DropLineTests
 
 		Color expected =
 #if AVALONIA
-			Color.FromRgb(0xFF, 0xFF, 0x00);
+		Color.FromRgb(0xFF, 0xFF, 0x00);
 #else
-			SystemColors.HotTrackColor;
+		SystemColors.HotTrackColor;
 #endif // AVALONIA
 
 		Assert.AreEqual(

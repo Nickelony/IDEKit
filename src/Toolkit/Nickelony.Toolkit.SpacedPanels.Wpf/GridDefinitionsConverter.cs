@@ -6,8 +6,9 @@ using System.Windows.Controls;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf;
 
 /// <summary>
-/// Turns the shorthand string of a <see cref="SpacedGrid"/> attribute into definitions. WPF cannot create a definition collection
-/// of its own, so the result is the collection of a throwaway <see cref="Grid"/>, and the property setter copies the definitions out of it.
+/// Turns the shorthand string of a <see cref="SpacedGrid"/> attribute into definitions. WPF cannot create a definition
+/// collection of its own, so the result is the collection of a throwaway <see cref="Grid"/>, and the property setter
+/// copies the definitions out of it.
 /// </summary>
 internal abstract class GridDefinitionsConverter<TCollection> : TypeConverter
 	where TCollection : class

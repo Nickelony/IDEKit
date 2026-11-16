@@ -7,8 +7,8 @@ using Pen = Avalonia.Media.IPen;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="IndentationGuideRendererTestsBase"/> renderer scenarios; it supplies the draw-capture
-/// and immutable-pen hooks.
+/// The AvaloniaEdit binding of the shared <see cref="IndentationGuideRendererTestsBase"/> renderer scenarios;
+/// it supplies the draw-capture and immutable-pen hooks.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class IndentationGuideRendererTests : IndentationGuideRendererTestsBase

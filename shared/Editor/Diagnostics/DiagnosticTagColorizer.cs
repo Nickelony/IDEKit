@@ -23,25 +23,28 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
 #endif // AVALONIA
 
-/// <summary>Fades the text that a diagnostic tags as unnecessary and strikes through the text that it tags as deprecated.</summary>
+/// <summary>
+/// Fades the text that a diagnostic tags as unnecessary and strikes through the text that it tags as deprecated.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="ApplySegments"/> anchors each tagged segment to the document the view shows, so the effect follows the edits made
-/// after it until the next <see cref="ApplySegments"/> replaces the set. A document replaced in the view draws nothing until then. Text that several
-/// segments tag the same way fades once.
+/// <see cref="ApplySegments"/> anchors each tagged segment to the document the view shows, so the effect follows
+/// the edits made after it until the next <see cref="ApplySegments"/> replaces the set. A document replaced in the view
+/// draws nothing until then. Text that several segments tag the same way fades once.
 /// </para>
 /// <para>
-/// The fade scales the opacity
-/// of the foreground that the text already has, by the <see cref="EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity"/> resource,
+/// The fade scales the opacity of the foreground
+/// that the text already has, by the <see cref="EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity"/> resource,
 /// and a brush that is not a solid color keeps its look where the engine cannot scale it. The strike takes
-/// the <see cref="EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush"/> resource, and replaces any other decoration of the text.
-/// The colorizer resolves the resources through the text view and redraws it when one changes, so an override or a variant switch reaches
-/// the next pass. <see cref="ApplySegments"/> moves the colorizer behind the other line transformers of the view, because one that runs later sets
-/// the foreground again.
+/// the <see cref="EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush"/> resource,
+/// and replaces any other decoration of the text. The colorizer resolves
+/// the resources through the text view and redraws it when one changes, so an override or a variant switch reaches
+/// the next pass. <see cref="ApplySegments"/> moves the colorizer behind the other line transformers of the view,
+/// because one that runs later sets the foreground again.
 /// </para>
 /// <para>
-/// The host adds the colorizer to the line transformers of the text
-/// view and removes it before the view is torn down, and the colorizer is single-threaded: call its members from the thread that owns the view.
+/// The host adds the colorizer to the line transformers of the text view and removes it before the view
+/// is torn down, and the colorizer is single-threaded: call its members from the thread that owns the view.
 /// <c>DiagnosticsControllerFactory</c> adds the colorizer to the view it underlines and sets the segments.
 /// </para>
 /// </remarks>
@@ -63,13 +66,15 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 
 	// The faded form of each brush the text carried, for the opacity it was built for; a pass that finds the opacity changed starts a new table.
 	private double _fadedOpacity = double.NaN;
-	private ConditionalWeakTable<Brush, Brush> _fadedBrushes = new();
+	private ConditionalWeakTable<Brush, Brush> _fadedBrushes = [];
 
 	// The document the segments are anchored to; a null document anchors nothing.
 	private TextDocument? _document;
 	private TextSegmentCollection<TagSegment>? _segments;
 
-	/// <param name="textView">The text view that is redrawn when the segments change, and whose resources the colorizer reads.</param>
+	/// <param name="textView">
+	/// The text view that is redrawn when the segments change, and whose resources the colorizer reads.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
 	public DiagnosticTagColorizer(TextView textView)
 	{
@@ -77,7 +82,12 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 
 		_textView = textView;
 
-		_opacitySource = new ThemeResourceSource<double>(textView, EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity, DefaultUnnecessaryOpacity);
+		_opacitySource = new ThemeResourceSource<double>(
+			textView,
+			EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity,
+			DefaultUnnecessaryOpacity
+		);
+
 		_strikeSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush, s_unsetStrikeBrush);
 
 		_opacitySource.Changed += (_, _) => _textView.Redraw();
@@ -86,7 +96,8 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 
 	/// <summary>Replaces the tagged text with the tagged segments of a set and redraws the view.</summary>
 	/// <param name="segments">
-	/// The segments of the diagnostics; the colorizer keeps the ones that carry a tag, and an empty list changes no text.
+	/// The segments of the diagnostics; the colorizer keeps the ones that carry a tag, and an empty list changes
+	/// no text.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
@@ -239,7 +250,7 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 		if (_fadedOpacity != opacity)
 		{
 			_fadedOpacity = opacity;
-			_fadedBrushes = new ConditionalWeakTable<Brush, Brush>();
+			_fadedBrushes = [];
 		}
 
 		return _fadedBrushes.GetValue(brush, original => DiagnosticTagSeam.Fade(original, opacity));
@@ -247,7 +258,9 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 
 	private double ResolveUnnecessaryOpacity() => _opacitySource.Value is >= 0.0 and <= 1.0 and var opacity ? opacity : DefaultUnnecessaryOpacity;
 
-	/// <summary>The anchored span of one tagged diagnostic, whose offsets the collection moves with the edits of its document.</summary>
+	/// <summary>
+	/// The anchored span of one tagged diagnostic, whose offsets the collection moves with the edits of its document.
+	/// </summary>
 	private sealed class TagSegment(DiagnosticTags tags) : TextSegment
 	{
 		internal DiagnosticTags Tags { get; } = tags;

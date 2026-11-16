@@ -11,7 +11,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the languages that the files of the sample describe: Lua comes from a grammar and a language configuration, and a folder adds another.</summary>
+/// <summary>
+/// Covers the languages that the files of the sample describe: Lua comes from a grammar and a language configuration,
+/// and a folder adds another.
+/// </summary>
 [TestClass]
 public sealed class SampleLanguagesTests
 {
@@ -27,7 +30,11 @@ public sealed class SampleLanguagesTests
 
 		Assert.AreEqual("--", comments.LineCommentDelimiter);
 		Assert.AreEqual(new BlockCommentSyntax("--[[", "]]"), comments.BlockComments);
-		Assert.AreEqual(StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted | StringLiteralStyles.LongBracketQuoted, comments.StringStyle);
+
+		Assert.AreEqual(
+			StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted | StringLiteralStyles.LongBracketQuoted,
+			comments.StringStyle
+		);
 	}
 
 	[TestMethod]
@@ -45,12 +52,70 @@ public sealed class SampleLanguagesTests
 	{
 		IIndentationPolicy policy = SampleLanguages.Shared.ConfigurationOf(SampleDocumentKind.Lua)!.CreateIndentationPolicy();
 
-		Assert.AreEqual(EnterActionKind.Indent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.Indent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "local function f(a)", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.Outdent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "end", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.IndentOutdent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "end", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.IndentOutdent, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "--[[", CurrentLineText: "]]", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
-		Assert.AreEqual(EnterActionKind.None, policy.GetEnterAction(new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "y = 2", IndentationUnit: "    ", UseSmartIndent: true)).Kind);
+		Assert.AreEqual(
+			EnterActionKind.Indent,
+
+			policy
+				.GetEnterAction(
+					new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)
+				)
+				.Kind
+		);
+
+		Assert.AreEqual(
+			EnterActionKind.Indent,
+
+			policy
+				.GetEnterAction(
+					new IndentationRequest(
+						PreviousLineText: "local function f(a)",
+						CurrentLineText: "",
+						IndentationUnit: "    ",
+						UseSmartIndent: true
+					)
+				)
+				.Kind
+		);
+
+		Assert.AreEqual(
+			EnterActionKind.Outdent,
+
+			policy
+				.GetEnterAction(
+					new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "end", IndentationUnit: "    ", UseSmartIndent: true)
+				)
+				.Kind
+		);
+
+		Assert.AreEqual(
+			EnterActionKind.IndentOutdent,
+
+			policy
+				.GetEnterAction(
+					new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "end", IndentationUnit: "    ", UseSmartIndent: true)
+				)
+				.Kind
+		);
+
+		Assert.AreEqual(
+			EnterActionKind.IndentOutdent,
+
+			policy
+				.GetEnterAction(
+					new IndentationRequest(PreviousLineText: "--[[", CurrentLineText: "]]", IndentationUnit: "    ", UseSmartIndent: true)
+				)
+				.Kind
+		);
+
+		Assert.AreEqual(
+			EnterActionKind.None,
+
+			policy
+				.GetEnterAction(
+					new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "y = 2", IndentationUnit: "    ", UseSmartIndent: true)
+				)
+				.Kind
+		);
 	}
 
 	[TestMethod]
@@ -58,8 +123,13 @@ public sealed class SampleLanguagesTests
 	{
 		AutoClosingOptions options = SampleLanguages.Shared.ConfigurationOf(SampleDocumentKind.Lua)!.CreateAutoClosingOptions();
 
-		CollectionAssert.AreEqual(new[] { "{", "[", "(", "\"", "'" }, options.Pairs.Select(pair => pair.Open).ToArray());
-		Assert.IsTrue(options.Pairs.Where(pair => pair.Kind == AutoClosingPairKind.Quote).All(pair => pair.NotIn == (AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment)));
+		Assert.AreSequenceEqual(["{", "[", "(", "\"", "'"], [.. options.Pairs.Select(pair => pair.Open)]);
+
+		Assert.IsTrue(
+			options
+				.Pairs.Where(pair => pair.Kind == AutoClosingPairKind.Quote)
+				.All(pair => pair.NotIn == (AutoClosingScopeKinds.StringLiteral | AutoClosingScopeKinds.Comment))
+		);
 	}
 
 	[TestMethod]
@@ -94,7 +164,7 @@ public sealed class SampleLanguagesTests
 
 		File.WriteAllText(Path.Combine(ini, "language-configuration.json"), """{ "comments": { "lineComment": ";" } }""");
 
-		SampleLanguages languages = SampleLanguages.Load(directory.Path);
+		var languages = SampleLanguages.Load(directory.Path);
 
 		Assert.AreEqual("ini", languages.FindByPath(@"C:\data\settings.ini")?.Id);
 		Assert.AreEqual(";", languages.ConfigurationOf("ini")!.Comments.LineCommentDelimiter);
@@ -112,10 +182,14 @@ public sealed class SampleLanguagesTests
 		string broken = Path.Combine(directory.Path, "broken");
 		Directory.CreateDirectory(broken);
 
-		File.WriteAllText(Path.Combine(broken, "package.json"), """{ "languages": [ { "id": "broken", "extensions": [".brk"], "configuration": "./c.json" } ] }""");
+		File.WriteAllText(
+			Path.Combine(broken, "package.json"),
+			"""{ "languages": [ { "id": "broken", "extensions": [".brk"], "configuration": "./c.json" } ] }"""
+		);
+
 		File.WriteAllText(Path.Combine(broken, "c.json"), """{ "comments": [] }""");
 
-		SampleLanguages languages = SampleLanguages.Load(directory.Path);
+		var languages = SampleLanguages.Load(directory.Path);
 
 		Assert.AreEqual("broken", languages.FindByPath("a.brk")?.Id);
 		Assert.ThrowsExactly<FormatException>(() => languages.ConfigurationOf("broken"));

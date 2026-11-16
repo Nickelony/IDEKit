@@ -1,10 +1,14 @@
 using System.IO;
 using Avalonia.Threading;
+using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Avalonia;
+using Nickelony.Toolkit.TreeList.Files;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
-/// <summary>Covers how the explorer of the window keeps its scroll position and its selected row when its folder is read again.</summary>
+/// <summary>
+/// Covers how the explorer of the window keeps its scroll position and its selected row when its folder is read again.
+/// </summary>
 [TestClass]
 public sealed class SampleWindowExplorerScrollTests
 {
@@ -26,7 +30,7 @@ public sealed class SampleWindowExplorerScrollTests
 
 				window.UpdateLayout();
 
-				var controller = window.Workbench.Explorer.Controller;
+				TreeListController<FileTreeItem, string> controller = window.Workbench.Explorer.Controller;
 
 				await SampleTestHost.WaitUntilAsync(() => controller.RowCount > 80, "The explorer did not list the files.");
 
@@ -64,7 +68,7 @@ public sealed class SampleWindowExplorerScrollTests
 
 				window.UpdateLayout();
 
-				var controller = window.Workbench.Explorer.Controller;
+				TreeListController<FileTreeItem, string> controller = window.Workbench.Explorer.Controller;
 				TreeListView view = window.ExplorerView;
 
 				await SampleTestHost.WaitUntilAsync(() => controller.RowCount > 80, "The explorer did not list the files.");
@@ -115,6 +119,9 @@ public sealed class SampleWindowExplorerScrollTests
 		);
 	}
 
-	/// <summary>Returns once every job queued at a higher priority than the background, such as a layout pass or a scroll into view, has run.</summary>
+	/// <summary>
+	/// Returns once every job queued at a higher priority than the background, such as a layout pass
+	/// or a scroll into view, has run.
+	/// </summary>
 	private static Task SettleAsync() => Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background).GetTask();
 }

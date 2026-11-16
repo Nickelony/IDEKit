@@ -6,7 +6,9 @@ using LspTriggerKind = Nickelony.Lsp.Protocol.InlineCompletionTriggerKind;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Answers inline completion requests with the language server's <c>textDocument/inlineCompletion</c> response.</summary>
+/// <summary>
+/// Answers inline completion requests with the language server's <c>textDocument/inlineCompletion</c> response.
+/// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <remarks>
 /// A suggestion without insert text, and one whose range does not convert, is left out. The provider asks only a server
@@ -15,7 +17,10 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class InlineCompletionProvider(IDocumentRequestPipeline pipeline) : IInlineCompletionProvider
 {
 	/// <inheritdoc/>
-	public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(InlineCompletionRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(
+		InlineCompletionRequest request,
+		CancellationToken cancellationToken = default
+	)
 	{
 		return pipeline.SendAsync(
 			documentUri: request.DocumentUri,

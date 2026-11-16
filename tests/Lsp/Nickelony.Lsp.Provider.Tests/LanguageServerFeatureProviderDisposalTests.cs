@@ -7,7 +7,8 @@ using static Nickelony.Lsp.Provider.Tests.DiagnosticsTestHelpers;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers how disposal ends the requests that are in flight or waiting on a startup, the disposal token, and the results after disposal.
+/// Covers how disposal ends the requests that are in flight or waiting on a startup, the disposal token,
+/// and the results after disposal.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderDisposalTests

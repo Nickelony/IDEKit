@@ -6,8 +6,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A feature has one name in every tier, so a reader finds it by that name in Text, Editor, LanguageFeatures and each editor binding, and a slice
-/// name that Text or Editor and LanguageFeatures both declare is listed with the half of the feature that each holds.
+/// A feature has one name in every tier, so a reader finds it by that name in Text, Editor,
+/// LanguageFeatures and each editor binding, and a slice name that Text or Editor and LanguageFeatures both declare
+/// is listed with the half of the feature that each holds.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -32,11 +33,24 @@ public sealed class SliceGuardTests
 	private static readonly AllowList s_bindingOnlySlices = new(
 		"binding-only slices",
 		("Breadcrumbs", "The bar and the factory that show the symbol path of a caret, which exist only against an engine's controls."),
-		("Gutter", "The spacing of the list of margins left of a text area, which exists only against an engine's margins and the change event of its list."),
-		("Media", "The conversion of a neutral color to an engine's color and brush, and the factory that builds them, which exist only against an engine's media types."),
+
+		(
+			"Gutter",
+			"The spacing of the list of margins left of a text area, which exists only against an engine's margins and the change event of its list."
+		),
+
+		(
+			"Media",
+			"The conversion of a neutral color to an engine's color and brush, and the factory that builds them, which exist only against an engine's media types."
+		),
+
 		("Rendering", "Text-run styling types that exist only against an engine's rendering types."),
 		("StickyScroll", "The strip and the factory that pin header lines over a text view, which exist only against an engine's controls."),
-		("Themes", "The editor surface and the sources that keep a drawn surface in step with the theme resources of an engine, which exist only against an engine's resource dictionaries.")
+
+		(
+			"Themes",
+			"The editor surface and the sources that keep a drawn surface in step with the theme resources of an engine, which exist only against an engine's resource dictionaries."
+		)
 	);
 
 	// A slice name that Text or Editor and LanguageFeatures both declare as a namespace directly below their own root, keyed by the slice name.

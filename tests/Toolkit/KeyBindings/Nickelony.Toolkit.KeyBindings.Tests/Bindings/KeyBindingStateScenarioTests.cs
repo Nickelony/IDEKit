@@ -7,8 +7,9 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers the state a mutation produces rather than the proposal it was given: an operation that would make another command's binding unreachable,
-/// or that would write a document a later load rejects, is reported as an outcome instead of throwing.
+/// Covers the state a mutation produces rather than the proposal it was given: an operation that would make
+/// another command's binding unreachable, or that would write a document a later load rejects,
+/// is reported as an outcome instead of throwing.
 /// </summary>
 [TestClass]
 public sealed class KeyBindingStateScenarioTests
@@ -16,8 +17,8 @@ public sealed class KeyBindingStateScenarioTests
 	private static KeyStroke Ctrl(KeyCode key) => new(key, KeyModifiers.Control);
 
 	/// <summary>
-	/// Builds a catalog in which Undo owns the single stroke <c>Ctrl+K</c> and Find owns <c>Ctrl+F</c>, so a two-stroke chord that starts
-	/// with <c>Ctrl+K</c> can be claimed once Undo is rebound away.
+	/// Builds a catalog in which Undo owns the single stroke <c>Ctrl+K</c> and Find owns <c>Ctrl+F</c>, so a two-stroke
+	/// chord that starts with <c>Ctrl+K</c> can be claimed once Undo is rebound away.
 	/// </summary>
 	private static KeyBindingCatalog CreatePrefixCatalog()
 	{
@@ -163,8 +164,8 @@ public sealed class KeyBindingStateScenarioTests
 	}
 
 	/// <summary>
-	/// Pins the <c>ResetAll</c> variant of the restore-collision rule: the preserved entry survives the reset, so restoring a catalog default
-	/// that collides with it is refused and nothing is persisted.
+	/// Pins the <c>ResetAll</c> variant of the restore-collision rule: the preserved entry survives the reset,
+	/// so restoring a catalog default that collides with it is refused and nothing is persisted.
 	/// </summary>
 	[TestMethod]
 	public async Task ResetAll_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
@@ -210,7 +211,8 @@ public sealed class KeyBindingStateScenarioTests
 	}
 
 	/// <summary>
-	/// Pins the conservative half of the preserved-entry rule: a collision the loaded document already carries does not block an unrelated mutation.
+	/// Pins the conservative half of the preserved-entry rule: a collision the loaded document already carries
+	/// does not block an unrelated mutation.
 	/// </summary>
 	[TestMethod]
 	public async Task Apply_UnrelatedMutation_IsNotBlockedByAnAlreadyLoadedPreservedEntryCollision()

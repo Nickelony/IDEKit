@@ -2,7 +2,10 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the lookup of an icon file in theme folders built in a temporary folder: the size rules, the inheritance and the fallbacks.</summary>
+/// <summary>
+/// Covers the lookup of an icon file in theme folders built in a temporary folder: the size rules,
+/// the inheritance and the fallbacks.
+/// </summary>
 [TestClass]
 public sealed class IconThemeResolverTests : IDisposable
 {

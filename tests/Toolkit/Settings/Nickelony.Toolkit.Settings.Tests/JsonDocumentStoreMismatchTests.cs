@@ -3,7 +3,9 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.Settings.Tests;
 
-/// <summary>Covers the properties whose value has a kind their member cannot take, and the policy that passes them over.</summary>
+/// <summary>
+/// Covers the properties whose value has a kind their member cannot take, and the policy that passes them over.
+/// </summary>
 [TestClass]
 public sealed class JsonDocumentStoreMismatchTests
 {
@@ -51,12 +53,12 @@ public sealed class JsonDocumentStoreMismatchTests
 		Assert.AreEqual("x", load.Value.Name);
 		Assert.AreEqual(10, load.Value.Size);
 
-		CollectionAssert.AreEqual(new[] { "a" }, load.Value.Recent);
+		Assert.AreSequenceEqual(["a"], load.Value.Recent);
 
 		JsonDocumentPropertyIssue issue = load.PropertyIssues.Single();
 
 		Assert.AreEqual("Size", issue.PropertyName);
-		StringAssert.Contains(issue.Reason, "could not be converted");
+		Assert.Contains("could not be converted", issue.Reason);
 	}
 
 	[TestMethod]
@@ -68,7 +70,12 @@ public sealed class JsonDocumentStoreMismatchTests
 
 		JsonDocumentLoadResult<FakeEvolvingSettings> load = await CreateStore(path, s_useDefault).LoadAsync(Token);
 
-		CollectionAssert.AreEquivalent(new[] { "Name", "Size", "Recent" }, load.PropertyIssues.Select(issue => issue.PropertyName).ToArray());
+		Assert.AreSequenceEqual(
+			["Name", "Size", "Recent"],
+			[.. load.PropertyIssues.Select(issue => issue.PropertyName)],
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
+
 		Assert.AreEqual("default", load.Value.Name);
 	}
 

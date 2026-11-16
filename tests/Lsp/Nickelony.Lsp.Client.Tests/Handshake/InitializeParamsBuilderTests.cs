@@ -408,11 +408,7 @@ public sealed class InitializeParamsBuilderTests
 	public void Build_WithATraceLevel_SendsItAndLeavesTheMemberOutWhileItIsOff()
 	{
 		Assert.IsNull(Build([TestPaths.Root]).Trace);
-
-		Assert.AreEqual(
-			TraceValue.Verbose,
-			Build([TestPaths.Root], LanguageServerClientOptions.Default with { Trace = TraceValue.Verbose }).Trace
-		);
+		Assert.AreEqual(TraceValue.Verbose, Build([TestPaths.Root], LanguageServerClientOptions.Default with { Trace = TraceValue.Verbose }).Trace);
 	}
 
 	[TestMethod]
@@ -433,7 +429,10 @@ public sealed class InitializeParamsBuilderTests
 					seenRoots = roots;
 					seenParameters = parameters;
 
-					return parameters with { InitializationOptions = JsonNode.Parse("""{"fromHook":true}""") };
+					return parameters with
+					{
+						InitializationOptions = JsonNode.Parse("""{"fromHook":true}"""),
+					};
 				},
 			}
 		);

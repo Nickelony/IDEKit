@@ -8,8 +8,9 @@ using ICSharpCode.AvalonEdit;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
-/// Covers the activation that a feature popup reads for a text area that no WPF window owns, as in an <c>ElementHost</c>: the Win32 top-level window
-/// that hosts it, its foreground state and the foreground changes that deactivate it.
+/// Covers the activation that a feature popup reads for a text area that no WPF window owns,
+/// as in an <c>ElementHost</c>: the Win32 top-level window that hosts it, its foreground state and the foreground
+/// changes that deactivate it.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

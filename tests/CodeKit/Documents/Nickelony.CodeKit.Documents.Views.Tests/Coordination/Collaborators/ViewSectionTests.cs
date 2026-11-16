@@ -3,7 +3,8 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>
-/// Covers the section that keeps a coordinator step atomic for a view that completes inside the call and resumes it for one that does not.
+/// Covers the section that keeps a coordinator step atomic for a view that completes inside the call and resumes
+/// it for one that does not.
 /// </summary>
 [TestClass]
 public sealed class ViewSectionTests
@@ -199,12 +200,11 @@ public sealed class ViewSectionTests
 				section.Call(new ValueTask<int>(gate.Task), _ => log.Add("call"));
 
 				section.Then(() =>
-					{
-						log.Add("then-1");
-						section.Call(new ValueTask<int>(nested.Task), _ => log.Add("nested-call"));
-						section.Then(() => log.Add("nested-then"));
-					}
-				);
+				{
+					log.Add("then-1");
+					section.Call(new ValueTask<int>(nested.Task), _ => log.Add("nested-call"));
+					section.Then(() => log.Add("nested-then"));
+				});
 
 				section.Then(() => log.Add("then-2"));
 			}

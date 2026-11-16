@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the URI a document request names when the host spells the document differently than it did at the open.</summary>
+/// <summary>
+/// Covers the URI a document request names when the host spells the document differently than it did at the open.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRequestUriTests
 {
@@ -37,10 +39,7 @@ public sealed class LanguageServerFeatureProviderRequestUriTests
 		provider.OpenDocument(openedUri, Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync(LspMethodNames.DidOpen, 1, TestPolling.DefaultTimeout));
 
-		await provider.GetHoverAsync(
-			new HoverRequest(requestedUri, Content, hoveredOffset: 0),
-			TestContext.CancellationToken
-		);
+		await provider.GetHoverAsync(new HoverRequest(requestedUri, Content, hoveredOffset: 0), TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual([openedUri.ToString()], hoverUris);
 		Assert.AreEqual(1, client.GetSentMethodCount(LspMethodNames.DidOpen));

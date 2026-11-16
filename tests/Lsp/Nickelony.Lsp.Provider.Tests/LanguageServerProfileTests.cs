@@ -79,7 +79,11 @@ public sealed class LanguageServerProfileTests
 	public void ServerLineTerminators_DefaultToTheStandardSetAndRejectAnUndefinedMode()
 	{
 		Assert.AreEqual(LineTerminatorMode.Standard, CreateProfile().ServerLineTerminators);
-		Assert.AreEqual(LineTerminatorMode.Unicode, (CreateProfile() with { ServerLineTerminators = LineTerminatorMode.Unicode }).ServerLineTerminators);
+
+		Assert.AreEqual(
+			LineTerminatorMode.Unicode,
+			(CreateProfile() with { ServerLineTerminators = LineTerminatorMode.Unicode }).ServerLineTerminators
+		);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CreateProfile() with { ServerLineTerminators = (LineTerminatorMode)99 });
 	}
@@ -113,10 +117,7 @@ public sealed class LanguageServerProfileTests
 	[TestMethod]
 	public void LanguageIdsByExtension_ReadTheNameOfADocumentThatIsNoFileWithoutItsQuery()
 	{
-		LanguageServerProfile profile = CreateProfile() with
-		{
-			LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = "vb" },
-		};
+		LanguageServerProfile profile = CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = "vb" } };
 
 		Assert.AreEqual("vb", profile.GetLanguageId(DocumentUri.Untitled("Untitled-1.vb")));
 		Assert.AreEqual("test", profile.GetLanguageId(DocumentUri.Untitled("Untitled-1")));
@@ -138,7 +139,13 @@ public sealed class LanguageServerProfileTests
 	public void LanguageIdsByExtension_RejectNullAndANullKeyOrValue()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { LanguageIdsByExtension = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = null! } });
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			CreateProfile() with
+			{
+				LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = null! },
+			}
+		);
 	}
 
 	[TestMethod]
@@ -149,16 +156,31 @@ public sealed class LanguageServerProfileTests
 	[DataRow(".d.ts")]
 	[DataRow(". vb")]
 	[DataRow(".v/b")]
-	public void LanguageIdsByExtension_RejectAKeyThatIsNoExtensionWithItsDot(string key) =>
-		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [key] = "vb" } });
+	public void LanguageIdsByExtension_RejectAKeyThatIsNoExtensionWithItsDot(string key)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			CreateProfile() with
+			{
+				LanguageIdsByExtension = new Dictionary<string, string> { [key] = "vb" },
+			}
+		);
+	}
 
 	[TestMethod]
 	public void LanguageIdsByExtension_RejectABlankValueAndKeysThatDifferOnlyInCase()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = " " } });
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			CreateProfile() with
+			{
+				LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = " " },
+			}
+		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			CreateProfile() with { LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = "vb", [".VB"] = "vb" } }
+			CreateProfile() with
+			{
+				LanguageIdsByExtension = new Dictionary<string, string> { [".vb"] = "vb", [".VB"] = "vb" },
+			}
 		);
 	}
 
@@ -208,10 +230,7 @@ public sealed class LanguageServerProfileTests
 	[TestMethod]
 	public void Launch_OverridesOneSettingWithAWithExpressionAndKeepsTheOthers()
 	{
-		LanguageServerProfile packaged = CreateProfile() with
-		{
-			Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] },
-		};
+		LanguageServerProfile packaged = CreateProfile() with { Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] } };
 
 		LanguageServerProfile hosted = packaged with
 		{

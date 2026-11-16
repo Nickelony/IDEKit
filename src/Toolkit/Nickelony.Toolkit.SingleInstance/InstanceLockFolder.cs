@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.SingleInstance;
 
-/// <summary>Finds, creates and locks the file that makes one instance of an application the owner of its name.</summary>
+/// <summary>
+/// Finds, creates and locks the file that makes one instance of an application the owner of its name.
+/// </summary>
 internal static class InstanceLockFolder
 {
 	private const string LockFolderName = "Nickelony.Toolkit.SingleInstance";
@@ -9,9 +11,15 @@ internal static class InstanceLockFolder
 	private const UnixFileMode OwnerFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
 
 	/// <summary>Picks the per-user folder that holds the lock file.</summary>
-	/// <param name="runtimeDirectory">The runtime folder of the user (<c>XDG_RUNTIME_DIR</c>), or <see langword="null"/> where there is none.</param>
-	/// <param name="localApplicationData">The local application data folder of the user, which is empty when the user has no home folder.</param>
-	/// <returns>A folder below the runtime folder when there is one; otherwise, below the local application data folder.</returns>
+	/// <param name="runtimeDirectory">
+	/// The runtime folder of the user (<c>XDG_RUNTIME_DIR</c>), or <see langword="null"/> where there is none.
+	/// </param>
+	/// <param name="localApplicationData">
+	/// The local application data folder of the user, which is empty when the user has no home folder.
+	/// </param>
+	/// <returns>
+	/// A folder below the runtime folder when there is one; otherwise, below the local application data folder.
+	/// </returns>
 	/// <exception cref="UnauthorizedAccessException">The user has neither folder.</exception>
 	internal static string Resolve(string? runtimeDirectory, string localApplicationData)
 	{
@@ -28,7 +36,9 @@ internal static class InstanceLockFolder
 		return Path.Combine(localApplicationData, LockFolderName);
 	}
 
-	/// <summary>Creates the lock folder, readable by its owner alone on Unix, and refuses one that another user owns.</summary>
+	/// <summary>
+	/// Creates the lock folder, readable by its owner alone on Unix, and refuses one that another user owns.
+	/// </summary>
 	/// <param name="folder">The folder from <see cref="Resolve"/>.</param>
 	/// <exception cref="UnauthorizedAccessException">The folder cannot be created, or another user owns it.</exception>
 	internal static void Ensure(string folder)
@@ -53,8 +63,9 @@ internal static class InstanceLockFolder
 	/// <returns><see langword="true"/> while a process of the user owns the name.</returns>
 	/// <exception cref="UnauthorizedAccessException">The user has no folder for the lock file.</exception>
 	/// <remarks>
-	/// The probe holds the file for an instant, so an instance that starts at that instant finds the lock taken and hands its command line to a pipe
-	/// that nobody serves yet; the hand-over then ends as unavailable and the instance asks again.
+	/// The probe holds the file for an instant, so an instance that starts at that instant finds the lock
+	/// taken and hands its command line to a pipe that nobody serves yet; the hand-over then ends as unavailable
+	/// and the instance asks again.
 	/// </remarks>
 	internal static bool IsHeld(string pipeName)
 	{
@@ -97,7 +108,12 @@ internal static class InstanceLockFolder
 
 		string path = Path.Combine(folder, $"{pipeName}.lock");
 
-		var options = new FileStreamOptions { Mode = FileMode.OpenOrCreate, Access = FileAccess.ReadWrite, Share = FileShare.None };
+		var options = new FileStreamOptions
+		{
+			Mode = FileMode.OpenOrCreate,
+			Access = FileAccess.ReadWrite,
+			Share = FileShare.None,
+		};
 
 		if (!OperatingSystem.IsWindows())
 			options.UnixCreateMode = OwnerFileMode;
@@ -142,7 +158,10 @@ internal static class InstanceLockFolder
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			throw new UnauthorizedAccessException($"'{path}' belongs to another user, so it cannot hold the instance lock of the current user.", exception);
+			throw new UnauthorizedAccessException(
+				$"'{path}' belongs to another user, so it cannot hold the instance lock of the current user.",
+				exception
+			);
 		}
 	}
 }

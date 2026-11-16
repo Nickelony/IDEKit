@@ -16,12 +16,15 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 
 namespace Nickelony.Samples;
 
-/// <summary>Colors the tokens a semantic-tokens source publishes for one editor's document over the TextMate highlighting.</summary>
+/// <summary>
+/// Colors the tokens a semantic-tokens source publishes for one editor's document over the TextMate highlighting.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A source states the version of the text a set describes, so a set that arrives after more typing is carried through the edits since. The
-/// in-process source states the version of the change tracker of the editor, and a language-server provider states the version the store gave
-/// the text. The sample records the tracker version beside each store version that the server receives, and the controller looks it up.
+/// A source states the version of the text a set describes, so a set that arrives after more typing
+/// is carried through the edits since. The in-process source states the version of the change tracker of the editor,
+/// and a language-server provider states the version the store gave the text. The sample records the tracker version
+/// beside each store version that the server receives, and the controller looks it up.
 /// </para>
 /// <para>
 /// A language server answers the request for the lines on show before it refreshes the whole document.
@@ -45,7 +48,8 @@ internal sealed class SampleSemanticTokens : IDisposable
 	/// <param name="documentUri">The URI of the edited document, which every publication names.</param>
 	/// <param name="theme">The colors of the token types.</param>
 	/// <param name="serverVersions">
-	/// Tells the editor which texts a language server received, or <see langword="null"/> when the source is no language server.
+	/// Tells the editor which texts a language server received, or <see langword="null"/> when the source
+	/// is no language server.
 	/// </param>
 	internal SampleSemanticTokens(
 		TextEditor editor,
@@ -79,7 +83,12 @@ internal sealed class SampleSemanticTokens : IDisposable
 			options = options with
 			{
 				RequestRangeAsync = (range, cancellationToken) =>
-					rangeTarget.RequestSemanticTokensForRangeAsync(documentUri, startOffset: range.Offset, endOffset: range.EndOffset, cancellationToken),
+					rangeTarget.RequestSemanticTokensForRangeAsync(
+						documentUri,
+						startOffset: range.Offset,
+						endOffset: range.EndOffset,
+						cancellationToken
+					),
 			};
 
 			if (serverVersions is not null)
@@ -89,11 +98,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 				var versions = new SampleEditorVersions(editor, _changes.Tracker);
 				_serverWatch = serverVersions.Watch(documentUri, versions.Note);
 
-				options = options with
-				{
-					Changes = _changes.Tracker,
-					ChangesVersionOf = versions.Resolve,
-				};
+				options = options with { Changes = _changes.Tracker, ChangesVersionOf = versions.Resolve };
 			}
 		}
 

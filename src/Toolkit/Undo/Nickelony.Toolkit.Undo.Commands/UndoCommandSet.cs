@@ -2,18 +2,24 @@ using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Toolkit.Undo.Commands;
 
-/// <summary>Registers the undo and redo commands over the active history of a tracker, and supplies the undo group of a command run.</summary>
+/// <summary>
+/// Registers the undo and redo commands over the active history of a tracker, and supplies the undo group
+/// of a command run.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The commands read the history that <see cref="UndoTracker.ActiveHistory"/> names, which the host
-/// sets as the focus moves. Their availability follows <see cref="UndoHistory.CanUndo"/> and <see cref="UndoHistory.CanRedo"/>, and their titles name
-/// the next entry, such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/> for every keystroke, so the set tells the runner
-/// once for each turn of the dispatcher of the options, and the runner then reads the titles and the availability again.
+/// The commands read the history that <see cref="UndoTracker.ActiveHistory"/> names,
+/// which the host sets as the focus moves. Their availability follows
+/// <see cref="UndoHistory.CanUndo"/> and <see cref="UndoHistory.CanRedo"/>, and their titles name the next entry,
+/// such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/> for every keystroke, so the set
+/// tells the runner once for each turn of the dispatcher of the options, and the runner then reads the titles
+/// and the availability again.
 /// </para>
 /// <para>
-/// <see cref="CreateGroup"/> is the undo group factory of <see cref="CommandRunnerOptions"/>: it opens the group of a run, so every entry recorded
-/// in the run joins one step, and it opts the two undo commands out so they record nothing. The commands answer in data: an applied, refused or empty
-/// undo comes back as the answer, a canceled one ends the run as canceled, and a failed one throws, so the run ends as failed.
+/// <see cref="CreateGroup"/> is the undo group factory of <see cref="CommandRunnerOptions"/>:
+/// it opens the group of a run, so every entry recorded in the run joins one step, and it opts the two undo commands
+/// out so they record nothing. The commands answer in data: an applied, refused or empty undo comes back as the answer,
+/// a canceled one ends the run as canceled, and a failed one throws, so the run ends as failed.
 /// </para>
 /// </remarks>
 public sealed class UndoCommandSet : IDisposable
@@ -32,7 +38,9 @@ public sealed class UndoCommandSet : IDisposable
 	private bool _isDisposed;
 
 	/// <param name="tracker">The tracker whose active history the commands undo and redo in.</param>
-	/// <param name="options">The dispatcher and the run of an undo, or <see langword="null"/> for <see cref="UndoCommandOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The dispatcher and the run of an undo, or <see langword="null"/> for <see cref="UndoCommandOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="tracker"/> is <see langword="null"/>.</exception>
 	public UndoCommandSet(UndoTracker tracker, UndoCommandOptions? options = null)
 	{
@@ -58,11 +66,14 @@ public sealed class UndoCommandSet : IDisposable
 
 	/// <summary>Opens the undo group of a command run, or none for the undo and redo commands.</summary>
 	/// <param name="descriptor">The command that starts to run.</param>
-	/// <returns>The group, which the runner disposes once the handler ended; or <see langword="null"/> for the two undo commands.</returns>
+	/// <returns>
+	/// The group, which the runner disposes once the handler ended; or <see langword="null"/> for the two
+	/// undo commands.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptor"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Pass it as <see cref="CommandRunnerOptions.UndoGroupFactory"/>. The group is named by the title of the command without a trailing ellipsis,
-	/// or by its id when it has no title.
+	/// Pass it as <see cref="CommandRunnerOptions.UndoGroupFactory"/>. The group is named by the title of the command
+	/// without a trailing ellipsis, or by its id when it has no title.
 	/// </remarks>
 	public UndoGroup? CreateGroup(CommandDescriptor descriptor)
 	{
@@ -70,7 +81,9 @@ public sealed class UndoCommandSet : IDisposable
 		return descriptor.Id is UndoId or RedoId ? null : _tracker.BeginGroup(DescribeStep(descriptor));
 	}
 
-	/// <summary>Connects the runner that tells the surfaces to read the titles and the availability of the commands again.</summary>
+	/// <summary>
+	/// Connects the runner that tells the surfaces to read the titles and the availability of the commands again.
+	/// </summary>
 	/// <param name="runner">The runner of the catalog that holds <see cref="Commands"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="runner"/> is <see langword="null"/>.</exception>
 	public void Attach(CommandRunner runner)
@@ -117,8 +130,14 @@ public sealed class UndoCommandSet : IDisposable
 				$"{verb}s the newest step of the history that has the focus, such as the last edit or a rename across files, and answers how it ended: "
 					+ "Applied, Refused with the reason when the files moved on, or NothingToApply."
 			)
-			.WithAvailability(() => _tracker.ActiveHistory is { } history && (redo ? history.CanRedo : history.CanUndo) ? null : $"Nothing to {verb.ToLowerInvariant()}")
-			.WithContextTitle(() => (redo ? _tracker.ActiveHistory?.NextRedoDescription : _tracker.ActiveHistory?.NextUndoDescription) is { } next ? $"{verb} {next}" : null);
+			.WithAvailability(() =>
+				_tracker.ActiveHistory is { } history && (redo ? history.CanRedo : history.CanUndo) ? null : $"Nothing to {verb.ToLowerInvariant()}"
+			)
+			.WithContextTitle(() =>
+				(redo ? _tracker.ActiveHistory?.NextRedoDescription : _tracker.ActiveHistory?.NextUndoDescription) is { } next
+					? $"{verb} {next}"
+					: null
+			);
 	}
 
 	private async Task<UndoCommandResult> RunAsync(bool redo, CancellationToken cancellationToken)

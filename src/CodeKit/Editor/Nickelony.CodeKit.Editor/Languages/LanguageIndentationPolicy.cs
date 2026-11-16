@@ -6,9 +6,9 @@ namespace Nickelony.CodeKit.Editor.Languages;
 
 /// <summary>Indents a line by the on-enter rules and the indentation rules of a language configuration.</summary>
 /// <remarks>
-/// The first on-enter rule that applies decides. Otherwise, the policy reads the indentation rules: a line above that opens a block and a new
-/// line that closes one together split the break between them, so the closer lands on its own line. A pattern that runs past its match timeout
-/// does not match.
+/// The first on-enter rule that applies decides. Otherwise, the policy reads the indentation rules:
+/// a line above that opens a block and a new line that closes one together split the break between them, so the closer
+/// lands on its own line. A pattern that runs past its match timeout does not match.
 /// </remarks>
 internal sealed class LanguageIndentationPolicy(LanguageIndentationRules? rules, IReadOnlyList<LanguageOnEnterRule> onEnterRules) : IIndentationPolicy
 {

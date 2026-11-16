@@ -121,7 +121,12 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.AreSequenceEqual([s_secondError], [.. source.GetDiagnostics(s_secondId).Diagnostics]);
 
 		// Listing the first document with no diagnostics, or listing a document that never had any, changes nothing.
-		host.RunAnalysis(source, Result((s_firstId, []), (s_secondId, [s_secondError]), (TestDocumentUris.Of("third.script"), [])), expectedUpdates: 3);
+		host.RunAnalysis(
+			source,
+			Result((s_firstId, []), (s_secondId, [s_secondError]), (TestDocumentUris.Of("third.script"), [])),
+			expectedUpdates: 3
+		);
+
 		host.Settle();
 
 		Assert.HasCount(3, host.Updates);
@@ -628,7 +633,10 @@ public sealed class ProjectDiagnosticsSourceTests
 		ignoringCase.HandleProjectChanged();
 
 		host.Dispatcher.Advance(s_settleDelay);
-		host.Dispatcher.PumpUntil(() => caseSensitive.GetDiagnostics(first).Diagnostics.Count == 1 && ignoringCase.GetDiagnostics(first).Diagnostics.Count == 1);
+
+		host.Dispatcher.PumpUntil(() =>
+			caseSensitive.GetDiagnostics(first).Diagnostics.Count == 1 && ignoringCase.GetDiagnostics(first).Diagnostics.Count == 1
+		);
 
 		DocumentUri upper = PathUri("FIRST.SCRIPT");
 
@@ -661,7 +669,11 @@ public sealed class ProjectDiagnosticsSourceTests
 		{
 			try
 			{
-				new ProjectDiagnosticsSource(new ProjectDiagnosticsSourceHooks(host.Analyzer.AnalyzeAsync), new DocumentIdentityPolicy(), host.Dispatcher).Dispose();
+				new ProjectDiagnosticsSource(
+					new ProjectDiagnosticsSourceHooks(host.Analyzer.AnalyzeAsync),
+					new DocumentIdentityPolicy(),
+					host.Dispatcher
+				).Dispose();
 			}
 			catch (Exception exception)
 			{
@@ -705,8 +717,12 @@ public sealed class ProjectDiagnosticsSourceTests
 
 	private static Diagnostic Error(string message, int offset) => new(DiagnosticSeverity.Error, message, new TextRange(offset, 2));
 
-	private static IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> Result(params (DocumentUri DocumentUri, Diagnostic[] Diagnostics)[] documents) =>
-		documents.ToDictionary(document => document.DocumentUri, document => (IReadOnlyList<Diagnostic>)document.Diagnostics);
+	private static IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> Result(
+		params (DocumentUri DocumentUri, Diagnostic[] Diagnostics)[] documents
+	)
+	{
+		return documents.ToDictionary(document => document.DocumentUri, document => (IReadOnlyList<Diagnostic>)document.Diagnostics);
+	}
 
 	/// <summary>An analysis the source started, which a test completes when the analyzer holds its answers.</summary>
 	private sealed class PendingAnalysis(int threadId, Action onFinished, CancellationToken token)
@@ -905,7 +921,11 @@ public sealed class ProjectDiagnosticsSourceTests
 		}
 
 		// Reports a change, lets the settle delay pass, and waits until the answer of the analysis has been raised.
-		internal void RunAnalysis(ProjectDiagnosticsSource source, IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> answer, int expectedUpdates)
+		internal void RunAnalysis(
+			ProjectDiagnosticsSource source,
+			IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> answer,
+			int expectedUpdates
+		)
 		{
 			int runs = Analyzer.Runs.Count;
 

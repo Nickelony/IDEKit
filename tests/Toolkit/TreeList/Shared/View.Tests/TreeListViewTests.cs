@@ -11,7 +11,8 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the tree list view in its toolkit package: the rows it realizes, its scrolling, clicks, keys, rename box and drag and drop.
+/// Covers the tree list view in its toolkit package: the rows it realizes, its scrolling, clicks, keys,
+/// rename box and drag and drop.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -23,7 +24,8 @@ public sealed class TreeListViewTests
 
 	private static FakeViewNode[] Tree()
 	{
-		return [
+		return
+		[
 			new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs")),
 			new FakeViewNode("docs", new FakeViewNode("readme")),
 			new FakeViewNode("license"),
@@ -82,13 +84,21 @@ public sealed class TreeListViewTests
 		host.Press(3, InputModifiers.Control);
 		host.Release(3, InputModifiers.Control);
 
-		host.View.HandlePressed(new TreeListPointerInput(X: 100.0, Y: ViewTestHost.RowY(1), Modifiers: InputModifiers.None, IsPrimary: false, ClickCount: 1, Source: null));
+		host.View.HandlePressed(
+			new TreeListPointerInput(X: 100.0, Y: ViewTestHost.RowY(1), Modifiers: InputModifiers.None, IsPrimary: false, ClickCount: 1, Source: null)
+		);
 
-		CollectionAssert.AreEquivalent(new[] { "item1", "item3" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(
+			["item1", "item3"],
+			[.. host.Controller.SelectedKeys],
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 
-		host.View.HandlePressed(new TreeListPointerInput(X: 100.0, Y: ViewTestHost.RowY(5), Modifiers: InputModifiers.None, IsPrimary: false, ClickCount: 1, Source: null));
+		host.View.HandlePressed(
+			new TreeListPointerInput(X: 100.0, Y: ViewTestHost.RowY(5), Modifiers: InputModifiers.None, IsPrimary: false, ClickCount: 1, Source: null)
+		);
 
-		CollectionAssert.AreEqual(new[] { "item5" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["item5"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -103,7 +113,7 @@ public sealed class TreeListViewTests
 		host.Press(1, InputModifiers.Control);
 		host.Release(1, InputModifiers.Control);
 
-		CollectionAssert.AreEqual(new[] { "item3" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["item3"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -135,11 +145,11 @@ public sealed class TreeListViewTests
 	{
 		using ViewTestHost host = new(Tree());
 		List<string> activated = [];
-		host.Controller.ItemsActivated += (object? _, ItemsActivatedEventArgs<string> args) => activated.AddRange(args.Keys);
+		host.Controller.ItemsActivated += (_, args) => activated.AddRange(args.Keys);
 
 		host.Press(2, clicks: 2);
 
-		CollectionAssert.AreEqual(new[] { "license" }, activated);
+		Assert.AreSequenceEqual(["license"], activated);
 	}
 
 	[TestMethod]
@@ -221,7 +231,7 @@ public sealed class TreeListViewTests
 		host.View.RenameBox.HandleCompositionChanged(false);
 		DispatcherTestHelpers.PumpUntil(() => host.Controller.Edit?.Text == Finished);
 
-		CollectionAssert.AreEqual(new[] { Finished }, host.EditPolicy.Validated.Distinct().ToArray());
+		Assert.AreSequenceEqual([Finished], [.. host.EditPolicy.Validated.Distinct()]);
 		Assert.IsFalse(host.View.RenameBox.IsComposing);
 	}
 
@@ -260,7 +270,7 @@ public sealed class TreeListViewTests
 		Assert.IsTrue(host.View.RenameBox.HandleKey(TreeListEditBoxKind.Enter));
 		DispatcherTestHelpers.PumpUntil(() => host.EditPolicy.Committed.Count == 1);
 
-		CollectionAssert.AreEqual(new[] { Finished }, host.EditPolicy.Committed);
+		Assert.AreSequenceEqual([Finished], host.EditPolicy.Committed);
 		Assert.IsFalse(host.View.IsRenameOpen);
 	}
 
@@ -431,7 +441,7 @@ public sealed class TreeListViewTests
 		host.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(3) + 40.0));
 
 		Assert.IsNotNull(seen);
-		CollectionAssert.AreEqual(new object[] { "item3" }, seen.Session.Keys.ToArray());
+		Assert.AreSequenceEqual(["item3"], [.. seen.Session.Keys]);
 
 		// The drag ended at once, so the hub reads the descriptor as one of a session that is over.
 		Assert.AreEqual("view-nodes", host.Hub.ReadPayload(seen.DescriptorText, [], null).ForeignSourceKind);
@@ -474,7 +484,15 @@ public sealed class TreeListViewTests
 			{
 				completion = request.Session.Completion;
 
-				DropInput over = new(DescriptorText: request.DescriptorText, Files: [], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+				DropInput over = new(
+					DescriptorText: request.DescriptorText,
+					Files: [],
+					Text: null,
+					X: 100.0,
+					Y: ViewTestHost.RowY(0),
+					Modifiers: InputModifiers.None,
+					AllowedEffects: TransferEffects.Move | TransferEffects.Copy
+				);
 
 				TransferEffects effect = target.View.HandleDragOver(over);
 				TransferEffects dropped = target.View.HandleDrop(over);
@@ -491,7 +509,12 @@ public sealed class TreeListViewTests
 			source.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(2) + 50.0));
 
 			DispatcherTestHelpers.PumpUntil(() => target.Policy.Dropped.Count == 1 || source.Faults.Count > 0 || target.Faults.Count > 0);
-			Assert.IsEmpty(source.Faults.Concat(target.Faults), string.Join("; ", source.Faults.Concat(target.Faults).Select(fault => fault.Message)));
+
+			Assert.IsEmpty(
+				source.Faults.Concat(target.Faults),
+				string.Join("; ", source.Faults.Concat(target.Faults).Select(fault => fault.Message))
+			);
+
 			DispatcherTestHelpers.PumpUntil(() => completion!.IsCompleted);
 
 			TransferResult result = completion!.Result;
@@ -508,7 +531,16 @@ public sealed class TreeListViewTests
 	public void ADragOver_ShowsTheDropIndicatorOfTheCoordinator()
 	{
 		using ViewTestHost host = new(Tree());
-		DropInput over = new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+
+		DropInput over = new(
+			DescriptorText: null,
+			Files: ["C:\\x.txt"],
+			Text: null,
+			X: 100.0,
+			Y: ViewTestHost.RowY(0),
+			Modifiers: InputModifiers.None,
+			AllowedEffects: TransferEffects.Move | TransferEffects.Copy
+		);
 
 		TransferEffects effect = host.View.HandleDragOver(over);
 
@@ -529,8 +561,18 @@ public sealed class TreeListViewTests
 		// Rows: src(0), docs(1), readme(2), license(3). The readme ends docs, so a drop below it can land beside docs.
 		host.Controller.ToggleRow(1);
 
-		DropInput Over(double x) =>
-			new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, x, Y: (2 * ViewTestHost.RowHeight) + 18.0, Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+		static DropInput Over(double x)
+		{
+			return new(
+				DescriptorText: null,
+				Files: ["C:\\x.txt"],
+				Text: null,
+				x,
+				Y: (2 * ViewTestHost.RowHeight) + 18.0,
+				Modifiers: InputModifiers.None,
+				AllowedEffects: TransferEffects.Move | TransferEffects.Copy
+			);
+		}
 
 		_ = host.View.HandleDragOver(Over(x: 5.0));
 
@@ -548,7 +590,16 @@ public sealed class TreeListViewTests
 	public void FilesFromTheSystem_ReachThePolicyAsAnExternalPayload()
 	{
 		using ViewTestHost host = new(Tree());
-		DropInput drop = new(DescriptorText: null, Files: ["C:\\a.txt", "C:\\b.txt"], Text: null, X: 100.0, Y: ViewTestHost.RowY(0), Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+
+		DropInput drop = new(
+			DescriptorText: null,
+			Files: ["C:\\a.txt", "C:\\b.txt"],
+			Text: null,
+			X: 100.0,
+			Y: ViewTestHost.RowY(0),
+			Modifiers: InputModifiers.None,
+			AllowedEffects: TransferEffects.Move | TransferEffects.Copy
+		);
 
 		TransferEffects effect = host.View.HandleDrop(drop);
 		DispatcherTestHelpers.PumpUntil(() => host.Policy.Dropped.Count == 1);
@@ -557,7 +608,7 @@ public sealed class TreeListViewTests
 		Assert.HasCount(1, host.Policy.Dropped);
 		Assert.IsTrue(host.Policy.Dropped[0].Payload.IsExternal);
 
-		CollectionAssert.AreEqual(new[] { "C:\\a.txt", "C:\\b.txt" }, host.Policy.Dropped[0].Payload.Files.ToArray());
+		Assert.AreSequenceEqual(["C:\\a.txt", "C:\\b.txt"], [.. host.Policy.Dropped[0].Payload.Files]);
 	}
 
 	[TestMethod]

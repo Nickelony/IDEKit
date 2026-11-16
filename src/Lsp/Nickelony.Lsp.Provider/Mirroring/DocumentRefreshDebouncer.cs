@@ -1,15 +1,19 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Holds the refresh of a changed document until its edits settle, so a burst of changes starts one refresh.</summary>
+/// <summary>
+/// Holds the refresh of a changed document until its edits settle, so a burst of changes starts one refresh.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Only a change waits. A document that reaches the server as an open starts its refresh at once, and so does every document
-/// while <see cref="LanguageServerFeatureProviderOptions.RefreshDebounceDelay"/> is zero. A changed document keeps its latest snapshot and one timer,
-/// and the refresh starts with that snapshot once no later change has arrived for the delay.
+/// Only a change waits.
+/// A document that reaches the server as an open starts its refresh at once, and so does every document
+/// while <see cref="LanguageServerFeatureProviderOptions.RefreshDebounceDelay"/> is zero. A changed document
+/// keeps its latest snapshot and one timer, and the refresh starts with that snapshot once no later change has arrived
+/// for the delay.
 /// </para>
 /// <para>
-/// A held refresh ends when its document is canceled or the debouncer is disposed, so a closed document or a disposed provider starts no refresh
-/// and no timer outlives the provider.
+/// A held refresh ends when its document is canceled or the debouncer is disposed, so a closed document or a disposed
+/// provider starts no refresh and no timer outlives the provider.
 /// </para>
 /// </remarks>
 internal sealed class DocumentRefreshDebouncer : IDisposable
@@ -23,7 +27,9 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 
 	private bool _isDisposed;
 
-	/// <param name="context">The disposal, the tracked documents, the options, the time provider and the logger the provider shares.</param>
+	/// <param name="context">
+	/// The disposal, the tracked documents, the options, the time provider and the logger the provider shares.
+	/// </param>
 	/// <param name="startRefresh">Starts the refresh of one document with the snapshot it is given.</param>
 	internal DocumentRefreshDebouncer(ProviderContext context, Action<MirroredDocumentSnapshot> startRefresh)
 	{
@@ -34,7 +40,9 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 		_held = new Dictionary<DocumentUri, HeldRefresh>(context.Options.DocumentIdentity.Comparer);
 	}
 
-	/// <summary>The number of documents whose refresh is held, for tests that observe a pending or a dropped refresh.</summary>
+	/// <summary>
+	/// The number of documents whose refresh is held, for tests that observe a pending or a dropped refresh.
+	/// </summary>
 	internal int HeldCount
 	{
 		get
@@ -44,12 +52,16 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 		}
 	}
 
-	/// <summary>Starts the refresh of a synchronized document now, or holds it until the document's changes settle.</summary>
+	/// <summary>
+	/// Starts the refresh of a synchronized document now, or holds it until the document's changes settle.
+	/// </summary>
 	/// <param name="document">The synchronized tracked document snapshot.</param>
-	/// <param name="kind">What the server received: a change waits for its edits to settle, and any other kind starts at once.</param>
+	/// <param name="kind">
+	/// What the server received: a change waits for its edits to settle, and any other kind starts at once.
+	/// </param>
 	/// <remarks>
-	/// A refresh that starts now makes the one held for the same document redundant unless the held snapshot is newer, so a restart replay
-	/// or a rename that follows a burst starts one refresh, not two.
+	/// A refresh that starts now makes the one held for the same document redundant unless the held snapshot is newer,
+	/// so a restart replay or a rename that follows a burst starts one refresh, not two.
 	/// </remarks>
 	internal void Refresh(MirroredDocumentSnapshot document, DocumentSynchronizationKind kind)
 	{

@@ -13,9 +13,10 @@ internal static class FoldingRangeResponseParser
 	/// </param>
 	/// <returns>The usable ranges in response order, or an empty list when none are available.</returns>
 	/// <remarks>
-	/// A range with a negative line, or an end line before its start line, is dropped on its own and the other ranges stay usable.
-	/// The character members are not read: the client advertises <c>lineFoldingOnly</c>, so a range addresses whole lines. A server line becomes
-	/// the host line that holds its first character.
+	/// A range with a negative line, or an end line before its start line,
+	/// is dropped on its own and the other ranges stay usable. The character members are not read:
+	/// the client advertises <c>lineFoldingOnly</c>, so a range addresses whole lines. A server line becomes the host
+	/// line that holds its first character.
 	/// </remarks>
 	internal static IReadOnlyList<FoldingRange> Parse(IReadOnlyList<FoldingRangePayload>? response, RequestedDocument? document = null)
 	{

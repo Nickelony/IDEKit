@@ -4,7 +4,8 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers the dispatcher's chord buffering: multi-stroke resolution, the pending-chord lifecycle, and the context rules a buffered chord follows.
+/// Covers the dispatcher's chord buffering: multi-stroke resolution, the pending-chord lifecycle, and the context rules
+/// a buffered chord follows.
 /// </summary>
 [TestClass]
 public sealed class KeyBindingDispatcherChordTests
@@ -40,8 +41,8 @@ public sealed class KeyBindingDispatcherChordTests
 	}
 
 	/// <summary>
-	/// Pins a chord of three or more strokes: every stroke is buffered exactly once, so the buffer stays a valid chord while the chord is in progress
-	/// and the completing stroke reaches the command.
+	/// Pins a chord of three or more strokes: every stroke is buffered exactly once, so the buffer stays a valid chord
+	/// while the chord is in progress and the completing stroke reaches the command.
 	/// </summary>
 	[TestMethod]
 	public void Dispatch_ThreeStrokeChord_BuffersEachStrokeOnceAndRuns()

@@ -5,11 +5,14 @@ using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.SingleInstance;
 
-/// <summary>Serves the requests to close that a later process sends over the close pipe of an application, one at a time.</summary>
+/// <summary>
+/// Serves the requests to close that a later process sends over the close pipe of an application, one at a time.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The handler may wait for the user, so the listener does not bound the time it takes; the requester bounds its own wait. A requester that ends
-/// the connection while the handler waits receives nothing, and an agreement that nobody received does not end the application.
+/// The handler may wait for the user, so the listener does not bound the time it takes; the requester bounds
+/// its own wait. A requester that ends the connection while the handler waits receives nothing, and an agreement
+/// that nobody received does not end the application.
 /// </para>
 /// <para>
 /// The close pipe is a pipe of its own, so a hand-over of a command line never waits behind a user who decides.
@@ -84,7 +87,12 @@ internal sealed class CloseRequestServer(
 		SingleInstanceCloseDecision decision = await DecideAsync(reason, cancellationToken).ConfigureAwait(false);
 
 		await CloseRequestCodec
-			.WriteAnswerAsync(stream: server, status: decision.Agreed ? CloseRequestCodec.AgreedStatus : CloseRequestCodec.RefusedStatus, reason: decision.Reason, cancellationToken)
+			.WriteAnswerAsync(
+				stream: server,
+				status: decision.Agreed ? CloseRequestCodec.AgreedStatus : CloseRequestCodec.RefusedStatus,
+				reason: decision.Reason,
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 
 		// A Windows server that closes its end discards what the client has not read yet, so it waits until the client has read the answer.

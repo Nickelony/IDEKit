@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.QuickPick.Testing;
 
 /// <summary>
-/// A quick-pick provider whose answers a test scripts, and which records every query, accept and preview call in the order the controller made them.
+/// A quick-pick provider whose answers a test scripts, and which records every query, accept and preview call
+/// in the order the controller made them.
 /// </summary>
 /// <remarks>
 /// By default a query answers <see cref="Items"/> at once. A test replaces <see cref="Answer"/> to hold an answer
@@ -47,26 +48,38 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 	public List<string> PreviewLog { get; } = [];
 
 	/// <summary>
-	/// The accept and preview calls in the order the controller made them: <c>accept:</c>, <c>preview:</c> and the key of an item, or <c>cancel</c>.
+	/// The accept and preview calls in the order the controller made them: <c>accept:</c>, <c>preview:</c> and the key
+	/// of an item, or <c>cancel</c>.
 	/// </summary>
 	public List<string> Log { get; } = [];
 
-	/// <summary>The managed thread identifiers the preview calls ran on, in the order of <see cref="PreviewLog"/>.</summary>
+	/// <summary>
+	/// The managed thread identifiers the preview calls ran on, in the order of <see cref="PreviewLog"/>.
+	/// </summary>
 	public List<int> PreviewThreadIds { get; } = [];
 
-	/// <summary>The calls of <see cref="OnDeactivated"/> in order, each with the number of accepts the provider had received by then.</summary>
+	/// <summary>
+	/// The calls of <see cref="OnDeactivated"/> in order, each with the number of accepts the provider had received
+	/// by then.
+	/// </summary>
 	public List<int> DeactivationLog { get; } = [];
 
 	/// <summary>The managed thread identifiers the calls of <see cref="OnDeactivated"/> ran on, in order.</summary>
 	public List<int> DeactivationThreadIds { get; } = [];
 
-	/// <summary>The exception <see cref="OnDeactivated"/> throws, or <see langword="null"/> to return normally.</summary>
+	/// <summary>
+	/// The exception <see cref="OnDeactivated"/> throws, or <see langword="null"/> to return normally.
+	/// </summary>
 	public Exception? DeactivationFault { get; set; }
 
-	/// <summary>The rest before typed text starts a query, or <see langword="null"/> for the delay of the controller.</summary>
+	/// <summary>
+	/// The rest before typed text starts a query, or <see langword="null"/> for the delay of the controller.
+	/// </summary>
 	public TimeSpan? QueryDelay { get; set; }
 
-	/// <summary>The exception <see cref="QueryDebounceDelay"/> throws, or <see langword="null"/> to answer normally.</summary>
+	/// <summary>
+	/// The exception <see cref="QueryDebounceDelay"/> throws, or <see langword="null"/> to answer normally.
+	/// </summary>
 	public Exception? QueryDelayFault { get; set; }
 
 	public TimeSpan? QueryDebounceDelay => QueryDelayFault is null ? QueryDelay : throw QueryDelayFault;
@@ -74,7 +87,9 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 	/// <summary>Computes the answer to a request; defaults to <see cref="Items"/>.</summary>
 	public Func<QuickPickRequest, CancellationToken, Task<IReadOnlyList<QuickPickItem>>>? Answer { get; set; }
 
-	/// <summary>Runs when the controller accepts an item, after the item is recorded; defaults to completing at once.</summary>
+	/// <summary>
+	/// Runs when the controller accepts an item, after the item is recorded; defaults to completing at once.
+	/// </summary>
 	public Func<QuickPickItem, Task>? OnAccept { get; set; }
 
 	/// <summary>The exception <see cref="Name"/> throws, or <see langword="null"/> to answer normally.</summary>

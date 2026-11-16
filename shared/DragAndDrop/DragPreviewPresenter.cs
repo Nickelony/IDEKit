@@ -11,11 +11,14 @@ using PreviewTemplate = System.Windows.DataTemplate;
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
 #endif // AVALONIA
-/// <summary>Shows what is dragged in a small window that follows the pointer, also outside the window of the source.</summary>
+/// <summary>
+/// Shows what is dragged in a small window that follows the pointer, also outside the window of the source.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The drag of the operating system owns the pointer, so the preview follows it by polling the position of the pointer on a timer, which Windows,
-/// macOS and X11 report for the whole screen. Where the system reports none, the preview follows the positions that the window of the source sees,
+/// The drag of the operating system owns the pointer, so the preview follows
+/// it by polling the position of the pointer on a timer, which Windows, macOS and X11 report for the whole screen.
+/// Where the system reports none, the preview follows the positions that the window of the source sees,
 /// and outside that window it stays where the pointer left, so the drop indicator and its text carry the feedback.
 /// </para>
 /// <para>
@@ -25,8 +28,6 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 public sealed class DragPreviewPresenter
 {
 	private readonly PointerReader _readPointer;
-
-	private object? _handle;
 
 	private IDisposable? _timer;
 	private IDisposable? _tracking;
@@ -51,21 +52,27 @@ public sealed class DragPreviewPresenter
 	internal delegate bool PointerReader(object handle, out double screenX, out double screenY);
 
 	/// <summary>The preview that the seam created, or <see langword="null"/> while none is shown.</summary>
-	internal object? Handle => _handle;
+	internal object? Handle { get; private set; }
 
-	/// <summary>The control that draws the open preview, which a test reads, or <see langword="null"/> while none is shown.</summary>
-	internal DragPreview? Preview => _handle is null ? null : DragDropSeam.FindPreview(_handle);
+	/// <summary>
+	/// The control that draws the open preview, which a test reads, or <see langword="null"/> while none is shown.
+	/// </summary>
+	internal DragPreview? Preview => Handle is null ? null : DragDropSeam.FindPreview(Handle);
 
 	/// <summary>Opens the preview and starts to follow the pointer; a preview that is open closes first.</summary>
-	/// <param name="owner">The element that starts the drag, which names the window the preview belongs to and whose resources give the look.</param>
+	/// <param name="owner">
+	/// The element that starts the drag, which names the window the preview belongs to and whose resources give
+	/// the look.
+	/// </param>
 	/// <param name="model">What the preview shows.</param>
 	/// <param name="contentTemplate">
 	/// The template that draws the model, or <see langword="null"/> for the one of the theme, which draws its label.
 	/// </param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The preview resolves each key of <see cref="DragDropResourceKeys"/> that names a <see cref="DragPreview"/> once, on <paramref name="owner"/>,
-	/// so a value that a host set on an ancestor of the owner or in its theme reaches the window, which does not inherit from that ancestor.
+	/// The preview resolves each key of <see cref="DragDropResourceKeys"/> that names
+	/// a <see cref="DragPreview"/> once, on <paramref name="owner"/>, so a value that a host set on an ancestor
+	/// of the owner or in its theme reaches the window, which does not inherit from that ancestor.
 	/// </remarks>
 	public void Show(Element owner, DragPreviewModel model, PreviewTemplate? contentTemplate = null)
 	{
@@ -74,7 +81,8 @@ public sealed class DragPreviewPresenter
 
 		Close();
 
-		_handle = DragDropSeam.CreatePreview(owner, model, contentTemplate);
+		Handle = DragDropSeam.CreatePreview(owner, model, contentTemplate);
+
 		_tracking = DragDropSeam.TrackPointer(owner, HandleSeen);
 		_timer = DragDropSeam.StartTimer(TimeSpan.FromMilliseconds(16.0), Move);
 
@@ -92,10 +100,10 @@ public sealed class DragPreviewPresenter
 
 		_hasSeenPointer = false;
 
-		if (_handle is not null)
-			DragDropSeam.ClosePreview(_handle);
+		if (Handle is not null)
+			DragDropSeam.ClosePreview(Handle);
 
-		_handle = null;
+		Handle = null;
 	}
 
 	internal void HandleSeen(double x, double y)
@@ -109,12 +117,12 @@ public sealed class DragPreviewPresenter
 
 	internal void Move()
 	{
-		if (_handle is null)
+		if (Handle is null)
 			return;
 
-		if (_readPointer(_handle, out double x, out double y))
-			DragDropSeam.MovePreview(_handle, x, y);
+		if (_readPointer(Handle, out double x, out double y))
+			DragDropSeam.MovePreview(Handle, x, y);
 		else if (_hasSeenPointer)
-			DragDropSeam.MovePreview(_handle, _seenX, _seenY);
+			DragDropSeam.MovePreview(Handle, _seenX, _seenY);
 	}
 }

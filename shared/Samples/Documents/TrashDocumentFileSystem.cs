@@ -8,14 +8,16 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Moves a deleted file or folder into a trash folder instead of erasing it, as an editor that sends deletions to a recycle bin does.
+/// Moves a deleted file or folder into a trash folder instead of erasing it, as an editor that sends deletions
+/// to a recycle bin does.
 /// </summary>
 /// <param name="inner">The file system that reads, writes and moves.</param>
 /// <param name="trashRoot">The folder that receives one subfolder per deletion.</param>
 /// <remarks>
-/// The trash lives beside the sample folder, so the explorer and the language servers never see it. A file that changed since the store read
-/// it is not moved, which the stamp check of the inner file system reports as a conflict. The place of each item stays known until
-/// <see cref="TryTakeTrashedPath"/> takes it, so the explorer can put the item back.
+/// The trash lives beside the sample folder, so the explorer and the language servers never see it. A file that changed
+/// since the store read it is not moved, which the stamp check of the inner file system reports as a conflict.
+/// The place of each item stays known until <see cref="TryTakeTrashedPath"/> takes it, so the explorer can put
+/// the item back.
 /// </remarks>
 internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string trashRoot) : DocumentFileSystemDecorator(inner)
 {
@@ -26,8 +28,12 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 
 	/// <summary>Takes the place in the trash of the item that a delete moved from a path.</summary>
 	/// <param name="path">The path the item was deleted from.</param>
-	/// <param name="trashedPath">The path of the item in the trash when the call returns <see langword="true"/>.</param>
-	/// <returns><see langword="false"/> when no delete of the path is on record, or its place was taken already.</returns>
+	/// <param name="trashedPath">
+	/// The path of the item in the trash when the call returns <see langword="true"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="false"/> when no delete of the path is on record, or its place was taken already.
+	/// </returns>
 	internal bool TryTakeTrashedPath(string path, [NotNullWhen(true)] out string? trashedPath) =>
 		_trashed.TryRemove(LocalPath.Normalize(path), out trashedPath);
 
@@ -41,7 +47,13 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 		string trashPath = NextTrashPath(path);
 
 		FileMoveResult moved = await Inner
-			.MoveAsync(sourcePath: path, destinationPath: trashPath, expectedSourceStamp: expectedStamp, identity: SampleDocuments.Identity, cancellationToken)
+			.MoveAsync(
+				sourcePath: path,
+				destinationPath: trashPath,
+				expectedSourceStamp: expectedStamp,
+				identity: SampleDocuments.Identity,
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 
 		return Describe(moved, path, trashPath);
@@ -50,7 +62,10 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 	public override async Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken = default)
 	{
 		string trashPath = NextTrashPath(path);
-		FileMoveResult moved = await Inner.MoveDirectoryAsync(sourcePath: path, destinationPath: trashPath, identity: SampleDocuments.Identity, cancellationToken).ConfigureAwait(false);
+
+		FileMoveResult moved = await Inner
+			.MoveDirectoryAsync(sourcePath: path, destinationPath: trashPath, identity: SampleDocuments.Identity, cancellationToken)
+			.ConfigureAwait(false);
 
 		return Describe(moved, path, trashPath);
 	}

@@ -9,8 +9,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies that the controller asks the provider for the quick fixes of a diagnostic away from the caret with the diagnostic in the request, publishes
-/// what the provider answers through its code-action controller, and drops it when a newer diagnostic or an edit supersedes it.
+/// Verifies that the controller asks the provider for the quick fixes of a diagnostic away from the caret
+/// with the diagnostic in the request, publishes what the provider answers through its code-action controller,
+/// and drops it when a newer diagnostic or an edit supersedes it.
 /// </summary>
 [TestClass]
 public sealed class DiagnosticQuickFixControllerTests
@@ -229,7 +230,10 @@ public sealed class DiagnosticQuickFixControllerTests
 	private static Task<IReadOnlyList<CodeAction>> OneFix(string title) =>
 		Task.FromResult<IReadOnlyList<CodeAction>>([new CodeAction(title, kind: "quickfix")]);
 
-	/// <summary>The editor, the dispatcher and the provider a controller under test runs over, which records the requests and the executed actions.</summary>
+	/// <summary>
+	/// The editor, the dispatcher and the provider a controller under test runs over, which records the requests
+	/// and the executed actions.
+	/// </summary>
 	private sealed class QuickFixHost : IDisposable, ICodeActionProvider
 	{
 		internal QuickFixHost()

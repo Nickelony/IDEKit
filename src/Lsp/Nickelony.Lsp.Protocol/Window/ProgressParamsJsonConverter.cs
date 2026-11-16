@@ -4,10 +4,12 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Converts the parameters of a <c>$/progress</c> notification that carry a work-done progress report.</summary>
+/// <summary>
+/// Converts the parameters of a <c>$/progress</c> notification that carry a work-done progress report.
+/// </summary>
 /// <remarks>
-/// Reading yields <see langword="null"/> for parameters that carry no work-done report, such as a partial-result value, so the converter never throws
-/// for a payload that is well-formed JSON. Writing spells the token as a string.
+/// Reading yields <see langword="null"/> for parameters that carry no work-done report, such as a partial-result value,
+/// so the converter never throws for a payload that is well-formed JSON. Writing spells the token as a string.
 /// </remarks>
 internal sealed class ProgressParamsJsonConverter : JsonConverter<ProgressParams>
 {

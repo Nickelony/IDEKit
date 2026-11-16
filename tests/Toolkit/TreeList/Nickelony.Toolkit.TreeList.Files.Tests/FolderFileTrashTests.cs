@@ -66,7 +66,7 @@ public sealed class FolderFileTrashTests
 
 		_tree.FailWhen = null;
 
-		CollectionAssert.AreEqual(new[] { ".trash", "a.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual([".trash", "a.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -93,7 +93,7 @@ public sealed class FolderFileTrashTests
 
 		trash.Restore(token, folder);
 
-		CollectionAssert.AreEqual(new[] { ".trash", "src", "src/a.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual([".trash", "src", "src/a.txt"], [.. _tree.Paths()]);
 		Assert.AreEqual(3, _tree.GetFileLength(_tree.PathOf("src/a.txt")));
 	}
 

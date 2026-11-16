@@ -1,15 +1,17 @@
 namespace Nickelony.Toolkit.Tasks.Tests;
 
 /// <summary>
-/// An <see cref="IProcessRunner"/> that records each request and answers it with a script, which can write lines through the callbacks of the request
-/// as a process would.
+/// An <see cref="IProcessRunner"/> that records each request and answers it with a script, which can write lines
+/// through the callbacks of the request as a process would.
 /// </summary>
 internal sealed class ScriptedProcessRunner(Func<ProcessRunRequest, CancellationToken, Task<ProcessRunResult>> script) : IProcessRunner
 {
 	/// <summary>The requests the runner received, in order.</summary>
 	public List<ProcessRunRequest> Requests { get; } = [];
 
-	/// <summary>Creates a runner whose script writes the lines to standard output and then exits with the code.</summary>
+	/// <summary>
+	/// Creates a runner whose script writes the lines to standard output and then exits with the code.
+	/// </summary>
 	public static ScriptedProcessRunner Printing(IEnumerable<string> lines, int exitCode = 0)
 	{
 		return new ScriptedProcessRunner(

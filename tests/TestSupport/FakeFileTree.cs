@@ -2,10 +2,14 @@ using Nickelony.Toolkit.FileEnumeration;
 
 namespace Nickelony.Testing;
 
-/// <summary>A file tree held in memory under a root that need not exist on disk, which a test reads through <see cref="IFileTreeFileSystem"/>.</summary>
+/// <summary>
+/// A file tree held in memory under a root that need not exist on disk, which a test reads
+/// through <see cref="IFileTreeFileSystem"/>.
+/// </summary>
 /// <remarks>
-/// Paths compare ordinally. A folder exists once a file below it was added, and <see cref="AddLink"/> adds an entry that a walk must not follow.
-/// The tree counts the folders it was asked to read, so a test can tell that a walk did not enter a folder.
+/// Paths compare ordinally. A folder exists once a file below it was added, and <see cref="AddLink"/> adds an entry
+/// that a walk must not follow. The tree counts the folders it was asked to read, so a test can tell that a walk
+/// did not enter a folder.
 /// </remarks>
 internal sealed class FakeFileTree : IFileTreeFileSystem
 {
@@ -68,7 +72,9 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 		return path;
 	}
 
-	/// <summary>Adds a link below the root, which a folder read leaves out and the attributes mark as a reparse point.</summary>
+	/// <summary>
+	/// Adds a link below the root, which a folder read leaves out and the attributes mark as a reparse point.
+	/// </summary>
 	public string AddLink(string relativePath)
 	{
 		string path = PathOf(relativePath);
@@ -82,7 +88,9 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 		return path;
 	}
 
-	/// <summary>Gives a file or a folder attributes, which the listing and <see cref="GetAttributes"/> report.</summary>
+	/// <summary>
+	/// Gives a file or a folder attributes, which the listing and <see cref="GetAttributes"/> report.
+	/// </summary>
 	public void SetAttributes(string relativePath, FileAttributes attributes)
 	{
 		lock (_syncRoot)
@@ -109,11 +117,21 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 			List<FileTreeEntry> entries = [];
 
 			entries.AddRange(
-				_files.Keys.Where(path => ParentOf(path) == folderPath).Select(path => new FileTreeEntry(path, Path.GetFileName(path), IsDirectory: false) { Attributes = _attributes.GetValueOrDefault(path) })
+				_files
+					.Keys.Where(path => ParentOf(path) == folderPath)
+					.Select(path => new FileTreeEntry(path, Path.GetFileName(path), IsDirectory: false)
+					{
+						Attributes = _attributes.GetValueOrDefault(path),
+					})
 			);
 
 			entries.AddRange(
-				_folders.Where(path => path != folderPath && ParentOf(path) == folderPath).Select(path => new FileTreeEntry(path, Path.GetFileName(path), IsDirectory: true) { Attributes = _attributes.GetValueOrDefault(path) })
+				_folders
+					.Where(path => path != folderPath && ParentOf(path) == folderPath)
+					.Select(path => new FileTreeEntry(path, Path.GetFileName(path), IsDirectory: true)
+					{
+						Attributes = _attributes.GetValueOrDefault(path),
+					})
 			);
 
 			return entries;

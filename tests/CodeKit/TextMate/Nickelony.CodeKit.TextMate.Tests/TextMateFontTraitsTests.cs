@@ -3,8 +3,8 @@ using static Nickelony.CodeKit.TextMate.Tests.TextMateThemeTestHelpers;
 namespace Nickelony.CodeKit.TextMate.Tests;
 
 /// <summary>
-/// Pins the <c>fontStyle</c> extraction into <see cref="TextMateFontTraits"/>: each recognized trait word enables exactly its own trait,
-/// and unmentioned traits stay disabled.
+/// Pins the <c>fontStyle</c> extraction into <see cref="TextMateFontTraits"/>: each recognized trait word enables
+/// exactly its own trait, and unmentioned traits stay disabled.
 /// </summary>
 [TestClass]
 public sealed class TextMateFontTraitsTests

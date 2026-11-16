@@ -4,8 +4,9 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="Kind">Whether the entry can run, and how a refusal ends.</param>
 /// <param name="Reason">Why the entry cannot run, or <see langword="null"/> when it can.</param>
 /// <remarks>
-/// The entry decides which of the two refusals a condition is. <see cref="Blocked"/> says the entry cannot run now and may later,
-/// as a path that another program occupies does, so the history keeps it. <see cref="Obsolete"/> says it cannot run again, as an item
+/// The entry decides which of the two
+/// refusals a condition is. <see cref="Blocked"/> says the entry cannot run now and may later, as a path
+/// that another program occupies does, so the history keeps it. <see cref="Obsolete"/> says it cannot run again, as an item
 /// that the trash lost does, so the history drops it. The default value is <see cref="Ready"/>.
 /// </remarks>
 public readonly record struct UndoReadiness(UndoReadinessKind Kind, string? Reason)
@@ -15,7 +16,9 @@ public readonly record struct UndoReadiness(UndoReadinessKind Kind, string? Reas
 
 	/// <summary>Creates the answer of an entry that cannot run now and may later.</summary>
 	/// <param name="reason">Why the entry cannot run, in words that say what to change.</param>
-	/// <exception cref="ArgumentException"><paramref name="reason"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="reason"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public static UndoReadiness Blocked(string reason)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(reason);
@@ -24,7 +27,9 @@ public readonly record struct UndoReadiness(UndoReadinessKind Kind, string? Reas
 
 	/// <summary>Creates the answer of an entry that cannot run again.</summary>
 	/// <param name="reason">Why the entry is gone for good.</param>
-	/// <exception cref="ArgumentException"><paramref name="reason"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="reason"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public static UndoReadiness Obsolete(string reason)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(reason);

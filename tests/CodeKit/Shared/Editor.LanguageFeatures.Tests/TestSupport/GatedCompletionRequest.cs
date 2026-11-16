@@ -14,8 +14,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// A completion request whose provider waits on a gate, so a test can act on the controller while the request is in flight;
-/// the provider then answers one item, which opens a window.
+/// A completion request whose provider waits on a gate, so a test can act on the controller while the request
+/// is in flight; the provider then answers one item, which opens a window.
 /// </summary>
 internal sealed class GatedCompletionRequest : IDisposable
 {
@@ -46,6 +46,8 @@ internal sealed class GatedCompletionRequest : IDisposable
 	/// <summary>Lets the provider return its decision.</summary>
 	internal void Release() => _gate.TrySetResult();
 
-	/// <summary>Releases the provider, so a test that fails before it releases the gate leaves no pending request behind.</summary>
+	/// <summary>
+	/// Releases the provider, so a test that fails before it releases the gate leaves no pending request behind.
+	/// </summary>
 	public void Dispose() => Release();
 }

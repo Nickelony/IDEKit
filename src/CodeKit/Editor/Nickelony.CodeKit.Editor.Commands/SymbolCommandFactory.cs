@@ -6,7 +6,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Commands;
 
-/// <summary>Creates the queries that list the symbols of a document and search the symbols of the workspace from the providers of the host.</summary>
+/// <summary>
+/// Creates the queries that list the symbols of a document and search the symbols of the workspace from the providers
+/// of the host.
+/// </summary>
 internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorCommandHooks hooks, EditorCommandOptions options)
 {
 	private const string GetDocumentSymbols = "editor.getDocumentSymbols";
@@ -112,7 +115,12 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		foreach (WorkspaceSymbolEntry entry in inside.Take(arguments.MaxCount))
 			readings.Add(Describe(await ResolveAsync(entry, cancellationToken).ConfigureAwait(true)));
 
-		return new WorkspaceSymbolsReading(Query: arguments.Query, Total: inside.Count, Truncated: inside.Count > arguments.MaxCount, Symbols: readings);
+		return new WorkspaceSymbolsReading(
+			Query: arguments.Query,
+			Total: inside.Count,
+			Truncated: inside.Count > arguments.MaxCount,
+			Symbols: readings
+		);
 	}
 
 	// Waits until every provider that is loading has finished and tells whether it waited, bounded by the option, so the search never waits for a
@@ -122,7 +130,13 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		if (options.WorkspaceSymbolLoadWait == TimeSpan.Zero)
 			return false;
 
-		Task[] waits = [.. providers.OfType<IWorkspaceSymbolReadiness>().Where(readiness => readiness.IsLoading).Select(readiness => readiness.WaitUntilLoadedAsync(cancellationToken))];
+		Task[] waits =
+		[
+			.. providers
+				.OfType<IWorkspaceSymbolReadiness>()
+				.Where(readiness => readiness.IsLoading)
+				.Select(readiness => readiness.WaitUntilLoadedAsync(cancellationToken)),
+		];
 
 		if (waits.Length == 0)
 			return false;

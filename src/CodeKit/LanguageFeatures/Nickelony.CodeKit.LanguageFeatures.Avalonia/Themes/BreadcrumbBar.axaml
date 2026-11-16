@@ -49,10 +49,16 @@
 		<Setter Property="Background" Value="{DynamicResource BreadcrumbBarBackground}" />
 		<Setter Property="Foreground" Value="{DynamicResource BreadcrumbBarForeground}" />
 		<Setter Property="Padding" Value="{DynamicResource BreadcrumbBarPadding}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-					<ContentPresenter Name="PART_SegmentsHost" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" />
+					<ContentPresenter
+						Name="PART_SegmentsHost"
+						FontFamily="{TemplateBinding FontFamily}"
+						FontSize="{TemplateBinding FontSize}"
+						Foreground="{TemplateBinding Foreground}"
+					/>
 				</Border>
 			</ControlTemplate>
 		</Setter>

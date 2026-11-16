@@ -15,7 +15,9 @@ public enum DocumentConflictResolutionMode
 
 /// <summary>Requests resolution of an external document conflict.</summary>
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
-/// <param name="ObservedOnDiskStamp">The disk stamp that caused the conflict; it is revalidated before the resolution is applied.</param>
+/// <param name="ObservedOnDiskStamp">
+/// The disk stamp that caused the conflict; it is revalidated before the resolution is applied.
+/// </param>
 /// <param name="Mode">The source of truth to use when resolving the conflict.</param>
 public sealed record DocumentConflictResolutionRequest(
 	DocumentRequestIdentity Identity,
@@ -57,7 +59,9 @@ public enum DocumentConflictResolutionOutcome
 
 	Canceled = 11,
 
-	/// <summary>The document has no file, as an untitled document has none, so it has no conflict with the disk to resolve.</summary>
+	/// <summary>
+	/// The document has no file, as an untitled document has none, so it has no conflict with the disk to resolve.
+	/// </summary>
 	NotOnDisk = 12,
 }
 
@@ -67,15 +71,17 @@ public enum DocumentConflictResolutionOutcome
 /// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp that closes the resolution: the adopted disk stamp after <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/>
-/// (<see cref="FileStamp.Missing"/> for a missing file), the resulting stamp after <see cref="DocumentConflictResolutionMode.ResolveWithLogical"/>,
-/// or the stamp observed when a conflict or failure was detected.
+/// The stamp that closes the resolution:
+/// the adopted disk stamp after <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/>
+/// (<see cref="FileStamp.Missing"/> for a missing file),
+/// the resulting stamp after <see cref="DocumentConflictResolutionMode.ResolveWithLogical"/>, or the stamp observed
+/// when a conflict or failure was detected.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 /// <remarks>
 /// <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/> commits the logical snapshot;
-/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> replaces it with freshly read disk content. A later logical edit can leave
-/// the returned snapshot dirty even when the resolution succeeded.
+/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> replaces it with freshly read disk content.
+/// A later logical edit can leave the returned snapshot dirty even when the resolution succeeded.
 /// </remarks>
 public sealed record DocumentConflictResolutionResult(
 	DocumentConflictResolutionOutcome Outcome,

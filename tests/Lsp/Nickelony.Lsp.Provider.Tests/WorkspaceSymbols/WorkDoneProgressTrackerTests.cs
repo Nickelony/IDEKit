@@ -50,7 +50,11 @@ public sealed class WorkDoneProgressTrackerTests
 		tracker.Observe(Report("y", WorkDoneProgressKind.Report));
 
 		Assert.IsFalse(tracker.IsWorking);
-		await tracker.WaitUntilIdleAsync(TestContext.CancellationToken).WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
+
+		await tracker
+			.WaitUntilIdleAsync(TestContext.CancellationToken)
+			.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken)
+			.ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -124,7 +128,9 @@ public sealed class WorkDoneProgressTrackerTests
 
 		Assert.IsNotNull(withoutHost.Progress);
 
-		withoutHost.Progress!(new ProgressParams("load", new WorkDoneProgressPayload(Kind: "begin", Title: "Loading", Message: null, Percentage: null)));
+		withoutHost.Progress!(
+			new ProgressParams("load", new WorkDoneProgressPayload(Kind: "begin", Title: "Loading", Message: null, Percentage: null))
+		);
 
 		Assert.IsTrue(tracker.IsWorking);
 
@@ -137,14 +143,20 @@ public sealed class WorkDoneProgressTrackerTests
 	[TestMethod]
 	public async Task AProviderOverTheClientItCreated_IsLoadingWhileTheServerHasOpenWork()
 	{
-		using var provider = new LanguageServerFeatureProvider(TestProviders.Profile, [TestPaths.Root], serverExecutablePath: Path.Combine(TestPaths.Root, "missing-server.exe"));
+		using var provider = new LanguageServerFeatureProvider(
+			TestProviders.Profile,
+			[TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "missing-server.exe")
+		);
 
 		var readiness = (IWorkspaceSymbolReadiness)provider;
 
 		Assert.IsFalse(readiness.IsLoading);
 		Assert.IsNotNull(provider.ClientHooks?.Progress);
 
-		provider.ClientHooks!.Progress!(new ProgressParams("load", new WorkDoneProgressPayload(Kind: "begin", Title: "Loading projects", Message: null, Percentage: null)));
+		provider.ClientHooks!.Progress!(
+			new ProgressParams("load", new WorkDoneProgressPayload(Kind: "begin", Title: "Loading projects", Message: null, Percentage: null))
+		);
 
 		Assert.IsTrue(readiness.IsLoading);
 
@@ -152,7 +164,9 @@ public sealed class WorkDoneProgressTrackerTests
 
 		Assert.IsFalse(wait.IsCompleted);
 
-		provider.ClientHooks.Progress(new ProgressParams("load", new WorkDoneProgressPayload(Kind: "end", Title: null, Message: null, Percentage: null)));
+		provider.ClientHooks.Progress(
+			new ProgressParams("load", new WorkDoneProgressPayload(Kind: "end", Title: null, Message: null, Percentage: null))
+		);
 
 		await wait.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -162,9 +176,15 @@ public sealed class WorkDoneProgressTrackerTests
 	[TestMethod]
 	public async Task DisposingTheProvider_EndsTheWaitOfASearch()
 	{
-		var provider = new LanguageServerFeatureProvider(TestProviders.Profile, [TestPaths.Root], serverExecutablePath: Path.Combine(TestPaths.Root, "missing-server.exe"));
+		var provider = new LanguageServerFeatureProvider(
+			TestProviders.Profile,
+			[TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "missing-server.exe")
+		);
 
-		provider.ClientHooks!.Progress!(new ProgressParams("load", new WorkDoneProgressPayload(Kind: "begin", Title: null, Message: null, Percentage: null)));
+		provider.ClientHooks!.Progress!(
+			new ProgressParams("load", new WorkDoneProgressPayload(Kind: "begin", Title: null, Message: null, Percentage: null))
+		);
 
 		Task wait = ((IWorkspaceSymbolReadiness)provider).WaitUntilLoadedAsync(TestContext.CancellationToken);
 

@@ -8,11 +8,13 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Measures the frames of a tree list view that rebind every row on screen, so a change to how a row is styled shows up as a slower frame.
+/// Measures the frames of a tree list view that rebind every row on screen, so a change to how a row is styled shows
+/// up as a slower frame.
 /// </summary>
 /// <remarks>
-/// A frame sets the properties of each realized row and lays the changed rows out. The budget is wide, because it only has to catch a frame that
-/// grows by a multiple, and a run under heavy load can break it; rerun a failing test alone before reading it as a regression.
+/// A frame sets the properties of each realized row and lays the changed rows out. The budget is wide,
+/// because it only has to catch a frame that grows by a multiple, and a run under heavy load
+/// can break it; rerun a failing test alone before reading it as a regression.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.Performance)]
@@ -33,16 +35,14 @@ public sealed class TreeListViewPerformanceTests
 	{
 		using ViewTestHost host = new(Flat(100_000), height: ViewportRows * ViewTestHost.RowHeight);
 
-		double perFrame = MillisecondsPerFrame(
-			() =>
+		double perFrame = MillisecondsPerFrame(() =>
+		{
+			for (int frame = 0; frame < FramesPerSample; frame++)
 			{
-				for (int frame = 0; frame < FramesPerSample; frame++)
-				{
-					host.View.HandleWheel(frame % 2 == 0 ? 1 : -1);
-					host.UpdateLayout();
-				}
+				host.View.HandleWheel(frame % 2 == 0 ? 1 : -1);
+				host.UpdateLayout();
 			}
-		);
+		});
 
 		Assert.IsLessThan(FrameBudgetMilliseconds, perFrame, $"A scroll frame took {perFrame:F3} ms.");
 		Console.WriteLine($"scroll frame: {perFrame:F3} ms for {ViewportRows} rows");
@@ -56,18 +56,16 @@ public sealed class TreeListViewPerformanceTests
 		host.Press(0);
 		host.Release(0);
 
-		double perFrame = MillisecondsPerFrame(
-			() =>
+		double perFrame = MillisecondsPerFrame(() =>
+		{
+			for (int frame = 0; frame < FramesPerSample; frame++)
 			{
-				for (int frame = 0; frame < FramesPerSample; frame++)
-				{
-					TreeListKeyKind key = frame % 2 == 0 ? TreeListKeyKind.Down : TreeListKeyKind.Up;
+				TreeListKeyKind key = frame % 2 == 0 ? TreeListKeyKind.Down : TreeListKeyKind.Up;
 
-					_ = host.View.HandleKey(new TreeListKeyInput(key, Text: null, InputModifiers.None));
-					host.UpdateLayout();
-				}
+				_ = host.View.HandleKey(new TreeListKeyInput(key, Text: null, InputModifiers.None));
+				host.UpdateLayout();
 			}
-		);
+		});
 
 		Assert.IsLessThan(FrameBudgetMilliseconds, perFrame, $"A selection frame took {perFrame:F3} ms.");
 		Console.WriteLine($"selection frame: {perFrame:F3} ms for {ViewportRows} rows");
@@ -79,21 +77,27 @@ public sealed class TreeListViewPerformanceTests
 		using ViewTestHost host = new(Flat(100_000), height: ViewportRows * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
 
 		// The pointer moves between the upper and the lower half of two rows, so the line and the text beside it change place in every frame.
-		double perFrame = MillisecondsPerFrame(
-			() =>
+		double perFrame = MillisecondsPerFrame(() =>
+		{
+			for (int frame = 0; frame < FramesPerSample; frame++)
 			{
-				for (int frame = 0; frame < FramesPerSample; frame++)
-				{
-					double y = ((frame % 4) * ViewTestHost.RowHeight / 2.0) + 3.0;
+				double y = (frame % 4 * ViewTestHost.RowHeight / 2.0) + 3.0;
 
-					_ = host.View.HandleDragOver(
-						new DropInput(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, X: 100.0, y, Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy)
-					);
+				_ = host.View.HandleDragOver(
+					new DropInput(
+						DescriptorText: null,
+						Files: ["C:\\x.txt"],
+						Text: null,
+						X: 100.0,
+						y,
+						Modifiers: InputModifiers.None,
+						AllowedEffects: TransferEffects.Move | TransferEffects.Copy
+					)
+				);
 
-					host.UpdateLayout();
-				}
+				host.UpdateLayout();
 			}
-		);
+		});
 
 		host.View.HandleDragLeave();
 

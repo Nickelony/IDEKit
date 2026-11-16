@@ -8,9 +8,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// Test source that several projects compile lives under <c>tests/</c>, in its family's folder, never in the folder of one project.
-/// Every helper a test project links sits in a virtual <c>TestSupport\</c> folder, so a reader finds each helper by one name and <c>shared/</c> says
-/// that its files ship.
+/// Test source that several projects compile lives under <c>tests/</c>, in its family's folder, never in the folder
+/// of one project. Every helper a test project links sits in a virtual <c>TestSupport\</c> folder, so a reader finds
+/// each helper by one name and <c>shared/</c> says that its files ship.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -183,7 +183,11 @@ public sealed class TestLayoutGuardTests
 					.Any(include => include.Replace('/', '\\').EndsWith(@"TestSupport\Wpf\" + file, StringComparison.Ordinal));
 
 				if (!linked)
-					violations.Add($"{project.RelativePath}: does not link tests/TestSupport/Wpf/{file}, which the alias to WpfTestClassAttribute needs.");
+				{
+					violations.Add(
+						$"{project.RelativePath}: does not link tests/TestSupport/Wpf/{file}, which the alias to WpfTestClassAttribute needs."
+					);
+				}
 			}
 		}
 
@@ -260,8 +264,8 @@ public sealed class TestLayoutGuardTests
 	}
 
 	/// <summary>
-	/// Resolves the test projects that compile a shared test tree: the engine pair of an editor tree, the toolkit pair of the quick-pick tree,
-	/// or the head pair of the sample tree.
+	/// Resolves the test projects that compile a shared test tree: the engine pair of an editor tree, the toolkit pair
+	/// of the quick-pick tree, or the head pair of the sample tree.
 	/// </summary>
 	private static bool TryGetProjectNames(string root, string tree, out string[] projectNames)
 	{
@@ -284,49 +288,35 @@ public sealed class TestLayoutGuardTests
 		if (root == RepositoryModel.DragAndDropSharedTreesFolder)
 		{
 			projectNames =
-				tree == "Presenter.Tests"
-					? ["Nickelony.Toolkit.DragAndDrop.Wpf.Tests", "Nickelony.Toolkit.DragAndDrop.Avalonia.Tests"]
-					: [];
+				tree == "Presenter.Tests" ? ["Nickelony.Toolkit.DragAndDrop.Wpf.Tests", "Nickelony.Toolkit.DragAndDrop.Avalonia.Tests"] : [];
 
 			return projectNames.Length > 0;
 		}
 
 		if (root == RepositoryModel.TreeListSharedTreesFolder)
 		{
-			projectNames =
-				tree == "View.Tests"
-					? ["Nickelony.Toolkit.TreeList.Wpf.Tests", "Nickelony.Toolkit.TreeList.Avalonia.Tests"]
-					: [];
-
+			projectNames = tree == "View.Tests" ? ["Nickelony.Toolkit.TreeList.Wpf.Tests", "Nickelony.Toolkit.TreeList.Avalonia.Tests"] : [];
 			return projectNames.Length > 0;
 		}
 
 		if (root == RepositoryModel.ColorPickerSharedTreesFolder)
 		{
 			projectNames =
-				tree == "Controls.Tests"
-					? ["Nickelony.Toolkit.ColorPicker.Wpf.Tests", "Nickelony.Toolkit.ColorPicker.Avalonia.Tests"]
-					: [];
+				tree == "Controls.Tests" ? ["Nickelony.Toolkit.ColorPicker.Wpf.Tests", "Nickelony.Toolkit.ColorPicker.Avalonia.Tests"] : [];
 
 			return projectNames.Length > 0;
 		}
 
 		if (root == RepositoryModel.MessageBoxSharedTreesFolder)
 		{
-			projectNames =
-				tree == "Window.Tests"
-					? ["Nickelony.Toolkit.MessageBox.Wpf.Tests", "Nickelony.Toolkit.MessageBox.Avalonia.Tests"]
-					: [];
-
+			projectNames = tree == "Window.Tests" ? ["Nickelony.Toolkit.MessageBox.Wpf.Tests", "Nickelony.Toolkit.MessageBox.Avalonia.Tests"] : [];
 			return projectNames.Length > 0;
 		}
 
 		if (root == RepositoryModel.CommandsSharedTreesFolder)
 		{
 			projectNames =
-				tree == "Emitter.Tests"
-					? ["Nickelony.Toolkit.Commands.Surface.Wpf.Tests", "Nickelony.Toolkit.Commands.Surface.Avalonia.Tests"]
-					: [];
+				tree == "Emitter.Tests" ? ["Nickelony.Toolkit.Commands.Surface.Wpf.Tests", "Nickelony.Toolkit.Commands.Surface.Avalonia.Tests"] : [];
 
 			return projectNames.Length > 0;
 		}
@@ -370,7 +360,8 @@ public sealed class TestLayoutGuardTests
 	}
 
 	/// <summary>
-	/// Reports whether a <c>Compile</c> include is a recursive wildcard over the given tree, as <c>..\..\Shared\{Tree}\**\*.cs</c> is.
+	/// Reports whether a <c>Compile</c> include is a recursive wildcard over the given tree,
+	/// as <c>..\..\Shared\{Tree}\**\*.cs</c> is.
 	/// </summary>
 	private static bool IsWildcardIncludeOf(string include, string projectDirectory, string treeDirectory)
 	{

@@ -19,22 +19,25 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 #endif // AVALONIA
 
-/// <summary>Tracks the pointer over a text area and resolves it to a document offset for a <see cref="HoverController"/>.</summary>
+/// <summary>
+/// Tracks the pointer over a text area and resolves it to a document offset for a <see cref="HoverController"/>.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The source listens to handled events too, so a child that consumes a pointer move cannot leave a stale position behind. It stores the position
-/// and not the offset, because a scroll or an edit between two reads moves the offset under a pointer that did not move. Until the first move,
-/// and after the pointer left, it reports no offset.
+/// The source listens to handled events too, so a child that consumes a pointer move cannot leave
+/// a stale position behind. It stores the position and not the offset, because a scroll or an edit between two
+/// reads moves the offset under a pointer that did not move. Until the first move, and after the pointer left,
+/// it reports no offset.
 /// </para>
 /// <para>
 /// With a rest delay, a move rearms a debouncer that asks for a hover once the pointer rests, and the pointer leaving
-/// asks at once, which finds no offset and hides the tooltip. A scroll of the text view under a pointer that rests over the text rearms the debouncer
-/// as a move does, because the pointer then addresses other text.
+/// asks at once, which finds no offset and hides the tooltip. A scroll of the text view under a pointer that rests
+/// over the text rearms the debouncer as a move does, because the pointer then addresses other text.
 /// </para>
 /// <para>
-/// A move to the position the pointer already holds, and a scroll event that leaves the offset where it was, rearm nothing. A platform reports
-/// such a move when a window under a resting pointer appears or closes, as a hover popup that typing hid does, and a rearm would bring the hidden
-/// hover back.
+/// A move to the position the pointer already holds, and a scroll event that leaves the offset
+/// where it was, rearm nothing. A platform reports such a move when a window under a resting pointer appears or closes,
+/// as a hover popup that typing hid does, and a rearm would bring the hidden hover back.
 /// </para>
 /// </remarks>
 internal sealed class HoverPointerSource : IHoverPointerSource
@@ -59,13 +62,17 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 
 	/// <param name="textArea">The text area whose pointer the source tracks.</param>
 	/// <param name="offsetFromPoint">
-	/// Maps a point in the text area to a document offset, or to <see langword="null"/> for a point that addresses no document position.
-	/// The source calls it on every read, so a test replaces it instead of placing a real pointer over rendered text.
+	/// Maps a point in the text area to a document offset, or to <see langword="null"/> for a point that addresses
+	/// no document position. The source calls it on every read, so a test replaces it instead of placing a real pointer
+	/// over rendered text.
 	/// </param>
 	/// <param name="restDelay">
-	/// How long the pointer rests before <paramref name="requestHover"/> runs, or <see langword="null"/> to never run it.
+	/// How long the pointer rests before <paramref name="requestHover"/> runs,
+	/// or <see langword="null"/> to never run it.
 	/// </param>
-	/// <param name="requestHover">Asks the controller for a hover, or <see langword="null"/> when the host asks itself.</param>
+	/// <param name="requestHover">
+	/// Asks the controller for a hover, or <see langword="null"/> when the host asks itself.
+	/// </param>
 	internal HoverPointerSource(TextArea textArea, Func<Point, int?> offsetFromPoint, TimeSpan? restDelay = null, Action? requestHover = null)
 	{
 		_offsetFromPoint = offsetFromPoint;
@@ -90,10 +97,13 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		textArea.DocumentChanged += HandleTextAreaDocumentChanged;
 	}
 
-	/// <summary>A counter that every change of the text area's text, and every document that replaces the text area's document, advances.</summary>
+	/// <summary>
+	/// A counter that every change of the text area's text, and every document that replaces
+	/// the text area's document, advances.
+	/// </summary>
 	/// <remarks>
-	/// <see cref="HoverControllerFactory"/> passes it as the controller's context version when the host supplies none, so a hover whose document
-	/// changed while it was in flight shows nothing.
+	/// <see cref="HoverControllerFactory"/> passes it as the controller's context version
+	/// when the host supplies none, so a hover whose document changed while it was in flight shows nothing.
 	/// </remarks>
 	internal int DocumentVersion { get; private set; }
 

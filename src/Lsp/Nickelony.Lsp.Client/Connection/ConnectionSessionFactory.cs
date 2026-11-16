@@ -6,11 +6,13 @@ using StreamJsonRpc;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Assembles the connection sessions of <see cref="ILanguageServerClient"/> around the connections that the client's transport returns.
+/// Assembles the connection sessions of <see cref="ILanguageServerClient"/> around the connections that the client's
+/// transport returns.
 /// </summary>
 /// <remarks>
-/// The factory reports a process exit or a JSON-RPC disconnect only by calling the handler it was given for that event. The order of the steps
-/// and the reason for it live in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
+/// The factory reports a process exit or a JSON-RPC disconnect
+/// only by calling the handler it was given for that event. The order of the steps and the reason for it live
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class ConnectionSessionFactory
 {
@@ -28,14 +30,24 @@ internal sealed class ConnectionSessionFactory
 
 	private readonly Lazy<JsonSerializerOptions> _serializerOptions;
 
-	/// <param name="context">The shared connection-collaborator context, which the created session targets also receive.</param>
+	/// <param name="context">
+	/// The shared connection-collaborator context, which the created session targets also receive.
+	/// </param>
 	/// <param name="serverMessageRouter">Receives server messages for the created session targets.</param>
 	/// <param name="settingsSnapshotCache">Answers the configuration requests of the created session targets.</param>
 	/// <param name="standardErrorReader">Reads the standard error of the started sessions.</param>
-	/// <param name="handleProcessExited">Handles the exit of the server process of a session with its JSON-RPC instance attached.</param>
-	/// <param name="handleJsonRpcDisconnected">Handles the disconnection of the JSON-RPC instance of an attached session.</param>
-	/// <param name="handleServerOutputLimit">Handles a server of a session that exceeds a bound while the standard-error reader reads it.</param>
-	/// <param name="hangReport">Decides whether the handler of a session keeps its messages for a hang report, and how many.</param>
+	/// <param name="handleProcessExited">
+	/// Handles the exit of the server process of a session with its JSON-RPC instance attached.
+	/// </param>
+	/// <param name="handleJsonRpcDisconnected">
+	/// Handles the disconnection of the JSON-RPC instance of an attached session.
+	/// </param>
+	/// <param name="handleServerOutputLimit">
+	/// Handles a server of a session that exceeds a bound while the standard-error reader reads it.
+	/// </param>
+	/// <param name="hangReport">
+	/// Decides whether the handler of a session keeps its messages for a hang report, and how many.
+	/// </param>
 	internal ConnectionSessionFactory(
 		ConnectionCollaboratorContext context,
 		ServerMessageRouter serverMessageRouter,
@@ -79,7 +91,8 @@ internal sealed class ConnectionSessionFactory
 	}
 
 	/// <summary>
-	/// Attaches the message handler, the RPC target, the JSON-RPC instance and the process-exit callback to a session before it becomes active.
+	/// Attaches the message handler, the RPC target, the JSON-RPC instance and the process-exit callback to a session
+	/// before it becomes active.
 	/// </summary>
 	/// <param name="session">The session to attach them to.</param>
 	internal void AttachJsonRpc(ConnectionSession session)
@@ -115,7 +128,10 @@ internal sealed class ConnectionSessionFactory
 	internal ClientRpcTarget CreateRpcTarget(long connectionGeneration) =>
 		new(context: _context, serverMessageRouter: _serverMessageRouter, settingsSnapshotCache: _settingsSnapshotCache, connectionGeneration);
 
-	/// <summary>Starts the JSON-RPC listener and the background standard-error loop of a session that has its JSON-RPC instance attached.</summary>
+	/// <summary>
+	/// Starts the JSON-RPC listener and the background standard-error loop of a session that has its JSON-RPC
+	/// instance attached.
+	/// </summary>
 	/// <param name="session">The session to start listening on.</param>
 	internal void StartListening(ConnectionSession session)
 	{
@@ -131,12 +147,15 @@ internal sealed class ConnectionSessionFactory
 	/// <param name="readStream">The readable stream carrying server responses back to the host.</param>
 	/// <param name="connectionGeneration">The connection generation that the handler's failure logs name.</param>
 	/// <param name="limitExceeded">
-	/// Receives the failure of a frame past the bound before the read fails with it, or <see langword="null"/> for none.
+	/// Receives the failure of a frame past the bound before the read
+	/// fails with it, or <see langword="null"/> for none.
 	/// </param>
 	/// <remarks>
-	/// A single undecodable server frame cannot fault the connection, and the handler leaves both streams open for the connection to release.
-	/// The options are built once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session.
-	/// A frame past <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> faults the connection before the handler buffers its content.
+	/// A single undecodable server frame cannot fault the connection,
+	/// and the handler leaves both streams open for the connection to release. The options are built
+	/// once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session.
+	/// A frame past <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> faults the connection before the handler
+	/// buffers its content.
 	/// </remarks>
 	internal TolerantHeaderDelimitedMessageHandler CreateMessageHandler(
 		Stream writeStream,
@@ -154,9 +173,16 @@ internal sealed class ConnectionSessionFactory
 			PartialResultDelivery = (token, value) =>
 				_context.CanAcceptServerMessagesForGeneration(connectionGeneration) && _serverMessageRouter.PartialResults.TryDeliver(token, value),
 
-			WireTraffic = _hangReport.RecentMessagesPerDirection > 0
-				? new WireTrafficTracker(options: _hangReport, maxLoggedTextCharacters: _context.ServerOutput.MaxLoggedTextCharacters, connectionGeneration, timeProvider: _context.TimeProvider, logger: _logger)
-				: null,
+			WireTraffic =
+				_hangReport.RecentMessagesPerDirection > 0
+					? new WireTrafficTracker(
+						options: _hangReport,
+						maxLoggedTextCharacters: _context.ServerOutput.MaxLoggedTextCharacters,
+						connectionGeneration,
+						timeProvider: _context.TimeProvider,
+						logger: _logger
+					)
+					: null,
 		};
 
 		Stream boundedReadStream = _maxFrameBytes is { } maximum ? new FrameBoundedReadStream(readStream, maximum, limitExceeded) : readStream;

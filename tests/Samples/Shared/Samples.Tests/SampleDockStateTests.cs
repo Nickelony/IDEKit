@@ -53,7 +53,10 @@ public sealed class SampleDockStateTests
 
 			async window =>
 			{
-				await SampleTestHost.WaitUntilAsync(() => ReadLayoutFile(directory) is { Version: SampleDockLayout.CurrentVersion }, "The file was not replaced.");
+				await SampleTestHost.WaitUntilAsync(
+					() => ReadLayoutFile(directory) is { Version: SampleDockLayout.CurrentVersion },
+					"The file was not replaced."
+				);
 
 				Assert.AreEqual(string.Empty, window.Workbench.StatusBar.Message);
 				Assert.HasCount(1, window.Workbench.Tabs.Layout.Groups);
@@ -64,7 +67,10 @@ public sealed class SampleDockStateTests
 
 				Assert.HasCount(2, window.Workbench.Tabs.Layout.Groups);
 
-				await SampleTestHost.WaitUntilAsync(() => ReadLayoutFile(directory)?.Editors.Groups.Count == 2, "The next arrangement was not remembered.");
+				await SampleTestHost.WaitUntilAsync(
+					() => ReadLayoutFile(directory)?.Editors.Groups.Count == 2,
+					"The next arrangement was not remembered."
+				);
 
 				Assert.DoesNotContain("layout", window.Workbench.StatusBar.Message);
 			}
@@ -85,7 +91,10 @@ public sealed class SampleDockStateTests
 
 			async window =>
 			{
-				await SampleTestHost.WaitUntilAsync(() => window.Workbench.StatusBar.Message.Contains("could not be read", StringComparison.Ordinal), "The window said nothing.");
+				await SampleTestHost.WaitUntilAsync(
+					() => window.Workbench.StatusBar.Message.Contains("could not be read", StringComparison.Ordinal),
+					"The window said nothing."
+				);
 
 				SamplePane pane = await window.Workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
 

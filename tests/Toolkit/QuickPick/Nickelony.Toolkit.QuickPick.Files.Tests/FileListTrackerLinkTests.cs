@@ -3,7 +3,8 @@ using Nickelony.Toolkit.FileWatching;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers how the list of files treats a symbolic link or a junction: the walk does not enter it, and a report about it lists nothing.
+/// Covers how the list of files treats a symbolic link or a junction: the walk does not enter it, and a report
+/// about it lists nothing.
 /// </summary>
 [TestClass]
 public sealed class FileListTrackerLinkTests

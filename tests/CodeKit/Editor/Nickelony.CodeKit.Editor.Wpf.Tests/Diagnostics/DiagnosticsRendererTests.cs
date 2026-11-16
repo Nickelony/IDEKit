@@ -10,8 +10,8 @@ using Pen = System.Windows.Media.Pen;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="DiagnosticsRendererTestsBase"/> renderer scenarios; it supplies the WPF draw-capture, frozen-pen,
-/// and underline-geometry hooks and adds the frozen default-pen scenario.
+/// The AvalonEdit binding of the shared <see cref="DiagnosticsRendererTestsBase"/> renderer scenarios;
+/// it supplies the WPF draw-capture, frozen-pen, and underline-geometry hooks and adds the frozen default-pen scenario.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

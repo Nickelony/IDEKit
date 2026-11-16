@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Commands.Surface.Tests;
 
-/// <summary>Pins the context menus a surface builds from a list of commands, and the title and the busy state a menu item follows.</summary>
+/// <summary>
+/// Pins the context menus a surface builds from a list of commands, and the title and the busy state a menu
+/// item follows.
+/// </summary>
 [TestClass]
 public sealed class CommandSurfaceContextMenuTests
 {
@@ -113,11 +116,7 @@ public sealed class CommandSurfaceContextMenuTests
 	[TestMethod]
 	public void CreateContextMenu_ACommandThatNeedsArguments_Throws()
 	{
-		CommandDescriptor rotate = CommandDescriptor.Create<ArgumentsWithoutDefault, int>(
-			"rooms.rotate",
-			CommandKind.Action,
-			(_, _, _) => Task.FromResult(1)
-		);
+		var rotate = CommandDescriptor.Create<ArgumentsWithoutDefault, int>("rooms.rotate", CommandKind.Action, (_, _, _) => Task.FromResult(1));
 
 		using CommandSurface surface = CreateSurface(out _, rotate);
 

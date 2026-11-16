@@ -12,10 +12,13 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Toolkit.ColorPicker.Avalonia;
 
-/// <summary>Gives the shared color picker its Avalonia calls: brushes, pointer capture, subscriptions, the popup and the focus.</summary>
+/// <summary>
+/// Gives the shared color picker its Avalonia calls: brushes, pointer capture, subscriptions, the popup and the focus.
+/// </summary>
 /// <remarks>
-/// The two toolkit packages declare the same members, so the shared controls read one set of names. An Avalonia popup outside the logical tree takes
-/// no control themes, so the picker would render as an empty frame; the popup therefore takes its placement target as its logical parent.
+/// The two toolkit packages declare the same members, so the shared controls read one set of names.
+/// An Avalonia popup outside the logical tree takes no control themes, so the picker would render as an empty frame;
+/// the popup therefore takes its placement target as its logical parent.
 /// </remarks>
 internal static class ColorPickerSeam
 {
@@ -40,11 +43,15 @@ internal static class ColorPickerSeam
 	internal static ArgbColor? ReadColor(IBrush? brush) =>
 		brush is ISolidColorBrush { Color: var color } ? new ArgbColor(A: color.A, R: color.R, G: color.G, B: color.B) : null;
 
-	/// <summary>Creates the brush that tiles a checkerboard of two colors, with a color drawn over it when one is given.</summary>
+	/// <summary>
+	/// Creates the brush that tiles a checkerboard of two colors, with a color drawn over it when one is given.
+	/// </summary>
 	/// <param name="first">The color of the cells at the top left and the bottom right of a tile.</param>
 	/// <param name="second">The color of the other two cells of a tile.</param>
 	/// <param name="cellSize">The edge of one cell.</param>
-	/// <param name="over">The color to draw over the tiles, or <see langword="null"/> for the checkerboard alone.</param>
+	/// <param name="over">
+	/// The color to draw over the tiles, or <see langword="null"/> for the checkerboard alone.
+	/// </param>
 	internal static IBrush CreateCheckerboard(ArgbColor first, ArgbColor second, double cellSize, ArgbColor? over)
 	{
 		double tile = cellSize * 2.0;
@@ -82,7 +89,9 @@ internal static class ColorPickerSeam
 		};
 	}
 
-	/// <summary>Creates the brush that paints another brush over a checkerboard, for a surface of a known size.</summary>
+	/// <summary>
+	/// Creates the brush that paints another brush over a checkerboard, for a surface of a known size.
+	/// </summary>
 	/// <param name="paint">The brush that may be translucent.</param>
 	/// <param name="first">The color of the first cell of the checkerboard.</param>
 	/// <param name="second">The color of the second cell.</param>
@@ -95,7 +104,10 @@ internal static class ColorPickerSeam
 
 		var drawing = new DrawingGroup();
 
-		drawing.Children.Add(new GeometryDrawing { Brush = CreateCheckerboard(first, second, cellSize, over: null), Geometry = new RectangleGeometry(bounds) });
+		drawing.Children.Add(
+			new GeometryDrawing { Brush = CreateCheckerboard(first, second, cellSize, over: null), Geometry = new RectangleGeometry(bounds) }
+		);
+
 		drawing.Children.Add(new GeometryDrawing { Brush = paint, Geometry = new RectangleGeometry(bounds) });
 
 		return new DrawingBrush(drawing) { Stretch = Stretch.Fill };
@@ -122,7 +134,8 @@ internal static class ColorPickerSeam
 	}
 
 	/// <summary>
-	/// Reports a press of the left button on an element, the moves while it stays pressed, and its end, with the pointer captured in between.
+	/// Reports a press of the left button on an element, the moves while it stays pressed, and its end,
+	/// with the pointer captured in between.
 	/// </summary>
 	/// <param name="element">The element.</param>
 	/// <param name="pressed">The callback for the press, with the position in the coordinates of the element.</param>
@@ -181,7 +194,12 @@ internal static class ColorPickerSeam
 	/// <param name="source">The element that the pointer pressed.</param>
 	internal static ColorSwatchModel? FindSwatch(object? source)
 	{
-		return (source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().Select(control => control.DataContext).OfType<ColorSwatchModel>().FirstOrDefault();
+		return (source as Visual)
+			?.GetSelfAndVisualAncestors()
+			.OfType<Control>()
+			.Select(control => control.DataContext)
+			.OfType<ColorSwatchModel>()
+			.FirstOrDefault();
 	}
 
 	/// <summary>Calls back when a text box loses the keyboard focus.</summary>

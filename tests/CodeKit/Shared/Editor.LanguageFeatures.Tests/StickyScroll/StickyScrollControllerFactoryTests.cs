@@ -26,8 +26,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory installs the strip in a real text view and connects it to the controller. The choice of the headers is covered
-/// by the planner and controller tests, which run without an editor.
+/// Verifies that the factory installs the strip in a real text view and connects it to the controller.
+/// The choice of the headers is covered by the planner and controller tests, which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -47,7 +47,13 @@ public sealed class StickyScrollControllerFactoryTests
 	private static DocumentSymbolController CreateSymbols(TextEditor editor, string text)
 	{
 		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, text.Length - 1));
-		DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider: new FixedSymbolProvider(symbol), options: s_fastOptions);
+
+		DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(
+			editor: editor.GetCodeEditor(),
+			DocumentUri,
+			provider: new FixedSymbolProvider(symbol),
+			options: s_fastOptions
+		);
 
 		DispatcherTestHelpers.PumpUntil(() => controller.Snapshot.Symbols.Count > 0);
 
@@ -82,7 +88,7 @@ public sealed class StickyScrollControllerFactoryTests
 
 		strip.ShowHeaders(headers);
 
-		CollectionAssert.AreEqual(headers, strip.Headers.ToArray());
+		Assert.AreSequenceEqual(headers, [.. strip.Headers]);
 
 		strip.ShowHeaders([]);
 
@@ -151,7 +157,12 @@ public sealed class StickyScrollControllerFactoryTests
 
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider
 	{
-		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
+		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+			DocumentSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			return Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
+		}
 	}
 }

@@ -13,21 +13,25 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// The frame, the input, the placeholder, the busy bar and the list of a quick pick, as a lookless control that a presenter shows in a popup.
+/// The frame, the input, the placeholder, the busy bar and the list of a quick pick, as a lookless control
+/// that a presenter shows in a popup.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The default template names these parts: <c>PART_Input</c> (a text box), <c>PART_Placeholder</c> (a text block),
-/// <c>PART_BusyBar</c> (a progress bar) and <c>PART_List</c> (a list box). A template that lacks a part leaves its behavior off, and one that lacks
-/// <c>PART_Input</c> or <c>PART_List</c> also logs one warning for the type and the part, because the box cannot work without them.
+/// <c>PART_BusyBar</c> (a progress bar) and <c>PART_List</c> (a list box). A template that lacks a part
+/// leaves its behavior off, and one that lacks <c>PART_Input</c> or <c>PART_List</c> also logs one warning for the type
+/// and the part, because the box cannot work without them.
 /// </para>
 /// <para>
-/// The states are properties: WPF templates trigger on <see cref="IsBusy"/>, <see cref="HasRows"/> and <see cref="HasText"/>, and Avalonia themes
-/// select the pseudo-classes <c>:busy</c>, <c>:has-rows</c> and <c>:has-text</c>.
+/// The states are properties: WPF templates trigger on <see cref="IsBusy"/>,
+/// <see cref="HasRows"/> and <see cref="HasText"/>, and Avalonia themes select the pseudo-classes <c>:busy</c>,
+/// <c>:has-rows</c> and <c>:has-text</c>.
 /// </para>
 /// <para>
-/// A look is a key of <see cref="QuickPickResourceKeys"/> or a property of this control. The template of a row is <see cref="ItemTemplate"/>,
-/// which receives a <see cref="QuickPickRowModel"/>, and the highlighted text of a row is drawn by the <c>HighlightRuns</c> attached property.
+/// A look is a key of <see cref="QuickPickResourceKeys"/> or a property of this control.
+/// The template of a row is <see cref="ItemTemplate"/>, which receives a <see cref="QuickPickRowModel"/>,
+/// and the highlighted text of a row is drawn by the <c>HighlightRuns</c> attached property.
 /// </para>
 /// </remarks>
 public sealed partial class QuickPickBox
@@ -37,34 +41,31 @@ public sealed partial class QuickPickBox
 	internal const string BusyBarPartName = "PART_BusyBar";
 	internal const string ListPartName = "PART_List";
 
-	private TextBox? _input;
-	private TextBlock? _placeholder;
-	private ProgressBar? _busyBar;
-	private ListBox? _list;
-
 	/// <summary>The input the user types into, or <see langword="null"/> while the template lacks it.</summary>
-	internal TextBox? Input => _input;
+	internal TextBox? Input { get; private set; }
 
-	/// <summary>The text that hints at the mode while the input is empty, or <see langword="null"/> while the template lacks it.</summary>
-	internal TextBlock? PlaceholderPart => _placeholder;
+	/// <summary>
+	/// The text that hints at the mode while the input is empty, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal TextBlock? PlaceholderPart { get; private set; }
 
 	/// <summary>The bar that shows a slow query, or <see langword="null"/> while the template lacks it.</summary>
-	internal ProgressBar? BusyBar => _busyBar;
+	internal ProgressBar? BusyBar { get; private set; }
 
 	/// <summary>The list of rows, or <see langword="null"/> while the template lacks it.</summary>
-	internal ListBox? List => _list;
+	internal ListBox? List { get; private set; }
 
 	/// <summary>Makes a row the active one and scrolls it into view; a negative index clears the selection.</summary>
 	/// <param name="index">The index of the row in <see cref="Rows"/>.</param>
 	internal void SetActiveRow(int index)
 	{
-		if (_list is null)
+		if (List is null)
 			return;
 
-		_list.SelectedIndex = index;
+		List.SelectedIndex = index;
 
 		if (index >= 0)
-			QuickPickSeam.ScrollIntoView(_list, index);
+			QuickPickSeam.ScrollIntoView(List, index);
 	}
 
 	private static bool IsPositive(int value) => value > 0;
@@ -75,13 +76,13 @@ public sealed partial class QuickPickBox
 
 	private void AttachParts(TextBox? input, TextBlock? placeholder, ProgressBar? busyBar, ListBox? list)
 	{
-		if (_input is not null)
-			UnsubscribeInputText(_input);
+		if (Input is not null)
+			UnsubscribeInputText(Input);
 
-		_input = input;
-		_placeholder = placeholder;
-		_busyBar = busyBar;
-		_list = list;
+		Input = input;
+		PlaceholderPart = placeholder;
+		BusyBar = busyBar;
+		List = list;
 
 		if (input is null)
 			MissingTemplateReporter.ReportMissingPart(this, InputPartName);
@@ -89,8 +90,8 @@ public sealed partial class QuickPickBox
 		if (list is null)
 			MissingTemplateReporter.ReportMissingPart(this, ListPartName);
 
-		if (_input is not null)
-			SubscribeInputText(_input);
+		if (Input is not null)
+			SubscribeInputText(Input);
 
 		UpdateListHeight();
 		UpdateHasText();
@@ -99,11 +100,11 @@ public sealed partial class QuickPickBox
 	// The list holds the rows that fit, and the box scrolls the rest, so its height follows the number of visible rows and the height of one.
 	private void UpdateListHeight()
 	{
-		if (_list is not null)
-			_list.MaxHeight = MaxVisibleRows * RowHeight;
+		if (List is not null)
+			List.MaxHeight = MaxVisibleRows * RowHeight;
 	}
 
-	private void UpdateHasText() => SetHasText(!string.IsNullOrEmpty(_input?.Text));
+	private void UpdateHasText() => SetHasText(!string.IsNullOrEmpty(Input?.Text));
 
 	private void UpdateHasRows() => SetHasRows(Rows is { Count: > 0 });
 }

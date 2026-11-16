@@ -6,9 +6,11 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 
 /// <summary>Resolves the auto-closing action for text entered at a caret position.</summary>
 /// <remarks>
-/// The editor-neutral, stateless core of auto-closing: an editor binding composes it with its own input handling, read-only policy, document edits,
-/// and insertion tracking. Resolution reads only <see cref="ITextCharSource.TextLength"/> and <see cref="ITextCharSource.GetCharAt(int)"/> and finds
-/// the caret's line end with a terminator scan, so a snapshot with lazy line storage stays lazy on the typing path.
+/// The editor-neutral, stateless core of auto-closing:
+/// an editor binding composes it with its own input handling, read-only policy, document edits, and insertion tracking.
+/// Resolution reads only <see cref="ITextCharSource.TextLength"/> and <see cref="ITextCharSource.GetCharAt(int)"/>
+/// and finds the caret's line end with a terminator scan, so a snapshot with lazy line storage stays lazy
+/// on the typing path.
 /// </remarks>
 public static class AutoClosingPlanner
 {
@@ -22,16 +24,20 @@ public static class AutoClosingPlanner
 
 	private static readonly SearchValues<char> s_defaultQuoteAutoCloseBefore = SearchValues.Create(AutoClosingOptions.DefaultQuoteAutoCloseBefore);
 
-	/// <summary>Tries to resolve an auto-closing action for <see cref="AutoClosingRequest.InputText"/> at the request's caret offset.</summary>
+	/// <summary>
+	/// Tries to resolve an auto-closing action for <see cref="AutoClosingRequest.InputText"/> at the request's
+	/// caret offset.
+	/// </summary>
 	/// <returns><see langword="true"/> when an action applies; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <see cref="AutoClosingRequest.Snapshot"/>, <see cref="AutoClosingRequest.InputText"/>,
 	/// or <see cref="AutoClosingRequest.Options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// Closing text matches exactly, or by its leading token when it spans multiple characters, so typing <c>}</c> skips an existing <c>},</c>;
-	/// input that matches neither resolves no action. See <see cref="AutoClosingOptions"/> and <see cref="AutoClosingPair"/> for the gates
-	/// that decide whether a matching pair inserts, skips, or wraps.
+	/// Closing text matches exactly, or by its leading token when it spans multiple characters,
+	/// so typing <c>}</c> skips an existing <c>},</c>; input that matches neither resolves no action.
+	/// See <see cref="AutoClosingOptions"/> and <see cref="AutoClosingPair"/> for the gates that decide
+	/// whether a matching pair inserts, skips, or wraps.
 	/// </remarks>
 	public static bool TryPlanAction(in AutoClosingRequest request, out AutoClosingAction action)
 	{
@@ -63,15 +69,18 @@ public static class AutoClosingPlanner
 
 	/// <summary>Tries to resolve the auto-closing pair a host pair deletion removes.</summary>
 	/// <returns>
-	/// <see langword="true"/> when a pair applies; otherwise, <see langword="false"/> and <paramref name="pair"/> is <see langword="null"/>.
+	/// <see langword="true"/> when a pair applies; otherwise, <see langword="false"/> and <paramref name="pair"/>
+	/// is <see langword="null"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <see cref="AutoClosingDeletionRequest.Snapshot"/> or <see cref="AutoClosingDeletionRequest.Options"/> is <see langword="null"/>.
+	/// <see cref="AutoClosingDeletionRequest.Snapshot"/> or <see cref="AutoClosingDeletionRequest.Options"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The pairs are evaluated in order and the first whose opening token ends at the caret and whose closing text starts there wins.
-	/// A quote-like pair is not deleted when an odd run of escape characters precedes its opening token or its closing text. Whether the closing text
-	/// qualifies follows <see cref="AutoClosingOptions.PairDeletionTracking"/>.
+	/// The pairs are evaluated in order and the first whose opening
+	/// token ends at the caret and whose closing text starts there wins. A quote-like pair is not deleted when an odd
+	/// run of escape characters precedes its opening token or its closing text. Whether the closing text qualifies
+	/// follows <see cref="AutoClosingOptions.PairDeletionTracking"/>.
 	/// </remarks>
 	public static bool TryPlanPairDeletion(in AutoClosingDeletionRequest request, [NotNullWhen(true)] out AutoClosingPair? pair)
 	{
@@ -244,8 +253,9 @@ public static class AutoClosingPlanner
 	}
 
 	/// <summary>
-	/// Determines whether the entered text completes the opening token at the caret: the input must end the token, and the token's remaining
-	/// characters must match the text ending immediately before the caret, so a multi-character opener resolves when its final character is typed.
+	/// Determines whether the entered text completes the opening token at the caret: the input must end the token,
+	/// and the token's remaining characters must match the text ending immediately before the caret,
+	/// so a multi-character opener resolves when its final character is typed.
 	/// </summary>
 	private static bool MatchesOpeningToken(in AutoClosingRequest context, string openingToken)
 	{
@@ -275,8 +285,8 @@ public static class AutoClosingPlanner
 	}
 
 	/// <summary>
-	/// Determines whether the token starting at <paramref name="tokenStart"/> is escaped by an odd run of the configured escape character directly
-	/// before it.
+	/// Determines whether the token starting at <paramref name="tokenStart"/> is escaped by an odd run
+	/// of the configured escape character directly before it.
 	/// </summary>
 	private static bool IsEscapedAt(ITextSnapshot snapshot, int tokenStart, char? escapeCharacter)
 	{
@@ -292,13 +302,16 @@ public static class AutoClosingPlanner
 		return probe.IsEscaped;
 	}
 
-	/// <summary>Determines whether the token at the caret is escaped, so it belongs to an escape sequence instead of an auto-closing token.</summary>
+	/// <summary>
+	/// Determines whether the token at the caret is escaped, so it belongs to an escape sequence
+	/// instead of an auto-closing token.
+	/// </summary>
 	private static bool IsEscaped(in AutoClosingRequest context) =>
 		IsEscapedAt(context.Snapshot, context.CaretOffset, context.Options.EscapeCharacter);
 
 	/// <summary>
-	/// Determines whether the caret's line contains a closing text that no opening token after the caret matches, so inserting the closing text
-	/// would duplicate an existing one.
+	/// Determines whether the caret's line contains a closing text that no opening token after the caret matches,
+	/// so inserting the closing text would duplicate an existing one.
 	/// </summary>
 	private static bool HasUnmatchedClosingTextAfter(in AutoClosingRequest context, string openingToken, string closingString)
 	{
@@ -336,11 +349,13 @@ public static class AutoClosingPlanner
 		return false;
 	}
 
-	/// <summary>Finds the end of the line containing <paramref name="offset"/>, exclusive of the line terminator.</summary>
+	/// <summary>
+	/// Finds the end of the line containing <paramref name="offset"/>, exclusive of the line terminator.
+	/// </summary>
 	/// <returns>The zero-based offset at which the line's terminator starts, or the text end.</returns>
 	/// <remarks>
-	/// A position on a line terminator belongs to the preceding line; a position on the LF of a CRLF pair is normalized to the CR first, so the scan
-	/// reports the CR as the terminator start without walking the line content.
+	/// A position on a line terminator belongs to the preceding line; a position on the LF of a CRLF pair is normalized
+	/// to the CR first, so the scan reports the CR as the terminator start without walking the line content.
 	/// </remarks>
 	private static int FindLineEndOffset(ITextSnapshot snapshot, int offset)
 	{
@@ -354,8 +369,8 @@ public static class AutoClosingPlanner
 	}
 
 	/// <summary>
-	/// Determines whether auto-closing applies for the character after the caret: the end of the text, whitespace, or a character the pair's kind
-	/// allows at that position.
+	/// Determines whether auto-closing applies for the character after the caret: the end of the text, whitespace,
+	/// or a character the pair's kind allows at that position.
 	/// </summary>
 	private static bool ShouldAutoCloseBefore(in AutoClosingRequest context, AutoClosingPairKind kind)
 	{
@@ -380,12 +395,15 @@ public static class AutoClosingPlanner
 	}
 
 	/// <summary>
-	/// Determines whether the character immediately before the caret counts as a word character under the configured identifier policy.
+	/// Determines whether the character immediately before the caret counts as a word character under the configured
+	/// identifier policy.
 	/// </summary>
 	private static bool IsWordCharacterBeforeCaret(in AutoClosingRequest context) =>
 		context.CaretOffset > 0 && context.Options.IdentifierPolicy.IsPartCharacter(context.Snapshot.GetCharAt(context.CaretOffset - 1));
 
-	/// <summary>Returns whether a surround mode admits the wrapping of a selection by a pair of the given kind.</summary>
+	/// <summary>
+	/// Returns whether a surround mode admits the wrapping of a selection by a pair of the given kind.
+	/// </summary>
 	private static bool SurroundsKind(AutoClosingSurroundMode mode, AutoClosingPairKind kind)
 	{
 		return mode switch
@@ -397,11 +415,16 @@ public static class AutoClosingPlanner
 		};
 	}
 
-	/// <summary>Classifies the insertion point at an offset, or reports plain code when the request carries no classification.</summary>
+	/// <summary>
+	/// Classifies the insertion point at an offset, or reports plain code when the request carries no classification.
+	/// </summary>
 	private static AutoClosingScopeKinds ScopeAt(in AutoClosingRequest context, int offset) =>
 		context.ScopeAtOffset is { } getScope ? getScope(Math.Clamp(offset, 0, context.Snapshot.TextLength)) : AutoClosingScopeKinds.None;
 
-	/// <summary>Determines whether the insertion point at an offset has the scope of the caret, or the request classifies nothing.</summary>
+	/// <summary>
+	/// Determines whether the insertion point at an offset has the scope of the caret, or the request
+	/// classifies nothing.
+	/// </summary>
 	private static bool IsInScope(in AutoClosingRequest context, int offset, AutoClosingScopeKinds caretScope) =>
 		context.ScopeAtOffset is null || ScopeAt(context, offset) == caretScope;
 

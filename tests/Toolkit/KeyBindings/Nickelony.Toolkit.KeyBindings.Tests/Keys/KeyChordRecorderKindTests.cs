@@ -1,7 +1,8 @@
-
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the reading of a press that the recorder keeps, which its <see cref="KeyChordRecorder.StrokeKind"/> chooses.</summary>
+/// <summary>
+/// Covers the reading of a press that the recorder keeps, which its <see cref="KeyChordRecorder.StrokeKind"/> chooses.
+/// </summary>
 [TestClass]
 public sealed class KeyChordRecorderKindTests
 {
@@ -30,7 +31,10 @@ public sealed class KeyChordRecorderKindTests
 		Assert.AreEqual(new KeyChord(Position(KeyCode.W, KeyModifiers.Control)), recorder.Draft);
 	}
 
-	/// <summary>A press whose key has no position, such as F5, has one reading, so the kind that the user asked for falls back to it.</summary>
+	/// <summary>
+	/// A press whose key has no position, such as F5, has one reading, so the kind that the user asked for falls
+	/// back to it.
+	/// </summary>
 	[TestMethod]
 	public void Record_ThePositionKindAndAKeyWithNoPlace_RecordsTheStrokeByCharacter()
 	{
@@ -68,7 +72,11 @@ public sealed class KeyChordRecorderKindTests
 
 		recorder.Record(new KeyPress(KeyCode.K, KeyCode.K, KeyModifiers.Control), KeyModifiers.Control);
 
-		Assert.AreEqual(KeyChordRecordOutcome.Canceled, recorder.Record(new KeyPress(KeyCode.Escape, position: null, KeyModifiers.None), KeyModifiers.None));
+		Assert.AreEqual(
+			KeyChordRecordOutcome.Canceled,
+			recorder.Record(new KeyPress(KeyCode.Escape, position: null, KeyModifiers.None), KeyModifiers.None)
+		);
+
 		Assert.IsFalse(recorder.Draft.IsInitialized);
 	}
 

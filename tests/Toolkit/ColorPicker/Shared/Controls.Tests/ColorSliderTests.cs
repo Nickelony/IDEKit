@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Input;
 
@@ -13,8 +12,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless channel slider: the default template finds its parts, the theme gives the Light and Dark values, the track paints
-/// the gradient of the channel, a drag and the keys set the channel, and the thumb follows it.
+/// Verifies the lookless channel slider: the default template finds its parts, the theme gives the Light
+/// and Dark values, the track paints the gradient of the channel, a drag and the keys set the channel, and the thumb
+/// follows it.
 /// </summary>
 [STATestClass]
 public sealed class ColorSliderTests

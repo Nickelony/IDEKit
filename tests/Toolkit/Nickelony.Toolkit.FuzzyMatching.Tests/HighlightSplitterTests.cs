@@ -28,7 +28,10 @@ public sealed class HighlightSplitterTests
 	[TestMethod]
 	public void Split_OverlappingRanges_DoNotRepeatText()
 	{
-		Assert.AreSequenceEqual([("abc", true), ("d", true), ("e", false)], HighlightSplitter.Split("abcde", [new MatchRange(0, 3), new MatchRange(1, 3)]));
+		Assert.AreSequenceEqual(
+			[("abc", true), ("d", true), ("e", false)],
+			HighlightSplitter.Split("abcde", [new MatchRange(0, 3), new MatchRange(1, 3)])
+		);
 	}
 
 	[TestMethod]
@@ -40,8 +43,13 @@ public sealed class HighlightSplitterTests
 		Assert.AreSequenceEqual([("x", false), ("\U0001F601", true)], HighlightSplitter.Split("x\U0001F601", [new MatchRange(2, 1)]));
 
 	[TestMethod]
-	public void Split_TwoRangesOnTheHalvesOfOnePair_MarkThePairOnce() =>
-		Assert.AreSequenceEqual([("\U0001F600", true), ("x", false)], HighlightSplitter.Split("\U0001F600x", [new MatchRange(0, 1), new MatchRange(1, 1)]));
+	public void Split_TwoRangesOnTheHalvesOfOnePair_MarkThePairOnce()
+	{
+		Assert.AreSequenceEqual(
+			[("\U0001F600", true), ("x", false)],
+			HighlightSplitter.Split("\U0001F600x", [new MatchRange(0, 1), new MatchRange(1, 1)])
+		);
+	}
 
 	[TestMethod]
 	public void Split_ALoneSurrogate_IsNotMovedToAPair() =>

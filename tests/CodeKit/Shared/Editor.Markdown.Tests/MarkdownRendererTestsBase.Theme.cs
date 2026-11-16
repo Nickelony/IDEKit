@@ -24,7 +24,9 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
 public abstract partial class MarkdownRendererTestsBase
 {
-	/// <summary>Returns the margin of each heading and paragraph directly under the content root, in document order.</summary>
+	/// <summary>
+	/// Returns the margin of each heading and paragraph directly under the content root, in document order.
+	/// </summary>
 	protected abstract IReadOnlyList<(double Top, double Bottom)> GetTopLevelTextMargins(SharedControl content);
 
 	/// <summary>Returns the color of the border of the only blockquote in the content.</summary>
@@ -33,7 +35,9 @@ public abstract partial class MarkdownRendererTestsBase
 	/// <summary>Returns the color of a text block whose foreground is a single solid color.</summary>
 	protected abstract ArgbColor GetSolidForeground(TextBlock textBlock);
 
-	/// <summary>Returns the vertical and horizontal scroll bar visibility of the viewer that wraps the content.</summary>
+	/// <summary>
+	/// Returns the vertical and horizontal scroll bar visibility of the viewer that wraps the content.
+	/// </summary>
 	protected abstract (ScrollBarVisibility Vertical, ScrollBarVisibility Horizontal) GetViewerScrollBars(SharedControl content);
 
 	[TestMethod]
@@ -101,7 +105,10 @@ public abstract partial class MarkdownRendererTestsBase
 	public void CreateContent_DefaultThemeBorders_ContrastWithTheSurface()
 	{
 		// White surface: the border blends toward black (18% of the way) instead of staying white.
-		MarkdownRenderTheme lightTheme = MarkdownRenderTheme.Default with { SurfaceBackground = ArgbColor.White };
+		MarkdownRenderTheme lightTheme = MarkdownRenderTheme.Default with
+		{
+			SurfaceBackground = ArgbColor.White,
+		};
 
 		Assert.AreEqual(ArgbColor.FromRgb(0xD1, 0xD1, 0xD1), GetBlockquoteBorderColor(MarkdownRenderer.CreateContent("> quoted", lightTheme)));
 

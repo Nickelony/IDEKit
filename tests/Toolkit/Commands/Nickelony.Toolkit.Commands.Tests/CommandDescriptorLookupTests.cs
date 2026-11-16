@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
-/// <summary>Pins the members that decide how a command is found and offered: its former ids, search aliases, context title and single-run flag.</summary>
+/// <summary>
+/// Pins the members that decide how a command is found and offered: its former ids, search aliases,
+/// context title and single-run flag.
+/// </summary>
 [TestClass]
 public sealed class CommandDescriptorLookupTests
 {
@@ -65,12 +68,10 @@ public sealed class CommandDescriptorLookupTests
 	}
 
 	[TestMethod]
-	public void WithFormerIds_TheIdItself_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => Plain("view.reset").WithFormerIds("view.reset"));
+	public void WithFormerIds_TheIdItself_Throws() => Assert.ThrowsExactly<ArgumentException>(() => Plain("view.reset").WithFormerIds("view.reset"));
 
 	[TestMethod]
-	public void WithFormerIds_ARepeatedId_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => Plain().WithFormerIds("a.one", "a.one"));
+	public void WithFormerIds_ARepeatedId_Throws() => Assert.ThrowsExactly<ArgumentException>(() => Plain().WithFormerIds("a.one", "a.one"));
 
 	[TestMethod]
 	public void WithSearchAliases_ReturnsACopyAndDropsRepeatsThatDifferOnlyInCase()
@@ -112,14 +113,13 @@ public sealed class CommandDescriptorLookupTests
 	[TestMethod]
 	[DataRow("")]
 	[DataRow("  ")]
-	public void GetContextTitle_AnEmptyAnswer_IsNull(string answer) =>
-		Assert.IsNull(Plain().WithContextTitle(() => answer).GetContextTitle());
+	public void GetContextTitle_AnEmptyAnswer_IsNull(string answer) => Assert.IsNull(Plain().WithContextTitle(() => answer).GetContextTitle());
 
 	[TestMethod]
 	public void GetContextTitle_AFunctionThatThrows_ReachesTheCaller()
 	{
 		CommandDescriptor descriptor = Plain().WithContextTitle(() => throw new InvalidOperationException("No tab."));
-		Assert.ThrowsExactly<InvalidOperationException>(() => descriptor.GetContextTitle());
+		Assert.ThrowsExactly<InvalidOperationException>(descriptor.GetContextTitle);
 	}
 
 	[TestMethod]
@@ -141,13 +141,9 @@ public sealed class CommandDescriptorLookupTests
 	[TestMethod]
 	public void Preset_DoesNotTakeTheFormerIdsTheSearchAliasesOrTheSingleRunOfItsTarget()
 	{
-		CommandDescriptor target = TestCommands
-			.Rotate(() => [1])
-			.WithFormerIds("rooms.turn")
-			.WithSearchAliases("spin")
-			.WithSingleRun();
+		CommandDescriptor target = TestCommands.Rotate(() => [1]).WithFormerIds("rooms.turn").WithSearchAliases("spin").WithSingleRun();
 
-		CommandDescriptor preset = CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1));
+		var preset = CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1));
 
 		Assert.IsEmpty(preset.FormerIds);
 		Assert.IsEmpty(preset.SearchAliases);

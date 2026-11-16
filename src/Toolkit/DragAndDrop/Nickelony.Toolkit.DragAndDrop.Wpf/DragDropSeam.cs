@@ -7,11 +7,14 @@ using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
-/// <summary>Gives the shared drag and drop source its WPF calls: the drag of the operating system, the drop events and the preview window.</summary>
+/// <summary>
+/// Gives the shared drag and drop source its WPF calls: the drag of the operating system, the drop events
+/// and the preview window.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The WPF drag is a modal loop that returns the final effect, and a target reads the data object of a drop directly. The engine packages declare
-/// the same members, so the shared source reads one set of names.
+/// The WPF drag is a modal loop that returns the final effect, and a target reads the data object of a drop directly.
+/// The engine packages declare the same members, so the shared source reads one set of names.
 /// </para>
 /// <para>
 /// This file is the one place of the package that names the WPF <c>DragDrop</c> class.
@@ -39,7 +42,12 @@ internal static class DragDropSeam
 		return Task.FromResult(ToTransferEffects(result));
 	}
 
-	internal static IDisposable AttachDropTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
+	internal static IDisposable AttachDropTarget(
+		Element target,
+		Func<DropInput, TransferEffects> over,
+		Action leave,
+		Func<DropInput, TransferEffects> drop
+	)
 	{
 		bool allowedBefore = target.AllowDrop;
 
@@ -115,7 +123,7 @@ internal static class DragDropSeam
 	// the screen.
 	internal static void MovePreview(object handle, double screenX, double screenY)
 	{
-		Window window = (Window)handle;
+		var window = (Window)handle;
 		IntPtr native = new WindowInteropHelper(window).Handle;
 
 		int x = (int)(screenX + PreviewOffset);
@@ -162,7 +170,15 @@ internal static class DragDropSeam
 		string[] files = data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] dropped ? dropped : [];
 		string? text = data.GetDataPresent(DataFormats.UnicodeText) ? data.GetData(DataFormats.UnicodeText) as string : null;
 
-		return new DropInput(DescriptorText: descriptor, files, text, X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyStates), AllowedEffects: ToTransferEffects(e.AllowedEffects));
+		return new DropInput(
+			DescriptorText: descriptor,
+			files,
+			text,
+			X: position.X,
+			Y: position.Y,
+			Modifiers: ReadModifiers(e.KeyStates),
+			AllowedEffects: ToTransferEffects(e.AllowedEffects)
+		);
 	}
 
 	private static InputModifiers ReadModifiers(DragDropKeyStates states)

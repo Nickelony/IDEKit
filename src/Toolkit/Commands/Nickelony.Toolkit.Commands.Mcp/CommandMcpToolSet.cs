@@ -7,16 +7,19 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Answers the tool calls of an agent from the catalog of a runner, and runs a command only through the runner.</summary>
+/// <summary>
+/// Answers the tool calls of an agent from the catalog of a runner, and runs a command only through the runner.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The host's rule decides what an agent sees and runs: a command it rejects is <c>NotFound</c>
-/// even when the runner holds it, and an <see cref="CommandKind.Interactive"/> command or a preset is refused before the runner is asked.
+/// even when the runner holds it, and an <see cref="CommandKind.Interactive"/> command or a preset is refused
+/// before the runner is asked.
 /// </para>
 /// <para>
-/// One command that changes state runs at a time across all sessions, because the undo step of the host cannot nest runs that overlap.
-/// A query runs beside it. The runner holds no queue, since a queue would deadlock an interactive handler that waits for a dialog which runs
-/// an action.
+/// One command that changes state runs at a time across all sessions, because the undo step of the host cannot nest
+/// runs that overlap. A query runs beside it. The runner holds no queue, since a queue would deadlock an interactive
+/// handler that waits for a dialog which runs an action.
 /// </para>
 /// </remarks>
 internal sealed class CommandMcpToolSet(
@@ -27,11 +30,15 @@ internal sealed class CommandMcpToolSet(
 	TimeSpan? noticeInterval = null
 ) : IDisposable
 {
-	/// <summary>The number of commands one <c>list_commands</c> call returns, so the answer stays small whatever the size of the catalog.</summary>
+	/// <summary>
+	/// The number of commands one <c>list_commands</c> call returns, so the answer stays small whatever the size
+	/// of the catalog.
+	/// </summary>
 	internal const int PageSize = 100;
 
 	/// <summary>
-	/// The characters of a description that one line of <c>list_commands</c> shows before it is cut, so a long listing stays small.
+	/// The characters of a description that one line of <c>list_commands</c> shows before it is cut, so a long listing
+	/// stays small.
 	/// </summary>
 	internal const int ListedDescriptionLength = 200;
 
@@ -50,15 +57,18 @@ internal sealed class CommandMcpToolSet(
 		+ "the whole description, the arguments and the answer of one or several, and run_command to run it. A command of kind query reads state and an action changes it, so run "
 		+ "a query after an action to check the result. query_command runs a command of kind query and nothing else, so prefer it to read state.";
 
-	/// <summary>Describes the approval policy to an agent, for a server whose host asks the person before a command runs.</summary>
+	/// <summary>
+	/// Describes the approval policy to an agent, for a server whose host asks the person before a command runs.
+	/// </summary>
 	/// <param name="timeout">How long the bridge waits for the person.</param>
 	/// <param name="refusalCooldown">How long the bridge holds back the question after a refusal.</param>
 	internal static string ApprovalInstructions(TimeSpan timeout, TimeSpan refusalCooldown)
 	{
-		string refusal = refusalCooldown > TimeSpan.Zero
-			? $"If they refuse, the call returns Refused and the bridge asks no more about that command for {Duration(refusalCooldown)}, so do not call it again at once: "
-				+ "tell the person what you need instead. If they do not answer in time, the call returns Refused too, and a later call asks again."
-			: "If they refuse, or do not answer in time, the call returns Refused and does not run the command; call it again to ask again.";
+		string refusal =
+			refusalCooldown > TimeSpan.Zero
+				? $"If they refuse, the call returns Refused and the bridge asks no more about that command for {Duration(refusalCooldown)}, so do not call it again at once: "
+					+ "tell the person what you need instead. If they do not answer in time, the call returns Refused too, and a later call asks again."
+				: "If they refuse, or do not answer in time, the call returns Refused and does not run the command; call it again to ask again.";
 
 		return "The person at the application approves the commands you run: the first run_command or query_command call for a command asks them and waits up to "
 			+ Duration(timeout)
@@ -75,7 +85,9 @@ internal sealed class CommandMcpToolSet(
 		{"type":"object","properties":{"id":{"type":"string","description":"The id of the command, from list_commands."},"ids":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":50,"description":"The ids of several commands, to read them in one call. Give id or ids, not both."}},"additionalProperties":false}
 		""";
 
-	/// <summary>The most ids one <c>describe_command</c> call takes, which the schema repeats as <c>maxItems</c>.</summary>
+	/// <summary>
+	/// The most ids one <c>describe_command</c> call takes, which the schema repeats as <c>maxItems</c>.
+	/// </summary>
 	internal const int MaxDescribedIds = 50;
 
 	private const string RunSchema = """
@@ -85,11 +97,14 @@ internal sealed class CommandMcpToolSet(
 	private readonly SemaphoreSlim _actionGate = new(1, 1);
 	private readonly TimeSpan _noticeInterval = noticeInterval ?? CommandMcpApprovalGate.DefaultNoticeInterval;
 
-	/// <summary>Runs an action on the thread of the handlers of the runner, where the approval callback is called.</summary>
+	/// <summary>
+	/// Runs an action on the thread of the handlers of the runner, where the approval callback is called.
+	/// </summary>
 	internal Task InvokeOnHandlerThreadAsync(Action callback) => runner.InvokeOnHandlerThreadAsync(callback);
 
 	/// <summary>
-	/// The turn that the sessions share so the person is asked one question at a time; a callback that is abandoned releases it late.
+	/// The turn that the sessions share so the person is asked one question at a time; a callback that is abandoned
+	/// releases it late.
 	/// </summary>
 	internal SemaphoreSlim ApprovalTurn { get; } = new(1, 1);
 
@@ -184,7 +199,9 @@ internal sealed class CommandMcpToolSet(
 	/// <param name="request">The call.</param>
 	/// <param name="approvals">The approvals of the session that sent the call.</param>
 	/// <param name="clientName">The name the client of that session gave itself, or an empty string.</param>
-	/// <param name="progress">Receives the progress of the call when the client sent a progress token, or <see langword="null"/>.</param>
+	/// <param name="progress">
+	/// Receives the progress of the call when the client sent a progress token, or <see langword="null"/>.
+	/// </param>
 	/// <param name="cancellationToken">A token that is canceled when the call, the session or the server ends.</param>
 	/// <exception cref="McpProtocolException"><paramref name="request"/> names a tool that does not exist.</exception>
 	internal async ValueTask<CallToolResult> CallToolAsync(
@@ -203,8 +220,13 @@ internal sealed class CommandMcpToolSet(
 			{
 				ListCommandsName => ListCommands(arguments),
 				DescribeCommandName => DescribeCommand(arguments),
-				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: false, progress, cancellationToken).ConfigureAwait(false),
-				QueryCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: true, progress, cancellationToken).ConfigureAwait(false),
+
+				RunCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: false, progress, cancellationToken)
+					.ConfigureAwait(false),
+
+				QueryCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: true, progress, cancellationToken)
+					.ConfigureAwait(false),
+
 				_ => await CallExtraToolAsync(request, arguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false),
 			};
 		}
@@ -226,10 +248,9 @@ internal sealed class CommandMcpToolSet(
 		CancellationToken cancellationToken
 	)
 	{
-		CommandMcpToolDescriptor? tool = options.ExtraTools.FirstOrDefault(extra => string.Equals(extra.Name, request.Name, StringComparison.Ordinal));
-
-		if (tool is null)
-			throw new McpProtocolException($"The tool '{request.Name}' does not exist.", McpErrorCode.InvalidParams);
+		CommandMcpToolDescriptor? tool =
+			options.ExtraTools.FirstOrDefault(extra => string.Equals(extra.Name, request.Name, StringComparison.Ordinal))
+			?? throw new McpProtocolException($"The tool '{request.Name}' does not exist.", McpErrorCode.InvalidParams);
 
 		if (!TryGetKnownKeys(tool, arguments, out string? problem))
 			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
@@ -260,7 +281,8 @@ internal sealed class CommandMcpToolSet(
 				return ToToolResult(result);
 			},
 
-			ensureApprovedAsync: (id, commandArguments, token) => EnsureApprovedAsync(id, commandArguments, approvals, clientName, progress, cancellationToken: token)
+			ensureApprovedAsync: (id, commandArguments, token) =>
+				EnsureApprovedAsync(id, commandArguments, approvals, clientName, progress, cancellationToken: token)
 		);
 
 		CommandMcpToolResult answer = await tool.CallAsync(toolRequest, cancellationToken).ConfigureAwait(false);
@@ -273,7 +295,11 @@ internal sealed class CommandMcpToolSet(
 
 	// A tool that declares additionalProperties false takes only the members of its schema, as the built-in tools do, and a misspelled member would
 	// otherwise be dropped without a word. Only the top level is read, as for a command.
-	private static bool TryGetKnownKeys(CommandMcpToolDescriptor tool, IDictionary<string, JsonElement> arguments, [NotNullWhen(false)] out string? problem)
+	private static bool TryGetKnownKeys(
+		CommandMcpToolDescriptor tool,
+		IDictionary<string, JsonElement> arguments,
+		[NotNullWhen(false)] out string? problem
+	)
 	{
 		problem = null;
 
@@ -311,7 +337,8 @@ internal sealed class CommandMcpToolSet(
 		if (!approvals.IsEnabled)
 			return null;
 
-		CallToolResult? refusal = await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false);
+		CallToolResult? refusal = await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken)
+			.ConfigureAwait(false);
 
 		return refusal is null ? null : ToToolResult(refusal);
 	}
@@ -444,7 +471,13 @@ internal sealed class CommandMcpToolSet(
 	{
 		if (!TryFind(id, out CommandDescriptor? descriptor))
 		{
-			WriteFailure(writer, id, error: nameof(CommandRunOutcome.NotFound), message: $"No command has the id '{id}'. Use list_commands to find an id.");
+			WriteFailure(
+				writer,
+				id,
+				error: nameof(CommandRunOutcome.NotFound),
+				message: $"No command has the id '{id}'. Use list_commands to find an id."
+			);
+
 			return;
 		}
 
@@ -533,8 +566,13 @@ internal sealed class CommandMcpToolSet(
 		var request = new CommandRunRequest(descriptor.Id, commandArguments);
 
 		// The person is asked before the turn of the actions, so a question nobody answers holds no other agent's action back.
-		if (approvals.IsEnabled && await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false) is { } refusal)
+		if (
+			approvals.IsEnabled
+			&& await AskAsync(descriptor, commandArguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false) is { } refusal
+		)
+		{
 			return refusal;
+		}
 
 		// A query changes nothing, so it needs no turn.
 		if (descriptor.Kind == CommandKind.Query)
@@ -586,7 +624,12 @@ internal sealed class CommandMcpToolSet(
 		using var stopNotices = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
 		Task notices = progress is not null
-			? CommandMcpProgressSender.RepeatAsync(progress, message: $"Waiting for another action to finish before '{commandId}' can run.", interval: _noticeInterval, cancellationToken: stopNotices.Token)
+			? CommandMcpProgressSender.RepeatAsync(
+				progress,
+				message: $"Waiting for another action to finish before '{commandId}' can run.",
+				interval: _noticeInterval,
+				cancellationToken: stopNotices.Token
+			)
 			: Task.CompletedTask;
 
 		try
@@ -617,7 +660,9 @@ internal sealed class CommandMcpToolSet(
 
 		try
 		{
-			outcome = await approvals.RequestAsync(command: descriptor, arguments: commandArguments, clientName, progress, cancellationToken).ConfigureAwait(false);
+			outcome = await approvals
+				.RequestAsync(command: descriptor, arguments: commandArguments, clientName, progress, cancellationToken)
+				.ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
@@ -660,7 +705,10 @@ internal sealed class CommandMcpToolSet(
 				);
 
 			case CommandMcpApprovalOutcome.Canceled:
-				return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.Canceled), "The question was canceled before the person answered.");
+				return CommandMcpToolResultFactory.CreateError(
+					nameof(CommandRunOutcome.Canceled),
+					"The question was canceled before the person answered."
+				);
 
 			default:
 				return CommandMcpToolResultFactory.CreateError(
@@ -733,7 +781,9 @@ internal sealed class CommandMcpToolSet(
 		if (words.Length == 0)
 			return true;
 
-		string text = $"{descriptor.Id} {KindName(descriptor.Kind)} {descriptor.Title} {descriptor.Category} {descriptor.Description} {string.Join(' ', descriptor.SearchAliases)}";
+		string text =
+			$"{descriptor.Id} {KindName(descriptor.Kind)} {descriptor.Title} {descriptor.Category} {descriptor.Description} {string.Join(' ', descriptor.SearchAliases)}";
+
 		return words.All(word => text.Contains(word, StringComparison.OrdinalIgnoreCase));
 	}
 
@@ -788,7 +838,10 @@ internal sealed class CommandMcpToolSet(
 		return seconds == 1 ? "1 second" : $"{seconds.ToString("0", CultureInfo.InvariantCulture)} seconds";
 	}
 
-	/// <summary>Reduces the name a client gave itself to one short line, because the host shows it to the person and the client chose it.</summary>
+	/// <summary>
+	/// Reduces the name a client gave itself to one short line, because the host shows it to the person and the client
+	/// chose it.
+	/// </summary>
 	/// <param name="name">The name from the handshake, or <see langword="null"/> when the client sent none.</param>
 	/// <returns>The name on one line, cut to a short length, or an empty string when there is none.</returns>
 	internal static string SanitizeClientName(string? name) => string.IsNullOrWhiteSpace(name) ? string.Empty : Cell(name, MaxKeyEchoLength);

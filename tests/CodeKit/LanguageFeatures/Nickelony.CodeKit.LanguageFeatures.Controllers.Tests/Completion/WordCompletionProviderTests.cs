@@ -7,12 +7,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>Verifies the words that the word completion offers.</summary>
 [TestClass]
-public sealed class WordCompletionProviderTests
+public sealed partial class WordCompletionProviderTests
 {
 	private static async Task<string[]> LabelsAsync(string text, int caretOffset = -1, WordCompletionOptions? options = null)
 	{
 		var provider = new WordCompletionProvider(options);
-		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, text, caretOffset < 0 ? text.Length : caretOffset));
+
+		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
+			new CompletionRequest(TestDocumentUris.NonFile, text, caretOffset < 0 ? text.Length : caretOffset)
+		);
 
 		return [.. items.Select(item => item.Label)];
 	}
@@ -21,7 +24,7 @@ public sealed class WordCompletionProviderTests
 	public async Task TheWordsOfTheDocument_AreOfferedOnce()
 	{
 		string[] labels = await LabelsAsync("alpha beta alpha gamma\n", caretOffset: 0);
-		CollectionAssert.AreEquivalent(new[] { "alpha", "beta", "gamma" }, labels);
+		Assert.AreSequenceEqual(["alpha", "beta", "gamma"], labels, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -42,11 +45,11 @@ public sealed class WordCompletionProviderTests
 
 		string[] atTheTypedWord = await LabelsAsync(text, caretOffset: 5);
 
-		CollectionAssert.AreEquivalent(new[] { "other", "foobar" }, atTheTypedWord);
+		Assert.AreSequenceEqual(["other", "foobar"], atTheTypedWord, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
 		string[] withTheWordElsewhere = await LabelsAsync("foo\nfoo", caretOffset: 3);
 
-		CollectionAssert.AreEquivalent(new[] { "foo" }, withTheWordElsewhere);
+		Assert.AreSequenceEqual(["foo"], withTheWordElsewhere, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -54,8 +57,13 @@ public sealed class WordCompletionProviderTests
 	{
 		string[] labels = await LabelsAsync("if x then call\n");
 
-		CollectionAssert.AreEquivalent(new[] { "then", "call" }, labels);
-		CollectionAssert.AreEquivalent(new[] { "if", "x", "then", "call" }, await LabelsAsync("if x then call\n", options: new WordCompletionOptions { MinimumWordLength = 1 }));
+		Assert.AreSequenceEqual(["then", "call"], labels, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+
+		Assert.AreSequenceEqual(
+			["if", "x", "then", "call"],
+			await LabelsAsync("if x then call\n", options: new WordCompletionOptions { MinimumWordLength = 1 }),
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -66,7 +74,7 @@ public sealed class WordCompletionProviderTests
 		// The caret is in the first word, which is being typed, so the nearest words are the ones after it.
 		string[] labels = await LabelsAsync(text, caretOffset: 0, options: new WordCompletionOptions { MaxItems = 5 });
 
-		CollectionAssert.AreEqual(new[] { "word01", "word02", "word03", "word04", "word05" }, labels);
+		Assert.AreSequenceEqual(["word01", "word02", "word03", "word04", "word05"], labels);
 	}
 
 	[TestMethod]
@@ -77,7 +85,7 @@ public sealed class WordCompletionProviderTests
 		string[] labels = await LabelsAsync("own_name shared_name\n", options: options);
 
 		// The words of the document come nearest first, then the words of the other documents in alphabetical order.
-		CollectionAssert.AreEqual(new[] { "shared_name", "own_name", "last_name", "other_name" }, labels);
+		Assert.AreSequenceEqual(["shared_name", "own_name", "last_name", "other_name"], labels);
 	}
 
 	[TestMethod]
@@ -95,19 +103,25 @@ public sealed class WordCompletionProviderTests
 	public async Task TheSortTextOfTheItems_FollowsTheirOrder()
 	{
 		var provider = new WordCompletionProvider();
-		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, "zeta alpha beta\n", 0));
 
-		CollectionAssert.AreEqual(items.Select(item => item.Label).ToArray(), items.OrderBy(item => item.SortText, StringComparer.Ordinal).Select(item => item.Label).ToArray());
+		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
+			new CompletionRequest(TestDocumentUris.NonFile, "zeta alpha beta\n", 0)
+		);
+
+		Assert.AreSequenceEqual(
+			[.. items.Select(item => item.Label)],
+			[.. items.OrderBy(item => item.SortText, StringComparer.Ordinal).Select(item => item.Label)]
+		);
 	}
 
 	[TestMethod]
 	public async Task AWordPattern_DecidesWhatAWordIs()
 	{
-		var options = new WordCompletionOptions { WordPattern = new Regex(@"[a-z]+(?:-[a-z]+)*") };
+		var options = new WordCompletionOptions { WordPattern = MyRegex() };
 
 		string[] labels = await LabelsAsync("my-long-name and x1\n", options: options);
 
-		CollectionAssert.AreEquivalent(new[] { "my-long-name", "and" }, labels);
+		Assert.AreSequenceEqual(["my-long-name", "and"], labels, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -138,7 +152,9 @@ public sealed class WordCompletionProviderTests
 		string text = string.Join(' ', Enumerable.Range(0, 5000).Select(index => $"word{index}"));
 		var provider = new WordCompletionProvider();
 
-		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, text, 0), source.Token));
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
+			provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, text, 0), source.Token)
+		);
 	}
 
 	[TestMethod]
@@ -156,4 +172,7 @@ public sealed class WordCompletionProviderTests
 		var provider = new WordCompletionProvider();
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.GetCompletionItemsAsync(null!));
 	}
+
+	[GeneratedRegex(@"[a-z]+(?:-[a-z]+)*")]
+	private static partial Regex MyRegex();
 }

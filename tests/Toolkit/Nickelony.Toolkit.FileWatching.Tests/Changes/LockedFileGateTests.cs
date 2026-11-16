@@ -185,7 +185,13 @@ public sealed class LockedFileGateTests
 	public void Split_UnderACaseInsensitivePolicy_TreatsPathsThatDifferInCaseAsOneFile()
 	{
 		var time = new FakeTimeProvider();
-		var gate = new LockedFileGate(maxWait: s_maxWait, pathComparison: LocalPathComparisonPolicy.CaseInsensitive, timeProvider: time, isLocked: _ => true);
+
+		var gate = new LockedFileGate(
+			maxWait: s_maxWait,
+			pathComparison: LocalPathComparisonPolicy.CaseInsensitive,
+			timeProvider: time,
+			isLocked: _ => true
+		);
 
 		gate.Split(new FileChangeBatch([Changed(s_first)]));
 		time.Advance(s_maxWait);
@@ -197,7 +203,13 @@ public sealed class LockedFileGateTests
 	public void Split_UnderACaseSensitivePolicy_TreatsPathsThatDifferInCaseAsTwoFiles()
 	{
 		var time = new FakeTimeProvider();
-		var gate = new LockedFileGate(maxWait: s_maxWait, pathComparison: LocalPathComparisonPolicy.CaseSensitive, timeProvider: time, isLocked: _ => true);
+
+		var gate = new LockedFileGate(
+			maxWait: s_maxWait,
+			pathComparison: LocalPathComparisonPolicy.CaseSensitive,
+			timeProvider: time,
+			isLocked: _ => true
+		);
 
 		gate.Split(new FileChangeBatch([Changed(s_first)]));
 		time.Advance(s_maxWait);

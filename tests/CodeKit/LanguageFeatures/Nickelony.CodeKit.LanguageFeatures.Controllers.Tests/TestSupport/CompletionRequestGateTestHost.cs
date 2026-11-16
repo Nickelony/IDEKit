@@ -7,22 +7,26 @@ using Nickelony.Testing;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Builds a completion request gate over a manual dispatcher and records what the gate reported, so gate tests share one host
-/// instead of repeating the delegates. The host owns the dispatcher the gate runs on.
+/// Builds a completion request gate over a manual dispatcher and records what the gate reported, so gate tests share
+/// one host instead of repeating the delegates. The host owns the dispatcher the gate runs on.
 /// </summary>
 /// <remarks>
-/// The delegate properties are mutable on purpose: a test starts from the defaults and swaps in the behavior it needs before it creates the gate,
-/// and the recorder lists observe what the gate applied and reported. The host disposes its dispatcher, which restores the thread's
-/// synchronization context.
+/// The delegate properties are mutable on purpose: a test starts from the defaults and swaps in the behavior
+/// it needs before it creates the gate, and the recorder lists observe what the gate applied and reported.
+/// The host disposes its dispatcher, which restores the thread's synchronization context.
 /// </remarks>
 internal sealed class CompletionRequestGateTestHost : IDisposable
 {
-	/// <summary>The debounce delay of the gate under test; a test advances the virtual clock to or past it, or stops short of it.</summary>
+	/// <summary>
+	/// The debounce delay of the gate under test; a test advances the virtual clock to or past it, or stops short
+	/// of it.
+	/// </summary>
 	internal static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(10.0);
 
 	/// <param name="installSynchronizationContext">
-	/// Whether the dispatcher is the synchronization context of the test thread, as the dispatcher of a running editor is. A test that needs
-	/// a continuation to resume on the thread pool passes <see langword="false"/>.
+	/// Whether the dispatcher is the synchronization context of the test thread,
+	/// as the dispatcher of a running editor is. A test that needs a continuation to resume on the thread pool
+	/// passes <see langword="false"/>.
 	/// </param>
 	internal CompletionRequestGateTestHost(bool installSynchronizationContext = true) =>
 		Dispatcher = new FakePumpedDispatcher(installSynchronizationContext);
@@ -45,11 +49,15 @@ internal sealed class CompletionRequestGateTestHost : IDisposable
 	/// <summary>Holds the answer of the apply delegate, which defaults to reporting an opened window.</summary>
 	internal Func<CompletionSessionDirective, bool> ApplyDirective { get; set; } = static _ => true;
 
-	/// <summary>Holds the scheduled callback the gate is created with, or <see langword="null"/> for a gate that schedules nothing.</summary>
+	/// <summary>
+	/// Holds the scheduled callback the gate is created with, or <see langword="null"/> for a gate
+	/// that schedules nothing.
+	/// </summary>
 	internal Func<CancellationToken, Task>? ScheduledRequestAsync { get; set; }
 
 	/// <summary>
-	/// Holds the context-version provider the gate is created with, or <see langword="null"/> for a host whose version never changes.
+	/// Holds the context-version provider the gate is created with, or <see langword="null"/> for a host whose version
+	/// never changes.
 	/// </summary>
 	internal Func<int>? ContextVersionProvider { get; set; }
 
@@ -59,7 +67,9 @@ internal sealed class CompletionRequestGateTestHost : IDisposable
 	internal static CompletionSessionDirective OpenDecision(string label = "sample") =>
 		CompletionSessionDirective.Open([new CompletionItem(label)], TextRange.FromBounds(0, 5));
 
-	/// <summary>Creates a gate wired to this host's recorders, with the debounce delay <see cref="s_debounceDelay"/>.</summary>
+	/// <summary>
+	/// Creates a gate wired to this host's recorders, with the debounce delay <see cref="s_debounceDelay"/>.
+	/// </summary>
 	/// <returns>The created gate.</returns>
 	internal CompletionRequestGate CreateGate()
 	{

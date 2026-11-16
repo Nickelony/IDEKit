@@ -91,7 +91,10 @@ public sealed partial class CompletionPopup
 		Tooltip.HorizontalOffset = horizontalOffset;
 	}
 
-	/// <summary>Makes the open popup and tooltip place themselves again, for a window that moved without the line moving in its text view.</summary>
+	/// <summary>
+	/// Makes the open popup and tooltip place themselves again, for a window that moved without the line moving
+	/// in its text view.
+	/// </summary>
 	internal void Reposition()
 	{
 		if (!Popup.IsOpen)
@@ -107,7 +110,13 @@ public sealed partial class CompletionPopup
 	private partial Rect GetVisibleArea()
 	{
 		var scrollInfo = (IScrollInfo)TextArea.TextView;
-		return new Rect(x: scrollInfo.HorizontalOffset, y: scrollInfo.VerticalOffset, width: scrollInfo.ViewportWidth, height: scrollInfo.ViewportHeight);
+
+		return new Rect(
+			x: scrollInfo.HorizontalOffset,
+			y: scrollInfo.VerticalOffset,
+			width: scrollInfo.ViewportWidth,
+			height: scrollInfo.ViewportHeight
+		);
 	}
 
 	private partial void MoveTooltipWithList() => NudgeTooltip();
@@ -151,20 +160,21 @@ public sealed partial class CompletionPopup
 	// The image column keeps its width whether or not an item has an image, so the labels of a list line up.
 	private static DataTemplate CreateRowTemplate()
 	{
-		return (DataTemplate)XamlReader.Parse(
-			"""
-			<DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
-			  <Grid>
-			    <Grid.ColumnDefinitions>
-			      <ColumnDefinition Width="Auto"/>
-			      <ColumnDefinition Width="*"/>
-			    </Grid.ColumnDefinitions>
-			    <Image Source="{Binding Image}" Width="16" Height="16" Margin="0,0,2,0"/>
-			    <ContentPresenter Grid.Column="1" Content="{Binding Content}"/>
-			  </Grid>
-			</DataTemplate>
-			"""
-		);
+		return (DataTemplate)
+			XamlReader.Parse(
+				"""
+				<DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+				  <Grid>
+				    <Grid.ColumnDefinitions>
+				      <ColumnDefinition Width="Auto"/>
+				      <ColumnDefinition Width="*"/>
+				    </Grid.ColumnDefinitions>
+				    <Image Source="{Binding Image}" Width="16" Height="16" Margin="0,0,2,0"/>
+				    <ContentPresenter Grid.Column="1" Content="{Binding Content}"/>
+				  </Grid>
+				</DataTemplate>
+				"""
+			);
 	}
 
 	// The row style builds on the item style that the list carries, which draws the selection, so only the alignment of the content changes.

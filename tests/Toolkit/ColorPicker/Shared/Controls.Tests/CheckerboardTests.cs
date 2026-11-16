@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
@@ -18,8 +17,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the checkerboard behind a color with alpha: the theme gives its two colors and its cell size in every variant, and each surface that
-/// shows a color that can be translucent draws that color over the pattern, while an opaque color stays a solid brush.
+/// Verifies the checkerboard behind a color with alpha: the theme gives its two colors and its cell size
+/// in every variant, and each surface that shows a color that can be translucent draws that color over the pattern,
+/// while an opaque color stays a solid brush.
 /// </summary>
 [STATestClass]
 public sealed class CheckerboardTests
@@ -36,8 +36,19 @@ public sealed class CheckerboardTests
 
 		using IDisposable scope = TestHost.Realize(picker);
 
-		Assert.AreEqual(s_lightFirst, ColorPickerTestHelpers.ColorOf((Brush?)ColorPickerTestHelpers.Lookup(picker, ColorPickerResourceKeys.ColorPickerCheckerboardBrush)));
-		Assert.AreEqual(s_lightSecond, ColorPickerTestHelpers.ColorOf((Brush?)ColorPickerTestHelpers.Lookup(picker, ColorPickerResourceKeys.ColorPickerCheckerboardAlternateBrush)));
+		Assert.AreEqual(
+			s_lightFirst,
+			ColorPickerTestHelpers.ColorOf((Brush?)ColorPickerTestHelpers.Lookup(picker, ColorPickerResourceKeys.ColorPickerCheckerboardBrush))
+		);
+
+		Assert.AreEqual(
+			s_lightSecond,
+
+			ColorPickerTestHelpers.ColorOf(
+				(Brush?)ColorPickerTestHelpers.Lookup(picker, ColorPickerResourceKeys.ColorPickerCheckerboardAlternateBrush)
+			)
+		);
+
 		Assert.AreEqual(8.0, ColorPickerTestHelpers.Lookup(picker, ColorPickerResourceKeys.ColorPickerCheckerboardSize));
 
 		ArgbColor darkFirst = ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorPickerCheckerboardBrush);
@@ -63,9 +74,9 @@ public sealed class CheckerboardTests
 
 		grid.Palette = new ColorPalette("Basic", [s_translucentRed, ArgbColor.FromRgb(0, 0, 255)]);
 
-		CollectionAssert.AreEqual(new[] { s_lightFirst, s_lightSecond, s_translucentRed }, ColorPickerTestHelpers.DrawnColorsOf(grid.Swatches[0].Brush).ToArray());
+		Assert.AreSequenceEqual([s_lightFirst, s_lightSecond, s_translucentRed], [.. ColorPickerTestHelpers.DrawnColorsOf(grid.Swatches[0].Brush)]);
 		Assert.AreEqual(16.0, ColorPickerTestHelpers.TileSizeOf(grid.Swatches[0].Brush));
-		CollectionAssert.AreEqual(new[] { ArgbColor.FromRgb(0, 0, 255) }, ColorPickerTestHelpers.DrawnColorsOf(grid.Swatches[1].Brush).ToArray());
+		Assert.AreSequenceEqual([ArgbColor.FromRgb(0, 0, 255)], [.. ColorPickerTestHelpers.DrawnColorsOf(grid.Swatches[1].Brush)]);
 	}
 
 	[TestMethod]
@@ -75,8 +86,15 @@ public sealed class CheckerboardTests
 
 		using IDisposable scope = TestHost.Realize(picker);
 
-		CollectionAssert.AreEqual(new[] { s_lightFirst, s_lightSecond, s_translucentRed }, ColorPickerTestHelpers.DrawnColorsOf(picker.OpeningPart!.Background).ToArray());
-		CollectionAssert.AreEqual(new[] { s_lightFirst, s_lightSecond, s_translucentRed }, ColorPickerTestHelpers.DrawnColorsOf(picker.CurrentPart!.Background).ToArray());
+		Assert.AreSequenceEqual(
+			[s_lightFirst, s_lightSecond, s_translucentRed],
+			[.. ColorPickerTestHelpers.DrawnColorsOf(picker.OpeningPart!.Background)]
+		);
+
+		Assert.AreSequenceEqual(
+			[s_lightFirst, s_lightSecond, s_translucentRed],
+			[.. ColorPickerTestHelpers.DrawnColorsOf(picker.CurrentPart!.Background)]
+		);
 	}
 
 	[TestMethod]
@@ -86,11 +104,14 @@ public sealed class CheckerboardTests
 
 		using IDisposable scope = TestHost.Realize(button);
 
-		CollectionAssert.AreEqual(new[] { s_lightFirst, s_lightSecond, s_translucentRed }, ColorPickerTestHelpers.DrawnColorsOf(button.SwatchPart!.Background).ToArray());
+		Assert.AreSequenceEqual(
+			[s_lightFirst, s_lightSecond, s_translucentRed],
+			[.. ColorPickerTestHelpers.DrawnColorsOf(button.SwatchPart!.Background)]
+		);
 
 		button.Color = ArgbColor.FromRgb(1, 2, 3);
 
-		CollectionAssert.AreEqual(new[] { ArgbColor.FromRgb(1, 2, 3) }, ColorPickerTestHelpers.DrawnColorsOf(button.SwatchPart.Background).ToArray());
+		Assert.AreSequenceEqual([ArgbColor.FromRgb(1, 2, 3)], [.. ColorPickerTestHelpers.DrawnColorsOf(button.SwatchPart.Background)]);
 	}
 
 	[TestMethod]
@@ -102,7 +123,7 @@ public sealed class CheckerboardTests
 		using IDisposable alphaScope = ColorPickerTestHelpers.RealizeAt(alpha, 200.0, 20.0);
 		using IDisposable hueScope = ColorPickerTestHelpers.RealizeAt(hue, 200.0, 20.0);
 
-		CollectionAssert.AreEqual(new[] { s_lightFirst, s_lightSecond }, ColorPickerTestHelpers.DrawnColorsOf(alpha.TrackPart!.Background).ToArray());
+		Assert.AreSequenceEqual([s_lightFirst, s_lightSecond], [.. ColorPickerTestHelpers.DrawnColorsOf(alpha.TrackPart!.Background)]);
 
 		Assert.HasCount(2, ColorPickerTestHelpers.StopsOf(alpha.TrackPart.Background));
 		Assert.IsEmpty(ColorPickerTestHelpers.DrawnColorsOf(hue.TrackPart!.Background));
@@ -118,7 +139,11 @@ public sealed class CheckerboardTests
 		picker.Resources[ColorPickerResourceKeys.ColorPickerCheckerboardBrush] = new SolidColorBrush(Colors.Magenta);
 		picker.Resources[ColorPickerResourceKeys.ColorPickerCheckerboardSize] = 5.0;
 
-		CollectionAssert.AreEqual(new[] { s_magenta, s_lightSecond, s_translucentRed }, ColorPickerTestHelpers.DrawnColorsOf(picker.OpeningPart!.Background).ToArray());
+		Assert.AreSequenceEqual(
+			[s_magenta, s_lightSecond, s_translucentRed],
+			[.. ColorPickerTestHelpers.DrawnColorsOf(picker.OpeningPart!.Background)]
+		);
+
 		Assert.AreEqual(10.0, ColorPickerTestHelpers.TileSizeOf(picker.OpeningPart.Background));
 	}
 }

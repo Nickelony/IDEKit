@@ -64,7 +64,10 @@ public sealed class ConfigurationResponseBuilderTests
 			static _ => throw new InvalidOperationException("Host failure.")
 		);
 
-		JsonElement?[] response = Answer(cache, new WorkspaceConfigurationParams([new WorkspaceConfigurationItemPayload("Example.level") { ScopeUri = "file:///a.cs" }]));
+		JsonElement?[] response = Answer(
+			cache,
+			new WorkspaceConfigurationParams([new WorkspaceConfigurationItemPayload("Example.level") { ScopeUri = "file:///a.cs" }])
+		);
 
 		Assert.AreEqual("global", JsonSerializer.SerializeToElement(response[0]).GetString());
 	}

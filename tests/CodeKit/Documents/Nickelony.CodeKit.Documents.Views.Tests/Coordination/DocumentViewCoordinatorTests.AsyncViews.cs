@@ -24,8 +24,15 @@ public sealed partial class DocumentViewCoordinatorTests
 
 	private static string Publish => nameof(GatedDocumentView.PublishPendingEditsAsync);
 
-	private Task<DocumentViewCoordinatorOpenResult> StartOpen(CoordinatorTestHost fixture, IDocumentView view) =>
-		fixture.Coordinator.OpenWithViewAsync(filePath: fixture.DocumentPath, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+	private Task<DocumentViewCoordinatorOpenResult> StartOpen(CoordinatorTestHost fixture, IDocumentView view)
+	{
+		return fixture.Coordinator.OpenWithViewAsync(
+			filePath: fixture.DocumentPath,
+			options: s_openOptions,
+			view,
+			cancellationToken: TestContext.CancellationToken
+		);
+	}
 
 	// Attaches a view whose calls complete inside the call, then makes the named members complete later.
 	private async Task<(GatedDocumentView View, DocumentSnapshot Snapshot)> AttachGatedAsync(
@@ -44,8 +51,15 @@ public sealed partial class DocumentViewCoordinatorTests
 		return (view, opened.Snapshot!);
 	}
 
-	private Task<DocumentViewCoordinatorOpenResult> StartCreateUntitled(CoordinatorTestHost fixture, IDocumentView view, string initialText = "new") =>
-		fixture.Coordinator.CreateUntitledWithViewAsync(initialText, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+	private Task<DocumentViewCoordinatorOpenResult> StartCreateUntitled(CoordinatorTestHost fixture, IDocumentView view, string initialText = "new")
+	{
+		return fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText,
+			options: s_openOptions,
+			view,
+			cancellationToken: TestContext.CancellationToken
+		);
+	}
 
 	// Tracks a second document in the directory of the fixture without attaching a view to it.
 	private async Task<DocumentSnapshot> OpenOtherDocumentAsync(CoordinatorTestHost fixture, string fileName)
@@ -66,7 +80,11 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.Coordinator.DetachView(view);
 		await view.CloseAsync();
 
-		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(document.DocumentUri, view, TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(
+			document.DocumentUri,
+			view,
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
 	}
@@ -200,7 +218,10 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task CreateUntitledWithViewAsync_WhenTheViewRefusesTheDocumentLater_ReleasesTheNewDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open).AnswerOpenWith(new DocumentViewOpenResult(DocumentViewOpenOutcome.Unavailable));
+
+		GatedDocumentView view = new GatedDocumentView("late")
+			.GateOn(Open)
+			.AnswerOpenWith(new DocumentViewOpenResult(DocumentViewOpenOutcome.Unavailable));
 
 		Task<DocumentViewCoordinatorOpenResult> create = StartCreateUntitled(fixture, view);
 
@@ -306,7 +327,11 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		using var cancellation = new CancellationTokenSource();
 
-		Task<DocumentViewCoordinatorOpenResult> first = fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, view, TestContext.CancellationToken);
+		Task<DocumentViewCoordinatorOpenResult> first = fixture.Coordinator.AttachViewAsync(
+			snapshot.DocumentUri,
+			view,
+			TestContext.CancellationToken
+		);
 
 		await view.StartedAsync(Open);
 
@@ -640,7 +665,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		var rejecting = new FakeCoordinatorView(fixture, "rejecting") { BlockDeleteLease = true };
 
-		await fixture.Coordinator.OpenWithViewAsync(filePath: fixture.DocumentPath, options: s_openOptions, view: rejecting, cancellationToken: TestContext.CancellationToken);
+		await fixture.Coordinator.OpenWithViewAsync(
+			filePath: fixture.DocumentPath,
+			options: s_openOptions,
+			view: rejecting,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
@@ -829,7 +859,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await view.StartedAsync(Refresh);
 
-		Assert.AreEqual("replaced", StoreSnapshotOf(fixture).Content, "The check and the replacement are one step, so the store already holds the text.");
+		Assert.AreEqual(
+			"replaced",
+			StoreSnapshotOf(fixture).Content,
+			"The check and the replacement are one step, so the store already holds the text."
+		);
+
 		Assert.IsFalse(replace.IsCompleted);
 		Assert.AreEqual("initial", view.Text);
 
@@ -988,6 +1023,10 @@ public sealed partial class DocumentViewCoordinatorTests
 		(string What, int ThreadId)[] touches = [.. view.Touches.Skip(touchesBefore)];
 
 		Assert.IsTrue(touches.Any(touch => touch.What == nameof(GatedDocumentView.HasPendingEdits)), "The report reads the state of the view.");
-		Assert.IsTrue(touches.All(touch => touch.ThreadId == fixture.PumpThreadId), "The coordinator reads and calls the view only on its dispatcher thread.");
+
+		Assert.IsTrue(
+			touches.All(touch => touch.ThreadId == fixture.PumpThreadId),
+			"The coordinator reads and calls the view only on its dispatcher thread."
+		);
 	}
 }

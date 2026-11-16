@@ -15,7 +15,9 @@ internal static class CodeEditorValidation
 	/// <summary>Checks that a line number names a line of the document of the editor.</summary>
 	/// <param name="editor">The editor whose document holds the line.</param>
 	/// <param name="lineNumber">The one-based line number to check.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="lineNumber"/> is not a line of the document.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="lineNumber"/> is not a line of the document.
+	/// </exception>
 	internal static void RequireLine(CodeEditor editor, int lineNumber)
 	{
 		if (lineNumber < 1 || lineNumber > editor.LineCount)

@@ -2,9 +2,10 @@ namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>A stale-proof "operation started" signal for test file-system doubles.</summary>
 /// <remarks>
-/// A one-shot <see cref="TaskCompletionSource{TResult}"/> cannot distinguish "the operation has not started yet" from "an earlier
-/// operation completed the source": awaiting a stale completed source passes immediately and can mask a race. Waiters instead name the ordinal
-/// of the occurrence they need, so an earlier <see cref="Advance"/> can never complete a later wait.
+/// A one-shot <see cref="TaskCompletionSource{TResult}"/> cannot distinguish "the operation
+/// has not started yet" from "an earlier operation completed the source": awaiting a stale completed source
+/// passes immediately and can mask a race. Waiters instead name the ordinal of the occurrence they need, so an earlier
+/// <see cref="Advance"/> can never complete a later wait.
 /// </remarks>
 internal sealed class TestSignal
 {
@@ -52,8 +53,9 @@ internal sealed class TestSignal
 	}
 
 	/// <summary>
-	/// Returns a task that completes when the operation with the given ordinal has started, or immediately when that ordinal is already reached.
-	/// The wait fails the test instead of hanging the suite when the ordinal does not arrive within the timeout.
+	/// Returns a task that completes when the operation with the given ordinal has started,
+	/// or immediately when that ordinal is already reached. The wait fails the test instead of hanging the suite
+	/// when the ordinal does not arrive within the timeout.
 	/// </summary>
 	/// <param name="ordinal">The one-based ordinal of the awaited occurrence.</param>
 	public async Task WhenReachedAsync(int ordinal)

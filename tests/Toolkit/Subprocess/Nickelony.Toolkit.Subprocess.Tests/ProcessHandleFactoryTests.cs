@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
 /// <summary>
-/// Verifies that the real handle factory maps environment variables (including an override of an inherited variable), the working directory,
-/// the argument list, and standard-error redirection onto a live child process.
+/// Verifies that the real handle factory maps environment variables (including an override of an inherited variable),
+/// the working directory, the argument list, and standard-error redirection onto a live child process.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Integration)]

@@ -20,8 +20,8 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the transcript view as a lookless control: its template finds its part, its look and the look of a message come from keys, and a switch
-/// of the theme variant restyles the messages that are on show with no render of a block.
+/// Covers the transcript view as a lookless control: its template finds its part, its look and the look of a message
+/// come from keys, and a switch of the theme variant restyles the messages that are on show with no render of a block.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -54,7 +54,13 @@ public sealed class ChatTranscriptViewThemeTests
 
 	private static (ChatTranscriptView View, HostWindow Window) Show(ChatTranscript transcript)
 	{
-		var view = new ChatTranscriptView { Width = 640.0, Height = 320.0, Transcript = transcript };
+		var view = new ChatTranscriptView
+		{
+			Width = 640.0,
+			Height = 320.0,
+			Transcript = transcript,
+		};
+
 		HostWindow window = TestHost.ShowInHostWindow(view);
 
 		Settle(window);
@@ -151,6 +157,11 @@ public sealed class ChatTranscriptViewThemeTests
 		Settle(window);
 
 		Assert.AreEqual(1, view.TemplateApplyCount);
-		Assert.AreEqual(1, view.RealizedElements[answer].TemplateApplyCount, "A token updates the children of the message and never applies its template again.");
+
+		Assert.AreEqual(
+			1,
+			view.RealizedElements[answer].TemplateApplyCount,
+			"A token updates the children of the message and never applies its template again."
+		);
 	}
 }

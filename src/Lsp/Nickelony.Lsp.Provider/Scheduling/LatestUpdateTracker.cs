@@ -3,18 +3,19 @@ using System.Diagnostics;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Tracks, for each document, the newest latest-only update and the update that is running, and cancels the running one on request.
+/// Tracks, for each document, the newest latest-only update and the update that is running, and cancels the running
+/// one on request.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A newer update supersedes the registered one without canceling it while it runs: the older update stays in its lane and is skipped
-/// when it has not started by its turn. A canceled update that has not started is skipped the same way, because the cancellation clears
-/// the registration.
+/// A newer update supersedes the registered one without canceling it while it runs: the older update stays in its lane
+/// and is skipped when it has not started by its turn. A canceled update that has not started is skipped the same way,
+/// because the cancellation clears the registration.
 /// </para>
 /// <para>
-/// The members that change a registration run inside the scheduler's critical sections, so they require the caller to hold the scheduler's lock;
-/// <see cref="Cancel"/> and <see cref="CancelAll"/> take it themselves and cancel outside it, so no cancellation callback runs while scheduler state
-/// is locked.
+/// The members that change a registration run inside the scheduler's critical sections,
+/// so they require the caller to hold the scheduler's lock; <see cref="Cancel"/> and <see cref="CancelAll"/> take
+/// it themselves and cancel outside it, so no cancellation callback runs while scheduler state is locked.
 /// </para>
 /// </remarks>
 internal sealed class LatestUpdateTracker(object syncRoot, DocumentIdentityPolicy identity)
@@ -25,8 +26,8 @@ internal sealed class LatestUpdateTracker(object syncRoot, DocumentIdentityPolic
 	/// <param name="documentUri">The document.</param>
 	/// <returns>The registration of the new update.</returns>
 	/// <remarks>
-	/// The caller must hold the scheduler's lock and queue the update's node on the document's lane in the same critical section, so a lane
-	/// never drains while one of its updates is registered.
+	/// The caller must hold the scheduler's lock and queue the update's node on the document's lane
+	/// in the same critical section, so a lane never drains while one of its updates is registered.
 	/// </remarks>
 	internal UpdateHandle Register(DocumentUri documentUri)
 	{
@@ -45,11 +46,13 @@ internal sealed class LatestUpdateTracker(object syncRoot, DocumentIdentityPolic
 	}
 
 	/// <summary>Marks an update as running when it is still the newest registration for its document.</summary>
-	/// <returns>The cancellation source of the running update, or <see langword="null"/> when the update may not run.</returns>
+	/// <returns>
+	/// The cancellation source of the running update, or <see langword="null"/> when the update may not run.
+	/// </returns>
 	/// <remarks>
-	/// The caller must hold the scheduler's lock. A superseded registration must not run even when its pending start races
-	/// the enqueue that replaced it. The running registration stays tracked so a cancellation can reach an update that a superseding enqueue removed
-	/// from the newest registration while it kept running.
+	/// The caller must hold the scheduler's lock. A superseded registration must not run even when its pending start
+	/// races the enqueue that replaced it. The running registration stays tracked so a cancellation can reach an update
+	/// that a superseding enqueue removed from the newest registration while it kept running.
 	/// </remarks>
 	internal CancellationTokenSource? Start(DocumentUri documentUri, UpdateHandle registration)
 	{
@@ -66,7 +69,8 @@ internal sealed class LatestUpdateTracker(object syncRoot, DocumentIdentityPolic
 	/// <param name="documentUri">The document.</param>
 	/// <param name="registration">The registration of the settled update.</param>
 	/// <remarks>
-	/// The caller must hold the scheduler's lock, clear the lane tail in the same critical section, and dispose the registration afterwards.
+	/// The caller must hold the scheduler's lock, clear the lane tail in the same critical section,
+	/// and dispose the registration afterwards.
 	/// </remarks>
 	internal void Complete(DocumentUri documentUri, UpdateHandle registration)
 	{
@@ -87,8 +91,9 @@ internal sealed class LatestUpdateTracker(object syncRoot, DocumentIdentityPolic
 	/// <summary>Cancels the running update of a document and stops its pending update from starting.</summary>
 	/// <param name="documentUri">The document.</param>
 	/// <remarks>
-	/// A pending update is skipped and settles without running its delegate, because the cancellation clears the registration. The running update
-	/// is canceled even when a newer update superseded it, so an enqueue cannot hide it from this call.
+	/// A pending update is skipped and settles without running its delegate, because the cancellation
+	/// clears the registration. The running update is canceled even when a newer update superseded it, so an enqueue
+	/// cannot hide it from this call.
 	/// </remarks>
 	internal void Cancel(DocumentUri documentUri)
 	{

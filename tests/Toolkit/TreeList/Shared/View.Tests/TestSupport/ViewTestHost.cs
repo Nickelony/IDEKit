@@ -12,13 +12,14 @@ using Element = System.Windows.FrameworkElement;
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
 #endif // AVALONIA
-/// <summary>Owns the nodes, the controller, the coordinator and the view of one tree under test, laid out at a fixed size.</summary>
+/// <summary>
+/// Owns the nodes, the controller, the coordinator and the view of one tree under test, laid out at a fixed size.
+/// </summary>
 internal sealed class ViewTestHost : IDisposable
 {
 	public const double RowHeight = 22.0;
 
 #if AVALONIA
-	private readonly HostWindow _window;
 #endif // AVALONIA
 
 	public ViewTestHost(
@@ -32,15 +33,27 @@ internal sealed class ViewTestHost : IDisposable
 	{
 #if !AVALONIA
 		// A WPF test thread has no synchronization context until a frame runs, and the continuations of the controller expect the one of the UI thread.
-		SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
+		SynchronizationContext.SetSynchronizationContext(
+			new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher)
+		);
 #endif // AVALONIA
 
 		Roots = [.. roots];
 		EditPolicy = new ScriptedEditPolicy();
 
 		Controller = new TreeListController<FakeViewNode, string>(
-			new DelegateTreeListSource<FakeViewNode, string>(getKey: node => node.Name, getRoots: () => Roots, getChildren: node => node.Children, keyComparer: StringComparer.Ordinal),
-			new TreeListControllerHooks<FakeViewNode> { DescribeItem = node => new TreeListItemDescriptor(node.Name) { IsContainer = node.Children.Count > 0 } },
+			new DelegateTreeListSource<FakeViewNode, string>(
+				getKey: node => node.Name,
+				getRoots: () => Roots,
+				getChildren: node => node.Children,
+				keyComparer: StringComparer.Ordinal
+			),
+
+			new TreeListControllerHooks<FakeViewNode>
+			{
+				DescribeItem = node => new TreeListItemDescriptor(node.Name) { IsContainer = node.Children.Count > 0 },
+			},
+
 			EditPolicy
 		);
 
@@ -52,7 +65,11 @@ internal sealed class ViewTestHost : IDisposable
 			Hub,
 			sourcePolicy: Policy,
 			dropPolicy: Policy,
-			options: TreeListDragCoordinatorOptions.Default with { ZonePolicy = zonePolicy }
+
+			options: TreeListDragCoordinatorOptions.Default with
+			{
+				ZonePolicy = zonePolicy,
+			}
 		);
 
 		View = new TreeListView(
@@ -69,7 +86,7 @@ internal sealed class ViewTestHost : IDisposable
 		View.Width = width;
 		View.Height = height;
 
-		_window = AvaloniaToolkitTestHost.ShowInHostWindow(View);
+		Window = AvaloniaToolkitTestHost.ShowInHostWindow(View);
 #else
 		// A WPF control that no window shows finds its default style, and so its template, only after it is initialized.
 		_ = WpfToolkitTestHost.Realize(View);
@@ -109,7 +126,7 @@ internal sealed class ViewTestHost : IDisposable
 
 #if AVALONIA
 	/// <summary>The window of the headless platform that holds the view.</summary>
-	public HostWindow Window => _window;
+	public HostWindow Window { get; }
 
 	/// <summary>Gives the view another size and lays it out again.</summary>
 	public void Resize(double width, double height)
@@ -120,12 +137,15 @@ internal sealed class ViewTestHost : IDisposable
 		View.UpdateLayout();
 		View.Refresh();
 	}
-
 #endif // AVALONIA
-	/// <summary>Runs the layout pass that follows a change of the rows, as the dispatcher does before the next frame.</summary>
+	/// <summary>
+	/// Runs the layout pass that follows a change of the rows, as the dispatcher does before the next frame.
+	/// </summary>
 	public void UpdateLayout() => View.UpdateLayout();
 
-	/// <summary>The distance from the top of the view to the top of a part of its template or of one of its rows.</summary>
+	/// <summary>
+	/// The distance from the top of the view to the top of a part of its template or of one of its rows.
+	/// </summary>
 	public double TopOf(Element part) =>
 #if AVALONIA
 		part.TranslatePoint(new Point(0.0, 0.0), View)!.Value.Y;
@@ -152,7 +172,7 @@ internal sealed class ViewTestHost : IDisposable
 	public void Dispose()
 	{
 #if AVALONIA
-		_window.Dispose();
+		Window.Dispose();
 #endif // AVALONIA
 
 		View.Dispose();

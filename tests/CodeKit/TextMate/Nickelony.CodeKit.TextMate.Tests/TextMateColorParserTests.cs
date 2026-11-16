@@ -2,7 +2,9 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.TextMate.Tests;
 
-/// <summary>Pins the color spellings of TextMate theme data that <see cref="TextMateColorParser"/> recognizes.</summary>
+/// <summary>
+/// Pins the color spellings of TextMate theme data that <see cref="TextMateColorParser"/> recognizes.
+/// </summary>
 [TestClass]
 public sealed class TextMateColorParserTests
 {

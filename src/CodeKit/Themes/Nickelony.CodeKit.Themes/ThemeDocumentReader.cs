@@ -5,10 +5,14 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.Themes;
 
-/// <summary>Reads the entries of the root object of a theme file that the importer uses: its name, its type, its colors and its rules.</summary>
+/// <summary>
+/// Reads the entries of the root object of a theme file that the importer uses: its name, its type,
+/// its colors and its rules.
+/// </summary>
 /// <remarks>
-/// A member of the wrong shape stops the read with an issue at its place. An entry of the right shape with a value the reader cannot use,
-/// such as a color that is no hexadecimal color, is logged and left out, so one bad entry does not cost the theme.
+/// A member of the wrong shape stops the read with an issue at its place. An entry of the right shape with a value
+/// the reader cannot use, such as a color that is no hexadecimal color, is logged and left out, so one bad entry
+/// does not cost the theme.
 /// </remarks>
 internal sealed partial class ThemeDocumentReader
 {
@@ -126,7 +130,12 @@ internal sealed partial class ThemeDocumentReader
 		return scope switch
 		{
 			{ Kind: ThemeJsonKind.String } => scope.Text ?? string.Empty,
-			{ Kind: ThemeJsonKind.Array, Items: { } items } => string.Join(", ", items.Where(item => item.Kind == ThemeJsonKind.String).Select(item => item.Text)),
+
+			{ Kind: ThemeJsonKind.Array, Items: { } items } => string.Join(
+				", ",
+				items.Where(item => item.Kind == ThemeJsonKind.String).Select(item => item.Text)
+			),
+
 			_ => string.Empty,
 		};
 	}
@@ -146,7 +155,16 @@ internal sealed partial class ThemeDocumentReader
 
 			SemanticTokenStyleRule? rule = member.Value.Kind switch
 			{
-				ThemeJsonKind.String => CreateRule(tokenType, modifiers, languageId, foreground: member.Value.Text, fontStyle: null, flags: null, selector: member.Name, file),
+				ThemeJsonKind.String => CreateRule(
+					tokenType,
+					modifiers,
+					languageId,
+					foreground: member.Value.Text,
+					fontStyle: null,
+					flags: null,
+					selector: member.Name,
+					file
+				),
 
 				ThemeJsonKind.Object => CreateRule(
 					tokenType,

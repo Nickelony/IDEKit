@@ -5,8 +5,8 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers the dispatch of a key press that reads as a stroke by character and a stroke by position, over a fake keyboard that simulates QWERTY, AZERTY
-/// and QWERTZ without an operating system.
+/// Covers the dispatch of a key press that reads as a stroke by character and a stroke by position, over a fake
+/// keyboard that simulates QWERTY, AZERTY and QWERTZ without an operating system.
 /// </summary>
 [TestClass]
 public sealed class KeyPositionDispatchTests
@@ -30,7 +30,7 @@ public sealed class KeyPositionDispatchTests
 	{
 		var keyboard = new FakeKeyboard(layout);
 
-		KeyBindingService service = KeyBindingService.Create(
+		var service = KeyBindingService.Create(
 			catalog,
 			overridesStore: new RecordingOverrideStore(),
 			initialOverrides: new KeyBindingOverrides(),
@@ -52,7 +52,10 @@ public sealed class KeyPositionDispatchTests
 		]);
 	}
 
-	/// <summary>A binding by position names a place, so the keys under the left hand fire the same commands whatever they are labeled.</summary>
+	/// <summary>
+	/// A binding by position names a place, so the keys under the left hand fire the same commands
+	/// whatever they are labeled.
+	/// </summary>
 	[TestMethod]
 	public void Dispatch_AWasdChordBoundByPosition_FiresOnTheSameFourPlacesUnderEachLayout()
 	{
@@ -63,7 +66,7 @@ public sealed class KeyPositionDispatchTests
 			foreach (KeyCode place in new[] { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D })
 				Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(keyboard.Press(place), null), place.ToString());
 
-			CollectionAssert.AreEqual(new[] { Forward, Left, Back, Right }, ran, "The commands follow the places, not the labels.");
+			Assert.AreSequenceEqual([Forward, Left, Back, Right], ran, "The commands follow the places, not the labels.");
 		}
 	}
 
@@ -80,7 +83,9 @@ public sealed class KeyPositionDispatchTests
 		Assert.IsEmpty(ran);
 	}
 
-	/// <summary>A binding by character names the key that the layout labels, as Control+Z does for undo on every layout.</summary>
+	/// <summary>
+	/// A binding by character names the key that the layout labels, as Control+Z does for undo on every layout.
+	/// </summary>
 	[TestMethod]
 	public void Dispatch_ControlZBoundByCharacter_FiresOnTheKeyThatTheLayoutLabelsZAndOnNoOther()
 	{
@@ -105,13 +110,22 @@ public sealed class KeyPositionDispatchTests
 			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(press, null));
 
 			foreach (KeyCode other in new[] { KeyCode.Y, KeyCode.W, KeyCode.Q, KeyCode.A }.Where(other => other != place))
-				Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(keyboard.Press(other, KeyModifiers.Control), null), $"{layout}: {other}");
+			{
+				Assert.AreEqual(
+					KeyStrokeDispatchOutcome.NotHandled,
+					dispatcher.Dispatch(keyboard.Press(other, KeyModifiers.Control), null),
+					$"{layout}: {other}"
+				);
+			}
 
-			CollectionAssert.AreEqual(new[] { TestCommand.Undo }, ran);
+			Assert.AreSequenceEqual([TestCommand.Undo], ran);
 		}
 	}
 
-	/// <summary>A dead key and a key with no <see cref="KeyCode"/> report a place and no key, and a binding by position can still name them.</summary>
+	/// <summary>
+	/// A dead key and a key with no <see cref="KeyCode"/> report a place and no key, and a binding by position
+	/// can still name them.
+	/// </summary>
 	[TestMethod]
 	public void Dispatch_APressWithAPositionAndNoKey_FiresABindingByPosition()
 	{
@@ -123,10 +137,15 @@ public sealed class KeyPositionDispatchTests
 		(KeyBindingDispatcher dispatcher, List<string> ran, _) = Create(catalog, TestKeyLayouts.German);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(FakeKeyboard.PressDeadKey(KeyCode.Grave), null));
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(FakeKeyboard.PressDeadKey(KeyCode.IntlBackslash, KeyModifiers.Control), null));
+
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Dispatched,
+			dispatcher.Dispatch(FakeKeyboard.PressDeadKey(KeyCode.IntlBackslash, KeyModifiers.Control), null)
+		);
+
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(FakeKeyboard.PressDeadKey(KeyCode.Minus), null));
 
-		CollectionAssert.AreEqual(new[] { "ToggleConsole", "Extra" }, ran);
+		Assert.AreSequenceEqual(["ToggleConsole", "Extra"], ran);
 	}
 
 	[TestMethod]
@@ -139,15 +158,20 @@ public sealed class KeyPositionDispatchTests
 	}
 
 	/// <summary>
-	/// A press whose position reading matches a claim of the active context and whose character reading matches an always-active claim runs the claim of
-	/// the context, as a claim of the context does against an always-active claim of its own kind.
+	/// A press whose position reading matches a claim of the active context and whose character reading matches
+	/// an always-active claim runs the claim of the context, as a claim of the context does against an always-active
+	/// claim of its own kind.
 	/// </summary>
 	[TestMethod]
 	public void Dispatch_AContextBindingByPosition_BeatsAnAlwaysActiveBindingByCharacter()
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor("AlwaysByCharacter", KeyBindingRemappingPolicy.Remappable, Character(KeyCode.W, KeyModifiers.Control)),
-			new KeyBindingDescriptor("ContextByPosition", KeyBindingRemappingPolicy.Remappable, Position(KeyCode.Z, KeyModifiers.Control)) { Context = GeometryContext },
+
+			new KeyBindingDescriptor("ContextByPosition", KeyBindingRemappingPolicy.Remappable, Position(KeyCode.Z, KeyModifiers.Control))
+			{
+				Context = GeometryContext,
+			},
 		]);
 
 		(KeyBindingDispatcher dispatcher, List<string> ran, FakeKeyboard keyboard) = Create(catalog, TestKeyLayouts.Azerty);
@@ -157,9 +181,14 @@ public sealed class KeyPositionDispatchTests
 
 		Assert.AreEqual(KeyCode.W, press.Key);
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(press, GeometryContext));
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(press, null), "With no context only the always-active claims are probed.");
 
-		CollectionAssert.AreEqual(new[] { "ContextByPosition", "AlwaysByCharacter" }, ran);
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Dispatched,
+			dispatcher.Dispatch(press, null),
+			"With no context only the always-active claims are probed."
+		);
+
+		Assert.AreSequenceEqual(["ContextByPosition", "AlwaysByCharacter"], ran);
 	}
 
 	[TestMethod]
@@ -167,18 +196,22 @@ public sealed class KeyPositionDispatchTests
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor("AlwaysByPosition", KeyBindingRemappingPolicy.Remappable, Position(KeyCode.Z, KeyModifiers.Control)),
-			new KeyBindingDescriptor("ContextByCharacter", KeyBindingRemappingPolicy.Remappable, Character(KeyCode.W, KeyModifiers.Control)) { Context = GeometryContext },
+
+			new KeyBindingDescriptor("ContextByCharacter", KeyBindingRemappingPolicy.Remappable, Character(KeyCode.W, KeyModifiers.Control))
+			{
+				Context = GeometryContext,
+			},
 		]);
 
 		(KeyBindingDispatcher dispatcher, List<string> ran, FakeKeyboard keyboard) = Create(catalog, TestKeyLayouts.Azerty);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(keyboard.Press(KeyCode.Z, KeyModifiers.Control), GeometryContext));
-		CollectionAssert.AreEqual(new[] { "ContextByCharacter" }, ran);
+		Assert.AreSequenceEqual(["ContextByCharacter"], ran);
 	}
 
 	/// <summary>
-	/// When the readings of one press are bound to different commands in one tier, the binding by character runs, and the binding by position stays
-	/// reachable on a layout where the keys differ.
+	/// When the readings of one press are bound to different commands in one tier, the binding by character runs,
+	/// and the binding by position stays reachable on a layout where the keys differ.
 	/// </summary>
 	[TestMethod]
 	public void Dispatch_BothReadingsBoundInOneTier_RunsTheBindingByCharacter()
@@ -194,8 +227,8 @@ public sealed class KeyPositionDispatchTests
 		azerty.Dispatch(azertyKeyboard.Press(KeyCode.Z, KeyModifiers.Control), null);
 		qwerty.Dispatch(qwertyKeyboard.Press(KeyCode.Z, KeyModifiers.Control), null);
 
-		CollectionAssert.AreEqual(new[] { "ByCharacter" }, ranOnAzerty, "On AZERTY the place Z holds the key W, which the binding by character names.");
-		CollectionAssert.AreEqual(new[] { "ByPosition" }, ranOnQwerty, "On QWERTY the place Z holds Z, so only the binding by position matches.");
+		Assert.AreSequenceEqual(["ByCharacter"], ranOnAzerty, "On AZERTY the place Z holds the key W, which the binding by character names.");
+		Assert.AreSequenceEqual(["ByPosition"], ranOnQwerty, "On QWERTY the place Z holds Z, so only the binding by position matches.");
 	}
 
 	[TestMethod]
@@ -206,13 +239,20 @@ public sealed class KeyPositionDispatchTests
 			new KeyBindingDescriptor("ByPosition", KeyBindingRemappingPolicy.Remappable, Position(KeyCode.Z, KeyModifiers.Control)),
 		]);
 
-		(KeyBindingDispatcher dispatcher, List<string> ran, FakeKeyboard keyboard) = Create(catalog, TestKeyLayouts.Azerty, canRun: command => command != "ByCharacter");
+		(KeyBindingDispatcher dispatcher, List<string> ran, FakeKeyboard keyboard) = Create(
+			catalog,
+			TestKeyLayouts.Azerty,
+			canRun: command => command != "ByCharacter"
+		);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(keyboard.Press(KeyCode.Z, KeyModifiers.Control), null));
-		CollectionAssert.AreEqual(new[] { "ByPosition" }, ran);
+		Assert.AreSequenceEqual(["ByPosition"], ran);
 	}
 
-	/// <summary>A claim of the context shadows the always-active claim of its chord, so a context command that cannot run does not hand its chord to the other.</summary>
+	/// <summary>
+	/// A claim of the context shadows the always-active claim of its chord, so a context command that cannot run
+	/// does not hand its chord to the other.
+	/// </summary>
 	[TestMethod]
 	public void Dispatch_AContextClaimThatCannotRun_DoesNotFallToTheShadowedAlwaysActiveClaim()
 	{
@@ -224,7 +264,7 @@ public sealed class KeyPositionDispatchTests
 		KeyBindingOverrides overrides = CreateOverrides("Scoped", (nameof(KeyCode.E), 0));
 		var keyboard = new FakeKeyboard(TestKeyLayouts.Qwerty);
 
-		KeyBindingService service = KeyBindingService.Create(
+		var service = KeyBindingService.Create(
 			catalog,
 			overridesStore: new RecordingOverrideStore(),
 			initialOverrides: overrides,
@@ -239,10 +279,13 @@ public sealed class KeyPositionDispatchTests
 		Assert.IsEmpty(ran);
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(keyboard.Press(KeyCode.E), null));
 
-		CollectionAssert.AreEqual(new[] { "Always" }, ran);
+		Assert.AreSequenceEqual(["Always"], ran);
 	}
 
-	/// <summary>A chord settles one reading per stroke: the first stroke by character, the second by position, and the pending chord shows the readings that matched.</summary>
+	/// <summary>
+	/// A chord settles one reading per stroke: the first stroke by character, the second by position, and the pending
+	/// chord shows the readings that matched.
+	/// </summary>
 	[TestMethod]
 	public void Dispatch_AChordOfTwoStrokes_SettlesOneReadingPerStroke()
 	{
@@ -257,13 +300,18 @@ public sealed class KeyPositionDispatchTests
 		(KeyBindingDispatcher dispatcher, List<string> ran, FakeKeyboard keyboard) = Create(catalog, TestKeyLayouts.Azerty);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(keyboard.Press(KeyCode.K, KeyModifiers.Control), null));
-		Assert.AreEqual(new KeyChord(Character(KeyCode.K, KeyModifiers.Control)), dispatcher.PendingChord, "The reading by character settled the first stroke.");
+
+		Assert.AreEqual(
+			new KeyChord(Character(KeyCode.K, KeyModifiers.Control)),
+			dispatcher.PendingChord,
+			"The reading by character settled the first stroke."
+		);
 
 		// On AZERTY the place W holds the key Z: the reading by character is Z, which no chord continues with, so the reading by position settles.
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(keyboard.Press(KeyCode.W), null));
 
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		CollectionAssert.AreEqual(new[] { TestCommand.SaveAll }, ran);
+		Assert.AreSequenceEqual([TestCommand.SaveAll], ran);
 	}
 
 	[TestMethod]
@@ -310,9 +358,14 @@ public sealed class KeyPositionDispatchTests
 		(KeyBindingDispatcher dispatcher, List<string> ran, _) = Create(CreateWasdCatalog(), TestKeyLayouts.Azerty);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Position(KeyCode.W), null));
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(Character(KeyCode.W), null), "A stroke by character is not a stroke by position.");
 
-		CollectionAssert.AreEqual(new[] { Forward }, ran);
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.NotHandled,
+			dispatcher.Dispatch(Character(KeyCode.W), null),
+			"A stroke by character is not a stroke by position."
+		);
+
+		Assert.AreSequenceEqual([Forward], ran);
 	}
 
 	[TestMethod]
@@ -323,7 +376,7 @@ public sealed class KeyPositionDispatchTests
 
 		KeyBindingDispatcher Build(KeyBindingCatalog catalog)
 		{
-			KeyBindingService service = KeyBindingService.Create(
+			var service = KeyBindingService.Create(
 				catalog,
 				overridesStore: new RecordingOverrideStore(),
 				initialOverrides: new KeyBindingOverrides(),
@@ -333,14 +386,19 @@ public sealed class KeyPositionDispatchTests
 			return new KeyBindingDispatcher(service, new KeyBindingDispatcherHooks(_ => true, ran.Add));
 		}
 
-		var first = Build(new KeyBindingCatalog([new KeyBindingDescriptor("First", KeyBindingRemappingPolicy.Remappable, Position(KeyCode.Q))]));
-		var second = Build(new KeyBindingCatalog([new KeyBindingDescriptor("Second", KeyBindingRemappingPolicy.Remappable, Position(KeyCode.W))]));
+		KeyBindingDispatcher first = Build(
+			new KeyBindingCatalog([new KeyBindingDescriptor("First", KeyBindingRemappingPolicy.Remappable, Position(KeyCode.Q))])
+		);
+
+		KeyBindingDispatcher second = Build(
+			new KeyBindingCatalog([new KeyBindingDescriptor("Second", KeyBindingRemappingPolicy.Remappable, Position(KeyCode.W))])
+		);
 
 		var chain = new KeyBindingDispatcherChain([first, second]);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, chain.Dispatch(keyboard.Press(KeyCode.W), null));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, chain.Dispatch(keyboard.Press(KeyCode.Q), null));
 
-		CollectionAssert.AreEqual(new[] { "Second", "First" }, ran);
+		Assert.AreSequenceEqual(["Second", "First"], ran);
 	}
 }

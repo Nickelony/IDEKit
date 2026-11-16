@@ -16,7 +16,7 @@ public sealed class UndoAmendTests
 
 		Assert.IsTrue(history.TryAmendNewest(newest));
 
-		CollectionAssert.AreEqual(new[] { "newest" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["newest"], [.. history.UndoDescriptions]);
 
 		Assert.AreEqual(1, raised);
 		Assert.IsTrue(history.HasUnsavedChanges);
@@ -49,7 +49,7 @@ public sealed class UndoAmendTests
 		Assert.IsFalse(history.TryAmendNewest(first), "Only the newest child holds the state that the change continued.");
 		Assert.IsTrue(history.TryAmendNewest(last));
 
-		CollectionAssert.AreEqual(new[] { "Paste" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Paste"], [.. history.UndoDescriptions]);
 		Assert.IsTrue(history.HasUnsavedChanges);
 
 		_ = await history.UndoAsync();
@@ -76,7 +76,7 @@ public sealed class UndoAmendTests
 			Assert.IsFalse(history.CanUndo, "The open group is no step yet.");
 		}
 
-		CollectionAssert.AreEqual(new[] { "Paste" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Paste"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -103,12 +103,12 @@ public sealed class UndoAmendTests
 			Assert.IsTrue(history.TryAmendNewest(continued), "The open group holds no child for this history, so the committed step answers.");
 		}
 
-		CollectionAssert.AreEqual(new[] { "continued", "after the save", "newest" }, history.UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { "Elsewhere" }, other.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["continued", "after the save", "newest"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Elsewhere"], [.. other.UndoDescriptions]);
 
 		_ = await history.UndoAsync();
 
-		CollectionAssert.Contains(continued.Log, "undo continued");
+		Assert.Contains("undo continued", continued.Log);
 	}
 
 	[TestMethod]
@@ -150,7 +150,7 @@ public sealed class UndoAmendTests
 			Assert.IsFalse(await AmendWithoutTheContextAsync(history, first, group));
 		}
 
-		CollectionAssert.AreEqual(new[] { "Paste" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Paste"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -318,7 +318,7 @@ public sealed class UndoAmendTests
 		gated.ReleaseUndo();
 
 		Assert.AreEqual(UndoOutcome.Applied, (await undo).Outcome);
-		CollectionAssert.AreEqual(new[] { "rename", "newest" }, b.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["rename", "newest"], [.. b.UndoDescriptions]);
 	}
 
 	[TestMethod]

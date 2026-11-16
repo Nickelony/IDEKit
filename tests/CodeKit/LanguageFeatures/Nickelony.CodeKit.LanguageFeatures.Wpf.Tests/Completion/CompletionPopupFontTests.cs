@@ -11,11 +11,12 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
-/// Covers the font of the completion list: the list draws in the system message font, and the width it is sized to is measured in that font.
+/// Covers the font of the completion list: the list draws in the system message font, and the width it is sized
+/// to is measured in that font.
 /// </summary>
 /// <remarks>
-/// The editor of each test uses a font that differs from the system message font in family and size, because a list that inherited the editor's font
-/// once it is open would draw wider items than the width measured before it was shown.
+/// The editor of each test uses a font that differs from the system message font in family and size, because a list
+/// that inherited the editor's font once it is open would draw wider items than the width measured before it was shown.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

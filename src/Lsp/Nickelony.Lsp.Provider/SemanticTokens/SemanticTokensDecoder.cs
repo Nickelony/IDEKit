@@ -3,12 +3,12 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Decodes a raw LSP semantic token integer stream from a server response into the offset-based <see cref="SemanticToken"/> list expected
-/// by editor hosts.
+/// Decodes a raw LSP semantic token integer stream from a server response into the offset-based
+/// <see cref="SemanticToken"/> list expected by editor hosts.
 /// </summary>
 /// <remarks>
-/// Malformed tuples and out-of-content tokens are skipped or clamped instead of throwing, and a skipped tuple still advances the delta cursor
-/// so the following tuples stay synchronized.
+/// Malformed tuples and out-of-content tokens are skipped or clamped instead of throwing, and a skipped tuple
+/// still advances the delta cursor so the following tuples stay synchronized.
 /// </remarks>
 internal static class SemanticTokensDecoder
 {
@@ -16,13 +16,14 @@ internal static class SemanticTokensDecoder
 
 	/// <summary>Decodes a raw semantic token integer stream against document content.</summary>
 	/// <returns>
-	/// The decoded offset-based tokens; malformed tuples and tokens outside the content are ignored or clamped, while every tuple still advances
-	/// the delta cursor.
+	/// The decoded offset-based tokens; malformed tuples and tokens outside the content are ignored or clamped,
+	/// while every tuple still advances the delta cursor.
 	/// </returns>
 	/// <remarks>
-	/// An empty stream, or a missing or empty type legend, degrades to an empty result. A tuple whose line or type index is out of range,
-	/// or whose legend entry is <see langword="null"/> or blank, is skipped; a token clamped to zero length is skipped; and modifier bits
-	/// with no advertised modifier are dropped. A skip is silent because this decoder has no logger.
+	/// An empty stream, or a missing or empty type legend, degrades to an empty result. A tuple whose line or type
+	/// index is out of range, or whose legend entry is <see langword="null"/> or blank, is skipped; a token clamped
+	/// to zero length is skipped; and modifier bits with no advertised modifier are dropped. A skip is silent
+	/// because this decoder has no logger.
 	/// </remarks>
 	internal static IReadOnlyList<SemanticToken> Decode(
 		IReadOnlyList<int> data,

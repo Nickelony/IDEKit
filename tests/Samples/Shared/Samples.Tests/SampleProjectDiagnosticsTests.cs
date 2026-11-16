@@ -12,7 +12,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the project check of the sample, which marks the TODO and FIXME markers of the Markdown and text files of the folder.</summary>
+/// <summary>
+/// Covers the project check of the sample, which marks the TODO and FIXME markers of the Markdown and text files
+/// of the folder.
+/// </summary>
 [STATestClass]
 public sealed class SampleProjectDiagnosticsTests
 {

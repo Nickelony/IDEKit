@@ -2,12 +2,16 @@ using Lua;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
-/// <summary>Matches a Lua pattern against a string, one start position at a time, and checks a cancellation token while it matches.</summary>
+/// <summary>
+/// Matches a Lua pattern against a string, one start position at a time, and checks a cancellation token
+/// while it matches.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A pattern with several repetitions backtracks, so one call of <c>string.find</c> can run for longer
-/// than any time bound when the matcher of the interpreter does the work. This matcher follows the algorithm of the reference implementation
-/// of Lua 5.2 and counts its steps, so a token that is canceled ends a match within a few thousand steps. A class reads a UTF-16 code unit
+/// A pattern with several repetitions backtracks,
+/// so one call of <c>string.find</c> can run for longer than any time bound when the matcher of the interpreter
+/// does the work. This matcher follows the algorithm of the reference implementation of Lua 5.2 and counts its steps,
+/// so a token that is canceled ends a match within a few thousand steps. A class reads a UTF-16 code unit
 /// as the interpreter does, so <c>%a</c> matches any letter, and only <c>%p</c> and <c>%x</c> stay with ASCII.
 /// </para>
 /// <para>
@@ -44,7 +48,9 @@ internal sealed class LuaPatternMatcher
 
 	/// <param name="state">The state that raises the errors of a malformed pattern.</param>
 	/// <param name="source">The string to search.</param>
-	/// <param name="pattern">The pattern, without the anchor that <c>string.find</c> and <c>string.gsub</c> strip.</param>
+	/// <param name="pattern">
+	/// The pattern, without the anchor that <c>string.find</c> and <c>string.gsub</c> strip.
+	/// </param>
 	internal LuaPatternMatcher(LuaState state, string source, string pattern)
 	{
 		_state = state;
@@ -52,17 +58,24 @@ internal sealed class LuaPatternMatcher
 		_pattern = pattern;
 	}
 
-	/// <summary>Whether a pattern holds none of the characters that give a pattern its meaning, so a plain search finds the same text.</summary>
+	/// <summary>
+	/// Whether a pattern holds none of the characters that give a pattern its meaning, so a plain search finds
+	/// the same text.
+	/// </summary>
 	/// <param name="pattern">The pattern to read.</param>
 	/// <returns><see langword="true"/> when the pattern is a plain text; otherwise, <see langword="false"/>.</returns>
 	internal static bool IsPlainText(string pattern) => pattern.AsSpan().IndexOfAny("^$*+?.([%-") < 0;
 
 	/// <summary>Matches the pattern at one position of the string.</summary>
 	/// <param name="sourceIndex">The position in the string where the match must start.</param>
-	/// <param name="patternIndex">The position in the pattern where matching starts, after the anchor when there is one.</param>
+	/// <param name="patternIndex">
+	/// The position in the pattern where matching starts, after the anchor when there is one.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the match.</param>
 	/// <returns>The position in the string after the match, or -1 when the pattern does not match there.</returns>
-	/// <exception cref="LuaRuntimeException">The pattern is malformed, or it nests deeper than the matcher allows.</exception>
+	/// <exception cref="LuaRuntimeException">
+	/// The pattern is malformed, or it nests deeper than the matcher allows.
+	/// </exception>
 	internal int MatchAt(int sourceIndex, int patternIndex, CancellationToken cancellationToken)
 	{
 		_cancellationToken = cancellationToken;
@@ -75,7 +88,9 @@ internal sealed class LuaPatternMatcher
 	/// <summary>Reads the captures of the last match.</summary>
 	/// <param name="start">The position where the match started.</param>
 	/// <param name="end">The position after the match.</param>
-	/// <param name="includeWholeMatch">Whether a pattern without captures gives the whole match as its one capture.</param>
+	/// <param name="includeWholeMatch">
+	/// Whether a pattern without captures gives the whole match as its one capture.
+	/// </param>
 	/// <returns>The captures in order: a string, or the position of a position capture.</returns>
 	/// <exception cref="LuaRuntimeException">A capture is still open.</exception>
 	internal LuaValue[] GetCaptures(int start, int end, bool includeWholeMatch)
@@ -90,7 +105,9 @@ internal sealed class LuaPatternMatcher
 	}
 
 	/// <summary>Reads one capture of the last match.</summary>
-	/// <param name="index">The zero-based index of the capture, where 0 is the whole match for a pattern without captures.</param>
+	/// <param name="index">
+	/// The zero-based index of the capture, where 0 is the whole match for a pattern without captures.
+	/// </param>
 	/// <param name="start">The position where the match started.</param>
 	/// <param name="end">The position after the match.</param>
 	/// <returns>A string, or the position of a position capture.</returns>
@@ -114,7 +131,7 @@ internal sealed class LuaPatternMatcher
 	/// <param name="start">The position where the match started.</param>
 	/// <param name="end">The position after the match.</param>
 	/// <returns>The matched text, whatever the captures hold.</returns>
-	internal string GetMatchText(int start, int end) => _source.Substring(start, end - start);
+	internal string GetMatchText(int start, int end) => _source[start..end];
 
 	private LuaRuntimeException Error(string message) => new(_state, new LuaValue(message), 1);
 
@@ -268,8 +285,7 @@ internal sealed class LuaPatternMatcher
 			// An escape hides the character after it, so %] does not close the class.
 			if (_pattern[p++] == Escape && p < _pattern.Length)
 				p++;
-		}
-		while (PatternAt(p) != ']');
+		} while (PatternAt(p) != ']');
 
 		return p + 1;
 	}
@@ -506,8 +522,14 @@ internal sealed class LuaPatternMatcher
 		int length = _captureLengths[index];
 
 		// A position capture holds no text, so nothing equals it.
-		if (length < 0 || _source.Length - s < length || string.CompareOrdinal(strA: _source, indexA: _captureStarts[index], strB: _source, indexB: s, length) != 0)
+		if (
+			length < 0
+			|| _source.Length - s < length
+			|| string.CompareOrdinal(strA: _source, indexA: _captureStarts[index], strB: _source, indexB: s, length) != 0
+		)
+		{
 			return -1;
+		}
 
 		return s + length;
 	}

@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.LineStatus;
+using Nickelony.CodeKit.Text;
 #if AVALONIA
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
@@ -14,7 +14,8 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Shows the bookmarks and the unsaved-change markers of one editor in its left margins, and persists the bookmarks through a store.
+/// Shows the bookmarks and the unsaved-change markers of one editor in its left margins, and persists the bookmarks
+/// through a store.
 /// </summary>
 internal sealed class SampleLineStatus : IDisposable
 {
@@ -57,12 +58,17 @@ internal sealed class SampleLineStatus : IDisposable
 		_bookmarks.RestoreFrom(_store, SampleDocuments.UriOf(filePath));
 	}
 
-	/// <summary>Makes the change markers compare the editor text with the saved text of a view, which follows the store.</summary>
+	/// <summary>
+	/// Makes the change markers compare the editor text with the saved text of a view, which follows the store.
+	/// </summary>
 	internal void Follow(ISavedTextSource view) => _unsavedChanges.Follow(view);
 
-	/// <summary>Follows the document to the path a rename gave it, so the next save stores the bookmarks under that path.</summary>
+	/// <summary>
+	/// Follows the document to the path a rename gave it, so the next save stores the bookmarks under that path.
+	/// </summary>
 	/// <remarks>
-	/// The store moves the stored bookmarks of the old path when the rename happens, which the explorer entries do for every document, open or not.
+	/// The store moves the stored bookmarks of the old path when the rename happens, which the explorer entries
+	/// do for every document, open or not.
 	/// </remarks>
 	internal void FollowRename(string newFilePath) => _filePath = newFilePath;
 

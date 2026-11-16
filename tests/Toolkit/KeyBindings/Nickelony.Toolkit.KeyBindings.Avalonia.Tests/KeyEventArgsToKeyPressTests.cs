@@ -6,7 +6,10 @@ using AvaloniaKeyModifiers = Avalonia.Input.KeyModifiers;
 
 namespace Nickelony.Toolkit.KeyBindings.Avalonia.Tests;
 
-/// <summary>Covers the conversion of an Avalonia key event to a key press, and the dispatch, the repeat gate and the recorder that work on the press.</summary>
+/// <summary>
+/// Covers the conversion of an Avalonia key event to a key press, and the dispatch, the repeat gate and the recorder
+/// that work on the press.
+/// </summary>
 [TestClass]
 public sealed class KeyEventArgsToKeyPressTests
 {
@@ -22,7 +25,7 @@ public sealed class KeyEventArgsToKeyPressTests
 	[TestMethod]
 	public void ToKeyPress_ALetterWithModifiers_CarriesTheKeyAndThePlace()
 	{
-		KeyPress? press = TestKeyEvents.CreateKeyDown(Key.W, AvaloniaKeyModifiers.Control, physicalKey: PhysicalKey.W).ToKeyPress();
+		var press = TestKeyEvents.CreateKeyDown(Key.W, AvaloniaKeyModifiers.Control, physicalKey: PhysicalKey.W).ToKeyPress();
 
 		Assert.IsNotNull(press);
 		Assert.AreEqual(KeyCode.W, press.Value.Key);
@@ -30,11 +33,13 @@ public sealed class KeyEventArgsToKeyPressTests
 		Assert.AreEqual(KeyModifiers.Control, press.Value.Modifiers);
 	}
 
-	/// <summary>On AZERTY the cap labeled Z sits at the place of W: the key follows the layout and the place does not.</summary>
+	/// <summary>
+	/// On AZERTY the cap labeled Z sits at the place of W: the key follows the layout and the place does not.
+	/// </summary>
 	[TestMethod]
 	public void ToKeyPress_TheKeyOfAnotherLayout_CarriesTheKeyOfTheLayoutAndThePlaceOfTheKeyboard()
 	{
-		KeyPress? press = TestKeyEvents.CreateKeyDown(Key.Z, physicalKey: PhysicalKey.W).ToKeyPress();
+		var press = TestKeyEvents.CreateKeyDown(Key.Z, physicalKey: PhysicalKey.W).ToKeyPress();
 
 		Assert.IsNotNull(press);
 		Assert.AreEqual(KeyCode.Z, press.Value.Key);
@@ -44,7 +49,7 @@ public sealed class KeyEventArgsToKeyPressTests
 	[TestMethod]
 	public void ToKeyPress_AKeyThatSitsAtNoPlace_CarriesTheKeyAlone()
 	{
-		KeyPress? press = TestKeyEvents.CreateKeyDown(Key.F9, physicalKey: PhysicalKey.F9).ToKeyPress();
+		var press = TestKeyEvents.CreateKeyDown(Key.F9, physicalKey: PhysicalKey.F9).ToKeyPress();
 
 		Assert.IsNotNull(press);
 		Assert.AreEqual(KeyCode.F9, press.Value.Key);
@@ -54,20 +59,22 @@ public sealed class KeyEventArgsToKeyPressTests
 	[TestMethod]
 	public void ToKeyPress_APlatformThatReportsNoPhysicalKey_CarriesTheKeyAlone()
 	{
-		KeyPress? press = TestKeyEvents.CreateKeyDown(Key.W, physicalKey: PhysicalKey.None).ToKeyPress();
+		var press = TestKeyEvents.CreateKeyDown(Key.W, physicalKey: PhysicalKey.None).ToKeyPress();
 
 		Assert.IsNotNull(press);
 		Assert.AreEqual(KeyCode.W, press.Value.Key);
 		Assert.IsNull(press.Value.Position);
 	}
 
-	/// <summary>A dead-key event or an IME event has no key that the model names, so its press keeps the place alone.</summary>
+	/// <summary>
+	/// A dead-key event or an IME event has no key that the model names, so its press keeps the place alone.
+	/// </summary>
 	[TestMethod]
 	[DataRow(Key.DeadCharProcessed)]
 	[DataRow(Key.ImeProcessed)]
 	public void ToKeyPress_ADeadKeyOrAnImeEvent_CarriesThePlaceAlone(Key key)
 	{
-		KeyPress? press = TestKeyEvents.CreateKeyDown(key, physicalKey: PhysicalKey.Backquote).ToKeyPress();
+		var press = TestKeyEvents.CreateKeyDown(key, physicalKey: PhysicalKey.Backquote).ToKeyPress();
 
 		Assert.IsNotNull(press);
 		Assert.IsNull(press.Value.Key);
@@ -110,7 +117,10 @@ public sealed class KeyEventArgsToKeyPressTests
 		Assert.AreSequenceEqual([TestCommand.Build], ran);
 	}
 
-	/// <summary>An unmodified key during a composition belongs to the input method, and a position binding must not take letters out of it.</summary>
+	/// <summary>
+	/// An unmodified key during a composition belongs to the input method, and a position binding must not take letters
+	/// out of it.
+	/// </summary>
 	[TestMethod]
 	public void HandleKeyDown_AnImeProcessedPressWithNoModifierOrShiftOnly_IsNotDispatched()
 	{
@@ -150,7 +160,10 @@ public sealed class KeyEventArgsToKeyPressTests
 		Assert.IsEmpty(ran);
 	}
 
-	/// <summary>The gate keys a held key on the pair of its physical key and its key, so two places that report one key are held apart.</summary>
+	/// <summary>
+	/// The gate keys a held key on the pair of its physical key and its key, so two places that report one key
+	/// are held apart.
+	/// </summary>
 	[TestMethod]
 	public void Admit_TwoPlacesThatReportOneKey_AreHeldApart()
 	{

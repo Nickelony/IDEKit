@@ -11,9 +11,10 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A library await ends in <c>ConfigureAwait(false)</c>, because a host may block on the task from a UI thread, and the build
-/// enforces it with CA2007. A binding awaits on the captured context and says so with <c>ConfigureAwait(true)</c>, because it touches the editor
-/// after the await. A package that holds controllers beside engine-free machinery states the kind at every await, so a bare await fails a guard.
+/// A library await ends in <c>ConfigureAwait(false)</c>, because a host may block on the task
+/// from a UI thread, and the build enforces it with CA2007. A binding awaits on the captured context and says
+/// so with <c>ConfigureAwait(true)</c>, because it touches the editor after the await. A package that holds controllers
+/// beside engine-free machinery states the kind at every await, so a bare await fails a guard.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -33,16 +34,33 @@ public sealed partial class AwaitContextGuardTests
 		("Nickelony.CodeKit.LanguageFeatures.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
 		("Nickelony.CodeKit.Markdown.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
 		("Nickelony.CodeKit.TextMate.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
-		("Nickelony.CodeKit.Editor.Commands", "The handlers show a document and move its editor after the await of the host, so they resume on the thread of the editors."),
-		("Nickelony.Toolkit.DragAndDrop.Avalonia", "The drag awaits the storage provider and the drag of the system, and the preview and the drop events touch Avalonia elements after the await."),
-		("Nickelony.Toolkit.DragAndDrop.Wpf", "The preview and the drop events touch WPF elements, and the drag is a modal call that returns on the thread of the element."),
+
+		(
+			"Nickelony.CodeKit.Editor.Commands",
+			"The handlers show a document and move its editor after the await of the host, so they resume on the thread of the editors."
+		),
+
+		(
+			"Nickelony.Toolkit.DragAndDrop.Avalonia",
+			"The drag awaits the storage provider and the drag of the system, and the preview and the drop events touch Avalonia elements after the await."
+		),
+
+		(
+			"Nickelony.Toolkit.DragAndDrop.Wpf",
+			"The preview and the drop events touch WPF elements, and the drag is a modal call that returns on the thread of the element."
+		),
+
 		("Nickelony.Toolkit.KeyBindings.Avalonia", "The adapter handles input on the thread of the Avalonia element."),
 		("Nickelony.Toolkit.KeyBindings.Wpf", "The adapter handles input on the thread of the WPF element."),
 		("Nickelony.Toolkit.QuickPick.Avalonia", "The window touches Avalonia elements after an await."),
 		("Nickelony.Toolkit.QuickPick.Wpf", "The window touches WPF elements after an await."),
 		("Nickelony.Toolkit.TreeList.Avalonia", "The view touches Avalonia elements after an await."),
 		("Nickelony.Toolkit.TreeList.Wpf", "The view touches WPF elements after an await."),
-		("Nickelony.Toolkit.Undo", "The history resumes on the context of its caller after each await, so an entry that touches an editor or a view continues where it started.")
+
+		(
+			"Nickelony.Toolkit.Undo",
+			"The history resumes on the context of its caller after each await, so an entry that touches an editor or a view continues where it started."
+		)
 	);
 
 	// The projects that hold controllers, which resume on the captured context, beside engine-free machinery, which does not. CA2007 stays off for
@@ -61,7 +79,11 @@ public sealed partial class AwaitContextGuardTests
 		),
 
 		("Nickelony.Toolkit.QuickPick", "The quick-pick controller resumes on its creating thread, and the provider query and the gates do not."),
-		("Nickelony.Toolkit.TreeList", "The tree list controller resumes on its creating thread after the load of children, a commit or a drop, and the row structure does not.")
+
+		(
+			"Nickelony.Toolkit.TreeList",
+			"The tree list controller resumes on its creating thread after the load of children, a commit or a drop, and the row structure does not."
+		)
 	);
 
 	// An await in a binding that does not end in ConfigureAwait(true), keyed "{path}: {type}.{member}".
@@ -256,7 +278,8 @@ public sealed partial class AwaitContextGuardTests
 	}
 
 	/// <summary>
-	/// The awaits of a file, as an <c>await</c> expression, an <c>await using</c> statement or declaration, or an <c>await foreach</c>.
+	/// The awaits of a file, as an <c>await</c> expression, an <c>await using</c> statement or declaration,
+	/// or an <c>await foreach</c>.
 	/// </summary>
 	private static IEnumerable<(string Key, AwaitContextKind Kind)> Awaits(ProductFile file)
 	{
@@ -316,7 +339,9 @@ public sealed partial class AwaitContextGuardTests
 		};
 	}
 
-	/// <summary>The type and the member that contain the node, as <c>Type.Member</c>, where a constructor is <c>.ctor</c>.</summary>
+	/// <summary>
+	/// The type and the member that contain the node, as <c>Type.Member</c>, where a constructor is <c>.ctor</c>.
+	/// </summary>
 	private static string EnclosingMember(SyntaxNode node)
 	{
 		TypeDeclarationSyntax? type = node.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault();

@@ -4,10 +4,12 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>A document store that forwards every member to another store and reports the name of each member it serves.</summary>
+/// <summary>
+/// A document store that forwards every member to another store and reports the name of each member it serves.
+/// </summary>
 /// <remarks>
-/// <see cref="OnMember"/> runs before the member, on the thread and in the asynchronous flow of the caller, so a test sees where in an operation
-/// of the coordinator the store is reached.
+/// <see cref="OnMember"/> runs before the member, on the thread and in the asynchronous flow of the caller, so a test
+/// sees where in an operation of the coordinator the store is reached.
 /// </remarks>
 internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentStore
 {

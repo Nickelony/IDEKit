@@ -13,7 +13,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the encoding and the line terminators of the sample tabs: what the status bar says, and what reopening, saving and converting do.
+/// Covers the encoding and the line terminators of the sample tabs: what the status bar says, and what reopening,
+/// saving and converting do.
 /// </summary>
 [STATestClass]
 public sealed class SampleFormatTests
@@ -207,7 +208,11 @@ public sealed class SampleFormatTests
 
 				await workbench.Format.UseLineTerminatorAsync(chosen);
 
-				Assert.Contains($"The text has no line terminator yet; the editor inserts {chosen.GetDisplayName()} for the first new line", messages);
+				Assert.Contains(
+					$"The text has no line terminator yet; the editor inserts {chosen.GetDisplayName()} for the first new line",
+					messages
+				);
+
 				Assert.IsFalse(pane.View.IsDirty);
 
 				// The first new line takes the chosen style, which the engine would not give a text without a terminator.

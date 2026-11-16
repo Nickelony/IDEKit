@@ -26,24 +26,27 @@ namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 
 #endif // AVALONIA
 
-/// <summary>Colors the brackets of a text view by nesting depth, marks the unmatched ones, and highlights the pair at the caret.</summary>
+/// <summary>
+/// Colors the brackets of a text view by nesting depth, marks the unmatched ones, and highlights the pair at the caret.
+/// </summary>
 /// <remarks>
 /// <para>
 /// Both features start off, so a new colorizer changes nothing until <see cref="IsPairColoringEnabled"/>
-/// or <see cref="IsMatchHighlightEnabled"/> is set. A bracket colors with <see cref="PairBrushes"/> in turn by depth,
-/// an unmatched bracket with <see cref="UnmatchedBrush"/>, and the pair at the caret gets <see cref="MatchBackground"/>.
+/// or <see cref="IsMatchHighlightEnabled"/> is set. A bracket colors with <see cref="PairBrushes"/>
+/// in turn by depth, an unmatched bracket with <see cref="UnmatchedBrush"/>, and the pair at the caret
+/// gets <see cref="MatchBackground"/>.
 /// </para>
 /// <para>
-/// The colors of the depths
-/// are the keys <see cref="EditorResourceKeys.BracketPairColorizerDepth1Brush"/> to <see cref="EditorResourceKeys.BracketPairColorizerDepth3Brush"/>,
-/// which the text view resolves, so a switch of the theme variant repaints the view. <see cref="PairBrushes"/> outranks them, and so does a brush
-/// that the host assigns to another property.
+/// The colors of the depths are the keys <see cref="EditorResourceKeys.BracketPairColorizerDepth1Brush"/>
+/// to <see cref="EditorResourceKeys.BracketPairColorizerDepth3Brush"/>, which the text view resolves, so a switch
+/// of the theme variant repaints the view. <see cref="PairBrushes"/> outranks them, and so does a brush that the host
+/// assigns to another property.
 /// </para>
 /// <para>
 /// The colorizer adds itself to the line transformers of the text view, so it runs after the transformers added earlier
-/// and its foreground wins over theirs. Set <see cref="Comments"/> so that brackets in strings and comments stay plain. The scan covers the whole
-/// document once per version, and a document longer than <see cref="MaxTextLength"/> shows no bracket colors. Use the colorizer on the thread
-/// of its text view.
+/// and its foreground wins over theirs. Set <see cref="Comments"/> so that brackets in strings and comments stay plain.
+/// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextLength"/> shows
+/// no bracket colors. Use the colorizer on the thread of its text view.
 /// </para>
 /// </remarks>
 public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDisposable
@@ -100,7 +103,12 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 		];
 
 		_unmatchedSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerUnmatchedBrush, s_fallbackUnmatchedBrush);
-		_matchBackgroundSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.BracketPairColorizerMatchBrush, s_fallbackMatchBackground);
+
+		_matchBackgroundSource = new ThemeResourceSource<Brush>(
+			textView,
+			EditorResourceKeys.BracketPairColorizerMatchBrush,
+			s_fallbackMatchBackground
+		);
 
 		_themedPairBrushes = [.. _depthSources.Select(static source => source.Value)];
 
@@ -119,7 +127,8 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	}
 
 	/// <summary>
-	/// Whether the brackets take the colors of <see cref="PairBrushes"/> and <see cref="UnmatchedBrush"/>; <see langword="false"/> by default.
+	/// Whether the brackets take the colors of <see cref="PairBrushes"/> and <see cref="UnmatchedBrush"/>;
+	/// <see langword="false"/> by default.
 	/// </summary>
 	public bool IsPairColoringEnabled
 	{
@@ -131,7 +140,10 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 		}
 	}
 
-	/// <summary>Whether the bracket at the caret and its partner take <see cref="MatchBackground"/>; <see langword="false"/> by default.</summary>
+	/// <summary>
+	/// Whether the bracket at the caret and its partner take <see cref="MatchBackground"/>;
+	/// <see langword="false"/> by default.
+	/// </summary>
 	public bool IsMatchHighlightEnabled
 	{
 		get => _isMatchHighlightEnabled;
@@ -159,7 +171,9 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 
 	/// <summary>The kinds of bracket the colorizer finds; the round, square and curly brackets by default.</summary>
 	/// <exception cref="ArgumentNullException">The assigned list is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">A pair opens and closes with one character, or two pairs share a character.</exception>
+	/// <exception cref="ArgumentException">
+	/// A pair opens and closes with one character, or two pairs share a character.
+	/// </exception>
 	/// <remarks>
 	/// The list is copied.
 	/// </remarks>
@@ -181,11 +195,16 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 		}
 	}
 
-	/// <summary>The brushes of the nesting depths, used in turn and repeated from the first when the nesting is deeper.</summary>
-	/// <exception cref="ArgumentException">The assigned list is empty or holds a <see langword="null"/> brush.</exception>
+	/// <summary>
+	/// The brushes of the nesting depths, used in turn and repeated from the first when the nesting is deeper.
+	/// </summary>
+	/// <exception cref="ArgumentException">
+	/// The assigned list is empty or holds a <see langword="null"/> brush.
+	/// </exception>
 	/// <remarks>
-	/// The getter returns the list the host assigned, or the brushes of the keys of the depths. Assigning <see langword="null"/> returns to the keys.
-	/// The list is copied. The brushes should be frozen, so a shared brush cannot change under the text view.
+	/// The getter returns the list the host assigned, or the brushes of the keys of the depths.
+	/// Assigning <see langword="null"/> returns to the keys. The list is copied. The brushes should be frozen,
+	/// so a shared brush cannot change under the text view.
 	/// </remarks>
 	[AllowNull]
 	public IReadOnlyList<Brush> PairBrushes
@@ -213,7 +232,8 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 
 	/// <summary>The brush of a bracket that has no partner.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.BracketPairColorizerUnmatchedBrush"/>.
+	/// The getter returns the brush
+	/// the host assigned, or the brush of <see cref="EditorResourceKeys.BracketPairColorizerUnmatchedBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -229,7 +249,8 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 
 	/// <summary>The background of the bracket at the caret and its partner.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.BracketPairColorizerMatchBrush"/>.
+	/// The getter returns
+	/// the brush the host assigned, or the brush of <see cref="EditorResourceKeys.BracketPairColorizerMatchBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -243,11 +264,14 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 		}
 	}
 
-	/// <summary>The length of the longest document that is scanned, in UTF-16 code units; a longer document shows no bracket colors.</summary>
+	/// <summary>
+	/// The length of the longest document that is scanned, in UTF-16 code units; a longer document shows
+	/// no bracket colors.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned length is negative.</exception>
 	/// <remarks>
-	/// The default is 200,000. Each edit rescans the whole document on the UI thread, and the scan costs time and memory in proportion to the length,
-	/// so a host that raises the bound accepts that cost on every keystroke.
+	/// The default is 200,000. Each edit rescans the whole document on the UI thread, and the scan costs time
+	/// and memory in proportion to the length, so a host that raises the bound accepts that cost on every keystroke.
 	/// </remarks>
 	public int MaxTextLength
 	{
@@ -336,7 +360,9 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	private bool IsHighlighted(BracketToken token) =>
 		_highlighted is { } highlighted && (token.Offset == highlighted.Offset || token.Offset == highlighted.PartnerOffset);
 
-	/// <summary>Returns the brackets of the document in its current version, or none when the document is absent or too long.</summary>
+	/// <summary>
+	/// Returns the brackets of the document in its current version, or none when the document is absent or too long.
+	/// </summary>
 	private IReadOnlyList<BracketToken> GetTokens()
 	{
 		if (_textArea.Document is not { } document || document.TextLength > _maxTextLength)
@@ -354,7 +380,8 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	}
 
 	/// <summary>
-	/// Forgets the brackets that were shown and the pair that was highlighted, which a new comment syntax or kind of bracket can change.
+	/// Forgets the brackets that were shown and the pair that was highlighted, which a new comment syntax or kind
+	/// of bracket can change.
 	/// </summary>
 	private void ResetShownTokens()
 	{
@@ -445,7 +472,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	private static bool IsSamePair(BracketToken first, BracketToken second)
 	{
 		return (first.Offset == second.Offset && first.PartnerOffset == second.PartnerOffset)
-		|| (first.Offset == second.PartnerOffset && first.PartnerOffset == second.Offset);
+			|| (first.Offset == second.PartnerOffset && first.PartnerOffset == second.Offset);
 	}
 
 	private static bool HasSameShape(IReadOnlyList<BracketToken> first, IReadOnlyList<BracketToken> second)

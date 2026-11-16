@@ -8,8 +8,9 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="FileFormat">The format associated with the new content.</param>
 /// <remarks>
 /// The request does not write to disk;
-/// persistence is performed by <see cref="IDocumentStore.CommitAsync(DocumentCommitRequest, CancellationToken)"/>. The supplied format
-/// is stored as-is: <see cref="TextFileFormat.LineTerminatorStyle"/> is never recomputed to match the new content.
+/// persistence is performed by <see cref="IDocumentStore.CommitAsync(DocumentCommitRequest, CancellationToken)"/>.
+/// The supplied format is stored as-is: <see cref="TextFileFormat.LineTerminatorStyle"/> is never recomputed to match
+/// the new content.
 /// </remarks>
 public sealed record DocumentReplaceRequest(DocumentRequestIdentity Identity, string Content, TextFileFormat FileFormat);
 
@@ -42,7 +43,9 @@ public enum DocumentMutationOutcome
 
 	OperationInProgress = 6,
 
-	/// <summary>The caller's token was canceled before the mutation reached the store, so the document did not change.</summary>
+	/// <summary>
+	/// The caller's token was canceled before the mutation reached the store, so the document did not change.
+	/// </summary>
 	/// <remarks>
 	/// Only the asynchronous members of the view coordinator report it; the synchronous members of the store never do.
 	/// </remarks>
@@ -56,8 +59,9 @@ public enum DocumentMutationOutcome
 public sealed record DocumentMutationResult(DocumentMutationOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot)
 {
 	/// <summary>
-	/// Indicates whether the document holds the requested state, because the mutation changed it (<see cref="DocumentMutationOutcome.Changed"/>)
-	/// or it already held it (<see cref="DocumentMutationOutcome.NoChange"/>).
+	/// Indicates whether the document holds the requested state,
+	/// because the mutation changed it (<see cref="DocumentMutationOutcome.Changed"/>) or it already held
+	/// it (<see cref="DocumentMutationOutcome.NoChange"/>).
 	/// </summary>
 	public bool Applied => Outcome is DocumentMutationOutcome.Changed or DocumentMutationOutcome.NoChange;
 }

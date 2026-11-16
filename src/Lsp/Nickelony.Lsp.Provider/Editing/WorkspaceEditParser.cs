@@ -7,28 +7,32 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Converts an LSP <c>WorkspaceEdit</c> payload into the shared <see cref="WorkspaceEdit"/> model.</summary>
 /// <remarks>
 /// <para>
-/// The rules are protocol-level, not language-specific: LSP defines <c>changes</c> and <c>documentChanges</c> as alternative representations
-/// of the same edit set, so <c>documentChanges</c> takes precedence; a list that yields no usable edit falls back to a populated <c>changes</c> map
-/// instead of discarding the edit. An unresolvable URI, a target in a document that is no file and that the provider does not track, or a resource
-/// operation that the host did not opt in to fails the whole response closed, because a partial rename must not be produced from a target
+/// The rules are protocol-level, not language-specific: LSP defines <c>changes</c> and <c>documentChanges</c>
+/// as alternative representations of the same edit set, so <c>documentChanges</c> takes precedence; a list that yields
+/// no usable edit falls back to a populated <c>changes</c> map instead of discarding the edit. An unresolvable URI,
+/// a target in a document that is no file and that the provider does not track, or a resource operation that the host
+/// did not opt in to fails the whole response closed, because a partial rename must not be produced from a target
 /// that cannot be represented.
 /// </para>
 /// <para>
-/// For a host that opted in, a <c>documentChanges</c> list with a resource operation becomes an ordered edit, so each text entry stays
-/// a step of its own and keeps its place beside the operations. A file operation needs file targets under the same authority rule, and an operation
-/// that lacks a member or names another kind of target fails the response closed. The <c>changes</c> map is not read for such a list.
+/// For a host that opted in, a <c>documentChanges</c> list with a resource operation becomes an ordered edit,
+/// so each text entry stays a step of its own and keeps its place beside the operations. A file operation needs file
+/// targets under the same authority rule, and an operation that lacks a member or names another kind of target fails
+/// the response closed. The <c>changes</c> map is not read for such a list.
 /// </para>
 /// <para>
-/// Individual text edits that cannot be mapped to a document range, or whose <c>newText</c> is missing, are skipped rather than approximated:
-/// a malformed payload must not silently turn into a deletion.
+/// Individual text edits that cannot be mapped to a document range, or whose <c>newText</c> is missing,
+/// are skipped rather than approximated: a malformed payload must not silently turn into a deletion.
 /// </para>
 /// <para>
-/// A <c>documentChanges</c> entry that states the version of its document, as the server numbered the texts
-/// the provider synchronized, becomes the host's version of that text, so <see cref="TextDocumentEdit.Version"/> is in the host's numbering.
-/// An entry whose version is <see langword="null"/>, whose document the provider does not track, or whose document the host
-/// never numbered states none. A version that the host numbered the document for but the provider cannot map, because the text had no host version
-/// or the record of it is gone, stays a stated version that matches no text, so the applier refuses the edit instead of planning it unchecked.
-/// Entries of one document that state different versions keep the lowest, because they cannot all address the text the document holds.
+/// A <c>documentChanges</c>
+/// entry that states the version of its document, as the server numbered the texts the provider synchronized,
+/// becomes the host's version of that text, so <see cref="TextDocumentEdit.Version"/> is in the host's numbering.
+/// An entry whose version is <see langword="null"/>, whose document the provider does not track, or whose document
+/// the host never numbered states none. A version that the host numbered the document for but the provider cannot map,
+/// because the text had no host version or the record of it is gone, stays a stated version that matches no text,
+/// so the applier refuses the edit instead of planning it unchecked. Entries of one document that state different
+/// versions keep the lowest, because they cannot all address the text the document holds.
 /// </para>
 /// </remarks>
 internal static class WorkspaceEditParser
@@ -39,13 +43,14 @@ internal static class WorkspaceEditParser
 	/// an unsupported resource operation, an unresolvable URI or an untracked document that is no file.
 	/// </returns>
 	/// <remarks>
-	/// The <paramref name="hostVersionOf"/> delegate
-	/// maps a document and the version the server states for it to the host's version of that text, to <see cref="long.MinValue"/> when the host
-	/// numbers the document but not that text, or to <see langword="null"/> when the document has no host versions;
-	/// a <see langword="null"/> delegate states no version. A document URI with a remote authority becomes what <paramref name="authority"/> decides,
-	/// and the edit fails closed when the URI is rejected. A document that is no file is a target only when <paramref name="isTracked"/>
-	/// says the provider tracks it; a <see langword="null"/> delegate tracks none, so such an edit fails closed. A create, rename or delete
-	/// in the response is kept only with <paramref name="allowsResourceOperations"/>.
+	/// The <paramref name="hostVersionOf"/> delegate maps a document and the version
+	/// the server states for it to the host's version of that text, to <see cref="long.MinValue"/> when the host
+	/// numbers the document but not that text, or to <see langword="null"/>
+	/// when the document has no host versions; a <see langword="null"/> delegate states no version. A document URI
+	/// with a remote authority becomes what <paramref name="authority"/> decides, and the edit fails closed
+	/// when the URI is rejected. A document that is no file is a target only when <paramref name="isTracked"/> says
+	/// the provider tracks it; a <see langword="null"/> delegate tracks none, so such an edit fails closed. A create,
+	/// rename or delete in the response is kept only with <paramref name="allowsResourceOperations"/>.
 	/// </remarks>
 	internal static WorkspaceEdit? Parse(
 		WorkspaceEditPayload? response,
@@ -120,9 +125,15 @@ internal static class WorkspaceEditParser
 	/// <summary>Converts the convertible edits of a protocol text-edit list, such as a formatting response.</summary>
 	/// <param name="edits">The protocol edits to convert, or <see langword="null"/> when unavailable.</param>
 	/// <param name="documentUri">The document the edits are for.</param>
-	/// <param name="positions">Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.</param>
+	/// <param name="positions">
+	/// Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.
+	/// </param>
 	/// <returns>The converted edits in response order, or an empty list when none are present.</returns>
-	internal static IReadOnlyList<TextEdit> ParseTextEdits(IReadOnlyList<TextEditPayload>? edits, DocumentUri documentUri, ServerPositionMapper? positions = null)
+	internal static IReadOnlyList<TextEdit> ParseTextEdits(
+		IReadOnlyList<TextEditPayload>? edits,
+		DocumentUri documentUri,
+		ServerPositionMapper? positions = null
+	)
 	{
 		var textEdits = new List<TextEdit>(edits?.Count ?? 0);
 
@@ -134,8 +145,12 @@ internal static class WorkspaceEditParser
 	/// <param name="edits">The protocol edits to convert, or <see langword="null"/> when unavailable.</param>
 	/// <param name="textEdits">The destination list that receives the converted edits.</param>
 	/// <param name="documentUri">The document the edits are for.</param>
-	/// <param name="lineMaps">Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.</param>
-	/// <param name="annotations">The change annotations of the edit by identifier, or <see langword="null"/> when it declares none.</param>
+	/// <param name="lineMaps">
+	/// Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.
+	/// </param>
+	/// <param name="annotations">
+	/// The change annotations of the edit by identifier, or <see langword="null"/> when it declares none.
+	/// </param>
 	private static void AppendTextEdits(
 		IReadOnlyList<TextEditPayload>? edits,
 		List<TextEdit> textEdits,
@@ -250,7 +265,8 @@ internal static class WorkspaceEditParser
 			if (textEdits.Count == 0)
 				continue;
 
-			long? version = step.TextDocument?.Version is { } statedVersion && hostVersionOf is not null ? hostVersionOf(documentUri, statedVersion) : null;
+			long? version =
+				step.TextDocument?.Version is { } statedVersion && hostVersionOf is not null ? hostVersionOf(documentUri, statedVersion) : null;
 
 			changes.Add(new TextDocumentEdit(documentUri, textEdits) { Version = version });
 		}
@@ -268,30 +284,33 @@ internal static class WorkspaceEditParser
 		WorkspaceResourceOperationOptionsPayload? options = change.Options;
 		ChangeAnnotation? annotation = FindAnnotation(annotations, change.AnnotationId);
 
-		switch (change.Kind)
+		return change.Kind switch
 		{
-			case "create" when TryReadFile(change.Uri, authority, out DocumentUri? target):
-				return new CreateFile(target) { Overwrite = options?.Overwrite == true, IgnoreIfExists = options?.IgnoreIfExists == true, Annotation = annotation };
+			"create" when TryReadFile(change.Uri, authority, out DocumentUri? target) => new CreateFile(target)
+			{
+				Overwrite = options?.Overwrite == true,
+				IgnoreIfExists = options?.IgnoreIfExists == true,
+				Annotation = annotation,
+			},
 
-			case "rename" when TryReadFile(change.OldUri, authority, out DocumentUri? source) && TryReadFile(change.NewUri, authority, out DocumentUri? destination):
-				return new RenameFile(source, destination)
-				{
-					Overwrite = options?.Overwrite == true,
-					IgnoreIfExists = options?.IgnoreIfExists == true,
-					Annotation = annotation,
-				};
+			"rename"
+				when TryReadFile(change.OldUri, authority, out DocumentUri? source)
+					&& TryReadFile(change.NewUri, authority, out DocumentUri? destination) => new RenameFile(source, destination)
+			{
+				Overwrite = options?.Overwrite == true,
+				IgnoreIfExists = options?.IgnoreIfExists == true,
+				Annotation = annotation,
+			},
 
-			case "delete" when TryReadFile(change.Uri, authority, out DocumentUri? doomed):
-				return new DeleteFile(doomed)
-				{
-					Recursive = options?.Recursive == true,
-					IgnoreIfNotExists = options?.IgnoreIfNotExists == true,
-					Annotation = annotation,
-				};
+			"delete" when TryReadFile(change.Uri, authority, out DocumentUri? doomed) => new DeleteFile(doomed)
+			{
+				Recursive = options?.Recursive == true,
+				IgnoreIfNotExists = options?.IgnoreIfNotExists == true,
+				Annotation = annotation,
+			},
 
-			default:
-				return null;
-		}
+			_ => null,
+		};
 	}
 
 	// A file operation changes the file system, so its target must be a file; a tracked document that is no file has none to change.
@@ -367,16 +386,30 @@ internal static class WorkspaceEditParser
 	}
 
 	// The server states a version in the numbering of the texts the provider sent it, and the host states its own for each of them.
-	private static long? GetHostVersion(Func<DocumentUri, int, long?>? hostVersionOf, DocumentUri documentUri, Dictionary<DocumentUri, int> statedVersions) =>
-		hostVersionOf is not null && statedVersions.TryGetValue(documentUri, out int statedVersion) ? hostVersionOf(documentUri, statedVersion) : null;
+	private static long? GetHostVersion(
+		Func<DocumentUri, int, long?>? hostVersionOf,
+		DocumentUri documentUri,
+		Dictionary<DocumentUri, int> statedVersions
+	)
+	{
+		return hostVersionOf is not null && statedVersions.TryGetValue(documentUri, out int statedVersion)
+			? hostVersionOf(documentUri, statedVersion)
+			: null;
+	}
 
 	/// <summary>Tries to convert a single protocol edit into a shared text edit.</summary>
 	/// <param name="edit">The protocol edit to convert.</param>
 	/// <param name="documentUri">The document the edit is for.</param>
-	/// <param name="lineMaps">Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.</param>
-	/// <param name="annotations">The change annotations of the edit by identifier, or <see langword="null"/> when it declares none.</param>
+	/// <param name="lineMaps">
+	/// Converts the server's positions to the host's line numbering, or <see langword="null"/> for none.
+	/// </param>
+	/// <param name="annotations">
+	/// The change annotations of the edit by identifier, or <see langword="null"/> when it declares none.
+	/// </param>
 	/// <param name="textEdit">The converted edit when successful.</param>
-	/// <returns><see langword="true"/> when the edit has a valid range and replacement text; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the edit has a valid range and replacement text; otherwise, <see langword="false"/>.
+	/// </returns>
 	private static bool TryParseTextEdit(
 		TextEditPayload edit,
 		DocumentUri documentUri,
@@ -390,14 +423,21 @@ internal static class WorkspaceEditParser
 		if (!ProtocolRangeConversion.TryGetTextPositionRange(edit.Range, out TextPositionRange range) || edit.NewText is null)
 			return false;
 
-		textEdit = new TextEdit(lineMaps?.ToHost(documentUri, range) ?? range, edit.NewText) { Annotation = FindAnnotation(annotations, edit.AnnotationId) };
+		textEdit = new TextEdit(lineMaps?.ToHost(documentUri, range) ?? range, edit.NewText)
+		{
+			Annotation = FindAnnotation(annotations, edit.AnnotationId),
+		};
+
 		return true;
 	}
 
 	/// <summary>Reads the change annotations a workspace edit declares, by identifier.</summary>
-	/// <param name="declared">The annotations of the payload, or <see langword="null"/> when the server sent none.</param>
+	/// <param name="declared">
+	/// The annotations of the payload, or <see langword="null"/> when the server sent none.
+	/// </param>
 	/// <returns>
-	/// The annotations by identifier, or <see langword="null"/> when there are none. An annotation without a label takes its identifier as the label.
+	/// The annotations by identifier, or <see langword="null"/> when there are none. An annotation without a label
+	/// takes its identifier as the label.
 	/// </returns>
 	private static Dictionary<string, ChangeAnnotation>? ReadAnnotations(IReadOnlyDictionary<string, WorkspaceEditChangeAnnotationPayload>? declared)
 	{
@@ -419,8 +459,12 @@ internal static class WorkspaceEditParser
 	}
 
 	// An identifier that the edit does not declare names no annotation, so the change applies as an unannotated one.
-	private static ChangeAnnotation? FindAnnotation(IReadOnlyDictionary<string, ChangeAnnotation>? annotations, string? annotationId) =>
-		annotations is not null && annotationId is not null && annotations.TryGetValue(annotationId, out ChangeAnnotation? annotation) ? annotation : null;
+	private static ChangeAnnotation? FindAnnotation(IReadOnlyDictionary<string, ChangeAnnotation>? annotations, string? annotationId)
+	{
+		return annotations is not null && annotationId is not null && annotations.TryGetValue(annotationId, out ChangeAnnotation? annotation)
+			? annotation
+			: null;
+	}
 
 	/// <summary>Returns the edit bucket for <paramref name="documentUri"/>, creating it when absent.</summary>
 	/// <param name="editsByDocument">The per-document edit buckets.</param>

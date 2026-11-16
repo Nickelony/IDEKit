@@ -3,7 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Converts the <c>insertText</c> of an inline completion item between its string form and its <c>StringValue</c> form.</summary>
+/// <summary>
+/// Converts the <c>insertText</c> of an inline completion item between its string form and its <c>StringValue</c> form.
+/// </summary>
 internal sealed class InlineCompletionInsertTextJsonConverter : JsonConverter<InlineCompletionInsertTextPayload>
 {
 	private const string SnippetKind = "snippet";
@@ -17,7 +19,7 @@ internal sealed class InlineCompletionInsertTextJsonConverter : JsonConverter<In
 				return new InlineCompletionInsertTextPayload(reader.GetString() ?? string.Empty, IsSnippet: false);
 
 			case JsonTokenType.StartObject:
-				using (JsonDocument document = JsonDocument.ParseValue(ref reader))
+				using (var document = JsonDocument.ParseValue(ref reader))
 				{
 					JsonElement root = document.RootElement;
 
@@ -25,7 +27,9 @@ internal sealed class InlineCompletionInsertTextJsonConverter : JsonConverter<In
 						return null;
 
 					bool isSnippet =
-						root.TryGetProperty("kind", out JsonElement kind) && kind.ValueKind == JsonValueKind.String && kind.GetString() == SnippetKind;
+						root.TryGetProperty("kind", out JsonElement kind)
+						&& kind.ValueKind == JsonValueKind.String
+						&& kind.GetString() == SnippetKind;
 
 					return new InlineCompletionInsertTextPayload(value.GetString() ?? string.Empty, isSnippet);
 				}

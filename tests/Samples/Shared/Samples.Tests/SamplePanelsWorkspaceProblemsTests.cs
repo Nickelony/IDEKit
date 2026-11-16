@@ -68,7 +68,12 @@ public sealed class SamplePanelsWorkspaceProblemsTests
 
 		var panels = new SamplePanels(directory.Path);
 
-		panels.ShowWorkspaceProblems([(Path.Combine(directory.Path, "other.lua"), [Problem("Unused local.", 0, 0)])], readText: _ => "text", isShown: _ => false);
+		panels.ShowWorkspaceProblems(
+			[(Path.Combine(directory.Path, "other.lua"), [Problem("Unused local.", 0, 0)])],
+			readText: _ => "text",
+			isShown: _ => false
+		);
+
 		panels.ShowWorkspaceProblems([], readText: _ => "text", isShown: _ => false);
 
 		Assert.IsEmpty(panels.Problems);

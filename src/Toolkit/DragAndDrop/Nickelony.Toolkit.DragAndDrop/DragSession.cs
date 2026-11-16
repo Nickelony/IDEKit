@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
-/// <summary>One drag of items out of a source, with the typed items that any target of the hub can read at the drop.</summary>
+/// <summary>
+/// One drag of items out of a source, with the typed items that any target of the hub can read at the drop.
+/// </summary>
 public sealed class DragSession
 {
 	private readonly TaskCompletionSource<TransferResult> _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -40,7 +42,9 @@ public sealed class DragSession
 	/// <summary>The id of the source that started the drag.</summary>
 	public Guid SourceId { get; }
 
-	/// <summary>The host's name for the kind of items the source holds, which a target reads to decide whether it accepts them.</summary>
+	/// <summary>
+	/// The host's name for the kind of items the source holds, which a target reads to decide whether it accepts them.
+	/// </summary>
 	public string SourceKind { get; }
 
 	/// <summary>The type of the items.</summary>
@@ -58,23 +62,30 @@ public sealed class DragSession
 	/// <summary>The text of the drag preview.</summary>
 	public string Label { get; }
 
-	/// <summary>The paths of the files that the items stand for, which a drop outside the application receives.</summary>
+	/// <summary>
+	/// The paths of the files that the items stand for, which a drop outside the application receives.
+	/// </summary>
 	public IReadOnlyList<string> FilePaths { get; }
 
-	/// <summary>The collection or the container the items were dragged out of, or <see langword="null"/> when the source names none.</summary>
+	/// <summary>
+	/// The collection or the container the items were dragged out of, or <see langword="null"/> when the source
+	/// names none.
+	/// </summary>
 	/// <remarks>
-	/// A target that moves the items out of their list removes them from the origin once they arrived. A move that another application
-	/// reports removes nothing, because the origin is known in this process only.
+	/// A target that moves the items out of their list removes them from the origin once they arrived.
+	/// A move that another application reports removes nothing, because the origin is known in this process only.
 	/// </remarks>
 	public object? Origin { get; }
 
 	/// <summary>
-	/// The result of the drop, which completes after the target has done its work, possibly long after the operating system ended the drag.
+	/// The result of the drop, which completes after the target has done its work, possibly long after the operating
+	/// system ended the drag.
 	/// </summary>
 	public Task<TransferResult> Completion => _completion.Task;
 
 	/// <summary>
-	/// Whether a target of this process took the drop, so the end of the drag of the operating system does not decide how it ended.
+	/// Whether a target of this process took the drop, so the end of the drag of the operating system does not decide
+	/// how it ended.
 	/// </summary>
 	internal bool IsHandled { get; set; }
 

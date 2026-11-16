@@ -1,13 +1,15 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// The file-system operations that a file tree needs on top of reading, so a host with a virtual or remote file system can supply its own.
+/// The file-system operations that a file tree needs on top of reading, so a host with a virtual or remote file system
+/// can supply its own.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A path is a full path in the form <see cref="IFileTreeFileSystem"/> lists, such as the result of <c>LocalPath.Normalize</c>. The members run
-/// on a pool thread and several calls can overlap. A member throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/>
-/// for a failure that the operation reports, and the runner of a plan stops at the first one.
+/// A path is a full path in the form <see cref="IFileTreeFileSystem"/> lists,
+/// such as the result of <c>LocalPath.Normalize</c>. The members run on a pool thread and several calls can overlap.
+/// A member throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> for a failure
+/// that the operation reports, and the runner of a plan stops at the first one.
 /// </para>
 /// <para>
 /// <see cref="LocalWritableFileTreeFileSystem"/> works on the local disk.
@@ -23,10 +25,14 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 	/// <param name="path">The file.</param>
 	long GetFileLength(string path);
 
-	/// <summary>Gets the time a file was last written, which the undo of a copy compares to find a copy that was edited afterwards.</summary>
+	/// <summary>
+	/// Gets the time a file was last written, which the undo of a copy compares to find a copy
+	/// that was edited afterwards.
+	/// </summary>
 	/// <param name="path">The file.</param>
 	/// <returns>
-	/// The time in UTC; a host that keeps no times returns one value for every file, which leaves the length as the only sign of an edit.
+	/// The time in UTC; a host that keeps no times returns one value for every file, which leaves the length
+	/// as the only sign of an edit.
 	/// </returns>
 	DateTime GetLastWriteTimeUtc(string path);
 
@@ -55,6 +61,8 @@ public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 
 	/// <summary>Deletes a file, or a folder with its content.</summary>
 	/// <param name="path">The file or folder.</param>
-	/// <param name="onlyIfEmpty">Whether a folder is deleted only when it holds nothing, and a file only when it has no bytes.</param>
+	/// <param name="onlyIfEmpty">
+	/// Whether a folder is deleted only when it holds nothing, and a file only when it has no bytes.
+	/// </param>
 	void Delete(string path, bool onlyIfEmpty);
 }

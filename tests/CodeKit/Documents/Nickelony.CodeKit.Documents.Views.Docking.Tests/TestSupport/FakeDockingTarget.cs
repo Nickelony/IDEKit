@@ -4,13 +4,15 @@ using Nickelony.Toolkit.Windowing;
 namespace Nickelony.CodeKit.Documents.Views.Docking.Tests;
 
 /// <summary>
-/// A docking library of the test: a main window and floating windows of panes of documents, edited by gestures that do what the real libraries do
-/// when a person drags a tab, and realized from a snapshot the way an adapter realizes it.
+/// A docking library of the test: a main window and floating windows of panes of documents, edited by gestures
+/// that do what the real libraries do when a person drags a tab, and realized from a snapshot the way an adapter
+/// realizes it.
 /// </summary>
 /// <remarks>
-/// A gesture edits the model and raises <see cref="Changed"/>, which a test connects to the synchronizer. The model removes an empty pane, unless
-/// <see cref="KeepsEmptyPanes"/> says it keeps it, and a split left with one child, and it nests a split of the orientation of its parent the way
-/// a drop does, so the layout has to normalize it.
+/// A gesture edits the model and raises <see cref="Changed"/>, which a test connects to the synchronizer.
+/// The model removes an empty pane, unless <see cref="KeepsEmptyPanes"/> says it keeps it, and a split
+/// left with one child, and it nests a split of the orientation of its parent the way a drop does, so the layout
+/// has to normalize it.
 /// </remarks>
 internal sealed class FakeDockingTarget : IDockingTarget
 {
@@ -42,16 +44,24 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	/// <summary>The number of times that <see cref="Realize"/> ran.</summary>
 	public int RealizeCount { get; private set; }
 
-	/// <summary>The gestures that <see cref="Realize"/> runs raise <see cref="Changed"/> too, as the events of a real library do.</summary>
+	/// <summary>
+	/// The gestures that <see cref="Realize"/> runs raise <see cref="Changed"/> too, as the events of a real
+	/// library do.
+	/// </summary>
 	public bool RaisesChangedWhileRealizing { get; set; }
 
-	/// <summary>A pane that loses its last document stays in its window, as a document dock of Dock does when it is not collapsable.</summary>
+	/// <summary>
+	/// A pane that loses its last document stays in its window, as a document dock of Dock
+	/// does when it is not collapsable.
+	/// </summary>
 	public bool KeepsEmptyPanes { get; set; }
 
 	/// <summary>Makes <see cref="Describe"/> throw, as a library does that cannot be read.</summary>
 	public bool FailsToDescribe { get; set; }
 
-	/// <summary>Makes <see cref="Realize"/> throw before it changes the library, as a hook of the host does that fails.</summary>
+	/// <summary>
+	/// Makes <see cref="Realize"/> throw before it changes the library, as a hook of the host does that fails.
+	/// </summary>
 	public bool FailsToRealize { get; set; }
 
 	public DockingSnapshot Describe()
@@ -89,7 +99,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 
 		foreach (DockingAreaSnapshot area in wanted.Floating)
 		{
-			var window = area.Key as Window ?? new Window();
+			Window window = area.Key as Window ?? new Window();
 
 			if (area.Key is null && area.Area is { } layoutArea)
 				map.Bind(layoutArea, window);
@@ -110,7 +120,10 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	/// <summary>Lists the panes of every window.</summary>
 	public IEnumerable<Pane> AllPanes() => Windows().SelectMany(window => Panes(window.Root));
 
-	/// <summary>Describes the library as a line of text, so a test compares what a person would see: panes in brackets, splits as columns or rows.</summary>
+	/// <summary>
+	/// Describes the library as a line of text, so a test compares what a person would see: panes in brackets,
+	/// splits as columns or rows.
+	/// </summary>
 	public string Show()
 	{
 		string floating = string.Concat(_floating.Select(window => $" | window {Text(window.Root)}"));
@@ -163,7 +176,9 @@ internal sealed class FakeDockingTarget : IDockingTarget
 		return window;
 	}
 
-	/// <summary>Floats a pane itself with its documents, as Dock does when the only document of a pane floats.</summary>
+	/// <summary>
+	/// Floats a pane itself with its documents, as Dock does when the only document of a pane floats.
+	/// </summary>
 	public Window FloatPane(Pane pane, WindowBounds? bounds = null)
 	{
 		Remove(pane);
@@ -255,8 +270,14 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	{
 		return node switch
 		{
-			Pane pane => "[" + string.Join(' ', pane.Documents.Select(document => document == pane.Selected ? "*" + document.Title : document.Title)) + "]",
-			Split split => (split.Orientation == EditorSplitOrientation.Columns ? "cols(" : "rows(") + string.Join(' ', split.Children.Select(Text)) + ")",
+			Pane pane => "["
+				+ string.Join(' ', pane.Documents.Select(document => document == pane.Selected ? "*" + document.Title : document.Title))
+				+ "]",
+
+			Split split => (split.Orientation == EditorSplitOrientation.Columns ? "cols(" : "rows(")
+				+ string.Join(' ', split.Children.Select(Text))
+				+ ")",
+
 			_ => "-",
 		};
 	}
@@ -305,7 +326,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	{
 		if (node.Pane is { } snapshot)
 		{
-			var pane = snapshot.Key as Pane ?? new Pane();
+			Pane pane = snapshot.Key as Pane ?? new Pane();
 
 			if (snapshot.Key is null && snapshot.Group is { } group)
 				map.Bind(group, pane);
@@ -416,7 +437,10 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	// Puts a node beside a pane, the way a library does on a drop: a sibling when the parent has the orientation, and a new split otherwise.
 	private void InsertBeside(Pane target, FakeNode node, EditorSplitKind edge)
 	{
-		EditorSplitOrientation orientation = edge is EditorSplitKind.Right or EditorSplitKind.Left ? EditorSplitOrientation.Columns : EditorSplitOrientation.Rows;
+		EditorSplitOrientation orientation = edge is EditorSplitKind.Right or EditorSplitKind.Left
+			? EditorSplitOrientation.Columns
+			: EditorSplitOrientation.Rows;
+
 		bool isAfter = edge is EditorSplitKind.Right or EditorSplitKind.Down;
 		Window window = WindowOf(target);
 

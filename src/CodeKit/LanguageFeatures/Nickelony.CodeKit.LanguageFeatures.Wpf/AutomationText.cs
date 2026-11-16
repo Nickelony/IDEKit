@@ -6,10 +6,12 @@ using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 
-/// <summary>Reads the text that a popup shows, so assistive technology can announce a popup whose content a host builds.</summary>
+/// <summary>
+/// Reads the text that a popup shows, so assistive technology can announce a popup whose content a host builds.
+/// </summary>
 /// <remarks>
-/// The reader walks the logical tree of the content and joins the text of each text block, text box, editor and document that it meets,
-/// one line for each, so rendered Markdown reads like its text.
+/// The reader walks the logical tree of the content and joins the text of each text block, text box,
+/// editor and document that it meets, one line for each, so rendered Markdown reads like its text.
 /// </remarks>
 internal static class AutomationText
 {

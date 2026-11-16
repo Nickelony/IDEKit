@@ -2,7 +2,10 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the MIME type of a file from a database in a temporary folder, the tool that stands in for the magic numbers, and the icon names of a type.</summary>
+/// <summary>
+/// Covers the MIME type of a file from a database in a temporary folder, the tool that stands in for the magic numbers,
+/// and the icon names of a type.
+/// </summary>
 [TestClass]
 public sealed class MimeTypeResolverTests : IDisposable
 {
@@ -122,8 +125,8 @@ public sealed class MimeTypeResolverTests : IDisposable
 	[TestMethod]
 	public void IconNamesOf_ATypeWithoutDeclarations_NamesTheTypeAndTheGenericIconOfItsMedia()
 	{
-		Assert.AreSequenceEqual(new[] { "text-x-csrc", "text-x-generic" }, Resolver().IconNamesOf("text/x-csrc").ToArray());
-		Assert.AreSequenceEqual(new[] { "application-octet-stream", "application-x-generic" }, Resolver().IconNamesOf("application/octet-stream").ToArray());
+		Assert.AreSequenceEqual(["text-x-csrc", "text-x-generic"], [.. Resolver().IconNamesOf("text/x-csrc")]);
+		Assert.AreSequenceEqual(["application-octet-stream", "application-x-generic"], [.. Resolver().IconNamesOf("application/octet-stream")]);
 	}
 
 	[TestMethod]
@@ -132,10 +135,10 @@ public sealed class MimeTypeResolverTests : IDisposable
 		_tree.Write(Path.Combine("usr-share", "mime", "icons"), "text/x-special:x-special-icon\n");
 		_tree.Write(Path.Combine("usr-share", "mime", "generic-icons"), "text/x-special:text-x-script\n");
 
-		Assert.AreSequenceEqual(new[] { "x-special-icon", "text-x-special", "text-x-script" }, Resolver().IconNamesOf("text/x-special").ToArray());
+		Assert.AreSequenceEqual(["x-special-icon", "text-x-special", "text-x-script"], [.. Resolver().IconNamesOf("text/x-special")]);
 	}
 
 	[TestMethod]
 	public void IconNamesOf_ADirectory_NamesTheFolderIcon() =>
-		Assert.AreSequenceEqual(new[] { "inode-directory", "folder" }, Resolver().IconNamesOf("inode/directory").ToArray());
+		Assert.AreSequenceEqual(["inode-directory", "folder"], [.. Resolver().IconNamesOf("inode/directory")]);
 }

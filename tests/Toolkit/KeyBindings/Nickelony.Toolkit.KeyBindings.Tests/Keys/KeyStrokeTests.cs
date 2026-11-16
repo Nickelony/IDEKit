@@ -21,8 +21,8 @@ public sealed class KeyStrokeTests
 		Assert.ThrowsExactly<ArgumentException>(() => new KeyStroke(KeyCode.S, (KeyModifiers)16));
 
 	/// <summary>
-	/// Pins that a modifier value outside the defined flags - a negative value, an out-of-int-range value, or a bit above the highest defined flag -
-	/// is rejected.
+	/// Pins that a modifier value outside the defined flags - a negative value, an out-of-int-range value, or a bit
+	/// above the highest defined flag - is rejected.
 	/// </summary>
 	[TestMethod]
 	[DataRow(-1)]
@@ -72,8 +72,8 @@ public sealed class KeyStrokeTests
 	}
 
 	/// <summary>
-	/// Pins that the modifier flag order is irrelevant, because the flags are a bit set: two strokes built from the same flags in different order
-	/// are interchangeable as dictionary and set keys.
+	/// Pins that the modifier flag order is irrelevant, because the flags are a bit set: two strokes built
+	/// from the same flags in different order are interchangeable as dictionary and set keys.
 	/// </summary>
 	[TestMethod]
 	public void ModifierFlagOrder_DoesNotChangeEqualityOrHash()
@@ -172,7 +172,10 @@ public sealed class KeyStrokeTests
 		foreach (KeyCode key in Enum.GetValues<KeyCode>())
 		{
 			// The double tap of a modifier takes no modifiers.
-			KeyModifiers modifiers = KeyStroke.TryCreate(key, KeyModifiers.Control | KeyModifiers.Alt, out _) ? KeyModifiers.Control | KeyModifiers.Alt : KeyModifiers.None;
+			KeyModifiers modifiers = KeyStroke.TryCreate(key, KeyModifiers.Control | KeyModifiers.Alt, out _)
+				? KeyModifiers.Control | KeyModifiers.Alt
+				: KeyModifiers.None;
+
 			var stroke = new KeyStroke(key, modifiers);
 
 			Assert.IsTrue(KeyStroke.TryParse(stroke.ToString(), out KeyStroke readBack), stroke.ToString());

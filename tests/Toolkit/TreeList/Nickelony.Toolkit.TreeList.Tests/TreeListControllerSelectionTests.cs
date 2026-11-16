@@ -13,7 +13,10 @@ public sealed class TreeListControllerSelectionTests
 				TreeListTestHost.File("e"),
 			],
 
-			TreeListControllerOptions.Default with { SelectionMode = mode }
+			TreeListControllerOptions.Default with
+			{
+				SelectionMode = mode,
+			}
 		);
 	}
 
@@ -25,7 +28,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Controller.SelectRow(2, InputModifiers.None);
 
-		CollectionAssert.AreEqual(new[] { "d" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
 		Assert.AreEqual(2, host.Controller.FocusIndex);
 	}
 
@@ -38,7 +41,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(3, InputModifiers.Control);
 		host.Controller.SelectRow(1, InputModifiers.Control);
 
-		CollectionAssert.AreEqual(new[] { "e" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["e"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -49,7 +52,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Controller.SelectRow(3, InputModifiers.Shift);
 
-		CollectionAssert.AreEqual(new[] { "c", "d", "e" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["c", "d", "e"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -62,7 +65,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Controller.SelectRow(2, InputModifiers.Shift);
 
-		CollectionAssert.AreEqual(new[] { "c", "d" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["c", "d"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -75,7 +78,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Controller.SelectRow(3, InputModifiers.Control | InputModifiers.Shift);
 
-		CollectionAssert.AreEqual(new[] { "src", "d", "e" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["src", "d", "e"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -87,7 +90,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Controller.SelectRow(3, InputModifiers.Shift);
 
-		CollectionAssert.AreEqual(new[] { "src", "a.cs", "b.cs", "c" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["src", "a.cs", "b.cs", "c"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -98,7 +101,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Controller.SelectRow(3, InputModifiers.Control | InputModifiers.Shift);
 
-		CollectionAssert.AreEqual(new[] { "e" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["e"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -107,10 +110,10 @@ public sealed class TreeListControllerSelectionTests
 		using TreeListTestHost host = CreateHost(TreeListSelectionMode.SingleItem);
 
 		host.Controller.SelectKeys(["c", "d"]);
-		CollectionAssert.AreEqual(new[] { "d" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
 
 		host.Controller.SelectTransferred(["d", "e"]);
-		CollectionAssert.AreEqual(new[] { "e" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["e"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -147,7 +150,7 @@ public sealed class TreeListControllerSelectionTests
 
 		string[] roots = [.. host.Controller.GetSelectedRoots().Select(row => row.Key)];
 
-		CollectionAssert.AreEqual(new[] { "src", "c" }, roots);
+		Assert.AreSequenceEqual(["src", "c"], roots);
 	}
 
 	[TestMethod]
@@ -165,7 +168,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Controller.CompletePress(2, InputModifiers.None);
 
-		CollectionAssert.AreEqual(new[] { "d" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -193,7 +196,7 @@ public sealed class TreeListControllerSelectionTests
 		bool deferred = host.Controller.BeginPress(3, InputModifiers.None);
 
 		Assert.IsFalse(deferred);
-		CollectionAssert.AreEqual(new[] { "e" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["e"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -221,7 +224,7 @@ public sealed class TreeListControllerSelectionTests
 		_ = host.Controller.BeginPress(2, InputModifiers.Control);
 		host.Controller.CompletePress(2, InputModifiers.None);
 
-		CollectionAssert.AreEqual(new[] { "c", "e" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["c", "e"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -287,7 +290,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
 
-		CollectionAssert.AreEqual(new[] { "d" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
 		Assert.AreEqual(2, host.Controller.FocusIndex);
 	}
 

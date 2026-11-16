@@ -26,7 +26,7 @@ public sealed class TreeListControllerKeyboardTests
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.None, 10));
 
 		Assert.AreEqual(0, host.Controller.FocusIndex);
-		CollectionAssert.AreEqual(new[] { "alpha" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["alpha"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -92,7 +92,7 @@ public sealed class TreeListControllerKeyboardTests
 		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.Shift, 10);
 		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.Shift, 10);
 
-		CollectionAssert.AreEqual(new[] { "apple", "banana", "cherry" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["apple", "banana", "cherry"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -104,7 +104,7 @@ public sealed class TreeListControllerKeyboardTests
 		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.Control, 10);
 
 		Assert.AreEqual(2, host.Controller.FocusIndex);
-		CollectionAssert.AreEqual(new[] { "apple" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["apple"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -116,7 +116,7 @@ public sealed class TreeListControllerKeyboardTests
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Space, InputModifiers.Control, 10));
 
-		CollectionAssert.AreEqual(new[] { "apple", "banana" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["apple", "banana"], [.. host.Controller.SelectedKeys]);
 		Assert.IsFalse(host.Controller.HandleKey(TreeListKeyKind.Space, InputModifiers.None, 10));
 	}
 
@@ -178,14 +178,14 @@ public sealed class TreeListControllerKeyboardTests
 	{
 		using TreeListTestHost host = CreateHost();
 		List<string> activated = [];
-		host.Controller.ItemsActivated += (object? _, ItemsActivatedEventArgs<string> args) => activated.AddRange(args.Keys);
+		host.Controller.ItemsActivated += (_, args) => activated.AddRange(args.Keys);
 
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Controller.SelectRow(2, InputModifiers.Shift);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Enter, InputModifiers.None, 10));
 
-		CollectionAssert.AreEqual(new[] { "apple", "banana" }, activated);
+		Assert.AreSequenceEqual(["apple", "banana"], activated);
 	}
 
 	[TestMethod]
@@ -193,11 +193,11 @@ public sealed class TreeListControllerKeyboardTests
 	{
 		using TreeListTestHost host = CreateHost();
 		List<string> activated = [];
-		host.Controller.ItemsActivated += (object? _, ItemsActivatedEventArgs<string> args) => activated.AddRange(args.Keys);
+		host.Controller.ItemsActivated += (_, args) => activated.AddRange(args.Keys);
 
 		host.Controller.ActivateRow(2);
 
-		CollectionAssert.AreEqual(new[] { "banana" }, activated);
+		Assert.AreSequenceEqual(["banana"], activated);
 	}
 
 	[TestMethod]
@@ -206,14 +206,14 @@ public sealed class TreeListControllerKeyboardTests
 		using TreeListTestHost host = CreateHost();
 		await host.Controller.ExpandAsync("alpha");
 		List<string> requested = [];
-		host.Controller.DeleteRequested += (object? _, DeleteRequestedEventArgs<string> args) => requested.AddRange(args.Keys);
+		host.Controller.DeleteRequested += (_, args) => requested.AddRange(args.Keys);
 
 		host.Controller.SelectRow(0, InputModifiers.None);
 		host.Controller.SelectRow(1, InputModifiers.Control);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Delete, InputModifiers.None, 10));
 
-		CollectionAssert.AreEqual(new[] { "alpha" }, requested);
+		Assert.AreSequenceEqual(["alpha"], requested);
 	}
 
 	[TestMethod]

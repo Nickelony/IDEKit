@@ -19,8 +19,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins the counterpart of the host-reserved case: an empty override binding list is an explicit unbind even for a host-managed command,
-	/// because the host owns those bindings but asked for none.
+	/// Pins the counterpart of the host-reserved case: an empty override binding list is an explicit unbind
+	/// even for a host-managed command, because the host owns those bindings but asked for none.
 	/// </summary>
 	[TestMethod]
 	public void Constructor_EmptyOverrideForHostManagedCommand_UnbindsIt()
@@ -104,7 +104,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that a declared binding with no strokes is not a chord, so the entry falls back to the catalog defaults with a diagnostic.
+	/// Pins that a declared binding with no strokes is not a chord, so the entry falls back to the catalog defaults
+	/// with a diagnostic.
 	/// </summary>
 	[TestMethod]
 	public void Constructor_BindingWithNoStrokes_LogsAndFallsBackToDefaults()
@@ -225,13 +226,18 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		var overrides = CreateOverrides(TestCommand.Save, (nameof(KeyCode.F5), 0));
+		KeyBindingOverrides overrides = CreateOverrides(TestCommand.Save, (nameof(KeyCode.F5), 0));
 		overrides.Version = KeyBindingOverrides.CurrentVersion - 1;
 
 		KeyBindingService service = CreateService(overrides, saveOverrides: snapshot => (saved = snapshot) is not null);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.F5, KeyModifiers.None), service.GetBindings(TestCommand.Save)[0]);
-		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.ApplyAsync(TestCommand.Find, [new KeyStroke(KeyCode.F6, KeyModifiers.None)]).GetAwaiter().GetResult());
+
+		Assert.AreEqual(
+			KeyBindingOutcome.Succeeded,
+			service.ApplyAsync(TestCommand.Find, [new KeyStroke(KeyCode.F6, KeyModifiers.None)]).GetAwaiter().GetResult()
+		);
+
 		Assert.IsNotNull(saved);
 		Assert.AreEqual(KeyBindingOverrides.CurrentVersion, saved.Version);
 		Assert.AreEqual(KeyBindingOverrides.CurrentVersion - 1, overrides.Version, "The document the host holds is not changed.");
@@ -297,8 +303,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that a binding which repeats a stroke loads as the chord it declares, with both strokes, and does not collapse into a one-stroke chord
-	/// that would silently rebind the command.
+	/// Pins that a binding which repeats a stroke loads as the chord it declares, with both strokes,
+	/// and does not collapse into a one-stroke chord that would silently rebind the command.
 	/// </summary>
 	[TestMethod]
 	public void Constructor_RepeatedStrokeInsideOneBinding_LoadsTheRepeatingChord()

@@ -111,7 +111,7 @@ public sealed partial class EditorLayoutTests
 		Assert.IsTrue(c.IsPreview);
 		Assert.IsEmpty(closed);
 		Assert.AreEqual(1, changed);
-		Assert.AreSequenceEqual(new[] { layout.MainArea.Groups[0], floated }, layout.Groups);
+		Assert.AreSequenceEqual([layout.MainArea.Groups[0], floated], layout.Groups);
 		Assert.AreSame(b, layout.FindTab(Uri("b")), "A floated tab is found like any other.");
 		Assert.IsTrue(a.IsOpen);
 	}
@@ -155,7 +155,7 @@ public sealed partial class EditorLayoutTests
 
 		Assert.AreSame(group, area.Root);
 		Assert.AreEqual("a b c", Names(group));
-		Assert.AreSequenceEqual(new[] { c, a, b }, group.RecentTabs);
+		Assert.AreSequenceEqual([c, a, b], group.RecentTabs);
 		Assert.AreSame(c, group.ActiveTab);
 		Assert.AreSame(beside.Group, layout.MainArea.Root);
 		Assert.AreSame(beside.Group, layout.MainArea.Root);
@@ -225,7 +225,7 @@ public sealed partial class EditorLayoutTests
 		Assert.AreNotSame(first, second);
 		Assert.AreSame(b.Group, first.Root);
 		Assert.AreSame(c.Group, second.Root);
-		Assert.AreSequenceEqual(new[] { first, second }, layout.FloatingAreas);
+		Assert.AreSequenceEqual([first, second], layout.FloatingAreas);
 		Assert.IsTrue(a.IsOpen);
 	}
 
@@ -277,7 +277,7 @@ public sealed partial class EditorLayoutTests
 		Assert.IsFalse(p.IsOpen, "The next preview replaces the preview tab of the group.");
 
 		EditorArea area = layout.Float(q);
-		EditorGroup floated = (EditorGroup)area.Root;
+		var floated = (EditorGroup)area.Root;
 
 		EditorTab r = layout.Open(documentUri: Uri("r"), tag: "r", group: floated, isPreview: true);
 		EditorTab s = layout.Open(documentUri: Uri("s"), tag: "s", group: a.Group, isPreview: true);
@@ -313,10 +313,10 @@ public sealed partial class EditorLayoutTests
 		Assert.AreSame(b, layout.ActiveTab);
 		Assert.IsEmpty(closed);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, root.Orientation);
-		Assert.AreSequenceEqual(new[] { created, a.Group }, root.Children);
+		Assert.AreSequenceEqual([created, a.Group], root.Children);
 		Assert.AreEqual("a", Names(a.Group!));
 	}
 
@@ -333,7 +333,7 @@ public sealed partial class EditorLayoutTests
 		EditorGroup created = layout.MoveToNewGroup(b, a.Group!, EditorSplitKind.Down);
 
 		Assert.AreNotSame(source, created);
-		Assert.AreSequenceEqual(new[] { a.Group, created }, layout.Groups);
+		Assert.AreSequenceEqual([a.Group, created], layout.Groups);
 		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root).Orientation);
 		Assert.AreSame(b, created.ActiveTab);
 	}
@@ -387,9 +387,9 @@ public sealed partial class EditorLayoutTests
 
 		layout.MoveGroup(moved, c.Group!, EditorSplitKind.Right);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
-		Assert.AreSequenceEqual(new[] { b.Group, c.Group, moved }, root.Children);
+		Assert.AreSequenceEqual([b.Group, c.Group, moved], root.Children);
 		Assert.AreEqual(id, moved.Id);
 		Assert.AreSame(a, Assert.ContainsSingle(moved.Tabs));
 		Assert.AreSame(moved, a.Group);
@@ -409,7 +409,8 @@ public sealed partial class EditorLayoutTests
 
 		EditorGroup group = a.Group!;
 		EditorArea area = layout.Float(b);
-		EditorGroup floated = (EditorGroup)area.Root;
+
+		var floated = (EditorGroup)area.Root;
 
 		layout.MoveGroup(floated, group, EditorSplitKind.Right);
 
@@ -536,7 +537,7 @@ public sealed partial class EditorLayoutTests
 
 		Assert.AreEqual(Uri("renamed"), a.DocumentUri);
 		Assert.AreEqual(Uri("renamed"), a2.DocumentUri);
-		Assert.AreSequenceEqual(new[] { a, a2 }, layout.FindTabs(Uri("renamed")));
+		Assert.AreSequenceEqual([a, a2], layout.FindTabs(Uri("renamed")));
 		Assert.IsTrue(b.IsOpen);
 	}
 

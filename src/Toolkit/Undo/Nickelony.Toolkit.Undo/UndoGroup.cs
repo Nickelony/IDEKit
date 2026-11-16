@@ -1,21 +1,22 @@
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>Collects the entries that one user action records, so the history undoes and redoes them as one step.</summary>
+/// <summary>
+/// Collects the entries that one user action records, so the history undoes and redoes them as one step.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="UndoTracker.BeginGroup"/> opens a group for the async flow of the caller, and every entry recorded
-/// in that flow joins it. A nested <c>BeginGroup</c> joins the open group and returns a handle whose disposal does nothing, so only the outermost
-/// call names the step.
+/// <see cref="UndoTracker.BeginGroup"/> opens a group for the async flow of the caller,
+/// and every entry recorded in that flow joins it. A nested <c>BeginGroup</c> joins the open group and returns a handle
+/// whose disposal does nothing, so only the outermost call names the step.
 /// </para>
 /// <para>
-/// Disposal commits the group, whatever happened inside, because the changes that were made are made. A group with no entry adds nothing, and a group
-/// with one entry is that entry under the name of the group. A closed group collects nothing: a recorder that arrives after the disposal records
-/// an entry of its own.
+/// Disposal commits the group, whatever happened inside, because the changes that were made are made.
+/// A group with no entry adds nothing, and a group with one entry is that entry under the name of the group.
+/// A closed group collects nothing: a recorder that arrives after the disposal records an entry of its own.
 /// </para>
 /// </remarks>
 public sealed class UndoGroup : IDisposable
 {
-	private readonly List<(UndoHistory[] Histories, IUndoEntry Entry)> _children = [];
 	private readonly UndoGroup? _outer;
 
 	private volatile bool _isClosed;
@@ -49,9 +50,10 @@ public sealed class UndoGroup : IDisposable
 	internal UndoGroup Root => _outer?.Root ?? this;
 
 	/// <summary>
-	/// The entries that the group collected, each with the histories it touches: one for a plain entry, several for a spanning one.
+	/// The entries that the group collected, each with the histories it touches: one for a plain entry,
+	/// several for a spanning one.
 	/// </summary>
-	internal List<(UndoHistory[] Histories, IUndoEntry Entry)> Children => _children;
+	internal List<(UndoHistory[] Histories, IUndoEntry Entry)> Children { get; } = [];
 
 	/// <summary>Commits the group as one step of every history that its entries touch.</summary>
 	/// <remarks>

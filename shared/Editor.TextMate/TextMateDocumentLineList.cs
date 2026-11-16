@@ -14,30 +14,33 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Provides TextMateSharp with a zero-based view of the editor's <see cref="TextDocument"/> lines, each ended by one line feed whatever terminator
-/// the document uses, and tracking the document as it changes.
+/// Provides TextMateSharp with a zero-based view of the editor's <see cref="TextDocument"/> lines,
+/// each ended by one line feed whatever terminator the document uses, and tracking the document as it changes.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The view is an incrementally maintained snapshot: line texts are copied, which duplicates the document text in memory, so the tokenizer
-/// can read them from its background thread while the document stays owned by the UI thread. A grammar sees the same text whether the document
-/// ends its lines with <c>\n</c>, <c>\r\n</c> or <c>\r</c>, and the last line is ended too, as TextMateSharp does for a line without a terminator.
+/// The view is an incrementally maintained snapshot: line texts are copied, which duplicates the document
+/// text in memory, so the tokenizer can read them from its background thread while the document
+/// stays owned by the UI thread. A grammar sees the same text whether the document ends its lines with <c>\n</c>,
+/// <c>\r\n</c> or <c>\r</c>, and the last line is ended too, as TextMateSharp does for a line without a terminator.
 /// Lines outside a change keep their tokenization state; the changed region is re-read and invalidated.
 /// </para>
 /// <para>
 /// After each handled change, the snapshot, the model's line-state list, and the document agree on the line count.
 /// </para>
 /// <para>
-/// <see cref="GetNumberOfLines"/>, <see cref="GetLineLength"/>, and <see cref="GetLineTextIncludingTerminators"/> are safe to call from any thread,
-/// because a private lock guards the snapshot and those members only read it. Document change handling runs on the thread that owns the document.
-/// <see cref="Dispose"/> detaches that handler, so a change that starts after Dispose is dropped instead of mutating the snapshot or enqueuing
-/// work into a disposed model. A tokenizer-thread read can briefly observe an update in flight, but an out-of-range read yields empty text and a zero
-/// length instead of throwing.
+/// <see cref="GetNumberOfLines"/>, <see cref="GetLineLength"/>,
+/// and <see cref="GetLineTextIncludingTerminators"/> are safe to call from any thread, because a private lock guards
+/// the snapshot and those members only read it. Document change handling runs on the thread that owns the document.
+/// <see cref="Dispose"/> detaches that handler, so a change that starts after Dispose is dropped instead of mutating
+/// the snapshot or enqueuing work into a disposed model. A tokenizer-thread read can briefly observe
+/// an update in flight, but an out-of-range read yields empty text and a zero length instead of throwing.
 /// </para>
 /// <para>
-/// A line list backs exactly one <see cref="TMModel"/>, because a model binds its line list when it is constructed and a second model would replace
-/// the first model's binding. Disposing the model also disposes this list, and <see cref="Dispose"/> is idempotent. A list disposed without its model
-/// keeps the model alive but freezes tokenization on the last snapshot, so dispose the model before dropping the list.
+/// A line list backs exactly one <see cref="TMModel"/>, because a model binds its line list when it is constructed
+/// and a second model would replace the first model's binding. Disposing the model also disposes this list,
+/// and <see cref="Dispose"/> is idempotent. A list disposed without its model keeps the model alive but freezes
+/// tokenization on the last snapshot, so dispose the model before dropping the list.
 /// </para>
 /// </remarks>
 internal sealed class TextMateDocumentLineList : AbstractLineList
@@ -66,7 +69,8 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The snapshot is always current, so this member only marks the line for re-tokenization; it never re-reads the document.
+	/// The snapshot is always current, so this member only marks the line for re-tokenization; it never re-reads
+	/// the document.
 	/// </remarks>
 	public override void UpdateLine(int lineIndex) => InvalidateLine(lineIndex);
 
@@ -79,8 +83,9 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Unlike the base contract, an out-of-range index yields an empty line instead of throwing. The tokenizer can probe an index that a concurrent
-	/// document update has already removed, and an empty line lets that read complete so the failed line is re-tokenized by the next pass.
+	/// Unlike the base contract, an out-of-range index yields an empty line instead of throwing.
+	/// The tokenizer can probe an index that a concurrent document update has already removed, and an empty line lets
+	/// that read complete so the failed line is re-tokenized by the next pass.
 	/// </remarks>
 	public override LineText GetLineTextIncludingTerminators(int lineIndex)
 	{
@@ -155,16 +160,18 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 	}
 
 	/// <summary>
-	/// Applies a document change to the snapshot and the model's line-state slots, and returns the inclusive line range whose tokenization state
-	/// must be invalidated.
+	/// Applies a document change to the snapshot and the model's line-state slots, and returns the inclusive line range
+	/// whose tokenization state must be invalidated.
 	/// </summary>
 	/// <param name="change">The document change to apply.</param>
 	/// <returns>The zero-based inclusive line range to invalidate.</returns>
 	/// <remarks>
-	/// A snapshot line carries no document terminator, so a line is affected exactly when the change touches its content or the terminator that joins
-	/// it to its neighbor. Those are the lines from the one that contains the change start to the one that contains the end of the inserted text,
-	/// both read from the new document. The text after the change end is identical in the old and the new document, so the lines after that last line
-	/// are the same in number and content; only the lines in between are replaced, plus the line before them when the change removes no line.
+	/// A snapshot line carries no document terminator, so a line is affected exactly when the change touches
+	/// its content or the terminator that joins it to its neighbor. Those are the lines from the one that contains
+	/// the change start to the one that contains the end of the inserted text, both read from the new document.
+	/// The text after the change end is identical in the old and the new document, so the lines
+	/// after that last line are the same in number and content; only the lines in between are replaced, plus the line
+	/// before them when the change removes no line.
 	/// </remarks>
 	private (int StartLineIndex, int EndLineIndex) ApplyChange(DocumentChangeEventArgs change)
 	{
@@ -226,10 +233,13 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 	}
 
 	/// <summary>
-	/// Reconciles the model's line-state slots with a line-count delta so every surviving line keeps the state object that belongs to it.
+	/// Reconciles the model's line-state slots with a line-count delta so every surviving line keeps the state object
+	/// that belongs to it.
 	/// </summary>
 	/// <param name="oldTailFirstLineIndex">The old index of the first line that survives the change.</param>
-	/// <param name="slotRemovalStartIndex">The index where removal starts for a shrinking change: the first line that survives the change.</param>
+	/// <param name="slotRemovalStartIndex">
+	/// The index where removal starts for a shrinking change: the first line that survives the change.
+	/// </param>
 	/// <param name="lineDelta">The signed line-count delta.</param>
 	private void ApplySlotDelta(int oldTailFirstLineIndex, int slotRemovalStartIndex, int lineDelta)
 	{
@@ -246,7 +256,9 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 		}
 	}
 
-	/// <summary>Reads a document line's content and ends it with the line feed the tokenizer expects after every line.</summary>
+	/// <summary>
+	/// Reads a document line's content and ends it with the line feed the tokenizer expects after every line.
+	/// </summary>
 	/// <param name="lineIndex">The zero-based index of the line.</param>
 	/// <returns>The line's text without its document terminator, followed by one line feed.</returns>
 	private string ReadDocumentLineText(int lineIndex)

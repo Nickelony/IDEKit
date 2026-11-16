@@ -1,9 +1,9 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins the callback containment: a throwing callback is reported and reported as not applied, the helper contains every exception
-/// including a cancellation, a fallback value replaces the result of a callback that threw, and the cancellation of a source reports the callbacks
-/// that threw without ending the cancellation.
+/// Pins the callback containment: a throwing callback is reported and reported as not applied, the helper contains
+/// every exception including a cancellation, a fallback value replaces the result of a callback that threw,
+/// and the cancellation of a source reports the callbacks that threw without ending the cancellation.
 /// </summary>
 [TestClass]
 public sealed class CallbackContainmentTests

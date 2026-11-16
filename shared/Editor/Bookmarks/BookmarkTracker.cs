@@ -18,14 +18,18 @@ namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 
 #endif // AVALONIA
 
-/// <summary>Tracks the bookmarked lines of the editor's <see cref="TextDocument"/> with anchors that follow its edits.</summary>
+/// <summary>
+/// Tracks the bookmarked lines of the editor's <see cref="TextDocument"/> with anchors that follow its edits.
+/// </summary>
 /// <remarks>
-/// Bookmarks live in memory, and the tracker runs on the document's owner thread; persistence is optional through an <see cref="IBookmarkStore"/>,
-/// for which <see cref="BookmarkWorkspaceStore"/> and <see cref="BookmarkSidecarStore"/> are ready-made. The anchors bind
-/// to the document the provider returns. A different document reports no bookmarks, and a host must restore bookmarks for a new document.
-/// A tracker built over a <see cref="TextArea"/> releases its anchors, and with them the old document, when the text area shows another document.
-/// A tracker built over a provider cannot see the swap, so it keeps its anchors until the next mutation, whose <see cref="Changed"/> notification
-/// reports the discard. A bookmark follows the marked line's content, so a line break inserted at the start of a bookmarked line moves the bookmark
+/// Bookmarks live in memory, and the tracker runs on the document's owner thread;
+/// persistence is optional through an <see cref="IBookmarkStore"/>, for which <see cref="BookmarkWorkspaceStore"/>
+/// and <see cref="BookmarkSidecarStore"/> are ready-made. The anchors bind to the document the provider returns.
+/// A different document reports no bookmarks, and a host must restore bookmarks for a new document.
+/// A tracker built over a <see cref="TextArea"/> releases its anchors, and with them the old document, when the text
+/// area shows another document. A tracker built over a provider cannot see the swap, so it keeps its anchors
+/// until the next mutation, whose <see cref="Changed"/> notification reports the discard. A bookmark follows
+/// the marked line's content, so a line break inserted at the start of a bookmarked line moves the bookmark
 /// down with that content.
 /// </remarks>
 public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource, IDisposable
@@ -49,20 +53,25 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	private static readonly IReadOnlyList<int> s_emptyLineNumbers = [];
 
 	/// <summary>
-	/// Raised after <see cref="ToggleBookmark"/>, <see cref="ClearBookmarks"/> (even when no bookmarks exist), or <see cref="RestoreBookmarks"/>.
+	/// Raised after <see cref="ToggleBookmark"/>, <see cref="ClearBookmarks"/> (even when no bookmarks exist),
+	/// or <see cref="RestoreBookmarks"/>.
 	/// </summary>
 	/// <remarks>
-	/// Edits do not raise this event. An edit that merges bookmarked lines can change the resolved bookmark set without a notification.
-	/// A subscriber that needs the resolved set after edits must re-read <see cref="GetMarkedLineNumbers"/>; a <see cref="BookmarkMargin"/> needs
-	/// no such read, because it repaints through the editor's visual-line changes.
+	/// Edits do not raise this event. An edit that merges bookmarked
+	/// lines can change the resolved bookmark set without a notification. A subscriber that needs the resolved set
+	/// after edits must re-read <see cref="GetMarkedLineNumbers"/>; a <see cref="BookmarkMargin"/> needs no such read,
+	/// because it repaints through the editor's visual-line changes.
 	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <param name="documentProvider">
-	/// Provides the editor's <see cref="TextDocument"/> used for bookmark operations, or <see langword="null"/> when no document is current;
-	/// reads report the absence of bookmarks in that state instead of throwing.
+	/// Provides the editor's <see cref="TextDocument"/> used for bookmark operations,
+	/// or <see langword="null"/> when no document is current; reads report the absence of bookmarks in that state
+	/// instead of throwing.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentProvider"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentProvider"/> is <see langword="null"/>.
+	/// </exception>
 	public BookmarkTracker(Func<TextDocument?> documentProvider)
 	{
 		ArgumentNullException.ThrowIfNull(documentProvider);
@@ -72,7 +81,8 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <param name="textArea">The text area whose document the bookmarks mark.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The tracker releases its anchors, and the old document with them, when the text area shows another document, without a <see cref="Changed"/>.
+	/// The tracker releases its anchors, and the old document with them, when the text area shows another document,
+	/// without a <see cref="Changed"/>.
 	/// </remarks>
 	public BookmarkTracker(TextArea textArea)
 	{
@@ -84,9 +94,12 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		textArea.DocumentChanged += HandleDocumentChanged;
 	}
 
-	/// <summary>Stops listening to the text area and releases the anchors, which keep their document reachable.</summary>
+	/// <summary>
+	/// Stops listening to the text area and releases the anchors, which keep their document reachable.
+	/// </summary>
 	/// <remarks>
-	/// Disposal is optional, because the editor typically owns the tracker; it releases an abandoned tracker from the text area's event.
+	/// Disposal is optional, because the editor typically owns the tracker; it releases an abandoned tracker
+	/// from the text area's event.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -97,13 +110,14 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	}
 
 	/// <summary>
-	/// Whether the bookmarks are bound to the document the provider currently returns, which is the state in which they can be persisted.
+	/// Whether the bookmarks are bound to the document the provider currently returns, which is the state
+	/// in which they can be persisted.
 	/// </summary>
 	/// <remarks>
-	/// While it is <see langword="false"/>, a save would persist
-	/// an empty set and delete the stored bookmarks, so <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> fails instead. A host can query it to guard
-	/// a save that runs from a <see cref="Changed"/> handler. Reading does not bind the tracker and reports <see langword="false"/> when the provider
-	/// returns <see langword="null"/>.
+	/// While it is <see langword="false"/>, a save would persist an empty set and delete
+	/// the stored bookmarks, so <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> fails instead. A host can query
+	/// it to guard a save that runs from a <see cref="Changed"/> handler. Reading does not bind the tracker and reports
+	/// <see langword="false"/> when the provider returns <see langword="null"/>.
 	/// </remarks>
 	public bool IsBoundToCurrentDocument
 	{
@@ -116,9 +130,10 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Reading does not modify the bookmarks or their anchors, and the returned read-only collection is cached while the document version
-	/// and the bookmark set are unchanged. The numbers are one-based, ascending, and refer to the current document; reads never throw, so a provider
-	/// that returns <see langword="null"/> yields an empty list and a margin's render pass cannot fail.
+	/// Reading does not modify the bookmarks or their anchors, and the returned read-only collection
+	/// is cached while the document version and the bookmark set are unchanged. The numbers are one-based, ascending,
+	/// and refer to the current document; reads never throw, so a provider that returns <see langword="null"/> yields
+	/// an empty list and a margin's render pass cannot fail.
 	/// </remarks>
 	public IReadOnlyList<int> GetMarkedLineNumbers()
 	{
@@ -133,8 +148,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <inheritdoc/>
 	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A toggle adds a bookmark to an unmarked line and clears the bookmark on a marked line. Anchors that resolve to the same line, which can happen
-	/// after edits merge bookmarked lines, are removed by the next toggle so the visible bookmarks and the anchors stay in sync.
+	/// A toggle adds a bookmark to an unmarked line and clears the bookmark on a marked line. Anchors that resolve
+	/// to the same line, which can happen after edits merge bookmarked lines, are removed by the next toggle
+	/// so the visible bookmarks and the anchors stay in sync.
 	/// </remarks>
 	public void ToggleBookmark(int documentOffset)
 	{
@@ -154,32 +170,39 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	}
 
 	/// <summary>
-	/// Returns the first bookmarked line after the line containing the offset, wrapping to the first bookmark in the document when necessary.
+	/// Returns the first bookmarked line after the line containing the offset, wrapping to the first bookmark
+	/// in the document when necessary.
 	/// </summary>
 	/// <param name="offset">
-	/// The zero-based document offset whose containing line is the starting point. Values outside the document are clamped.
+	/// The zero-based document offset whose containing line is the starting point. Values outside the document
+	/// are clamped.
 	/// </param>
 	/// <returns>
-	/// The next bookmarked line, or <see langword="null"/> when none exist or the document provider returns <see langword="null"/>.
+	/// The next bookmarked line, or <see langword="null"/> when none exist or the document provider
+	/// returns <see langword="null"/>.
 	/// </returns>
 	public DocumentLine? GetNextBookmarkLine(int offset) => GetAdjacentBookmarkLine(offset, searchForward: true);
 
 	/// <summary>
-	/// Returns the last bookmarked line before the line containing the offset, wrapping to the last bookmark in the document when necessary.
+	/// Returns the last bookmarked line before the line containing the offset, wrapping to the last bookmark
+	/// in the document when necessary.
 	/// </summary>
 	/// <param name="offset">
-	/// The zero-based document offset whose containing line is the starting point. Values outside the document are clamped.
+	/// The zero-based document offset whose containing line is the starting point. Values outside the document
+	/// are clamped.
 	/// </param>
 	/// <returns>
-	/// The previous bookmarked line, or <see langword="null"/> when none exist or the document provider returns <see langword="null"/>.
+	/// The previous bookmarked line, or <see langword="null"/> when none exist or the document provider
+	/// returns <see langword="null"/>.
 	/// </returns>
 	public DocumentLine? GetPreviousBookmarkLine(int offset) => GetAdjacentBookmarkLine(offset, searchForward: false);
 
 	/// <summary>Removes all bookmarks of the document the provider currently returns.</summary>
 	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The tracker is bound to that document first, so the clear covers the current document and a subsequent save persists an empty
-	/// set for it, which deletes the persisted bookmarks. Raises <see cref="Changed"/>, even when no bookmarks exist.
+	/// The tracker is bound to that document first, so the clear covers the current document and a subsequent
+	/// save persists an empty set for it, which deletes the persisted bookmarks. Raises <see cref="Changed"/>,
+	/// even when no bookmarks exist.
 	/// </remarks>
 	public void ClearBookmarks()
 	{
@@ -192,15 +215,16 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	}
 
 	/// <summary>
-	/// Replaces the current bookmarks with bookmarks for the supplied one-based line numbers. Line numbers outside the document and duplicate entries
-	/// are ignored.
+	/// Replaces the current bookmarks with bookmarks for the supplied one-based line numbers.
+	/// Line numbers outside the document and duplicate entries are ignored.
 	/// </summary>
 	/// <param name="lineNumbers">The one-based line numbers to bookmark.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="lineNumbers"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The document is resolved before the bookmarks are replaced, so a provider failure leaves the existing bookmarks intact.
-	/// Line numbers are matched against the current document, so a restore re-creates bookmarks by number rather than by original content.
+	/// The document is resolved before the bookmarks are replaced, so a provider failure leaves
+	/// the existing bookmarks intact. Line numbers are matched against the current document, so a restore re-creates
+	/// bookmarks by number rather than by original content.
 	/// </remarks>
 	public void RestoreBookmarks(IEnumerable<int> lineNumbers)
 	{
@@ -225,11 +249,14 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	}
 
 	/// <summary>
-	/// Finds the next or previous bookmarked line relative to the line containing the offset, wrapping around at the ends of the document.
+	/// Finds the next or previous bookmarked line relative to the line containing the offset,
+	/// wrapping around at the ends of the document.
 	/// </summary>
 	/// <param name="offset">The document offset whose line is the search origin.</param>
 	/// <param name="searchForward">Whether to search toward the end of the document.</param>
-	/// <returns>The adjacent bookmarked line, or <see langword="null"/> when no bookmarks are bound to the current document.</returns>
+	/// <returns>
+	/// The adjacent bookmarked line, or <see langword="null"/> when no bookmarks are bound to the current document.
+	/// </returns>
 	private DocumentLine? GetAdjacentBookmarkLine(int offset, bool searchForward)
 	{
 		TextDocument? document = _documentProvider();
@@ -258,15 +285,18 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <param name="store">The store that saves the bookmarks.</param>
 	/// <param name="documentUri">The URI of the document the bookmarks belong to.</param>
 	/// <returns><see langword="true"/> when the store reports success; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The tracker's document provider returns <see langword="null"/>, or <see cref="IsBoundToCurrentDocument"/> is <see langword="false"/>,
-	/// for example after a document swap before bookmarks are restored for the new document. Saving would delete the persisted bookmarks, so the save
+	/// The tracker's document provider returns <see langword="null"/>,
+	/// or <see cref="IsBoundToCurrentDocument"/> is <see langword="false"/>, for example after a document swap
+	/// before bookmarks are restored for the new document. Saving would delete the persisted bookmarks, so the save
 	/// fails instead.
 	/// </exception>
 	/// <remarks>
-	/// A host that saves from the tracker's <see cref="Changed"/> event can query <see cref="IsBoundToCurrentDocument"/> to skip or defer the save
-	/// in the unbound window.
+	/// A host that saves from the tracker's <see cref="Changed"/> event can query
+	/// <see cref="IsBoundToCurrentDocument"/> to skip or defer the save in the unbound window.
 	/// </remarks>
 	public bool SaveTo(IBookmarkStore store, DocumentUri documentUri)
 	{
@@ -282,20 +312,28 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		return store.TrySave(documentUri, bookmarkLineNumbers);
 	}
 
-	/// <summary>Saves the tracker's current bookmark line numbers through the store without blocking the calling thread on the I/O.</summary>
+	/// <summary>
+	/// Saves the tracker's current bookmark line numbers through the store without blocking the calling thread
+	/// on the I/O.
+	/// </summary>
 	/// <param name="store">The store that saves the bookmarks.</param>
 	/// <param name="documentUri">The URI of the document the bookmarks belong to.</param>
 	/// <param name="cancellationToken">A token that can cancel the save before it starts.</param>
-	/// <returns>A task whose result is <see langword="true"/> when the store reports success; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <returns>
+	/// A task whose result is <see langword="true"/>
+	/// when the store reports success; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The tracker is not bound to the current document, as <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> describes; the call throws
-	/// before it returns a task.
+	/// The tracker is not bound to the current document,
+	/// as <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> describes; the call throws before it returns a task.
 	/// </exception>
 	/// <remarks>
-	/// The line numbers are read when the method is called, on the thread that owns the document,
-	/// and the store receives that snapshot. Saves reach the store one after the other, in the order of the calls, so a later save never lands
-	/// before an earlier one. A save that was canceled or failed does not stop the saves behind it.
+	/// The line numbers are read when the method is called, on the thread that owns the document, and the store
+	/// receives that snapshot. Saves reach the store one after the other, in the order of the calls, so a later save
+	/// never lands before an earlier one. A save that was canceled or failed does not stop the saves behind it.
 	/// </remarks>
 	public Task<bool> SaveToAsync(IBookmarkStore store, DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
@@ -312,19 +350,24 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		return save;
 	}
 
-	/// <summary>Restores the stored bookmark line numbers into the tracker without blocking the calling thread on the I/O.</summary>
+	/// <summary>
+	/// Restores the stored bookmark line numbers into the tracker without blocking the calling thread on the I/O.
+	/// </summary>
 	/// <param name="store">The store that restores the bookmarks.</param>
 	/// <param name="documentUri">The URI of the document the bookmarks belong to.</param>
 	/// <param name="cancellationToken">A token that can cancel the load before it starts.</param>
 	/// <returns>
 	/// A task whose result is <see langword="true"/> when the load produced a result and the bookmarks were replaced;
-	/// <see langword="false"/> when it failed or the editor shows another document by the time it ends, in which case nothing changed.
+	/// <see langword="false"/> when it failed or the editor shows another document by the time it ends, in which case
+	/// nothing changed.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The bookmarks are applied on the thread that called the method, so a caller on the document's owner thread
-	/// awaits it there. The numbers describe the document the call started with, so the tracker drops them when the provider returns another document
-	/// when the load ends.
+	/// The bookmarks are applied on the thread that called the method, so a caller on the document's
+	/// owner thread awaits it there. The numbers describe the document the call started with, so the tracker drops
+	/// them when the provider returns another document when the load ends.
 	/// </remarks>
 	public async Task<bool> RestoreFromAsync(IBookmarkStore store, DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
@@ -367,17 +410,20 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <param name="store">The store that restores the bookmarks.</param>
 	/// <param name="documentUri">The URI of the document the bookmarks belong to.</param>
 	/// <returns>
-	/// <see langword="true"/> when the load produced a result and the bookmarks were replaced; <see langword="false"/> when it failed
-	/// and nothing changed.
+	/// <see langword="true"/> when the load produced a result and the bookmarks were replaced;
+	/// <see langword="false"/> when it failed and nothing changed.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The tracker's document provider returns <see langword="null"/> and the load produced a result to restore.
 	/// </exception>
 	/// <remarks>
-	/// Existing bookmarks are replaced, line numbers outside the document are ignored, and the tracker's <see cref="Changed"/> event is raised.
-	/// A load that reports failure (see <see cref="IBookmarkStore.TryLoad"/>) leaves the tracker unchanged, so a tracker that has not bound yet stays
-	/// unbound and a later <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> fails instead of deleting the stored bookmarks.
+	/// Existing bookmarks are replaced, line numbers outside the document are ignored, and the tracker's
+	/// <see cref="Changed"/> event is raised. A load that reports failure (see <see cref="IBookmarkStore.TryLoad"/>)
+	/// leaves the tracker unchanged, so a tracker that has not bound yet stays unbound and a later
+	/// <see cref="SaveTo(IBookmarkStore, DocumentUri)"/> fails instead of deleting the stored bookmarks.
 	/// </remarks>
 	public bool RestoreFrom(IBookmarkStore store, DocumentUri documentUri)
 	{
@@ -391,7 +437,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		return true;
 	}
 
-	/// <summary>Refuses to persist when the tracker's bookmarks are not bound to the document the provider currently returns.</summary>
+	/// <summary>
+	/// Refuses to persist when the tracker's bookmarks are not bound to the document the provider currently returns.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">
 	/// The document provider returns <see langword="null"/>, or the bookmarks are not bound to the current document.
 	/// Restore bookmarks for the current document before saving.
@@ -411,16 +459,18 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <summary>Reports whether the tracker's bookmarks belong to the supplied document.</summary>
 	/// <param name="document">The document to test.</param>
 	/// <returns>
-	/// <see langword="true"/> when the bookmarks are bound to the document or no document has been bound yet; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the bookmarks are bound to the document or no document
+	/// has been bound yet; otherwise, <see langword="false"/>.
 	/// </returns>
 	private bool BookmarksApplyTo(TextDocument document) => _bookmarkDocument is null || ReferenceEquals(_bookmarkDocument, document);
 
 	/// <summary>
-	/// Rebinds the tracker to the document currently returned by the provider, discarding the anchors when that document differs
-	/// from the one that holds them.
+	/// Rebinds the tracker to the document currently returned by the provider, discarding the anchors
+	/// when that document differs from the one that holds them.
 	/// </summary>
 	/// <remarks>
-	/// A tracker built over a provider reaches this only at a mutation, so until then its stale anchors keep the previous document alive.
+	/// A tracker built over a provider reaches this only at a mutation, so until then its stale anchors keep
+	/// the previous document alive.
 	/// </remarks>
 	private TextDocument ReconcileDocument()
 	{
@@ -445,7 +495,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 			ReleaseAnchors();
 	}
 
-	/// <summary>Drops the anchors and the document reference, so the document they belong to can be collected.</summary>
+	/// <summary>
+	/// Drops the anchors and the document reference, so the document they belong to can be collected.
+	/// </summary>
 	private void ReleaseAnchors()
 	{
 		_bookmarkAnchors.Clear();
@@ -461,14 +513,17 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	}
 
 	/// <summary>
-	/// Returns the cached line numbers for the supplied document, collecting them when the document version or the bookmark set changed.
+	/// Returns the cached line numbers for the supplied document, collecting them when the document version
+	/// or the bookmark set changed.
 	/// </summary>
 	/// <param name="document">The document to read.</param>
 	/// <returns>The cached or freshly collected line numbers.</returns>
 	private IReadOnlyList<int> GetMarkedLineNumbersCached(TextDocument document) =>
 		_bookmarkedLinesCache.GetOrCreate(document, CollectBookmarkedLineNumbers);
 
-	/// <summary>Resolves every anchor to its current line and collects the de-duplicated, ascending line numbers.</summary>
+	/// <summary>
+	/// Resolves every anchor to its current line and collects the de-duplicated, ascending line numbers.
+	/// </summary>
 	/// <param name="document">The document the anchors resolve against.</param>
 	/// <returns>The read-only ascending line numbers.</returns>
 	private ReadOnlyCollection<int> CollectBookmarkedLineNumbers(TextDocument document)
@@ -491,8 +546,8 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	}
 
 	/// <summary>
-	/// Removes anchors that collapsed onto a line that another anchor already resolves to, so the anchor list matches the de-duplicated
-	/// bookmarked lines.
+	/// Removes anchors that collapsed onto a line that another anchor already resolves to, so the anchor list matches
+	/// the de-duplicated bookmarked lines.
 	/// </summary>
 	private void PruneInvalidAnchors(TextDocument document)
 	{
@@ -513,7 +568,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		_bookmarkAnchors.RemoveRange(keptCount, _bookmarkAnchors.Count - keptCount);
 	}
 
-	/// <summary>Creates a bookmark anchor for the supplied line and binds the tracker to that line's document.</summary>
+	/// <summary>
+	/// Creates a bookmark anchor for the supplied line and binds the tracker to that line's document.
+	/// </summary>
 	/// <param name="document">The document that holds the new anchor.</param>
 	/// <param name="line">The line to mark.</param>
 	private void AddBookmark(TextDocument document, DocumentLine line)
@@ -550,8 +607,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 	/// <summary>Resolves an anchor to the line it currently marks.</summary>
 	/// <remarks>
-	/// Anchors are created with <see cref="TextAnchor.SurviveDeletion"/> set, so they are never flagged as deleted; the offset is clamped
-	/// because a surviving anchor can sit one position past the end of the document after a deletion.
+	/// Anchors are created with <see cref="TextAnchor.SurviveDeletion"/> set, so they are never flagged as deleted;
+	/// the offset is clamped because a surviving anchor can sit one position past the end of the document
+	/// after a deletion.
 	/// </remarks>
 	private static DocumentLine GetBookmarkedLine(TextDocument document, TextAnchor anchor)
 	{

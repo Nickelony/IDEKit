@@ -4,7 +4,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers how the provider follows the <c>openClose</c> option of <c>textDocumentSync</c>, and the save that reaches a server without it.
+/// Covers how the provider follows the <c>openClose</c> option of <c>textDocumentSync</c>, and the save that reaches
+/// a server without it.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderOpenCloseTests

@@ -2,19 +2,22 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>The keyed set of histories of one application, which opens the groups and holds the history that has the focus.</summary>
+/// <summary>
+/// The keyed set of histories of one application, which opens the groups and holds the history that has the focus.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A host creates a history per context and keys it by something it already has, such as a <c>DocumentUri</c>, a tree or a level. The tracker holds
-/// the histories so that a spanning entry can find its members, and it owns the lock that every list of its histories shares, so a change
-/// that touches several histories is one step for a reader.
+/// A host creates a history per context and keys it by something it already has, such as a <c>DocumentUri</c>,
+/// a tree or a level. The tracker holds the histories so that a spanning entry can find its members,
+/// and it owns the lock that every list of its histories shares, so a change that touches several histories is one step
+/// for a reader.
 /// </para>
 /// <para>
-/// A group is ambient: <see cref="BeginGroup"/> opens it for the async
-/// flow of the caller, and the entries recorded in that flow join it. The ambient value reaches work that a dispatcher runs after a post,
-/// and it misses work that was queued before the group opened, code that suppressed the flow of the execution context, and input that a nested
-/// dispatcher frame handles. A recorder that can be in one of these cases takes the group from the code that started the work and passes
-/// it to <see cref="UndoHistory.Record"/>.
+/// A group is ambient: <see cref="BeginGroup"/> opens it for the async flow of the caller,
+/// and the entries recorded in that flow join it. The ambient value reaches work that a dispatcher runs after a post,
+/// and it misses work that was queued before the group opened, code that suppressed the flow of the execution context,
+/// and input that a nested dispatcher frame handles. A recorder that can be in one of these cases takes the group
+/// from the code that started the work and passes it to <see cref="UndoHistory.Record"/>.
 /// </para>
 /// </remarks>
 public sealed class UndoTracker
@@ -31,9 +34,12 @@ public sealed class UndoTracker
 	private long _revision;
 	private long _sequence;
 
-	/// <param name="options">The comparer of the history keys; <see cref="UndoTrackerOptions.Default"/> when <see langword="null"/>.</param>
+	/// <param name="options">
+	/// The comparer of the history keys; <see cref="UndoTrackerOptions.Default"/> when <see langword="null"/>.
+	/// </param>
 	/// <param name="reportFault">
-	/// Receives the exception of an entry whose disposal or merge threw, on the thread that ran it; the tracker contains the fault and goes on.
+	/// Receives the exception of an entry whose disposal or merge threw, on the thread
+	/// that ran it; the tracker contains the fault and goes on.
 	/// </param>
 	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
 	{
@@ -41,10 +47,15 @@ public sealed class UndoTracker
 		_reportFault = reportFault;
 	}
 
-	/// <summary>Raised after the history that has the focus changed, which includes the removal of that history.</summary>
+	/// <summary>
+	/// Raised after the history that has the focus changed, which includes the removal of that history.
+	/// </summary>
 	public event EventHandler? ActiveHistoryChanged;
 
-	/// <summary>Raised for every undo and redo that ends, with its result, so a host hears of a refusal that no command run reports.</summary>
+	/// <summary>
+	/// Raised for every undo and redo that ends, with its result, so a host hears of a refusal that no command
+	/// run reports.
+	/// </summary>
 	/// <remarks>
 	/// It is raised on the thread that finished the run, after the lists changed and the lock was released.
 	/// </remarks>
@@ -76,11 +87,13 @@ public sealed class UndoTracker
 		}
 	}
 
-	/// <summary>The entry that the undo or redo of the calling async flow moves, or <see langword="null"/> outside such a flow.</summary>
+	/// <summary>
+	/// The entry that the undo or redo of the calling async flow moves, or <see langword="null"/> outside such a flow.
+	/// </summary>
 	/// <remarks>
-	/// A recorder that sees a change while a run is in flight asks it, because a change that the run makes belongs to the running
-	/// entry and is no step of its own. For a group, it is the child that is running. A flow that the run forked answers <see langword="null"/>
-	/// once the run ended.
+	/// A recorder that sees a change while a run is in flight asks it, because a change that the run
+	/// makes belongs to the running entry and is no step of its own. For a group, it is the child that is running.
+	/// A flow that the run forked answers <see langword="null"/> once the run ended.
 	/// </remarks>
 	public IUndoEntry? RunningEntry => ActiveRun?.CurrentEntry;
 
@@ -90,7 +103,9 @@ public sealed class UndoTracker
 
 	/// <summary>Creates the history of one context.</summary>
 	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>
-	/// <param name="options">The options of the history; <see cref="UndoHistoryOptions.Default"/> when <see langword="null"/>.</param>
+	/// <param name="options">
+	/// The options of the history; <see cref="UndoHistoryOptions.Default"/> when <see langword="null"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// A history exists under the key, so a caller that may find it calls <see cref="GetOrCreateHistory"/>.
@@ -123,7 +138,9 @@ public sealed class UndoTracker
 	/// <summary>Finds the history under a key.</summary>
 	/// <param name="key">What the host knows the context by.</param>
 	/// <param name="history">The history, or <see langword="null"/> when none exists.</param>
-	/// <returns><see langword="true"/> when a history exists under the key; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a history exists under the key; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	public bool TryGetHistory(object key, [NotNullWhen(true)] out UndoHistory? history)
 	{
@@ -136,7 +153,9 @@ public sealed class UndoTracker
 	/// <summary>Moves a history to a new key, as a document does when it is renamed.</summary>
 	/// <param name="oldKey">The key the history is under.</param>
 	/// <param name="newKey">The key it takes.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="oldKey"/> or <paramref name="newKey"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="oldKey"/> or <paramref name="newKey"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// No history exists under <paramref name="oldKey"/>, or another one is under <paramref name="newKey"/>.
 	/// </exception>
@@ -162,7 +181,9 @@ public sealed class UndoTracker
 		}
 	}
 
-	/// <summary>Removes the history under a key and disposes its entries; a spanning entry leaves every history it was on.</summary>
+	/// <summary>
+	/// Removes the history under a key and disposes its entries; a spanning entry leaves every history it was on.
+	/// </summary>
 	/// <param name="key">What the host knows the context by.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -203,7 +224,8 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Forgets every entry of every history with no barrier, as a host does when it closes the folder that the histories belong to.
+	/// Forgets every entry of every history with no barrier, as a host does when it closes the folder
+	/// that the histories belong to.
 	/// </summary>
 	public void Clear()
 	{
@@ -216,13 +238,19 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>Opens a group for the async flow of the caller.</summary>
-	/// <param name="description">The name of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol".</param>
+	/// <param name="description">
+	/// The name of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol".
+	/// </param>
 	/// <returns>
-	/// The group, which commits as one step when it is disposed; or a handle that does nothing when a group is open in this flow already.
+	/// The group, which commits as one step when it is disposed; or a handle that does nothing when a group is open
+	/// in this flow already.
 	/// </returns>
-	/// <exception cref="ArgumentException"><paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	/// <remarks>
-	/// A group that opens while an undo or a redo runs in the same flow adds no step, because what a playback records belongs to the running entry.
+	/// A group that opens while an undo or a redo runs in the same flow adds no step, because what a playback records
+	/// belongs to the running entry.
 	/// </remarks>
 	public UndoGroup BeginGroup(string description)
 	{
@@ -242,15 +270,22 @@ public sealed class UndoTracker
 		}
 	}
 
-	/// <summary>Records one entry on the lists of several histories, which undoes and redoes only when it is the newest entry of each.</summary>
+	/// <summary>
+	/// Records one entry on the lists of several histories, which undoes and redoes only when it is the newest entry
+	/// of each.
+	/// </summary>
 	/// <param name="entry">The change; it cannot be cut into one part for each history.</param>
 	/// <param name="histories">The histories that the change touches, which belong to this tracker.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="entry"/> or <paramref name="histories"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="histories"/> is empty or holds a history of another tracker.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="entry"/> or <paramref name="histories"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="histories"/> is empty or holds a history of another tracker.
+	/// </exception>
 	/// <remarks>
 	/// A group that touches several histories makes the same entry from its children, and an entry recorded
-	/// here while a group is open in the flow joins that group as one child over these histories, which the group keeps together when it is cut.
-	/// A history with a <see cref="UndoHistoryOptions.MaxDepth"/> of zero takes no part in it.
+	/// here while a group is open in the flow joins that group as one child over these histories, which the group keeps
+	/// together when it is cut. A history with a <see cref="UndoHistoryOptions.MaxDepth"/> of zero takes no part in it.
 	/// </remarks>
 	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories)
 	{
@@ -378,7 +413,9 @@ public sealed class UndoTracker
 		changes.Complete(this);
 	}
 
-	/// <summary>Applies the changes that waited for runs, in the order they arrived, once the histories they touch are free.</summary>
+	/// <summary>
+	/// Applies the changes that waited for runs, in the order they arrived, once the histories they touch are free.
+	/// </summary>
 	internal void FlushDeferredLocked(UndoChangeSet changes)
 	{
 		HashSet<UndoHistory> held = [];
@@ -404,7 +441,9 @@ public sealed class UndoTracker
 
 	internal long NextRevisionLocked() => ++_revision;
 
-	/// <summary>The marker of the run of this async flow, which a flow forked inside the run keeps after the run ended.</summary>
+	/// <summary>
+	/// The marker of the run of this async flow, which a flow forked inside the run keeps after the run ended.
+	/// </summary>
 	internal UndoRunner? RawRun => _currentRun.Value;
 
 	internal void MarkRun(UndoRunner? run) => _currentRun.Value = run;
@@ -433,7 +472,10 @@ public sealed class UndoTracker
 		}
 	}
 
-	/// <summary>Disposes an entry on its dispatcher, containing a fault so that one entry never keeps the others from being disposed.</summary>
+	/// <summary>
+	/// Disposes an entry on its dispatcher, containing a fault so that one entry never keeps
+	/// the others from being disposed.
+	/// </summary>
 	internal void DisposeEntry(IUndoEntry entry, IUiDispatcher? fallback)
 	{
 		if (entry is not IDisposable disposable)
@@ -474,7 +516,9 @@ public sealed class UndoTracker
 		return history;
 	}
 
-	/// <summary>The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.</summary>
+	/// <summary>
+	/// The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
+	/// </summary>
 	private UndoRunner? ActiveRun => _currentRun.Value is { IsEnded: false } run ? run : null;
 
 	private UndoGroup? OpenAmbientLocked() => _ambientGroup.Value is { IsClosed: false } open && open.Tracker == this ? open : null;
@@ -490,7 +534,11 @@ public sealed class UndoTracker
 			return;
 		}
 
-		if (history.CanMerge && history.NewestLocked(redo: false) is { IsGroup: false, IsSpanning: false } newest && TryMergeLocked(newest.Entry, entry))
+		if (
+			history.CanMerge
+			&& history.NewestLocked(redo: false) is { IsGroup: false, IsSpanning: false } newest
+			&& TryMergeLocked(newest.Entry, entry)
+		)
 		{
 			newest.After = NextRevisionLocked();
 			newest.Bytes = newest.Entry.EstimatedBytes;
@@ -534,7 +582,9 @@ public sealed class UndoTracker
 		CommitLocked(entry: groupEntry, description: group.Description, histories, isGroup: true, changes);
 	}
 
-	/// <summary>Puts one new entry on the undo list of each history it touches, after it cleared their redo lists.</summary>
+	/// <summary>
+	/// Puts one new entry on the undo list of each history it touches, after it cleared their redo lists.
+	/// </summary>
 	private void CommitLocked(IUndoEntry entry, string description, UndoHistory[] histories, bool isGroup, UndoChangeSet changes)
 	{
 		UndoHistory[] live = [.. histories.Where(history => !history.IsRemoved && history.Options.MaxDepth > 0)];
@@ -548,7 +598,14 @@ public sealed class UndoTracker
 		foreach (UndoHistory history in live)
 			history.ClearRedoLocked(changes);
 
-		UndoNode node = new(entry, description, histories: live, before: [.. live.Select(history => history.CurrentRevision)], after: NextRevisionLocked(), isGroup);
+		UndoNode node = new(
+			entry,
+			description,
+			histories: live,
+			before: [.. live.Select(history => history.CurrentRevision)],
+			after: NextRevisionLocked(),
+			isGroup
+		);
 
 		foreach (UndoHistory history in live)
 		{

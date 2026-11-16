@@ -12,9 +12,9 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// The folders of a package with one namespace depend on each other in one direction, so a package can be read
-/// from the bottom up. The namespace shows no such direction, so the folder graph is the only structure to keep. The package root holds the facade
-/// and the types that several folders share, so it is two nodes, the types and the composition, and an edge into or out of either is checked
-/// like one between folders.
+/// from the bottom up. The namespace shows no such direction, so the folder graph is the only structure to keep.
+/// The package root holds the facade and the types that several folders share, so it is two nodes,
+/// the types and the composition, and an edge into or out of either is checked like one between folders.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -198,8 +198,9 @@ public sealed class FolderCycleGuardTests
 	private static FolderGraph Folders(string project) => s_graphs.GetOrAdd(project, name => Build(RepositoryModel.Project(name)));
 
 	/// <summary>
-	/// The node of a file, given its path below the project: its top-level folder, the subfolder of a split folder, or one of the two nodes
-	/// of the package root, the composition for a root file whose type builds the package and the types for every other root file.
+	/// The node of a file, given its path below the project: its top-level folder, the subfolder of a split folder,
+	/// or one of the two nodes of the package root, the composition for a root file whose type builds the package
+	/// and the types for every other root file.
 	/// </summary>
 	private static string NodeOf(string project, string relative)
 	{
@@ -221,8 +222,9 @@ public sealed class FolderCycleGuardTests
 	private static bool IsRoot(string node) => node is RootTypes or RootComposition;
 
 	/// <summary>
-	/// The folder graph of one package. An edge runs from a folder to another when a file of the first names a type that only the second declares.
-	/// A name that two places declare is ignored, because the match is by identifier and cannot tell which type a file means.
+	/// The folder graph of one package. An edge runs from a folder to another when a file of the first names a type
+	/// that only the second declares. A name that two places declare is ignored, because the match is by identifier
+	/// and cannot tell which type a file means.
 	/// </summary>
 	private static FolderGraph Build(ProjectFile project)
 	{
@@ -290,7 +292,10 @@ public sealed class FolderCycleGuardTests
 		}
 	}
 
-	/// <summary>The identifiers of a file, with those of its doc comment references, because a reference names a type as code does.</summary>
+	/// <summary>
+	/// The identifiers of a file, with those of its doc comment references, because a reference names a type
+	/// as code does.
+	/// </summary>
 	private static HashSet<string> Identifiers(SyntaxNode root)
 	{
 		IEnumerable<string> tokens = root.DescendantTokens(descendIntoTrivia: true)
@@ -300,6 +305,9 @@ public sealed class FolderCycleGuardTests
 		return new HashSet<string>(tokens, StringComparer.Ordinal);
 	}
 
-	/// <summary>The graph of the folders of one package, its nodes, and the names that were ignored for being declared in several places.</summary>
+	/// <summary>
+	/// The graph of the folders of one package, its nodes, and the names that were ignored for being declared
+	/// in several places.
+	/// </summary>
 	private sealed record FolderGraph(DependencyGraph Graph, IReadOnlyList<string> Nodes, IReadOnlyList<string> IgnoredNames);
 }

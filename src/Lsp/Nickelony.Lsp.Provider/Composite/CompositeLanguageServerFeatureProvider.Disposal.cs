@@ -4,8 +4,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 {
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The composite leaves the events of each member and disposes the member. A member that fails to dispose is logged, and the others are disposed.
-	/// A request after disposal answers its fallback.
+	/// The composite leaves the events of each member and disposes the member. A member that fails
+	/// to dispose is logged, and the others are disposed. A request after disposal answers its fallback.
 	/// </remarks>
 	public void Dispose()
 	{

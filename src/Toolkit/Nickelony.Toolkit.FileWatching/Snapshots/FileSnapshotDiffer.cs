@@ -8,11 +8,13 @@ public static class FileSnapshotDiffer
 	/// <param name="currentSnapshot">The replacement snapshot captured after watcher recovery.</param>
 	/// <param name="pathComparison">The comparison that orders the changes of the batch by path.</param>
 	/// <param name="isPathMissing">
-	/// Reports whether a path that the current snapshot lacks is provably gone, which decides between a deletion and a path the walk skipped.
+	/// Reports whether a path that the current snapshot lacks is provably gone, which decides between a deletion
+	/// and a path the walk skipped.
 	/// </param>
 	/// <returns>The sorted file change batch needed to reconcile the snapshots.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="previousSnapshot"/>, <paramref name="currentSnapshot"/> or <paramref name="isPathMissing"/> is <see langword="null"/>.
+	/// <paramref name="previousSnapshot"/>, <paramref name="currentSnapshot"/> or <paramref name="isPathMissing"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public static FileChangeBatch Build(
 		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,

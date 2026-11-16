@@ -19,8 +19,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the commit prefers the item's edit payload - its replacement text and its own range - and falls back to the completion window's
-/// segment for a missing or stale range.
+/// Verifies that the commit prefers the item's edit payload - its replacement text and its own range -
+/// and falls back to the completion window's segment for a missing or stale range.
 /// </summary>
 public sealed partial class CompletionItemAdapterTests
 {

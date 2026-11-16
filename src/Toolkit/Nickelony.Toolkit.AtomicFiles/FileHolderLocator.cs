@@ -7,17 +7,21 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <param name="Name">The name of the process, or <c>process {id}</c> when Windows does not give one.</param>
 public sealed record FileHolder(int ProcessId, string Name);
 
-/// <summary>Names the processes that hold a file or a folder, to say who refused when a move or a delete is refused.</summary>
+/// <summary>
+/// Names the processes that hold a file or a folder, to say who refused when a move or a delete is refused.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Windows refuses to move or delete a file that another process holds open without delete sharing, and a folder that a process works
-/// in or has a file open in. The refusal names no process, so the locator asks Windows afterwards. It only reads, so a host calls it once a move
-/// or a delete failed and shows the answer to the user, who closes the program.
+/// Windows refuses to move or delete a file that another process holds open without delete sharing, and a folder
+/// that a process works in or has a file open in. The refusal names no process, so the locator asks Windows afterwards.
+/// It only reads, so a host calls it once a move or a delete failed and shows the answer to the user,
+/// who closes the program.
 /// </para>
 /// <para>
-/// The locator is Windows-only: the answer is empty on every other platform, where a delete of a held file succeeds, and wherever Windows
-/// does not say. It combines the processes that hold the path itself, which includes a folder a process works in, with the processes that hold a file
-/// inside a folder, which Windows lists for files and never for folders, so a folder is asked about its first <see cref="MaxFilesAsked"/> files.
+/// The locator is Windows-only: the answer is empty on every other platform, where a delete of a held file succeeds,
+/// and wherever Windows does not say. It combines the processes that hold the path itself, which includes a folder
+/// a process works in, with the processes that hold a file inside a folder, which Windows lists
+/// for files and never for folders, so a folder is asked about its first <see cref="MaxFilesAsked"/> files.
 /// A process of the caller is listed only when it holds a file inside the path.
 /// </para>
 /// </remarks>
@@ -32,8 +36,8 @@ public static class FileHolderLocator
 	/// <summary>Finds the processes that hold a file or a folder open.</summary>
 	/// <param name="path">The path of a file or a folder.</param>
 	/// <returns>
-	/// The processes in the order of their identifiers, without repeats; empty when nothing holds the path, when the path does not exist,
-	/// and off Windows.
+	/// The processes in the order of their identifiers, without repeats; empty when nothing holds the path,
+	/// when the path does not exist, and off Windows.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	public static IReadOnlyList<FileHolder> Find(string path)
@@ -65,10 +69,12 @@ public static class FileHolderLocator
 
 		try
 		{
-			return Directory
-				.EnumerateFiles(path, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
-				.Take(MaxFiles)
-				.ToArray();
+			return
+			[
+				.. Directory
+					.EnumerateFiles(path, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
+					.Take(MaxFiles),
+			];
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -81,7 +87,7 @@ public static class FileHolderLocator
 	{
 		try
 		{
-			using Process process = Process.GetProcessById(processId);
+			using var process = Process.GetProcessById(processId);
 			return process.ProcessName;
 		}
 		catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)

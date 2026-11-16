@@ -10,14 +10,17 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Shows where a drop lands over an items control: a line between items, a highlight and the text beside the pointer.</summary>
+/// <summary>
+/// Shows where a drop lands over an items control: a line between items, a highlight and the text beside the pointer.
+/// </summary>
 /// <param name="element">The control the indicator belongs to.</param>
 /// <param name="layout">The layout that gives the bounds of the items.</param>
 /// <remarks>
 /// <para>
-/// The three elements are the lookless controls of this package in an adorner over the control, so a theme or a style of a host changes
-/// their look and the presenter only places them. The adorner exists while a drag is over the control, and it clips to the bounds of the control.
-/// A control that has no adorner layer above it shows no indicator and still takes the drop.
+/// The three elements are the lookless controls of this package in an adorner over the control, so a theme
+/// or a style of a host changes their look and the presenter only places them. The adorner exists while a drag
+/// is over the control, and it clips to the bounds of the control. A control that has no adorner layer above it shows
+/// no indicator and still takes the drop.
 /// </para>
 /// <para>
 /// The members belong to the UI thread.
@@ -28,10 +31,8 @@ internal sealed class DropIndicatorPresenter(Element element, IItemsLayout layou
 	private const double HintOffsetX = 16.0;
 	private const double HintOffsetY = 18.0;
 
-	private DropAdorner? _adorner;
-
 	/// <summary>The adorner that holds the indicator, or <see langword="null"/> while none is shown.</summary>
-	internal DropAdorner? Adorner => _adorner;
+	internal DropAdorner? Adorner { get; private set; }
 
 	/// <summary>Draws the state of a drag over the control.</summary>
 	/// <param name="state">What the pointer is doing over the control.</param>
@@ -45,27 +46,35 @@ internal sealed class DropIndicatorPresenter(Element element, IItemsLayout layou
 			return;
 		}
 
-		_adorner ??= ItemsControlSeam.OpenAdorner(element);
+		Adorner ??= ItemsControlSeam.OpenAdorner(element);
 
-		if (_adorner is not { } adorner)
+		if (Adorner is not { } adorner)
 			return;
 
 		bool isAccepted = state.IsAccepted;
 
 		ShowLine(adorner, isVisible: isAccepted && state.Indicator == DropIndicatorKind.Line, state);
-		ShowHighlight(adorner, isVisible: isAccepted && state.Indicator is DropIndicatorKind.Item or DropIndicatorKind.Subtree or DropIndicatorKind.Target, state);
+
+		ShowHighlight(
+			adorner,
+			isVisible: isAccepted && state.Indicator is DropIndicatorKind.Item or DropIndicatorKind.Subtree or DropIndicatorKind.Target,
+			state
+		);
+
 		ShowHint(adorner, text: state.Hint, effect: state.Effect, pointerX, pointerY);
 	}
 
-	/// <summary>Shows a text beside the pointer and nothing else, for a drag the control refuses before any policy was asked.</summary>
+	/// <summary>
+	/// Shows a text beside the pointer and nothing else, for a drag the control refuses before any policy was asked.
+	/// </summary>
 	/// <param name="text">The text.</param>
 	/// <param name="pointerX">The horizontal position of the pointer relative to the control.</param>
 	/// <param name="pointerY">The vertical position of the pointer relative to the control.</param>
 	internal void ShowMessage(string text, double pointerX, double pointerY)
 	{
-		_adorner ??= ItemsControlSeam.OpenAdorner(element);
+		Adorner ??= ItemsControlSeam.OpenAdorner(element);
 
-		if (_adorner is not { } adorner)
+		if (Adorner is not { } adorner)
 			return;
 
 		adorner.HideLine();
@@ -77,8 +86,8 @@ internal sealed class DropIndicatorPresenter(Element element, IItemsLayout layou
 	/// <summary>Removes the indicator.</summary>
 	internal void Hide()
 	{
-		_adorner?.Close();
-		_adorner = null;
+		Adorner?.Close();
+		Adorner = null;
 	}
 
 	private void ShowLine(DropAdorner adorner, bool isVisible, DropState state)
@@ -99,7 +108,12 @@ internal sealed class DropIndicatorPresenter(Element element, IItemsLayout layou
 			double y = state.IsIndicatorBelow ? bounds.Top + bounds.Height : bounds.Top;
 			double indent = layout.GetLevelOffset(state.IndicatorIndex, state.IndicatorLevel);
 
-			adorner.PlaceLine(left: bounds.Left + indent, top: y - (thickness / 2.0), length: Math.Max(0.0, bounds.Width - indent), isVertical: false);
+			adorner.PlaceLine(
+				left: bounds.Left + indent,
+				top: y - (thickness / 2.0),
+				length: Math.Max(0.0, bounds.Width - indent),
+				isVertical: false
+			);
 
 			return;
 		}
@@ -108,7 +122,12 @@ internal sealed class DropIndicatorPresenter(Element element, IItemsLayout layou
 		double x = isAtLeft ? bounds.Left : bounds.Left + bounds.Width;
 
 		// The line is a bar of one height, so a vertical one is the same bar turned a quarter around its middle.
-		adorner.PlaceLine(left: x - (bounds.Height / 2.0), top: bounds.Top + (bounds.Height / 2.0) - (thickness / 2.0), length: bounds.Height, isVertical: true);
+		adorner.PlaceLine(
+			left: x - (bounds.Height / 2.0),
+			top: bounds.Top + (bounds.Height / 2.0) - (thickness / 2.0),
+			length: bounds.Height,
+			isVertical: true
+		);
 	}
 
 	private void ShowHighlight(DropAdorner adorner, bool isVisible, DropState state)

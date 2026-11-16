@@ -166,7 +166,12 @@ public abstract partial class DiagnosticsRendererTestsBase
 		(_, double secondBottom) = RowOf(textView, secondRow);
 
 		Assert.IsGreaterThanOrEqualTo(top - Tolerance, stroked.Top);
-		Assert.IsLessThanOrEqualTo(secondBottom + Tolerance, stroked.Bottom, "The squiggle reaches the wrapped row that the range ends at the start of.");
+
+		Assert.IsLessThanOrEqualTo(
+			secondBottom + Tolerance,
+			stroked.Bottom,
+			"The squiggle reaches the wrapped row that the range ends at the start of."
+		);
 	}
 
 	[TestMethod]
@@ -186,7 +191,9 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		var bitmap = TestBitmapRendering.PumpAndRender(textView);
 
-		Assert.IsTrue(TestBitmapRendering.TryGetColorRowBounds(bitmap, stripWidth: int.MaxValue, target: Colors.Magenta, minRow: out _, out int maxRow));
+		Assert.IsTrue(
+			TestBitmapRendering.TryGetColorRowBounds(bitmap, stripWidth: int.MaxValue, target: Colors.Magenta, minRow: out _, out int maxRow)
+		);
 
 		(_, double bottom) = RowOf(textView, offset: 0);
 

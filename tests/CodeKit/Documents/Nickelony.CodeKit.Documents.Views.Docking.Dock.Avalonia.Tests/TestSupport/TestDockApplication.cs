@@ -6,7 +6,8 @@ using Dock.Avalonia.Themes.Fluent;
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests;
 
 /// <summary>
-/// The application of the headless session: the Fluent theme and the theme of Dock, which the controls of the dock need to build their templates.
+/// The application of the headless session: the Fluent theme and the theme of Dock, which the controls of the dock need
+/// to build their templates.
 /// </summary>
 public sealed class TestDockApplication : Application
 {

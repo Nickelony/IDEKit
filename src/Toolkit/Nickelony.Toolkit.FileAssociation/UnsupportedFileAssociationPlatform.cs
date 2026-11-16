@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FileAssociation;
 
-/// <summary>The platform of an operating system that has no file association an application can set, such as a browser.</summary>
+/// <summary>
+/// The platform of an operating system that has no file association an application can set, such as a browser.
+/// </summary>
 internal sealed class UnsupportedFileAssociationPlatform : IFileAssociationPlatform
 {
 	public bool CanApplyAtRunTime => false;

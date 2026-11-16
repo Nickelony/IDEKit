@@ -3,7 +3,8 @@ using System.Text.RegularExpressions;
 namespace Nickelony.Toolkit.Tasks;
 
 /// <summary>
-/// A <see cref="ProblemPattern"/> whose group references were checked against its regular expression and turned into group numbers.
+/// A <see cref="ProblemPattern"/> whose group references were checked against its regular expression and turned
+/// into group numbers.
 /// </summary>
 internal sealed class ResolvedProblemPattern
 {
@@ -38,7 +39,9 @@ internal sealed class ResolvedProblemPattern
 
 	internal bool HasMessage => _groups[MessageField] >= 0;
 
-	/// <exception cref="ArgumentException">A group reference names a group that the regular expression lacks.</exception>
+	/// <exception cref="ArgumentException">
+	/// A group reference names a group that the regular expression lacks.
+	/// </exception>
 	internal static ResolvedProblemPattern Resolve(ProblemPattern pattern)
 	{
 		string?[] references =
@@ -66,7 +69,12 @@ internal sealed class ResolvedProblemPattern
 			groups[field] = pattern.Regex.GroupNumberFromName(reference);
 
 			if (groups[field] < 0)
-				throw new ArgumentException($"The regular expression has no group '{reference}' for the {s_defaultNames[field]} of a problem.", nameof(pattern));
+			{
+				throw new ArgumentException(
+					$"The regular expression has no group '{reference}' for the {s_defaultNames[field]} of a problem.",
+					nameof(pattern)
+				);
+			}
 		}
 
 		return new ResolvedProblemPattern(pattern.Regex, pattern.IsLoop, groups);

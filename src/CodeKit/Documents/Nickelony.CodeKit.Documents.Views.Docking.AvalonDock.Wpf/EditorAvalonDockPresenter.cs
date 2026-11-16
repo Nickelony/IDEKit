@@ -17,20 +17,21 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf;
 
 /// <summary>
-/// Shows the editor groups of an <see cref="EditorLayout"/> as the document panes of an AvalonDock manager, with floating windows and drop overlays,
-/// and hosts the panels of an application around them.
+/// Shows the editor groups of an <see cref="EditorLayout"/> as the document panes of an AvalonDock manager,
+/// with floating windows and drop overlays, and hosts the panels of an application around them.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The layout owns the editor area and the library is a view of it: a drag of a tab, a float, a dock back, a splitter drag and a close are proposals
-/// that the <see cref="DockingSynchronizer"/> turns into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab,
-/// the order of use and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window closes
-/// as one operation.
+/// The layout owns the editor area and the library is a view of it: a drag of a tab, a float,
+/// a dock back, a splitter drag and a close are proposals that the <see cref="DockingSynchronizer"/> turns
+/// into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab, the order of use
+/// and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window
+/// closes as one operation.
 /// </para>
 /// <para>
-/// The presenter turns the document navigator of AvalonDock off, so Ctrl+Tab stays with the key bindings of the host. A reconcile waits
-/// while a floating window is dragged or a mouse button is held, because the move loop of the window system pumps the dispatcher while the library
-/// is half done. A presenter belongs to the UI thread.
+/// The presenter turns the document navigator of AvalonDock off, so Ctrl+Tab stays with the key bindings of the host.
+/// A reconcile waits while a floating window is dragged or a mouse button is held, because the move loop of the window
+/// system pumps the dispatcher while the library is half done. A presenter belongs to the UI thread.
 /// </para>
 /// </remarks>
 public sealed class EditorAvalonDockPresenter : IDisposable
@@ -48,7 +49,6 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	private readonly EditorLayout _layout;
 	private readonly EditorAvalonDockPresenterHooks _hooks;
-	private readonly DockingManager _manager;
 	private readonly AvalonDockEditorTarget _target;
 	private readonly AvalonDockPanelLayout _panels;
 	private readonly DockingSynchronizer _synchronizer;
@@ -67,9 +67,19 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// <param name="closer">The closer that applies the close rules and asks about unsaved text.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	/// <param name="hooks">The host's answers for the title, the content and the unsaved marker of a tab.</param>
-	/// <param name="logger">Receives a reconcile of the library that failed, or <see langword="null"/> to log nothing.</param>
-	/// <exception cref="ArgumentNullException">An argument other than <paramref name="logger"/> is <see langword="null"/>.</exception>
-	public EditorAvalonDockPresenter(EditorLayout layout, EditorTabCloser closer, IUiDispatcher dispatcher, EditorAvalonDockPresenterHooks hooks, ILogger? logger = null)
+	/// <param name="logger">
+	/// Receives a reconcile of the library that failed, or <see langword="null"/> to log nothing.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// An argument other than <paramref name="logger"/> is <see langword="null"/>.
+	/// </exception>
+	public EditorAvalonDockPresenter(
+		EditorLayout layout,
+		EditorTabCloser closer,
+		IUiDispatcher dispatcher,
+		EditorAvalonDockPresenterHooks hooks,
+		ILogger? logger = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(closer);
@@ -80,7 +90,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_hooks = hooks;
 		_logger = logger ?? NullLogger.Instance;
 
-		_manager = new DockingManager
+		Root = new DockingManager
 		{
 			AllowMixedOrientation = true,
 			ShowNavigator = false,
@@ -89,9 +99,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			Layout = new LayoutRoot(),
 		};
 
-		_root = _manager.Layout;
-		_target = new AvalonDockEditorTarget(_manager, hooks);
-		_panels = new AvalonDockPanelLayout(_manager, _target.Area);
+		_root = Root.Layout;
+		_target = new AvalonDockEditorTarget(Root, hooks);
+		_panels = new AvalonDockPanelLayout(Root, _target.Area);
 
 		_target.WindowCreated = control => HandleWindowCreated(this, new LayoutFloatingWindowControlCreatedEventArgs(control));
 
@@ -102,27 +112,30 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		Subscribe();
 
-		_manager.Loaded += HandleManagerLoaded;
-		_unsubscribe.Add(() => _manager.Loaded -= HandleManagerLoaded);
+		Root.Loaded += HandleManagerLoaded;
+		_unsubscribe.Add(() => Root.Loaded -= HandleManagerLoaded);
 
-		DependencyPropertyDescriptor theme = DependencyPropertyDescriptor.FromProperty(DockingManager.ThemeProperty, typeof(DockingManager));
+		var theme = DependencyPropertyDescriptor.FromProperty(DockingManager.ThemeProperty, typeof(DockingManager));
 
-		theme.AddValueChanged(_manager, HandleThemeChanged);
-		_unsubscribe.Add(() => theme.RemoveValueChanged(_manager, HandleThemeChanged));
+		theme.AddValueChanged(Root, HandleThemeChanged);
+		_unsubscribe.Add(() => theme.RemoveValueChanged(Root, HandleThemeChanged));
 
 		_synchronizer.Realize();
 	}
 
 	/// <summary>The control to place in the window of the application.</summary>
-	public DockingManager Root => _manager;
+	public DockingManager Root { get; }
 
 	/// <summary>
-	/// Gives each document the title and the markers that the host answers now, which a change of a tab that the layout does not report needs.
+	/// Gives each document the title and the markers that the host answers now, which a change of a tab that the layout
+	/// does not report needs.
 	/// </summary>
 	public void Refresh() => _target.Refresh(_layout.Groups.SelectMany(static group => group.Tabs), _synchronizer.Map);
 
 	/// <summary>Finds the tab whose header holds an element, such as the source of a mouse event.</summary>
-	/// <param name="element">The element, which may stand anywhere in the tree of the manager or of a floating window.</param>
+	/// <param name="element">
+	/// The element, which may stand anywhere in the tree of the manager or of a floating window.
+	/// </param>
 	/// <returns>The tab, or <see langword="null"/> when the element stands in no header of a tab.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
 	public EditorTab? TabOfHeader(DependencyObject element)
@@ -167,24 +180,31 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	}
 
 	/// <summary>Shows a panel that was hidden.</summary>
-	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.</param>
+	/// <param name="id">
+	/// The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.
+	/// </param>
 	public void ShowPanel(string id) => _panels.SetVisible(id, isVisible: true);
 
 	/// <summary>Hides a panel, which keeps its content and its place for the next <see cref="ShowPanel"/>.</summary>
-	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.</param>
+	/// <param name="id">
+	/// The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.
+	/// </param>
 	public void HidePanel(string id) => _panels.SetVisible(id, isVisible: false);
 
 	/// <summary>Tells whether a panel is shown.</summary>
 	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel.</param>
-	/// <returns><see langword="true"/> when the panel exists and is shown; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the panel exists and is shown; otherwise, <see langword="false"/>.
+	/// </returns>
 	public bool IsPanelVisible(string id) => _panels.IsVisible(id);
 
 	/// <summary>
-	/// Reads where each panel stands, how much room it takes, whether it floats and whether it is shown, in the format of AvalonDock.
+	/// Reads where each panel stands, how much room it takes, whether it floats and whether it is shown, in the format
+	/// of AvalonDock.
 	/// </summary>
 	/// <returns>
-	/// The text that AvalonDock writes for its layout, which a host saves and hands to <see cref="RestorePanels"/> at its next start.
-	/// It names the document panes too, and a restore ignores them.
+	/// The text that AvalonDock writes for its layout, which a host saves and hands to <see cref="RestorePanels"/>
+	/// at its next start. It names the document panes too, and a restore ignores them.
 	/// </returns>
 	public string CapturePanels() => _panels.Capture();
 
@@ -193,9 +213,10 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// A panel that the application added is matched to the saved one by its id and keeps its content. A saved panel that the application
-	/// does not offer is dropped, a panel that the saved layout lacks is added at its own side, and the minimum sizes of the panels
-	/// are set again. The tabs of the editor area never come from the text: they stay as the layout has them.
+	/// A panel that the application added is matched to the saved one by its id and keeps its content. A saved panel
+	/// that the application does not offer is dropped, a panel that the saved layout lacks is added at its own side,
+	/// and the minimum sizes of the panels are set again. The tabs of the editor area never come from the text:
+	/// they stay as the layout has them.
 	/// </para>
 	/// <para>
 	/// A text that AvalonDock cannot read throws, and the layout stays as it was.
@@ -235,21 +256,21 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	// rerun through the closer, because the question about unsaved text is asynchronous and the flag of the library is not.
 	private void Subscribe()
 	{
-		_manager.DocumentClosing += HandleDocumentClosing;
-		_manager.LayoutChanged += HandleLayoutChanged;
-		_manager.ActiveContentChanged += HandleChanged;
-		_manager.LayoutFloatingWindowControlCreated += HandleWindowCreated;
-		_manager.LayoutFloatingWindowControlClosed += HandleWindowClosed;
-		_manager.PreviewMouseLeftButtonUp += HandleMouseUp;
-		_manager.PreviewMouseRightButtonDown += HandleTabRightPress;
+		Root.DocumentClosing += HandleDocumentClosing;
+		Root.LayoutChanged += HandleLayoutChanged;
+		Root.ActiveContentChanged += HandleChanged;
+		Root.LayoutFloatingWindowControlCreated += HandleWindowCreated;
+		Root.LayoutFloatingWindowControlClosed += HandleWindowClosed;
+		Root.PreviewMouseLeftButtonUp += HandleMouseUp;
+		Root.PreviewMouseRightButtonDown += HandleTabRightPress;
 
-		_unsubscribe.Add(() => _manager.DocumentClosing -= HandleDocumentClosing);
-		_unsubscribe.Add(() => _manager.LayoutChanged -= HandleLayoutChanged);
-		_unsubscribe.Add(() => _manager.ActiveContentChanged -= HandleChanged);
-		_unsubscribe.Add(() => _manager.LayoutFloatingWindowControlCreated -= HandleWindowCreated);
-		_unsubscribe.Add(() => _manager.LayoutFloatingWindowControlClosed -= HandleWindowClosed);
-		_unsubscribe.Add(() => _manager.PreviewMouseLeftButtonUp -= HandleMouseUp);
-		_unsubscribe.Add(() => _manager.PreviewMouseRightButtonDown -= HandleTabRightPress);
+		_unsubscribe.Add(() => Root.DocumentClosing -= HandleDocumentClosing);
+		_unsubscribe.Add(() => Root.LayoutChanged -= HandleLayoutChanged);
+		_unsubscribe.Add(() => Root.ActiveContentChanged -= HandleChanged);
+		_unsubscribe.Add(() => Root.LayoutFloatingWindowControlCreated -= HandleWindowCreated);
+		_unsubscribe.Add(() => Root.LayoutFloatingWindowControlClosed -= HandleWindowClosed);
+		_unsubscribe.Add(() => Root.PreviewMouseLeftButtonUp -= HandleMouseUp);
+		_unsubscribe.Add(() => Root.PreviewMouseRightButtonDown -= HandleTabRightPress);
 
 		SubscribeRoot(_root);
 
@@ -279,8 +300,16 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	// A reorder of the tabs of a pane moves a child of the pane and raises no event of the root, so each pane is followed on its own.
 	private void HandleElementAdded(object? sender, LayoutElementEventArgs e)
 	{
-		foreach (LayoutDocumentPane pane in e.Element.Descendents().OfType<LayoutDocumentPane>().Prepend(e.Element as LayoutDocumentPane).OfType<LayoutDocumentPane>())
+		foreach (
+			LayoutDocumentPane pane in e
+				.Element.Descendents()
+				.OfType<LayoutDocumentPane>()
+				.Prepend(e.Element as LayoutDocumentPane)
+				.OfType<LayoutDocumentPane>()
+		)
+		{
 			Track(pane);
+		}
 
 		Request();
 	}
@@ -318,14 +347,20 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	// theme gives is patched once the manager has applied it.
 	private void HandleThemeChanged(object? sender, EventArgs e)
 	{
-		_manager.ClearValue(DockingManager.DocumentPaneControlStyleProperty);
-		_ = _manager.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ApplyPaneStyle);
+		Root.ClearValue(DockingManager.DocumentPaneControlStyleProperty);
+		_ = Root.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ApplyPaneStyle);
 	}
 
 	private void ApplyPaneStyle()
 	{
-		if (_isDisposed || _manager.DocumentPaneControlStyle is not { } baseStyle || baseStyle.Setters.OfType<Setter>().Any(static setter => ReferenceEquals(setter.Value, s_paneTemplate)))
+		if (
+			_isDisposed
+			|| Root.DocumentPaneControlStyle is not { } baseStyle
+			|| baseStyle.Setters.OfType<Setter>().Any(static setter => ReferenceEquals(setter.Value, s_paneTemplate))
+		)
+		{
 			return;
+		}
 
 		var style = new Style(typeof(LayoutDocumentPaneControl), baseStyle);
 
@@ -339,14 +374,21 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			var tab = new Style(typeof(TabItem), containerStyle);
 
 			tab.Setters.Add(new Setter(Control.TemplateProperty, s_tabTemplate));
-			tab.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension(EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForeground)));
+
+			tab.Setters.Add(
+				new Setter(
+					Control.ForegroundProperty,
+					new DynamicResourceExtension(EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForeground)
+				)
+			);
+
 			tab.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(left: 2, top: 0, right: 2, bottom: 0)));
 			tab.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(left: 0, top: 2, right: 0, bottom: 0)));
 			tab.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LayoutDocument.Title))));
 			style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, tab));
 		}
 
-		_manager.DocumentPaneControlStyle = style;
+		Root.DocumentPaneControlStyle = style;
 	}
 
 	// The manager has one menu for the header of every tab, so a press of the right button on a header gives it the menu that the host answers for that
@@ -363,7 +405,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			return;
 
 		if (menuOf(tab) is { } menu)
-			_manager.DocumentContextMenu = menu;
+			Root.DocumentContextMenu = menu;
 	}
 
 	// A release of the left button ends a splitter drag, whose sizes the library keeps without any event.
@@ -374,7 +416,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	{
 		UnsubscribeRoot(_root);
 
-		_root = _manager.Layout;
+		_root = Root.Layout;
 
 		SubscribeRoot(_root);
 
@@ -400,8 +442,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_synchronizer.RequestReconcile();
 	}
 
-	private bool IsGestureActive() =>
-		Mouse.LeftButton == MouseButtonState.Pressed || _manager.FloatingWindows.Any(static window => window.IsDragging);
+	private bool IsGestureActive() => Mouse.LeftButton == MouseButtonState.Pressed || Root.FloatingWindows.Any(static window => window.IsDragging);
 
 	private void HandleGesturePoll(object? sender, EventArgs e)
 	{

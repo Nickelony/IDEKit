@@ -6,14 +6,15 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Autosave;
 
 /// <summary>
-/// Saves the documents with unsaved changes without being asked: when the window loses the focus, after an idle period, and before a close.
+/// Saves the documents with unsaved changes without being asked: when the window loses the focus, after an idle period,
+/// and before a close.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A save has the views publish their pending edits and then commits each document that has a file, as a user's save does, so a document
-/// whose file changed on disk since it was read is not written and stays in <see cref="DocumentAutosaveResult.NotSaved"/>. A host closes
-/// only after <see cref="SaveAllAsync"/> returns an empty list there. The autosaver never resolves a conflict, saves an untitled document or asks
-/// a question.
+/// A save has the views publish their pending edits and then commits each document
+/// that has a file, as a user's save does, so a document whose file changed on disk since it was read is not written
+/// and stays in <see cref="DocumentAutosaveResult.NotSaved"/>. A host closes only after <see cref="SaveAllAsync"/>
+/// returns an empty list there. The autosaver never resolves a conflict, saves an untitled document or asks a question.
 /// </para>
 /// <para>
 /// Saves run one at a time. Create it on the thread of the dispatcher and keep it for the life of the coordinator;
@@ -32,9 +33,15 @@ public sealed class DocumentAutosaver : IDisposable
 	private bool _isDisposed;
 
 	/// <param name="coordinator">The coordinator whose documents the autosaver saves.</param>
-	/// <param name="dispatcher">The dispatcher whose thread runs the idle timer and raises <see cref="Autosaved"/>.</param>
-	/// <param name="options">The policy, or <see langword="null"/> for <see cref="DocumentAutosaveOptions.Default"/>.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> or <paramref name="dispatcher"/> is <see langword="null"/>.</exception>
+	/// <param name="dispatcher">
+	/// The dispatcher whose thread runs the idle timer and raises <see cref="Autosaved"/>.
+	/// </param>
+	/// <param name="options">
+	/// The policy, or <see langword="null"/> for <see cref="DocumentAutosaveOptions.Default"/>.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="coordinator"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
+	/// </exception>
 	public DocumentAutosaver(IDocumentViewCoordinator coordinator, IUiDispatcher dispatcher, DocumentAutosaveOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
@@ -54,8 +61,8 @@ public sealed class DocumentAutosaver : IDisposable
 	}
 
 	/// <summary>
-	/// Raised on the dispatcher thread after a save that the autosaver started, on a loss of focus or after the idle period, wrote or left
-	/// a document.
+	/// Raised on the dispatcher thread after a save that the autosaver started, on a loss of focus
+	/// or after the idle period, wrote or left a document.
 	/// </summary>
 	/// <remarks>
 	/// A save that finds no document with unsaved changes raises nothing. A call of <see cref="SaveAllAsync"/>
@@ -64,7 +71,8 @@ public sealed class DocumentAutosaver : IDisposable
 	public event EventHandler<AutosavedEventArgs>? Autosaved;
 
 	/// <summary>
-	/// Tells the autosaver that the window lost the focus, which saves when <see cref="DocumentAutosaveOptions.SavesOnFocusLoss"/> is set.
+	/// Tells the autosaver that the window lost the focus,
+	/// which saves when <see cref="DocumentAutosaveOptions.SavesOnFocusLoss"/> is set.
 	/// </summary>
 	public void HandleFocusLost()
 	{
@@ -75,10 +83,13 @@ public sealed class DocumentAutosaver : IDisposable
 	/// <summary>Saves every document with unsaved changes that has a file.</summary>
 	/// <param name="cancellationToken">A token that can cancel the save.</param>
 	/// <returns>The documents that were written and the documents with unsaved changes that were not.</returns>
-	/// <exception cref="OperationCanceledException">The token was canceled; documents saved before then stay saved.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// The token was canceled; documents saved before then stay saved.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The coordinator was stopped or disposed.</exception>
 	/// <remarks>
-	/// A host calls it before it closes. It waits for a save in progress first, so the result describes the documents as they stand when it returns.
+	/// A host calls it before it closes. It waits for a save in progress first, so the result describes the documents
+	/// as they stand when it returns.
 	/// </remarks>
 	public async Task<DocumentAutosaveResult> SaveAllAsync(CancellationToken cancellationToken = default)
 	{

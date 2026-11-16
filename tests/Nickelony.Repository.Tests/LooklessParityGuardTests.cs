@@ -9,14 +9,15 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The WPF and the Avalonia half of a package that holds a lookless control stay one design: the key holder is the one declaration
-/// of the keys, and each engine's theme files define them in every variant; each part constant of a control is named by the template of each engine;
-/// a state that WPF triggers on is a pseudo-class of Avalonia that the control sets; and the WPF package ships the Classic and the empty Aero files
-/// that select high contrast.
+/// The WPF and the Avalonia half of a package that holds a lookless control stay one design: the key holder
+/// is the one declaration of the keys, and each engine's theme files define them in every variant; each part constant
+/// of a control is named by the template of each engine; a state that WPF triggers on is a pseudo-class of Avalonia
+/// that the control sets; and the WPF package ships the Classic and the empty Aero files that select high contrast.
 /// </summary>
 /// <remarks>
-/// A WPF package is found by its <c>Themes/Light.xaml</c>, its Avalonia twin by the name with <c>.Avalonia</c> for <c>.Wpf</c>, and its key
-/// holder by the <c>shared</c> home that the WPF project compiles. A key that every variant of an engine defines is a variant key. A key whose value
+/// A WPF package is found by its <c>Themes/Light.xaml</c>,
+/// its Avalonia twin by the name with <c>.Avalonia</c> for <c>.Wpf</c>, and its key holder by the <c>shared</c> home
+/// that the WPF project compiles. A key that every variant of an engine defines is a variant key. A key whose value
 /// is the same in every variant (a geometry) is defined once, in the file of the control, and is an invariant key.
 /// </remarks>
 [TestClass]
@@ -32,7 +33,20 @@ public sealed partial class LooklessParityGuardTests
 	private static readonly string[] s_avaloniaVariants = ["Light", "Dark", "HighContrast"];
 
 	// The names of the control types that a default template gives a part; a role never ends in one, because a host may swap the type.
-	private static readonly string[] s_typeWords = ["TextBox", "ToggleButton", "CheckBox", "Button", "Box", "Panel", "Border", "Presenter", "TextBlock", "ScrollBar", "Icon"];
+	private static readonly string[] s_typeWords =
+	[
+		"TextBox",
+		"ToggleButton",
+		"CheckBox",
+		"Button",
+		"Box",
+		"Panel",
+		"Border",
+		"Presenter",
+		"TextBlock",
+		"ScrollBar",
+		"Icon",
+	];
 
 	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}".
 	private static readonly AllowList s_undefinedKeys = new(
@@ -133,8 +147,16 @@ public sealed partial class LooklessParityGuardTests
 					violations.Add($"{entry}: one engine defines the key per variant and the other once; both use one form for a key.");
 			}
 
-			foreach (string key in wpf.Keys.Concat(avalonia.Keys).Distinct(StringComparer.Ordinal).Where(key => !declared.ContainsKey(key)).Order(StringComparer.Ordinal))
+			foreach (
+				string key in wpf
+					.Keys.Concat(avalonia.Keys)
+					.Distinct(StringComparer.Ordinal)
+					.Where(key => !declared.ContainsKey(key))
+					.Order(StringComparer.Ordinal)
+			)
+			{
 				violations.Add($"{package.Name}: {key} is defined in a theme file and the holder does not declare it.");
+			}
 
 			string ownerPrefixViolation = string.Join(
 				", ",
@@ -168,8 +190,14 @@ public sealed partial class LooklessParityGuardTests
 					if (value != $"PART_{role}")
 						violations.Add($"{package.Name}: {type}.{role}PartName is '{value}', and a part is named 'PART_' and its role.");
 
-					if (s_typeWords.FirstOrDefault(word => role.EndsWith(word, StringComparison.Ordinal) && role.Length > word.Length) is { } typeWord)
-						violations.Add($"{package.Name}: {type}.{role}PartName ends in the type word '{typeWord}', and a part is named for its role and never for the type that the template gives it.");
+					if (
+						s_typeWords.FirstOrDefault(word => role.EndsWith(word, StringComparison.Ordinal) && role.Length > word.Length) is { } typeWord
+					)
+					{
+						violations.Add(
+							$"{package.Name}: {type}.{role}PartName ends in the type word '{typeWord}', and a part is named for its role and never for the type that the template gives it."
+						);
+					}
 				}
 
 				HashSet<string> wpfNames = PartNames(Path.Combine(package.WpfThemes, type + ".xaml"), "Name");
@@ -208,7 +236,11 @@ public sealed partial class LooklessParityGuardTests
 
 		foreach (LooklessPackage package in Packages().Where(package => !package.WpfOnly))
 		{
-			foreach (string wpfFile in Directory.EnumerateFiles(package.WpfThemes, "*.xaml").Where(file => File.ReadAllText(file).Contains("ControlTemplate.Triggers", StringComparison.Ordinal)))
+			foreach (
+				string wpfFile in Directory
+					.EnumerateFiles(package.WpfThemes, "*.xaml")
+					.Where(file => File.ReadAllText(file).Contains("ControlTemplate.Triggers", StringComparison.Ordinal))
+			)
 			{
 				string type = Path.GetFileNameWithoutExtension(wpfFile);
 				string avaloniaFile = Path.Combine(package.AvaloniaThemes, type + ".axaml");
@@ -227,7 +259,11 @@ public sealed partial class LooklessParityGuardTests
 					states++;
 
 					if (!SelectsState(avaloniaText, state))
-						violations.Add($"{package.Name}: WPF triggers on the state '{state}' of {type}, and the Avalonia theme selects no '^:{state}'.");
+					{
+						violations.Add(
+							$"{package.Name}: WPF triggers on the state '{state}' of {type}, and the Avalonia theme selects no '^:{state}'."
+						);
+					}
 
 					if (!code.Contains($"\":{state}\"", StringComparison.Ordinal))
 						violations.Add($"{package.Name}: the Avalonia {type} never sets the pseudo-class ':{state}'.");
@@ -274,8 +310,12 @@ public sealed partial class LooklessParityGuardTests
 		{
 			string assemblyInfo = Path.Combine(package.WpfProject, "AssemblyInfo.cs");
 
-			if (!File.Exists(assemblyInfo) || !Regex.IsMatch(File.ReadAllText(assemblyInfo), @"ThemeInfo\(\s*ResourceDictionaryLocation\.SourceAssembly,\s*ResourceDictionaryLocation\.SourceAssembly\s*\)"))
-				violations.Add($"{package.Name}: the assembly lacks ThemeInfo(SourceAssembly, SourceAssembly), so WPF reads neither Generic.xaml nor Classic.xaml from it.");
+			if (!File.Exists(assemblyInfo) || !MyRegex().IsMatch(File.ReadAllText(assemblyInfo)))
+			{
+				violations.Add(
+					$"{package.Name}: the assembly lacks ThemeInfo(SourceAssembly, SourceAssembly), so WPF reads neither Generic.xaml nor Classic.xaml from it."
+				);
+			}
 
 			foreach (string aero in new[] { "Aero2.NormalColor.xaml", "Aero.NormalColor.xaml", "AeroLite.NormalColor.xaml" })
 			{
@@ -294,7 +334,11 @@ public sealed partial class LooklessParityGuardTests
 				string color = (string)brush.Attribute("Color")!;
 
 				if (!color.StartsWith("{x:Static SystemColors.", StringComparison.Ordinal))
-					violations.Add($"{package.Name}: Classic.xaml gives '{brush.Attribute(s_xaml + "Key")?.Value}' the color '{color}' and not a SystemColors member.");
+				{
+					violations.Add(
+						$"{package.Name}: Classic.xaml gives '{brush.Attribute(s_xaml + "Key")?.Value}' the color '{color}' and not a SystemColors member."
+					);
+				}
 			}
 		}
 
@@ -310,13 +354,13 @@ public sealed partial class LooklessParityGuardTests
 		{
 			string text = File.ReadAllText(package.Holder!);
 
-			foreach (Match match in Regex.Matches(text, @"component/Themes/(?<file>\w+\.xaml)"))
+			foreach (Match match in MyRegex1().Matches(text))
 			{
 				if (!File.Exists(Path.Combine(package.WpfThemes, match.Groups["file"].Value)))
 					violations.Add($"{package.Name}: the holder names the WPF theme file {match.Groups["file"].Value}, which does not exist.");
 			}
 
-			foreach (Match match in Regex.Matches(text, @"/Themes/(?<file>\w+\.axaml)"))
+			foreach (Match match in MyRegex2().Matches(text))
 			{
 				if (!File.Exists(Path.Combine(package.AvaloniaThemes, match.Groups["file"].Value)))
 					violations.Add($"{package.Name}: the holder names the Avalonia theme file {match.Groups["file"].Value}, which does not exist.");
@@ -334,8 +378,12 @@ public sealed partial class LooklessParityGuardTests
 	}
 
 	// The control file of the Avalonia project: directly in the project folder, or in the folder of its slice.
-	private static string AvaloniaCodeFile(LooklessPackage package, string type) =>
-		Directory.EnumerateFiles(package.AvaloniaProject, type + ".cs", SearchOption.AllDirectories).First(file => !file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+	private static string AvaloniaCodeFile(LooklessPackage package, string type)
+	{
+		return Directory
+			.EnumerateFiles(package.AvaloniaProject, type + ".cs", SearchOption.AllDirectories)
+			.First(file => !file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+	}
 
 	private static string Report(string subject, IReadOnlyList<string> violations) =>
 		$"{subject} of a lookless package leave their parity:" + Environment.NewLine + string.Join(Environment.NewLine, violations);
@@ -386,7 +434,7 @@ public sealed partial class LooklessParityGuardTests
 
 			bool wpfOnly = s_wpfOnlyPackages.Allows(name);
 
-			Match home = Regex.Match(File.ReadAllText(csproj), @"shared\\(?<home>[\w.]+)\\");
+			Match home = MyRegex3().Match(File.ReadAllText(csproj));
 
 			// A WPF-only package keeps its key holder in the project, and any other package compiles it from a shared home.
 			string sharedHome = wpfOnly ? wpfProject : RepositoryPaths.Below("shared", home.Groups["home"].Value);
@@ -418,8 +466,12 @@ public sealed partial class LooklessParityGuardTests
 		string text = File.ReadAllText(holder);
 		Dictionary<string, string> keys = new(StringComparer.Ordinal);
 
-		foreach (Match match in Regex.Matches(text, @"public static ResourceKey (?<key>\w+) \{ get; \} =\s*Create\(typeof\((?<owner>\w+)\), nameof\(\k<key>\)\)"))
+		foreach (
+			Match match in MyRegex4().Matches(text)
+		)
+		{
 			keys[match.Groups["key"].Value] = match.Groups["owner"].Value;
+		}
 
 		Assert.IsNotEmpty(keys, $"The holder {holder} declares no key in the form 'Create(typeof(Owner), nameof(Key))'.");
 
@@ -485,7 +537,9 @@ public sealed partial class LooklessParityGuardTests
 		foreach (string file in Directory.EnumerateFiles(package.AvaloniaThemes, "*.axaml").Where(file => Path.GetFileName(file) != "Generic.axaml"))
 		{
 			XElement root = XDocument.Load(file).Root!;
-			XElement? themeDictionaries = root.Elements().SingleOrDefault(element => element.Name.LocalName == "ResourceDictionary.ThemeDictionaries");
+
+			XElement? themeDictionaries = root.Elements()
+				.SingleOrDefault(element => element.Name.LocalName == "ResourceDictionary.ThemeDictionaries");
 
 			foreach (XElement variantDictionary in themeDictionaries?.Elements() ?? [])
 			{
@@ -495,7 +549,12 @@ public sealed partial class LooklessParityGuardTests
 					Add(definitions, key, variant, control: null);
 			}
 
-			foreach (XElement element in root.Elements().Where(element => element.Name.LocalName != "ResourceDictionary.ThemeDictionaries" && element.Attribute(s_xaml + "Key") is not null))
+			foreach (
+				XElement element in root.Elements()
+					.Where(element =>
+						element.Name.LocalName != "ResourceDictionary.ThemeDictionaries" && element.Attribute(s_xaml + "Key") is not null
+					)
+			)
 			{
 				string key = (string)element.Attribute(s_xaml + "Key")!;
 
@@ -508,18 +567,29 @@ public sealed partial class LooklessParityGuardTests
 	}
 
 	// A variant key is a literal name, or the x:Static of the variant that the theming package declares.
-	private static string VariantName(string key) => key.StartsWith('{') ? Regex.Match(key, @"\.(?<name>\w+)\}$").Groups["name"].Value : key;
+	private static string VariantName(string key) => key.StartsWith('{') ? MyRegex5().Match(key).Groups["name"].Value : key;
 
 	// The type that the last word of a key promises, or null when the word promises none: a Thickness, a CornerRadius, or the Double of a pen size or a cell size.
 	private static string? StructTypeOfName(string key)
 	{
-		if (key.EndsWith("BorderThickness", StringComparison.Ordinal) || key.EndsWith("Padding", StringComparison.Ordinal) || key.EndsWith("Margin", StringComparison.Ordinal))
+		if (
+			key.EndsWith("BorderThickness", StringComparison.Ordinal)
+			|| key.EndsWith("Padding", StringComparison.Ordinal)
+			|| key.EndsWith("Margin", StringComparison.Ordinal)
+		)
+		{
 			return "Thickness";
+		}
 
 		if (key.EndsWith("CornerRadius", StringComparison.Ordinal))
 			return "CornerRadius";
 
-		return key.EndsWith("Thickness", StringComparison.Ordinal) || key.EndsWith("Radius", StringComparison.Ordinal) || key.EndsWith("Size", StringComparison.Ordinal) ? "Double" : null;
+		return
+			key.EndsWith("Thickness", StringComparison.Ordinal)
+			|| key.EndsWith("Radius", StringComparison.Ordinal)
+			|| key.EndsWith("Size", StringComparison.Ordinal)
+			? "Double"
+			: null;
 	}
 
 	// Every key that a theme file of either engine defines, with the file and the local name of the element type that holds it.
@@ -538,7 +608,12 @@ public sealed partial class LooklessParityGuardTests
 		{
 			XElement root = XDocument.Load(file).Root!;
 
-			foreach (XElement scope in root.Elements().Where(element => element.Name.LocalName == "ResourceDictionary.ThemeDictionaries").SelectMany(element => element.Elements()).Append(root))
+			foreach (
+				XElement scope in root.Elements()
+					.Where(element => element.Name.LocalName == "ResourceDictionary.ThemeDictionaries")
+					.SelectMany(element => element.Elements())
+					.Append(root)
+			)
 			{
 				foreach ((string key, string type) in TypedKeysDefinedIn(scope))
 					yield return (file, key, type);
@@ -563,7 +638,7 @@ public sealed partial class LooklessParityGuardTests
 				continue;
 			}
 
-			Match holderKey = Regex.Match(key, @"ResourceKeys\.(?<name>\w+)\}$");
+			Match holderKey = MyRegex6().Match(key);
 
 			if (holderKey.Success)
 				yield return (holderKey.Groups["name"].Value, element.Name.LocalName);
@@ -586,7 +661,7 @@ public sealed partial class LooklessParityGuardTests
 	{
 		Dictionary<string, string> constants = new(StringComparer.Ordinal);
 
-		foreach (Match match in Regex.Matches(File.ReadAllText(commonFile), @"internal const string (?<role>\w+)PartName = ""(?<value>[^""]+)"";"))
+		foreach (Match match in MyRegex7().Matches(File.ReadAllText(commonFile)))
 			constants[match.Groups["role"].Value] = match.Groups["value"].Value;
 
 		return constants;
@@ -597,7 +672,15 @@ public sealed partial class LooklessParityGuardTests
 		if (!File.Exists(file))
 			return [];
 
-		return [.. XDocument.Load(file).Descendants().SelectMany(element => element.Attributes()).Where(attr => (attr.Name.LocalName == attribute) && attr.Value.StartsWith("PART_", StringComparison.Ordinal)).Select(attr => attr.Value)];
+		return
+		[
+			.. XDocument
+				.Load(file)
+				.Descendants()
+				.SelectMany(element => element.Attributes())
+				.Where(attr => (attr.Name.LocalName == attribute) && attr.Value.StartsWith("PART_", StringComparison.Ordinal))
+				.Select(attr => attr.Value),
+		];
 	}
 
 	// The states that the template of a control triggers on, as the names of their pseudo-classes: the member of an enum that a trigger names by
@@ -614,12 +697,19 @@ public sealed partial class LooklessParityGuardTests
 			)
 			.SelectMany(template => template.Elements().Where(child => child.Name.LocalName == "ControlTemplate.Triggers"))
 			.SelectMany(triggerList => triggerList.Elements())
-			.SelectMany(trigger => trigger.Name.LocalName switch
-			{
-				"Trigger" => [trigger],
-				"MultiTrigger" => trigger.Elements().Where(child => child.Name.LocalName == "MultiTrigger.Conditions").SelectMany(conditions => conditions.Elements()),
-				_ => [],
-			});
+			.SelectMany(trigger =>
+				trigger.Name.LocalName switch
+				{
+					"Trigger" => [trigger],
+
+					"MultiTrigger" => trigger
+						.Elements()
+						.Where(child => child.Name.LocalName == "MultiTrigger.Conditions")
+						.SelectMany(conditions => conditions.Elements()),
+
+					_ => [],
+				}
+			);
 
 		foreach (XElement trigger in triggers)
 		{
@@ -656,4 +746,28 @@ public sealed partial class LooklessParityGuardTests
 		internal List<string> Variants { get; } = [];
 		internal List<string> Control { get; } = [];
 	}
+
+	[GeneratedRegex(@"ThemeInfo\(\s*ResourceDictionaryLocation\.SourceAssembly,\s*ResourceDictionaryLocation\.SourceAssembly\s*\)")]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"component/Themes/(?<file>\w+\.xaml)")]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"/Themes/(?<file>\w+\.axaml)")]
+	private static partial Regex MyRegex2();
+
+	[GeneratedRegex(@"shared\\(?<home>[\w.]+)\\")]
+	private static partial Regex MyRegex3();
+
+	[GeneratedRegex(@"public static ResourceKey (?<key>\w+) \{ get; \} =\s*Create\(typeof\((?<owner>\w+)\), nameof\(\k<key>\)\)"
+	)]
+	private static partial Regex MyRegex4();
+
+	[GeneratedRegex(@"\.(?<name>\w+)\}$")]
+	private static partial Regex MyRegex5();
+
+	[GeneratedRegex(@"ResourceKeys\.(?<name>\w+)\}$")]
+	private static partial Regex MyRegex6();
+	[GeneratedRegex(@"internal const string (?<role>\w+)PartName = ""(?<value>[^""]+)"";")]
+	private static partial Regex MyRegex7();
 }

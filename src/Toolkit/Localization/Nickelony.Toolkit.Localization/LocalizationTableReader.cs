@@ -4,10 +4,10 @@ namespace Nickelony.Toolkit.Localization;
 
 /// <summary>Flattens the JSON of a localization file into a dictionary of dotted keys to strings.</summary>
 /// <remarks>
-/// A nested object adds one segment to the key, a string is a value, and an object whose members are all plural forms (<c>one</c>,
-/// <c>few</c> and so on) is kept as one entry per form, with the form as the last segment. Comments and trailing commas are allowed.
-/// The escapes <c>\n</c>, <c>\t</c> and <c>\r</c> that a value spells with a second backslash become the characters. A value that is neither a string
-/// nor an object is skipped.
+/// A nested object adds one segment to the key, a string is a value, and an object whose members are all plural
+/// forms (<c>one</c>, <c>few</c> and so on) is kept as one entry per form, with the form as the last segment.
+/// Comments and trailing commas are allowed. The escapes <c>\n</c>, <c>\t</c> and <c>\r</c> that a value spells
+/// with a second backslash become the characters. A value that is neither a string nor an object is skipped.
 /// </remarks>
 internal static class LocalizationTableReader
 {
@@ -19,7 +19,7 @@ internal static class LocalizationTableReader
 	/// <exception cref="JsonException">The text is not valid JSON, or its root is not an object.</exception>
 	internal static Dictionary<string, string> Read(string json)
 	{
-		using JsonDocument document = JsonDocument.Parse(json, s_options);
+		using var document = JsonDocument.Parse(json, s_options);
 
 		if (document.RootElement.ValueKind != JsonValueKind.Object)
 			throw new JsonException("A localization file holds one JSON object.");

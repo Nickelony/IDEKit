@@ -3,9 +3,23 @@ namespace Nickelony.Toolkit.DragAndDrop.Tests;
 [TestClass]
 public sealed class DropZoneCalculatorTests
 {
-	private static readonly DropItemDescriptor s_leaf = new(Key: "leaf", Depth: 2, IsContainer: false, IsExpanded: false) { HasParent = true, ParentKey = "parent" };
-	private static readonly DropItemDescriptor s_closed = new(Key: "closed", Depth: 1, IsContainer: true, IsExpanded: false) { HasParent = true, ParentKey = "top" };
-	private static readonly DropItemDescriptor s_open = new(Key: "open", Depth: 1, IsContainer: true, IsExpanded: true) { HasParent = true, ParentKey = "top" };
+	private static readonly DropItemDescriptor s_leaf = new(Key: "leaf", Depth: 2, IsContainer: false, IsExpanded: false)
+	{
+		HasParent = true,
+		ParentKey = "parent",
+	};
+
+	private static readonly DropItemDescriptor s_closed = new(Key: "closed", Depth: 1, IsContainer: true, IsExpanded: false)
+	{
+		HasParent = true,
+		ParentKey = "top",
+	};
+
+	private static readonly DropItemDescriptor s_open = new(Key: "open", Depth: 1, IsContainer: true, IsExpanded: true)
+	{
+		HasParent = true,
+		ParentKey = "top",
+	};
 
 	private static DropHit At(double y) => new(ItemIndex: 4, Fraction: y, Offset: 20.0, SegmentIndex: -1);
 

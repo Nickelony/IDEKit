@@ -5,25 +5,28 @@ namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 
 /// <summary>Represents a style-neutral semantic token identifying a range of document text.</summary>
 /// <remarks>
-/// The token carries only semantics - a range, a type, and modifiers - never a color or style, so it crosses provider and editor boundaries
-/// without UI coupling; hosts map <see cref="Type"/> and <see cref="Modifiers"/> to their own theme model. Offsets are zero-based UTF-16 positions.
-/// Equality is structural: range, type (ordinal), and modifier sequence (ordinal, in order).
+/// The token carries only semantics - a range, a type, and modifiers - never a color or style, so it crosses
+/// provider and editor boundaries without UI coupling; hosts map <see cref="Type"/> and <see cref="Modifiers"/>
+/// to their own theme model. Offsets are zero-based UTF-16 positions. Equality is structural: range, type (ordinal),
+/// and modifier sequence (ordinal, in order).
 /// </remarks>
 public sealed class SemanticToken : IEquatable<SemanticToken>
 {
 	private readonly ReadOnlyCollection<string> _modifiers;
 
 	/// <param name="range">
-	/// The zero-based range the token spans. The range is stored after <see cref="TextRange"/> validation; its containment in the document
-	/// is not checked, so a producer is responsible for supplying offsets within the document.
+	/// The zero-based range the token spans. The range is stored after <see cref="TextRange"/> validation;
+	/// its containment in the document is not checked, so a producer is responsible for supplying offsets
+	/// within the document.
 	/// </param>
 	/// <param name="type">
-	/// The semantic token type (for example <see cref="SemanticTokenTypes.Variable"/>); producers supply a known or custom type name.
-	/// The name is trimmed, and a blank value is rejected because a token without a category cannot be mapped by a host.
+	/// The semantic token type (for example <see cref="SemanticTokenTypes.Variable"/>); producers supply a known
+	/// or custom type name. The name is trimmed, and a blank value is rejected because a token without a category
+	/// cannot be mapped by a host.
 	/// </param>
 	/// <param name="modifiers">
-	/// The optional semantic token modifiers. Names are trimmed and duplicates are removed (the first occurrence wins); the constructor takes
-	/// an owned snapshot.
+	/// The optional semantic token modifiers. Names are trimmed and duplicates are removed (the first occurrence wins);
+	/// the constructor takes an owned snapshot.
 	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="type"/> is blank, or a <paramref name="modifiers"/> element is <see langword="null"/> or blank.
@@ -45,7 +48,9 @@ public sealed class SemanticToken : IEquatable<SemanticToken>
 	/// <summary>Validates, normalizes, and deduplicates the supplied modifier names into an owned snapshot.</summary>
 	/// <param name="modifiers">The supplied modifier names, or <see langword="null"/> for none.</param>
 	/// <returns>The captured modifier snapshot; the shared empty snapshot when none were supplied.</returns>
-	/// <exception cref="ArgumentException"><paramref name="modifiers"/> contains a <see langword="null"/> or blank element.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="modifiers"/> contains a <see langword="null"/> or blank element.
+	/// </exception>
 	private static ReadOnlyCollection<string> CaptureModifiers(IReadOnlyList<string>? modifiers)
 	{
 		if (modifiers is not { Count: > 0 })
@@ -77,11 +82,14 @@ public sealed class SemanticToken : IEquatable<SemanticToken>
 	public IReadOnlyList<string> Modifiers => _modifiers;
 
 	/// <summary>Determines whether the token has the specified modifier.</summary>
-	/// <param name="modifier">The modifier name to check (for example <see cref="SemanticTokenModifiers.Deprecated"/>).</param>
+	/// <param name="modifier">
+	/// The modifier name to check (for example <see cref="SemanticTokenModifiers.Deprecated"/>).
+	/// </param>
 	/// <returns><see langword="true"/> if the modifier is present; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Modifier names are compared using ordinal, case-sensitive comparison; stored names are trimmed at capture and surrounding whitespace
-	/// in the probe is ignored. A <see langword="null"/>, empty, or whitespace-only name is never considered present.
+	/// Modifier names are compared using ordinal, case-sensitive comparison; stored names are trimmed at capture
+	/// and surrounding whitespace in the probe is ignored. A <see langword="null"/>, empty, or whitespace-only name
+	/// is never considered present.
 	/// </remarks>
 	public bool HasModifier(string? modifier)
 	{

@@ -45,9 +45,20 @@ public sealed class FindControllerTests
 	[TestMethod]
 	public void Matches_CaretAndDollarAnchors_MatchAtEachLine()
 	{
-		Assert.AreSequenceEqual([new TextRange(0, 3), new TextRange(4, 3), new TextRange(8, 3)], Create("foo\nfoo\nfoo\n", "^foo", regex: true).Matches);
-		Assert.AreSequenceEqual([new TextRange(0, 3), new TextRange(4, 3), new TextRange(8, 3)], Create("foo\nfoo\nfoo\n", "foo$", regex: true).Matches);
-		Assert.AreSequenceEqual([new TextRange(0, 3), new TextRange(5, 3), new TextRange(10, 3)], Create("foo\r\nfoo\r\nfoo\r\n", "foo$", regex: true).Matches);
+		Assert.AreSequenceEqual(
+			[new TextRange(0, 3), new TextRange(4, 3), new TextRange(8, 3)],
+			Create("foo\nfoo\nfoo\n", "^foo", regex: true).Matches
+		);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(0, 3), new TextRange(4, 3), new TextRange(8, 3)],
+			Create("foo\nfoo\nfoo\n", "foo$", regex: true).Matches
+		);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(0, 3), new TextRange(5, 3), new TextRange(10, 3)],
+			Create("foo\r\nfoo\r\nfoo\r\n", "foo$", regex: true).Matches
+		);
 	}
 
 	[TestMethod]

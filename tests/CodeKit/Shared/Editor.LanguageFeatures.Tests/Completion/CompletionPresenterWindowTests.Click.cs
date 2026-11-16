@@ -22,7 +22,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers whether a single click on a completion item inserts it, which <c>AcceptOnSingleClick</c> sets.</summary>
+/// <summary>
+/// Covers whether a single click on a completion item inserts it, which <c>AcceptOnSingleClick</c> sets.
+/// </summary>
 public sealed partial class CompletionPresenterWindowTests
 {
 	[TestMethod]

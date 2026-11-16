@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
 /// <summary>
-/// A recent store that keeps its document in memory, records every save and completes every call at once, so a test reads what the controller
-/// persisted.
+/// A recent store that keeps its document in memory, records every save and completes every call at once, so a test
+/// reads what the controller persisted.
 /// </summary>
 internal sealed class RecordingQuickPickRecentStore(IReadOnlyDictionary<string, IReadOnlyList<string>>? initial = null) : IQuickPickRecentStore
 {

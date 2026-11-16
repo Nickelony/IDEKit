@@ -22,13 +22,16 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
 #endif // AVALONIA
 
-/// <summary>Paints runs of whole lines behind the text of a text view, each run in the brush of the state of its conflict.</summary>
+/// <summary>
+/// Paints runs of whole lines behind the text of a text view, each run in the brush of the state of its conflict.
+/// </summary>
 /// <remarks>
-/// A run covers the lines that hold its offsets, including the last line terminator, so every tinted line extends
-/// to the full width. The renderer draws in <see cref="KnownLayer.Background"/>, so the text and the selection cover it. A conflict with no decision
+/// A run covers the lines that hold its offsets, including the last line terminator,
+/// so every tinted line extends to the full width. The renderer draws in <see cref="KnownLayer.Background"/>,
+/// so the text and the selection cover it. A conflict with no decision
 /// takes the brush of <see cref="EditorResourceKeys.MergePanelConflictLineBrush"/> and every other state takes
-/// the brush of <see cref="EditorResourceKeys.MergePanelResolvedLineBrush"/>, which the text view resolves, so a switch of the theme variant redraws
-/// the view.
+/// the brush of <see cref="EditorResourceKeys.MergePanelResolvedLineBrush"/>, which the text view resolves, so a switch
+/// of the theme variant redraws the view.
 /// </remarks>
 internal sealed class MergeRegionRenderer : IBackgroundRenderer
 {
@@ -53,7 +56,10 @@ internal sealed class MergeRegionRenderer : IBackgroundRenderer
 		_resolved.Changed += HandleBrushChanged;
 	}
 
-	/// <summary>The runs to paint, in document order, with the state of the conflict that each belongs to. Assigning them redraws the view.</summary>
+	/// <summary>
+	/// The runs to paint, in document order, with the state of the conflict
+	/// that each belongs to. Assigning them redraws the view.
+	/// </summary>
 	internal IReadOnlyList<(TextRange Range, MergeConflictState State)> Regions
 	{
 		get => _regions;
@@ -89,7 +95,12 @@ internal sealed class MergeRegionRenderer : IBackgroundRenderer
 
 			builder.AddSegment(
 				textView,
-				new TextSegment { StartOffset = Math.Min(range.Offset, document.TextLength), EndOffset = Math.Min(range.EndOffset, document.TextLength) }
+
+				new TextSegment
+				{
+					StartOffset = Math.Min(range.Offset, document.TextLength),
+					EndOffset = Math.Min(range.EndOffset, document.TextLength),
+				}
 			);
 
 			Geometry? geometry = builder.CreateGeometry();

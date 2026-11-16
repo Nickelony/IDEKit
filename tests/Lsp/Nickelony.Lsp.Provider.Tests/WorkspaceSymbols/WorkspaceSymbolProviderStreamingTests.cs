@@ -4,7 +4,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the search that reports the symbols a server streams under a partial-result token before it answers.</summary>
+/// <summary>
+/// Covers the search that reports the symbols a server streams under a partial-result token before it answers.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceSymbolProviderStreamingTests
 {
@@ -139,7 +141,12 @@ public sealed class WorkspaceSymbolProviderStreamingTests
 			{
 				name = "remote",
 				kind = 12,
-				location = new { uri = "file://server/share/remote.test", range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 3 } } },
+
+				location = new
+				{
+					uri = "file://server/share/remote.test",
+					range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 3 } },
+				},
 			};
 
 			host.Client.SendRequestHandler = StreamThenAnswer(host.Client, [Batch(remote, Symbol("local", "a.test")), Batch(remote)]);
@@ -250,7 +257,8 @@ public sealed class WorkspaceSymbolProviderStreamingTests
 	public async Task GetWorkspaceSymbolsAsync_SendsNoTokenAndSubscribesToNothing()
 	{
 		(SynchronizerTestHost host, WorkspaceSymbolProvider provider) = Create(client =>
-			client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(TestPayloads.Deserialize<WorkspaceSymbolResponse>(Array.Empty<object>()))
+			client.SendRequestHandler = (_, _, _) =>
+				Task.FromResult<object?>(TestPayloads.Deserialize<WorkspaceSymbolResponse>(Array.Empty<object>()))
 		);
 
 		using (host)

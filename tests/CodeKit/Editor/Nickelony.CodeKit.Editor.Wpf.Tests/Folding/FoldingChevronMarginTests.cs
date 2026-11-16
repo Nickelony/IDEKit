@@ -8,8 +8,8 @@ using Nickelony.CodeKit.Editor.Wpf.Folding;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the WPF draw-pass and chevron-counting
-/// hooks and presses the margin with the real cursor over it.
+/// The AvalonEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the WPF
+/// draw-pass and chevron-counting hooks and presses the margin with the real cursor over it.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -67,7 +67,7 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 	public void ChevronPenProperty_NullSetValue_ReturnsToThePenOfTheKeys()
 	{
 		var margin = new FoldingChevronMargin();
-		var themed = margin.ChevronPen;
+		Pen themed = margin.ChevronPen;
 
 		margin.SetValue(FoldingChevronMargin.ChevronPenProperty, null);
 

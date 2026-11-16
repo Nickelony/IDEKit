@@ -10,7 +10,10 @@ public sealed partial class MarkdownRendererTests
 	[TestMethod]
 	public void CreateContent_WideTableWhenScrollingHorizontally_ScrollsToItsColumns()
 	{
-		using HostWindow window = ShowWideTable(new MarkdownRenderOptions { WideContent = MarkdownWideContentMode.ScrollHorizontally }, out FlowDocumentScrollViewer viewer);
+		using HostWindow window = ShowWideTable(
+			new MarkdownRenderOptions { WideContent = MarkdownWideContentMode.ScrollHorizontally },
+			out FlowDocumentScrollViewer viewer
+		);
 
 		ScrollViewer inner = WpfTestHost.FindVisualDescendants<ScrollViewer>(viewer).First();
 
@@ -28,7 +31,14 @@ public sealed partial class MarkdownRendererTests
 		ScrollViewer inner = WpfTestHost.FindVisualDescendants<ScrollViewer>(viewer).First();
 
 		Assert.AreEqual(ScrollBarVisibility.Disabled, viewer.HorizontalScrollBarVisibility);
-		Assert.AreEqual(expected: MarkdownRenderTheme.Default.MaxWidth, actual: viewer.ActualWidth, delta: 1.0, message: "The viewer must not shrink to nothing around a table that wraps no further.");
+
+		Assert.AreEqual(
+			expected: MarkdownRenderTheme.Default.MaxWidth,
+			actual: viewer.ActualWidth,
+			delta: 1.0,
+			message: "The viewer must not shrink to nothing around a table that wraps no further."
+		);
+
 		Assert.AreEqual(0.0, inner.ScrollableWidth);
 	}
 

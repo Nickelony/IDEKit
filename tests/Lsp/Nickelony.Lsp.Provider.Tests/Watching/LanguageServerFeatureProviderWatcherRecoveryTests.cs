@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the workspace file watcher the provider owns: startup, restart, failure reports and recovery reconciliation.</summary>
+/// <summary>
+/// Covers the workspace file watcher the provider owns: startup, restart, failure reports and recovery reconciliation.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 {

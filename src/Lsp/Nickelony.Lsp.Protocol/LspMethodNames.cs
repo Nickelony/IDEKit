@@ -1,19 +1,19 @@
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>
-/// Holds the LSP method strings of the lifecycle, the server-to-client messages and the client-to-server messages, so each wire string exists
-/// once instead of being re-typed at every call site.
+/// Holds the LSP method strings of the lifecycle, the server-to-client messages and the client-to-server messages,
+/// so each wire string exists once instead of being re-typed at every call site.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A mistyped wire string degrades silently at runtime - a request falls back to its documented default - so the names are centralized here to make
-/// a typo a compile error instead.
+/// A mistyped wire string degrades silently at runtime - a request falls back to its documented default - so the names
+/// are centralized here to make a typo a compile error instead.
 /// </para>
 /// <para>
 /// A host sends only the client-to-server methods
-/// through <c>ILanguageServerClient.SendRequestAsync</c> and <c>ILanguageServerClient.SendNotificationAsync</c>. The client sends the lifecycle
-/// methods and handles every server-to-client method itself, and a host that sent <c>initialize</c> or <c>shutdown</c> through the send members
-/// would corrupt the session.
+/// through <c>ILanguageServerClient.SendRequestAsync</c> and <c>ILanguageServerClient.SendNotificationAsync</c>.
+/// The client sends the lifecycle methods and handles every server-to-client method itself, and a host that sent
+/// <c>initialize</c> or <c>shutdown</c> through the send members would corrupt the session.
 /// </para>
 /// </remarks>
 public static class LspMethodNames
@@ -46,7 +46,9 @@ public static class LspMethodNames
 	public const string Progress = "$/progress";
 	public const string LogTrace = "$/logTrace";
 
-	/// <summary>A nonstandard notification that some servers send during startup. The client ignores it and logs that it did.</summary>
+	/// <summary>
+	/// A nonstandard notification that some servers send during startup. The client ignores it and logs that it did.
+	/// </summary>
 	public const string Hello = "$/hello";
 
 	// Client-to-server notifications

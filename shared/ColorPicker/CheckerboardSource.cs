@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
@@ -19,13 +18,15 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Paints a color that can be translucent over the checkerboard that the theme describes, and tells its owner when the theme changes it.
+/// Paints a color that can be translucent over the checkerboard that the theme describes, and tells its owner
+/// when the theme changes it.
 /// </summary>
 /// <remarks>
-/// The owner is the element of the tree whose resources,
-/// ancestors and application resolve the keys of the checkerboard, which are <see cref="ColorPickerResourceKeys.ColorPickerCheckerboardBrush"/>,
-/// <see cref="ColorPickerResourceKeys.ColorPickerCheckerboardAlternateBrush"/> and <see cref="ColorPickerResourceKeys.ColorPickerCheckerboardSize"/>.
-/// An opaque color has nothing to show through, so it is a solid brush. A key that a host sets to a brush that is no solid color reads
+/// The owner is the element of the tree whose resources, ancestors and application
+/// resolve the keys of the checkerboard, which are <see cref="ColorPickerResourceKeys.ColorPickerCheckerboardBrush"/>,
+/// <see cref="ColorPickerResourceKeys.ColorPickerCheckerboardAlternateBrush"/> and
+/// <see cref="ColorPickerResourceKeys.ColorPickerCheckerboardSize"/>. An opaque color
+/// has nothing to show through, so it is a solid brush. A key that a host sets to a brush that is no solid color reads
 /// as the Light value, because the pattern needs two plain colors.
 /// </remarks>
 internal sealed class CheckerboardSource
@@ -65,12 +66,18 @@ internal sealed class CheckerboardSource
 	/// <summary>The edge of one cell, which is at least one pixel.</summary>
 	internal double CellSize => Math.Max(1.0, _cellSize.Value);
 
-	/// <summary>Creates the brush that paints a color: a solid brush when it is opaque, and the color over the checkerboard otherwise.</summary>
+	/// <summary>
+	/// Creates the brush that paints a color: a solid brush when it is opaque, and the color
+	/// over the checkerboard otherwise.
+	/// </summary>
 	/// <param name="color">The color.</param>
 	internal Brush Paint(ArgbColor color) =>
 		color.A == 255 ? ColorPickerSeam.CreateBrush(color) : ColorPickerSeam.CreateCheckerboard(First, Second, CellSize, over: color);
 
-	/// <summary>Creates the brush that paints a brush over the checkerboard, for a surface of a known size such as the track of a slider.</summary>
+	/// <summary>
+	/// Creates the brush that paints a brush over the checkerboard, for a surface of a known size such as the track
+	/// of a slider.
+	/// </summary>
 	/// <param name="paint">The brush that may be translucent.</param>
 	/// <param name="width">The width of the surface.</param>
 	/// <param name="height">The height of the surface.</param>

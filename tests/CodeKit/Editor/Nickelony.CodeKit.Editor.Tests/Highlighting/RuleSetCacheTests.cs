@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Pins the build, publication and recursion rules of <see cref="RuleSetCache{TRuleSet}"/>, which every regex highlighting definition holds.
+/// Pins the build, publication and recursion rules of <see cref="RuleSetCache{TRuleSet}"/>, which every regex
+/// highlighting definition holds.
 /// </summary>
 [TestClass]
 public sealed class RuleSetCacheTests

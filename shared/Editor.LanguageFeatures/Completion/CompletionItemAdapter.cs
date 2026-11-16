@@ -34,18 +34,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 
-/// <summary>Adapts a shared <see cref="CompletionItem"/> to the editor's <see cref="ICompletionData"/> contract.</summary>
+/// <summary>
+/// Adapts a shared <see cref="CompletionItem"/> to the editor's <see cref="ICompletionData"/> contract.
+/// </summary>
 /// <remarks>
 /// <para>
-/// This is the default completion data that the <see cref="CompletionPresenter"/> maps decision items to when the host supplies no item factory.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion">guide</see> owns the commit text,
-/// the snippet commit and the additional edits.
+/// This is the default completion
+/// data that the <see cref="CompletionPresenter"/> maps decision items to when the host supplies no item factory. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion">guide</see>
+/// owns the commit text, the snippet commit and the additional edits.
 /// </para>
 /// <para>
-/// The editor filters and ranks the visible items against <see cref="ICompletionData.Text"/>, which the adapter
-/// sets to the item's <see cref="CompletionItem.FilterText"/>, the same key the shared completion-session kernel matches. The filter text
-/// falls back to the label when the item declares none. An item whose label carries decoration the filter text does not, such as a callable label
-/// <c>foo(a, b)</c> with the filter text <c>foo</c>, therefore matches a query for <c>foo</c>. The decorated label stays the displayed content.
+/// The editor filters and ranks the visible items against <see cref="ICompletionData.Text"/>, which the adapter sets
+/// to the item's <see cref="CompletionItem.FilterText"/>, the same key the shared completion-session kernel matches.
+/// The filter text falls back to the label when the item declares none. An item whose label carries
+/// decoration the filter text does not, such as a callable label <c>foo(a, b)</c> with the filter text <c>foo</c>,
+/// therefore matches a query for <c>foo</c>. The decorated label stays the displayed content.
 /// </para>
 /// </remarks>
 #if AVALONIA
@@ -73,7 +77,10 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	private CompletionItem? _resolved;
 
 	/// <param name="item">The completion item to present.</param>
-	/// <param name="hooks">The host hooks of the icon, the commit gate and the insertion, or <see langword="null"/> when the host needs none.</param>
+	/// <param name="hooks">
+	/// The host hooks of the icon, the commit gate and the insertion, or <see langword="null"/> when the host
+	/// needs none.
+	/// </param>
 	/// <param name="commitResolveTimeout">
 	/// How long a commit by Enter or Tab waits for the resolve, or <see langword="null"/> for the default
 	/// of <see cref="CompletionPresentationOptions.CommitResolveTimeout"/>.
@@ -105,7 +112,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The image is what <see cref="CompletionItemAdapterHooks.ImageFor"/> returns for the item, or <see langword="null"/> without the hook.
+	/// The image is what <see cref="CompletionItemAdapterHooks.ImageFor"/> returns for the item,
+	/// or <see langword="null"/> without the hook.
 	/// </remarks>
 	public ImageSource? Image => _hooks?.ImageFor?.Invoke(Item);
 
@@ -115,12 +123,14 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <inheritdoc/>
 	/// <remarks>
 	/// A deprecated item (<see cref="CompletionItemTag.Deprecated"/> in the item's <see cref="CompletionItem.Tags"/>)
-	/// renders its label struck through: the content is a <see cref="TextBlock"/> with strikethrough text decorations, so the item
-	/// stays as selectable and committable as any other entry. An item with <see cref="CompletionItem.LabelDetails"/> renders a row: the label,
-	/// the muted detail right after it, and the muted description at the right edge, as VS Code does. Every other item keeps the plain label string.
-	/// The element is created on the first content read, on the owner thread that renders the completion list, rather than in the constructor.
-	/// An adapter built off the UI thread, for example by a host item factory after an asynchronous request, therefore never creates an object
-	/// with UI-thread affinity on a thread-pool thread.
+	/// renders its label struck through: the content is a <see cref="TextBlock"/>
+	/// with strikethrough text decorations, so the item stays as selectable and committable
+	/// as any other entry. An item with <see cref="CompletionItem.LabelDetails"/> renders a row: the label,
+	/// the muted detail right after it, and the muted description at the right edge, as VS Code does. Every other item
+	/// keeps the plain label string. The element is created on the first content read, on the owner thread that renders
+	/// the completion list, rather than in the constructor. An adapter built off the UI thread, for example by a host
+	/// item factory after an asynchronous request, therefore never creates an object with UI-thread affinity
+	/// on a thread-pool thread.
 	/// </remarks>
 	public object Content
 	{
@@ -170,8 +180,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The text of the item's documentation, whatever its markup kind. A binding with a completion tooltip reads the kind from <see cref="Item"/>
-	/// to render Markdown, so this value never carries it.
+	/// The text of the item's documentation, whatever its markup kind. A binding with a completion tooltip reads
+	/// the kind from <see cref="Item"/> to render Markdown, so this value never carries it.
 	/// </remarks>
 	public object? Description => Item.Documentation?.Value;
 
@@ -198,25 +208,28 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <paramref name="textArea"/> or <paramref name="completionSegment"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The text area has no document, or <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> returned an insertion without text.
+	/// The text area has no document, or <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> returned an insertion
+	/// without text.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// The item is a snippet with a tabstop to visit, and <paramref name="textArea"/> belongs to no editor control.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A <see cref="CompletionItemAdapterHooks.CanCommit"/> answer of <see langword="false"/> leaves the document unchanged.
-	/// The <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> hook runs after the insertion is resolved and indented, and before the commit
-	/// is planned.
+	/// A <see cref="CompletionItemAdapterHooks.CanCommit"/> answer of <see langword="false"/>
+	/// leaves the document unchanged. The <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> hook runs
+	/// after the insertion is resolved and indented, and before the commit is planned.
 	/// </para>
 	/// <para>
-	/// An item with <see cref="CompletionItem.ResolveBeforeCommit"/> commits as its resolved item, which the tooltip
-	/// may have resolved already. A commit that has to wait for the resolve returns at once and lands when the resolve ends, unless the caret
-	/// left the word meanwhile. It commits the item as listed when the resolve fails or outlasts the commit timeout, and the late resolve
-	/// then changes nothing. A commit by a typed character never waits, because the character reaches the document right after the commit.
+	/// An item with <see cref="CompletionItem.ResolveBeforeCommit"/> commits as its resolved item,
+	/// which the tooltip may have resolved already. A commit that has to wait for the resolve returns at once and lands
+	/// when the resolve ends, unless the caret left the word meanwhile. It commits the item as listed when the resolve
+	/// fails or outlasts the commit timeout, and the late resolve then changes nothing. A commit by a typed
+	/// character never waits, because the character reaches the document right after the commit.
 	/// </para>
 	/// <para>
-	/// The <see cref="CompletionItemAdapterHooks.RunCommandAsync"/> hook receives the command of the committed item once its edits are applied.
+	/// The <see cref="CompletionItemAdapterHooks.RunCommandAsync"/> hook receives the command of the committed item
+	/// once its edits are applied.
 	/// </para>
 	/// </remarks>
 	public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
@@ -244,7 +257,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	}
 
 	/// <summary>Resolves the item, once for the tooltip and the commit together.</summary>
-	/// <param name="cancellationToken">A token that ends the wait of this caller; the resolve itself runs to its end.</param>
+	/// <param name="cancellationToken">
+	/// A token that ends the wait of this caller; the resolve itself runs to its end.
+	/// </param>
 	/// <returns>The item that the resolve callback of <see cref="Item"/> supplied.</returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <remarks>
@@ -361,13 +376,19 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		return false;
 	}
 
-	/// <summary>Maps shared completion items to engine completion data through a host factory or this adapter.</summary>
+	/// <summary>
+	/// Maps shared completion items to engine completion data through a host factory or this adapter.
+	/// </summary>
 	/// <param name="items">The items to map.</param>
-	/// <param name="itemFactory">The host factory, or <see langword="null"/> to wrap each item in a <see cref="CompletionItemAdapter"/>.</param>
+	/// <param name="itemFactory">
+	/// The host factory, or <see langword="null"/> to wrap each item in a <see cref="CompletionItemAdapter"/>.
+	/// </param>
 	/// <param name="hooks">The hooks of each adapter this method creates; a host factory receives none.</param>
 	/// <param name="commitResolveTimeout">The commit timeout of each adapter this method creates.</param>
 	/// <returns>The completion data in the order of <paramref name="items"/>.</returns>
-	/// <exception cref="InvalidOperationException"><paramref name="itemFactory"/> returned <see langword="null"/> for an item.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// <paramref name="itemFactory"/> returned <see langword="null"/> for an item.
+	/// </exception>
 	internal static ICompletionData[] CreateAll(
 		IReadOnlyList<CompletionItem> items,
 		Func<CompletionItem, ICompletionData>? itemFactory,

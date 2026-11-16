@@ -4,12 +4,14 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Mirrors documents to a language server, and tells each editor of a document the store version of each text the server received.
+/// Mirrors documents to a language server, and tells each editor of a document the store version of each text
+/// the server received.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The server states the version the store gave the text it computed its tokens for. An editor carries tokens that arrive after more typing by
-/// the version of its own change tracker, so it records that version beside each store version while it still shows the received text.
+/// The server states the version the store gave the text it computed its tokens for. An editor carries tokens
+/// that arrive after more typing by the version of its own change tracker, so it records that version beside each store
+/// version while it still shows the received text.
 /// </para>
 /// <para>
 /// The document synchronizer calls the mirror on the UI thread, and so do the watchers.
@@ -24,7 +26,9 @@ internal sealed class SampleServerVersions
 	/// <param name="server">The server that receives the documents.</param>
 	internal IDocumentSynchronizationTarget Mirror(IDocumentSynchronizationTarget server) => new Target(this, server);
 
-	/// <summary>Tells an editor each text the server receives for a document, starting with the last one it received.</summary>
+	/// <summary>
+	/// Tells an editor each text the server receives for a document, starting with the last one it received.
+	/// </summary>
 	/// <param name="documentUri">The document.</param>
 	/// <param name="received">Receives the store version and the text.</param>
 	/// <returns>The watch, which stops the calls when it is disposed.</returns>

@@ -2,7 +2,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the choice between the replacement watcher and tracker factories and the framework defaults.</summary>
+/// <summary>
+/// Covers the choice between the replacement watcher and tracker factories and the framework defaults.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceWatchingFactoryTests
 {

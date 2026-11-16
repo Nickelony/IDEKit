@@ -24,26 +24,30 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows a <see cref="ChatTranscript"/>: its messages in a list that renders only the messages in view, with each answer as Markdown that grows
-/// while it streams.
+/// Shows a <see cref="ChatTranscript"/>: its messages in a list that renders only the messages in view,
+/// with each answer as Markdown that grows while it streams.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The view renders the Markdown of an answer block by block: a block that closed is rendered once, and the block that still grows is rendered
-/// again at most once for each turn of the dispatcher, however many chunks arrived in it. A message that scrolls out of view loses its elements
-/// and builds them again from the model when it scrolls back, so the cost of a long transcript follows the messages in view.
+/// The view renders the Markdown of an answer block by block: a block that closed is rendered once, and the block
+/// that still grows is rendered again at most once for each turn of the dispatcher, however many chunks
+/// arrived in it. A message that scrolls out of view loses its elements and builds them again from the model
+/// when it scrolls back, so the cost of a long transcript follows the messages in view.
 /// </para>
 /// <para>
-/// The view keeps the end of the list in view while the answer grows, until the person scrolls up, and follows the end again when the person scrolls
-/// back down or sends a message. The view belongs to the thread of the elements, as does the transcript it shows.
+/// The view keeps the end of the list in view while the answer grows, until the person scrolls up, and follows the end
+/// again when the person scrolls back down or sends a message. The view belongs to the thread of the elements,
+/// as does the transcript it shows.
 /// </para>
 /// <para>
-/// The view is a lookless control. It creates its list of messages and the scroll viewer
-/// around it itself, because they virtualize and keep the end in view, so a test or a host drives the view without a template. The default template
-/// names the part <c>PART_MessagesHost</c>, a content presenter that shows the list, and a template that lacks it shows no message.
-/// The background is the key <see cref="MarkdownResourceKeys.ChatTranscriptViewBackground"/>, and the frame, the colors and the metrics of a message
-/// are the keys that start with <c>ChatTranscriptViewMessage</c> and the Markdown keys. A switch of the theme variant restyles every message
-/// with no render, because an element of a message refers to a key and holds no brush.
+/// The view is a lookless control.
+/// It creates its list of messages and the scroll viewer around it itself, because they virtualize
+/// and keep the end in view, so a test or a host drives the view without a template. The default template
+/// names the part <c>PART_MessagesHost</c>, a content presenter that shows the list, and a template that lacks
+/// it shows no message. The background is the key <see cref="MarkdownResourceKeys.ChatTranscriptViewBackground"/>,
+/// and the frame, the colors and the metrics of a message are the keys that start with <c>ChatTranscriptViewMessage</c>
+/// and the Markdown keys. A switch of the theme variant restyles every message with no render, because an element
+/// of a message refers to a key and holds no brush.
 /// </para>
 /// </remarks>
 public sealed partial class ChatTranscriptView
@@ -71,7 +75,6 @@ public sealed partial class ChatTranscriptView
 #endif
 	private readonly ScrollViewer _scroll;
 
-	private ContentPresenter? _messagesHost;
 	private ChatTranscript? _transcript;
 	private MarkdownRenderTheme _theme = MarkdownRenderTheme.Default;
 	private MarkdownRenderOptions _renderOptions = s_defaultRenderOptions;
@@ -91,7 +94,13 @@ public sealed partial class ChatTranscriptView
 
 		_scroll = new ScrollViewer { Content = _items };
 
-		_scroll.ScrollChanged += (_, e) => HandleScrollChanged(offset: _scroll.Offset.Y, viewport: _scroll.Viewport.Height, extent: _scroll.Extent.Height, extentChange: e.ExtentDelta.Y);
+		_scroll.ScrollChanged += (_, e) =>
+			HandleScrollChanged(
+				offset: _scroll.Offset.Y,
+				viewport: _scroll.Viewport.Height,
+				extent: _scroll.Extent.Height,
+				extentChange: e.ExtentDelta.Y
+			);
 #else
 		var scrollFactory = new FrameworkElementFactory(typeof(ScrollViewer), "PART_Scroll");
 
@@ -110,10 +119,16 @@ public sealed partial class ChatTranscriptView
 
 		_items.ApplyTemplate();
 
-		_scroll =(ScrollViewer)_items.Template.FindName("PART_Scroll", _items);
-		_scroll.ScrollChanged += (_, e) => HandleScrollChanged(offset: _scroll.VerticalOffset, viewport: _scroll.ViewportHeight, extent: _scroll.ExtentHeight, extentChange: e.ExtentHeightChange);
-#endif // AVALONIA
+		_scroll = (ScrollViewer)_items.Template.FindName("PART_Scroll", _items);
 
+		_scroll.ScrollChanged += (_, e) =>
+			HandleScrollChanged(
+				offset: _scroll.VerticalOffset,
+				viewport: _scroll.ViewportHeight,
+				extent: _scroll.ExtentHeight,
+				extentChange: e.ExtentHeightChange
+			);
+#endif // AVALONIA
 	}
 
 	/// <summary>The transcript the view shows, or <see langword="null"/> to show none.</summary>
@@ -159,7 +174,10 @@ public sealed partial class ChatTranscriptView
 		}
 	}
 
-	/// <summary>The options the Markdown renders with; the default shows a block at its full height and lets the text be selected.</summary>
+	/// <summary>
+	/// The options the Markdown renders with; the default shows a block at its full height and lets the text
+	/// be selected.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned options are <see langword="null"/>.</exception>
 	public MarkdownRenderOptions RenderOptions
 	{
@@ -198,14 +216,17 @@ public sealed partial class ChatTranscriptView
 	/// <summary>Whether the view keeps the end of the transcript in view while it grows.</summary>
 	public bool IsFollowingTail => _follower.IsFollowing;
 
-	/// <summary>The number of blocks that were rendered when they closed, which is once for each closed block in view.</summary>
+	/// <summary>
+	/// The number of blocks that were rendered when they closed, which is once for each closed block in view.
+	/// </summary>
 	internal int ClosedBlockRenderCount { get; private set; }
 
 	/// <summary>The number of times the block that still grows was rendered.</summary>
 	internal int OpenBlockRenderCount { get; private set; }
 
 	/// <summary>
-	/// The number of characters of open code that the view handed to the layout: the text of the block once, in as many parts as it grew.
+	/// The number of characters of open code that the view handed to the layout:
+	/// the text of the block once, in as many parts as it grew.
 	/// </summary>
 	internal long OpenCodeCharacterCount { get; private set; }
 
@@ -222,11 +243,15 @@ public sealed partial class ChatTranscriptView
 
 	internal MarkdownThemeResources ThemeResources => MarkdownThemeResources.Resolve(_theme);
 
-	/// <summary>The number of times the template was applied, which stays at one while the transcript grows and scrolls.</summary>
+	/// <summary>
+	/// The number of times the template was applied, which stays at one while the transcript grows and scrolls.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
-	/// <summary>The part that shows the list of messages, or <see langword="null"/> while the template lacks it.</summary>
-	internal ContentPresenter? MessagesHostPart => _messagesHost;
+	/// <summary>
+	/// The part that shows the list of messages, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal ContentPresenter? MessagesHostPart { get; private set; }
 
 #if AVALONIA
 	private object MessagesContent => _scroll;
@@ -252,7 +277,8 @@ public sealed partial class ChatTranscriptView
 	}
 
 	/// <summary>
-	/// Brings the elements up to date with the changes that arrived, which the view otherwise does on the next turn of the dispatcher.
+	/// Brings the elements up to date with the changes that arrived, which the view otherwise does on the next turn
+	/// of the dispatcher.
 	/// </summary>
 	internal void FlushPendingUpdates()
 	{
@@ -312,10 +338,10 @@ public sealed partial class ChatTranscriptView
 	// The list has one parent, so the host of an earlier template lets it go before the host of the new template takes it.
 	private void AttachParts(ContentPresenter? messagesHost)
 	{
-		if (_messagesHost is not null)
-			_messagesHost.Content = null;
+		if (MessagesHostPart is not null)
+			MessagesHostPart.Content = null;
 
-		_messagesHost = messagesHost;
+		MessagesHostPart = messagesHost;
 
 		if (messagesHost is not null)
 			messagesHost.Content = MessagesContent;

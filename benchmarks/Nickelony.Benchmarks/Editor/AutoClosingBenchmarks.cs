@@ -4,7 +4,9 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Benchmarks;
 
-/// <summary>The auto-closing resolver on the typing path, at the start and the end of a small and a large document.</summary>
+/// <summary>
+/// The auto-closing resolver on the typing path, at the start and the end of a small and a large document.
+/// </summary>
 [MemoryDiagnoser]
 public class AutoClosingBenchmarks
 {

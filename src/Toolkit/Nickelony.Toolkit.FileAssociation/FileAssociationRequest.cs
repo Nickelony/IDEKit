@@ -3,13 +3,15 @@ namespace Nickelony.Toolkit.FileAssociation;
 /// <summary>Describes the association of one file extension with an application.</summary>
 /// <remarks>
 /// <para>
-/// Every platform reads the same fields, so a host fills one request and passes it to <see cref="FileAssociationService"/> everywhere. The extension,
-/// the executable and the description are required. A string that ends up in a registry value, a desktop entry or a property list rejects
-/// a control character, so a description cannot add a line to a file.
+/// Every platform reads the same fields,
+/// so a host fills one request and passes it to <see cref="FileAssociationService"/> everywhere. The extension,
+/// the executable and the description are required. A string that ends up in a registry value, a desktop entry
+/// or a property list rejects a control character, so a description cannot add a line to a file.
 /// </para>
 /// <para>
-/// <see cref="IconPath"/> names the icon of the files on Windows, and the icon of the application entry on Linux, where the file manager picks a file
-/// icon from the icon theme. <see cref="IconName"/> names a theme icon for the Linux entry instead.
+/// <see cref="IconPath"/> names the icon of the files on Windows, and the icon of the application entry on Linux,
+/// where the file manager picks a file icon from the icon theme. <see cref="IconName"/> names a theme icon
+/// for the Linux entry instead.
 /// </para>
 /// </remarks>
 public sealed record FileAssociationRequest
@@ -29,8 +31,8 @@ public sealed record FileAssociationRequest
 	/// <summary>The extension with its leading dot, such as <c>.prj2</c>.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The value lacks the leading dot, is longer than 32 characters, or holds a character other than a letter, a digit, <c>_</c>, <c>-</c>,
-	/// <c>+</c> or <c>~</c> after the dot.
+	/// The value lacks the leading dot, is longer than 32 characters, or holds a character
+	/// other than a letter, a digit, <c>_</c>, <c>-</c>, <c>+</c> or <c>~</c> after the dot.
 	/// </exception>
 	public required string Extension
 	{
@@ -44,7 +46,9 @@ public sealed record FileAssociationRequest
 
 	/// <summary>The full path of the executable that opens the files.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The value is blank, not a fully qualified path, or holds a control character.</exception>
+	/// <exception cref="ArgumentException">
+	/// The value is blank, not a fully qualified path, or holds a control character.
+	/// </exception>
 	public required string OpenWith
 	{
 		get => _openWith;
@@ -69,7 +73,9 @@ public sealed record FileAssociationRequest
 	}
 
 	/// <summary>The full path of the icon file, or <see langword="null"/> to show the icon of the executable.</summary>
-	/// <exception cref="ArgumentException">The value is blank, not a fully qualified path, or holds a control character.</exception>
+	/// <exception cref="ArgumentException">
+	/// The value is blank, not a fully qualified path, or holds a control character.
+	/// </exception>
 	public string? IconPath
 	{
 		get => _iconPath;
@@ -81,12 +87,13 @@ public sealed record FileAssociationRequest
 	/// or <see langword="null"/> to use <see cref="IconPath"/>.
 	/// </summary>
 	/// <exception cref="ArgumentException">
-	/// The value is empty, is longer than 128 characters, or holds a character other than a letter, a digit, <c>.</c>, <c>_</c>,
-	/// <c>-</c> or <c>+</c>.
+	/// The value is empty, is longer than 128 characters, or holds a character
+	/// other than a letter, a digit, <c>.</c>, <c>_</c>, <c>-</c> or <c>+</c>.
 	/// </exception>
 	/// <remarks>
-	/// Linux writes the name as the <c>Icon</c> key of the desktop entry, and the entry then ignores <see cref="IconPath"/>, because the theme holds
-	/// the icon at every size. Windows and macOS ignore the name.
+	/// Linux writes the name as the <c>Icon</c> key of the desktop entry, and the entry
+	/// then ignores <see cref="IconPath"/>, because the theme holds the icon at every size. Windows and macOS ignore
+	/// the name.
 	/// </remarks>
 	public string? IconName
 	{
@@ -95,11 +102,13 @@ public sealed record FileAssociationRequest
 	}
 
 	/// <summary>
-	/// The name that identifies the association in the operating system: the programmatic identifier on Windows and the stem of the desktop
-	/// entry on Linux. <see langword="null"/> derives it from the executable name and the extension.
+	/// The name that identifies the association in the operating system: the programmatic identifier on Windows
+	/// and the stem of the desktop entry on Linux. <see langword="null"/> derives it from the executable name
+	/// and the extension.
 	/// </summary>
 	/// <exception cref="ArgumentException">
-	/// The value is longer than 64 characters or holds a character other than a letter, a digit, <c>.</c>, <c>_</c> or <c>-</c>.
+	/// The value is longer than 64 characters or holds a character other than a letter, a digit, <c>.</c>,
+	/// <c>_</c> or <c>-</c>.
 	/// </exception>
 	public string? Identifier
 	{
@@ -108,18 +117,20 @@ public sealed record FileAssociationRequest
 	}
 
 	/// <summary>
-	/// Whether <see cref="FileAssociationService.Set"/> on Windows deletes the choice that the user made for the extension in the Windows settings,
-	/// so that this association takes effect; the default is <see langword="false"/>.
+	/// Whether <see cref="FileAssociationService.Set"/> on Windows deletes
+	/// the choice that the user made for the extension in the Windows settings, so that this association takes effect;
+	/// the default is <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The shell stores the program that a user picked for an extension apart from the classes registration,
-	/// and that choice overrides every registration. Without this opt-in, <see cref="FileAssociationService.Set"/> registers the association,
-	/// leaves the choice alone, and ends as <see cref="FileAssociationOutcome.OverriddenByUserChoice"/> when the choice names another program.
+	/// The shell stores the program that a user picked for an extension
+	/// apart from the classes registration, and that choice overrides every registration. Without this opt-in,
+	/// <see cref="FileAssociationService.Set"/> registers the association, leaves the choice alone,
+	/// and ends as <see cref="FileAssociationOutcome.OverriddenByUserChoice"/> when the choice names another program.
 	/// </para>
 	/// <para>
-	/// Set it after the user asked this application to become the program for the extension. A choice that names this association is never deleted.
-	/// Platforms other than Windows ignore it.
+	/// Set it after the user asked this application to become the program for the extension. A choice that names
+	/// this association is never deleted. Platforms other than Windows ignore it.
 	/// </para>
 	/// </remarks>
 	public bool ReplacesUserChoice { get; init; }

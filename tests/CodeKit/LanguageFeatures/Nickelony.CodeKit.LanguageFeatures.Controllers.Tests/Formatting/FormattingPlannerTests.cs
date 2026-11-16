@@ -52,7 +52,10 @@ public sealed class FormattingPlannerTests
 		WorkspaceEdit noEdits = new([new TextDocumentEdit(DocumentUri, [])]);
 
 		WorkspaceEdit otherDocument = new([
-			new TextDocumentEdit(TestDocumentUris.Of("other.lua"), [Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "x")]),
+			new TextDocumentEdit(
+				TestDocumentUris.Of("other.lua"),
+				[Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "x")]
+			),
 		]);
 
 		Assert.IsFalse(

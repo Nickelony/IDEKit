@@ -16,7 +16,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers how <c>ReplaceContent</c> keeps the caret, the selection and the anchors of an editor that another view of the document changed.
+/// Covers how <c>ReplaceContent</c> keeps the caret, the selection and the anchors of an editor that another view
+/// of the document changed.
 /// </summary>
 [STATestClass]
 public sealed class CodeEditorEditingExtensionsReplaceContentTests

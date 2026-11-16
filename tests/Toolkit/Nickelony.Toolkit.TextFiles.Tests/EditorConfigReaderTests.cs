@@ -181,7 +181,11 @@ public sealed class EditorConfigReaderTests
 	{
 		using var directory = new TemporaryDirectory("editorconfig-");
 
-		Write(directory, ".editorconfig", "root = true\n[*]\nindent_style = mixed\nindent_size = many\nend_of_line = nl\ncharset = ebcdic\ninsert_final_newline = maybe\ntrim_trailing_whitespace = sometimes\n");
+		Write(
+			directory,
+			".editorconfig",
+			"root = true\n[*]\nindent_style = mixed\nindent_size = many\nend_of_line = nl\ncharset = ebcdic\ninsert_final_newline = maybe\ntrim_trailing_whitespace = sometimes\n"
+		);
 
 		Assert.AreEqual(EditorConfigSettings.Empty, EditorConfigReader.Read(Write(directory, "a.txt", "x")));
 	}

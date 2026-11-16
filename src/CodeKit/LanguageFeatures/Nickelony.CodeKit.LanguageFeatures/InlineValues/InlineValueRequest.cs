@@ -3,7 +3,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.InlineValues;
 
-/// <summary>Describes a request for the values of a range of a document snapshot, while a debugger is stopped.</summary>
+/// <summary>
+/// Describes a request for the values of a range of a document snapshot, while a debugger is stopped.
+/// </summary>
 /// <remarks>
 /// Record equality compares the identifier, the text, the range and the context.
 /// </remarks>
@@ -17,7 +19,8 @@ public sealed record InlineValueRequest
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="range"/> or the stopped location of <paramref name="context"/> does not fit within <paramref name="documentText"/>.
+	/// <paramref name="range"/> or the stopped location of <paramref name="context"/> does not fit
+	/// within <paramref name="documentText"/>.
 	/// </exception>
 	public InlineValueRequest(DocumentUri documentUri, string documentText, TextRange range, InlineValueContext context)
 	{

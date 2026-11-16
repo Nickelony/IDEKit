@@ -18,13 +18,19 @@ public abstract partial class MarkdownRendererTestsBase
 {
 	private static readonly MarkdownRenderOptions s_interactiveOptions = new() { AllowContentInteraction = true };
 
-	/// <summary>Selects all of the only paragraph in the content and returns the text that copying the selection takes.</summary>
+	/// <summary>
+	/// Selects all of the only paragraph in the content and returns the text that copying the selection takes.
+	/// </summary>
 	protected abstract string SelectAllAndCopy(SharedControl content);
 
-	/// <summary>Returns the look of the only inline code span in the content, which the content shows as text of its paragraph.</summary>
+	/// <summary>
+	/// Returns the look of the only inline code span in the content, which the content shows as text of its paragraph.
+	/// </summary>
 	protected abstract RenderedCodeTextLook GetInlineCodeTextLook(SharedControl content);
 
-	/// <summary>Asserts that the only inline code span in the content, shown as text, uses the font family that a theme names.</summary>
+	/// <summary>
+	/// Asserts that the only inline code span in the content, shown as text, uses the font family that a theme names.
+	/// </summary>
 	protected abstract void AssertInlineCodeTextFontFamilyMatches(string? family, SharedControl content);
 
 	/// <summary>The look of one inline code span that is shown as text.</summary>

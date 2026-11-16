@@ -6,11 +6,13 @@ namespace Nickelony.Toolkit.NativeIcons.Host;
 /// <remarks>
 /// <para>
 /// GNOME keeps the setting in its settings database, which <c>gsettings</c> reads; GTK applications also read
-/// <c>gtk-icon-theme-name</c> from <c>settings.ini</c>, and KDE keeps <c>Theme</c> in the <c>Icons</c> section of <c>kdeglobals</c>.
+/// <c>gtk-icon-theme-name</c> from <c>settings.ini</c>, and KDE keeps <c>Theme</c> in the <c>Icons</c> section
+/// of <c>kdeglobals</c>.
 /// </para>
 /// <para>
-/// A KDE session reads <c>kdeglobals</c> alone, and a file without a <c>Theme</c> means the default icon theme of KDE, which is <c>breeze</c>.
-/// Any other session asks <c>gsettings</c> first, then the settings of GTK, then <c>kdeglobals</c>, and returns the first name that it finds.
+/// A KDE session reads <c>kdeglobals</c> alone, and a file without a <c>Theme</c>
+/// means the default icon theme of KDE, which is <c>breeze</c>. Any other session asks <c>gsettings</c> first,
+/// then the settings of GTK, then <c>kdeglobals</c>, and returns the first name that it finds.
 /// </para>
 /// </remarks>
 internal sealed class DesktopSettingsReader(XdgRoots roots, Func<string, string?> getVariable, IProcessRunner runner)
@@ -21,7 +23,9 @@ internal sealed class DesktopSettingsReader(XdgRoots roots, Func<string, string?
 	/// <returns>The name, or <see langword="null"/> when no source names one in a session that is not KDE.</returns>
 	internal string? ReadIconTheme()
 	{
-		bool kde = (getVariable("XDG_CURRENT_DESKTOP") ?? string.Empty).Contains("KDE", StringComparison.OrdinalIgnoreCase) || getVariable("KDE_FULL_SESSION") == "true";
+		bool kde =
+			(getVariable("XDG_CURRENT_DESKTOP") ?? string.Empty).Contains("KDE", StringComparison.OrdinalIgnoreCase)
+			|| getVariable("KDE_FULL_SESSION") == "true";
 
 		if (kde)
 			return ReadKde() ?? KdeDefaultTheme;

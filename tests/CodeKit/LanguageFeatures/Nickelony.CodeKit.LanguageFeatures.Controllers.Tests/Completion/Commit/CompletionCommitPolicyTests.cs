@@ -4,7 +4,10 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Verifies the commit-character decision: which combinations of option, event state, typed text, and selected item commit.</summary>
+/// <summary>
+/// Verifies the commit-character decision: which combinations of option, event state, typed text,
+/// and selected item commit.
+/// </summary>
 [TestClass]
 public sealed class CompletionCommitPolicyTests
 {

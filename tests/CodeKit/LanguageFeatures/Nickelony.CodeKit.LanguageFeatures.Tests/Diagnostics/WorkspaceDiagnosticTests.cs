@@ -43,9 +43,17 @@ public sealed class WorkspaceDiagnosticTests
 	{
 		var diagnostic = new WorkspaceDiagnostic(DiagnosticSeverity.Error, "message", s_range) { Source = "lua", Code = "undefined-global" };
 
-		Assert.AreEqual(diagnostic, new WorkspaceDiagnostic(DiagnosticSeverity.Error, "message", s_range) { Source = "lua", Code = "undefined-global" });
+		Assert.AreEqual(
+			diagnostic,
+			new WorkspaceDiagnostic(DiagnosticSeverity.Error, "message", s_range) { Source = "lua", Code = "undefined-global" }
+		);
+
 		Assert.AreNotEqual(diagnostic, new WorkspaceDiagnostic(DiagnosticSeverity.Error, "message", s_range) { Source = "lua" });
-		Assert.AreNotEqual(diagnostic, new WorkspaceDiagnostic(DiagnosticSeverity.Hint, "message", s_range) { Source = "lua", Code = "undefined-global" });
+
+		Assert.AreNotEqual(
+			diagnostic,
+			new WorkspaceDiagnostic(DiagnosticSeverity.Hint, "message", s_range) { Source = "lua", Code = "undefined-global" }
+		);
 	}
 
 	[TestMethod]

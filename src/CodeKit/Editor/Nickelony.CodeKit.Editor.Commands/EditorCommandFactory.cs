@@ -6,24 +6,27 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands;
 
 /// <summary>
-/// Creates the commands that let an agent or a script read what the person sees in the editor, move around the open documents and propose a change.
+/// Creates the commands that let an agent or a script read what the person sees in the editor, move around the open
+/// documents and propose a change.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The commands
-/// are <c>editor.getContext</c> (a query), <c>editor.openDocument</c>, <c>editor.goTo</c>, <c>editor.select</c> and <c>editor.revealLine</c>.
-/// The hooks of the host add the others: <c>editor.runCommand</c> with <see cref="EditorCommandHooks.RunEditorCommandAsync"/>,
+/// The commands are <c>editor.getContext</c> (a query), <c>editor.openDocument</c>, <c>editor.goTo</c>,
+/// <c>editor.select</c> and <c>editor.revealLine</c>. The hooks of the host
+/// add the others: <c>editor.runCommand</c> with <see cref="EditorCommandHooks.RunEditorCommandAsync"/>,
 /// <c>editor.getDiagnostics</c> with <see cref="EditorCommandHooks.ReadDiagnosticsAsync"/>,
 /// <c>editor.getWorkspaceDiagnostics</c> with <see cref="EditorCommandHooks.ReadWorkspaceDiagnosticsAsync"/>,
 /// <c>editor.getDocumentSymbols</c> with <see cref="EditorCommandHooks.GetDocumentSymbolProvider"/>,
 /// <c>editor.searchWorkspaceSymbols</c> with <see cref="EditorCommandHooks.GetWorkspaceSymbolProviders"/>
-/// and <c>editor.proposeChange</c> with <see cref="EditorCommandHooks.ReviewChangeAsync"/>. Every line and character an argument or an answer carries
-/// is zero-based and counts UTF-16 code units, and the end of a range is exclusive, as in the language server protocol.
+/// and <c>editor.proposeChange</c> with <see cref="EditorCommandHooks.ReviewChangeAsync"/>. Every line and character
+/// an argument or an answer carries is zero-based and counts UTF-16 code units, and the end of a range is exclusive,
+/// as in the language server protocol.
 /// </para>
 /// <para>
-/// A command that names a position or a range refuses one outside the document with the bounds in its message, because an agent that miscounts
-/// a line would otherwise act on the wrong text with no error. An edit of <c>editor.proposeChange</c> names its target by a text that occurs
-/// once instead of by an offset, for the same reason. The handlers touch the editors, so the runner that runs them needs a dispatcher of the thread
+/// A command that names a position or a range refuses one outside the document with the bounds
+/// in its message, because an agent that miscounts a line would otherwise act on the wrong text with no error.
+/// An edit of <c>editor.proposeChange</c> names its target by a text that occurs once instead of by an offset,
+/// for the same reason. The handlers touch the editors, so the runner that runs them needs a dispatcher of the thread
 /// that owns the editors.
 /// </para>
 /// </remarks>
@@ -58,7 +61,8 @@ public sealed class EditorCommandFactory
 	}
 
 	/// <summary>
-	/// How often <c>editor.proposeChange</c> repeats that it waits for the person, so a client that gives up on silence keeps waiting.
+	/// How often <c>editor.proposeChange</c> repeats that it waits for the person, so a client that gives up on silence
+	/// keeps waiting.
 	/// </summary>
 	internal static TimeSpan DefaultReviewNoticeInterval { get; } = TimeSpan.FromSeconds(10);
 
@@ -66,9 +70,12 @@ public sealed class EditorCommandFactory
 	/// <param name="context">The service that captures the context the query command reads.</param>
 	/// <param name="hooks">The host callbacks that reach the documents.</param>
 	/// <param name="identity">
-	/// The identity policy of the host, which decides whether a path lies inside a workspace root and which documents are one document.
+	/// The identity policy of the host, which decides whether a path lies inside a workspace root and which documents
+	/// are one document.
 	/// </param>
-	/// <param name="options">The bounds of the commands, or <see langword="null"/> to use <see cref="EditorCommandOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The bounds of the commands, or <see langword="null"/> to use <see cref="EditorCommandOptions.Default"/>.
+	/// </param>
 	/// <returns>The descriptors to add to the catalog of the command runner.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="context"/>, <paramref name="hooks"/> or <paramref name="identity"/> is <see langword="null"/>.
@@ -97,7 +104,9 @@ public sealed class EditorCommandFactory
 		).Create();
 	}
 
-	/// <summary>Creates the editor commands with a notice interval of the review other than the default, which a test shortens.</summary>
+	/// <summary>
+	/// Creates the editor commands with a notice interval of the review other than the default, which a test shortens.
+	/// </summary>
 	internal static IReadOnlyList<CommandDescriptor> CreateCommands(
 		EditorContextService context,
 		EditorCommandHooks hooks,
@@ -338,11 +347,19 @@ public sealed class EditorCommandFactory
 	private static void RequirePosition(CodeEditor target, TextPosition position, string what)
 	{
 		if (position.Line < 0 || position.Line >= target.LineCount)
-			throw new CommandInvalidArgumentsException($"The line of {what} is {position.Line}, but the document has lines 0 to {target.LineCount - 1}.");
+		{
+			throw new CommandInvalidArgumentsException(
+				$"The line of {what} is {position.Line}, but the document has lines 0 to {target.LineCount - 1}."
+			);
+		}
 
 		int length = target.GetLineLength(position.Line + 1);
 
 		if (position.Character < 0 || position.Character > length)
-			throw new CommandInvalidArgumentsException($"The character of {what} is {position.Character}, but line {position.Line} has characters 0 to {length}.");
+		{
+			throw new CommandInvalidArgumentsException(
+				$"The character of {what} is {position.Character}, but line {position.Line} has characters 0 to {length}."
+			);
+		}
 	}
 }

@@ -10,14 +10,16 @@ namespace Nickelony.CodeKit.Documents.Views.Drafts;
 /// <summary>Keeps the draft of every document with unsaved changes current, so a crash loses no typing.</summary>
 /// <remarks>
 /// <para>
-/// A change of an attached document arms a timer for that document, and a quiet period of <see cref="DocumentDraftSynchronizerOptions.WriteDelay"/>
-/// writes its draft, so a burst of typing writes once. A save, a close that leaves the document clean or untracked, and a change
-/// that returns the document to its saved text delete the draft at once. The synchronizer writes what the store holds after the views published
-/// their pending edits, and it never touches the document or its file.
+/// A change of an attached document arms a timer
+/// for that document, and a quiet period of <see cref="DocumentDraftSynchronizerOptions.WriteDelay"/> writes its draft,
+/// so a burst of typing writes once. A save, a close that leaves the document clean or untracked, and a change
+/// that returns the document to its saved text delete the draft at once. The synchronizer writes what the store holds
+/// after the views published their pending edits, and it never touches the document or its file.
 /// </para>
 /// <para>
-/// Create it on the thread of the dispatcher and keep it for the life of the coordinator. <see cref="Dispose"/> stops recording
-/// and deletes nothing, so the drafts of a normal exit stay for the next start; a host that wants them gone deletes them through the store.
+/// Create it on the thread of the dispatcher and keep it for the life of the coordinator.
+/// <see cref="Dispose"/> stops recording and deletes nothing, so the drafts of a normal exit stay for the next start;
+/// a host that wants them gone deletes them through the store.
 /// </para>
 /// </remarks>
 public sealed class DocumentDraftSynchronizer : IDisposable
@@ -36,9 +38,12 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	/// <param name="coordinator">The coordinator whose attached documents the synchronizer follows.</param>
 	/// <param name="drafts">The store that holds the drafts.</param>
 	/// <param name="dispatcher">The dispatcher whose thread runs the timers.</param>
-	/// <param name="options">The delay choice, or <see langword="null"/> for <see cref="DocumentDraftSynchronizerOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The delay choice, or <see langword="null"/> for <see cref="DocumentDraftSynchronizerOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="coordinator"/>, <paramref name="drafts"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
+	/// <paramref name="coordinator"/>, <paramref name="drafts"/> or <paramref name="dispatcher"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public DocumentDraftSynchronizer(
 		IDocumentViewCoordinator coordinator,
@@ -70,12 +75,14 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	/// <summary>Brings every draft in line with its document now, without waiting for the quiet period.</summary>
 	/// <param name="cancellationToken">A token that can cancel the flush.</param>
 	/// <returns>
-	/// A task that completes when each document with a pending write has had its draft written or deleted, and each other attached document
-	/// with unsaved changes, including the edits its views hold back, has had its draft written.
+	/// A task that completes when each document with a pending write
+	/// has had its draft written or deleted, and each other attached document with unsaved changes, including the edits
+	/// its views hold back, has had its draft written.
 	/// </returns>
 	/// <remarks>
-	/// A host calls it when the window loses the focus and before it closes, so the drafts are as new as the text. A clean document
-	/// that has no pending write keeps the draft it has, because the draft may belong to an earlier run.
+	/// A host calls it when the window loses the focus and before it closes, so the drafts are as new
+	/// as the text. A clean document that has no pending write keeps the draft it has, because the draft may belong
+	/// to an earlier run.
 	/// </remarks>
 	public async Task FlushAsync(CancellationToken cancellationToken = default)
 	{

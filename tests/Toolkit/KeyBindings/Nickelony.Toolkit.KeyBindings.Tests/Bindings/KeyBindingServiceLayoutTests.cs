@@ -6,8 +6,9 @@ using Nickelony.Toolkit.Testing;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers the key binding service under a keyboard layout: the conflict rule that pairs a stroke by position with the stroke by character of its key,
-/// the read-only collision query, the display text, and the rebuild that a layout change causes.
+/// Covers the key binding service under a keyboard layout: the conflict rule that pairs a stroke by position
+/// with the stroke by character of its key, the read-only collision query, the display text, and the rebuild
+/// that a layout change causes.
 /// </summary>
 [TestClass]
 public sealed class KeyBindingServiceLayoutTests
@@ -40,7 +41,10 @@ public sealed class KeyBindingServiceLayoutTests
 		);
 	}
 
-	/// <summary>The place Z holds Z on QWERTY, W on AZERTY and Y on QWERTZ, so the proposal Control+[Z] collides with a different key on each layout.</summary>
+	/// <summary>
+	/// The place Z holds Z on QWERTY, W on AZERTY and Y on QWERTZ, so the proposal Control+[Z]
+	/// collides with a different key on each layout.
+	/// </summary>
 	[TestMethod]
 	[DataRow("Qwerty", KeyCode.Z, KeyBindingOutcome.Conflict)]
 	[DataRow("Qwerty", KeyCode.W, KeyBindingOutcome.Succeeded)]
@@ -51,7 +55,11 @@ public sealed class KeyBindingServiceLayoutTests
 	[DataRow("Qwertz", KeyCode.Z, KeyBindingOutcome.Succeeded)]
 	[DataRow("Qwertz", KeyCode.W, KeyBindingOutcome.Succeeded)]
 	[DataRow("Qwertz", KeyCode.Y, KeyBindingOutcome.Conflict)]
-	public void Validate_AProposalByPosition_ConflictsWithTheKeyThatTheActiveLayoutGivesThePlace(string layoutName, KeyCode other, KeyBindingOutcome expected)
+	public void Validate_AProposalByPosition_ConflictsWithTheKeyThatTheActiveLayoutGivesThePlace(
+		string layoutName,
+		KeyCode other,
+		KeyBindingOutcome expected
+	)
 	{
 		var catalog = new KeyBindingCatalog([Describe("Other", Character(other)), Describe("Proposal", Character(KeyCode.F9, KeyModifiers.None))]);
 		KeyBindingService service = Create(catalog, new FakeKeyboard(GetLayout(layoutName)));
@@ -90,7 +98,9 @@ public sealed class KeyBindingServiceLayoutTests
 		);
 	}
 
-	/// <summary>Two places that a layout maps to one key are two places, so a conflict between them would be false.</summary>
+	/// <summary>
+	/// Two places that a layout maps to one key are two places, so a conflict between them would be false.
+	/// </summary>
 	[TestMethod]
 	public void Validate_TwoPlacesThatTheLayoutMapsToOneKey_DoNotConflict()
 	{
@@ -151,12 +161,13 @@ public sealed class KeyBindingServiceLayoutTests
 		Assert.AreEqual(KeyBindingOutcome.Conflict, await service.ApplyAsync("Proposal", [new KeyChord(Position(KeyCode.Z))]));
 
 		Assert.AreEqual(0, store.SaveCount);
-		CollectionAssert.AreEqual(new[] { new KeyChord(Character(KeyCode.W)) }, service.GetBindings("Find").ToArray());
+		Assert.AreSequenceEqual([new KeyChord(Character(KeyCode.W))], [.. service.GetBindings("Find")]);
 	}
 
 	/// <summary>
-	/// Replace takes a claim away from its owner in the owner's own spelling: the proposal Control+[Z] shadows no catalog default that is spelled
-	/// Control+W, so the owner gives it up through an entry of its own and the proposal then wins the dispatch.
+	/// Replace takes a claim away from its owner in the owner's own spelling: the proposal Control+[Z]
+	/// shadows no catalog default that is spelled Control+W, so the owner gives it up through an entry
+	/// of its own and the proposal then wins the dispatch.
 	/// </summary>
 	[TestMethod]
 	public async Task ApplyAsync_ReplaceOverACatalogDefaultThatTheLayoutMakesCollide_TakesTheDefaultFromItsOwner()
@@ -171,18 +182,17 @@ public sealed class KeyBindingServiceLayoutTests
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync("Proposal", [proposed], KeyBindingConflictPolicy.Replace));
 
-		CollectionAssert.AreEqual(new[] { proposed }, service.GetBindings("Proposal").ToArray());
-		CollectionAssert.AreEqual(new[] { new KeyChord(Character(KeyCode.F, KeyModifiers.Alt)) }, service.GetBindings("Find").ToArray());
+		Assert.AreSequenceEqual([proposed], [.. service.GetBindings("Proposal")]);
+		Assert.AreSequenceEqual([new KeyChord(Character(KeyCode.F, KeyModifiers.Alt))], [.. service.GetBindings("Find")]);
 	}
 
-	/// <summary>A command that holds Control+[Z] loses that stroke, and not a stroke by character that it never held.</summary>
+	/// <summary>
+	/// A command that holds Control+[Z] loses that stroke, and not a stroke by character that it never held.
+	/// </summary>
 	[TestMethod]
 	public async Task ApplyAsync_ReplaceOverAnOverrideByPosition_RemovesTheStrokeTheOwnerHolds()
 	{
-		var catalog = new KeyBindingCatalog([
-			Describe("Find", Character(KeyCode.F)),
-			Describe("Proposal", Character(KeyCode.F9, KeyModifiers.None)),
-		]);
+		var catalog = new KeyBindingCatalog([Describe("Find", Character(KeyCode.F)), Describe("Proposal", Character(KeyCode.F9, KeyModifiers.None))]);
 
 		var overrides = new KeyBindingOverrides();
 		overrides.Entries.Add(KeyBindingOverrideCodec.CreateEntry("Find", [new KeyChord(Position(KeyCode.Z)), new KeyChord(Character(KeyCode.G))]));
@@ -194,8 +204,8 @@ public sealed class KeyBindingServiceLayoutTests
 			await service.ApplyAsync("Proposal", [new KeyChord(Character(KeyCode.W))], KeyBindingConflictPolicy.Replace)
 		);
 
-		CollectionAssert.AreEqual(new[] { new KeyChord(Character(KeyCode.G)) }, service.GetBindings("Find").ToArray());
-		CollectionAssert.AreEqual(new[] { new KeyChord(Character(KeyCode.W)) }, service.GetBindings("Proposal").ToArray());
+		Assert.AreSequenceEqual([new KeyChord(Character(KeyCode.G))], [.. service.GetBindings("Find")]);
+		Assert.AreSequenceEqual([new KeyChord(Character(KeyCode.W))], [.. service.GetBindings("Proposal")]);
 	}
 
 	[TestMethod]
@@ -239,11 +249,7 @@ public sealed class KeyBindingServiceLayoutTests
 	[TestMethod]
 	public void GetLayoutCollisions_ABindingOfAContextAndAnAlwaysActiveBinding_AreCoActiveAndCollide()
 	{
-		var catalog = new KeyBindingCatalog([
-			DescribeIn("geometry", "InGeometry", Position(KeyCode.Z)),
-			Describe("Always", Character(KeyCode.W)),
-		]);
-
+		var catalog = new KeyBindingCatalog([DescribeIn("geometry", "InGeometry", Position(KeyCode.Z)), Describe("Always", Character(KeyCode.W))]);
 		Assert.HasCount(1, Create(catalog, new FakeKeyboard(TestKeyLayouts.Azerty)).GetLayoutCollisions());
 	}
 
@@ -306,7 +312,7 @@ public sealed class KeyBindingServiceLayoutTests
 		Assert.AreEqual("Control+F", service.GetDisplayText("Find"));
 		Assert.AreEqual(0, store.SaveCount, "A layout change rewrites no document.");
 
-		CollectionAssert.AreEqual(new[] { new KeyChord(Position(KeyCode.W)) }, service.GetBindings("Undo").ToArray(), "A stored binding keeps its kind.");
+		Assert.AreSequenceEqual([new KeyChord(Position(KeyCode.W))], [.. service.GetBindings("Undo")], "A stored binding keeps its kind.");
 	}
 
 	[TestMethod]
@@ -333,7 +339,9 @@ public sealed class KeyBindingServiceLayoutTests
 		Assert.HasCount(1, logger.Entries.Where(entry => entry.EventId.Id == 4008).ToList());
 	}
 
-	/// <summary>The service is not disposable, so a source that outlives it must not keep it alive through its event.</summary>
+	/// <summary>
+	/// The service is not disposable, so a source that outlives it must not keep it alive through its event.
+	/// </summary>
 	[TestMethod]
 	public void LayoutSource_ThatOutlivesTheService_DoesNotKeepItAlive()
 	{
@@ -379,7 +387,10 @@ public sealed class KeyBindingServiceLayoutTests
 		};
 	}
 
-	/// <summary>A formatter that renders the first build and throws on every later one, as a host formatter that fails on a state it cannot read does.</summary>
+	/// <summary>
+	/// A formatter that renders the first build and throws on every later one, as a host formatter that fails
+	/// on a state it cannot read does.
+	/// </summary>
 	private sealed class FailingAfterTheFirstBuildFormatter : IKeyDisplayTextFormatter
 	{
 		private int _builds;

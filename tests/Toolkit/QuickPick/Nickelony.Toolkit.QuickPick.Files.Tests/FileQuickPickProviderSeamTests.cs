@@ -7,8 +7,8 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers the options of the files mode that bring a host in: the <c>.gitignore</c> files, the history of the host, the logger of the watchers
-/// and the file system with its watcher.
+/// Covers the options of the files mode that bring a host in: the <c>.gitignore</c> files, the history of the host,
+/// the logger of the watchers and the file system with its watcher.
 /// </summary>
 [TestClass]
 public sealed class FileQuickPickProviderSeamTests
@@ -82,7 +82,10 @@ public sealed class FileQuickPickProviderSeamTests
 
 		await host.DeliverAsync(new FileChange(host.PathOf("pkg"), FileChangeKind.Created));
 
-		Assert.AreSequenceEqual(["pkg/a.cs"], RelativePathsOf((await ItemsAsync(provider)).Where(item => item.Key.Contains("pkg", StringComparison.Ordinal)), host.Root));
+		Assert.AreSequenceEqual(
+			["pkg/a.cs"],
+			RelativePathsOf((await ItemsAsync(provider)).Where(item => item.Key.Contains("pkg", StringComparison.Ordinal)), host.Root)
+		);
 	}
 
 	[TestMethod]
@@ -246,7 +249,11 @@ public sealed class FileQuickPickProviderSeamTests
 			"The watcher of the folder did not log its start."
 		);
 
-		Assert.IsTrue(logger.Messages.Any(message => message.Contains("does not exist", StringComparison.Ordinal) && message.Contains("gone", StringComparison.Ordinal)));
+		Assert.IsTrue(
+			logger.Messages.Any(message =>
+				message.Contains("does not exist", StringComparison.Ordinal) && message.Contains("gone", StringComparison.Ordinal)
+			)
+		);
 	}
 
 	[TestMethod]

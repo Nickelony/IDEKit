@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the construction rules of an image and the numeric quality of the resize: flat colors, averages, alpha edges and weights.</summary>
+/// <summary>
+/// Covers the construction rules of an image and the numeric quality of the resize: flat colors, averages,
+/// alpha edges and weights.
+/// </summary>
 [TestClass]
 public sealed class RasterImageTests
 {

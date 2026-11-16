@@ -20,7 +20,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the merge panel as a lookless control: its template finds every part, its look comes from keys, and its state lives in the panel.
+/// Covers the merge panel as a lookless control: its template finds every part, its look comes from keys, and its state
+/// lives in the panel.
 /// </summary>
 [STATestClass]
 public sealed class MergePanelThemeTests
@@ -99,7 +100,13 @@ public sealed class MergePanelThemeTests
 	[TestMethod]
 	public void Titles_Assigned_ReachTheCaptionsOfTheTemplate()
 	{
-		var panel = new MergePanel { IncomingTitle = "Theirs", CurrentTitle = "Ours", BaseTitle = "Ancestor", ResultTitle = "Merged" };
+		var panel = new MergePanel
+		{
+			IncomingTitle = "Theirs",
+			CurrentTitle = "Ours",
+			BaseTitle = "Ancestor",
+			ResultTitle = "Merged",
+		};
 
 		using (TestHost.Realize(panel))
 		{

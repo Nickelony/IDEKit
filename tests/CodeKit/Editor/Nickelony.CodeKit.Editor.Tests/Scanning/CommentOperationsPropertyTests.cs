@@ -1,8 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Randomized invariant checks for the comment scanner: the scenario suites pin individual rules, and these seeded sweeps catch state-machine
-/// regressions across delimiter, escape, and terminator combinations.
+/// Randomized invariant checks for the comment scanner: the scenario suites pin individual rules, and these seeded
+/// sweeps catch state-machine regressions across delimiter, escape, and terminator combinations.
 /// </summary>
 [TestClass]
 public sealed class CommentOperationsPropertyTests

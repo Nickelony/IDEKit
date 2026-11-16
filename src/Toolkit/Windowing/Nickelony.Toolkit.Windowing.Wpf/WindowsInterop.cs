@@ -2,7 +2,10 @@ using System.Runtime.InteropServices;
 
 namespace Nickelony.Toolkit.Windowing.Wpf;
 
-/// <summary>Reads and sets the bounds of a window and lists the monitors through the Win32 calls that report pixels of the virtual desktop.</summary>
+/// <summary>
+/// Reads and sets the bounds of a window and lists the monitors through the Win32 calls that report pixels
+/// of the virtual desktop.
+/// </summary>
 internal static class WindowsInterop
 {
 	private const uint MonitorInfoPrimary = 1;
@@ -40,7 +43,13 @@ internal static class WindowsInterop
 				if (GetMonitorInfo(monitor, ref info))
 				{
 					NativeBounds work = info._work;
-					screens.Add(new ScreenDescriptor(new WindowBounds(X: work._left, Y: work._top, Width: work._right - work._left, Height: work._bottom - work._top), (info._flags & MonitorInfoPrimary) != 0));
+
+					screens.Add(
+						new ScreenDescriptor(
+							new WindowBounds(X: work._left, Y: work._top, Width: work._right - work._left, Height: work._bottom - work._top),
+							(info._flags & MonitorInfoPrimary) != 0
+						)
+					);
 				}
 
 				return true;
@@ -49,9 +58,7 @@ internal static class WindowsInterop
 			data: 0
 		);
 
-		return enumerated && screens.Count > 0
-			? screens
-			: throw new InvalidOperationException("Windows did not list the monitors.");
+		return enumerated && screens.Count > 0 ? screens : throw new InvalidOperationException("Windows did not list the monitors.");
 	}
 
 	[StructLayout(LayoutKind.Sequential)]

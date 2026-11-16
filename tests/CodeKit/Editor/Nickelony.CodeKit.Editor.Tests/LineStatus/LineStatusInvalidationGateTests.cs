@@ -1,8 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Pins the line-status invalidation gate: the source subscription follows the connection state and the coalescing gate admits one invalidation
-/// at a time and always releases.
+/// Pins the line-status invalidation gate: the source subscription follows the connection state and the coalescing gate
+/// admits one invalidation at a time and always releases.
 /// </summary>
 [TestClass]
 public sealed class LineStatusInvalidationGateTests

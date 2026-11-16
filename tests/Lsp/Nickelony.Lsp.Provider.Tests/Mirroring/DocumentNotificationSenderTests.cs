@@ -4,7 +4,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the notification that each synchronization directive stands for, and the change a session without a mode skips.</summary>
+/// <summary>
+/// Covers the notification that each synchronization directive stands for, and the change a session
+/// without a mode skips.
+/// </summary>
 [TestClass]
 public sealed class DocumentNotificationSenderTests
 {

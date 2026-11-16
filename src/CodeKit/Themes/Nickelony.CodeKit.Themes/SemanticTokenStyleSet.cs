@@ -5,9 +5,9 @@ namespace Nickelony.CodeKit.Themes;
 
 /// <summary>The styles that the <c>semanticTokenColors</c> of a color theme give to semantic tokens.</summary>
 /// <remarks>
-/// A host resolves each semantic token through <see cref="Resolve"/> in its own <c>ISemanticTokenStyleResolver</c> and converts the neutral
-/// style to the brush and the decorations of its toolkit. A token that no rule styles resolves to a style without formatting, so the TextMate colors
-/// show through.
+/// A host resolves each semantic token through <see cref="Resolve"/> in its own <c>ISemanticTokenStyleResolver</c>
+/// and converts the neutral style to the brush and the decorations of its toolkit. A token that no rule styles resolves
+/// to a style without formatting, so the TextMate colors show through.
 /// </remarks>
 public sealed class SemanticTokenStyleSet
 {
@@ -35,11 +35,12 @@ public sealed class SemanticTokenStyleSet
 	/// <param name="tokenType">The semantic token type, such as <c>function</c>.</param>
 	/// <param name="modifiers">The modifiers of the token, or <see langword="null"/> for none.</param>
 	/// <param name="languageId">
-	/// The language of the document, or <see langword="null"/> when it is not known; a rule that names a language never matches then.
+	/// The language of the document, or <see langword="null"/> when it is not known; a rule that names a language
+	/// never matches then.
 	/// </param>
 	/// <returns>
-	/// The style of the most specific rule that sets each property: the foreground, and each of bold, italic, underline and strikethrough come
-	/// from the first rule in the order of specificity that sets it.
+	/// The style of the most specific rule that sets each property: the foreground, and each of bold, italic,
+	/// underline and strikethrough come from the first rule in the order of specificity that sets it.
 	/// </returns>
 	public TextMateTokenStyle Resolve(string tokenType, IReadOnlyList<string>? modifiers = null, string? languageId = null)
 	{
@@ -64,6 +65,12 @@ public sealed class SemanticTokenStyleSet
 			isStrikethrough ??= rule.IsStrikethrough;
 		}
 
-		return new TextMateTokenStyle(foreground, IsBold: isBold ?? false, IsItalic: isItalic ?? false, IsUnderline: isUnderline ?? false, IsStrikethrough: isStrikethrough ?? false);
+		return new TextMateTokenStyle(
+			foreground,
+			IsBold: isBold ?? false,
+			IsItalic: isItalic ?? false,
+			IsUnderline: isUnderline ?? false,
+			IsStrikethrough: isStrikethrough ?? false
+		);
 	}
 }

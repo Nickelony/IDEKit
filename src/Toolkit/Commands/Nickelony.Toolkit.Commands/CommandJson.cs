@@ -9,12 +9,13 @@ using System.Text.Json.Serialization.Metadata;
 namespace Nickelony.Toolkit.Commands;
 
 /// <summary>
-/// The one set of JSON rules of the package: it binds arguments, serializes answers and generates parameter schemas, so the schema an agent reads
-/// describes exactly what binding accepts.
+/// The one set of JSON rules of the package: it binds arguments, serializes answers and generates parameter schemas,
+/// so the schema an agent reads describes exactly what binding accepts.
 /// </summary>
 /// <remarks>
-/// Names are camelCase and matched without regard to case. Numbers must be JSON numbers, enums are strings, a member the record lacks is an error,
-/// and a non-nullable member rejects <c>null</c>, so a misspelled optional name fails instead of falling back to its default.
+/// Names are camelCase and matched without regard to case. Numbers must be JSON numbers, enums are strings,
+/// a member the record lacks is an error, and a non-nullable member rejects <c>null</c>, so a misspelled optional name
+/// fails instead of falling back to its default.
 /// </remarks>
 internal static class CommandJson
 {
@@ -37,7 +38,8 @@ internal static class CommandJson
 		JsonSerializer.SerializeToElement(s_options.GetJsonSchemaAsNode(argumentsType, s_schemaOptions));
 
 	/// <summary>
-	/// Generates a schema from the type information of a source-generated context, with the rules of <see cref="CreateSchema(Type)"/>.
+	/// Generates a schema from the type information of a source-generated context, with the rules
+	/// of <see cref="CreateSchema(Type)"/>.
 	/// </summary>
 	internal static JsonElement CreateSchema(JsonTypeInfo typeInfo) =>
 		JsonSerializer.SerializeToElement(JsonSchemaExporter.GetJsonSchemaAsNode(typeInfo, s_schemaOptions));
@@ -45,7 +47,9 @@ internal static class CommandJson
 	/// <summary>Reads an answer into a type with the rules that wrote it.</summary>
 	internal static TValue? Read<TValue>(JsonElement element) => element.Deserialize<TValue>(s_options);
 
-	/// <summary>Whether a type serializes as a JSON object, which is the only shape a request can bind arguments to.</summary>
+	/// <summary>
+	/// Whether a type serializes as a JSON object, which is the only shape a request can bind arguments to.
+	/// </summary>
 	internal static bool IsObject(Type argumentsType) => s_options.GetTypeInfo(argumentsType).Kind == JsonTypeInfoKind.Object;
 
 	/// <summary>Whether type information serializes as a JSON object.</summary>
@@ -55,7 +59,9 @@ internal static class CommandJson
 	internal static bool TryBind<TArguments>(JsonElement? json, out TArguments? arguments, out string? error) =>
 		TryBind(json, typeInfo: (JsonTypeInfo<TArguments>)s_options.GetTypeInfo(typeof(TArguments)), out arguments, out error);
 
-	/// <summary>Binds a JSON object to the arguments record with the type information of a source-generated context.</summary>
+	/// <summary>
+	/// Binds a JSON object to the arguments record with the type information of a source-generated context.
+	/// </summary>
 	internal static bool TryBind<TArguments>(JsonElement? json, JsonTypeInfo<TArguments> typeInfo, out TArguments? arguments, out string? error)
 	{
 		arguments = default;
@@ -128,7 +134,9 @@ internal static class CommandJson
 	private static DescriptionAttribute? ReadDescription(ICustomAttributeProvider? provider) =>
 		provider?.GetCustomAttributes(typeof(DescriptionAttribute), inherit: false).OfType<DescriptionAttribute>().FirstOrDefault();
 
-	/// <summary>The message of a serializer failure without the position it ends in, which names a path and a byte offset.</summary>
+	/// <summary>
+	/// The message of a serializer failure without the position it ends in, which names a path and a byte offset.
+	/// </summary>
 	internal static string WithoutPosition(string message)
 	{
 		int path = message.IndexOf(" Path: ", StringComparison.Ordinal);

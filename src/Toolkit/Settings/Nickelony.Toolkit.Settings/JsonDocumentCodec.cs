@@ -6,11 +6,12 @@ using System.Text.Json.Serialization.Metadata;
 namespace Nickelony.Toolkit.Settings;
 
 /// <summary>
-/// Turns the bytes of a settings file into a document and back, with the version, the upgrade steps and the passing over of a property
-/// that the options of the store ask for.
+/// Turns the bytes of a settings file into a document and back, with the version, the upgrade steps and the passing
+/// over of a property that the options of the store ask for.
 /// </summary>
 /// <remarks>
-/// A store whose options ask for none of them still goes through the object form, so the text of a rejection does not depend on the options.
+/// A store whose options ask for none of them still goes through the object form, so the text of a rejection
+/// does not depend on the options.
 /// </remarks>
 internal sealed class JsonDocumentCodec<T>
 	where T : class
@@ -33,7 +34,10 @@ internal sealed class JsonDocumentCodec<T>
 		_documentOptions = new JsonDocumentOptions
 		{
 			AllowTrailingCommas = serializer.AllowTrailingCommas,
-			CommentHandling = serializer.ReadCommentHandling is JsonCommentHandling.Disallow ? JsonCommentHandling.Disallow : JsonCommentHandling.Skip,
+
+			CommentHandling =
+				serializer.ReadCommentHandling is JsonCommentHandling.Disallow ? JsonCommentHandling.Disallow : JsonCommentHandling.Skip,
+
 			MaxDepth = serializer.MaxDepth,
 		};
 
@@ -136,7 +140,12 @@ internal sealed class JsonDocumentCodec<T>
 			body.Remove(_options.VersionPropertyName);
 
 			if (stored is not JsonValue value || !value.TryGetValue(out version) || version < 0)
-				return JsonDocumentParseResult.Rejected($"The version of the document in '{_options.VersionPropertyName}' is not a whole number.", exception: null);
+			{
+				return JsonDocumentParseResult.Rejected(
+					$"The version of the document in '{_options.VersionPropertyName}' is not a whole number.",
+					exception: null
+				);
+			}
 		}
 
 		if (version > Version && _options.ConflictPolicy is JsonDocumentConflictPolicy.Refuse)
@@ -197,7 +206,9 @@ internal sealed class JsonDocumentCodec<T>
 
 		try
 		{
-			return kept.Deserialize(_typeInfo) is { } document ? new JsonDocumentDecodeResult<T>(document, issues, RejectionReason: null, Exception: null) : null;
+			return kept.Deserialize(_typeInfo) is { } document
+				? new JsonDocumentDecodeResult<T>(document, issues, RejectionReason: null, Exception: null)
+				: null;
 		}
 		catch (Exception exception) when (exception is JsonException or NotSupportedException)
 		{

@@ -5,7 +5,8 @@ using Nickelony.Toolkit.UserPipes;
 namespace Nickelony.Toolkit.SingleInstance.Tests;
 
 /// <summary>
-/// Covers the gate: the first instance owns the name, a later one hands its arguments over, and the name is free again after a dispose.
+/// Covers the gate: the first instance owns the name, a later one hands its arguments over, and the name is free
+/// again after a dispose.
 /// </summary>
 [TestClass]
 public sealed class SingleInstanceGateTests
@@ -230,12 +231,12 @@ public sealed class SingleInstanceGateTests
 	{
 		string name = UniqueName();
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(
-			() => SingleInstanceGate.SendAsync(name, [.. Enumerable.Repeat("a", SingleInstanceGate.MaxArgumentCount + 1)], Token)
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			SingleInstanceGate.SendAsync(name, [.. Enumerable.Repeat("a", SingleInstanceGate.MaxArgumentCount + 1)], Token)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(
-			() => SingleInstanceGate.SendAsync(name, [new string('a', SingleInstanceGate.MaxArgumentBytes + 1)], Token)
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			SingleInstanceGate.SendAsync(name, [new string('a', SingleInstanceGate.MaxArgumentBytes + 1)], Token)
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SingleInstanceGate.SendAsync(name, null!, Token));

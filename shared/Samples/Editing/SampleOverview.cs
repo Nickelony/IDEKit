@@ -14,7 +14,8 @@ using Nickelony.CodeKit.Editor.Wpf.Overview;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Wires the overview ruler and the code minimap of <c>Nickelony.CodeKit.Editor</c> to one editor and to the features of its session.
+/// Wires the overview ruler and the code minimap of <c>Nickelony.CodeKit.Editor</c> to one editor and to the features
+/// of its session.
 /// </summary>
 internal sealed class SampleOverview
 {
@@ -41,7 +42,10 @@ internal sealed class SampleOverview
 	/// <summary>The ruler, which the window puts beside the editor.</summary>
 	internal OverviewRuler Ruler { get; }
 
-	/// <summary>Gives the marks of the tracks the colors of the theme, because a track takes the brush of its source from the host.</summary>
+	/// <summary>
+	/// Gives the marks of the tracks the colors of the theme, because a track takes the brush of its source
+	/// from the host.
+	/// </summary>
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		Ruler.FindMatches = _search.Bar.Controller;
@@ -51,8 +55,12 @@ internal sealed class SampleOverview
 		Ruler.AddTrack(_lineStatus.BookmarkSource, theme.Function.ToBrush());
 	}
 
-	/// <summary>Marks the diagnostics of a controller, in place of those of the controller it followed before.</summary>
-	/// <param name="diagnostics">The controller of the language session, or <see langword="null"/> when the session has none.</param>
+	/// <summary>
+	/// Marks the diagnostics of a controller, in place of those of the controller it followed before.
+	/// </summary>
+	/// <param name="diagnostics">
+	/// The controller of the language session, or <see langword="null"/> when the session has none.
+	/// </param>
 	internal void FollowDiagnostics(DiagnosticsController? diagnostics)
 	{
 		if (_diagnostics is not null)
@@ -66,8 +74,12 @@ internal sealed class SampleOverview
 		HandleDiagnosticsChanged(this, EventArgs.Empty);
 	}
 
-	/// <summary>Colors the minimap with the tokens of a highlighter, or paints it in one color for a highlighter that has none.</summary>
-	/// <param name="highlighter">The highlighter of the editor, or <see langword="null"/> when the document has none.</param>
+	/// <summary>
+	/// Colors the minimap with the tokens of a highlighter, or paints it in one color for a highlighter that has none.
+	/// </summary>
+	/// <param name="highlighter">
+	/// The highlighter of the editor, or <see langword="null"/> when the document has none.
+	/// </param>
 	internal void FollowColors(ISampleHighlighter? highlighter) => Ruler.ColorSource = (highlighter as TextMateHighlighter)?.ColorSource;
 
 	private void HandleDiagnosticsChanged(object? sender, EventArgs e) =>

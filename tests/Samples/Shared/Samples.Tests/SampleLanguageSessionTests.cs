@@ -32,7 +32,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the language session of a sample editor that no window shows: the diagnostics it pulls or has pushed, and the formatting it applies.
+/// Covers the language session of a sample editor that no window shows: the diagnostics it pulls or has pushed,
+/// and the formatting it applies.
 /// </summary>
 [STATestClass]
 public sealed class SampleLanguageSessionTests
@@ -102,7 +103,10 @@ public sealed class SampleLanguageSessionTests
 			DiagnosticsController? diagnostics = session.Diagnostics;
 			Assert.IsNotNull(diagnostics);
 
-			source.Raise(TestDocumentUris.Of(TempFile("push-test.lua")), [new Diagnostic(DiagnosticSeverity.Warning, "Undefined global 'prnt'.", new TextRange(0, 4))]);
+			source.Raise(
+				TestDocumentUris.Of(TempFile("push-test.lua")),
+				[new Diagnostic(DiagnosticSeverity.Warning, "Undefined global 'prnt'.", new TextRange(0, 4))]
+			);
 
 			await SampleTestHost.WaitUntilAsync(() => diagnostics.Current.Count == 1, "The pushed diagnostic did not arrive.");
 
@@ -285,7 +289,9 @@ public sealed class SampleLanguageSessionTests
 
 				features: SampleLanguageFeatures.None with
 				{
-					DocumentLinks = new FakeDocumentLinkProvider(new DocumentLink(new TextRange(22, 8), TestDocumentUris.Of(TempFile("lib/util.lua")))),
+					DocumentLinks = new FakeDocumentLinkProvider(
+						new DocumentLink(new TextRange(22, 8), TestDocumentUris.Of(TempFile("lib/util.lua")))
+					),
 				},
 
 				documentId: TempFile("links-unopened.lua"),
@@ -341,7 +347,12 @@ public sealed class SampleLanguageSessionTests
 
 			using var session = new SampleLanguageSession(
 				editor,
-				features: SampleLanguageFeatures.None with { DocumentColors = new HexColorProvider() },
+
+				features: SampleLanguageFeatures.None with
+				{
+					DocumentColors = new HexColorProvider(),
+				},
+
 				documentId: TempFile("colors.lua"),
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
@@ -402,7 +413,12 @@ public sealed class SampleLanguageSessionTests
 
 			using var session = new SampleLanguageSession(
 				editor,
-				features: SampleLanguageFeatures.None with { LinkedEditing = new IdentifierLinkedEditingProvider() },
+
+				features: SampleLanguageFeatures.None with
+				{
+					LinkedEditing = new IdentifierLinkedEditingProvider(),
+				},
+
 				documentId: TempFile("linked.lua"),
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
@@ -467,7 +483,12 @@ public sealed class SampleLanguageSessionTests
 
 			using var session = new SampleLanguageSession(
 				editor,
-				features: SampleLanguageFeatures.None with { CodeLenses = new FunctionReferenceLensProvider() },
+
+				features: SampleLanguageFeatures.None with
+				{
+					CodeLenses = new FunctionReferenceLensProvider(),
+				},
+
 				documentId: TempFile("lenses.lua"),
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
@@ -504,7 +525,12 @@ public sealed class SampleLanguageSessionTests
 
 			using var session = new SampleLanguageSession(
 				editor,
-				features: SampleLanguageFeatures.None with { CodeLenses = new FunctionReferenceLensProvider() },
+
+				features: SampleLanguageFeatures.None with
+				{
+					CodeLenses = new FunctionReferenceLensProvider(),
+				},
+
 				documentId: TempFile("peek.lua"),
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
@@ -516,11 +542,26 @@ public sealed class SampleLanguageSessionTests
 			SampleCodeLenses lenses = session.Lenses ?? throw new InvalidOperationException("The session shows no lenses.");
 
 			// The server lists the command with the document and the position of the name, and executes nothing for it.
-			object[] arguments = [JsonSerializer.SerializeToElement("file:///peek.lua"), JsonSerializer.SerializeToElement(new { line = 1, character = 15 })];
-			var lens = new CodeLens(new TextRange(0, 0), "1 reference", new CodeActionCommand("1 reference", RoslynClientCommandReader.PeekReferences, arguments));
+			object[] arguments =
+			[
+				JsonSerializer.SerializeToElement("file:///peek.lua"),
+				JsonSerializer.SerializeToElement(new { line = 1, character = 15 }),
+			];
+
+			var lens = new CodeLens(
+				new TextRange(0, 0),
+				"1 reference",
+				new CodeActionCommand("1 reference", RoslynClientCommandReader.PeekReferences, arguments)
+			);
 
 			Assert.IsTrue(await lenses.RunAsync(lens));
-			Assert.AreEqual(editor.Text.IndexOf("b()", StringComparison.Ordinal), editor.CaretOffset, "The caret goes to the name of the declaration.");
+
+			Assert.AreEqual(
+				editor.Text.IndexOf("b()", StringComparison.Ordinal),
+				editor.CaretOffset,
+				"The caret goes to the name of the declaration."
+			);
+
 			Assert.AreSequenceEqual([SampleCommandIds.FindReferences], ran);
 		});
 	}
@@ -534,7 +575,12 @@ public sealed class SampleLanguageSessionTests
 
 			using var session = new SampleLanguageSession(
 				editor,
-				features: SampleLanguageFeatures.None with { InlayHints = new FakeInlayHintProvider() },
+
+				features: SampleLanguageFeatures.None with
+				{
+					InlayHints = new FakeInlayHintProvider(),
+				},
+
 				documentId: TempFile("hints.lua"),
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
@@ -580,7 +626,12 @@ public sealed class SampleLanguageSessionTests
 
 			using var session = new SampleLanguageSession(
 				editor,
-				features: SampleLanguageFeatures.None with { InlineCompletions = new TemplateInlineCompletionProvider() },
+
+				features: SampleLanguageFeatures.None with
+				{
+					InlineCompletions = new TemplateInlineCompletionProvider(),
+				},
+
 				documentId: TempFile("inline.lua"),
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetTheme("Light"),
@@ -588,7 +639,8 @@ public sealed class SampleLanguageSessionTests
 				applyEditAsync: static _ => Task.CompletedTask
 			);
 
-			SampleInlineCompletions completions = session.InlineCompletions ?? throw new InvalidOperationException("The session shows no inline completions.");
+			SampleInlineCompletions completions =
+				session.InlineCompletions ?? throw new InvalidOperationException("The session shows no inline completions.");
 
 			Assert.IsTrue(completions.IsEnabled);
 			Assert.IsNull(completions.Current);

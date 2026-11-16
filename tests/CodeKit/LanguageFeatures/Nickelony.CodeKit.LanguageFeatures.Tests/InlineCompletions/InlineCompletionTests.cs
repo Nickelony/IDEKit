@@ -13,11 +13,27 @@ public sealed class InlineCompletionTests
 	[TestMethod]
 	public void Request_KeepsItsFields_AndComparesByValue()
 	{
-		var request = new InlineCompletionRequest(documentUri: s_documentUri, documentText: "abc", caretOffset: 2, triggerKind: InlineCompletionTriggerKind.Invoked);
+		var request = new InlineCompletionRequest(
+			documentUri: s_documentUri,
+			documentText: "abc",
+			caretOffset: 2,
+			triggerKind: InlineCompletionTriggerKind.Invoked
+		);
 
 		Assert.AreEqual(2, request.CaretOffset);
 		Assert.AreEqual(InlineCompletionTriggerKind.Invoked, request.TriggerKind);
-		Assert.AreEqual(request, new InlineCompletionRequest(documentUri: s_documentUri, documentText: "abc", caretOffset: 2, triggerKind: InlineCompletionTriggerKind.Invoked));
+
+		Assert.AreEqual(
+			request,
+
+			new InlineCompletionRequest(
+				documentUri: s_documentUri,
+				documentText: "abc",
+				caretOffset: 2,
+				triggerKind: InlineCompletionTriggerKind.Invoked
+			)
+		);
+
 		Assert.AreNotEqual(request, new InlineCompletionRequest(s_documentUri, "abc", 2));
 	}
 
@@ -28,7 +44,10 @@ public sealed class InlineCompletionTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionRequest(s_documentUri, null!, 0));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new InlineCompletionRequest(s_documentUri, "abc", 4));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new InlineCompletionRequest(s_documentUri, "abc", -1));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new InlineCompletionRequest(documentUri: s_documentUri, documentText: "abc", caretOffset: 0, triggerKind: (InlineCompletionTriggerKind)9));
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new InlineCompletionRequest(documentUri: s_documentUri, documentText: "abc", caretOffset: 0, triggerKind: (InlineCompletionTriggerKind)9)
+		);
 	}
 
 	[TestMethod]

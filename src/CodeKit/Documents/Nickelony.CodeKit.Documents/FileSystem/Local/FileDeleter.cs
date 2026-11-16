@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Deletes a local file under its expected stamp, or a directory recursively.</summary>
 /// <remarks>
-/// A path that is absent after a matching stamp counts as deleted, because the requested end state already holds. A directory passed to a file delete
-/// and a file passed to a directory delete fail instead of succeeding silently.
+/// A path that is absent after a matching stamp counts as deleted, because the requested end state already holds.
+/// A directory passed to a file delete and a file passed to a directory delete fail instead of succeeding silently.
 /// </remarks>
 internal sealed class FileDeleter
 {

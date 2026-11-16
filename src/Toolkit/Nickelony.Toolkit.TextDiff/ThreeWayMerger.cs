@@ -5,14 +5,15 @@ namespace Nickelony.Toolkit.TextDiff;
 /// <summary>Merges two edits of one base text, and reports the regions where the edits disagree as conflicts.</summary>
 /// <remarks>
 /// <para>
-/// Each side's change is the list of line hunks that <see cref="LineDiffer"/> finds against the base, with the line terminators
-/// compared as part of the lines. A hunk that overlaps no hunk of the other side is applied, and two sides that change one region to the same lines
-/// change it once. Hunks overlap when they replace a common base line, insert at the same point, or one inserts strictly inside the lines
-/// the other replaces; an insertion at the edge of a replaced run lands beside it.
+/// Each side's change is the list of line hunks that <see cref="LineDiffer"/> finds against the base, with the line
+/// terminators compared as part of the lines. A hunk that overlaps no hunk of the other side is applied, and two sides
+/// that change one region to the same lines change it once. Hunks overlap when they replace a common base line,
+/// insert at the same point, or one inserts strictly inside the lines the other replaces; an insertion at the edge
+/// of a replaced run lands beside it.
 /// </para>
 /// <para>
-/// Only a region whose two sides differ conflicts. The merge always compares lines exactly, because a merged text must keep the whitespace
-/// of each side.
+/// Only a region whose two sides differ conflicts. The merge always compares lines exactly, because a merged text
+/// must keep the whitespace of each side.
 /// </para>
 /// </remarks>
 public static class ThreeWayMerger
@@ -53,7 +54,13 @@ public static class ThreeWayMerger
 		string[] ourArray = [.. ourLines];
 		string[] theirArray = [.. theirLines];
 
-		IReadOnlyList<MergeSegment> segments = BuildSegments(baseLines: baseArray, ourLines: ourArray, theirLines: theirArray, ourHunks: ours.Hunks, theirHunks: theirs.Hunks);
+		IReadOnlyList<MergeSegment> segments = BuildSegments(
+			baseLines: baseArray,
+			ourLines: ourArray,
+			theirLines: theirArray,
+			ourHunks: ours.Hunks,
+			theirHunks: theirs.Hunks
+		);
 
 		return new MergeResult(
 			segments,
@@ -152,7 +159,7 @@ public static class ThreeWayMerger
 	private static bool Precedes(DiffHunk candidate, DiffHunk other)
 	{
 		return candidate.Original.Start < other.Original.Start
-		|| (candidate.Original.Start == other.Original.Start && candidate.Original.Count <= other.Original.Count);
+			|| (candidate.Original.Start == other.Original.Start && candidate.Original.Count <= other.Original.Count);
 	}
 
 	private static bool Overlaps(int regionStart, int regionEnd, DiffHunk hunk)

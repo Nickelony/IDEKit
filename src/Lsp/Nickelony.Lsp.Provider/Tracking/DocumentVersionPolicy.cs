@@ -1,9 +1,11 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Defines the version-acceptance rules shared by the document payload caches and the parse-to-store fences.</summary>
+/// <summary>
+/// Defines the version-acceptance rules shared by the document payload caches and the parse-to-store fences.
+/// </summary>
 /// <remarks>
-/// The rules are protocol-neutral: they only compare a tracked document version with the version a payload was produced for, so any language package
-/// can rely on one policy instead of re-deriving its own.
+/// The rules are protocol-neutral: they only compare a tracked document version with the version a payload
+/// was produced for, so any language package can rely on one policy instead of re-deriving its own.
 /// </remarks>
 internal static class DocumentVersionPolicy
 {
@@ -18,11 +20,13 @@ internal static class DocumentVersionPolicy
 	internal static bool IsPayloadCurrent(int documentVersion, int payloadVersion) => payloadVersion == 0 || payloadVersion == documentVersion;
 
 	/// <summary>Tries to accept an incoming document version relative to the current cached version.</summary>
-	/// <returns><see langword="true"/> when the incoming version is acceptable; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the incoming version is acceptable; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// Version <c>0</c> means that the producer did not provide a comparable version and therefore does not advance the cached version;
-	/// a negative incoming version is treated like an unknown one. A positive incoming version equal to or newer than the positive cached version
-	/// is accepted.
+	/// Version <c>0</c> means that the producer did not provide a comparable version and therefore does not advance
+	/// the cached version; a negative incoming version is treated like an unknown one. A positive incoming version
+	/// equal to or newer than the positive cached version is accepted.
 	/// </remarks>
 	internal static bool TryAccept(int currentVersion, int incomingVersion, out int acceptedVersion)
 	{

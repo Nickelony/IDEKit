@@ -19,7 +19,9 @@ public sealed class ServerCapabilitiesScenarioTests
 		Assert.AreEqual(expectedSupport, capability.IsSupported);
 		Assert.AreEqual(expectedResolveProvider, capability.ResolveProvider);
 
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "codeLensProvider": {{json}}, "hoverProvider": true }""");
+		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			$$"""{ "codeLensProvider": {{json}}, "hoverProvider": true }"""
+		);
 
 		Assert.AreEqual(capability, capabilities.CodeLensProvider ?? default);
 		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
@@ -29,8 +31,14 @@ public sealed class ServerCapabilitiesScenarioTests
 	public void DiagnosticProviderCapability_ReadsWorkspaceDiagnosticsOnlyWhenTheOptionIsTrue()
 	{
 		ServerCapabilities on = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": { "workspaceDiagnostics": true } }""");
-		ServerCapabilities off = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": { "workspaceDiagnostics": false } }""");
-		ServerCapabilities odd = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "diagnosticProvider": { "workspaceDiagnostics": "yes" } }""");
+
+		ServerCapabilities off = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			"""{ "diagnosticProvider": { "workspaceDiagnostics": false } }"""
+		);
+
+		ServerCapabilities odd = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			"""{ "diagnosticProvider": { "workspaceDiagnostics": "yes" } }"""
+		);
 
 		Assert.IsTrue(on.DiagnosticProvider!.Value.WorkspaceDiagnostics);
 		Assert.IsFalse(off.DiagnosticProvider!.Value.WorkspaceDiagnostics);
@@ -45,7 +53,9 @@ public sealed class ServerCapabilitiesScenarioTests
 	[DataRow("null", false, DisplayName = "A JSON null")]
 	public void ServerCapabilities_ReadTheColorProviderAsABooleanOrAnObject(string json, bool expected)
 	{
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "colorProvider": {{json}}, "hoverProvider": true }""");
+		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			$$"""{ "colorProvider": {{json}}, "hoverProvider": true }"""
+		);
 
 		Assert.AreEqual(expected, capabilities.ColorProvider?.IsSupported ?? false);
 		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
@@ -54,8 +64,16 @@ public sealed class ServerCapabilitiesScenarioTests
 	[TestMethod]
 	public void ServerCapabilities_ReadsTheProviderAsABooleanOrAnOptionsObject()
 	{
-		Assert.IsTrue(WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "inlineCompletionProvider": true }""")!.InlineCompletionProvider?.IsSupported);
-		Assert.IsTrue(WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "inlineCompletionProvider": { "workDoneProgress": false } }""")!.InlineCompletionProvider?.IsSupported);
+		Assert.IsTrue(
+			WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "inlineCompletionProvider": true }""")!.InlineCompletionProvider?.IsSupported
+		);
+
+		Assert.IsTrue(
+			WireJsonTestHelpers
+				.Deserialize<ServerCapabilities>("""{ "inlineCompletionProvider": { "workDoneProgress": false } }""")!
+				.InlineCompletionProvider?.IsSupported
+		);
+
 		Assert.IsNull(WireJsonTestHelpers.Deserialize<ServerCapabilities>("{}")!.InlineCompletionProvider);
 	}
 
@@ -67,7 +85,9 @@ public sealed class ServerCapabilitiesScenarioTests
 	[DataRow("null", false, DisplayName = "A JSON null")]
 	public void ServerCapabilities_ReadTheInlineValueProviderAsABooleanOrAnObject(string json, bool expected)
 	{
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "inlineValueProvider": {{json}}, "hoverProvider": true }""");
+		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			$$"""{ "inlineValueProvider": {{json}}, "hoverProvider": true }"""
+		);
 
 		Assert.AreEqual(expected, capabilities.InlineValueProvider?.IsSupported ?? false);
 		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
@@ -81,7 +101,9 @@ public sealed class ServerCapabilitiesScenarioTests
 	[DataRow("null", false, DisplayName = "A JSON null")]
 	public void ServerCapabilities_ReadTheLinkedEditingRangeProviderAsABooleanOrAnObject(string json, bool expected)
 	{
-		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "linkedEditingRangeProvider": {{json}}, "hoverProvider": true }""");
+		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>(
+			$$"""{ "linkedEditingRangeProvider": {{json}}, "hoverProvider": true }"""
+		);
 
 		Assert.AreEqual(expected, capabilities.LinkedEditingRangeProvider?.IsSupported ?? false);
 		Assert.IsTrue(capabilities.HoverProvider?.IsSupported);
@@ -160,7 +182,7 @@ public sealed class ServerCapabilitiesScenarioTests
 	private static WorkspaceCapability ReadWorkspace(string workspaceJson)
 	{
 		return WireJsonTestHelpers.Deserialize<ServerCapabilities>($$"""{ "workspace": {{workspaceJson}} }""").Workspace
-		?? throw new InvalidOperationException("The capabilities should carry a workspace group.");
+			?? throw new InvalidOperationException("The capabilities should carry a workspace group.");
 	}
 
 	[TestMethod]

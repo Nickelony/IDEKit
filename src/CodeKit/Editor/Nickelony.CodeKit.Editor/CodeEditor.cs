@@ -4,22 +4,28 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Editor;
 
-/// <summary>One text editor in the terms of the text model, so the editor features work over it without naming an editor engine.</summary>
+/// <summary>
+/// One text editor in the terms of the text model, so the editor features work over it without naming an editor engine.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Every member runs on the thread of <see cref="Dispatcher"/>, and every event is raised there. An editor can show no document,
-/// and then <see cref="HasDocument"/> is <see langword="false"/>, the text is empty and an operation that needs
-/// a document throws <see cref="InvalidOperationException"/>, as its documentation says.
+/// Every member runs on the thread of <see cref="Dispatcher"/>, and every event
+/// is raised there. An editor can show no document, and then <see cref="HasDocument"/> is <see langword="false"/>,
+/// the text is empty and an operation that needs a document throws <see cref="InvalidOperationException"/>,
+/// as its documentation says.
 /// </para>
 /// <para>
-/// Lines and columns are one-based, as the editors count them: the column of the caret at the start of a line is <c>1</c>,
-/// and the column after the last character of a line is the length of the line plus one. A range of positions is a <see cref="TextPositionRange"/>,
-/// which counts lines and characters from zero. A member that takes a position clamps it to the document, so a caller may pass what a user typed.
+/// Lines and columns are one-based, as the editors count them: the column of the caret
+/// at the start of a line is <c>1</c>, and the column after the last character of a line
+/// is the length of the line plus one. A range of positions is a <see cref="TextPositionRange"/>, which counts lines
+/// and characters from zero. A member that takes a position clamps it to the document, so a caller may pass
+/// what a user typed.
 /// </para>
 /// <para>
-/// A binding creates the editor over its engine control, and the features take it instead of the control. A host with a control the binding
-/// does not cover derives from the class and implements every abstract member. A member added after the first release is virtual with a default,
-/// so a derived class keeps compiling. The extension points that draw into the engine, such as renderers, margins and element generators,
+/// A binding creates the editor over its engine control, and the features take it instead of the control.
+/// A host with a control the binding does not cover derives from the class and implements every abstract member.
+/// A member added after the first release is virtual with a default, so a derived class keeps compiling.
+/// The extension points that draw into the engine, such as renderers, margins and element generators,
 /// stay bound to the engine and take its types.
 /// </para>
 /// </remarks>
@@ -41,9 +47,9 @@ public abstract class CodeEditor
 
 	/// <summary>The target that applies an edit to the document of the editor, and stamps each change of it.</summary>
 	/// <remarks>
-	/// One target serves the editor for its lifetime, so two stamps compare. An operation that takes a host-owned <see cref="ITextEditTarget"/>
-	/// routes its edit through that target instead, and a target of a host that shows no editor stays an <see cref="ITextEditTarget"/>
-	/// for that reason.
+	/// One target serves the editor for its lifetime, so two stamps compare. An operation that takes a host-owned
+	/// <see cref="ITextEditTarget"/> routes its edit through that target instead, and a target of a host that shows
+	/// no editor stays an <see cref="ITextEditTarget"/> for that reason.
 	/// </remarks>
 	public abstract ITextEditVersionTarget EditTarget { get; }
 
@@ -64,7 +70,9 @@ public abstract class CodeEditor
 	/// </remarks>
 	public abstract bool IsRectangularSelection { get; }
 
-	/// <summary>The number of lines of the document, which is at least one; an editor without a document counts one empty line.</summary>
+	/// <summary>
+	/// The number of lines of the document, which is at least one; an editor without a document counts one empty line.
+	/// </summary>
 	public abstract int LineCount { get; }
 
 	/// <summary>The one-based line of the caret.</summary>
@@ -74,32 +82,45 @@ public abstract class CodeEditor
 	public abstract int CaretColumn { get; }
 
 	/// <summary>
-	/// The first and last zero-based line the editor drew last, or <see langword="null"/> when it has not been laid out since an edit.
+	/// The first and last zero-based line the editor drew last, or <see langword="null"/> when it has not been laid
+	/// out since an edit.
 	/// </summary>
 	public abstract (int First, int Last)? VisibleLines { get; }
 
-	/// <summary>The distance the view is scrolled from the left edge and from the top of the text, in device-independent units.</summary>
+	/// <summary>
+	/// The distance the view is scrolled from the left edge and from the top of the text, in device-independent units.
+	/// </summary>
 	public abstract (double Horizontal, double Vertical) ScrollOffset { get; set; }
 
 	/// <summary>The ranges that the folds currently hide, or an empty list when the editor has no folding.</summary>
 	public abstract IReadOnlyList<TextRange> FoldedRanges { get; }
 
-	/// <summary>Whether the editor indents with spaces, which is <see langword="false"/> when it indents with tabs.</summary>
+	/// <summary>
+	/// Whether the editor indents with spaces, which is <see langword="false"/> when it indents with tabs.
+	/// </summary>
 	public abstract bool InsertSpaces { get; set; }
 
 	/// <summary>The number of columns of one indentation step, and of one tab stop.</summary>
 	public abstract int IndentationSize { get; set; }
 
-	/// <summary>The style that <see cref="UseLineTerminator"/> chose for the editor, or <see langword="null"/> when none is in force.</summary>
+	/// <summary>
+	/// The style that <see cref="UseLineTerminator"/> chose for the editor,
+	/// or <see langword="null"/> when none is in force.
+	/// </summary>
 	public abstract LineTerminatorStyle? ChosenLineTerminator { get; }
 
 	/// <summary>Raised after the editor shows another document, or none.</summary>
 	public abstract event EventHandler? DocumentReplaced;
 
-	/// <summary>Raised after the text of the document changed, once for an edit or for a batch that was applied as one update.</summary>
+	/// <summary>
+	/// Raised after the text of the document changed, once for an edit or for a batch that was applied as one update.
+	/// </summary>
 	public abstract event EventHandler? TextChanged;
 
-	/// <summary>Raised immediately after each replacement of the text of the document, with the replacements in the order they happened.</summary>
+	/// <summary>
+	/// Raised immediately after each replacement of the text of the document, with the replacements in the order
+	/// they happened.
+	/// </summary>
 	public abstract event EventHandler<TextEditedEventArgs>? TextEdited;
 
 	/// <summary>Raised after the caret moved.</summary>
@@ -111,7 +132,9 @@ public abstract class CodeEditor
 	/// <summary>Raised after the view scrolled.</summary>
 	public abstract event EventHandler? ScrollChanged;
 
-	/// <summary>Captures an immutable snapshot of the text of the document, in constant time where the engine allows.</summary>
+	/// <summary>
+	/// Captures an immutable snapshot of the text of the document, in constant time where the engine allows.
+	/// </summary>
 	/// <returns>The snapshot, which later edits do not change.</returns>
 	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
 	public abstract ITextSnapshot CreateSnapshot();
@@ -143,8 +166,7 @@ public abstract class CodeEditor
 	/// <remarks>
 	/// The default reads a snapshot, so an editor that can answer from its document overrides it.
 	/// </remarks>
-	public virtual int GetLineNumber(int offset) =>
-		HasDocument ? CreateSnapshot().GetLineByOffset(Math.Clamp(offset, 0, TextLength)).LineNumber : 1;
+	public virtual int GetLineNumber(int offset) => HasDocument ? CreateSnapshot().GetLineByOffset(Math.Clamp(offset, 0, TextLength)).LineNumber : 1;
 
 	/// <summary>Gets a part of the text of the document.</summary>
 	/// <param name="offset">The zero-based start of the part.</param>
@@ -159,12 +181,17 @@ public abstract class CodeEditor
 
 	/// <summary>Selects a range with the caret at its end.</summary>
 	/// <param name="offset">The zero-based start of the range.</param>
-	/// <param name="length">The length of the range, which is <c>0</c> to clear the selection and place the caret.</param>
+	/// <param name="length">
+	/// The length of the range, which is <c>0</c> to clear the selection and place the caret.
+	/// </param>
 	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The range lies outside the document.</exception>
 	public abstract void SetSelection(int offset, int length);
 
-	/// <summary>Moves the caret to a position, clears the selection and scrolls the position into view, without taking the keyboard focus.</summary>
+	/// <summary>
+	/// Moves the caret to a position, clears the selection and scrolls the position into view,
+	/// without taking the keyboard focus.
+	/// </summary>
 	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
 	/// <param name="column">The one-based column; a column outside the line clamps to it.</param>
 	/// <remarks>
@@ -173,17 +200,21 @@ public abstract class CodeEditor
 	public abstract void MoveCaret(int lineNumber, int column);
 
 	/// <summary>
-	/// Selects a range with the caret at its end and scrolls the line of its start and then the caret into view, without taking the keyboard focus.
+	/// Selects a range with the caret at its end and scrolls the line of its start and then the caret into view,
+	/// without taking the keyboard focus.
 	/// </summary>
 	/// <param name="range">
-	/// The range to select; an endpoint outside the document clamps to it, and a reversed range selects the same text as the ordered one.
+	/// The range to select; an endpoint outside the document clamps to it, and a reversed range selects the same text
+	/// as the ordered one.
 	/// </param>
 	/// <remarks>
 	/// An editor without a document ignores the call.
 	/// </remarks>
 	public abstract void SelectRange(TextPositionRange range);
 
-	/// <summary>Scrolls a line into view, without moving the caret or the selection and without taking the keyboard focus.</summary>
+	/// <summary>
+	/// Scrolls a line into view, without moving the caret or the selection and without taking the keyboard focus.
+	/// </summary>
 	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
 	public abstract void RevealLine(int lineNumber);
 
@@ -193,33 +224,41 @@ public abstract class CodeEditor
 	/// <summary>Gives the editor the keyboard focus.</summary>
 	public abstract void Focus();
 
-	/// <summary>Gives the line breaks that the editor inserts into a text with no line terminator the style a host chose.</summary>
-	/// <param name="style">The style of the line breaks that typing and pasting insert into a text with no terminator.</param>
+	/// <summary>
+	/// Gives the line breaks that the editor inserts into a text with no line terminator the style a host chose.
+	/// </summary>
+	/// <param name="style">
+	/// The style of the line breaks that typing and pasting insert into a text with no terminator.
+	/// </param>
 	/// <returns>The subscription, which ends when it is disposed; a second call replaces the first.</returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="style"/> is <see cref="LineTerminatorStyle.Mixed"/> or <see cref="LineTerminatorStyle.None"/>.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// Without a choice, the engine inserts <see cref="Environment.NewLine"/> for the first line break of a text with no line terminator, so a host
-	/// that records another style for such a text sees the platform's terminator appear. With a choice, the Enter key and a paste that bring
-	/// line breaks into that text insert the chosen style instead: the call replaces the terminators that the input inserted, inside the undo step
+	/// Without a choice, the engine inserts <see cref="Environment.NewLine"/> for the first
+	/// line break of a text with no line terminator, so a host that records another style for such a text sees
+	/// the platform's terminator appear. With a choice, the Enter key and a paste that bring line breaks into that text
+	/// insert the chosen style instead: the call replaces the terminators that the input inserted, inside the undo step
 	/// of the input, so one undo removes both.
 	/// </para>
 	/// <para>
-	/// The choice lasts as long as the editor does, until the returned subscription is disposed or another call replaces it. A text that has a line
-	/// terminator is not touched, because the engine then inserts the terminator of the caret's line.
+	/// The choice lasts as long as the editor does, until the returned subscription is disposed
+	/// or another call replaces it. A text that has a line terminator is not touched, because the engine then inserts
+	/// the terminator of the caret's line.
 	/// </para>
 	/// </remarks>
 	public abstract IDisposable UseLineTerminator(LineTerminatorStyle style);
 
-	/// <summary>Remembers the caret, the selection and the scroll position for a later <see cref="RestoreView"/>.</summary>
+	/// <summary>
+	/// Remembers the caret, the selection and the scroll position for a later <see cref="RestoreView"/>.
+	/// </summary>
 	/// <remarks>
-	/// The two members work as a pair that a mode calls around a run of <see cref="MoveCaret"/> and <see cref="SelectRange"/> calls, so a preview
-	/// that scrolled the editor leaves no trace. One saved view is kept, and a later call replaces it.
+	/// The two members work as a pair that a mode calls around a run of <see cref="MoveCaret"/>
+	/// and <see cref="SelectRange"/> calls, so a preview that scrolled the editor leaves no trace.
+	/// One saved view is kept, and a later call replaces it.
 	/// </remarks>
-	public virtual void SaveView() =>
-		_savedView = HasDocument ? (CaretOffset, Selection, ScrollOffset.Horizontal, ScrollOffset.Vertical) : null;
+	public virtual void SaveView() => _savedView = HasDocument ? (CaretOffset, Selection, ScrollOffset.Horizontal, ScrollOffset.Vertical) : null;
 
 	/// <summary>Puts back what <see cref="SaveView"/> remembered, or does nothing when nothing is remembered.</summary>
 	/// <remarks>

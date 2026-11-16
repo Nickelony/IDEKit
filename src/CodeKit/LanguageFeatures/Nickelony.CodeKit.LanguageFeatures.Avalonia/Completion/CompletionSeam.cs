@@ -12,17 +12,17 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 /// <summary>
-/// Gives the completion presenter its Avalonia calls: the text-input and completion-list subscriptions, the window construction,
-/// and the width measurement.
+/// Gives the completion presenter its Avalonia calls: the text-input and completion-list subscriptions,
+/// the window construction, and the width measurement.
 /// </summary>
 /// <remarks>
 /// <para>
-/// These are the spots where the engines disagree on names and shapes: Avalonia raises the routed text-input and pointer-released events, and a list
-/// box lays out its items only while it is attached to a visual root.
+/// These are the spots where the engines disagree on names and shapes: Avalonia raises the routed text-input
+/// and pointer-released events, and a list box lays out its items only while it is attached to a visual root.
 /// </para>
 /// <para>
-/// The completion popup is a <c>Popup</c> that refuses the keyboard focus, so a click in the list leaves the focus in the editor; the completion list
-/// installs its own pointer-accept handling.
+/// The completion popup is a <c>Popup</c> that refuses the keyboard focus, so a click in the list leaves the focus
+/// in the editor; the completion list installs its own pointer-accept handling.
 /// </para>
 /// </remarks>
 internal static class CompletionSeam
@@ -53,9 +53,9 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='FindClickedItem']/*"/>
 	/// <remarks>
-	/// The items control exposes no container-from-element helper, so the item container is resolved by walking the visual
-	/// tree from the clicked element, which also covers non-visual content such as a <c>Run</c> in an inline-based item template. Only a left-button
-	/// release counts.
+	/// The items control exposes no container-from-element helper, so the item container is resolved
+	/// by walking the visual tree from the clicked element, which also covers non-visual content such as a <c>Run</c>
+	/// in an inline-based item template. Only a left-button release counts.
 	/// </remarks>
 	internal static object? FindClickedItem(ListBox listBox, PointerReleasedEventArgs e)
 	{
@@ -72,15 +72,16 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='SetContentWidth']/*"/>
 	/// <remarks>
-	/// The completion window is a popup that draws no chrome of its own, so the width is applied to its completion list.
+	/// The completion window is a popup that draws no chrome of its own, so the width is applied
+	/// to its completion list.
 	/// </remarks>
 	internal static void SetContentWidth(CompletionPopup window, double width) => window.CompletionList.Width = width;
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='RefreshItems']/*"/>
 	/// <remarks>
-	/// The collection of the completion list is a plain list that reports no change, and the list box counts its items
-	/// when it receives the collection, so it reads the new items only when it is given the collection again. Without it, the keys that move
-	/// the selection work from a stale count.
+	/// The collection of the completion list is a plain list that reports no change, and the list
+	/// box counts its items when it receives the collection, so it reads the new items only when it is given
+	/// the collection again. Without it, the keys that move the selection work from a stale count.
 	/// </remarks>
 	internal static void RefreshItems(CompletionPopup window)
 	{
@@ -92,8 +93,8 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
 	/// <remarks>
-	/// The popup draws its frame on its completion list, so the height cap goes there; the style class of the theme, the item template
-	/// and the automation names are the popup's own.
+	/// The popup draws its frame on its completion list, so the height cap goes there; the style class of the theme,
+	/// the item template and the automation names are the popup's own.
 	/// </remarks>
 	internal static CompletionPopup CreateWindow(TextArea textArea, double maxHeight)
 	{
@@ -107,13 +108,15 @@ internal static class CompletionSeam
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='MeasureRequiredWidth']/*"/>
 	/// <remarks>
 	/// <para>
-	/// The probe is a completion list box that takes the item template, the item container theme, the font, the flow direction,
-	/// the padding and the border of the window's list box and shows the items in a stack panel without virtualization. A list box realizes
-	/// its item containers and applies their styles only while it is attached to a visual root, and the popup of an unshown window is not attached,
-	/// so the probe sits in the overlay layer of the text area's visual root for the duration of the measurement.
+	/// The probe is a completion list box that takes the item template, the item container theme, the font,
+	/// the flow direction, the padding and the border of the window's list box and shows the items
+	/// in a stack panel without virtualization. A list box realizes its item containers and applies their styles
+	/// only while it is attached to a visual root, and the popup of an unshown window is not attached, so the probe
+	/// sits in the overlay layer of the text area's visual root for the duration of the measurement.
 	/// </para>
 	/// <para>
-	/// A text area outside a visual tree has no overlay layer, and the measurement reports 0, so the caller's minimum width applies.
+	/// A text area outside a visual tree has no overlay layer, and the measurement reports 0, so the caller's minimum
+	/// width applies.
 	/// </para>
 	/// </remarks>
 	internal static double MeasureRequiredWidth(CompletionPopup window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)

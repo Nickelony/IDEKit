@@ -22,18 +22,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 #endif // AVALONIA
 
 /// <summary>
-/// Colors the semantic tokens that a source publishes for one document in one text area, until it is disposed or the text area replaces its document.
+/// Colors the semantic tokens that a source publishes for one document in one text area, until it is disposed
+/// or the text area replaces its document.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host creates it with <see cref="SemanticTokensControllerFactory.Create"/>. It serves the one document whose URI it carries,
-/// so a text area that replaces its document retires it: it clears its tokens and stops listening to the source, and the host creates a new
-/// one for the new document.
+/// A host creates it with <see cref="SemanticTokensControllerFactory.Create"/>. It serves the one document
+/// whose URI it carries, so a text area that replaces its document retires it: it clears its tokens and stops listening
+/// to the source, and the host creates a new one for the new document.
 /// </para>
 /// <para>
-/// A set that the source computed for an earlier version of the text is carried through the typing since when the options give the controller
-/// the changes of the text, and is dropped when they cannot carry it. With a range request in the options, the controller asks for the lines
-/// on show first, and the source refreshes the whole document after.
+/// A set that the source computed for an earlier version of the text
+/// is carried through the typing since when the options give the controller the changes of the text, and is dropped
+/// when they cannot carry it. With a range request in the options, the controller asks for the lines on show first,
+/// and the source refreshes the whole document after.
 /// </para>
 /// <para>
 /// It runs on the text area's thread, and so does its disposal.
@@ -112,7 +114,8 @@ public sealed partial class SemanticTokensController : IDisposable
 	public SemanticTokensColorizer Colorizer { get; }
 
 	/// <summary>
-	/// Stops listening to the source, clears the tokens and removes the colorizer from the text view; a call on a retired controller does nothing.
+	/// Stops listening to the source, clears the tokens and removes the colorizer from the text view;
+	/// a call on a retired controller does nothing.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text area.</exception>
 	public void Dispose() => Retire();
@@ -139,8 +142,17 @@ public sealed partial class SemanticTokensController : IDisposable
 
 			int textLength = _textArea.Document?.TextLength ?? 0;
 
-			if (since is not { } sinceVersion
-				|| !SemanticTokenMapper.TryCarry(tokens, version: sinceVersion, changes, textLength, maxChanges: _options.MaxCarriedChanges, carried: out current))
+			if (
+				since is not { } sinceVersion
+				|| !SemanticTokenMapper.TryCarry(
+					tokens,
+					version: sinceVersion,
+					changes,
+					textLength,
+					maxChanges: _options.MaxCarriedChanges,
+					carried: out current
+				)
+			)
 			{
 				return;
 			}

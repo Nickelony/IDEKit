@@ -1,21 +1,25 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 
 /// <summary>
-/// An <see cref="IUiDispatcher"/> over the <see cref="SynchronizationContext"/> of the thread that creates it, for a host that has a thread
-/// with a pump but no WPF or Avalonia dispatcher to adapt, such as a Windows Forms form, a console host with a pump of its own, or a test.
+/// An <see cref="IUiDispatcher"/> over the <see cref="SynchronizationContext"/>
+/// of the thread that creates it, for a host that has a thread with a pump but no WPF or Avalonia dispatcher to adapt,
+/// such as a Windows Forms form, a console host with a pump of its own, or a test.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The dispatcher thread is the creating thread, and its <see cref="SynchronizationContext.Current"/> carries the work to it, so a continuation
-/// that an <see langword="await"/> on that thread resumes returns through the same context. The context must run what it receives
-/// on the creating thread. A context that runs posted work on another thread, such as a pool-backed subclass, makes <see cref="CheckAccess"/> report
-/// the wrong thread.
+/// The dispatcher thread is the creating thread, and its <see cref="SynchronizationContext.Current"/>
+/// carries the work to it, so a continuation that an <see langword="await"/> on that thread resumes returns
+/// through the same context. The context must run what it receives on the creating thread. A context that runs posted
+/// work on another thread, such as a pool-backed subclass, makes <see cref="CheckAccess"/> report the wrong thread.
 /// </para>
 /// <para>
-/// A synchronization context has one queue, so the priority of <see cref="Post"/> changes nothing. A context that rejects
-/// a post because its thread is shutting down makes <see cref="Post"/> and <see cref="Schedule"/> drop the callback without a fault,
-/// <see cref="InvokeAsync"/> return a canceled task and <see cref="Invoke"/> throw <see cref="OperationCanceledException"/>. A context that accepts
-/// a post and never runs it leaves a task pending and a blocked <see cref="Invoke"/> waiting, because nothing reports a thread that stopped pumping.
+/// A synchronization
+/// context has one queue, so the priority of <see cref="Post"/> changes nothing. A context that rejects
+/// a post because its thread is shutting down makes <see cref="Post"/>
+/// and <see cref="Schedule"/> drop the callback without a fault, <see cref="InvokeAsync"/> return a canceled
+/// task and <see cref="Invoke"/> throw <see cref="OperationCanceledException"/>. A context that accepts a post
+/// and never runs it leaves a task pending and a blocked <see cref="Invoke"/> waiting, because nothing reports a thread
+/// that stopped pumping.
 /// </para>
 /// </remarks>
 public sealed class SynchronizationContextDispatcher : IUiDispatcher
@@ -24,12 +28,16 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 	private readonly TimeProvider _timeProvider;
 	private readonly int _threadId = Environment.CurrentManagedThreadId;
 
-	/// <param name="timeProvider">The source of the timers that delay a scheduled callback; the system clock when <see langword="null"/>.</param>
+	/// <param name="timeProvider">
+	/// The source of the timers that delay a scheduled callback; the system clock when <see langword="null"/>.
+	/// </param>
 	/// <exception cref="InvalidOperationException">
-	/// The creating thread has no <see cref="SynchronizationContext.Current"/>, or its context is the base <see cref="SynchronizationContext"/> type.
+	/// The creating thread has no <see cref="SynchronizationContext.Current"/>, or its context is the base
+	/// <see cref="SynchronizationContext"/> type.
 	/// </exception>
 	/// <remarks>
-	/// The base <see cref="SynchronizationContext"/> type posts to the thread pool, so a thread that has only that type has no thread to return to.
+	/// The base <see cref="SynchronizationContext"/> type posts to the thread pool, so a thread that has only that type
+	/// has no thread to return to.
 	/// </remarks>
 	public SynchronizationContextDispatcher(TimeProvider? timeProvider = null)
 	{
@@ -57,7 +65,9 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 	public bool CheckAccess() => Environment.CurrentManagedThreadId == _threadId;
 
 	/// <summary>Verifies that the calling thread is the thread that created the dispatcher.</summary>
-	/// <exception cref="InvalidOperationException">The calling thread is not the thread that created the dispatcher.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The calling thread is not the thread that created the dispatcher.
+	/// </exception>
 	public void VerifyAccess()
 	{
 		if (!CheckAccess())
@@ -77,10 +87,12 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 	}
 
 	/// <inheritdoc/>
-	/// <exception cref="OperationCanceledException">The context rejected the post, so the callback never ran.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// The context rejected the post, so the callback never ran.
+	/// </exception>
 	/// <remarks>
-	/// From another thread, the call posts the callback and waits for it, so the callback runs on the dispatcher thread even when the context runs
-	/// a sent call inline. A failure of the callback is rethrown on the calling thread.
+	/// From another thread, the call posts the callback and waits for it, so the callback runs on the dispatcher thread
+	/// even when the context runs a sent call inline. A failure of the callback is rethrown on the calling thread.
 	/// </remarks>
 	public TResult Invoke<TResult>(Func<TResult> callback)
 	{
@@ -94,8 +106,8 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A failure of the callback faults the returned task. The task is canceled when the context rejects the post, because the dispatcher thread
-	/// is shutting down and the callback never runs.
+	/// A failure of the callback faults the returned task. The task is canceled when the context rejects the post,
+	/// because the dispatcher thread is shutting down and the callback never runs.
 	/// </remarks>
 	public Task InvokeAsync(Action callback)
 	{
@@ -130,8 +142,9 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The delay waits on a timer of the time provider, which fires on a pool thread, and the callback then posts to the dispatcher thread.
-	/// A handle that is disposed before the callback ran cancels it, even when the timer already fired.
+	/// The delay waits on a timer of the time provider, which fires on a pool thread, and the callback then posts
+	/// to the dispatcher thread. A handle that is disposed before the callback ran cancels it, even when the timer
+	/// already fired.
 	/// </remarks>
 	public IDisposable Schedule(TimeSpan delay, Action callback)
 	{

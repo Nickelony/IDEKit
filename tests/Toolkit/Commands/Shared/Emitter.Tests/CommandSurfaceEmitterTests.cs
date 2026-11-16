@@ -18,8 +18,8 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the controls the emitter writes from a surface: the menus, the separators, the submenus, the access keys, the shortcut text,
-/// the check marks and the toolbars, and that they follow the surface when it refreshes or rebuilds.
+/// Verifies the controls the emitter writes from a surface: the menus, the separators, the submenus, the access keys,
+/// the shortcut text, the check marks and the toolbars, and that they follow the surface when it refreshes or rebuilds.
 /// </summary>
 [STATestClass]
 public sealed class CommandSurfaceEmitterTests
@@ -199,7 +199,10 @@ public sealed class CommandSurfaceEmitterTests
 
 		Assert.HasCount(1, menu.Items);
 
-		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"), TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two")]);
+		catalog.Replace([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"),
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two"),
+		]);
 
 		Assert.HasCount(2, menu.Items);
 		Assert.AreEqual("Two", HeaderOf((MenuItem)menu.Items[1]!));
@@ -213,9 +216,12 @@ public sealed class CommandSurfaceEmitterTests
 
 		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
 
-		using var window = Host.ShowInHostWindow(menu);
+		using HostWindow window = Host.ShowInHostWindow(menu);
 
-		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"), TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two")]);
+		catalog.Replace([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"),
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two"),
+		]);
 
 		Assert.HasCount(2, menu.Items, "A menu on display follows the surface.");
 
@@ -231,7 +237,10 @@ public sealed class CommandSurfaceEmitterTests
 
 		Assert.HasCount(1, menu.Items, "A menu that is shown again catches up with the surface.");
 
-		catalog.Replace([TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("Three"), TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("Four")]);
+		catalog.Replace([
+			TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("Three"),
+			TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("Four"),
+		]);
 
 		Assert.HasCount(2, menu.Items);
 		Assert.AreEqual("Three", HeaderOf((MenuItem)menu.Items[0]!));
@@ -245,9 +254,12 @@ public sealed class CommandSurfaceEmitterTests
 
 		Toolbar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main");
 
-		using var window = Host.ShowInHostWindow(toolbar);
+		using HostWindow window = Host.ShowInHostWindow(toolbar);
 
-		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main"), TestSurfaceCatalogs.Action("b", "B").WithToolbarPlacement("Main")]);
+		catalog.Replace([
+			TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main"),
+			TestSurfaceCatalogs.Action("b", "B").WithToolbarPlacement("Main"),
+		]);
 
 		Assert.HasCount(2, ControlsOf(toolbar));
 
@@ -275,7 +287,7 @@ public sealed class CommandSurfaceEmitterTests
 		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
 		var wrap = (MenuItem)ChildrenOf((MenuItem)menu.Items[1]!).Last()!;
 
-		using var window = Host.ShowInHostWindow(menu);
+		using HostWindow window = Host.ShowInHostWindow(menu);
 
 		window.Content = null;
 		Flush();

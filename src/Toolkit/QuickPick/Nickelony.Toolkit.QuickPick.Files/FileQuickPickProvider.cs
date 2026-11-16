@@ -6,21 +6,26 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
 
-/// <summary>Lists the files below the root folders in the quick-pick mode that has no prefix, and opens the file the user picks.</summary>
+/// <summary>
+/// Lists the files below the root folders in the quick-pick mode that has no prefix, and opens the file the user picks.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Each file shows by its name, with its folder below its root as the description, and the mode matches a query as a path. Two groups are listed,
-/// whatever the query: <c>recently opened</c> holds the files the user picked before, in the order of use, and the open documents of the host,
-/// and <c>file results</c> holds the other files.
+/// Each file shows by its name, with its folder below its root as the description, and the mode
+/// matches a query as a path. Two groups are listed, whatever the query: <c>recently opened</c> holds the files
+/// the user picked before, in the order of use, and the open documents of the host, and <c>file results</c> holds
+/// the other files.
 /// </para>
 /// <para>
-/// The first query walks the roots on a pool thread, so the first list can take a moment and the query reports
-/// a busy state meanwhile. After that, the list follows a file watcher per root and a query never walks; <see cref="FilesChanged"/> tells the host
-/// to call <c>QuickPickController.RequestRefresh</c>. The list holds at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
+/// The first query walks the roots on a pool thread, so the first list can take a moment and the query
+/// reports a busy state meanwhile. After that, the list follows a file watcher per root and a query never walks;
+/// <see cref="FilesChanged"/> tells the host to call <c>QuickPickController.RequestRefresh</c>. The list holds
+/// at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
 /// </para>
 /// <para>
-/// The provider is thread-safe apart from what <see cref="IQuickPickProvider"/> asks of the dispatcher thread. A query that is still running
-/// when the provider is disposed ends as canceled. Dispose the provider when the host closes the quick pick for good, which stops the watchers.
+/// The provider is thread-safe apart from what <see cref="IQuickPickProvider"/> asks of the dispatcher thread.
+/// A query that is still running when the provider is disposed ends as canceled. Dispose the provider when the host
+/// closes the quick pick for good, which stops the watchers.
 /// </para>
 /// <para>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#files">guide</see>
@@ -39,12 +44,13 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 	/// <param name="rootPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
 	/// <param name="pathComparison">
-	/// The comparison that decides which paths are one file and how the casing of a glob reads.
-	/// Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the identity policy the host gives its document store, so the file list
-	/// and the documents cannot disagree about which paths are one file.
+	/// The comparison that decides which paths are one file and how the casing
+	/// of a glob reads. Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the identity policy the host gives
+	/// its document store, so the file list and the documents cannot disagree about which paths are one file.
 	/// </param>
 	/// <param name="openFileAsync">
-	/// Opens a file, with the line and column typed after its name, when the user accepts it. It runs on the dispatcher thread.
+	/// Opens a file, with the line and column typed after its name,
+	/// when the user accepts it. It runs on the dispatcher thread.
 	/// </param>
 	/// <param name="listOpenTabs">
 	/// Lists the open documents of the host, which the mode shows first and marks when they have unsaved changes,
@@ -52,15 +58,18 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="reportFault">
-	/// Receives each failure the provider contained: a watcher that failed or could not start, a folder walk that threw,
-	/// a handler of <see cref="FilesChanged"/>, or <paramref name="listOpenTabs"/>. It must not throw, and it runs on the thread
-	/// that met the failure: a pool thread for a watcher, a walk or a handler, and the dispatcher thread for <paramref name="listOpenTabs"/>,
-	/// so it touches no UI. A <see langword="null"/> value drops the failures.
+	/// Receives each failure the provider contained: a watcher that failed or could not start,
+	/// a folder walk that threw, a handler of <see cref="FilesChanged"/>, or <paramref name="listOpenTabs"/>.
+	/// It must not throw, and it runs on the thread that met the failure: a pool thread for a watcher,
+	/// a walk or a handler, and the dispatcher thread for <paramref name="listOpenTabs"/>, so it touches no UI.
+	/// A <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="rootPaths"/> or <paramref name="openFileAsync"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">A root is <see langword="null"/>, empty, not an absolute path, or listed twice.</exception>
+	/// <exception cref="ArgumentException">
+	/// A root is <see langword="null"/>, empty, not an absolute path, or listed twice.
+	/// </exception>
 	public FileQuickPickProvider(
 		IReadOnlyList<string> rootPaths,
 		LocalPathComparisonPolicy pathComparison,
@@ -107,10 +116,14 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		_tracker.Changed += (_, _) => FilesChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	/// <summary>Raised on a pool thread after a file or folder was created, deleted or moved, or after the roots were walked again.</summary>
+	/// <summary>
+	/// Raised on a pool thread after a file or folder was created, deleted or moved, or after the roots
+	/// were walked again.
+	/// </summary>
 	/// <remarks>
-	/// A host that keeps the quick pick open calls <c>QuickPickController.RequestRefresh</c>, which refreshes on the dispatcher thread and keeps
-	/// the active item when the new list still holds it. A handler that throws is contained and reported.
+	/// A host that keeps the quick pick open calls <c>QuickPickController.RequestRefresh</c>,
+	/// which refreshes on the dispatcher thread and keeps the active item when the new list
+	/// still holds it. A handler that throws is contained and reported.
 	/// </remarks>
 	public event EventHandler? FilesChanged;
 
@@ -192,15 +205,17 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 			maxFileCount: options.MaxFileCount,
 
 			createWatcher: options.CreateWatcher
-				?? ((root, dispatchAsync, onWatcherFailed) =>
-					new FileWatcher(
-						rootFolderPath: root,
-						dispatchAsync,
-						watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
-						onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
-						pathComparison,
-						logger: options.Logger
-					)),
+				?? (
+					(root, dispatchAsync, onWatcherFailed) =>
+						new FileWatcher(
+							rootFolderPath: root,
+							dispatchAsync,
+							watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
+							onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
+							pathComparison,
+							logger: options.Logger
+						)
+				),
 
 			enumerate: (directory, root, filter, gitIgnore, entryFilter, cancellationToken) =>
 				FileTreeWalker.List(directory, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken),

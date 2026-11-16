@@ -3,8 +3,8 @@ using Nickelony.CodeKit.Markdown.Transcripts;
 namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>
-/// Covers the model of a conversation that grows while an answer streams: the messages and their states, the changes a view hears, the tool calls
-/// with their approval, and the request to cancel.
+/// Covers the model of a conversation that grows while an answer streams: the messages and their states,
+/// the changes a view hears, the tool calls with their approval, and the request to cancel.
 /// </summary>
 [TestClass]
 public sealed class ChatTranscriptTests
@@ -13,7 +13,7 @@ public sealed class ChatTranscriptTests
 	{
 		List<(ChatTranscriptChangeKind, ChatMessage?)> changes = [];
 
-		transcript.MessagesChanged += (object? _, MessagesChangedEventArgs e) => changes.Add((e.Kind, e.Message));
+		transcript.MessagesChanged += (_, e) => changes.Add((e.Kind, e.Message));
 
 		return changes;
 	}
@@ -22,7 +22,7 @@ public sealed class ChatTranscriptTests
 	public void AddMessage_AUserMessage_IsCompleteAndAnnounced()
 	{
 		var transcript = new ChatTranscript();
-		var changes = Record(transcript);
+		List<(ChatTranscriptChangeKind Kind, ChatMessage? Message)> changes = Record(transcript);
 
 		ChatMessage message = transcript.AddMessage(ChatRole.User, "Hello");
 
@@ -38,8 +38,9 @@ public sealed class ChatTranscriptTests
 	public void BeginAnswer_ThenAppend_GrowsTheMessageAndAnnouncesEachChunk()
 	{
 		var transcript = new ChatTranscript();
+
 		ChatMessage answer = transcript.BeginAnswer();
-		var changes = Record(transcript);
+		List<(ChatTranscriptChangeKind Kind, ChatMessage? Message)> changes = Record(transcript);
 
 		transcript.Append(answer, "Hello ");
 		transcript.Append(answer, "world.\n\nNext");
@@ -60,8 +61,9 @@ public sealed class ChatTranscriptTests
 	public void Append_AnEmptyChunk_AnnouncesNothing()
 	{
 		var transcript = new ChatTranscript();
+
 		ChatMessage answer = transcript.BeginAnswer();
-		var changes = Record(transcript);
+		List<(ChatTranscriptChangeKind Kind, ChatMessage? Message)> changes = Record(transcript);
 
 		transcript.Append(answer, string.Empty);
 
@@ -120,7 +122,7 @@ public sealed class ChatTranscriptTests
 
 		List<(ChatTranscriptChangeKind Kind, ChatToolCall? ToolCall)> changes = [];
 
-		transcript.MessagesChanged += (object? _, MessagesChangedEventArgs e) => changes.Add((e.Kind, e.ToolCall));
+		transcript.MessagesChanged += (_, e) => changes.Add((e.Kind, e.ToolCall));
 
 		transcript.Cancel(answer);
 
@@ -143,7 +145,7 @@ public sealed class ChatTranscriptTests
 
 		transcript.AddToolCall(message: answer, id: "t1", name: "list", arguments: "{}", requiresApproval: false);
 
-		var changes = Record(transcript);
+		List<(ChatTranscriptChangeKind Kind, ChatMessage? Message)> changes = Record(transcript);
 
 		transcript.Complete(answer);
 
@@ -171,7 +173,7 @@ public sealed class ChatTranscriptTests
 
 		transcript.BeginAnswer();
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => transcript.BeginAnswer());
+		Assert.ThrowsExactly<InvalidOperationException>(transcript.BeginAnswer);
 	}
 
 	[TestMethod]
@@ -187,10 +189,18 @@ public sealed class ChatTranscriptTests
 	public void AddToolCall_ThatNeedsApproval_WaitsAndAnApprovedOneDoesNot()
 	{
 		var transcript = new ChatTranscript();
-		ChatMessage answer = transcript.BeginAnswer();
-		var changes = Record(transcript);
 
-		ChatToolCall waiting = transcript.AddToolCall(message: answer, id: "t1", name: "write_file", arguments: "{\"path\":\"a\"}", requiresApproval: true);
+		ChatMessage answer = transcript.BeginAnswer();
+		List<(ChatTranscriptChangeKind Kind, ChatMessage? Message)> changes = Record(transcript);
+
+		ChatToolCall waiting = transcript.AddToolCall(
+			message: answer,
+			id: "t1",
+			name: "write_file",
+			arguments: "{\"path\":\"a\"}",
+			requiresApproval: true
+		);
+
 		ChatToolCall free = transcript.AddToolCall(message: answer, id: "t2", name: "read_file", arguments: "{}", requiresApproval: false);
 
 		Assert.AreEqual(ChatToolCallState.AwaitingApproval, waiting.State);
@@ -213,7 +223,7 @@ public sealed class ChatTranscriptTests
 
 		List<(string Name, ChatToolCallState State)> decisions = [];
 
-		transcript.ToolCallDecided += (object? _, ToolCallDecidedEventArgs e) => decisions.Add((e.ToolCall.Name, e.ToolCall.State));
+		transcript.ToolCallDecided += (_, e) => decisions.Add((e.ToolCall.Name, e.ToolCall.State));
 
 		transcript.Approve(first);
 		transcript.Deny(second);
@@ -230,7 +240,7 @@ public sealed class ChatTranscriptTests
 		ChatMessage answer = transcript.BeginAnswer();
 		ChatToolCall call = transcript.AddToolCall(message: answer, id: "t1", name: "a", arguments: "{}", requiresApproval: false);
 
-		var changes = Record(transcript);
+		List<(ChatTranscriptChangeKind Kind, ChatMessage? Message)> changes = Record(transcript);
 
 		transcript.SetToolCallState(call, ChatToolCallState.Running);
 		transcript.SetToolCallState(call, ChatToolCallState.Completed, "42");
@@ -266,14 +276,18 @@ public sealed class ChatTranscriptTests
 	public void Clear_RemovesEveryMessageAndReleasesThem()
 	{
 		var transcript = new ChatTranscript();
+
 		ChatMessage message = transcript.AddMessage(ChatRole.System, "Notice");
-		var changes = Record(transcript);
+		List<(ChatTranscriptChangeKind Kind, ChatMessage? Message)> changes = Record(transcript);
 
 		transcript.Clear();
 
 		Assert.IsEmpty(transcript.Messages);
 		Assert.AreSequenceEqual([(ChatTranscriptChangeKind.Cleared, (ChatMessage?)null)], [.. changes]);
-		Assert.ThrowsExactly<InvalidOperationException>(() => transcript.AddToolCall(message, id: "t", name: "n", arguments: "{}", requiresApproval: false));
+
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			transcript.AddToolCall(message, id: "t", name: "n", arguments: "{}", requiresApproval: false)
+		);
 	}
 
 	[TestMethod]
@@ -323,7 +337,11 @@ public sealed class ChatTranscriptTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => transcript.Append(null!, "x"));
 		Assert.ThrowsExactly<ArgumentNullException>(() => transcript.Append(answer, null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => transcript.Fail(answer, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => transcript.AddToolCall(message: answer, id: null!, name: "n", arguments: "{}", requiresApproval: true));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			transcript.AddToolCall(message: answer, id: null!, name: "n", arguments: "{}", requiresApproval: true)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => transcript.Approve(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => transcript.SetToolCallState(null!, ChatToolCallState.Running));
 	}

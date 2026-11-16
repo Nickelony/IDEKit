@@ -5,24 +5,37 @@ using Avalonia.LogicalTree;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-/// <summary>Provides the Avalonia half of the helpers that the shared hover tests use to read and activate the quick-fix row.</summary>
+/// <summary>
+/// Provides the Avalonia half of the helpers that the shared hover tests use to read and activate the quick-fix row.
+/// </summary>
 internal static class HoverQuickFixTestHelpers
 {
-	/// <summary>Reads the text that the popup announces for its content, which includes the row once it joined.</summary>
+	/// <summary>
+	/// Reads the text that the popup announces for its content, which includes the row once it joined.
+	/// </summary>
 	/// <param name="content">The content of the popup.</param>
 	/// <returns>The text of the content.</returns>
 	internal static string TextOf(object? content) => AutomationText.Of(content);
 
 	/// <summary>Activates the link of the quick-fix row the way assistive technology invokes it.</summary>
 	/// <param name="content">The content of the popup, which holds the link.</param>
-	internal static void ActivateRow(object? content) =>
-		((IInvokeProvider)ControlAutomationPeer.CreatePeerForElement(FindLink(content) ?? throw new InvalidOperationException("The content holds no link."))).Invoke();
+	internal static void ActivateRow(object? content)
+	{
+		(
+			(IInvokeProvider)
+				ControlAutomationPeer.CreatePeerForElement(FindLink(content) ?? throw new InvalidOperationException("The content holds no link."))
+		).Invoke();
+	}
 
 	/// <summary>Returns the role that the link of the quick-fix row has for assistive technology.</summary>
 	/// <param name="content">The content of the popup, which holds the link.</param>
 	/// <returns>The role.</returns>
-	internal static AutomationControlType LinkRoleOf(object? content) =>
-		ControlAutomationPeer.CreatePeerForElement(FindLink(content) ?? throw new InvalidOperationException("The content holds no link.")).GetAutomationControlType();
+	internal static AutomationControlType LinkRoleOf(object? content)
+	{
+		return ControlAutomationPeer
+			.CreatePeerForElement(FindLink(content) ?? throw new InvalidOperationException("The content holds no link."))
+			.GetAutomationControlType();
+	}
 
 	/// <summary>Returns the link of the quick-fix row.</summary>
 	/// <param name="content">The content of the popup, which holds the link.</param>

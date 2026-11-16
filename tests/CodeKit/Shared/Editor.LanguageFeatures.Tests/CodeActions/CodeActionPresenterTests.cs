@@ -24,8 +24,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the code-action presenter: opening the menu for the controller's actions, anchoring it, closing it when the published
-/// set goes stale, and the guards of its public members. The controller coordination is covered by the controller tests, which run without an editor.
+/// Covers the code-action presenter: opening the menu
+/// for the controller's actions, anchoring it, closing it when the published set goes stale, and the guards
+/// of its public members. The controller coordination is covered by the controller tests, which run without an editor.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

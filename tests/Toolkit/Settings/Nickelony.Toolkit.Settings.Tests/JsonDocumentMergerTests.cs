@@ -2,7 +2,9 @@ using System.Text.Json.Nodes;
 
 namespace Nickelony.Toolkit.Settings.Tests;
 
-/// <summary>Covers the three-way merge of the file, the document the store last saw and the document it saves.</summary>
+/// <summary>
+/// Covers the three-way merge of the file, the document the store last saw and the document it saves.
+/// </summary>
 [TestClass]
 public sealed class JsonDocumentMergerTests
 {
@@ -22,8 +24,7 @@ public sealed class JsonDocumentMergerTests
 		Assert.AreEqual("""{"a":1,"b":9}""", Merge("""{"a":1,"b":9}""", """{"a":1,"b":5}""", """{"a":1,"b":5}"""));
 
 	[TestMethod]
-	public void Merge_OfAValueBothChanged_TakesTheSavedValue() =>
-		Assert.AreEqual("""{"a":2}""", Merge("""{"a":3}""", """{"a":1}""", """{"a":2}"""));
+	public void Merge_OfAValueBothChanged_TakesTheSavedValue() => Assert.AreEqual("""{"a":2}""", Merge("""{"a":3}""", """{"a":1}""", """{"a":2}"""));
 
 	[TestMethod]
 	public void Merge_OfAPropertyOnlyTheFileHolds_KeepsIt() =>
@@ -72,15 +73,28 @@ public sealed class JsonDocumentMergerTests
 	}
 
 	[TestMethod]
-	public void Merge_OfANestedEntryTheFileRemovedAndTheSavedDocumentChanged_RestoresTheSavedEntry() =>
-		Assert.AreEqual("""{"m":{"k2":"v2","k1":"mine"}}""", Merge("""{"m":{"k2":"v2"}}""", """{"m":{"k1":"v1","k2":"v2"}}""", """{"m":{"k1":"mine","k2":"v2"}}"""));
+	public void Merge_OfANestedEntryTheFileRemovedAndTheSavedDocumentChanged_RestoresTheSavedEntry()
+	{
+		Assert.AreEqual(
+			"""{"m":{"k2":"v2","k1":"mine"}}""",
+			Merge("""{"m":{"k2":"v2"}}""", """{"m":{"k1":"v1","k2":"v2"}}""", """{"m":{"k1":"mine","k2":"v2"}}""")
+		);
+	}
 
 	[TestMethod]
 	public void Merge_ThatNamesNoSets_MergesAListAsOneValue()
 	{
 		Assert.AreEqual(
 			"""{"s":["x","mine"]}""",
-			JsonDocumentMerger.Merge(file: Object("""{"s":["x","theirs"]}"""), known: Object("""{"s":["x"]}"""), saved: Object("""{"s":["x","mine"]}"""), sets: s_noSets).ToJsonString()
+
+			JsonDocumentMerger
+				.Merge(
+					file: Object("""{"s":["x","theirs"]}"""),
+					known: Object("""{"s":["x"]}"""),
+					saved: Object("""{"s":["x","mine"]}"""),
+					sets: s_noSets
+				)
+				.ToJsonString()
 		);
 	}
 

@@ -44,7 +44,8 @@ public sealed partial class FoldingChevronMargin
 	private const double FallbackThickness = 1.4;
 
 	/// <summary>
-	/// The time of a full fade of the chevrons of the expanded folds, which is the transition of the folding controls of Visual Studio Code.
+	/// The time of a full fade of the chevrons of the expanded folds, which is the transition of the folding controls
+	/// of Visual Studio Code.
 	/// </summary>
 	internal static TimeSpan DefaultFadeDuration => TimeSpan.FromMilliseconds(500);
 
@@ -62,7 +63,8 @@ public sealed partial class FoldingChevronMargin
 	private bool _isPointerOverGutter;
 
 	/// <summary>
-	/// Creates a margin whose chevrons take the pen of the keys <see cref="EditorResourceKeys.FoldingChevronMarginBrush"/>
+	/// Creates a margin
+	/// whose chevrons take the pen of the keys <see cref="EditorResourceKeys.FoldingChevronMarginBrush"/>
 	/// and <see cref="EditorResourceKeys.FoldingChevronMarginThickness"/>.
 	/// </summary>
 	public FoldingChevronMargin()
@@ -104,9 +106,12 @@ public sealed partial class FoldingChevronMargin
 	private partial double GetRenderedWidth();
 
 	/// <summary>
-	/// Follows the pointer over the text area that holds the text view, which is the whole gutter, and stops following the previous one.
+	/// Follows the pointer over the text area that holds the text view, which is the whole gutter, and stops following
+	/// the previous one.
 	/// </summary>
-	/// <param name="textView">The text view the margin is attached to, or <see langword="null"/> when it is attached to none.</param>
+	/// <param name="textView">
+	/// The text view the margin is attached to, or <see langword="null"/> when it is attached to none.
+	/// </param>
 	private partial void ListenToGutter(TextView? textView);
 
 	/// <summary>Draws a geometry with the pen at a fraction of its opacity.</summary>
@@ -163,7 +168,9 @@ public sealed partial class FoldingChevronMargin
 		}
 	}
 
-	/// <summary>Records that the pointer rests on the gutter, which reveals the chevron of every expanded fold in the view.</summary>
+	/// <summary>
+	/// Records that the pointer rests on the gutter, which reveals the chevron of every expanded fold in the view.
+	/// </summary>
 	internal void TrackPointer()
 	{
 		if (_isPointerOverGutter)
@@ -185,7 +192,9 @@ public sealed partial class FoldingChevronMargin
 		InvalidateVisual();
 	}
 
-	/// <summary>Moves the fade of the chevrons on by a time, so a test passes time without waiting for the frames of the clock.</summary>
+	/// <summary>
+	/// Moves the fade of the chevrons on by a time, so a test passes time without waiting for the frames of the clock.
+	/// </summary>
 	/// <param name="elapsed">The time that passed.</param>
 	internal void AdvanceFade(TimeSpan elapsed) => _fade.Advance(elapsed);
 
@@ -206,9 +215,14 @@ public sealed partial class FoldingChevronMargin
 	/// <returns>The text area the text view serves; otherwise, <see langword="null"/>.</returns>
 	private static TextArea? FindTextArea(TextView? textView) => (textView as IServiceProvider)?.GetService(typeof(TextArea)) as TextArea;
 
-	/// <summary>Decides from the position of the pointer in the text area whether it rests on the gutter, which is left of the text view.</summary>
+	/// <summary>
+	/// Decides from the position of the pointer in the text area whether it rests on the gutter, which is left
+	/// of the text view.
+	/// </summary>
 	/// <param name="pointerX">The horizontal position of the pointer in the space of the text area.</param>
-	/// <param name="textViewLeft">The horizontal position of the left edge of the text view in the space of the text area.</param>
+	/// <param name="textViewLeft">
+	/// The horizontal position of the left edge of the text view in the space of the text area.
+	/// </param>
 	private void HandleGutterPointer(double pointerX, double textViewLeft)
 	{
 		if (pointerX < textViewLeft)
@@ -219,7 +233,9 @@ public sealed partial class FoldingChevronMargin
 
 	/// <summary>Toggles the fold that starts on the line under the pointer.</summary>
 	/// <param name="pointerY">The pointer position in the margin's vertical space.</param>
-	/// <returns><see langword="true"/> when a fold started on that line and was toggled; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a fold started on that line and was toggled; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool ToggleFoldAt(double pointerY)
 	{
 		if (_foldingManager is not { } manager || !TryResolveVisualLine(pointerY, out VisualLine? visualLine))
@@ -236,8 +252,12 @@ public sealed partial class FoldingChevronMargin
 	}
 
 	/// <summary>Follows the visual lines of the text view the margin was attached to or detached from.</summary>
-	/// <param name="oldTextView">The text view the margin was detached from, or <see langword="null"/> when it was attached to none.</param>
-	/// <param name="newTextView">The text view the margin is attached to, or <see langword="null"/> when it is attached to none.</param>
+	/// <param name="oldTextView">
+	/// The text view the margin was detached from, or <see langword="null"/> when it was attached to none.
+	/// </param>
+	/// <param name="newTextView">
+	/// The text view the margin is attached to, or <see langword="null"/> when it is attached to none.
+	/// </param>
 	internal void Connect(TextView? oldTextView, TextView? newTextView)
 	{
 		if (oldTextView is not null)
@@ -260,7 +280,9 @@ public sealed partial class FoldingChevronMargin
 		InvalidateVisual();
 	}
 
-	/// <summary>Returns the fold that starts on a visible line, or <see langword="null"/> when the line starts none.</summary>
+	/// <summary>
+	/// Returns the fold that starts on a visible line, or <see langword="null"/> when the line starts none.
+	/// </summary>
 	/// <param name="manager">The manager whose folds are searched.</param>
 	/// <param name="visualLine">The visible line that may start a fold.</param>
 	/// <returns>The first fold that starts on the line; otherwise, <see langword="null"/>.</returns>
@@ -272,7 +294,9 @@ public sealed partial class FoldingChevronMargin
 		return fold is not null && fold.StartOffset <= visualLine.LastDocumentLine.EndOffset ? fold : null;
 	}
 
-	/// <summary>Returns the vertical middle of the first text row of a visible line, moved into the viewport's space.</summary>
+	/// <summary>
+	/// Returns the vertical middle of the first text row of a visible line, moved into the viewport's space.
+	/// </summary>
 	/// <param name="visualLine">The visible line whose first row is measured.</param>
 	/// <param name="textView">The view that holds the line.</param>
 	/// <param name="pixelSize">The size of a device pixel in the view.</param>
@@ -296,7 +320,15 @@ public sealed partial class FoldingChevronMargin
 	/// <param name="extent">Half the span of the arms, which is also how far the tip lies beyond them.</param>
 	/// <param name="pointsRight">Whether the chevron points right instead of down.</param>
 	/// <param name="opacity">The opacity of the chevron from above <c>0</c> to <c>1</c>.</param>
-	private static void DrawChevron(DrawingContext drawingContext, Pen pen, double centerX, double centerY, double extent, bool pointsRight, double opacity)
+	private static void DrawChevron(
+		DrawingContext drawingContext,
+		Pen pen,
+		double centerX,
+		double centerY,
+		double extent,
+		bool pointsRight,
+		double opacity
+	)
 	{
 		double half = extent / 2.0;
 

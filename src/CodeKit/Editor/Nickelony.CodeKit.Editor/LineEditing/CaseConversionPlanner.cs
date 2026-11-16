@@ -5,12 +5,15 @@ using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.CodeKit.Editor.LineEditing;
 
-/// <summary>Converts the selected text, or the word at the caret, to title case, camelCase, snake_case or kebab-case.</summary>
+/// <summary>
+/// Converts the selected text, or the word at the caret, to title case, camelCase, snake_case or kebab-case.
+/// </summary>
 /// <remarks>
-/// A phrase is a run of letters and digits that underscores, hyphens, spaces and tabs may join, so <c>my_var name</c> is one phrase.
-/// The conversion splits a phrase into words with <see cref="IdentifierOperations.FindWordParts"/>, sets the case of each word and joins
-/// the words in the style of the target. Underscores, hyphens and whitespace that start or end a phrase stay, and so does every other character,
-/// which also ends a phrase.
+/// A phrase is a run of letters and digits that underscores, hyphens,
+/// spaces and tabs may join, so <c>my_var name</c> is one phrase. The conversion splits
+/// a phrase into words with <see cref="IdentifierOperations.FindWordParts"/>, sets the case of each word
+/// and joins the words in the style of the target. Underscores, hyphens and whitespace that start or end a phrase stay,
+/// and so does every other character, which also ends a phrase.
 /// </remarks>
 internal static class CaseConversionPlanner
 {
@@ -31,11 +34,16 @@ internal static class CaseConversionPlanner
 		if (string.Equals(text, converted, StringComparison.Ordinal))
 			return null;
 
-		var edits = new[] { new TextIncrementalEdit(range, converted) };
+		TextIncrementalEdit[] edits = [new TextIncrementalEdit(range, converted)];
 
 		// The caret keeps its place among the letters and digits, so a conversion in the middle of a word leaves it there.
 		if (atCaret)
-			return new LineEditPlan(edits, LineEditPlanner.CaretAt(range.Offset + FindEquivalentOffset(text, selection.CaretOffset - range.Offset, converted)));
+		{
+			return new LineEditPlan(
+				edits,
+				LineEditPlanner.CaretAt(range.Offset + FindEquivalentOffset(text, selection.CaretOffset - range.Offset, converted))
+			);
+		}
 
 		int caret = selection.CaretOffset == range.Offset ? range.Offset : range.Offset + converted.Length;
 

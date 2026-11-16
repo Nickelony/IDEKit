@@ -4,8 +4,8 @@ namespace Nickelony.Toolkit.Windowing;
 
 /// <summary>Shows progress on the taskbar button of a window through the taskbar list of the Windows shell.</summary>
 /// <remarks>
-/// A shell that offers no taskbar list, or an interface that it does not answer, makes <see cref="OpenWin32"/> answer <see langword="null"/>,
-/// so a host on such a system goes on without progress.
+/// A shell that offers no taskbar list, or an interface that it does not answer,
+/// makes <see cref="OpenWin32"/> answer <see langword="null"/>, so a host on such a system goes on without progress.
 /// </remarks>
 internal static class TaskbarProgressInterop
 {

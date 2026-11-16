@@ -38,9 +38,14 @@
 
 	<ControlTheme x:Key="{x:Type local:ChatTranscriptView}" TargetType="local:ChatTranscriptView">
 		<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewBackground}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
-				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+				<Border
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+				>
 					<ContentPresenter Name="PART_MessagesHost" />
 				</Border>
 			</ControlTemplate>

@@ -14,8 +14,9 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins the derived-brush math of <see cref="MarkdownThemeResources"/>: the code background and border are blended from the theme's surface,
-/// and the muted foreground from its body foreground, so each must stay distinct from the input it is derived from and keep its alpha.
+/// Pins the derived-brush math of <see cref="MarkdownThemeResources"/>: the code background and border
+/// are blended from the theme's surface, and the muted foreground from its body foreground, so each must stay distinct
+/// from the input it is derived from and keep its alpha.
 /// </summary>
 [TestClass]
 public sealed class MarkdownThemeResourcesTests

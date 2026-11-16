@@ -9,7 +9,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the commands an agent edits a document with, and the catalog the agent bridge serves. Each reads the answer as JSON.</summary>
+/// <summary>
+/// Covers the commands an agent edits a document with, and the catalog the agent bridge serves. Each reads the answer
+/// as JSON.
+/// </summary>
 [STATestClass]
 public sealed class SampleAgentCommandTests
 {
@@ -430,7 +433,15 @@ public sealed class SampleAgentCommandTests
 			{
 				string[] ids = [.. workbench.Commands.Catalog.Descriptors.Where(SampleAgentBridge.IsExposedToAgents).Select(command => command.Id)];
 
-				foreach (string id in new[] { SampleCommandIds.Run, SampleCommandIds.StartAgentBridge, SampleCommandIds.StopAgentBridge, SampleCommandIds.ShowAgentSetup })
+				foreach (
+					string id in new[]
+					{
+						SampleCommandIds.Run,
+						SampleCommandIds.StartAgentBridge,
+						SampleCommandIds.StopAgentBridge,
+						SampleCommandIds.ShowAgentSetup,
+					}
+				)
 				{
 					Assert.DoesNotContain(id, ids);
 					Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(id, out _), id);

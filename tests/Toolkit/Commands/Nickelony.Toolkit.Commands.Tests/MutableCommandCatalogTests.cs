@@ -340,7 +340,10 @@ public sealed class MutableCommandCatalogTests
 					{
 						for (int round = 0; round < Rounds; round++)
 						{
-							IDisposable handle = catalog.Register([Command($"c{contributor}.one"), Command($"c{contributor}.two")], $"c{contributor}");
+							IDisposable handle = catalog.Register(
+								[Command($"c{contributor}.one"), Command($"c{contributor}.two")],
+								$"c{contributor}"
+							);
 
 							Assert.IsTrue(catalog.TryGetDescriptor($"c{contributor}.one", out _));
 

@@ -1,15 +1,19 @@
 namespace Nickelony.Toolkit.TextDiff;
 
-/// <summary>Selects which differences between two lines count when a diff decides whether the lines are equal.</summary>
+/// <summary>
+/// Selects which differences between two lines count when a diff decides whether the lines are equal.
+/// </summary>
 /// <remarks>
-/// A mode only decides equality. A hunk still carries the lines as they are, so a revert or a stage writes the exact lines of the hunk, and a line
-/// that the mode treats as equal is no hunk and keeps its own text. A line that ends in a terminator is never equal to one that does not in any mode,
-/// because a stage or a revert would otherwise join the last line of a text to the line that follows it. The members are ordered from the strictest
-/// to the most lenient.
+/// A mode only decides equality. A hunk still carries the lines as they are, so a revert or a stage writes the exact
+/// lines of the hunk, and a line that the mode treats as equal is no hunk and keeps its own text. A line that ends
+/// in a terminator is never equal to one that does not in any mode, because a stage or a revert would otherwise join
+/// the last line of a text to the line that follows it. The members are ordered from the strictest to the most lenient.
 /// </remarks>
 public enum LineComparisonMode
 {
-	/// <summary>Every character takes part, including the line terminator that the caller's splitter left on the line.</summary>
+	/// <summary>
+	/// Every character takes part, including the line terminator that the caller's splitter left on the line.
+	/// </summary>
 	Exact = 0,
 
 	/// <summary>Lines that differ only in their line terminator are equal.</summary>

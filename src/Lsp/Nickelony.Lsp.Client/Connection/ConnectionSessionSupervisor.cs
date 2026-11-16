@@ -2,10 +2,14 @@ using StreamJsonRpc;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Detaches the connection session of <see cref="ILanguageServerClient"/> that fails and hands it to the failed-session disposal.</summary>
+/// <summary>
+/// Detaches the connection session of <see cref="ILanguageServerClient"/> that fails and hands
+/// it to the failed-session disposal.
+/// </summary>
 /// <remarks>
-/// Exactly one session is active at a time: the supervisor handles process exits and JSON-RPC disconnects, detaches the affected session,
-/// and queues its cleanup so connection threads are never blocked by teardown. The session lifecycle and its rationale live
+/// Exactly one session is active at a time:
+/// the supervisor handles process exits and JSON-RPC disconnects, detaches the affected session, and queues its cleanup
+/// so connection threads are never blocked by teardown. The session lifecycle and its rationale live
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class ConnectionSessionSupervisor
@@ -50,11 +54,15 @@ internal sealed class ConnectionSessionSupervisor
 			await _sessionTeardown.DisposeSessionAsync(session).ConfigureAwait(false);
 	}
 
-	/// <summary>Detaches the active connection session, announces its loss when it was ready, and disposes it.</summary>
-	/// <returns>A task that completes when the session is disposed; a client without an active session completes at once.</returns>
+	/// <summary>
+	/// Detaches the active connection session, announces its loss when it was ready, and disposes it.
+	/// </summary>
+	/// <returns>
+	/// A task that completes when the session is disposed; a client without an active session completes at once.
+	/// </returns>
 	/// <remarks>
-	/// The announcement comes before the teardown, as it does for a session that failed, so a host learns of the loss without waiting
-	/// for the graceful shutdown.
+	/// The announcement comes before the teardown, as it does for a session that failed, so a host learns of the loss
+	/// without waiting for the graceful shutdown.
 	/// </remarks>
 	internal async Task StopActiveSessionAsync()
 	{
@@ -220,7 +228,9 @@ internal sealed class ConnectionSessionSupervisor
 		_standardErrorReader.LogRecentContext(session, "Unexpected JSON-RPC disconnect");
 	}
 
-	/// <summary>Logs the end of a session whose server exceeded a bound, with the message that names the bound.</summary>
+	/// <summary>
+	/// Logs the end of a session whose server exceeded a bound, with the message that names the bound.
+	/// </summary>
 	/// <param name="session">The ended session.</param>
 	/// <param name="exception">The failure.</param>
 	private void LogServerOutputLimit(ConnectionSession session, ServerOutputLimitException exception)

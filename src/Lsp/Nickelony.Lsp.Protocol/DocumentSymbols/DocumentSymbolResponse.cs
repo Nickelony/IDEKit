@@ -4,8 +4,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents the typed top-level document-symbol payload returned by a language server.</summary>
 /// <remarks>
-/// Contains the usable symbol entries in response order. An entry without a usable name, kind, and range or location is skipped with a warning,
-/// and a payload that is not an array yields an empty response.
+/// Contains the usable symbol entries in response order. An entry without a usable name, kind, and range or location
+/// is skipped with a warning, and a payload that is not an array yields an empty response.
 /// </remarks>
 [JsonConverter(typeof(DocumentSymbolResponseJsonConverter))]
 public sealed class DocumentSymbolResponse

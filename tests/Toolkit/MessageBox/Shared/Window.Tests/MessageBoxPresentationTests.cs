@@ -1,7 +1,7 @@
 #if AVALONIA
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Automation.Peers;
 using Avalonia.Threading;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
@@ -17,8 +17,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the two presentations of a box from one source: the window and the overlay show one content and answer by one path, so the same button,
-/// key or close gives the same outcome in both, and the overlay dims, cycles Tab, reports a dialog and removes itself when it answers.
+/// Verifies the two presentations of a box from one source: the window and the overlay show one content and answer
+/// by one path, so the same button, key or close gives the same outcome in both, and the overlay dims, cycles Tab,
+/// reports a dialog and removes itself when it answers.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxPresentationTests
@@ -220,7 +221,10 @@ public sealed class MessageBoxPresentationTests
 
 			MessageBoxOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
 
-			Assert.IsFalse(MessageBoxWindowTestHelpers.RaiseKey(overlay, key), "An engine needs the key unhandled to type the text and to move the focus.");
+			Assert.IsFalse(
+				MessageBoxWindowTestHelpers.RaiseKey(overlay, key),
+				"An engine needs the key unhandled to type the text and to move the focus."
+			);
 		}
 		finally
 		{
@@ -258,7 +262,12 @@ public sealed class MessageBoxPresentationTests
 		{
 			Task<MessageBoxOutcome> outcome = MessageBoxWindowTestHelpers.PresentAsync(
 				owner,
-				options: MessageBoxWindowOptions.Default with { Presentation = MessageBoxPresentationMode.Overlay },
+
+				options: MessageBoxWindowOptions.Default with
+				{
+					Presentation = MessageBoxPresentationMode.Overlay,
+				},
+
 				buttons: MessageBoxButtonFactory.Create(MessageBoxButtons.YesNo),
 				content: out _
 			);
@@ -303,8 +312,20 @@ public sealed class MessageBoxPresentationTests
 		}
 	}
 
-	private static Task<MessageBoxOutcome> Present(Window owner, MessageBoxPresentationMode mode, out MessageBoxContent content) =>
-		MessageBoxWindowTestHelpers.PresentAsync(owner, options: MessageBoxWindowOptions.Default with { Presentation = mode }, buttons: s_yesNoCancel, out content);
+	private static Task<MessageBoxOutcome> Present(Window owner, MessageBoxPresentationMode mode, out MessageBoxContent content)
+	{
+		return MessageBoxWindowTestHelpers.PresentAsync(
+			owner,
+
+			options: MessageBoxWindowOptions.Default with
+			{
+				Presentation = mode,
+			},
+
+			buttons: s_yesNoCancel,
+			out content
+		);
+	}
 
 	private static byte AlphaOf(object? brush)
 	{

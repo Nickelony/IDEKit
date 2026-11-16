@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Answers inline value requests with the language server's <c>textDocument/inlineValue</c> response.</summary>
+/// <summary>
+/// Answers inline value requests with the language server's <c>textDocument/inlineValue</c> response.
+/// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 internal sealed class InlineValueProvider(IDocumentRequestPipeline pipeline) : IInlineValueProvider
 {

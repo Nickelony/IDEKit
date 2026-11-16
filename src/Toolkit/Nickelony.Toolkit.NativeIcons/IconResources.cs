@@ -4,8 +4,8 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>Reads and replaces the application icon in the resource tree of a PE image.</summary>
 /// <remarks>
-/// The application icon is the first group icon of the tree, which is the one the shell shows for the file. A group lists the images of the icon,
-/// and each image is a separate icon resource that the group names by number.
+/// The application icon is the first group icon of the tree, which is the one the shell shows for the file.
+/// A group lists the images of the icon, and each image is a separate icon resource that the group names by number.
 /// </remarks>
 internal static class IconResources
 {
@@ -43,17 +43,26 @@ internal static class IconResources
 			if (icons?.FindDirectory(ResourceKey.ForId(iconId)) is not { } languages || FirstLeaf(languages) is not { } iconLeaf)
 				continue;
 
-			images.Add(IconImageFactory.Create(widthByte: entry[0], heightByte: entry[1], bitCount: BinaryPrimitives.ReadUInt16LittleEndian(entry[6..]), data: iconLeaf.Data));
+			images.Add(
+				IconImageFactory.Create(
+					widthByte: entry[0],
+					heightByte: entry[1],
+					bitCount: BinaryPrimitives.ReadUInt16LittleEndian(entry[6..]),
+					data: iconLeaf.Data
+				)
+			);
 		}
 
 		return images.Count == 0 ? null : new IconImageSet(images);
 	}
 
-	/// <summary>Replaces the images of one group icon, or adds the group icon when the tree has none of that id.</summary>
+	/// <summary>
+	/// Replaces the images of one group icon, or adds the group icon when the tree has none of that id.
+	/// </summary>
 	/// <exception cref="ArgumentException">The image ids pass 65535 or belong to another group.</exception>
 	/// <remarks>
-	/// The group is the first one of the tree unless the options name an id, as <see cref="ChooseGroup"/> describes. A new group takes the language
-	/// of the first existing one, and a replaced group keeps its own.
+	/// The group is the first one of the tree unless the options name an id, as <see cref="ChooseGroup"/> describes.
+	/// A new group takes the language of the first existing one, and a replaced group keeps its own.
 	/// </remarks>
 	internal static void Replace(ResourceDirectory root, IconImageSet images, ExecutableIconWriteOptions options)
 	{
@@ -65,7 +74,9 @@ internal static class IconResources
 		ResourceKey groupKey = ChooseGroup(groups, options);
 
 		int language =
-			FirstLanguage(groups.FindDirectory(groupKey)) ?? FirstLanguage(groups.Entries.Count > 0 ? groups.Entries[0].Directory : null) ?? NeutralLanguage;
+			FirstLanguage(groups.FindDirectory(groupKey))
+			?? FirstLanguage(groups.Entries.Count > 0 ? groups.Entries[0].Directory : null)
+			?? NeutralLanguage;
 
 		HashSet<int> replacedIds = ReferencedIconIds(groups.FindDirectory(groupKey));
 		HashSet<int> otherIds = [];
@@ -110,8 +121,7 @@ internal static class IconResources
 			}
 			else
 			{
-				do
-					nextId++;
+				do nextId++;
 				while (icons.Find(ResourceKey.ForId(nextId)) is not null);
 			}
 
@@ -139,11 +149,13 @@ internal static class IconResources
 	}
 
 	/// <summary>
-	/// Chooses the group to write: the one the options name, otherwise, the first group of the tree, or group 1 in a tree with none.
+	/// Chooses the group to write: the one the options name, otherwise, the first group of the tree, or group 1
+	/// in a tree with none.
 	/// </summary>
 	/// <remarks>
-	/// The directory lists named entries before numbered ones and the shell shows the first group, so a numbered group that is new can never become
-	/// the application icon of a file whose first group is named. The named group is replaced instead and keeps its name.
+	/// The directory lists named entries before numbered ones and the shell shows the first group, so a numbered
+	/// group that is new can never become the application icon of a file whose first group is named. The named group
+	/// is replaced instead and keeps its name.
 	/// </remarks>
 	private static ResourceKey ChooseGroup(ResourceDirectory groups, ExecutableIconWriteOptions options)
 	{
@@ -151,7 +163,7 @@ internal static class IconResources
 
 		if (options.GroupId is { } groupId)
 		{
-			ResourceKey requested = ResourceKey.ForId(groupId);
+			var requested = ResourceKey.ForId(groupId);
 			return namedFirst && groups.Find(requested) is null ? groups.Entries[0].Key : requested;
 		}
 
@@ -204,7 +216,10 @@ internal static class IconResources
 			if (entry.Leaf is not { } leaf || leaf.Data.Length < GroupHeaderLength)
 				continue;
 
-			int count = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(leaf.Data.AsSpan(4)), (leaf.Data.Length - GroupHeaderLength) / GroupEntryLength);
+			int count = Math.Min(
+				BinaryPrimitives.ReadUInt16LittleEndian(leaf.Data.AsSpan(4)),
+				(leaf.Data.Length - GroupHeaderLength) / GroupEntryLength
+			);
 
 			for (int i = 0; i < count; i++)
 				ids.Add(BinaryPrimitives.ReadUInt16LittleEndian(leaf.Data.AsSpan(GroupHeaderLength + (i * GroupEntryLength) + 12)));

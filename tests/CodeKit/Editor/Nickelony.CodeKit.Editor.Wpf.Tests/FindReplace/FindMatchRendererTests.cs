@@ -4,7 +4,10 @@ using Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-/// <summary>The AvalonEdit binding of the shared <see cref="FindMatchRendererTestsBase"/> scenarios; it supplies the WPF draw capture.</summary>
+/// <summary>
+/// The AvalonEdit binding of the shared <see cref="FindMatchRendererTestsBase"/> scenarios; it supplies the WPF
+/// draw capture.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class FindMatchRendererTests : FindMatchRendererTestsBase

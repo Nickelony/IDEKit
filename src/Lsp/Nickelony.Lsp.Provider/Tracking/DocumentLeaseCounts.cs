@@ -2,8 +2,8 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Tracks host-owned and request-owned leases for a mirrored document.</summary>
 /// <remarks>
-/// This type is safe for concurrent callers. The lease counts live in one 64-bit word so composite reads such as <see cref="IsIdle"/> observe
-/// a single consistent value instead of two independently changing counters.
+/// This type is safe for concurrent callers. The lease counts live in one 64-bit word so composite reads
+/// such as <see cref="IsIdle"/> observe a single consistent value instead of two independently changing counters.
 /// </remarks>
 internal sealed class DocumentLeaseCounts
 {
@@ -11,8 +11,12 @@ internal sealed class DocumentLeaseCounts
 	// updated with interlocked operations on the combined word.
 	private long _leaseCounts;
 
-	/// <param name="openLeaseCount">The initial number of open-document leases. Negative values are treated as zero.</param>
-	/// <param name="requestLeaseCount">The initial number of request-owned leases. Negative values are treated as zero.</param>
+	/// <param name="openLeaseCount">
+	/// The initial number of open-document leases. Negative values are treated as zero.
+	/// </param>
+	/// <param name="requestLeaseCount">
+	/// The initial number of request-owned leases. Negative values are treated as zero.
+	/// </param>
 	internal DocumentLeaseCounts(int openLeaseCount = 0, int requestLeaseCount = 0) =>
 		_leaseCounts = PackLeaseCounts(Math.Max(0, openLeaseCount), Math.Max(0, requestLeaseCount));
 
@@ -30,15 +34,15 @@ internal sealed class DocumentLeaseCounts
 
 	/// <summary>Releases one open-document lease.</summary>
 	/// <remarks>
-	/// A release with no outstanding open lease is ignored; pre-read <see cref="OpenLeaseCount"/> to observe an imbalance (the read is not atomic
-	/// with the release).
+	/// A release with no outstanding open lease is ignored; pre-read <see cref="OpenLeaseCount"/> to observe
+	/// an imbalance (the read is not atomic with the release).
 	/// </remarks>
 	internal void ReleaseOpen() => DecrementIfPositive(openLeaseCountHalf: true);
 
 	/// <summary>Releases one request-owned lease.</summary>
 	/// <remarks>
-	/// A release with no outstanding request lease is ignored; pre-read <see cref="RequestLeaseCount"/> to observe an imbalance
-	/// (the read is not atomic with the release).
+	/// A release with no outstanding request lease is ignored; pre-read <see cref="RequestLeaseCount"/> to observe
+	/// an imbalance (the read is not atomic with the release).
 	/// </remarks>
 	internal void ReleaseRequest() => DecrementIfPositive(openLeaseCountHalf: false);
 
@@ -49,7 +53,9 @@ internal sealed class DocumentLeaseCounts
 	private static long PackLeaseCounts(int openLeaseCount, int requestLeaseCount) => ((long)openLeaseCount << 32) | (uint)requestLeaseCount;
 
 	/// <summary>Decrements one lease count half when it is still positive.</summary>
-	/// <param name="openLeaseCountHalf">Whether the open-document count should be decremented instead of the request count.</param>
+	/// <param name="openLeaseCountHalf">
+	/// Whether the open-document count should be decremented instead of the request count.
+	/// </param>
 	private void DecrementIfPositive(bool openLeaseCountHalf)
 	{
 		while (true)

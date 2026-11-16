@@ -3,8 +3,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Classifies what a key binding validation or mutation operation did.</summary>
 /// <remarks>
 /// A mutation reports the outcome of the binding set it produces, not only of the set it was asked to store:
-/// a <see cref="Conflict"/> or <see cref="PrefixConflict"/> can describe a binding another command keeps, or regains, when the operation removes
-/// or restores an entry.
+/// a <see cref="Conflict"/> or <see cref="PrefixConflict"/> can describe a binding another command keeps, or regains,
+/// when the operation removes or restores an entry.
 /// </remarks>
 public enum KeyBindingOutcome
 {
@@ -27,14 +27,16 @@ public enum KeyBindingOutcome
 	DuplicateInCommand = 5,
 
 	/// <summary>
-	/// A chord is already assigned to another command and the operation cannot take it over: a refused request, a non-remappable owner,
-	/// a preserved entry, or a restoring default that would collide with a binding another command holds.
+	/// A chord is already assigned to another command and the operation cannot take it over: a refused request,
+	/// a non-remappable owner, a preserved entry, or a restoring default that would collide with a binding
+	/// another command holds.
 	/// </summary>
 	Conflict = 6,
 
 	/// <summary>
-	/// A chord stands in a strict prefix relationship with another co-active bound chord, in either direction, so the longer
-	/// chord could never dispatch. <see cref="KeyBindingConflictPolicy.Replace"/> does not resolve this: the relationship is a declaration error
+	/// A chord stands in a strict prefix
+	/// relationship with another co-active bound chord, in either direction, so the longer chord could never dispatch.
+	/// <see cref="KeyBindingConflictPolicy.Replace"/> does not resolve this: the relationship is a declaration error
 	/// rather than a competing claim.
 	/// </summary>
 	PrefixConflict = 7,
@@ -46,8 +48,9 @@ public enum KeyBindingOutcome
 	Canceled = 9,
 
 	/// <summary>
-	/// The overrides that a reload read cannot be applied, such as a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>
-	/// or two commands on one chord, or the store could not read its document; no runtime state was changed.
+	/// The overrides that a reload read cannot be applied, such as a schema
+	/// version other than <see cref="KeyBindingOverrides.CurrentVersion"/> or two commands on one chord, or the store
+	/// could not read its document; no runtime state was changed.
 	/// </summary>
 	InvalidOverrides = 10,
 }

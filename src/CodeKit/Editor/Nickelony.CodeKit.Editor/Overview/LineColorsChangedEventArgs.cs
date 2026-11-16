@@ -4,9 +4,12 @@ namespace Nickelony.CodeKit.Editor.Overview;
 public sealed class LineColorsChangedEventArgs : EventArgs
 {
 	/// <param name="firstLineIndex">The zero-based index of the first line that changed.</param>
-	/// <param name="lastLineIndex">The zero-based index of the last line that changed, which is not before the first.</param>
+	/// <param name="lastLineIndex">
+	/// The zero-based index of the last line that changed, which is not before the first.
+	/// </param>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="firstLineIndex"/> is negative, or <paramref name="lastLineIndex"/> is before <paramref name="firstLineIndex"/>.
+	/// <paramref name="firstLineIndex"/> is negative,
+	/// or <paramref name="lastLineIndex"/> is before <paramref name="firstLineIndex"/>.
 	/// </exception>
 	public LineColorsChangedEventArgs(int firstLineIndex, int lastLineIndex)
 	{

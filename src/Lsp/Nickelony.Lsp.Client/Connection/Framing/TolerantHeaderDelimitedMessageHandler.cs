@@ -6,14 +6,17 @@ using StreamJsonRpc.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// A header-delimited JSON-RPC message handler that drops a frame the formatter cannot decode instead of faulting the whole connection.
+/// A header-delimited JSON-RPC message handler that drops a frame the formatter cannot decode instead of faulting
+/// the whole connection.
 /// </summary>
 /// <remarks>
 /// Only an <see cref="InvalidOperationException"/> or a <see cref="JsonException"/>
-/// from the base read is dropped; any other exception, including cancellation, propagates. A run of consecutive decode failures is bounded,
-/// so a non-decode failure faults the connection instead of spinning. StreamJsonRpc otherwise treats any decode failure as fatal,
-/// and the System.Text.Json formatter rejects a frame whose <c>params</c> member is neither a JSON array, a JSON object nor <c>null</c>,
-/// which <see cref="TolerantSystemTextJsonFormatter"/> reads as absent, and a request or a notification nested deeper than its parser reads.
+/// from the base read is dropped; any other exception, including cancellation, propagates.
+/// A run of consecutive decode failures is bounded, so a non-decode failure faults the connection
+/// instead of spinning. StreamJsonRpc otherwise treats any decode failure as fatal, and the System.Text.Json
+/// formatter rejects a frame whose <c>params</c> member is neither a JSON array, a JSON object nor <c>null</c>,
+/// which <see cref="TolerantSystemTextJsonFormatter"/> reads as absent, and a request or a notification nested deeper
+/// than its parser reads.
 /// </remarks>
 internal sealed class TolerantHeaderDelimitedMessageHandler : HeaderDelimitedMessageHandler
 {
@@ -22,9 +25,12 @@ internal sealed class TolerantHeaderDelimitedMessageHandler : HeaderDelimitedMes
 	private readonly ILogger _logger;
 
 	/// <param name="writeStream">
-	/// The stream the client writes messages to, which an <see cref="OutboundStreamForwarder"/> writes and leaves open, or <see langword="null"/>.
+	/// The stream the client writes messages to, which an <see cref="OutboundStreamForwarder"/> writes and leaves open,
+	/// or <see langword="null"/>.
 	/// </param>
-	/// <param name="readStream">The stream the client reads messages from, which the handler leaves open, or <see langword="null"/>.</param>
+	/// <param name="readStream">
+	/// The stream the client reads messages from, which the handler leaves open, or <see langword="null"/>.
+	/// </param>
 	/// <param name="formatter">The formatter that serializes and deserializes messages.</param>
 	/// <param name="connectionGeneration">The connection generation that the failure logs name.</param>
 	/// <param name="logger">The logger that reports a dropped frame and a failed write.</param>
@@ -58,9 +64,12 @@ internal sealed class TolerantHeaderDelimitedMessageHandler : HeaderDelimitedMes
 		OutboundDrained = outboundForwarder?.Start() ?? Task.CompletedTask;
 	}
 
-	/// <summary>The copy of the outbound forwarder, which teardown waits for before it releases the connection.</summary>
+	/// <summary>
+	/// The copy of the outbound forwarder, which teardown waits for before it releases the connection.
+	/// </summary>
 	/// <remarks>
-	/// The disposal of the handler completes the forwarder's writer, so the copy ends once the queued messages reach the stream.
+	/// The disposal of the handler completes the forwarder's writer, so the copy ends once the queued messages reach
+	/// the stream.
 	/// </remarks>
 	internal Task OutboundDrained { get; }
 

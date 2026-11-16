@@ -3,12 +3,14 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Publishes the state of the active connection session to the readers of <see cref="ILanguageServerClient"/>, fenced by connection generation.
+/// Publishes the state of the active connection session to the readers of <see cref="ILanguageServerClient"/>,
+/// fenced by connection generation.
 /// </summary>
 /// <remarks>
-/// The active session identity and its published snapshot transition under one lock,
-/// while readers observe lock-free immutable snapshots through single atomic swaps. Generation fencing lets callers discard stale work:
-/// transitions and publications only apply while the requesting connection generation still owns the published snapshot. The rationale lives
+/// The active session
+/// identity and its published snapshot transition under one lock, while readers observe lock-free immutable snapshots
+/// through single atomic swaps. Generation fencing lets callers discard stale work: transitions and publications
+/// only apply while the requesting connection generation still owns the published snapshot. The rationale lives
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class ConnectionState
@@ -29,7 +31,10 @@ internal sealed class ConnectionState
 	/// <param name="requireTextDocumentSynchronization">
 	/// Whether capability capture fails when the server does not advertise full or incremental text synchronization.
 	/// </param>
-	/// <param name="merger">Merges the dynamic registrations into the capabilities, or <see langword="null"/> for a merger that logs nothing.</param>
+	/// <param name="merger">
+	/// Merges the dynamic registrations into the capabilities, or <see langword="null"/> for a merger
+	/// that logs nothing.
+	/// </param>
 	internal ConnectionState(bool requireTextDocumentSynchronization, DynamicCapabilityMerger? merger = null)
 	{
 		_requireTextDocumentSynchronization = requireTextDocumentSynchronization;
@@ -50,8 +55,8 @@ internal sealed class ConnectionState
 
 	/// <summary>The active connection session reference.</summary>
 	/// <remarks>
-	/// An internal observation seam:
-	/// production code acts on the session through <see cref="DetachActiveSession"/>, <see cref="TryDetachSpecificActiveSession"/>,
+	/// An internal observation seam: production code acts
+	/// on the session through <see cref="DetachActiveSession"/>, <see cref="TryDetachSpecificActiveSession"/>,
 	/// and <c>GetRequiredReadySession</c> rather than through this property.
 	/// </remarks>
 	internal ConnectionSession? ActiveSession
@@ -66,7 +71,9 @@ internal sealed class ConnectionState
 	/// <summary>Creates the next monotonically increasing connection generation.</summary>
 	internal long NextConnectionGeneration() => Interlocked.Increment(ref _connectionGeneration);
 
-	/// <summary>Marks the supplied session as the currently active connection session and publishes its startup snapshot.</summary>
+	/// <summary>
+	/// Marks the supplied session as the currently active connection session and publishes its startup snapshot.
+	/// </summary>
 	/// <param name="session">The active connection session.</param>
 	internal void SetActiveSession(ConnectionSession session)
 	{
@@ -118,7 +125,9 @@ internal sealed class ConnectionState
 	}
 
 	/// <summary>Returns the active connection session once initialization completed.</summary>
-	/// <exception cref="LanguageServerConnectionUnavailableException">No ready connection session is active.</exception>
+	/// <exception cref="LanguageServerConnectionUnavailableException">
+	/// No ready connection session is active.
+	/// </exception>
 	internal ConnectionSession GetRequiredReadySession()
 	{
 		lock (_syncRoot)
@@ -140,10 +149,13 @@ internal sealed class ConnectionState
 		}
 	}
 
-	/// <summary>Reports whether one completed request result still belongs to the active ready connection session.</summary>
+	/// <summary>
+	/// Reports whether one completed request result still belongs to the active ready connection session.
+	/// </summary>
 	/// <param name="session">The session that produced the request result.</param>
 	/// <returns>
-	/// <see langword="true"/> when the request result still belongs to the active ready connection; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the request result still belongs
+	/// to the active ready connection; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal bool CanAcceptRequestResultForSession(ConnectionSession session)
 	{
@@ -156,7 +168,9 @@ internal sealed class ConnectionState
 
 	/// <summary>Reports whether the supplied connection generation may currently publish server messages.</summary>
 	/// <param name="connectionGeneration">The connection generation to inspect.</param>
-	/// <returns><see langword="true"/> when the generation still owns the published snapshot that accepts server messages.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the generation still owns the published snapshot that accepts server messages.
+	/// </returns>
 	internal bool CanAcceptServerMessagesForGeneration(long connectionGeneration)
 	{
 		PublishedConnectionSnapshot snapshot = Volatile.Read(ref _publishedSnapshot);
@@ -167,8 +181,8 @@ internal sealed class ConnectionState
 	/// <param name="connectionGeneration">The connection generation that owns the initialize response.</param>
 	/// <param name="initializeResponse">The initialize response received from the server.</param>
 	/// <exception cref="NotSupportedException">
-	/// The initialize response has no server capabilities payload; the server selected a position encoding other than UTF-16; or the server
-	/// did not advertise the text synchronization the client is configured to require.
+	/// The initialize response has no server capabilities payload; the server selected a position encoding
+	/// other than UTF-16; or the server did not advertise the text synchronization the client is configured to require.
 	/// </exception>
 	internal void CaptureServerCapabilitiesForGeneration(long connectionGeneration, InitializeResponse? initializeResponse)
 	{
@@ -179,12 +193,14 @@ internal sealed class ConnectionState
 	}
 
 	/// <summary>
-	/// Marks one connection generation unhealthy only when it still owns the published snapshot and was not invalidated before, so a repeated call
-	/// for one generation has no effect.
+	/// Marks one connection generation unhealthy only when it still owns the published snapshot
+	/// and was not invalidated before, so a repeated call for one generation has no effect.
 	/// </summary>
 	/// <param name="connectionGeneration">The generation to mark unhealthy.</param>
 	/// <param name="wasReady">Receives whether the marked generation had published readiness before the reset.</param>
-	/// <returns><see langword="true"/> when the generation was marked unhealthy; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the generation was marked unhealthy; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryMarkConnectionUnhealthy(long connectionGeneration, out bool wasReady)
 	{
 		wasReady = false;
@@ -222,7 +238,9 @@ internal sealed class ConnectionState
 	internal void MarkCapabilityNotReadyForGeneration(long connectionGeneration) =>
 		SetCapabilityReadinessForGeneration(connectionGeneration, isReady: false);
 
-	/// <summary>Updates the readiness flag for one connection generation when it still owns the published snapshot.</summary>
+	/// <summary>
+	/// Updates the readiness flag for one connection generation when it still owns the published snapshot.
+	/// </summary>
 	/// <param name="connectionGeneration">The generation whose readiness should change.</param>
 	/// <param name="isReady">Whether the active connection is ready.</param>
 	private void SetCapabilityReadinessForGeneration(long connectionGeneration, bool isReady)
@@ -249,7 +267,10 @@ internal sealed class ConnectionState
 		}
 	}
 
-	/// <summary>Creates the published capability snapshot used while one connection generation is active but still completing startup.</summary>
+	/// <summary>
+	/// Creates the published capability snapshot used while one connection generation is active
+	/// but still completing startup.
+	/// </summary>
 	/// <param name="connectionGeneration">The active connection generation.</param>
 	private static PublishedConnectionSnapshot CreateActiveSessionCapabilitySnapshot(long connectionGeneration)
 	{
@@ -257,7 +278,9 @@ internal sealed class ConnectionState
 	}
 
 	/// <summary>Creates the default published capability snapshot for one connection generation.</summary>
-	/// <param name="connectionGeneration">The connection generation to publish, or <c>0</c> when no generation is published.</param>
+	/// <param name="connectionGeneration">
+	/// The connection generation to publish, or <c>0</c> when no generation is published.
+	/// </param>
 	private static PublishedConnectionSnapshot CreateDefaultCapabilitySnapshot(long connectionGeneration = 0) =>
 		new(connectionGeneration, IsReady: false, AcceptsServerMessages: false, Capabilities: NegotiatedServerCapabilities.None);
 
@@ -265,7 +288,9 @@ internal sealed class ConnectionState
 	/// <param name="snapshot">The snapshot to publish.</param>
 	private void PublishCapabilitySnapshot(PublishedConnectionSnapshot snapshot) => Volatile.Write(ref _publishedSnapshot, snapshot);
 
-	/// <summary>Adds dynamic registrations to a connection generation and publishes the capabilities they produce.</summary>
+	/// <summary>
+	/// Adds dynamic registrations to a connection generation and publishes the capabilities they produce.
+	/// </summary>
 	/// <param name="connectionGeneration">The generation of the connection that received the registrations.</param>
 	/// <param name="registrations">
 	/// The registrations in the order the server sent them; one that repeats an identifier replaces the earlier one.
@@ -282,9 +307,13 @@ internal sealed class ConnectionState
 		);
 	}
 
-	/// <summary>Removes dynamic registrations from a connection generation and publishes the capabilities that remain.</summary>
+	/// <summary>
+	/// Removes dynamic registrations from a connection generation and publishes the capabilities that remain.
+	/// </summary>
 	/// <param name="connectionGeneration">The generation of the connection that received the unregistrations.</param>
-	/// <param name="registrationIds">The identifiers to remove; an identifier no registration carries is ignored.</param>
+	/// <param name="registrationIds">
+	/// The identifiers to remove; an identifier no registration carries is ignored.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the generation was still current and the unregistrations changed
 	/// the published capabilities; otherwise, <see langword="false"/>.
@@ -292,12 +321,14 @@ internal sealed class ConnectionState
 	internal bool TryUnregisterCapabilities(long connectionGeneration, IReadOnlyList<string> registrationIds) =>
 		TryChangeRegistrations(connectionGeneration, current => [.. current.Where(existing => !registrationIds.Contains(existing.Id))]);
 
-	/// <summary>Replaces the registrations of a connection generation and publishes the capabilities they produce.</summary>
+	/// <summary>
+	/// Replaces the registrations of a connection generation and publishes the capabilities they produce.
+	/// </summary>
 	/// <param name="connectionGeneration">The generation that must still be current.</param>
 	/// <param name="change">Derives the new registrations from the current ones.</param>
 	/// <returns>
-	/// <see langword="true"/> when the generation was current and the change altered the published capabilities, which a registration that waits
-	/// for the initialize response does not; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the generation was current and the change altered the published capabilities,
+	/// which a registration that waits for the initialize response does not; otherwise, <see langword="false"/>.
 	/// </returns>
 	private bool TryChangeRegistrations(
 		long connectionGeneration,
@@ -334,7 +365,11 @@ internal sealed class ConnectionState
 	/// <param name="connectionGeneration">The connection generation that produced the capabilities.</param>
 	/// <param name="capabilities">The negotiated capability set to publish.</param>
 	/// <param name="server">The capabilities the initialize response stated, which later registrations overlay.</param>
-	private void PublishServerCapabilitiesForGeneration(long connectionGeneration, NegotiatedServerCapabilities capabilities, ServerCapabilities server)
+	private void PublishServerCapabilitiesForGeneration(
+		long connectionGeneration,
+		NegotiatedServerCapabilities capabilities,
+		ServerCapabilities server
+	)
 	{
 		lock (_syncRoot)
 		{

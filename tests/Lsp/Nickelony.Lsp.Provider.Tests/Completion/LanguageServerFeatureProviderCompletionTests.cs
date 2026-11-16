@@ -6,7 +6,8 @@ using Nickelony.CodeKit.LanguageFeatures.Rename;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers the completion requests of the framework pipeline: the request context, the mapped items, the connection retry, and item resolution.
+/// Covers the completion requests of the framework pipeline: the request context, the mapped items,
+/// the connection retry, and item resolution.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderCompletionTests
@@ -287,7 +288,13 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
-			new CompletionRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "spawn.", caretOffset: 6, context: CompletionContext.ForCharacter('.')),
+			new CompletionRequest(
+				documentUri: TestDocumentUris.Of(filePath),
+				documentText: "spawn.",
+				caretOffset: 6,
+				context: CompletionContext.ForCharacter('.')
+			),
+
 			TestContext.CancellationToken
 		);
 
@@ -315,7 +322,10 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		// Offset 21 is the fourth character of the third line: two seven-character lines and their CRLF terminators come first.
-		await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), "local a\r\nlocal b\r\nspawn", 21), TestContext.CancellationToken);
+		await provider.GetCompletionItemsAsync(
+			new CompletionRequest(TestDocumentUris.Of(filePath), "local a\r\nlocal b\r\nspawn", 21),
+			TestContext.CancellationToken
+		);
 
 		JsonElement position = client.GetLastRequestParameters("textDocument/completion").GetProperty("position");
 
@@ -359,7 +369,13 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		await provider.GetCompletionItemsAsync(
-			new CompletionRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "loc ", caretOffset: 4, context: CompletionContext.ForCharacter(' ')),
+			new CompletionRequest(
+				documentUri: TestDocumentUris.Of(filePath),
+				documentText: "loc ",
+				caretOffset: 4,
+				context: CompletionContext.ForCharacter(' ')
+			),
+
 			TestContext.CancellationToken
 		);
 

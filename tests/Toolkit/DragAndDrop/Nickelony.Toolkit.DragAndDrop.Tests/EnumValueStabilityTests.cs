@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.DragAndDrop.Tests;
 
-/// <summary>Pins the numeric value of every member of the enums of the package, because a host can persist or log them.</summary>
+/// <summary>
+/// Pins the numeric value of every member of the enums of the package, because a host can persist or log them.
+/// </summary>
 [TestClass]
 public sealed class EnumValueStabilityTests
 {

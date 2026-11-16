@@ -9,7 +9,10 @@ using Nickelony.Toolkit.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers how the override document stores a stroke by position, and the schema version that makes a reader of an earlier build refuse it.</summary>
+/// <summary>
+/// Covers how the override document stores a stroke by position, and the schema version that makes a reader
+/// of an earlier build refuse it.
+/// </summary>
 [TestClass]
 public sealed class KeyBindingOverridePositionTests
 {
@@ -61,7 +64,10 @@ public sealed class KeyBindingOverridePositionTests
 		Assert.AreEqual(chord, parsed);
 	}
 
-	/// <summary>The codec reads the bracketed form strictly: a bracket, the exact member name of a key of the position set, a bracket.</summary>
+	/// <summary>
+	/// The codec reads the bracketed form strictly: a bracket, the exact member name of a key of the position set,
+	/// a bracket.
+	/// </summary>
 	[TestMethod]
 	[DataRow("[F5]")]
 	[DataRow("[Enter]")]
@@ -88,7 +94,10 @@ public sealed class KeyBindingOverridePositionTests
 
 	private static void AssertSingleWarning(RecordingLogger logger, int eventId, string commandId, string keyName)
 	{
-		RecordingLogger.LogEntry entry = Assert.ContainsSingle(candidate => candidate.EventId.Id == eventId && candidate.Level == LogLevel.Warning, logger.Entries);
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(
+			candidate => candidate.EventId.Id == eventId && candidate.Level == LogLevel.Warning,
+			logger.Entries
+		);
 
 		Assert.Contains(commandId, entry.Message);
 		Assert.Contains(keyName, entry.Message);
@@ -119,7 +128,10 @@ public sealed class KeyBindingOverridePositionTests
 	[TestMethod]
 	public void CurrentVersion_IsOneAboveTheVersionThatHeldNoPosition() => Assert.AreEqual(4, KeyBindingOverrides.CurrentVersion);
 
-	/// <summary>A document of the version before holds no binding by position, so it reads unchanged, and the next write stamps the current version.</summary>
+	/// <summary>
+	/// A document of the version before holds no binding by position, so it reads unchanged, and the next write stamps
+	/// the current version.
+	/// </summary>
 	[TestMethod]
 	public async Task ADocumentOfTheVersionBefore_ReadsUnchangedAndIsWrittenAtTheCurrentVersion()
 	{
@@ -130,11 +142,19 @@ public sealed class KeyBindingOverridePositionTests
 
 		var store = new RecordingOverrideStore(document, snapshot => (saved = snapshot) is not null);
 
-		KeyBindingService service = await KeyBindingService.CreateAsync(KeyBindingTestHelpers.CreateCatalog(), store, cancellationToken: TestContext.CancellationToken);
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			KeyBindingTestHelpers.CreateCatalog(),
+			store,
+			cancellationToken: TestContext.CancellationToken
+		);
 
-		CollectionAssert.AreEqual(new[] { new KeyChord(new KeyStroke(KeyCode.F5, KeyModifiers.None)) }, service.GetBindings(TestCommand.Save).ToArray());
+		Assert.AreSequenceEqual([new KeyChord(new KeyStroke(KeyCode.F5, KeyModifiers.None))], [.. service.GetBindings(TestCommand.Save)]);
 
-		await service.ApplyAsync(TestCommand.Build, [new KeyChord(new KeyStroke(KeyCode.F8, KeyModifiers.None))], cancellationToken: TestContext.CancellationToken);
+		await service.ApplyAsync(
+			TestCommand.Build,
+			[new KeyChord(new KeyStroke(KeyCode.F8, KeyModifiers.None))],
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.IsNotNull(saved);
 		Assert.AreEqual(KeyBindingOverrides.CurrentVersion, saved.Version);
@@ -156,7 +176,11 @@ public sealed class KeyBindingOverridePositionTests
 		var current = new KeyBindingOverrides();
 		var store = new ScriptedOverrideStore(current);
 
-		KeyBindingService service = await KeyBindingService.CreateAsync(KeyBindingTestHelpers.CreateCatalog(), store, cancellationToken: TestContext.CancellationToken);
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			KeyBindingTestHelpers.CreateCatalog(),
+			store,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		store.Next = new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion - 2 };
 
@@ -169,7 +193,11 @@ public sealed class KeyBindingOverridePositionTests
 	{
 		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
 
-		KeyBindingService service = await KeyBindingService.CreateAsync(KeyBindingTestHelpers.CreateCatalog(), store, cancellationToken: TestContext.CancellationToken);
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			KeyBindingTestHelpers.CreateCatalog(),
+			store,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		store.Next = KeyBindingTestHelpers.CreateOverrides(TestCommand.Save, (nameof(KeyCode.F5), 0));
 		store.Next.Version = KeyBindingOverrides.CurrentVersion - 1;
@@ -184,7 +212,11 @@ public sealed class KeyBindingOverridePositionTests
 	{
 		KeyBindingOverrides overrides = KeyBindingTestHelpers.CreateOverrides(TestCommand.Save, (nameof(KeyCode.F5), 0));
 
-		KeyBindingService service = await KeyBindingService.CreateAsync(KeyBindingTestHelpers.CreateCatalog(), new RecordingOverrideStore(overrides), cancellationToken: TestContext.CancellationToken);
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			KeyBindingTestHelpers.CreateCatalog(),
+			new RecordingOverrideStore(overrides),
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.F5, KeyModifiers.None), service.GetBindings(TestCommand.Save)[0]);
 		Assert.AreEqual(KeyStrokeKind.Character, service.GetBindings(TestCommand.Save)[0].Strokes[0].Kind);
@@ -195,12 +227,19 @@ public sealed class KeyBindingOverridePositionTests
 	{
 		KeyBindingOverrides overrides = KeyBindingTestHelpers.CreateOverrides(TestCommand.Save, ("[W]", (int)KeyModifiers.Control));
 
-		KeyBindingService service = await KeyBindingService.CreateAsync(KeyBindingTestHelpers.CreateCatalog(), new RecordingOverrideStore(overrides), cancellationToken: TestContext.CancellationToken);
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			KeyBindingTestHelpers.CreateCatalog(),
+			new RecordingOverrideStore(overrides),
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(Position(KeyCode.W), service.GetBindings(TestCommand.Save)[0].Strokes[0]);
 	}
 
-	/// <summary>A document whose map build reads no layout loads the same under every layout, so a document written under QWERTZ does not fail under QWERTY.</summary>
+	/// <summary>
+	/// A document whose map build reads no layout loads the same under every layout, so a document written under QWERTZ
+	/// does not fail under QWERTY.
+	/// </summary>
 	[TestMethod]
 	public async Task ADocumentWithCollidingSpellings_LoadsUnderAnyLayout()
 	{

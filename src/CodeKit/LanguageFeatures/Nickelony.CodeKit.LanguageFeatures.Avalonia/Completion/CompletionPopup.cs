@@ -141,7 +141,13 @@ public sealed partial class CompletionPopup
 	// The image column keeps its width whether or not an item has an image, so the labels of a list line up.
 	private static Grid CreateRow()
 	{
-		var image = new Image { Width = 16, Height = 16, Margin = new Thickness(left: 0, top: 0, right: 2, bottom: 0) };
+		var image = new Image
+		{
+			Width = 16,
+			Height = 16,
+			Margin = new Thickness(left: 0, top: 0, right: 2, bottom: 0),
+		};
+
 		var content = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
 
 		image.Bind(Image.SourceProperty, new Binding(nameof(ICompletionData.Image)));

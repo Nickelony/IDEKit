@@ -1,10 +1,13 @@
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>The entry that stands for the children of one group, which a history undoes and redoes as one step.</summary>
+/// <summary>
+/// The entry that stands for the children of one group, which a history undoes and redoes as one step.
+/// </summary>
 /// <remarks>
-/// The children undo in reverse order and redo in recorded order. The check of a group asks each child in the order the children would run and stops
-/// at the first obsolete answer; otherwise, the first blocked answer decides. A run that has completed one child never cancels the later ones,
-/// because a group half applied is worse than one applied.
+/// The children undo in reverse order and redo in recorded order. The check of a group asks each child in the order
+/// the children would run and stops at the first obsolete answer; otherwise, the first blocked answer decides.
+/// A run that has completed one child never cancels the later ones, because a group half applied is worse
+/// than one applied.
 /// </remarks>
 internal sealed class UndoGroupEntry : IUndoEntry, IDisposable
 {
@@ -25,17 +28,25 @@ internal sealed class UndoGroupEntry : IUndoEntry, IDisposable
 
 	public long EstimatedBytes => _children.Sum(child => child.Entry.EstimatedBytes);
 
-	/// <summary>Whether the newest child of the group is the entry, so a change that continued it extends the group.</summary>
+	/// <summary>
+	/// Whether the newest child of the group is the entry, so a change that continued it extends the group.
+	/// </summary>
 	internal bool EndsWith(IUndoEntry entry) => _children.Length > 0 && ReferenceEquals(_children[^1].Entry, entry);
 
-	/// <summary>Makes the group that holds the children of some histories, which the escape of a blocked spanning entry runs alone.</summary>
+	/// <summary>
+	/// Makes the group that holds the children of some histories, which the escape of a blocked spanning entry
+	/// runs alone.
+	/// </summary>
 	internal UndoGroupEntry Subset(IReadOnlyCollection<UndoHistory> histories) =>
 		new(_tracker, Description, [.. _children.Where(child => child.Histories.Any(histories.Contains))]);
 
 	/// <summary>
-	/// Splits histories into the sets that the children tie together: a child that touches several histories keeps them in one set.
+	/// Splits histories into the sets that the children tie together: a child that touches several histories keeps
+	/// them in one set.
 	/// </summary>
-	/// <returns>The sets, each in the order of the creation sequence numbers, and the sets in the order of their first history.</returns>
+	/// <returns>
+	/// The sets, each in the order of the creation sequence numbers, and the sets in the order of their first history.
+	/// </returns>
 	internal List<UndoHistory[]> Partition(IEnumerable<UndoHistory> histories)
 	{
 		List<List<UndoHistory>> sets = [.. histories.Select(history => new List<UndoHistory> { history })];
@@ -71,7 +82,8 @@ internal sealed class UndoGroupEntry : IUndoEntry, IDisposable
 
 		for (int index = _children.Length - 1; index >= 0; index--)
 		{
-			await RunChildAsync(child: _children[index], redo: false, earlierChildChanged: changed, cancellationToken: childToken).ConfigureAwait(true);
+			await RunChildAsync(child: _children[index], redo: false, earlierChildChanged: changed, cancellationToken: childToken)
+				.ConfigureAwait(true);
 
 			changed = true;
 			childToken = CancellationToken.None;
@@ -123,18 +135,28 @@ internal sealed class UndoGroupEntry : IUndoEntry, IDisposable
 	private static IUiDispatcher? FallbackOf(UndoHistory[] histories) =>
 		histories.Select(history => history.Options.Dispatcher).FirstOrDefault(dispatcher => dispatcher is not null);
 
-	private async ValueTask RunChildAsync((UndoHistory[] Histories, IUndoEntry Entry) child, bool redo, bool earlierChildChanged, CancellationToken cancellationToken)
+	private async ValueTask RunChildAsync(
+		(UndoHistory[] Histories, IUndoEntry Entry) child,
+		bool redo,
+		bool earlierChildChanged,
+		CancellationToken cancellationToken
+	)
 	{
 		_tracker.CurrentRun?.Enter(child.Entry);
 
 		try
 		{
-			await UndoEntryInvoker.RunAsync(tracker: _tracker, entry: child.Entry, redo, fallback: FallbackOf(child.Histories), cancellationToken).ConfigureAwait(true);
+			await UndoEntryInvoker
+				.RunAsync(tracker: _tracker, entry: child.Entry, redo, fallback: FallbackOf(child.Histories), cancellationToken)
+				.ConfigureAwait(true);
 		}
 		catch (Exception exception) when (earlierChildChanged && exception is UndoRefusedException or OperationCanceledException)
 		{
 			// A refusal or a cancellation after an earlier child changed state leaves the group half applied, which only a failure reports.
-			throw new InvalidOperationException($"'{child.Entry.Description}' stopped after an earlier child of '{Description}' had changed state.", exception);
+			throw new InvalidOperationException(
+				$"'{child.Entry.Description}' stopped after an earlier child of '{Description}' had changed state.",
+				exception
+			);
 		}
 	}
 }

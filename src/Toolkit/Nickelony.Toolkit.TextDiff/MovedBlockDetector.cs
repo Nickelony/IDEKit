@@ -1,11 +1,13 @@
 namespace Nickelony.Toolkit.TextDiff;
 
 /// <summary>
-/// Finds the blocks of lines that a diff removes in one hunk and adds in another, so a view can show a move and not a deletion and an insertion.
+/// Finds the blocks of lines that a diff removes in one hunk and adds in another, so a view can show a move
+/// and not a deletion and an insertion.
 /// </summary>
 /// <remarks>
-/// A block is a run of at least <see cref="MinLineCount"/> equal lines whose text holds at least <see cref="MinCharacterCount"/> characters
-/// that are no whitespace, so a run of closing braces is no move. The search looks up each added line among the removed lines of its key, skips a key
+/// A block is a run of at least <see cref="MinLineCount"/>
+/// equal lines whose text holds at least <see cref="MinCharacterCount"/> characters that are no whitespace, so a run
+/// of closing braces is no move. The search looks up each added line among the removed lines of its key, skips a key
 /// that more than <see cref="MaxCandidateCount"/> removed lines share, and takes the longest blocks first.
 /// </remarks>
 internal static class MovedBlockDetector
@@ -88,7 +90,9 @@ internal static class MovedBlockDetector
 			}
 		}
 
-		candidates.Sort(static (left, right) => left.Length != right.Length ? right.Length.CompareTo(left.Length) : left.Original.CompareTo(right.Original));
+		candidates.Sort(
+			static (left, right) => left.Length != right.Length ? right.Length.CompareTo(left.Length) : left.Original.CompareTo(right.Original)
+		);
 
 		var blocks = new List<MovedBlock>();
 

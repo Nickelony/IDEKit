@@ -66,12 +66,17 @@ public sealed class InlineCompletionProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
-			Response = new InlineCompletionResponse(
-				[
-					Payload(new { insertText = "for i = 1, 10 do end", range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 2 } } }),
-					Payload(new { insertText = new { kind = "snippet", value = "function ${1:name}() end" } }),
-				]
-			),
+			Response = new InlineCompletionResponse([
+				Payload(
+					new
+					{
+						insertText = "for i = 1, 10 do end",
+						range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 2 } },
+					}
+				),
+
+				Payload(new { insertText = new { kind = "snippet", value = "function ${1:name}() end" } }),
+			]),
 		};
 
 		IReadOnlyList<InlineCompletionItem>? items = await new InlineCompletionProvider(pipeline)
@@ -95,7 +100,11 @@ public sealed class InlineCompletionProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
-			Response = new InlineCompletionResponse([Payload(new { filterText = "x" }), Payload(new { insertText = "" }), Payload(new { insertText = "ok" })]),
+			Response = new InlineCompletionResponse([
+				Payload(new { filterText = "x" }),
+				Payload(new { insertText = "" }),
+				Payload(new { insertText = "ok" }),
+			]),
 		};
 
 		IReadOnlyList<InlineCompletionItem>? items = await new InlineCompletionProvider(pipeline)

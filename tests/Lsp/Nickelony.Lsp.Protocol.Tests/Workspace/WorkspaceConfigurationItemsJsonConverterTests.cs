@@ -3,8 +3,9 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 /// <summary>
-/// Pins the position-preserving binding of <c>workspace/configuration</c> request items: a <see langword="null"/> or malformed entry keeps its slot
-/// as a malformed placeholder so later entries stay aligned with the request.
+/// Pins the position-preserving binding of <c>workspace/configuration</c> request items:
+/// a <see langword="null"/> or malformed entry keeps its slot as a malformed placeholder so later entries stay aligned
+/// with the request.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceConfigurationItemsJsonConverterTests
@@ -48,7 +49,11 @@ public sealed class WorkspaceConfigurationItemsJsonConverterTests
 	[TestMethod]
 	public void Serialize_AScopeUri_IsWrittenAndANullOneIsOmitted()
 	{
-		Assert.AreEqual("""{"section":"Editor","scopeUri":"file:///a.cs"}""", JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload("Editor") { ScopeUri = "file:///a.cs" }));
+		Assert.AreEqual(
+			"""{"section":"Editor","scopeUri":"file:///a.cs"}""",
+			JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload("Editor") { ScopeUri = "file:///a.cs" })
+		);
+
 		Assert.AreEqual("""{"section":"Editor"}""", JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload("Editor")));
 	}
 

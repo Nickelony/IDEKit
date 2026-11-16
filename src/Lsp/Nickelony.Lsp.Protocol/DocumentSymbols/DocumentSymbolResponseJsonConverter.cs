@@ -5,17 +5,19 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Deserializes document-symbol responses tolerantly so one malformed element cannot fail the whole response.</summary>
+/// <summary>
+/// Deserializes document-symbol responses tolerantly so one malformed element cannot fail the whole response.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A payload that is not an array produces an empty response with a warning. Symbol entries without a usable name,
-/// a numeric kind, and at least one usable range or location are skipped with a warning; non-object elements are skipped likewise, except that a JSON
-/// <see langword="null"/> is skipped silently.
+/// a numeric kind, and at least one usable range or location are skipped with a warning;
+/// non-object elements are skipped likewise, except that a JSON <see langword="null"/> is skipped silently.
 /// </para>
 /// <para>
-/// Range coordinates must be integers, while negative or out-of-document coordinates remain representable for the consuming conversion
-/// to validate and clamp. A range whose end position is missing or malformed degrades to an empty range at its start so an otherwise usable entry
-/// stays usable.
+/// Range coordinates must be integers, while negative or out-of-document coordinates remain representable
+/// for the consuming conversion to validate and clamp. A range whose end position is missing or malformed degrades
+/// to an empty range at its start so an otherwise usable entry stays usable.
 /// </para>
 /// </remarks>
 internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonConverter<DocumentSymbolResponse>
@@ -57,7 +59,9 @@ internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonC
 		writer.WriteEndArray();
 	}
 
-	/// <summary>Parses one symbol element and appends it when it is usable; malformed elements are skipped with a warning.</summary>
+	/// <summary>
+	/// Parses one symbol element and appends it when it is usable; malformed elements are skipped with a warning.
+	/// </summary>
 	/// <param name="symbols">The destination list that receives the parsed symbol.</param>
 	/// <param name="symbolElement">The payload element to parse.</param>
 	private void AppendSymbol(List<DocumentSymbolPayload> symbols, JsonElement symbolElement)
@@ -126,8 +130,8 @@ internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonC
 	/// <summary>Parses the nested children of a hierarchical symbol element.</summary>
 	/// <param name="symbolElement">The symbol element to read from.</param>
 	/// <returns>
-	/// The usable children in response order, or <see langword="null"/> when the property is absent or a JSON <see langword="null"/>;
-	/// an attached empty array reads as an empty list.
+	/// The usable children in response order, or <see langword="null"/> when the property is absent
+	/// or a JSON <see langword="null"/>; an attached empty array reads as an empty list.
 	/// </returns>
 	private IReadOnlyList<DocumentSymbolPayload>? ReadChildren(JsonElement symbolElement)
 	{
@@ -162,8 +166,8 @@ internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonC
 	/// <summary>Parses the optional tag array of a symbol element.</summary>
 	/// <param name="symbolElement">The symbol element to read from.</param>
 	/// <returns>
-	/// The parsed tags, or <see langword="null"/> when the property is absent or a JSON <see langword="null"/>; an attached empty array reads
-	/// as an empty list.
+	/// The parsed tags, or <see langword="null"/> when the property is absent or a JSON <see langword="null"/>;
+	/// an attached empty array reads as an empty list.
 	/// </returns>
 	private ReadOnlyCollection<SymbolTag>? ReadSymbolTags(JsonElement symbolElement)
 	{
@@ -220,8 +224,8 @@ internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonC
 	}
 
 	/// <summary>
-	/// Parses one range property of a payload element, accepting negative or inverted coordinates because the consuming conversion validates
-	/// and clamps them.
+	/// Parses one range property of a payload element, accepting negative or inverted coordinates because the consuming
+	/// conversion validates and clamps them.
 	/// </summary>
 	/// <param name="payloadElement">The payload element to read from.</param>
 	/// <param name="propertyName">The property that carries the range.</param>

@@ -1,13 +1,16 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Holds back the changes of files that another program still holds open, until the file opens for reading or the wait runs out.</summary>
+/// <summary>
+/// Holds back the changes of files that another program still holds open, until the file opens for reading or the wait
+/// runs out.
+/// </summary>
 /// <remarks>
 /// <para>
 /// Each drained batch is split by path. A deleted entry and a file that opens are ready, a file that is locked
-/// and has waited less than the maximum wait is held, and a file that stayed locked for the whole wait is expired, which the delivered
-/// batch carries in <see cref="FileChangeBatch.LockedChanges"/>. The wait of a path starts at the first probe that finds it locked, and a change
-/// that arrives meanwhile does not restart it. A locked change that a later deletion of the same path follows is dropped, because the deletion
-/// decides the file.
+/// and has waited less than the maximum wait is held, and a file that stayed locked for the whole wait is expired,
+/// which the delivered batch carries in <see cref="FileChangeBatch.LockedChanges"/>. The wait of a path starts
+/// at the first probe that finds it locked, and a change that arrives meanwhile does not restart it. A locked change
+/// that a later deletion of the same path follows is dropped, because the deletion decides the file.
 /// </para>
 /// <para>
 /// The gate is not thread safe: the dispatcher calls it under its dispatch gate, so one split runs at a time.
@@ -34,8 +37,12 @@ internal sealed class LockedFileGate
 	/// <param name="pathComparison">
 	/// The comparison that decides which paths are one file, or <see langword="null"/> for the current platform's.
 	/// </param>
-	/// <param name="timeProvider">The clock that times the wait, or <see langword="null"/> for the system clock.</param>
-	/// <param name="isLocked">Tells whether a file is locked, or <see langword="null"/> for <see cref="FileLockProbe.IsLocked(string)"/>.</param>
+	/// <param name="timeProvider">
+	/// The clock that times the wait, or <see langword="null"/> for the system clock.
+	/// </param>
+	/// <param name="isLocked">
+	/// Tells whether a file is locked, or <see langword="null"/> for <see cref="FileLockProbe.IsLocked(string)"/>.
+	/// </param>
 	internal LockedFileGate(
 		TimeSpan maxWait,
 		LocalPathComparisonPolicy? pathComparison = null,
@@ -53,8 +60,8 @@ internal sealed class LockedFileGate
 	/// <summary>Splits a drained batch into the changes to deliver now and the changes to hold back.</summary>
 	/// <param name="drained">The drained batch.</param>
 	/// <returns>
-	/// The batch to deliver, whose <see cref="FileChangeBatch.LockedChanges"/> are the files that stayed locked until the wait ran out, and the batch
-	/// of changes to try again later.
+	/// The batch to deliver, whose <see cref="FileChangeBatch.LockedChanges"/> are the files that stayed locked
+	/// until the wait ran out, and the batch of changes to try again later.
 	/// </returns>
 	internal (FileChangeBatch Ready, FileChangeBatch Held) Split(FileChangeBatch drained)
 	{

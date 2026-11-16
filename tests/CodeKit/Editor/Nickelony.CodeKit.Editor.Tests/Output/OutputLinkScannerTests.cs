@@ -168,7 +168,19 @@ public sealed class OutputLinkScannerTests
 	public void Scan_APathInsideAWebAddress_IsNeverTestedOnDisk()
 	{
 		List<string> tested = [];
-		var scanner = new OutputLinkScanner(new OutputLinkScannerOptions { Folders = [s_root], FileExists = path => { tested.Add(path); return true; } });
+
+		var scanner = new OutputLinkScanner(
+			new OutputLinkScannerOptions
+			{
+				Folders = [s_root],
+
+				FileExists = path =>
+				{
+					tested.Add(path);
+					return true;
+				},
+			}
+		);
 
 		OutputLink link = scanner.Scan("see https://example.com/docs/page.html").Single();
 

@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Mcp.Lua.Tests;
 
-/// <summary>Pins the clock of a script: it cancels at the end of the time, and a pause leaves the time that was left.</summary>
+/// <summary>
+/// Pins the clock of a script: it cancels at the end of the time, and a pause leaves the time that was left.
+/// </summary>
 [TestClass]
 public sealed class LuaScriptTimerTests
 {

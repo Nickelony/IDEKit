@@ -3,7 +3,9 @@ using System.Reflection.PortableExecutable;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Builds small PE32+ images with a known layout and reads their parts back, so a rewrite can be checked byte by byte.</summary>
+/// <summary>
+/// Builds small PE32+ images with a known layout and reads their parts back, so a rewrite can be checked byte by byte.
+/// </summary>
 internal static class PeImageTestHelpers
 {
 	internal const int SectionAlignment = 0x1000;
@@ -89,18 +91,49 @@ internal static class PeImageTestHelpers
 		}
 
 		int section = 0;
-		WriteSection(span, index: section++, name: ".text", virtualSize: 0x200, virtualAddress: 0x1000, rawSize: 0x200, rawStart: textRaw, characteristics: 0x60000020);
+
+		WriteSection(
+			span,
+			index: section++,
+			name: ".text",
+			virtualSize: 0x200,
+			virtualAddress: 0x1000,
+			rawSize: 0x200,
+			rawStart: textRaw,
+			characteristics: 0x60000020
+		);
+
 		span.Slice(textRaw, 0x200).Fill(0xCC);
 
 		if (hasResources)
 		{
-			WriteSection(span, index: section++, name: ".rsrc", virtualSize: rsrc.Length, virtualAddress: 0x2000, rawSize: rsrcRaw, rawStart: rsrcStart, characteristics: 0x40000040);
+			WriteSection(
+				span,
+				index: section++,
+				name: ".rsrc",
+				virtualSize: rsrc.Length,
+				virtualAddress: 0x2000,
+				rawSize: rsrcRaw,
+				rawStart: rsrcStart,
+				characteristics: 0x40000040
+			);
+
 			rsrc.CopyTo(span[rsrcStart..]);
 		}
 
 		if (layout.RelocVirtualAddress > 0)
 		{
-			WriteSection(span, index: section, name: ".reloc", virtualSize: relocLength, virtualAddress: layout.RelocVirtualAddress, rawSize: relocLength, rawStart: relocStart, characteristics: 0x42000040);
+			WriteSection(
+				span,
+				index: section,
+				name: ".reloc",
+				virtualSize: relocLength,
+				virtualAddress: layout.RelocVirtualAddress,
+				rawSize: relocLength,
+				rawStart: relocStart,
+				characteristics: 0x42000040
+			);
+
 			span.Slice(relocStart, relocLength).Fill(RelocFill);
 
 			BinaryPrimitives.WriteInt32LittleEndian(directories[48..], layout.RelocVirtualAddress);
@@ -146,9 +179,10 @@ internal static class PeImageTestHelpers
 
 		for (int i = 0; i < image.Length; i += 2)
 		{
-			uint word = i == checksumOffset || i == checksumOffset + 2
-				? 0
-				: i + 1 < image.Length ? (uint)BinaryPrimitives.ReadUInt16LittleEndian(image.AsSpan(i)) : image[i];
+			uint word =
+				i == checksumOffset || i == checksumOffset + 2 ? 0
+				: i + 1 < image.Length ? (uint)BinaryPrimitives.ReadUInt16LittleEndian(image.AsSpan(i))
+				: image[i];
 
 			sum += word;
 			sum = (sum & 0xFFFF) + (sum >> 16);
@@ -161,7 +195,9 @@ internal static class PeImageTestHelpers
 
 	internal static uint StoredChecksum(byte[] image) => BinaryPrimitives.ReadUInt32LittleEndian(image.AsSpan(PeOffset + 24 + 64));
 
-	/// <summary>Builds a resource tree with one icon group of the given images, and a version resource that a rewrite must keep.</summary>
+	/// <summary>
+	/// Builds a resource tree with one icon group of the given images, and a version resource that a rewrite must keep.
+	/// </summary>
 	internal static ResourceDirectory TreeWithIcon(IconImageSet icon)
 	{
 		var tree = new ResourceDirectory();
@@ -172,7 +208,10 @@ internal static class PeImageTestHelpers
 		return tree;
 	}
 
-	/// <summary>Lists, for each group icon of the image, the id of its language and the ids of the icon resources its directory names.</summary>
+	/// <summary>
+	/// Lists, for each group icon of the image, the id of its language and the ids of the icon resources
+	/// its directory names.
+	/// </summary>
 	internal static SortedDictionary<int, (int Language, int[] ImageIds)> Groups(byte[] image)
 	{
 		SortedDictionary<int, (int Language, int[] ImageIds)> groups = [];
@@ -185,7 +224,10 @@ internal static class PeImageTestHelpers
 			byte[] data = language.Leaf!.Data;
 			int count = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(4));
 
-			groups[group.Key.Id] = (language.Key.Id, [.. Enumerable.Range(0, count).Select(i => (int)BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(6 + (i * 14) + 12)))]);
+			groups[group.Key.Id] = (
+				language.Key.Id,
+				[.. Enumerable.Range(0, count).Select(i => (int)BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(6 + (i * 14) + 12)))]
+			);
 		}
 
 		return groups;
@@ -217,7 +259,16 @@ internal static class PeImageTestHelpers
 		return hasResources ? 0x2000 + rsrcLength : 0x2000;
 	}
 
-	private static void WriteSection(Span<byte> span, int index, string name, int virtualSize, int virtualAddress, int rawSize, int rawStart, uint characteristics)
+	private static void WriteSection(
+		Span<byte> span,
+		int index,
+		string name,
+		int virtualSize,
+		int virtualAddress,
+		int rawSize,
+		int rawStart,
+		uint characteristics
+	)
 	{
 		Span<byte> entry = span.Slice(SectionTable + (index * 40), 40);
 

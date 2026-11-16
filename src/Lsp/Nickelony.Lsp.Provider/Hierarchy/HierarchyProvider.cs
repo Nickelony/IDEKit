@@ -4,12 +4,14 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Answers the call-hierarchy and type-hierarchy requests with the language server's prepare responses, and expands a listed item
-/// through the requests that name the item.
+/// Answers the call-hierarchy and type-hierarchy requests with the language server's prepare responses,
+/// and expands a listed item through the requests that name the item.
 /// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped prepare requests.</param>
 /// <param name="context">The client, the options and the logger the requests need.</param>
-/// <param name="requestRunner">The runner that sends the expansion requests, which are not scoped to a document.</param>
+/// <param name="requestRunner">
+/// The runner that sends the expansion requests, which are not scoped to a document.
+/// </param>
 internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, ProviderContext context, RequestRunner requestRunner)
 	: ICallHierarchyProvider,
 		ITypeHierarchyProvider
@@ -105,10 +107,15 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 			documentText: request.DocumentText,
 
 			request: new DocumentRequestDescriptor<IReadOnlyList<HierarchyItemPayload>?, IReadOnlyList<HierarchyItem>>(
-				buildRequest: (textDocument, position, _) => ServerRequest.Create(method, new TextDocumentPositionParams(textDocument, position), send),
+				buildRequest: (textDocument, position, _) =>
+					ServerRequest.Create(method, new TextDocumentPositionParams(textDocument, position), send),
 
 				parseResponse: (response, document) =>
-					CreateParser(request.DocumentUri, document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)).ParseItems(response),
+					CreateParser(
+							request.DocumentUri,
+							document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)
+						)
+						.ParseItems(response),
 
 				fallbackValue: [],
 				supportsRequest,
@@ -160,7 +167,13 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		}
 		catch (Exception exception)
 		{
-			context.Logger.LogWarning(exception, "Failed to expand a {DisplayName} hierarchy item with '{Method}'.", context.ProviderDisplayName, method);
+			context.Logger.LogWarning(
+				exception,
+				"Failed to expand a {DisplayName} hierarchy item with '{Method}'.",
+				context.ProviderDisplayName,
+				method
+			);
+
 			return null;
 		}
 	}

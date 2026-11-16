@@ -13,7 +13,7 @@ public sealed class DragDropSeamTests
 	public void MovePreview_OpensAWindowThatTakesNoFocusAndNoPointerEvent_AtTheFirstPositionAndFollowsFromThere()
 	{
 		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
-		Window preview = (Window)handle;
+		var preview = (Window)handle;
 
 		try
 		{
@@ -24,7 +24,13 @@ public sealed class DragDropSeamTests
 			IntPtr native = new WindowInteropHelper(preview).Handle;
 
 			Assert.IsTrue(preview.IsVisible);
-			Assert.AreEqual((316, 216), ReadCorner(native), "The window stands beside the pointer in physical pixels, whatever the scale of the monitor.");
+
+			Assert.AreEqual(
+				(316, 216),
+				ReadCorner(native),
+				"The window stands beside the pointer in physical pixels, whatever the scale of the monitor."
+			);
+
 			Assert.AreEqual(1.0, preview.Opacity);
 
 			int style = GetWindowLong(native, -20);

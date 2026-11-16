@@ -7,20 +7,27 @@ using Nickelony.Toolkit.Undo;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Turns the steps of one apply into the entries of its undo group: the text that no recorder carries, created and renamed files, and barriers.
+/// Turns the steps of one apply into the entries of its undo group: the text that no recorder carries,
+/// created and renamed files, and barriers.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A document that a recording view shows is recorded by the recorder of that view as the replacement refreshes the view, so only the text
-/// of the other documents is kept here. The kept changes form one entry that checks and runs them together, and it spans the histories of the files
-/// that it changes, so typing in any of those files blocks the undo of the edit and the step of those files cannot be cut apart.
+/// A document that a recording view shows is recorded by the recorder of that view
+/// as the replacement refreshes the view, so only the text of the other documents is kept here. The kept changes
+/// form one entry that checks and runs them together, and it spans the histories of the files that it changes,
+/// so typing in any of those files blocks the undo of the edit and the step of those files cannot be cut apart.
 /// </para>
 /// <para>
-/// A change that cannot be taken back, such as a deleted folder or a file that a rename replaced, records a barrier in the histories of the files
-/// it deleted or overwrote. The text of a deleted file is kept up to the limit of the options, and a larger file is a barrier too.
+/// A change that cannot be taken back, such as a deleted folder or a file that a rename replaced, records a barrier
+/// in the histories of the files it deleted or overwrote. The text of a deleted file is kept up to the limit
+/// of the options, and a larger file is a barrier too.
 /// </para>
 /// </remarks>
-internal sealed class WorkspaceEditRecorder(DocumentHistoryTracker histories, IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions options) : IWorkspaceEditObserver
+internal sealed class WorkspaceEditRecorder(
+	DocumentHistoryTracker histories,
+	IDocumentViewCoordinator coordinator,
+	WorkspaceEditApplierOptions options
+) : IWorkspaceEditObserver
 {
 	private readonly List<WorkspaceEditAction> _actions = [];
 	private readonly List<DocumentUri> _touched = [];
@@ -46,7 +53,14 @@ internal sealed class WorkspaceEditRecorder(DocumentHistoryTracker histories, ID
 
 			Keep(
 				change.DocumentUri,
-				new TextChangeAction(filePath, BeforeContent: change.BeforeContent, AfterContent: change.AfterContent, BeforeFormat: change.BeforeFileFormat, WasCommitted: committed.Contains(change.DocumentUri))
+
+				new TextChangeAction(
+					filePath,
+					BeforeContent: change.BeforeContent,
+					AfterContent: change.AfterContent,
+					BeforeFormat: change.BeforeFileFormat,
+					WasCommitted: committed.Contains(change.DocumentUri)
+				)
 			);
 		}
 	}
@@ -60,7 +74,19 @@ internal sealed class WorkspaceEditRecorder(DocumentHistoryTracker histories, ID
 		{
 			case CreateFile { Overwrite: true, DocumentUri: { LocalPath: { } emptiedPath } emptiedUri } when result.Previous is { } previous:
 				if (!histories.IsRecorded(histories.GetHistory(emptiedUri)))
-					Keep(emptiedUri, new TextChangeAction(FilePath: emptiedPath, BeforeContent: previous.Content, AfterContent: string.Empty, BeforeFormat: previous.FileFormat, WasCommitted: true));
+				{
+					Keep(
+						emptiedUri,
+
+						new TextChangeAction(
+							FilePath: emptiedPath,
+							BeforeContent: previous.Content,
+							AfterContent: string.Empty,
+							BeforeFormat: previous.FileFormat,
+							WasCommitted: true
+						)
+					);
+				}
 
 				break;
 
@@ -80,7 +106,8 @@ internal sealed class WorkspaceEditRecorder(DocumentHistoryTracker histories, ID
 				Keep(newUri, new FileRenameAction(oldPath, newPath, IsFolder: Directory.Exists(newPath)));
 				break;
 
-			case DeleteFile { DocumentUri: { LocalPath: { } deletedPath } deletedUri } when result.Previous is { } kept && Encoding.UTF8.GetByteCount(kept.Content) <= options.MaxKeptContentBytes:
+			case DeleteFile { DocumentUri: { LocalPath: { } deletedPath } deletedUri }
+				when result.Previous is { } kept && Encoding.UTF8.GetByteCount(kept.Content) <= options.MaxKeptContentBytes:
 				Keep(deletedUri, new FileDeletionAction(deletedPath, kept.Content, kept.FileFormat));
 				break;
 
@@ -96,13 +123,21 @@ internal sealed class WorkspaceEditRecorder(DocumentHistoryTracker histories, ID
 		}
 	}
 
-	/// <summary>Records the kept changes as one entry of the group that spans the histories of the files they touch.</summary>
+	/// <summary>
+	/// Records the kept changes as one entry of the group that spans the histories of the files they touch.
+	/// </summary>
 	internal void Complete()
 	{
 		if (_actions.Count == 0)
 			return;
 
-		var entry = new WorkspaceFilesUndoEntry(coordinator, openOptions: options.OpenOptions, description: options.UndoDescription, actions: [.. _actions], textWritten: histories.NoteText);
+		var entry = new WorkspaceFilesUndoEntry(
+			coordinator,
+			openOptions: options.OpenOptions,
+			description: options.UndoDescription,
+			actions: [.. _actions],
+			textWritten: histories.NoteText
+		);
 
 		histories.Tracker.RecordSpanning(entry, [.. _touched.Distinct(_comparer).Select(histories.GetHistory)]);
 	}

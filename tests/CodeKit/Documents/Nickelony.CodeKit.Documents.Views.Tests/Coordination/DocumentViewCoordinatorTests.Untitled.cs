@@ -12,7 +12,11 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<string> changes = [];
 
 		coordinator.AttachedDocumentChanged += (_, change) =>
-			changes.Add(change.Kind == AttachedDocumentChangeKind.Renamed ? $"{change.Kind} {change.OldDocumentUri} to {change.Snapshot.DocumentUri}" : $"{change.Kind} {change.Snapshot.DocumentUri}");
+			changes.Add(
+				change.Kind == AttachedDocumentChangeKind.Renamed
+					? $"{change.Kind} {change.OldDocumentUri} to {change.Snapshot.DocumentUri}"
+					: $"{change.Kind} {change.Snapshot.DocumentUri}"
+			);
 
 		return changes;
 	}
@@ -57,9 +61,26 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var sameId = new FakeCoordinatorView(fixture, "test-view");
 
-		DocumentViewCoordinatorOpenResult first = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "one", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken);
-		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "two", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken);
-		DocumentViewCoordinatorOpenResult inUse = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "three", options: s_openOptions, view: sameId, cancellationToken: TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult first = await fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "one",
+			options: s_openOptions,
+			view: fixture.View,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "two",
+			options: s_openOptions,
+			view: fixture.View,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		DocumentViewCoordinatorOpenResult inUse = await fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "three",
+			options: s_openOptions,
+			view: sameId,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, first.Outcome);
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, again.Outcome);
@@ -76,7 +97,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await cancellation.CancelAsync();
 
-		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: cancellation.Token);
+		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "typed",
+			options: s_openOptions,
+			view: fixture.View,
+			cancellationToken: cancellation.Token
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, created.Outcome);
 		Assert.IsNull(created.Snapshot);
@@ -89,8 +115,23 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => fixture.Coordinator.CreateUntitledWithViewAsync(initialText: null!, options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken));
-		Assert.ThrowsExactly<ArgumentNullException>(() => fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: null!, cancellationToken: TestContext.CancellationToken));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: null!,
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view: null!,
+				cancellationToken: TestContext.CancellationToken
+			)
+		);
 	}
 
 	[TestMethod]
@@ -99,7 +140,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		fixture.View.OpenOutcome = DocumentViewOpenOutcome.Unavailable;
 
-		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "typed",
+			options: s_openOptions,
+			view: fixture.View,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewRejected, created.Outcome);
 		Assert.AreEqual("untitled:Untitled-1", created.Snapshot?.DocumentUri.ToString());
@@ -108,7 +154,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		fixture.View.OpenOutcome = DocumentViewOpenOutcome.Opened;
 
-		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "typed",
+			options: s_openOptions,
+			view: fixture.View,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, again.Outcome);
 		Assert.AreEqual("untitled:Untitled-1", again.Snapshot?.DocumentUri.ToString());
@@ -119,7 +170,13 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "typed",
+			options: s_openOptions,
+			view: fixture.View,
+			cancellationToken: TestContext.CancellationToken
+		);
+
 		DocumentSnapshot snapshot = created.Snapshot!;
 
 		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> commit = await fixture.Coordinator.CommitAsync(
@@ -156,12 +213,20 @@ public sealed partial class DocumentViewCoordinatorTests
 	[TestMethod]
 	[DataRow(true, false, DisplayName = "PendingEdits")]
 	[DataRow(false, true, DisplayName = "Conflict")]
-	public async Task Untitled_CommitReloadResolveAndDelete_ReportNotOnDiskWhileAViewHoldsPendingEditsOrAConflict(bool hasPendingEdits, bool hasConflict)
+	public async Task Untitled_CommitReloadResolveAndDelete_ReportNotOnDiskWhileAViewHoldsPendingEditsOrAConflict(
+		bool hasPendingEdits,
+		bool hasConflict
+	)
 	{
 		await using var fixture = new CoordinatorTestHost();
 
 		DocumentSnapshot snapshot = (
-			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+			await fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
 		).Snapshot!;
 
 		fixture.View.HasPendingEdits = hasPendingEdits;
@@ -210,7 +275,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<string> changes = RecordChangeUris(fixture.Coordinator);
 
 		DocumentSnapshot snapshot = (
-			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+			await fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
 		).Snapshot!;
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
@@ -242,7 +312,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		string path = Path.Combine(fixture.DirectoryPath, "saved.txt");
 
 		DocumentSnapshot snapshot = (
-			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+			await fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
 		).Snapshot!;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> saved = await fixture.Coordinator.SaveAsAsync(
@@ -282,7 +357,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<string> changes = RecordChangeUris(fixture.Coordinator);
 
 		DocumentSnapshot snapshot = (
-			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+			await fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
 		).Snapshot!;
 
 		fixture.Coordinator.DetachView(fixture.View);
@@ -306,10 +386,19 @@ public sealed partial class DocumentViewCoordinatorTests
 		string path = Path.Combine(fixture.DirectoryPath, "saved.txt");
 
 		DocumentSnapshot snapshot = (
-			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+			await fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
 		).Snapshot!;
 
-		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, second, TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(
+			snapshot.DocumentUri,
+			second,
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
 		Assert.AreEqual(snapshot.DocumentKey, attached.Snapshot?.DocumentKey);
@@ -340,8 +429,20 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await File.WriteAllTextAsync(path, "on disk", TestContext.CancellationToken);
 
-		DocumentSnapshot snapshot = (await fixture.Coordinator.OpenWithViewAsync(filePath: path, options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)).Snapshot!;
-		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, second, TestContext.CancellationToken);
+		DocumentSnapshot snapshot = (
+			await fixture.Coordinator.OpenWithViewAsync(
+				filePath: path,
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
+		).Snapshot!;
+
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(
+			snapshot.DocumentUri,
+			second,
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
 		Assert.AreEqual("on disk", second.Text);
@@ -353,7 +454,11 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 
-		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(DocumentUri.Untitled("Untitled-7"), fixture.View, TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult attached = await fixture.Coordinator.AttachViewAsync(
+			DocumentUri.Untitled("Untitled-7"),
+			fixture.View,
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.NotFound, attached.Outcome);
 		Assert.IsNull(attached.Snapshot);
@@ -368,11 +473,25 @@ public sealed partial class DocumentViewCoordinatorTests
 		var sameId = new FakeCoordinatorView(fixture, "test-view");
 
 		DocumentSnapshot snapshot = (
-			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+			await fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
 		).Snapshot!;
 
-		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, fixture.View, TestContext.CancellationToken);
-		DocumentViewCoordinatorOpenResult inUse = await fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, sameId, TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.AttachViewAsync(
+			snapshot.DocumentUri,
+			fixture.View,
+			TestContext.CancellationToken
+		);
+
+		DocumentViewCoordinatorOpenResult inUse = await fixture.Coordinator.AttachViewAsync(
+			snapshot.DocumentUri,
+			sameId,
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, again.Outcome);
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewInUse, inUse.Outcome);
@@ -386,7 +505,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		using var cancellation = new CancellationTokenSource();
 
 		DocumentSnapshot snapshot = (
-			await fixture.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view: fixture.View, cancellationToken: TestContext.CancellationToken)
+			await fixture.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view: fixture.View,
+				cancellationToken: TestContext.CancellationToken
+			)
 		).Snapshot!;
 
 		var second = new FakeCoordinatorView(fixture, "second-view");
@@ -405,6 +529,9 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => fixture.Coordinator.AttachViewAsync(null!, fixture.View, TestContext.CancellationToken));
-		Assert.ThrowsExactly<ArgumentNullException>(() => fixture.Coordinator.AttachViewAsync(DocumentUri.Untitled("Untitled-1"), null!, TestContext.CancellationToken));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			fixture.Coordinator.AttachViewAsync(DocumentUri.Untitled("Untitled-1"), null!, TestContext.CancellationToken)
+		);
 	}
 }

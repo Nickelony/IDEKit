@@ -1,8 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Verifies the construction invariants of <see cref="AutoClosingPair"/>: a pair always carries non-<see langword="null"/> opening and closing text,
-/// whichever construction path sets them.
+/// Verifies the construction invariants of <see cref="AutoClosingPair"/>:
+/// a pair always carries non-<see langword="null"/> opening and closing text, whichever construction path sets them.
 /// </summary>
 [TestClass]
 public sealed class AutoClosingPairTests

@@ -3,11 +3,15 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Coalesces the diagnostics payloads of each connection generation and document on their way to the server-message dispatcher.</summary>
+/// <summary>
+/// Coalesces the diagnostics payloads of each connection generation and document on their way
+/// to the server-message dispatcher.
+/// </summary>
 /// <remarks>
-/// A payload is forwarded only while its generation still accepts server messages. A bounded wake signal collapses a burst of payloads into one pass,
-/// and a pass drains the whole pending set. That is intentional at the routing scale (one workspace with a bounded set of tracked documents):
-/// the snapshot keeps the pass race-free against concurrent queue calls and stays cheap for that document count.
+/// A payload is forwarded only while its generation still accepts server messages. A bounded wake signal collapses
+/// a burst of payloads into one pass, and a pass drains the whole pending set. That is intentional at the routing scale
+/// (one workspace with a bounded set of tracked documents): the snapshot keeps the pass race-free against concurrent
+/// queue calls and stays cheap for that document count.
 /// </remarks>
 internal sealed class DiagnosticsCoalescer
 {
@@ -35,8 +39,12 @@ internal sealed class DiagnosticsCoalescer
 
 	private long _fallbackSequence;
 
-	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
-	/// <param name="forward">Receives each payload whose generation still accepts server messages, keyed by document.</param>
+	/// <param name="canAcceptServerMessagesForGeneration">
+	/// Reports whether a connection generation still accepts server messages.
+	/// </param>
+	/// <param name="forward">
+	/// Receives each payload whose generation still accepts server messages, keyed by document.
+	/// </param>
 	/// <param name="documentKeyComparer">The identity under which two payloads are for one document.</param>
 	/// <param name="lifetimeToken">Signals client disposal to the coalescer.</param>
 	internal DiagnosticsCoalescer(
@@ -53,7 +61,10 @@ internal sealed class DiagnosticsCoalescer
 		_worker = new DrainWorker(ForwardPending, lifetimeToken);
 	}
 
-	/// <summary>Whether no payload is waiting and no pass is in flight; tests read it through <see cref="ServerMessageRouter.IsDrained"/>.</summary>
+	/// <summary>
+	/// Whether no payload is waiting and no pass is in flight;
+	/// tests read it through <see cref="ServerMessageRouter.IsDrained"/>.
+	/// </summary>
 	internal bool IsIdle => _pendingDiagnostics.IsEmpty && !_worker.HasPassInFlight;
 
 	/// <summary>Queues a diagnostics payload for later forwarding on the coalescer.</summary>
@@ -85,10 +96,15 @@ internal sealed class DiagnosticsCoalescer
 		}
 	}
 
-	/// <summary>Forwards queued diagnostics whose connection generation still accepts server messages, coalescing repeated updates.</summary>
+	/// <summary>
+	/// Forwards queued diagnostics whose connection generation still accepts server messages,
+	/// coalescing repeated updates.
+	/// </summary>
 	internal Task RunAsync() => _worker.RunAsync();
 
-	/// <summary>Completes the wake signal so the coalescer finishes during disposal, and drops whatever is still queued.</summary>
+	/// <summary>
+	/// Completes the wake signal so the coalescer finishes during disposal, and drops whatever is still queued.
+	/// </summary>
 	internal void Complete()
 	{
 		// Mark completion first so a concurrent raise becomes a no-op instead of queueing a payload that this

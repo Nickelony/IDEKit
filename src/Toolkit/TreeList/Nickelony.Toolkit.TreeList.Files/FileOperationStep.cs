@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>One change of the file system that a plan lists, as data that a test reads and a runner carries out.</summary>
+/// <summary>
+/// One change of the file system that a plan lists, as data that a test reads and a runner carries out.
+/// </summary>
 /// <param name="Kind">What the step does.</param>
 /// <param name="Path">The path the step creates, moves or copies to, restores to, or deletes.</param>
 public sealed record FileOperationStep(FileOperationKind Kind, string Path)
@@ -8,14 +10,19 @@ public sealed record FileOperationStep(FileOperationKind Kind, string Path)
 	/// <summary>The path a move or a copy reads from.</summary>
 	public string? SourcePath { get; init; }
 
-	/// <summary>Whether a move or a copy replaces an item at <see cref="Path"/>; such a plan cannot be undone.</summary>
+	/// <summary>
+	/// Whether a move or a copy replaces an item at <see cref="Path"/>; such a plan cannot be undone.
+	/// </summary>
 	public bool Overwrite { get; init; }
 
-	/// <summary>Whether a delete moves the item into the trash, which an undo can restore, instead of removing it for good.</summary>
+	/// <summary>
+	/// Whether a delete moves the item into the trash, which an undo can restore, instead of removing it for good.
+	/// </summary>
 	public bool ToTrash { get; init; }
 
 	/// <summary>
-	/// The token that the trash gave the item, which a restore takes: set on a delete into the trash once it ran, and on the restore that undoes it.
+	/// The token that the trash gave the item, which a restore takes: set on a delete into the trash once it ran,
+	/// and on the restore that undoes it.
 	/// </summary>
 	public string? TrashToken { get; init; }
 

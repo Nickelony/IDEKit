@@ -259,7 +259,10 @@ public sealed partial class LanguageServerClientTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new SessionStartNotification(null!, parameters: null));
 	}
 
-	/// <summary>Waits until the scripted connection recorded a message of one method, then returns every recorded message in order.</summary>
+	/// <summary>
+	/// Waits until the scripted connection recorded a message of one method, then returns every recorded message
+	/// in order.
+	/// </summary>
 	/// <param name="attempt">The scripted startup attempt whose writes are read.</param>
 	/// <param name="method">The method that must have been written.</param>
 	/// <returns>The written messages, in write order.</returns>

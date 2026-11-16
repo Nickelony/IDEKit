@@ -6,13 +6,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// <param name="IsContainer">Whether the item is a container, which selects the whole name.</param>
 /// <param name="Text">The text in the box.</param>
 /// <param name="Selection">The part of the text that starts out selected.</param>
-public sealed record TreeListEditState(
-	TreeListEditKind Kind,
-	int RowIndex,
-	bool IsContainer,
-	string Text,
-	NameSelectionRange Selection
-)
+public sealed record TreeListEditState(TreeListEditKind Kind, int RowIndex, bool IsContainer, string Text, NameSelectionRange Selection)
 {
 	/// <summary>The problem with the text, or <see langword="null"/> when it is acceptable.</summary>
 	public TreeListEditIssue? Issue { get; init; }

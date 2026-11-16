@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.MessageBox;
 
 /// <summary>The texts of the preset buttons, which a host replaces to translate them.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text validates itself when assigned.
-/// A text may mark an access key with an underscore.
+/// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression;
+/// each text validates itself when assigned. A text may mark an access key with an underscore.
 /// </remarks>
 public sealed record MessageBoxLabels
 {

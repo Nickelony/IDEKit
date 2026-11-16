@@ -3,10 +3,11 @@ using System.Collections.Concurrent;
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins the dispatcher contract over a synchronization context: the creating thread owns the dispatcher and its current context
-/// is the one route back, and a callback scheduled for later reaches the owner thread through that context unless its handle was disposed first.
-/// A callback posted at once reaches the owner thread the same way, unless the context rejects the post. A call runs inline on the owner thread
-/// and marshals through the context from another thread, whether or not the context runs a sent call inline.
+/// Pins the dispatcher contract over a synchronization context: the creating thread owns the dispatcher and its current
+/// context is the one route back, and a callback scheduled for later reaches the owner thread through that context
+/// unless its handle was disposed first. A callback posted at once reaches the owner thread the same way,
+/// unless the context rejects the post. A call runs inline on the owner thread and marshals through the context
+/// from another thread, whether or not the context runs a sent call inline.
 /// </summary>
 [TestClass]
 public sealed class SynchronizationContextDispatcherTests

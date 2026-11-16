@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>Stores the selection mode, the timing and the texts of a tree list controller.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned.
+/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression;
+/// each option validates itself when assigned.
 /// </remarks>
 public sealed record TreeListControllerOptions
 {

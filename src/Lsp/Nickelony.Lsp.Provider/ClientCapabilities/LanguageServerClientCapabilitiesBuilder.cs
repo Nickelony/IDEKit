@@ -3,11 +3,14 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Builds the client-capabilities payload for the initialize request, shared by the language packages.</summary>
+/// <summary>
+/// Builds the client-capabilities payload for the initialize request, shared by the language packages.
+/// </summary>
 /// <remarks>
-/// The advertised set is bounded by what the shared provider framework consumes end to end: every capability maps to a payload the framework
-/// parses and surfaces. A language supplies only its deltas through <see cref="LanguageServerClientCapabilitiesOptions"/> on its profile,
-/// and the provider builds the payload for the client it creates.
+/// The advertised set is bounded by what the shared provider framework consumes end to end:
+/// every capability maps to a payload the framework parses and surfaces. A language supplies only its deltas
+/// through <see cref="LanguageServerClientCapabilitiesOptions"/> on its profile, and the provider builds the payload
+/// for the client it creates.
 /// </remarks>
 public static class LanguageServerClientCapabilitiesBuilder
 {
@@ -57,17 +60,23 @@ public static class LanguageServerClientCapabilitiesBuilder
 
 	/// <summary>Builds the capabilities payload for the initialize request.</summary>
 	/// <param name="options">The per-language deltas.</param>
-	/// <param name="applyResourceOperations">Whether the host carries out the file operations of a workspace edit.</param>
-	/// <param name="supportsChangeAnnotations">Whether the host confirms the edits whose change annotations ask for it.</param>
+	/// <param name="applyResourceOperations">
+	/// Whether the host carries out the file operations of a workspace edit.
+	/// </param>
+	/// <param name="supportsChangeAnnotations">
+	/// Whether the host confirms the edits whose change annotations ask for it.
+	/// </param>
 	/// <returns>The capabilities payload.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The payload omits <c>workspace.workspaceEdit</c> unless <paramref name="applyResourceOperations"/>
-	/// or <paramref name="supportsChangeAnnotations"/> is set, so a server keeps the simple changes form and sends no file operation
-	/// and no annotation. With <paramref name="applyResourceOperations"/>, the payload declares <c>documentChanges</c>, create, rename and delete,
-	/// and the <c>abort</c> failure handling. With <paramref name="supportsChangeAnnotations"/>, it declares <c>documentChanges</c>
-	/// and <c>changeAnnotationSupport</c> with <c>groupsOnLabel</c>. The provider passes the <c>ApplyResourceOperations</c>
-	/// and <c>ConfirmAnnotatedEdits</c> options of the host, because the host decides whether it applies such an edit and a language cannot.
+	/// or <paramref name="supportsChangeAnnotations"/> is set, so a server keeps the simple
+	/// changes form and sends no file operation and no annotation. With <paramref name="applyResourceOperations"/>,
+	/// the payload declares <c>documentChanges</c>, create,
+	/// rename and delete, and the <c>abort</c> failure handling. With <paramref name="supportsChangeAnnotations"/>,
+	/// it declares <c>documentChanges</c> and <c>changeAnnotationSupport</c> with <c>groupsOnLabel</c>.
+	/// The provider passes the <c>ApplyResourceOperations</c> and <c>ConfirmAnnotatedEdits</c> options of the host,
+	/// because the host decides whether it applies such an edit and a language cannot.
 	/// </remarks>
 	public static JsonObject Build(
 		LanguageServerClientCapabilitiesOptions options,
@@ -274,7 +283,10 @@ public static class LanguageServerClientCapabilitiesBuilder
 			// push model; workspace/diagnostic/refresh lets it re-query after a project change, and related
 			// reports are consumed by the provider.
 			workspace["diagnostics"] = new JsonObject { ["refreshSupport"] = true };
-			textDocument["diagnostic"] = DiagnosticDetailCapabilities(new JsonObject { ["dynamicRegistration"] = false, ["relatedDocumentSupport"] = true });
+
+			textDocument["diagnostic"] = DiagnosticDetailCapabilities(
+				new JsonObject { ["dynamicRegistration"] = false, ["relatedDocumentSupport"] = true }
+			);
 		}
 
 		// Label-offset support is the precondition for the offset-pair parameter labels.
@@ -302,7 +314,12 @@ public static class LanguageServerClientCapabilitiesBuilder
 		textDocument["semanticTokens"] = new JsonObject
 		{
 			// The provider asks for the tokens of a visible range first, and for the whole document as a delta of the set it holds.
-			["requests"] = new JsonObject { ["range"] = true, ["full"] = new JsonObject { ["delta"] = true } },
+			["requests"] = new JsonObject
+			{
+				["range"] = true,
+				["full"] = new JsonObject { ["delta"] = true },
+			},
+
 			["tokenTypes"] = ToJsonArray(s_supportedSemanticTokenTypes),
 			["tokenModifiers"] = tokenModifiers,
 			["formats"] = new JsonArray("relative"),

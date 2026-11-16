@@ -13,7 +13,9 @@ public sealed record ProblemTrackerOptions
 	/// <summary>The options that group by project and then by document.</summary>
 	public static ProblemTrackerOptions Default { get; } = new();
 
-	/// <summary>The properties the groups share, outermost first; the project and then the document by default.</summary>
+	/// <summary>
+	/// The properties the groups share, outermost first; the project and then the document by default.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The list is empty or names a property twice.</exception>
 	public IReadOnlyList<ProblemGroupKind> Grouping

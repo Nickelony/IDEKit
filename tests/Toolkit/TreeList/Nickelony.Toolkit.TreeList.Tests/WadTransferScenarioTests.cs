@@ -1,8 +1,9 @@
 namespace Nickelony.Toolkit.TreeList.Tests;
 
 /// <summary>
-/// Moves objects between two trees with different item types, as a level editor copies the objects of a wad into another wad: the target decides
-/// the effect and does the work, remaps ids that collide, and returns the new keys to select, and the read-only source offers a copy only.
+/// Moves objects between two trees with different item types, as a level editor copies the objects of a wad
+/// into another wad: the target decides the effect and does the work, remaps ids that collide, and returns the new
+/// keys to select, and the read-only source offers a copy only.
 /// </summary>
 [TestClass]
 public sealed class WadTransferScenarioTests
@@ -11,7 +12,11 @@ public sealed class WadTransferScenarioTests
 	private readonly List<WadObject> _objects = [new(10, "Lara"), new(11, "Wolf"), new(12, "Bear")];
 	private readonly List<Slot> _slots = [new(10, "Existing", false)];
 
-	private (TreeListController<WadObject, int> Controller, TreeListDragCoordinator<WadObject, int> Coordinator, ObjectSourcePolicy Policy) CreateSourceTree()
+	private (
+		TreeListController<WadObject, int> Controller,
+		TreeListDragCoordinator<WadObject, int> Coordinator,
+		ObjectSourcePolicy Policy
+	) CreateSourceTree()
 	{
 		DelegateTreeListSource<WadObject, int> source = new(item => item.Id, () => _objects);
 
@@ -40,7 +45,9 @@ public sealed class WadTransferScenarioTests
 	[TestMethod]
 	public async Task DroppingObjectsOnAnotherTree_CopiesThemWithRemappedIdsAndSelectsTheNewKeys()
 	{
-		(TreeListController<WadObject, int> sourceTree, TreeListDragCoordinator<WadObject, int> sourceDrag, ObjectSourcePolicy sourcePolicy) = CreateSourceTree();
+		(TreeListController<WadObject, int> sourceTree, TreeListDragCoordinator<WadObject, int> sourceDrag, ObjectSourcePolicy sourcePolicy) =
+			CreateSourceTree();
+
 		(TreeListController<Slot, int> targetTree, TreeListDragCoordinator<Slot, int> targetDrag, SlotDropPolicy targetPolicy) = CreateTargetTree();
 
 		using TreeListController<WadObject, int> sourceDisposable = sourceTree;
@@ -54,8 +61,21 @@ public sealed class WadTransferScenarioTests
 		SystemDragRequest request = sourceDrag.StartDrag()!;
 		DragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
 
-		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
-		DropResult drop = targetDrag.HandleDrop(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy);
+		TransferEffects effect = targetDrag.HandleDragOver(
+			payload,
+			hit: DropHit.None,
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Move | TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		DropResult drop = targetDrag.HandleDrop(
+			payload,
+			hit: DropHit.None,
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Move | TransferEffects.Copy
+		);
 
 		sourceDrag.HandleDragFinished(drop.Effect);
 		TransferResult result = await drop.Completion;
@@ -64,9 +84,9 @@ public sealed class WadTransferScenarioTests
 		Assert.AreEqual(TransferEffects.Copy, drop.Effect);
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 
-		CollectionAssert.AreEqual(new[] { "Existing", "Lara", "Wolf" }, targetTree.GetRows(0, 10).Select(row => row.Descriptor.Label).ToArray());
-		CollectionAssert.AreEqual(new object[] { 11, 12 }, result.NewKeys.ToArray());
-		CollectionAssert.AreEqual(new[] { 11, 12 }, targetTree.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["Existing", "Lara", "Wolf"], [.. targetTree.GetRows(0, 10).Select(row => row.Descriptor.Label)]);
+		Assert.AreSequenceEqual([11, 12], result.NewKeys.ToArray());
+		Assert.AreSequenceEqual([11, 12], [.. targetTree.SelectedKeys]);
 
 		Assert.HasCount(3, _objects);
 		Assert.AreEqual(2, sourceTree.SelectedCount);
@@ -92,7 +112,14 @@ public sealed class WadTransferScenarioTests
 		SystemDragRequest request = sourceDrag.StartDrag()!;
 		DragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
 
-		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = targetDrag.HandleDragOver(
+			payload,
+			hit: DropHit.None,
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Move | TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.Copy, request.AllowedEffects);
 		Assert.AreEqual(TransferEffects.None, effect);
@@ -105,7 +132,14 @@ public sealed class WadTransferScenarioTests
 		using TreeListController<Slot, int> targetDisposable = targetTree;
 		DragPayload files = _hub.ReadPayload(null, ["C:\\a.wad"], null);
 
-		TransferEffects effect = targetDrag.HandleDragOver(payload: files, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = targetDrag.HandleDragOver(
+			payload: files,
+			hit: DropHit.None,
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.None, effect);
 	}
@@ -125,7 +159,15 @@ public sealed class WadTransferScenarioTests
 		SystemDragRequest request = sourceDrag.StartDrag()!;
 		DragPayload payload = new DragHub().ReadPayload(request.DescriptorText, [], null);
 
-		TransferEffects effect = targetDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = targetDrag.HandleDragOver(
+			payload,
+			hit: DropHit.None,
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
 		sourceDrag.HandleDragFinished(TransferEffects.None);
 		await request.Session.Completion;
 

@@ -308,7 +308,10 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 
 			fixture.ReopenResult = static _ => null;
 
-			Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false), $"The resume of cycle {cycle} runs.");
+			Assert.IsTrue(
+				await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false),
+				$"The resume of cycle {cycle} runs."
+			);
 		}
 
 		Assert.AreEqual(0, fixture.RequiredClient.DisposeCallCount);
@@ -336,7 +339,12 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		Assert.IsTrue(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
 
 		Assert.HasCount(2, fixture.ReopenCalls);
-		Assert.AreSequenceEqual([first.DocumentUri.LocalPath, second.DocumentUri.LocalPath], fixture.ReopenCalls[1].Select(static document => document.DocumentUri.LocalPath).Order());
+
+		Assert.AreSequenceEqual(
+			[first.DocumentUri.LocalPath, second.DocumentUri.LocalPath],
+			fixture.ReopenCalls[1].Select(static document => document.DocumentUri.LocalPath).Order()
+		);
+
 		Assert.IsNull(fixture.Coordinator.PendingReopenDocuments);
 	}
 

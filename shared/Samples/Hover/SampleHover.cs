@@ -24,11 +24,14 @@ using PopupContent = System.Windows.FrameworkElement;
 
 namespace Nickelony.Samples;
 
-/// <summary>Shows the hover of the word under the pointer of one editor, and the diagnostic there, as Markdown in a popup.</summary>
+/// <summary>
+/// Shows the hover of the word under the pointer of one editor, and the diagnostic there, as Markdown in a popup.
+/// </summary>
 /// <remarks>
-/// The controller asks for a hover once the pointer rests over the text, and the presenter places, hides and closes the popup, so this type
-/// only builds the content. The code of a diagnostic opens its documentation in the browser, and a related place of a diagnostic selects its text
-/// in this editor or opens its document. A diagnostic that has quick fixes gets a row below its text that opens them.
+/// The controller asks for a hover once the pointer rests over the text, and the presenter places,
+/// hides and closes the popup, so this type only builds the content. The code of a diagnostic opens its documentation
+/// in the browser, and a related place of a diagnostic selects its text in this editor or opens its document.
+/// A diagnostic that has quick fixes gets a row below its text that opens them.
 /// </remarks>
 internal sealed class SampleHover : IDisposable
 {
@@ -46,15 +49,21 @@ internal sealed class SampleHover : IDisposable
 	/// Answers the hover requests, or <see langword="null"/> to show the diagnostic under the pointer and nothing else.
 	/// </param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="findDiagnostic">Returns the diagnostic at an offset, which the popup shows where the provider answers nothing.</param>
+	/// <param name="findDiagnostic">
+	/// Returns the diagnostic at an offset, which the popup shows where the provider answers nothing.
+	/// </param>
 	/// <param name="theme">The token theme of the code blocks of the Markdown it renders.</param>
 	/// <param name="restDelay">How long the pointer rests over a name before the hover shows.</param>
 	/// <param name="navigateToDocumentAsync">
-	/// Shows a related place of a diagnostic that lies in another document, or <see langword="null"/> to report such a place as not shown.
+	/// Shows a related place of a diagnostic that lies in another document, or <see langword="null"/> to report
+	/// such a place as not shown.
 	/// </param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
 	/// <param name="quickFixes">
-	/// The hooks that add a row to the popup of a diagnostic that opens its quick fixes, or <see langword="null"/> to show no row.
+	/// The hooks that add a row to the popup of a diagnostic that opens its quick fixes,
+	/// or <see langword="null"/> to show no row.
 	/// </param>
 	internal SampleHover(
 		TextEditor editor,
@@ -73,7 +82,13 @@ internal sealed class SampleHover : IDisposable
 		_navigateToDocumentAsync = navigateToDocumentAsync;
 		_findDiagnostic = findDiagnostic;
 		_theme = theme;
-		_presenter = new HoverPresenter(textArea: editor.TextArea, BuildContent, presentation: new HoverPresentationOptions { KeepOpenOverPopup = true }, quickFixes);
+
+		_presenter = new HoverPresenter(
+			textArea: editor.TextArea,
+			BuildContent,
+			presentation: new HoverPresentationOptions { KeepOpenOverPopup = true },
+			quickFixes
+		);
 
 		_controller = HoverControllerFactory.Create(
 			textArea: editor.TextArea,
@@ -119,7 +134,11 @@ internal sealed class SampleHover : IDisposable
 	{
 		return new MarkdownRenderOptions
 		{
-			SupportedHyperlinkSchemes = new HashSet<string>(MarkdownRenderOptions.Default.SupportedHyperlinkSchemes) { DiagnosticHoverOperations.RelatedInformationScheme },
+			SupportedHyperlinkSchemes = new HashSet<string>(MarkdownRenderOptions.Default.SupportedHyperlinkSchemes)
+			{
+				DiagnosticHoverOperations.RelatedInformationScheme,
+			},
+
 			OpenHyperlink = link => OpenRelatedInformation(diagnostic, link),
 			OpenExternalUri = OpenInBrowser,
 		};

@@ -36,7 +36,9 @@ public readonly record struct WorkspaceEditPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public IReadOnlyList<WorkspaceDocumentChangePayload>? DocumentChanges { get; }
 
-	/// <summary>The change annotations referenced by the returned edits, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The change annotations referenced by the returned edits, or <see langword="null"/> when the server sent none.
+	/// </summary>
 	/// <remarks>
 	/// The returned dictionary is a defensive read-only snapshot.
 	/// </remarks>

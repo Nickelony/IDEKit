@@ -2,7 +2,9 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Ranks completion payloads in protocol order and turns each rank into the priority hint of its item.</summary>
+/// <summary>
+/// Ranks completion payloads in protocol order and turns each rank into the priority hint of its item.
+/// </summary>
 internal static class CompletionPriorityRanker
 {
 	// The priority hint is a single descending number (higher sorts first). The base leaves room for the
@@ -11,12 +13,15 @@ internal static class CompletionPriorityRanker
 	private const double PriorityBase = 100000.0;
 	private const double PreselectedPriorityBonus = 1000000.0;
 
-	/// <summary>Assigns every payload its zero-based rank in protocol order; each parsed item uses its rank as the priority hint input.</summary>
+	/// <summary>
+	/// Assigns every payload its zero-based rank in protocol order; each parsed item uses its rank as the priority
+	/// hint input.
+	/// </summary>
 	/// <param name="itemPayloads">The payloads of one completion answer, in response order.</param>
 	/// <returns>The rank of each payload, at the index of the payload.</returns>
 	/// <remarks>
-	/// The order is the ordinal order of the protocol ordering key: <c>sortText</c> when it has text, otherwise the label. Equal keys keep
-	/// the server's response order.
+	/// The order is the ordinal order of the protocol ordering key: <c>sortText</c> when it has text,
+	/// otherwise the label. Equal keys keep the server's response order.
 	/// </remarks>
 	internal static int[] GetRanks(Protocol.CompletionItemPayload[] itemPayloads)
 	{
@@ -55,9 +60,10 @@ internal static class CompletionPriorityRanker
 	/// <summary>Builds the derived priority hint from the protocol ordering rank and the preselect flag.</summary>
 	/// <returns>The priority hint; a higher value sorts first.</returns>
 	/// <remarks>
-	/// Higher values sort first for consumers that order by a single number. The rank follows the protocol ordering key (<c>sortText</c>,
-	/// falling back to the label), so the numeric hint agrees with <see cref="CompletionItem.SortText"/>; the protocol fields remain authoritative
-	/// and are carried separately on the item. A preselected item is surfaced above every other item.
+	/// Higher values sort first for consumers that order by a single number.
+	/// The rank follows the protocol ordering key (<c>sortText</c>, falling back to the label), so the numeric
+	/// hint agrees with <see cref="CompletionItem.SortText"/>; the protocol fields remain authoritative and are carried
+	/// separately on the item. A preselected item is surfaced above every other item.
 	/// </remarks>
 	internal static double GetPriority(int priorityRank, bool isPreselected)
 	{

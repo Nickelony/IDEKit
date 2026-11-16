@@ -20,7 +20,9 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 	public static readonly StyledProperty<ColorPalette?> PaletteProperty = AvaloniaProperty.Register<ColorSwatchGrid, ColorPalette?>(nameof(Palette));
 
 	/// <summary>Identifies the <see cref="SelectedColor"/> styled property.</summary>
-	public static readonly StyledProperty<ArgbColor?> SelectedColorProperty = AvaloniaProperty.Register<ColorSwatchGrid, ArgbColor?>(nameof(SelectedColor));
+	public static readonly StyledProperty<ArgbColor?> SelectedColorProperty = AvaloniaProperty.Register<ColorSwatchGrid, ArgbColor?>(
+		nameof(SelectedColor)
+	);
 
 	/// <summary>Identifies the <see cref="Columns"/> styled property.</summary>
 	public static readonly StyledProperty<int> ColumnsProperty = AvaloniaProperty.Register<ColorSwatchGrid, int>(
@@ -55,21 +57,29 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 		LostFocus += (_, _) => HandleFocusChanged(false);
 	}
 
-	/// <summary>Raised when a person chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host above the grid.</summary>
+	/// <summary>
+	/// Raised when a person chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host
+	/// above the grid.
+	/// </summary>
 	public event EventHandler<SwatchInvokedEventArgs> SwatchInvoked
 	{
 		add => AddHandler(SwatchInvokedEvent, value);
 		remove => RemoveHandler(SwatchInvokedEvent, value);
 	}
 
-	/// <summary>The palette that the grid shows, or <see langword="null"/> for an empty grid; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// The palette that the grid shows, or <see langword="null"/> for an empty grid;
+	/// defaults to <see langword="null"/>.
+	/// </summary>
 	public ColorPalette? Palette
 	{
 		get => GetValue(PaletteProperty);
 		set => SetValue(PaletteProperty, value);
 	}
 
-	/// <summary>The color that the picker shows, whose swatch the grid marks as selected, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The color that the picker shows, whose swatch the grid marks as selected, or <see langword="null"/> for none.
+	/// </summary>
 	public ArgbColor? SelectedColor
 	{
 		get => GetValue(SelectedColorProperty);
@@ -84,7 +94,9 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 		set => SetValue(ColumnsProperty, value);
 	}
 
-	/// <summary>The swatches of <see cref="Palette"/>, one model for each slot, which the default template shows.</summary>
+	/// <summary>
+	/// The swatches of <see cref="Palette"/>, one model for each slot, which the default template shows.
+	/// </summary>
 	public IReadOnlyList<ColorSwatchModel> Swatches => _swatches;
 
 	/// <inheritdoc/>
@@ -106,8 +118,13 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 	{
 		base.OnPointerPressed(e);
 
-		if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && HandlePress(e.Source, e.ClickCount, e.KeyModifiers.HasFlag(KeyModifiers.Control)))
+		if (
+			e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+			&& HandlePress(e.Source, e.ClickCount, e.KeyModifiers.HasFlag(KeyModifiers.Control))
+		)
+		{
 			e.Handled = true;
+		}
 	}
 
 	/// <inheritdoc/>

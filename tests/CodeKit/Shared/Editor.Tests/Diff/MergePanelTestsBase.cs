@@ -65,7 +65,11 @@ public abstract class MergePanelTestsBase
 	[DataRow(MergeResolution.AcceptIncoming, "P\n", MergeConflictState.Incoming)]
 	[DataRow(MergeResolution.AcceptBoth, "X\nP\n", MergeConflictState.Both)]
 	[DataRow(MergeResolution.Ignore, "b\n", MergeConflictState.Ignored)]
-	public void Resolve_WritesTheResolutionIntoTheResult_AndOneUndoReopensTheConflict(MergeResolution resolution, string lines, MergeConflictState state)
+	public void Resolve_WritesTheResolutionIntoTheResult_AndOneUndoReopensTheConflict(
+		MergeResolution resolution,
+		string lines,
+		MergeConflictState state
+	)
 	{
 		MergePanel panel = CreatePanel();
 		MergeSegment first = panel.Result.Conflicts[0];
@@ -159,7 +163,11 @@ public abstract class MergePanelTestsBase
 		Assert.AreEqual(MergeConflictState.Unresolved, panel.GetState(first));
 		Assert.AreEqual(2, panel.UnresolvedCount);
 
-		panel.ResultEditor.Document.Replace(2, panel.ResultText.IndexOf(">>>>>>> theirs\n", StringComparison.Ordinal) + ">>>>>>> theirs\n".Length - 2, "typed X\n");
+		panel.ResultEditor.Document.Replace(
+			2,
+			panel.ResultText.IndexOf(">>>>>>> theirs\n", StringComparison.Ordinal) + ">>>>>>> theirs\n".Length - 2,
+			"typed X\n"
+		);
 
 		Assert.AreEqual(MergeConflictState.Edited, panel.GetState(first));
 		Assert.AreEqual(1, panel.UnresolvedCount);
@@ -347,10 +355,16 @@ public abstract class MergePanelTestsBase
 		var panel = new MergePanel();
 		var seen = new List<object>();
 
-		panel.ConfigureEditors(editor => seen.Add(editor));
+		panel.ConfigureEditors(seen.Add);
 
 		Assert.HasCount(4, seen);
-		CollectionAssert.AreEquivalent(new object[] { panel.BaseEditor, panel.CurrentEditor, panel.IncomingEditor, panel.ResultEditor }, seen);
+
+		Assert.AreSequenceEqual(
+			[panel.BaseEditor, panel.CurrentEditor, panel.IncomingEditor, panel.ResultEditor],
+			seen,
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
+
 		Assert.Throws<ArgumentNullException>(() => panel.ConfigureEditors(null!));
 	}
 

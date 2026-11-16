@@ -92,8 +92,8 @@ public sealed class TextSnapshotContractTests
 	}
 
 	/// <summary>
-	/// Derives the document's line start offsets from the raw text, so the expected line of an offset is computed independently of the snapshot's
-	/// own line table.
+	/// Derives the document's line start offsets from the raw text, so the expected line of an offset is computed
+	/// independently of the snapshot's own line table.
 	/// </summary>
 	private static List<int> GetExpectedLineStarts(string text)
 	{

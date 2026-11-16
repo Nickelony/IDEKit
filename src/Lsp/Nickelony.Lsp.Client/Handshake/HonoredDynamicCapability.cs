@@ -4,11 +4,15 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>A capability that the client honors when the server registers it dynamically.</summary>
 /// <param name="Method">The method of the registration.</param>
-/// <param name="ClientGroup">The group of the client capabilities that holds the capability, <c>textDocument</c> or <c>workspace</c>.</param>
-/// <param name="ClientCapability">The name of the client capability that advertises <c>dynamicRegistration</c> for the method.</param>
+/// <param name="ClientGroup">
+/// The group of the client capabilities that holds the capability, <c>textDocument</c> or <c>workspace</c>.
+/// </param>
+/// <param name="ClientCapability">
+/// The name of the client capability that advertises <c>dynamicRegistration</c> for the method.
+/// </param>
 /// <param name="ServerProperty">
-/// The member of the server capabilities that the registration options take the shape of, or <see langword="null"/> for a method that reaches
-/// the negotiated capabilities by another route.
+/// The member of the server capabilities that the registration options take
+/// the shape of, or <see langword="null"/> for a method that reaches the negotiated capabilities by another route.
 /// </param>
 /// <param name="Overlay">Copies the member the registration set from the overlay onto the capabilities.</param>
 internal sealed record HonoredDynamicCapability(
@@ -19,11 +23,27 @@ internal sealed record HonoredDynamicCapability(
 	Func<ServerCapabilities, ServerCapabilities, ServerCapabilities>? Overlay
 )
 {
-	/// <summary>The capabilities the client honors, which is the one list that the advertised flags and the registration merge read.</summary>
+	/// <summary>
+	/// The capabilities the client honors, which is the one list that the advertised flags and the registration
+	/// merge read.
+	/// </summary>
 	internal static IReadOnlyList<HonoredDynamicCapability> All { get; } =
 	[
-		new(Method: LspMethodNames.DidChangeWatchedFiles, ClientGroup: "workspace", ClientCapability: "didChangeWatchedFiles", ServerProperty: null, Overlay: null),
-		new(Method: LspMethodNames.DocumentDiagnostic, ClientGroup: "textDocument", ClientCapability: "diagnostic", ServerProperty: "diagnosticProvider", Overlay: null),
+		new(
+			Method: LspMethodNames.DidChangeWatchedFiles,
+			ClientGroup: "workspace",
+			ClientCapability: "didChangeWatchedFiles",
+			ServerProperty: null,
+			Overlay: null
+		),
+
+		new(
+			Method: LspMethodNames.DocumentDiagnostic,
+			ClientGroup: "textDocument",
+			ClientCapability: "diagnostic",
+			ServerProperty: "diagnosticProvider",
+			Overlay: null
+		),
 
 		new(
 			Method: LspMethodNames.WorkspaceSymbol,

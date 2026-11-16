@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>A <see cref="FakeDocumentView"/> that also supports the delete lease, with a configurable result for each lease call.</summary>
+/// <summary>
+/// A <see cref="FakeDocumentView"/> that also supports the delete lease, with a configurable result
+/// for each lease call.
+/// </summary>
 internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocumentView(viewId), IDocumentDeleteLeaseView
 {
 	public DocumentViewDeleteLeaseResult EnterLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Entered);
@@ -15,7 +18,10 @@ internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocume
 
 	public int ReleaseLeaseCount { get; private set; }
 
-	/// <summary>Runs when <see cref="ReleaseDeleteLeaseAsync"/> starts, so a test observes the state of the coordinator at that moment.</summary>
+	/// <summary>
+	/// Runs when <see cref="ReleaseDeleteLeaseAsync"/> starts, so a test observes the state of the coordinator
+	/// at that moment.
+	/// </summary>
 	public Action? OnReleaseLease { get; set; }
 
 	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)

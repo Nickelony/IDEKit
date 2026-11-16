@@ -23,17 +23,23 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless row of the list: the default template finds every part, the theme gives the Light, Dark and high-contrast values,
-/// a key set by the host wins without touching the template, the states of the row select its look, and a list of any length applies a template
-/// for each realized slot only.
+/// Verifies the lookless row of the list: the default template finds every part, the theme gives the Light,
+/// Dark and high-contrast values, a key set by the host wins without touching the template, the states of the row
+/// select its look, and a list of any length applies a template for each realized slot only.
 /// </summary>
 [STATestClass]
 public sealed class TreeListRowElementTests
 {
 	private static readonly TreeListViewLayout s_layout = new(RowHeight: 22.0, IndentWidth: 16.0, Width: 300.0);
 
-	private static TreeListRow Item(string label = "file.cs", bool isSelected = false, bool isFocused = false) =>
-		new(Index: 0, Key: label, Kind: TreeListRowKind.Item, Depth: 1, Descriptor: new TreeListItemDescriptor(label)) { IsSelected = isSelected, IsFocused = isFocused };
+	private static TreeListRow Item(string label = "file.cs", bool isSelected = false, bool isFocused = false)
+	{
+		return new(Index: 0, Key: label, Kind: TreeListRowKind.Item, Depth: 1, Descriptor: new TreeListItemDescriptor(label))
+		{
+			IsSelected = isSelected,
+			IsFocused = isFocused,
+		};
+	}
 
 	[TestMethod]
 	public void Realize_FindsEveryPartOfTheDefaultTemplate()
@@ -88,7 +94,16 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item("a/b/c") with { Descriptor = new TreeListItemDescriptor("a/b/c") { Segments = ["a", "b", "c"] } }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(
+			row: Item("a/b/c") with
+			{
+				Descriptor = new TreeListItemDescriptor("a/b/c") { Segments = ["a", "b", "c"] },
+			},
+
+			layout: s_layout,
+			listHasFocus: false,
+			iconGlyph: string.Empty
+		);
 
 		Assert.AreSequenceEqual(["a", "/", "b", "/", "c"], row.LabelPart!.Children.Cast<TextBlock>().Select(block => block.Text));
 	}
@@ -141,8 +156,12 @@ public sealed class TreeListRowElementTests
 		AssertValue(TreeListResourceKeys.TreeListViewBackground, "Classic", SystemColors.WindowColor);
 
 		// A selected row without the focus keeps the text color, so its fill is that color, translucent, over the window; the control color equals the window in a black theme.
-		ResourceDictionary classic = new() { Source = new Uri("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Classic.xaml") };
-		SolidColorBrush inactive = (SolidColorBrush)classic[TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive];
+		ResourceDictionary classic = new()
+		{
+			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Classic.xaml"),
+		};
+
+		var inactive = (SolidColorBrush)classic[TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive];
 
 		Assert.AreEqual(SystemColors.WindowTextColor, inactive.Color);
 		Assert.AreEqual(0.45, inactive.Opacity);
@@ -245,7 +264,16 @@ public sealed class TreeListRowElementTests
 		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.Foreground));
 		Assert.IsTrue(IsItalic(row));
 
-		row.Bind(row: Item() with { Descriptor = new TreeListItemDescriptor("file.cs") { IsReadOnly = true } }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(
+			row: Item() with
+			{
+				Descriptor = new TreeListItemDescriptor("file.cs") { IsReadOnly = true },
+			},
+
+			layout: s_layout,
+			listHasFocus: false,
+			iconGlyph: string.Empty
+		);
 
 		Assert.IsFalse(row.IsMuted);
 		Assert.IsTrue(row.IsReadOnly);
@@ -272,7 +300,16 @@ public sealed class TreeListRowElementTests
 		Assert.IsFalse(row.IsReadOnly);
 		Assert.IsFalse(IsItalic(row));
 
-		row.Bind(row: Item(isSelected: true) with { Decoration = TreeListDecoration.Dimmed }, layout: s_layout, listHasFocus: true, iconGlyph: string.Empty);
+		row.Bind(
+			row: Item(isSelected: true) with
+			{
+				Decoration = TreeListDecoration.Dimmed,
+			},
+
+			layout: s_layout,
+			listHasFocus: true,
+			iconGlyph: string.Empty
+		);
 
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.Foreground));
 
@@ -293,7 +330,12 @@ public sealed class TreeListRowElementTests
 		Assert.IsNotNull(row.BadgePart);
 
 		row.Bind(
-			row: Item() with { Descriptor = new TreeListItemDescriptor("file.cs") { Tooltip = "work/file.cs" }, Decoration = new TreeListDecoration { Badge = "M", Tooltip = "Modified" } },
+			row: Item() with
+			{
+				Descriptor = new TreeListItemDescriptor("file.cs") { Tooltip = "work/file.cs" },
+				Decoration = new TreeListDecoration { Badge = "M", Tooltip = "Modified" },
+			},
+
 			layout: s_layout,
 			listHasFocus: false,
 			iconGlyph: string.Empty
@@ -317,7 +359,16 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item("file.cs") with { MatchRanges = [new MatchRange(0, 1), new MatchRange(5, 2)] }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(
+			row: Item("file.cs") with
+			{
+				MatchRanges = [new MatchRange(0, 1), new MatchRange(5, 2)],
+			},
+
+			layout: s_layout,
+			listHasFocus: false,
+			iconGlyph: string.Empty
+		);
 
 		Assert.AreSequenceEqual([("f", true), ("ile.", false), ("cs", true)], RunsOf((TextBlock)row.LabelPart!.Children[0]));
 
@@ -338,7 +389,17 @@ public sealed class TreeListRowElementTests
 		// The label is src/main/java, and the range covers "c/ma" and so the end of one segment, the slash and the start of the next.
 		TreeListItemDescriptor descriptor = new("src/main/java") { Segments = ["src", "main", "java"] };
 
-		row.Bind(row: Item() with { Descriptor = descriptor, MatchRanges = [new MatchRange(2, 4)] }, layout: s_layout, listHasFocus: false, iconGlyph: string.Empty);
+		row.Bind(
+			row: Item() with
+			{
+				Descriptor = descriptor,
+				MatchRanges = [new MatchRange(2, 4)],
+			},
+
+			layout: s_layout,
+			listHasFocus: false,
+			iconGlyph: string.Empty
+		);
 
 		TextBlock[] blocks = [.. row.LabelPart!.Children.Cast<TextBlock>()];
 
@@ -377,13 +438,17 @@ public sealed class TreeListRowElementTests
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		ThemeVariant themeVariant = variant == "HighContrast" ? ThemeVariantResolver.HighContrast : (variant == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light);
+		ThemeVariant themeVariant =
+			variant == "HighContrast" ? ThemeVariantResolver.HighContrast : (variant == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light);
 
 		row.TryFindResource(key, themeVariant, out object? value);
 
 		Assert.AreEqual(expected, ColorOf((Brush?)value));
 #else
-		Uri address = variant == "Dark" ? TreeListResourceKeys.DarkThemeUri : new Uri("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Classic.xaml");
+		Uri address =
+			variant == "Dark"
+				? TreeListResourceKeys.DarkThemeUri
+				: new Uri("pack://application:,,,/Nickelony.Toolkit.TreeList.Wpf;component/Themes/Classic.xaml");
 
 		Assert.AreEqual(expected, ColorOf((Brush?)new ResourceDictionary { Source = address }[key]));
 #endif // AVALONIA

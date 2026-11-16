@@ -23,8 +23,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the commit of an item that a server completes in the resolved item: its edit with a caret, the commit that waits for the resolve,
-/// and the command that runs after the edits.
+/// Verifies the commit of an item that a server completes in the resolved item: its edit with a caret,
+/// the commit that waits for the resolve, and the command that runs after the edits.
 /// </summary>
 public sealed partial class CompletionItemAdapterTests
 {
@@ -104,7 +104,7 @@ public sealed partial class CompletionItemAdapterTests
 		var clock = new FakeTimeProvider();
 		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		TimeSpan timeout = TimeSpan.FromMilliseconds(250.0);
+		var timeout = TimeSpan.FromMilliseconds(250.0);
 
 		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: timeout, timeProvider: clock);
 
@@ -134,7 +134,7 @@ public sealed partial class CompletionItemAdapterTests
 		var clock = new FakeTimeProvider();
 		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		TimeSpan timeout = TimeSpan.FromMilliseconds(250.0);
+		var timeout = TimeSpan.FromMilliseconds(250.0);
 
 		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: timeout, timeProvider: clock);
 
@@ -208,7 +208,9 @@ public sealed partial class CompletionItemAdapterTests
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
 
-		var data = new CompletionItemAdapter(ListedWithResolve(Task.FromException<CompletionItem>(new InvalidOperationException("The server fell over."))));
+		var data = new CompletionItemAdapter(
+			ListedWithResolve(Task.FromException<CompletionItem>(new InvalidOperationException("The server fell over.")))
+		);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -259,13 +261,11 @@ public sealed partial class CompletionItemAdapterTests
 		int asked = 0;
 
 		var data = new CompletionItemAdapter(
-			ListedWithResolve(
-				() =>
-				{
-					asked++;
-					return Task.FromResult(Resolved("print()"));
-				}
-			)
+			ListedWithResolve(() =>
+			{
+				asked++;
+				return Task.FromResult(Resolved("print()"));
+			})
 		);
 
 		CompletionItem first = await data.ResolveAsync(TestContext.CancellationToken);

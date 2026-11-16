@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Files.Tests;
 
-/// <summary>A file tree in memory that reads and changes like a disk, with a case rule and failures that a test injects.</summary>
+/// <summary>
+/// A file tree in memory that reads and changes like a disk, with a case rule and failures that a test injects.
+/// </summary>
 internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 {
 	private readonly Dictionary<string, Entry> _entries;
@@ -25,7 +27,10 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	/// <summary>How many times a folder was listed, which shows whether a call touched the disk.</summary>
 	public int ReadCount => Volatile.Read(ref _readCount);
 
-	/// <summary>Makes an operation fail: it receives the verb and the path, and returns whether to throw an <see cref="IOException"/>.</summary>
+	/// <summary>
+	/// Makes an operation fail: it receives the verb and the path, and returns whether to throw
+	/// an <see cref="IOException"/>.
+	/// </summary>
 	public Func<string, string, bool>? FailWhen { get; set; }
 
 	public string PathOf(string relative) => LocalPath.Normalize(Path.Combine(Root, relative));
@@ -47,14 +52,25 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		return path;
 	}
 
-	/// <summary>Changes the write time of a file without changing its length, as an edit that keeps the size does.</summary>
+	/// <summary>
+	/// Changes the write time of a file without changing its length, as an edit that keeps the size does.
+	/// </summary>
 	public void Touch(string relative)
 	{
 		string path = PathOf(relative);
 		_entries[path] = _entries[path] with { WriteTime = NextWriteTime() };
 	}
 
-	public IReadOnlyList<string> Paths() => [.. _entries.Keys.Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/')).Where(path => path != ".").Order(StringComparer.Ordinal)];
+	public IReadOnlyList<string> Paths()
+	{
+		return
+		[
+			.. _entries
+				.Keys.Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
+				.Where(path => path != ".")
+				.Order(StringComparer.Ordinal),
+		];
+	}
 
 	public IReadOnlyList<FileTreeEntry> ReadFolder(string folderPath)
 	{
@@ -76,7 +92,9 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	public FileAttributes GetAttributes(string path)
 	{
 		return _entries.TryGetValue(LocalPath.Normalize(path), out Entry? entry)
-			? entry.IsDirectory ? FileAttributes.Directory : FileAttributes.Normal
+			? entry.IsDirectory
+				? FileAttributes.Directory
+				: FileAttributes.Normal
 			: throw new FileNotFoundException(path);
 	}
 

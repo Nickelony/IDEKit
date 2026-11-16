@@ -13,7 +13,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins how the completion presenter drops <see langword="null"/> entries from the items it is about to show: an owned array without them is reused.
+/// Pins how the completion presenter drops <see langword="null"/> entries from the items it is about to show:
+/// an owned array without them is reused.
 /// </summary>
 [TestClass]
 public sealed class CompletionPresenterNonNullItemsTests

@@ -4,7 +4,8 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Answers a document-symbol request with the declared functions, each with its parameters as children, and the declared variables.
+/// Answers a document-symbol request with the declared functions, each with its parameters as children,
+/// and the declared variables.
 /// </summary>
 internal sealed class DeclarationDocumentSymbolProvider : IDocumentSymbolProvider
 {

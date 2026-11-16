@@ -75,7 +75,10 @@ public sealed partial class CompletionItemAdapterTests
 	public void Content_ItemWithLabelDetails_IsARowWithTheLabelTheDetailAndTheMutedDescription()
 	{
 		var data = new CompletionItemAdapter(
-			new CompletionItem("print") { LabelDetails = new CompletionLabelDetails { Detail = "(a, b)", Description = "game.lua" } }
+			new CompletionItem("print")
+			{
+				LabelDetails = new CompletionLabelDetails { Detail = "(a, b)", Description = "game.lua" },
+			}
 		);
 
 		var row = (Grid)data.Content;

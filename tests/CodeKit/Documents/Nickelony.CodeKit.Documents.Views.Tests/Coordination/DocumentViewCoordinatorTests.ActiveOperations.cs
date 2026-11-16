@@ -107,7 +107,10 @@ public sealed partial class DocumentViewCoordinatorTests
 					)
 			),
 
-			("PublishPendingEditsAsync", (host, _) => host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), cancellationToken)),
+			(
+				"PublishPendingEditsAsync",
+				(host, _) => host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), cancellationToken)
+			),
 
 			(
 				"ApplyRequested",

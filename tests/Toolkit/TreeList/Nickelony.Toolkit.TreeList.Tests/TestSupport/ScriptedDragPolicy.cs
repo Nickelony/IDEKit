@@ -15,7 +15,9 @@ internal sealed class ScriptedDragPolicy : IDragSourcePolicy, IDropPolicy
 
 	public Func<DropRequest, TransferResult> DropAnswer { get; set; } = _ => TransferResult.Completed(TransferEffects.Move, []);
 
-	/// <summary>The work of a drop that ends when the test says so; when set, it replaces <see cref="DropAnswer"/>.</summary>
+	/// <summary>
+	/// The work of a drop that ends when the test says so; when set, it replaces <see cref="DropAnswer"/>.
+	/// </summary>
 	public Func<Task<TransferResult>>? DropWork { get; set; }
 
 	public List<DropRequest> Decided { get; } = [];

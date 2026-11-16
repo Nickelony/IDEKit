@@ -77,10 +77,7 @@ public sealed partial class PublicSurfaceGuardTests
 			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
 		),
 
-		(
-			"CodeKit.Editor: SearchQuery",
-			"adopter: tomb-gate4 FindReplaceService describes its searches with a SearchQuery."
-		),
+		("CodeKit.Editor: SearchQuery", "adopter: tomb-gate4 FindReplaceService describes its searches with a SearchQuery."),
 
 		(
 			"CodeKit.Editor: SavePassPlanner",
@@ -647,60 +644,37 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host lists the properties of a settings file that took their default, from the load result, so the user can fix them (SettingsGuide)."
 		),
 
-		(
-			"Toolkit.Localization: FolderLocalizationFileSource",
-			"scenario: A host reads its language folders with it (LocalizationGuide)."
-		),
+		("Toolkit.Localization: FolderLocalizationFileSource", "scenario: A host reads its language folders with it (LocalizationGuide)."),
 
 		(
 			"Toolkit.Localization: ILocalizationFileSource",
 			"scenario: A host that keeps its localization files in resources or in memory implements it (LocalizationGuide)."
 		),
 
-		(
-			"Toolkit.Localization: KeyCheckReport",
-			"scenario: A test of a host reads the unresolved keys from it (LocalizationGuide)."
-		),
+		("Toolkit.Localization: KeyCheckReport", "scenario: A test of a host reads the unresolved keys from it (LocalizationGuide)."),
 
 		(
 			"Toolkit.Localization: LocalizationKeyCheck",
 			"scenario: A test of a host checks the keys of its XAML files against the loaded language (LocalizationGuide)."
 		),
 
-		(
-			"Toolkit.Localization: LocalizationProblem",
-			"scenario: A host logs the defects that the localizer reports (LocalizationGuide)."
-		),
-
-		(
-			"Toolkit.Localization: LocalizationProblemKind",
-			"scenario: A host branches on the kind of a reported defect (LocalizationGuide)."
-		),
+		("Toolkit.Localization: LocalizationProblem", "scenario: A host logs the defects that the localizer reports (LocalizationGuide)."),
+		("Toolkit.Localization: LocalizationProblemKind", "scenario: A host branches on the kind of a reported defect (LocalizationGuide)."),
 
 		(
 			"Toolkit.Localization: LocalizerOptions",
 			"scenario: A host sets the preloaded files and the fallback language of its localizer (LocalizationGuide)."
 		),
 
-		(
-			"Toolkit.Localization: PseudoLocalizer",
-			"scenario: A host generates a pseudo-language to test its layout (LocalizationGuide)."
-		),
+		("Toolkit.Localization: PseudoLocalizer", "scenario: A host generates a pseudo-language to test its layout (LocalizationGuide)."),
 
 		(
 			"Toolkit.Localization: ProblemReportedEventArgs",
 			"scenario: A host handler of the ProblemReported event reads the defect from it (LocalizationGuide)."
 		),
 
-		(
-			"Toolkit.Localization: ScopedLocalizer",
-			"scenario: A view model reads its strings through the scope of its type (LocalizationGuide)."
-		),
-
-		(
-			"Toolkit.Localization.Wpf: LocalizeExtension",
-			"scenario: A XAML file of a host writes the Localize markup extension (LocalizationGuide)."
-		),
+		("Toolkit.Localization: ScopedLocalizer", "scenario: A view model reads its strings through the scope of its type (LocalizationGuide)."),
+		("Toolkit.Localization.Wpf: LocalizeExtension", "scenario: A XAML file of a host writes the Localize markup extension (LocalizationGuide)."),
 
 		(
 			"Toolkit.Localization.Avalonia: LocalizeExtension",
@@ -927,7 +901,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
 		("CodeKit.Editor: AutoClosingPairKind", "adopter: tomb-gate4 TextEditorBase sets it on the quote pairs it configures."),
-		("CodeKit.Editor: CharacterMarkKind", "scenario: A host that filters or counts the marks of a scan reads the kind of each from its CharacterMark (EditorGuide)."),
+
+		(
+			"CodeKit.Editor: CharacterMarkKind",
+			"scenario: A host that filters or counts the marks of a scan reads the kind of each from its CharacterMark (EditorGuide)."
+		),
+
 		("CodeKit.Editor: CommentKind", "scenario: A host that scans comments reads it from a CommentSpan (EditorGuide)."),
 
 		(
@@ -972,10 +951,23 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that converts the indentation of a text no editor shows, or expands every tab of it, calls it (EditorGuide)."
 		),
 
-		("CodeKit.Editor: InlineDiffLine", "scenario: InlineDiffDocument lists it for a host that maps a row of an inline diff back to the lines of the two texts (EditorGuide)."),
+		(
+			"CodeKit.Editor: InlineDiffLine",
+			"scenario: InlineDiffDocument lists it for a host that maps a row of an inline diff back to the lines of the two texts (EditorGuide)."
+		),
+
 		("Toolkit.TextDiff: InlineDiffMode", "scenario: A host that wants a diff by character sets it on DiffOptions (TextDiffGuide)."),
-		("Toolkit.TextDiff: LineComparisonMode", "scenario: A host that compares texts and ignores whitespace sets it on DiffOptions (TextDiffGuide)."),
-		("Toolkit.TextDiff: MergeSegmentKind", "scenario: A MergeSegment reports it to a host that tells a conflict from an automatic merge (TextDiffGuide)."),
+
+		(
+			"Toolkit.TextDiff: LineComparisonMode",
+			"scenario: A host that compares texts and ignores whitespace sets it on DiffOptions (TextDiffGuide)."
+		),
+
+		(
+			"Toolkit.TextDiff: MergeSegmentKind",
+			"scenario: A MergeSegment reports it to a host that tells a conflict from an automatic merge (TextDiffGuide)."
+		),
+
 		("Toolkit.TextDiff: MovedBlock", "scenario: DiffResult lists it for a host that shows a block of lines that moved (TextDiffGuide)."),
 
 		(
@@ -1290,18 +1282,56 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: InlineCompletionInsertTextPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Provider: HostApplication", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
-		("Lsp.Provider: ProtocolPositionConversion", "scenario: A host that holds a protocol position converts it to and from the text model (TextGuide)."),
+
+		(
+			"Lsp.Provider: ProtocolPositionConversion",
+			"scenario: A host that holds a protocol position converts it to and from the text model (TextGuide)."
+		),
+
 		("Lsp.Provider: ProtocolRangeConversion", "scenario: A host that holds a protocol range converts it to and from the text model (TextGuide)."),
-		("Lsp.Provider: ProtocolEditConversion", "scenario: A host that holds a protocol text edit converts it to and from the editor edits (TextGuide)."),
-		("CodeKit.Text.Roslyn: RoslynTextConversion", "scenario: A host that runs Roslyn next to the text model converts its spans, changes and line positions (TextGuide)."),
+
+		(
+			"Lsp.Provider: ProtocolEditConversion",
+			"scenario: A host that holds a protocol text edit converts it to and from the editor edits (TextGuide)."
+		),
+
+		(
+			"CodeKit.Text.Roslyn: RoslynTextConversion",
+			"scenario: A host that runs Roslyn next to the text model converts its spans, changes and line positions (TextGuide)."
+		),
+
 		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Toolkit.Undo: UndoCaptureRequest", "scenario: A host describes how to read, apply and check the state that a change replaces, instead of writing an entry class for it (UndoGuide)."),
-		("Toolkit.Undo: UndoEntryFactory", "scenario: A host records an entry that two delegates undo and redo, instead of writing an entry class for a change that memory holds (UndoGuide)."),
-		("Toolkit.Undo.Commands: UndoCommandResult", "scenario: An agent or a script that runs the undo command reads from the answer how the undo ended and which step blocked it (UndoGuide)."),
-		("Toolkit.Undo.Commands: UndoableAnswer", "scenario: A host answers a command with its result and the entry that takes the change back, and the caller of the command sees the result alone (UndoGuide)."),
-		("Toolkit.Undo.Commands: UndoableCommandFactory", "scenario: A host creates a command that records the entry it answers with in the group of its run (UndoGuide)."),
-		("Toolkit.Undo: UndoCaptureHandle", "scenario: A host commits the capture of a change when the change succeeded and disposes it when the change failed (UndoGuide).")
+
+		(
+			"Toolkit.Undo: UndoCaptureRequest",
+			"scenario: A host describes how to read, apply and check the state that a change replaces, instead of writing an entry class for it (UndoGuide)."
+		),
+
+		(
+			"Toolkit.Undo: UndoEntryFactory",
+			"scenario: A host records an entry that two delegates undo and redo, instead of writing an entry class for a change that memory holds (UndoGuide)."
+		),
+
+		(
+			"Toolkit.Undo.Commands: UndoCommandResult",
+			"scenario: An agent or a script that runs the undo command reads from the answer how the undo ended and which step blocked it (UndoGuide)."
+		),
+
+		(
+			"Toolkit.Undo.Commands: UndoableAnswer",
+			"scenario: A host answers a command with its result and the entry that takes the change back, and the caller of the command sees the result alone (UndoGuide)."
+		),
+
+		(
+			"Toolkit.Undo.Commands: UndoableCommandFactory",
+			"scenario: A host creates a command that records the entry it answers with in the group of its run (UndoGuide)."
+		),
+
+		(
+			"Toolkit.Undo: UndoCaptureHandle",
+			"scenario: A host commits the capture of a change when the change succeeded and disposes it when the change failed (UndoGuide)."
+		)
 	);
 }

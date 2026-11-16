@@ -2,14 +2,23 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Builds the device-independent bitmaps that icon images store, in every depth, so a decoder meets each layout.</summary>
+/// <summary>
+/// Builds the device-independent bitmaps that icon images store, in every depth, so a decoder meets each layout.
+/// </summary>
 internal static class DibTestHelpers
 {
-	/// <summary>Builds a bitmap with a 40-byte header, the palette, the color rows and, unless asked otherwise, the AND mask.</summary>
-	/// <param name="pixel">The value of the pixel at a column and row: a palette index, a packed 16-bit value, <c>0xRRGGBB</c> or <c>0xAARRGGBB</c>.</param>
+	/// <summary>
+	/// Builds a bitmap with a 40-byte header, the palette, the color rows and, unless asked otherwise, the AND mask.
+	/// </summary>
+	/// <param name="pixel">
+	/// The value of the pixel at a column and row: a palette index, a packed 16-bit value,
+	/// <c>0xRRGGBB</c> or <c>0xAARRGGBB</c>.
+	/// </param>
 	/// <param name="palette">The palette as <c>0xRRGGBB</c> values, for a depth of 8 bits or less.</param>
 	/// <param name="leftOut">Whether the AND mask marks the pixel at a column and row as transparent.</param>
-	/// <param name="masks">The red, green and blue bit field masks of a bitmap whose compression is <c>BI_BITFIELDS</c>.</param>
+	/// <param name="masks">
+	/// The red, green and blue bit field masks of a bitmap whose compression is <c>BI_BITFIELDS</c>.
+	/// </param>
 	internal static byte[] Build(
 		int width,
 		int height,
@@ -22,8 +31,8 @@ internal static class DibTestHelpers
 		bool includeMask = true
 	)
 	{
-		int stride = ((((width * depth) + 31) / 32)) * 4;
-		int maskStride = ((width + 31) / 32) * 4;
+		int stride = ((width * depth) + 31) / 32 * 4;
+		int maskStride = (width + 31) / 32 * 4;
 
 		using var output = new MemoryStream();
 		Span<byte> header = stackalloc byte[40];

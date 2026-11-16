@@ -10,10 +10,13 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>A public type of a library ships with a consumer or a row, so the public surface holds nothing that nothing produces or reads.</summary>
+/// <summary>
+/// A public type of a library ships with a consumer or a row, so the public surface holds nothing that nothing produces
+/// or reads.
+/// </summary>
 /// <remarks>
-/// A consumer is another library of the repository or a sample host that names the type in code. A row gives the adopter, the extension call,
-/// the wire record or the host scenario that needs the type.
+/// A consumer is another library of the repository or a sample host that names the type in code.
+/// A row gives the adopter, the extension call, the wire record or the host scenario that needs the type.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -214,7 +217,9 @@ public sealed partial class PublicSurfaceGuardTests
 
 	private static string Short(string project) => project["Nickelony.".Length..];
 
-	/// <summary>The projects that a project reaches through its project references, directly or through other projects.</summary>
+	/// <summary>
+	/// The projects that a project reaches through its project references, directly or through other projects.
+	/// </summary>
 	private static HashSet<string> Reach(ProjectFile project)
 	{
 		HashSet<string> reached = new(StringComparer.Ordinal);
@@ -235,8 +240,9 @@ public sealed partial class PublicSurfaceGuardTests
 	}
 
 	/// <summary>
-	/// The public types a project declares at the top level of a file under its own symbols, once each, with the extension methods
-	/// of all their parts. A block of another engine's symbol declares no type of this project.
+	/// The public types a project declares at the top level of a file
+	/// under its own symbols, once each, with the extension methods of all their parts. A block of another engine's
+	/// symbol declares no type of this project.
 	/// </summary>
 	private static IReadOnlyList<PublicType> PublicTypes(ProjectFile project)
 	{
@@ -399,9 +405,9 @@ public sealed partial class PublicSurfaceGuardTests
 	private sealed record ProjectUse(List<FileUse> Files, HashSet<string> Imports)
 	{
 		/// <summary>
-		/// Reports whether a file of the project, without declaring the type, names it through a namespace that it sees, qualifies it with the part
-		/// of its namespace below an enclosing namespace of the file, or calls one of the extension methods that it holds as a member
-		/// of an expression.
+		/// Reports whether a file of the project, without declaring the type, names it through a namespace
+		/// that it sees, qualifies it with the part of its namespace below an enclosing namespace of the file,
+		/// or calls one of the extension methods that it holds as a member of an expression.
 		/// </summary>
 		/// <remarks>
 		/// The extension match is by method name, so a call of another method of the same name counts as a use.

@@ -14,7 +14,17 @@ public sealed class StickyScrollPlannerTests
 	private static DocumentSymbolSnapshot Snapshot()
 	{
 		DocumentSymbol m = Symbol("m", From("  method m"), End("  end"));
-		DocumentSymbol a = new(name: "A", kind: DocumentSymbolKind.Class, range: TextRange.FromBounds(0, From("end\nclass B") + 3), selectionRange: TextRange.FromBounds(6, 7)) { Children = [m] };
+
+		DocumentSymbol a = new(
+			name: "A",
+			kind: DocumentSymbolKind.Class,
+			range: TextRange.FromBounds(0, From("end\nclass B") + 3),
+			selectionRange: TextRange.FromBounds(6, 7)
+		)
+		{
+			Children = [m],
+		};
+
 		DocumentSymbol b = Symbol("B", From("class B"), Text.Length - 1);
 
 		return new DocumentSymbolSnapshot([a, b], TextLineMap.Build(Text));
@@ -24,8 +34,7 @@ public sealed class StickyScrollPlannerTests
 
 	private static int End(string marker) => From(marker) + marker.Length;
 
-	private static DocumentSymbol Symbol(string name, int start, int end) =>
-		new(name, DocumentSymbolKind.Function, TextRange.FromBounds(start, end));
+	private static DocumentSymbol Symbol(string name, int start, int end) => new(name, DocumentSymbolKind.Function, TextRange.FromBounds(start, end));
 
 	private static string[] Names(IReadOnlyList<StickyScrollHeader> headers) => [.. headers.Select(header => header.Symbol.Name)];
 
@@ -37,14 +46,14 @@ public sealed class StickyScrollPlannerTests
 	[DataRow(5, new[] { "A" }, DisplayName = "TheOuterScopeOutlastsTheInnerOne")]
 	[DataRow(6, new string[0], DisplayName = "TheLineAfterAScopeLeavesIt")]
 	public void Plan_FirstVisibleLine_PinsTheScopesAroundIt(int firstVisibleLine, string[] expected) =>
-		CollectionAssert.AreEqual(expected, Names(StickyScrollPlanner.Plan(Snapshot(), firstVisibleLine, maxLines: 5)));
+		Assert.AreSequenceEqual(expected, Names(StickyScrollPlanner.Plan(Snapshot(), firstVisibleLine, maxLines: 5)));
 
 	[TestMethod]
 	public void Plan_ScopeHeaderUnderThePinnedOnes_IsPinnedToo()
 	{
 		// The header of m is the first visible line, but A's pinned header covers it, so m's header is pinned as well.
 		IReadOnlyList<StickyScrollHeader> headers = StickyScrollPlanner.Plan(Snapshot(), firstVisibleLine: 1, maxLines: 5);
-		CollectionAssert.AreEqual(new[] { "A", "m" }, Names(headers));
+		Assert.AreSequenceEqual(["A", "m"], Names(headers));
 	}
 
 	[TestMethod]
@@ -60,7 +69,7 @@ public sealed class StickyScrollPlannerTests
 		var snapshot = new DocumentSymbolSnapshot([a], TextLineMap.Build(text));
 
 		// One pinned header covers line 2, so line 3 is the first visible one and the header of m2 on it needs no pin.
-		CollectionAssert.AreEqual(new[] { "A" }, Names(StickyScrollPlanner.Plan(snapshot, firstVisibleLine: 2, maxLines: 5)));
+		Assert.AreSequenceEqual(["A"], Names(StickyScrollPlanner.Plan(snapshot, firstVisibleLine: 2, maxLines: 5)));
 	}
 
 	[TestMethod]
@@ -76,7 +85,7 @@ public sealed class StickyScrollPlannerTests
 
 	[TestMethod]
 	public void Plan_MoreScopesThanTheLimit_KeepsTheOutermost() =>
-		CollectionAssert.AreEqual(new[] { "A" }, Names(StickyScrollPlanner.Plan(Snapshot(), firstVisibleLine: 3, maxLines: 1)));
+		Assert.AreSequenceEqual(["A"], Names(StickyScrollPlanner.Plan(Snapshot(), firstVisibleLine: 3, maxLines: 1)));
 
 	[TestMethod]
 	public void Plan_ScopesStartingOnOneLine_PinTheLineOnceForTheOuterScope()
@@ -86,7 +95,7 @@ public sealed class StickyScrollPlannerTests
 
 		var snapshot = new DocumentSymbolSnapshot([outer], TextLineMap.Build("class A { class B {\n  x\n  y\n  z\n}} \n"));
 
-		CollectionAssert.AreEqual(new[] { "outer" }, Names(StickyScrollPlanner.Plan(snapshot, firstVisibleLine: 1, maxLines: 5)));
+		Assert.AreSequenceEqual(["outer"], Names(StickyScrollPlanner.Plan(snapshot, firstVisibleLine: 1, maxLines: 5)));
 	}
 
 	[TestMethod]

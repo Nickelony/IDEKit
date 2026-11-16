@@ -4,10 +4,12 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>The state of one run between the start of its handler and the close of its undo step.</summary>
 /// <remarks>
-/// <see cref="Start"/> runs on the dispatcher thread when there is one, and <see cref="FinishAsync"/> closes the run
-/// on that thread again, so a thread-affine undo step ends where it began. A handler that completes inside <see cref="Start"/> needs no second visit.
-/// The run hands its result to <c>onFinished</c> once, in the same visit that closes the undo step, so the subscribers of the runner hear
-/// it on that thread too. A request without arguments asks the availability check of the descriptor in that visit, before the undo step opens.
+/// <see cref="Start"/> runs on the dispatcher
+/// thread when there is one, and <see cref="FinishAsync"/> closes the run on that thread again, so a thread-affine undo
+/// step ends where it began. A handler that completes inside <see cref="Start"/> needs no second visit. The run hands
+/// its result to <c>onFinished</c> once, in the same visit that closes the undo step, so the subscribers of the runner
+/// hear it on that thread too. A request without arguments asks the availability check of the descriptor in that visit,
+/// before the undo step opens.
 /// </remarks>
 internal sealed class CommandRunState(
 	CommandDescriptor descriptor,
@@ -26,7 +28,8 @@ internal sealed class CommandRunState(
 	private bool _hasStarted;
 
 	/// <summary>
-	/// Whether the dispatcher ran <see cref="Start"/>, so a failure of the dispatcher after that point does not mean the run never began.
+	/// Whether the dispatcher ran <see cref="Start"/>, so a failure of the dispatcher after that point does not mean
+	/// the run never began.
 	/// </summary>
 	internal bool HasStarted => Volatile.Read(ref _hasStarted);
 

@@ -45,10 +45,37 @@ public sealed class WorkspaceSymbolResponseParserTests
 	{
 		IReadOnlyList<WorkspaceSymbol> symbols = Parse(
 			ResponseOf(
-				new { name = "tagged", kind = 12, tags = new[] { 1 }, location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) } },
-				new { name = "flagged", kind = 12, deprecated = true, location = new { uri = UriOf("a.test"), range = RangeOf(1, 0, 1) } },
-				new { name = "plain", kind = 12, deprecated = false, location = new { uri = UriOf("a.test"), range = RangeOf(2, 0, 1) } },
-				new { name = "unknown tag", kind = 12, tags = new[] { 9 }, location = new { uri = UriOf("a.test"), range = RangeOf(3, 0, 1) } }
+				new
+				{
+					name = "tagged",
+					kind = 12,
+					tags = new[] { 1 },
+					location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) },
+				},
+
+				new
+				{
+					name = "flagged",
+					kind = 12,
+					deprecated = true,
+					location = new { uri = UriOf("a.test"), range = RangeOf(1, 0, 1) },
+				},
+
+				new
+				{
+					name = "plain",
+					kind = 12,
+					deprecated = false,
+					location = new { uri = UriOf("a.test"), range = RangeOf(2, 0, 1) },
+				},
+
+				new
+				{
+					name = "unknown tag",
+					kind = 12,
+					tags = new[] { 9 },
+					location = new { uri = UriOf("a.test"), range = RangeOf(3, 0, 1) },
+				}
 			)
 		);
 

@@ -2,8 +2,8 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Merges the capability snapshots of the members of a composite provider into one.</summary>
 /// <remarks>
-/// A flag is set when a member sets it, and a list of characters joins the lists of the members in member order without a repeat.
-/// A member that is not available holds the empty snapshot, so it contributes nothing.
+/// A flag is set when a member sets it, and a list of characters joins the lists of the members in member order
+/// without a repeat. A member that is not available holds the empty snapshot, so it contributes nothing.
 /// </remarks>
 internal static class CapabilitiesMerger
 {

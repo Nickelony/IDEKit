@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Specifies whether a line-level operation scrolls its target line into view.</summary>
 /// <remarks>
-/// The zero value is <see cref="ScrollToLine"/>, the most common choice, so a <see langword="default"/> value scrolls; the Framework Design
-/// Guidelines give zero to the most common default when no inert member fits.
+/// The zero value is <see cref="ScrollToLine"/>, the most common choice, so a <see langword="default"/> value scrolls;
+/// the Framework Design Guidelines give zero to the most common default when no inert member fits.
 /// </remarks>
 public enum LineScrollingMode
 {

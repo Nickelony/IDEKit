@@ -9,14 +9,15 @@ namespace Nickelony.CodeKit.Themes;
 /// <summary>Reads a color theme file of Visual Studio Code into a <see cref="ColorTheme"/>.</summary>
 /// <remarks>
 /// <para>
-/// The file is JSON with comments and trailing commas. Its <c>include</c> names another theme file, relative to the folder
-/// of the file that names it, and the including file wins: it overrides a color of the included file, and its rules come after the included rules.
-/// The reader returns the editor colors, the <c>tokenColors</c> and the <c>semanticTokenColors</c>; a key of <c>colors</c> that no editor surface
-/// reads is ignored and logged once for the read.
+/// The file is JSON with comments and trailing commas. Its <c>include</c> names another theme file,
+/// relative to the folder of the file that names it, and the including file wins: it overrides a color
+/// of the included file, and its rules come after the included rules. The reader returns the editor colors,
+/// the <c>tokenColors</c> and the <c>semanticTokenColors</c>; a key of <c>colors</c> that no editor surface reads
+/// is ignored and logged once for the read.
 /// </para>
 /// <para>
-/// A file that is not valid JSON, a member of the wrong shape and an include that cannot be read end the read with a <see cref="ColorThemeIssue"/>
-/// that holds the place of the fault. A reader is safe to share between threads.
+/// A file that is not valid JSON, a member of the wrong shape and an include that cannot be read end the read
+/// with a <see cref="ColorThemeIssue"/> that holds the place of the fault. A reader is safe to share between threads.
 /// </para>
 /// </remarks>
 public sealed partial class ColorThemeReader
@@ -39,7 +40,9 @@ public sealed partial class ColorThemeReader
 	private readonly ILogger? _logger;
 	private readonly ThemeDocumentReader _documentReader;
 
-	/// <param name="logger">An optional logger that reports the keys of a file that no surface reads, and the entries the reader cannot use.</param>
+	/// <param name="logger">
+	/// An optional logger that reports the keys of a file that no surface reads, and the entries the reader cannot use.
+	/// </param>
 	public ColorThemeReader(ILogger? logger = null)
 	{
 		_logger = logger;
@@ -48,7 +51,9 @@ public sealed partial class ColorThemeReader
 
 	/// <summary>Reads a theme file and the files its <c>include</c> chain names.</summary>
 	/// <param name="path">The path of the theme file.</param>
-	/// <returns>The theme, or the issue that stopped the read; a file that cannot be read is an issue at line 1, column 1.</returns>
+	/// <returns>
+	/// The theme, or the issue that stopped the read; a file that cannot be read is an issue at line 1, column 1.
+	/// </returns>
 	public ColorThemeReadResult ReadFile(string path)
 	{
 		ArgumentNullException.ThrowIfNull(path);
@@ -65,7 +70,9 @@ public sealed partial class ColorThemeReader
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{
-				throw new ColorThemeFormatException(new ColorThemeIssue(Message: $"The file cannot be read: {exception.Message}", FilePath: fullPath, LineNumber: 1, ColumnNumber: 1));
+				throw new ColorThemeFormatException(
+					new ColorThemeIssue(Message: $"The file cannot be read: {exception.Message}", FilePath: fullPath, LineNumber: 1, ColumnNumber: 1)
+				);
 			}
 
 			HashSet<string> chain = new(s_pathComparer) { fullPath };
@@ -82,8 +89,8 @@ public sealed partial class ColorThemeReader
 	/// <summary>Reads theme text that is not in a file.</summary>
 	/// <param name="json">The text of the theme file.</param>
 	/// <param name="includeDirectory">
-	/// The folder that an <c>include</c> of the text is relative to, or <see langword="null"/> when the text has none, which makes an include
-	/// an issue.
+	/// The folder that an <c>include</c> of the text
+	/// is relative to, or <see langword="null"/> when the text has none, which makes an include an issue.
 	/// </param>
 	/// <returns>The theme, or the issue that stopped the read.</returns>
 	public ColorThemeReadResult Read(string json, string? includeDirectory = null)
@@ -92,7 +99,13 @@ public sealed partial class ColorThemeReader
 
 		try
 		{
-			ThemeDocument document = Load(file: new ThemeFile(Encoding.UTF8.GetBytes(json), FilePath: null), directory: includeDirectory, chain: new HashSet<string>(s_pathComparer), depth: 0);
+			ThemeDocument document = Load(
+				file: new ThemeFile(Encoding.UTF8.GetBytes(json), FilePath: null),
+				directory: includeDirectory,
+				chain: new HashSet<string>(s_pathComparer),
+				depth: 0
+			);
+
 			return Complete(document, fallbackName: string.Empty, description: "(text)");
 		}
 		catch (ColorThemeFormatException exception)
@@ -146,7 +159,13 @@ public sealed partial class ColorThemeReader
 			throw file.Fail(include.Offset, $"The included file '{include.Text}' cannot be read: {exception.Message}");
 		}
 
-		ThemeDocument included = Load(file: new ThemeFile(utf8, includedPath), directory: Path.GetDirectoryName(includedPath), chain, depth: depth + 1);
+		ThemeDocument included = Load(
+			file: new ThemeFile(utf8, includedPath),
+			directory: Path.GetDirectoryName(includedPath),
+			chain,
+			depth: depth + 1
+		);
+
 		chain.Remove(includedPath);
 
 		return ThemeDocument.Merge(included, own);

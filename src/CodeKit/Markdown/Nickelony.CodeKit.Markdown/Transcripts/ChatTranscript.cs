@@ -1,18 +1,21 @@
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
 /// <summary>
-/// The model of a conversation that grows while an answer streams: messages, their roles, streamed chunks, tool calls and a cancel.
+/// The model of a conversation that grows while an answer streams: messages, their roles, streamed chunks,
+/// tool calls and a cancel.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The host owns the conversation: it adds the messages, appends each chunk
-/// the agent streams, and answers a tool call after the person approved it. The person acts through a view, which calls <see cref="Approve"/>,
-/// <see cref="Deny"/> and <see cref="RequestCancel"/> and which the host hears as <see cref="ToolCallDecided"/> and <see cref="CancelRequested"/>.
-/// Every change raises <see cref="MessagesChanged"/> with the part that changed, so a view renders the part and no other.
+/// The host owns the conversation: it adds the messages,
+/// appends each chunk the agent streams, and answers a tool call after the person approved it. The person acts
+/// through a view, which calls <see cref="Approve"/>, <see cref="Deny"/> and <see cref="RequestCancel"/>
+/// and which the host hears as <see cref="ToolCallDecided"/> and <see cref="CancelRequested"/>. Every change raises
+/// <see cref="MessagesChanged"/> with the part that changed, so a view renders the part and no other.
 /// </para>
 /// <para>
-/// The transcript has no thread of its own and takes no lock: the host calls it and listens to it on the thread of the view.
-/// A message that is not streaming takes no more chunks, so the host stops its stream before it cancels the message.
+/// The transcript has no thread of its own and takes no lock: the host calls it and listens to it on the thread
+/// of the view. A message that is not streaming takes no more chunks, so the host stops its stream before it cancels
+/// the message.
 /// </para>
 /// </remarks>
 public sealed class ChatTranscript
@@ -23,7 +26,8 @@ public sealed class ChatTranscript
 	public event EventHandler<MessagesChangedEventArgs>? MessagesChanged;
 
 	/// <summary>
-	/// Raised when the person asks to stop the answer that streams, so the host cancels its stream and then calls <see cref="Cancel"/>.
+	/// Raised when the person asks to stop the answer that streams, so the host cancels its stream
+	/// and then calls <see cref="Cancel"/>.
 	/// </summary>
 	public event EventHandler? CancelRequested;
 
@@ -53,7 +57,9 @@ public sealed class ChatTranscript
 		return Add(message);
 	}
 
-	/// <summary>Adds an empty assistant message that the host fills with <see cref="Append"/> while the answer streams.</summary>
+	/// <summary>
+	/// Adds an empty assistant message that the host fills with <see cref="Append"/> while the answer streams.
+	/// </summary>
 	/// <returns>The message, whose state is <see cref="ChatMessageState.Streaming"/>.</returns>
 	/// <exception cref="InvalidOperationException">Another message still streams.</exception>
 	public ChatMessage BeginAnswer()
@@ -67,8 +73,12 @@ public sealed class ChatTranscript
 	/// <summary>Appends the next chunk of a streaming message.</summary>
 	/// <param name="message">The message that streams.</param>
 	/// <param name="chunk">The chunk, which may end anywhere.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="message"/> or <paramref name="chunk"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The message is not streaming, or it belongs to another transcript.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="message"/> or <paramref name="chunk"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The message is not streaming, or it belongs to another transcript.
+	/// </exception>
 	public void Append(ChatMessage message, string chunk)
 	{
 		ArgumentNullException.ThrowIfNull(message);
@@ -87,7 +97,9 @@ public sealed class ChatTranscript
 	/// <summary>Ends a streaming message, so its last block closes.</summary>
 	/// <param name="message">The message that streams.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The message is not streaming, or it belongs to another transcript.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The message is not streaming, or it belongs to another transcript.
+	/// </exception>
 	public void Complete(ChatMessage message)
 	{
 		ArgumentNullException.ThrowIfNull(message);
@@ -97,8 +109,12 @@ public sealed class ChatTranscript
 	/// <summary>Ends a streaming message that failed, so it keeps the text that arrived and shows the reason.</summary>
 	/// <param name="message">The message that streams.</param>
 	/// <param name="reason">What went wrong, in words for the person.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="message"/> or <paramref name="reason"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The message is not streaming, or it belongs to another transcript.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="message"/> or <paramref name="reason"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The message is not streaming, or it belongs to another transcript.
+	/// </exception>
 	public void Fail(ChatMessage message, string reason)
 	{
 		ArgumentNullException.ThrowIfNull(message);
@@ -110,7 +126,9 @@ public sealed class ChatTranscript
 	/// <summary>Ends a streaming message that the person stopped, so it keeps the text that arrived.</summary>
 	/// <param name="message">The message that streams.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The message is not streaming, or it belongs to another transcript.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The message is not streaming, or it belongs to another transcript.
+	/// </exception>
 	public void Cancel(ChatMessage message)
 	{
 		ArgumentNullException.ThrowIfNull(message);
@@ -123,9 +141,13 @@ public sealed class ChatTranscript
 	/// <param name="name">The name of the tool.</param>
 	/// <param name="arguments">The arguments of the call as the assistant wrote them.</param>
 	/// <param name="requiresApproval">Whether the person must approve the call before the host runs it.</param>
-	/// <returns>The call, awaiting approval when <paramref name="requiresApproval"/> is <see langword="true"/> and approved otherwise.</returns>
+	/// <returns>
+	/// The call, awaiting approval when <paramref name="requiresApproval"/> is <see langword="true"/>
+	/// and approved otherwise.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="message"/>, <paramref name="id"/>, <paramref name="name"/> or <paramref name="arguments"/> is <see langword="null"/>.
+	/// <paramref name="message"/>, <paramref name="id"/>, <paramref name="name"/> or <paramref name="arguments"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The message belongs to another transcript.</exception>
 	public ChatToolCall AddToolCall(ChatMessage message, string id, string name, string arguments, bool requiresApproval)
@@ -136,14 +158,23 @@ public sealed class ChatTranscript
 		ArgumentNullException.ThrowIfNull(arguments);
 
 		RequireOwned(message);
-		var toolCall = new ChatToolCall(id, name, arguments, state: requiresApproval ? ChatToolCallState.AwaitingApproval : ChatToolCallState.Approved);
+
+		var toolCall = new ChatToolCall(
+			id,
+			name,
+			arguments,
+			state: requiresApproval ? ChatToolCallState.AwaitingApproval : ChatToolCallState.Approved
+		);
+
 		message.AddToolCall(toolCall);
 		Raise(ChatTranscriptChangeKind.ToolCallAdded, message, toolCall);
 
 		return toolCall;
 	}
 
-	/// <summary>Moves a tool call on: the host starts it, finishes it with a result or fails it with an error.</summary>
+	/// <summary>
+	/// Moves a tool call on: the host starts it, finishes it with a result or fails it with an error.
+	/// </summary>
 	/// <param name="toolCall">The call.</param>
 	/// <param name="state">The new state.</param>
 	/// <param name="result">The result or the error, or <see langword="null"/> to keep the result it has.</param>
@@ -166,7 +197,9 @@ public sealed class ChatTranscript
 	/// <summary>Records that the person approved a call that waited for it, and tells the host.</summary>
 	/// <param name="toolCall">The call.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="toolCall"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The call does not wait for approval, or it belongs to no message of this transcript.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The call does not wait for approval, or it belongs to no message of this transcript.
+	/// </exception>
 	public void Approve(ChatToolCall toolCall)
 	{
 		ArgumentNullException.ThrowIfNull(toolCall);
@@ -176,7 +209,9 @@ public sealed class ChatTranscript
 	/// <summary>Records that the person denied a call that waited for it, and tells the host.</summary>
 	/// <param name="toolCall">The call.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="toolCall"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The call does not wait for approval, or it belongs to no message of this transcript.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The call does not wait for approval, or it belongs to no message of this transcript.
+	/// </exception>
 	public void Deny(ChatToolCall toolCall)
 	{
 		ArgumentNullException.ThrowIfNull(toolCall);
@@ -196,8 +231,8 @@ public sealed class ChatTranscript
 	/// <summary>Removes every message.</summary>
 	/// <exception cref="InvalidOperationException">A message still streams.</exception>
 	/// <remarks>
-	/// A message that streams when the transcript clears would belong to no transcript, so the host's next chunk would fail. The host stops
-	/// its stream and calls <see cref="Cancel"/> first.
+	/// A message that streams when the transcript clears would belong to no transcript, so the host's next
+	/// chunk would fail. The host stops its stream and calls <see cref="Cancel"/> first.
 	/// </remarks>
 	public void Clear()
 	{
@@ -234,7 +269,10 @@ public sealed class ChatTranscript
 		// A call that was not decided or not finished cannot go on once its answer ended, and a view hears each call it ended.
 		if (state != ChatMessageState.Completed)
 		{
-			ChatToolCall[] unfinished = [.. message.ToolCalls.Where(call => call.State is ChatToolCallState.AwaitingApproval or ChatToolCallState.Running)];
+			ChatToolCall[] unfinished =
+			[
+				.. message.ToolCalls.Where(call => call.State is ChatToolCallState.AwaitingApproval or ChatToolCallState.Running),
+			];
 
 			foreach (ChatToolCall call in unfinished)
 				call.State = ChatToolCallState.Canceled;
@@ -259,8 +297,12 @@ public sealed class ChatTranscript
 		ToolCallDecided?.Invoke(this, new ToolCallDecidedEventArgs(toolCall));
 	}
 
-	private ChatMessage FindOwner(ChatToolCall toolCall) =>
-		toolCall.Message is { } message && message.Owner == this ? message : throw new InvalidOperationException("The call belongs to no message of this transcript.");
+	private ChatMessage FindOwner(ChatToolCall toolCall)
+	{
+		return toolCall.Message is { } message && message.Owner == this
+			? message
+			: throw new InvalidOperationException("The call belongs to no message of this transcript.");
+	}
 
 	private void RequireOwned(ChatMessage message)
 	{

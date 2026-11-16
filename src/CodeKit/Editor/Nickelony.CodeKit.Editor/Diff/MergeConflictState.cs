@@ -1,6 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Diff;
 
-/// <summary>Tells how a conflict of a merge view stands: undecided, or settled by one of the actions or by the user's own edit.</summary>
+/// <summary>
+/// Tells how a conflict of a merge view stands: undecided, or settled by one of the actions or by the user's own edit.
+/// </summary>
 public enum MergeConflictState
 {
 	/// <summary>No decision yet; the result shows the conflict markers.</summary>
@@ -19,7 +21,8 @@ public enum MergeConflictState
 	Ignored = 4,
 
 	/// <summary>
-	/// The user edited the conflict in the result and removed its conflict markers, so it holds lines that match none of the actions.
+	/// The user edited the conflict in the result and removed its conflict markers, so it holds lines that match
+	/// none of the actions.
 	/// </summary>
 	Edited = 5,
 }

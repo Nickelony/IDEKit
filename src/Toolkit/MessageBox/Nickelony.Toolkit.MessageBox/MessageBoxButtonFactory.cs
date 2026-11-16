@@ -6,15 +6,18 @@ public static class MessageBoxButtonFactory
 	/// <summary>Creates the buttons of a preset set in the order a message box shows them.</summary>
 	/// <param name="buttons">The preset set.</param>
 	/// <param name="defaultButton">Which button answers Enter.</param>
-	/// <param name="labels">The texts of the buttons, or <see langword="null"/> for <see cref="MessageBoxLabels.Default"/>.</param>
+	/// <param name="labels">
+	/// The texts of the buttons, or <see langword="null"/> for <see cref="MessageBoxLabels.Default"/>.
+	/// </param>
 	/// <returns>The buttons, left to right.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="buttons"/> or <paramref name="defaultButton"/> is not a defined value.
 	/// </exception>
 	/// <remarks>
-	/// A set with a Cancel button gives it the cancel role, and the set of a single OK button gives that button the cancel role,
-	/// as the Windows message box does, so Escape and the close button answer <see cref="MessageBoxOutcome.OK"/> there. Yes/No and Abort/Retry/Ignore
-	/// have no cancel button, so closing the window answers <see cref="MessageBoxOutcome.None"/>. A default button the set does not have gives
+	/// A set with a Cancel button gives it the cancel role, and the set of a single
+	/// OK button gives that button the cancel role, as the Windows message box does, so Escape and the close
+	/// button answer <see cref="MessageBoxOutcome.OK"/> there. Yes/No and Abort/Retry/Ignore have no cancel button,
+	/// so closing the window answers <see cref="MessageBoxOutcome.None"/>. A default button the set does not have gives
 	/// no button the default role.
 	/// </remarks>
 	public static IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> Create(

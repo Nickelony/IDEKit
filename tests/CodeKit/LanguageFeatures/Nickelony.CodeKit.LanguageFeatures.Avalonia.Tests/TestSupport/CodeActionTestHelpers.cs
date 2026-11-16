@@ -17,8 +17,8 @@ internal static class CodeActionTestHelpers
 	/// <summary>Asserts that the menu closes when the user interacts outside of it.</summary>
 	/// <param name="menu">The code-action menu.</param>
 	/// <remarks>
-	/// The <c>ContextMenu</c> is always light-dismissed, so there is no property to assert; the light-dismiss behavior is covered
-	/// by the external-close test instead of by a menu property.
+	/// The <c>ContextMenu</c> is always light-dismissed, so there is no property to assert; the light-dismiss behavior
+	/// is covered by the external-close test instead of by a menu property.
 	/// </remarks>
 	[SuppressMessage(
 		"Style",
@@ -30,7 +30,8 @@ internal static class CodeActionTestHelpers
 	/// <summary>Asserts that the menu is placed relative to an explicit anchor.</summary>
 	/// <param name="menu">The code-action menu.</param>
 	/// <remarks>
-	/// The menu is placed with an explicit anchor and gravity: the requested anchor becomes the top-left with a bottom-right gravity.
+	/// The menu is placed with an explicit anchor and gravity: the requested anchor becomes the top-left
+	/// with a bottom-right gravity.
 	/// </remarks>
 	internal static void AssertMenuPlacedAtAnchor(ContextMenu menu) => Assert.AreEqual(PlacementMode.AnchorAndGravity, menu.Placement);
 
@@ -77,16 +78,16 @@ internal static class CodeActionTestHelpers
 	/// <summary>Closes the menu the way the user does, without the presenter asking.</summary>
 	/// <param name="menu">The code-action menu.</param>
 	/// <remarks>
-	/// The <c>ContextMenu.IsOpen</c> setter is not public, so the external close is issued through <c>Close</c>, which raises the same <c>Closed</c>
-	/// event a light-dismiss would.
+	/// The <c>ContextMenu.IsOpen</c> setter is not public, so the external close is issued through <c>Close</c>,
+	/// which raises the same <c>Closed</c> event a light-dismiss would.
 	/// </remarks>
 	internal static void CloseFromOutside(ContextMenu menu) => menu.Close();
 
 	/// <summary>Asserts the default indicator of a margin: the neutral gray brush and a library geometry.</summary>
 	/// <param name="margin">The code-action margin.</param>
 	/// <remarks>
-	/// Avalonia has no <c>FrameworkPropertyMetadata</c> render flag. The static constructor registers the icon properties as render-affecting,
-	/// which is the render-invalidation contract, so the helper asserts no flag.
+	/// Avalonia has no <c>FrameworkPropertyMetadata</c> render flag. The static constructor registers the icon
+	/// properties as render-affecting, which is the render-invalidation contract, so the helper asserts no flag.
 	/// </remarks>
 	internal static void AssertDefaultIndicator(CodeActionMargin margin)
 	{
@@ -100,11 +101,13 @@ internal static class CodeActionTestHelpers
 		Assert.AreSame(margin.IconGeometry, defaultGeometry);
 	}
 
-	/// <summary>Raises a left-button press on a margin that no text area hosts and asserts that nothing handles it.</summary>
+	/// <summary>
+	/// Raises a left-button press on a margin that no text area hosts and asserts that nothing handles it.
+	/// </summary>
 	/// <param name="margin">The unattached code-action margin.</param>
 	/// <remarks>
-	/// An unattached margin resolves no visual line, so the routed press runs through without opening anything and, with no editor
-	/// above it to consume the press, leaves the event unhandled.
+	/// An unattached margin resolves no visual line, so the routed press runs
+	/// through without opening anything and, with no editor above it to consume the press, leaves the event unhandled.
 	/// </remarks>
 	internal static void AssertUnattachedPressIsIgnored(CodeActionMargin margin)
 	{
@@ -119,17 +122,23 @@ internal static class CodeActionTestHelpers
 	/// <returns>The width, at least one pixel.</returns>
 	internal static int GetStripWidth(CodeActionMargin margin) => Math.Max(1, (int)Math.Ceiling(margin.Bounds.Width));
 
-	/// <summary>Raises a pointer press on the element with the supplied pointer kind, exercising the margin's routed press path.</summary>
+	/// <summary>
+	/// Raises a pointer press on the element with the supplied pointer kind, exercising the margin's routed press path.
+	/// </summary>
 	/// <param name="element">
-	/// The element that receives the press; it is the root visual of the event, so the root position is its own position.
+	/// The element that receives the press; it is the root visual of the event, so the root position
+	/// is its own position.
 	/// </param>
 	/// <param name="position">The press position.</param>
 	/// <param name="pointerUpdateKind">The pointer kind that the press reports.</param>
-	/// <returns>The event arguments together with the handled state that the margin's own class handler left behind.</returns>
+	/// <returns>
+	/// The event arguments together with the handled state that the margin's own class handler left behind.
+	/// </returns>
 	/// <remarks>
-	/// AvaloniaEdit's <c>TextArea</c> consumes the press as it bubbles past the margin, so the final handled state of the arguments
-	/// reflects the whole route rather than the margin. The margin's class handler runs before an instance handler on the same element,
-	/// and <c>handledEventsToo</c> keeps the snapshot handler running even once the press is handled.
+	/// AvaloniaEdit's <c>TextArea</c> consumes the press as it bubbles past the margin, so the final
+	/// handled state of the arguments reflects the whole route rather than the margin. The margin's class handler runs
+	/// before an instance handler on the same element, and <c>handledEventsToo</c> keeps the snapshot handler running
+	/// even once the press is handled.
 	/// </remarks>
 	internal static (PointerPressedEventArgs Args, bool HandledByMargin) RaisePointerPressed(
 		Interactive element,

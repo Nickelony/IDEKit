@@ -12,15 +12,25 @@
 	<Style TargetType="{x:Type local:ChangeReviewPanel}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelBackground}}" />
 		<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelForeground}}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:ChangeReviewPanel}">
 					<Grid Background="{TemplateBinding Background}" TextElement.Foreground="{TemplateBinding Foreground}">
 						<Grid.Resources>
 							<Style x:Key="ToolbarButton" TargetType="{x:Type Button}">
-								<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonForeground}}" />
-								<Setter Property="Background" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackground}}" />
-								<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBorderBrush}}" />
+								<Setter
+									Property="Foreground"
+									Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonForeground}}"
+								/>
+								<Setter
+									Property="Background"
+									Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackground}}"
+								/>
+								<Setter
+									Property="BorderBrush"
+									Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBorderBrush}}"
+								/>
 								<Setter Property="Padding" Value="10,2,10,2" />
 								<Setter Property="Margin" Value="0,0,6,0" />
 								<Setter Property="Template">
@@ -35,16 +45,35 @@
 												Padding="{TemplateBinding Padding}"
 												SnapsToDevicePixels="True"
 											>
-												<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" TextElement.Foreground="{TemplateBinding Foreground}" />
+												<ContentPresenter
+													HorizontalAlignment="Center"
+													VerticalAlignment="Center"
+													RecognizesAccessKey="True"
+													TextElement.Foreground="{TemplateBinding Foreground}"
+												/>
 											</Border>
 											<ControlTemplate.Triggers>
 												<Trigger Property="IsMouseOver" Value="True">
-													<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover}}" />
-													<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}}" />
+													<Setter
+														TargetName="Chrome"
+														Property="Background"
+														Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover}}"
+													/>
+													<Setter
+														Property="Foreground"
+														Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}}"
+													/>
 												</Trigger>
 												<Trigger Property="IsPressed" Value="True">
-													<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover}}" />
-													<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}}" />
+													<Setter
+														TargetName="Chrome"
+														Property="Background"
+														Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover}}"
+													/>
+													<Setter
+														Property="Foreground"
+														Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}}"
+													/>
 												</Trigger>
 												<Trigger Property="IsEnabled" Value="False">
 													<Setter Property="Opacity" Value="0.5" />
@@ -60,13 +89,25 @@
 								<Setter Property="Template">
 									<Setter.Value>
 										<ControlTemplate TargetType="{x:Type ListBoxItem}">
-											<Border x:Name="Chrome" Background="Transparent" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+											<Border
+												x:Name="Chrome"
+												Background="Transparent"
+												Padding="{TemplateBinding Padding}"
+												SnapsToDevicePixels="True"
+											>
 												<ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
 											</Border>
 											<ControlTemplate.Triggers>
 												<Trigger Property="IsSelected" Value="True">
-													<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected}}" />
-													<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected}}" />
+													<Setter
+														TargetName="Chrome"
+														Property="Background"
+														Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected}}"
+													/>
+													<Setter
+														Property="Foreground"
+														Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected}}"
+													/>
 												</Trigger>
 											</ControlTemplate.Triggers>
 										</ControlTemplate>

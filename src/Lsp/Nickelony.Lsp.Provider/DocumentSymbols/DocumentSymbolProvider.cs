@@ -3,11 +3,13 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Answers document-symbol requests with the language server's <c>textDocument/documentSymbol</c> response.</summary>
+/// <summary>
+/// Answers document-symbol requests with the language server's <c>textDocument/documentSymbol</c> response.
+/// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <param name="context">
-/// The provider context: its options decide whether a flat symbol entry targets the requested document, and its logger records a symbol the parser
-/// had to drop.
+/// The provider context: its options decide whether a flat symbol entry targets the requested document, and its logger
+/// records a symbol the parser had to drop.
 /// </param>
 internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IDocumentSymbolProvider
 {

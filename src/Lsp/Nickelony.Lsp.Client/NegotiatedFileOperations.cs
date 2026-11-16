@@ -4,8 +4,9 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>The filters under which the server wants to hear about file operations, one list per operation.</summary>
 /// <remarks>
-/// An empty list means the server asked for nothing of that operation: it states no filter, so no file matches. Equality compares the lists element
-/// by element in order, like the rest of <see cref="NegotiatedServerCapabilities"/>.
+/// An empty list means the server asked for nothing of that operation:
+/// it states no filter, so no file matches. Equality compares the lists element by element in order, like the rest
+/// of <see cref="NegotiatedServerCapabilities"/>.
 /// </remarks>
 public sealed record NegotiatedFileOperations
 {

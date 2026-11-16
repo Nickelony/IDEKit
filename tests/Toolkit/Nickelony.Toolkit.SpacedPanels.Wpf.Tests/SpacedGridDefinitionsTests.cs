@@ -6,8 +6,8 @@ using static Nickelony.Toolkit.SpacedPanels.Wpf.Tests.SpacedPanelTestHelpers;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 
 /// <summary>
-/// Verifies that the string shorthand of the grid definitions fills the real definitions, and that the element form and the code form
-/// of <see cref="Grid.ColumnDefinitions"/> keep working beside it.
+/// Verifies that the string shorthand of the grid definitions fills the real definitions, and that the element form
+/// and the code form of <see cref="Grid.ColumnDefinitions"/> keep working beside it.
 /// </summary>
 [STATestClass]
 public sealed class SpacedGridDefinitionsTests
@@ -81,7 +81,7 @@ public sealed class SpacedGridDefinitionsTests
 		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(99) });
 		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(98) });
 
-		ColumnDefinitionCollection parsed = (ColumnDefinitionCollection)new ColumnDefinitionsConverter().ConvertFrom("Auto,*")!;
+		var parsed = (ColumnDefinitionCollection)new ColumnDefinitionsConverter().ConvertFrom("Auto,*")!;
 
 		grid.ColumnDefinitions = parsed;
 
@@ -118,7 +118,15 @@ public sealed class SpacedGridDefinitionsTests
 	{
 		Grid other = new();
 
-		other.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star), MinWidth = 10, MaxWidth = 90, SharedSizeGroup = "labels" });
+		other.ColumnDefinitions.Add(
+			new ColumnDefinition
+			{
+				Width = new GridLength(3, GridUnitType.Star),
+				MinWidth = 10,
+				MaxWidth = 90,
+				SharedSizeGroup = "labels",
+			}
+		);
 
 		SpacedGrid grid = new();
 
@@ -150,7 +158,9 @@ public sealed class SpacedGridDefinitionsTests
 	[TestMethod]
 	public void TheShorthandTakesPartInTheLayoutLikeAnyDefinition()
 	{
-		SpacedGrid grid = Parse($"<tk:SpacedGrid {Namespaces} ColumnDefinitions='*,*' ColumnSpacing='10'><Border Height='10'/><Border Height='10' Grid.Column='1'/></tk:SpacedGrid>");
+		SpacedGrid grid = Parse(
+			$"<tk:SpacedGrid {Namespaces} ColumnDefinitions='*,*' ColumnSpacing='10'><Border Height='10'/><Border Height='10' Grid.Column='1'/></tk:SpacedGrid>"
+		);
 
 		grid.Layout(210, 10);
 

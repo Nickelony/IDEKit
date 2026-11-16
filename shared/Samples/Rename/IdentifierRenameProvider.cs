@@ -6,19 +6,21 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Renames the segment of the dotted name at the caret in the document of the request and in every other open document of the sample language.
+/// Renames the segment of the dotted name at the caret in the document of the request and in every other open document
+/// of the sample language.
 /// </summary>
 /// <remarks>
-/// A dotted path names the symbol, so renaming <c>shout</c> in <c>function util.shout(text)</c> writes <c>util.yell</c> there and in each document
-/// that calls <c>util.shout</c>, and the qualifier stays.
+/// A dotted path names the symbol, so renaming <c>shout</c> in <c>function util.shout(text)</c> writes <c>util.yell</c>
+/// there and in each document that calls <c>util.shout</c>, and the qualifier stays.
 /// </remarks>
 internal sealed class IdentifierRenameProvider : IRenameProvider
 {
 	private readonly Func<IReadOnlyList<(string DocumentId, string Text)>> _openDocuments;
 
 	/// <param name="openDocuments">
-	/// Lists the open documents of the sample language with their current text. The provider calls it before its first <see langword="await"/>,
-	/// so it runs on the thread of the request, where an editor allows its text.
+	/// Lists the open documents of the sample language with their current text. The provider calls
+	/// it before its first <see langword="await"/>, so it runs on the thread of the request, where an editor allows
+	/// its text.
 	/// </param>
 	internal IdentifierRenameProvider(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments) => _openDocuments = openDocuments;
 
@@ -58,7 +60,7 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 
 		foreach ((string documentId, string text) in _openDocuments())
 		{
-			DocumentUri documentUri = DocumentUri.FromLocalPath(documentId);
+			var documentUri = DocumentUri.FromLocalPath(documentId);
 
 			if (
 				!SampleDocuments.UriComparer.Equals(documentUri, request.DocumentUri)

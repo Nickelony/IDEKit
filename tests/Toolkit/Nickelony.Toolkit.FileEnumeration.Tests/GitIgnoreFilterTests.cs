@@ -3,7 +3,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.FileEnumeration.Tests;
 
 /// <summary>
-/// Covers the pattern format of the <c>.gitignore</c> files that the filter reads, and how a deeper file overrides a shallower one.
+/// Covers the pattern format of the <c>.gitignore</c> files that the filter reads, and how a deeper file overrides
+/// a shallower one.
 /// </summary>
 [TestClass]
 public sealed class GitIgnoreFilterTests
@@ -22,8 +23,7 @@ public sealed class GitIgnoreFilterTests
 		return tree;
 	}
 
-	private static GitIgnoreFilter FilterOf(FakeFileTree tree, bool ignoresCase = false) =>
-		new(tree.Root, tree, new(ignoresCase));
+	private static GitIgnoreFilter FilterOf(FakeFileTree tree, bool ignoresCase = false) => new(tree.Root, tree, new(ignoresCase));
 
 	private static bool FileIsExcluded(string patterns, string file, bool ignoresCase = false)
 	{
@@ -250,7 +250,8 @@ public sealed class GitIgnoreFilterTests
 
 		GitIgnoreFilter filter = FilterOf(tree);
 		bool[][] answers = new bool[threadCount][];
-		Task[] threads = new Task[threadCount];
+
+		var threads = new Task[threadCount];
 
 		using var start = new ManualResetEventSlim();
 
@@ -295,7 +296,9 @@ public sealed class GitIgnoreFilterTests
 
 		Assert.IsEmpty(wrongAnswers);
 
-		Dictionary<string, int> reads = tree.TextReads.GroupBy(path => path, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+		var reads = tree
+			.TextReads.GroupBy(path => path, StringComparer.Ordinal)
+			.ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
 
 		Assert.IsEmpty(reads.Where(pair => pair.Value > 1).Select(pair => pair.Key));
 		Assert.AreEqual(1, reads.GetValueOrDefault(tree.PathOf(".gitignore")));

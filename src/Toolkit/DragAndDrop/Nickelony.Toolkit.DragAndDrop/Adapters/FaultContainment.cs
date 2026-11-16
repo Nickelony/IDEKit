@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
-/// <summary>Reports a fault that a coordinator contained to the host's callback without letting a fault of the callback escape.</summary>
+/// <summary>
+/// Reports a fault that a coordinator contained to the host's callback without letting a fault of the callback escape.
+/// </summary>
 internal static class FaultContainment
 {
 	/// <summary>Hands an exception to the callback.</summary>

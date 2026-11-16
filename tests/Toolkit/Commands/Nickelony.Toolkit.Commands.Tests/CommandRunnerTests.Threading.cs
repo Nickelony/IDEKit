@@ -34,8 +34,14 @@ public sealed partial class CommandRunnerTests
 		CommandRunner with = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
 		CommandRunner without = CreateRunner(CommandRunnerOptions.Default);
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => with.InvokeOnHandlerThreadAsync(() => throw new InvalidOperationException("with")));
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => without.InvokeOnHandlerThreadAsync(() => throw new InvalidOperationException("without")));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			with.InvokeOnHandlerThreadAsync(() => throw new InvalidOperationException("with"))
+		);
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			without.InvokeOnHandlerThreadAsync(() => throw new InvalidOperationException("without"))
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => without.InvokeOnHandlerThreadAsync(null!));
 	}
 
@@ -341,7 +347,7 @@ public sealed partial class CommandRunnerTests
 		var tracker = new OperationTracker();
 		List<OperationSnapshot> changes = [];
 
-		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
+		tracker.Changed += (_, e) => changes.Add(e.Operation);
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, Operations = tracker },

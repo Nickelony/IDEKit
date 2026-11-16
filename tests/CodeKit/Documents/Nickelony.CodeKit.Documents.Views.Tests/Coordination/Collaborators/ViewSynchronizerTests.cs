@@ -6,7 +6,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>Covers the view synchronizer's blocking, refresh, acknowledgment and issue-normalization rules directly.</summary>
+/// <summary>
+/// Covers the view synchronizer's blocking, refresh, acknowledgment and issue-normalization rules directly.
+/// </summary>
 [TestClass]
 public sealed class ViewSynchronizerTests
 {
@@ -20,7 +22,12 @@ public sealed class ViewSynchronizerTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } },
+
+				options: new DocumentStoreOptions
+				{
+					DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+				},
+
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -70,7 +77,9 @@ public sealed class ViewSynchronizerTests
 		fixture.Register(new FakeDocumentView("conflicted") { HasConflict = true });
 		fixture.Register(new FakeDocumentView("clean"));
 
-		IReadOnlyList<DocumentViewSynchronizationIssue>? issues = await fixture.Synchronizer.GetBlockingIssuesAsync(TestDocumentUris.Of("doc")).ConfigureAwait(false);
+		IReadOnlyList<DocumentViewSynchronizationIssue>? issues = await fixture
+			.Synchronizer.GetBlockingIssuesAsync(TestDocumentUris.Of("doc"))
+			.ConfigureAwait(false);
 
 		Assert.IsNotNull(issues);
 		Assert.AreSequenceEqual(["conflicted", "edited"], issues.Select(issue => issue.ViewId).Order(StringComparer.Ordinal));
@@ -125,7 +134,9 @@ public sealed class ViewSynchronizerTests
 
 		fixture.Tracker.RecordFailure(view, failure);
 
-		IReadOnlyList<DocumentViewSynchronizationIssue>? blocking = await fixture.Synchronizer.GetBlockingIssuesAsync(TestDocumentUris.Of("doc")).ConfigureAwait(false);
+		IReadOnlyList<DocumentViewSynchronizationIssue>? blocking = await fixture
+			.Synchronizer.GetBlockingIssuesAsync(TestDocumentUris.Of("doc"))
+			.ConfigureAwait(false);
 
 		Assert.AreSame(failure, blocking?.Single().Failure);
 
@@ -218,7 +229,9 @@ public sealed class ViewSynchronizerTests
 		var fixture = new TestHost();
 		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), version: 5);
 
-		await fixture.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(TestDocumentUris.Of("doc"), TestHost.Snapshot(version: 5)).ConfigureAwait(false);
+		await fixture
+			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(TestDocumentUris.Of("doc"), TestHost.Snapshot(version: 5))
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(0, view.RefreshCount);
 	}
@@ -318,7 +331,9 @@ public sealed class ViewSynchronizerTests
 
 		fixture.Tracker.RecordFailure(view, new DocumentOperationFailure("code", "The view fell behind."));
 
-		await fixture.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(TestDocumentUris.Of("doc"), TestHost.Snapshot(version: 5)).ConfigureAwait(false);
+		await fixture
+			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(TestDocumentUris.Of("doc"), TestHost.Snapshot(version: 5))
+			.ConfigureAwait(false);
 
 		Assert.IsFalse(fixture.Tracker.TryGetUnsynchronized(view, out _));
 	}
@@ -331,7 +346,9 @@ public sealed class ViewSynchronizerTests
 		fixture.Register(new FakeDocumentView("a"), version: 1);
 		fixture.Register(new FakeDocumentView("b") { HasConflict = true }, version: 1);
 
-		await fixture.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(TestDocumentUris.Of("doc"), TestHost.Snapshot(version: 5)).ConfigureAwait(false);
+		await fixture
+			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(TestDocumentUris.Of("doc"), TestHost.Snapshot(version: 5))
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(1, fixture.Probe.DispatchCount);
 		Assert.IsEmpty(fixture.Probe.MembersOutsideDispatch);
@@ -377,7 +394,14 @@ public sealed class ViewSynchronizerTests
 		await ViewSection
 			.RunAsync(
 				fixture.Probe.Dispatch,
-				section => fixture.Synchronizer.RefreshPeerViews(section, views: [failing, edited, healthy], snapshot: TestHost.Snapshot(version: 5), failedViewIssues: collected)
+
+				section =>
+					fixture.Synchronizer.RefreshPeerViews(
+						section,
+						views: [failing, edited, healthy],
+						snapshot: TestHost.Snapshot(version: 5),
+						failedViewIssues: collected
+					)
 			)
 			.ConfigureAwait(false);
 
@@ -488,7 +512,9 @@ public sealed class ViewSynchronizerTests
 
 		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 2, key);
 
-		DocumentViewSynchronizationResult result = await fixture.Synchronizer.SynchronizeIdentitiesAsync(TestDocumentUris.Of("old"), key, renamed).ConfigureAwait(false);
+		DocumentViewSynchronizationResult result = await fixture
+			.Synchronizer.SynchronizeIdentitiesAsync(TestDocumentUris.Of("old"), key, renamed)
+			.ConfigureAwait(false);
 
 		Assert.AreSame(DocumentViewSynchronizationResult.Synchronized, result);
 		Assert.AreEqual(TestDocumentUris.Of("new"), fixture.Tracker.GetDocumentUri(first));
@@ -572,7 +598,17 @@ public sealed class ViewSynchronizerTests
 		List<DocumentViewSynchronizationIssue> issues = [];
 
 		await ViewSection
-			.RunAsync(fixture.Probe.Dispatch, section => fixture.Synchronizer.AcknowledgeIdentity(section, view, change: new DocumentViewIdentityChange(key, TestDocumentUris.Of("old"), renamed), failedViewIssues: issues))
+			.RunAsync(
+				fixture.Probe.Dispatch,
+
+				section =>
+					fixture.Synchronizer.AcknowledgeIdentity(
+						section,
+						view,
+						change: new DocumentViewIdentityChange(key, TestDocumentUris.Of("old"), renamed),
+						failedViewIssues: issues
+					)
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
@@ -596,7 +632,17 @@ public sealed class ViewSynchronizerTests
 		List<DocumentViewSynchronizationIssue> issues = [];
 
 		await ViewSection
-			.RunAsync(fixture.Probe.Dispatch, section => fixture.Synchronizer.AcknowledgeIdentity(section, view, change: new DocumentViewIdentityChange(key, TestDocumentUris.Of("old"), renamed), failedViewIssues: issues))
+			.RunAsync(
+				fixture.Probe.Dispatch,
+
+				section =>
+					fixture.Synchronizer.AcknowledgeIdentity(
+						section,
+						view,
+						change: new DocumentViewIdentityChange(key, TestDocumentUris.Of("old"), renamed),
+						failedViewIssues: issues
+					)
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
@@ -619,7 +665,17 @@ public sealed class ViewSynchronizerTests
 		fixture.Documents.Snapshots[TestDocumentUris.Of("new")] = renamed;
 
 		await ViewSection
-			.RunAsync(fixture.Probe.Dispatch, section => fixture.Synchronizer.AcknowledgeIdentity(section, view, change: new DocumentViewIdentityChange(key, TestDocumentUris.Of("old"), renamed), failedViewIssues: issues))
+			.RunAsync(
+				fixture.Probe.Dispatch,
+
+				section =>
+					fixture.Synchronizer.AcknowledgeIdentity(
+						section,
+						view,
+						change: new DocumentViewIdentityChange(key, TestDocumentUris.Of("old"), renamed),
+						failedViewIssues: issues
+					)
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
@@ -639,7 +695,17 @@ public sealed class ViewSynchronizerTests
 		fixture.Documents.Snapshots[TestDocumentUris.Of("new")] = TestHost.Snapshot("new", version: 9, key: new DocumentKey(Guid.NewGuid()));
 
 		await ViewSection
-			.RunAsync(fixture.Probe.Dispatch, section => fixture.Synchronizer.AcknowledgeIdentity(section, view, change: new DocumentViewIdentityChange(key, TestDocumentUris.Of("old"), TestHost.Snapshot("new", version: 2, key)), failedViewIssues: issues))
+			.RunAsync(
+				fixture.Probe.Dispatch,
+
+				section =>
+					fixture.Synchronizer.AcknowledgeIdentity(
+						section,
+						view,
+						change: new DocumentViewIdentityChange(key, TestDocumentUris.Of("old"), TestHost.Snapshot("new", version: 2, key)),
+						failedViewIssues: issues
+					)
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
@@ -656,7 +722,9 @@ public sealed class ViewSynchronizerTests
 		fixture.Register(new FakeDocumentView("a"), documentId: "old", key: key);
 		fixture.Register(new FakeDocumentView("b"), documentId: "old", key: key);
 
-		await fixture.Synchronizer.SynchronizeIdentitiesAsync(TestDocumentUris.Of("old"), key, TestHost.Snapshot("new", version: 2, key)).ConfigureAwait(false);
+		await fixture
+			.Synchronizer.SynchronizeIdentitiesAsync(TestDocumentUris.Of("old"), key, TestHost.Snapshot("new", version: 2, key))
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(1, fixture.Probe.DispatchCount);
 		Assert.IsEmpty(fixture.Probe.MembersOutsideDispatch);
@@ -685,7 +753,17 @@ public sealed class ViewSynchronizerTests
 		FakeDocumentView view = fixture.Register(new FakeDocumentView("a") { ThrowOnStateProbe = true }, version: 1);
 
 		await ViewSection
-			.RunAsync(fixture.Probe.Dispatch, section => fixture.Synchronizer.RefreshPeerViews(section, views: [view], snapshot: TestHost.Snapshot(version: 5), failedViewIssues: collected))
+			.RunAsync(
+				fixture.Probe.Dispatch,
+
+				section =>
+					fixture.Synchronizer.RefreshPeerViews(
+						section,
+						views: [view],
+						snapshot: TestHost.Snapshot(version: 5),
+						failedViewIssues: collected
+					)
+			)
 			.ConfigureAwait(false);
 
 		DocumentViewSynchronizationIssue issue = collected.Single();

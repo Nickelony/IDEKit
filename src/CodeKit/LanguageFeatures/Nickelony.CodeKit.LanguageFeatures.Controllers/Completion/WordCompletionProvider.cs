@@ -5,17 +5,19 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>
-/// Offers the words of the document and of the other open documents as completion items, which a host with no language server uses.
+/// Offers the words of the document and of the other open documents as completion items, which a host with no language
+/// server uses.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A word is offered once, nearest to the caret first, and the word that is being typed is not offered unless the text holds it elsewhere.
-/// The words of other documents follow the words of the requested one. Each item is of kind <see cref="CompletionItemKind.Text"/>, and the item
-/// of a word that the document holds says so in its detail.
+/// A word is offered once, nearest to the caret first, and the word
+/// that is being typed is not offered unless the text holds it elsewhere. The words of other documents follow
+/// the words of the requested one. Each item is of kind <see cref="CompletionItemKind.Text"/>, and the item of a word
+/// that the document holds says so in its detail.
 /// </para>
 /// <para>
-/// The provider keeps no state, so one instance serves every editor. A host that also knows the keywords of its language lists them in a provider
-/// of its own and merges the two lists.
+/// The provider keeps no state, so one instance serves every editor. A host that also knows the keywords
+/// of its language lists them in a provider of its own and merges the two lists.
 /// </para>
 /// </remarks>
 public sealed class WordCompletionProvider : ICompletionProvider
@@ -25,7 +27,9 @@ public sealed class WordCompletionProvider : ICompletionProvider
 
 	private readonly WordCompletionOptions _options;
 
-	/// <param name="options">The options of the provider, or <see langword="null"/> for <see cref="WordCompletionOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The options of the provider, or <see langword="null"/> for <see cref="WordCompletionOptions.Default"/>.
+	/// </param>
 	public WordCompletionProvider(WordCompletionOptions? options = null) => _options = options ?? WordCompletionOptions.Default;
 
 	/// <inheritdoc/>
@@ -69,7 +73,11 @@ public sealed class WordCompletionProvider : ICompletionProvider
 		List<CompletionItem> items = [];
 		int rank = 0;
 
-		foreach (KeyValuePair<string, (int Distance, string Detail)> candidate in candidates.OrderBy(pair => pair.Value.Distance).ThenBy(pair => pair.Key, StringComparer.Ordinal))
+		foreach (
+			KeyValuePair<string, (int Distance, string Detail)> candidate in candidates
+				.OrderBy(pair => pair.Value.Distance)
+				.ThenBy(pair => pair.Key, StringComparer.Ordinal)
+		)
 		{
 			if (items.Count == _options.MaxItems)
 				break;

@@ -8,7 +8,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks;
 
-/// <summary>Keeps the links of one editor current, from a provider it asks after the document opens and after each edit settles.</summary>
+/// <summary>
+/// Keeps the links of one editor current, from a provider it asks after the document opens and after each edit settles.
+/// </summary>
 /// <remarks>
 /// <para>
 /// An answer that arrives after an edit is dropped, because its ranges describe text that is gone, so the shown links stay until the answer to
@@ -29,7 +31,12 @@ public sealed partial class DocumentLinkController : IDisposable
 	[LoggerMessage(EventId = 1110, EventName = "DocumentLinkRequestFailed", Level = LogLevel.Warning, Message = "The document link request failed.")]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1111, EventName = "DocumentLinkHostCallbackFailed", Level = LogLevel.Warning, Message = "A document link host callback failed.")]
+	[LoggerMessage(
+		EventId = 1111,
+		EventName = "DocumentLinkHostCallbackFailed",
+		Level = LogLevel.Warning,
+		Message = "A document link host callback failed."
+	)]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
 	private readonly DocumentUri _documentUri;
@@ -47,12 +54,15 @@ public sealed partial class DocumentLinkController : IDisposable
 	private bool _isDocumentReplaced;
 
 	/// <param name="documentUri">
-	/// The document whose links the controller shows: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document
+	/// whose links the controller shows: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also resolves a link when it implements <see cref="IDocumentLinkResolver"/>.
+	/// The provider the controller asks, which also resolves a link
+	/// when it implements <see cref="IDocumentLinkResolver"/>.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
 	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
@@ -60,9 +70,12 @@ public sealed partial class DocumentLinkController : IDisposable
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public DocumentLinkController(
 		DocumentUri documentUri,
 		IDocumentLinkProvider provider,
@@ -99,7 +112,9 @@ public sealed partial class DocumentLinkController : IDisposable
 		dispatcher.Post(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports an edit of the document, which drops the answer in flight and restarts the settle delay.</summary>
+	/// <summary>
+	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -118,7 +133,9 @@ public sealed partial class DocumentLinkController : IDisposable
 		_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller removes the shown links, cancels the request in flight
@@ -139,7 +156,9 @@ public sealed partial class DocumentLinkController : IDisposable
 		Show([]);
 	}
 
-	/// <summary>Opens the target of a link the user chose through <see cref="DocumentLinkControllerHooks.TryOpenAsync"/>.</summary>
+	/// <summary>
+	/// Opens the target of a link the user chose through <see cref="DocumentLinkControllerHooks.TryOpenAsync"/>.
+	/// </summary>
 	/// <param name="link">A link the provider listed.</param>
 	/// <param name="cancellationToken">A token that can cancel the resolution and the opening.</param>
 	/// <returns>
@@ -150,8 +169,8 @@ public sealed partial class DocumentLinkController : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A link without a target is resolved first, when the provider implements <see cref="IDocumentLinkResolver"/>.
-	/// The opening works after <see cref="HandleDocumentReplaced"/>, because the target does not depend on the text. A failure of the provider
-	/// or the host reaches the caller.
+	/// The opening works after <see cref="HandleDocumentReplaced"/>, because the target does not depend on the text.
+	/// A failure of the provider or the host reaches the caller.
 	/// </remarks>
 	public async Task<bool> OpenAsync(DocumentLink link, CancellationToken cancellationToken = default)
 	{
@@ -162,16 +181,20 @@ public sealed partial class DocumentLinkController : IDisposable
 
 		_dispatcher.VerifyAccess();
 
-		DocumentLink resolved = link.Target is null && _provider is IDocumentLinkResolver resolver
-			? await resolver.ResolveAsync(link, cancellationToken).ConfigureAwait(true)
-			: link;
+		DocumentLink resolved =
+			link.Target is null && _provider is IDocumentLinkResolver resolver
+				? await resolver.ResolveAsync(link, cancellationToken).ConfigureAwait(true)
+				: link;
 
 		return resolved.Target is { } target && !_lifetime.IsDisposed && await _tryOpenAsync(target, cancellationToken).ConfigureAwait(true);
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="DocumentLinkControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight and the scheduled one, and calls <see cref="DocumentLinkControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="DocumentLinkControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="DocumentLinkControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{

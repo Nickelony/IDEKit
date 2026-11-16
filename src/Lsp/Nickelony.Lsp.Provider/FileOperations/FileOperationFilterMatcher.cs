@@ -5,13 +5,15 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Selects the files of an operation that a server's file operation filters ask for.</summary>
 /// <remarks>
 /// <para>
-/// A file matches a filter when the scheme of its URI is the filter's scheme or the filter states none, the filter's <c>matches</c> member
-/// agrees with whether the file is a folder, and the glob matches the path of the file. A rename is selected by its old URI. The glob ignores case
-/// when the filter says so, and otherwise follows the file case rule of the document identity. A file that is no local file has no path to match,
-/// so no filter selects it.
+/// A file matches a filter when the scheme of its URI
+/// is the filter's scheme or the filter states none, the filter's <c>matches</c> member agrees with whether the file
+/// is a folder, and the glob matches the path of the file. A rename is selected by its old URI. The glob ignores case
+/// when the filter says so, and otherwise follows the file case rule of the document identity. A file that is no local
+/// file has no path to match, so no filter selects it.
 /// </para>
 /// <para>
-/// The glob matches the path relative to each workspace root that holds the file and the absolute path, as a watcher's string pattern does.
+/// The glob matches the path relative to each workspace root that holds the file and the absolute path, as a watcher's
+/// string pattern does.
 /// </para>
 /// </remarks>
 internal static class FileOperationFilterMatcher

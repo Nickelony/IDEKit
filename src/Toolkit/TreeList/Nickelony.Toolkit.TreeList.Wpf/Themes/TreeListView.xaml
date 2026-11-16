@@ -12,6 +12,7 @@
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewBackground}}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewBorderBrush}}" />
 		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewBorderThickness}}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:TreeListView}">
@@ -58,24 +59,55 @@
 									BorderThickness="1"
 									Visibility="Collapsed"
 								>
-									<TextBlock x:Name="PART_RenameMessage" Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}" />
+									<TextBlock
+										x:Name="PART_RenameMessage"
+										Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
+									/>
 								</Border>
 							</Canvas>
 						</DockPanel>
 					</Border>
 					<ControlTemplate.Triggers>
 						<Trigger Property="HasEditError" Value="True">
-							<Setter TargetName="PART_RenameInput" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}" />
-							<Setter TargetName="PART_RenameMessageFrame" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}}" />
-							<Setter TargetName="PART_RenameMessage" Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}}" />
+							<Setter
+								TargetName="PART_RenameInput"
+								Property="BorderBrush"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}"
+							/>
+							<Setter
+								TargetName="PART_RenameMessageFrame"
+								Property="BorderBrush"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}}"
+							/>
+							<Setter
+								TargetName="PART_RenameMessage"
+								Property="Foreground"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}}"
+							/>
 						</Trigger>
 						<Trigger Property="HasEditWarning" Value="True">
-							<Setter TargetName="PART_RenameInput" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushWarning}}" />
-							<Setter TargetName="PART_RenameMessageFrame" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}}" />
-							<Setter TargetName="PART_RenameMessage" Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}}" />
+							<Setter
+								TargetName="PART_RenameInput"
+								Property="BorderBrush"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushWarning}}"
+							/>
+							<Setter
+								TargetName="PART_RenameMessageFrame"
+								Property="BorderBrush"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}}"
+							/>
+							<Setter
+								TargetName="PART_RenameMessage"
+								Property="Foreground"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}}"
+							/>
 						</Trigger>
 						<Trigger Property="HasNoMatches" Value="True">
-							<Setter TargetName="PART_FilterInput" Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}" />
+							<Setter
+								TargetName="PART_FilterInput"
+								Property="BorderBrush"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrushError}}"
+							/>
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>

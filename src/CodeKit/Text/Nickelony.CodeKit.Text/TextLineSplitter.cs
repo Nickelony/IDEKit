@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>Splits text into lines using the same LF, CRLF, and lone CR rules as the other text primitives.</summary>
 /// <remarks>
-/// Line terminators are not part of the returned contents, and the final line is always returned: empty text yields a single empty entry,
-/// and text ending with a line terminator yields a final empty line.
+/// Line terminators are not part of the returned contents, and the final line is always returned: empty text yields
+/// a single empty entry, and text ending with a line terminator yields a final empty line.
 /// </remarks>
 public static class TextLineSplitter
 {
@@ -22,7 +22,10 @@ public static class TextLineSplitter
 		return lines;
 	}
 
-	/// <summary>Splits the supplied text into its lines, each with the line terminator that ends it, so the lines concatenate to the text.</summary>
+	/// <summary>
+	/// Splits the supplied text into its lines, each with the line terminator that ends it, so the lines concatenate
+	/// to the text.
+	/// </summary>
 	/// <param name="text">The text to split. A <see langword="null"/> value is treated as empty.</param>
 	/// <returns>The lines with their line terminators; the final line has none.</returns>
 	public static string[] SplitIncludingTerminators(string? text)

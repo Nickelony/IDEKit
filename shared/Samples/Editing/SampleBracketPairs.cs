@@ -12,7 +12,10 @@ using Nickelony.CodeKit.Editor.Wpf.Themes;
 
 namespace Nickelony.Samples;
 
-/// <summary>Colors the brackets of one editor by nesting depth and highlights the bracket pair at the caret, in the colors of the active theme.</summary>
+/// <summary>
+/// Colors the brackets of one editor by nesting depth and highlights the bracket pair at the caret, in the colors
+/// of the active theme.
+/// </summary>
 internal sealed class SampleBracketPairs : IDisposable
 {
 	private readonly TextEditor _editor;
@@ -41,7 +44,9 @@ internal sealed class SampleBracketPairs : IDisposable
 		_colorizer.Pairs = PairsOf(kind);
 	}
 
-	/// <summary>Runs the colorizer after the other transformers of the text view, so its colors win over theirs.</summary>
+	/// <summary>
+	/// Runs the colorizer after the other transformers of the text view, so its colors win over theirs.
+	/// </summary>
 	internal void MoveToEnd()
 	{
 		var transformers = _editor.TextArea.TextView.LineTransformers;
@@ -53,8 +58,12 @@ internal sealed class SampleBracketPairs : IDisposable
 	public void Dispose() => _colorizer.Dispose();
 
 	// A language with a configuration file brackets as the file says, and the others take the round, square and curly pairs.
-	private static IReadOnlyList<BracketPair> PairsOf(SampleDocumentKind kind) =>
-		SampleLanguages.Shared.ConfigurationOf(kind) is { Brackets.Count: > 0 } configuration ? configuration.Brackets : BracketOperations.StandardPairs;
+	private static IReadOnlyList<BracketPair> PairsOf(SampleDocumentKind kind)
+	{
+		return SampleLanguages.Shared.ConfigurationOf(kind) is { Brackets.Count: > 0 } configuration
+			? configuration.Brackets
+			: BracketOperations.StandardPairs;
+	}
 
 	private static CommentSyntax SyntaxOf(SampleDocumentKind kind)
 	{

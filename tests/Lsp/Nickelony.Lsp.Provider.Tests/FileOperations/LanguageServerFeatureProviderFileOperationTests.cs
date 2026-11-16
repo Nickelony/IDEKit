@@ -3,11 +3,16 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how a host that creates, renames or deletes a file asks the server first, applies its edit and then tells it.</summary>
+/// <summary>
+/// Covers how a host that creates, renames or deletes a file asks the server first, applies its edit and then tells it.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderFileOperationTests
 {
-	private static readonly FileOperationFilterPayload s_luaFiles = new(Scheme: "file", new FileOperationPatternPayload("**/*.lua", "file", Options: null));
+	private static readonly FileOperationFilterPayload s_luaFiles = new(
+		Scheme: "file",
+		new FileOperationPatternPayload("**/*.lua", "file", Options: null)
+	);
 
 	private static FileOperationDescriptor Lua(string name, string? newName = null)
 	{
@@ -105,7 +110,15 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 
 		await provider.RunFileOperationAsync(
 			kind: FileOperationKind.Rename,
-			files: [new FileOperationDescriptor(DocumentUri.FromLocalPath(TestPaths.Script("notes.txt")), NewUri: DocumentUri.FromLocalPath(TestPaths.Script("memo.txt")))],
+
+			files:
+			[
+				new FileOperationDescriptor(
+					DocumentUri.FromLocalPath(TestPaths.Script("notes.txt")),
+					NewUri: DocumentUri.FromLocalPath(TestPaths.Script("memo.txt"))
+				),
+			],
+
 			applyEdit: static (_, _) => Task.FromResult(true),
 
 			perform: _ =>
@@ -142,8 +155,19 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 		using FakeLanguageServerClient client = CreateClient(Everything);
 		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client);
 
-		await provider.RunFileOperationAsync(kind: FileOperationKind.Create, files: [Lua("a.lua")], applyEdit: static (_, _) => Task.FromResult(true), perform: static _ => Task.CompletedTask);
-		await provider.RunFileOperationAsync(kind: FileOperationKind.Delete, files: [Lua("a.lua")], applyEdit: static (_, _) => Task.FromResult(true), perform: static _ => Task.CompletedTask);
+		await provider.RunFileOperationAsync(
+			kind: FileOperationKind.Create,
+			files: [Lua("a.lua")],
+			applyEdit: static (_, _) => Task.FromResult(true),
+			perform: static _ => Task.CompletedTask
+		);
+
+		await provider.RunFileOperationAsync(
+			kind: FileOperationKind.Delete,
+			files: [Lua("a.lua")],
+			applyEdit: static (_, _) => Task.FromResult(true),
+			perform: static _ => Task.CompletedTask
+		);
 
 		Assert.AreSequenceEqual(
 			[LspMethodNames.WillCreateFiles, LspMethodNames.DidCreateFiles, LspMethodNames.WillDeleteFiles, LspMethodNames.DidDeleteFiles],

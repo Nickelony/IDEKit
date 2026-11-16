@@ -17,8 +17,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Owns a window with a tree view of <see cref="FakeNode"/> items, and optionally a list box beside it under the same hub, and drives their pointer,
-/// drag and drop inputs through the attachers.
+/// Owns a window with a tree view of <see cref="FakeNode"/> items, and optionally a list box
+/// beside it under the same hub, and drives their pointer, drag and drop inputs through the attachers.
 /// </summary>
 /// <remarks>
 /// The tree starts as a (expanded: a1, a2), b (collapsed: b1), c (leaf) and d (empty group).
@@ -34,7 +34,9 @@ internal sealed class DragDropTreeTestHost : IDisposable
 	{
 #if !AVALONIA
 		// A frame of the dispatcher installs its synchronization context only while it runs, and the work after a drop resumes on the context that the drop saw.
-		SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
+		SynchronizationContext.SetSynchronizationContext(
+			new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher)
+		);
 #endif // AVALONIA
 
 		FakeNode a = new("a", isGroup: true);
@@ -130,7 +132,9 @@ internal sealed class DragDropTreeTestHost : IDisposable
 
 		ItemsControlSeam.GetTreeRows(Tree, rows);
 
-		return rows.Find(row => row.Item is FakeNode node && node.Name == name) is { Container: not null } found ? found : throw new InvalidOperationException($"No row of {name}.");
+		return rows.Find(row => row.Item is FakeNode node && node.Name == name) is { Container: not null } found
+			? found
+			: throw new InvalidOperationException($"No row of {name}.");
 	}
 
 	/// <summary>Gets the names of the rows the tree shows, in order.</summary>
@@ -143,7 +147,9 @@ internal sealed class DragDropTreeTestHost : IDisposable
 		return [.. rows.Select(row => ((FakeNode)row.Item!).Name)];
 	}
 
-	/// <summary>Presses a node and moves far enough to start the drag, which stays open until <see cref="EndDrag"/>.</summary>
+	/// <summary>
+	/// Presses a node and moves far enough to start the drag, which stays open until <see cref="EndDrag"/>.
+	/// </summary>
 	internal SystemDragRequest? Start(string name, InputModifiers modifiers = InputModifiers.None)
 	{
 		(double x, double y) = Point(name, along: 0.5);
@@ -175,8 +181,18 @@ internal sealed class DragDropTreeTestHost : IDisposable
 		return OverAt(x, y, modifiers);
 	}
 
-	internal DropInput OverAt(double x, double y, InputModifiers modifiers = InputModifiers.None) =>
-		new(DescriptorText: Request!.DescriptorText, Files: [], Text: null, x, y, modifiers, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+	internal DropInput OverAt(double x, double y, InputModifiers modifiers = InputModifiers.None)
+	{
+		return new(
+			DescriptorText: Request!.DescriptorText,
+			Files: [],
+			Text: null,
+			x,
+			y,
+			modifiers,
+			AllowedEffects: TransferEffects.Move | TransferEffects.Copy
+		);
+	}
 
 	/// <summary>Builds the input of a drag over the empty space of the list beside the tree.</summary>
 	internal DropInput OverListItemAtEnd() => OverAt(50.0, 100.0);

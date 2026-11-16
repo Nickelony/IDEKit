@@ -24,8 +24,8 @@ internal static class HoverResponseParser
 	/// <param name="fragments">The fragments the server sent, in order.</param>
 	/// <returns>The joined payload, or <see langword="null"/> when no fragment carries text.</returns>
 	/// <remarks>
-	/// Fragments with blank text are skipped, and the others are separated by a blank line. One Markdown fragment makes the joined payload Markdown,
-	/// so the per-fragment kind collapses to the strongest kind the response carries.
+	/// Fragments with blank text are skipped, and the others are separated by a blank line. One Markdown fragment makes
+	/// the joined payload Markdown, so the per-fragment kind collapses to the strongest kind the response carries.
 	/// </remarks>
 	private static Protocol.MarkupContentPayload? CombineContents(IReadOnlyList<Protocol.MarkupContentPayload> fragments)
 	{
@@ -47,9 +47,12 @@ internal static class HoverResponseParser
 	}
 
 	/// <summary>
-	/// Converts the optional protocol range of a hover response into the shared zero-based offset range against the requested document snapshot.
+	/// Converts the optional protocol range of a hover response into the shared zero-based offset range
+	/// against the requested document snapshot.
 	/// </summary>
-	/// <param name="range">The protocol range payload, or <see langword="null"/> when the response carried none.</param>
+	/// <param name="range">
+	/// The protocol range payload, or <see langword="null"/> when the response carried none.
+	/// </param>
 	/// <param name="lineMap">The line map of the document content the range refers to.</param>
 	/// <returns>The converted range, or <see langword="null"/> when the payload carries no usable range.</returns>
 	private static TextRange? GetRange(Protocol.RangePayload? range, TextLineMap lineMap) =>

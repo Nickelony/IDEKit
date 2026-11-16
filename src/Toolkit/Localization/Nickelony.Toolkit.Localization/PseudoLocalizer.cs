@@ -2,10 +2,14 @@ using System.Text;
 
 namespace Nickelony.Toolkit.Localization;
 
-/// <summary>Turns a string into a pseudo-language one, so a test or a developer sees what a longer, accented translation does to a layout.</summary>
+/// <summary>
+/// Turns a string into a pseudo-language one, so a test or a developer sees what a longer,
+/// accented translation does to a layout.
+/// </summary>
 /// <remarks>
-/// Each letter that has an accented look-alike becomes it, the text grows by about a third with padding characters, and brackets mark both ends
-/// so a clipped string shows. A placeholder (<c>{0}</c>, <c>{name:N1}</c>) and an escaped brace stay as written, so the result still fills.
+/// Each letter that has an accented look-alike becomes it, the text grows by about a third with padding characters,
+/// and brackets mark both ends so a clipped string shows. A placeholder (<c>{0}</c>, <c>{name:N1}</c>) and an escaped
+/// brace stay as written, so the result still fills.
 /// </remarks>
 public static class PseudoLocalizer
 {
@@ -23,7 +27,7 @@ public static class PseudoLocalizer
 		if (text.Length == 0)
 			return text;
 
-		var result = new StringBuilder(text.Length * 2).Append('[');
+		StringBuilder result = new StringBuilder(text.Length * 2).Append('[');
 		int letters = 0;
 
 		for (int i = 0; i < text.Length; i++)

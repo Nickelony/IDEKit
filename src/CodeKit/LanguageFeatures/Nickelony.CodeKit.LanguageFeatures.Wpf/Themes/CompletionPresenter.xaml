@@ -14,15 +14,24 @@
 	<Style x:Key="{x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterWindowStyle}" TargetType="{x:Type Border}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground}}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderBrush}}" />
-		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderThickness}}" />
-		<Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground}}" />
+		<Setter
+			Property="BorderThickness"
+			Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderThickness}}"
+		/>
+		<Setter
+			Property="TextElement.Foreground"
+			Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground}}"
+		/>
 	</Style>
 
 	<Style x:Key="{x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipStyle}" TargetType="{x:Type ToolTip}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground}}" />
 		<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground}}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush}}" />
-		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness}}" />
+		<Setter
+			Property="BorderThickness"
+			Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness}}"
+		/>
 		<Setter Property="Padding" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipPadding}}" />
 	</Style>
 </ResourceDictionary>

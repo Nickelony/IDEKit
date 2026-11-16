@@ -10,7 +10,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the search and the replacement over the files of the open folder: the rows of the panel, the filters and the document store.</summary>
+/// <summary>
+/// Covers the search and the replacement over the files of the open folder: the rows of the panel,
+/// the filters and the document store.
+/// </summary>
 [STATestClass]
 public sealed class SampleFindInFilesTests
 {

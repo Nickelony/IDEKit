@@ -75,7 +75,11 @@ public sealed class DocumentSynchronizerTests
 
 		host.Coordinator.DetachView(view);
 
-		Assert.AreSequenceEqual(["open untitled:Untitled-1: typed", "rename untitled:Untitled-1 to saved.lua: typed", "close saved.lua"], host.Target.Calls);
+		Assert.AreSequenceEqual(
+			["open untitled:Untitled-1: typed", "rename untitled:Untitled-1 to saved.lua: typed", "close saved.lua"],
+			host.Target.Calls
+		);
+
 		Assert.AreEqual(untitled.Version, host.Target.Versions[0]);
 		Assert.AreEqual(file.Version, host.Target.Versions[1]);
 		Assert.IsGreaterThan(untitled.Version, file.Version);

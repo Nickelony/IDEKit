@@ -4,8 +4,8 @@ using System.Windows.Data;
 namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 
 /// <summary>
-/// Covers the lists that WPF shows through a view: a view that sorts or groups shows the items in an order that the source does not keep, and a view
-/// that filters leaves the order of the source alone.
+/// Covers the lists that WPF shows through a view: a view that sorts or groups shows the items in an order
+/// that the source does not keep, and a view that filters leaves the order of the source alone.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

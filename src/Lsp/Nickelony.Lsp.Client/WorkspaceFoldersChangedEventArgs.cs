@@ -2,8 +2,9 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Describes one change of the workspace folders of a client.</summary>
 /// <remarks>
-/// <see cref="ILanguageServerClient.WorkspaceFoldersChanged"/> raises it after the change applied and before the server is told, so a handler
-/// that follows the folders, as a file watcher does, starts no later than the notification.
+/// <see cref="ILanguageServerClient.WorkspaceFoldersChanged"/> raises it after the change applied
+/// and before the server is told, so a handler that follows the folders, as a file watcher does, starts no later
+/// than the notification.
 /// </remarks>
 public sealed class WorkspaceFoldersChangedEventArgs : EventArgs
 {
@@ -12,8 +13,8 @@ public sealed class WorkspaceFoldersChangedEventArgs : EventArgs
 	/// <param name="addedPaths">The normalized paths of the folders that joined.</param>
 	/// <param name="removedPaths">The normalized paths of the folders that left.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="previous"/>, <paramref name="snapshot"/>, <paramref name="addedPaths"/> or <paramref name="removedPaths"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="previous"/>, <paramref name="snapshot"/>,
+	/// <paramref name="addedPaths"/> or <paramref name="removedPaths"/> is <see langword="null"/>.
 	/// </exception>
 	public WorkspaceFoldersChangedEventArgs(
 		WorkspaceFoldersSnapshot previous,

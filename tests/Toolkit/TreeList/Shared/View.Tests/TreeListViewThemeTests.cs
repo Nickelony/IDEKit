@@ -17,15 +17,17 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless frame of the list: the default template finds every part, the theme gives the Light values, a key set by the host wins
-/// without touching the template, and the states of the rename box and the filter box select their outlines.
+/// Verifies the lookless frame of the list: the default template finds every part, the theme gives the Light values,
+/// a key set by the host wins without touching the template, and the states of the rename box and the filter box select
+/// their outlines.
 /// </summary>
 [STATestClass]
 public sealed class TreeListViewThemeTests
 {
 	private static FakeViewNode[] Tree()
 	{
-		return [
+		return
+		[
 			new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs")),
 			new FakeViewNode("docs", new FakeViewNode("readme")),
 			new FakeViewNode("license"),

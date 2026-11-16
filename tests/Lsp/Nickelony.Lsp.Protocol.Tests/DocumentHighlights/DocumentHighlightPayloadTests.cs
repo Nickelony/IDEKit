@@ -33,7 +33,9 @@ public sealed class DocumentHighlightPayloadTests
 	[TestMethod]
 	public void Serialize_LeavesAnAbsentKindOut()
 	{
-		JsonElement element = JsonSerializer.SerializeToElement(new DocumentHighlightPayload(new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1))));
+		JsonElement element = JsonSerializer.SerializeToElement(
+			new DocumentHighlightPayload(new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)))
+		);
 
 		Assert.IsTrue(element.TryGetProperty("range", out _));
 		Assert.IsFalse(element.TryGetProperty("kind", out _));

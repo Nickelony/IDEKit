@@ -3,13 +3,15 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Releases the temporary lease of a document request and carries out what the release makes due.</summary>
 /// <remarks>
 /// <para>
-/// The release comes first: it makes the record the lease held eligible for the close it deferred and for the idle trim. The deferred close
-/// of the released document and the choice of the evicted records run in that document's lane, so no synchronization of the document interleaves.
-/// The server copies of the evicted records close after that operation, each in an operation of its own, because a queued operation
+/// The release comes first: it makes the record the lease held eligible for the close
+/// it deferred and for the idle trim. The deferred close of the released document and the choice of the evicted
+/// records run in that document's lane, so no synchronization of the document interleaves. The server copies
+/// of the evicted records close after that operation, each in an operation of its own, because a queued operation
 /// cannot enqueue another, and a close that follows a moved record runs last, through the record's current URI.
 /// </para>
 /// <para>
-/// The release runs even when the caller cancels, because a skipped release would pin a request-only record indefinitely.
+/// The release runs even when the caller cancels, because a skipped release would pin a request-only
+/// record indefinitely.
 /// </para>
 /// </remarks>
 internal sealed class DocumentRequestReleaseRunner
@@ -24,8 +26,12 @@ internal sealed class DocumentRequestReleaseRunner
 
 	/// <param name="context">The tracked documents, the options and the logger the release runs against.</param>
 	/// <param name="scheduler">The scheduler that serializes the operations of one document.</param>
-	/// <param name="pendingCloses">The tracker of the closes deferred while a request lease kept their document tracked.</param>
-	/// <param name="closer">The closer that completes a deferred close and closes the server copy of an evicted record.</param>
+	/// <param name="pendingCloses">
+	/// The tracker of the closes deferred while a request lease kept their document tracked.
+	/// </param>
+	/// <param name="closer">
+	/// The closer that completes a deferred close and closes the server copy of an evicted record.
+	/// </param>
 	/// <param name="testHooks">The observers of the points a test cannot reach through behavior alone.</param>
 	internal DocumentRequestReleaseRunner(
 		ProviderContext context,
@@ -45,11 +51,13 @@ internal sealed class DocumentRequestReleaseRunner
 	}
 
 	/// <summary>
-	/// Releases one request lease inside the record's per-document lane, completes a close that was deferred while the lease was active,
-	/// and closes the server copies of the idle records the release evicts.
+	/// Releases one request lease inside the record's per-document lane, completes a close that was deferred
+	/// while the lease was active, and closes the server copies of the idle records the release evicts.
 	/// </summary>
 	/// <param name="requestLease">The lease bound to the tracked record.</param>
-	/// <param name="cancellationToken">A token that can cancel the request; the release still runs when it is canceled.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the request; the release still runs when it is canceled.
+	/// </param>
 	internal async Task ReleaseAsync(DocumentRequestLease requestLease, CancellationToken cancellationToken)
 	{
 		// The tracker release runs unconditionally: it only mutates tracked state, and every close-send path it can
@@ -72,13 +80,8 @@ internal sealed class DocumentRequestReleaseRunner
 
 						// A rename that landed before this release ran carried any deferred close to the record's current
 						// URI; completing it needs that URI's own lane, so the follow-up loop handles it.
-						if (
-							requestLease.CurrentDocumentUri is { } currentUri
-							&& _comparer.Equals(currentUri, releaseUri)
-						)
-						{
+						if (requestLease.CurrentDocumentUri is { } currentUri && _comparer.Equals(currentUri, releaseUri))
 							await _closer.CompletePendingDocumentCloseAsync(releaseUri).ConfigureAwait(false);
-						}
 
 						return _documents.TrimIdleDocuments(_context.Options.MaxTrackedIdleDocuments);
 					},
@@ -100,12 +103,14 @@ internal sealed class DocumentRequestReleaseRunner
 	}
 
 	/// <summary>
-	/// Follows a record that is renamed while its request lease was being released and completes its deferred close through the record's current URI.
+	/// Follows a record that is renamed while its request lease was being released and completes its deferred close
+	/// through the record's current URI.
 	/// </summary>
 	/// <remarks>
-	/// The follow repeats for every rename that lands while it runs, so a record that is renamed often during one release still gets its close.
-	/// A hop needs a rename that landed after the previous hop read the URI, so the follow ends once the record stops moving or no close is pending
-	/// at its URI. A close that another request lease keeps pending stays marked for that lease's release.
+	/// The follow repeats for every rename that lands while it runs, so a record that is renamed often
+	/// during one release still gets its close. A hop needs a rename that landed after the previous hop read the URI,
+	/// so the follow ends once the record stops moving or no close is pending at its URI. A close that another request
+	/// lease keeps pending stays marked for that lease's release.
 	/// </remarks>
 	private async Task FollowRenamedDocumentCloseAsync(DocumentRequestLease requestLease, DocumentUri releaseUri)
 	{

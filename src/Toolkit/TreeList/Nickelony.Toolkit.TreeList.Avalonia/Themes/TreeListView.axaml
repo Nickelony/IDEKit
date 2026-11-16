@@ -3,7 +3,12 @@
 	rows, the rename box with its message, a scroll bar beside it, and the filter box in a band above the canvas, which takes its height only while
 	the box is open. The view fills the boxes and places them, and the states of the view select their outlines.
 -->
-<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.TreeList.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.Toolkit.TreeList.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="TreeListViewBackground" Color="#FFFFFF" />
@@ -49,14 +54,44 @@
 		<Setter Property="Background" Value="{DynamicResource TreeListViewBackground}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewBorderBrush}" />
 		<Setter Property="BorderThickness" Value="{DynamicResource TreeListViewBorderThickness}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
-				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+				<Border
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+				>
 					<DockPanel>
-						<local:TreeListScrollBar Name="PART_VerticalScroll" DockPanel.Dock="Right" AllowAutoHide="False" Minimum="0" Orientation="Vertical" Visibility="Visible" />
-						<local:TreeListEditBox Name="PART_FilterInput" DockPanel.Dock="Top" HorizontalAlignment="Right" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
+						<local:TreeListScrollBar
+							Name="PART_VerticalScroll"
+							DockPanel.Dock="Right"
+							AllowAutoHide="False"
+							Minimum="0"
+							Orientation="Vertical"
+							Visibility="Visible"
+						/>
+						<local:TreeListEditBox
+							Name="PART_FilterInput"
+							DockPanel.Dock="Top"
+							HorizontalAlignment="Right"
+							MinHeight="0"
+							Padding="2,0"
+							VerticalContentAlignment="Center"
+							BorderThickness="1"
+							IsVisible="False"
+						/>
+
 						<Canvas Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
-							<local:TreeListEditBox Name="PART_RenameInput" MinHeight="0" Padding="2,0" VerticalContentAlignment="Center" BorderThickness="1" IsVisible="False" />
+							<local:TreeListEditBox
+								Name="PART_RenameInput"
+								MinHeight="0"
+								Padding="2,0"
+								VerticalContentAlignment="Center"
+								BorderThickness="1"
+								IsVisible="False"
+							/>
+
 							<Border Name="PART_RenameMessageFrame" Padding="6,2" BorderThickness="1" IsVisible="False">
 								<TextBlock Name="PART_RenameMessage" />
 							</Border>

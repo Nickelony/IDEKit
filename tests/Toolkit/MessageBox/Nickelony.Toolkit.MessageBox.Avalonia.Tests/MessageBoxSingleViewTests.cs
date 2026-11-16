@@ -9,8 +9,9 @@ using Avalonia.Controls.Templates;
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 
 /// <summary>
-/// Verifies the presentation of a box in an application whose lifetime has a single view, such as one on mobile or in a browser:
-/// no window can open there, so every presentation shows the overlay in the main view, and the same answer comes back.
+/// Verifies the presentation of a box in an application whose lifetime has a single view, such as one on mobile
+/// or in a browser: no window can open there, so every presentation shows the overlay in the main view,
+/// and the same answer comes back.
 /// </summary>
 [TestClass]
 public sealed class MessageBoxSingleViewTests
@@ -23,7 +24,12 @@ public sealed class MessageBoxSingleViewTests
 	{
 		using HostWindow host = AvaloniaToolkitTestHost.ShowInHostWindow(new Border());
 
-		Task<MessageBoxOutcome> outcome = Present(mode, lifetime: CreateSingleView((Control)host.Content!), owner: null, out MessageBoxContent content);
+		Task<MessageBoxOutcome> outcome = Present(
+			mode,
+			lifetime: CreateSingleView((Control)host.Content!),
+			owner: null,
+			out MessageBoxContent content
+		);
 
 		Assert.IsNull(MessageBoxWindowTestHelpers.WindowOf(content), "No window opens where the lifetime has a single view.");
 		Assert.HasCount(1, OverlayLayer.GetOverlayLayer(host)!.Children.OfType<MessageBoxOverlay>());
@@ -78,7 +84,12 @@ public sealed class MessageBoxSingleViewTests
 
 		try
 		{
-			Task<MessageBoxOutcome> outcome = Present(mode: MessageBoxPresentationMode.Automatic, lifetime: null, owner, out MessageBoxContent content);
+			Task<MessageBoxOutcome> outcome = Present(
+				mode: MessageBoxPresentationMode.Automatic,
+				lifetime: null,
+				owner,
+				out MessageBoxContent content
+			);
 
 			Assert.IsNotNull(MessageBoxWindowTestHelpers.WindowOf(content));
 			Assert.IsEmpty(MessageBoxWindowTestHelpers.OverlaysIn(owner));
@@ -112,7 +123,12 @@ public sealed class MessageBoxSingleViewTests
 		Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxWindowTestHelpers.Await(outcome));
 	}
 
-	private static Task<MessageBoxOutcome> Present(MessageBoxPresentationMode mode, IApplicationLifetime? lifetime, TopLevel? owner, out MessageBoxContent content)
+	private static Task<MessageBoxOutcome> Present(
+		MessageBoxPresentationMode mode,
+		IApplicationLifetime? lifetime,
+		TopLevel? owner,
+		out MessageBoxContent content
+	)
 	{
 		MessageBoxWindowOptions options = MessageBoxWindowOptions.Default with { Presentation = mode };
 
@@ -139,7 +155,16 @@ public sealed class MessageBoxSingleViewTests
 		{
 			Width = 400;
 			Height = 300;
-			Template = new FuncControlTemplate<ViewTopLevel>((_, scope) => new VisualLayerManager { EnableOverlayLayer = true, Child = new ContentPresenter { Name = "PART_ContentPresenter" }.RegisterInNameScope(scope) });
+
+			Template = new FuncControlTemplate<ViewTopLevel>(
+				(_, scope) =>
+					new VisualLayerManager
+					{
+						EnableOverlayLayer = true,
+						Child = new ContentPresenter { Name = "PART_ContentPresenter" }.RegisterInNameScope(scope),
+					}
+			);
+
 			Content = new Border();
 		}
 
@@ -150,7 +175,7 @@ public sealed class MessageBoxSingleViewTests
 	// lifetime that a single-view platform supplies.
 	private static ISingleViewApplicationLifetime CreateSingleView(Control? mainView)
 	{
-		var lifetime = DispatchProxy.Create<ISingleViewApplicationLifetime, SingleViewLifetimeProxy>();
+		ISingleViewApplicationLifetime lifetime = DispatchProxy.Create<ISingleViewApplicationLifetime, SingleViewLifetimeProxy>();
 
 		lifetime.MainView = mainView;
 

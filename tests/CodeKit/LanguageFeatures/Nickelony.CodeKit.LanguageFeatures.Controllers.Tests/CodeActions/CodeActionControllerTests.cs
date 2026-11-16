@@ -8,12 +8,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies the request, publication, and state behavior of the code-action controller; the context-change and lifecycle concerns live
-/// in the sibling partials.
+/// Verifies the request, publication, and state behavior of the code-action controller;
+/// the context-change and lifecycle concerns live in the sibling partials.
 /// </summary>
 /// <remarks>
-/// The tests share <see cref="CodeActionTestHost"/>, which scripts the selection source and records what the controller asked the host.
-/// A test that awaits a pending provider pumps the dispatcher instead, because the host installs its synchronization context.
+/// The tests share <see cref="CodeActionTestHost"/>, which scripts the selection source and records what the controller
+/// asked the host. A test that awaits a pending provider pumps the dispatcher instead, because the host installs
+/// its synchronization context.
 /// </remarks>
 [TestClass]
 public sealed partial class CodeActionControllerTests
@@ -34,7 +35,11 @@ public sealed partial class CodeActionControllerTests
 		Assert.AreEqual(new TextRange(2, 3), context.Range);
 
 		Assert.AreEqual(
-			new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(2, 3)) { TriggerKind = CodeActionTriggerKind.Invoked },
+			new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(2, 3))
+			{
+				TriggerKind = CodeActionTriggerKind.Invoked,
+			},
+
 			host.Requests[0]
 		);
 	}
@@ -155,7 +160,11 @@ public sealed partial class CodeActionControllerTests
 		host.RunToCompletion(controller.RequestAsync());
 
 		Assert.AreEqual(
-			new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(0, 13)) { TriggerKind = CodeActionTriggerKind.Invoked },
+			new CodeActionRequest(CodeActionTestHost.DocumentUri, "one\ntwo\nthree", new TextRange(0, 13))
+			{
+				TriggerKind = CodeActionTriggerKind.Invoked,
+			},
+
 			host.Requests[0]
 		);
 	}
@@ -165,8 +174,10 @@ public sealed partial class CodeActionControllerTests
 	{
 		using var host = new CodeActionTestHost
 		{
-			BuildRequest = static context =>
-				new CodeActionRequest(CodeActionTestHost.DocumentUri, context.GetText(), context.Range) { TriggerKind = CodeActionTriggerKind.Automatic },
+			BuildRequest = static context => new CodeActionRequest(CodeActionTestHost.DocumentUri, context.GetText(), context.Range)
+			{
+				TriggerKind = CodeActionTriggerKind.Automatic,
+			},
 		};
 
 		using CodeActionController controller = host.CreateController();

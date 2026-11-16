@@ -1,30 +1,38 @@
 namespace Nickelony.Toolkit.TextDiff;
 
-/// <summary>Compares two texts line by line and reports the changed lines as hunks, with the changed words inside each hunk.</summary>
+/// <summary>
+/// Compares two texts line by line and reports the changed lines as hunks, with the changed words inside each hunk.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The search is the linear-space refinement of the Myers diff algorithm over interned lines, so memory stays proportional to the changed middle
-/// of the texts, and equal lines at the start and end cost one comparison each. The search stops at <see cref="DiffOptions.MaxComputationTime"/>,
-/// keeps the lines it matched and reports the rest as changed, so a pathological comparison returns a correct but coarser diff
+/// The search is the linear-space refinement of the Myers diff algorithm
+/// over interned lines, so memory stays proportional to the changed middle of the texts, and equal lines at the start
+/// and end cost one comparison each. The search stops at <see cref="DiffOptions.MaxComputationTime"/>, keeps the lines
+/// it matched and reports the rest as changed, so a pathological comparison returns a correct but coarser diff
 /// and <see cref="DiffResult.HitTimeout"/> says so.
 /// </para>
 /// <para>
-/// The hunks follow one longest common subsequence of the lines, but many exist, and the one the search selects can place a hunk at either end
-/// of a run of repeated lines. A deletion-only hunk covers no modified line.
+/// The hunks follow one longest common subsequence of the lines, but many exist, and the one the search selects
+/// can place a hunk at either end of a run of repeated lines. A deletion-only hunk covers no modified line.
 /// </para>
 /// </remarks>
 public static class LineDiffer
 {
 	/// <summary>
-	/// Compares two texts with <see cref="DiffOptions.Default"/>, splitting each at LF, CRLF and lone CR and keeping the terminators.
+	/// Compares two texts with <see cref="DiffOptions.Default"/>, splitting each at LF, CRLF and lone CR and keeping
+	/// the terminators.
 	/// </summary>
 	/// <param name="original">The text the changes are measured from.</param>
 	/// <param name="modified">The text that holds the changes.</param>
 	/// <returns>The difference. Empty text is one empty line, as an editor counts it.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="original"/> or <paramref name="modified"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="original"/> or <paramref name="modified"/> is <see langword="null"/>.
+	/// </exception>
 	public static DiffResult Compare(string original, string modified) => Compare(original, modified, DiffOptions.Default);
 
-	/// <summary>Compares two texts, splitting each at LF, CRLF and lone CR and keeping the terminators on the lines.</summary>
+	/// <summary>
+	/// Compares two texts, splitting each at LF, CRLF and lone CR and keeping the terminators on the lines.
+	/// </summary>
 	/// <param name="original">The text the changes are measured from.</param>
 	/// <param name="modified">The text that holds the changes.</param>
 	/// <param name="options">The options.</param>
@@ -51,10 +59,12 @@ public static class LineDiffer
 	/// <param name="modifiedLines">The lines that hold the changes.</param>
 	/// <param name="options">The options.</param>
 	/// <returns>The difference.</returns>
-	/// <exception cref="ArgumentNullException">A parameter, a list or a line in a list is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// A parameter, a list or a line in a list is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// Lines are compared as the options say, and a line terminator takes part only when the caller's splitter leaves it on the line.
-	/// A host that wants a revert or a stage to reproduce its text keeps the terminators on the lines.
+	/// Lines are compared as the options say, and a line terminator takes part only when the caller's splitter leaves
+	/// it on the line. A host that wants a revert or a stage to reproduce its text keeps the terminators on the lines.
 	/// </remarks>
 	public static DiffResult Compare(IReadOnlyList<string> originalLines, IReadOnlyList<string> modifiedLines, DiffOptions options)
 	{
@@ -85,7 +95,15 @@ public static class LineDiffer
 			? MovedBlockDetector.Find(originalKeys, originalLines: original, modifiedKeys, modifiedLines: modified, hunks)
 			: [];
 
-		return new DiffResult(originalLines: original, originalLineStarts: originalStarts, modifiedLines: modified, modifiedLineStarts: modifiedStarts, hunks, movedBlocks, hitTimeout);
+		return new DiffResult(
+			originalLines: original,
+			originalLineStarts: originalStarts,
+			modifiedLines: modified,
+			modifiedLineStarts: modifiedStarts,
+			hunks,
+			movedBlocks,
+			hitTimeout
+		);
 	}
 
 	// The lines of both sides with the offset of each line and one more entry for the end of the text, so a run of lines ends where the

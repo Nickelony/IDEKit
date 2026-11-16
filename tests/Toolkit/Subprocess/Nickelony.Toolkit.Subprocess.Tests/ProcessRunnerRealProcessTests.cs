@@ -4,7 +4,10 @@ using System.Text;
 
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
-/// <summary>Verifies the runner against real child processes: output, outcomes, encoding, pipe draining and process-tree termination.</summary>
+/// <summary>
+/// Verifies the runner against real child processes: output, outcomes, encoding,
+/// pipe draining and process-tree termination.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
 public sealed class ProcessRunnerRealProcessTests
@@ -538,7 +541,12 @@ public sealed class ProcessRunnerRealProcessTests
 				TestRequests.Default with
 				{
 					FileName = TestCommands.ShellFileName,
-					RawArguments = TestCommands.StartDetachedGrandchildAndExitOnceItHasStarted(s_descendantWorkDelay, startedMarkerPath, finishedMarkerPath),
+
+					RawArguments = TestCommands.StartDetachedGrandchildAndExitOnceItHasStarted(
+						s_descendantWorkDelay,
+						startedMarkerPath,
+						finishedMarkerPath
+					),
 				},
 
 				TestContext.CancellationToken
@@ -553,7 +561,10 @@ public sealed class ProcessRunnerRealProcessTests
 				"The descendant did not start, so the absence of its completion proves nothing."
 			);
 
-			bool survived = await TestPolling.ForConditionAsync(() => File.Exists(finishedMarkerPath), s_descendantWorkDelay + s_descendantStartDeadline);
+			bool survived = await TestPolling.ForConditionAsync(
+				() => File.Exists(finishedMarkerPath),
+				s_descendantWorkDelay + s_descendantStartDeadline
+			);
 
 			Assert.IsFalse(survived, "The descendant outlived the run.");
 		}

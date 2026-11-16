@@ -7,14 +7,20 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Builds the result of a tool call: text on success, and on failure an error whose first word is the outcome an agent can act on.</summary>
+/// <summary>
+/// Builds the result of a tool call: text on success, and on failure an error whose first word is the outcome an agent
+/// can act on.
+/// </summary>
 internal static class CommandMcpToolResultFactory
 {
-	/// <summary>The label of a call that names a command an agent may not run, which no <see cref="CommandRunOutcome"/> covers.</summary>
+	/// <summary>
+	/// The label of a call that names a command an agent may not run, which no <see cref="CommandRunOutcome"/> covers.
+	/// </summary>
 	internal const string Refused = "Refused";
 
 	/// <summary>
-	/// The label of a run whose attachment holds more bytes than the bridge sends, which no <see cref="CommandRunOutcome"/> covers.
+	/// The label of a run whose attachment holds more bytes than the bridge sends,
+	/// which no <see cref="CommandRunOutcome"/> covers.
 	/// </summary>
 	internal const string TooLarge = "TooLarge";
 
@@ -29,18 +35,24 @@ internal static class CommandMcpToolResultFactory
 
 	/// <summary>Creates the result of the call that ran a command.</summary>
 	/// <param name="result">The result of the run.</param>
-	/// <param name="maxAttachmentBytes">The most bytes that one attachment may hold, or <see langword="null"/> for no bound.</param>
-	/// <param name="maxTextBytes">The most bytes that the text of the answer may hold, or <see langword="null"/> for no bound.</param>
+	/// <param name="maxAttachmentBytes">
+	/// The most bytes that one attachment may hold, or <see langword="null"/> for no bound.
+	/// </param>
+	/// <param name="maxTextBytes">
+	/// The most bytes that the text of the answer may hold, or <see langword="null"/> for no bound.
+	/// </param>
 	/// <param name="descriptor">The command that ran.</param>
 	/// <param name="arguments">The arguments the agent sent.</param>
 	/// <remarks>
 	/// <para>
-	/// A completed run returns its answer as JSON followed by one content block for each attachment, unless an attachment
-	/// holds more bytes than <paramref name="maxAttachmentBytes"/>, which is an error that names the limit. Every other outcome is an error
-	/// that names the outcome, so an agent tells a missing command from an unavailable one and from arguments that do not bind.
+	/// A completed run returns its answer as JSON followed by one content block for each attachment,
+	/// unless an attachment holds more bytes than <paramref name="maxAttachmentBytes"/>, which is an error
+	/// that names the limit. Every other outcome is an error that names the outcome, so an agent tells a missing
+	/// command from an unavailable one and from arguments that do not bind.
 	/// </para>
 	/// <para>
-	/// An unknown argument is described by the names the command takes, because the serializer words it with the .NET type of the host.
+	/// An unknown argument is described by the names the command takes, because the serializer words it with the .NET
+	/// type of the host.
 	/// </para>
 	/// </remarks>
 	internal static CallToolResult CreateFromRun(
@@ -94,7 +106,9 @@ internal static class CommandMcpToolResultFactory
 
 	/// <summary>Creates the error for a text above the bound the bridge sends.</summary>
 	/// <param name="text">The text to send.</param>
-	/// <param name="maxTextBytes">The most bytes that the text may hold, or <see langword="null"/> for no bound.</param>
+	/// <param name="maxTextBytes">
+	/// The most bytes that the text may hold, or <see langword="null"/> for no bound.
+	/// </param>
 	/// <returns>The <c>TooLarge</c> error, or <see langword="null"/> when the text may go out.</returns>
 	internal static CallToolResult? TooLargeText(string text, int? maxTextBytes)
 	{
@@ -111,7 +125,10 @@ internal static class CommandMcpToolResultFactory
 		);
 	}
 
-	/// <summary>Writes JSON for an agent, which reads a quote or a plus as itself and not as a six-character escape that costs it context.</summary>
+	/// <summary>
+	/// Writes JSON for an agent, which reads a quote or a plus as itself and not as a six-character escape that costs
+	/// it context.
+	/// </summary>
 	internal static string ToJson(Action<Utf8JsonWriter> write)
 	{
 		using var buffer = new MemoryStream();

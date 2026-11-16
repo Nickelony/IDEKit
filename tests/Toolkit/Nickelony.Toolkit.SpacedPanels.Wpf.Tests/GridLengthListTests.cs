@@ -4,7 +4,8 @@ using System.Windows;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 
 /// <summary>
-/// Verifies the shorthand grammar against what the <c>ColumnDefinitions</c> string constructor of Avalonia 12.1.3 answered for the same text.
+/// Verifies the shorthand grammar against what the <c>ColumnDefinitions</c> string constructor of Avalonia 12.1.3
+/// answered for the same text.
 /// </summary>
 [TestClass]
 public sealed class GridLengthListTests

@@ -4,7 +4,10 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples;
 
-/// <summary>Chooses what the pass before a save changes: the <c>.editorconfig</c> of the file where it says so, the settings of the sample otherwise.</summary>
+/// <summary>
+/// Chooses what the pass before a save changes: the <c>.editorconfig</c> of the file
+/// where it says so, the settings of the sample otherwise.
+/// </summary>
 internal static class SampleSavePass
 {
 	/// <param name="path">The file that is saved, whose folders hold the <c>.editorconfig</c> files.</param>

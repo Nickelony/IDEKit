@@ -36,14 +36,15 @@ namespace Nickelony.CodeKit.Editor.Wpf;
 /// <summary>The resource keys of the editor theme, and the addresses of the theme files.</summary>
 /// <remarks>
 /// <para>
-/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it. A value that no resource defines
-/// falls back to the default that the property documents.
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named
+/// exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
+/// one without spelling it. A value that no resource defines falls back to the default that the property documents.
 /// </para>
 /// <para>
-/// The keys of <see cref="EditorSurface"/> style the text editor, its text area and its text view, which the engine owns and the theme
-/// can reach only through a style. WPF names the three styles with the keys that end in <c>Style</c>, and Avalonia selects the style class
-/// <c>EditorSurfaceStyleClass</c> that <see cref="EditorSurface.ApplyStyle"/> adds.
+/// The keys of <see cref="EditorSurface"/> style the text editor, its text area
+/// and its text view, which the engine owns and the theme can reach only through a style. WPF names the three
+/// styles with the keys that end in <c>Style</c>, and Avalonia selects the style class <c>EditorSurfaceStyleClass</c>
+/// that <see cref="EditorSurface.ApplyStyle"/> adds.
 /// </para>
 /// </remarks>
 public static class EditorResourceKeys
@@ -57,45 +58,65 @@ public static class EditorResourceKeys
 	/// <summary>The color of the line numbers.</summary>
 	public static ResourceKey EditorSurfaceLineNumbersForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLineNumbersForeground));
 
-	/// <summary>The color of the number of the line with the caret, which stands out from the other line numbers.</summary>
-	public static ResourceKey EditorSurfaceLineNumbersForegroundActive { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLineNumbersForegroundActive));
+	/// <summary>
+	/// The color of the number of the line with the caret, which stands out from the other line numbers.
+	/// </summary>
+	public static ResourceKey EditorSurfaceLineNumbersForegroundActive { get; } =
+		Create(typeof(EditorSurface), nameof(EditorSurfaceLineNumbersForegroundActive));
 
 	/// <summary>The fill of the thumb of a scroll bar of the editor.</summary>
-	public static ResourceKey EditorSurfaceScrollBarThumbBackground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackground));
+	public static ResourceKey EditorSurfaceScrollBarThumbBackground { get; } =
+		Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackground));
 
 	/// <summary>The fill of the thumb of a scroll bar of the editor while the pointer is over it.</summary>
-	public static ResourceKey EditorSurfaceScrollBarThumbBackgroundHover { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackgroundHover));
+	public static ResourceKey EditorSurfaceScrollBarThumbBackgroundHover { get; } =
+		Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackgroundHover));
 
 	/// <summary>The fill of the thumb of a scroll bar of the editor while it is dragged.</summary>
-	public static ResourceKey EditorSurfaceScrollBarThumbBackgroundPressed { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackgroundPressed));
+	public static ResourceKey EditorSurfaceScrollBarThumbBackgroundPressed { get; } =
+		Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbBackgroundPressed));
 
 	/// <summary>
-	/// The width of the vertical scroll bar of the editor and the height of the horizontal one, as a <c>double</c> in device-independent pixels.
+	/// The width of the vertical scroll bar of the editor and the height of the horizontal one, as a <c>double</c>
+	/// in device-independent pixels.
 	/// </summary>
 	public static ResourceKey EditorSurfaceScrollBarThickness { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThickness));
 
 	/// <summary>The fill of the selected text.</summary>
 	public static ResourceKey EditorSurfaceSelectionBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionBrush));
 
-	/// <summary>The background of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
+	/// <summary>
+	/// The background of the line with the caret, which the editor shows while its option to highlight the current line
+	/// is on.
+	/// </summary>
 	public static ResourceKey EditorSurfaceCurrentLineBackground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineBackground));
 
 	/// <summary>The corner radius of the selection, as a <c>double</c> in device-independent pixels.</summary>
 	public static ResourceKey EditorSurfaceSelectionRadius { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionRadius));
 
-	/// <summary>The outline brush of the line with the caret, which the editor shows while its option to highlight the current line is on.</summary>
-	public static ResourceKey EditorSurfaceCurrentLineOutlineBrush { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineOutlineBrush));
+	/// <summary>
+	/// The outline brush of the line with the caret, which the editor shows while its option to highlight the current
+	/// line is on.
+	/// </summary>
+	public static ResourceKey EditorSurfaceCurrentLineOutlineBrush { get; } =
+		Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineOutlineBrush));
 
 	/// <summary>
-	/// The thickness of the outline of the line with the caret, as a <c>double</c> in device-independent pixels; <c>0</c> draws no outline.
+	/// The thickness of the outline of the line with the caret, as a <c>double</c> in device-independent pixels;
+	/// <c>0</c> draws no outline.
 	/// </summary>
-	public static ResourceKey EditorSurfaceCurrentLineOutlineThickness { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineOutlineThickness));
+	public static ResourceKey EditorSurfaceCurrentLineOutlineThickness { get; } =
+		Create(typeof(EditorSurface), nameof(EditorSurfaceCurrentLineOutlineThickness));
 
 	/// <summary>The color of the text of a link that the pointer can follow.</summary>
 	public static ResourceKey EditorSurfaceLinkForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceLinkForeground));
 
-	/// <summary>The color of the text that stands for a folded block, which the engine holds in one static brush that a style cannot reach.</summary>
-	public static ResourceKey EditorSurfaceFoldingPlaceholderForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceFoldingPlaceholderForeground));
+	/// <summary>
+	/// The color of the text that stands for a folded block, which the engine holds in one static brush that a style
+	/// cannot reach.
+	/// </summary>
+	public static ResourceKey EditorSurfaceFoldingPlaceholderForeground { get; } =
+		Create(typeof(EditorSurface), nameof(EditorSurfaceFoldingPlaceholderForeground));
 
 	/// <summary>The background of the find bar.</summary>
 	public static ResourceKey FindBarBackground { get; } = Create(typeof(FindBar), nameof(FindBarBackground));
@@ -142,14 +163,17 @@ public static class EditorResourceKeys
 	/// <summary>The color of the glyph of a switch of the find bar while it is on.</summary>
 	public static ResourceKey FindBarToggleForegroundChecked { get; } = Create(typeof(FindBar), nameof(FindBarToggleForegroundChecked));
 
-	/// <summary>The color of the match counter while it reports a problem, such as no results or an invalid pattern.</summary>
+	/// <summary>
+	/// The color of the match counter while it reports a problem, such as no results or an invalid pattern.
+	/// </summary>
 	public static ResourceKey FindBarSummaryForegroundProblem { get; } = Create(typeof(FindBar), nameof(FindBarSummaryForegroundProblem));
 
 	/// <summary>The fill of every find match.</summary>
 	public static ResourceKey FindMatchRendererMatchBrush { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererMatchBrush));
 
 	/// <summary>The fill of the current find match.</summary>
-	public static ResourceKey FindMatchRendererMatchBrushCurrent { get; } = Create(typeof(FindMatchRenderer), nameof(FindMatchRendererMatchBrushCurrent));
+	public static ResourceKey FindMatchRendererMatchBrushCurrent { get; } =
+		Create(typeof(FindMatchRenderer), nameof(FindMatchRendererMatchBrushCurrent));
 
 	/// <summary>The background of the diff panel, which shows around its editors.</summary>
 	public static ResourceKey DiffPanelBackground { get; } = Create(typeof(DiffPanel), nameof(DiffPanelBackground));
@@ -158,11 +182,14 @@ public static class EditorResourceKeys
 	public static ResourceKey DiffPanelSplitterBackground { get; } = Create(typeof(DiffPanel), nameof(DiffPanelSplitterBackground));
 
 	/// <summary>
-	/// The background of a line that the modified side of a diff added; a translucent fill, so the text and the selection show through.
+	/// The background of a line that the modified side of a diff added; a translucent fill, so the text
+	/// and the selection show through.
 	/// </summary>
 	public static ResourceKey DiffPanelAddedLineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelAddedLineBrush));
 
-	/// <summary>The background of a changed word on the modified side of a diff, which stands out from the tint of its line.</summary>
+	/// <summary>
+	/// The background of a changed word on the modified side of a diff, which stands out from the tint of its line.
+	/// </summary>
 	public static ResourceKey DiffPanelAddedWordBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelAddedWordBrush));
 
 	/// <summary>The background of a line that the original side of a diff has and the modified side lacks.</summary>
@@ -171,7 +198,9 @@ public static class EditorResourceKeys
 	/// <summary>The background of a changed word on the original side of a diff.</summary>
 	public static ResourceKey DiffPanelRemovedWordBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelRemovedWordBrush));
 
-	/// <summary>The fill of the revert, stage, accept and reject icons in the gutters of a diff, a merge and an inline review.</summary>
+	/// <summary>
+	/// The fill of the revert, stage, accept and reject icons in the gutters of a diff, a merge and an inline review.
+	/// </summary>
 	public static ResourceKey DiffPanelActionIconBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelActionIconBrush));
 
 	/// <summary>The background of the merge panel, which shows around its editors.</summary>
@@ -193,13 +222,15 @@ public static class EditorResourceKeys
 	public static ResourceKey MergePanelResolvedLineBrush { get; } = Create(typeof(MergePanel), nameof(MergePanelResolvedLineBrush));
 
 	/// <summary>
-	/// The opacity of the text that a diagnostic tags as unnecessary; a <c>double</c> from <c>0</c> to <c>1</c> that defaults to <c>0.5</c>.
+	/// The opacity of the text that a diagnostic tags as unnecessary; a <c>double</c> from <c>0</c> to <c>1</c>
+	/// that defaults to <c>0.5</c>.
 	/// </summary>
 	public static ResourceKey DiagnosticTagColorizerUnnecessaryOpacity { get; } =
 		Create(typeof(DiagnosticTagColorizer), nameof(DiagnosticTagColorizerUnnecessaryOpacity));
 
 	/// <summary>
-	/// The brush of the line through the text that a diagnostic tags as deprecated; the line takes the color of the text when no resource defines it.
+	/// The brush of the line through the text that a diagnostic tags as deprecated; the line takes the color
+	/// of the text when no resource defines it.
 	/// </summary>
 	public static ResourceKey DiagnosticTagColorizerDeprecatedStrikeBrush { get; } =
 		Create(typeof(DiagnosticTagColorizer), nameof(DiagnosticTagColorizerDeprecatedStrikeBrush));
@@ -235,46 +266,65 @@ public static class EditorResourceKeys
 	public static ResourceKey DiagnosticsRendererWarningBrush { get; } = Create(typeof(DiagnosticsRenderer), nameof(DiagnosticsRendererWarningBrush));
 
 	/// <summary>The color of the squiggle under an information diagnostic.</summary>
-	public static ResourceKey DiagnosticsRendererInformationBrush { get; } = Create(typeof(DiagnosticsRenderer), nameof(DiagnosticsRendererInformationBrush));
+	public static ResourceKey DiagnosticsRendererInformationBrush { get; } =
+		Create(typeof(DiagnosticsRenderer), nameof(DiagnosticsRendererInformationBrush));
 
 	/// <summary>The color of the dotted line under a hint diagnostic.</summary>
 	public static ResourceKey DiagnosticsRendererHintBrush { get; } = Create(typeof(DiagnosticsRenderer), nameof(DiagnosticsRendererHintBrush));
 
 	/// <summary>The color of an indentation guide.</summary>
-	public static ResourceKey IndentationGuideRendererBrush { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererBrush));
+	public static ResourceKey IndentationGuideRendererBrush { get; } =
+		Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererBrush));
 
 	/// <summary>The color of the indentation guide of the scope that holds the caret.</summary>
-	public static ResourceKey IndentationGuideRendererBrushActive { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererBrushActive));
+	public static ResourceKey IndentationGuideRendererBrushActive { get; } =
+		Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererBrushActive));
 
 	/// <summary>The thickness of an indentation guide, as a <c>double</c> in device-independent pixels.</summary>
-	public static ResourceKey IndentationGuideRendererThickness { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererThickness));
+	public static ResourceKey IndentationGuideRendererThickness { get; } =
+		Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererThickness));
 
-	/// <summary>The thickness of the indentation guide of the scope that holds the caret, as a <c>double</c> in device-independent pixels.</summary>
-	public static ResourceKey IndentationGuideRendererThicknessActive { get; } = Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererThicknessActive));
+	/// <summary>
+	/// The thickness of the indentation guide of the scope that holds the caret, as a <c>double</c>
+	/// in device-independent pixels.
+	/// </summary>
+	public static ResourceKey IndentationGuideRendererThicknessActive { get; } =
+		Create(typeof(IndentationGuideRenderer), nameof(IndentationGuideRendererThicknessActive));
 
-	/// <summary>The color of a matched bracket at the outermost nesting depth, which the deeper depths follow in turn.</summary>
-	public static ResourceKey BracketPairColorizerDepth1Brush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth1Brush));
+	/// <summary>
+	/// The color of a matched bracket at the outermost nesting depth, which the deeper depths follow in turn.
+	/// </summary>
+	public static ResourceKey BracketPairColorizerDepth1Brush { get; } =
+		Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth1Brush));
 
 	/// <summary>The color of a matched bracket at the second nesting depth.</summary>
-	public static ResourceKey BracketPairColorizerDepth2Brush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth2Brush));
+	public static ResourceKey BracketPairColorizerDepth2Brush { get; } =
+		Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth2Brush));
 
-	/// <summary>The color of a matched bracket at the third nesting depth, after which the colors repeat from the first.</summary>
-	public static ResourceKey BracketPairColorizerDepth3Brush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth3Brush));
+	/// <summary>
+	/// The color of a matched bracket at the third nesting depth, after which the colors repeat from the first.
+	/// </summary>
+	public static ResourceKey BracketPairColorizerDepth3Brush { get; } =
+		Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerDepth3Brush));
 
 	/// <summary>The color of a bracket that has no partner.</summary>
-	public static ResourceKey BracketPairColorizerUnmatchedBrush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerUnmatchedBrush));
+	public static ResourceKey BracketPairColorizerUnmatchedBrush { get; } =
+		Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerUnmatchedBrush));
 
 	/// <summary>The background of the bracket at the caret and its partner.</summary>
 	public static ResourceKey BracketPairColorizerMatchBrush { get; } = Create(typeof(BracketPairColorizer), nameof(BracketPairColorizerMatchBrush));
 
 	/// <summary>The color of the label inside the box of a marked character.</summary>
-	public static ResourceKey CharacterMarkRendererForeground { get; } = Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererForeground));
+	public static ResourceKey CharacterMarkRendererForeground { get; } =
+		Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererForeground));
 
 	/// <summary>The fill of the box of a marked character.</summary>
-	public static ResourceKey CharacterMarkRendererBackground { get; } = Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererBackground));
+	public static ResourceKey CharacterMarkRendererBackground { get; } =
+		Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererBackground));
 
 	/// <summary>The color of the border of the box of a marked character.</summary>
-	public static ResourceKey CharacterMarkRendererBorderBrush { get; } = Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererBorderBrush));
+	public static ResourceKey CharacterMarkRendererBorderBrush { get; } =
+		Create(typeof(CharacterMarkRenderer), nameof(CharacterMarkRendererBorderBrush));
 
 	/// <summary>The fill of the bookmark icon.</summary>
 	public static ResourceKey BookmarkMarginIconBrush { get; } = Create(typeof(BookmarkMargin), nameof(BookmarkMarginIconBrush));
@@ -283,43 +333,59 @@ public static class EditorResourceKeys
 	public static ResourceKey ChangeMarkerMarginMarkerBrush { get; } = Create(typeof(ChangeMarkerMargin), nameof(ChangeMarkerMarginMarkerBrush));
 
 	/// <summary>The fill of the icon of a line-status margin that has no key of its own.</summary>
-	public static ResourceKey LineStatusIconMarginIconBrush { get; } = Create(typeof(LineStatusIconMarginBase), nameof(LineStatusIconMarginIconBrush));
+	public static ResourceKey LineStatusIconMarginIconBrush { get; } =
+		Create(typeof(LineStatusIconMarginBase), nameof(LineStatusIconMarginIconBrush));
 
 	/// <summary>The color of the fold chevrons.</summary>
 	public static ResourceKey FoldingChevronMarginBrush { get; } = Create(typeof(FoldingChevronMargin), nameof(FoldingChevronMarginBrush));
 
-	/// <summary>The thickness of the stroke of the fold chevrons, as a <c>double</c> in device-independent pixels.</summary>
+	/// <summary>
+	/// The thickness of the stroke of the fold chevrons, as a <c>double</c> in device-independent pixels.
+	/// </summary>
 	public static ResourceKey FoldingChevronMarginThickness { get; } = Create(typeof(FoldingChevronMargin), nameof(FoldingChevronMarginThickness));
 
 #if AVALONIA
-	/// <summary>The style class that <see cref="EditorSurface.ApplyStyle"/> adds to an editor, its text area and its text view.</summary>
+	/// <summary>
+	/// The style class that <see cref="EditorSurface.ApplyStyle"/> adds to an editor, its text area and its text view.
+	/// </summary>
 	public static string EditorSurfaceStyleClass { get; } = "nickelony-editor-surface";
 
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Editor.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>
-	/// The style of the text editor, a <c>Style</c> that <see cref="EditorSurface.ApplyStyle"/> applies; a host calls that method for an editor
-	/// of its own, because it also starts the followers that keep the keys that a style cannot hold, and overrides this key to change the style.
+	/// The style of the text editor, a <c>Style</c> that <see cref="EditorSurface.ApplyStyle"/> applies;
+	/// a host calls that method for an editor of its own, because it also starts the followers that keep the keys
+	/// that a style cannot hold, and overrides this key to change the style.
 	/// </summary>
 	public static ResourceKey EditorSurfaceStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceStyle));
 
 	/// <summary>
-	/// The color of the selected text while Windows runs a high-contrast theme; outside it the text keeps the syntax colors.
-	/// Avalonia keeps the syntax colors under a tint in every variant, so only WPF has this key.
+	/// The color of the selected text while Windows runs a high-contrast theme; outside it the text keeps
+	/// the syntax colors. Avalonia keeps the syntax colors under a tint in every variant, so only WPF has this key.
 	/// </summary>
 	public static ResourceKey EditorSurfaceSelectionForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionForeground));
 
-	/// <summary>The style of the text area of the editor, a <c>Style</c> whose target type is the text area of the engine.</summary>
+	/// <summary>
+	/// The style of the text area of the editor, a <c>Style</c> whose target type is the text area of the engine.
+	/// </summary>
 	public static ResourceKey EditorSurfaceTextAreaStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceTextAreaStyle));
 
-	/// <summary>The style of the text view of the editor, a <c>Style</c> whose target type is the text view of the engine.</summary>
+	/// <summary>
+	/// The style of the text view of the editor, a <c>Style</c> whose target type is the text view of the engine.
+	/// </summary>
 	public static ResourceKey EditorSurfaceTextViewStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceTextViewStyle));
 
-	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	/// <summary>
+	/// The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go
+	/// back from Dark.
+	/// </summary>
 	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/Light.xaml");
 
-	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	/// <summary>
+	/// The address of the Dark theme dictionary, which a WPF host merges into its application resources
+	/// for a dark look.
+	/// </summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIA
 

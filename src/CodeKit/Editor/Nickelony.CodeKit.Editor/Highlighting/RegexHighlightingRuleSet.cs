@@ -3,12 +3,13 @@ using System.Text.RegularExpressions;
 namespace Nickelony.CodeKit.Editor.Highlighting;
 
 /// <summary>
-/// An immutable, validated set of <see cref="RegexHighlightingRule"/> rules and <see cref="RegexHighlightingSpan"/> spans that an editor binding
-/// converts into its engine's highlighting rule set.
+/// An immutable, validated set of <see cref="RegexHighlightingRule"/> rules and <see cref="RegexHighlightingSpan"/>
+/// spans that an editor binding converts into its engine's highlighting rule set.
 /// </summary>
 /// <remarks>
-/// Build one through <see cref="Create"/>, which validates each rule, span, and nested-rule pattern before the set is produced. The rules and spans
-/// keep the order they are supplied in, so the earlier rule wins when two rules match at the same position.
+/// Build one through <see cref="Create"/>, which validates each rule, span, and nested-rule pattern
+/// before the set is produced. The rules and spans keep the order they are supplied in, so the earlier rule wins
+/// when two rules match at the same position.
 /// </remarks>
 public sealed class RegexHighlightingRuleSet
 {
@@ -32,12 +33,14 @@ public sealed class RegexHighlightingRuleSet
 	/// <paramref name="name"/>, <paramref name="rules"/>, or <paramref name="spans"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// A rule, span, or nested-rule pattern uses <see cref="RegexOptions.RightToLeft"/>, or it matches empty text on a probe string.
+	/// A rule, span, or nested-rule pattern uses <see cref="RegexOptions.RightToLeft"/>, or it matches empty text
+	/// on a probe string.
 	/// </exception>
 	/// <remarks>
-	/// Each rule pattern, each span begin and end pattern, and each nested span rule pattern is validated before the set is built.
-	/// The empty-match check runs a short fixed list of probe strings, so a pattern that matches empty only on other text passes and fails
-	/// inside the engine during rendering. Order the most specific rules first, as the remarks on the type explain.
+	/// Each rule pattern, each span begin and end pattern, and each nested span rule
+	/// pattern is validated before the set is built. The empty-match check runs a short fixed list of probe strings,
+	/// so a pattern that matches empty only on other text passes and fails inside the engine during rendering.
+	/// Order the most specific rules first, as the remarks on the type explain.
 	/// </remarks>
 	public static RegexHighlightingRuleSet Create(string name, IEnumerable<RegexHighlightingRule> rules, IEnumerable<RegexHighlightingSpan> spans)
 	{

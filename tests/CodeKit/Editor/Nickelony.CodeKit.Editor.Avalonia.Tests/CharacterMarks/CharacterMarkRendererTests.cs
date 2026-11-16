@@ -4,7 +4,10 @@ using Nickelony.CodeKit.Editor.Avalonia.CharacterMarks;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
-/// <summary>The AvaloniaEdit binding of the shared <see cref="CharacterMarkRendererTestsBase"/> renderer scenarios; it supplies the draw capture.</summary>
+/// <summary>
+/// The AvaloniaEdit binding of the shared <see cref="CharacterMarkRendererTestsBase"/> renderer scenarios;
+/// it supplies the draw capture.
+/// </summary>
 [AvaloniaTestClass]
 public sealed class CharacterMarkRendererTests : CharacterMarkRendererTestsBase
 {

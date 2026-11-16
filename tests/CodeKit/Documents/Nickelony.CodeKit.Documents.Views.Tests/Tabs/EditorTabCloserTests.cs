@@ -95,7 +95,10 @@ public sealed class EditorTabCloserTests
 
 		DocumentSnapshot snapshot = await host.OpenViewAsync();
 
-		await host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(snapshot.Identity, "typed", snapshot.FileFormat), TestContext.CancellationToken);
+		await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(snapshot.Identity, "typed", snapshot.FileFormat),
+			TestContext.CancellationToken
+		);
 
 		EditorTab tab = scene.Layout.Open(snapshot.DocumentUri, tag: "file");
 
@@ -137,7 +140,7 @@ public sealed class EditorTabCloserTests
 		EditorTabCloseResult result = await scene.Closer.CloseOthersAsync(b, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreSequenceEqual(new[] { a, c }, result.ClosedTabs);
+		Assert.AreSequenceEqual([a, c], result.ClosedTabs);
 		Assert.AreEqual("p b", Scene.Names(scene.Layout.ActiveGroup));
 		Assert.AreSame(b, scene.Layout.ActiveTab);
 	}
@@ -153,7 +156,7 @@ public sealed class EditorTabCloserTests
 
 		EditorTabCloseResult result = await scene.Closer.CloseOthersAsync(a, TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual(new[] { b }, result.ClosedTabs);
+		Assert.AreSequenceEqual([b], result.ClosedTabs);
 		Assert.IsTrue(beside.IsOpen);
 	}
 
@@ -173,11 +176,11 @@ public sealed class EditorTabCloserTests
 
 		EditorTabCloseResult fromA = await scene.Closer.CloseToTheRightAsync(a, TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual(new[] { b, c }, fromA.ClosedTabs);
+		Assert.AreSequenceEqual([b, c], fromA.ClosedTabs);
 
 		EditorTabCloseResult fromP = await scene.Closer.CloseToTheRightAsync(p, TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual(new[] { a }, fromP.ClosedTabs);
+		Assert.AreSequenceEqual([a], fromP.ClosedTabs);
 		Assert.AreEqual("p q", Scene.Names(scene.Layout.ActiveGroup), "A pinned tab to the right of the tab stays open.");
 	}
 
@@ -212,7 +215,7 @@ public sealed class EditorTabCloserTests
 
 		EditorTabCloseResult result = await scene.Closer.CloseSavedAsync(a.Group, TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual(new[] { a, b }, result.ClosedTabs);
+		Assert.AreSequenceEqual([a, b], result.ClosedTabs);
 		Assert.IsTrue(beside.IsOpen);
 		Assert.AreSame(beside.Group, scene.Layout.MainArea.Root);
 	}
@@ -230,7 +233,7 @@ public sealed class EditorTabCloserTests
 
 		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(scene.Layout.ActiveGroup, cancellationToken: TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual(new[] { a, b }, result.ClosedTabs);
+		Assert.AreSequenceEqual([a, b], result.ClosedTabs);
 		Assert.AreSame(p, scene.Layout.ActiveTab);
 	}
 
@@ -336,7 +339,7 @@ public sealed class EditorTabCloserTests
 
 		Assert.IsTrue((await first).Succeeded);
 		Assert.IsTrue((await second).Succeeded);
-		Assert.AreSequenceEqual(new[] { a, b }, scene.Asked);
+		Assert.AreSequenceEqual([a, b], scene.Asked);
 	}
 
 	[TestMethod]
@@ -354,7 +357,7 @@ public sealed class EditorTabCloserTests
 
 		EditorTabCloseResult result = await closing;
 
-		Assert.AreSequenceEqual(new[] { a }, result.ClosedTabs);
+		Assert.AreSequenceEqual([a], result.ClosedTabs);
 	}
 
 	[TestMethod]
@@ -470,10 +473,23 @@ public sealed class EditorTabCloserTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAreaAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseOthersAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseToTheRightAsync(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorTabCloser(layout: null!, coordinator: scene.Coordinator, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorTabCloser(layout: scene.Layout, coordinator: null!, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorTabCloser(layout: scene.Layout, coordinator: scene.Coordinator, confirmCloseAsync: null!, dispatcher: scene.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorTabCloser(layout: scene.Layout, coordinator: scene.Coordinator, confirmCloseAsync: Scene.NeverAsked, dispatcher: null!));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new EditorTabCloser(layout: null!, coordinator: scene.Coordinator, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new EditorTabCloser(layout: scene.Layout, coordinator: null!, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new EditorTabCloser(layout: scene.Layout, coordinator: scene.Coordinator, confirmCloseAsync: null!, dispatcher: scene.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new EditorTabCloser(layout: scene.Layout, coordinator: scene.Coordinator, confirmCloseAsync: Scene.NeverAsked, dispatcher: null!)
+		);
+
 		Assert.IsTrue(a.IsOpen);
 	}
 
@@ -490,8 +506,8 @@ public sealed class EditorTabCloserTests
 		EditorTabCloseResult result = await scene.Closer.CloseAsync([b, a, clean, a2], TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreSequenceEqual(new[] { b, a, clean, a2 }, result.ClosedTabs);
-		Assert.AreSequenceEqual(new[] { b, a2 }, scene.Asked, "The tab that goes last carries a document away, so only it is asked about.");
+		Assert.AreSequenceEqual([b, a, clean, a2], result.ClosedTabs);
+		Assert.AreSequenceEqual([b, a2], scene.Asked, "The tab that goes last carries a document away, so only it is asked about.");
 		Assert.IsFalse(a.IsOpen);
 		Assert.IsFalse(a2.IsOpen);
 	}

@@ -3,7 +3,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileEnumeration.Tests;
 
-/// <summary>Covers the walk of a root: which files it returns, what it skips, and how it ends on a missing folder or a canceled token.</summary>
+/// <summary>
+/// Covers the walk of a root: which files it returns, what it skips, and how it ends on a missing folder
+/// or a canceled token.
+/// </summary>
 [TestClass]
 public sealed class FileTreeWalkerTests
 {
@@ -27,9 +30,17 @@ public sealed class FileTreeWalkerTests
 	{
 		var filter = new PathGlobFilter([], FolderTestHost.Comparison);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => FileTreeWalker.List(directory: null!, root: "root", filter, cancellationToken: CancellationToken.None));
-		Assert.ThrowsExactly<ArgumentNullException>(() => FileTreeWalker.List(directory: "directory", root: null!, filter, cancellationToken: CancellationToken.None));
-		Assert.ThrowsExactly<ArgumentNullException>(() => FileTreeWalker.List(directory: "directory", root: "root", filter: null!, cancellationToken: CancellationToken.None));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			FileTreeWalker.List(directory: null!, root: "root", filter, cancellationToken: CancellationToken.None)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			FileTreeWalker.List(directory: "directory", root: null!, filter, cancellationToken: CancellationToken.None)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			FileTreeWalker.List(directory: "directory", root: "root", filter: null!, cancellationToken: CancellationToken.None)
+		);
 	}
 
 	[TestMethod]
@@ -192,7 +203,12 @@ public sealed class FileTreeWalkerTests
 
 		Assert.ThrowsExactly<OperationCanceledException>(() =>
 			FileTreeWalker
-				.List(directory: host.Root, root: host.Root, filter: new PathGlobFilter([], FolderTestHost.Comparison), cancellationToken: source.Token)
+				.List(
+					directory: host.Root,
+					root: host.Root,
+					filter: new PathGlobFilter([], FolderTestHost.Comparison),
+					cancellationToken: source.Token
+				)
 				.ToList()
 		);
 	}

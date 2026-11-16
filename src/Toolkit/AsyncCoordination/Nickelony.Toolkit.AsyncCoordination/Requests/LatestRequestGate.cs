@@ -2,11 +2,14 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
-/// <summary>Coordinates asynchronous operations so that a result is published only while its request is still the newest.</summary>
+/// <summary>
+/// Coordinates asynchronous operations so that a result is published only while its request is still the newest.
+/// </summary>
 /// <remarks>
-/// A superseded result is discarded even when its compute delegate ignores cancellation. A run (<see cref="RunAsync"/>) and a host-driven
-/// request (<see cref="Begin()"/>) share one request lifetime, so only the newest request stays current. The continuation runs on the caller's
-/// captured synchronization context by default, and blocking on the returned task can deadlock.
+/// A superseded result is discarded even when its compute delegate ignores cancellation. A run (<see cref="RunAsync"/>)
+/// and a host-driven request (<see cref="Begin()"/>) share one request lifetime, so only the newest
+/// request stays current. The continuation runs on the caller's captured synchronization context by default,
+/// and blocking on the returned task can deadlock.
 /// </remarks>
 public sealed class LatestRequestGate
 {
@@ -16,12 +19,16 @@ public sealed class LatestRequestGate
 	private CancellationTokenSource? _currentRequestCancellation;
 
 	/// <summary>Begins a host-driven request and returns its handle.</summary>
-	/// <returns>A handle whose nonzero identifier identifies the new request and whose token is that request's cancellation token.</returns>
+	/// <returns>
+	/// A handle whose nonzero identifier identifies the new request and whose token is that request's
+	/// cancellation token.
+	/// </returns>
 	/// <remarks>
-	/// The caller runs the work, decides whether to publish with <see cref="IsCurrent(RequestHandle)"/>, and treats a canceled
-	/// <see cref="RequestHandle.CancellationToken"/> as a rejection; <see cref="CanPublish"/> makes both checks as one atomic test. The new request
-	/// supersedes any outstanding request, whether that request is host-driven or a run: the superseded request's token is canceled first,
-	/// and its result is discarded.
+	/// The caller runs the work, decides whether to publish with <see cref="IsCurrent(RequestHandle)"/>,
+	/// and treats a canceled <see cref="RequestHandle.CancellationToken"/>
+	/// as a rejection; <see cref="CanPublish"/> makes both checks as one atomic test. The new request
+	/// supersedes any outstanding request, whether that request is host-driven or a run: the superseded request's token
+	/// is canceled first, and its result is discarded.
 	/// </remarks>
 	public RequestHandle Begin()
 	{
@@ -38,11 +45,12 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Admits a run after the caller's predicate accepted it, observing the caller's state and minting the request identifier and its cancellation
-	/// source in one critical section.
+	/// Admits a run after the caller's predicate accepted it, observing the caller's state and minting the request
+	/// identifier and its cancellation source in one critical section.
 	/// </summary>
 	/// <returns>
-	/// <see langword="null"/> when the caller's predicate rejected the admission, in which case the superseded source is never touched.
+	/// <see langword="null"/> when the caller's predicate rejected the admission, in which case the superseded source
+	/// is never touched.
 	/// </returns>
 	private AdmitResult? Admit(Func<bool>? canAdmit)
 	{
@@ -56,9 +64,9 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Mints the request identifier and its cancellation source, installs the source as the current one, and hands the superseded
-	/// source to the caller, all inside one critical section, so the identifier rule, the supersede, and the new request's token
-	/// are never observed half-applied.
+	/// Mints the request identifier and its cancellation source, installs the source
+	/// as the current one, and hands the superseded source to the caller, all inside one critical section,
+	/// so the identifier rule, the supersede, and the new request's token are never observed half-applied.
 	/// </summary>
 	private AdmitResult CreateAdmission()
 	{
@@ -75,7 +83,9 @@ public sealed class LatestRequestGate
 		return admission;
 	}
 
-	/// <summary>Advances the request identifier and skips zero, which a counter wrap produces and no live request may carry.</summary>
+	/// <summary>
+	/// Advances the request identifier and skips zero, which a counter wrap produces and no live request may carry.
+	/// </summary>
 	private long NextRequestId()
 	{
 		long requestId = Interlocked.Increment(ref _latestRequestId);
@@ -83,10 +93,12 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Determines whether the supplied request handle identifies the most recent request, whether that request is host-driven or a run.
+	/// Determines whether the supplied request handle identifies the most recent request, whether that request
+	/// is host-driven or a run.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when <paramref name="request"/> is the latest request; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when <paramref name="request"/>
+	/// is the latest request; otherwise, <see langword="false"/>.
 	/// The identifier zero - <see cref="RequestHandle.None"/> - is never current, even before any request was admitted.
 	/// </returns>
 	public bool IsCurrent(RequestHandle request)
@@ -101,11 +113,13 @@ public sealed class LatestRequestGate
 	/// <summary>Determines whether a result for the supplied request may still be published.</summary>
 	/// <returns>
 	/// <see langword="true"/> when <paramref name="request"/> is the latest request and its own token
-	/// is not canceled; otherwise, <see langword="false"/>. The identifier zero - <see cref="RequestHandle.None"/> - is never publishable.
+	/// is not canceled; otherwise, <see langword="false"/>. The identifier zero - <see cref="RequestHandle.None"/> -
+	/// is never publishable.
 	/// </returns>
 	/// <remarks>
-	/// The identifier and the token are evaluated together under the gate lock, so a concurrent admission cannot make a superseded
-	/// request report publishable. A canceled request is never publishable, even while it is still the latest request.
+	/// The identifier and the token are evaluated together under the gate lock, so a concurrent
+	/// admission cannot make a superseded request report publishable. A canceled request is never publishable,
+	/// even while it is still the latest request.
 	/// </remarks>
 	public bool CanPublish(RequestHandle request)
 	{
@@ -124,9 +138,10 @@ public sealed class LatestRequestGate
 
 	/// <summary>Invalidates all outstanding requests after the supplied predicate accepted the invalidation.</summary>
 	/// <param name="canInvalidate">
-	/// Runs synchronously under the gate lock, so the decision is atomic with the invalidation; it must be side-effect-free and must not call
-	/// back into the gate. When it returns <see langword="false"/>, nothing is invalidated and any outstanding request keeps its state;
-	/// a request admitted after an accepted invalidation is not affected by it.
+	/// Runs synchronously under the gate lock, so the decision is atomic with the invalidation;
+	/// it must be side-effect-free and must not call back into the gate. When it returns <see langword="false"/>,
+	/// nothing is invalidated and any outstanding request keeps its state; a request admitted after an accepted
+	/// invalidation is not affected by it.
 	/// </param>
 	internal void InvalidateIf(Func<bool> canInvalidate) => InvalidateCore(canInvalidate);
 
@@ -141,11 +156,14 @@ public sealed class LatestRequestGate
 		}
 	}
 
-	/// <summary>Cancels the outstanding request's token, if any, so a cooperative compute delegate can stop early.</summary>
+	/// <summary>
+	/// Cancels the outstanding request's token, if any, so a cooperative compute delegate can stop early.
+	/// </summary>
 	/// <remarks>
-	/// This does not invalidate the request - it is still the latest and is classified when it completes - so use <see cref="Invalidate()"/>
-	/// to discard outstanding results instead. The request's <see cref="RequestHandle.CancellationToken"/> stays canceled, and a newer request begins
-	/// with a fresh token.
+	/// This does not invalidate the request -
+	/// it is still the latest and is classified when it completes - so use <see cref="Invalidate()"/> to discard
+	/// outstanding results instead. The request's <see cref="RequestHandle.CancellationToken"/> stays canceled,
+	/// and a newer request begins with a fresh token.
 	/// </remarks>
 	public void CancelPendingRequest()
 	{
@@ -160,10 +178,13 @@ public sealed class LatestRequestGate
 		CancelSafely(cancellation);
 	}
 
-	/// <summary>Cancels the source and absorbs the races where its run already disposed it or a cancellation callback faulted.</summary>
+	/// <summary>
+	/// Cancels the source and absorbs the races where its run already disposed it or a cancellation callback faulted.
+	/// </summary>
 	/// <remarks>
-	/// A superseding or canceling call can capture a source immediately before the run that owns it disposes it, so the cancel
-	/// has nothing left to stop. A faulting cancellation callback belongs to the run whose token it watches, not to this call.
+	/// A superseding or canceling call can capture a source immediately before the run that owns
+	/// it disposes it, so the cancel has nothing left to stop. A faulting cancellation callback belongs to the run
+	/// whose token it watches, not to this call.
 	/// </remarks>
 	private static void CancelSafely(CancellationTokenSource? cancellation)
 	{
@@ -172,29 +193,33 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Runs the compute delegate as the latest request and applies its result only while the request is still current and <c>canApply</c> accepts it.
+	/// Runs the compute delegate as the latest request and applies its result only while the request is still current
+	/// and <c>canApply</c> accepts it.
 	/// </summary>
 	/// <typeparam name="TState">The type of the host-supplied request state.</typeparam>
 	/// <typeparam name="TResult">The type of the computed result.</typeparam>
 	/// <param name="state">The state captured for this request.</param>
 	/// <param name="computeAsync">
 	/// Computes the result and may observe the supplied <see cref="CancellationToken"/> to stop early.
-	/// An <see cref="OperationCanceledException"/> from the delegate is treated as cancellation, so no result is applied.
+	/// An <see cref="OperationCanceledException"/> from the delegate is treated as cancellation, so no result
+	/// is applied.
 	/// </param>
 	/// <param name="canApply">
-	/// Runs after the latest-request and cancellation checks and receives the request state and the computed result; returns whether the result
-	/// may be applied.
+	/// Runs after the latest-request and cancellation checks and receives the request state and the computed result;
+	/// returns whether the result may be applied.
 	/// </param>
 	/// <param name="apply">Applies the accepted result.</param>
 	/// <param name="continueOnCapturedContext">
-	/// <see langword="true"/> (the default) to resume the continuation - including <paramref name="canApply"/> and <paramref name="apply"/> -
-	/// on the caller's captured synchronization context, so a UI host publishes on its own thread; <see langword="false"/> to resume
+	/// <see langword="true"/> (the default) to resume the continuation -
+	/// including <paramref name="canApply"/> and <paramref name="apply"/> - on the caller's
+	/// captured synchronization context, so a UI host publishes on its own thread; <see langword="false"/> to resume
 	/// on the thread pool.
 	/// </param>
 	/// <param name="onFailure">
-	/// Reports a run failure that still belongs to the run. It runs on the continuation when the compute delegate, <paramref name="canApply"/>,
-	/// or <paramref name="apply"/> throws an exception other than <see cref="OperationCanceledException"/>, and only when no newer
-	/// request or invalidation replaced the run and its token is not canceled. The original exception still propagates after the callback runs,
+	/// Reports a run failure that still belongs to the run. It runs on the continuation
+	/// when the compute delegate, <paramref name="canApply"/>, or <paramref name="apply"/> throws
+	/// an exception other than <see cref="OperationCanceledException"/>, and only when no newer request or invalidation
+	/// replaced the run and its token is not canceled. The original exception still propagates after the callback runs,
 	/// also when the callback throws.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
@@ -203,26 +228,35 @@ public sealed class LatestRequestGate
 	/// <list type="bullet">
 	/// <item><description><see cref="RequestOutcome.Completed"/> when the result was applied.</description></item>
 	/// <item>
-	/// <description><see cref="RequestOutcome.RejectedByCurrentState"/> when <paramref name="canApply"/> rejected the result.</description>
-	/// </item>
-	/// <item>
 	/// <description>
-	/// <see cref="RequestOutcome.Canceled"/> when the caller token or <see cref="CancelPendingRequest()"/> canceled the work.
+	/// <see cref="RequestOutcome.RejectedByCurrentState"/> when <paramref name="canApply"/> rejected the result.
 	/// </description>
 	/// </item>
 	/// <item>
-	/// <description><see cref="RequestOutcome.Superseded"/> when a newer request or <see cref="Invalidate()"/> replaced it.</description>
+	/// <description>
+	/// <see cref="RequestOutcome.Canceled"/> when the caller token or <see cref="CancelPendingRequest()"/> canceled
+	/// the work.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="RequestOutcome.Superseded"/> when a newer request or <see cref="Invalidate()"/> replaced it.
+	/// </description>
 	/// </item>
 	/// </list>
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="computeAsync"/>, <paramref name="canApply"/>, or <paramref name="apply"/> is <see langword="null"/>.
+	/// <paramref name="computeAsync"/>, <paramref name="canApply"/>,
+	/// or <paramref name="apply"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// Exceptions from <c>canApply</c> or <c>apply</c> propagate unclassified;
-	/// only the compute delegate's cancellation is intercepted. Cancellation is observed at two checkpoints: before the compute delegate runs,
-	/// and after it returns or throws, which is also before publication. Publication is atomic only when admission and publication run on one thread,
-	/// as the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md#request-coordination">guide</see> explains.
+	/// Exceptions from <c>canApply</c>
+	/// or <c>apply</c> propagate unclassified; only the compute delegate's cancellation is intercepted.
+	/// Cancellation is observed at two checkpoints: before the compute delegate runs, and after it returns or throws,
+	/// which is also before publication. Publication is atomic only when admission and publication run on one thread,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md#request-coordination">guide</see>
+	/// explains.
 	/// </remarks>
 	public Task<RequestOutcome> RunAsync<TState, TResult>(
 		TState state,
@@ -243,24 +277,31 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Runs the supplied compute delegate as <see cref="RunAsync{TState, TResult}"/> does, but only when the admission predicate accepts the run.
+	/// Runs the supplied compute delegate as <see cref="RunAsync{TState, TResult}"/> does, but only when the admission
+	/// predicate accepts the run.
 	/// </summary>
 	/// <typeparam name="TState">The type of the host-supplied request state.</typeparam>
 	/// <typeparam name="TResult">The type of the computed result.</typeparam>
 	/// <param name="canAdmit">
-	/// Runs synchronously under the gate lock, so the admission decision is atomic with the supersede; it must be side-effect-free and must not call
-	/// back into the gate. When it returns <see langword="false"/>, no delegate runs, nothing is superseded or canceled, and any outstanding request
-	/// keeps its state.
+	/// Runs synchronously under the gate lock, so the admission decision is atomic with the supersede;
+	/// it must be side-effect-free and must not call back into the gate. When it returns <see langword="false"/>,
+	/// no delegate runs, nothing is superseded or canceled, and any outstanding request keeps its state.
 	/// </param>
 	/// <param name="state">The state captured for this request.</param>
-	/// <param name="computeAsync">Computes the result and may observe the supplied <see cref="CancellationToken"/> to stop early.</param>
-	/// <param name="canApply">Receives the request state and the computed result; returns whether the result may be applied.</param>
+	/// <param name="computeAsync">
+	/// Computes the result and may observe the supplied <see cref="CancellationToken"/> to stop early.
+	/// </param>
+	/// <param name="canApply">
+	/// Receives the request state and the computed result; returns whether the result may be applied.
+	/// </param>
 	/// <param name="apply">Applies the accepted result.</param>
 	/// <param name="continueOnCapturedContext">
-	/// <see langword="true"/> (the default) to resume the continuation on the caller's captured synchronization context;
-	/// <see langword="false"/> to resume on the thread pool.
+	/// <see langword="true"/> (the default) to resume the continuation on the caller's
+	/// captured synchronization context; <see langword="false"/> to resume on the thread pool.
 	/// </param>
-	/// <param name="onFailure">Reports a run failure that still belongs to the run, as <see cref="RunAsync{TState, TResult}"/> describes.</param>
+	/// <param name="onFailure">
+	/// Reports a run failure that still belongs to the run, as <see cref="RunAsync{TState, TResult}"/> describes.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// <see cref="RequestOutcome.Canceled"/> when the predicate
@@ -268,8 +309,9 @@ public sealed class LatestRequestGate
 	/// </returns>
 	/// <remarks>
 	/// A rejected admission is a cancellation because the caller's state, such as a disposed owner, ended the request
-	/// before it began. A <see langword="null"/> <paramref name="computeAsync"/>, <paramref name="canApply"/>, or <paramref name="apply"/> faults
-	/// the returned task, unlike <see cref="RunAsync{TState, TResult}"/>, which throws from the call.
+	/// before it began. A <see langword="null"/> <paramref name="computeAsync"/>, <paramref name="canApply"/>,
+	/// or <paramref name="apply"/> faults the returned task, unlike <see cref="RunAsync{TState, TResult}"/>,
+	/// which throws from the call.
 	/// </remarks>
 	internal Task<RequestOutcome> RunIfAsync<TState, TResult>(
 		Func<bool> canAdmit,
@@ -396,7 +438,8 @@ public sealed class LatestRequestGate
 	private readonly record struct AdmitResult(RequestHandle Handle, CancellationTokenSource Source, CancellationTokenSource? SupersededCancellation);
 
 	/// <summary>
-	/// Classifies a canceled run: superseded only when a newer request or <see cref="Invalidate()"/> replaced it, otherwise a plain cancellation.
+	/// Classifies a canceled run: superseded only when a newer request
+	/// or <see cref="Invalidate()"/> replaced it, otherwise a plain cancellation.
 	/// </summary>
 	private RequestOutcome ClassifyCancellation(RequestHandle request) =>
 		IsLatestRequest(request.RequestId) ? RequestOutcome.Canceled : RequestOutcome.Superseded;
@@ -408,8 +451,9 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Decides whether a run failure still belongs to its run: a failure callback was supplied, the failure is not a cancellation, no newer request
-	/// or invalidation replaced the run, and the run's token was not canceled.
+	/// Decides whether a run failure still belongs to its run: a failure callback was supplied,
+	/// the failure is not a cancellation, no newer request or invalidation replaced the run, and the run's token
+	/// was not canceled.
 	/// </summary>
 	/// <remarks>
 	/// It runs as an exception filter, so a failure that is not reportable unwinds without entering a catch block.

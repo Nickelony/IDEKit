@@ -1,36 +1,42 @@
 namespace Nickelony.CodeKit.Editor.Scanning;
 
 /// <summary>
-/// Describes the comment syntax of a language: the line-comment delimiter, the optional block-comment delimiters, and which string-literal styles
-/// are recognized while scanning.
+/// Describes the comment syntax of a language: the line-comment delimiter, the optional block-comment delimiters,
+/// and which string-literal styles are recognized while scanning.
 /// </summary>
 /// <remarks>
-/// Block-comment delimiters are fixed strings, so parameterized long-bracket forms such as Lua's <c>--[==[</c> cannot be expressed.
+/// Block-comment delimiters are fixed strings, so parameterized long-bracket forms such as Lua's <c>--[==[</c>
+/// cannot be expressed.
 /// </remarks>
 public readonly record struct CommentSyntax
 {
 	/// <summary>
-	/// The line-comment delimiter, such as <c>"//"</c>, <c>"--"</c>, or <c>";"</c>, or <see langword="null"/> when the language has no line comments
-	/// or the delimiter is empty or whitespace-only.
+	/// The line-comment delimiter, such as <c>"//"</c>, <c>"--"</c>, or <c>";"</c>,
+	/// or <see langword="null"/> when the language has no line comments or the delimiter is empty or whitespace-only.
 	/// </summary>
 	public string? LineCommentDelimiter { get; }
 
-	/// <summary>The block-comment delimiters and nesting rule, or <see langword="null"/> when the language has no block comments.</summary>
+	/// <summary>
+	/// The block-comment delimiters and nesting rule, or <see langword="null"/> when the language
+	/// has no block comments.
+	/// </summary>
 	public BlockCommentSyntax? BlockComments { get; }
 
 	/// <summary>
-	/// The string-literal styles recognized while scanning, so a delimiter inside string content is not treated as a comment start.
+	/// The string-literal styles recognized while scanning, so a delimiter inside string content is not treated
+	/// as a comment start.
 	/// </summary>
 	public StringLiteralStyles StringStyle { get; }
 
 	/// <exception cref="ArgumentException">
-	/// <paramref name="blockComments"/> is an uninitialized pair whose delimiters are <see langword="null"/> (for example the result
-	/// of <c>default(BlockCommentSyntax)</c>).
+	/// <paramref name="blockComments"/> is an uninitialized pair whose delimiters are <see langword="null"/>
+	/// (for example the result of <c>default(BlockCommentSyntax)</c>).
 	/// </exception>
 	/// <remarks>
 	/// A blank or <see langword="null"/> line delimiter disables line-comment awareness. A non-blank delimiter
-	/// is used exactly as supplied, so its surrounding whitespace is significant (for example <c>"REM "</c>). Block comments are enabled exactly
-	/// when <paramref name="blockComments"/> carries a pair, which validates that both delimiters are present and non-blank.
+	/// is used exactly as supplied, so its surrounding whitespace is significant (for example <c>"REM "</c>).
+	/// Block comments are enabled exactly when <paramref name="blockComments"/> carries a pair,
+	/// which validates that both delimiters are present and non-blank.
 	/// </remarks>
 	public CommentSyntax(string? lineCommentDelimiter, BlockCommentSyntax? blockComments, StringLiteralStyles stringStyle)
 	{

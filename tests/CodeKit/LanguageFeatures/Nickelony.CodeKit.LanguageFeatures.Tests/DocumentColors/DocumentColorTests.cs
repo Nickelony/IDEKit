@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -37,7 +38,7 @@ public sealed class DocumentColorTests
 	{
 		for (int value = 0; value <= byte.MaxValue; value++)
 		{
-			RgbaColor color = RgbaColor.FromBytes(red: (byte)value, green: (byte)(255 - value), blue: (byte)value, alpha: (byte)value);
+			var color = RgbaColor.FromBytes(red: (byte)value, green: (byte)(255 - value), blue: (byte)value, alpha: (byte)value);
 
 			Assert.AreEqual((byte)value, color.RedByte);
 			Assert.AreEqual((byte)(255 - value), color.GreenByte);
@@ -55,7 +56,7 @@ public sealed class DocumentColorTests
 	[TestMethod]
 	public void DocumentColorRequest_RejectsAMissingArgument()
 	{
-		var documentUri = TestDocumentUris.Of("scripts/main.lua");
+		DocumentUri documentUri = TestDocumentUris.Of("scripts/main.lua");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentColorRequest(null!, "text"));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentColorRequest(documentUri, null!));
@@ -65,12 +66,20 @@ public sealed class DocumentColorTests
 	[TestMethod]
 	public void ColorPresentationRequest_RejectsAMissingArgumentAndARangeBeyondTheText()
 	{
-		var documentUri = TestDocumentUris.Of("scripts/main.lua");
-		RgbaColor color = RgbaColor.FromBytes(255, 0, 0);
+		DocumentUri documentUri = TestDocumentUris.Of("scripts/main.lua");
+		var color = RgbaColor.FromBytes(255, 0, 0);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ColorPresentationRequest(documentUri: null!, documentText: "text", range: new TextRange(0, 1), color));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ColorPresentationRequest(documentUri, documentText: null!, range: new TextRange(0, 1), color));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ColorPresentationRequest(documentUri, documentText: "text", range: new TextRange(2, 5), color));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new ColorPresentationRequest(documentUri: null!, documentText: "text", range: new TextRange(0, 1), color)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new ColorPresentationRequest(documentUri, documentText: null!, range: new TextRange(0, 1), color)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new ColorPresentationRequest(documentUri, documentText: "text", range: new TextRange(2, 5), color)
+		);
 
 		var request = new ColorPresentationRequest(documentUri, documentText: "text", range: new TextRange(1, 3), color);
 

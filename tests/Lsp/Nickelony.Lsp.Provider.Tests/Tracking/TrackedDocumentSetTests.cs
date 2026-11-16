@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the keyed set of tracked records: lookup under the path policy, access ordering, idle eviction and the restart marking.</summary>
+/// <summary>
+/// Covers the keyed set of tracked records: lookup under the path policy, access ordering,
+/// idle eviction and the restart marking.
+/// </summary>
 [TestClass]
 public sealed class TrackedDocumentSetTests
 {
@@ -133,7 +136,7 @@ public sealed class TrackedDocumentSetTests
 		(TestHost sensitiveTestHost, TrackedDocumentSet sensitive) = CreateSet(LocalPathComparisonPolicy.CaseSensitive);
 
 		TrackedDocumentState lower = NewState("case.test");
-		DocumentUri upperPath = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
+		var upperPath = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
 
 		insensitiveTestHost.Locked(() =>
 		{

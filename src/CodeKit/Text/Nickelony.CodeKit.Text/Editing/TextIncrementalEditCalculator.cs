@@ -2,25 +2,33 @@ using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.CodeKit.Text.Editing;
 
-/// <summary>Computes minimal document changes: one range by common-prefix and common-suffix scans, or one range per changed run of lines.</summary>
+/// <summary>
+/// Computes minimal document changes: one range by common-prefix and common-suffix scans, or one range per changed run
+/// of lines.
+/// </summary>
 public static class TextIncrementalEditCalculator
 {
 	// The calculator maps whole lines, so it asks for no words inside them and no moved blocks.
 	private static readonly DiffOptions s_lineOnlyOptions = new() { ComputeInlineChanges = false };
 
 	/// <summary>
-	/// The largest number of lines, on either side, that <see cref="ComputeHunkEdits"/> compares; a text whose changed lines exceed it gets
-	/// the single range of <see cref="Compute"/> instead.
+	/// The largest number of lines, on either side, that <see cref="ComputeHunkEdits"/> compares; a text whose changed
+	/// lines exceed it gets the single range of <see cref="Compute"/> instead.
 	/// </summary>
 	public static int MaxDiffLineCount => 100_000;
 
-	/// <summary>Computes the minimal edits that transform the old content into the new content, one per changed run of lines.</summary>
-	/// <returns>The edits in ascending order of their ranges in the old content, which never overlap; an empty list for equal contents.</returns>
+	/// <summary>
+	/// Computes the minimal edits that transform the old content into the new content, one per changed run of lines.
+	/// </summary>
+	/// <returns>
+	/// The edits in ascending order of their ranges in the old content, which never overlap; an empty list
+	/// for equal contents.
+	/// </returns>
 	/// <remarks>
 	/// A <see langword="null"/> content is treated as empty. A region of more than <see cref="MaxDiffLineCount"/>
 	/// lines on either side is not compared at all: the result is the single range of <see cref="Compute"/>.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.md#text-edits">text guide</see> owns how a region pairs its lines
-	/// and trims each edit.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.md#text-edits">text guide</see>
+	/// owns how a region pairs its lines and trims each edit.
 	/// </remarks>
 	public static IReadOnlyList<TextIncrementalEdit> ComputeHunkEdits(string? oldText, string? newText)
 	{
@@ -242,13 +250,16 @@ public static class TextIncrementalEditCalculator
 		}
 	}
 
-	/// <summary>Computes the minimal single-range replacement that transforms the old content into the new content.</summary>
+	/// <summary>
+	/// Computes the minimal single-range replacement that transforms the old content into the new content.
+	/// </summary>
 	/// <param name="oldText">The old document content; <see langword="null"/> is treated as empty.</param>
 	/// <param name="newText">The updated document content; <see langword="null"/> is treated as empty.</param>
 	/// <returns>The replacement range and text. The range is expressed in UTF-16 offsets.</returns>
 	/// <remarks>
-	/// The range start and end never split a UTF-16 surrogate pair or a CRLF sequence: a minimal boundary that would split
-	/// one is widened, never narrowed, to include the whole unit, so offsets stay on character and line boundaries.
+	/// The range start and end never split a UTF-16 surrogate pair or a CRLF sequence: a minimal boundary
+	/// that would split one is widened, never narrowed, to include the whole unit, so offsets stay on character
+	/// and line boundaries.
 	/// </remarks>
 	public static TextIncrementalEdit Compute(string? oldText, string? newText)
 	{
@@ -278,8 +289,8 @@ public static class TextIncrementalEditCalculator
 	}
 
 	/// <summary>
-	/// Determines whether the boundary between <paramref name="boundary"/> - 1 and <paramref name="boundary"/> falls inside a UTF-16 surrogate pair
-	/// or between the CR and LF of a CRLF sequence.
+	/// Determines whether the boundary between <paramref name="boundary"/> - 1 and <paramref name="boundary"/> falls
+	/// inside a UTF-16 surrogate pair or between the CR and LF of a CRLF sequence.
 	/// </summary>
 	private static bool SplitsTextUnit(string text, int boundary)
 	{

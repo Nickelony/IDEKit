@@ -11,7 +11,8 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the clipboard keys of the view and the files clipboard of the toolkit, the half of cut, copy and paste that only a toolkit can do.
+/// Covers the clipboard keys of the view and the files clipboard of the toolkit, the half of cut, copy and paste
+/// that only a toolkit can do.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -71,12 +72,12 @@ public sealed class TreeListClipboardTests
 
 		Assert.IsFalse(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Copy, Text: null, InputModifiers.Control)));
 
-		host.Controller.ClipboardRequested += (object? _, ClipboardRequestedEventArgs<string> args) => kinds.Add(args.Kind);
+		host.Controller.ClipboardRequested += (_, args) => kinds.Add(args.Kind);
 
 		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Copy, Text: null, InputModifiers.Control)));
 		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Paste, Text: null, InputModifiers.Control)));
 
-		CollectionAssert.AreEqual(new[] { TreeListClipboardKind.Copy, TreeListClipboardKind.Paste }, kinds);
+		Assert.AreSequenceEqual([TreeListClipboardKind.Copy, TreeListClipboardKind.Paste], kinds);
 	}
 
 	[TestMethod]

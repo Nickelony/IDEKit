@@ -2,7 +2,9 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the sources of the icon theme name and the order in which a KDE session and any other session read them.</summary>
+/// <summary>
+/// Covers the sources of the icon theme name and the order in which a KDE session and any other session read them.
+/// </summary>
 [TestClass]
 public sealed class DesktopSettingsReaderTests : IDisposable
 {
@@ -13,11 +15,15 @@ public sealed class DesktopSettingsReaderTests : IDisposable
 
 	public void Dispose() => _tree.Dispose();
 
-	private DesktopSettingsReader Reader(string? desktop = null) =>
-		new(_tree.Roots, name => name == "XDG_CURRENT_DESKTOP" ? desktop : null, _runner);
+	private DesktopSettingsReader Reader(string? desktop = null) => new(_tree.Roots, name => name == "XDG_CURRENT_DESKTOP" ? desktop : null, _runner);
 
-	private void WriteGtk(string version, string theme) =>
-		_tree.Write(Path.Combine(path1: "home", path2: ".config", path3: version, path4: "settings.ini"), $"[Settings]\ngtk-theme-name=Adwaita\ngtk-icon-theme-name={theme}\n");
+	private void WriteGtk(string version, string theme)
+	{
+		_tree.Write(
+			Path.Combine(path1: "home", path2: ".config", path3: version, path4: "settings.ini"),
+			$"[Settings]\ngtk-theme-name=Adwaita\ngtk-icon-theme-name={theme}\n"
+		);
+	}
 
 	private void WriteKde(string theme) =>
 		_tree.Write(Path.Combine("home", ".config", "kdeglobals"), $"[General]\nname=x\n\n[Icons]\nTheme={theme}\n");

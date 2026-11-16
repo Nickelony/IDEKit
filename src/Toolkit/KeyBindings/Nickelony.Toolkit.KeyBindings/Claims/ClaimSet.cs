@@ -44,7 +44,11 @@ internal sealed class ClaimSet
 
 	/// <summary>Looks up a context-scoped claim of a chord.</summary>
 	/// <param name="chord">The chord to look up.</param>
-	/// <param name="claim">Receives the first context-scoped claim added for the chord when the method returns <see langword="true"/>.</param>
-	/// <returns><see langword="true"/> when a context-scoped claim of the chord exists; otherwise, <see langword="false"/>.</returns>
+	/// <param name="claim">
+	/// Receives the first context-scoped claim added for the chord when the method returns <see langword="true"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when a context-scoped claim of the chord exists; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryGetScopedClaim(KeyChord chord, out ContextChord claim) => _firstScopedClaims.TryGetValue(chord, out claim);
 }

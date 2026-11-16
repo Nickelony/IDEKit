@@ -1,34 +1,39 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// Turns a request to create, rename, move, copy or delete into the plan of the steps that do it, reading the disk and changing nothing.
+/// Turns a request to create, rename, move, copy or delete into the plan of the steps that do it, reading the disk
+/// and changing nothing.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A name typed for a creation follows the syntax of code editors: both slashes separate segments on every system, every segment but the last
-/// is a folder that is reused when it exists and created when it does not, a trailing slash makes the last segment a folder too, and a leading slash,
-/// a segment of dots and a segment that exists as a file are refused. Nothing is trimmed silently.
+/// A name typed for a creation follows the syntax of code editors: both slashes separate segments on every system,
+/// every segment but the last is a folder that is reused when it exists and created when it does not, a trailing slash
+/// makes the last segment a folder too, and a leading slash, a segment of dots and a segment that exists
+/// as a file are refused. Nothing is trimmed silently.
 /// </para>
 /// <para>
 /// A move, a copy and a delete act on the roots of the paths given: an item below another given item is carried
 /// along with it. A folder is never moved or copied into itself, and a move into its own folder changes nothing.
 /// </para>
 /// <para>
-/// With a <see cref="FileNestingPolicy"/>, the rename of a file also renames the files that nest under it, so they keep their place. A nested file
-/// whose new name is taken or invalid keeps its name, and the plan carries a warning that says so.
+/// With a <see cref="FileNestingPolicy"/>, the rename of a file also renames the files
+/// that nest under it, so they keep their place. A nested file whose new name is taken or invalid keeps its name,
+/// and the plan carries a warning that says so.
 /// </para>
 /// </remarks>
 public sealed class FileOperationPlanner
 {
 	private readonly IFileTreeFileSystem _fileSystem;
-	private readonly FileNamePolicy _namePolicy;
 	private readonly FileNestingPolicy? _nesting;
 
 	/// <summary>Creates a planner.</summary>
 	/// <param name="fileSystem">The file system the plans are made against.</param>
-	/// <param name="namePolicy">The naming rules, or <see langword="null"/> for the rules of the current platform.</param>
+	/// <param name="namePolicy">
+	/// The naming rules, or <see langword="null"/> for the rules of the current platform.
+	/// </param>
 	/// <param name="nesting">
-	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename of one item.
+	/// The rules whose nested files follow the rename of their parent, or <see langword="null"/> for a rename
+	/// of one item.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
 	public FileOperationPlanner(IFileTreeFileSystem fileSystem, FileNamePolicy? namePolicy = null, FileNestingPolicy? nesting = null)
@@ -36,28 +41,32 @@ public sealed class FileOperationPlanner
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
 		_fileSystem = fileSystem;
-		_namePolicy = namePolicy ?? FileNamePolicy.ForCurrentPlatform;
+		NamePolicy = namePolicy ?? FileNamePolicy.ForCurrentPlatform;
 		_nesting = nesting;
 	}
 
 	/// <summary>The naming rules of the planner.</summary>
-	public FileNamePolicy NamePolicy => _namePolicy;
+	public FileNamePolicy NamePolicy { get; }
 
-	/// <summary>Creates a planner over the same file system that remembers each folder it lists for a short time.</summary>
+	/// <summary>
+	/// Creates a planner over the same file system that remembers each folder it lists for a short time.
+	/// </summary>
 	/// <param name="lifetime">How long a listing stays valid.</param>
 	/// <param name="timeProvider">The clock of the lifetime, or <see langword="null"/> for the system clock.</param>
 	/// <returns>
-	/// A planner for the name check of an edit box, which runs on every key. Its plans can be as stale as the lifetime, so an operation is planned
-	/// by the planner of the service.
+	/// A planner for the name check of an edit box, which runs on every key. Its plans can be as stale as the lifetime,
+	/// so an operation is planned by the planner of the service.
 	/// </returns>
 	public FileOperationPlanner WithListingCache(TimeSpan lifetime, TimeProvider? timeProvider = null) =>
-		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), _namePolicy, _nesting);
+		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), NamePolicy, _nesting);
 
 	/// <summary>Plans the creation of a file or a folder, and of the folders above it that do not exist.</summary>
 	/// <param name="parentFolder">The folder that receives the new item.</param>
 	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
 	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="parentFolder"/> or <paramref name="rawInput"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="parentFolder"/> or <paramref name="rawInput"/> is <see langword="null"/>.
+	/// </exception>
 	public FileOperationPlan PlanCreate(string parentFolder, string rawInput, bool isFolder)
 	{
 		ArgumentNullException.ThrowIfNull(parentFolder);
@@ -77,7 +86,9 @@ public sealed class FileOperationPlanner
 
 		foreach (string segment in segments)
 		{
-			TreeListEditIssue? issue = segment is "." or ".." ? new TreeListEditIssue(TreeListEditSeverity.Error, $"\"{segment}\" is not a valid name.") : _namePolicy.Validate(segment);
+			TreeListEditIssue? issue = segment is "." or ".."
+				? new TreeListEditIssue(TreeListEditSeverity.Error, $"\"{segment}\" is not a valid name.")
+				: NamePolicy.Validate(segment);
 
 			if (issue is { Severity: TreeListEditSeverity.Error })
 				return Refuse("Create", issue.Message);
@@ -111,20 +122,19 @@ public sealed class FileOperationPlanner
 			steps.Add(new FileOperationStep(!isLast || lastIsFolder ? FileOperationKind.CreateFolder : FileOperationKind.CreateFile, current));
 		}
 
-		return new FileOperationPlan($"Create {segments[^1]}", steps)
-		{
-			Issue = warning,
-			ResultPaths = [current],
-		};
+		return new FileOperationPlan($"Create {segments[^1]}", steps) { Issue = warning, ResultPaths = [current] };
 	}
 
 	/// <summary>Plans the rename of a file or a folder within its folder.</summary>
 	/// <param name="path">The item.</param>
 	/// <param name="newName">The new name: one segment, because a slash would move the item.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// A rename that only changes the case on a case-insensitive file system goes through a temporary name. A file that the nesting policy
-	/// of the planner puts under the item takes the new name that its rule gives, after the item, so an undo puts them all back.
+	/// A rename that only changes the case on a case-insensitive file system goes through a temporary name.
+	/// A file that the nesting policy of the planner puts under the item takes the new name that its rule gives,
+	/// after the item, so an undo puts them all back.
 	/// </remarks>
 	public FileOperationPlan PlanRename(string path, string newName)
 	{
@@ -140,7 +150,7 @@ public sealed class FileOperationPlanner
 		if (newName.Contains('/', StringComparison.Ordinal) || newName.Contains('\\', StringComparison.Ordinal))
 			return Refuse("Rename", "A name cannot contain a slash. Move the item to put it in another folder.");
 
-		TreeListEditIssue? issue = _namePolicy.Validate(newName);
+		TreeListEditIssue? issue = NamePolicy.Validate(newName);
 
 		if (issue is { Severity: TreeListEditSeverity.Error })
 			return Refuse("Rename", issue.Message);
@@ -151,7 +161,7 @@ public sealed class FileOperationPlanner
 		string destination = Combine(parent, newName);
 		FileTreeEntry? sibling = FindEntry(parent, newName);
 
-		if (sibling is { } other && !_namePolicy.Comparison.Comparer.Equals(Path.GetFullPath(other.Path), Path.GetFullPath(path)))
+		if (sibling is { } other && !NamePolicy.Comparison.Comparer.Equals(Path.GetFullPath(other.Path), Path.GetFullPath(path)))
 			return Refuse("Rename", $"\"{newName}\" already exists in this folder.");
 
 		List<FileOperationStep> steps = [];
@@ -160,17 +170,15 @@ public sealed class FileOperationPlanner
 
 		TreeListEditIssue? nestedIssue = AddFollowingRenames(steps, folder: parent, name, newName);
 
-		return new FileOperationPlan($"Rename {name} to {newName}", steps)
-		{
-			Issue = issue ?? nestedIssue,
-			ResultPaths = [destination],
-		};
+		return new FileOperationPlan($"Rename {name} to {newName}", steps) { Issue = issue ?? nestedIssue, ResultPaths = [destination] };
 	}
 
 	/// <summary>Finds the items that a move or a copy would put where another item is.</summary>
 	/// <param name="sourcePaths">The items to move or copy.</param>
 	/// <param name="targetFolder">The folder that receives them.</param>
-	/// <param name="isCopy">Whether the items are copied, which gives an item that lands in its own folder a new name and no conflict.</param>
+	/// <param name="isCopy">
+	/// Whether the items are copied, which gives an item that lands in its own folder a new name and no conflict.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="sourcePaths"/> or <paramref name="targetFolder"/> is <see langword="null"/>.
 	/// </exception>
@@ -201,14 +209,15 @@ public sealed class FileOperationPlanner
 	/// <param name="targetFolder">The folder that receives them.</param>
 	/// <param name="effect"><see cref="TransferEffects.Copy"/> copies and any other effect moves.</param>
 	/// <param name="resolutions">
-	/// What happens to each item that lands on an existing one, by the path of the item that moves or copies; an item with no entry keeps both.
+	/// What happens to each item that lands on an existing one, by the path of the item that moves or copies;
+	/// an item with no entry keeps both.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="sourcePaths"/> or <paramref name="targetFolder"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// An item whose name an earlier item of the same call already takes keeps both, whatever its resolution says, because overwriting would destroy
-	/// that earlier item.
+	/// An item whose name an earlier item of the same call already takes keeps both, whatever its resolution says,
+	/// because overwriting would destroy that earlier item.
 	/// </remarks>
 	public FileOperationPlan PlanTransfer(
 		IReadOnlyList<string> sourcePaths,
@@ -228,7 +237,7 @@ public sealed class FileOperationPlanner
 
 		List<FileOperationStep> steps = [];
 		List<string> results = [];
-		HashSet<string> planned = new(_namePolicy.Comparison.Comparer);
+		HashSet<string> planned = new(NamePolicy.Comparison.Comparer);
 		bool reversible = true;
 
 		foreach (string source in GetRoots(sourcePaths))
@@ -236,7 +245,7 @@ public sealed class FileOperationPlanner
 			string name = Path.GetFileName(source);
 			bool isFolder = _fileSystem.DirectoryExists(source);
 
-			if (isFolder && LocalPath.IsDirectoryOrDescendant(LocalPath.Normalize(targetFolder), LocalPath.Normalize(source), _namePolicy.Comparison))
+			if (isFolder && LocalPath.IsDirectoryOrDescendant(LocalPath.Normalize(targetFolder), LocalPath.Normalize(source), NamePolicy.Comparison))
 				return Refuse(verb, $"The folder \"{name}\" cannot be {(copy ? "copied" : "moved")} into itself.");
 
 			bool sameFolder = SamePath(Path.GetDirectoryName(source), targetFolder);
@@ -275,19 +284,32 @@ public sealed class FileOperationPlanner
 				}
 				else
 				{
-					destinationName = FileNamePolicy.GetUniqueName(name, candidate => FindEntry(targetFolder, candidate) is not null || planned.Contains(Combine(targetFolder, candidate)));
+					destinationName = FileNamePolicy.GetUniqueName(
+						name,
+						candidate => FindEntry(targetFolder, candidate) is not null || planned.Contains(Combine(targetFolder, candidate))
+					);
 				}
 			}
 			else if (planned.Contains(Combine(targetFolder, name)))
 			{
-				destinationName = FileNamePolicy.GetUniqueName(name, candidate => FindEntry(targetFolder, candidate) is not null || planned.Contains(Combine(targetFolder, candidate)));
+				destinationName = FileNamePolicy.GetUniqueName(
+					name,
+					candidate => FindEntry(targetFolder, candidate) is not null || planned.Contains(Combine(targetFolder, candidate))
+				);
 			}
 
 			string destination = Combine(targetFolder, destinationName);
 
 			_ = planned.Add(destination);
 			results.Add(destination);
-			steps.Add(new FileOperationStep(copy ? FileOperationKind.Copy : FileOperationKind.Move, destination) { SourcePath = source, Overwrite = overwrite });
+
+			steps.Add(
+				new FileOperationStep(copy ? FileOperationKind.Copy : FileOperationKind.Move, destination)
+				{
+					SourcePath = source,
+					Overwrite = overwrite,
+				}
+			);
 		}
 
 		string label = steps.Count == 1 ? $"{verb} {Path.GetFileName(steps[0].SourcePath ?? string.Empty)}" : $"{verb} {steps.Count} items";
@@ -298,8 +320,8 @@ public sealed class FileOperationPlanner
 	/// <summary>Plans the delete of items, for good or into the trash.</summary>
 	/// <param name="paths">The items to delete.</param>
 	/// <param name="toTrash">
-	/// Whether the items move into a trash, which makes the plan reversible; a delete for good is not. Only a service that has a trash runs
-	/// such a plan.
+	/// Whether the items move into a trash, which makes the plan reversible; a delete for good is not. Only a service
+	/// that has a trash runs such a plan.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
 	public FileOperationPlan PlanDelete(IReadOnlyList<string> paths, bool toTrash = false)
@@ -377,18 +399,18 @@ public sealed class FileOperationPlanner
 		IReadOnlyList<FileTreeEntry> entries = ReadFolderOrEmpty(folder);
 		string[] files = [.. entries.Where(entry => !entry.IsDirectory).Select(entry => entry.Name)];
 
-		if (!files.Contains(name, _namePolicy.Comparison.Comparer))
+		if (!files.Contains(name, NamePolicy.Comparison.Comparer))
 			return null;
 
-		HashSet<string> taken = new(_namePolicy.Comparison.Comparer) { newName };
+		HashSet<string> taken = new(NamePolicy.Comparison.Comparer) { newName };
 		TreeListEditIssue? warning = null;
 
 		foreach ((string nestedName, string renamed) in _nesting.GetFollowingNames(files, name, newName))
 		{
-			bool isSameFile = _namePolicy.NamesAreEqual(nestedName, renamed);
-			bool isTaken = taken.Contains(renamed) || (!isSameFile && entries.Any(entry => _namePolicy.NamesAreEqual(entry.Name, renamed)));
+			bool isSameFile = NamePolicy.NamesAreEqual(nestedName, renamed);
+			bool isTaken = taken.Contains(renamed) || (!isSameFile && entries.Any(entry => NamePolicy.NamesAreEqual(entry.Name, renamed)));
 
-			TreeListEditIssue? problem = _namePolicy.Validate(renamed);
+			TreeListEditIssue? problem = NamePolicy.Validate(renamed);
 
 			if (isTaken || problem is { Severity: TreeListEditSeverity.Error })
 			{
@@ -428,7 +450,7 @@ public sealed class FileOperationPlanner
 	private static string Combine(string folder, string name) => LocalPath.Normalize(Path.Combine(folder, name));
 
 	private bool SamePath(string? left, string right) =>
-		left is not null && _namePolicy.Comparison.Comparer.Equals(LocalPath.Normalize(left), LocalPath.Normalize(right));
+		left is not null && NamePolicy.Comparison.Comparer.Equals(LocalPath.Normalize(left), LocalPath.Normalize(right));
 
 	private FileTreeEntry? FindEntry(string folder, string name)
 	{
@@ -445,7 +467,7 @@ public sealed class FileOperationPlanner
 
 		foreach (FileTreeEntry entry in entries)
 		{
-			if (_namePolicy.NamesAreEqual(entry.Name, name))
+			if (NamePolicy.NamesAreEqual(entry.Name, name))
 				return entry;
 		}
 
@@ -464,12 +486,13 @@ public sealed class FileOperationPlanner
 
 			for (int other = 0; other < normalized.Length && !covered; other++)
 			{
-				covered = other != index
-					&& !_namePolicy.Comparison.Comparer.Equals(normalized[index], normalized[other])
-					&& LocalPath.IsDirectoryOrDescendant(normalized[index], normalized[other], _namePolicy.Comparison);
+				covered =
+					other != index
+					&& !NamePolicy.Comparison.Comparer.Equals(normalized[index], normalized[other])
+					&& LocalPath.IsDirectoryOrDescendant(normalized[index], normalized[other], NamePolicy.Comparison);
 			}
 
-			if (!covered && !roots.Contains(normalized[index], _namePolicy.Comparison.Comparer))
+			if (!covered && !roots.Contains(normalized[index], NamePolicy.Comparison.Comparer))
 				roots.Add(normalized[index]);
 		}
 

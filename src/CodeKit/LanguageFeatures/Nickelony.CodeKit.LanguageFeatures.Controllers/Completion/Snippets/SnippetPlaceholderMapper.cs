@@ -4,12 +4,13 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
 /// <summary>
-/// Carries the placeholders of an expanded snippet through a rewrite of its text, so a host that rewrites the text keeps the tabstops.
+/// Carries the placeholders of an expanded snippet through a rewrite of its text, so a host that rewrites the text
+/// keeps the tabstops.
 /// </summary>
 /// <remarks>
-/// The mapper compares the two texts and moves each edge of a placeholder through the changes it finds. Text inserted at the start of a placeholder
-/// stays in front of it, and text inserted at its end stays behind it. A placeholder whose own text the rewrite changes keeps its edges
-/// around the new text.
+/// The mapper compares the two texts and moves each edge of a placeholder through the changes it finds.
+/// Text inserted at the start of a placeholder stays in front of it, and text inserted at its end
+/// stays behind it. A placeholder whose own text the rewrite changes keeps its edges around the new text.
 /// </remarks>
 public static class SnippetPlaceholderMapper
 {
@@ -17,9 +18,13 @@ public static class SnippetPlaceholderMapper
 	/// <param name="placeholders">The placeholders, whose ranges address <paramref name="oldText"/>.</param>
 	/// <param name="oldText">The text that the placeholders describe.</param>
 	/// <param name="newText">The text that replaces it.</param>
-	/// <returns>The placeholders in the order of <paramref name="placeholders"/>, with ranges that address <paramref name="newText"/>.</returns>
+	/// <returns>
+	/// The placeholders in the order of <paramref name="placeholders"/>,
+	/// with ranges that address <paramref name="newText"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="placeholders"/>, <paramref name="oldText"/> or <paramref name="newText"/> is <see langword="null"/>.
+	/// <paramref name="placeholders"/>, <paramref name="oldText"/> or <paramref name="newText"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">A placeholder lies outside <paramref name="oldText"/>.</exception>
 	public static IReadOnlyList<SnippetPlaceholder> Map(IReadOnlyList<SnippetPlaceholder> placeholders, string oldText, string newText)
@@ -36,7 +41,12 @@ public static class SnippetPlaceholderMapper
 
 		foreach (SnippetPlaceholder placeholder in placeholders)
 		{
-			TextOffsetValidation.ValidateRange(textLength: oldText.Length, range: placeholder.Range, parameterName: nameof(placeholders), rangeDescription: "placeholder");
+			TextOffsetValidation.ValidateRange(
+				textLength: oldText.Length,
+				range: placeholder.Range,
+				parameterName: nameof(placeholders),
+				rangeDescription: "placeholder"
+			);
 
 			int start = MapOffset(placeholder.Range.Offset, edits, movesAfterInsertion: true);
 			int end = MapOffset(placeholder.Range.EndOffset, edits, movesAfterInsertion: false);

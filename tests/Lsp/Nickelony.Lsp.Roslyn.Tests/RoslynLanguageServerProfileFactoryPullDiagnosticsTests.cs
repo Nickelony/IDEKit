@@ -3,8 +3,8 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// Covers the pull diagnostics of the profile that the Roslyn factory creates, end to end through the fake client, with a test language in place
-/// of a shipped one.
+/// Covers the pull diagnostics of the profile that the Roslyn factory creates, end to end through the fake client,
+/// with a test language in place of a shipped one.
 /// </summary>
 [TestClass]
 public sealed class RoslynLanguageServerProfileFactoryPullDiagnosticsTests
@@ -41,7 +41,10 @@ public sealed class RoslynLanguageServerProfileFactoryPullDiagnosticsTests
 		Assert.IsFalse(parameters.TryGetProperty("previousResultId", out _));
 
 		// The report flows through the same tracker and event the push path uses.
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Count == 1, s_waitTimeout));
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Count == 1, s_waitTimeout)
+		);
+
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => updates.Count == 1, s_waitTimeout));
 		Assert.AreEqual(1, updates[0]);
 	}

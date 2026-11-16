@@ -3,12 +3,13 @@ using System.Text;
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// Renders a key stroke or chord with the canonical <see cref="KeyCode"/> and <see cref="KeyModifiers"/> names, such as <c>Control+Shift+S</c>
-/// or <c>Meta+Enter</c>.
+/// Renders a key stroke or chord with the canonical <see cref="KeyCode"/> and <see cref="KeyModifiers"/> names,
+/// such as <c>Control+Shift+S</c> or <c>Meta+Enter</c>.
 /// </summary>
 /// <remarks>
-/// The base for every desktop-convention formatter. A formatter that renders through a toolkit converter overrides <see cref="GetStrokeText"/>,
-/// so the stroke sequencing and the uninitialized-stroke guard stay in the base.
+/// The base for every desktop-convention formatter. A formatter that renders through a toolkit
+/// converter overrides <see cref="GetStrokeText"/>, so the stroke sequencing and the uninitialized-stroke guard stay
+/// in the base.
 /// </remarks>
 public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 {
@@ -31,9 +32,10 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A stroke by position resolves to the stroke by character of the key the layout gives its place, and renders as that stroke does, so the text
-	/// names the key to press and not a place the user must translate. Without a layout, or for a place the layout does not know,
-	/// it renders its canonical text, such as <c>Control+[W]</c>, and a hook never receives a stroke by position.
+	/// A stroke by position resolves to the stroke by character of the key the layout gives its place,
+	/// and renders as that stroke does, so the text names the key to press and not a place the user must translate.
+	/// Without a layout, or for a place the layout does not know, it renders its canonical text,
+	/// such as <c>Control+[W]</c>, and a hook never receives a stroke by position.
 	/// </remarks>
 	public string GetDisplayText(KeyStroke keyStroke, KeyLayout? layout)
 	{
@@ -68,10 +70,11 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 	/// <param name="layout">The active keyboard layout, or <see langword="null"/> when none is known.</param>
 	/// <returns>The display text of the stroke.</returns>
 	/// <remarks>
-	/// The base implementation composes the modifier prefix with the key text. A formatter that renders through a toolkit
-	/// converter overrides this member; <see cref="GetDisplayText(KeyStroke, KeyLayout?)"/> owns the uninitialized-stroke guard and the resolution
-	/// of a stroke by position, and <see cref="GetDisplayText(KeyChord, KeyLayout?)"/> owns the chord sequencing, so an override only has to produce
-	/// the text of one stroke by character.
+	/// The base implementation composes the modifier
+	/// prefix with the key text. A formatter that renders through a toolkit converter overrides this member;
+	/// <see cref="GetDisplayText(KeyStroke, KeyLayout?)"/> owns the uninitialized-stroke guard and the resolution
+	/// of a stroke by position, and <see cref="GetDisplayText(KeyChord, KeyLayout?)"/> owns the chord sequencing,
+	/// so an override only has to produce the text of one stroke by character.
 	/// </remarks>
 	protected virtual string GetStrokeText(KeyStroke keyStroke, KeyLayout? layout) =>
 		GetModifierPrefix(keyStroke.Modifiers) + GetKeyText(keyStroke.Key, layout);
@@ -81,8 +84,8 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 	/// <param name="layout">The active keyboard layout, or <see langword="null"/> when none is known.</param>
 	/// <returns>The key text.</returns>
 	/// <remarks>
-	/// The base implementation renders the main-row digits as <c>0</c>-<c>9</c> and every other key as its <see cref="KeyCode"/> member name,
-	/// and it reads no layout, so its text parses back to the key.
+	/// The base implementation renders the main-row digits as <c>0</c>-<c>9</c> and every other key
+	/// as its <see cref="KeyCode"/> member name, and it reads no layout, so its text parses back to the key.
 	/// </remarks>
 	protected virtual string GetKeyText(KeyCode key, KeyLayout? layout) => KeyTextNames.GetCanonicalKeyName(key);
 
@@ -90,8 +93,8 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 	/// <param name="modifier">The single modifier flag to render.</param>
 	/// <returns>The modifier text, or an empty string for a value the formatter does not render.</returns>
 	/// <remarks>
-	/// The base implementation returns the <see cref="KeyModifiers"/> member name. The formatter calls this member once for each modifier
-	/// flag it renders, and each flag renders as a single text.
+	/// The base implementation returns the <see cref="KeyModifiers"/> member name. The formatter calls this member
+	/// once for each modifier flag it renders, and each flag renders as a single text.
 	/// </remarks>
 	protected virtual string GetModifierText(KeyModifiers modifier)
 	{
@@ -108,30 +111,33 @@ public class KeyDisplayTextFormatter : IKeyDisplayTextFormatter
 	/// <summary>Returns the order the modifiers render in.</summary>
 	/// <returns>The modifier flags in render order.</returns>
 	/// <remarks>
-	/// The base implementation renders Control, Shift, Alt, Meta. A desktop convention that orders the modifiers
-	/// differently (for example the macOS Control, Option, Shift, Command order) overrides this member. The flags the stroke carries do not change;
-	/// only the order in which their text appears does.
+	/// The base implementation renders Control, Shift, Alt, Meta. A desktop convention that orders
+	/// the modifiers differently (for example the macOS Control, Option, Shift, Command order) overrides this member.
+	/// The flags the stroke carries do not change; only the order in which their text appears does.
 	/// </remarks>
 	protected virtual IReadOnlyList<KeyModifiers> GetModifierOrder() => KeyModifierRules.CanonicalOrder;
 
 	/// <summary>Returns the text appended after each rendered modifier text.</summary>
 	/// <returns>The separator after each modifier text, or an empty string for none.</returns>
 	/// <remarks>
-	/// The base implementation returns <c>+</c>. A desktop convention that joins the modifiers and the key without a separator
-	/// (for example the macOS glyph text) overrides this member to return an empty string.
+	/// The base implementation returns <c>+</c>. A desktop convention that joins the modifiers and the key
+	/// without a separator (for example the macOS glyph text) overrides this member to return an empty string.
 	/// </remarks>
 	protected virtual string GetModifierSeparator() => "+";
 
 	/// <summary>Returns the text placed between the strokes of a chord.</summary>
 	/// <returns>The separator between stroke texts.</returns>
 	/// <remarks>
-	/// The base implementation returns <c>, </c>. A desktop convention that separates a chord's strokes differently overrides this member.
+	/// The base implementation returns <c>, </c>. A desktop convention that separates a chord's strokes differently
+	/// overrides this member.
 	/// </remarks>
 	protected virtual string GetStrokeSeparator() => ", ";
 
 	/// <summary>Builds the leading modifier text of a stroke, such as <c>Control+Shift+</c>.</summary>
 	/// <param name="modifiers">The stroke's modifier flags.</param>
-	/// <returns>The modifier prefix, ending in the modifier separator, or an empty string when no modifier renders.</returns>
+	/// <returns>
+	/// The modifier prefix, ending in the modifier separator, or an empty string when no modifier renders.
+	/// </returns>
 	private string GetModifierPrefix(KeyModifiers modifiers)
 	{
 		// A stroke with no rendered modifier (the common case) skips the builder entirely.

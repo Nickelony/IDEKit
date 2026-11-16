@@ -6,8 +6,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers how the controller reacts to the context its selection source reports: the debounced refresh, the stale indicator, the document edit,
-/// and the document replacement.
+/// Covers how the controller reacts to the context its selection source reports: the debounced refresh,
+/// the stale indicator, the document edit, and the document replacement.
 /// </summary>
 public sealed partial class CodeActionControllerTests
 {

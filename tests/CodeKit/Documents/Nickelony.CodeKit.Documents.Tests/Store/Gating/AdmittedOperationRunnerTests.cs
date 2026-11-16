@@ -3,7 +3,8 @@ using Nickelony.CodeKit.Documents;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Covers the runner of admitted operations directly: the refusal, the completion on every exit, the release order and the exception hooks.
+/// Covers the runner of admitted operations directly: the refusal, the completion on every exit, the release order
+/// and the exception hooks.
 /// </summary>
 [TestClass]
 public sealed class AdmittedOperationRunnerTests

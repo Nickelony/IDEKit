@@ -9,27 +9,32 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.Settings;
 
 /// <summary>
-/// Keeps one settings document in a JSON file: it reads the file, applies the defaults, and replaces the file atomically on a save.
+/// Keeps one settings document in a JSON file: it reads the file, applies the defaults, and replaces the file
+/// atomically on a save.
 /// </summary>
 /// <typeparam name="T">The type of the settings document.</typeparam>
 /// <remarks>
 /// <para>
-/// A file that exists but cannot be read as the document is rejected: the store reports the reason, holds the defaults, and refuses every save
-/// until a load reads the file or finds it missing, so a hand edit survives until the user fixes or removes it. A save before the first
-/// load loads first, so it cannot overwrite a file that would have been rejected.
+/// A file that exists but cannot be read as the document is rejected: the store reports the reason,
+/// holds the defaults, and refuses every save until a load reads the file or finds it missing, so a hand edit
+/// survives until the user fixes or removes it. A save before the first load loads first, so it cannot overwrite a file
+/// that would have been rejected.
 /// </para>
 /// <para>
-/// A save also refuses to overwrite a hand edit made after the store last read or wrote the file: it compares the content of the file
-/// with what the store last saw, ends as <see cref="JsonDocumentSaveOutcome.Conflict"/>, and reloads the file. An edit made between that check
+/// A save also refuses to overwrite a hand edit
+/// made after the store last read or wrote the file: it compares the content of the file with what the store last saw,
+/// ends as <see cref="JsonDocumentSaveOutcome.Conflict"/>, and reloads the file. An edit made between that check
 /// and the replace is not detected, because nothing locks the file against other programs.
 /// </para>
 /// <para>
-/// <see cref="JsonDocumentStoreOptions"/> adds three behaviors that are off by default: upgrade steps that bring a file written by an older build
-/// up to the document, a default for a property whose value has the wrong kind, and a merge with the file on a conflict.
+/// <see cref="JsonDocumentStoreOptions"/> adds three behaviors that are off by default: upgrade steps that bring a file
+/// written by an older build up to the document, a default for a property whose value has the wrong kind, and a merge
+/// with the file on a conflict.
 /// </para>
 /// <para>
-/// A load and a save never run at the same time. The members that wait for a file operation do not capture the calling context, so the synchronous
-/// members are safe to call from a UI thread. The store is safe to use from several threads.
+/// A load and a save never run at the same time. The members that wait for a file operation do not capture
+/// the calling context, so the synchronous members are safe to call from a UI thread. The store is safe to use
+/// from several threads.
 /// </para>
 /// </remarks>
 [SuppressMessage(
@@ -69,13 +74,19 @@ public sealed class JsonDocumentStore<T>
 
 	/// <summary>Creates a store over a file that is not read until the first load or save.</summary>
 	/// <param name="filePath">The path of the settings file, which is made absolute and normalized.</param>
-	/// <param name="typeInfo">The metadata that serializes the document; its options decide the layout of the file.</param>
-	/// <param name="createDefaults">Creates the document that stands for a missing or rejected file; it runs once per load, on any thread.</param>
-	/// <param name="normalize">
-	/// Returns the canonical form of a document, such as one with every number clamped into its range, or <see langword="null"/> to keep
-	/// each document as it is.
+	/// <param name="typeInfo">
+	/// The metadata that serializes the document; its options decide the layout of the file.
 	/// </param>
-	/// <param name="options">The optional behavior, or <see langword="null"/> for <see cref="JsonDocumentStoreOptions.Default"/>.</param>
+	/// <param name="createDefaults">
+	/// Creates the document that stands for a missing or rejected file; it runs once per load, on any thread.
+	/// </param>
+	/// <param name="normalize">
+	/// Returns the canonical form of a document, such as one with every number clamped into its range,
+	/// or <see langword="null"/> to keep each document as it is.
+	/// </param>
+	/// <param name="options">
+	/// The optional behavior, or <see langword="null"/> for <see cref="JsonDocumentStoreOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank or names no local file.</exception>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="typeInfo"/> or <paramref name="createDefaults"/> is <see langword="null"/>.
@@ -84,9 +95,10 @@ public sealed class JsonDocumentStore<T>
 	/// <paramref name="createDefaults"/> or <paramref name="normalize"/> returns <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The store applies <paramref name="normalize"/> to the defaults, to every document it reads and to every document it saves.
-	/// The function runs once per document and may return its argument. It runs on the calling thread when the store is created or saves a document,
-	/// and on a thread-pool thread when a load reads a document or builds the defaults, so it does not depend on a thread. An exception it throws
+	/// The store applies <paramref name="normalize"/> to the defaults, to every document
+	/// it reads and to every document it saves. The function runs once per document and may return its argument.
+	/// It runs on the calling thread when the store is created or saves a document, and on a thread-pool thread
+	/// when a load reads a document or builds the defaults, so it does not depend on a thread. An exception it throws
 	/// propagates to the caller.
 	/// </remarks>
 	public JsonDocumentStore(
@@ -128,19 +140,22 @@ public sealed class JsonDocumentStore<T>
 	}
 
 	/// <summary>
-	/// Raised after <see cref="Reload"/> or <see cref="ReloadAsync"/> replaced the current document, whatever the file held, and after a save
-	/// that ended as <see cref="JsonDocumentSaveOutcome.Conflict"/> reloaded the file.
+	/// Raised after <see cref="Reload"/> or <see cref="ReloadAsync"/> replaced the current document,
+	/// whatever the file held, and after a save that ended as <see cref="JsonDocumentSaveOutcome.Conflict"/> reloaded
+	/// the file.
 	/// </summary>
 	/// <remarks>
-	/// A save that succeeds does not raise it, because the caller of a save already holds the document. The store has released its operation gate
-	/// when the event is raised, so a handler may load or save.
+	/// A save that succeeds does not raise it, because the caller of a save already holds the document.
+	/// The store has released its operation gate when the event is raised, so a handler may load or save.
 	/// </remarks>
 	public event EventHandler<ChangedEventArgs<T>>? Changed;
 
 	/// <summary>The normalized path of the settings file.</summary>
 	public string FilePath { get; }
 
-	/// <summary>The document that the last load or save produced, or the normalized defaults before the first load.</summary>
+	/// <summary>
+	/// The document that the last load or save produced, or the normalized defaults before the first load.
+	/// </summary>
 	public T Current
 	{
 		get
@@ -166,7 +181,10 @@ public sealed class JsonDocumentStore<T>
 
 	/// <summary>Reads the file and replaces the current document.</summary>
 	/// <param name="cancellationToken">A token that can cancel the load.</param>
-	/// <returns>The load; a canceled token ends it as <see cref="JsonDocumentLoadOutcome.Canceled"/> and keeps the current document.</returns>
+	/// <returns>
+	/// The load; a canceled token ends it as <see cref="JsonDocumentLoadOutcome.Canceled"/> and keeps
+	/// the current document.
+	/// </returns>
 	public async Task<JsonDocumentLoadResult<T>> LoadAsync(CancellationToken cancellationToken = default)
 	{
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
@@ -186,7 +204,10 @@ public sealed class JsonDocumentStore<T>
 	/// <returns>The load, whose value is the document that the store now holds.</returns>
 	public JsonDocumentLoadResult<T> Reload() => ReloadAsync(CancellationToken.None).GetAwaiter().GetResult();
 
-	/// <summary>Reads the file, replaces the current document and raises <see cref="Changed"/> unless the token canceled the load.</summary>
+	/// <summary>
+	/// Reads the file, replaces the current document and raises <see cref="Changed"/> unless the token canceled
+	/// the load.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the reload.</param>
 	/// <returns>The load, whose value is the document that the store now holds.</returns>
 	public async Task<JsonDocumentLoadResult<T>> ReloadAsync(CancellationToken cancellationToken = default)
@@ -209,15 +230,16 @@ public sealed class JsonDocumentStore<T>
 	/// <param name="document">The document to save; the store keeps its normalized form.</param>
 	/// <param name="cancellationToken">A token that can cancel the save.</param>
 	/// <returns>
-	/// How the save ended; the file is not written while it is rejected or when it changed since the store last saw it, and a failed write keeps
-	/// the old file and the old document.
+	/// How the save ended; the file is not written while it is rejected or when it changed since the store
+	/// last saw it, and a failed write keeps the old file and the old document.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The write goes through <see cref="AtomicFileWriter"/>, and the store
-	/// creates the folder of the file when it is missing. A file that another program changed, created or deleted since the last load or save ends
-	/// the save as <see cref="JsonDocumentSaveOutcome.Conflict"/>: the store reloads the file, raises <see cref="Changed"/>, and rejects the file
-	/// when it cannot be read as the document.
+	/// The write goes through <see cref="AtomicFileWriter"/>,
+	/// and the store creates the folder of the file when it is missing. A file that another program changed,
+	/// created or deleted since the last load or save ends the save as <see cref="JsonDocumentSaveOutcome.Conflict"/>:
+	/// the store reloads the file, raises <see cref="Changed"/>, and rejects the file when it cannot be read
+	/// as the document.
 	/// </remarks>
 	public async Task<JsonDocumentSaveResult> SaveAsync(T document, CancellationToken cancellationToken = default)
 	{
@@ -226,9 +248,10 @@ public sealed class JsonDocumentStore<T>
 		T normalized = Normalize(document);
 
 		// The caller may change the document once this call returns, so the call serializes it before it waits for the gate.
-		SavePayload payload = _options.ConflictPolicy is JsonDocumentConflictPolicy.Merge
-			? new SavePayload(Object: _codec.ToObject(normalized))
-			: new SavePayload(Content: _codec.Encode(normalized));
+		SavePayload payload =
+			_options.ConflictPolicy is JsonDocumentConflictPolicy.Merge
+				? new SavePayload(Object: _codec.ToObject(normalized))
+				: new SavePayload(Content: _codec.Encode(normalized));
 
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
 			return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
@@ -250,11 +273,15 @@ public sealed class JsonDocumentStore<T>
 		return saveResult.Result;
 	}
 
-	/// <summary>Rejects the file because the host refused its content, so the store refuses every save until a load reads the file again.</summary>
+	/// <summary>
+	/// Rejects the file because the host refused its content, so the store refuses every save until a load reads
+	/// the file again.
+	/// </summary>
 	/// <param name="reason">Why the host refused the content.</param>
 	/// <exception cref="ArgumentException"><paramref name="reason"/> is blank.</exception>
 	/// <remarks>
-	/// A host calls it after it applied the document and found it invalid in a way the store cannot see, such as two commands on one key chord.
+	/// A host calls it after it applied the document and found it invalid in a way the store cannot see, such as two
+	/// commands on one key chord.
 	/// </remarks>
 	public void Reject(string reason)
 	{
@@ -388,12 +415,22 @@ public sealed class JsonDocumentStore<T>
 
 			byte[] content = _codec.Encode(merged, Math.Max(_codec.Version, fileVersion));
 			var options = new AtomicWriteOptions { Precondition = token => FileMatchesAsync(fileHash, token) };
-			AtomicWriteResult written = await _writer.WriteAsync(destinationPath: FilePath, content, options, cancellationToken).ConfigureAwait(false);
+
+			AtomicWriteResult written = await _writer
+				.WriteAsync(destinationPath: FilePath, content, options, cancellationToken)
+				.ConfigureAwait(false);
 
 			switch (written.Outcome)
 			{
 				case AtomicWriteOutcome.Written:
-					return CommitMerge(normalized, saved, mergedDocument, issues: decoding.Issues, content, tookFromFile: !string.Equals(fileHash, knownHash, StringComparison.Ordinal));
+					return CommitMerge(
+						normalized,
+						saved,
+						mergedDocument,
+						issues: decoding.Issues,
+						content,
+						tookFromFile: !string.Equals(fileHash, knownHash, StringComparison.Ordinal)
+					);
 
 				case AtomicWriteOutcome.Canceled:
 					return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled));
@@ -584,7 +621,9 @@ public sealed class JsonDocumentStore<T>
 
 		while (total < buffer.Length)
 		{
-			int read = await RandomAccess.ReadAsync(handle, buffer: buffer.AsMemory(total), fileOffset: total, cancellationToken).ConfigureAwait(false);
+			int read = await RandomAccess
+				.ReadAsync(handle, buffer: buffer.AsMemory(total), fileOffset: total, cancellationToken)
+				.ConfigureAwait(false);
 
 			if (read == 0)
 				break;

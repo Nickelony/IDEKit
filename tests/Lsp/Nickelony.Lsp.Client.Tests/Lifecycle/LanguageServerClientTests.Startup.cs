@@ -15,7 +15,8 @@ public sealed partial class LanguageServerClientTests
 		""";
 
 	/// <summary>
-	/// One connection of a scripted transport: what the client wrote to it, and the stream the test pushes the server's frames into.
+	/// One connection of a scripted transport: what the client wrote to it, and the stream the test pushes the server's
+	/// frames into.
 	/// </summary>
 	private sealed class ScriptedStartupAttempt
 	{
@@ -27,8 +28,8 @@ public sealed partial class LanguageServerClientTests
 		public required ScriptedServerFrameStream Responses { get; init; }
 
 		/// <summary>
-		/// Answers the first <c>shutdown</c> request the client has written with a <see langword="null"/> result, as a server that stops
-		/// cleanly does.
+		/// Answers the first <c>shutdown</c> request the client has written with a <see langword="null"/> result,
+		/// as a server that stops cleanly does.
 		/// </summary>
 		public void AnswerShutdown()
 		{
@@ -89,8 +90,8 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	/// <summary>
-	/// Produces one scripted startup attempt per connection: the connection reads from a stream of the server's frames and records
-	/// everything the client writes to it.
+	/// Produces one scripted startup attempt per connection: the connection reads from a stream of the server's frames
+	/// and records everything the client writes to it.
 	/// </summary>
 	private sealed class ScriptedLanguageServerTransport : ILanguageServerTransport
 	{
@@ -99,9 +100,12 @@ public sealed partial class LanguageServerClientTests
 		private readonly Func<ScriptedStartupAttempt, ILanguageServerConnection>? _connect;
 
 		/// <param name="attempts">The attempt list each connection is appended to.</param>
-		/// <param name="answerShutdown">Whether the scripted server answers the client's <c>shutdown</c> request at once.</param>
+		/// <param name="answerShutdown">
+		/// Whether the scripted server answers the client's <c>shutdown</c> request at once.
+		/// </param>
 		/// <param name="connect">
-		/// Builds the connection of an attempt, or <see langword="null"/> for a connection over the attempt's own streams.
+		/// Builds the connection of an attempt, or <see langword="null"/> for a connection over the attempt's
+		/// own streams.
 		/// </param>
 		public ScriptedLanguageServerTransport(
 			List<ScriptedStartupAttempt> attempts,
@@ -157,8 +161,8 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	/// <summary>
-	/// Completes one scripted startup attempt with a capability payload that never satisfies the client, so the attempt fails and the client stays
-	/// not ready.
+	/// Completes one scripted startup attempt with a capability payload that never satisfies the client, so the attempt
+	/// fails and the client stays not ready.
 	/// </summary>
 	/// <param name="startTask">The startup task for the attempt.</param>
 	/// <param name="attempts">The attempt list the scripted transport appends to.</param>
@@ -187,12 +191,14 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	/// <summary>
-	/// A client that started through a scripted transport, so a test begins from the state a host reaches: the handshake completed, or the start
-	/// is parked before its initialize request with the session attached and the client not ready.
+	/// A client that started through a scripted transport, so a test begins from the state a host reaches:
+	/// the handshake completed, or the start is parked before its initialize request with the session attached
+	/// and the client not ready.
 	/// </summary>
 	/// <remarks>
-	/// The server of every connection is a stream that the test pushes frames into, and its answer to the client's <c>shutdown</c> request
-	/// is immediate unless the test asks otherwise, so disposing the client does not wait out the shutdown timeout.
+	/// The server of every connection is a stream that the test pushes frames into, and its answer to the client's
+	/// <c>shutdown</c> request is immediate unless the test asks otherwise, so disposing the client does not wait
+	/// out the shutdown timeout.
 	/// </remarks>
 	private sealed class ScriptedClient : IAsyncDisposable
 	{
@@ -215,10 +221,14 @@ public sealed partial class LanguageServerClientTests
 		/// <summary>The client under test.</summary>
 		internal LanguageServerClient Client { get; }
 
-		/// <summary>The start that produced the client: finished for a client that is ready, and pending for a parked one.</summary>
+		/// <summary>
+		/// The start that produced the client: finished for a client that is ready, and pending for a parked one.
+		/// </summary>
 		internal Task<LanguageServerStartupResult> StartTask { get; private set; }
 
-		/// <summary>The server of the connection that the client currently holds, which is the latest one the transport opened.</summary>
+		/// <summary>
+		/// The server of the connection that the client currently holds, which is the latest one the transport opened.
+		/// </summary>
 		internal ScriptedStartupAttempt Server => Attempts[^1];
 
 		/// <summary>The servers of every connection the transport opened, in order.</summary>
@@ -276,10 +286,13 @@ public sealed partial class LanguageServerClientTests
 		}
 
 		/// <summary>
-		/// Starts a client and parks the start before its initialize request, so the session is attached and the client is not ready.
+		/// Starts a client and parks the start before its initialize request, so the session is attached and the client
+		/// is not ready.
 		/// </summary>
 		/// <param name="options">The client options, or <see langword="null"/> for the shared test options.</param>
-		/// <returns>The client, with its start pending until <see cref="CompleteStartAsync"/> or disposal ends it.</returns>
+		/// <returns>
+		/// The client, with its start pending until <see cref="CompleteStartAsync"/> or disposal ends it.
+		/// </returns>
 		internal static async Task<ScriptedClient> StartParkedAsync(LanguageServerClientOptions? options = null)
 		{
 			var attempts = new List<ScriptedStartupAttempt>();
@@ -312,8 +325,12 @@ public sealed partial class LanguageServerClientTests
 			return new ScriptedClient(client, attempts, startTask, release);
 		}
 
-		/// <summary>Lets a parked start send its initialize request and completes the handshake with the given result.</summary>
-		/// <param name="initializeResultJson">The raw JSON of the initialize result that the server answers with.</param>
+		/// <summary>
+		/// Lets a parked start send its initialize request and completes the handshake with the given result.
+		/// </summary>
+		/// <param name="initializeResultJson">
+		/// The raw JSON of the initialize result that the server answers with.
+		/// </param>
 		/// <returns>The result of the start.</returns>
 		internal async Task<LanguageServerStartupResult> CompleteStartAsync(string initializeResultJson = ReadyCapabilitiesJson)
 		{
@@ -327,10 +344,13 @@ public sealed partial class LanguageServerClientTests
 		}
 
 		/// <summary>
-		/// Marks the current connection unhealthy, unless it already is, and starts the client again, which opens the next connection and completes
+		/// Marks the current connection unhealthy,
+		/// unless it already is, and starts the client again, which opens the next connection and completes
 		/// its handshake.
 		/// </summary>
-		/// <param name="initializeResultJson">The raw JSON of the initialize result that the server of the new connection answers with.</param>
+		/// <param name="initializeResultJson">
+		/// The raw JSON of the initialize result that the server of the new connection answers with.
+		/// </param>
 		internal async Task RestartAsync(string initializeResultJson = ReadyCapabilitiesJson)
 		{
 			Client.TryMarkConnectionUnhealthy(Client.ConnectionGeneration);

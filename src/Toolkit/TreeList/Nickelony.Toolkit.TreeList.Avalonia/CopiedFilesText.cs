@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 /// <summary>
-/// Writes and reads the text under which GNOME file managers keep the files of the clipboard: the word <c>copy</c> or <c>cut</c>, then one file URI
-/// on each line.
+/// Writes and reads the text under which GNOME file managers keep the files of the clipboard:
+/// the word <c>copy</c> or <c>cut</c>, then one file URI on each line.
 /// </summary>
 internal static class CopiedFilesText
 {
@@ -14,7 +14,10 @@ internal static class CopiedFilesText
 
 	/// <summary>Tells whether the text marks its files as cut.</summary>
 	/// <param name="text">The text a file manager put on the clipboard.</param>
-	/// <returns><see langword="true"/> when the first line is <c>cut</c>; otherwise, <see langword="false"/>, so an unknown text is a copy.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the first line is <c>cut</c>; otherwise, <see langword="false"/>, so an unknown text
+	/// is a copy.
+	/// </returns>
 	internal static bool IsCut(string text)
 	{
 		int end = text.IndexOfAny(['\r', '\n']);

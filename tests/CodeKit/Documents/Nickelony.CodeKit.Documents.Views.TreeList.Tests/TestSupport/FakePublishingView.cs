@@ -21,7 +21,9 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 
 	public bool IsClosed { get; private set; }
 
-	/// <summary>The path the view was last told its document has, or <see langword="null"/> before it showed one.</summary>
+	/// <summary>
+	/// The path the view was last told its document has, or <see langword="null"/> before it showed one.
+	/// </summary>
 	public string? DocumentPath => _synchronized?.DocumentUri.LocalPath;
 
 	public void Type(string text) => Text = text;
@@ -51,7 +53,10 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 		return new ValueTask<DocumentViewRefreshResult>(new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed));
 	}
 
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
+		DocumentViewIdentityChange change,
+		CancellationToken cancellationToken = default
+	)
 	{
 		_synchronized = change.Snapshot;
 		return new ValueTask<DocumentViewIdentityResult>(new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated));

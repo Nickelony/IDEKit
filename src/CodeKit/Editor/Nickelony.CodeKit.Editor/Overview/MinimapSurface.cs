@@ -2,17 +2,21 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.Editor.Overview;
 
-/// <summary>Paints the lines of a window of a document into a pixel buffer that an editor binding shows as a code minimap.</summary>
+/// <summary>
+/// Paints the lines of a window of a document into a pixel buffer that an editor binding shows as a code minimap.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The surface holds the rows of the lines in its window. <see cref="ScrollTo"/> moves the window and keeps the rows that both windows share,
-/// <see cref="InvalidateLines"/> marks lines whose text or colors changed, and <see cref="Render"/> paints only the lines that are marked.
-/// A binding copies the rows that <see cref="TakeDirtyRows"/> reports into its bitmap.
+/// The surface holds the rows of the lines in its window. <see cref="ScrollTo"/> moves the window
+/// and keeps the rows that both windows share, <see cref="InvalidateLines"/> marks lines whose text
+/// or colors changed, and <see cref="Render"/> paints only the lines that are marked. A binding copies the rows
+/// that <see cref="TakeDirtyRows"/> reports into its bitmap.
 /// </para>
 /// <para>
 /// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>;
 /// white space paints nothing, a tab counts four columns, and a character past <see cref="MinimapOptions.MaxColumns"/>
-/// is left out. A pixel is a <c>uint</c> of the layout <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not thread-safe.
+/// is left out. A pixel is a <c>uint</c> of the layout <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel.
+/// The class is not thread-safe.
 /// </para>
 /// </remarks>
 public sealed class MinimapSurface
@@ -51,8 +55,8 @@ public sealed class MinimapSurface
 	/// <param name="firstRow">The zero-based index of the first row.</param>
 	/// <param name="rowCount">The number of rows.</param>
 	/// <param name="destination">
-	/// Receives the pixels of the rows from its start, row by row, <see cref="Width"/> pixels each; a binding keeps one buffer
-	/// and reuses it, so a scroll step allocates nothing.
+	/// Receives the pixels of the rows from its start, row by row, <see cref="Width"/> pixels each; a binding keeps
+	/// one buffer and reuses it, so a scroll step allocates nothing.
 	/// </param>
 	/// <exception cref="ArgumentOutOfRangeException">The rows reach outside the surface.</exception>
 	/// <exception cref="ArgumentException"><paramref name="destination"/> is shorter than the rows.</exception>
@@ -66,7 +70,10 @@ public sealed class MinimapSurface
 		_pixels.AsSpan(firstRow * Width, rowCount * Width).CopyTo(destination);
 	}
 
-	/// <summary>The number of line paints since the surface was created, which shows how much a scroll, an edit or a recolor cost.</summary>
+	/// <summary>
+	/// The number of line paints since the surface was created, which shows how much a scroll,
+	/// an edit or a recolor cost.
+	/// </summary>
 	internal int PaintedLineCount { get; private set; }
 
 	/// <summary>Returns one pixel of the surface.</summary>
@@ -102,7 +109,9 @@ public sealed class MinimapSurface
 		InvalidateAll();
 	}
 
-	/// <summary>Moves the window to start at a line, keeping the painted rows that the old and the new window share.</summary>
+	/// <summary>
+	/// Moves the window to start at a line, keeping the painted rows that the old and the new window share.
+	/// </summary>
 	/// <param name="firstLineIndex">The zero-based index of the first line of the window.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="firstLineIndex"/> is negative.</exception>
 	public void ScrollTo(int firstLineIndex)
@@ -129,11 +138,33 @@ public sealed class MinimapSurface
 
 		// A scroll down moves the kept rows up and a scroll up moves them down, and the lines the move leaves behind are the new ones.
 		if (delta > 0)
-			Array.Copy(sourceArray: _pixels, sourceIndex: movedRows * width, destinationArray: _pixels, destinationIndex: 0, length: keptRows * width);
+		{
+			Array.Copy(
+				sourceArray: _pixels,
+				sourceIndex: movedRows * width,
+				destinationArray: _pixels,
+				destinationIndex: 0,
+				length: keptRows * width
+			);
+		}
 		else
-			Array.Copy(sourceArray: _pixels, sourceIndex: 0, destinationArray: _pixels, destinationIndex: movedRows * width, length: keptRows * width);
+		{
+			Array.Copy(
+				sourceArray: _pixels,
+				sourceIndex: 0,
+				destinationArray: _pixels,
+				destinationIndex: movedRows * width,
+				length: keptRows * width
+			);
+		}
 
-		Array.Copy(sourceArray: _dirtyLines, sourceIndex: Math.Max(delta, 0), destinationArray: _dirtyLines, destinationIndex: Math.Max(-delta, 0), length: shiftedLines);
+		Array.Copy(
+			sourceArray: _dirtyLines,
+			sourceIndex: Math.Max(delta, 0),
+			destinationArray: _dirtyLines,
+			destinationIndex: Math.Max(-delta, 0),
+			length: shiftedLines
+		);
 
 		int firstNewLine = delta > 0 ? WindowLineCount - delta : 0;
 
@@ -166,12 +197,16 @@ public sealed class MinimapSurface
 
 	/// <summary>Paints the marked lines from the text of the document and the colors of a source.</summary>
 	/// <param name="documentLineCount">The number of lines of the document.</param>
-	/// <param name="getLineText">Returns the text of a line, without its line terminator, from its zero-based index.</param>
-	/// <param name="colors">The colors of the lines, or <see langword="null"/> to paint every line in the plain color.</param>
+	/// <param name="getLineText">
+	/// Returns the text of a line, without its line terminator, from its zero-based index.
+	/// </param>
+	/// <param name="colors">
+	/// The colors of the lines, or <see langword="null"/> to paint every line in the plain color.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="getLineText"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A line past the end of the document paints nothing. A document with more lines than <see cref="MinimapOptions.MaxColoredLineCount"/>
-	/// ignores <paramref name="colors"/>.
+	/// A line past the end of the document paints nothing. A document with more lines
+	/// than <see cref="MinimapOptions.MaxColoredLineCount"/> ignores <paramref name="colors"/>.
 	/// </remarks>
 	public void Render(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors)
 	{

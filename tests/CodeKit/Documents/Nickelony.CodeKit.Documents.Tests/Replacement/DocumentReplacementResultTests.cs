@@ -67,7 +67,9 @@ public sealed class DocumentReplacementResultTests
 
 		// The default is the current platform's usual file-system semantics: case-insensitive on
 		// Windows and macOS, ordinal elsewhere.
-		DocumentUri[] expected = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? [Document("Doc.lua")] : [Document("Doc.lua"), Document("doc.lua")];
+		DocumentUri[] expected =
+			OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? [Document("Doc.lua")] : [Document("Doc.lua"), Document("doc.lua")];
+
 		Assert.AreSequenceEqual(expected, [.. result.ChangedDocumentUris]);
 	}
 
@@ -227,7 +229,11 @@ public sealed class DocumentReplacementResultTests
 			unknownDocumentUris: [Document("first.lua"), Document("FIRST.LUA")],
 			failure,
 			changes,
-			options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
+
+			options: new DocumentStoreOptions
+			{
+				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+			}
 		);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);

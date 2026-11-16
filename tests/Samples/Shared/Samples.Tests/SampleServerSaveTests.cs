@@ -8,9 +8,12 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the save of a tab reaching a real Lua language server, which then diagnoses the other tabs of the folder.</summary>
+/// <summary>
+/// Covers the save of a tab reaching a real Lua language server, which then diagnoses the other tabs of the folder.
+/// </summary>
 /// <remarks>
-/// The test needs the LuaLS archive that <c>NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE</c> names, and it is inconclusive without one.
+/// The test needs the LuaLS archive that <c>NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE</c> names, and it is inconclusive
+/// without one.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.Integration)]

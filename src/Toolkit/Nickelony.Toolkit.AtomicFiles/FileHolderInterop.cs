@@ -4,10 +4,12 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Nickelony.Toolkit.AtomicFiles;
 
-/// <summary>Asks Windows which processes hold a path, through the file system and through the Restart Manager.</summary>
+/// <summary>
+/// Asks Windows which processes hold a path, through the file system and through the Restart Manager.
+/// </summary>
 /// <remarks>
-/// A call that fails, or that needs a library the system lacks, answers nothing, because the locator explains a refusal that already happened
-/// and a host does not fail twice.
+/// A call that fails, or that needs a library the system lacks, answers nothing, because the locator explains a refusal
+/// that already happened and a host does not fail twice.
 /// </remarks>
 [SupportedOSPlatform("windows")]
 internal static class FileHolderInterop
@@ -22,12 +24,24 @@ internal static class FileHolderInterop
 	private const int ProcessIdsUsingFile = 47;
 	private const int InfoLengthMismatch = unchecked((int)0xC0000004);
 
-	/// <summary>The identifiers of the processes with the file or the folder at the path open, but the caller, whose probe holds it too.</summary>
+	/// <summary>
+	/// The identifiers of the processes with the file or the folder at the path open, but the caller, whose probe holds
+	/// it too.
+	/// </summary>
 	internal static IReadOnlyList<int> ProcessesHoldingPath(string path)
 	{
 		try
 		{
-			using SafeFileHandle handle = CreateFileW(name: path, access: ReadAttributes, share: FileShare.ReadWrite | FileShare.Delete, security: 0, mode: FileMode.Open, flags: BackupSemantics, template: 0);
+			using SafeFileHandle handle = CreateFileW(
+				name: path,
+				access: ReadAttributes,
+				share: FileShare.ReadWrite | FileShare.Delete,
+				security: 0,
+				mode: FileMode.Open,
+				flags: BackupSemantics,
+				template: 0
+			);
+
 			return handle.IsInvalid ? [] : ProcessIds(handle);
 		}
 		catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
@@ -36,7 +50,10 @@ internal static class FileHolderInterop
 		}
 	}
 
-	/// <summary>The programs that hold any of the files open, as the Restart Manager names them; the caller is listed when it holds one.</summary>
+	/// <summary>
+	/// The programs that hold any of the files open, as the Restart Manager names them; the caller is listed
+	/// when it holds one.
+	/// </summary>
 	internal static IReadOnlyList<(int ProcessId, string Name)> ProcessesHoldingFiles(string[] asked)
 	{
 		if (asked.Length == 0)
@@ -105,8 +122,12 @@ internal static class FileHolderInterop
 
 	private static List<(int ProcessId, string Name)> Listed(uint session, string[] files)
 	{
-		if (RmRegisterResources(session, files: (uint)files.Length, names: files, applications: 0, processes: 0, services: 0, serviceNames: null) != 0)
+		if (
+			RmRegisterResources(session, files: (uint)files.Length, names: files, applications: 0, processes: 0, services: 0, serviceNames: null) != 0
+		)
+		{
 			return [];
+		}
 
 		uint count = 0;
 
@@ -158,7 +179,15 @@ internal static class FileHolderInterop
 	}
 
 	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-	private static extern SafeFileHandle CreateFileW(string name, uint access, FileShare share, nint security, FileMode mode, uint flags, nint template);
+	private static extern SafeFileHandle CreateFileW(
+		string name,
+		uint access,
+		FileShare share,
+		nint security,
+		FileMode mode,
+		uint flags,
+		nint template
+	);
 
 	[DllImport("ntdll.dll")]
 	private static extern int NtQueryInformationFile(SafeFileHandle file, out IoStatusBlock status, nint information, uint length, int kind);
@@ -170,7 +199,15 @@ internal static class FileHolderInterop
 	private static extern int RmEndSession(uint session);
 
 	[DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)]
-	private static extern int RmRegisterResources(uint session, uint files, string[] names, uint applications, nint processes, uint services, string[]? serviceNames);
+	private static extern int RmRegisterResources(
+		uint session,
+		uint files,
+		string[] names,
+		uint applications,
+		nint processes,
+		uint services,
+		string[]? serviceNames
+	);
 
 	[DllImport("rstrtmgr.dll")]
 	private static extern int RmGetList(uint session, out uint needed, ref uint count, [In, Out] RmProcessInfo[]? processes, out uint rebootReasons);

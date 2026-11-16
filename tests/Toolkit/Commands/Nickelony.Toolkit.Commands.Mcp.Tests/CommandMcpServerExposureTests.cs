@@ -5,7 +5,8 @@ using ModelContextProtocol.Protocol;
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
 /// <summary>
-/// Pins the rule that picks the commands an agent reaches: it narrows the catalog of the runner in every tool, and it fails closed.
+/// Pins the rule that picks the commands an agent reaches: it narrows the catalog of the runner in every tool,
+/// and it fails closed.
 /// </summary>
 [TestClass]
 public sealed class CommandMcpServerExposureTests

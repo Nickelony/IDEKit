@@ -56,7 +56,12 @@ public sealed class DefinitionLocationTests
 
 		Assert.AreNotEqual(
 			baseline,
-			new DefinitionLocation(new TextPositionRange(new TextPosition(2, 0), new TextPosition(2, 4)), TestDocumentUris.Of("scripts/objects.lua"), selectionRange)
+
+			new DefinitionLocation(
+				new TextPositionRange(new TextPosition(2, 0), new TextPosition(2, 4)),
+				TestDocumentUris.Of("scripts/objects.lua"),
+				selectionRange
+			)
 		);
 
 		Assert.AreNotEqual(baseline, new DefinitionLocation(targetRange, TestDocumentUris.Of("scripts/other.lua"), selectionRange));

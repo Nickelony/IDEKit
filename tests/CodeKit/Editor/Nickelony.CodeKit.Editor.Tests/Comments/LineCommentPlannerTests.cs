@@ -3,8 +3,8 @@ using System.Text;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Verifies the editor-neutral line-comment planner over text snapshots: selection expansion, the toggle decision, the line transforms,
-/// and terminator preservation.
+/// Verifies the editor-neutral line-comment planner over text snapshots: selection expansion, the toggle decision,
+/// the line transforms, and terminator preservation.
 /// </summary>
 [TestClass]
 public sealed class LineCommentPlannerTests
@@ -599,8 +599,8 @@ public sealed class LineCommentPlannerTests
 	}
 
 	/// <summary>
-	/// Runs the planner over a snapshot of the supplied text and applies the created edit to the original text, so tests can assert the transformed
-	/// document text directly.
+	/// Runs the planner over a snapshot of the supplied text and applies the created edit to the original text,
+	/// so tests can assert the transformed document text directly.
 	/// </summary>
 	private static string ApplyEdit(string text, TextRange selection, CommentSyntax commentSyntax, LineCommentActionKind action)
 	{

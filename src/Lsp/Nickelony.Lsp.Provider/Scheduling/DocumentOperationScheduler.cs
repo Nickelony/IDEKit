@@ -1,14 +1,15 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Serializes per-document operations, coalesces pending latest-only updates, runs exclusive operations on one or two documents, and keeps the order
-/// of the calls that wait for the connection before they join a lane.
+/// Serializes per-document operations, coalesces pending latest-only updates, runs exclusive operations
+/// on one or two documents, and keeps the order of the calls that wait for the connection before they join a lane.
 /// </summary>
 /// <remarks>
-/// The scheduler queues each operation on the lanes of an <see cref="OperationLaneTracker"/>, keeps the registrations of the latest-only
-/// updates in a <see cref="LatestUpdateTracker"/>, keeps the places of the waiting calls in a <see cref="CallOrderTracker"/>, and rejects flow-local
-/// re-entrancy through an <see cref="OperationReentrancyGate"/>, so a queued delegate cannot deadlock against itself. The trackers share
-/// the scheduler's lock.
+/// The scheduler queues each operation
+/// on the lanes of an <see cref="OperationLaneTracker"/>, keeps the registrations of the latest-only updates
+/// in a <see cref="LatestUpdateTracker"/>, keeps the places of the waiting calls in a <see cref="CallOrderTracker"/>,
+/// and rejects flow-local re-entrancy through an <see cref="OperationReentrancyGate"/>, so a queued delegate
+/// cannot deadlock against itself. The trackers share the scheduler's lock.
 /// </remarks>
 internal sealed class DocumentOperationScheduler
 {
@@ -22,7 +23,8 @@ internal sealed class DocumentOperationScheduler
 	private readonly OperationReentrancyGate _reentrancy = new();
 
 	/// <param name="options">
-	/// The provider options whose document identity decides which spellings of a URI share a lane, or <see langword="null"/> for the defaults.
+	/// The provider options whose document identity decides which spellings of a URI share a lane,
+	/// or <see langword="null"/> for the defaults.
 	/// </param>
 	internal DocumentOperationScheduler(LanguageServerFeatureProviderOptions? options = null)
 	{
@@ -43,8 +45,8 @@ internal sealed class DocumentOperationScheduler
 	/// <summary>Reserves the next place among the calls on a document, in the order the host made them.</summary>
 	/// <returns>The reservation, which the call completes on every exit path.</returns>
 	/// <remarks>
-	/// The call reserves before it waits for the connection and joins a lane only after the reservations before it are complete, so a call
-	/// that reaches its lane late never lands behind a call the host made after it.
+	/// The call reserves before it waits for the connection and joins a lane only after the reservations
+	/// before it are complete, so a call that reaches its lane late never lands behind a call the host made after it.
 	/// </remarks>
 	internal CallOrderTracker.CallReservation ReserveCall(DocumentUri documentUri)
 	{
@@ -53,7 +55,9 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Reserves the next place among the calls on two documents, in the order the host made them.</summary>
-	/// <returns>The reservation, which waits behind the calls on both documents and holds both until it completes.</returns>
+	/// <returns>
+	/// The reservation, which waits behind the calls on both documents and holds both until it completes.
+	/// </returns>
 	internal CallOrderTracker.CallReservation ReserveCall(DocumentUri firstDocumentUri, DocumentUri secondDocumentUri)
 	{
 		DocumentUri[] documentUris = OrderAffectedDocuments(firstDocumentUri, secondDocumentUri);
@@ -62,12 +66,15 @@ internal sealed class DocumentOperationScheduler
 			return _callOrder.Reserve(documentUris);
 	}
 
-	/// <summary>Registers one operation node on the lanes the operation joins and returns the caller-facing task.</summary>
+	/// <summary>
+	/// Registers one operation node on the lanes the operation joins and returns the caller-facing task.
+	/// </summary>
 	/// <remarks>
-	/// The node joins the lane of each document in <paramref name="documentUris"/>, which are distinct and in a deterministic order, and the lane
-	/// every exclusive operation shares when <paramref name="joinsExclusiveLane"/> is set. It waits for the tails the lanes held at registration
-	/// time and then becomes their new tail, so later work on those lanes observes it as its predecessor. The node only starts once this call
-	/// released <see cref="_syncRoot"/>.
+	/// The node joins the lane of each document in <paramref name="documentUris"/>,
+	/// which are distinct and in a deterministic order, and the lane every exclusive operation
+	/// shares when <paramref name="joinsExclusiveLane"/> is set. It waits for the tails the lanes held at registration
+	/// time and then becomes their new tail, so later work on those lanes observes it as its predecessor.
+	/// The node only starts once this call released <see cref="_syncRoot"/>.
 	/// </remarks>
 	private Task<TResult> EnqueueOperationAsync<TResult>(
 		DocumentUri[] documentUris,
@@ -126,8 +133,8 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>
-	/// Waits until the enqueuing call released the scheduler lock and the predecessor operations settled, suppressing their failures so later
-	/// operations can continue.
+	/// Waits until the enqueuing call released the scheduler lock and the predecessor operations settled,
+	/// suppressing their failures so later operations can continue.
 	/// </summary>
 	private static async Task WaitForPredecessorsAsync(Task startGate, Task[] predecessors)
 	{
@@ -142,7 +149,10 @@ internal sealed class DocumentOperationScheduler
 	/// <inheritdoc cref="OperationReentrancyGate.RunDetached"/>
 	internal void RunDetachedFromActiveContext(Action action) => _reentrancy.RunDetached(action);
 
-	/// <summary>Runs a queued operation after the predecessor operations settled and reports the result to the caller's completion source.</summary>
+	/// <summary>
+	/// Runs a queued operation after the predecessor operations settled and reports the result to the caller's
+	/// completion source.
+	/// </summary>
 	private async Task RunOperationNodeAsync<TResult>(
 		OperationLaneTracker.LaneNode node,
 		Task[] predecessors,
@@ -194,16 +204,18 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>
-	/// Enqueues an exclusive operation for one or two documents so later work on those documents cannot run until the exclusive operation
-	/// has finished.
+	/// Enqueues an exclusive operation for one or two documents so later work on those documents cannot run
+	/// until the exclusive operation has finished.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">
-	/// The caller executes inside a queued scheduler operation and must queue the exclusive operation after awaiting it instead.
+	/// The caller executes inside a queued scheduler operation and must queue the exclusive operation after awaiting
+	/// it instead.
 	/// </exception>
 	/// <remarks>
-	/// The exclusive operation joins the lane that every exclusive operation shares, so exclusive operations run one at a time
-	/// in the order they were queued while per-document work on unaffected documents stays ungated. Repeated spellings of the same document collapse
-	/// into one affected document, and the affected documents are claimed in a deterministic order.
+	/// The exclusive operation joins the lane that every exclusive operation shares, so exclusive operations
+	/// run one at a time in the order they were queued while per-document work on unaffected documents stays ungated.
+	/// Repeated spellings of the same document collapse into one affected document, and the affected documents
+	/// are claimed in a deterministic order.
 	/// </remarks>
 	internal Task<TResult> EnqueueExclusivePerDocumentAsync<TResult>(
 		DocumentUri firstDocumentUri,
@@ -224,9 +236,10 @@ internal sealed class DocumentOperationScheduler
 
 	/// <summary>Drops a repeated affected document and orders the remaining documents deterministically.</summary>
 	/// <remarks>
-	/// Two spellings of the same document (a canonical path and an aliased one, for example) collapse into one document, so an operation
-	/// that names the same document twice claims - and waits for - a single lane. Ordering the documents by the comparer that keys the lanes makes
-	/// an operation claim overlapping lanes in the same sequence whatever order the caller passed them in, because equality, hash code and order read
+	/// Two spellings of the same document (a canonical path and an aliased one, for example)
+	/// collapse into one document, so an operation that names the same document twice claims - and waits for -
+	/// a single lane. Ordering the documents by the comparer that keys the lanes makes an operation claim overlapping
+	/// lanes in the same sequence whatever order the caller passed them in, because equality, hash code and order read
 	/// one comparison key.
 	/// </remarks>
 	private DocumentUri[] OrderAffectedDocuments(DocumentUri first, DocumentUri second)
@@ -240,20 +253,23 @@ internal sealed class DocumentOperationScheduler
 		return affectedDocuments;
 	}
 
-	/// <summary>Replaces any pending latest-only update for the specified document so only the newest one remains active.</summary>
+	/// <summary>
+	/// Replaces any pending latest-only update for the specified document so only the newest one remains active.
+	/// </summary>
 	/// <returns>
-	/// A task that represents the latest update. A superseded update completes successfully without running its delegate;
-	/// delegate faults and cancellation propagate to the caller.
+	/// A task that represents the latest update. A superseded update completes successfully
+	/// without running its delegate; delegate faults and cancellation propagate to the caller.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller executes inside a queued scheduler operation and must queue the update after awaiting it instead.
 	/// </exception>
 	/// <remarks>
 	/// The update is queued behind the operations already queued for the document, including a running update,
-	/// and is skipped when it was superseded before it started. Queued delegates must not call back into the scheduler; that pattern is rejected
-	/// with an <see cref="InvalidOperationException"/> instead of risking a deadlock. The <paramref name="reservation"/> is the call
-	/// that makes the update, or <see langword="null"/> for an update with no place among the waiting calls; the update joins the lane
-	/// unless a cancellation superseded the reservation after it was made.
+	/// and is skipped when it was superseded before it started. Queued delegates must not call back into the scheduler;
+	/// that pattern is rejected with an <see cref="InvalidOperationException"/> instead of risking a deadlock.
+	/// The <paramref name="reservation"/> is the call that makes the update, or <see langword="null"/> for an update
+	/// with no place among the waiting calls; the update joins the lane unless a cancellation superseded
+	/// the reservation after it was made.
 	/// </remarks>
 	internal Task EnqueueLatestUpdateAsync(
 		DocumentUri documentUri,
@@ -299,11 +315,14 @@ internal sealed class DocumentOperationScheduler
 		return completionSource.Task;
 	}
 
-	/// <summary>Cancels the current latest-only update for the specified document, including one that is already running.</summary>
+	/// <summary>
+	/// Cancels the current latest-only update for the specified document, including one that is already running.
+	/// </summary>
 	/// <remarks>
-	/// A pending update is skipped and completes without running its delegate. The running update is canceled even when a newer
-	/// update superseded it, so an enqueue cannot hide it from this call. An update that reserved its place and still waits for the connection
-	/// is skipped as well, because the cancellation supersedes its reservation before it cancels the registrations.
+	/// A pending update is skipped and completes without running its delegate. The running update is canceled
+	/// even when a newer update superseded it, so an enqueue cannot hide it from this call. An update that reserved
+	/// its place and still waits for the connection is skipped as well, because the cancellation supersedes
+	/// its reservation before it cancels the registrations.
 	/// </remarks>
 	internal void CancelLatestUpdate(DocumentUri documentUri)
 	{
@@ -313,7 +332,9 @@ internal sealed class DocumentOperationScheduler
 		_latestUpdates.Cancel(documentUri);
 	}
 
-	/// <summary>Cancels every active latest-only update, whether queued, running, or waiting for the connection.</summary>
+	/// <summary>
+	/// Cancels every active latest-only update, whether queued, running, or waiting for the connection.
+	/// </summary>
 	internal void CancelAllLatestUpdates()
 	{
 		lock (_syncRoot)
@@ -322,9 +343,12 @@ internal sealed class DocumentOperationScheduler
 		_latestUpdates.CancelAll();
 	}
 
-	/// <summary>Executes a latest-only update once its predecessor settled and it is still the latest update for its document.</summary>
+	/// <summary>
+	/// Executes a latest-only update once its predecessor settled and it is still the latest update for its document.
+	/// </summary>
 	/// <remarks>
-	/// The completion source's task completes, cancels, or faults with the update while the node task itself never faults.
+	/// The completion source's task completes, cancels, or faults with the update while the node task
+	/// itself never faults.
 	/// </remarks>
 	private async Task RunLatestUpdateNodeAsync(
 		DocumentUri documentUri,
@@ -382,8 +406,8 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>
-	/// Clears the update registrations and the lane tail once the settled node still owns them, removes the lane once it drained,
-	/// and releases the registration's cancellation source.
+	/// Clears the update registrations and the lane tail once the settled node still owns them, removes the lane
+	/// once it drained, and releases the registration's cancellation source.
 	/// </summary>
 	/// <param name="documentUri">The document associated with the update.</param>
 	/// <param name="lane">The lane that owns the document.</param>

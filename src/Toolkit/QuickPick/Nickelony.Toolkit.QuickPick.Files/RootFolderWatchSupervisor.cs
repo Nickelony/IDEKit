@@ -2,22 +2,27 @@ using Nickelony.Toolkit.FileWatching;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
 
-/// <summary>Owns the file watcher of each root folder: it starts them, replaces one that fails, and starts again one that could not start.</summary>
+/// <summary>
+/// Owns the file watcher of each root folder: it starts them, replaces one that fails,
+/// and starts again one that could not start.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A watcher that fails while it runs is replaced at once, and a walk of the roots follows the replacement, because the changes made
-/// while the root had no watcher are unknown. A watcher that cannot start is tried again by a later query, no sooner than <see cref="RetryInterval"/>
-/// after the last attempt of that root. A failure with the same outcome and exception as the one the root reported
-/// last is not reported again. A root that does not exist when its watcher fails or cannot start is reported as missing, so its owner drops the files
-/// it listed.
+/// A watcher that fails while it runs is replaced at once, and a walk
+/// of the roots follows the replacement, because the changes made while the root had no watcher are unknown.
+/// A watcher that cannot start is tried again by a later query, no sooner than <see cref="RetryInterval"/>
+/// after the last attempt of that root. A failure with the same outcome and exception as the one the root reported last
+/// is not reported again. A root that does not exist when its watcher fails or cannot start is reported as missing,
+/// so its owner drops the files it listed.
 /// </para>
 /// <para>
 /// The list needs file names, its own folder filter and its bound, and it reconciles by walking
-/// its roots again. It therefore does not use <see cref="FileWatchSupervisor"/>, which reconciles through a snapshot tracker that fingerprints
-/// file content.
+/// its roots again. It therefore does not use <see cref="FileWatchSupervisor"/>, which reconciles through a snapshot
+/// tracker that fingerprints file content.
 /// </para>
 /// <para>
-/// The supervisor holds one lock for its own state and calls its owner only outside it. The owner's callbacks may run on any thread.
+/// The supervisor holds one lock for its own state and calls its owner only outside it. The owner's callbacks may run
+/// on any thread.
 /// </para>
 /// </remarks>
 internal sealed class RootFolderWatchSupervisor : IDisposable
@@ -47,7 +52,9 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 	/// <param name="handleBatch">Receives the batches of changes that the watchers report.</param>
 	/// <param name="rescan">Walks the roots again after a replacement watcher started.</param>
 	/// <param name="rootMissing">Receives the index of a root that does not exist and has no watcher.</param>
-	/// <param name="directoryExists">Tells whether a root folder exists, which decides between a missing root and a watcher that failed.</param>
+	/// <param name="directoryExists">
+	/// Tells whether a root folder exists, which decides between a missing root and a watcher that failed.
+	/// </param>
 	/// <param name="reportFault">Receives each failure the supervisor contained.</param>
 	internal RootFolderWatchSupervisor(
 		IReadOnlyList<string> roots,
@@ -81,7 +88,9 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 			TryStart(index);
 	}
 
-	/// <summary>Starts again the watchers that are not running, for the roots whose retry interval has passed.</summary>
+	/// <summary>
+	/// Starts again the watchers that are not running, for the roots whose retry interval has passed.
+	/// </summary>
 	internal void RetryUnwatched()
 	{
 		List<int> due = [];

@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Media;
 using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
@@ -15,8 +14,8 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless swatch button: the default template finds its part, the swatch shows the color, the theme gives the values and a key
-/// of the host wins.
+/// Verifies the lookless swatch button: the default template finds its part, the swatch shows the color,
+/// the theme gives the values and a key of the host wins.
 /// </summary>
 [STATestClass]
 public sealed class ColorPickerButtonTests
@@ -74,7 +73,11 @@ public sealed class ColorPickerButtonTests
 		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xA0, 0xA0), ColorPickerTestHelpers.ColorOf(button.BorderBrush));
 
 		Assert.AreEqual(ArgbColor.FromRgb(0x1E, 0x1E, 0x1E), ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorPickerButtonBackground));
-		Assert.AreEqual(ArgbColor.FromRgb(0x9D, 0x9D, 0x9D), ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover));
+
+		Assert.AreEqual(
+			ArgbColor.FromRgb(0x9D, 0x9D, 0x9D),
+			ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover)
+		);
 	}
 
 	[TestMethod]

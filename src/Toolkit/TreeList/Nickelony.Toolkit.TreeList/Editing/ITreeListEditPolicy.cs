@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TreeList;
 
-/// <summary>The rules of the inline edit of a host: which items can be renamed, which names are valid and how a name is applied.</summary>
+/// <summary>
+/// The rules of the inline edit of a host: which items can be renamed, which names are valid and how a name is applied.
+/// </summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
 public interface ITreeListEditPolicy<TItem, TKey>

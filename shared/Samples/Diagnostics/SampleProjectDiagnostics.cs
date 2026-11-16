@@ -11,12 +11,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Marks the TODO and FIXME markers of every Markdown and text file of the sample folder as information diagnostics, in each editor that shows
-/// such a file.
+/// Marks the TODO and FIXME markers of every Markdown and text file of the sample folder as information diagnostics,
+/// in each editor that shows such a file.
 /// </summary>
 /// <remarks>
-/// No language server covers those files, so this source competes with none. The check reads the text of an open editor and the file
-/// on disk otherwise, and the tabs report each change of an editor and the workbench each change of the folder.
+/// No language server covers those files, so this source competes with none. The check reads the text of an open
+/// editor and the file on disk otherwise, and the tabs report each change of an editor and the workbench each change
+/// of the folder.
 /// </remarks>
 internal sealed partial class SampleProjectDiagnostics : IDisposable
 {
@@ -32,7 +33,8 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 
 	/// <param name="root">The sample folder, whose Markdown and text files the check reads.</param>
 	/// <param name="captureEditorTexts">
-	/// Returns the text of each open editor of a covered file, keyed by path; it runs on the UI thread, which an editor requires.
+	/// Returns the text of each open editor of a covered file, keyed by path; it runs on the UI thread,
+	/// which an editor requires.
 	/// </param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	/// <param name="logger">Receives the failures of the source, or <see langword="null"/> to log nothing.</param>
@@ -67,7 +69,9 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 	internal static bool Covers(string path) =>
 		SampleFiles.KindOf(path) == SampleDocumentKind.Markdown || Path.GetExtension(path).Equals(".txt", StringComparison.OrdinalIgnoreCase);
 
-	/// <summary>Reports that an editor or the folder changed, so the check runs again once the changes settle.</summary>
+	/// <summary>
+	/// Reports that an editor or the folder changed, so the check runs again once the changes settle.
+	/// </summary>
 	/// <remarks>
 	/// Call it on the UI thread.
 	/// </remarks>
@@ -82,7 +86,10 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 		return Task.Run<IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>>>(() => Scan(editorTexts, cancellationToken), cancellationToken);
 	}
 
-	private Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> Scan(IReadOnlyDictionary<string, string> editorTexts, CancellationToken cancellationToken)
+	private Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> Scan(
+		IReadOnlyDictionary<string, string> editorTexts,
+		CancellationToken cancellationToken
+	)
 	{
 		var result = new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>>(SampleDocuments.UriComparer);
 

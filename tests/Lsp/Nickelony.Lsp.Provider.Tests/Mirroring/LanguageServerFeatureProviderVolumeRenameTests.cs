@@ -1,6 +1,8 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers a case-only rename in a provider whose identity declares volumes with different case rules.</summary>
+/// <summary>
+/// Covers a case-only rename in a provider whose identity declares volumes with different case rules.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderVolumeRenameTests
 {

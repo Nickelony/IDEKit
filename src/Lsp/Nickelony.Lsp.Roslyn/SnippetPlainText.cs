@@ -5,12 +5,14 @@ namespace Nickelony.Lsp.Roslyn;
 /// <summary>Reduces a snippet of the protocol to the plain text it inserts, without its tab stops.</summary>
 /// <remarks>
 /// <para>
-/// The Roslyn server writes a tab stop as <c>$0</c>, <c>$1</c>, <c>${1}</c> or <c>${1:default}</c>, and escapes <c>$</c>, <c>}</c> and the backslash
-/// with a backslash. A tab stop takes its default text, which is empty for the forms without one, and an escaped character takes its own value.
-/// A construct outside that subset keeps its text.
+/// The Roslyn server writes a tab stop as <c>$0</c>, <c>$1</c>, <c>${1}</c> or <c>${1:default}</c>,
+/// and escapes <c>$</c>, <c>}</c> and the backslash with a backslash. A tab stop takes its default text, which is empty
+/// for the forms without one, and an escaped character takes its own value. A construct outside that subset keeps
+/// its text.
 /// </para>
 /// <para>
-/// The language packages reach no snippet expander, so this reduction stays small: it serves the one edit that the Roslyn server writes.
+/// The language packages reach no snippet expander, so this reduction stays small: it serves the one edit
+/// that the Roslyn server writes.
 /// </para>
 /// </remarks>
 internal static class SnippetPlainText

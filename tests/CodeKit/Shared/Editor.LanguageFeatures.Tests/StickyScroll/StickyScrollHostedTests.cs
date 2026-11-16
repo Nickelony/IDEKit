@@ -36,8 +36,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory keeps the caret line out of the pinned rows and follows the font of the editor, and that the colors of the strip follow the theme variant. The editor is shown
-/// in a window, because the text view takes a scroll offset and a line height only after a layout pass.
+/// Verifies that the factory keeps the caret line out of the pinned rows and follows the font of the editor,
+/// and that the colors of the strip follow the theme variant. The editor is shown in a window, because the text view
+/// takes a scroll offset and a line height only after a layout pass.
 /// </summary>
 [STATestClass]
 public sealed class StickyScrollHostedTests
@@ -74,18 +75,22 @@ public sealed class StickyScrollHostedTests
 
 	private sealed class Scenario : IDisposable
 	{
-		private readonly HostWindow _hostWindow;
 		private readonly DocumentSymbolController _symbols;
 
 		internal Scenario(bool createsController = true)
 		{
 			string text = BuildText();
 
-			(Editor, _hostWindow) = TestHost.ShowHostedEditor(text);
+			(Editor, HostWindow) = TestHost.ShowHostedEditor(text);
 
 			var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, text.Length - 1));
 
-			_symbols = DocumentSymbolControllerFactory.Create(editor: Editor.GetCodeEditor(), DocumentUri, provider: new FixedSymbolProvider(symbol), options: s_fastOptions);
+			_symbols = DocumentSymbolControllerFactory.Create(
+				editor: Editor.GetCodeEditor(),
+				DocumentUri,
+				provider: new FixedSymbolProvider(symbol),
+				options: s_fastOptions
+			);
 
 			DispatcherTestHelpers.PumpUntil(() => _symbols.Snapshot.Symbols.Count > 0);
 
@@ -98,7 +103,7 @@ public sealed class StickyScrollHostedTests
 
 		internal TextEditor Editor { get; }
 
-		internal HostWindow HostWindow => _hostWindow;
+		internal HostWindow HostWindow { get; }
 
 		internal StickyScrollStrip Strip { get; }
 
@@ -108,7 +113,9 @@ public sealed class StickyScrollHostedTests
 
 		internal double LineHeight { get; }
 
-		/// <summary>Scrolls the view to start at a line and waits until the strip pins the header of the function.</summary>
+		/// <summary>
+		/// Scrolls the view to start at a line and waits until the strip pins the header of the function.
+		/// </summary>
 		internal void ScrollToLine(int lineIndex)
 		{
 			ScrollTextView(Editor, lineIndex * LineHeight);
@@ -121,7 +128,7 @@ public sealed class StickyScrollHostedTests
 		{
 			Controller?.Dispose();
 			_symbols.Dispose();
-			_hostWindow.Dispose();
+			HostWindow.Dispose();
 		}
 	}
 
@@ -207,7 +214,9 @@ public sealed class StickyScrollHostedTests
 
 		scenario.Editor.FontSize *= 2.0;
 
-		DispatcherTestHelpers.PumpUntil(() => scenario.TextView.DefaultLineHeight > scenario.LineHeight + 1.0 && scenario.Strip.RowHeight > scenario.LineHeight + 1.0);
+		DispatcherTestHelpers.PumpUntil(() =>
+			scenario.TextView.DefaultLineHeight > scenario.LineHeight + 1.0 && scenario.Strip.RowHeight > scenario.LineHeight + 1.0
+		);
 
 		Border row = RowsOf(scenario.Strip).Single();
 
@@ -303,7 +312,12 @@ public sealed class StickyScrollHostedTests
 
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider
 	{
-		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
+		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+			DocumentSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			return Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
+		}
 	}
 }

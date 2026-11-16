@@ -3,7 +3,9 @@ using System.Windows.Interop;
 
 namespace Nickelony.Toolkit.Windowing.Wpf.Tests;
 
-/// <summary>Verifies the WPF window extensions against a real window, which needs an interactive window station.</summary>
+/// <summary>
+/// Verifies the WPF window extensions against a real window, which needs an interactive window station.
+/// </summary>
 [STATestClass]
 public sealed class WindowExtensionsTests
 {

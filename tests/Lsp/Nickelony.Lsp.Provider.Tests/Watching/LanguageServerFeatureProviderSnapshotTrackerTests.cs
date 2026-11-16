@@ -2,7 +2,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the workspace snapshot-tracker seam: a host-supplied tracker replaces the framework default.</summary>
+/// <summary>
+/// Covers the workspace snapshot-tracker seam: a host-supplied tracker replaces the framework default.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderSnapshotTrackerTests
 {

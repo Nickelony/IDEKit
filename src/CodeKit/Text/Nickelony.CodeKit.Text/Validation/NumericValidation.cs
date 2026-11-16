@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.Text.Validation;
 
 /// <summary>
-/// Validates the numeric values that options records and controllers accept, and reports a violation as an <see cref="ArgumentOutOfRangeException"/>.
+/// Validates the numeric values that options records and controllers accept, and reports a violation
+/// as an <see cref="ArgumentOutOfRangeException"/>.
 /// </summary>
 public static class NumericValidation
 {
@@ -9,8 +10,8 @@ public static class NumericValidation
 	/// <exception cref="ArgumentNullException"><paramref name="parameterName"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not finite.</exception>
 	/// <remarks>
-	/// Intended for a member that accepts any finite value, including a negative one, such as an offset a host may place on either side
-	/// of its anchor.
+	/// Intended for a member that accepts any finite value, including a negative one, such as an offset a host
+	/// may place on either side of its anchor.
 	/// </remarks>
 	public static double Finite(double value, string parameterName)
 	{
@@ -20,7 +21,9 @@ public static class NumericValidation
 
 	/// <summary>Determines whether the value is finite and not negative.</summary>
 	/// <param name="value">The value to inspect.</param>
-	/// <returns><see langword="true"/> when the value is finite and at least zero; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the value is finite and at least zero; otherwise, <see langword="false"/>.
+	/// </returns>
 	public static bool IsFiniteNonNegative(double value) => double.IsFinite(value) && value >= 0.0;
 
 	/// <summary>Returns the value when it is finite and non-negative; otherwise, throws.</summary>
@@ -40,7 +43,9 @@ public static class NumericValidation
 
 	/// <summary>Determines whether the value is finite and greater than zero.</summary>
 	/// <param name="value">The value to inspect.</param>
-	/// <returns><see langword="true"/> when the value is finite and greater than zero; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the value is finite and greater than zero; otherwise, <see langword="false"/>.
+	/// </returns>
 	public static bool IsFinitePositive(double value) => double.IsFinite(value) && value > 0.0;
 
 	/// <summary>Returns the value when it is finite and greater than zero; otherwise, throws.</summary>
@@ -58,7 +63,9 @@ public static class NumericValidation
 			: throw new ArgumentOutOfRangeException(parameterName, value, "The value must be finite and greater than zero.");
 	}
 
-	/// <summary>Returns the value when it is greater than zero, allowing positive infinity; otherwise, throws.</summary>
+	/// <summary>
+	/// Returns the value when it is greater than zero, allowing positive infinity; otherwise, throws.
+	/// </summary>
 	/// <param name="value">The value to validate.</param>
 	/// <param name="parameterName">The parameter or property name reported by the exception.</param>
 	/// <returns><paramref name="value"/>, unchanged.</returns>

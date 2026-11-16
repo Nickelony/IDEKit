@@ -4,13 +4,16 @@ using Nickelony.CodeKit.Markdown.Model;
 
 namespace Nickelony.CodeKit.Markdown.Planning;
 
-/// <summary>Turns the Markdown content model into the render plan that an emitter creates toolkit elements from.</summary>
+/// <summary>
+/// Turns the Markdown content model into the render plan that an emitter creates toolkit elements from.
+/// </summary>
 /// <remarks>
-/// The planner walks the model once and makes every decision that does not depend on a toolkit: which blocks and inlines render,
-/// their spacing and heading size, and the list markers (none for a bulleted list of tasks) and indent. It also decides which blocks of a tight
-/// list or a table cell lose their vertical spacing, the table cell structure, which links are keyboard stops, and whether inline code is text
-/// or an embedded surface. It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides only how its elements
-/// are created.
+/// The planner walks the model once and makes every decision that does not depend on a toolkit:
+/// which blocks and inlines render, their spacing and heading size, and the list markers (none for a bulleted
+/// list of tasks) and indent. It also decides which blocks of a tight list or a table cell lose their vertical spacing,
+/// the table cell structure, which links are keyboard stops, and whether inline code is text or an embedded surface.
+/// It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides
+/// only how its elements are created.
 /// </remarks>
 public static class MarkdownRenderPlanner
 {
@@ -36,8 +39,12 @@ public static class MarkdownRenderPlanner
 	/// <summary>Plans the top-level blocks of a document.</summary>
 	/// <param name="model">The document model to plan.</param>
 	/// <param name="theme">The theme that supplies the block spacing and the heading scales.</param>
-	/// <param name="options">The rendering options that decide which links are keyboard stops and whether inline code is selectable text.</param>
-	/// <returns>The plans of the blocks that render, in source order; a block of a kind the planner does not know is left out.</returns>
+	/// <param name="options">
+	/// The rendering options that decide which links are keyboard stops and whether inline code is selectable text.
+	/// </param>
+	/// <returns>
+	/// The plans of the blocks that render, in source order; a block of a kind the planner does not know is left out.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="model"/>, <paramref name="theme"/> or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
@@ -50,22 +57,27 @@ public static class MarkdownRenderPlanner
 		return PlanBlocks(blocks: model.Blocks, theme, options, suppressVerticalSpacing: false);
 	}
 
-	/// <summary>Returns the width a document needs when its widest table does not fit the width limit of the theme.</summary>
+	/// <summary>
+	/// Returns the width a document needs when its widest table does not fit the width limit of the theme.
+	/// </summary>
 	/// <param name="plans">The plans of the top-level blocks, as <see cref="Plan"/> returned them.</param>
 	/// <param name="theme">The theme whose <see cref="MarkdownRenderTheme.MaxWidth"/> is the limit.</param>
-	/// <param name="options">The rendering options whose <see cref="MarkdownRenderOptions.WideContent"/> selects the strategy.</param>
+	/// <param name="options">
+	/// The rendering options whose <see cref="MarkdownRenderOptions.WideContent"/> selects the strategy.
+	/// </param>
 	/// <returns>
-	/// The width the widest table needs, including the margins of the quotes and lists around it, when that exceeds the limit
-	/// and <see cref="MarkdownRenderOptions.WideContent"/> is <see cref="MarkdownWideContentMode.ScrollHorizontally"/>; otherwise, <c>0</c>.
+	/// The width the widest table needs, including the margins of the quotes
+	/// and lists around it, when that exceeds the limit and <see cref="MarkdownRenderOptions.WideContent"/>
+	/// is <see cref="MarkdownWideContentMode.ScrollHorizontally"/>; otherwise, <c>0</c>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="plans"/>, <paramref name="theme"/> or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A table needs a fixed width for each column,
-	/// so the width grows with its column count and the theme limit never applies to it. The text is not measured, so a cell that holds a token
-	/// that cannot wrap, such as a long URL, adds nothing. An unbounded limit has nothing to exceed, so the result is then <c>0</c>. An emitter gives
-	/// the content this width, and the viewer scrolls to the part that the host leaves out.
+	/// A table needs a fixed width for each column, so the width grows with its column count and the theme
+	/// limit never applies to it. The text is not measured, so a cell that holds a token that cannot wrap,
+	/// such as a long URL, adds nothing. An unbounded limit has nothing to exceed, so the result is then <c>0</c>.
+	/// An emitter gives the content this width, and the viewer scrolls to the part that the host leaves out.
 	/// </remarks>
 	public static double GetRequiredWidth(IReadOnlyList<MarkdownBlockPlan> plans, MarkdownRenderTheme theme, MarkdownRenderOptions options)
 	{
@@ -90,7 +102,10 @@ public static class MarkdownRenderPlanner
 		{
 			double needed = plan switch
 			{
-				MarkdownTablePlan table => leadingWidth + table.Margin.Left + table.Margin.Right + (table.ColumnCount * MarkdownLayout.MinTableColumnWidth),
+				MarkdownTablePlan table => leadingWidth
+					+ table.Margin.Left
+					+ table.Margin.Right
+					+ (table.ColumnCount * MarkdownLayout.MinTableColumnWidth),
 
 				MarkdownQuotePlan quote => GetWidestTable(
 					quote.Blocks,
@@ -104,7 +119,8 @@ public static class MarkdownRenderPlanner
 						+ quote.BorderThickness.Right
 				),
 
-				MarkdownListPlan list => list.Items.Select(item => GetWidestTable(item.Blocks, leadingWidth + list.Margin.Left + list.Margin.Right + list.MarkerGap))
+				MarkdownListPlan list => list
+					.Items.Select(item => GetWidestTable(item.Blocks, leadingWidth + list.Margin.Left + list.Margin.Right + list.MarkerGap))
 					.DefaultIfEmpty(0.0)
 					.Max(),
 

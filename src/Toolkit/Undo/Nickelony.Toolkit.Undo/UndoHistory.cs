@@ -1,32 +1,33 @@
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>The undo list and the redo list of one context, such as a document, a tree or a level, with its saved point.</summary>
+/// <summary>
+/// The undo list and the redo list of one context, such as a document, a tree or a level, with its saved point.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A tracker creates a history under a key. Recording an entry clears the redo list, and the history
-/// keeps at most <see cref="UndoHistoryOptions.MaxDepth"/> entries by dropping the oldest. An undo or a redo returns an <see cref="UndoResult"/>
-/// and never throws for a canceled token. A run waits for the run before it on the same history, and a run on another history does not wait.
+/// A tracker creates a history under a key. Recording an entry clears the redo list,
+/// and the history keeps at most <see cref="UndoHistoryOptions.MaxDepth"/> entries by dropping the oldest.
+/// An undo or a redo returns an <see cref="UndoResult"/> and never throws for a canceled token. A run waits for the run
+/// before it on the same history, and a run on another history does not wait.
 /// </para>
 /// <para>
-/// The members are safe to call from any thread, because a file operation finishes on a pool thread and records there. A record that arrives
-/// while a run moves an entry of this history is held and applied when the run ends, so the lists show the order of the changes.
-/// <see cref="Changed"/> is raised on the thread that changed the lists, outside the lock.
+/// The members are safe to call from any thread, because a file operation finishes on a pool
+/// thread and records there. A record that arrives while a run moves an entry of this history is held and applied
+/// when the run ends, so the lists show the order of the changes. <see cref="Changed"/> is raised on the thread
+/// that changed the lists, outside the lock.
 /// </para>
 /// </remarks>
 public sealed class UndoHistory
 {
-	private readonly UndoTracker _tracker;
-
 	private readonly List<UndoNode> _undo = [];
 	private readonly List<UndoNode> _redo = [];
 
 	private object _key;
-	private long _current;
 	private long? _saved = 0;
 
 	internal UndoHistory(UndoTracker tracker, object key, UndoHistoryOptions options, long sequence)
 	{
-		_tracker = tracker;
+		Tracker = tracker;
 		_key = key;
 
 		Options = options;
@@ -39,7 +40,9 @@ public sealed class UndoHistory
 	/// <summary>The key that the tracker finds this history under.</summary>
 	public object Key => Volatile.Read(ref _key);
 
-	/// <summary>The description of the entry that an undo would revert, or <see langword="null"/> when none waits.</summary>
+	/// <summary>
+	/// The description of the entry that an undo would revert, or <see langword="null"/> when none waits.
+	/// </summary>
 	public string? NextUndoDescription
 	{
 		get
@@ -49,7 +52,9 @@ public sealed class UndoHistory
 		}
 	}
 
-	/// <summary>The description of the entry that a redo would do again, or <see langword="null"/> when none waits.</summary>
+	/// <summary>
+	/// The description of the entry that a redo would do again, or <see langword="null"/> when none waits.
+	/// </summary>
 	public string? NextRedoDescription
 	{
 		get
@@ -101,25 +106,29 @@ public sealed class UndoHistory
 
 	/// <summary>Whether the history is anywhere but at the state that <see cref="MarkSaved"/> recorded.</summary>
 	/// <remarks>
-	/// An undo back to the saved entry reports no unsaved changes, and a redo past it reports some. A barrier loses the point,
-	/// and so does a change that leaves the saved state without a path: a record that clears the redo list that holds it, and an eviction
-	/// of the entry that follows it. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A document history follows the store,
-	/// whose content comparison stays the authority for a document.
+	/// An undo back to the saved entry reports
+	/// no unsaved changes, and a redo past it reports some. A barrier loses the point, and so does a change that leaves
+	/// the saved state without a path: a record that clears the redo list that holds it, and an eviction of the entry
+	/// that follows it. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A document history
+	/// follows the store, whose content comparison stays the authority for a document.
 	/// </remarks>
 	public bool HasUnsavedChanges
 	{
 		get
 		{
 			lock (Gate)
-				return _saved != _current;
+				return _saved != CurrentRevision;
 		}
 	}
 
-	internal UndoTracker Tracker => _tracker;
+	internal UndoTracker Tracker { get; }
 
 	internal UndoHistoryOptions Options { get; }
 
-	/// <summary>The number that the tracker gave the history when it created it, which orders the lanes of a run over several histories.</summary>
+	/// <summary>
+	/// The number that the tracker gave the history when it created it, which orders the lanes of a run
+	/// over several histories.
+	/// </summary>
 	internal long Sequence { get; }
 
 	internal SemaphoreSlim Lane { get; } = new(1, 1);
@@ -132,37 +141,40 @@ public sealed class UndoHistory
 	/// <summary>Whether the newest entry may absorb the next record.</summary>
 	internal bool CanMerge { get; set; }
 
-	/// <summary>The description of the barrier that ended the history, or <see langword="null"/> when none did.</summary>
+	/// <summary>
+	/// The description of the barrier that ended the history, or <see langword="null"/> when none did.
+	/// </summary>
 	internal string? BarrierDescription { get; private set; }
 
-	internal long CurrentRevision
-	{
-		get => _current;
-		set => _current = value;
-	}
+	internal long CurrentRevision { get; set; }
 
-	private object Gate => _tracker.Gate;
+	private object Gate => Tracker.Gate;
 
 	/// <summary>Records one change that was made, as an entry of this history.</summary>
 	/// <param name="entry">The change.</param>
-	/// <param name="group">The group to join, or <see langword="null"/> for the ambient group of the calling flow.</param>
+	/// <param name="group">
+	/// The group to join, or <see langword="null"/> for the ambient group of the calling flow.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A recorder that the ambient group does not reach, such as a timer that started before the group opened, passes the group it took from the code
-	/// that started the work. A closed group collects nothing, so the entry is then recorded on its own. A call made while an undo or a redo runs
-	/// in the same async flow records nothing, because what the playback of an entry does belongs to that entry.
+	/// A recorder that the ambient group does not reach, such as a timer that started before the group opened,
+	/// passes the group it took from the code that started the work. A closed group collects nothing, so the entry
+	/// is then recorded on its own. A call made while an undo or a redo runs in the same async
+	/// flow records nothing, because what the playback of an entry does belongs to that entry.
 	/// </remarks>
 	public void Record(IUndoEntry entry, UndoGroup? group = null)
 	{
 		ArgumentNullException.ThrowIfNull(entry);
-		_tracker.Record(this, entry, group);
+		Tracker.Record(this, entry, group);
 	}
 
 	/// <summary>Reads the state before a change, so the change can record one entry that swaps the states.</summary>
 	/// <typeparam name="TState">The state that the change replaces.</typeparam>
 	/// <param name="request">Says how to read, apply and check the state.</param>
 	/// <returns>The handle that records the entry when the change is done.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> or a delegate of it is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or a delegate of it is <see langword="null"/>.
+	/// </exception>
 	public UndoCaptureHandle<TState> BeginCapture<TState>(UndoCaptureRequest<TState> request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
@@ -176,34 +188,39 @@ public sealed class UndoHistory
 
 	/// <summary>Records a change that cannot be reverted, which ends the history that came before it.</summary>
 	/// <param name="description">
-	/// What happened, such as "permanent delete"; the history says "Nothing to undo after" and this text when the list ends there.
+	/// What happened, such as "permanent delete"; the history says "Nothing to undo after" and this text when the list
+	/// ends there.
 	/// </param>
-	/// <exception cref="ArgumentException"><paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	/// <remarks>
-	/// Both lists are emptied and the saved point is lost, because an undo of an older entry would act on a state that is gone. A spanning entry
-	/// leaves every history it was on. The children of an open group that touch this history are dropped with the entries, and the children
-	/// that touch other histories stay.
+	/// Both lists are emptied and the saved point is lost, because an undo of an older entry would act on a state
+	/// that is gone. A spanning entry leaves every history it was on. The children of an open group that touch
+	/// this history are dropped with the entries, and the children that touch other histories stay.
 	/// </remarks>
 	public void RecordBarrier(string description)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
-		_tracker.Submit([this], changes => BarrierLocked(description, changes));
+		Tracker.Submit([this], changes => BarrierLocked(description, changes));
 	}
 
 	/// <summary>
-	/// Forgets every entry with no barrier, as a host does when it closes the folder or replaces the level that the history belongs to.
+	/// Forgets every entry with no barrier, as a host does when it closes the folder or replaces the level
+	/// that the history belongs to.
 	/// </summary>
-	public void Clear() => _tracker.Submit([this], ClearLocked);
+	public void Clear() => Tracker.Submit([this], ClearLocked);
 
 	/// <summary>
-	/// Forgets the entries that sit on this history alone and keeps the spanning ones, as a host does when the last view of a document closes.
+	/// Forgets the entries that sit on this history alone and keeps the spanning ones, as a host does when the last
+	/// view of a document closes.
 	/// </summary>
 	/// <remarks>
-	/// The entries of the undo list and the redo list that no other history shares are disposed. The document keeps its state, so a history
-	/// that is at its saved point stays there, and any other history loses the point, because the states between the entries that stay are gone.
-	/// The newest entry is sealed.
+	/// The entries of the undo list and the redo list that no other history shares are disposed.
+	/// The document keeps its state, so a history that is at its saved point stays there, and any other history
+	/// loses the point, because the states between the entries that stay are gone. The newest entry is sealed.
 	/// </remarks>
-	public void ClearOwnEntries() => _tracker.Submit([this], ClearOwnLocked);
+	public void ClearOwnEntries() => Tracker.Submit([this], ClearOwnLocked);
 
 	/// <summary>Records the current state as the one that the file holds.</summary>
 	/// <remarks>
@@ -211,12 +228,12 @@ public sealed class UndoHistory
 	/// </remarks>
 	public void MarkSaved()
 	{
-		_tracker.Submit(
+		Tracker.Submit(
 			[this],
 
 			changes =>
 			{
-				_saved = _current;
+				_saved = CurrentRevision;
 				CanMerge = false;
 				changes.MarkChanged(this);
 			}
@@ -226,7 +243,7 @@ public sealed class UndoHistory
 	/// <summary>Forgets the saved point, as a host does for a document that has no file yet.</summary>
 	public void MarkUnsaved()
 	{
-		_tracker.Submit(
+		Tracker.Submit(
 			[this],
 
 			changes =>
@@ -237,61 +254,72 @@ public sealed class UndoHistory
 		);
 	}
 
-	/// <summary>Extends the newest entry over a change that continued it, so the change adds no step of its own.</summary>
+	/// <summary>
+	/// Extends the newest entry over a change that continued it, so the change adds no step of its own.
+	/// </summary>
 	/// <param name="entry">
-	/// The entry that the change continued: the newest entry of this history, the last child of the newest group that holds this history alone,
-	/// or the last child of the group that the change is recorded into.
+	/// The entry that the change continued: the newest entry of this history, the last child of the newest group
+	/// that holds this history alone, or the last child of the group that the change is recorded into.
 	/// </param>
 	/// <param name="group">
-	/// The group that the change is recorded into, as for <see cref="Record"/>, or <see langword="null"/> for the group that the calling
-	/// flow has open. A closed group holds nothing, so the call then looks at the newest step of the history.
+	/// The group that the change is recorded into, as for <see cref="Record"/>, or <see langword="null"/> for the group
+	/// that the calling flow has open. A closed group holds nothing, so the call then looks at the newest step
+	/// of the history.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the entry now covers the change; <see langword="false"/> when the history left everything as it was and the caller
-	/// records the change as an entry of its own.
+	/// <see langword="true"/> when the entry now covers the change; <see langword="false"/> when the history left
+	/// everything as it was and the caller records the change as an entry of its own.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="group"/> belongs to another tracker.</exception>
 	/// <remarks>
 	/// <para>
-	/// It is the amendment that <see cref="IUndoEntry.TryMerge"/> makes for a plain entry, for an entry that cannot merge because its group closed.
-	/// The caller extends the entry, so that its undo and redo cover the change, only when the call returns <see langword="true"/>, because an entry
-	/// that the history declined must stay as it was.
+	/// It is the amendment that <see cref="IUndoEntry.TryMerge"/> makes for a plain entry,
+	/// for an entry that cannot merge because its group closed. The caller extends the entry, so that its undo and redo
+	/// cover the change, only when the call returns <see langword="true"/>, because an entry that the history declined
+	/// must stay as it was.
 	/// </para>
 	/// <para>
 	/// A call made while an undo or a redo runs in the calling flow returns <see langword="false"/>, because the change
-	/// belongs to the running entry. Otherwise, a group that is open and holds a child for this history answers before every other check:
-	/// <see langword="true"/> when the entry is the last child for this history and <see langword="false"/> otherwise, because the group
-	/// has no revision yet and commits the entry with the state after the change. Without such a group, the call declines in these cases:
+	/// belongs to the running entry. Otherwise, a group that is open and holds a child for this history
+	/// answers before every other check: <see langword="true"/> when the entry is the last child for this history
+	/// and <see langword="false"/> otherwise, because the group has no revision yet and commits the entry
+	/// with the state after the change. Without such a group, the call declines in these cases:
 	/// </para>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// The history sits at its saved point, because the save sealed the newest entry and the saved state stays one undo away.
+	/// The history sits at its saved point, because the save sealed the newest entry and the saved state stays
+	/// one undo away.
 	/// </description>
 	/// </item>
 	/// <item><description>The redo list holds an entry.</description></item>
-	/// <item><description>The history is removed, or its <see cref="UndoHistoryOptions.MaxDepth"/> is <c>0</c>.</description></item>
+	/// <item>
+	/// <description>The history is removed, or its <see cref="UndoHistoryOptions.MaxDepth"/> is <c>0</c>.</description>
+	/// </item>
 	/// <item><description>A run holds the history, or a record that waits for a run does.</description></item>
-	/// <item><description>The newest entry spans several histories, or is not <paramref name="entry"/>.</description></item>
+	/// <item>
+	/// <description>The newest entry spans several histories, or is not <paramref name="entry"/>.</description>
+	/// </item>
 	/// </list>
 	/// </remarks>
 	public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null)
 	{
 		ArgumentNullException.ThrowIfNull(entry);
-		return _tracker.TryAmend(this, entry, group);
+		return Tracker.TryAmend(this, entry, group);
 	}
 
 	/// <summary>Reverts the newest entry, or the newest spanning entry across every history it sits on.</summary>
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>
 	/// <returns>What the call did; it never throws for a token that was canceled.</returns>
 	/// <remarks>
-	/// A spanning entry runs only when it is the newest entry of every history it spans. Otherwise, the result is <see cref="UndoOutcome.Refused"/>
-	/// and names the entries above it, and the host chooses between <see cref="UndoHereOnlyAsync"/>, <see cref="DiscardNewest"/> and undoing
-	/// those entries first.
+	/// A spanning entry runs only when it is the newest
+	/// entry of every history it spans. Otherwise, the result is <see cref="UndoOutcome.Refused"/>
+	/// and names the entries above it, and the host chooses between <see cref="UndoHereOnlyAsync"/>,
+	/// <see cref="DiscardNewest"/> and undoing those entries first.
 	/// </remarks>
 	public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default) =>
-		_tracker.RunAsync(history: this, redo: false, hereOnly: false, cancellationToken);
+		Tracker.RunAsync(history: this, redo: false, hereOnly: false, cancellationToken);
 
 	/// <summary>Does the newest undone entry again.</summary>
 	/// <param name="cancellationToken">A token that can cancel the redo.</param>
@@ -300,33 +328,41 @@ public sealed class UndoHistory
 	/// A spanning entry redoes only when it is the newest redo entry of every history it spans.
 	/// </remarks>
 	public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default) =>
-		_tracker.RunAsync(history: this, redo: true, hereOnly: false, cancellationToken);
+		Tracker.RunAsync(history: this, redo: true, hereOnly: false, cancellationToken);
 
-	/// <summary>Undoes the part of the newest entry that belongs to this history and leaves the rest to the other histories.</summary>
+	/// <summary>
+	/// Undoes the part of the newest entry that belongs to this history and leaves the rest to the other histories.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>
 	/// <returns>What the call did.</returns>
 	/// <remarks>
-	/// It is available for a group whose children touch this history alone. The other children stay as an entry of each other history,
-	/// below the entries that blocked them, and a child that touches several histories keeps them together. A child that ties this history
-	/// to another is refused, and so is any other spanning entry, because its change cannot be cut.
+	/// It is available for a group whose children touch this history alone. The other children stay as an entry
+	/// of each other history, below the entries that blocked them, and a child that touches several histories
+	/// keeps them together. A child that ties this history to another is refused, and so is any other spanning entry,
+	/// because its change cannot be cut.
 	/// </remarks>
 	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>
-		_tracker.RunAsync(history: this, redo: false, hereOnly: true, cancellationToken);
+		Tracker.RunAsync(history: this, redo: false, hereOnly: true, cancellationToken);
 
-	/// <summary>Drops the newest entry from every history it spans without running it, and records a described barrier in each of them.</summary>
+	/// <summary>
+	/// Drops the newest entry from every history it spans without running it, and records a described barrier
+	/// in each of them.
+	/// </summary>
 	/// <param name="description">What the host did, which the lists show when they end there.</param>
-	/// <exception cref="ArgumentException"><paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	/// <remarks>
-	/// The entries older than it are cleared too, because they were made for the state it changed. The entries above it stay,
-	/// and the redo list stays. The call does nothing when the undo list is empty.
+	/// The entries older than it are cleared too, because they were made for the state it changed.
+	/// The entries above it stay, and the redo list stays. The call does nothing when the undo list is empty.
 	/// </remarks>
 	public void DiscardNewest(string description)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 
-		UndoHistory[] affected = _tracker.HistoriesOfNewest(this);
+		UndoHistory[] affected = Tracker.HistoriesOfNewest(this);
 
-		_tracker.Submit(affected, changes => DiscardNewestLocked(description, changes));
+		Tracker.Submit(affected, changes => DiscardNewestLocked(description, changes));
 	}
 
 	internal UndoNode? NewestLocked(bool redo)
@@ -342,24 +378,27 @@ public sealed class UndoHistory
 	internal void AddUndoLocked(UndoNode node, UndoChangeSet changes)
 	{
 		_undo.Add(node);
-		_current = node.After;
+		CurrentRevision = node.After;
 		changes.MarkChanged(this);
 	}
 
-	/// <summary>Moves the newest node to a new revision when it holds the entry, as a merge does, and leaves the saved point where it was.</summary>
+	/// <summary>
+	/// Moves the newest node to a new revision when it holds the entry, as a merge does, and leaves the saved point
+	/// where it was.
+	/// </summary>
 	internal bool TryAmendNewestLocked(IUndoEntry entry, UndoChangeSet changes)
 	{
 		// The save sealed the newest entry, so a change after it stays a step of its own and the saved state stays one undo away.
-		if (_redo.Count > 0 || _saved == _current || NewestLocked(redo: false) is not { IsSpanning: false } newest)
+		if (_redo.Count > 0 || _saved == CurrentRevision || NewestLocked(redo: false) is not { IsSpanning: false } newest)
 			return false;
 
 		if (newest.Entry is UndoGroupEntry group ? !group.EndsWith(entry) : !ReferenceEquals(newest.Entry, entry))
 			return false;
 
-		newest.After = _tracker.NextRevisionLocked();
+		newest.After = Tracker.NextRevisionLocked();
 		newest.Bytes = newest.Entry.EstimatedBytes;
 
-		_current = newest.After;
+		CurrentRevision = newest.After;
 
 		changes.MarkChanged(this);
 		EvictLocked(changes);
@@ -381,7 +420,9 @@ public sealed class UndoHistory
 			node.RemoveEverywhereLocked(changes);
 	}
 
-	/// <summary>Drops the oldest entries beyond the depth and the byte budget, from every history they sit on.</summary>
+	/// <summary>
+	/// Drops the oldest entries beyond the depth and the byte budget, from every history they sit on.
+	/// </summary>
 	internal void EvictLocked(UndoChangeSet changes)
 	{
 		while (_undo.Count > Options.MaxDepth)
@@ -405,7 +446,7 @@ public sealed class UndoHistory
 
 		BarrierDescription = description;
 
-		_current = _tracker.NextRevisionLocked();
+		CurrentRevision = Tracker.NextRevisionLocked();
 		_saved = null;
 	}
 
@@ -425,7 +466,7 @@ public sealed class UndoHistory
 		CanMerge = false;
 
 		// The document keeps its state, so the revision stays, and the saved point survives only while the history is at it.
-		if (_saved != _current)
+		if (_saved != CurrentRevision)
 			_saved = null;
 
 		changes.MarkChanged(this);
@@ -436,7 +477,7 @@ public sealed class UndoHistory
 		foreach (UndoNode node in _undo.Concat(_redo).ToArray())
 			node.RemoveEverywhereLocked(changes);
 
-		_tracker.DropGroupChildrenLocked(this, changes);
+		Tracker.DropGroupChildrenLocked(this, changes);
 
 		CanMerge = false;
 		changes.MarkChanged(this);

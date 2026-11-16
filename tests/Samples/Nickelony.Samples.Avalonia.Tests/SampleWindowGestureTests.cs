@@ -3,7 +3,9 @@ using Avalonia.Input;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
-/// <summary>Verifies that the double tap of Shift reaches the key bindings of the sample window and opens the command palette.</summary>
+/// <summary>
+/// Verifies that the double tap of Shift reaches the key bindings of the sample window and opens the command palette.
+/// </summary>
 [TestClass]
 public sealed class SampleWindowGestureTests
 {

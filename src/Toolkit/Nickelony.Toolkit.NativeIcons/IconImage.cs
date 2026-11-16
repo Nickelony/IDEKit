@@ -3,12 +3,13 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <summary>One image of an icon, stored as the bytes of a PNG file or of a device-independent bitmap.</summary>
 /// <remarks>
 /// <para>
-/// An ICO file and a PE resource store the data this way. A bitmap is a <c>BITMAPINFOHEADER</c> whose height counts the color rows
-/// and the mask rows together, followed by the color bits and the one-bit mask. <see cref="IsPng"/> tells the two apart.
+/// An ICO file and a PE resource store the data this way. A bitmap is a <c>BITMAPINFOHEADER</c>
+/// whose height counts the color rows and the mask rows together, followed by the color bits and the one-bit mask.
+/// <see cref="IsPng"/> tells the two apart.
 /// </para>
 /// <para>
-/// The image keeps the stored bytes unchanged. <see cref="Decode"/> reads the pixels, and <see cref="FromPng"/> and <see cref="FromBitmap"/> store
-/// pixels in either form.
+/// The image keeps the stored bytes unchanged. <see cref="Decode"/> reads the pixels,
+/// and <see cref="FromPng"/> and <see cref="FromBitmap"/> store pixels in either form.
 /// </para>
 /// </remarks>
 public sealed class IconImage
@@ -70,8 +71,8 @@ public sealed class IconImage
 	/// <returns>An image with 32 bits per pixel whose data is a bitmap.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Windows versions before Vista read only the bitmap form of an image in an ICO file, so the icon of a Windows executable keeps PNG
-	/// for the largest size alone.
+	/// Windows versions before Vista read only the bitmap form of an image in an ICO file, so the icon of a Windows
+	/// executable keeps PNG for the largest size alone.
 	/// </remarks>
 	public static IconImage FromBitmap(RasterImage image)
 	{
@@ -82,7 +83,8 @@ public sealed class IconImage
 	/// <summary>Reads the pixels of the image.</summary>
 	/// <returns>The pixels as 8-bit red, green, blue and alpha, with the size of this image.</returns>
 	/// <exception cref="InvalidDataException">
-	/// The stored data is damaged, is a bitmap in a form this package does not read, or is a PNG of another size than the image states.
+	/// The stored data is damaged, is a bitmap in a form this package does not read, or is a PNG of another size
+	/// than the image states.
 	/// </exception>
 	public RasterImage Decode()
 	{

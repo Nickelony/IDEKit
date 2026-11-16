@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Tasks.Tests;
 
-/// <summary>Covers the variables of a task: each one that the package defines, the ones a host adds, and what an undefined one does.</summary>
+/// <summary>
+/// Covers the variables of a task: each one that the package defines, the ones a host adds, and what an undefined
+/// one does.
+/// </summary>
 [TestClass]
 public sealed class TaskVariableExpanderTests
 {
@@ -63,7 +66,7 @@ public sealed class TaskVariableExpanderTests
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand("open ${file} in ${workspaceFolder}", new TaskContext());
 
 		Assert.AreEqual("open ${file} in ${workspaceFolder}", expansion.Text);
-		CollectionAssert.AreEqual(new[] { "file", "workspaceFolder" }, expansion.UnresolvedNames.ToArray());
+		Assert.AreSequenceEqual(["file", "workspaceFolder"], [.. expansion.UnresolvedNames]);
 		Assert.IsFalse(expansion.IsComplete);
 	}
 
@@ -71,21 +74,21 @@ public sealed class TaskVariableExpanderTests
 	public void Expand_RelativeFileWithNoFolder_IsUnresolved()
 	{
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand("${relativeFile}", new TaskContext { FilePath = s_file });
-		CollectionAssert.AreEqual(new[] { "relativeFile" }, expansion.UnresolvedNames.ToArray());
+		Assert.AreSequenceEqual(["relativeFile"], [.. expansion.UnresolvedNames]);
 	}
 
 	[TestMethod]
 	public void Expand_AnUnknownName_IsUnresolved()
 	{
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand("${nothing} and ${config:tabSize}", Context());
-		CollectionAssert.AreEqual(new[] { "nothing", "config:tabSize" }, expansion.UnresolvedNames.ToArray());
+		Assert.AreSequenceEqual(["nothing", "config:tabSize"], [.. expansion.UnresolvedNames]);
 	}
 
 	[TestMethod]
 	public void Expand_TheSameUnresolvedNameTwice_IsListedOnce()
 	{
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand("${a}${b}${a}", new TaskContext());
-		CollectionAssert.AreEqual(new[] { "a", "b" }, expansion.UnresolvedNames.ToArray());
+		Assert.AreSequenceEqual(["a", "b"], [.. expansion.UnresolvedNames]);
 	}
 
 	[TestMethod]
@@ -109,7 +112,11 @@ public sealed class TaskVariableExpanderTests
 	[TestMethod]
 	public void Expand_AVariableOfTheHost_IsReplaced()
 	{
-		TaskContext context = new() { Values = new Dictionary<string, string> { ["config:tabSize"] = "4", ["target"] = "net8.0" } };
+		TaskContext context = new()
+		{
+			Values = new Dictionary<string, string> { ["config:tabSize"] = "4", ["target"] = "net8.0" },
+		};
+
 		Assert.AreEqual("-t net8.0 --tabs 4", TaskVariableExpander.Expand("-t ${target} --tabs ${config:tabSize}", context).Text);
 	}
 
@@ -123,7 +130,11 @@ public sealed class TaskVariableExpanderTests
 	[TestMethod]
 	public void Expand_TheValueOfAHostVariable_IsNotExpandedAgain()
 	{
-		TaskContext context = new() { Values = new Dictionary<string, string> { ["a"] = "${b}", ["b"] = "x" } };
+		TaskContext context = new()
+		{
+			Values = new Dictionary<string, string> { ["a"] = "${b}", ["b"] = "x" },
+		};
+
 		Assert.AreEqual("${b}", TaskVariableExpander.Expand("${a}", context).Text);
 	}
 

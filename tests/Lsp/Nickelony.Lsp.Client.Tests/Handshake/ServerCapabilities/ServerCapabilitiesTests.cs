@@ -74,7 +74,10 @@ public sealed class ServerCapabilitiesTests
 
 		Assert.AreEqual("}", capability.FirstTriggerCharacter);
 		Assert.AreSequenceEqual([";", "\n"], capability.MoreTriggerCharacter);
-		Assert.IsNull(WireJsonTestHelpers.Deserialize<DocumentOnTypeFormattingProviderCapability>("""{ "firstTriggerCharacter": "}" }""").MoreTriggerCharacter);
+
+		Assert.IsNull(
+			WireJsonTestHelpers.Deserialize<DocumentOnTypeFormattingProviderCapability>("""{ "firstTriggerCharacter": "}" }""").MoreTriggerCharacter
+		);
 	}
 
 	[TestMethod]

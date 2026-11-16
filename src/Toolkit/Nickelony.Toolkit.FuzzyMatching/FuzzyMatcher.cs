@@ -3,16 +3,18 @@ using System.Buffers;
 namespace Nickelony.Toolkit.FuzzyMatching;
 
 /// <summary>
-/// Scores candidates against one query as a subsequence match and reports the matched characters, as the quick open of VS Code does.
+/// Scores candidates against one query as a subsequence match and reports the matched characters, as the quick open
+/// of VS Code does.
 /// </summary>
 /// <remarks>
-/// The scores are those of the fuzzy scorer of VS Code, with these differences.
-/// A description joins the label with a <c>/</c> in <see cref="FuzzyMatchMode.Path"/> and directly in <see cref="FuzzyMatchMode.Text"/>,
-/// whatever the platform. The query keeps a trailing <c>#</c>, which VS Code's scorer drops, because a host removes the prefix of a mode
-/// before it passes the query. A candidate is compared one UTF-16 unit at a time, with the invariant lower case. A pair of query piece and candidate
-/// whose product of lengths exceeds about four million characters never matches. The matcher is immutable and safe to call from several threads.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md">fuzzy matching guide</see> describes the bonuses,
-/// the preparation of the query and the order that breaks a tie.
+/// The scores are those of the fuzzy scorer of VS Code, with these differences. A description joins
+/// the label with a <c>/</c> in <see cref="FuzzyMatchMode.Path"/> and directly in <see cref="FuzzyMatchMode.Text"/>,
+/// whatever the platform. The query keeps a trailing <c>#</c>, which VS Code's scorer drops,
+/// because a host removes the prefix of a mode before it passes the query. A candidate is compared one UTF-16
+/// unit at a time, with the invariant lower case. A pair of query piece and candidate whose product of lengths
+/// exceeds about four million characters never matches. The matcher is immutable and safe to call from several threads.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md">fuzzy matching guide</see>
+/// describes the bonuses, the preparation of the query and the order that breaks a tie.
 /// </remarks>
 public sealed class FuzzyMatcher : IFuzzyMatcher
 {
@@ -62,17 +64,25 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 	public bool IsEmpty => _pieces.Length == 0;
 
 	/// <summary>Scores a candidate that has no description.</summary>
-	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
-	/// <returns>A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.</returns>
+	/// <param name="label">
+	/// The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.
+	/// </param>
+	/// <returns>
+	/// A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	public int Score(string label) => Score(label, description: null);
 
 	/// <summary>Scores a candidate.</summary>
-	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
+	/// <param name="label">
+	/// The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.
+	/// </param>
 	/// <param name="description">
 	/// The secondary text of the candidate, such as a qualifier or a folder path, or <see langword="null"/> for none.
 	/// </param>
-	/// <returns>A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.</returns>
+	/// <returns>
+	/// A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	public int Score(string label, string? description)
 	{
@@ -81,14 +91,19 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 	}
 
 	/// <summary>Scores a candidate and reports which part of it the query matched.</summary>
-	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
+	/// <param name="label">
+	/// The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.
+	/// </param>
 	/// <param name="description">
 	/// The secondary text of the candidate, such as a qualifier or a folder path, or <see langword="null"/> for none.
 	/// </param>
 	/// <param name="kind">
-	/// The kind of the match, or <see cref="FuzzyMatchKind.None"/> when the query does not match the candidate or is empty.
+	/// The kind of the match, or <see cref="FuzzyMatchKind.None"/> when the query does not match the candidate
+	/// or is empty.
 	/// </param>
-	/// <returns>A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.</returns>
+	/// <returns>
+	/// A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The call does not allocate for an ordinary candidate, whose working storage fits the stack.
@@ -99,20 +114,30 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 		return ScoreCandidate(label, description, labelPositions: null, descriptionPositions: null, out kind);
 	}
 
-	/// <summary>Scores a candidate and reports the kind and the extent of the match without building the ranges.</summary>
-	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
+	/// <summary>
+	/// Scores a candidate and reports the kind and the extent of the match without building the ranges.
+	/// </summary>
+	/// <param name="label">
+	/// The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.
+	/// </param>
 	/// <param name="description">
 	/// The secondary text of the candidate, such as a qualifier or a folder path, or <see langword="null"/> for none.
 	/// </param>
 	/// <param name="kind">
-	/// The kind of the match, or <see cref="FuzzyMatchKind.None"/> when the query does not match the candidate or is empty.
+	/// The kind of the match, or <see cref="FuzzyMatchKind.None"/> when the query does not match the candidate
+	/// or is empty.
 	/// </param>
-	/// <param name="extent">The span of the matched characters of each part, or <see langword="default"/> when the query does not match.</param>
-	/// <returns>A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.</returns>
+	/// <param name="extent">
+	/// The span of the matched characters of each part, or <see langword="default"/> when the query does not match.
+	/// </param>
+	/// <returns>
+	/// A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The score and the kind equal those of <see cref="TryMatch"/>, and so do the first and the last matched character of each part.
-	/// A host that ranks many candidates calls this for each of them and builds the ranges of the rows it lists with <see cref="TryMatch"/>.
+	/// The score and the kind equal those of <see cref="TryMatch"/>, and so do the first and the last matched character
+	/// of each part. A host that ranks many candidates calls this for each of them and builds the ranges of the rows
+	/// it lists with <see cref="TryMatch"/>.
 	/// </remarks>
 	public int Score(string label, string? description, out FuzzyMatchKind kind, out FuzzyMatchExtent extent)
 	{
@@ -137,12 +162,18 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 		positions.Count == 0 ? default : new MatchRange(positions[0], positions[^1] + 1 - positions[0]);
 
 	/// <summary>Matches a candidate and reports the characters to highlight.</summary>
-	/// <param name="label">The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.</param>
+	/// <param name="label">
+	/// The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.
+	/// </param>
 	/// <param name="description">
 	/// The secondary text of the candidate, such as a qualifier or a folder path, or <see langword="null"/> for none.
 	/// </param>
-	/// <param name="match">The match when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.</param>
-	/// <returns><see langword="true"/> when the query matches the candidate; otherwise, <see langword="false"/>.</returns>
+	/// <param name="match">
+	/// The match when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the query matches the candidate; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	public bool TryMatch(string label, string? description, out FuzzyMatch match)
 	{

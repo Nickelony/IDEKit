@@ -2,11 +2,14 @@ using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
-/// <summary>Projects <see cref="Diagnostic"/> values onto the editor-neutral <see cref="DiagnosticSegment"/> render model.</summary>
+/// <summary>
+/// Projects <see cref="Diagnostic"/> values onto the editor-neutral <see cref="DiagnosticSegment"/> render model.
+/// </summary>
 /// <remarks>
-/// The mapping a host applies before it supplies segments to a diagnostics renderer. Segment offsets match the diagnostic offsets and a consumer
-/// clamps them against the drawn document, while the severity and the tags pass through unchanged. A renderer's <c>ApplySegments</c> copies
-/// the projected list, so a host projects once when its diagnostics change.
+/// The mapping a host applies before it supplies segments to a diagnostics renderer. Segment offsets match
+/// the diagnostic offsets and a consumer clamps them against the drawn document, while the severity
+/// and the tags pass through unchanged. A renderer's <c>ApplySegments</c> copies the projected list, so a host projects
+/// once when its diagnostics change.
 /// </remarks>
 public static class DiagnosticSegmentConversion
 {

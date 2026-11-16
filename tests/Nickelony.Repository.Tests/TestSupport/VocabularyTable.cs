@@ -6,12 +6,18 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>The role words of the vocabulary table in <c>CONVENTIONS.md</c>, read once, so the guards and the table cannot disagree.</summary>
+/// <summary>
+/// The role words of the vocabulary table in <c>CONVENTIONS.md</c>, read once, so the guards and the table
+/// cannot disagree.
+/// </summary>
 internal static partial class VocabularyTable
 {
 	private static readonly Lazy<Vocabulary> s_vocabulary = new(Load);
 
-	/// <summary>The last words that a product type may end in: the table's suffix rows, its plain agent nouns and the framework words.</summary>
+	/// <summary>
+	/// The last words that a product type may end in: the table's suffix rows, its plain agent nouns
+	/// and the framework words.
+	/// </summary>
 	internal static IReadOnlyList<string> RoleWords => s_vocabulary.Value.RoleWords;
 
 	/// <summary>The last words that a product type never ends in.</summary>
@@ -81,7 +87,10 @@ internal static partial class VocabularyTable
 		);
 	}
 
-	/// <summary>The words of the paragraph that starts "Retired words are not used in a type name", up to the blank line that ends it.</summary>
+	/// <summary>
+	/// The words of the paragraph that starts "Retired words are not used in a type name", up to the blank line
+	/// that ends it.
+	/// </summary>
 	private static string[] ReadRetiredWords(string[] lines)
 	{
 		int start = Array.FindIndex(lines, line => line.StartsWith("Retired words are not used in a type name", StringComparison.Ordinal));

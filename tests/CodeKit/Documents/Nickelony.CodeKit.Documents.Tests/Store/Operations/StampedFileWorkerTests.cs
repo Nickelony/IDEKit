@@ -7,7 +7,10 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the store's lock-free file work directly: reads, the stamped write, the stamp resolution and the failure classification.</summary>
+/// <summary>
+/// Covers the store's lock-free file work directly: reads, the stamped write, the stamp resolution
+/// and the failure classification.
+/// </summary>
 [TestClass]
 public sealed class StampedFileWorkerTests
 {

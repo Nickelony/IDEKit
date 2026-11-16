@@ -3,7 +3,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the release of a request lease completes the close it deferred, trims idle records and follows a moved record.</summary>
+/// <summary>
+/// Covers how the release of a request lease completes the close it deferred, trims idle records and follows
+/// a moved record.
+/// </summary>
 [TestClass]
 public sealed class DocumentRequestReleaseRunnerTests
 {
@@ -305,8 +308,9 @@ public sealed class DocumentRequestReleaseRunnerTests
 	}
 
 	/// <summary>
-	/// Releases the only request lease of a record whose close is deferred while the record moves along the route: once before the release runs,
-	/// and again at each path the release follows it to, until it reaches the end of the route. Then asserts that the close completed at the end.
+	/// Releases the only request lease of a record whose close is deferred while the record moves along the route:
+	/// once before the release runs, and again at each path the release follows it to, until it reaches the end
+	/// of the route. Then asserts that the close completed at the end.
 	/// </summary>
 	private static async Task ReleaseWhileTheRecordMovesAtEveryHopAsync(SynchronizerTestHost fixture, string[] route)
 	{

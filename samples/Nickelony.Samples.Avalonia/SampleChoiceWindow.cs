@@ -6,10 +6,12 @@ using Avalonia.Media;
 namespace Nickelony.Samples.Avalonia;
 
 /// <summary>
-/// A question with a row of answers, which closes with the index of the chosen answer, or with <see langword="null"/> when closed without one.
+/// A question with a row of answers, which closes with the index of the chosen answer, or with <see langword="null"/>
+/// when closed without one.
 /// </summary>
 /// <remarks>
-/// The agent bridge asks through it instead of through a message box, because the window closes itself when the bridge stops waiting.
+/// The agent bridge asks through it instead of through a message box, because the window closes itself when the bridge
+/// stops waiting.
 /// </remarks>
 internal sealed class SampleChoiceWindow : Window
 {

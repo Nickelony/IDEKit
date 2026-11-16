@@ -1,6 +1,8 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the order table of the scheduler: which reservation waits behind which, and when a path leaves the table.</summary>
+/// <summary>
+/// Covers the order table of the scheduler: which reservation waits behind which, and when a path leaves the table.
+/// </summary>
 [TestClass]
 public sealed class CallOrderTrackerTests
 {
@@ -11,8 +13,13 @@ public sealed class CallOrderTrackerTests
 
 	private sealed class TestHost
 	{
-		internal TestHost(LocalPathComparisonPolicy? pathComparison = null) =>
-			Tracker = new CallOrderTracker(SyncRoot, new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive });
+		internal TestHost(LocalPathComparisonPolicy? pathComparison = null)
+		{
+			Tracker = new CallOrderTracker(
+				SyncRoot,
+				new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }
+			);
+		}
 
 		internal object SyncRoot { get; } = new();
 
@@ -142,8 +149,8 @@ public sealed class CallOrderTrackerTests
 		var insensitive = new TestHost(LocalPathComparisonPolicy.CaseInsensitive);
 		var sensitive = new TestHost(LocalPathComparisonPolicy.CaseSensitive);
 
-		DocumentUri lower = DocumentUri.FromLocalPath(TestPaths.Script("case.test"));
-		DocumentUri upper = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
+		var lower = DocumentUri.FromLocalPath(TestPaths.Script("case.test"));
+		var upper = DocumentUri.FromLocalPath(TestPaths.Script("CASE.test"));
 
 		_ = insensitive.Reserve(lower);
 		_ = sensitive.Reserve(lower);

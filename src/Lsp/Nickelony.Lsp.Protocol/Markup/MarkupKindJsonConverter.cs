@@ -3,16 +3,21 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Reads and writes <see cref="MarkupKind"/> as the protocol's <c>plaintext</c> and <c>markdown</c> strings.</summary>
+/// <summary>
+/// Reads and writes <see cref="MarkupKind"/> as the protocol's <c>plaintext</c> and <c>markdown</c> strings.
+/// </summary>
 /// <remarks>
-/// Reading never fails: a string other than <c>markdown</c> (compared without regard to case), and a value that is not a string,
-/// read as <see cref="MarkupKind.PlainText"/>.
+/// Reading never fails: a string other than <c>markdown</c> (compared without regard to case), and a value
+/// that is not a string, read as <see cref="MarkupKind.PlainText"/>.
 /// </remarks>
 internal sealed class MarkupKindJsonConverter : JsonConverter<MarkupKind>
 {
 	/// <summary>Maps a protocol <c>kind</c> string to a markup kind.</summary>
 	/// <param name="wireName">The protocol value, or <see langword="null"/> when none was sent.</param>
-	/// <returns><see cref="MarkupKind.Markdown"/> for <c>markdown</c> in any casing; otherwise, <see cref="MarkupKind.PlainText"/>.</returns>
+	/// <returns>
+	/// <see cref="MarkupKind.Markdown"/> for <c>markdown</c>
+	/// in any casing; otherwise, <see cref="MarkupKind.PlainText"/>.
+	/// </returns>
 	internal static MarkupKind FromWireName(string? wireName) =>
 		string.Equals(wireName, "markdown", StringComparison.OrdinalIgnoreCase) ? MarkupKind.Markdown : MarkupKind.PlainText;
 

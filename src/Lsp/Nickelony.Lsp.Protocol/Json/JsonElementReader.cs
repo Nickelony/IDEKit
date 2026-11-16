@@ -5,7 +5,10 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Provides shared read helpers for tolerant protocol payload parsing.</summary>
 public static class JsonElementReader
 {
-	/// <summary>Reads one property of a payload element, preferring an exact name match and falling back to a case-insensitive match.</summary>
+	/// <summary>
+	/// Reads one property of a payload element, preferring an exact name match and falling
+	/// back to a case-insensitive match.
+	/// </summary>
 	/// <param name="element">The payload element to read from.</param>
 	/// <param name="propertyName">The property name to read.</param>
 	/// <param name="value">Receives the property value when the property is present.</param>
@@ -44,7 +47,9 @@ public static class JsonElementReader
 	/// <summary>Reads one string property of a payload element while rejecting non-string values.</summary>
 	/// <param name="element">The payload element to read from.</param>
 	/// <param name="propertyName">The property name to read.</param>
-	/// <returns>The string value, or <see langword="null"/> when the property is absent or is not a JSON string.</returns>
+	/// <returns>
+	/// The string value, or <see langword="null"/> when the property is absent or is not a JSON string.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="propertyName"/> is <see langword="null"/>.</exception>
 	public static string? GetString(JsonElement element, string propertyName)
 	{
@@ -56,7 +61,9 @@ public static class JsonElementReader
 	/// <summary>Reads one boolean property of a payload element while rejecting non-boolean values.</summary>
 	/// <param name="element">The payload element to read from.</param>
 	/// <param name="propertyName">The property name to read.</param>
-	/// <returns>The boolean value, or <see langword="null"/> when the property is absent or is not a JSON boolean.</returns>
+	/// <returns>
+	/// The boolean value, or <see langword="null"/> when the property is absent or is not a JSON boolean.
+	/// </returns>
 	public static bool? GetBoolean(JsonElement element, string propertyName)
 	{
 		return

@@ -1,12 +1,13 @@
 namespace Nickelony.Toolkit.Tasks.Tests;
 
 /// <summary>
-/// Covers what a matcher rejects when it takes its patterns, so a mistake shows when the matcher is built and not when a line arrives.
+/// Covers what a matcher rejects when it takes its patterns, so a mistake shows when the matcher is built
+/// and not when a line arrives.
 /// </summary>
 [TestClass]
-public sealed class ProblemMatcherValidationTests
+public sealed partial class ProblemMatcherValidationTests
 {
-	private static ProblemPattern MessagePattern() => new() { Regex = new Regex("(?<message>.+)", RegexOptions.CultureInvariant) };
+	private static ProblemPattern MessagePattern() => new() { Regex = MyRegex() };
 
 	[TestMethod]
 	public void Patterns_Null_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ProblemMatcher { Patterns = null! });
@@ -21,7 +22,7 @@ public sealed class ProblemMatcherValidationTests
 	[TestMethod]
 	public void Patterns_AReferenceToAGroupTheRegexLacks_Throws()
 	{
-		var pattern = new ProblemPattern { Regex = new Regex("(?<message>.+)"), FileGroup = "path" };
+		var pattern = new ProblemPattern { Regex = MyRegex1(), FileGroup = "path" };
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => _ = new ProblemMatcher { Patterns = [pattern] });
 
@@ -31,14 +32,14 @@ public sealed class ProblemMatcherValidationTests
 	[TestMethod]
 	public void Patterns_ANumberedReferenceBeyondTheGroups_Throws()
 	{
-		var pattern = new ProblemPattern { Regex = new Regex("(.+)"), MessageGroup = "2" };
+		var pattern = new ProblemPattern { Regex = MyRegex2(), MessageGroup = "2" };
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new ProblemMatcher { Patterns = [pattern] });
 	}
 
 	[TestMethod]
 	public void Patterns_NoPatternHoldsTheMessage_Throws()
 	{
-		var pattern = new ProblemPattern { Regex = new Regex("(?<line>\\d+)") };
+		var pattern = new ProblemPattern { Regex = MyRegex3() };
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => _ = new ProblemMatcher { Patterns = [pattern] });
 
@@ -49,7 +50,7 @@ public sealed class ProblemMatcherValidationTests
 	public void Patterns_TheMessageInAnEarlierPattern_IsEnough()
 	{
 		var header = new ProblemPattern { Regex = new Regex("(?<message>.+):") };
-		var detail = new ProblemPattern { Regex = new Regex("(?<line>\\d+)") };
+		var detail = new ProblemPattern { Regex = MyRegex3() };
 
 		var matcher = new ProblemMatcher { Patterns = [header, detail] };
 
@@ -101,4 +102,15 @@ public sealed class ProblemMatcherValidationTests
 		Assert.AreSame(matcher.Patterns, copy.Patterns);
 		Assert.IsNotNull(copy.CreateSession().HandleLine("a.cs(1,1): error E1: text"));
 	}
+
+	[GeneratedRegex("(?<message>.+)", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex("(?<message>.+)")]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex("(.+)")]
+	private static partial Regex MyRegex2();
+	[GeneratedRegex("(?<line>\\d+)")]
+	private static partial Regex MyRegex3();
 }

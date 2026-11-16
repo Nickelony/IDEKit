@@ -6,7 +6,10 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>Lists the documentation runs that pass a length aim of AGENTS.md, and the text that still uses a term the vocabulary replaces. It never fails.</summary>
+/// <summary>
+/// Lists the documentation runs that pass a length aim of AGENTS.md, and the text that still uses a term
+/// the vocabulary replaces. It never fails.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.RepositoryReport)]
 public sealed partial class DocumentationReportTests
@@ -62,7 +65,12 @@ public sealed partial class DocumentationReportTests
 		List<string> sentences = DocumentationModel.SentencesPastAim(ShapeAim(SentenceAim(), "sentence"));
 
 		List<string> summaries = DocumentationModel.DocElementsPastAim(["summary"], ShapeAim(SummaryAim(), "summary"), sentenceAim: 1);
-		List<string> parts = DocumentationModel.DocElementsPastAim(["param", "returns", "exception"], ShapeAim(PartAim(), "param, returns and exception"));
+
+		List<string> parts = DocumentationModel.DocElementsPastAim(
+			["param", "returns", "exception"],
+			ShapeAim(PartAim(), "param, returns and exception")
+		);
+
 		List<string> remarks = DocumentationModel.DocElementsPastAim(["remarks"], ShapeAim(RemarksAim(), "remarks"));
 
 		List<string> comments = DocumentationModel.InlineCommentRunsPastAim(ShapeAim(InlineCommentAim(), "inline comment run"));

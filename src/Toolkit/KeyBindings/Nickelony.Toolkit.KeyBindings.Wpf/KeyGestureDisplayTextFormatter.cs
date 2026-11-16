@@ -7,21 +7,24 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// <summary>Renders key strokes with the display strings WPF's <see cref="KeyGesture"/> converter produces.</summary>
 /// <remarks>
 /// <para>
-/// The text comes from WPF's gesture converter: letters and main-row digits render as characters, and the remaining keys render as WPF's key text,
-/// so <see cref="KeyCode.Slash"/> renders as <c>OemQuestion</c> rather than the US glyph. A chord is written as its strokes separated by commas,
-/// such as <c>Ctrl+K, Ctrl+S</c> for two strokes.
+/// The text comes from WPF's gesture converter: letters and main-row digits render as characters,
+/// and the remaining keys render as WPF's key text, so <see cref="KeyCode.Slash"/> renders as <c>OemQuestion</c>
+/// rather than the US glyph. A chord is written as its strokes separated by commas, such as <c>Ctrl+K, Ctrl+S</c>
+/// for two strokes.
 /// </para>
 /// <para>
 /// The configured culture is passed to WPF's converter, but WPF's key and modifier converters return
 /// the same text for en-US, de-DE, ja-JP, and fr-FR, the cultures checked.
 /// </para>
 /// <para>
-/// WPF rejects a letter or main-row digit without Ctrl, Alt, or the Windows key as a gesture (Shift alone is not sufficient). Those strokes,
-/// which the key model still allows, render as the modifier-and-key text WPF's own converters produce, such as <c>Shift+S</c>, instead of throwing.
+/// WPF rejects a letter or main-row digit without Ctrl, Alt, or the Windows key as a gesture
+/// (Shift alone is not sufficient). Those strokes, which the key model still allows, render as the modifier-and-key
+/// text WPF's own converters produce, such as <c>Shift+S</c>, instead of throwing.
 /// </para>
 /// <para>
-/// A stroke by position renders as the stroke by character of the key that the layout gives its place, and a punctuation key shows the label
-/// of its cap where WPF's own key text would say <c>OemQuestion</c>; both read the <see cref="KeyLayout"/> that the service passes.
+/// A stroke by position renders as the stroke by character of the key that the layout gives its place,
+/// and a punctuation key shows the label of its cap where WPF's own key text would say <c>OemQuestion</c>;
+/// both read the <see cref="KeyLayout"/> that the service passes.
 /// </para>
 /// </remarks>
 public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
@@ -38,10 +41,14 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 
 	private readonly CultureInfo? _culture;
 
-	/// <param name="culture">The culture that renders the gesture; when <see langword="null"/>, the current culture is used.</param>
+	/// <param name="culture">
+	/// The culture that renders the gesture; when <see langword="null"/>, the current culture is used.
+	/// </param>
 	public KeyGestureDisplayTextFormatter(CultureInfo? culture = null) => _culture = culture;
 
-	/// <summary>A formatter that renders each stroke with the culture that is current at the time of the call.</summary>
+	/// <summary>
+	/// A formatter that renders each stroke with the culture that is current at the time of the call.
+	/// </summary>
 	public static KeyGestureDisplayTextFormatter CurrentCulture { get; } = new();
 
 	/// <inheritdoc/>

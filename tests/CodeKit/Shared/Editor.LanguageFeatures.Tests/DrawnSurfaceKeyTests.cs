@@ -43,8 +43,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers where the drawn surfaces of the language features get their colors: the keys of the text view they draw on, the Dark variant,
-/// a key overridden in the resources of the window, and the style or brush that a host assigns.
+/// Covers where the drawn surfaces of the language features get their colors: the keys of the text
+/// view they draw on, the Dark variant, a key overridden in the resources of the window, and the style or brush
+/// that a host assigns.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

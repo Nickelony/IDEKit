@@ -23,9 +23,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the refresh-path policy of <see cref="CompletionController"/>: the empty-list close
-/// rule honors <see cref="CompletionWindowOptions.DismissWhenEmpty"/> on the refresh path too, and the posted initial selection tolerates a document
-/// that was edited after the window was opened.
+/// Covers the refresh-path policy of <see cref="CompletionController"/>: the empty-list close rule honors
+/// <see cref="CompletionWindowOptions.DismissWhenEmpty"/> on the refresh path too, and the posted initial selection
+/// tolerates a document that was edited after the window was opened.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

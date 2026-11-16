@@ -4,7 +4,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the provider state and the published capability snapshot across startup, connection loss, restart and disposal.</summary>
+/// <summary>
+/// Covers the provider state and the published capability snapshot across startup, connection loss,
+/// restart and disposal.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderStateTransitionTests
 {

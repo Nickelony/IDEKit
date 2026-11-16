@@ -5,12 +5,15 @@ using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Maps the diagnostics a server published for a document that nothing tracks to diagnostics located by line and character.</summary>
+/// <summary>
+/// Maps the diagnostics a server published for a document that nothing tracks to diagnostics located by line
+/// and character.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The provider holds no text of such a document, so the positions stay as the server numbered them. A negative coordinate collapses to zero,
-/// and a range that ends before it starts collapses to its start, because the server sent an end it did not mean. A diagnostic without a range
-/// is left out.
+/// The provider holds no text of such a document, so the positions
+/// stay as the server numbered them. A negative coordinate collapses to zero, and a range that ends before it starts
+/// collapses to its start, because the server sent an end it did not mean. A diagnostic without a range is left out.
 /// </para>
 /// <para>
 /// The diagnostics come ordered by start position, then by severity with errors first, and finally by the order
@@ -25,9 +28,12 @@ internal static class WorkspaceDiagnosticsParser
 	/// <param name="payloads">The diagnostics the server published, or <see langword="null"/> for none.</param>
 	/// <param name="policy">The language-specific mapping rules, whose fallback message replaces a blank one.</param>
 	/// <param name="documentUri">
-	/// The document the diagnostics belong to, or <see langword="null"/> to keep each related location's URI as the server named it.
+	/// The document the diagnostics belong to, or <see langword="null"/> to keep each related location's URI
+	/// as the server named it.
 	/// </param>
-	/// <param name="relatedInformation">How a related location is read and counted, or <see langword="null"/> for the defaults.</param>
+	/// <param name="relatedInformation">
+	/// How a related location is read and counted, or <see langword="null"/> for the defaults.
+	/// </param>
 	/// <returns>The mapped diagnostics, an owned immutable snapshot.</returns>
 	internal static ReadOnlyCollection<WorkspaceDiagnostic> Parse(
 		IReadOnlyList<Protocol.DiagnosticPayload>? payloads,
@@ -62,7 +68,13 @@ internal static class WorkspaceDiagnosticsParser
 				Code = DiagnosticsParser.GetCode(payload),
 				CodeLink = DiagnosticsParser.GetCodeLink(payload),
 				Tags = DiagnosticsParser.GetTags(payload, policy),
-				RelatedInformation = DiagnosticRelatedInformationParser.Parse(payloads: payload.RelatedInformation, documentUri, context: related, positions),
+
+				RelatedInformation = DiagnosticRelatedInformationParser.Parse(
+					payloads: payload.RelatedInformation,
+					documentUri,
+					context: related,
+					positions
+				),
 			};
 
 			ordered.Add((diagnostic, ordered.Count));
@@ -79,7 +91,9 @@ internal static class WorkspaceDiagnosticsParser
 				if (startComparison != 0)
 					return startComparison;
 
-				int severityComparison = DiagnosticsParser.GetSeverityRank(left.Diagnostic.Severity).CompareTo(DiagnosticsParser.GetSeverityRank(right.Diagnostic.Severity));
+				int severityComparison = DiagnosticsParser
+					.GetSeverityRank(left.Diagnostic.Severity)
+					.CompareTo(DiagnosticsParser.GetSeverityRank(right.Diagnostic.Severity));
 
 				return severityComparison != 0 ? severityComparison : left.ServerOrder.CompareTo(right.ServerOrder);
 			}

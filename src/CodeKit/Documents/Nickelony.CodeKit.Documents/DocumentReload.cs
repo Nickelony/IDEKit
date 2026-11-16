@@ -7,14 +7,15 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Requests that a document be reloaded from disk.</summary>
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="Encoding">
-/// The encoding to decode the file's bytes with, or <see langword="null"/> to decode them with the candidates that the document currently has.
+/// The encoding to decode the file's bytes with, or <see langword="null"/> to decode them with the candidates
+/// that the document currently has.
 /// </param>
 /// <remarks>
-/// An <paramref name="Encoding"/>
-/// re-reads a clean document whose file did not change, so a host can reopen a file with another encoding. A document with unsaved
-/// changes is never re-read, so its reload with an <paramref name="Encoding"/> reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#encoding">document store guide</see> describes
-/// how the encoding interacts with the byte-order mark and the candidates of the open.
+/// An <paramref name="Encoding"/> re-reads a clean document whose file
+/// did not change, so a host can reopen a file with another encoding. A document with unsaved changes is never re-read,
+/// so its reload with an <paramref name="Encoding"/> reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#encoding">document store guide</see>
+/// describes how the encoding interacts with the byte-order mark and the candidates of the open.
 /// </remarks>
 public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, TextEncoding? Encoding = null);
 
@@ -47,7 +48,9 @@ public enum DocumentReloadOutcome
 
 	Canceled = 9,
 
-	/// <summary>The logical document has unsaved changes and the request asked for an encoding, so the file was not re-read.</summary>
+	/// <summary>
+	/// The logical document has unsaved changes and the request asked for an encoding, so the file was not re-read.
+	/// </summary>
 	UnsavedChanges = 10,
 
 	/// <summary>The document has no file, as an untitled document has none, so there is nothing to read.</summary>
@@ -57,7 +60,9 @@ public enum DocumentReloadOutcome
 /// <summary>Contains the outcome of reloading a document.</summary>
 /// <param name="Outcome">The reload outcome.</param>
 /// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
-/// <param name="Snapshot">The current tracked state; <see langword="null"/> only when the document was not found.</param>
+/// <param name="Snapshot">
+/// The current tracked state; <see langword="null"/> only when the document was not found.
+/// </param>
 /// <param name="ObservedOnDiskStamp">The stamp obtained during the operation, when available.</param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentReloadResult(

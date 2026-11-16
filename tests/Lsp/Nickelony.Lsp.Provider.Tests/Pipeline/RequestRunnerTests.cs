@@ -61,7 +61,11 @@ public sealed class RequestRunnerTests
 		);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);
@@ -80,7 +84,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("response", result);
@@ -100,7 +108,9 @@ public sealed class RequestRunnerTests
 		await Assert
 			.ThrowsExactlyAsync<OperationCanceledException>(async () =>
 				await runner
-					.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback",
+					.SendAsync(
+						TestRequests.Untyped<string>("textDocument/hover", new object()),
+						fallbackValue: "fallback",
 						cancellationToken: cancellationTokenSource.Token
 					)
 					.ConfigureAwait(false)
@@ -119,7 +129,9 @@ public sealed class RequestRunnerTests
 
 		using var cancellationTokenSource = new CancellationTokenSource();
 
-		Task<string> requestTask = runner.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback",
+		Task<string> requestTask = runner.SendAsync(
+			TestRequests.Untyped<string>("textDocument/hover", new object()),
+			fallbackValue: "fallback",
 			cancellationToken: cancellationTokenSource.Token
 		);
 
@@ -148,7 +160,9 @@ public sealed class RequestRunnerTests
 
 		RequestRunner runner = CreateRunner(client, restartThreshold: 1, requestTimeout: TimeSpan.FromMinutes(5), disposal: disposal);
 
-		Task<string> request = runner.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback",
+		Task<string> request = runner.SendAsync(
+			TestRequests.Untyped<string>("textDocument/hover", new object()),
+			fallbackValue: "fallback",
 			cancellationToken: CancellationToken.None
 		);
 
@@ -168,7 +182,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, restartThreshold: 2);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
@@ -186,12 +204,18 @@ public sealed class RequestRunnerTests
 		// A real wait for this timeout would outlast the test run.
 		RequestRunner runner = CreateRunner(client, restartThreshold: 1, requestTimeout: TimeSpan.FromHours(1), timeProvider: time);
 
-		Task<string> request = runner.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback",
+		Task<string> request = runner.SendAsync(
+			TestRequests.Untyped<string>("textDocument/hover", new object()),
+			fallbackValue: "fallback",
 			cancellationToken: CancellationToken.None
 		);
 
 		await TestPolling
-			.UntilAsync(() => client.SendRequestCount == 1 && time.ArmedTimerCount == 1, TestPolling.DefaultTimeout, "The request should be sent under a running timeout.")
+			.UntilAsync(
+				() => client.SendRequestCount == 1 && time.ArmedTimerCount == 1,
+				TestPolling.DefaultTimeout,
+				"The request should be sent under a running timeout."
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsFalse(request.IsCompleted);
@@ -211,9 +235,14 @@ public sealed class RequestRunnerTests
 
 		RequestRunner runner = CreateRunner(client, requestTimeout: TimeSpan.FromMinutes(1), timeProvider: time);
 
-		Task<(bool Succeeded, string? Response)> request = runner.SendOnceAsync(TestRequests.Untyped<string>("workspace/executeCommand", new object()), CancellationToken.None);
+		Task<(bool Succeeded, string? Response)> request = runner.SendOnceAsync(
+			TestRequests.Untyped<string>("workspace/executeCommand", new object()),
+			CancellationToken.None
+		);
 
-		await TestPolling.UntilAsync(() => client.SendRequestCount == 1, TestPolling.DefaultTimeout, "The request should be sent.").ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(() => client.SendRequestCount == 1, TestPolling.DefaultTimeout, "The request should be sent.")
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(0, time.ArmedTimerCount);
 
@@ -235,7 +264,9 @@ public sealed class RequestRunnerTests
 		for (int i = 0; i < 3; i++)
 		{
 			await runner
-				.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback",
+				.SendAsync(
+					TestRequests.Untyped<string>("textDocument/hover", new object()),
+					fallbackValue: "fallback",
 					cancellationToken: CancellationToken.None
 				)
 				.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
@@ -254,7 +285,9 @@ public sealed class RequestRunnerTests
 		for (int i = 0; i < 3; i++)
 		{
 			string? result = await runner
-				.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback",
+				.SendAsync(
+					TestRequests.Untyped<string>("textDocument/hover", new object()),
+					fallbackValue: "fallback",
 					cancellationToken: CancellationToken.None
 				)
 				.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
@@ -282,7 +315,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, restartThreshold: 1);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
@@ -297,14 +334,22 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, restartThreshold: 2);
 
 		await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		client.ConnectionGeneration = 6;
 
 		await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
@@ -337,7 +382,9 @@ public sealed class RequestRunnerTests
 		for (int i = 0; i < 3; i++)
 		{
 			await runner
-				.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback",
+				.SendAsync(
+					TestRequests.Untyped<string>("textDocument/hover", new object()),
+					fallbackValue: "fallback",
 					cancellationToken: CancellationToken.None
 				)
 				.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
@@ -422,7 +469,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, restartThreshold: 1);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);
@@ -447,7 +498,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, disposal: disposal);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);
@@ -467,7 +522,9 @@ public sealed class RequestRunnerTests
 		await Assert
 			.ThrowsExactlyAsync<ObjectDisposedException>(async () =>
 				await runner
-					.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback",
+					.SendAsync(
+						TestRequests.Untyped<string>("textDocument/hover", new object()),
+						fallbackValue: "fallback",
 						cancellationToken: CancellationToken.None
 					)
 					.ConfigureAwait(false)
@@ -506,7 +563,11 @@ public sealed class RequestRunnerTests
 		);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("response", result);
@@ -527,7 +588,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, ensureConnectionStartedAsync: _ => Task.FromResult(false));
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);
@@ -546,7 +611,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);
@@ -574,7 +643,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, restartThreshold: 1);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
@@ -602,7 +675,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("response", result);
@@ -622,7 +699,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);
@@ -642,7 +723,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);
@@ -667,7 +752,9 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, logger: logger);
 
 		await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/semanticTokens/full", new object()), fallbackValue: "fallback",
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/semanticTokens/full", new object()),
+				fallbackValue: "fallback",
 				cancellationToken: CancellationToken.None
 			)
 			.ConfigureAwait(false);
@@ -687,7 +774,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		// An unusable response payload is a completed exchange with a responsive connection: the documented fallback
@@ -735,7 +826,9 @@ public sealed class RequestRunnerTests
 
 		RequestRunner runner = CreateRunner(client, requestTimeout: TimeSpan.FromMilliseconds(50.0), restartThreshold: 5, timeouts: timeouts);
 
-		(bool succeeded, _) = await runner.SendOutcomeAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), CancellationToken.None).ConfigureAwait(false);
+		(bool succeeded, _) = await runner
+			.SendOutcomeAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), CancellationToken.None)
+			.ConfigureAwait(false);
 
 		Assert.IsFalse(succeeded);
 		Assert.AreEqual(1, timeouts.ConsecutiveTimeouts);
@@ -749,7 +842,9 @@ public sealed class RequestRunnerTests
 
 		using var cancellationTokenSource = new CancellationTokenSource();
 
-		Task<(bool Succeeded, string? Response)> requestTask = runner.SendOnceAsync(TestRequests.Untyped<string>("workspace/executeCommand", new object()), cancellationTokenSource.Token
+		Task<(bool Succeeded, string? Response)> requestTask = runner.SendOnceAsync(
+			TestRequests.Untyped<string>("workspace/executeCommand", new object()),
+			cancellationTokenSource.Token
 		);
 
 		// The request outlives the request timeout, so only the caller's token can end it.
@@ -782,7 +877,9 @@ public sealed class RequestRunnerTests
 
 		RequestRunner runner = CreateRunner(client, disposal: disposal);
 
-		Task<(bool Succeeded, string? Response)> requestTask = runner.SendOnceAsync(TestRequests.Untyped<string>("workspace/executeCommand", new object()), CancellationToken.None
+		Task<(bool Succeeded, string? Response)> requestTask = runner.SendOnceAsync(
+			TestRequests.Untyped<string>("workspace/executeCommand", new object()),
+			CancellationToken.None
 		);
 
 		await requestStarted.Task.ConfigureAwait(false);
@@ -870,7 +967,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client);
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);
@@ -891,7 +992,11 @@ public sealed class RequestRunnerTests
 		RequestRunner runner = CreateRunner(client, ensureConnectionStartedAsync: _ => throw CreateFailure(failure));
 
 		string? result = await runner
-			.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: CancellationToken.None)
+			.SendAsync(
+				TestRequests.Untyped<string>("textDocument/hover", new object()),
+				fallbackValue: "fallback",
+				cancellationToken: CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("fallback", result);

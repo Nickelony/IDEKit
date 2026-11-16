@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.Editor.Comments;
 
 /// <summary>Specifies how a commented line follows its line-comment delimiter.</summary>
 /// <remarks>
-/// The convention only affects commenting: uncommenting always removes the delimiter plus one following space when present, so the convention
-/// does not change the round-trip.
+/// The convention only affects commenting: uncommenting always removes the delimiter plus one following
+/// space when present, so the convention does not change the round-trip.
 /// </remarks>
 public enum LineCommentSpacingStyle
 {

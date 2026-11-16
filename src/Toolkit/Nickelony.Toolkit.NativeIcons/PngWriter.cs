@@ -5,8 +5,9 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>Writes pixels as a PNG file with eight bits per channel.</summary>
 /// <remarks>
-/// An image with no transparent pixel is written as RGB and any other as RGBA. Each scanline takes the filter that leaves the smallest sum
-/// of absolute residuals, which is the heuristic the PNG specification recommends, and the image data is deflated at the optimal level.
+/// An image with no transparent pixel is written as RGB and any other as RGBA. Each scanline takes the filter
+/// that leaves the smallest sum of absolute residuals, which is the heuristic the PNG specification recommends,
+/// and the image data is deflated at the optimal level.
 /// </remarks>
 internal static class PngWriter
 {
@@ -130,5 +131,4 @@ internal static class PngWriter
 
 		return cost;
 	}
-
 }

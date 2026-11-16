@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
-/// <summary>Covers the controller over a recent store that answers later: the waiting first query, the coalesced saves and the disposal.</summary>
+/// <summary>
+/// Covers the controller over a recent store that answers later: the waiting first query, the coalesced saves
+/// and the disposal.
+/// </summary>
 public sealed partial class QuickPickControllerTests
 {
 	[TestMethod]
@@ -195,7 +198,11 @@ public sealed partial class QuickPickControllerTests
 		ScriptedQuickPickProvider provider = ProviderOf(">", "a", "b");
 		provider.RecentGroup = new QuickPickGroup("recent", "recently used");
 
-		var store = new GatedRecentStore(new Dictionary<string, IReadOnlyList<string>>()) { LoadFailure = new InvalidDataException("not a recent-items document") };
+		var store = new GatedRecentStore(new Dictionary<string, IReadOnlyList<string>>())
+		{
+			LoadFailure = new InvalidDataException("not a recent-items document"),
+		};
+
 		using var host = new QuickPickTestHost(provider);
 
 		QuickPickController controller = host.CreateController(recentStore: store);
@@ -214,7 +221,10 @@ public sealed partial class QuickPickControllerTests
 		Assert.AreSequenceEqual(["--recently used--", "b", "a"], host.RowTexts, "The keys stay in memory for the session.");
 	}
 
-	/// <summary>A store whose load and saves complete only when the test releases them, and whose load honors the token of the controller.</summary>
+	/// <summary>
+	/// A store whose load and saves complete only when the test releases them, and whose load honors the token
+	/// of the controller.
+	/// </summary>
 	private sealed class GatedRecentStore(IReadOnlyDictionary<string, IReadOnlyList<string>> document) : IQuickPickRecentStore
 	{
 		private readonly Queue<TaskCompletionSource> _heldSaves = new();

@@ -9,59 +9,140 @@
 >
 	<!-- FeaturePopupChrome -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBackground}" Color="{x:Static SystemColors.WindowColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground}" Color="{x:Static SystemColors.HotTrackColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeForeground}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeLinkForeground}"
+		Color="{x:Static SystemColors.HotTrackColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.FeaturePopupChromeBorderBrush}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
 
 	<!-- CompletionPresenter -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground}" Color="{x:Static SystemColors.WindowColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground}" Color="{x:Static SystemColors.InfoColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground}" Color="{x:Static SystemColors.InfoTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground}"
+		Color="{x:Static SystemColors.WindowColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowForeground}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterWindowBorderBrush}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground}"
+		Color="{x:Static SystemColors.InfoColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground}"
+		Color="{x:Static SystemColors.InfoTextColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderBrush}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
 
 	<!-- CodeActionPresenter -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground}" Color="{x:Static SystemColors.MenuColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground}" Color="{x:Static SystemColors.MenuTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBackground}"
+		Color="{x:Static SystemColors.MenuColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuForeground}"
+		Color="{x:Static SystemColors.MenuTextColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionPresenterMenuBorderBrush}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
 
 	<!-- BreadcrumbBar -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundHover}" Color="{x:Static SystemColors.ControlLightColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundPressed}" Color="{x:Static SystemColors.ControlDarkColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundHover}"
+		Color="{x:Static SystemColors.ControlLightColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarSegmentBackgroundPressed}"
+		Color="{x:Static SystemColors.ControlDarkColor}"
+	/>
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarMenuBackground}" Color="{x:Static SystemColors.MenuColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarMenuForeground}" Color="{x:Static SystemColors.MenuTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarMenuBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarMenuForeground}"
+		Color="{x:Static SystemColors.MenuTextColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.BreadcrumbBarMenuBorderBrush}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
 
 	<!-- StickyScrollStrip -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripBackground}" Color="{x:Static SystemColors.WindowColor}" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.StickyScrollStripForeground}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
 
 	<!-- DocumentHighlightRenderer -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush}" Color="{x:Static SystemColors.GrayTextColor}" Opacity="0.3" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush}" Color="{x:Static SystemColors.HighlightColor}" Opacity="0.4" />
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush}" Color="{x:Static SystemColors.HotTrackColor}" Opacity="0.4" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererTextBrush}"
+		Color="{x:Static SystemColors.GrayTextColor}"
+		Opacity="0.3"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererReadBrush}"
+		Color="{x:Static SystemColors.HighlightColor}"
+		Opacity="0.4"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentHighlightRendererWriteBrush}"
+		Color="{x:Static SystemColors.HotTrackColor}"
+		Opacity="0.4"
+	/>
 
 	<!-- CodeActionMargin -->
 	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeActionMarginIconBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
 
 	<!-- InlayHintGenerator -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlayHintGeneratorForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlayHintGeneratorForeground}"
+		Color="{x:Static SystemColors.GrayTextColor}"
+	/>
 
 	<!-- InlineValueGenerator -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlineValueGeneratorForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlineValueGeneratorForeground}"
+		Color="{x:Static SystemColors.GrayTextColor}"
+	/>
 
 	<!-- InlineCompletionGenerator -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground}"
+		Color="{x:Static SystemColors.GrayTextColor}"
+	/>
 
 	<!-- CodeLensControllerFactory -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CodeLensControllerFactoryLensForeground}"
+		Color="{x:Static SystemColors.GrayTextColor}"
+	/>
 
 	<!-- DocumentColorGenerator -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
 
 	<!-- DocumentLinkColorizer -->
-	<SolidColorBrush x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground}"
+		Color="{x:Static SystemColors.HotTrackColor}"
+	/>
 </ResourceDictionary>

@@ -4,22 +4,25 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 
 /// <summary>A block node of a Markdown render plan, with every layout decision already made.</summary>
 /// <remarks>
-/// <see cref="MarkdownRenderPlanner"/> builds the tree from the content model, and an emitter creates one toolkit element per node.
-/// A tree holds only the blocks the emitters render, so an emitter has no unknown case to skip. A node carries its own margin before any suppression:
-/// the emitter creates the element, then removes the element's vertical margin when <see cref="SuppressVerticalSpacing"/> is set,
-/// because the toolkits attach the spacing of a hosted child differently.
+/// <see cref="MarkdownRenderPlanner"/> builds the tree from the content model, and an emitter creates one toolkit
+/// element per node. A tree holds only the blocks the emitters render, so an emitter has no unknown case to skip.
+/// A node carries its own margin before any suppression: the emitter creates the element, then removes the element's
+/// vertical margin when <see cref="SuppressVerticalSpacing"/> is set, because the toolkits attach the spacing
+/// of a hosted child differently.
 /// </remarks>
 public abstract record MarkdownBlockPlan
 {
 	private protected MarkdownBlockPlan() { }
 
 	/// <summary>
-	/// Whether the element drops its top and bottom margin, because a tight list item or a table cell supplies the spacing around its blocks.
+	/// Whether the element drops its top and bottom margin, because a tight list item or a table cell supplies
+	/// the spacing around its blocks.
 	/// </summary>
 	public bool SuppressVerticalSpacing { get; init; }
 
 	/// <summary>
-	/// The Markdown the block was parsed from, which <see cref="MarkdownBlockFallback.Emit"/> shows as plain text when the block fails.
+	/// The Markdown the block was parsed from, which <see cref="MarkdownBlockFallback.Emit"/> shows as plain text
+	/// when the block fails.
 	/// </summary>
 	public string? SourceText { get; init; }
 }
@@ -44,7 +47,9 @@ public sealed record MarkdownHeadingPlan(MarkdownThickness Margin, double FontSi
 /// <param name="BorderThickness">The border widths of the surface.</param>
 /// <param name="CornerRadius">The radius of the surface's corners.</param>
 /// <param name="MaxWidth">The widest the surface grows, which is the theme's code width.</param>
-/// <param name="WrapWidth">The width the code wraps at: the surface width without its padding and border, at least one pixel.</param>
+/// <param name="WrapWidth">
+/// The width the code wraps at: the surface width without its padding and border, at least one pixel.
+/// </param>
 public sealed record MarkdownCodeBlockPlan(
 	MarkdownCodeBlock Block,
 	MarkdownThickness Margin,
@@ -69,11 +74,12 @@ public sealed record MarkdownQuotePlan(
 
 /// <summary>An ordered or bulleted list.</summary>
 /// <remarks>
-/// The left edge of <c>Margin</c> indents the items. <c>HasMarkers</c> is <see langword="false"/>
-/// for a bulleted list whose every item starts with a task checkbox, because the checkbox is the marker. A toolkit that flows markers
-/// natively reads <see cref="IsOrdered"/>, <see cref="StartIndex"/> and <see cref="HasMarkers"/>, and one that draws a marker beside the content
-/// reads <see cref="MarkdownListItemPlan.Marker"/> and <see cref="MarkerGap"/>, the gap between a drawn marker and its item content.
-/// Both derive from the same list, so the numbering cannot diverge.
+/// The left edge of <c>Margin</c> indents the items. <c>HasMarkers</c> is <see langword="false"/> for a bulleted
+/// list whose every item starts with a task checkbox, because the checkbox is the marker. A toolkit that flows markers
+/// natively reads <see cref="IsOrdered"/>, <see cref="StartIndex"/> and <see cref="HasMarkers"/>, and one that draws
+/// a marker beside the content reads <see cref="MarkdownListItemPlan.Marker"/> and <see cref="MarkerGap"/>,
+/// the gap between a drawn marker and its item content. Both derive from the same list, so the numbering
+/// cannot diverge.
 /// </remarks>
 public sealed record MarkdownListPlan(
 	MarkdownThickness Margin,
@@ -86,8 +92,8 @@ public sealed record MarkdownListPlan(
 
 /// <summary>One item of a <see cref="MarkdownListPlan"/>.</summary>
 /// <param name="Marker">
-/// The marker text a toolkit draws beside the content: <c>N.</c> for an ordered list, a bullet for a bulleted one, and empty when the list
-/// has no markers.
+/// The marker text a toolkit draws beside the content: <c>N.</c> for an ordered list,
+/// a bullet for a bulleted one, and empty when the list has no markers.
 /// </param>
 /// <param name="Blocks">The item's blocks.</param>
 public sealed record MarkdownListItemPlan(string Marker, IReadOnlyList<MarkdownBlockPlan> Blocks);
@@ -100,7 +106,8 @@ public sealed record MarkdownThematicBreakPlan(MarkdownThickness Margin, double 
 /// <summary>A pipe table.</summary>
 /// <param name="Margin">The margin around the table.</param>
 /// <param name="ColumnCount">
-/// The number of columns that the widest row or the alignment list needs. A toolkit that lays cells out by row and cell ignores it.
+/// The number of columns that the widest row or the alignment list needs. A toolkit that lays cells out by row and cell
+/// ignores it.
 /// </param>
 /// <param name="Rows">The table's rows, the first of which is the header row.</param>
 public sealed record MarkdownTablePlan(MarkdownThickness Margin, int ColumnCount, IReadOnlyList<MarkdownTableRowPlan> Rows) : MarkdownBlockPlan;
@@ -113,8 +120,12 @@ public sealed record MarkdownTableRowPlan(IReadOnlyList<MarkdownTableCellPlan> C
 /// <param name="Padding">The padding between the cell border and its blocks.</param>
 /// <param name="BorderThickness">The border widths of the cell.</param>
 /// <param name="IsBold">Whether the cell text is bold, which the cells of the header row are.</param>
-/// <param name="Alignment">The column alignment the cell's text takes, or <see langword="null"/> for an unaligned column.</param>
-/// <param name="Blocks">The cell's blocks, each with its vertical spacing suppressed because the cell pads itself.</param>
+/// <param name="Alignment">
+/// The column alignment the cell's text takes, or <see langword="null"/> for an unaligned column.
+/// </param>
+/// <param name="Blocks">
+/// The cell's blocks, each with its vertical spacing suppressed because the cell pads itself.
+/// </param>
 public sealed record MarkdownTableCellPlan(
 	MarkdownThickness Padding,
 	MarkdownThickness BorderThickness,

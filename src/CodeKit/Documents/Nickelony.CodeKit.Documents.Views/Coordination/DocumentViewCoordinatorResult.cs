@@ -1,12 +1,15 @@
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Contains the outcome of a coordinator operation: the store's result and how the attached views fared.</summary>
+/// <summary>
+/// Contains the outcome of a coordinator operation: the store's result and how the attached views fared.
+/// </summary>
 /// <typeparam name="TStoreResult">The store result type of the operation.</typeparam>
 /// <remarks>
-/// <see cref="StoreResult"/> is <see langword="null"/> exactly when attached views blocked the operation before the store was reached,
-/// and then <see cref="ViewSynchronization"/> reports <see cref="DocumentViewSynchronizationOutcome.Blocked"/>. A derived result
-/// rejects every other combination when it is created. The result of an operation that attached views never block overrides <see cref="StoreResult"/>
-/// so that it is never <see langword="null"/>.
+/// <see cref="StoreResult"/> is <see langword="null"/>
+/// exactly when attached views blocked the operation before the store was reached,
+/// and then <see cref="ViewSynchronization"/> reports <see cref="DocumentViewSynchronizationOutcome.Blocked"/>.
+/// A derived result rejects every other combination when it is created. The result of an operation that attached views
+/// never block overrides <see cref="StoreResult"/> so that it is never <see langword="null"/>.
 /// </remarks>
 public abstract class DocumentViewCoordinatorResult<TStoreResult>
 	where TStoreResult : class
@@ -32,7 +35,10 @@ public abstract class DocumentViewCoordinatorResult<TStoreResult>
 	/// <summary>The store result; <see langword="null"/> when attached views blocked the operation.</summary>
 	public virtual TStoreResult? StoreResult => _storeResult;
 
-	/// <summary>The synchronization outcome of the attached views, including the views that blocked the operation or could not follow it.</summary>
+	/// <summary>
+	/// The synchronization outcome of the attached views, including the views that blocked the operation
+	/// or could not follow it.
+	/// </summary>
 	public DocumentViewSynchronizationResult ViewSynchronization { get; }
 
 	/// <summary>The store result of an operation that attached views never block.</summary>

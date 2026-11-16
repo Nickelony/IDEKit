@@ -23,7 +23,9 @@ public sealed partial class ColorSwatchGrid : Control
 
 		typeMetadata: new FrameworkPropertyMetadata(
 			defaultValue: null,
-			propertyChangedCallback: (sender, e) => ((ColorSwatchGrid)sender).HandlePaletteChanged((ColorPalette?)e.OldValue, (ColorPalette?)e.NewValue)
+
+			propertyChangedCallback: (sender, e) =>
+				((ColorSwatchGrid)sender).HandlePaletteChanged((ColorPalette?)e.OldValue, (ColorPalette?)e.NewValue)
 		)
 	);
 
@@ -60,21 +62,29 @@ public sealed partial class ColorSwatchGrid : Control
 		FocusableProperty.OverrideMetadata(typeof(ColorSwatchGrid), new FrameworkPropertyMetadata(true));
 	}
 
-	/// <summary>Raised when a person chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host above the grid.</summary>
+	/// <summary>
+	/// Raised when a person chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host
+	/// above the grid.
+	/// </summary>
 	public event EventHandler<SwatchInvokedEventArgs> SwatchInvoked
 	{
 		add => AddHandler(SwatchInvokedEvent, value);
 		remove => RemoveHandler(SwatchInvokedEvent, value);
 	}
 
-	/// <summary>The palette that the grid shows, or <see langword="null"/> for an empty grid; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// The palette that the grid shows, or <see langword="null"/> for an empty grid;
+	/// defaults to <see langword="null"/>.
+	/// </summary>
 	public ColorPalette? Palette
 	{
 		get => (ColorPalette?)GetValue(PaletteProperty);
 		set => SetValue(PaletteProperty, value);
 	}
 
-	/// <summary>The color that the picker shows, whose swatch the grid marks as selected, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The color that the picker shows, whose swatch the grid marks as selected, or <see langword="null"/> for none.
+	/// </summary>
 	public ArgbColor? SelectedColor
 	{
 		get => (ArgbColor?)GetValue(SelectedColorProperty);
@@ -89,7 +99,9 @@ public sealed partial class ColorSwatchGrid : Control
 		set => SetValue(ColumnsProperty, value);
 	}
 
-	/// <summary>The swatches of <see cref="Palette"/>, one model for each slot, which the default template shows.</summary>
+	/// <summary>
+	/// The swatches of <see cref="Palette"/>, one model for each slot, which the default template shows.
+	/// </summary>
 	public IReadOnlyList<ColorSwatchModel> Swatches => (IReadOnlyList<ColorSwatchModel>)GetValue(SwatchesProperty);
 
 	/// <inheritdoc/>

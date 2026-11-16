@@ -23,7 +23,10 @@ public sealed class PartialResultTrackerTests
 		var subscribers = new PartialResultTracker(logger.CreateLogger<PartialResultTrackerTests>());
 		var received = new List<string?>();
 
-		using IDisposable subscription = subscribers.Subscribe<WorkspaceSymbolResponse>("t", response => received.Add(response.Symbols.Single().Name));
+		using IDisposable subscription = subscribers.Subscribe<WorkspaceSymbolResponse>(
+			"t",
+			response => received.Add(response.Symbols.Single().Name)
+		);
 
 		Assert.IsTrue(subscribers.TryDeliver("t", Parse(SymbolJson("alpha"))));
 		Assert.IsTrue(subscribers.TryDeliver("t", Parse(SymbolJson("beta"))));
@@ -110,7 +113,11 @@ public sealed class PartialResultTrackerTests
 		Assert.IsTrue(subscribers.TryDeliver("t", Parse(SymbolJson("beta"))));
 
 		Assert.AreEqual(2, calls);
-		Assert.Contains(static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("handler fault", StringComparison.Ordinal), logger.Logs);
+
+		Assert.Contains(
+			static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("handler fault", StringComparison.Ordinal),
+			logger.Logs
+		);
 	}
 
 	[TestMethod]

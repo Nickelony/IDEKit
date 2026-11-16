@@ -6,11 +6,13 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 
 /// <summary>Pure text-level find and replace primitives with no UI or document dependencies.</summary>
 /// <remarks>
-/// Repeated searches over one pattern reuse a bounded regex cache. Matching defaults to <see cref="Regex.InfiniteMatchTimeout"/>;
-/// a finite <see cref="SearchQuery.MatchTimeout"/> bounds backtracking and can throw <see cref="RegexMatchTimeoutException"/>. The helpers define
-/// their own search direction, so each helper that takes a <see cref="SearchQuery"/> throws <see cref="ArgumentException"/> for a non-empty
-/// pattern with <see cref="RegexOptions.RightToLeft"/>, in addition to the exceptions listed per member. <see cref="BuildPattern"/> escapes literal
-/// find text so both find modes share one code path.
+/// Repeated searches over one pattern reuse a bounded regex cache.
+/// Matching defaults to <see cref="Regex.InfiniteMatchTimeout"/>; a finite <see cref="SearchQuery.MatchTimeout"/>
+/// bounds backtracking and can throw <see cref="RegexMatchTimeoutException"/>.
+/// The helpers define their own search direction, so each helper that takes a <see cref="SearchQuery"/>
+/// throws <see cref="ArgumentException"/> for a non-empty pattern with <see cref="RegexOptions.RightToLeft"/>,
+/// in addition to the exceptions listed per member. <see cref="BuildPattern"/> escapes literal find text so both find
+/// modes share one code path.
 /// </remarks>
 public static class FindReplaceOperations
 {
@@ -23,26 +25,31 @@ public static class FindReplaceOperations
 	// Holds everywhere but between the CR and the LF of one line break, so a match starts and ends outside it.
 	private const string LineBreakGuard = @"(?!(?<=\r)\n)";
 
-	/// <summary>Matches nothing, so an empty search pattern reports no matches instead of matching at every position.</summary>
+	/// <summary>
+	/// Matches nothing, so an empty search pattern reports no matches instead of matching at every position.
+	/// </summary>
 	private static readonly Regex s_neverMatchRegex = new("(?!)", RegexOptions.None, Regex.InfiniteMatchTimeout);
 
-	/// <summary>Builds a regex pattern from the find text, escaping it when it is not already a regular expression.</summary>
+	/// <summary>
+	/// Builds a regex pattern from the find text, escaping it when it is not already a regular expression.
+	/// </summary>
 	/// <returns>The built pattern, or an empty string when the find text is empty.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="findText"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// A whole-word match groups a regular expression so every alternative keeps both boundaries, and uses <c>\b</c>,
-	/// which anchors on word characters. Find text that starts or ends with a non-word character (for example <c>-foo</c>) then does not match
-	/// after a space and can match inside a larger token; a token-accurate rule needs the caller's identifier policy, which this neutral primitive
-	/// does not know.
+	/// A whole-word match groups a regular expression so every alternative keeps both boundaries,
+	/// and uses <c>\b</c>, which anchors on word characters. Find text that starts or ends with a non-word
+	/// character (for example <c>-foo</c>) then does not match after a space and can match inside a larger token;
+	/// a token-accurate rule needs the caller's identifier policy, which this neutral primitive does not know.
 	/// </para>
 	/// <para>
-	/// A CRLF is one line break.
-	/// An anchoring <c>$</c> of a regular expression becomes a lookaround that holds before a line feed and before a carriage return
-	/// and line feed, but never between the two, so a CRLF line ends where its characters end, and <c>\n</c> outside a class matches a whole CRLF,
-	/// and a lone LF too. A pattern with a regular expression also gets a guard at both ends, so a match never starts or ends between the CR
-	/// and the LF of one line break: <c>.</c> and a class such as <c>\s</c> can match the CR, but never leave it behind alone. Literal find text gets
-	/// the guard only when it holds a line break. <c>^</c> needs <see cref="RegexOptions.Multiline"/>, which <see cref="BuildRegexOptions"/> adds.
+	/// A CRLF is one line break. An anchoring <c>$</c> of a regular
+	/// expression becomes a lookaround that holds before a line feed and before a carriage return and line feed,
+	/// but never between the two, so a CRLF line ends where its characters end, and <c>\n</c> outside a class matches
+	/// a whole CRLF, and a lone LF too. A pattern with a regular expression also gets a guard at both ends, so a match
+	/// never starts or ends between the CR and the LF of one line break: <c>.</c> and a class such as <c>\s</c>
+	/// can match the CR, but never leave it behind alone. Literal find text gets the guard only when it holds
+	/// a line break. <c>^</c> needs <see cref="RegexOptions.Multiline"/>, which <see cref="BuildRegexOptions"/> adds.
 	/// <see cref="RegexOptions.NonBacktracking"/> cannot run such a pattern, because it has no lookaround.
 	/// </para>
 	/// </remarks>
@@ -68,10 +75,13 @@ public static class FindReplaceOperations
 		return pattern;
 	}
 
-	/// <summary>Builds <see cref="RegexOptions"/> for the requested case sensitivity, with <c>^</c> anchoring at each line.</summary>
+	/// <summary>
+	/// Builds <see cref="RegexOptions"/> for the requested case sensitivity, with <c>^</c> anchoring at each line.
+	/// </summary>
 	/// <remarks>
-	/// The options always hold <see cref="RegexOptions.Multiline"/>. Case-insensitive matching adds <see cref="RegexOptions.CultureInvariant"/>,
-	/// so the result does not depend on the current culture (for example the Turkish dotted and dotless I). Callers that build their own options
+	/// The options always hold <see cref="RegexOptions.Multiline"/>.
+	/// Case-insensitive matching adds <see cref="RegexOptions.CultureInvariant"/>, so the result does not depend
+	/// on the current culture (for example the Turkish dotted and dotless I). Callers that build their own options
 	/// should add both flags themselves.
 	/// </remarks>
 	public static RegexOptions BuildRegexOptions(bool caseSensitive) =>
@@ -79,10 +89,13 @@ public static class FindReplaceOperations
 
 	/// <summary>Returns the number of matches of the query pattern in <paramref name="text"/>.</summary>
 	/// <returns>The number of matches, or zero when the pattern is empty.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> or the query pattern is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="text"/> or the query pattern is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
+	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum
+	/// <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	public static int CountMatches(string text, SearchQuery query)
@@ -99,10 +112,13 @@ public static class FindReplaceOperations
 
 	/// <summary>Returns all matches of the query pattern in <paramref name="text"/>.</summary>
 	/// <returns>The matches in document order, or an empty collection when the pattern is empty.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> or the query pattern is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="text"/> or the query pattern is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
+	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum
+	/// <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">
 	/// A match attempt exceeds a finite query match timeout while the lazily evaluated collection is enumerated.
@@ -121,8 +137,12 @@ public static class FindReplaceOperations
 	}
 
 	/// <summary>Finds the first match that starts at or after <paramref name="startOffset"/>.</summary>
-	/// <returns>The first match at or after <paramref name="startOffset"/>, or <see langword="null"/> when there is none.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> or the query pattern is <see langword="null"/>.</exception>
+	/// <returns>
+	/// The first match at or after <paramref name="startOffset"/>, or <see langword="null"/> when there is none.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="text"/> or the query pattern is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="startOffset"/> is outside the document text, or the query match timeout is negative
 	/// (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
@@ -131,8 +151,8 @@ public static class FindReplaceOperations
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	/// <remarks>
 	/// Matches are located in the full document text, so regular-expression anchors
-	/// and boundary assertions (<c>^</c>, <c>$</c>, <c>\A</c>, <c>\z</c>, and <c>\b</c>) resolve against the document rather than the searched range,
-	/// and the returned match carries absolute document offsets.
+	/// and boundary assertions (<c>^</c>, <c>$</c>, <c>\A</c>, <c>\z</c>, and <c>\b</c>) resolve against the document
+	/// rather than the searched range, and the returned match carries absolute document offsets.
 	/// </remarks>
 	public static Match? FindNextMatch(string text, int startOffset, SearchQuery query)
 	{
@@ -155,8 +175,12 @@ public static class FindReplaceOperations
 	}
 
 	/// <summary>Finds the last match that ends at or before <paramref name="endOffset"/>.</summary>
-	/// <returns>The last match at or before <paramref name="endOffset"/>, or <see langword="null"/> when there is none.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> or the query pattern is <see langword="null"/>.</exception>
+	/// <returns>
+	/// The last match at or before <paramref name="endOffset"/>, or <see langword="null"/> when there is none.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="text"/> or the query pattern is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="endOffset"/> is outside the document text, or the query match timeout is negative
 	/// (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
@@ -164,9 +188,10 @@ public static class FindReplaceOperations
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	/// <remarks>
-	/// Matches are located in the full document text, so regular-expression anchors and boundary assertions resolve against the document
-	/// rather than the searched range, and the returned match carries absolute document offsets. The scan starts at the document beginning and stops
-	/// at the first match beyond <paramref name="endOffset"/>, so every call re-scans the prefix; hosts that navigate many matches should enumerate
+	/// Matches are located in the full document text, so regular-expression anchors and boundary assertions resolve
+	/// against the document rather than the searched range, and the returned match carries absolute document offsets.
+	/// The scan starts at the document beginning and stops at the first match beyond <paramref name="endOffset"/>,
+	/// so every call re-scans the prefix; hosts that navigate many matches should enumerate
 	/// <see cref="FindAllMatches(string, SearchQuery)"/> instead.
 	/// </remarks>
 	public static Match? FindPreviousMatch(string text, int endOffset, SearchQuery query)
@@ -197,19 +222,23 @@ public static class FindReplaceOperations
 		return previousMatch;
 	}
 
-	/// <summary>Replaces all matches of the query pattern in <paramref name="text"/> with <paramref name="replacement"/>.</summary>
+	/// <summary>
+	/// Replaces all matches of the query pattern in <paramref name="text"/> with <paramref name="replacement"/>.
+	/// </summary>
 	/// <returns>The transformed text, or the original text when the pattern is empty.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="text"/> or <paramref name="replacement"/> is <see langword="null"/>, or the query pattern is <see langword="null"/>.
+	/// <paramref name="text"/> or <paramref name="replacement"/> is <see langword="null"/>, or the query pattern
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
+	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum
+	/// <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	/// <remarks>
-	/// The replacement is a substitution pattern, so tokens such as <c>$1</c> (captured group) and <c>$$</c> (literal <c>$</c>)
-	/// are interpreted rather than escaped.
+	/// The replacement is a substitution pattern, so tokens such as <c>$1</c> (captured group)
+	/// and <c>$$</c> (literal <c>$</c>) are interpreted rather than escaped.
 	/// </remarks>
 	public static string ReplaceAll(string text, SearchQuery query, string replacement)
 	{
@@ -335,7 +364,8 @@ public static class FindReplaceOperations
 	/// <summary>Tries to get the cached regex for a search, which exists only for a non-empty pattern.</summary>
 	/// <returns><see langword="true"/> when the pattern is not empty and a regex is available.</returns>
 	/// <remarks>
-	/// An empty pattern means no search text, so every helper reports its own empty result instead of matching at every position.
+	/// An empty pattern means no search text, so every helper reports its own empty result instead of matching
+	/// at every position.
 	/// </remarks>
 	private static bool TryGetSearchRegex(string pattern, RegexOptions options, TimeSpan matchTimeout, [NotNullWhen(true)] out Regex? regex)
 	{
@@ -361,8 +391,8 @@ public static class FindReplaceOperations
 	}
 
 	/// <summary>
-	/// Rejects a negative timeout while accepting <see cref="Regex.InfiniteMatchTimeout"/>; a timeout above the maximum accepted
-	/// by <see cref="Regex"/> is rejected by its constructor.
+	/// Rejects a negative timeout while accepting <see cref="Regex.InfiniteMatchTimeout"/>; a timeout above the maximum
+	/// accepted by <see cref="Regex"/> is rejected by its constructor.
 	/// </summary>
 	private static void ValidateMatchTimeout(TimeSpan matchTimeout)
 	{

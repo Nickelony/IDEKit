@@ -2,7 +2,9 @@ using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the releaser directly: the removal, the identity checks and the refusals of a dirty or held document.</summary>
+/// <summary>
+/// Covers the releaser directly: the removal, the identity checks and the refusals of a dirty or held document.
+/// </summary>
 [TestClass]
 public sealed class DocumentReleaserTests
 {

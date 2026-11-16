@@ -1,16 +1,17 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Stores the mirrored state of one tracked language-server document: its URI, content, version, leases and cached server payloads.
+/// Stores the mirrored state of one tracked language-server document: its URI, content, version, leases and cached
+/// server payloads.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Individual property reads and mutations are atomic, but a multi-field view (for example the two URIs during a rename) is only consistent
-/// through <see cref="CreateSnapshot"/>.
+/// Individual property reads and mutations are atomic, but a multi-field view (for example the two URIs
+/// during a rename) is only consistent through <see cref="CreateSnapshot"/>.
 /// </para>
 /// <para>
-/// The payload caches are read and written only under the lock of the owning <see cref="MirroredDocumentTracker"/>, so they need no synchronization
-/// of their own.
+/// The payload caches are read and written only under the lock of the owning <see cref="MirroredDocumentTracker"/>,
+/// so they need no synchronization of their own.
 /// </para>
 /// </remarks>
 internal sealed class TrackedDocumentState
@@ -19,8 +20,8 @@ internal sealed class TrackedDocumentState
 	private const int HostVersionHistoryLength = 64;
 
 	/// <summary>
-	/// The host version that stands for a text whose host version is lost. The provider rejects the lowest <see langword="long"/> as a host version,
-	/// so an edit that states it matches no version of any document.
+	/// The host version that stands for a text whose host version is lost. The provider rejects the lowest
+	/// <see langword="long"/> as a host version, so an edit that states it matches no version of any document.
 	/// </summary>
 	internal const long UnmappedHostVersion = long.MinValue;
 
@@ -53,7 +54,9 @@ internal sealed class TrackedDocumentState
 	// Whether the host ever stated a version for this document, which tells a document the host numbers from one it does not.
 	private bool _hostStatedVersion;
 
-	/// <summary>Initializes a new instance of the <see cref="TrackedDocumentState"/> class from an initial-state payload.</summary>
+	/// <summary>
+	/// Initializes a new instance of the <see cref="TrackedDocumentState"/> class from an initial-state payload.
+	/// </summary>
 	/// <param name="initialState">The initial tracked-document state.</param>
 	internal TrackedDocumentState(TrackedDocumentDescriptor initialState)
 	{
@@ -71,8 +74,8 @@ internal sealed class TrackedDocumentState
 
 	/// <summary>The URI the document is tracked under, whose text is the URI mirrored to the server.</summary>
 	/// <remarks>
-	/// It is the URI the record was created with or last renamed to, so the server sees one URI for the document while the host may spell
-	/// it differently.
+	/// It is the URI the record was created with or last renamed to, so the server sees one URI for the document
+	/// while the host may spell it differently.
 	/// </remarks>
 	internal DocumentUri DocumentUri
 	{
@@ -124,8 +127,8 @@ internal sealed class TrackedDocumentState
 
 	/// <summary>Indicates whether the server holds the document open with text the tracker cannot vouch for.</summary>
 	/// <remarks>
-	/// The next synchronization sends the whole text, even when it equals the tracked text, because the server may or may not have received
-	/// the canceled change.
+	/// The next synchronization sends the whole text, even when it equals the tracked text, because the server
+	/// may or may not have received the canceled change.
 	/// </remarks>
 	internal bool IsServerContentUnknown
 	{
@@ -157,7 +160,9 @@ internal sealed class TrackedDocumentState
 			return new(documentUri: _documentUri, content: _content, version: _version, hostDocumentUri: _hostDocumentUri);
 	}
 
-	/// <summary>Takes the URI a host opened the document with, so the events raised for it from now on carry that URI.</summary>
+	/// <summary>
+	/// Takes the URI a host opened the document with, so the events raised for it from now on carry that URI.
+	/// </summary>
 	/// <param name="hostDocumentUri">The URI the host supplied to the open.</param>
 	/// <remarks>
 	/// The URI mirrored to the server stays, so the server sees the document under one URI.
@@ -201,8 +206,8 @@ internal sealed class TrackedDocumentState
 	/// <summary>Updates the access stamp used for idle-document eviction ordering.</summary>
 	/// <param name="lastAccessStamp">The new access stamp.</param>
 	/// <remarks>
-	/// Stamps must only advance while the tracker lock is held: idle documents are sorted by stamp under that lock during trimming,
-	/// and out-of-lock advances can violate the sort's comparer contract.
+	/// Stamps must only advance while the tracker lock is held: idle documents are sorted by stamp
+	/// under that lock during trimming, and out-of-lock advances can violate the sort's comparer contract.
 	/// </remarks>
 	internal void SetLastAccessStamp(long lastAccessStamp)
 	{
@@ -213,8 +218,9 @@ internal sealed class TrackedDocumentState
 	/// <summary>Reopens the tracked server document with fresh content and a new version.</summary>
 	/// <param name="content">The reopened content.</param>
 	/// <param name="hostVersion">
-	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none; the reopened text keeps the host
-	/// version of the tracked text when the content is the same.
+	/// The host's version of <paramref name="content"/>,
+	/// or <see langword="null"/> when the host stated none; the reopened text keeps the host version of the tracked
+	/// text when the content is the same.
 	/// </param>
 	internal void ReopenDocument(string content, long? hostVersion = null)
 	{
@@ -230,12 +236,14 @@ internal sealed class TrackedDocumentState
 	/// <summary>Replaces the tracked content and advances the version.</summary>
 	/// <param name="content">The replacement content.</param>
 	/// <param name="hostVersion">
-	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none; the replacement keeps the host version
-	/// of the tracked text when the content is the same.
+	/// The host's version of <paramref name="content"/>,
+	/// or <see langword="null"/> when the host stated none; the replacement keeps the host version of the tracked text
+	/// when the content is the same.
 	/// </param>
 	/// <returns>The content tracked before the replacement.</returns>
 	/// <remarks>
-	/// The replacement clears the unknown server content, because the caller sends the whole text when the server content was unknown.
+	/// The replacement clears the unknown server content, because the caller sends the whole text when the server
+	/// content was unknown.
 	/// </remarks>
 	internal string ReplaceContent(string content, long? hostVersion = null)
 	{
@@ -274,8 +282,8 @@ internal sealed class TrackedDocumentState
 	/// <summary>Records the host's version of the text the tracked version holds now.</summary>
 	/// <param name="hostVersion">The host's version of the tracked content.</param>
 	/// <remarks>
-	/// The host states a version for the text it already synchronized when its own numbering moved without the text, so the tracked version
-	/// is not advanced.
+	/// The host states a version for the text it already synchronized when its own numbering moved without the text,
+	/// so the tracked version is not advanced.
 	/// </remarks>
 	internal void SetHostVersion(long hostVersion)
 	{
@@ -286,12 +294,13 @@ internal sealed class TrackedDocumentState
 	/// <summary>Returns the host's version of the text that a tracked version held.</summary>
 	/// <returns>
 	/// The host's version; <see langword="null"/> when the host never stated a version for the document,
-	/// so there is nothing to map to; otherwise, <see cref="UnmappedHostVersion"/> when the host stated none for that text or the version is older
-	/// than the record remembers.
+	/// so there is nothing to map to; otherwise, <see cref="UnmappedHostVersion"/> when the host stated
+	/// none for that text or the version is older than the record remembers.
 	/// </returns>
 	/// <remarks>
-	/// A document the host numbers answers every version it cannot map with <see cref="UnmappedHostVersion"/>, because an edit that addresses a text
-	/// the host has not numbered, or one the record forgot, would otherwise plan unchecked against the text the document holds now.
+	/// A document the host numbers answers every version it cannot map with <see cref="UnmappedHostVersion"/>,
+	/// because an edit that addresses a text the host has not numbered, or one the record forgot, would otherwise plan
+	/// unchecked against the text the document holds now.
 	/// </remarks>
 	internal long? GetHostVersion(int version)
 	{
@@ -325,9 +334,12 @@ internal sealed class TrackedDocumentState
 	}
 
 	/// <summary>Replaces the tracked URI and the host URI after a rename.</summary>
-	/// <param name="documentUri">The URI the host renamed the document to, which is also the URI mirrored to the server from now on.</param>
+	/// <param name="documentUri">
+	/// The URI the host renamed the document to, which is also the URI mirrored to the server from now on.
+	/// </param>
 	/// <remarks>
-	/// The server copy under the new identity is opened with the tracked text, so the rename ends an unknown server content.
+	/// The server copy under the new identity is opened with the tracked text, so the rename ends an unknown
+	/// server content.
 	/// </remarks>
 	internal void RenameDocument(DocumentUri documentUri)
 	{
@@ -351,7 +363,8 @@ internal sealed class TrackedDocumentState
 
 	/// <summary>Marks the text the server holds as unknown while the document stays open on the server.</summary>
 	/// <remarks>
-	/// A document the server does not hold open keeps its closed state, because the next synchronization opens it with the tracked text.
+	/// A document the server does not hold open keeps its closed state, because the next synchronization opens
+	/// it with the tracked text.
 	/// </remarks>
 	internal void MarkServerContentUnknown()
 	{

@@ -39,7 +39,7 @@ public sealed class EditorUndoHandOverTests
 		Assert.IsTrue(second.Recorder.IsRecording);
 		Assert.AreEqual("one two", second.Editor.Text);
 
-		CollectionAssert.AreEqual(new[] { "Edit" }, second.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Edit"], [.. second.History.UndoDescriptions]);
 
 		UndoResult undone = await host.Histories.UndoAsync(second.History, TestContext.CancellationToken);
 
@@ -123,7 +123,7 @@ public sealed class EditorUndoHandOverTests
 		Assert.AreEqual("one", second.Editor.Text, "The closing view took its typing with it.");
 
 		// The typing is the first step, and the hand-over records the text that the history expected against the text of the view as the second.
-		CollectionAssert.AreEqual(new[] { "Edit", "Edit" }, second.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Edit", "Edit"], [.. second.History.UndoDescriptions]);
 
 		UndoResult lost = await host.Histories.UndoAsync(second.History, TestContext.CancellationToken);
 

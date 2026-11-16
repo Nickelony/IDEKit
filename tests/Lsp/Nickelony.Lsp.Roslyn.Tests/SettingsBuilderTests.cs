@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// Pins the settings document the Roslyn profile answers: its sections are keyed by the section names the Roslyn language server requests.
+/// Pins the settings document the Roslyn profile answers: its sections are keyed by the section names the Roslyn
+/// language server requests.
 /// </summary>
 [TestClass]
 public sealed class SettingsBuilderTests

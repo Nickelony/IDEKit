@@ -2,10 +2,13 @@ using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Answers every outline request with one list of symbols, and records each request with the token it carried.</summary>
+/// <summary>
+/// Answers every outline request with one list of symbols, and records each request with the token it carried.
+/// </summary>
 /// <param name="symbols">The outline to answer with.</param>
 /// <remarks>
-/// A test that assigns <see cref="Gate"/> holds every answer until it releases the gate or the request token is canceled.
+/// A test that assigns <see cref="Gate"/> holds every answer until it releases the gate or the request token
+/// is canceled.
 /// </remarks>
 internal sealed class RecordingDocumentSymbolProvider(params DocumentSymbol[] symbols) : IDocumentSymbolProvider
 {

@@ -1,6 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies the block-comment toggle: wrapping, unwrapping, a caret with no selection, and the line comment fallback.</summary>
+/// <summary>
+/// Verifies the block-comment toggle: wrapping, unwrapping, a caret with no selection, and the line comment fallback.
+/// </summary>
 [TestClass]
 public sealed class BlockCommentPlannerTests
 {
@@ -10,10 +12,18 @@ public sealed class BlockCommentPlannerTests
 		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted
 	);
 
-	private static readonly CommentSyntax s_lua = new("--", new BlockCommentSyntax("--[[", "]]", allowNesting: true), StringLiteralStyles.DoubleQuoted);
+	private static readonly CommentSyntax s_lua = new(
+		"--",
+		new BlockCommentSyntax("--[[", "]]", allowNesting: true),
+		StringLiteralStyles.DoubleQuoted
+	);
+
 	private static readonly CommentSyntax s_lineOnly = new("--", null, StringLiteralStyles.None);
 
-	/// <summary>Plans the toggle and applies it, returning the text with the new selection marked <c>[</c>...<c>]</c>, or <c>|</c> for a caret.</summary>
+	/// <summary>
+	/// Plans the toggle and applies it, returning the text with the new selection marked <c>[</c>...<c>]</c>,
+	/// or <c>|</c> for a caret.
+	/// </summary>
 	private static string Toggle(string text, int start, int length, CommentSyntax syntax)
 	{
 		var snapshot = new StringTextSnapshot(text);

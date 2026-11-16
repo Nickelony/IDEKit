@@ -436,7 +436,10 @@ public sealed class LinkedEditingControllerTests
 
 		var provider = new ScriptedProvider();
 
-		Assert.ThrowsExactly<ArgumentException>(() => new LinkedEditingController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new LinkedEditingController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider, hooks, dispatcher: null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new LinkedEditingController(DocumentUri, provider, hooks: null!, dispatcher));
@@ -513,7 +516,14 @@ public sealed class LinkedEditingControllerTests
 	public void Options_DefaultsAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(150.0), LinkedEditingControllerOptions.Default.SettleDelay);
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => LinkedEditingControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) });
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			LinkedEditingControllerOptions.Default with
+			{
+				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+			}
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => LinkedEditingControllerOptions.Default with { DefaultWordPattern = null! });
 		Assert.ThrowsExactly<ArgumentException>(() => LinkedEditingControllerOptions.Default with { DefaultWordPattern = "[unclosed" });
 
@@ -560,7 +570,10 @@ public sealed class LinkedEditingControllerTests
 
 		internal bool Hold { get; set; }
 
-		public Task<LinkedEditingRanges?> GetLinkedEditingRangesAsync(LinkedEditingRangeRequest request, CancellationToken cancellationToken = default)
+		public Task<LinkedEditingRanges?> GetLinkedEditingRangesAsync(
+			LinkedEditingRangeRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			var pending = new PendingRequest(request, cancellationToken);
 			Requests.Add(pending);
@@ -615,7 +628,12 @@ public sealed class LinkedEditingControllerTests
 				Provider,
 				hooks,
 				Dispatcher,
-				options: LinkedEditingControllerOptions.Default with { SettleDelay = s_settleDelay },
+
+				options: LinkedEditingControllerOptions.Default with
+				{
+					SettleDelay = s_settleDelay,
+				},
+
 				Logger
 			);
 

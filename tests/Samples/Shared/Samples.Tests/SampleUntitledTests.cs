@@ -8,7 +8,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the documents that have no file yet: the new file command, and what a save, a save as and a close do with them.</summary>
+/// <summary>
+/// Covers the documents that have no file yet: the new file command, and what a save, a save as and a close
+/// do with them.
+/// </summary>
 [STATestClass]
 public sealed class SampleUntitledTests
 {
@@ -379,7 +382,10 @@ public sealed class SampleUntitledTests
 				await NewFileAsync(workbench);
 				await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
 
-				await SampleTestHost.WaitUntilAsync(() => File.Exists(stateFile) && File.ReadAllText(stateFile).Contains("README.md"), "The tabs were not written.");
+				await SampleTestHost.WaitUntilAsync(
+					() => File.Exists(stateFile) && File.ReadAllText(stateFile).Contains("README.md"),
+					"The tabs were not written."
+				);
 
 				Assert.DoesNotContain("untitled", await File.ReadAllTextAsync(stateFile));
 			}

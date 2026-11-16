@@ -21,7 +21,9 @@ internal static class TextAreaEditorResolver
 	/// <summary>Gets the editor contract of the <see cref="TextEditor"/> that holds a text area.</summary>
 	/// <param name="textArea">The text area of an editor.</param>
 	/// <returns>The adapter of the editor that holds <paramref name="textArea"/>.</returns>
-	/// <exception cref="ArgumentException"><paramref name="textArea"/> belongs to no <see cref="TextEditor"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="textArea"/> belongs to no <see cref="TextEditor"/>.
+	/// </exception>
 	internal static CodeEditor Resolve(TextArea textArea)
 	{
 		return textArea.GetService(typeof(TextEditor)) is TextEditor editor

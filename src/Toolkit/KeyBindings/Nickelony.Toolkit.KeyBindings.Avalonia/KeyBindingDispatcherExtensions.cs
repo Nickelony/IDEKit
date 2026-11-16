@@ -3,8 +3,8 @@ using Avalonia.Input;
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
 /// <summary>
-/// Adapts Avalonia key events to the UI-framework-neutral <see cref="IKeyBindingDispatcher"/>, which a single dispatcher and a dispatcher chain
-/// both implement.
+/// Adapts Avalonia key events to the UI-framework-neutral <see cref="IKeyBindingDispatcher"/>, which a single
+/// dispatcher and a dispatcher chain both implement.
 /// </summary>
 public static class KeyBindingDispatcherExtensions
 {
@@ -12,21 +12,29 @@ public static class KeyBindingDispatcherExtensions
 	/// <param name="dispatcher">The dispatcher or chain that resolves the bound command and starts it.</param>
 	/// <param name="e">The Avalonia key-down event to inspect.</param>
 	/// <param name="context">
-	/// The active context token, or <see langword="null"/> for the always-active context. Pass the host's current token, for example the view mode
-	/// of the control that raises the event; a host with no contexts passes <see langword="null"/>.
+	/// The active context token, or <see langword="null"/> for the always-active context.
+	/// Pass the host's current token, for example the view mode of the control that raises the event;
+	/// a host with no contexts passes <see langword="null"/>.
 	/// </param>
 	/// <param name="repeatGate">
-	/// The gate that tells a new press from the repeat of a key still held, or <see langword="null"/> to dispatch every key-down event.
+	/// The gate that tells a new press from the repeat of a key still held, or <see langword="null"/> to dispatch
+	/// every key-down event.
 	/// </param>
-	/// <param name="options">The filter options, or <see langword="null"/> for <see cref="KeyDownHandlingOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The filter options, or <see langword="null"/> for <see cref="KeyDownHandlingOptions.Default"/>.
+	/// </param>
 	/// <returns>
 	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a key chord was recognized, the command can run,
-	/// and the command was handed to the run callback. <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key continued or started a chord.
-	/// A repeat the gate ignores reports the outcome of the consumed press it repeats. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>,
+	/// and the command was handed to the run callback. <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key
+	/// continued or started a chord. A repeat the gate ignores reports
+	/// the outcome of the consumed press it repeats. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>,
 	/// for events that are already handled, other repeats the gate ignores,
-	/// AltGr events the options ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete nor continue a bound chord.
+	/// AltGr events the options ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete
+	/// nor continue a bound chord.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// The method filters before it converts: an event that another handler already marked handled is never dispatched, because the caller
@@ -73,7 +81,7 @@ public static class KeyBindingDispatcherExtensions
 		if (effectiveOptions.IgnoreAltGr && e.IsAltGr())
 			return KeyStrokeDispatchOutcome.NotHandled;
 
-		KeyPress? keyPress = e.ToKeyPress();
+		var keyPress = e.ToKeyPress();
 
 		// An unmodified key during a composition belongs to the input method, so a press it processed dispatches only with a modifier other than Shift held.
 		if (keyPress is not { } value || (e.Key == Key.ImeProcessed && (value.Modifiers & ~KeyModifiers.Shift) == KeyModifiers.None))
@@ -91,20 +99,25 @@ public static class KeyBindingDispatcherExtensions
 	/// <param name="dispatcher">The dispatcher or chain that resolves the bound command and starts it.</param>
 	/// <param name="e">The Avalonia pointer-pressed event to inspect.</param>
 	/// <param name="context">
-	/// The active context token, or <see langword="null"/> for the always-active context. A host with no contexts passes <see langword="null"/>.
+	/// The active context token, or <see langword="null"/> for the always-active context. A host with no contexts
+	/// passes <see langword="null"/>.
 	/// </param>
 	/// <returns>
-	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a gesture was recognized, the command can run, and the command was handed
-	/// to the run callback. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>, for events that are already handled, presses of a touch
-	/// or a pen, and gestures no command that can run is bound to.
+	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a gesture was recognized, the command can run,
+	/// and the command was handed to the run callback. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>,
+	/// for events that are already handled, presses of a touch or a pen, and gestures no command that can run
+	/// is bound to.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// A gesture is a chord of one stroke, so a press ends a chord in progress. A caller that dispatches
-	/// in the tunneling phase marks the event handled for <see cref="KeyStrokeDispatchOutcome.Dispatched"/>, which keeps the control
-	/// under the pointer from acting on the same press, and one that needs the control to act first dispatches as the press bubbles. The caller feeds
-	/// <see cref="ModifierDoubleTapDetector.HandleOtherInput"/> for every press, so a click between two taps of a modifier breaks the double tap.
-	/// The conversion notes of <see cref="PointerPressedEventArgsExtensions.ToKeyStroke"/> apply.
+	/// in the tunneling phase marks the event handled for <see cref="KeyStrokeDispatchOutcome.Dispatched"/>,
+	/// which keeps the control under the pointer from acting on the same press, and one that needs the control to act
+	/// first dispatches as the press bubbles. The caller feeds <see cref="ModifierDoubleTapDetector.HandleOtherInput"/>
+	/// for every press, so a click between two taps of a modifier breaks the double tap. The conversion notes
+	/// of <see cref="PointerPressedEventArgsExtensions.ToKeyStroke"/> apply.
 	/// </remarks>
 	public static KeyStrokeDispatchOutcome HandlePointerPressed(this IKeyBindingDispatcher dispatcher, PointerPressedEventArgs e, string? context)
 	{
@@ -117,11 +130,19 @@ public static class KeyBindingDispatcherExtensions
 		return e.ToKeyStroke() is { } keyStroke ? dispatcher.Dispatch(keyStroke, context) : KeyStrokeDispatchOutcome.NotHandled;
 	}
 
-	/// <summary>Cancels the pending chord of the dispatcher when the focus leaves <paramref name="scope"/> or its window is deactivated.</summary>
+	/// <summary>
+	/// Cancels the pending chord of the dispatcher when the focus leaves <paramref name="scope"/> or its window
+	/// is deactivated.
+	/// </summary>
 	/// <param name="dispatcher">The dispatcher or chain whose pending chord is discarded.</param>
-	/// <param name="scope">The element whose focus loss and window deactivation end a chord, such as the window that routes every key press.</param>
+	/// <param name="scope">
+	/// The element whose focus loss and window deactivation end a chord, such as the window that routes
+	/// every key press.
+	/// </param>
 	/// <returns>A subscription that stops the cancellation when disposed.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="dispatcher"/> or <paramref name="scope"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.CancelPendingChordOnFocusLoss.Remarks']/*"/>
 	/// </remarks>

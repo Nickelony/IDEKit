@@ -4,15 +4,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints;
 
 /// <summary>Stores the options used by an inlay hint controller.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned,
-/// so an invalid value fails at the offending expression rather than at controller construction.
+/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression;
+/// each option validates itself when assigned, so an invalid value fails at the offending expression
+/// rather than at controller construction.
 /// </remarks>
 public sealed record InlayHintControllerOptions
 {
 	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(300.0);
 
 	/// <summary>
-	/// How long the text and the viewport must stay unchanged before the controller asks for the hints; defaults to 300 milliseconds.
+	/// How long the text and the viewport must stay unchanged before the controller asks for the hints;
+	/// defaults to 300 milliseconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>

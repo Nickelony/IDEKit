@@ -1,9 +1,12 @@
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>Looks up the icon of a file on macOS by drawing the <c>NSWorkspace</c> icon at the size asked for.</summary>
+/// <summary>
+/// Looks up the icon of a file on macOS by drawing the <c>NSWorkspace</c> icon at the size asked for.
+/// </summary>
 /// <remarks>
-/// The image has exactly the pixel size asked for, because the renderer scales the nearest representation of the icon. A folder or file
-/// that does not exist is reported before AppKit is asked, because <c>NSWorkspace</c> answers a generic icon for a path that is not there.
+/// The image has exactly the pixel size asked for, because the renderer scales the nearest representation of the icon.
+/// A folder or file that does not exist is reported before AppKit is asked, because <c>NSWorkspace</c> answers
+/// a generic icon for a path that is not there.
 /// </remarks>
 internal sealed class MacFileIconPlatform(IMacFileIconRenderer renderer) : IFileIconPlatform
 {
@@ -22,7 +25,11 @@ internal sealed class MacFileIconPlatform(IMacFileIconRenderer renderer) : IFile
 		}
 		catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
 		{
-			return new FileIconResult { Outcome = FileIconOutcome.Failed, Detail = $"The Objective-C runtime could not be reached: {exception.Message}" };
+			return new FileIconResult
+			{
+				Outcome = FileIconOutcome.Failed,
+				Detail = $"The Objective-C runtime could not be reached: {exception.Message}",
+			};
 		}
 
 		return image is null

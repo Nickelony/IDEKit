@@ -2,14 +2,19 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileEnumeration;
 
-/// <summary>Enumerates the files below a folder of a root folder, skipping the folders and files that a path glob filter excludes.</summary>
+/// <summary>
+/// Enumerates the files below a folder of a root folder, skipping the folders and files that a path glob
+/// filter excludes.
+/// </summary>
 /// <remarks>
-/// The walk includes hidden and system files, and skips every entry that links elsewhere, such as a symbolic link or a junction, so it cannot leave
-/// the root or loop; <see cref="LocalFileTreeFileSystem"/> describes what it counts as a link. A folder that cannot be read, or that vanishes
-/// while the walk runs, contributes no files and does not stop the walk. Each folder is read whole before its files are returned, and its subfolders
-/// are walked afterwards, so the files of one folder come out together. The comparison of the filter decides whether an entry lies below the root,
-/// so the walk agrees with the caller that built the filter. An entry that does not lie below the root is skipped, because the filter cannot place
-/// it and the root bounds the list.
+/// The walk includes hidden and system files, and skips every entry that links elsewhere, such as a symbolic link
+/// or a junction, so it cannot leave the root or loop; <see cref="LocalFileTreeFileSystem"/> describes what it counts
+/// as a link. A folder that cannot be read, or that vanishes while the walk runs,
+/// contributes no files and does not stop the walk. Each folder is read whole before its files are returned,
+/// and its subfolders are walked afterwards, so the files of one folder come out together. The comparison of the filter
+/// decides whether an entry lies below the root, so the walk agrees with the caller that built the filter.
+/// An entry that does not lie below the root is skipped, because the filter cannot place it and the root bounds
+/// the list.
 /// </remarks>
 public static class FileTreeWalker
 {
@@ -18,7 +23,9 @@ public static class FileTreeWalker
 	/// <param name="root">The root folder that the filter measures paths from.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
 	/// <param name="cancellationToken">A token that stops the enumeration.</param>
-	/// <returns>The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.</returns>
+	/// <returns>
+	/// The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="directory"/>, <paramref name="root"/> or <paramref name="filter"/> is <see langword="null"/>.
 	/// </exception>
@@ -26,7 +33,8 @@ public static class FileTreeWalker
 		List(directory, root, filter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);
 
 	/// <summary>
-	/// Lists the files below a folder of a file system, leaving out what the globs, the <c>.gitignore</c> files and the entry filter exclude.
+	/// Lists the files below a folder of a file system, leaving out what the globs, the <c>.gitignore</c> files
+	/// and the entry filter exclude.
 	/// </summary>
 	/// <param name="directory">The folder to list.</param>
 	/// <param name="root">The root folder that the filter measures paths from.</param>
@@ -36,16 +44,20 @@ public static class FileTreeWalker
 	/// Excludes the entries that the <c>.gitignore</c> files of the root name, or <see langword="null"/> to read none.
 	/// </param>
 	/// <param name="entryFilter">
-	/// Lists only the files that it shows at full strength and enters only the folders that it shows, or <see langword="null"/> to judge no entry.
+	/// Lists only the files that it shows at full strength and enters only the folders that it shows,
+	/// or <see langword="null"/> to judge no entry.
 	/// </param>
 	/// <param name="cancellationToken">A token that stops the enumeration.</param>
-	/// <returns>The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.</returns>
+	/// <returns>
+	/// The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="directory"/>, <paramref name="root"/>, <paramref name="filter"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
+	/// <paramref name="directory"/>, <paramref name="root"/>,
+	/// <paramref name="filter"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A folder that a glob, the <c>.gitignore</c> files or the entry filter exclude is not entered, so a walk of a large ignored folder reads
-	/// none of it.
+	/// A folder that a glob, the <c>.gitignore</c> files or the entry filter exclude is not entered, so a walk
+	/// of a large ignored folder reads none of it.
 	/// </remarks>
 	public static IEnumerable<string> List(
 		string directory,

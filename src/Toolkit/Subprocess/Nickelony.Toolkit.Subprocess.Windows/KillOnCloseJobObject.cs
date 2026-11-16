@@ -6,19 +6,20 @@ using Microsoft.Win32.SafeHandles;
 namespace Nickelony.Toolkit.Subprocess.Windows;
 
 /// <summary>
-/// Wraps a Windows job object configured with <c>JobObjectLimitKillOnJobClose</c>, so that the processes assigned to it are forcibly terminated
-/// when the last handle to the job is released, including when the host application crashes.
+/// Wraps a Windows job object configured with <c>JobObjectLimitKillOnJobClose</c>, so that the processes
+/// assigned to it are forcibly terminated when the last handle to the job is released, including when the host
+/// application crashes.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A process that joins the job takes its later descendants into the job, so releasing the handle ends the whole tree that started
-/// after the assignment. A descendant that the process started before the assignment is not in the job.
+/// A process that joins the job takes its later descendants into the job, so releasing the handle ends the whole tree
+/// that started after the assignment. A descendant that the process started before the assignment is not in the job.
 /// </para>
 /// <para>
-/// The job is created on the first assignment, and its handle is also released
-/// when the process ends, after which the instance assigns nothing, as after <see cref="Dispose"/>. A failure is in the result of the call
-/// that met it: <see cref="TryAssign"/> reports a failure to create the job once and declines later calls without repeating it, so one caller
-/// never silences another's failure.
+/// The job is created on the first assignment, and its handle is also released when the process ends,
+/// after which the instance assigns nothing, as after <see cref="Dispose"/>. A failure is in the result
+/// of the call that met it: <see cref="TryAssign"/> reports a failure to create the job once and declines later calls
+/// without repeating it, so one caller never silences another's failure.
 /// </para>
 /// </remarks>
 [SupportedOSPlatform("windows")]
@@ -37,10 +38,13 @@ public sealed class KillOnCloseJobObject : IDisposable
 	/// <summary>Initializes a job object that creates its native job on the first assignment.</summary>
 	public KillOnCloseJobObject() { }
 
-	/// <summary>Releases the job handle, which terminates every process still assigned to the job (kill-on-close).</summary>
+	/// <summary>
+	/// Releases the job handle, which terminates every process still assigned to the job (kill-on-close).
+	/// </summary>
 	/// <remarks>
-	/// A disposed instance assigns no process, so a late assignment cannot create a job that nothing releases. A call to <see cref="TryAssign"/>
-	/// that is running on another thread finishes with the handle it holds before the job closes.
+	/// A disposed instance assigns no process, so a late assignment cannot create a job that nothing releases.
+	/// A call to <see cref="TryAssign"/> that is running on another thread finishes with the handle it holds
+	/// before the job closes.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -59,20 +63,23 @@ public sealed class KillOnCloseJobObject : IDisposable
 		}
 	}
 
-	/// <summary>Assigns <paramref name="process"/> to the job, so the job ends it when the last handle to the job is released.</summary>
+	/// <summary>
+	/// Assigns <paramref name="process"/> to the job, so the job ends it when the last handle to the job is released.
+	/// </summary>
 	/// <param name="process">The process to assign.</param>
 	/// <param name="failure">
-	/// The failure of this call, or <see langword="null"/> when the call assigned nothing and met no failure of its own.
+	/// The failure of this call, or <see langword="null"/> when the call assigned nothing and met no failure
+	/// of its own.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> after the assignment; otherwise, <see langword="false"/>. A call after the job was disposed or released at the end
-	/// of the host process, or after an earlier call could not create the job, returns <see langword="false"/> with no failure, because that earlier
-	/// call reported it.
+	/// <see langword="true"/> after the assignment; otherwise, <see langword="false"/>. A call after the job
+	/// was disposed or released at the end of the host process, or after an earlier call could not create the job,
+	/// returns <see langword="false"/> with no failure, because that earlier call reported it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="process"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The method never throws for a failed assignment. The operating system refuses, for example, a process that has already exited and a process
-	/// that already sits in a job that forbids nesting.
+	/// The method never throws for a failed assignment. The operating system refuses, for example,
+	/// a process that has already exited and a process that already sits in a job that forbids nesting.
 	/// </remarks>
 	public bool TryAssign(Process process, out JobObjectFailure? failure)
 	{
@@ -115,7 +122,9 @@ public sealed class KillOnCloseJobObject : IDisposable
 	}
 
 	/// <summary>Creates or returns the kill-on-close job-object handle.</summary>
-	/// <param name="failure">The failure of this call to create the job, or <see langword="null"/> when this call met none.</param>
+	/// <param name="failure">
+	/// The failure of this call to create the job, or <see langword="null"/> when this call met none.
+	/// </param>
 	/// <returns>The job handle, or <see langword="null"/> when initialization failed or the job was disposed.</returns>
 	private SafeJobObjectHandle? EnsureJobHandle(out JobObjectFailure? failure)
 	{
@@ -239,7 +248,9 @@ public sealed class KillOnCloseJobObject : IDisposable
 		internal uint _schedulingClass;
 	}
 
-	/// <summary>Mirrors the native <c>JOBOBJECT_EXTENDED_LIMIT_INFORMATION</c> layout; field order and size must match.</summary>
+	/// <summary>
+	/// Mirrors the native <c>JOBOBJECT_EXTENDED_LIMIT_INFORMATION</c> layout; field order and size must match.
+	/// </summary>
 	[StructLayout(LayoutKind.Sequential)]
 	private struct JobObjectExtendedLimitInformation
 	{

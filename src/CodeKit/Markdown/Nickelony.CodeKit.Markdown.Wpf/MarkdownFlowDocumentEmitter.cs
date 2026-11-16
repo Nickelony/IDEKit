@@ -13,8 +13,8 @@ using List = System.Windows.Documents.List;
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
 /// <summary>
-/// Turns the render plan of the engine-neutral <see cref="MarkdownDocumentModel"/> into the WPF <see cref="FlowDocument"/> representation of Markdown
-/// content for <see cref="MarkdownRenderer"/>.
+/// Turns the render plan of the engine-neutral <see cref="MarkdownDocumentModel"/> into the WPF
+/// <see cref="FlowDocument"/> representation of Markdown content for <see cref="MarkdownRenderer"/>.
 /// </summary>
 /// <remarks>
 /// <include file="../../../../shared/docs/MarkdownEmitters.xml" path="doc/members/member[@name='MarkdownEmitters.Remarks']/*"/>
@@ -22,14 +22,15 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 internal static class MarkdownFlowDocumentEmitter
 {
 	/// <summary>
-	/// Creates the empty flow document that carries the theme's body font, foreground, flow direction, transparent background, and zero page padding,
+	/// Creates the empty flow document
+	/// that carries the theme's body font, foreground, flow direction, transparent background, and zero page padding,
 	/// before any block is added.
 	/// </summary>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <returns>The configured document.</returns>
 	/// <remarks>
-	/// The text aligns to the start of each line, because a flow document justifies its text by default, which spreads the words of a wrapped line
-	/// in a narrow popup.
+	/// The text aligns to the start of each line, because a flow document justifies its text by default,
+	/// which spreads the words of a wrapped line in a narrow popup.
 	/// </remarks>
 	internal static FlowDocument CreateBaseDocument(MarkdownThemeResources resources)
 	{
@@ -46,7 +47,10 @@ internal static class MarkdownFlowDocumentEmitter
 		return resources.Apply(document, TextElement.ForegroundProperty, MarkdownColorKind.Foreground);
 	}
 
-	/// <summary>Creates a flow document that shows <paramref name="content"/> as a single plain-text paragraph, used by the fallback paths.</summary>
+	/// <summary>
+	/// Creates a flow document that shows <paramref name="content"/> as a single plain-text paragraph,
+	/// used by the fallback paths.
+	/// </summary>
 	/// <param name="content">The text to show.</param>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <returns>The plain-text document.</returns>

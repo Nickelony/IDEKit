@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.FileAssociation;
 
 /// <summary>
-/// Writes the association below <c>HKEY_CURRENT_USER\Software\Classes</c>: the extension names a programmatic identifier, and the identifier
-/// holds the description, the icon and the command that opens a file.
+/// Writes the association below <c>HKEY_CURRENT_USER\Software\Classes</c>: the extension names
+/// a programmatic identifier, and the identifier holds the description, the icon and the command that opens a file.
 /// </summary>
 internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) : IFileAssociationPlatform
 {
@@ -102,7 +102,9 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		if (string.IsNullOrEmpty(identifier))
 			return null;
 
-		return registry.GetValue($@"{identifier}\{OpenCommandPath}", string.Empty) is { Length: > 0 } command ? ExecutableCommandLine.ExtractExecutable(command) : null;
+		return registry.GetValue($@"{identifier}\{OpenCommandPath}", string.Empty) is { Length: > 0 } command
+			? ExecutableCommandLine.ExtractExecutable(command)
+			: null;
 	}
 
 	private static bool IsRegistryFailure(Exception exception) =>

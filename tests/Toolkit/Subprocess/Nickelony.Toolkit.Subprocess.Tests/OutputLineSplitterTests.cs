@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
-/// <summary>Verifies how <see cref="OutputLineSplitter"/> cuts redirected text into the lines that a host callback receives.</summary>
+/// <summary>
+/// Verifies how <see cref="OutputLineSplitter"/> cuts redirected text into the lines that a host callback receives.
+/// </summary>
 [TestClass]
 public sealed class OutputLineSplitterTests
 {

@@ -2,7 +2,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileEnumeration.Tests;
 
-/// <summary>Covers the walk over an <see cref="IFileTreeFileSystem"/>: what it reads, what the <c>.gitignore</c> files keep out, and how it treats a folder that fails.</summary>
+/// <summary>
+/// Covers the walk over an <see cref="IFileTreeFileSystem"/>: what it reads, what the <c>.gitignore</c>
+/// files keep out, and how it treats a folder that fails.
+/// </summary>
 [TestClass]
 public sealed class FileTreeWalkerFileSystemTests
 {
@@ -13,7 +16,7 @@ public sealed class FileTreeWalkerFileSystemTests
 
 	private static string[] Walk(IFileTreeFileSystem tree, bool honorsGitIgnore, FileTreeEntryFilter? entryFilter, params string[] excludeGlobs)
 	{
-		var comparison = LocalPathComparisonPolicy.CaseSensitive;
+		LocalPathComparisonPolicy comparison = LocalPathComparisonPolicy.CaseSensitive;
 
 		return
 		[
@@ -83,7 +86,10 @@ public sealed class FileTreeWalkerFileSystemTests
 		tree.SetAttributes("system.sys", FileAttributes.System);
 
 		var filter = new FileTreeEntryFilter(
-			(entry, _) => (entry.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0 ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown
+			(entry, _) =>
+				(entry.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0
+					? FileTreeEntryVisibility.Hidden
+					: FileTreeEntryVisibility.Shown
 		);
 
 		Assert.AreSequenceEqual(["shown.txt"], Walk(tree, honorsGitIgnore: false, filter));
@@ -191,7 +197,15 @@ public sealed class FileTreeWalkerFileSystemTests
 		var filter = new PathGlobFilter([], LocalPathComparisonPolicy.CaseSensitive);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FileTreeWalker.List(directory: s_root, root: s_root, filter, fileSystem: null!, gitIgnore: null, entryFilter: null, cancellationToken: CancellationToken.None)
+			FileTreeWalker.List(
+				directory: s_root,
+				root: s_root,
+				filter,
+				fileSystem: null!,
+				gitIgnore: null,
+				entryFilter: null,
+				cancellationToken: CancellationToken.None
+			)
 		);
 	}
 

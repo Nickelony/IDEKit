@@ -125,7 +125,11 @@ public sealed class CompletionPresenterApplyDirectiveTests
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
 				text: "sample",
-				presentation: CompletionTestHelpers.CreatePresentation() with { CommitResolveTimeout = TimeSpan.Zero }
+
+				presentation: CompletionTestHelpers.CreatePresentation() with
+				{
+					CommitResolveTimeout = TimeSpan.Zero,
+				}
 			);
 
 		using (hosted.HostWindow)

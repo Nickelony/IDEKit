@@ -2,12 +2,15 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.LocalPaths;
 
-/// <summary>Compares, hashes and orders document URIs under the rules of one <see cref="DocumentIdentityPolicy"/>.</summary>
+/// <summary>
+/// Compares, hashes and orders document URIs under the rules of one <see cref="DocumentIdentityPolicy"/>.
+/// </summary>
 /// <remarks>
-/// Equality, hash code and order all read one comparison key per URI, so they cannot disagree: documents that compare equal hash alike and sort
-/// next to each other. The order is ordinal over the keys and is not an order of the paths on disk, and a <see langword="null"/> URI sorts first.
-/// On Windows the drive letter, and the server and the share of a UNC path, ignore case whichever rule the policy sets. The comparer is immutable,
-/// so it is safe to share between threads.
+/// Equality, hash code and order all read one comparison key per URI, so they cannot disagree: documents that compare
+/// equal hash alike and sort next to each other. The order is ordinal over the keys and is not an order
+/// of the paths on disk, and a <see langword="null"/> URI sorts first. On Windows the drive letter, and the server
+/// and the share of a UNC path, ignore case whichever rule the policy sets. The comparer is immutable, so it is safe
+/// to share between threads.
 /// </remarks>
 public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, IComparer<DocumentUri>
 {
@@ -21,7 +24,11 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 
 		// A root is placed below the volumes that contain it, so the shorter roots go first. Within one length the order is ordinal, which
 		// makes the tree the same for the same volumes.
-		foreach ((string root, LocalPathComparisonPolicy policy) in volumes.OrderBy(volume => volume.Key.Length).ThenBy(volume => volume.Key, StringComparer.Ordinal))
+		foreach (
+			(string root, LocalPathComparisonPolicy policy) in volumes
+				.OrderBy(volume => volume.Key.Length)
+				.ThenBy(volume => volume.Key, StringComparer.Ordinal)
+		)
 		{
 			VolumeEntry parent = Descend(_defaultEntry, FoldVolumeDesignator(root), out string below);
 			parent.Children.Add(new VolumeEntry(below, Join(parent.Prefix, Fold(below, parent.Comparison)), policy));
@@ -32,7 +39,8 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	/// <param name="x">The first URI, or <see langword="null"/>.</param>
 	/// <param name="y">The second URI, or <see langword="null"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> when both are <see langword="null"/> or both name one document under the policy; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when both are <see langword="null"/> or both name one document
+	/// under the policy; otherwise, <see langword="false"/>.
 	/// </returns>
 	public bool Equals(DocumentUri? x, DocumentUri? y)
 	{
@@ -45,7 +53,9 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 		return string.Equals(GetKey(x), GetKey(y), StringComparison.Ordinal);
 	}
 
-	/// <summary>Gets the hash code of the document a URI names, which is the same for every spelling the policy treats as equal.</summary>
+	/// <summary>
+	/// Gets the hash code of the document a URI names, which is the same for every spelling the policy treats as equal.
+	/// </summary>
 	/// <param name="obj">The URI.</param>
 	/// <returns>The hash code.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="obj"/> is <see langword="null"/>.</exception>
@@ -56,11 +66,15 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	}
 
 	/// <summary>
-	/// Orders two URIs by their comparison keys, so the order is zero exactly when <see cref="Equals(DocumentUri, DocumentUri)"/> is true.
+	/// Orders two URIs by their comparison keys, so the order is zero exactly
+	/// when <see cref="Equals(DocumentUri, DocumentUri)"/> is true.
 	/// </summary>
 	/// <param name="x">The first URI, or <see langword="null"/>.</param>
 	/// <param name="y">The second URI, or <see langword="null"/>.</param>
-	/// <returns>A negative number when <paramref name="x"/> sorts first, zero when they name one document, and a positive number otherwise.</returns>
+	/// <returns>
+	/// A negative number when <paramref name="x"/> sorts first, zero when they name one document, and a positive
+	/// number otherwise.
+	/// </returns>
 	public int Compare(DocumentUri? x, DocumentUri? y)
 	{
 		if (ReferenceEquals(x, y))
@@ -76,20 +90,25 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	}
 
 	/// <summary>
-	/// Determines whether a local path is a directory itself or lies beneath it, by the case rule of the volume that holds each part.
+	/// Determines whether a local path is a directory itself or lies beneath it, by the case rule of the volume
+	/// that holds each part.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to test.</param>
-	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <param name="normalizedDirectory">
+	/// The normalized directory, which ends in a separator only when it is a drive root.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the path equals the directory or continues it past a directory separator; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the path equals the directory or continues
+	/// it past a directory separator; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// Each folder name is compared by the rule of the volume that holds it. A directory inside a case-sensitive volume therefore holds no document
-	/// under a case variant of its name, and a directory above a nested volume holds the documents of that volume, wherever the enclosing rule reads
-	/// the nested root. A sibling that shares a name prefix with the directory is not beneath it.
+	/// Each folder name is compared by the rule of the volume that holds it. A directory inside a case-sensitive
+	/// volume therefore holds no document under a case variant of its name, and a directory above a nested volume holds
+	/// the documents of that volume, wherever the enclosing rule reads the nested root. A sibling that shares a name
+	/// prefix with the directory is not beneath it.
 	/// </remarks>
 	public bool IsDirectoryOrDescendant(string normalizedPath, string normalizedDirectory)
 	{
@@ -99,12 +118,16 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 		return IsKeyBeneath(GetPathKey(normalizedPath), GetPathKey(normalizedDirectory));
 	}
 
-	/// <summary>Gets the part of a local path below a directory, under the case rule of the volume that holds each part.</summary>
+	/// <summary>
+	/// Gets the part of a local path below a directory, under the case rule of the volume that holds each part.
+	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
-	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <param name="normalizedDirectory">
+	/// The normalized directory, which ends in a separator only when it is a drive root.
+	/// </param>
 	/// <param name="relativePath">
-	/// The path below the directory, written with the separators of the platform and the casing of the path, which is empty when the path
-	/// is the directory itself and when the method returns <see langword="false"/>.
+	/// The path below the directory, written with the separators of the platform and the casing of the path,
+	/// which is empty when the path is the directory itself and when the method returns <see langword="false"/>.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the path equals the directory
@@ -127,7 +150,11 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 
 		// A key folds each character to one character, so the directory takes as many characters of the path as it has of its own.
 		if (normalizedPath.Length > normalizedDirectory.Length)
-			relativePath = normalizedPath[(Path.EndsInDirectorySeparator(normalizedDirectory) ? normalizedDirectory.Length : normalizedDirectory.Length + 1)..];
+		{
+			relativePath = normalizedPath[
+				(Path.EndsInDirectorySeparator(normalizedDirectory) ? normalizedDirectory.Length : normalizedDirectory.Length + 1)..
+			];
+		}
 
 		return true;
 	}

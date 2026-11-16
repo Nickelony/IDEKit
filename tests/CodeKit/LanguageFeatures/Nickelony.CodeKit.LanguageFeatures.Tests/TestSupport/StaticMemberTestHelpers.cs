@@ -3,7 +3,8 @@ using System.Reflection;
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
 /// <summary>
-/// Reads the public static surface of a type so taxonomy tests derive their expectations from the declared members instead of a hand-maintained copy.
+/// Reads the public static surface of a type so taxonomy tests derive their expectations from the declared members
+/// instead of a hand-maintained copy.
 /// </summary>
 internal static class StaticMemberTestHelpers
 {

@@ -36,8 +36,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows completion in the window of an editor: it creates, sizes and closes the completion windows of one text area, shows the tooltip
-/// of the selected item, and applies the commit-character input policy.
+/// Shows completion in the window of an editor: it creates, sizes and closes the completion windows of one text area,
+/// shows the tooltip of the selected item, and applies the commit-character input policy.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -105,9 +105,12 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// <param name="logger">An optional logger for tooltip failures.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The window options of <paramref name="presentation"/> hold a maximum window width that is smaller than the minimum window width.
+	/// The window options of <paramref name="presentation"/> hold a maximum window width that is smaller
+	/// than the minimum window width.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	public CompletionPresenter(
 		TextArea textArea,
 		CompletionPresentationOptions? presentation = null,
@@ -164,16 +167,17 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// The completion window presenter this presenter created for the text area, so a host can observe the managed window and its closures
-	/// and can close the window without going through the request pipeline.
+	/// The completion window presenter this presenter created for the text area, so a host can observe the managed
+	/// window and its closures and can close the window without going through the request pipeline.
 	/// </summary>
 	/// <remarks>
-	/// This presenter owns the window lifecycle: windows are created, configured, sized,
-	/// and shown only by this presenter through <see cref="OpenOrRefresh"/> (or its decision-applying callers),
-	/// so the window presenter's reported window and the presentation state of the controller always describe the same window.
-	/// Use <see cref="Dismiss"/> to close the window and the tooltip, or <c>WindowPresenter.Close()</c> to close the shown window; closing a shown
-	/// window by either route raises <see cref="CompletionWindowPresenter.WindowClosed"/>, and this presenter then cancels the scheduled request
-	/// and the pending tooltip update.
+	/// This presenter owns the window lifecycle:
+	/// windows are created, configured, sized, and shown only by this presenter through <see cref="OpenOrRefresh"/>
+	/// (or its decision-applying callers), so the window presenter's reported window
+	/// and the presentation state of the controller always describe the same window. Use <see cref="Dismiss"/> to close
+	/// the window and the tooltip, or <c>WindowPresenter.Close()</c> to close the shown window; closing a shown window
+	/// by either route raises <see cref="CompletionWindowPresenter.WindowClosed"/>, and this presenter then cancels
+	/// the scheduled request and the pending tooltip update.
 	/// </remarks>
 	public CompletionWindowPresenter WindowPresenter { get; }
 
@@ -195,10 +199,11 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// <summary>Dismisses the active completion window and hides any completion tooltip.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
 	/// <remarks>
-	/// Dismissing does not invalidate in-flight requests: a completion result that was already requested can still reopen
-	/// a window when the controller applies its decision afterwards. A host that treats the dismissal as the end of the completion session
-	/// calls <see cref="CompletionController.InvalidateRequests"/> (or <see cref="CompletionController.CancelInFlightRequest"/> when the provider
-	/// should stop early) together with this method.
+	/// Dismissing does not invalidate in-flight requests: a completion result that was already requested
+	/// can still reopen a window when the controller applies its decision afterwards. A host that treats
+	/// the dismissal as the end of the completion session calls <see cref="CompletionController.InvalidateRequests"/>
+	/// (or <see cref="CompletionController.CancelInFlightRequest"/> when the provider should stop early)
+	/// together with this method.
 	/// </remarks>
 	public void Dismiss()
 	{
@@ -244,33 +249,37 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// Opens a completion window with the given items for the replacement range, or refreshes the tracked window in place when its replacement
-	/// start is unchanged; the window sizes to its content up to the configured maximum height.
+	/// Opens a completion window with the given items for the replacement range, or refreshes the tracked
+	/// window in place when its replacement start is unchanged; the window sizes to its content up to the configured
+	/// maximum height.
 	/// </summary>
 	/// <param name="items">The completion items to show.</param>
 	/// <param name="replacementRange">The zero-based range the chosen item replaces; the end is exclusive.</param>
 	/// <returns>
-	/// <see langword="true"/> when the operation was applied (the window was opened or refreshed), even when the window closes itself right
-	/// afterwards because its filtered list became empty - the close is part of the operation; otherwise, <see langword="false"/>. A text area
-	/// without a document reports <see langword="false"/> as well, because the replacement range cannot be anchored.
+	/// <see langword="true"/> when the operation was applied (the window was opened or refreshed),
+	/// even when the window closes itself right afterwards because its filtered list became empty -
+	/// the close is part of the operation; otherwise, <see langword="false"/>. A text area without a document reports
+	/// <see langword="false"/> as well, because the replacement range cannot be anchored.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="items"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the presenter's dispatcher thread.</exception>
 	/// <remarks>
 	/// <para>
-	/// The replacement range uses zero-based document offsets with an exclusive end offset. An offset beyond the document end is clamped
-	/// to the document length.
+	/// The replacement range uses zero-based document offsets with an exclusive end offset.
+	/// An offset beyond the document end is clamped to the document length.
 	/// </para>
 	/// <para>
-	/// A refresh keeps the open window when its replacement start still matches the supplied start: its items and end offset are replaced
-	/// and the window hook and the sizing run again, so per-keystroke completions do not recreate the window. A different start closes the old window
-	/// and opens a new one, which also covers a window whose anchors moved with an edit. The supplied items are the candidate set for the typed word,
+	/// A refresh keeps the open window when its replacement start still matches the supplied start:
+	/// its items and end offset are replaced and the window hook and the sizing run again, so per-keystroke completions
+	/// do not recreate the window. A different start closes the old window and opens a new one, which also covers
+	/// a window whose anchors moved with an edit. The supplied items are the candidate set for the typed word,
 	/// and the completion list re-ranks and filters them against the text between the two offsets.
 	/// </para>
 	/// <para>
-	/// A window whose list becomes empty after filtering closes unless <see cref="CompletionWindowOptions.DismissWhenEmpty"/> is disabled.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#refreshing-an-open-window">guide</see> owns
-	/// the handling of <see langword="null"/> entries, empty collections and the initial selection.
+	/// A window whose list becomes
+	/// empty after filtering closes unless <see cref="CompletionWindowOptions.DismissWhenEmpty"/> is disabled. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#refreshing-an-open-window">guide</see>
+	/// owns the handling of <see langword="null"/> entries, empty collections and the initial selection.
 	/// </para>
 	/// </remarks>
 	public bool OpenOrRefresh(IReadOnlyList<ICompletionData> items, TextRange replacementRange)
@@ -291,9 +300,13 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		return OpenOrRefreshOwned(ownedItems, replacementRange);
 	}
 
-	/// <summary>Opens or refreshes the completion window for items that the presenter owns, after the disposal and thread checks.</summary>
+	/// <summary>
+	/// Opens or refreshes the completion window for items that the presenter owns, after the disposal
+	/// and thread checks.
+	/// </summary>
 	/// <param name="ownedItems">
-	/// The items to show, in an array that no host holds, so the presenter reuses it when it has no <see langword="null"/> entry.
+	/// The items to show, in an array that no host holds, so the presenter reuses
+	/// it when it has no <see langword="null"/> entry.
 	/// </param>
 	/// <param name="replacementRange">The zero-based range the chosen item replaces; the end is exclusive.</param>
 	/// <returns>Whether the operation was applied, as <see cref="OpenOrRefresh"/> reports it.</returns>
@@ -326,7 +339,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	/// <summary>Returns the items without their <see langword="null"/> entries.</summary>
 	/// <param name="items">The items to filter.</param>
-	/// <returns><paramref name="items"/> itself when it has no <see langword="null"/> entry; otherwise, a copy that omits them.</returns>
+	/// <returns>
+	/// <paramref name="items"/> itself when it has no <see langword="null"/> entry; otherwise, a copy that omits them.
+	/// </returns>
 	internal static ICompletionData[] NonNullItems(ICompletionData[] items)
 	{
 		int nullCount = 0;
@@ -448,27 +463,33 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// Applies a completion session decision; a requested close is performed first, and when the decision requests items the method maps
-	/// them and opens or refreshes a completion window for the decision's replacement range.
+	/// Applies a completion session decision; a requested close is performed first, and when the decision requests
+	/// items the method maps them and opens or refreshes a completion window for the decision's replacement range.
 	/// </summary>
 	/// <param name="directive">The decision to apply.</param>
-	/// <returns><see langword="true"/> when a completion window was opened or refreshed; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a completion window was opened or refreshed; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the presenter's dispatcher thread, or the item factory returned <see langword="null"/> for one of the decision's items.
+	/// The caller is not on the presenter's dispatcher thread, or the item factory returned <see langword="null"/>
+	/// for one of the decision's items.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// Items are mapped through the <see cref="CompletionPresenterHooks.CompletionItemFactory"/> hook when it is set, and through the package's
-	/// default <see cref="CompletionItemAdapter"/> with the <see cref="CompletionPresenterHooks.ItemAdapter"/> hooks otherwise, so the standard
-	/// scenario works without a host mapper. A host that already holds shared <see cref="CompletionItem"/> instances opens them directly
-	/// with <c>ApplyDirective(CompletionSessionDirective.Open(items, replacementRange))</c> and gets the same mapping.
+	/// Items are mapped through the <see cref="CompletionPresenterHooks.CompletionItemFactory"/>
+	/// hook when it is set, and through the package's default <see cref="CompletionItemAdapter"/>
+	/// with the <see cref="CompletionPresenterHooks.ItemAdapter"/> hooks otherwise, so the standard scenario
+	/// works without a host mapper. A host that already holds shared <see cref="CompletionItem"/> instances opens
+	/// them directly with <c>ApplyDirective(CompletionSessionDirective.Open(items, replacementRange))</c> and gets
+	/// the same mapping.
 	/// </para>
 	/// <para>
 	/// An empty item list and a <see cref="CompletionSessionDirective.NoMatches"/>
-	/// decision return <see langword="false"/> and leave the window as it is. The method applies the decision as the newest session state
-	/// without re-checking request freshness, so a host that calls it directly instead of through <see cref="CompletionController.RequestAsync"/>
-	/// must discard a superseded or canceled decision itself. The rest of the decision rules are in
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion-requests-and-decisions">guide</see>.
+	/// decision return <see langword="false"/> and leave the window
+	/// as it is. The method applies the decision as the newest session state without re-checking request freshness,
+	/// so a host that calls it directly instead of through <see cref="CompletionController.RequestAsync"/>
+	/// must discard a superseded or canceled decision itself. The rest of the decision rules are in the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion-requests-and-decisions">guide</see>.
 	/// </para>
 	/// </remarks>
 	public bool ApplyDirective(CompletionSessionDirective directive)
@@ -504,8 +525,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// <summary>Schedules the completion window to close if it is empty.</summary>
 	/// <remarks>
 	/// Empty completion windows are closed instead of showing the completion list's empty template,
-	/// unless <see cref="CompletionWindowOptions.DismissWhenEmpty"/> is disabled. The close check is posted to the text area's dispatcher
-	/// and runs asynchronously, so the window may still be open when this method returns. The post makes the method safe to call from any thread.
+	/// unless <see cref="CompletionWindowOptions.DismissWhenEmpty"/> is disabled. The close check is posted
+	/// to the text area's dispatcher and runs asynchronously, so the window may still be open when this method returns.
+	/// The post makes the method safe to call from any thread.
 	/// </remarks>
 	public void ScheduleDismissWhenEmpty()
 	{
@@ -517,8 +539,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	/// <summary>Closes any open completion window or tooltip, and stops the presenter.</summary>
 	/// <remarks>
-	/// Disposal is synchronous and does not verify the thread, because it runs during the teardown of the host. The caller disposes the presenter
-	/// after the controller. After disposal, <see cref="OpenOrRefresh"/> and <see cref="ApplyDirective"/> return <see langword="false"/>
+	/// Disposal is synchronous and does not verify the thread, because it runs
+	/// during the teardown of the host. The caller disposes the presenter after the controller. After disposal,
+	/// <see cref="OpenOrRefresh"/> and <see cref="ApplyDirective"/> return <see langword="false"/>
 	/// and the other members return without effect.
 	/// </remarks>
 	public void Dispose()
@@ -543,11 +566,13 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_tooltipPresenter.Dispose();
 	}
 
-	/// <summary>Wires the controller the factory created, replacing an earlier wiring, so the closures of the window reach it.</summary>
+	/// <summary>
+	/// Wires the controller the factory created, replacing an earlier wiring, so the closures of the window reach it.
+	/// </summary>
 	/// <param name="controller">The controller, whose scheduled request a closure of the window cancels.</param>
 	/// <param name="subscriptions">
-	/// The engine subscriptions that forward the typed characters and the document replacement to the controller, which the presenter disposes
-	/// when a later wiring replaces them or the presenter is disposed.
+	/// The engine subscriptions that forward the typed characters and the document replacement to the controller,
+	/// which the presenter disposes when a later wiring replaces them or the presenter is disposed.
 	/// </param>
 	internal void Attach(CompletionController controller, IDisposable subscriptions)
 	{

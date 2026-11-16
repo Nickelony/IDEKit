@@ -2,7 +2,10 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the lookup of a file icon on Linux against a desktop built in a temporary folder: a MIME database, themes and settings.</summary>
+/// <summary>
+/// Covers the lookup of a file icon on Linux against a desktop built in a temporary folder: a MIME database,
+/// themes and settings.
+/// </summary>
 [TestClass]
 public sealed class LinuxFileIconPlatformTests : IDisposable
 {
@@ -164,7 +167,12 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 	{
 		WriteMimeDatabase();
 		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "48x48/mimetypes|Fixed|48");
-		_tree.WriteBytes(Path.Combine("usr-share", "icons", "hicolor", "48x48", "mimetypes", "text-plain.png"), PngTestHelpers.HeaderOnly(width, height));
+
+		_tree.WriteBytes(
+			Path.Combine("usr-share", "icons", "hicolor", "48x48", "mimetypes", "text-plain.png"),
+			PngTestHelpers.HeaderOnly(width, height)
+		);
+
 		string generic = WritePng(theme: "hicolor", directory: "48x48/mimetypes", name: "text-x-generic", size: 48);
 
 		FileIconResult result = Get(_tree.Write("notes.txt", "hello"));
@@ -199,7 +207,11 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 	{
 		WriteMimeDatabase();
 		_tree.WriteTheme("usr-share", "hicolor", string.Empty, "2000x2000/mimetypes|Fixed|2000");
-		_tree.WriteBytes(Path.Combine("usr-share", "icons", "hicolor", "2000x2000", "mimetypes", "text-plain.png"), PngTestHelpers.ZeroImage(2000, 2000));
+
+		_tree.WriteBytes(
+			Path.Combine("usr-share", "icons", "hicolor", "2000x2000", "mimetypes", "text-plain.png"),
+			PngTestHelpers.ZeroImage(2000, 2000)
+		);
 
 		FileIconResult result = Get(_tree.Write("notes.txt", "hello"), size: 2000);
 

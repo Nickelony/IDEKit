@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Pins the bounded-cache invariant under concurrent misses: an overflowing insert trims the cache back, so racing misses cannot leave
-/// it permanently above the limit. The cache is process-global, so the class is excluded from the suite's parallel run; the load it needs is created
-/// inside the test.
+/// Pins the bounded-cache invariant under concurrent misses: an overflowing insert
+/// trims the cache back, so racing misses cannot leave it permanently above the limit. The cache is process-global,
+/// so the class is excluded from the suite's parallel run; the load it needs is created inside the test.
 /// </summary>
 [TestClass]
 [DoNotParallelize]

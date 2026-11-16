@@ -3,27 +3,39 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Builds the collaborators of one client and wires them to each other.</summary>
 /// <remarks>
 /// <para>
-/// The client creates one composition from the values its constructor validated, and reaches every collaborator through it. A collaborator test
-/// builds the same composition around its own owner callbacks, so the wiring exists once.
+/// The client creates one composition from the values its constructor validated,
+/// and reaches every collaborator through it. A collaborator test builds the same composition
+/// around its own owner callbacks, so the wiring exists once.
 /// </para>
 /// <para>
-/// The collaborators call back into the owner through delegates, which read the owner when they run, not while this constructor does.
+/// The collaborators call back into the owner through delegates, which read the owner when they run,
+/// not while this constructor does.
 /// </para>
 /// </remarks>
 internal sealed class ClientComposition
 {
-	/// <param name="owner">The client that raises the server-message events, passed to every handler as its sender.</param>
-	/// <param name="hooks">The host delegates that receive the server messages the client does not surface by itself.</param>
+	/// <param name="owner">
+	/// The client that raises the server-message events, passed to every handler as its sender.
+	/// </param>
+	/// <param name="hooks">
+	/// The host delegates that receive the server messages the client does not surface by itself.
+	/// </param>
 	/// <param name="options">The client options, already validated.</param>
 	/// <param name="workspaceRoots">The normalized workspace roots that the client hosts.</param>
 	/// <param name="transport">The transport that opens each connection.</param>
-	/// <param name="testHooks">The hooks that expose nondeterministic points to a test; the shared no-hook instance in production.</param>
-	/// <param name="serverMessageGate">
-	/// Replaces the connection-generation gate of the server-message router and of every RPC target, so a test can queue payloads
-	/// without an active session, or <see langword="null"/> for the gate of the connection state.
+	/// <param name="testHooks">
+	/// The hooks that expose nondeterministic points to a test; the shared no-hook instance in production.
 	/// </param>
-	/// <param name="tryMarkConnectionUnhealthy">Marks one observed connection generation unhealthy and reports whether it was still current.</param>
-	/// <param name="raiseConnectionUnavailable">Raises the connection-unavailable event for a lost ready connection.</param>
+	/// <param name="serverMessageGate">
+	/// Replaces the connection-generation gate of the server-message router and of every RPC target, so a test
+	/// can queue payloads without an active session, or <see langword="null"/> for the gate of the connection state.
+	/// </param>
+	/// <param name="tryMarkConnectionUnhealthy">
+	/// Marks one observed connection generation unhealthy and reports whether it was still current.
+	/// </param>
+	/// <param name="raiseConnectionUnavailable">
+	/// Raises the connection-unavailable event for a lost ready connection.
+	/// </param>
 	/// <param name="logger">The logger instance.</param>
 	internal ClientComposition(
 		object owner,

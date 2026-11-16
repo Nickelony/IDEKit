@@ -35,7 +35,7 @@ public sealed class EditorThemeColorApplierTests
 #if AVALONIA
 	private static IResourceDictionary CreateResources() => new ResourceDictionary();
 #else
-	private static ResourceDictionary CreateResources() => new();
+	private static ResourceDictionary CreateResources() => [];
 #endif
 
 	[TestMethod]
@@ -73,7 +73,11 @@ public sealed class EditorThemeColorApplierTests
 
 		IDisposable lease = EditorThemeColorApplier.Apply(
 			resources,
-			Colors((nameof(EditorResourceKeys.EditorSurfaceBackground), ArgbColor.Black), (nameof(EditorResourceKeys.EditorSurfaceForeground), ArgbColor.White))
+
+			Colors(
+				(nameof(EditorResourceKeys.EditorSurfaceBackground), ArgbColor.Black),
+				(nameof(EditorResourceKeys.EditorSurfaceForeground), ArgbColor.White)
+			)
 		);
 
 		Assert.HasCount(2, resources);

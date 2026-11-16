@@ -2,15 +2,17 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Defines the file-watching engine that a watch supervisor drives for one root folder.</summary>
 /// <remarks>
-/// Implementations report runtime failures through the callback supplied to the factory that created them: the callback stays
-/// valid until the watcher is disposed. The supervisor starts and tracks a replacement watcher first and disposes the failed watcher afterwards,
-/// so a failed watcher must tolerate the replacement being active before its own disposal.
+/// Implementations report runtime failures through the callback supplied
+/// to the factory that created them: the callback stays valid until the watcher is disposed. The supervisor starts
+/// and tracks a replacement watcher first and disposes the failed watcher afterwards, so a failed watcher must tolerate
+/// the replacement being active before its own disposal.
 /// </remarks>
 public interface IFileWatcher : IDisposable
 {
 	/// <summary>Starts watching the root folder.</summary>
 	/// <returns>
-	/// The start result; <see cref="FileWatcherStartOutcome.Started"/> and <see cref="FileWatcherStartOutcome.AlreadyRunning"/> count
+	/// The start result;
+	/// <see cref="FileWatcherStartOutcome.Started"/> and <see cref="FileWatcherStartOutcome.AlreadyRunning"/> count
 	/// as a started watcher.
 	/// </returns>
 	/// <remarks>

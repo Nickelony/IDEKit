@@ -2,18 +2,22 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Tells the server that a document is about to be written and returns the edits it asks to apply first.</summary>
+/// <summary>
+/// Tells the server that a document is about to be written and returns the edits it asks to apply first.
+/// </summary>
 /// <param name="pipeline">The pipeline that synchronizes the document and sends the unit.</param>
 /// <param name="context">The options, clock and logger the provider shares.</param>
 /// <remarks>
 /// <para>
 /// The notification and the request travel as one unit through the document pipeline: the pipeline synchronizes
-/// the document and checks the capability gate, and the unit sends <c>textDocument/willSave</c> to a server that wants it before it sends
-/// <c>textDocument/willSaveWaitUntil</c> to a server that answers it. A retry across a connection boundary sends both again on the new connection.
+/// the document and checks the capability gate, and the unit sends <c>textDocument/willSave</c> to a server that wants
+/// it before it sends <c>textDocument/willSaveWaitUntil</c> to a server that answers it. A retry across a connection
+/// boundary sends both again on the new connection.
 /// </para>
 /// <para>
-/// The request is bounded by <see cref="LanguageServerFeatureProviderOptions.WillSaveWaitUntilTimeout"/> on the provider's clock,
-/// apart from the ordinary request timeout, because a save waits for the answer. An answer that arrives later is dropped.
+/// The request is bounded by <see cref="LanguageServerFeatureProviderOptions.WillSaveWaitUntilTimeout"/>
+/// on the provider's clock, apart from the ordinary request timeout, because a save waits for the answer.
+/// An answer that arrives later is dropped.
 /// </para>
 /// </remarks>
 internal sealed class WillSaveProvider(IDocumentRequestPipeline pipeline, ProviderContext context)
@@ -24,7 +28,8 @@ internal sealed class WillSaveProvider(IDocumentRequestPipeline pipeline, Provid
 	/// <param name="kind">Why the host saves.</param>
 	/// <param name="cancellationToken">A token that can cancel the wait.</param>
 	/// <returns>
-	/// The edit, or <see langword="null"/> when the server asked for none, wants no such call, or did not answer within the timeout.
+	/// The edit, or <see langword="null"/> when the server asked for none, wants no such call, or did not answer
+	/// within the timeout.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal async Task<WorkspaceEdit?> GetWillSaveEditsAsync(
@@ -60,7 +65,9 @@ internal sealed class WillSaveProvider(IDocumentRequestPipeline pipeline, Provid
 						},
 
 						fallbackValue: null,
-						supportsRequest: static client => client.NegotiatedCapabilities is { SupportsWillSave: true } or { SupportsWillSaveWaitUntil: true }
+
+						supportsRequest: static client =>
+							client.NegotiatedCapabilities is { SupportsWillSave: true } or { SupportsWillSaveWaitUntil: true }
 					),
 
 					cancellationToken: linked.Token

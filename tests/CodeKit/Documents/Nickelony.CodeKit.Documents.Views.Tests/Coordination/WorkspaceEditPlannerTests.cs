@@ -10,7 +10,9 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>Covers the planner that turns a language-server edit into whole-content replacements for the tracked documents.</summary>
+/// <summary>
+/// Covers the planner that turns a language-server edit into whole-content replacements for the tracked documents.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceEditPlannerTests
 {
@@ -106,7 +108,10 @@ public sealed class WorkspaceEditPlannerTests
 		string first = documents.First;
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
-			new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			new WorkspaceEdit([
+				new TextDocumentEdit(TestDocumentUris.Of(first), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+			]),
+
 			store
 		);
 
@@ -171,7 +176,10 @@ public sealed class WorkspaceEditPlannerTests
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
 			new WorkspaceEdit([
-				new TextDocumentEdit(TestDocumentUris.Of(first), [new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]),
+				new TextDocumentEdit(
+					TestDocumentUris.Of(first),
+					[new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]
+				),
 
 				new TextDocumentEdit(
 					TestDocumentUris.Of(second),

@@ -3,8 +3,8 @@ using static Nickelony.CodeKit.Editor.Tests.AutoClosingPlannerTestHelpers;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Verifies the editor-neutral auto-closing resolution over text snapshots: the gate pipeline, the tracking callback, the selection-wrap path,
-/// and the pair-deletion query.
+/// Verifies the editor-neutral auto-closing resolution over text snapshots: the gate pipeline, the tracking callback,
+/// the selection-wrap path, and the pair-deletion query.
 /// </summary>
 [TestClass]
 public sealed partial class AutoClosingPlannerTests

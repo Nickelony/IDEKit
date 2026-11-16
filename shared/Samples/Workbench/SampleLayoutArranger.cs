@@ -3,12 +3,12 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Moves the open tabs of a layout into the groups and windows that a saved <see cref="EditorLayoutState"/> names, which a host that opens its tabs by
-/// other means does after it opened them.
+/// Moves the open tabs of a layout into the groups and windows that a saved <see cref="EditorLayoutState"/> names,
+/// which a host that opens its tabs by other means does after it opened them.
 /// </summary>
 /// <remarks>
-/// A file that a saved group names and that has no open tab leaves its place empty, and a document that stood in several groups keeps its tab in the
-/// first one.
+/// A file that a saved group names and that has no open tab leaves its place empty, and a document that stood
+/// in several groups keeps its tab in the first one.
 /// </remarks>
 internal static class SampleLayoutArranger
 {
@@ -25,7 +25,9 @@ internal static class SampleLayoutArranger
 
 			foreach (EditorTabState savedTab in saved.Tabs)
 			{
-				EditorTab? tab = layout.Groups.SelectMany(group => group.Tabs).FirstOrDefault(candidate => !used.Contains(candidate) && candidate.DocumentUri.ToString() == savedTab.Document);
+				EditorTab? tab = layout
+					.Groups.SelectMany(group => group.Tabs)
+					.FirstOrDefault(candidate => !used.Contains(candidate) && candidate.DocumentUri.ToString() == savedTab.Document);
 
 				if (tab is not null && used.Add(tab))
 					tabs.Add(tab);
@@ -49,8 +51,10 @@ internal static class SampleLayoutArranger
 
 		EditorAreaArrangement[] floating =
 		[
-			.. state.Arrangement.Floating
-				.Select(area => (Area: area, Root: Map(area.Root, id => placed.TryGetValue(id, out EditorGroup? group) ? group.Id : null)))
+			.. state
+				.Arrangement.Floating.Select(area =>
+					(Area: area, Root: Map(area.Root, id => placed.TryGetValue(id, out EditorGroup? group) ? group.Id : null))
+				)
 				.Where(pair => pair.Root is not null)
 				.Select(pair => new EditorAreaArrangement
 				{
@@ -68,7 +72,13 @@ internal static class SampleLayoutArranger
 			?? Map(layout.Capture().Arrangement.Main.Root, id => taken.Contains(id) ? null : id)
 			?? new EditorArrangementNode { GroupId = "restored-main" };
 
-		layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Root = main }, Floating = floating });
+		layout.Arrange(
+			new EditorArrangement
+			{
+				Main = new EditorAreaArrangement { Root = main },
+				Floating = floating,
+			}
+		);
 
 		string? active = state.ActiveGroupId is { } id && placed.TryGetValue(id, out EditorGroup? activeGroup) ? activeGroup.Id : null;
 

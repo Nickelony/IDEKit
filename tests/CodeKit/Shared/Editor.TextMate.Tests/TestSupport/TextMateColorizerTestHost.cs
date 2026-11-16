@@ -18,12 +18,14 @@ namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Owns the document, line list, model, editor, style resolver, and colorizer that a paint- or notification-path test needs,
-/// and disposes them in the order the colorizer contract requires: the window and the colorizer attachment first, then the model and the line list.
+/// Owns the document, line list, model, editor, style resolver, and colorizer that a paint-
+/// or notification-path test needs, and disposes them in the order the colorizer contract requires:
+/// the window and the colorizer attachment first, then the model and the line list.
 /// </summary>
 /// <remarks>
-/// The paint-path scenarios ask for a hosted editor, which attaches the colorizer to the text view and shows the editor in a window;
-/// the notification-path scenarios script the redraw dispatch instead, so a test observes the coalescing behavior a real text view does not expose.
+/// The paint-path scenarios ask for a hosted editor, which attaches the colorizer to the text view and shows the editor
+/// in a window; the notification-path scenarios script the redraw dispatch instead, so a test observes the coalescing
+/// behavior a real text view does not expose.
 /// </remarks>
 internal sealed class TextMateColorizerTestHost : IDisposable
 {
@@ -63,13 +65,19 @@ internal sealed class TextMateColorizerTestHost : IDisposable
 	internal TextMateColorizer Colorizer { get; }
 
 	/// <summary>
-	/// Creates a host whose model has tokenized the document, optionally through a grammar, and whose colorizer either uses the text view's redraw
-	/// dispatch or the supplied scripted delegates.
+	/// Creates a host whose model has tokenized the document, optionally through a grammar, and whose colorizer
+	/// either uses the text view's redraw dispatch or the supplied scripted delegates.
 	/// </summary>
-	/// <param name="grammarLanguageId">The grammar to load; when <see langword="null"/> the model stays without one.</param>
+	/// <param name="grammarLanguageId">
+	/// The grammar to load; when <see langword="null"/> the model stays without one.
+	/// </param>
 	/// <param name="rules">The theme rules the style resolver matches, or <see langword="null"/> for none.</param>
-	/// <param name="queueRedraw">The scripted redraw queue; when <see langword="null"/> the text view's dispatcher is used.</param>
-	/// <param name="redrawRange">The scripted range redraw; when <see langword="null"/> the text view's content mapping is used.</param>
+	/// <param name="queueRedraw">
+	/// The scripted redraw queue; when <see langword="null"/> the text view's dispatcher is used.
+	/// </param>
+	/// <param name="redrawRange">
+	/// The scripted range redraw; when <see langword="null"/> the text view's content mapping is used.
+	/// </param>
 	/// <param name="hostInWindow">Whether to attach the colorizer and show the editor in a window.</param>
 	/// <returns>The created host.</returns>
 	internal static TextMateColorizerTestHost Create(

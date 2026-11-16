@@ -1,22 +1,26 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Caches the latest version-fenced payload of a tracked document, such as its diagnostics or semantic tokens.</summary>
+/// <summary>
+/// Caches the latest version-fenced payload of a tracked document, such as its diagnostics or semantic tokens.
+/// </summary>
 /// <remarks>
 /// <para>
 /// Items are stored as a read-only snapshot detached from the source collection.
-/// Version acceptance follows <see cref="DocumentVersionPolicy.TryAccept"/>; an unversioned payload (version <c>0</c>, or no comparable version)
-/// is stored only while no version fence is in force, because it cannot be shown to be newer and must not replace content already cached
-/// for a known version. The cache enforces the fence itself rather than trusting its callers, so a stale payload that slips past a caller-side
-/// pre-check is still rejected here.
+/// Version acceptance follows <see cref="DocumentVersionPolicy.TryAccept"/>; an unversioned payload (version <c>0</c>,
+/// or no comparable version) is stored only while no version fence is in force, because it cannot be shown
+/// to be newer and must not replace content already cached for a known version. The cache enforces
+/// the fence itself rather than trusting its callers, so a stale payload that slips past a caller-side pre-check
+/// is still rejected here.
 /// </para>
 /// <para>
 /// <see cref="SourceContent"/> carries the content snapshot the items' offsets refer to when the producer supplies
 /// one (the diagnostics path does, so its offsets can be mapped back to positions later).
 /// </para>
 /// <para>
-/// The cache is safe for concurrent readers with a single writer: a write publishes one immutable (version, items, source content)
-/// snapshot in a single assignment, and every property read observes one such snapshot. The properties read independently, so a caller that needs
-/// a consistent version, item list and source content must read them under the owning tracker's lock.
+/// The cache is safe for concurrent readers with a single writer:
+/// a write publishes one immutable (version, items, source content) snapshot in a single assignment, and every property
+/// read observes one such snapshot. The properties read independently, so a caller that needs a consistent version,
+/// item list and source content must read them under the owning tracker's lock.
 /// </para>
 /// </remarks>
 internal sealed class VersionFencedCache<TItem> : IPayloadCache
@@ -40,15 +44,18 @@ internal sealed class VersionFencedCache<TItem> : IPayloadCache
 		}
 	}
 
-	/// <summary>The content snapshot the cached items' offsets refer to, or <see langword="null"/> when the producer supplied none.</summary>
+	/// <summary>
+	/// The content snapshot the cached items' offsets refer to, or <see langword="null"/> when the producer
+	/// supplied none.
+	/// </summary>
 	internal string? SourceContent => Volatile.Read(ref _entry).SourceContent;
 
 	/// <summary>Clears the cached payload, including the source-content snapshot.</summary>
 	public void Clear() => Volatile.Write(ref _entry, new Entry(0, s_emptyItems, null));
 
 	/// <summary>
-	/// Drops the synchronized version stamp while preserving the cached payload, so the next stored payload is accepted regardless of the version
-	/// it reports.
+	/// Drops the synchronized version stamp while preserving the cached payload, so the next stored payload is accepted
+	/// regardless of the version it reports.
 	/// </summary>
 	public void ResetVersionStamp()
 	{
@@ -60,7 +67,8 @@ internal sealed class VersionFencedCache<TItem> : IPayloadCache
 	/// <param name="version">The synchronized document version associated with the payload.</param>
 	/// <param name="items">The items to cache, or <see langword="null"/> to cache an empty list.</param>
 	/// <param name="sourceContent">
-	/// The content snapshot the items' offsets refer to, or <see langword="null"/> when the items carry no offsets or the producer supplied none.
+	/// The content snapshot the items' offsets refer to, or <see langword="null"/> when the items carry no offsets
+	/// or the producer supplied none.
 	/// </param>
 	/// <returns><see langword="true"/> when the payload was stored; otherwise, <see langword="false"/>.</returns>
 	internal bool TryStore(int version, IReadOnlyList<TItem>? items, string? sourceContent = null)
@@ -85,8 +93,8 @@ internal sealed class VersionFencedCache<TItem> : IPayloadCache
 		items is null || items.Count == 0 ? s_emptyItems : Array.AsReadOnly([.. items]);
 
 	/// <summary>
-	/// An immutable (version, items, source-content) triple published as one reference so a reader cannot observe the fields of one store mixed
-	/// with fields from another write.
+	/// An immutable (version, items, source-content) triple published as one reference so a reader cannot observe
+	/// the fields of one store mixed with fields from another write.
 	/// </summary>
 	private sealed class Entry(int version, IReadOnlyList<TItem> items, string? sourceContent)
 	{

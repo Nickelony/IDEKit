@@ -3,19 +3,25 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.AutoClosing;
 
-/// <summary>Tells whether an insertion point of a text lies inside a string literal or a comment, by the comment syntax of the language.</summary>
+/// <summary>
+/// Tells whether an insertion point of a text lies inside a string literal or a comment, by the comment syntax
+/// of the language.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A host with a tokenizer of its own answers the same question from its tokens and passes it as <see cref="AutoClosingOptions.GetScopeAt"/>.
-/// This probe serves a host that has only a <see cref="CommentSyntax"/>: on a question, it scans the text from its start through the end of the line
-/// that holds the point and classifies the points of that line, because a typed pair character asks only about the caret's own line. A later question
-/// on the same line costs nothing, and one on another line scans again, so a host with large documents creates one probe for each snapshot and asks
-/// about one line.
+/// A host with a tokenizer
+/// of its own answers the same question from its tokens and passes it as <see cref="AutoClosingOptions.GetScopeAt"/>.
+/// This probe serves a host that has only a <see cref="CommentSyntax"/>:
+/// on a question, it scans the text from its start through the end of the line that holds the point and classifies
+/// the points of that line, because a typed pair character asks only about the caret's own line. A later question
+/// on the same line costs nothing, and one on another line scans again, so a host with large documents creates
+/// one probe for each snapshot and asks about one line.
 /// </para>
 /// <para>
-/// An insertion point is a position between two characters. It is inside a string literal when the character before it belongs
-/// to the literal, which includes the opening quote and leaves out the closing one. It is inside a comment when it lies after the comment's delimiter
-/// and before the end of the comment, and a line comment includes the point at the end of its line.
+/// An insertion point is a position between two characters.
+/// It is inside a string literal when the character before it belongs to the literal, which includes the opening quote
+/// and leaves out the closing one. It is inside a comment when it lies after the comment's delimiter and before the end
+/// of the comment, and a line comment includes the point at the end of its line.
 /// </para>
 /// </remarks>
 public sealed class AutoClosingScopeProbe
@@ -27,7 +33,9 @@ public sealed class AutoClosingScopeProbe
 	private int _firstPoint;
 
 	/// <param name="snapshot">The text to classify.</param>
-	/// <param name="syntax">The comment syntax of the language; a <see langword="default"/> syntax finds neither strings nor comments.</param>
+	/// <param name="syntax">
+	/// The comment syntax of the language; a <see langword="default"/> syntax finds neither strings nor comments.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	public AutoClosingScopeProbe(ITextSnapshot snapshot, CommentSyntax syntax)
 	{
@@ -98,7 +106,10 @@ public sealed class AutoClosingScopeProbe
 		}
 	}
 
-	/// <summary>Marks the insertion points inside a comment, which replaces the string mark the scan leaves on comment characters.</summary>
+	/// <summary>
+	/// Marks the insertion points inside a comment, which replaces the string mark the scan leaves
+	/// on comment characters.
+	/// </summary>
 	private void MarkComments(string text, AutoClosingScopeKinds[] scopes, int firstPoint)
 	{
 		foreach (CommentSpan comment in CommentOperations.EnumerateComments(text, _syntax))
@@ -118,6 +129,7 @@ public sealed class AutoClosingScopeProbe
 
 		int length = comment.Range.EndOffset - comment.DelimiterStart;
 
-		return length >= block.Open.Length + block.Close.Length && text.AsSpan(comment.DelimiterStart, length).EndsWith(block.Close, StringComparison.Ordinal);
+		return length >= block.Open.Length + block.Close.Length
+			&& text.AsSpan(comment.DelimiterStart, length).EndsWith(block.Close, StringComparison.Ordinal);
 	}
 }

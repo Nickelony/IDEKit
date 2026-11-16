@@ -9,8 +9,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A public type sits in the root namespace of a package with feature namespaces only when the whole package uses it and its name carries
-/// the package concept, or when it belongs to the host-facing surface that the package's main audience imports.
+/// A public type sits in the root namespace of a package with feature namespaces only when the whole package uses
+/// it and its name carries the package concept, or when it belongs to the host-facing surface that the package's main
+/// audience imports.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -207,10 +208,7 @@ public sealed class RootNamespaceGuardTests
 			"The reader and the writer of the icon group of a Windows executable are part of the surface a build tool imports first."
 		),
 
-		(
-			"Nickelony.Toolkit.NativeIcons.AppBundle*",
-			"The writer of the icon of a macOS bundle is part of the surface a build tool imports first."
-		),
+		("Nickelony.Toolkit.NativeIcons.AppBundle*", "The writer of the icon of a macOS bundle is part of the surface a build tool imports first."),
 
 		(
 			"Nickelony.Toolkit.NativeIcons.ApplicationIcon*",

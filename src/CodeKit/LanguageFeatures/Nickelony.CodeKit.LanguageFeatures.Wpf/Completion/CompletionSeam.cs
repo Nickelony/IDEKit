@@ -8,11 +8,13 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>
-/// Gives the completion presenter its WPF calls: the text-input and completion-list subscriptions, the popup construction, and the width measurement.
+/// Gives the completion presenter its WPF calls: the text-input and completion-list subscriptions,
+/// the popup construction, and the width measurement.
 /// </summary>
 /// <remarks>
-/// These are the spots where the engines disagree on names and shapes. WPF raises the preview text-input stage and the previewed mouse-up,
-/// a completion popup draws its own frame, and an unshown popup lays out its content, so a list box measures the items without a host.
+/// These are the spots where the engines disagree on names and shapes. WPF raises the preview text-input
+/// stage and the previewed mouse-up, a completion popup draws its own frame, and an unshown popup lays out its content,
+/// so a list box measures the items without a host.
 /// </remarks>
 internal static class CompletionSeam
 {
@@ -38,9 +40,9 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='FindClickedItem']/*"/>
 	/// <remarks>
-	/// <c>ItemsControl.ContainerFromElement</c> resolves the item container from any clicked element, including non-visual content
-	/// such as a <c>Run</c> in an inline-based item template; walking the visual tree instead would fail because <c>VisualTreeHelper</c> rejects
-	/// elements that are not visuals.
+	/// <c>ItemsControl.ContainerFromElement</c> resolves the item container from any clicked element,
+	/// including non-visual content such as a <c>Run</c> in an inline-based item template; walking the visual tree
+	/// instead would fail because <c>VisualTreeHelper</c> rejects elements that are not visuals.
 	/// </remarks>
 	internal static object? FindClickedItem(ListBox listBox, MouseButtonEventArgs e)
 	{
@@ -58,13 +60,15 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='RefreshItems']/*"/>
 	/// <remarks>
-	/// The collection of the completion list is observable, so the list box reads the new items by itself and there is nothing to do.
+	/// The collection of the completion list is observable, so the list box reads the new items
+	/// by itself and there is nothing to do.
 	/// </remarks>
 	internal static void RefreshItems(CompletionPopup window) => _ = window;
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateWindow']/*"/>
 	/// <remarks>
-	/// The popup draws its own frame and styles it by key when it is created, so the height cap is the one value that goes on the frame here.
+	/// The popup draws its own frame and styles it by key when it is created, so the height cap is the one value
+	/// that goes on the frame here.
 	/// </remarks>
 	internal static CompletionPopup CreateWindow(TextArea textArea, double maxHeight)
 	{
@@ -77,9 +81,10 @@ internal static class CompletionSeam
 
 	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='MeasureRequiredWidth']/*"/>
 	/// <remarks>
-	/// The probe is an unattached list box that takes the template, the item template, the item container style, the font,
-	/// the flow direction, the padding, the border and the scroll bar rules of the window's list box, and it shows the items without virtualization.
-	/// The border thickness of the popup frame is added to the width of the probe.
+	/// The probe is an unattached list box that takes the template, the item template,
+	/// the item container style, the font, the flow direction, the padding, the border and the scroll bar rules
+	/// of the window's list box, and it shows the items without virtualization. The border thickness of the popup frame
+	/// is added to the width of the probe.
 	/// </remarks>
 	internal static double MeasureRequiredWidth(CompletionPopup window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
 	{

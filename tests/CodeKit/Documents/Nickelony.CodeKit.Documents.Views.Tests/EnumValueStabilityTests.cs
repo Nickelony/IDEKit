@@ -65,8 +65,7 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((EditorSplitKind.Right, 1), (EditorSplitKind.Down, 2), (EditorSplitKind.Left, 3), (EditorSplitKind.Up, 4));
 
 	[TestMethod]
-	public void EditorSplitOrientationValues_AreStable() =>
-		AssertPinnedValues((EditorSplitOrientation.Columns, 1), (EditorSplitOrientation.Rows, 2));
+	public void EditorSplitOrientationValues_AreStable() => AssertPinnedValues((EditorSplitOrientation.Columns, 1), (EditorSplitOrientation.Rows, 2));
 
 	[TestMethod]
 	public void EditorTabCloseOutcomeValues_AreStable()
@@ -83,8 +82,8 @@ public sealed class EnumValueStabilityTests
 	public void EditorTabCloseDecisionValues_AreStable() => AssertPinnedValues((EditorTabCloseDecision.Keep, 0), (EditorTabCloseDecision.Close, 1));
 
 	/// <summary>
-	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail
-	/// the test.
+	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
+	/// or a duplicated numeric value all fail the test.
 	/// </summary>
 	private static void AssertPinnedValues<TEnum>(params (TEnum Member, int Value)[] pinned)
 		where TEnum : struct, Enum

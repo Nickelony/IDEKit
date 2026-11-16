@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
-/// <summary>Verifies the read of a login shell against a scripted shell, so the platform of the test host does not matter.</summary>
+/// <summary>
+/// Verifies the read of a login shell against a scripted shell, so the platform of the test host does not matter.
+/// </summary>
 [TestClass]
 public sealed class LoginShellEnvironmentReaderTests
 {
@@ -70,11 +72,11 @@ public sealed class LoginShellEnvironmentReaderTests
 		ProcessRunRequest request = runner.Requests.Single();
 
 		Assert.AreEqual("/bin/sh", request.FileName);
-		CollectionAssert.AreEqual(new[] { "-c", request.ArgumentList[1], "sh", "/bin/zsh" }, request.ArgumentList.ToArray());
+		Assert.AreSequenceEqual(["-c", request.ArgumentList[1], "sh", "/bin/zsh"], [.. request.ArgumentList]);
 
-		StringAssert.Contains(request.ArgumentList[1], "-l -i -c");
-		StringAssert.Contains(request.ArgumentList[1], $"> \"${EnvironmentFile}\"");
-		StringAssert.Contains(request.ArgumentList[1], $">/dev/null 2>\"${ErrorFile}\"");
+		Assert.Contains("-l -i -c", request.ArgumentList[1]);
+		Assert.Contains($"> \"${EnvironmentFile}\"", request.ArgumentList[1]);
+		Assert.Contains($">/dev/null 2>\"${ErrorFile}\"", request.ArgumentList[1]);
 
 		Assert.AreEqual("1", request.EnvironmentVariables["VSCODE_RESOLVING_ENVIRONMENT"]);
 		Assert.AreEqual("1", request.EnvironmentVariables["INTELLIJ_ENVIRONMENT_READER"]);
@@ -87,7 +89,11 @@ public sealed class LoginShellEnvironmentReaderTests
 	public async Task ReadAsync_TakesTheShellThatTheShellVariableNames()
 	{
 		ScriptedProcessRunner runner = Shell("A=1\0");
-		LoginShellProfile profile = Finder(new Dictionary<string, string> { ["SHELL"] = "/custom/fish" }) with { FileExists = static path => path == "/custom/fish" };
+
+		LoginShellProfile profile = Finder(new Dictionary<string, string> { ["SHELL"] = "/custom/fish" }) with
+		{
+			FileExists = static path => path == "/custom/fish",
+		};
 
 		await Reader(runner, profile).ReadAsync(Token);
 
@@ -137,7 +143,8 @@ public sealed class LoginShellEnvironmentReaderTests
 	{
 		ScriptedProcessRunner runner = Shell("A=1\0");
 
-		LoginShellEnvironmentResult result = await Reader(runner, Finder(new Dictionary<string, string> { ["TERM"] = "xterm-256color" })).ReadAsync(Token);
+		LoginShellEnvironmentResult result = await Reader(runner, Finder(new Dictionary<string, string> { ["TERM"] = "xterm-256color" }))
+			.ReadAsync(Token);
 
 		Assert.AreEqual(LoginShellEnvironmentOutcome.NotNeeded, result.Outcome);
 		Assert.IsEmpty(runner.Requests);
@@ -146,14 +153,18 @@ public sealed class LoginShellEnvironmentReaderTests
 	[TestMethod]
 	public async Task ReadAsync_OfAShellThatExitsWithAFailure_ReportsFailedWithTheEndOfItsErrors()
 	{
-		ScriptedProcessRunner runner = Shell(environment: string.Empty, errors: "zsh: no such option\n.zshrc:12: command not found: nvm\n", result: Exited(1));
+		ScriptedProcessRunner runner = Shell(
+			environment: string.Empty,
+			errors: "zsh: no such option\n.zshrc:12: command not found: nvm\n",
+			result: Exited(1)
+		);
 
 		LoginShellEnvironmentResult result = await Reader(runner).ReadAsync(Token);
 
 		Assert.AreEqual(LoginShellEnvironmentOutcome.Failed, result.Outcome);
 		Assert.IsEmpty(result.Variables);
 
-		StringAssert.Contains(result.StandardError, "command not found: nvm");
+		Assert.Contains("command not found: nvm", result.StandardError);
 	}
 
 	[TestMethod]
@@ -191,7 +202,11 @@ public sealed class LoginShellEnvironmentReaderTests
 	public async Task ReadAsync_OfAShellThatCannotBeStarted_ReportsFailedWithTheException()
 	{
 		var startFailure = new System.ComponentModel.Win32Exception("no /bin/sh");
-		ScriptedProcessRunner runner = Shell(environment: string.Empty, result: new ProcessRunResult { Outcome = ProcessRunOutcome.StartFailed, Exception = startFailure });
+
+		ScriptedProcessRunner runner = Shell(
+			environment: string.Empty,
+			result: new ProcessRunResult { Outcome = ProcessRunOutcome.StartFailed, Exception = startFailure }
+		);
 
 		LoginShellEnvironmentResult result = await Reader(runner).ReadAsync(Token);
 
@@ -238,7 +253,10 @@ public sealed class LoginShellEnvironmentReaderTests
 		if (OperatingSystem.IsWindows())
 			Assert.Inconclusive("A real login shell needs a Unix-like host.");
 
-		var profile = LoginShellProfile.Current with { GetVariable = static name => name == "TERM" ? null : Environment.GetEnvironmentVariable(name) };
+		LoginShellProfile profile = LoginShellProfile.Current with
+		{
+			GetVariable = static name => name == "TERM" ? null : Environment.GetEnvironmentVariable(name),
+		};
 
 		LoginShellEnvironmentResult result = await new LoginShellEnvironmentReader(options: null, new ProcessRunner(), profile).ReadAsync(Token);
 

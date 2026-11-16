@@ -8,11 +8,12 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 #endif
 
 /// <summary>
-/// Reads and writes the preferred drop effect that Windows file managers put beside the files on the clipboard, which tells a cut from a copy.
+/// Reads and writes the preferred drop effect that Windows file managers put beside the files on the clipboard,
+/// which tells a cut from a copy.
 /// </summary>
 /// <remarks>
-/// The value is a 32-bit set of drop effects. A file manager writes copy and link for a copy and move for a cut, and a paste moves the files
-/// only when the value asks for a move and not for a copy.
+/// The value is a 32-bit set of drop effects. A file manager writes copy and link for a copy and move for a cut,
+/// and a paste moves the files only when the value asks for a move and not for a copy.
 /// </remarks>
 internal static class ClipboardDropEffects
 {

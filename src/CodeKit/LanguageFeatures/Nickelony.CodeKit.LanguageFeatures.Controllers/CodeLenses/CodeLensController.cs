@@ -10,7 +10,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
 
-/// <summary>Keeps the code lenses of one editor current, from a provider it asks after the document opens and after each edit settles.</summary>
+/// <summary>
+/// Keeps the code lenses of one editor current, from a provider it asks after the document opens
+/// and after each edit settles.
+/// </summary>
 /// <remarks>
 /// <para>
 /// An answer that arrives after an edit is dropped, because its ranges describe text that is gone, so the shown lenses stay until the answer to
@@ -53,13 +56,15 @@ public sealed partial class CodeLensController : IDisposable
 	private bool _isDocumentReplaced;
 
 	/// <param name="documentUri">
-	/// The document whose lenses the controller shows: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document
+	/// whose lenses the controller shows: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also resolves a lens when it implements <see cref="ICodeLensResolver"/> and asks
-	/// again when it implements <see cref="IFeatureRefreshSource"/>.
+	/// The provider the controller asks, which also resolves a lens when it implements <see cref="ICodeLensResolver"/>
+	/// and asks again when it implements <see cref="IFeatureRefreshSource"/>.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
 	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
@@ -67,9 +72,12 @@ public sealed partial class CodeLensController : IDisposable
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public CodeLensController(
 		DocumentUri documentUri,
 		ICodeLensProvider provider,
@@ -110,7 +118,9 @@ public sealed partial class CodeLensController : IDisposable
 		dispatcher.Post(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports an edit of the document, which drops the answer in flight and restarts the settle delay.</summary>
+	/// <summary>
+	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -129,7 +139,9 @@ public sealed partial class CodeLensController : IDisposable
 		_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller removes the shown lenses, cancels the request in flight
@@ -150,7 +162,9 @@ public sealed partial class CodeLensController : IDisposable
 		Show([]);
 	}
 
-	/// <summary>Runs the command of a lens the user chose through <see cref="CodeLensControllerHooks.TryRunAsync"/>.</summary>
+	/// <summary>
+	/// Runs the command of a lens the user chose through <see cref="CodeLensControllerHooks.TryRunAsync"/>.
+	/// </summary>
 	/// <param name="lens">A lens the provider listed.</param>
 	/// <param name="cancellationToken">A token that can cancel the resolution and the run.</param>
 	/// <returns>
@@ -161,8 +175,8 @@ public sealed partial class CodeLensController : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A lens without text is resolved first, when the provider implements <see cref="ICodeLensResolver"/>.
-	/// The run works after <see cref="HandleDocumentReplaced"/>, because the command does not depend on the text. A failure of the provider
-	/// or the host reaches the caller.
+	/// The run works after <see cref="HandleDocumentReplaced"/>, because the command does not depend on the text.
+	/// A failure of the provider or the host reaches the caller.
 	/// </remarks>
 	public async Task<bool> RunAsync(CodeLens lens, CancellationToken cancellationToken = default)
 	{
@@ -173,16 +187,20 @@ public sealed partial class CodeLensController : IDisposable
 
 		_dispatcher.VerifyAccess();
 
-		CodeLens resolved = lens.Title is null && _provider is ICodeLensResolver resolver
-			? await resolver.ResolveAsync(lens, cancellationToken).ConfigureAwait(true)
-			: lens;
+		CodeLens resolved =
+			lens.Title is null && _provider is ICodeLensResolver resolver
+				? await resolver.ResolveAsync(lens, cancellationToken).ConfigureAwait(true)
+				: lens;
 
 		return resolved.Command is { } command && !_lifetime.IsDisposed && await _tryRunAsync(command, cancellationToken).ConfigureAwait(true);
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="CodeLensControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight and the scheduled one, and calls <see cref="CodeLensControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="CodeLensControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="CodeLensControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{

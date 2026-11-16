@@ -104,7 +104,7 @@ public sealed class DefinitionResolverTests
 	public async Task ResolveFromSymbolAsync_ALocationWithTheUriOfTheRequest_IsTheRequestedDocument_WhateverTheInstance()
 	{
 		string path = Path.Combine(Path.GetTempPath(), "Script.txt");
-		DocumentUri requested = DocumentUri.FromLocalPath(path);
+		var requested = DocumentUri.FromLocalPath(path);
 
 		DefinitionNavigationTarget? same = await ResolveAsync(requested, LocationAt(2, 8, DocumentUri.FromLocalPath(path)));
 
@@ -399,7 +399,13 @@ public sealed class DefinitionResolverTests
 	)
 	{
 		return DefinitionResolver
-			.ResolveFromSymbolAsync(definitionResolverAsync: definitionProvider.GetDefinitionAsync, documentUri: ScriptUri, snapshot, symbolName, discriminator)
+			.ResolveFromSymbolAsync(
+				definitionResolverAsync: definitionProvider.GetDefinitionAsync,
+				documentUri: ScriptUri,
+				snapshot,
+				symbolName,
+				discriminator
+			)
 			.GetAwaiter()
 			.GetResult();
 	}

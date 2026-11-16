@@ -9,7 +9,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the rows that the problems list shows for the problems of a task, which replace the ones the task listed before.</summary>
+/// <summary>
+/// Covers the rows that the problems list shows for the problems of a task, which replace the ones the task
+/// listed before.
+/// </summary>
 [TestClass]
 public sealed class SamplePanelsTaskProblemsTests
 {
@@ -57,7 +60,11 @@ public sealed class SamplePanelsTaskProblemsTests
 
 		var panels = new SamplePanels(directory.Path);
 
-		panels.ShowTaskProblems(new TaskProblemSet("check", [Problem(first, "In the first."), Problem(second, "In the second.")]), readText: _ => Text);
+		panels.ShowTaskProblems(
+			new TaskProblemSet("check", [Problem(first, "In the first."), Problem(second, "In the second.")]),
+			readText: _ => Text
+		);
+
 		panels.ShowTaskProblems(new TaskProblemSet("check", [Problem(second, "Still in the second.")]), readText: _ => Text);
 
 		Assert.Contains("Still in the second.", Assert.ContainsSingle(panels.Problems).Text);
@@ -125,7 +132,10 @@ public sealed class SamplePanelsTaskProblemsTests
 		string path = Path.Combine(directory.Path, "other.lua");
 		var panels = new SamplePanels(directory.Path);
 
-		panels.ShowTaskProblems(new TaskProblemSet("check", [Problem(path, "Unused local."), Problem(path, "Shadowed name.", code: "CHK3")]), readText: _ => Text);
+		panels.ShowTaskProblems(
+			new TaskProblemSet("check", [Problem(path, "Unused local."), Problem(path, "Shadowed name.", code: "CHK3")]),
+			readText: _ => Text
+		);
 
 		panels.ProblemFilterText = "chk3";
 

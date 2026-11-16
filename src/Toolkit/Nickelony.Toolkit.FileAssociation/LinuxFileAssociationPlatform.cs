@@ -5,13 +5,15 @@ using Nickelony.Toolkit.Subprocess;
 namespace Nickelony.Toolkit.FileAssociation;
 
 /// <summary>
-/// Writes a desktop entry and a MIME type below the user's data directory, registers both with <c>update-mime-database</c>, and makes the entry
-/// the default application of the type with <c>xdg-mime</c>.
+/// Writes a desktop entry and a MIME type below the user's data directory,
+/// registers both with <c>update-mime-database</c>, and makes the entry the default application of the type
+/// with <c>xdg-mime</c>.
 /// </summary>
 /// <remarks>
-/// The MIME type is <c>application/x-{identifier}</c> with one glob for the extension. The desktop entry carries <c>NoDisplay=true</c>,
-/// which keeps it out of the application menu. The default application is recorded in <c>mimeapps.list</c> by <c>xdg-mime</c>;
-/// clearing an association removes the files and leaves that line, which names a type that the clear deleted.
+/// The MIME type is <c>application/x-{identifier}</c> with one glob for the extension.
+/// The desktop entry carries <c>NoDisplay=true</c>, which keeps it out of the application menu. The default application
+/// is recorded in <c>mimeapps.list</c> by <c>xdg-mime</c>; clearing an association removes the files
+/// and leaves that line, which names a type that the clear deleted.
 /// </remarks>
 internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 {
@@ -154,10 +156,13 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 	}
 
-	/// <summary>Quotes a program for the <c>Exec</c> key as the desktop entry specification requires, and doubles its percent signs.</summary>
+	/// <summary>
+	/// Quotes a program for the <c>Exec</c> key as the desktop entry specification requires,
+	/// and doubles its percent signs.
+	/// </summary>
 	internal static string QuoteExec(string program)
 	{
-		var builder = new StringBuilder(program.Length + 2).Append('"');
+		StringBuilder builder = new StringBuilder(program.Length + 2).Append('"');
 
 		foreach (char character in program)
 		{
@@ -179,12 +184,18 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 
 	private static string BuildDesktopEntry(FileAssociationRequest request, string mimeType)
 	{
-		var builder = new StringBuilder()
+		StringBuilder builder = new StringBuilder()
 			.Append("[Desktop Entry]\n")
 			.Append("Type=Application\n")
-			.Append("Name=").Append(EscapeValue(Path.GetFileNameWithoutExtension(request.OpenWith))).Append('\n')
-			.Append("Exec=").Append(EscapeValue(QuoteExec(request.OpenWith))).Append(" %f\n")
-			.Append("MimeType=").Append(mimeType).Append(";\n")
+			.Append("Name=")
+			.Append(EscapeValue(Path.GetFileNameWithoutExtension(request.OpenWith)))
+			.Append('\n')
+			.Append("Exec=")
+			.Append(EscapeValue(QuoteExec(request.OpenWith)))
+			.Append(" %f\n")
+			.Append("MimeType=")
+			.Append(mimeType)
+			.Append(";\n")
 			.Append("NoDisplay=true\n")
 			.Append("Terminal=false\n");
 
@@ -218,7 +229,13 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 	{
 		try
 		{
-			return XDocument.Load(packagePath).Descendants().Any(element => element.Name.LocalName == "glob" && string.Equals((string?)element.Attribute("pattern"), pattern, StringComparison.OrdinalIgnoreCase));
+			return XDocument
+				.Load(packagePath)
+				.Descendants()
+				.Any(element =>
+					element.Name.LocalName == "glob"
+					&& string.Equals((string?)element.Attribute("pattern"), pattern, StringComparison.OrdinalIgnoreCase)
+				);
 		}
 		catch (System.Xml.XmlException)
 		{
@@ -264,7 +281,8 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 	}
 
 	/// <summary>
-	/// Takes the program out of an unescaped <c>Exec</c> value, where a quoted program escapes <c>"</c>, <c>`</c>, <c>$</c> and <c>\</c>.
+	/// Takes the program out of an unescaped <c>Exec</c> value, where a quoted program escapes <c>"</c>, <c>`</c>,
+	/// <c>$</c> and <c>\</c>.
 	/// </summary>
 	private static string? ReadProgram(string exec)
 	{

@@ -44,7 +44,10 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_LabelDetailsWithoutText_LeaveTheItemWithoutThem()
 	{
-		Protocol.CompletionItemPayload withBlankParts = DeserializeCompletionItemPayload(new { label = "spawn", labelDetails = new { detail = " ", description = "" } });
+		Protocol.CompletionItemPayload withBlankParts = DeserializeCompletionItemPayload(
+			new { label = "spawn", labelDetails = new { detail = " ", description = "" } }
+		);
+
 		Protocol.CompletionItemPayload withoutDetails = DeserializeCompletionItemPayload(new { label = "spawn" });
 
 		Assert.IsNull(CompletionParserTestHelpers.ParseItem(withBlankParts, 0, "spa")!.LabelDetails);

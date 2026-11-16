@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.Localization;
 
 /// <summary>Selects the plural form of a count by the CLDR cardinal rules of a language.</summary>
 /// <remarks>
-/// The rules cover whole counts, which is what a user interface counts. A region tag on a known language takes the rule of the language,
-/// and an unknown language takes the English rule, whose forms are <c>one</c> and <c>other</c>.
+/// The rules cover whole counts, which is what a user interface counts. A region tag on a known language takes the rule
+/// of the language, and an unknown language takes the English rule, whose forms are <c>one</c> and <c>other</c>.
 /// </remarks>
 internal static class PluralRules
 {

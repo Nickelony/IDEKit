@@ -2,9 +2,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
 /// <summary>Resolves signature help content from the current document context.</summary>
 /// <remarks>
-/// Implementations must be safe to call from any thread: the request is an immutable snapshot and no UI state may be touched.
-/// Implementations must reject a <see langword="null"/> request with <see cref="ArgumentNullException"/>, and the call observes the supplied
-/// cancellation token.
+/// Implementations must be safe to call from any thread: the request is an immutable
+/// snapshot and no UI state may be touched. Implementations must reject a <see langword="null"/>
+/// request with <see cref="ArgumentNullException"/>, and the call observes the supplied cancellation token.
 /// </remarks>
 public interface ISignatureHelpProvider
 {

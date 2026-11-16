@@ -4,7 +4,8 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers the dispatcher chain: the priority walk over several contexts, the chord rules across dispatchers, and the copy of its input.
+/// Covers the dispatcher chain: the priority walk over several contexts, the chord rules across dispatchers,
+/// and the copy of its input.
 /// </summary>
 [TestClass]
 public sealed class KeyBindingDispatcherChainTests
@@ -12,8 +13,8 @@ public sealed class KeyBindingDispatcherChainTests
 	private static KeyStroke Ctrl(KeyCode key) => new(key, KeyModifiers.Control);
 
 	/// <summary>
-	/// Builds a service that binds a single Control-modified stroke to <see cref="TestCommand.Build"/>, so a context that must not steal a chord
-	/// continuation has something of its own to run.
+	/// Builds a service that binds a single Control-modified stroke to <see cref="TestCommand.Build"/>, so a context
+	/// that must not steal a chord continuation has something of its own to run.
 	/// </summary>
 	private static KeyBindingService CreateSingleStrokeOwnerService(KeyCode key)
 	{
@@ -258,8 +259,9 @@ public sealed class KeyBindingDispatcherChainTests
 	}
 
 	/// <summary>
-	/// Pins the host-misuse branch: when two dispatchers both hold a pending chord under the active context, only the first in priority order
-	/// receives the stroke and the dispatchers behind it are ignored and keep their buffer.
+	/// Pins the host-misuse branch: when two dispatchers both hold a pending chord under the active context,
+	/// only the first in priority order receives the stroke and the dispatchers behind it are ignored and keep
+	/// their buffer.
 	/// </summary>
 	[TestMethod]
 	public void Chain_TwoPendingChords_OnlyTheFirstMatchingDispatcherReceivesTheStroke()
@@ -281,7 +283,8 @@ public sealed class KeyBindingDispatcherChainTests
 	}
 
 	/// <summary>
-	/// Pins that a pending chord is abandoned and a stroke is taken over by the first dispatcher whose pending context is the active one.
+	/// Pins that a pending chord is abandoned and a stroke is taken over by the first dispatcher whose pending context
+	/// is the active one.
 	/// </summary>
 	[TestMethod]
 	public void Chain_PendingUnderAnInactiveContext_IsCanceledAndTheActiveContextReceives()
@@ -320,13 +323,9 @@ public sealed class KeyBindingDispatcherChainTests
 	public void Chain_TwoCommandsOnOneChordUnderAnIndependentCondition_TheConditionPicksTheTierThatRuns()
 	{
 		// Each tier is a catalog of its own, so the same chord is no conflict, and the condition lives in the predicate of the higher tier.
-		var popupTier = new KeyBindingCatalog([
-			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.R)),
-		]);
+		var popupTier = new KeyBindingCatalog([new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.R))]);
 
-		var editorTier = new KeyBindingCatalog([
-			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.R)),
-		]);
+		var editorTier = new KeyBindingCatalog([new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.R))]);
 
 		bool isPopupOpen = false;
 

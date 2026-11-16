@@ -2,13 +2,16 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
-/// <summary>Pairs the objects of a docking library with the groups, tabs and areas of an editor layout, by reference.</summary>
+/// <summary>
+/// Pairs the objects of a docking library with the groups, tabs and areas of an editor layout, by reference.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A library names its panes, documents and windows by objects, and an object it creates for a drop has an id of its own, so the map
-/// never matches by id. A pane pairs with one group, a document with one tab and a window with one floating area, and binding an object
-/// again replaces the pair it stood in. The main area has no window object. The synchronizer drops the pairs of a closed tab and of a group
-/// or an area that left the layout before each pass.
+/// A library names its panes, documents and windows by objects, and an object it creates for a drop
+/// has an id of its own, so the map never matches by id. A pane pairs with one group, a document with one tab
+/// and a window with one floating area, and binding an object again replaces the pair it stood in. The main area
+/// has no window object. The synchronizer drops the pairs of a closed tab and of a group or an area that left
+/// the layout before each pass.
 /// </para>
 /// </remarks>
 public sealed class DockingMap
@@ -62,7 +65,9 @@ public sealed class DockingMap
 	/// <summary>Pairs a group with a library pane.</summary>
 	/// <param name="group">The group.</param>
 	/// <param name="key">The pane, which no other group stands for afterward.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="group"/> or <paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="group"/> or <paramref name="key"/> is <see langword="null"/>.
+	/// </exception>
 	public void Bind(EditorGroup group, object key)
 	{
 		ArgumentNullException.ThrowIfNull(group);
@@ -74,7 +79,9 @@ public sealed class DockingMap
 	/// <summary>Pairs a tab with a library document.</summary>
 	/// <param name="tab">The tab.</param>
 	/// <param name="key">The document, which no other tab stands for afterward.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="tab"/> or <paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="tab"/> or <paramref name="key"/> is <see langword="null"/>.
+	/// </exception>
 	public void Bind(EditorTab tab, object key)
 	{
 		ArgumentNullException.ThrowIfNull(tab);
@@ -86,7 +93,9 @@ public sealed class DockingMap
 	/// <summary>Pairs a floating area with a library window.</summary>
 	/// <param name="area">The area.</param>
 	/// <param name="key">The window, which no other area stands for afterward.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="area"/> or <paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="area"/> or <paramref name="key"/> is <see langword="null"/>.
+	/// </exception>
 	public void Bind(EditorArea area, object key)
 	{
 		ArgumentNullException.ThrowIfNull(area);
@@ -96,11 +105,12 @@ public sealed class DockingMap
 	}
 
 	/// <summary>
-	/// Drops every pair, which an adapter does when its library replaced the whole arrangement and so none of the objects it knew is shown.
+	/// Drops every pair, which an adapter does when its library replaced the whole arrangement
+	/// and so none of the objects it knew is shown.
 	/// </summary>
 	/// <remarks>
-	/// The next reconcile then finds every group and floating area without a library object, and keeps each at its place in the layout
-	/// instead of reading the missing object as a close.
+	/// The next reconcile then finds every group and floating area without a library object,
+	/// and keeps each at its place in the layout instead of reading the missing object as a close.
 	/// </remarks>
 	public void Clear()
 	{

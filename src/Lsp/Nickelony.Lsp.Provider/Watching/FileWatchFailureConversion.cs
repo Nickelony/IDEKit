@@ -46,6 +46,11 @@ internal static class FileWatchFailureConversion
 			_ => throw new ArgumentOutOfRangeException(nameof(failure), failure.Code, "The failure code is not a known code."),
 		};
 
-		return new WorkspaceFileWatchFailure(code, message: $"{firstSentence}\n\n{consequence}", workspaceRootDirectoryPath: root, exception: failure.Exception);
+		return new WorkspaceFileWatchFailure(
+			code,
+			message: $"{firstSentence}\n\n{consequence}",
+			workspaceRootDirectoryPath: root,
+			exception: failure.Exception
+		);
 	}
 }

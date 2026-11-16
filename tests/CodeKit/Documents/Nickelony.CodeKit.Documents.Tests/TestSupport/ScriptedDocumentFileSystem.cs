@@ -5,9 +5,9 @@ namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>A file-system double that logs every call and answers each one from a handler the test sets.</summary>
 /// <remarks>
-/// Each member appends <c>Member:path</c> to <see cref="Calls"/> before it runs its handler, so a test checks the order of the calls.
-/// A handler that is not set answers as an empty file system: a read finds a missing file, a capture reports a missing stamp, and a write,
-/// move or delete succeeds without reporting a stamp.
+/// Each member appends <c>Member:path</c> to <see cref="Calls"/> before it runs its handler, so a test checks
+/// the order of the calls. A handler that is not set answers as an empty file system: a read finds a missing file,
+/// a capture reports a missing stamp, and a write, move or delete succeeds without reporting a stamp.
 /// </remarks>
 internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 {

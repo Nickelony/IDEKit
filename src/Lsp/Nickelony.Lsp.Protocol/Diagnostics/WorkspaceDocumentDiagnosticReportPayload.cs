@@ -4,13 +4,17 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents the report of one document inside the answer to a workspace pull-diagnostics request.</summary>
 /// <param name="Uri">The URI of the document the report is for.</param>
-/// <param name="Version">The document version the report was computed for, or <see langword="null"/> when the server read the file from disk.</param>
+/// <param name="Version">
+/// The document version the report was computed for, or <see langword="null"/> when the server read the file from disk.
+/// </param>
 /// <param name="Kind">The report kind: <c>"full"</c> or <c>"unchanged"</c>.</param>
 /// <param name="ResultId">
 /// The report identity a later request may send back in <see cref="WorkspaceDiagnosticParams.PreviousResultIds"/>,
 /// or <see langword="null"/> when the server did not assign one.
 /// </param>
-/// <param name="Items">The document's diagnostics for a full report, or <see langword="null"/> for an unchanged report.</param>
+/// <param name="Items">
+/// The document's diagnostics for a full report, or <see langword="null"/> for an unchanged report.
+/// </param>
 public sealed record WorkspaceDocumentDiagnosticReportPayload(
 	[property: JsonPropertyName("uri")] string? Uri,
 	[property: JsonPropertyName("version")] int? Version,

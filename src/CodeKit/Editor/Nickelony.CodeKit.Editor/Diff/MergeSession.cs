@@ -5,19 +5,21 @@ using Nickelony.Toolkit.TextDiff;
 namespace Nickelony.CodeKit.Editor.Diff;
 
 /// <summary>
-/// Tracks where each conflict of a three-way merge sits in an editable result text, and how the user's actions and edits settle it.
+/// Tracks where each conflict of a three-way merge sits in an editable result text, and how the user's actions
+/// and edits settle it.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The session never holds the result text. A caller shows <see cref="InitialText"/> in an editor, applies the <see cref="DiffEdit"/>
-/// that <see cref="Resolve"/> returns to that editor, and reports every other change of the editor to <see cref="ApplyChange"/>, so the session keeps
-/// the region of each conflict in step with the text.
+/// The session never holds the result text. A caller shows <see cref="InitialText"/> in an editor,
+/// applies the <see cref="DiffEdit"/> that <see cref="Resolve"/> returns to that editor, and reports every other change
+/// of the editor to <see cref="ApplyChange"/>, so the session keeps the region of each conflict in step with the text.
 /// </para>
 /// <para>
-/// A change that touches a conflict makes the session compare the conflict's text with each rendering it knows, the conflict markers
-/// and the four <see cref="MergeResolution"/> values. A match restores that state, so an undo that brings the markers back reopens the conflict.
-/// Any other text that still has a line starting with <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> or <c>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</c> leaves
-/// the conflict open, and text without such a line makes it <see cref="MergeConflictState.Edited"/>.
+/// A change that touches a conflict makes the session compare the conflict's text with each rendering it knows,
+/// the conflict markers and the four <see cref="MergeResolution"/> values. A match restores that state,
+/// so an undo that brings the markers back reopens the conflict. Any other text that still has a line
+/// starting with <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> or <c>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</c> leaves the conflict open,
+/// and text without such a line makes it <see cref="MergeConflictState.Edited"/>.
 /// </para>
 /// </remarks>
 public sealed class MergeSession
@@ -28,16 +30,16 @@ public sealed class MergeSession
 	private readonly string[] _sideTexts = new string[3];
 	private readonly int[][] _sideStarts = new int[3][];
 
-	private MergeResult _result;
-
-	/// <summary>Creates a session over a merge, with the decisions the merge already holds applied to <see cref="InitialText"/>.</summary>
+	/// <summary>
+	/// Creates a session over a merge, with the decisions the merge already holds applied to <see cref="InitialText"/>.
+	/// </summary>
 	/// <param name="result">The merge to show.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
 	public MergeSession(MergeResult result)
 	{
 		ArgumentNullException.ThrowIfNull(result);
 
-		_result = result;
+		Result = result;
 
 		var text = new StringBuilder();
 
@@ -66,18 +68,20 @@ public sealed class MergeSession
 	}
 
 	/// <summary>The merge with the decisions taken so far.</summary>
-	public MergeResult Result => _result;
+	public MergeResult Result { get; private set; }
 
 	/// <summary>The text of the result when the session was created.</summary>
 	public string InitialText { get; }
 
 	/// <summary>The number of conflicts that have no decision.</summary>
-	public int UnresolvedCount => _result.Conflicts.Count(conflict => !_result.Decisions.ContainsKey(conflict.Index));
+	public int UnresolvedCount => Result.Conflicts.Count(conflict => !Result.Decisions.ContainsKey(conflict.Index));
 
 	/// <summary>Whether every conflict has a decision.</summary>
-	public bool IsResolved => _result.IsResolved;
+	public bool IsResolved => Result.IsResolved;
 
-	/// <summary>Returns the text of one side, which is the concatenation of that side's lines of every segment.</summary>
+	/// <summary>
+	/// Returns the text of one side, which is the concatenation of that side's lines of every segment.
+	/// </summary>
 	/// <param name="side">The side.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="side"/> is not a defined value.</exception>
 	public string GetSideText(MergeSide side)
@@ -101,7 +105,9 @@ public sealed class MergeSession
 
 	/// <summary>Returns the offsets that a segment occupies in the result text now.</summary>
 	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of any segment.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="segmentIndex"/> is no segment of the merge.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="segmentIndex"/> is no segment of the merge.
+	/// </exception>
 	public TextRange GetResultRange(int segmentIndex)
 	{
 		ThrowUnlessSegment(segmentIndex);
@@ -110,16 +116,18 @@ public sealed class MergeSession
 
 	/// <summary>Returns the conflicts with their offsets in the result text and their states, in text order.</summary>
 	public IReadOnlyList<MergeRegion> GetConflictRegions() =>
-		[.. _result.Conflicts.Select(conflict => new MergeRegion(conflict.Index, GetResultRange(conflict.Index), GetState(conflict.Index)))];
+		[.. Result.Conflicts.Select(conflict => new MergeRegion(conflict.Index, GetResultRange(conflict.Index), GetState(conflict.Index)))];
 
 	/// <summary>Returns how a conflict stands.</summary>
 	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of a conflict.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="segmentIndex"/> is no conflict of the merge.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="segmentIndex"/> is no conflict of the merge.
+	/// </exception>
 	public MergeConflictState GetState(int segmentIndex)
 	{
 		ThrowUnlessConflict(segmentIndex);
 
-		if (!_result.Decisions.TryGetValue(segmentIndex, out MergeDecision? decision))
+		if (!Result.Decisions.TryGetValue(segmentIndex, out MergeDecision? decision))
 			return MergeConflictState.Unresolved;
 
 		return decision.Kind switch
@@ -127,18 +135,22 @@ public sealed class MergeSession
 			MergeDecisionKind.Ours => MergeConflictState.Current,
 			MergeDecisionKind.Theirs => MergeConflictState.Incoming,
 			MergeDecisionKind.Both => MergeConflictState.Both,
-			_ => Join(decision.EditedLines) == Join(_result.Segments[segmentIndex].BaseLines) ? MergeConflictState.Ignored : MergeConflictState.Edited,
+			_ => Join(decision.EditedLines) == Join(Result.Segments[segmentIndex].BaseLines) ? MergeConflictState.Ignored : MergeConflictState.Edited,
 		};
 	}
 
 	/// <summary>Finds the conflict whose lines hold an offset of the result text.</summary>
-	/// <param name="offset">An offset of the result text. The end of the text belongs to the last region that is not empty.</param>
-	/// <returns>The <see cref="MergeSegment.Index"/> of the conflict; <c>-1</c> when the offset lies outside every conflict.</returns>
+	/// <param name="offset">
+	/// An offset of the result text. The end of the text belongs to the last region that is not empty.
+	/// </param>
+	/// <returns>
+	/// The <see cref="MergeSegment.Index"/> of the conflict; <c>-1</c> when the offset lies outside every conflict.
+	/// </returns>
 	public int FindConflictAt(int offset)
 	{
 		int total = _bounds[^1];
 
-		foreach (MergeSegment conflict in _result.Conflicts)
+		foreach (MergeSegment conflict in Result.Conflicts)
 		{
 			int start = _bounds[conflict.Index];
 			int end = _bounds[conflict.Index + 1];
@@ -151,17 +163,20 @@ public sealed class MergeSession
 	}
 
 	/// <summary>
-	/// Finds the first conflict without a decision that starts after an offset, and wraps to the first one in the text when none does.
+	/// Finds the first conflict without a decision that starts after an offset, and wraps to the first one in the text
+	/// when none does.
 	/// </summary>
 	/// <param name="offset">An offset of the result text, such as the caret.</param>
-	/// <returns>The <see cref="MergeSegment.Index"/> of the conflict; <c>-1</c> when every conflict has a decision.</returns>
+	/// <returns>
+	/// The <see cref="MergeSegment.Index"/> of the conflict; <c>-1</c> when every conflict has a decision.
+	/// </returns>
 	public int FindNextUnresolved(int offset)
 	{
 		int first = -1;
 
-		foreach (MergeSegment conflict in _result.Conflicts)
+		foreach (MergeSegment conflict in Result.Conflicts)
 		{
-			if (_result.Decisions.ContainsKey(conflict.Index))
+			if (Result.Decisions.ContainsKey(conflict.Index))
 				continue;
 
 			if (_bounds[conflict.Index] > offset)
@@ -175,18 +190,21 @@ public sealed class MergeSession
 	}
 
 	/// <summary>
-	/// Finds the last conflict without a decision that starts before an offset, and wraps to the last one in the text when none does.
+	/// Finds the last conflict without a decision that starts before an offset, and wraps to the last one in the text
+	/// when none does.
 	/// </summary>
 	/// <param name="offset">An offset of the result text, such as the caret.</param>
-	/// <returns>The <see cref="MergeSegment.Index"/> of the conflict; <c>-1</c> when every conflict has a decision.</returns>
+	/// <returns>
+	/// The <see cref="MergeSegment.Index"/> of the conflict; <c>-1</c> when every conflict has a decision.
+	/// </returns>
 	public int FindPreviousUnresolved(int offset)
 	{
 		int last = -1;
 		int before = -1;
 
-		foreach (MergeSegment conflict in _result.Conflicts)
+		foreach (MergeSegment conflict in Result.Conflicts)
 		{
-			if (_result.Decisions.ContainsKey(conflict.Index))
+			if (Result.Decisions.ContainsKey(conflict.Index))
 				continue;
 
 			last = conflict.Index;
@@ -202,10 +220,12 @@ public sealed class MergeSession
 	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of a conflict.</param>
 	/// <param name="resolution">The lines to write.</param>
 	/// <returns>
-	/// The edit to apply to the result text. The session counts it as applied, so the caller must not report it to <see cref="ApplyChange"/>.
+	/// The edit to apply to the result text. The session counts it as applied, so the caller must not report
+	/// it to <see cref="ApplyChange"/>.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="segmentIndex"/> is no conflict of the merge, or <paramref name="resolution"/> is not a defined value.
+	/// <paramref name="segmentIndex"/> is no conflict of the merge,
+	/// or <paramref name="resolution"/> is not a defined value.
 	/// </exception>
 	public DiffEdit Resolve(int segmentIndex, MergeResolution resolution)
 	{
@@ -216,36 +236,45 @@ public sealed class MergeSession
 			MergeResolution.AcceptCurrent => MergeDecision.Ours,
 			MergeResolution.AcceptIncoming => MergeDecision.Theirs,
 			MergeResolution.AcceptBoth => MergeDecision.Both,
-			MergeResolution.Ignore => MergeDecision.Edit(_result.Segments[segmentIndex].BaseLines),
+			MergeResolution.Ignore => MergeDecision.Edit(Result.Segments[segmentIndex].BaseLines),
 			_ => throw new ArgumentOutOfRangeException(nameof(resolution), resolution, "The resolution is not defined."),
 		};
 
-		return Replace(segmentIndex, _result.Decide(segmentIndex, decision));
+		return Replace(segmentIndex, Result.Decide(segmentIndex, decision));
 	}
 
-	/// <summary>Reopens a conflict and returns the replacement that puts its conflict markers back into the result text.</summary>
+	/// <summary>
+	/// Reopens a conflict and returns the replacement that puts its conflict markers back into the result text.
+	/// </summary>
 	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of a conflict.</param>
 	/// <returns>The edit to apply to the result text; the session counts it as applied.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="segmentIndex"/> is no conflict of the merge.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="segmentIndex"/> is no conflict of the merge.
+	/// </exception>
 	public DiffEdit Reopen(int segmentIndex)
 	{
 		ThrowUnlessConflict(segmentIndex);
-		return Replace(segmentIndex, _result.Undecide(segmentIndex));
+		return Replace(segmentIndex, Result.Undecide(segmentIndex));
 	}
 
-	/// <summary>Moves the regions for a change of the result text and settles the conflicts the change touched.</summary>
+	/// <summary>
+	/// Moves the regions for a change of the result text and settles the conflicts the change touched.
+	/// </summary>
 	/// <param name="offset">The offset of the change.</param>
 	/// <param name="removedLength">The number of characters the change removed.</param>
 	/// <param name="insertedLength">The number of characters the change inserted at <paramref name="offset"/>.</param>
 	/// <param name="readText">Reads a range of the result text as it is after the change.</param>
-	/// <returns><see langword="true"/> when the state of a conflict changed; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the state of a conflict changed; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="readText"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">An offset or a length is negative.</exception>
 	/// <remarks>
-	/// The inserted text belongs to the region that held <paramref name="offset"/> before the change, or to the last region when the change
-	/// appends to the text. A conflict that holds no text there takes the inserted text instead when it is one of that conflict's renderings,
-	/// which is what an undo of its removal inserts. A change that removes text touches every region it overlaps. A change in a region
-	/// that is no conflict moves the regions behind it and settles nothing.
+	/// The inserted text belongs to the region that held <paramref name="offset"/> before the change, or to the last
+	/// region when the change appends to the text. A conflict that holds no text there takes the inserted
+	/// text instead when it is one of that conflict's renderings, which is what an undo of its removal inserts.
+	/// A change that removes text touches every region it overlaps. A change in a region that is no conflict moves
+	/// the regions behind it and settles nothing.
 	/// </remarks>
 	public bool ApplyChange(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
@@ -255,7 +284,7 @@ public sealed class MergeSession
 		ArgumentOutOfRangeException.ThrowIfNegative(removedLength);
 		ArgumentOutOfRangeException.ThrowIfNegative(insertedLength);
 
-		int regionCount = _result.Segments.Count;
+		int regionCount = Result.Segments.Count;
 
 		if (regionCount == 0)
 			return false;
@@ -290,13 +319,13 @@ public sealed class MergeSession
 
 		foreach (int index in touched)
 		{
-			if (!_result.Segments[index].IsConflict)
+			if (!Result.Segments[index].IsConflict)
 				continue;
 
 			MergeConflictState before = GetState(index);
 			string text = readText(GetResultRange(index));
 
-			_result = Decide(index, Classify(index, text));
+			Result = Decide(index, Classify(index, text));
 
 			changed |= GetState(index) != before;
 		}
@@ -338,8 +367,13 @@ public sealed class MergeSession
 
 		while (enumerator.MoveNext())
 		{
-			if (enumerator.Content.StartsWith("<<<<<<<", StringComparison.Ordinal) || enumerator.Content.StartsWith(">>>>>>>", StringComparison.Ordinal))
+			if (
+				enumerator.Content.StartsWith("<<<<<<<", StringComparison.Ordinal)
+				|| enumerator.Content.StartsWith(">>>>>>>", StringComparison.Ordinal)
+			)
+			{
 				return true;
+			}
 		}
 
 		return false;
@@ -362,13 +396,13 @@ public sealed class MergeSession
 		for (int index = segmentIndex + 1; index < _bounds.Count; index++)
 			_bounds[index] += delta;
 
-		_result = updated;
+		Result = updated;
 
 		return new DiffEdit(start, length, text);
 	}
 
 	private MergeResult Decide(int segmentIndex, MergeDecision? decision) =>
-		decision is null ? _result.Undecide(segmentIndex) : _result.Decide(segmentIndex, decision);
+		decision is null ? Result.Undecide(segmentIndex) : Result.Decide(segmentIndex, decision);
 
 	// The decision whose rendering is the given text. The current decision comes first, so an unchanged text keeps its state.
 	private MergeDecision? Classify(int segmentIndex, string text)
@@ -381,9 +415,9 @@ public sealed class MergeSession
 
 	private bool TryFindRendering(int segmentIndex, string text, out MergeDecision? decision)
 	{
-		MergeSegment segment = _result.Segments[segmentIndex];
+		MergeSegment segment = Result.Segments[segmentIndex];
 
-		if (_result.Decisions.TryGetValue(segmentIndex, out MergeDecision? current) && Render(segmentIndex, current) == text)
+		if (Result.Decisions.TryGetValue(segmentIndex, out MergeDecision? current) && Render(segmentIndex, current) == text)
 		{
 			decision = current;
 			return true;
@@ -394,7 +428,10 @@ public sealed class MergeSession
 		if (Render(segmentIndex, null) == text)
 			return true;
 
-		foreach (MergeDecision candidate in (MergeDecision[])[MergeDecision.Ours, MergeDecision.Theirs, MergeDecision.Both, MergeDecision.Edit(segment.BaseLines)])
+		foreach (
+			MergeDecision candidate in (MergeDecision[])
+				[MergeDecision.Ours, MergeDecision.Theirs, MergeDecision.Both, MergeDecision.Edit(segment.BaseLines)]
+		)
 		{
 			if (Render(segmentIndex, candidate) != text)
 				continue;
@@ -419,7 +456,7 @@ public sealed class MergeSession
 			if (_bounds[index] <= offset && offset < _bounds[index + 1])
 				return index;
 
-			bool isEmptyConflictAtOffset = _bounds[index] == offset && _bounds[index + 1] == offset && _result.Segments[index].IsConflict;
+			bool isEmptyConflictAtOffset = _bounds[index] == offset && _bounds[index + 1] == offset && Result.Segments[index].IsConflict;
 
 			if (isEmptyConflictAtOffset && insertedLength > 0 && BelongsToConflict(index, readText(new TextRange(offset, insertedLength))))
 				return index;
@@ -430,13 +467,13 @@ public sealed class MergeSession
 
 	private void ThrowUnlessSegment(int segmentIndex)
 	{
-		if (segmentIndex < 0 || segmentIndex >= _result.Segments.Count)
+		if (segmentIndex < 0 || segmentIndex >= Result.Segments.Count)
 			throw new ArgumentOutOfRangeException(nameof(segmentIndex), segmentIndex, "The index names a segment of the merge.");
 	}
 
 	private void ThrowUnlessConflict(int segmentIndex)
 	{
-		if (segmentIndex < 0 || segmentIndex >= _result.Segments.Count || !_result.Segments[segmentIndex].IsConflict)
+		if (segmentIndex < 0 || segmentIndex >= Result.Segments.Count || !Result.Segments[segmentIndex].IsConflict)
 			throw new ArgumentOutOfRangeException(nameof(segmentIndex), segmentIndex, "The index names a conflict of the merge.");
 	}
 }

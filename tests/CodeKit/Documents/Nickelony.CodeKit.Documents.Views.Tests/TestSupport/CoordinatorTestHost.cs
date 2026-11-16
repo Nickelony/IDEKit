@@ -95,8 +95,8 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	public FakeCoordinatorView View { get; }
 
 	/// <summary>
-	/// Whether the fixture's inline dispatcher faults before running an action, so tests can pin how the coordinator reports a delegate that violates
-	/// the contract.
+	/// Whether the fixture's inline dispatcher faults before running an action, so tests can pin how the coordinator
+	/// reports a delegate that violates the contract.
 	/// </summary>
 	public bool FailDispatch { get; set; }
 
@@ -126,8 +126,9 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Starts an open of a competing view from the fixture view's delete-lease callback, which is the window between the coordinator's view capture
-	/// and the store operation. The returned task completes when the attach finished; an operation that reached its store call always triggered it.
+	/// Starts an open of a competing view from the fixture view's delete-lease callback,
+	/// which is the window between the coordinator's view capture and the store operation. The returned task completes
+	/// when the attach finished; an operation that reached its store call always triggered it.
 	/// </summary>
 	public Task<DocumentViewCoordinatorOpenResult> AttachViewDuringDeleteLease(FakeCoordinatorView view)
 	{

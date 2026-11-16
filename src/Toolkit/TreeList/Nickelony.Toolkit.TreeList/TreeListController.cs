@@ -3,26 +3,29 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Drives a tree or a list of any items: it flattens the expanded items into rows, keeps the expand state, the selection and the focus by key,
-/// answers the keyboard and runs the inline edit.
+/// Drives a tree or a list of any items: it flattens the expanded items into rows, keeps the expand state,
+/// the selection and the focus by key, answers the keyboard and runs the inline edit.
 /// </summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
 /// <remarks>
 /// <para>
-/// The controller draws nothing. An adapter reads <see cref="GetRows"/> for its viewport when <see cref="StateChanged"/> is raised and reports
-/// the input of the user through <see cref="ITreeListController"/>. It belongs to the thread that created it: an adapter's controller lives
-/// on the UI thread, and a change that the source raises on another thread is posted back to that thread.
+/// The controller draws nothing. An adapter reads
+/// <see cref="GetRows"/> for its viewport when <see cref="StateChanged"/>
+/// is raised and reports the input of the user through <see cref="ITreeListController"/>. It belongs to the thread
+/// that created it: an adapter's controller lives on the UI thread, and a change that the source raises
+/// on another thread is posted back to that thread.
 /// </para>
 /// <para>
 /// Without a dispatcher argument the constructor takes the single-threaded
-/// synchronization context of the creating thread, and throws when that thread has none. A host without a UI thread, such as a console application,
-/// passes a <see cref="DedicatedThreadDispatcher"/> instead. The children of a node load through the source on a thread of the source's choice,
-/// and the continuation of each load resumes on the context of the thread that called the async member.
+/// synchronization context of the creating thread, and throws when that thread has none. A host without a UI thread,
+/// such as a console application, passes a <see cref="DedicatedThreadDispatcher"/> instead. The children of a node
+/// load through the source on a thread of the source's choice, and the continuation of each load resumes on the context
+/// of the thread that called the async member.
 /// </para>
 /// <para>
-/// A change of the source keeps the expand state, the selection and the focus of every key that survives, and moves a focus whose item vanished
-/// to the nearest row. Collapsing a node drops the selection below it.
+/// A change of the source keeps the expand state, the selection and the focus of every key that survives,
+/// and moves a focus whose item vanished to the nearest row. Collapsing a node drops the selection below it.
 /// </para>
 /// </remarks>
 public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisposable
@@ -41,11 +44,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private readonly ITreeListDecorationSource<TKey>? _decorationSource;
 	private readonly TreeListDecorationTracker<TKey>? _decorations;
 
-	private int _version;
 	private int _lastFocusIndex = -1;
-
-	private string? _filterText;
-	private TreeListFilterMode _filterMode;
 	private TreeListFilterMatcher? _filterMatcher;
 	private (bool HadFocus, TKey? Focus) _focusBeforeFilter;
 	private ValueTuple<TKey>? _focusOfFilter;
@@ -62,23 +61,32 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Creates a controller and reads the roots of the source.</summary>
 	/// <param name="source">The items to show.</param>
 	/// <param name="hooks">How the items look.</param>
-	/// <param name="editPolicy">The rules of the inline edit, or <see langword="null"/> for a tree that cannot rename or create.</param>
+	/// <param name="editPolicy">
+	/// The rules of the inline edit, or <see langword="null"/> for a tree that cannot rename or create.
+	/// </param>
 	/// <param name="decorations">
-	/// Supplies the decorations of the rows by key, or <see langword="null"/> for a tree whose rows carry only the decorations of their items.
+	/// Supplies the decorations of the rows by key, or <see langword="null"/> for a tree whose rows carry
+	/// only the decorations of their items.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="dispatcher">
-	/// The dispatcher of the thread that owns the controller, which a change that the source raises on another thread
-	/// is posted to, or <see langword="null"/> for a dispatcher over the synchronization context of the creating thread.
+	/// The dispatcher of the thread that owns the controller, which a change that the source raises
+	/// on another thread is posted to, or <see langword="null"/> for a dispatcher over the synchronization context
+	/// of the creating thread.
 	/// </param>
-	/// <param name="timeProvider">The clock of the type-ahead pause, or <see langword="null"/> for the system clock.</param>
+	/// <param name="timeProvider">
+	/// The clock of the type-ahead pause, or <see langword="null"/> for the system clock.
+	/// </param>
 	/// <param name="reportFault">
-	/// Receives each failure the controller contained, such as a source that failed to load children. It runs on the thread of the failure
-	/// and must not throw. A <see langword="null"/> value drops the failures.
+	/// Receives each failure the controller contained, such as a source that failed to load children.
+	/// It runs on the thread of the failure and must not throw. A <see langword="null"/> value drops the failures.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="hooks"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="source"/> or <paramref name="hooks"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// <paramref name="dispatcher"/> is <see langword="null"/> and the creating thread has no single-threaded synchronization context.
+	/// <paramref name="dispatcher"/> is <see langword="null"/> and the creating thread has no single-threaded
+	/// synchronization context.
 	/// </exception>
 	public TreeListController(
 		ITreeListSource<TItem, TKey> source,
@@ -134,17 +142,22 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Raised when the user activates the selected items with Enter or a double click.</summary>
 	public event EventHandler<ItemsActivatedEventArgs<TKey>>? ItemsActivated;
 
-	/// <summary>Raised when the user asks to delete the selected items; the keys leave out an item whose ancestor is in the list.</summary>
+	/// <summary>
+	/// Raised when the user asks to delete the selected items; the keys leave out an item whose ancestor
+	/// is in the list.
+	/// </summary>
 	public event EventHandler<DeleteRequestedEventArgs<TKey>>? DeleteRequested;
 
-	/// <summary>Raised when the user asks to cut or copy the selected items, or to paste into the focused one.</summary>
+	/// <summary>
+	/// Raised when the user asks to cut or copy the selected items, or to paste into the focused one.
+	/// </summary>
 	/// <remarks>
 	/// A key that finds no subscriber is not used, so a window passes it on.
 	/// </remarks>
 	public event EventHandler<ClipboardRequestedEventArgs<TKey>>? ClipboardRequested;
 
 	/// <inheritdoc/>
-	public int Version => _version;
+	public int Version { get; private set; }
 
 	/// <inheritdoc/>
 	public int RowCount => Filter?.Count ?? _nodes.Tree.Count;
@@ -156,10 +169,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	public TreeListEditState? Edit => _edit?.GetState();
 
 	/// <inheritdoc/>
-	public string? FilterText => _filterText;
+	public string? FilterText { get; private set; }
 
 	/// <inheritdoc/>
-	public TreeListFilterMode FilterMode => _filterMode;
+	public TreeListFilterMode FilterMode { get; private set; }
 
 	/// <inheritdoc/>
 	public TreeListSelectionMode SelectionMode => _options.SelectionMode;
@@ -216,12 +229,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Gets what the controller knows of an item row.</summary>
 	/// <param name="index">The index of the row.</param>
 	/// <returns>The detail, or <see langword="null"/> when the index is out of range or the row is no item.</returns>
-	public TreeListRowSnapshot<TItem, TKey>? GetRowSnapshot(int index) =>
-		ItemNodeAt(index) is { } node ? CreateDetail(index, node) : null;
+	public TreeListRowSnapshot<TItem, TKey>? GetRowSnapshot(int index) => ItemNodeAt(index) is { } node ? CreateDetail(index, node) : null;
 
 	/// <summary>Gets the row index of an item.</summary>
 	/// <param name="key">The key of the item.</param>
-	/// <returns>The index, or -1 when the item is unknown, hidden below a collapsed node or hidden by the filter.</returns>
+	/// <returns>
+	/// The index, or -1 when the item is unknown, hidden below a collapsed node or hidden by the filter.
+	/// </returns>
 	public int FindRowIndex(TKey key)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -277,7 +291,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return rows;
 	}
 
-	/// <summary>Gets the selected rows that a drag, a delete or a move carries: those without a selected ancestor.</summary>
+	/// <summary>
+	/// Gets the selected rows that a drag, a delete or a move carries: those without a selected ancestor.
+	/// </summary>
 	public IReadOnlyList<TreeListRowSnapshot<TItem, TKey>> GetSelectedRoots() =>
 		[.. GetSelectedRows().Where(row => !HasSelectedAncestor(_nodes.FindNode(row.Key)))];
 
@@ -344,8 +360,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <summary>Selects the items with these keys, focuses the last and clears the rest of the selection.</summary>
 	/// <param name="keys">
-	/// The keys; a key that has no row yet stays selected and shows as soon as its row appears. A tree that selects one item keeps the last key,
-	/// and a tree that selects none keeps no key.
+	/// The keys; a key that has no row yet stays selected and shows as soon as its row appears. A tree that selects
+	/// one item keeps the last key, and a tree that selects none keeps no key.
 	/// </param>
 	public void SelectKeys(IEnumerable<TKey> keys)
 	{
@@ -584,7 +600,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 					return true;
 				}
 
-				if (_filterText is null)
+				if (FilterText is null)
 					return false;
 
 				ClearFilter();
@@ -675,7 +691,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <inheritdoc/>
 	public void BeginFilter()
 	{
-		_filterText ??= string.Empty;
+		FilterText ??= string.Empty;
 		Publish();
 	}
 
@@ -684,7 +700,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	{
 		ArgumentNullException.ThrowIfNull(text);
 
-		if (text == _filterText)
+		if (text == FilterText)
 			return;
 
 		ApplyFilter(text);
@@ -696,13 +712,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (!Enum.IsDefined(mode))
 			throw new ArgumentOutOfRangeException(nameof(mode), mode, "The mode must be a defined value.");
 
-		if (mode == _filterMode)
+		if (mode == FilterMode)
 			return;
 
-		_filterMode = mode;
+		FilterMode = mode;
 
 		// A mode that changes while no text filters has nothing to match yet, and the text that comes next reads the mode.
-		if (_filterText is { Length: > 0 } text)
+		if (FilterText is { Length: > 0 } text)
 			ApplyFilter(text);
 	}
 
@@ -714,9 +730,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			_focusOfFilter = null;
 		}
 
-		_filterText = text;
+		FilterText = text;
+
 		_filter = text.Length == 0 ? null : _filter ?? new FilteredRowList<TItem, TKey>();
-		_filterMatcher = text.Length == 0 ? null : new TreeListFilterMatcher(new TreeListFilterQuery(text, _filterMode));
+		_filterMatcher = text.Length == 0 ? null : new TreeListFilterMatcher(new TreeListFilterQuery(text, FilterMode));
 		_isFilterStale = true;
 
 		CancelFilterSearch();
@@ -755,7 +772,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		}
 
 		_focusOfFilter = null;
-		_filterText = null;
+		FilterText = null;
+
 		_filter = null;
 		_filterMatcher = null;
 		_isFilterStale = false;
@@ -771,10 +789,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (_source is not ITreeListFilterSource<TKey> finder || _isDisposed)
 			return;
 
-		CancellationTokenSource search = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+		var search = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
 
 		_filterSearch = search;
-		_ = SearchFilterAsync(finder, new TreeListFilterQuery(text, _filterMode), search.Token);
+		_ = SearchFilterAsync(finder, new TreeListFilterQuery(text, FilterMode), search.Token);
 	}
 
 	private void CancelFilterSearch()
@@ -882,7 +900,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 				);
 
 			case TreeListRowKind.Loading:
-				return new TreeListRow(index, Key: ownerKey, Kind: TreeListRowKind.Loading, Depth: node.Depth, Descriptor: new TreeListItemDescriptor(_options.LoadingText));
+				return new TreeListRow(
+					index,
+					Key: ownerKey,
+					Kind: TreeListRowKind.Loading,
+					Depth: node.Depth,
+					Descriptor: new TreeListItemDescriptor(_options.LoadingText)
+				);
 
 			default:
 				return new TreeListRow(
@@ -1079,9 +1103,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (ClipboardRequested is not { } handler)
 			return false;
 
-		IReadOnlyList<TKey> keys = kind == TreeListClipboardKind.Paste
-			? ItemNodeAt(focus) is { } node ? [node.Key] : []
-			: GetActionKeys(focus, rootsOnly: true);
+		IReadOnlyList<TKey> keys =
+			kind == TreeListClipboardKind.Paste
+				? ItemNodeAt(focus) is { } node
+					? [node.Key]
+					: []
+				: GetActionKeys(focus, rootsOnly: true);
 
 		if (keys.Count == 0 && kind != TreeListClipboardKind.Paste)
 			return false;
@@ -1289,7 +1316,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		}
 	}
 
-	/// <summary>The rows that the filter keeps, rebuilt when the tree changed since; <see langword="null"/> while no text filters.</summary>
+	/// <summary>
+	/// The rows that the filter keeps,
+	/// rebuilt when the tree changed since; <see langword="null"/> while no text filters.
+	/// </summary>
 	private FilteredRowList<TItem, TKey>? Filter
 	{
 		get
@@ -1343,7 +1373,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		_edit?.CancelIfRowGone();
 
-		_version++;
+		Version++;
 		_lastFocusIndex = FocusIndex;
 
 		StateChanged?.Invoke(this, EventArgs.Empty);

@@ -5,24 +5,31 @@ using Avalonia.Threading;
 
 namespace Nickelony.Toolkit.Theming.Avalonia;
 
-/// <summary>Picks the theme variant of an application so that a user who asks for high contrast gets the HighContrast variant.</summary>
+/// <summary>
+/// Picks the theme variant of an application so that a user who asks for high contrast gets the HighContrast variant.
+/// </summary>
 /// <remarks>
-/// Fluent has no high-contrast variant, so a lookless control of this toolkit ships a <see cref="HighContrast"/> entry beside its <c>Light</c>
-/// and <c>Dark</c> ones. A key that an entry lacks falls back to the <c>Dark</c> entry.
+/// Fluent has no high-contrast variant, so a lookless control of this toolkit ships a <see cref="HighContrast"/> entry
+/// beside its <c>Light</c> and <c>Dark</c> ones. A key that an entry lacks falls back to the <c>Dark</c> entry.
 /// </remarks>
 public static class ThemeVariantResolver
 {
 	/// <summary>
-	/// The theme variant that selects the high-contrast palette of the lookless controls; it inherits <see cref="ThemeVariant.Dark"/>.
+	/// The theme variant that selects the high-contrast palette of the lookless controls;
+	/// it inherits <see cref="ThemeVariant.Dark"/>.
 	/// </summary>
 	public static ThemeVariant HighContrast { get; } = new("HighContrast", ThemeVariant.Dark);
 
 	/// <summary>
-	/// Returns <see cref="HighContrast"/> when the platform reports a high-contrast preference, and the requested variant otherwise.
+	/// Returns <see cref="HighContrast"/> when the platform reports a high-contrast preference, and the requested
+	/// variant otherwise.
 	/// </summary>
-	/// <param name="requested">The variant the application would use without a contrast preference, such as <see cref="ThemeVariant.Light"/>.</param>
+	/// <param name="requested">
+	/// The variant the application would use without a contrast preference, such as <see cref="ThemeVariant.Light"/>.
+	/// </param>
 	/// <param name="platformSettings">
-	/// The settings of the platform, usually <c>Application.PlatformSettings</c>, or <see langword="null"/> for a platform that has none.
+	/// The settings of the platform, usually <c>Application.PlatformSettings</c>,
+	/// or <see langword="null"/> for a platform that has none.
 	/// </param>
 	/// <returns>The variant to assign to <c>RequestedThemeVariant</c>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="requested"/> is <see langword="null"/>.</exception>
@@ -33,16 +40,22 @@ public static class ThemeVariantResolver
 	}
 
 	/// <summary>
-	/// Assigns the resolved variant to <see cref="Application.RequestedThemeVariant"/> now and again whenever the platform reports
-	/// a changed preference, so the application takes the HighContrast variant while the person asks for high contrast and leaves it afterwards.
+	/// Assigns the resolved variant to <see cref="Application.RequestedThemeVariant"/>
+	/// now and again whenever the platform reports a changed preference, so the application takes the HighContrast
+	/// variant while the person asks for high contrast and leaves it afterwards.
 	/// </summary>
 	/// <param name="application">The application whose variant follows the preference.</param>
-	/// <param name="requested">The variant the application uses without a contrast preference, such as <see cref="ThemeVariant.Light"/>.</param>
+	/// <param name="requested">
+	/// The variant the application uses without a contrast preference, such as <see cref="ThemeVariant.Light"/>.
+	/// </param>
 	/// <returns>A subscription that stops the following when disposed; the variant it assigned last stays.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="application"/> or <paramref name="requested"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="application"/> or <paramref name="requested"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// A host that changes its requested variant, for example from a theme menu, calls the method again with the new variant after it disposes
-	/// the earlier subscription. The assignment runs on the UI thread, whichever thread raised the change.
+	/// A host that changes its requested variant, for example from a theme menu, calls the method
+	/// again with the new variant after it disposes the earlier subscription. The assignment runs on the UI thread,
+	/// whichever thread raised the change.
 	/// </remarks>
 	public static IDisposable Follow(Application application, ThemeVariant requested)
 	{
@@ -52,7 +65,9 @@ public static class ThemeVariantResolver
 		return Follow(application.PlatformSettings, requested, variant => application.RequestedThemeVariant = variant);
 	}
 
-	/// <summary>Assigns the resolved variant through <paramref name="assign"/> now and on every change that the settings report.</summary>
+	/// <summary>
+	/// Assigns the resolved variant through <paramref name="assign"/> now and on every change that the settings report.
+	/// </summary>
 	internal static IDisposable Follow(IPlatformSettings? platformSettings, ThemeVariant requested, Action<ThemeVariant> assign)
 	{
 		var subscription = new Subscription(platformSettings, requested, assign);
@@ -62,7 +77,9 @@ public static class ThemeVariantResolver
 		return subscription;
 	}
 
-	/// <summary>Returns <see cref="HighContrast"/> for a high-contrast preference, and the requested variant otherwise.</summary>
+	/// <summary>
+	/// Returns <see cref="HighContrast"/> for a high-contrast preference, and the requested variant otherwise.
+	/// </summary>
 	internal static ThemeVariant Resolve(ThemeVariant requested, ColorContrastPreference contrastPreference) =>
 		contrastPreference == ColorContrastPreference.High ? HighContrast : requested;
 

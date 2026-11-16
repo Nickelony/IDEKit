@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// A binary indexed tree over positive sizes: prefix sums and the search for the element that holds a given offset, both in logarithmic time.
+/// A binary indexed tree over positive sizes: prefix sums and the search for the element that holds a given offset,
+/// both in logarithmic time.
 /// </summary>
 internal sealed class FenwickTree
 {
@@ -48,7 +49,9 @@ internal sealed class FenwickTree
 			_tree[position] += delta;
 	}
 
-	/// <summary>Finds the element whose span holds <paramref name="offset"/>, where the spans are laid end to end.</summary>
+	/// <summary>
+	/// Finds the element whose span holds <paramref name="offset"/>, where the spans are laid end to end.
+	/// </summary>
 	/// <param name="offset">A zero-based offset below the total of all values.</param>
 	/// <param name="before">The sum of the values before the element that was found.</param>
 	/// <returns>The zero-based index of the element.</returns>

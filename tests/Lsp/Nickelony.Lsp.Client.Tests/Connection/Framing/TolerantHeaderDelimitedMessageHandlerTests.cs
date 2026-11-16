@@ -7,8 +7,8 @@ using StreamJsonRpc.Reflection;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// Covers <see cref="TolerantHeaderDelimitedMessageHandler"/>: a frame the formatter cannot decode is dropped so a single malformed server frame
-/// cannot fault the connection, while valid frames continue to be read.
+/// Covers <see cref="TolerantHeaderDelimitedMessageHandler"/>: a frame the formatter cannot decode is dropped
+/// so a single malformed server frame cannot fault the connection, while valid frames continue to be read.
 /// </summary>
 [TestClass]
 public sealed class TolerantHeaderDelimitedMessageHandlerTests
@@ -184,7 +184,7 @@ public sealed class TolerantHeaderDelimitedMessageHandlerTests
 
 			// The response names the id that the request carried.
 			var sent = new List<byte>();
-			var buffer = new byte[4096];
+			byte[] buffer = new byte[4096];
 
 			int requestId;
 

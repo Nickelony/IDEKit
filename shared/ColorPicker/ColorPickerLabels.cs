@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 /// <summary>The texts of the default template of a color picker, which a host replaces to translate them.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text validates itself when assigned.
-/// A template of the host that names no label shows none of them.
+/// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression;
+/// each text validates itself when assigned. A template of the host that names no label shows none of them.
 /// </remarks>
 public sealed record ColorPickerLabels
 {
@@ -73,7 +73,9 @@ public sealed record ColorPickerLabels
 		init => _alpha = value ?? throw new ArgumentNullException(nameof(Alpha));
 	}
 
-	/// <summary>The name of the red field for a screen reader, apart from its short caption; the default is "Red".</summary>
+	/// <summary>
+	/// The name of the red field for a screen reader, apart from its short caption; the default is "Red".
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string RedName
 	{
@@ -81,7 +83,9 @@ public sealed record ColorPickerLabels
 		init => _redName = value ?? throw new ArgumentNullException(nameof(RedName));
 	}
 
-	/// <summary>The name of the green field for a screen reader, apart from its short caption; the default is "Green".</summary>
+	/// <summary>
+	/// The name of the green field for a screen reader, apart from its short caption; the default is "Green".
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string GreenName
 	{
@@ -89,7 +93,9 @@ public sealed record ColorPickerLabels
 		init => _greenName = value ?? throw new ArgumentNullException(nameof(GreenName));
 	}
 
-	/// <summary>The name of the blue field for a screen reader, apart from its short caption; the default is "Blue".</summary>
+	/// <summary>
+	/// The name of the blue field for a screen reader, apart from its short caption; the default is "Blue".
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string BlueName
 	{
@@ -97,7 +103,10 @@ public sealed record ColorPickerLabels
 		init => _blueName = value ?? throw new ArgumentNullException(nameof(BlueName));
 	}
 
-	/// <summary>The name of the alpha slider and the alpha field for a screen reader, apart from its short caption; the default is "Alpha".</summary>
+	/// <summary>
+	/// The name of the alpha slider and the alpha field for a screen reader, apart from its short caption;
+	/// the default is "Alpha".
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string AlphaName
 	{
@@ -113,7 +122,10 @@ public sealed record ColorPickerLabels
 		init => _hue = value ?? throw new ArgumentNullException(nameof(Hue));
 	}
 
-	/// <summary>The caption of the intensity, and the name of its slider and its field for a screen reader; the default is "Intensity".</summary>
+	/// <summary>
+	/// The caption of the intensity, and the name of its slider and its field for a screen reader;
+	/// the default is "Intensity".
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Intensity
 	{
@@ -121,7 +133,9 @@ public sealed record ColorPickerLabels
 		init => _intensity = value ?? throw new ArgumentNullException(nameof(Intensity));
 	}
 
-	/// <summary>The name of the saturation and value square for a screen reader; the default is "Saturation and value".</summary>
+	/// <summary>
+	/// The name of the saturation and value square for a screen reader; the default is "Saturation and value".
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Square
 	{
@@ -137,7 +151,10 @@ public sealed record ColorPickerLabels
 		init => _recent = value ?? throw new ArgumentNullException(nameof(Recent));
 	}
 
-	/// <summary>The text of the toggle that expands the picker to the square, the sliders and the numeric fields; the default is "Details".</summary>
+	/// <summary>
+	/// The text of the toggle that expands the picker to the square, the sliders and the numeric fields;
+	/// the default is "Details".
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Details
 	{

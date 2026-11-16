@@ -5,16 +5,40 @@ namespace Nickelony.CodeKit.Editor.Tests;
 public sealed class CommentContinuationPlannerTests
 {
 	private static readonly CommentSyntax s_cLike = new("//", new BlockCommentSyntax("/*", "*/"), StringLiteralStyles.DoubleQuoted);
-	private static readonly CommentSyntax s_lua = new("--", new BlockCommentSyntax("--[[", "]]", allowNesting: true), StringLiteralStyles.DoubleQuoted);
 
-	private static string? Plan(string previousLine, CommentSyntax syntax) =>
-		CommentContinuationPlanner.TryPlan(previousLineText: previousLine, syntax, snapshot: null, previousLineOffset: 0, out string? continuation) ? continuation : null;
+	private static readonly CommentSyntax s_lua = new(
+		"--",
+		new BlockCommentSyntax("--[[", "]]", allowNesting: true),
+		StringLiteralStyles.DoubleQuoted
+	);
+
+	private static string? Plan(string previousLine, CommentSyntax syntax)
+	{
+		return CommentContinuationPlanner.TryPlan(
+			previousLineText: previousLine,
+			syntax,
+			snapshot: null,
+			previousLineOffset: 0,
+			out string? continuation
+		)
+			? continuation
+			: null;
+	}
 
 	// The last line of the text is the line above the new one, and the lines before it are the document above it.
 	private static string? PlanLastLine(string text, CommentSyntax syntax)
 	{
 		int lineStart = text.LastIndexOf('\n') + 1;
-		return CommentContinuationPlanner.TryPlan(previousLineText: text[lineStart..], syntax, snapshot: new StringTextSnapshot(text), previousLineOffset: lineStart, out string? continuation) ? continuation : null;
+
+		return CommentContinuationPlanner.TryPlan(
+			previousLineText: text[lineStart..],
+			syntax,
+			snapshot: new StringTextSnapshot(text),
+			previousLineOffset: lineStart,
+			out string? continuation
+		)
+			? continuation
+			: null;
 	}
 
 	[TestMethod]
@@ -77,7 +101,12 @@ public sealed class CommentContinuationPlannerTests
 	public void ThePolicy_WithANullPreviousLine_Throws()
 	{
 		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.None), s_cLike);
-		Assert.ThrowsExactly<ArgumentNullException>(() => policy.GetEnterAction(new IndentationRequest(PreviousLineText: null!, CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			policy.GetEnterAction(
+				new IndentationRequest(PreviousLineText: null!, CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+			)
+		);
 	}
 
 	private sealed class StubPolicy(EnterAction action) : IIndentationPolicy
@@ -90,7 +119,9 @@ public sealed class CommentContinuationPlannerTests
 	{
 		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.Indent), s_cLike);
 
-		EnterAction action = policy.GetEnterAction(new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true));
+		EnterAction action = policy.GetEnterAction(
+			new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+		);
 
 		Assert.AreEqual(EnterAction.None with { AppendText = "// " }, action);
 	}
@@ -102,7 +133,12 @@ public sealed class CommentContinuationPlannerTests
 		const string Document = "var x = a\n        * factor;";
 
 		EnterAction action = policy.GetEnterAction(
-			new IndentationRequest(PreviousLineText: "        * factor;", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+			new IndentationRequest(
+				PreviousLineText: "        * factor;",
+				CurrentLineText: string.Empty,
+				IndentationUnit: "    ",
+				UseSmartIndent: true
+			)
 			{
 				Snapshot = new StringTextSnapshot(Document),
 				PreviousLineOffset = Document.IndexOf('\n') + 1,
@@ -134,7 +170,9 @@ public sealed class CommentContinuationPlannerTests
 	{
 		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.Indent), s_cLike);
 
-		EnterAction action = policy.GetEnterAction(new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true));
+		EnterAction action = policy.GetEnterAction(
+			new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+		);
 
 		Assert.AreEqual(EnterAction.Indent, action);
 	}
@@ -144,7 +182,9 @@ public sealed class CommentContinuationPlannerTests
 	{
 		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.None), s_cLike);
 
-		EnterAction action = policy.GetEnterAction(new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: false));
+		EnterAction action = policy.GetEnterAction(
+			new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: false)
+		);
 
 		Assert.AreEqual(EnterAction.None, action);
 	}

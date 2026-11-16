@@ -61,8 +61,8 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// Pins that a command that throws is the host's exception to handle: it propagates instead of being swallowed, and the dispatcher is not left
-	/// holding a half-finished chord.
+	/// Pins that a command that throws is the host's exception to handle: it propagates instead of being swallowed,
+	/// and the dispatcher is not left holding a half-finished chord.
 	/// </summary>
 	[TestMethod]
 	public void Dispatch_RunThrows_PropagatesAndLeavesNoPendingChord()
@@ -82,8 +82,8 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// Pins that the dispatcher survives a throwing command: the buffered chord was already released, so the next chord starts from a clean buffer
-	/// and still dispatches.
+	/// Pins that the dispatcher survives a throwing command: the buffered chord was already released, so the next chord
+	/// starts from a clean buffer and still dispatches.
 	/// </summary>
 	[TestMethod]
 	public void Dispatch_AfterRunThrows_KeepsDispatching()
@@ -114,9 +114,9 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// Pins the edge where the candidate chord is bound to a command that cannot run and is also a strict prefix of a longer bound chord
-	/// whose command can: the continuation is the more specific intent, so the stroke is buffered (<see cref="KeyStrokeDispatchOutcome.Pending"/>)
-	/// instead of being dropped.
+	/// Pins the edge where the candidate chord is bound to a command that cannot run and is also a strict
+	/// prefix of a longer bound chord whose command can: the continuation is the more specific intent, so the stroke
+	/// is buffered (<see cref="KeyStrokeDispatchOutcome.Pending"/>) instead of being dropped.
 	/// </summary>
 	[TestMethod]
 	public void Dispatch_CompletedButCannotRunAndIsAlsoAPrefixOfARunnableChord_ReportsPending()
@@ -138,8 +138,9 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// Pins the mirror of the pending edge: when neither the candidate chord's command nor the command of the longer chord it prefixes can run,
-	/// the stroke is not part of a chord in progress, so it reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and buffers nothing.
+	/// Pins the mirror of the pending edge: when neither the candidate chord's command nor the command
+	/// of the longer chord it prefixes can run, the stroke is not part of a chord in progress, so it reports
+	/// <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and buffers nothing.
 	/// </summary>
 	[TestMethod]
 	public void Dispatch_CompletedButCannotRunAndNoCommandUnderItCanRun_ReportsNotHandled()
@@ -161,9 +162,9 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// Pins the mirror of the cannot-run prefix edge: when the candidate chord completes a command that can run and is also a strict
-	/// prefix of a longer bound chord, the command runs instead of the stroke being buffered. A command that can run wins over a merely possible
-	/// longer chord.
+	/// Pins the mirror of the cannot-run prefix edge: when the candidate chord completes a command that can run
+	/// and is also a strict prefix of a longer bound chord, the command runs instead of the stroke being buffered.
+	/// A command that can run wins over a merely possible longer chord.
 	/// </summary>
 	[TestMethod]
 	public void Dispatch_CompletedAndIsAlsoAPrefix_RunsTheCompletedCommand()
@@ -205,7 +206,10 @@ public sealed class KeyBindingDispatcherTests
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(stroke, null));
 	}
 
-	/// <summary>A minimal <see cref="IKeyBindingResolver"/> that binds no chord and reports every chord as a prefix of a longer one.</summary>
+	/// <summary>
+	/// A minimal <see cref="IKeyBindingResolver"/> that binds no chord and reports every chord as a prefix
+	/// of a longer one.
+	/// </summary>
 	private sealed class StubEndlessPrefixLookup : IKeyBindingResolver
 	{
 		public bool TryGetCommandId(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? command)
@@ -227,8 +231,9 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// A minimal <see cref="IKeyBindingResolver"/> that binds one chord to <see cref="TestCommand.Save"/> and a longer chord
-	/// it prefixes to <see cref="TestCommand.SaveAll"/>, so the dispatcher's completed-and-is-a-prefix edge is reachable.
+	/// A minimal <see cref="IKeyBindingResolver"/> that binds one chord to <see cref="TestCommand.Save"/> and a longer
+	/// chord it prefixes to <see cref="TestCommand.SaveAll"/>, so the dispatcher's completed-and-is-a-prefix edge
+	/// is reachable.
 	/// </summary>
 	private sealed class StubOverlappingChordLookup(KeyChord bound, KeyChord longer) : IKeyBindingResolver
 	{

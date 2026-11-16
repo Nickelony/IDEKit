@@ -1,18 +1,19 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Sequences the drag-and-drop of one tree: it turns the selected rows into the session of a drag out, and turns the pointer over the rows
-/// into the placement, the decision, the indicator and the work of a drop in.
+/// Sequences the drag-and-drop of one tree: it turns the selected rows into the session
+/// of a drag out, and turns the pointer over the rows into the placement, the decision, the indicator and the work
+/// of a drop in.
 /// </summary>
 /// <typeparam name="TItem">The type of the items of the tree.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
 /// <remarks>
 /// <para>
-/// The coordinator keeps the controller, the press and the zones
-/// of the tree, and hands the meaning of a drag to a <see cref="DragSourceCoordinator"/> and a <see cref="DropTargetCoordinator"/>, which it builds.
-/// The drag in progress lives in the <see cref="DragHub"/> it was given, so trees that share a hub exchange items across windows and item types,
-/// and trees with their own hub stay apart. The tree refuses a drop on a dragged item or below one before it asks the policy, and refuses an effect
-/// that the source or the system does not allow.
+/// The coordinator keeps the controller, the press and the zones of the tree, and hands the meaning
+/// of a drag to a <see cref="DragSourceCoordinator"/> and a <see cref="DropTargetCoordinator"/>, which it builds.
+/// The drag in progress lives in the <see cref="DragHub"/> it was given, so trees that share a hub exchange items
+/// across windows and item types, and trees with their own hub stay apart. The tree refuses a drop on a dragged item
+/// or below one before it asks the policy, and refuses an effect that the source or the system does not allow.
 /// </para>
 /// <para>
 /// The work of an accepted drop starts after the drop callback of the system returned, so a policy that raises a dialog
@@ -32,15 +33,23 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	/// <summary>Creates a coordinator for a tree.</summary>
 	/// <param name="controller">The controller of the tree.</param>
 	/// <param name="hub">The hub that holds the drag in progress; trees that exchange items share one.</param>
-	/// <param name="sourcePolicy">What the tree lets the user drag out, or <see langword="null"/> for a tree that cannot be dragged from.</param>
-	/// <param name="dropPolicy">What the tree accepts, or <see langword="null"/> for a tree that accepts no drop.</param>
-	/// <param name="options">The coordinator options, or <see langword="null"/> to use the defaults.</param>
-	/// <param name="timeProvider">The clock of the auto-expand delay, or <see langword="null"/> for the system clock.</param>
-	/// <param name="reportFault">
-	/// Receives each failure the coordinator contained, such as a policy that threw. It runs on the thread of the failure and must not throw.
-	/// A <see langword="null"/> value drops the failures.
+	/// <param name="sourcePolicy">
+	/// What the tree lets the user drag out, or <see langword="null"/> for a tree that cannot be dragged from.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="controller"/> or <paramref name="hub"/> is <see langword="null"/>.</exception>
+	/// <param name="dropPolicy">
+	/// What the tree accepts, or <see langword="null"/> for a tree that accepts no drop.
+	/// </param>
+	/// <param name="options">The coordinator options, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="timeProvider">
+	/// The clock of the auto-expand delay, or <see langword="null"/> for the system clock.
+	/// </param>
+	/// <param name="reportFault">
+	/// Receives each failure the coordinator contained, such as a policy that threw. It runs on the thread
+	/// of the failure and must not throw. A <see langword="null"/> value drops the failures.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="controller"/> or <paramref name="hub"/> is <see langword="null"/>.
+	/// </exception>
 	public TreeListDragCoordinator(
 		TreeListController<TItem, TKey> controller,
 		DragHub hub,
@@ -59,14 +68,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 
 		_source = new DragSourceCoordinator(hub, sourcePolicy, reportFault);
 
-		_target = new DropTargetCoordinator(
-			layout: this,
-			policy: dropPolicy,
-			HandleTransferred,
-			options: _options.Drag,
-			timeProvider,
-			reportFault
-		);
+		_target = new DropTargetCoordinator(layout: this, policy: dropPolicy, HandleTransferred, options: _options.Drag, timeProvider, reportFault);
 
 		_target.StateChanged += (_, _) => StateChanged?.Invoke(this, EventArgs.Empty);
 	}
@@ -144,7 +146,15 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	{
 		ArgumentNullException.ThrowIfNull(payload);
 
-		DropTargetRequest request = CreateRequest(payload, hit, modifiers, allowedEffects, pointerY, autoScrollStep: AutoScrollOperations.GetStep(pointerY, viewportHeight));
+		DropTargetRequest request = CreateRequest(
+			payload,
+			hit,
+			modifiers,
+			allowedEffects,
+			pointerY,
+			autoScrollStep: AutoScrollOperations.GetStep(pointerY, viewportHeight)
+		);
+
 		return _target.HandleDragOver(request);
 	}
 
@@ -195,7 +205,8 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		TreeListRowSnapshot<TItem, TKey>? hovered = hit.HasItem ? _controller.GetRowSnapshot(hit.ItemIndex) : null;
 
 		// Only a reorderable tree puts a drop beside an ancestor, and only a pointer left of the row can ask for it.
-		bool choosesLevel = hovered is not null && _options.ZonePolicy == DropZonePolicy.Reorderable && hit.PointerLevel >= 0 && hit.PointerLevel < hovered.Depth;
+		bool choosesLevel =
+			hovered is not null && _options.ZonePolicy == DropZonePolicy.Reorderable && hit.PointerLevel >= 0 && hit.PointerLevel < hovered.Depth;
 
 		DropItemDescriptor? row = hovered is null ? null : Describe(hovered, hit.ItemIndex, includeClosedAncestors: choosesLevel);
 		DropPosition position = DropZoneCalculator.Resolve(hit, row, _options.ZonePolicy);

@@ -33,7 +33,8 @@ public sealed partial class MergePanel : Control
 	}
 
 	/// <summary>
-	/// Whether the base shows as a third editor beside the two sides; a template triggers on it. The default is <see langword="false"/>.
+	/// Whether the base shows as a third editor beside the two sides;
+	/// a template triggers on it. The default is <see langword="false"/>.
 	/// </summary>
 	public bool ShowBase
 	{

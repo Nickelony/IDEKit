@@ -3,11 +3,13 @@ using AvaloniaEdit;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Themes;
 
-/// <summary>Gives the text of an editor the line height of its ratio, through the line height factor of its options.</summary>
+/// <summary>
+/// Gives the text of an editor the line height of its ratio, through the line height factor of its options.
+/// </summary>
 /// <remarks>
-/// The engine multiplies the line height of the font by <c>LineHeightFactor</c>, so the factor that gives a ratio depends on the font.
-/// While the ratio is set, the seam recomputes the factor when the font changes or the options object is replaced, and it puts back the factor
-/// the options held before the ratio took them over.
+/// The engine multiplies the line height of the font by <c>LineHeightFactor</c>, so the factor that gives a ratio
+/// depends on the font. While the ratio is set, the seam recomputes the factor when the font changes or the options
+/// object is replaced, and it puts back the factor the options held before the ratio took them over.
 /// </remarks>
 internal static class LineHeightSeam
 {
@@ -17,7 +19,9 @@ internal static class LineHeightSeam
 		defaultValue: null
 	);
 
-	/// <summary>Applies the ratio to the editor, or gives the factor back to the options when the ratio is <c>0</c>.</summary>
+	/// <summary>
+	/// Applies the ratio to the editor, or gives the factor back to the options when the ratio is <c>0</c>.
+	/// </summary>
 	internal static void Apply(TextEditor editor, double ratio)
 	{
 		if (ratio > 0.0)
@@ -45,12 +49,14 @@ internal static class LineHeightSeam
 		if (sender is not TextEditor editor)
 			return;
 
-		if (e.Property == TextEditor.FontFamilyProperty
+		if (
+			e.Property == TextEditor.FontFamilyProperty
 			|| e.Property == TextEditor.FontSizeProperty
 			|| e.Property == TextEditor.FontStyleProperty
 			|| e.Property == TextEditor.FontWeightProperty
 			|| e.Property == TextEditor.FontStretchProperty
-			|| e.Property == TextEditor.OptionsProperty)
+			|| e.Property == TextEditor.OptionsProperty
+		)
 		{
 			Refresh(editor, EditorSurface.GetLineHeightRatio(editor));
 		}

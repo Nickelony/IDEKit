@@ -4,7 +4,9 @@ using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.CodeKit.Testing;
 
-/// <summary>Adds the AvalonEdit editor helpers to the WPF hosting helpers of <see cref="WpfToolkitTestHost"/>.</summary>
+/// <summary>
+/// Adds the AvalonEdit editor helpers to the WPF hosting helpers of <see cref="WpfToolkitTestHost"/>.
+/// </summary>
 internal sealed class WpfTestHost : WpfToolkitTestHost
 {
 	private WpfTestHost() { }
@@ -19,7 +21,8 @@ internal sealed class WpfTestHost : WpfToolkitTestHost
 
 	/// <summary>Creates a text editor with the given text and shows it in a non-activating host window.</summary>
 	/// <param name="configureEditor">
-	/// An optional callback that configures the editor before it is shown, for example to pin the design font size before layout runs.
+	/// An optional callback that configures the editor before it is shown, for example to pin the design font size
+	/// before layout runs.
 	/// </param>
 	/// <returns>The editor and its host window; dispose the host window to close it.</returns>
 	public static (TextEditor Editor, HostWindow HostWindow) ShowHostedEditor(string text = "", Action<TextEditor>? configureEditor = null)

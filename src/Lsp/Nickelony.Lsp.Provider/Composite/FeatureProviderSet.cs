@@ -1,6 +1,8 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Holds the members of a composite provider and runs a request over those that serve a document and offer a feature.</summary>
+/// <summary>
+/// Holds the members of a composite provider and runs a request over those that serve a document and offer a feature.
+/// </summary>
 /// <remarks>
 /// A member that throws counts as the fallback of the request. Only the cancellation of the caller's own token escapes.
 /// </remarks>
@@ -11,7 +13,11 @@ internal sealed class FeatureProviderSet
 
 	private int _isClosed;
 
-	internal FeatureProviderSet(IReadOnlyList<ILanguageServerFeatureProvider> providers, Func<ILanguageServerFeatureProvider, DocumentUri, bool>? serves, ILogger logger)
+	internal FeatureProviderSet(
+		IReadOnlyList<ILanguageServerFeatureProvider> providers,
+		Func<ILanguageServerFeatureProvider, DocumentUri, bool>? serves,
+		ILogger logger
+	)
 	{
 		ILanguageServerFeatureProvider[] members = [.. providers];
 
@@ -37,7 +43,9 @@ internal sealed class FeatureProviderSet
 	internal bool IsClosed => Volatile.Read(ref _isClosed) != 0;
 
 	/// <summary>Closes the set.</summary>
-	/// <returns><see langword="true"/> for the call that closed it, <see langword="false"/> for a call after it.</returns>
+	/// <returns>
+	/// <see langword="true"/> for the call that closed it, <see langword="false"/> for a call after it.
+	/// </returns>
 	internal bool TryClose() => Interlocked.Exchange(ref _isClosed, 1) == 0;
 
 	internal bool Serves(ILanguageServerFeatureProvider member, DocumentUri documentUri) => _serves is null || _serves(member, documentUri);
@@ -45,13 +53,17 @@ internal sealed class FeatureProviderSet
 	internal void LogDisposeFailure(Exception exception) => _logger.LogWarning(exception, "A member of the composite provider failed to dispose.");
 
 	/// <summary>Picks the members that serve the document and offer the feature, in member order.</summary>
-	/// <param name="documentUri">The document, or <see langword="null"/> for a request that names none, which every member serves.</param>
+	/// <param name="documentUri">
+	/// The document, or <see langword="null"/> for a request that names none, which every member serves.
+	/// </param>
 	/// <param name="offers">
-	/// Tells whether the capabilities of a member list the feature, or <see langword="null"/> for a call every member takes.
+	/// Tells whether the capabilities of a member list the feature, or <see langword="null"/> for a call
+	/// every member takes.
 	/// </param>
 	/// <remarks>
-	/// A member that is available and lists no support for the feature is skipped. A member that is not available is asked,
-	/// because the request starts it, and a provider answers the fallback of a feature its server does not advertise.
+	/// A member that is available and lists no support for the feature is skipped.
+	/// A member that is not available is asked, because the request starts it, and a provider answers the fallback
+	/// of a feature its server does not advertise.
 	/// </remarks>
 	internal List<ILanguageServerFeatureProvider> Targets(DocumentUri? documentUri, Func<LanguageServerFeatureProviderCapabilities, bool>? offers)
 	{
@@ -69,7 +81,9 @@ internal sealed class FeatureProviderSet
 		return targets;
 	}
 
-	/// <summary>Asks every target at once and returns the answers in member order, with the fallback for a member that failed.</summary>
+	/// <summary>
+	/// Asks every target at once and returns the answers in member order, with the fallback for a member that failed.
+	/// </summary>
 	internal async Task<List<TAnswer>> CollectAsync<TAnswer>(
 		DocumentUri? documentUri,
 		Func<LanguageServerFeatureProviderCapabilities, bool>? offers,
@@ -88,8 +102,8 @@ internal sealed class FeatureProviderSet
 	}
 
 	/// <summary>
-	/// Asks every target for a list and returns the lists joined in member order, with an entry that two members answer listed
-	/// once when <paramref name="distinct"/> is set.
+	/// Asks every target for a list and returns the lists joined in member order, with an entry that two members answer
+	/// listed once when <paramref name="distinct"/> is set.
 	/// </summary>
 	internal async Task<IReadOnlyList<TItem>> CollectListAsync<TItem>(
 		DocumentUri? documentUri,
@@ -105,7 +119,9 @@ internal sealed class FeatureProviderSet
 		return [.. distinct ? joined.Distinct() : joined];
 	}
 
-	/// <summary>Asks the targets one after another and returns the first answer that counts, or the fallback when none does.</summary>
+	/// <summary>
+	/// Asks the targets one after another and returns the first answer that counts, or the fallback when none does.
+	/// </summary>
 	internal async Task<TAnswer> FirstAsync<TAnswer>(
 		DocumentUri? documentUri,
 		Func<LanguageServerFeatureProviderCapabilities, bool>? offers,
@@ -126,7 +142,9 @@ internal sealed class FeatureProviderSet
 		return fallback;
 	}
 
-	/// <summary>Asks one member, and answers the fallback when it throws, unless the caller's token is the cause.</summary>
+	/// <summary>
+	/// Asks one member, and answers the fallback when it throws, unless the caller's token is the cause.
+	/// </summary>
 	internal async Task<TAnswer> AskAsync<TAnswer>(
 		ILanguageServerFeatureProvider member,
 		Func<ILanguageServerFeatureProvider, Task<TAnswer>> ask,

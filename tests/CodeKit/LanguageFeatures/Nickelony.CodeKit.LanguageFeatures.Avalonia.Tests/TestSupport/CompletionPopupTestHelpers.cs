@@ -10,12 +10,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 /// <summary>Provides the editor and the shown popup that the completion popup tests share.</summary>
 internal static class CompletionPopupTestHelpers
 {
-	/// <summary>Opens a completion popup over an editor shown in a host window, with items that replace the range by their own text.</summary>
+	/// <summary>
+	/// Opens a completion popup over an editor shown in a host window, with items that replace the range
+	/// by their own text.
+	/// </summary>
 	/// <param name="text">The text of the document.</param>
 	/// <param name="startOffset">The offset where the replaced text starts.</param>
 	/// <param name="endOffset">The offset where the replaced text ends.</param>
 	/// <param name="itemTexts">The texts of the items; two items by default.</param>
-	/// <returns>The shown popup with its editor and host window; dispose it to close the popup and the window.</returns>
+	/// <returns>
+	/// The shown popup with its editor and host window; dispose it to close the popup and the window.
+	/// </returns>
 	internal static ShownPopup Show(string text = "sample", int startOffset = 0, int endOffset = 6, params string[] itemTexts)
 	{
 		// The editor is shorter than a long text, so a test can scroll it.

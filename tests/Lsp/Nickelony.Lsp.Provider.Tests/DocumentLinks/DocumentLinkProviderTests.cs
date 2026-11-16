@@ -30,7 +30,12 @@ public sealed class DocumentLinkProviderTests
 		ILogger? logger = null
 	)
 	{
-		var client = new FakeLanguageServerClient { ConnectionGeneration = Generation, SupportsDocumentLinks = true, SupportsDocumentLinkResolve = true };
+		var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			SupportsDocumentLinks = true,
+			SupportsDocumentLinkResolve = true,
+		};
 
 		configure?.Invoke(client);
 
@@ -62,7 +67,9 @@ public sealed class DocumentLinkProviderTests
 
 		using (host)
 		{
-			await provider.GetDocumentLinksAsync(new DocumentLinkRequest(s_documentUri, Document), TestContext.CancellationToken).ConfigureAwait(false);
+			await provider
+				.GetDocumentLinksAsync(new DocumentLinkRequest(s_documentUri, Document), TestContext.CancellationToken)
+				.ConfigureAwait(false);
 
 			RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
@@ -85,7 +92,13 @@ public sealed class DocumentLinkProviderTests
 		(SynchronizerTestHost host, _, DocumentLinkProvider provider) = Create();
 
 		using (host)
-			Assert.IsNull(await provider.GetDocumentLinksAsync(new DocumentLinkRequest(s_documentUri, Document), TestContext.CancellationToken).ConfigureAwait(false));
+		{
+			Assert.IsNull(
+				await provider
+					.GetDocumentLinksAsync(new DocumentLinkRequest(s_documentUri, Document), TestContext.CancellationToken)
+					.ConfigureAwait(false)
+			);
+		}
 	}
 
 	[TestMethod]
@@ -95,11 +108,20 @@ public sealed class DocumentLinkProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<DocumentLinkPayload>)
-				[
-					Payload(new { range = RangeOf(0, 22, 30), target = UriOf("lib/util.lua"), tooltip = "  Open util  " }),
-					Payload(new { range = RangeOf(1, 0, 5), target = "https://example.test/docs" }),
-				];
+			pipeline.Response =
+				(IReadOnlyList<DocumentLinkPayload>)
+					[
+						Payload(
+							new
+							{
+								range = RangeOf(0, 22, 30),
+								target = UriOf("lib/util.lua"),
+								tooltip = "  Open util  ",
+							}
+						),
+
+						Payload(new { range = RangeOf(1, 0, 5), target = "https://example.test/docs" }),
+					];
 
 			IReadOnlyList<DocumentLink>? links = await provider
 				.GetDocumentLinksAsync(new DocumentLinkRequest(s_documentUri, Document), TestContext.CancellationToken)
@@ -127,13 +149,14 @@ public sealed class DocumentLinkProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<DocumentLinkPayload>)
-				[
-					Payload(new { target = UriOf("a.lua") }),
-					Payload(new { range = RangeOf(0, 3, 3), target = UriOf("a.lua") }),
-					Payload(new { range = RangeOf(0, 22, 30), target = "no scheme here" }),
-					Payload(new { range = RangeOf(0, 22, 30), target = UriOf("kept.lua") }),
-				];
+			pipeline.Response =
+				(IReadOnlyList<DocumentLinkPayload>)
+					[
+						Payload(new { target = UriOf("a.lua") }),
+						Payload(new { range = RangeOf(0, 3, 3), target = UriOf("a.lua") }),
+						Payload(new { range = RangeOf(0, 22, 30), target = "no scheme here" }),
+						Payload(new { range = RangeOf(0, 22, 30), target = UriOf("kept.lua") }),
+					];
 
 			IReadOnlyList<DocumentLink>? links = await provider
 				.GetDocumentLinksAsync(new DocumentLinkRequest(s_documentUri, Document), TestContext.CancellationToken)
@@ -253,7 +276,14 @@ public sealed class DocumentLinkProviderTests
 	{
 		object? sent = null;
 
-		DocumentLinkPayload answer = Payload(new { range = RangeOf(5, 0, 1), target = UriOf("lib/util.lua"), tooltip = "Open util" });
+		DocumentLinkPayload answer = Payload(
+			new
+			{
+				range = RangeOf(5, 0, 1),
+				target = UriOf("lib/util.lua"),
+				tooltip = "Open util",
+			}
+		);
 
 		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, DocumentLinkProvider provider) = Create(client =>
 			client.SendRequestHandler = (method, parameters, _) =>

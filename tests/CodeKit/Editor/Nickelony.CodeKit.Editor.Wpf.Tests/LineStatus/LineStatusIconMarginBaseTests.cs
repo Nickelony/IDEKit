@@ -10,7 +10,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
 /// The AvalonEdit binding of the shared <see cref="LineStatusIconMarginBaseTestsBase"/> icon-margin scenarios;
-/// it supplies the WPF empty-geometry, draw-pass, and drawing hooks, and presses the margin with the real cursor over it.
+/// it supplies the WPF empty-geometry, draw-pass, and drawing hooks, and presses the margin with the real cursor
+/// over it.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

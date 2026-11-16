@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies the scope-aware gates of the auto-closing planner: pairs that stay out of strings and comments, and the lookahead by scope.</summary>
+/// <summary>
+/// Verifies the scope-aware gates of the auto-closing planner: pairs that stay out of strings and comments,
+/// and the lookahead by scope.
+/// </summary>
 [TestClass]
 public sealed class AutoClosingPlannerScopeTests
 {

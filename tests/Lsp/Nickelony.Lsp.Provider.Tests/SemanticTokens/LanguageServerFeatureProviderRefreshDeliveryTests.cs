@@ -2,7 +2,10 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the provider takes the refresh signal when the client delivers it on the thread pool and coalesces a burst.</summary>
+/// <summary>
+/// Covers how the provider takes the refresh signal when the client delivers it on the thread pool and coalesces
+/// a burst.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRefreshDeliveryTests
 {

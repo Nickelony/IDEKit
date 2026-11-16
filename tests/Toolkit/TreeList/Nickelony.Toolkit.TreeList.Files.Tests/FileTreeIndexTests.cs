@@ -21,15 +21,28 @@ public sealed class FileTreeIndexTests
 
 	private async Task<FileTreeIndex> CreateAsync(FileNestingPolicy? nesting = null, Func<string, List<FileTreeEntry>?>? read = null)
 	{
-		FileTreeIndex index = new(rootFolderPath: _tree.Root, readFolder: read ?? Read, comparison: LocalPathComparisonPolicy.CaseInsensitive, nesting, cancellationToken: CancellationToken.None);
+		FileTreeIndex index = new(
+			rootFolderPath: _tree.Root,
+			readFolder: read ?? Read,
+			comparison: LocalPathComparisonPolicy.CaseInsensitive,
+			nesting,
+			cancellationToken: CancellationToken.None
+		);
 
 		await index.Ready;
 
 		return index;
 	}
 
-	private string[] Find(FileTreeIndex index, string text, int limit = 100, TreeListFilterMode mode = TreeListFilterMode.Substring) =>
-		[.. index.Find(new TreeListFilterQuery(text, mode), limit, CancellationToken.None).Select(match => Path.GetRelativePath(_tree.Root, match.Path).Replace('\\', '/'))];
+	private string[] Find(FileTreeIndex index, string text, int limit = 100, TreeListFilterMode mode = TreeListFilterMode.Substring)
+	{
+		return
+		[
+			.. index
+				.Find(new TreeListFilterQuery(text, mode), limit, CancellationToken.None)
+				.Select(match => Path.GetRelativePath(_tree.Root, match.Path).Replace('\\', '/')),
+		];
+	}
 
 	[TestMethod]
 	public async Task Find_InTheFuzzyMode_FindsTheNamesWhoseCharactersAppearInOrder()
@@ -40,7 +53,7 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		CollectionAssert.AreEqual(new[] { "src/FileTreeSource.cs" }, Find(index, "ftsrc", mode: TreeListFilterMode.Fuzzy));
+		Assert.AreSequenceEqual(["src/FileTreeSource.cs"], Find(index, "ftsrc", mode: TreeListFilterMode.Fuzzy));
 		Assert.IsEmpty(Find(index, "ftsrc"));
 	}
 
@@ -53,8 +66,8 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		CollectionAssert.AreEqual(new[] { "z/format.txt", "format.txt", "a-format.txt" }, Find(index, text: "format", mode: TreeListFilterMode.Fuzzy));
-		CollectionAssert.AreEqual(new[] { "z/format.txt", "format.txt" }, Find(index, text: "format", limit: 2, mode: TreeListFilterMode.Fuzzy));
+		Assert.AreSequenceEqual(["z/format.txt", "format.txt", "a-format.txt"], Find(index, text: "format", mode: TreeListFilterMode.Fuzzy));
+		Assert.AreSequenceEqual(["z/format.txt", "format.txt"], Find(index, text: "format", limit: 2, mode: TreeListFilterMode.Fuzzy));
 	}
 
 	[TestMethod]
@@ -66,7 +79,7 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		CollectionAssert.AreEqual(new[] { "a/b/c/target.txt", "x/target.md" }, Find(index, "target"));
+		Assert.AreSequenceEqual(["a/b/c/target.txt", "x/target.md"], Find(index, "target"));
 	}
 
 	[TestMethod]
@@ -76,8 +89,8 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		CollectionAssert.AreEqual(new[] { "Docs", "Docs/Readme.MD" }, Find(index, "D"));
-		CollectionAssert.AreEqual(new[] { "Docs/Readme.MD" }, Find(index, "readme"));
+		Assert.AreSequenceEqual(["Docs", "Docs/Readme.MD"], Find(index, "D"));
+		Assert.AreSequenceEqual(["Docs/Readme.MD"], Find(index, "readme"));
 	}
 
 	[TestMethod]
@@ -90,7 +103,7 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		CollectionAssert.AreEqual(new[] { "b/test.txt", "test2.txt", "a/xtest.txt", "zz-test.txt" }, Find(index, "test"));
+		Assert.AreSequenceEqual(["b/test.txt", "test2.txt", "a/xtest.txt", "zz-test.txt"], Find(index, "test"));
 	}
 
 	[TestMethod]
@@ -103,7 +116,7 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		CollectionAssert.AreEqual(new[] { "sub/deeper/m.txt", "sub/m.txt", "m.txt", "a-m.txt" }, Find(index, "m.txt"));
+		Assert.AreSequenceEqual(["sub/deeper/m.txt", "sub/m.txt", "m.txt", "a-m.txt"], Find(index, "m.txt"));
 	}
 
 	[TestMethod]
@@ -117,8 +130,8 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		CollectionAssert.AreEqual(new[] { "x1.txt", "x2.txt" }, Find(index, "x", limit: 2));
-		CollectionAssert.AreEqual(new[] { "x1.txt", "x2.txt", "x3.txt", "a-x.txt" }, Find(index, "x", limit: 4));
+		Assert.AreSequenceEqual(["x1.txt", "x2.txt"], Find(index, "x", limit: 2));
+		Assert.AreSequenceEqual(["x1.txt", "x2.txt", "x3.txt", "a-x.txt"], Find(index, "x", limit: 4));
 	}
 
 	[TestMethod]
@@ -139,7 +152,10 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync(s_nesting);
 
-		FileTreeIndexMatch nested = index.Find(new TreeListFilterQuery("razor.cs", TreeListFilterMode.Substring), 10, CancellationToken.None).Single();
+		FileTreeIndexMatch nested = index
+			.Find(new TreeListFilterQuery("razor.cs", TreeListFilterMode.Substring), 10, CancellationToken.None)
+			.Single();
+
 		FileTreeIndexMatch parent = index.Find(new TreeListFilterQuery("Counter.razor", TreeListFilterMode.Substring), 10, CancellationToken.None)[0];
 
 		Assert.AreEqual(_tree.PathOf("pages/Counter.razor"), nested.NestingParentPath);
@@ -154,7 +170,11 @@ public sealed class FileTreeIndexTests
 
 		using FileTreeIndex index = await CreateAsync();
 
-		Assert.IsTrue(index.Find(new TreeListFilterQuery("razor", TreeListFilterMode.Substring), 10, CancellationToken.None).All(match => match.NestingParentPath is null));
+		Assert.IsTrue(
+			index
+				.Find(new TreeListFilterQuery("razor", TreeListFilterMode.Substring), 10, CancellationToken.None)
+				.All(match => match.NestingParentPath is null)
+		);
 	}
 
 	[TestMethod]
@@ -167,14 +187,23 @@ public sealed class FileTreeIndexTests
 
 		await canceled.CancelAsync();
 
-		_ = Assert.ThrowsExactly<OperationCanceledException>(() => index.Find(new TreeListFilterQuery("a", TreeListFilterMode.Substring), 10, canceled.Token));
+		_ = Assert.ThrowsExactly<OperationCanceledException>(() =>
+			index.Find(new TreeListFilterQuery("a", TreeListFilterMode.Substring), 10, canceled.Token)
+		);
 	}
 
 	[TestMethod]
 	public async Task TheIndexOfAMissingRoot_FindsNothing()
 	{
 		FakeWritableFileTree empty = new(TestPaths.SecondaryRoot, ignoreCase: true);
-		FileTreeIndex index = new(rootFolderPath: empty.Root, readFolder: folder => folder == empty.Root ? null : [], comparison: LocalPathComparisonPolicy.CaseInsensitive, nesting: null, cancellationToken: CancellationToken.None);
+
+		FileTreeIndex index = new(
+			rootFolderPath: empty.Root,
+			readFolder: folder => folder == empty.Root ? null : [],
+			comparison: LocalPathComparisonPolicy.CaseInsensitive,
+			nesting: null,
+			cancellationToken: CancellationToken.None
+		);
 
 		await index.Ready;
 
@@ -195,7 +224,7 @@ public sealed class FileTreeIndexTests
 
 		index.Refresh(_tree.PathOf("src"));
 
-		CollectionAssert.AreEqual(new[] { "src/new.txt" }, Find(index, ".txt"));
+		Assert.AreSequenceEqual(["src/new.txt"], Find(index, ".txt"));
 	}
 
 	[TestMethod]
@@ -209,7 +238,7 @@ public sealed class FileTreeIndexTests
 
 		index.Refresh(_tree.PathOf("src"));
 
-		CollectionAssert.AreEqual(new[] { "src/fresh/deep/file.txt" }, Find(index, "file"));
+		Assert.AreSequenceEqual(["src/fresh/deep/file.txt"], Find(index, "file"));
 	}
 
 	[TestMethod]
@@ -224,7 +253,7 @@ public sealed class FileTreeIndexTests
 
 		index.Refresh(_tree.PathOf("src"));
 
-		CollectionAssert.AreEqual(new[] { "src/stay/file.txt" }, Find(index, "file"));
+		Assert.AreSequenceEqual(["src/stay/file.txt"], Find(index, "file"));
 	}
 
 	[TestMethod]
@@ -257,7 +286,7 @@ public sealed class FileTreeIndexTests
 
 		index.Refresh(_tree.Root);
 
-		CollectionAssert.AreEqual(new[] { "unknown/file.txt" }, Find(index, "file"));
+		Assert.AreSequenceEqual(["unknown/file.txt"], Find(index, "file"));
 	}
 
 	[TestMethod]
@@ -278,7 +307,13 @@ public sealed class FileTreeIndexTests
 			return entries;
 		}
 
-		FileTreeIndex index = new(rootFolderPath: _tree.Root, readFolder: ReadAndWait, comparison: LocalPathComparisonPolicy.CaseInsensitive, nesting: null, cancellationToken: CancellationToken.None);
+		FileTreeIndex index = new(
+			rootFolderPath: _tree.Root,
+			readFolder: ReadAndWait,
+			comparison: LocalPathComparisonPolicy.CaseInsensitive,
+			nesting: null,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.IsTrue(read.Wait(TestPolling.DefaultTimeout));
 
@@ -289,7 +324,7 @@ public sealed class FileTreeIndexTests
 
 		await index.Ready;
 
-		CollectionAssert.AreEqual(new[] { "late.txt", "old.txt" }, Find(index, ".txt"));
+		Assert.AreSequenceEqual(["late.txt", "old.txt"], Find(index, ".txt"));
 
 		index.Dispose();
 	}
@@ -301,7 +336,13 @@ public sealed class FileTreeIndexTests
 
 		await canceled.CancelAsync();
 
-		FileTreeIndex index = new(rootFolderPath: _tree.Root, readFolder: Read, comparison: LocalPathComparisonPolicy.CaseInsensitive, nesting: null, cancellationToken: canceled.Token);
+		FileTreeIndex index = new(
+			rootFolderPath: _tree.Root,
+			readFolder: Read,
+			comparison: LocalPathComparisonPolicy.CaseInsensitive,
+			nesting: null,
+			cancellationToken: canceled.Token
+		);
 
 		_ = await Assert.ThrowsAsync<OperationCanceledException>(() => index.Ready);
 

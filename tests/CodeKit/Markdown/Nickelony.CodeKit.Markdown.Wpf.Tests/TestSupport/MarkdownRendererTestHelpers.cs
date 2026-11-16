@@ -214,8 +214,13 @@ internal static class MarkdownRendererTestHelpers
 
 	internal static bool RaisePreviewMouseLeftButtonDown(UIElement element) => RaisePreviewMouseLeftButtonDown(element, originalSource: element);
 
-	/// <summary>Raises the preview of a left-button press on an element, as if the pointer were over another element of its subtree.</summary>
-	/// <param name="listener">The element the event is raised on, which is where the handler under test listens.</param>
+	/// <summary>
+	/// Raises the preview of a left-button press on an element, as if the pointer were over another element
+	/// of its subtree.
+	/// </summary>
+	/// <param name="listener">
+	/// The element the event is raised on, which is where the handler under test listens.
+	/// </param>
 	/// <param name="originalSource">The element that the event reports as the one under the pointer.</param>
 	/// <returns>Whether a handler marked the press handled.</returns>
 	internal static bool RaisePreviewMouseLeftButtonDown(UIElement listener, UIElement originalSource)

@@ -1,12 +1,20 @@
 namespace Nickelony.CodeKit.Testing;
 
-/// <summary>Runs the randomized concurrent soak tests: it picks and logs the seed and runs the task bodies at once under a hang bound.</summary>
+/// <summary>
+/// Runs the randomized concurrent soak tests: it picks and logs the seed and runs the task bodies
+/// at once under a hang bound.
+/// </summary>
 internal static class TestSoak
 {
-	/// <summary>The environment variable whose integer value replaces the random seed, so a failing run replays its operation scripts.</summary>
+	/// <summary>
+	/// The environment variable whose integer value replaces the random seed, so a failing run replays
+	/// its operation scripts.
+	/// </summary>
 	internal const string SeedVariable = "NICKELONY_SOAK_SEED";
 
-	/// <summary>Reads the seed from <see cref="SeedVariable"/> or picks a random one, and writes it to the test output.</summary>
+	/// <summary>
+	/// Reads the seed from <see cref="SeedVariable"/> or picks a random one, and writes it to the test output.
+	/// </summary>
 	/// <param name="context">The context of the running test, which receives the seed line.</param>
 	/// <returns>The seed, which every task derives its own random sequence from.</returns>
 	internal static int ReadSeed(TestContext context)
@@ -17,11 +25,14 @@ internal static class TestSoak
 		return seed;
 	}
 
-	/// <summary>Runs <paramref name="body"/> once per task index on the thread pool at the same time, and returns when all of them finish.</summary>
+	/// <summary>
+	/// Runs <paramref name="body"/> once per task index on the thread pool at the same time,
+	/// and returns when all of them finish.
+	/// </summary>
 	/// <remarks>
-	/// The run fails when a task throws, when the tasks outlast <paramref name="hangBound"/>, or when a task fault went unobserved;
-	/// every failure message names <paramref name="seed"/>. The unobserved faults are collected across a full collection after the run, so a task
-	/// that nobody awaited still reports.
+	/// The run fails when a task throws, when the tasks outlast <paramref name="hangBound"/>, or when a task
+	/// fault went unobserved; every failure message names <paramref name="seed"/>. The unobserved faults are collected
+	/// across a full collection after the run, so a task that nobody awaited still reports.
 	/// </remarks>
 	internal static async Task RunAsync(int taskCount, Func<int, Task> body, int seed, TimeSpan hangBound)
 	{

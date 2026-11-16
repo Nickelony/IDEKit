@@ -15,7 +15,8 @@ public enum FileReplacementOutcome
 	ExternalFileConflict = 2,
 
 	/// <summary>
-	/// A directory occupies the destination path where the replacement expected no file, so the temporary file cannot be moved onto it.
+	/// A directory occupies the destination path where the replacement expected no file, so the temporary file
+	/// cannot be moved onto it.
 	/// </summary>
 	DestinationExists = 3,
 
@@ -31,7 +32,9 @@ public enum FileReplacementOutcome
 
 /// <summary>Contains the outcome of replacing a destination file.</summary>
 /// <param name="Outcome">The replacement outcome.</param>
-/// <param name="ObservedOnDiskStamp">The stamp observed during conflict detection or after replacement, when available.</param>
+/// <param name="ObservedOnDiskStamp">
+/// The stamp observed during conflict detection or after replacement, when available.
+/// </param>
 /// <param name="Failure">Explains a failed or indeterminate operation, when one occurred.</param>
 public sealed record FileReplacementResult(
 	FileReplacementOutcome Outcome,

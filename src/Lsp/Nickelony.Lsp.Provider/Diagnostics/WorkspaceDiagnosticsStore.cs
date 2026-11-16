@@ -5,13 +5,15 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Holds what the server last said about each document that nothing tracks: its diagnostics and the result id of the report that carried them.
+/// Holds what the server last said about each document that nothing tracks: its diagnostics and the result id
+/// of the report that carried them.
 /// </summary>
 /// <remarks>
-/// A document is keyed by the URI the server sent, compared under the provider's document identity. A reader lists only the documents
-/// that have diagnostics, but an entry also keeps the result id of an empty report, so the next pull can send it back. Dropping an entry
-/// drops its result id with it, so a pull never asks the server to compare a document against a report that the store does not hold.
-/// An entry belongs to the connection that reported it, because a restarted server never minted the ids of the one before and does not report a file
+/// A document is keyed by the URI the server sent, compared under the provider's document identity.
+/// A reader lists only the documents that have diagnostics, but an entry also keeps the result id of an empty report,
+/// so the next pull can send it back. Dropping an entry drops its result id with it, so a pull never asks
+/// the server to compare a document against a report that the store does not hold. An entry belongs to the connection
+/// that reported it, because a restarted server never minted the ids of the one before and does not report a file
 /// it does not analyze now. One lock guards the table, and each call holds it only for the table operation.
 /// </remarks>
 internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> comparer)
@@ -25,9 +27,12 @@ internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> c
 	/// <param name="documentUri">The document, named as the server named it.</param>
 	/// <param name="diagnostics">The mapped diagnostics, which may be empty.</param>
 	/// <param name="connectionGeneration">The connection that reported them.</param>
-	/// <param name="resultId">The result id of the report, or <see langword="null"/> to keep the one the same connection stored before.</param>
+	/// <param name="resultId">
+	/// The result id of the report, or <see langword="null"/> to keep the one the same connection stored before.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the document's listed set differs from the one stored before; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the document's listed set differs
+	/// from the one stored before; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal bool Replace(
 		DocumentUri documentUri,
@@ -61,14 +66,19 @@ internal sealed class WorkspaceDiagnosticsStore(IEqualityComparer<DocumentUri> c
 	{
 		lock (_gate)
 		{
-			ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = _entries.TryGetValue(documentUri, out Entry? stored) ? stored.Diagnostics : s_noDiagnostics;
+			ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = _entries.TryGetValue(documentUri, out Entry? stored)
+				? stored.Diagnostics
+				: s_noDiagnostics;
+
 			_entries[documentUri] = new Entry(Uri: documentUri, diagnostics, resultId, connectionGeneration);
 		}
 	}
 
 	/// <summary>Forgets what connections before the current one reported.</summary>
 	/// <param name="connectionGeneration">The current connection.</param>
-	/// <returns>The URIs of the dropped documents that listed diagnostics, each as stored, so a host can announce the empty set.</returns>
+	/// <returns>
+	/// The URIs of the dropped documents that listed diagnostics, each as stored, so a host can announce the empty set.
+	/// </returns>
 	internal IReadOnlyList<DocumentUri> RemoveEndedSessions(long connectionGeneration)
 	{
 		lock (_gate)

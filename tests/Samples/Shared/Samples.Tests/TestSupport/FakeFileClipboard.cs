@@ -8,7 +8,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>A clipboard in memory that stands in for the one of the system, so a test of the explorer leaves the clipboard of the machine alone.</summary>
+/// <summary>
+/// A clipboard in memory that stands in for the one of the system, so a test of the explorer leaves the clipboard
+/// of the machine alone.
+/// </summary>
 internal sealed class FakeFileClipboard : IFileClipboard
 {
 	public FileClipboardSnapshot? Content { get; private set; }

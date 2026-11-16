@@ -3,11 +3,13 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.Tasks;
 
-/// <summary>Reads the lines of one run of a task through its matchers, and publishes the problems of each cycle.</summary>
+/// <summary>
+/// Reads the lines of one run of a task through its matchers, and publishes the problems of each cycle.
+/// </summary>
 /// <remarks>
-/// A cycle is the whole run of a task that is not a background task, and the span between a begin line and an end line of a background task.
-/// The stream of standard output and the stream of standard error call <see cref="HandleLine"/> from two threads, so one lock keeps the lines,
-/// the sessions and the callbacks in one order.
+/// A cycle is the whole run of a task that is not a background task, and the span between a begin line and an end line
+/// of a background task. The stream of standard output and the stream of standard error call <see cref="HandleLine"/>
+/// from two threads, so one lock keeps the lines, the sessions and the callbacks in one order.
 /// </remarks>
 internal sealed class TaskOutputSession
 {
@@ -65,7 +67,9 @@ internal sealed class TaskOutputSession
 		}
 	}
 
-	/// <summary>Ends the run, which publishes the cycle of a task that is not a background task when its tool exited.</summary>
+	/// <summary>
+	/// Ends the run, which publishes the cycle of a task that is not a background task when its tool exited.
+	/// </summary>
 	/// <param name="exited">Whether the tool exited, and was not stopped by a cancellation.</param>
 	/// <returns>The problems of the last set that the run published.</returns>
 	internal IReadOnlyList<ProblemMatch> Complete(bool exited)

@@ -6,26 +6,28 @@ namespace Nickelony.Lsp.Provider;
 /// <typeparam name="TResponse">The expected response payload type.</typeparam>
 /// <typeparam name="TResult">The parsed result type.</typeparam>
 /// <remarks>
-/// A document-scoped request leaves <see cref="Offset"/> unset and a position-scoped request sets it; the request pipeline converts
-/// the offset against the document text, which clamps it to the document, before it passes the protocol position to <see cref="BuildRequest"/>.
+/// A document-scoped request leaves <see cref="Offset"/>
+/// unset and a position-scoped request sets it; the request pipeline converts the offset against the document text,
+/// which clamps it to the document, before it passes the protocol position to <see cref="BuildRequest"/>.
 /// A <see langword="null"/> <see cref="SupportsRequest"/> means the request is always attempted.
 /// </remarks>
 internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 {
 	/// <param name="buildRequest">
-	/// Builds the request, a call through a typed request method of the client, from the normalized document URI, the clamped protocol position
-	/// and the requested document.
+	/// Builds the request, a call through a typed request method of the client, from the normalized document URI,
+	/// the clamped protocol position and the requested document.
 	/// </param>
 	/// <param name="parseResponse">Parses the response payload against the requested document.</param>
 	/// <param name="fallbackValue">
-	/// The fallback value returned when the request cannot be issued, the server rejects it, or the response is unusable.
+	/// The fallback value returned when the request cannot be issued, the server rejects it, or the response
+	/// is unusable.
 	/// </param>
 	/// <param name="supportsRequest">
 	/// Reports whether the connected client supports the request, or <see langword="null"/> to always attempt it.
 	/// </param>
 	/// <param name="offset">
-	/// The zero-based caret offset into the document text for a position-scoped request, or <see langword="null"/> for a document-scoped request.
-	/// An offset outside the document is clamped to it.
+	/// The zero-based caret offset into the document text for a position-scoped request,
+	/// or <see langword="null"/> for a document-scoped request. An offset outside the document is clamped to it.
 	/// </param>
 	/// <param name="unsupportedValue">
 	/// Creates the result for a connected server that does not support the request, or <see langword="null"/> to return
@@ -48,23 +50,33 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 		UnsupportedValue = unsupportedValue;
 	}
 
-	/// <summary>The builder that maps the normalized document URI, the clamped position and the requested document to the request.</summary>
+	/// <summary>
+	/// The builder that maps the normalized document URI, the clamped position and the requested document
+	/// to the request.
+	/// </summary>
 	internal Func<TextDocumentIdentifier, PositionPayload, RequestedDocument, ServerRequest<TResponse>> BuildRequest { get; }
 
 	/// <summary>The parser that maps the response payload and the requested document to the result.</summary>
 	internal Func<TResponse, RequestedDocument, TResult> ParseResponse { get; }
 
-	/// <summary>The fallback value returned when the request cannot be issued, the server rejects it, or the response is unusable.</summary>
+	/// <summary>
+	/// The fallback value returned when the request cannot be issued, the server rejects it, or the response
+	/// is unusable.
+	/// </summary>
 	internal TResult FallbackValue { get; }
 
 	/// <summary>The capability gate, or <see langword="null"/> when the request is always attempted.</summary>
 	internal Func<ILanguageServerClient, bool>? SupportsRequest { get; }
 
-	/// <summary>The zero-based caret offset for a position-scoped request, or <see langword="null"/> for a document-scoped request.</summary>
+	/// <summary>
+	/// The zero-based caret offset for a position-scoped request,
+	/// or <see langword="null"/> for a document-scoped request.
+	/// </summary>
 	internal int? Offset { get; }
 
 	/// <summary>
-	/// Creates the result for a server that fails the capability gate, or <see langword="null"/> to return the fallback value then.
+	/// Creates the result for a server that fails the capability gate, or <see langword="null"/> to return the fallback
+	/// value then.
 	/// </summary>
 	internal Func<ILanguageServerClient, TResult>? UnsupportedValue { get; }
 }

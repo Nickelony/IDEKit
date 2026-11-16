@@ -2,7 +2,10 @@ using Nickelony.CodeKit.Markdown.Transcripts;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
-/// <summary>Covers the words a transcript view shows: the English defaults, the host's replacements and the refusal of a blank label.</summary>
+/// <summary>
+/// Covers the words a transcript view shows: the English defaults, the host's replacements and the refusal
+/// of a blank label.
+/// </summary>
 [TestClass]
 public sealed class ChatTranscriptLabelsTests
 {

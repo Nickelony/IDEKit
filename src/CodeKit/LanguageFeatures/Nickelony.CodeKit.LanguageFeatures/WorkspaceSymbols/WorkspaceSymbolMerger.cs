@@ -3,18 +3,22 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 
-/// <summary>Asks several workspace symbol providers at once and answers with their symbols merged into one list.</summary>
+/// <summary>
+/// Asks several workspace symbol providers at once and answers with their symbols merged into one list.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The merger asks every provider in parallel with the one token it receives, so canceling the token cancels them all, and lists the symbols
-/// of the first provider first, each in the order its provider gave them. A symbol that two providers list alike (the same document, kind, container,
-/// name and start of the range) is listed once under the first provider that gave it.
+/// The merger asks every provider in parallel with the one token it receives,
+/// so canceling the token cancels them all, and lists the symbols of the first provider first, each in the order
+/// its provider gave them. A symbol that two providers list alike (the same document, kind, container, name and start
+/// of the range) is listed once under the first provider that gave it.
 /// </para>
 /// <para>
-/// A provider that throws costs its own symbols and no others. Its failure reaches the <c>reportFault</c> callback
-/// when a caller asks through <see cref="GetWorkspaceSymbolsAsync"/>, and <see cref="WorkspaceSymbolMergeResult.Faults"/> lists it when a caller
-/// asks through <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/>. A cancellation of the supplied token ends the whole request,
-/// but a provider that cancels on its own, as a timeout does, counts as a failure.
+/// A provider that throws costs its own symbols and no others. Its failure reaches
+/// the <c>reportFault</c> callback when a caller asks through <see cref="GetWorkspaceSymbolsAsync"/>,
+/// and <see cref="WorkspaceSymbolMergeResult.Faults"/> lists it when a caller
+/// asks through <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/>. A cancellation of the supplied
+/// token ends the whole request, but a provider that cancels on its own, as a timeout does, counts as a failure.
 /// </para>
 /// </remarks>
 public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
@@ -23,13 +27,17 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 	private readonly DocumentUriComparer _documentComparer;
 	private readonly Action<Exception>? _reportFault;
 
-	/// <param name="providers">The providers to ask, in the order their symbols list. The merger copies the list.</param>
+	/// <param name="providers">
+	/// The providers to ask, in the order their symbols list. The merger copies the list.
+	/// </param>
 	/// <param name="identity">
-	/// The identity policy of the host, which decides whether the documents of two symbols are one document for the duplicate rule.
+	/// The identity policy of the host, which decides whether the documents of two symbols are one document
+	/// for the duplicate rule.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives each failure of a provider after <see cref="GetWorkspaceSymbolsAsync"/> has heard from all of them, in the order
-	/// of the providers, on the thread that finished the wait, and must not throw. A <see langword="null"/> value drops the failures.
+	/// Receives each failure of a provider
+	/// after <see cref="GetWorkspaceSymbolsAsync"/> has heard from all of them, in the order of the providers,
+	/// on the thread that finished the wait, and must not throw. A <see langword="null"/> value drops the failures.
 	/// <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/> never calls it.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
@@ -53,10 +61,14 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 		_reportFault = reportFault;
 	}
 
-	/// <summary>Asks every provider and merges the answers, with the provider of each symbol and the failures kept apart.</summary>
+	/// <summary>
+	/// Asks every provider and merges the answers, with the provider of each symbol and the failures kept apart.
+	/// </summary>
 	/// <param name="request">The query to ask every provider.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
-	/// <returns>The merged entries and the failures, so a host can resolve a symbol with the provider that listed it.</returns>
+	/// <returns>
+	/// The merged entries and the failures, so a host can resolve a symbol with the provider that listed it.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public Task<WorkspaceSymbolMergeResult> MergeAsync(WorkspaceSymbolRequest request, CancellationToken cancellationToken = default)
@@ -66,18 +78,24 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 	}
 
 	/// <summary>
-	/// Asks every provider like <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/> does, and reports the symbols that the providers
-	/// stream before the answer is complete.
+	/// Asks every provider
+	/// like <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/> does, and reports the symbols
+	/// that the providers stream before the answer is complete.
 	/// </summary>
 	/// <param name="request">The query to ask every provider.</param>
 	/// <param name="progress">
-	/// Receives the entries that have arrived so far each time a provider that implements <see cref="IWorkspaceSymbolStreamingProvider"/>
-	/// reports a batch. The entries are in arrival order and hold no duplicate, and each report holds the entries of the earlier ones, so a host
-	/// replaces what it listed. Reports are serialized and run on the thread of the provider.
+	/// Receives the entries that have arrived so far each time a provider that implements
+	/// <see cref="IWorkspaceSymbolStreamingProvider"/> reports a batch. The entries are in arrival order
+	/// and hold no duplicate, and each report holds the entries of the earlier ones, so a host replaces what it listed.
+	/// Reports are serialized and run on the thread of the provider.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
-	/// <returns>The merged entries and the failures, which hold every symbol, whether or not a provider streamed it.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> or <paramref name="progress"/> is <see langword="null"/>.</exception>
+	/// <returns>
+	/// The merged entries and the failures, which hold every symbol, whether or not a provider streamed it.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or <paramref name="progress"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public Task<WorkspaceSymbolMergeResult> MergeStreamingAsync(
 		WorkspaceSymbolRequest request,
@@ -131,7 +149,8 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The failures of the providers reach the callback of the constructor, and the answer holds the symbols of the providers that did not fail.
+	/// The failures of the providers reach the callback of the constructor, and the answer holds the symbols
+	/// of the providers that did not fail.
 	/// </remarks>
 	public async Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
 		WorkspaceSymbolRequest request,

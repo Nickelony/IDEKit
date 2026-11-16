@@ -3,8 +3,8 @@ using static Nickelony.CodeKit.Text.Tests.TextIncrementalEditTestHelpers;
 namespace Nickelony.CodeKit.Text.Tests;
 
 /// <summary>
-/// Verifies the lenient (skipping) preparation mode of the edit kernel, which keeps a usable batch instead of rejecting the whole batch when an entry
-/// is malformed or conflicts.
+/// Verifies the lenient (skipping) preparation mode of the edit kernel, which keeps a usable batch instead of rejecting
+/// the whole batch when an entry is malformed or conflicts.
 /// </summary>
 [TestClass]
 public sealed class TextEditKernelSkipTests

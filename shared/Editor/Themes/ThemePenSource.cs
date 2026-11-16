@@ -23,9 +23,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
 /// <summary>A pen for a drawn surface, built from the brush and the thickness that theme keys resolve to.</summary>
 /// <remarks>
-/// A pen is two keys, because a brush resource carries no thickness. The surface reads <see cref="Value"/> in its draw call and invalidates its layer
-/// when <see cref="Changed"/> is raised, so no draw call looks a resource up. A pen whose thickness is no key keeps the thickness and the dash
-/// pattern that its geometry is sized for.
+/// A pen is two keys, because a brush resource carries no thickness. The surface reads
+/// <see cref="Value"/> in its draw call and invalidates its layer when <see cref="Changed"/> is raised, so no draw
+/// call looks a resource up. A pen whose thickness is no key keeps the thickness and the dash pattern that its geometry
+/// is sized for.
 /// </remarks>
 internal sealed class ThemePenSource
 {
@@ -39,7 +40,9 @@ internal sealed class ThemePenSource
 	/// <param name="brushKey">The key of the brush.</param>
 	/// <param name="fallbackBrush">The brush while no resource answers the key.</param>
 	/// <param name="thickness">The thickness of the pen.</param>
-	/// <param name="dashPattern">The dash pattern as multiples of the thickness, or <see langword="null"/> for a solid line.</param>
+	/// <param name="dashPattern">
+	/// The dash pattern as multiples of the thickness, or <see langword="null"/> for a solid line.
+	/// </param>
 	internal ThemePenSource(Owner owner, ResourceKey brushKey, Brush fallbackBrush, double thickness, double[]? dashPattern = null)
 	{
 		_brush = new ThemeResourceSource<Brush>(owner, brushKey, fallbackBrush);
@@ -65,7 +68,9 @@ internal sealed class ThemePenSource
 		Subscribe();
 	}
 
-	/// <summary>Raised after <see cref="Value"/> changed, which a switch of the theme variant or an override causes.</summary>
+	/// <summary>
+	/// Raised after <see cref="Value"/> changed, which a switch of the theme variant or an override causes.
+	/// </summary>
 	internal event EventHandler? Changed;
 
 	/// <summary>The pen for the brush and the thickness that the keys resolve to now.</summary>

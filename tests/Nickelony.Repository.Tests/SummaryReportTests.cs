@@ -5,7 +5,10 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>Lists the summaries of the library source that a reviewer should sharpen: those that repeat the name, and those that open as the signature does. It never fails.</summary>
+/// <summary>
+/// Lists the summaries of the library source that a reviewer should sharpen: those that repeat the name,
+/// and those that open as the signature does. It never fails.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.RepositoryReport)]
 public sealed class SummaryReportTests

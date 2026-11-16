@@ -6,7 +6,8 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 
 /// <summary>
-/// Pins the header lines of the scopes that a view is inside, from the symbols that a <see cref="DocumentSymbolController"/> keeps.
+/// Pins the header lines of the scopes that a view is inside, from the symbols
+/// that a <see cref="DocumentSymbolController"/> keeps.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -43,11 +44,15 @@ public sealed partial class StickyScrollController : IDisposable
 	private int _firstVisibleLine;
 	private bool _isDisposed;
 
-	/// <param name="symbols">The controller whose symbols the headers come from; the caller keeps it and disposes it.</param>
+	/// <param name="symbols">
+	/// The controller whose symbols the headers come from; the caller keeps it and disposes it.
+	/// </param>
 	/// <param name="hooks">The host callbacks; the hook group documents which members are required.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for hook failures.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="symbols"/> or a required hook is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="symbols"/> or a required hook is <see langword="null"/>.
+	/// </exception>
 	public StickyScrollController(
 		DocumentSymbolController symbols,
 		StickyScrollControllerHooks hooks,
@@ -89,10 +94,15 @@ public sealed partial class StickyScrollController : IDisposable
 		Update();
 	}
 
-	/// <summary>Asks the host to scroll so that a pinned header sits right below the headers of the scopes around it.</summary>
-	/// <param name="header">The header to reveal, one that <see cref="StickyScrollControllerHooks.ShowHeaders"/> showed last.</param>
+	/// <summary>
+	/// Asks the host to scroll so that a pinned header sits right below the headers of the scopes around it.
+	/// </summary>
+	/// <param name="header">
+	/// The header to reveal, one that <see cref="StickyScrollControllerHooks.ShowHeaders"/> showed last.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the header is one of the shown headers and the hook was called; <see langword="false"/> otherwise.
+	/// <see langword="true"/> when the header is one of the shown headers and the hook was called;
+	/// <see langword="false"/> otherwise.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="header"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -115,7 +125,10 @@ public sealed partial class StickyScrollController : IDisposable
 		return true;
 	}
 
-	/// <summary>Stops following the symbols and calls <see cref="StickyScrollControllerHooks.Detach"/>; the method is idempotent.</summary>
+	/// <summary>
+	/// Stops following the symbols and calls <see cref="StickyScrollControllerHooks.Detach"/>;
+	/// the method is idempotent.
+	/// </summary>
 	public void Dispose()
 	{
 		if (_isDisposed)

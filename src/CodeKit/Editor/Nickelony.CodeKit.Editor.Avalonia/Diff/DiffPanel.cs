@@ -20,15 +20,18 @@ public sealed partial class DiffPanel : TemplatedControl
 	{
 		FocusableProperty.OverrideDefaultValue<DiffPanel>(false);
 
-		LayoutProperty.Changed.AddClassHandler<DiffPanel>(static (panel, _) =>
-		{
-			panel.UpdateLayoutState();
-			panel.HandleLayoutChanged();
-		});
+		LayoutProperty.Changed.AddClassHandler<DiffPanel>(
+			static (panel, _) =>
+			{
+				panel.UpdateLayoutState();
+				panel.HandleLayoutChanged();
+			}
+		);
 	}
 
 	/// <summary>
-	/// How the two texts are arranged; a theme selects <c>:inline</c> for the inline layout. The default is <see cref="DiffLayoutMode.SideBySide"/>.
+	/// How the two texts are arranged; a theme selects <c>:inline</c> for the inline layout.
+	/// The default is <see cref="DiffLayoutMode.SideBySide"/>.
 	/// </summary>
 	public DiffLayoutMode Layout
 	{

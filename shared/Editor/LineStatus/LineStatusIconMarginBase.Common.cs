@@ -50,15 +50,16 @@ public abstract partial class LineStatusIconMarginBase
 	private double _hoverPreviewOpacity;
 
 	/// <summary>
-	/// Creates a margin whose icon takes the brush of the key <see cref="EditorResourceKeys.LineStatusIconMarginIconBrush"/> until a brush
-	/// is assigned.
+	/// Creates a margin whose icon takes the brush of the key
+	/// <see cref="EditorResourceKeys.LineStatusIconMarginIconBrush"/> until a brush is assigned.
 	/// </summary>
 	protected LineStatusIconMarginBase()
 		: this(EditorResourceKeys.LineStatusIconMarginIconBrush, s_fallbackIconBrush) { }
 
 	/// <summary>Creates a margin whose icon takes the brush of a key of its own until a brush is assigned.</summary>
 	/// <param name="iconBrushKey">
-	/// The key of the brush, which the margin resolves through itself, so a switch of the theme variant repaints the icon.
+	/// The key of the brush, which the margin resolves through itself, so a switch of the theme variant repaints
+	/// the icon.
 	/// </param>
 	/// <param name="fallbackIconBrush">The brush while no resource answers the key.</param>
 	/// <exception cref="ArgumentNullException">
@@ -98,12 +99,19 @@ public abstract partial class LineStatusIconMarginBase
 
 	/// <summary>Determines whether the icon geometry's bounds describe a paintable icon.</summary>
 	/// <param name="bounds">The bounds of the icon geometry.</param>
-	/// <returns><see langword="true"/> when the icon paints; otherwise, <see langword="false"/> and the margin draws nothing.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the icon paints; otherwise, <see langword="false"/> and the margin draws nothing.
+	/// </returns>
 	private static partial bool HasUsableBounds(Rect bounds);
 
-	/// <summary>Determines whether a marker layout computed for the geometry stays valid until a property of the margin changes.</summary>
+	/// <summary>
+	/// Determines whether a marker layout computed for the geometry stays valid until a property of the margin changes.
+	/// </summary>
 	/// <param name="iconGeometry">The icon geometry the layout derives from.</param>
-	/// <returns><see langword="true"/> when the layout can be cached; otherwise, <see langword="false"/> and every draw recomputes it.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the layout can be cached; otherwise, <see langword="false"/> and every draw
+	/// recomputes it.
+	/// </returns>
 	private static partial bool IsLayoutCacheable(Geometry iconGeometry);
 
 	/// <summary>Creates the matrix that carries the scale and the placement every marker shares.</summary>
@@ -118,7 +126,10 @@ public abstract partial class LineStatusIconMarginBase
 	/// <param name="iconTop">The top of the icon in the margin's coordinate space.</param>
 	private partial void DrawIcon(DrawingContext drawingContext, Geometry iconGeometry, MarkerLayout layout, double iconTop);
 
-	/// <summary>Draws the icon geometry at the preview opacity, which the engine's drawing context opens and closes in its own way.</summary>
+	/// <summary>
+	/// Draws the icon geometry at the preview opacity, which the engine's drawing context opens and closes
+	/// in its own way.
+	/// </summary>
 	/// <param name="drawingContext">The context the margin draws into.</param>
 	/// <param name="iconGeometry">The icon geometry to draw.</param>
 	/// <param name="layout">The marker layout of the icon.</param>
@@ -137,11 +148,14 @@ public abstract partial class LineStatusIconMarginBase
 		DrawIcon(drawingContext, iconGeometry, layout, iconTop: visualTop + GetIconTopWithinLine(visualLine, layout.IconHeight));
 	}
 
-	/// <summary>Draws the icon at a reduced opacity on the line under the pointer, so a margin without a marker there reads as clickable.</summary>
+	/// <summary>
+	/// Draws the icon at a reduced opacity on the line under the pointer, so a margin without a marker there reads
+	/// as clickable.
+	/// </summary>
 	/// <param name="drawingContext">The context the margin draws into.</param>
 	/// <remarks>
-	/// A margin whose <see cref="HoverPreviewOpacity"/> is zero draws no preview. A line that carries a marker keeps its marker, and a pointer
-	/// outside the visible lines draws nothing.
+	/// A margin whose <see cref="HoverPreviewOpacity"/> is zero draws no preview. A line that carries a marker
+	/// keeps its marker, and a pointer outside the visible lines draws nothing.
 	/// </remarks>
 	internal void DrawHoverPreview(DrawingContext drawingContext)
 	{
@@ -167,7 +181,9 @@ public abstract partial class LineStatusIconMarginBase
 	}
 
 	/// <summary>Records where the pointer rests in the margin, which the margin previews its icon at.</summary>
-	/// <param name="position">The pointer position in the margin's space, or <see langword="null"/> when the pointer left the margin.</param>
+	/// <param name="position">
+	/// The pointer position in the margin's space, or <see langword="null"/> when the pointer left the margin.
+	/// </param>
 	private void SetPointer(Point? position)
 	{
 		if (position == _pointerPosition)
@@ -242,7 +258,9 @@ public abstract partial class LineStatusIconMarginBase
 		return new MarkerLayout(HasIcon: true, placement.IconHeight, BaseMatrix: CreateBaseMatrix(placement));
 	}
 
-	/// <summary>Returns the icon's top offset within its visual line, clamped into the box of the line's first text row.</summary>
+	/// <summary>
+	/// Returns the icon's top offset within its visual line, clamped into the box of the line's first text row.
+	/// </summary>
 	private static double GetIconTopWithinLine(VisualLine visualLine, double iconHeight)
 	{
 		double firstRowHeight = visualLine.TextLines.Count > 0 ? visualLine.TextLines[0].Height : visualLine.Height;

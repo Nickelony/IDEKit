@@ -2,11 +2,13 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Context;
 
-/// <summary>Decides what <see cref="EditorContextService"/> exposes of the editor and how it bounds and announces it.</summary>
+/// <summary>
+/// Decides what <see cref="EditorContextService"/> exposes of the editor and how it bounds and announces it.
+/// </summary>
 /// <remarks>
-/// The defaults expose everything the service can read. A host that keeps a document private to the person leaves
-/// it out with <see cref="IsDocumentExposed"/>: the document then appears nowhere in the snapshot, and it is not the active one even when the person
-/// works in it.
+/// The defaults expose everything the service can read. A host that keeps a document private
+/// to the person leaves it out with <see cref="IsDocumentExposed"/>: the document then appears nowhere in the snapshot,
+/// and it is not the active one even when the person works in it.
 /// </remarks>
 public sealed record EditorContextOptions
 {
@@ -28,8 +30,8 @@ public sealed record EditorContextOptions
 	public bool IncludeDiagnostics { get; init; } = true;
 
 	/// <summary>
-	/// Decides whether a document is exposed, or <see langword="null"/> to expose every document. The service calls it on the dispatcher thread
-	/// for each document of each snapshot, so it reads no slow state.
+	/// Decides whether a document is exposed, or <see langword="null"/> to expose every document. The service calls
+	/// it on the dispatcher thread for each document of each snapshot, so it reads no slow state.
 	/// </summary>
 	public Func<DocumentUri, bool>? IsDocumentExposed { get; init; }
 
@@ -45,7 +47,9 @@ public sealed record EditorContextOptions
 		}
 	}
 
-	/// <summary>The most diagnostics that the snapshot carries for one document; the document still reports its full count.</summary>
+	/// <summary>
+	/// The most diagnostics that the snapshot carries for one document; the document still reports its full count.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is negative.</exception>
 	public int MaxDiagnosticsPerDocument
 	{
@@ -57,7 +61,9 @@ public sealed record EditorContextOptions
 		}
 	}
 
-	/// <summary>How long the context stays quiet before the service raises <see cref="EditorContextService.Changed"/>.</summary>
+	/// <summary>
+	/// How long the context stays quiet before the service raises <see cref="EditorContextService.Changed"/>.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned delay is negative.</exception>
 	public TimeSpan ChangeDelay
 	{

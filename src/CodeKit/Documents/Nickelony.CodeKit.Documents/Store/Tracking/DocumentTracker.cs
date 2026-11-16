@@ -5,18 +5,19 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>
-/// Holds the tracked documents of a store and the reservations that keep an in-flight open, move, delete or directory operation exclusive
-/// against them.
+/// Holds the tracked documents of a store and the reservations that keep an in-flight open, move, delete or directory
+/// operation exclusive against them.
 /// </summary>
 /// <remarks>
 /// <para>
 /// Whether a document is free reads the document table together with the open, destination and directory reservations,
-/// so one type owns the table and every reservation kind. A delete reservation is keyed by document, not by path, and answers whether a tracked
-/// document can take another operation. The type has no lock of its own: the store passes the lock that orders its other state, every member requires
-/// the caller to hold it, and a debug build asserts that.
+/// so one type owns the table and every reservation kind. A delete reservation is keyed by document, not by path,
+/// and answers whether a tracked document can take another operation. The type has no lock of its own: the store passes
+/// the lock that orders its other state, every member requires the caller to hold it, and a debug build asserts that.
 /// </para>
 /// <para>
-/// A member that removes a reservation releases its completion task, so a waiter that resumes finds the state after the operation.
+/// A member that removes a reservation releases its completion task, so a waiter that resumes finds the state
+/// after the operation.
 /// </para>
 /// </remarks>
 internal sealed class DocumentTracker
@@ -30,7 +31,9 @@ internal sealed class DocumentTracker
 	private readonly List<DirectoryOperationReservation> _directoryOperations = [];
 
 	/// <param name="syncRoot">The store's lock, held by the caller of every member.</param>
-	/// <param name="options">The document store options whose identity policy keys the document and reservation tables.</param>
+	/// <param name="options">
+	/// The document store options whose identity policy keys the document and reservation tables.
+	/// </param>
 	internal DocumentTracker(object syncRoot, DocumentStoreOptions options)
 	{
 		DocumentUriComparer comparer = options.DocumentIdentity.Comparer;
@@ -99,7 +102,8 @@ internal sealed class DocumentTracker
 	/// <param name="directoryId">The normalized directory path.</param>
 	/// <returns>The documents at the directory path and below it, sorted by URI under the identity policy.</returns>
 	/// <remarks>
-	/// The directory path itself and its descendants are included, matching the coverage the directory reservation provides.
+	/// The directory path itself and its descendants are included, matching the coverage the directory
+	/// reservation provides.
 	/// </remarks>
 	internal List<LogicalDocument> CollectDescendants(string directoryId)
 	{
@@ -130,7 +134,9 @@ internal sealed class DocumentTracker
 	/// <summary>Finds the destination reservation of a URI.</summary>
 	/// <param name="documentUri">The document URI.</param>
 	/// <param name="reservation">Receives the reservation of the move or save-as that targets the document.</param>
-	/// <returns><see langword="true"/> when a move or save-as targets the document; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a move or save-as targets the document; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryGetDestinationReservation(DocumentUri documentUri, [NotNullWhen(true)] out DestinationReservation? reservation)
 	{
 		AssertLockHeld();
@@ -182,7 +188,9 @@ internal sealed class DocumentTracker
 	/// <summary>Finds the delete reservation of a document.</summary>
 	/// <param name="document">The tracked document.</param>
 	/// <param name="reservation">Receives the reservation of the delete in flight.</param>
-	/// <returns><see langword="true"/> when a delete is in flight for the document; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a delete is in flight for the document; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryGetDeleteReservation(LogicalDocument document, [NotNullWhen(true)] out DeleteReservation? reservation)
 	{
 		AssertLockHeld();
@@ -191,7 +199,9 @@ internal sealed class DocumentTracker
 
 	/// <summary>Reports whether a delete is in flight for a document.</summary>
 	/// <param name="document">The tracked document.</param>
-	/// <returns><see langword="true"/> when a delete reserves the document; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a delete reserves the document; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool IsDeleteActive(LogicalDocument document)
 	{
 		AssertLockHeld();
@@ -200,9 +210,12 @@ internal sealed class DocumentTracker
 
 	/// <summary>Reports whether an open loads the document or a move or save-as targets it.</summary>
 	/// <param name="documentUri">The document URI.</param>
-	/// <returns><see langword="true"/> when either reservation holds the document; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when either reservation holds the document; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// An open that already holds a reservation for a path would add its document while a directory move runs, so the move treats the path as busy.
+	/// An open that already holds a reservation for a path would add its document while a directory move runs,
+	/// so the move treats the path as busy.
 	/// </remarks>
 	internal bool HasOpenOrDestinationReservation(DocumentUri documentUri)
 	{
@@ -210,12 +223,16 @@ internal sealed class DocumentTracker
 		return _destinationReservations.ContainsKey(documentUri) || _openReservations.ContainsKey(documentUri);
 	}
 
-	/// <summary>Reports whether a reservation or a directory operation keeps a document from receiving a move or save-as now.</summary>
+	/// <summary>
+	/// Reports whether a reservation or a directory operation keeps a document from receiving a move or save-as now.
+	/// </summary>
 	/// <param name="destinationUri">The destination URI.</param>
-	/// <param name="except">A directory operation the check ignores, which is the caller's own when it is a directory operation.</param>
+	/// <param name="except">
+	/// A directory operation the check ignores, which is the caller's own when it is a directory operation.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the document is reserved, or lies inside a directory whose rename or recursive delete
-	/// is in flight; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the document is reserved, or lies inside a directory whose rename or recursive
+	/// delete is in flight; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
 	/// A tracked document at the URI is a different outcome, so the caller checks the document table itself.
@@ -227,12 +244,18 @@ internal sealed class DocumentTracker
 	}
 
 	/// <summary>Returns the active directory operation whose source subtree contains a path.</summary>
-	/// <param name="normalizedPath">The normalized local path, or <see langword="null"/> for a document that has none.</param>
-	/// <param name="except">A directory operation the search skips, which is the caller's own when it is a directory operation.</param>
-	/// <returns>The covering reservation, or <see langword="null"/> when no rename or recursive delete covers the path.</returns>
+	/// <param name="normalizedPath">
+	/// The normalized local path, or <see langword="null"/> for a document that has none.
+	/// </param>
+	/// <param name="except">
+	/// A directory operation the search skips, which is the caller's own when it is a directory operation.
+	/// </param>
+	/// <returns>
+	/// The covering reservation, or <see langword="null"/> when no rename or recursive delete covers the path.
+	/// </returns>
 	/// <remarks>
-	/// The directory path and its descendants are covered, so an open or a move that targets the exact directory path is parked behind the in-flight
-	/// operation instead of proceeding against a location about to change.
+	/// The directory path and its descendants are covered, so an open or a move that targets the exact directory path
+	/// is parked behind the in-flight operation instead of proceeding against a location about to change.
 	/// </remarks>
 	internal DirectoryOperationReservation? FindDirectoryOperationUnder(string? normalizedPath, DirectoryOperationReservation? except = null)
 	{
@@ -256,12 +279,14 @@ internal sealed class DocumentTracker
 	/// <summary>Publishes a directory operation and collects the reservations that cover its source subtree.</summary>
 	/// <param name="reservation">The directory operation.</param>
 	/// <param name="pendingReservations">
-	/// Receives the completion tasks of the opens that load a path in the subtree and of the moves or save-as operations that write into it.
+	/// Receives the completion tasks of the opens that load a path in the subtree and of the moves or save-as
+	/// operations that write into it.
 	/// </param>
 	/// <remarks>
-	/// The directory operation awaits the collected tasks outside the lock before its physical move or delete, so no load captures
-	/// a file whose location is about to change and no write lands in a vacated subtree. Publishing and collecting are one step: an open that arrives
-	/// afterwards is parked behind the operation, and a file rename or save-as into the subtree is rejected as busy, so neither needs collecting.
+	/// The directory operation awaits the collected tasks outside the lock before its physical move or delete,
+	/// so no load captures a file whose location is about to change and no write lands in a vacated subtree.
+	/// Publishing and collecting are one step: an open that arrives afterwards is parked behind the operation,
+	/// and a file rename or save-as into the subtree is rejected as busy, so neither needs collecting.
 	/// </remarks>
 	internal void BeginDirectoryOperation(DirectoryOperationReservation reservation, List<Task> pendingReservations)
 	{
@@ -323,8 +348,9 @@ internal sealed class DocumentTracker
 	/// <summary>Removes the delete reservation of a document and releases the opens that wait on it.</summary>
 	/// <param name="document">The document the delete reserved.</param>
 	/// <remarks>
-	/// Nothing happens when the document holds no reservation, so a caller that cannot tell whether its delete got that far
-	/// completes it unconditionally. The reservation is removed before its completion task is released, and the task completes once.
+	/// Nothing happens when the document holds no reservation, so a caller that cannot tell whether its delete
+	/// got that far completes it unconditionally. The reservation is removed before its completion task is released,
+	/// and the task completes once.
 	/// </remarks>
 	internal void CompleteDelete(LogicalDocument document)
 	{
@@ -337,7 +363,8 @@ internal sealed class DocumentTracker
 	/// <summary>Removes a directory operation and releases the opens that wait on it.</summary>
 	/// <param name="reservation">The reservation the directory operation held.</param>
 	/// <remarks>
-	/// The reservation is removed before its completion task is released, so a resumed waiter re-evaluates the state after the operation.
+	/// The reservation is removed before its completion task is released, so a resumed waiter re-evaluates the state
+	/// after the operation.
 	/// </remarks>
 	internal void CompleteDirectoryOperation(DirectoryOperationReservation reservation)
 	{
@@ -362,11 +389,15 @@ internal sealed class DocumentTracker
 		return tasks;
 	}
 
-	/// <summary>Disposes the disk gate of every tracked document and drops the documents and the open, destination and delete reservations.</summary>
+	/// <summary>
+	/// Disposes the disk gate of every tracked document and drops the documents and the open,
+	/// destination and delete reservations.
+	/// </summary>
 	/// <remarks>
-	/// Disposal calls this once every captured reservation and operation has completed, so no caller can still acquire a gate. A document that left
-	/// tracking keeps its undisposed gate, because a removal-time dispose could race a late release still in flight. The directory reservations stay,
-	/// because their operations remove them when they complete, which can be after this call.
+	/// Disposal calls this once every captured reservation and operation has completed, so no caller
+	/// can still acquire a gate. A document that left tracking keeps its undisposed gate, because a removal-time
+	/// dispose could race a late release still in flight. The directory reservations stay, because their operations
+	/// remove them when they complete, which can be after this call.
 	/// </remarks>
 	internal void ClearAfterDisposal()
 	{

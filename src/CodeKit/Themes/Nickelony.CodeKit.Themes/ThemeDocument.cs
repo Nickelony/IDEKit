@@ -17,15 +17,12 @@ internal sealed class ThemeDocument
 	internal List<SemanticTokenStyleRule> SemanticRules { get; } = [];
 
 	/// <summary>
-	/// Returns the document of an including file on top of the document it includes: the later file wins a color, and its rules come last.
+	/// Returns the document of an including file on top of the document it includes: the later file wins a color,
+	/// and its rules come last.
 	/// </summary>
 	internal static ThemeDocument Merge(ThemeDocument included, ThemeDocument including)
 	{
-		var merged = new ThemeDocument
-		{
-			Name = including.Name ?? included.Name,
-			Kind = including.Kind ?? included.Kind,
-		};
+		var merged = new ThemeDocument { Name = including.Name ?? included.Name, Kind = including.Kind ?? included.Kind };
 
 		foreach ((string key, string value) in included.Colors)
 			merged.Colors[key] = value;

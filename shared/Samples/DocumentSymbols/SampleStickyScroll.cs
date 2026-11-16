@@ -11,7 +11,10 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
 namespace Nickelony.Samples;
 
-/// <summary>Pins the header lines of the scopes that one editor's view is inside to the top of the view, over the symbols that the editor shares.</summary>
+/// <summary>
+/// Pins the header lines of the scopes that one editor's view is inside to the top of the view, over the symbols
+/// that the editor shares.
+/// </summary>
 internal sealed class SampleStickyScroll : IDisposable
 {
 	private readonly StickyScrollStrip _strip = new();
@@ -19,7 +22,9 @@ internal sealed class SampleStickyScroll : IDisposable
 
 	/// <param name="editor">The editor whose view the strip covers.</param>
 	/// <param name="symbols">Keeps the symbols of the editor's document.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleStickyScroll(TextEditor editor, DocumentSymbolController symbols, ILogger? logger = null) =>
 		_controller = StickyScrollControllerFactory.Create(textArea: editor.TextArea, symbols, strip: _strip, logger: logger);
 

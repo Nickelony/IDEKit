@@ -7,9 +7,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 /// <summary>Creates a <see cref="CodeActionController"/> that serves an editor.</summary>
 /// <remarks>
-/// The controller reads the caret, the selection, and the document of the editor and runs on its dispatcher, so it must be created
-/// on the editor's thread. A host that shows the actions in the library's indicator margin and menu creates a code-action presenter of its binding
-/// over the control of the same editor and over the controller.
+/// The controller reads the caret, the selection, and the document of the editor and runs on its dispatcher,
+/// so it must be created on the editor's thread. A host that shows the actions in the library's indicator margin
+/// and menu creates a code-action presenter of its binding over the control of the same editor and over the controller.
 /// </remarks>
 public static class CodeActionControllerFactory
 {
@@ -21,9 +21,12 @@ public static class CodeActionControllerFactory
 	/// <param name="logger">An optional logger for request failures.</param>
 	/// <returns>The controller, which the caller disposes.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/> or <paramref name="provider"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="editor"/> or <paramref name="provider"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="editor"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="editor"/>.
+	/// </exception>
 	public static CodeActionController Create(
 		CodeEditor editor,
 		ICodeActionProvider provider,

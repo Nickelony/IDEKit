@@ -21,48 +21,61 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 
 #endif // AVALONIA
 
-/// <summary>Creates an <see cref="InlineValueController"/> that draws the inline values of the lines a text area shows.</summary>
+/// <summary>
+/// Creates an <see cref="InlineValueController"/> that draws the inline values of the lines a text area shows.
+/// </summary>
 /// <remarks>
-/// The controller reads the text and the lines of the text area and runs on the text area's dispatcher, so it must be created
-/// on the text area's thread. It asks for values only while <see cref="InlineValueController.Context"/> holds a stopped debugger.
+/// The controller reads the text and the lines of the text
+/// area and runs on the text area's dispatcher, so it must be created on the text area's thread. It asks for values
+/// only while <see cref="InlineValueController.Context"/> holds a stopped debugger.
 /// </remarks>
 public static class InlineValueControllerFactory
 {
 	/// <summary>
-	/// The number of lines above and below the shown lines that a request covers, so a short scroll finds its values already drawn.
+	/// The number of lines above and below the shown lines that a request covers, so a short scroll finds its values
+	/// already drawn.
 	/// </summary>
 	public static int DefaultMarginLines { get; } = 30;
 
 	/// <summary>
-	/// Creates a controller that asks <paramref name="provider"/> for the values of the lines <paramref name="textArea"/> shows, and draws the answer
-	/// at the end of the lines.
+	/// Creates a controller that asks <paramref name="provider"/> for the values
+	/// of the lines <paramref name="textArea"/> shows, and draws the answer at the end of the lines.
 	/// </summary>
-	/// <param name="textArea">The text area whose text and lines the controller asks about and whose text view draws the values.</param>
-	/// <param name="documentUri">The document whose values the controller shows: the URI that each request carries.</param>
+	/// <param name="textArea">
+	/// The text area whose text and lines the controller asks about and whose text view draws the values.
+	/// </param>
+	/// <param name="documentUri">
+	/// The document whose values the controller shows: the URI that each request carries.
+	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also makes the controller ask again when it implements <c>IFeatureRefreshSource</c>.
+	/// The provider the controller asks, which also makes the controller ask
+	/// again when it implements <c>IFeatureRefreshSource</c>.
 	/// </param>
 	/// <param name="evaluateAsync">
-	/// Asks the debugger for the content of a variable or the result
-	/// of an expression, as <see cref="InlineValueControllerHooks.EvaluateAsync"/> says, or <see langword="null"/> to show the values of kind
-	/// <see cref="InlineValueKind.Text"/> only.
+	/// Asks the debugger for the content of a variable or the result of an expression,
+	/// as <see cref="InlineValueControllerHooks.EvaluateAsync"/> says, or <see langword="null"/> to show the values
+	/// of kind <see cref="InlineValueKind.Text"/> only.
 	/// </param>
 	/// <param name="configureGenerator">
-	/// Configures the generator, for example its style, before the controller
-	/// asks for the first values, or <see langword="null"/> to keep its defaults. A host keeps the generator to read the values on show
+	/// Configures the generator, for example its style, before the controller asks for the first values,
+	/// or <see langword="null"/> to keep its defaults. A host keeps the generator to read the values on show
 	/// with <see cref="InlineValueGenerator.Values"/>.
 	/// </param>
 	/// <param name="marginLines">
-	/// The number of lines above and below the shown lines that a request covers, or <see langword="null"/> for <see cref="DefaultMarginLines"/>.
+	/// The number of lines above and below the shown lines that a request covers,
+	/// or <see langword="null"/> for <see cref="DefaultMarginLines"/>.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, evaluation and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="marginLines"/> is negative.</exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	/// <remarks>
 	/// When the text area replaces its document, the controller removes the values and asks
 	/// and shows nothing more, so a host recreates it, as <see cref="InlineValueController.HandleDocumentReplaced"/> says.

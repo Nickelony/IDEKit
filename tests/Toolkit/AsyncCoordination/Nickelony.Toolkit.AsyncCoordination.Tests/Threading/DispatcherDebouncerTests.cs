@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins the unit contract of the dispatcher debouncer: re-arming replaces the callback, canceling drops it, and a disposed debouncer ignores
-/// further arming.
+/// Pins the unit contract of the dispatcher debouncer: re-arming replaces the callback,
+/// canceling drops it, and a disposed debouncer ignores further arming.
 /// </summary>
 [TestClass]
 public sealed class DispatcherDebouncerTests

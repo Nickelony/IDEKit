@@ -10,10 +10,10 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A member that holds a maximum is named <c>Max{Quantity}{Unit}</c>, as .NET writes <c>MaxDepth</c>, so every limit
-/// sits under one prefix. No numeric or <c>TimeSpan</c> field, property or record parameter spells out <c>Maximum</c> or <c>UpperBound</c> as a word,
-/// or ends in <c>Limit</c>, and one that holds <c>Max</c> as a word starts with it, after the <c>Default</c> of a default limit and the prefix
-/// of a private field.
+/// A member that holds a maximum is named <c>Max{Quantity}{Unit}</c>, as .NET writes <c>MaxDepth</c>,
+/// so every limit sits under one prefix. No numeric or <c>TimeSpan</c> field, property or record parameter spells
+/// out <c>Maximum</c> or <c>UpperBound</c> as a word, or ends in <c>Limit</c>, and one that holds <c>Max</c> as a word
+/// starts with it, after the <c>Default</c> of a default limit and the prefix of a private field.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -118,7 +118,8 @@ public sealed class LimitNameGuardTests
 		identifier.Parent?.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().FirstOrDefault();
 
 	/// <summary>
-	/// The identifiers of the fields, properties and positional record parameters of a numeric or <c>TimeSpan</c> type that a file declares.
+	/// The identifiers of the fields, properties and positional record parameters of a numeric or <c>TimeSpan</c> type
+	/// that a file declares.
 	/// </summary>
 	private static IEnumerable<SyntaxToken> NumericMembers(SyntaxNode root)
 	{

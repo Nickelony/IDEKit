@@ -3,8 +3,9 @@ using Nickelony.CodeKit.Markdown.Transcripts;
 namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>
-/// Covers how a Markdown text that arrives in chunks splits into blocks: where a block closes, that the split does not depend on the chunking,
-/// and that the cost of the splitter follows the characters appended and not the length of the text.
+/// Covers how a Markdown text that arrives in chunks splits into blocks: where a block closes,
+/// that the split does not depend on the chunking, and that the cost of the splitter follows the characters appended
+/// and not the length of the text.
 /// </summary>
 [TestClass]
 public sealed class StreamedMarkdownTests

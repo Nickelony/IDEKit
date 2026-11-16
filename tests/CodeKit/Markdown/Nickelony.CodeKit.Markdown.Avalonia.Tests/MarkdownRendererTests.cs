@@ -9,8 +9,9 @@ using static Nickelony.CodeKit.Markdown.Avalonia.Tests.MarkdownRendererTestHelpe
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="MarkdownRendererTestsBase"/> scenarios; the shared scenarios read the control tree
-/// through the hooks in <c>MarkdownRendererTests.Probes.cs</c>, and this suite holds the scenarios that only the control emitter has.
+/// The AvaloniaEdit binding of the shared <see cref="MarkdownRendererTestsBase"/> scenarios; the shared scenarios read
+/// the control tree through the hooks in <c>MarkdownRendererTests.Probes.cs</c>, and this suite holds the scenarios
+/// that only the control emitter has.
 /// </summary>
 [AvaloniaTestClass]
 public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase

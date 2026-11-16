@@ -6,8 +6,8 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 namespace Nickelony.Toolkit.KeyBindings.Avalonia.Tests;
 
 /// <summary>
-/// Covers the source of the layout: the read of the layout of Windows through the calls of the keyboard, and the layout that a source learns on a platform
-/// that offers no call to list one.
+/// Covers the source of the layout: the read of the layout of Windows through the calls of the keyboard, and the layout
+/// that a source learns on a platform that offers no call to list one.
 /// </summary>
 [TestClass]
 public sealed class KeyLayoutSourceTests
@@ -17,9 +17,11 @@ public sealed class KeyLayoutSourceTests
 
 	private static FakeWindowsKeyboard CreateKeyboard()
 	{
-		var keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(AzertyLayout);
+		FakeWindowsKeyboard keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(AzertyLayout);
 
-		keyboard.SetPlace(handle: AzertyLayout, position: KeyCode.W, virtualKey: 0x5A).SetPlace(handle: AzertyLayout, position: KeyCode.Z, virtualKey: 0x57);
+		keyboard
+			.SetPlace(handle: AzertyLayout, position: KeyCode.W, virtualKey: 0x5A)
+			.SetPlace(handle: AzertyLayout, position: KeyCode.Z, virtualKey: 0x57);
 
 		return keyboard;
 	}
@@ -73,7 +75,9 @@ public sealed class KeyLayoutSourceTests
 		});
 	}
 
-	/// <summary>Avalonia has no language event, so a key press of the scope is where the source compares the handle.</summary>
+	/// <summary>
+	/// Avalonia has no language event, so a key press of the scope is where the source compares the handle.
+	/// </summary>
 	[TestMethod]
 	public void OnWindows_AKeyPressOfTheScope_FindsTheSwitch()
 	{
@@ -121,7 +125,10 @@ public sealed class KeyLayoutSourceTests
 		});
 	}
 
-	/// <summary>A place that no press has shown answers <see langword="null"/>, never the US key, so the conflict check treats it as positional.</summary>
+	/// <summary>
+	/// A place that no press has shown answers <see langword="null"/>, never the US key, so the conflict check treats
+	/// it as positional.
+	/// </summary>
 	[TestMethod]
 	public void WhereTheSourceLearns_AFreshSourceKnowsNoPlace()
 	{
@@ -198,7 +205,10 @@ public sealed class KeyLayoutSourceTests
 		});
 	}
 
-	/// <summary>A pair that contradicts a stored pair means the layout changed, so the source drops every stored pair and keeps the new one.</summary>
+	/// <summary>
+	/// A pair that contradicts a stored pair means the layout changed, so the source drops every stored pair and keeps
+	/// the new one.
+	/// </summary>
 	[TestMethod]
 	public void WhereTheSourceLearns_APairThatContradictsAStoredPair_DropsTheStoredPairsAndRaisesChanged()
 	{

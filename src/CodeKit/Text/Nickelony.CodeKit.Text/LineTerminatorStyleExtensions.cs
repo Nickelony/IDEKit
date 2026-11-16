@@ -5,7 +5,10 @@ public static class LineTerminatorStyleExtensions
 {
 	/// <summary>Returns the label of a style: "LF", "CRLF", "CR" or "Mixed".</summary>
 	/// <param name="style">The style to name.</param>
-	/// <returns>The label; for <see cref="LineTerminatorStyle.None"/>, the label of the terminator that an editor inserts for a new line.</returns>
+	/// <returns>
+	/// The label; for <see cref="LineTerminatorStyle.None"/>, the label of the terminator that an editor inserts
+	/// for a new line.
+	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="style"/> is not a defined style.</exception>
 	/// <remarks>
 	/// A text without a line terminator has no style of its own, and the editor engines insert the platform's

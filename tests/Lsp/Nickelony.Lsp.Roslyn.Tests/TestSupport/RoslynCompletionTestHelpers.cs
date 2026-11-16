@@ -3,25 +3,31 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// The answers of the Roslyn language server to <c>textDocument/completion</c> and <c>completionItem/resolve</c> for two completions whose change
-/// is more than the word typed: the body of an override, and the <c>async</c> that an <c>await</c> needs in its method.
+/// The answers of the Roslyn language server to <c>textDocument/completion</c> and <c>completionItem/resolve</c>
+/// for two completions whose change is more than the word typed: the body of an override, and the <c>async</c>
+/// that an <c>await</c> needs in its method.
 /// </summary>
 /// <remarks>
-/// The answers are the ones a real server sent, cut down to one item. The listed item carries the edit
-/// of the typed word and nothing else, and the resolved item carries the whole change as the command <c>roslyn.client.completionComplexEdit</c>,
-/// whose arguments are the document, the edit, whether its text is a snippet, and the offset of the caret in the document the edit produces,
-/// or <c>-1</c> for none.
+/// The answers are the ones a real server sent, cut down to one item.
+/// The listed item carries the edit of the typed word and nothing else, and the resolved item carries the whole
+/// change as the command <c>roslyn.client.completionComplexEdit</c>, whose arguments are the document, the edit,
+/// whether its text is a snippet, and the offset of the caret in the document the edit produces, or <c>-1</c> for none.
 /// </remarks>
 internal static class RoslynCompletionTestHelpers
 {
-	/// <summary>The source of the override case: the caret stands after <c>override </c> in a class that derives from <c>Base</c>.</summary>
+	/// <summary>
+	/// The source of the override case: the caret stands after <c>override </c> in a class that derives
+	/// from <c>Base</c>.
+	/// </summary>
 	internal const string OverrideSource =
 		"class Base\r\n{\r\n    public virtual string Describe() => \"x\";\r\n    public virtual void Run(int count) { }\r\n}\r\n\r\nclass Derived : Base\r\n{\r\n    override \r\n}\r\n";
 
 	/// <summary>The offset of the caret in <see cref="OverrideSource"/>: line 8, character 13.</summary>
 	internal const int OverrideCaret = 148;
 
-	/// <summary>The source of the await case: the caret stands after <c>awai</c> in a method that is not async.</summary>
+	/// <summary>
+	/// The source of the await case: the caret stands after <c>awai</c> in a method that is not async.
+	/// </summary>
 	internal const string AwaitSource =
 		"using System.Threading.Tasks;\r\nclass C\r\n{\r\n    Task<int> Get() => Task.FromResult(1);\r\n    void M()\r\n    {\r\n        var x = awai\r\n    }\r\n}\r\n";
 
@@ -36,7 +42,10 @@ internal static class RoslynCompletionTestHelpers
 	internal const string AwaitResult =
 		"using System.Threading.Tasks;\r\nclass C\r\n{\r\n    Task<int> Get() => Task.FromResult(1);\r\n    async Task M()\r\n    {\r\n        var x = await\r\n    }\r\n}\r\n";
 
-	/// <summary>The offset of the caret in <see cref="OverrideResult"/>, which the server names: after <c>return base.Describe();</c>.</summary>
+	/// <summary>
+	/// The offset of the caret in <see cref="OverrideResult"/>, which the server names:
+	/// after <c>return base.Describe();</c>.
+	/// </summary>
 	internal const int OverrideResultCaret = 227;
 
 	/// <summary>The list answer for the override case, with the document's URI in the data of the items.</summary>

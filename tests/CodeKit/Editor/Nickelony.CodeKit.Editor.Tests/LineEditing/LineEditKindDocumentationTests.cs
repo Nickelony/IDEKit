@@ -4,8 +4,8 @@ using Nickelony.CodeKit.Editor.LineEditing;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Verifies that the documentation of <see cref="LineEditKind"/> says its set can grow, because a host that switches over a closed enum needs
-/// no default branch, and a command added after 1.0 must not break a host that relied on that.
+/// Verifies that the documentation of <see cref="LineEditKind"/> says its set can grow, because a host that switches
+/// over a closed enum needs no default branch, and a command added after 1.0 must not break a host that relied on that.
 /// </summary>
 [TestClass]
 public sealed class LineEditKindDocumentationTests
@@ -15,8 +15,8 @@ public sealed class LineEditKindDocumentationTests
 	{
 		string remarks = RemarksOf(typeof(LineEditKind));
 
-		StringAssert.Contains(remarks, "can grow");
-		StringAssert.Contains(remarks, "default branch");
+		Assert.Contains("can grow", remarks);
+		Assert.Contains("default branch", remarks);
 	}
 
 	private static string RemarksOf(Type type)
@@ -25,7 +25,10 @@ public sealed class LineEditKindDocumentationTests
 		string documentationPath = Path.ChangeExtension(type.Assembly.Location, ".xml");
 		string memberName = "T:" + type.FullName;
 
-		XElement member = XDocument.Load(documentationPath).Descendants("member").Single(candidate => (string?)candidate.Attribute("name") == memberName);
+		XElement member = XDocument
+			.Load(documentationPath)
+			.Descendants("member")
+			.Single(candidate => (string?)candidate.Attribute("name") == memberName);
 
 		return string.Join(" ", member.Element("remarks")?.Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? []);
 	}

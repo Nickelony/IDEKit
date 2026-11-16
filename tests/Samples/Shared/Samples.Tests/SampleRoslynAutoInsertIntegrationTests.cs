@@ -17,9 +17,13 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Writes the documentation comment skeleton in the language session of the sample when the third slash is typed, from the answer of a real Roslyn language server.</summary>
+/// <summary>
+/// Writes the documentation comment skeleton in the language session of the sample when the third slash is typed,
+/// from the answer of a real Roslyn language server.
+/// </summary>
 /// <remarks>
-/// The server is supplied by the developer, so the test is inconclusive when <c>NICKELONY_ROSLYN_LANGUAGE_SERVER</c> is unset or names no file.
+/// The server is supplied by the developer, so the test is inconclusive when <c>NICKELONY_ROSLYN_LANGUAGE_SERVER</c>
+/// is unset or names no file.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.Integration)]
@@ -36,7 +40,11 @@ public sealed class SampleRoslynAutoInsertIntegrationTests
 		string? serverPath = Environment.GetEnvironmentVariable("NICKELONY_ROSLYN_LANGUAGE_SERVER");
 
 		if (serverPath is null || !File.Exists(serverPath))
-			Assert.Inconclusive("Set NICKELONY_ROSLYN_LANGUAGE_SERVER to the path of Microsoft.CodeAnalysis.LanguageServer.exe; this repository does not provide one.");
+		{
+			Assert.Inconclusive(
+				"Set NICKELONY_ROSLYN_LANGUAGE_SERVER to the path of Microsoft.CodeAnalysis.LanguageServer.exe; this repository does not provide one."
+			);
+		}
 
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -80,11 +88,11 @@ public sealed class SampleRoslynAutoInsertIntegrationTests
 				timeoutMilliseconds: 60_000
 			);
 
-			StringAssert.Contains(editor.Text, "/// </summary>");
-			StringAssert.Contains(editor.Text, "<param name=\"left\"></param>");
-			StringAssert.Contains(editor.Text, "<param name=\"right\"></param>");
-			StringAssert.Contains(editor.Text, "/// <returns></returns>");
-			StringAssert.Contains(editor.Text, "public int Add(int left, string right) => 1;");
+			Assert.Contains("/// </summary>", editor.Text);
+			Assert.Contains("<param name=\"left\"></param>", editor.Text);
+			Assert.Contains("<param name=\"right\"></param>", editor.Text);
+			Assert.Contains("/// <returns></returns>", editor.Text);
+			Assert.Contains("public int Add(int left, string right) => 1;", editor.Text);
 		});
 	}
 
@@ -96,8 +104,15 @@ public sealed class SampleRoslynAutoInsertIntegrationTests
 
 		while (
 			await roslyn.GetOnTypeFormattingEditsAsync(
-				new OnTypeFormattingRequest(documentUri: TestDocumentUris.Of(filePath), documentText: withThirdSlash, caretOffset: CaretAfterTwoSlashes + 1, triggerCharacter: "/", options: new FormattingOptions())
-			) is null
+				new OnTypeFormattingRequest(
+					documentUri: TestDocumentUris.Of(filePath),
+					documentText: withThirdSlash,
+					caretOffset: CaretAfterTwoSlashes + 1,
+					triggerCharacter: "/",
+					options: new FormattingOptions()
+				)
+			)
+				is null
 		)
 		{
 			Assert.IsLessThan(deadline, DateTime.UtcNow, "The Roslyn server answered no documentation comment.");

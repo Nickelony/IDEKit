@@ -14,8 +14,7 @@ public sealed class HostApplicationTests
 	}
 
 	[TestMethod]
-	public void Constructor_NullName_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new HostApplication(null!));
+	public void Constructor_NullName_ThrowsArgumentNullException() => Assert.ThrowsExactly<ArgumentNullException>(() => new HostApplication(null!));
 
 	[TestMethod]
 	[DataRow("")]

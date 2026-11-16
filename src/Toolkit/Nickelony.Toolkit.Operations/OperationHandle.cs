@@ -2,13 +2,17 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.Operations;
 
-/// <summary>The code that runs an operation holds this handle to report its progress, to observe a cancel request and to end it.</summary>
+/// <summary>
+/// The code that runs an operation holds this handle to report its progress, to observe a cancel request and to end it.
+/// </summary>
 /// <remarks>
 /// <para>
-/// An operation ends once: the first of <see cref="Complete"/>, <see cref="Fail"/>, <see cref="Cancel"/> and <see cref="Dispose"/>
-/// sets the final state, and every later call, a <see cref="Report"/> included, changes nothing. A handle that is disposed
+/// An operation ends once: the first of <see cref="Complete"/>, <see cref="Fail"/>,
+/// <see cref="Cancel"/> and <see cref="Dispose"/> sets
+/// the final state, and every later call, a <see cref="Report"/> included, changes nothing. A handle that is disposed
 /// while its operation still runs ends it as <see cref="OperationState.Canceled"/> when a cancel was requested,
-/// and as <see cref="OperationState.Failed"/> otherwise, so code that throws before it ends the operation never leaves it running.
+/// and as <see cref="OperationState.Failed"/> otherwise, so code that throws before it ends the operation never leaves
+/// it running.
 /// </para>
 /// <para>
 /// Every member is safe to call from any thread.
@@ -39,16 +43,20 @@ public sealed class OperationHandle : IDisposable
 	/// <summary>The identifier of the operation, which <see cref="OperationTracker.RequestCancel"/> takes.</summary>
 	public long Id { get; }
 
-	/// <summary>The token that a cancel request cancels, or <see cref="CancellationToken.None"/> for an operation that is not cancelable.</summary>
+	/// <summary>
+	/// The token that a cancel request cancels, or <see cref="CancellationToken.None"/> for an operation
+	/// that is not cancelable.
+	/// </summary>
 	/// <remarks>
-	/// The code that runs the operation observes the token and then calls <see cref="Cancel"/>: the request only asks, and the operation stays
-	/// running until its code ends it.
+	/// The code that runs the operation observes the token and then calls <see cref="Cancel"/>: the request only asks,
+	/// and the operation stays running until its code ends it.
 	/// </remarks>
 	public CancellationToken Token { get; }
 
 	/// <summary>Reports the progress of the running operation.</summary>
 	/// <param name="fraction">
-	/// The fraction done, clamped to the range from 0 to 1, or <see langword="null"/> while the amount of work is unknown.
+	/// The fraction done, clamped to the range from 0 to 1, or <see langword="null"/> while the amount of work
+	/// is unknown.
 	/// </param>
 	/// <param name="message">The status line to show, or <see langword="null"/> to keep the previous one.</param>
 	public void Report(double? fraction, string? message = null)

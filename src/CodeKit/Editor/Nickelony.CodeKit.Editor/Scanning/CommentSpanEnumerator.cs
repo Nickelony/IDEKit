@@ -2,10 +2,14 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Scanning;
 
-/// <summary>Enumerates the comments in a span of text in a single forward pass, recognizing line comments and block comments together.</summary>
+/// <summary>
+/// Enumerates the comments in a span of text in a single forward pass, recognizing line comments and block
+/// comments together.
+/// </summary>
 /// <remarks>
 /// Delimiters inside string literals and comments are ignored. Create the enumerator
-/// through <see cref="CommentOperations.EnumerateComments(ReadOnlySpan{char}, CommentSyntax)"/> and consume it with <c>foreach</c>.
+/// through <see cref="CommentOperations.EnumerateComments(ReadOnlySpan{char}, CommentSyntax)"/> and consume
+/// it with <c>foreach</c>.
 /// </remarks>
 public ref struct CommentSpanEnumerator
 {
@@ -16,8 +20,8 @@ public ref struct CommentSpanEnumerator
 
 	/// <summary>The current comment span.</summary>
 	/// <remarks>
-	/// Valid only after <see cref="MoveNext"/> has returned <see langword="true"/>; before the first move the value is the default instance
-	/// and describes no comment.
+	/// Valid only after <see cref="MoveNext"/> has returned <see langword="true"/>; before the first move the value
+	/// is the default instance and describes no comment.
 	/// </remarks>
 	public CommentSpan Current { get; private set; }
 
@@ -37,7 +41,10 @@ public ref struct CommentSpanEnumerator
 	public readonly CommentSpanEnumerator GetEnumerator() => this;
 
 	/// <summary>Advances to the next comment span in the text.</summary>
-	/// <returns><see langword="true"/> when a comment span is available in <see cref="Current"/>; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a comment span
+	/// is available in <see cref="Current"/>; otherwise, <see langword="false"/>.
+	/// </returns>
 	public bool MoveNext()
 	{
 		// Locate the next comment opener in code (outside strings and comments).

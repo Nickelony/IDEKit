@@ -6,8 +6,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// Builds the collaborators of a client with the real classes through the composition of the client, without the facade, so a test drives
-/// one collaborator against the others and reads what the owner callbacks received.
+/// Builds the collaborators of a client with the real classes through the composition
+/// of the client, without the facade, so a test drives one collaborator against the others and reads what the owner
+/// callbacks received.
 /// </summary>
 internal sealed class ClientCollaboratorTestHost
 {
@@ -91,7 +92,9 @@ internal sealed class ClientCollaboratorTestHost
 	/// <summary>The generations that the collaborators asked the owner to mark unhealthy, in order.</summary>
 	internal IReadOnlyList<long> UnhealthyMarks => [.. _unhealthyMarks];
 
-	/// <summary>The generations for which the collaborators asked the owner to raise the connection-unavailable event, in order.</summary>
+	/// <summary>
+	/// The generations for which the collaborators asked the owner to raise the connection-unavailable event, in order.
+	/// </summary>
 	internal IReadOnlyList<long> UnavailableRaises => [.. _unavailableRaises];
 
 	/// <summary>Makes the connection state publish a ready session of a new generation.</summary>

@@ -196,7 +196,7 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
-		using JsonDocument report = JsonDocument.Parse("""{ "token": "task-1", "value": { "kind": "report", "message": "working" } }""");
+		using var report = JsonDocument.Parse("""{ "token": "task-1", "value": { "kind": "report", "message": "working" } }""");
 
 		rpcTarget.Progress(report.RootElement);
 

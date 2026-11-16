@@ -16,9 +16,10 @@ public sealed class LoginShellEnvironmentResultTests
 
 		try
 		{
-			IReadOnlyList<string> changed = Read(new Dictionary<string, string> { [added] = "from the shell", [same] = "kept" }).ApplyToCurrentProcess();
+			IReadOnlyList<string> changed = Read(new Dictionary<string, string> { [added] = "from the shell", [same] = "kept" })
+				.ApplyToCurrentProcess();
 
-			CollectionAssert.AreEqual(new[] { added }, changed.ToArray());
+			Assert.AreSequenceEqual([added], [.. changed]);
 
 			Assert.AreEqual("from the shell", Environment.GetEnvironmentVariable(added));
 			Assert.AreEqual("kept", Environment.GetEnvironmentVariable(same));
@@ -35,7 +36,10 @@ public sealed class LoginShellEnvironmentResultTests
 	{
 		string before = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
 
-		IReadOnlyList<string> changed = new LoginShellEnvironmentResult(LoginShellEnvironmentOutcome.NotNeeded, new Dictionary<string, string>()).ApplyToCurrentProcess();
+		IReadOnlyList<string> changed = new LoginShellEnvironmentResult(
+			LoginShellEnvironmentOutcome.NotNeeded,
+			new Dictionary<string, string>()
+		).ApplyToCurrentProcess();
 
 		Assert.IsEmpty(changed);
 		Assert.AreEqual(before, Environment.GetEnvironmentVariable("PATH") ?? string.Empty);

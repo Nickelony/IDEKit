@@ -2,7 +2,12 @@
 	The Light, Dark and HighContrast values of the keys of DropHighlight, the keys that are the same in every variant, and the control theme of the
 	control: a bordered fill.
 -->
-<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.DragAndDrop.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.Toolkit.DragAndDrop.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="DropHighlightBackground" Color="#330078D4" />
@@ -28,6 +33,7 @@
 		<Setter Property="BorderBrush" Value="{DynamicResource DropHighlightBorderBrush}" />
 		<Setter Property="BorderThickness" Value="{DynamicResource DropHighlightBorderThickness}" />
 		<Setter Property="CornerRadius" Value="{DynamicResource DropHighlightCornerRadius}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border

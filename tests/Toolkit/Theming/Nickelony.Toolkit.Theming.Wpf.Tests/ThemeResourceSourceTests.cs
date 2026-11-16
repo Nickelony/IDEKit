@@ -5,7 +5,10 @@ using System.Windows.Media;
 
 namespace Nickelony.Toolkit.Theming.Wpf.Tests;
 
-/// <summary>Covers the source that resolves a theme resource for an object that is no element: the fallback, the change event and the overrides of an ancestor.</summary>
+/// <summary>
+/// Covers the source that resolves a theme resource for an object that is no element: the fallback, the change event
+/// and the overrides of an ancestor.
+/// </summary>
 [STATestClass]
 public sealed class ThemeResourceSourceTests
 {
@@ -70,7 +73,12 @@ public sealed class ThemeResourceSourceTests
 		Brush dark = new SolidColorBrush(Colors.Black);
 
 		var owner = new Border();
-		var ancestor = new Border { Child = owner, Resources = new ResourceDictionary { [Key] = light } };
+
+		var ancestor = new Border
+		{
+			Child = owner,
+			Resources = new ResourceDictionary { [Key] = light },
+		};
 
 		var source = new ThemeResourceSource<Brush>(owner, Key, s_fallback);
 		int raised = 0;

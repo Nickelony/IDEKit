@@ -22,7 +22,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the completion seam members that the bindings declare: the activation policy, the window width, and the width measurement.
+/// Covers the completion seam members that the bindings declare: the activation policy, the window width,
+/// and the width measurement.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

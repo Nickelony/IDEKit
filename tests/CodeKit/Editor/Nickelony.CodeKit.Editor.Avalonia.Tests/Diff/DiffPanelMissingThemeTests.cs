@@ -5,9 +5,12 @@ using Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
-/// <summary>Verifies that a diff panel and a merge panel whose theme the host never included log one warning for each type that names the theme to include.</summary>
+/// <summary>
+/// Verifies that a diff panel and a merge panel whose theme the host never included log one warning for each type
+/// that names the theme to include.
+/// </summary>
 [STATestClass]
-public sealed class DiffPanelMissingThemeTests
+public sealed partial class DiffPanelMissingThemeTests
 {
 	[TestMethod]
 	public void PanelsWithoutATemplate_LogOneWarningForEachType_AndNameTheThemeToInclude()
@@ -26,9 +29,9 @@ public sealed class DiffPanelMissingThemeTests
 			Assert.IsNull(firstDiff.Template);
 			Assert.HasCount(2, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(DiffPanel));
-			StringAssert.Contains(sink.Warnings[0], EditorResourceKeys.ThemeUri.ToString());
-			StringAssert.Contains(sink.Warnings[1], nameof(MergePanel));
+			Assert.Contains(nameof(DiffPanel), sink.Warnings[0]);
+			Assert.Contains(EditorResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
+			Assert.Contains(nameof(MergePanel), sink.Warnings[1]);
 		}
 	}
 
@@ -42,8 +45,10 @@ public sealed class DiffPanelMissingThemeTests
 			Assert.IsEmpty(sink.Warnings);
 	}
 
-	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
-	private sealed class RecordingLogSink : ILogSink, IDisposable
+	/// <summary>
+	/// Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.
+	/// </summary>
+	private sealed partial class RecordingLogSink : ILogSink, IDisposable
 	{
 		private readonly ILogSink? _previous = Logger.Sink;
 
@@ -66,9 +71,12 @@ public sealed class DiffPanelMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
+
+		[GeneratedRegex(@"\{[^}]+\}")]
+		private static partial Regex MyRegex();
 	}
 }

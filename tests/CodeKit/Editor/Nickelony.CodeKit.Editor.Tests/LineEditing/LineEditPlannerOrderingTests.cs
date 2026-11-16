@@ -2,7 +2,9 @@ using static Nickelony.CodeKit.Editor.Tests.LineEditPlannerTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies the commands that sort, reverse, deduplicate and trim the lines of the selection, over text snapshots.</summary>
+/// <summary>
+/// Verifies the commands that sort, reverse, deduplicate and trim the lines of the selection, over text snapshots.
+/// </summary>
 [TestClass]
 public sealed class LineEditPlannerOrderingTests
 {

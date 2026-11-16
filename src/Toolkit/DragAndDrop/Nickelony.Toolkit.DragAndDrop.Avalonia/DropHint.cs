@@ -38,7 +38,9 @@ public sealed partial class DropHint : TemplatedControl
 		set => SetValue(TextProperty, value ?? string.Empty);
 	}
 
-	/// <summary>The effect a drop at the pointer would have, which a theme of a host can select on; the host sets it.</summary>
+	/// <summary>
+	/// The effect a drop at the pointer would have, which a theme of a host can select on; the host sets it.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value holds a flag that is not a transfer effect.</exception>
 	public TransferEffects DropEffect
 	{

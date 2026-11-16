@@ -1,19 +1,23 @@
 namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>
-/// Captures the root again and dispatches the delta between the tracked snapshot the owner saw and the files on disk, for a recovery or a rescan.
+/// Captures the root again and dispatches the delta between the tracked snapshot the owner saw and the files on disk,
+/// for a recovery or a rescan.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A run first waits for the baseline capture of the latest start, because the tracked snapshot holds nothing before it publishes and a delta
-/// against nothing reports every file as created. A baseline that ended without publishing leaves nothing to compare with, so the run captures
-/// the root and dispatches nothing, and that capture is the baseline of the runs after it.
+/// A run first waits for the baseline capture of the latest start, because the tracked
+/// snapshot holds nothing before it publishes and a delta against nothing reports every file as created.
+/// A baseline that ended without publishing leaves nothing to compare with, so the run captures the root
+/// and dispatches nothing, and that capture is the baseline of the runs after it.
 /// </para>
 /// <para>
-/// The latest run owns the delta: an earlier run that finishes its capture later dispatches nothing. A latest run whose capture did not publish hands
-/// the delta to the newest earlier run that is still capturing, and when no such run is left the delta waits for the next run. The snapshot the owner
-/// saw stays in <see cref="WatcherState.UnreconciledSnapshot"/> until a dispatch of the delta succeeds, because the capture already replaced
-/// the tracked snapshot, so the next run compares against the owner's view and not against the capture whose dispatch faulted.
+/// The latest run owns the delta: an earlier run that finishes its capture
+/// later dispatches nothing. A latest run whose capture did not publish hands the delta to the newest earlier run
+/// that is still capturing, and when no such run is left the delta waits for the next run. The snapshot the owner saw
+/// stays in <see cref="WatcherState.UnreconciledSnapshot"/> until a dispatch of the delta succeeds, because the capture
+/// already replaced the tracked snapshot, so the next run compares against the owner's view and not against the capture
+/// whose dispatch faulted.
 /// </para>
 /// </remarks>
 internal sealed class ReconciliationRunner
@@ -33,10 +37,13 @@ internal sealed class ReconciliationRunner
 		_state = state;
 	}
 
-	/// <summary>Keeps the tracked snapshot as the snapshot the owner saw, so a later reconciliation reports what changed since.</summary>
+	/// <summary>
+	/// Keeps the tracked snapshot as the snapshot the owner saw, so a later reconciliation reports what changed since.
+	/// </summary>
 	/// <remarks>
-	/// A recovery that finds the root missing calls it before the next start replaces the tracked snapshot with a new baseline.
-	/// A baseline that did not publish leaves no snapshot the owner saw, so the call keeps nothing.
+	/// A recovery that finds the root missing calls it before the next start replaces the tracked
+	/// snapshot with a new baseline. A baseline that did not publish leaves no snapshot the owner saw, so the call
+	/// keeps nothing.
 	/// </remarks>
 	internal void RetainOwnerSnapshot()
 	{
@@ -52,7 +59,10 @@ internal sealed class ReconciliationRunner
 			_state.UnreconciledSnapshot ??= _context.SnapshotTracker.CloneTrackedSnapshot();
 	}
 
-	/// <summary>Whether a reconciliation that did not finish, or a missing root, left a snapshot the owner saw to compare against.</summary>
+	/// <summary>
+	/// Whether a reconciliation that did not finish, or a missing root, left a snapshot the owner saw
+	/// to compare against.
+	/// </summary>
 	internal bool HasUnreconciledSnapshot()
 	{
 		lock (_state.SyncRoot)
@@ -61,11 +71,16 @@ internal sealed class ReconciliationRunner
 
 	/// <summary>Runs one reconciliation.</summary>
 	/// <param name="retriesDispatch">
-	/// Whether a faulted dispatch is retried, as a recovery does because nobody awaits it, instead of thrown to the caller.
+	/// Whether a faulted dispatch is retried, as a recovery does because nobody awaits it, instead of thrown
+	/// to the caller.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the capture and is passed to the dispatch.</param>
-	/// <returns>A task that completes when the delta was dispatched, or when the run found nothing to dispatch.</returns>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the capture published.</exception>
+	/// <returns>
+	/// A task that completes when the delta was dispatched, or when the run found nothing to dispatch.
+	/// </returns>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the capture published.
+	/// </exception>
 	internal async Task RunAsync(bool retriesDispatch, CancellationToken cancellationToken)
 	{
 		if (IsOver())
@@ -209,8 +224,9 @@ internal sealed class ReconciliationRunner
 	/// <summary>Claims a generation and picks the snapshot to compare against, under the supervisor lock.</summary>
 	/// <param name="baselinePublished">Whether the baseline capture of the latest start published.</param>
 	/// <returns>
-	/// The generation of this run, the snapshot the owner saw (or <see langword="null"/> when there is none), and whether this run
-	/// is the one that took that snapshot from the tracker.
+	/// The generation of this run, the snapshot the owner
+	/// saw (or <see langword="null"/> when there is none), and whether this run is the one that took that snapshot
+	/// from the tracker.
 	/// </returns>
 	private (long Generation, IReadOnlyDictionary<string, FileSnapshotEntry>? PreviousSnapshot, bool Introduced) BeginRun(bool baselinePublished)
 	{

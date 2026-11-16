@@ -4,13 +4,16 @@ using Nickelony.Toolkit.WorkspaceState;
 
 namespace Nickelony.CodeKit.Editor.Bookmarks;
 
-/// <summary>Persists bookmarked line numbers in one state file of a workspace, for every document the workspace holds.</summary>
+/// <summary>
+/// Persists bookmarked line numbers in one state file of a workspace, for every document the workspace holds.
+/// </summary>
 /// <remarks>
-/// The store keeps the bookmarks of all documents in the file <c>bookmarks.json</c> of the state folder of a <see cref="WorkspaceStateStore"/>,
-/// so a project folder gains no file per document. A document is keyed by the path of its file: a document below the root
-/// folder of the workspace is stored under its path from the root, so a workspace that is copied or moved keeps its bookmarks,
-/// and a document elsewhere is stored under its full path. A document that is no <c>file</c> URI has no key, so every member reports
-/// <see langword="false"/> for it. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#bookmarks">editor guide</see> owns
+/// The store keeps the bookmarks of all documents in the file <c>bookmarks.json</c> of the state
+/// folder of a <see cref="WorkspaceStateStore"/>, so a project folder gains no file per document. A document is keyed
+/// by the path of its file: a document below the root folder of the workspace is stored under its path from the root,
+/// so a workspace that is copied or moved keeps its bookmarks, and a document elsewhere is stored under its full path.
+/// A document that is no <c>file</c> URI has no key, so every member reports <see langword="false"/> for it.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#bookmarks">editor guide</see> owns
 /// the contract the bundled stores share. Use <see cref="BookmarkSidecarStore"/> for a host that has no workspace.
 /// </remarks>
 public sealed class BookmarkWorkspaceStore : IBookmarkStore
@@ -35,9 +38,10 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A document that is no <c>file</c> URI reports <see langword="false"/>. Entries below one are ignored while at least one valid entry remains;
-	/// a set whose entries are all below one is rejected as a caller bug, so the stored numbers stay untouched instead of being removed. An empty set
-	/// removes the entry of the document and creates no file when none exists.
+	/// A document that is no <c>file</c> URI reports <see langword="false"/>. Entries below one are ignored
+	/// while at least one valid entry remains; a set whose entries are all below one is rejected as a caller bug,
+	/// so the stored numbers stay untouched instead of being removed. An empty set removes the entry of the document
+	/// and creates no file when none exists.
 	/// </remarks>
 	public bool TrySave(DocumentUri documentUri, IReadOnlyList<int> bookmarkLineNumbers)
 	{
@@ -64,7 +68,8 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A document with no stored entry loads as an empty list, so a missing file, an empty set and a document that was never saved read alike.
+	/// A document with no stored entry loads as an empty list, so a missing file, an empty set and a document
+	/// that was never saved read alike.
 	/// </remarks>
 	public bool TryLoad(DocumentUri documentUri, out IReadOnlyList<int> bookmarkLineNumbers)
 	{
@@ -97,9 +102,10 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The entry of the old document is stored under the key of the new one and removed from the old key in one publish of the file,
-	/// so a failure leaves the entry where it was. A document with no entry removes the entry of the new key, because the new key holds exactly
-	/// what the old one held. A document that is no <c>file</c> URI reports <see langword="false"/>.
+	/// The entry of the old document is stored under the key of the new one and removed from the old key in one publish
+	/// of the file, so a failure leaves the entry where it was. A document with no entry removes the entry
+	/// of the new key, because the new key holds exactly what the old one held. A document that is no <c>file</c> URI
+	/// reports <see langword="false"/>.
 	/// </remarks>
 	public bool TryRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
 	{

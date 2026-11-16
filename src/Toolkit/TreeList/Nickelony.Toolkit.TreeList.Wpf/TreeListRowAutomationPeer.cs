@@ -5,13 +5,18 @@ using System.Windows.Automation.Provider;
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
 /// <summary>
-/// Exposes a row of the list as a tree item with its name, selection and expand state, and the actions to select, expand and collapse it.
+/// Exposes a row of the list as a tree item with its name, selection and expand state, and the actions to select,
+/// expand and collapse it.
 /// </summary>
 /// <remarks>
-/// Neither toolkit has a UI Automation property for the level of a tree item, so the rows nest the way the tree does: the peer of a row is a child
-/// of the peer of the nearest row above it with a smaller depth, and a screen reader derives the level from that nesting.
+/// Neither toolkit has a UI Automation property for the level of a tree item, so the rows nest
+/// the way the tree does: the peer of a row is a child of the peer of the nearest row above it with a smaller depth,
+/// and a screen reader derives the level from that nesting.
 /// </remarks>
-internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner) : FrameworkElementAutomationPeer(owner), ISelectionItemProvider, IExpandCollapseProvider
+internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner)
+	: FrameworkElementAutomationPeer(owner),
+		ISelectionItemProvider,
+		IExpandCollapseProvider
 {
 	private TreeListRowElement Element => owner;
 
@@ -79,7 +84,13 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner) : Fram
 	internal void NotifyRowChanged(TreeListRow? previous, TreeListRow? row)
 	{
 		if (previous?.Descriptor.Label != row?.Descriptor.Label)
-			RaisePropertyChangedEvent(AutomationElementIdentifiers.NameProperty, previous?.Descriptor.Label ?? string.Empty, row?.Descriptor.Label ?? string.Empty);
+		{
+			RaisePropertyChangedEvent(
+				AutomationElementIdentifiers.NameProperty,
+				previous?.Descriptor.Label ?? string.Empty,
+				row?.Descriptor.Label ?? string.Empty
+			);
+		}
 
 		if ((previous?.IsSelected ?? false) != (row?.IsSelected ?? false))
 			RaisePropertyChangedEvent(SelectionItemPatternIdentifiers.IsSelectedProperty, previous?.IsSelected ?? false, row?.IsSelected ?? false);

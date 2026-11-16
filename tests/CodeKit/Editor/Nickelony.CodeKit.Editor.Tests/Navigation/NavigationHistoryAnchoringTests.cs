@@ -18,7 +18,7 @@ public sealed class NavigationHistoryAnchoringTests
 		host.Insert(a, offset: 0, "inserted\n");
 
 		// A raw offset would point nine characters into the text that was above the place.
-		Assert.AreEqual(AtOffset(a, 50 * LineWidth + 9), host.GoBack(At(a, 150)));
+		Assert.AreEqual(AtOffset(a, (50 * LineWidth) + 9), host.GoBack(At(a, 150)));
 	}
 
 	[TestMethod]
@@ -58,7 +58,7 @@ public sealed class NavigationHistoryAnchoringTests
 		host.MoveTo(a, 50, column: 4);
 		host.MoveTo(a, 150);
 
-		host.Insert(a, 50 * LineWidth + 4, "abc");
+		host.Insert(a, (50 * LineWidth) + 4, "abc");
 
 		Assert.AreEqual(At(a, 50, column: 7), host.GoBack(At(a, 150)));
 	}
@@ -121,7 +121,7 @@ public sealed class NavigationHistoryAnchoringTests
 		host.History.HandleTextChanged(a, new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 10));
 		host.History.HandleTextChanged(a, new TextChange(Offset: 3, RemovedLength: 2, InsertedLength: 0));
 
-		Assert.AreEqual(AtOffset(a, 50 * LineWidth + 8), host.GoBack(At(a, 150)));
+		Assert.AreEqual(AtOffset(a, (50 * LineWidth) + 8), host.GoBack(At(a, 150)));
 	}
 
 	[TestMethod]
@@ -130,9 +130,13 @@ public sealed class NavigationHistoryAnchoringTests
 		var host = new NavigationHistoryTestHost();
 
 		DocumentUri a = host.Open("a.lua");
-		int start = 50 * LineWidth + 2;
+		int start = (50 * LineWidth) + 2;
 
-		host.History.Observe(new NavigationLocation(DocumentUri: a, CaretOffset: start + 4, Selection: new TextRange(start, 4), PreferredDocumentLine: null), host.Snapshot(a));
+		host.History.Observe(
+			new NavigationLocation(DocumentUri: a, CaretOffset: start + 4, Selection: new TextRange(start, 4), PreferredDocumentLine: null),
+			host.Snapshot(a)
+		);
+
 		host.MoveTo(a, 150);
 		host.Insert(a, offset: 0, "abc");
 
@@ -150,7 +154,11 @@ public sealed class NavigationHistoryAnchoringTests
 		DocumentUri a = host.Open("a.lua");
 		int offset = 50 * LineWidth;
 
-		host.History.Observe(new NavigationLocation(DocumentUri: a, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: 40), host.Snapshot(a));
+		host.History.Observe(
+			new NavigationLocation(DocumentUri: a, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: 40),
+			host.Snapshot(a)
+		);
+
 		host.MoveTo(a, 150);
 
 		// A change below the place leaves the view where it was.
@@ -167,7 +175,11 @@ public sealed class NavigationHistoryAnchoringTests
 		DocumentUri a = host.Open("a.lua");
 		int offset = 50 * LineWidth;
 
-		host.History.Observe(new NavigationLocation(DocumentUri: a, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: 40), host.Snapshot(a));
+		host.History.Observe(
+			new NavigationLocation(DocumentUri: a, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: 40),
+			host.Snapshot(a)
+		);
+
 		host.MoveTo(a, 150);
 		host.Insert(a, offset: 0, "inserted\n");
 
@@ -187,7 +199,7 @@ public sealed class NavigationHistoryAnchoringTests
 
 		host.Insert(a, offset: 0, "inserted\n");
 
-		Assert.AreEqual(AtOffset(a, 150 * LineWidth + 9), host.GoForward(AtOffset(a, 50 * LineWidth + 9)));
+		Assert.AreEqual(AtOffset(a, (150 * LineWidth) + 9), host.GoForward(AtOffset(a, (50 * LineWidth) + 9)));
 	}
 
 	[TestMethod]
@@ -200,7 +212,7 @@ public sealed class NavigationHistoryAnchoringTests
 
 		// Typing at the caret moves the place the history holds for it, and the caret reports the same spot, so nothing is recorded.
 		host.Insert(a, 50 * LineWidth, "ab");
-		host.MoveToOffset(a, 50 * LineWidth + 2);
+		host.MoveToOffset(a, (50 * LineWidth) + 2);
 
 		Assert.IsFalse(host.History.CanGoBack);
 	}

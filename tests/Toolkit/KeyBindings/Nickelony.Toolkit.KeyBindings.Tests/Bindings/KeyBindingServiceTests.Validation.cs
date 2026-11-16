@@ -4,8 +4,8 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers proposal validation:
-/// the outcome for free, owned, duplicate, conflicting, unknown, host-managed, host-reserved, uninitialized, preserved-entry, and chord combinations.
+/// Covers proposal validation: the outcome for free, owned, duplicate, conflicting, unknown, host-managed,
+/// host-reserved, uninitialized, preserved-entry, and chord combinations.
 /// </summary>
 public partial class KeyBindingServiceTests
 {
@@ -185,8 +185,9 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins the documented failure precedence: when one call breaks more than one rule at once, the outcome is the highest-precedence failure
-	/// (UnknownCommand, HostReserved, HostManaged, DuplicateInCommand, PrefixConflict, then Conflict).
+	/// Pins the documented failure precedence: when one call breaks more than one rule at once, the outcome is
+	/// the highest-precedence failure (UnknownCommand, HostReserved, HostManaged, DuplicateInCommand, PrefixConflict,
+	/// then Conflict).
 	/// </summary>
 	[TestMethod]
 	public void Validate_MultipleFaults_ReportsTheHighestPrecedenceFailure()
@@ -217,7 +218,9 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, chordService.Validate(TestCommand.Build, [prefix, owned]));
 	}
 
-	/// <summary>Pins the enum contract: <see cref="KeyBindingOutcome.Unknown"/> is the zero value, and no operation returns it.</summary>
+	/// <summary>
+	/// Pins the enum contract: <see cref="KeyBindingOutcome.Unknown"/> is the zero value, and no operation returns it.
+	/// </summary>
 	[TestMethod]
 	public async Task Operations_NeverReturnUnknown()
 	{

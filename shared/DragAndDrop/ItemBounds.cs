@@ -1,7 +1,9 @@
 #if AVALONIA
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
+
 #else
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
+
 #endif
 
 /// <summary>Where one realized item of an items control sits, relative to the control.</summary>

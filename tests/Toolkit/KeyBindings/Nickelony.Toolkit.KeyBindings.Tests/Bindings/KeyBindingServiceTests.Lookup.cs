@@ -50,8 +50,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that a command's stored order is the order of its override entry: the entry declares two bindings, and the lookup returns them exactly
-	/// as declared.
+	/// Pins that a command's stored order is the order of its override entry: the entry declares two bindings,
+	/// and the lookup returns them exactly as declared.
 	/// </summary>
 	[TestMethod]
 	public void GetBindings_OverrideWithTwoBindings_ReturnsTheEntryOrder()
@@ -151,8 +151,9 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that the precomputed display text is rebuilt by every mutation: a text that only reflected the construction-time bindings would keep
-	/// showing the old chord after an <c>Apply</c> and would not return to the default after a <c>Reset</c>.
+	/// Pins that the precomputed display text is rebuilt by every mutation: a text that only reflected
+	/// the construction-time bindings would keep showing the old chord after an <c>Apply</c> and would not return
+	/// to the default after a <c>Reset</c>.
 	/// </summary>
 	[TestMethod]
 	public async Task GetDisplayText_AfterApplyAndReset_TracksTheCurrentBindings()
@@ -339,8 +340,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins the blank-token contract on a context-scoped catalog: an empty, whitespace-only, or otherwise undeclared token resolves
-	/// only the always-active bindings and never a context-scoped one.
+	/// Pins the blank-token contract on a context-scoped catalog: an empty, whitespace-only, or otherwise undeclared
+	/// token resolves only the always-active bindings and never a context-scoped one.
 	/// </summary>
 	[TestMethod]
 	public void TryGetCommandId_BlankOrUndeclaredToken_ResolvesOnlyAlwaysActiveBindings()
@@ -358,8 +359,9 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that a blank or undeclared token reports only the always-active prefix relationships, never a context-scoped one: the catalog declares
-	/// a chord prefix in each scope, and only the always-active one is reported for a token the catalog does not declare.
+	/// Pins that a blank or undeclared token reports only the always-active prefix relationships,
+	/// never a context-scoped one: the catalog declares a chord prefix in each scope, and only the always-active
+	/// one is reported for a token the catalog does not declare.
 	/// </summary>
 	[TestMethod]
 	public void IsChordPrefix_BlankOrUndeclaredToken_ReportsOnlyAlwaysActivePrefixes()

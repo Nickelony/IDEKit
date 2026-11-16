@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 
 /// <summary>Well-known semantic token modifiers mirroring the LSP names.</summary>
 /// <remarks>
-/// A modifier is an optional qualifier attached to a <see cref="SemanticToken"/>. Hosts and language packages may declare additional custom
-/// modifier names.
+/// A modifier is an optional qualifier attached to a <see cref="SemanticToken"/>. Hosts and language packages
+/// may declare additional custom modifier names.
 /// </remarks>
 public static class SemanticTokenModifiers
 {

@@ -8,7 +8,10 @@ internal static class CaretWordProbe
 	/// <summary>A word is a run of letters, digits and underscores.</summary>
 	internal static bool IsWordCharacter(char character) => char.IsLetterOrDigit(character) || character == '_';
 
-	/// <summary>Finds the word that contains the offset or touches it on either side, or an empty range at the offset when none does.</summary>
+	/// <summary>
+	/// Finds the word that contains the offset or touches it on either side, or an empty range at the offset
+	/// when none does.
+	/// </summary>
 	internal static TextRange FindWordAt(ITextSnapshot snapshot, int offset)
 	{
 		int start = offset;

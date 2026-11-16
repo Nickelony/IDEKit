@@ -2,7 +2,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Converts the initialize response into the negotiated server capabilities and rejects a server the client cannot work with.</summary>
+/// <summary>
+/// Converts the initialize response into the negotiated server capabilities and rejects a server the client
+/// cannot work with.
+/// </summary>
 internal static class NegotiatedServerCapabilitiesConversion
 {
 	private static readonly IReadOnlyList<string> s_emptyCapabilityList = Array.AsReadOnly<string>([]);
@@ -14,7 +17,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 	internal static ServerCapabilities RequireCapabilities(InitializeResponse? initializeResponse)
 	{
 		return initializeResponse?.Capabilities
-		?? throw new NotSupportedException("The initialize response did not contain a server capabilities payload.");
+			?? throw new NotSupportedException("The initialize response did not contain a server capabilities payload.");
 	}
 
 	/// <summary>Converts the capabilities a server stated into the negotiated server capabilities.</summary>
@@ -24,11 +27,12 @@ internal static class NegotiatedServerCapabilitiesConversion
 	/// </param>
 	/// <returns>The negotiated capabilities.</returns>
 	/// <exception cref="NotSupportedException">
-	/// The server selected a position encoding other than UTF-16, or did not advertise the text synchronization the client is configured to require.
+	/// The server selected a position encoding other than UTF-16, or did not advertise the text synchronization
+	/// the client is configured to require.
 	/// </exception>
 	/// <remarks>
-	/// A plain provider flag is <see langword="false"/> when the server
-	/// did not advertise it; the object-derived flags (<c>completionItem/resolve</c>, <c>codeAction/resolve</c>, <c>textDocument/semanticTokens/full</c>)
+	/// A plain provider flag is <see langword="false"/> when the server did not advertise it; the object-derived
+	/// flags (<c>completionItem/resolve</c>, <c>codeAction/resolve</c>, <c>textDocument/semanticTokens/full</c>)
 	/// are <see langword="false"/> when their object form is absent.
 	/// </remarks>
 	internal static NegotiatedServerCapabilities Negotiate(ServerCapabilities capabilities, bool requireTextDocumentSynchronization)
@@ -67,8 +71,12 @@ internal static class NegotiatedServerCapabilitiesConversion
 	}
 
 	/// <summary>Reads the filters of each file operation the server stated.</summary>
-	/// <param name="fileOperations">The file operations of the server, or <see langword="null"/> when it stated none.</param>
-	/// <returns>The filters, with an empty list for an operation the server did not state or stated without a filter.</returns>
+	/// <param name="fileOperations">
+	/// The file operations of the server, or <see langword="null"/> when it stated none.
+	/// </param>
+	/// <returns>
+	/// The filters, with an empty list for an operation the server did not state or stated without a filter.
+	/// </returns>
 	private static NegotiatedFileOperations ReadFileOperations(FileOperationsCapability? fileOperations)
 	{
 		if (fileOperations is null)
@@ -174,7 +182,10 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsPullDiagnostics = capabilities.DiagnosticProvider?.IsSupported == true,
 			SupportsWorkspaceDiagnostics = capabilities.DiagnosticProvider is { IsSupported: true, WorkspaceDiagnostics: true },
 			FileOperations = ReadFileOperations(capabilities.Workspace?.FileOperations),
-			SupportsWorkspaceFolderChanges = capabilities.Workspace is WorkspaceCapability { WorkspaceFolders: WorkspaceFoldersCapability { ChangeNotifications: true } },
+
+			SupportsWorkspaceFolderChanges =
+				capabilities.Workspace is WorkspaceCapability { WorkspaceFolders: WorkspaceFoldersCapability { ChangeNotifications: true } },
+
 			DiagnosticIdentifiers = capabilities.DiagnosticProvider is { IsSupported: true } diagnostics ? [diagnostics.Identifier] : [],
 		};
 	}

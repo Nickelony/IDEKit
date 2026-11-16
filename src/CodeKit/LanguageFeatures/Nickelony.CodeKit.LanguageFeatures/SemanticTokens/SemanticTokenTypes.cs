@@ -4,7 +4,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 
 /// <summary>Well-known semantic token types mirroring the LSP names.</summary>
 /// <remarks>
-/// A type is a semantic category, not a style: hosts map it to their own theme styles. Producers may supply additional custom type names.
+/// A type is a semantic category, not a style: hosts map it to their own theme styles. Producers may supply additional
+/// custom type names.
 /// </remarks>
 public static class SemanticTokenTypes
 {

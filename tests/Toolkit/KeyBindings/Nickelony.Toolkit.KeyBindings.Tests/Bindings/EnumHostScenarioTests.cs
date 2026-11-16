@@ -4,8 +4,9 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Pins the enum host of the key bindings guide: a host that keeps its commands in an enum converts to the string ids of the key bindings
-/// through a table of literals, so the override file holds the literal and not the name of the member.
+/// Pins the enum host of the key bindings guide: a host that keeps its commands in an enum converts to the string
+/// ids of the key bindings through a table of literals, so the override file holds the literal and not the name
+/// of the member.
 /// </summary>
 [TestClass]
 public sealed class EnumHostScenarioTests
@@ -75,7 +76,7 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Dispatch_AnEnumHost_RunsTheCommandOfTheChordThroughItsTable()
 	{
-		var service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
 		List<EditorCommand> run = [];
 
 		KeyBindingDispatcher dispatcher = CreateDispatcher(service, _ => true, run);
@@ -87,7 +88,7 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Dispatch_AnEnumHostWhoseCommandCannotRun_LeavesTheStrokeUnhandled()
 	{
-		var service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
 		List<EditorCommand> run = [];
 
 		KeyBindingDispatcher dispatcher = CreateDispatcher(service, command => command != EditorCommand.Undo, run);
@@ -99,7 +100,7 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void GetDisplayText_AnEnumHost_ReadsTheShortcutByTheIdOfTheCommand()
 	{
-		var service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
 		Assert.AreEqual("Control+S", service.GetDisplayText(EditorCommandIds.IdOf(EditorCommand.Save)));
 	}
 
@@ -108,7 +109,7 @@ public sealed class EnumHostScenarioTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		var service = KeyBindingTestHelpers.CreateService(
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(
 			catalog: CreateCatalog(),
 
 			saveOverrides: snapshot =>
@@ -130,7 +131,7 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Constructor_AnEnumHost_AppliesTheSavedBindingsOfTheLiteralId()
 	{
-		var service = KeyBindingTestHelpers.CreateService(
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(
 			CreateOverrides("editor.save", ("F6", (int)KeyModifiers.None)),
 			catalog: CreateCatalog()
 		);
@@ -141,7 +142,7 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Constructor_AnEnumHost_IgnoresSavedBindingsOfTheNameOfTheMember()
 	{
-		var service = KeyBindingTestHelpers.CreateService(
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(
 			CreateOverrides(nameof(EditorCommand.Save), ("F6", (int)KeyModifiers.None)),
 			catalog: CreateCatalog()
 		);

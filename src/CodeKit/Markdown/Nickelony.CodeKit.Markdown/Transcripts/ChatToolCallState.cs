@@ -1,6 +1,8 @@
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
-/// <summary>Says where a tool call of an assistant message stands, from the approval of the person to its result.</summary>
+/// <summary>
+/// Says where a tool call of an assistant message stands, from the approval of the person to its result.
+/// </summary>
 public enum ChatToolCallState
 {
 	/// <summary>The call waits for the person to approve or deny it.</summary>

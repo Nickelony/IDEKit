@@ -3,7 +3,9 @@ using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.Benchmarks;
 
-/// <summary>The line diff behind the change markers, for one edited line and for a document where every line changed.</summary>
+/// <summary>
+/// The line diff behind the change markers, for one edited line and for a document where every line changed.
+/// </summary>
 [MemoryDiagnoser]
 public class LineDiffBenchmarks
 {

@@ -4,7 +4,10 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
-/// <summary>Covers how the file list honors the entry filter of the host: the walk, the reports of a watcher and a change of the filter.</summary>
+/// <summary>
+/// Covers how the file list honors the entry filter of the host: the walk, the reports of a watcher and a change
+/// of the filter.
+/// </summary>
 [TestClass]
 public sealed class FileQuickPickEntryFilterTests
 {
@@ -54,7 +57,9 @@ public sealed class FileQuickPickEntryFilterTests
 		host.Write("a.bak");
 		host.Write("ignored/b.cs");
 
-		var filter = new FileTreeEntryFilter((entry, _) => entry.Name is "a.bak" or "ignored" ? FileTreeEntryVisibility.Dimmed : FileTreeEntryVisibility.Shown);
+		var filter = new FileTreeEntryFilter(
+			(entry, _) => entry.Name is "a.bak" or "ignored" ? FileTreeEntryVisibility.Dimmed : FileTreeEntryVisibility.Shown
+		);
 
 		using FileQuickPickProvider provider = host.CreateProvider(options: new FileQuickPickOptions { EntryFilter = filter });
 
@@ -71,7 +76,9 @@ public sealed class FileQuickPickEntryFilterTests
 
 		bool hidesNotes = true;
 
-		var filter = new FileTreeEntryFilter((entry, _) => hidesNotes && entry.Name == "notes.md" ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown);
+		var filter = new FileTreeEntryFilter(
+			(entry, _) => hidesNotes && entry.Name == "notes.md" ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown
+		);
 
 		using FileQuickPickProvider provider = host.CreateProvider(options: new FileQuickPickOptions { EntryFilter = filter });
 		using var changed = new ManualResetEventSlim();

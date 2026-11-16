@@ -13,8 +13,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the built-in handler of the attached behavior on list boxes: the press and the threshold, the place a drop lands, the effect by keys,
-/// the hover that a leave ends, the scroll, the keys and the hub.
+/// Covers the built-in handler of the attached behavior on list boxes: the press and the threshold,
+/// the place a drop lands, the effect by keys, the hover that a leave ends, the scroll, the keys and the hub.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -47,8 +47,8 @@ public sealed class DragDropBehaviorTests
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Move);
 
-		Assert.AreEqual(string.Join(",", new[] { "b", "c", "a", "d" }), string.Join(",", host.Items[0]));
-		CollectionAssert.AreEqual(new object[] { "a" }, host.SelectedOf(0).ToArray());
+		Assert.AreEqual(string.Join(",", ["b", "c", "a", "d"]), string.Join(",", host.Items[0]));
+		Assert.AreSequenceEqual(["a"], [.. host.SelectedOf(0)]);
 		Assert.IsNull(list.Adorner, "A drop ends the hover and takes the indicator away.");
 	}
 
@@ -60,7 +60,7 @@ public sealed class DragDropBehaviorTests
 		host.Select(list: 0, 3, 1);
 
 		Assert.IsNotNull(host.Start(list: 0, index: 1));
-		CollectionAssert.AreEqual(new object[] { "b", "d" }, host.Request!.Session.Items.ToArray());
+		Assert.AreSequenceEqual(["b", "d"], [.. host.Request!.Session.Items]);
 
 		DragDropAttacher list = host.AttacherOf(0);
 
@@ -70,8 +70,8 @@ public sealed class DragDropBehaviorTests
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Move);
 
-		Assert.AreEqual(string.Join(",", new[] { "a", "c", "e", "b", "d" }), string.Join(",", host.Items[0]));
-		CollectionAssert.AreEqual(new object[] { "b", "d" }, host.SelectedOf(0).ToArray());
+		Assert.AreEqual(string.Join(",", ["a", "c", "e", "b", "d"]), string.Join(",", host.Items[0]));
+		Assert.AreSequenceEqual(["b", "d"], [.. host.SelectedOf(0)]);
 	}
 
 	[TestMethod]
@@ -110,7 +110,7 @@ public sealed class DragDropBehaviorTests
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Move);
 
-		Assert.AreEqual(string.Join(",", new[] { "b", "c", "a" }), string.Join(",", host.Items[0]));
+		Assert.AreEqual(string.Join(",", ["b", "c", "a"]), string.Join(",", host.Items[0]));
 	}
 
 	[TestMethod]
@@ -133,16 +133,23 @@ public sealed class DragDropBehaviorTests
 
 		DragDropAttacher second = host.AttacherOf(1);
 
-		Assert.AreEqual(TransferEffects.Copy, second.HandleDragOver(host.OverItem(list: 1, index: 0, along: UpperHalf, modifiers: InputModifiers.Control)));
+		Assert.AreEqual(
+			TransferEffects.Copy,
+			second.HandleDragOver(host.OverItem(list: 1, index: 0, along: UpperHalf, modifiers: InputModifiers.Control))
+		);
+
 		Assert.AreEqual(TransferEffects.Move, second.HandleDragOver(host.OverItem(1, index: 0, UpperHalf)));
 
-		Assert.AreEqual(TransferEffects.Copy, second.HandleDrop(host.OverItem(list: 1, index: 0, along: UpperHalf, modifiers: InputModifiers.Control)));
+		Assert.AreEqual(
+			TransferEffects.Copy,
+			second.HandleDrop(host.OverItem(list: 1, index: 0, along: UpperHalf, modifiers: InputModifiers.Control))
+		);
 
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Copy);
 
-		Assert.AreEqual(string.Join(",", new[] { "a", "b", "c" }), string.Join(",", host.Items[0]));
-		Assert.AreEqual(string.Join(",", new[] { "b2", "a", "b", "c" }), string.Join(",", host.Items[1]));
+		Assert.AreEqual(string.Join(",", ["a", "b", "c"]), string.Join(",", host.Items[0]));
+		Assert.AreEqual(string.Join(",", ["b2", "a", "b", "c"]), string.Join(",", host.Items[1]));
 
 		_ = host.Start(list: 0, index: 2);
 
@@ -151,8 +158,8 @@ public sealed class DragDropBehaviorTests
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Move);
 
-		Assert.AreEqual(string.Join(",", new[] { "a", "b" }), string.Join(",", host.Items[0]));
-		Assert.AreEqual(string.Join(",", new[] { "b2", "a", "b", "c", "c" }), string.Join(",", host.Items[1]));
+		Assert.AreEqual(string.Join(",", ["a", "b"]), string.Join(",", host.Items[0]));
+		Assert.AreEqual(string.Join(",", ["b2", "a", "b", "c", "c"]), string.Join(",", host.Items[1]));
 	}
 
 	[TestMethod]
@@ -223,7 +230,7 @@ public sealed class DragDropBehaviorTests
 
 		host.Release(list: 0, index: 1);
 
-		CollectionAssert.AreEqual(new object[] { "b" }, host.SelectedOf(0).ToArray());
+		Assert.AreSequenceEqual(["b"], [.. host.SelectedOf(0)]);
 	}
 
 	[TestMethod]
@@ -238,7 +245,7 @@ public sealed class DragDropBehaviorTests
 
 		host.Release(list: 0, index: 1, InputModifiers.Control);
 
-		CollectionAssert.AreEqual(new object[] { "a", "c" }, host.SelectedOf(0).ToArray());
+		Assert.AreSequenceEqual(["a", "c"], [.. host.SelectedOf(0)]);
 	}
 
 	[TestMethod]
@@ -249,7 +256,7 @@ public sealed class DragDropBehaviorTests
 		host.Select(list: 0, 0, 1, 2);
 
 		Assert.IsNotNull(host.Start(list: 0, index: 1, InputModifiers.Control));
-		CollectionAssert.AreEqual(new object[] { "a", "b", "c" }, host.Request!.Session.Items.ToArray());
+		Assert.AreSequenceEqual(["a", "b", "c"], [.. host.Request!.Session.Items]);
 
 		host.EndDrag(TransferEffects.None);
 	}
@@ -276,7 +283,8 @@ public sealed class DragDropBehaviorTests
 
 		(double x, double y) = host.Point(0, index: 0, along: 0.5);
 
-		host.AttacherOf(0).HandleMove(new SourceInput(X: x + 1.0, Y: y + 1.0, Modifiers: InputModifiers.None, IsPrimaryDown: true, Source: null, Event: null));
+		host.AttacherOf(0)
+			.HandleMove(new SourceInput(X: x + 1.0, Y: y + 1.0, Modifiers: InputModifiers.None, IsPrimaryDown: true, Source: null, Event: null));
 
 		Assert.IsNull(host.Request);
 	}
@@ -292,15 +300,15 @@ public sealed class DragDropBehaviorTests
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual(string.Join(",", new[] { "a", "c", "b", "d" }), string.Join(",", host.Items[0]));
-		CollectionAssert.AreEqual(new object[] { "b" }, host.SelectedOf(0).ToArray());
+		Assert.AreEqual(string.Join(",", ["a", "c", "b", "d"]), string.Join(",", host.Items[0]));
+		Assert.AreSequenceEqual(["b"], [.. host.SelectedOf(0)]);
 
 		Assert.IsTrue(host.AttacherOf(0).HandleKey(-1));
 		Assert.IsTrue(host.AttacherOf(0).HandleKey(-1));
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual(string.Join(",", new[] { "b", "a", "c", "d" }), string.Join(",", host.Items[0]));
+		Assert.AreEqual(string.Join(",", ["b", "a", "c", "d"]), string.Join(",", host.Items[0]));
 	}
 
 	[TestMethod]
@@ -314,7 +322,7 @@ public sealed class DragDropBehaviorTests
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual(string.Join(",", new[] { "a", "b", "c", "d" }), string.Join(",", host.Items[0]));
+		Assert.AreEqual(string.Join(",", ["a", "b", "c", "d"]), string.Join(",", host.Items[0]));
 	}
 
 	[TestMethod]
@@ -330,7 +338,7 @@ public sealed class DragDropBehaviorTests
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual(string.Join(",", new[] { "a", "b", "c", "d" }), string.Join(",", host.Items[0]));
+		Assert.AreEqual(string.Join(",", ["a", "b", "c", "d"]), string.Join(",", host.Items[0]));
 
 		DragDropBehavior.SetDropPolicy(host.Lists[0], null);
 		DragDropBehavior.SetReordersWithKeys(host.Lists[0], false);
@@ -371,22 +379,26 @@ public sealed class DragDropBehaviorTests
 
 		SystemDragRequest? request = null;
 
-		DragDropAttacher attacher = DragDropBehavior.Attach(source,
+		DragDropAttacher attacher = DragDropBehavior.Attach(
+			source,
 
-		(_, _, drag) =>
-		{
-			request = drag;
-			return Task.FromResult(TransferEffects.None);
-		});
+			(_, _, drag) =>
+			{
+				request = drag;
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
 
-		Assert.IsFalse(attacher.HandlePress(new SourceInput(X: 4.0, Y: 4.0, Modifiers: InputModifiers.None, IsPrimaryDown: true, Source: null, Event: null)));
+		Assert.IsFalse(
+			attacher.HandlePress(new SourceInput(X: 4.0, Y: 4.0, Modifiers: InputModifiers.None, IsPrimaryDown: true, Source: null, Event: null))
+		);
 
 		attacher.HandleMove(new SourceInput(X: 30.0, Y: 30.0, Modifiers: InputModifiers.None, IsPrimaryDown: true, Source: null, Event: null));
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.IsNotNull(request);
-		CollectionAssert.AreEqual(new object[] { "payload" }, request.Session.Items.ToArray());
+		Assert.AreSequenceEqual(["payload"], [.. request.Session.Items]);
 
 		attacher.Dispose();
 	}

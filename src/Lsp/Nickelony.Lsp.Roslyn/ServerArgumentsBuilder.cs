@@ -4,9 +4,10 @@ namespace Nickelony.Lsp.Roslyn;
 
 /// <summary>Builds the command-line arguments the Roslyn language server is launched with.</summary>
 /// <remarks>
-/// Only the automatic-project-loading maximum varies; <c>--stdio</c> and <c>--telemetryLevel off</c> are fixed. A <see langword="null"/> maximum
-/// emits the bare <c>--autoLoadProjects</c> switch, which selects the server's own default cap, and a positive maximum appends its value.
-/// Zero omits the switch because the server rejects a zero maximum, so an absent switch means automatic loading is off.
+/// Only the automatic-project-loading maximum varies; <c>--stdio</c> and <c>--telemetryLevel off</c> are fixed.
+/// A <see langword="null"/> maximum emits the bare <c>--autoLoadProjects</c> switch, which selects the server's
+/// own default cap, and a positive maximum appends its value. Zero omits the switch because the server rejects
+/// a zero maximum, so an absent switch means automatic loading is off.
 /// </remarks>
 internal static class ServerArgumentsBuilder
 {

@@ -4,7 +4,8 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Answers a definition request with the first declaration of the name at the request offset: a function, a parameter or a variable.
+/// Answers a definition request with the first declaration of the name at the request offset: a function,
+/// a parameter or a variable.
 /// </summary>
 internal sealed class DeclarationDefinitionProvider : IDefinitionProvider
 {

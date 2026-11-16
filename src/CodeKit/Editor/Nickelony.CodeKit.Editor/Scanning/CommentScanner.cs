@@ -3,13 +3,14 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.Editor.Scanning;
 
 /// <summary>
-/// Incrementally walks a span of text while tracking whether each position is inside a quoted string literal, a line comment, or a block comment,
-/// so scanners recognize delimiters only in code.
+/// Incrementally walks a span of text while tracking whether each position is inside a quoted string literal,
+/// a line comment, or a block comment, so scanners recognize delimiters only in code.
 /// </summary>
 /// <remarks>
-/// The state checks run in a fixed order: a pending delimiter remainder is consumed before block-comment matching, so the characters of a detected
-/// opener can never pair with what follows. Line comments end at a line terminator, block comments may span lines and nest when enabled,
-/// and interpolated string holes are not modeled, so a quote inside a hole can end the string early.
+/// The state checks run in a fixed order: a pending delimiter remainder is consumed before block-comment matching,
+/// so the characters of a detected opener can never pair with what follows. Line comments end at a line terminator,
+/// block comments may span lines and nest when enabled, and interpolated string holes are not modeled, so a quote
+/// inside a hole can end the string early.
 /// </remarks>
 internal ref struct CommentScanner
 {
@@ -82,49 +83,65 @@ internal ref struct CommentScanner
 	}
 
 	/// <summary>
-	/// The index of the last character consumed by the most recent move - the last character of the run when a move consumes several characters
-	/// at once - or <c>-1</c> before the first move.
+	/// The index of the last character consumed by the most recent move - the last character of the run when a move
+	/// consumes several characters at once - or <c>-1</c> before the first move.
 	/// </summary>
 	internal readonly int CurrentIndex => _position - 1;
 
 	/// <summary>
-	/// Whether the most recent move consumed only code characters; a move that consumed a comment delimiter character - including the closing
-	/// delimiter of a comment that ends with it - is not code.
+	/// Whether the most recent move consumed only code characters; a move that consumed a comment delimiter character -
+	/// including the closing delimiter of a comment that ends with it - is not code.
 	/// </summary>
 	internal readonly bool IsInCode => !IsInNonCodeState && !_delimiterConsumed;
 
-	/// <summary>Whether the most recent move left the scanner inside a comment, which counts the pending characters of a delimiter.</summary>
+	/// <summary>
+	/// Whether the most recent move left the scanner inside a comment, which counts the pending characters
+	/// of a delimiter.
+	/// </summary>
 	internal readonly bool IsInComment => _commentState != CommentStates.None;
 
-	/// <summary>Whether the most recent move left the scanner inside a string literal, which counts the pending characters of a closer.</summary>
+	/// <summary>
+	/// Whether the most recent move left the scanner inside a string literal, which counts the pending characters
+	/// of a closer.
+	/// </summary>
 	internal readonly bool IsInString => _strings.IsInString || _strings.HasPendingCloserCharacter;
 
 	/// <summary>
-	/// Whether the scanner sits inside a string or a comment, counting the string state's pending closing-delimiter characters as content;
-	/// <see cref="IsInCode"/> adds the one-shot delimiter flag on top.
+	/// Whether the scanner sits inside a string or a comment, counting the string state's pending closing-delimiter
+	/// characters as content; <see cref="IsInCode"/> adds the one-shot delimiter flag on top.
 	/// </summary>
 	private readonly bool IsInNonCodeState => IsInComment || IsInString;
 
-	/// <summary>The index where a line comment started during the most recent move, or <c>-1</c> when none started.</summary>
+	/// <summary>
+	/// The index where a line comment started during the most recent move, or <c>-1</c> when none started.
+	/// </summary>
 	internal int LineCommentStartIndex { get; private set; }
 
 	/// <summary>
-	/// The exclusive end of a line comment started during the most recent move - the index of its line terminator, or the text length
-	/// when the comment is not terminated - or <c>-1</c> when the most recent move started no line comment.
+	/// The exclusive end of a line comment started during the most recent move - the index of its line terminator,
+	/// or the text length when the comment is not terminated - or <c>-1</c> when the most recent move started
+	/// no line comment.
 	/// </summary>
 	internal int LineCommentEndIndex { get; private set; }
 
-	/// <summary>The index where the outermost block comment started during the most recent move, or <c>-1</c> when none started.</summary>
+	/// <summary>
+	/// The index where the outermost block comment started during the most recent move, or <c>-1</c> when none started.
+	/// </summary>
 	internal int BlockCommentStartIndex { get; private set; }
 
-	/// <summary>The index immediately after a block comment closed during the most recent move, or <c>-1</c> when none closed.</summary>
+	/// <summary>
+	/// The index immediately after a block comment closed during the most recent move, or <c>-1</c> when none closed.
+	/// </summary>
 	internal int BlockCommentEndIndex { get; private set; }
 
 	/// <summary>Advances the scanner and updates the scanning state.</summary>
-	/// <returns><see langword="true"/> when the scanner advanced; otherwise, <see langword="false"/> when the text is exhausted.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the scanner advanced; otherwise, <see langword="false"/> when the text is exhausted.
+	/// </returns>
 	/// <remarks>
-	/// A move that starts a line comment consumes the rest of its content in the same move, so the line terminator arrives with the following move.
-	/// A move that opens a multi-character construct - a verbatim or triple-quote string opener, a quote run inside a raw string, or a doubled quote
+	/// A move that starts a line comment consumes the rest of its content in the same move,
+	/// so the line terminator arrives with the following move. A move that opens a multi-character construct -
+	/// a verbatim or triple-quote string opener, a quote run inside a raw string, or a doubled quote
 	/// in a verbatim string - consumes that run; every other move consumes exactly one character.
 	/// </remarks>
 	internal bool MoveNext()
@@ -180,7 +197,9 @@ internal ref struct CommentScanner
 		return true;
 	}
 
-	/// <summary>Consumes a character inside a line comment; a line terminator (CR, LF, or CRLF) ends the comment.</summary>
+	/// <summary>
+	/// Consumes a character inside a line comment; a line terminator (CR, LF, or CRLF) ends the comment.
+	/// </summary>
 	private void ConsumeInLineComment(char c)
 	{
 		if (LineTerminators.IsTerminator(c))
@@ -188,7 +207,8 @@ internal ref struct CommentScanner
 	}
 
 	/// <summary>
-	/// Consumes one of the remaining characters of a newly detected multi-character block-comment delimiter (an opener or a closer).
+	/// Consumes one of the remaining characters of a newly detected multi-character block-comment delimiter
+	/// (an opener or a closer).
 	/// </summary>
 	private void ConsumeDelimiterRemainder()
 	{
@@ -244,8 +264,9 @@ internal ref struct CommentScanner
 	}
 
 	/// <summary>
-	/// Consumes a character in code and checks for openers in precedence order: the string-literal openers of the configured
-	/// styles (see <see cref="StringLiteralScanner.ScanOpener"/>), the block opener, and finally the line delimiter.
+	/// Consumes a character in code and checks for openers in precedence order: the string-literal openers
+	/// of the configured styles (see <see cref="StringLiteralScanner.ScanOpener"/>), the block opener,
+	/// and finally the line delimiter.
 	/// </summary>
 	private void ConsumeInCode(int index, char c)
 	{
@@ -289,7 +310,9 @@ internal ref struct CommentScanner
 		}
 	}
 
-	/// <summary>Determines whether <paramref name="marker"/> begins at <paramref name="index"/>; an empty marker never matches.</summary>
+	/// <summary>
+	/// Determines whether <paramref name="marker"/> begins at <paramref name="index"/>; an empty marker never matches.
+	/// </summary>
 	private readonly bool IsAt(int index, ReadOnlySpan<char> marker)
 	{
 		return !marker.IsEmpty

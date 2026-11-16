@@ -2,8 +2,9 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Disposes each failed connection session in the background, one session at a time.</summary>
 /// <remarks>
-/// A disposal never runs on the connection thread that reported the failure, and it starts only after every earlier disposal has finished,
-/// so two failures in quick succession never tear down their resources concurrently. The session lifecycle and its rationale live
+/// A disposal never runs on the connection
+/// thread that reported the failure, and it starts only after every earlier disposal has finished, so two failures
+/// in quick succession never tear down their resources concurrently. The session lifecycle and its rationale live
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class FailedSessionDisposer
@@ -32,7 +33,9 @@ internal sealed class FailedSessionDisposer
 		}
 	}
 
-	/// <summary>Disposes a detached failed session without blocking the disconnect or process-exit callback thread.</summary>
+	/// <summary>
+	/// Disposes a detached failed session without blocking the disconnect or process-exit callback thread.
+	/// </summary>
 	/// <param name="session">The detached failed session.</param>
 	/// <param name="reason">The failure reason used for diagnostics when cleanup itself fails.</param>
 	internal void DisposeInBackground(ConnectionSession session, string reason)

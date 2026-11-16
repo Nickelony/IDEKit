@@ -19,7 +19,9 @@ public static partial class KeyCodeConversion
 
 	/// <summary>Converts an Avalonia key to the matching <see cref="KeyCode"/>.</summary>
 	/// <param name="key">The Avalonia key to convert.</param>
-	/// <returns>The matching key code, or <see langword="null"/> when the key cannot be the primary key of a binding.</returns>
+	/// <returns>
+	/// The matching key code, or <see langword="null"/> when the key cannot be the primary key of a binding.
+	/// </returns>
 	public static KeyCode? ToKeyCode(Key key) => s_keyToCode.TryGetValue(key, out KeyCode code) ? code : null;
 
 	/// <summary>Converts an Avalonia modifier key, either side of it, to the modifier it stands for.</summary>

@@ -17,15 +17,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 /// <summary>Shows a signature help answer in a popup below its request offset, with content the host builds.</summary>
 /// <remarks>
 /// <para>
-/// <see cref="Show"/> matches <see cref="SignatureHelpControllerHooks.ShowSignatureHelp"/>, and the presenter overload
-/// of <see cref="SignatureHelpControllerFactory"/> wires it to a controller. The popup closes on Esc, when the text area loses keyboard focus,
-/// when its window deactivates, when the text area replaces its document and when the toolkit closes it, and raises <see cref="Dismissed"/>
-/// for each of those; typed text leaves it open, because the call it describes goes on. A show while the window is inactive hides
-/// the popup instead, so the answer is dropped and the next trigger character asks again.
+/// <see cref="Show"/> matches <see cref="SignatureHelpControllerHooks.ShowSignatureHelp"/>, and the presenter
+/// overload of <see cref="SignatureHelpControllerFactory"/> wires it to a controller. The popup closes on Esc,
+/// when the text area loses keyboard focus, when its window deactivates, when the text area replaces its document
+/// and when the toolkit closes it, and raises <see cref="Dismissed"/> for each of those; typed text leaves it open,
+/// because the call it describes goes on. A show while the window is inactive hides the popup instead, so the answer
+/// is dropped and the next trigger character asks again.
 /// </para>
 /// <para>
-/// The popup takes the text area as its logical parent where the toolkit needs one to style the content, so a code block of the content renders.
-/// The presenter must be created and used on the text area's thread, and the host disposes it with the editor.
+/// The popup takes the text area as its logical parent where the toolkit needs one to style the content, so a code
+/// block of the content renders. The presenter must be created and used on the text area's thread, and the host
+/// disposes it with the editor.
 /// </para>
 /// </remarks>
 public sealed class SignatureHelpPresenter : IDisposable
@@ -41,14 +43,13 @@ public sealed class SignatureHelpPresenter : IDisposable
 
 	/// <param name="textArea">The text area whose signature help the popup shows.</param>
 	/// <param name="buildContent">
-	/// Builds the content for an answer, such as the active signature rendered as Markdown; it returns <see langword="null"/>
-	/// to show nothing, which hides the popup.
+	/// Builds the content for an answer, such as the active signature rendered as Markdown;
+	/// it returns <see langword="null"/> to show nothing, which hides the popup.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.</exception>
-	public SignatureHelpPresenter(
-		TextArea textArea,
-		Func<SignatureHelpInformation, PopupContent?> buildContent
-	)
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.
+	/// </exception>
+	public SignatureHelpPresenter(TextArea textArea, Func<SignatureHelpInformation, PopupContent?> buildContent)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 		ArgumentNullException.ThrowIfNull(buildContent);
@@ -63,12 +64,13 @@ public sealed class SignatureHelpPresenter : IDisposable
 	}
 
 	/// <summary>
-	/// Raised when the popup closed on its own: on Esc, on the focus loss of the text area, on the deactivation of its window, on a document
-	/// replacement or when the toolkit closed it.
+	/// Raised when the popup closed on its own: on Esc, on the focus loss of the text area, on the deactivation
+	/// of its window, on a document replacement or when the toolkit closed it.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="Hide"/> and a show that hides the popup raise nothing, so a host that hides the popup itself hears only the closes it did not make.
-	/// A controller that the factory wired to the presenter is dismissed on each of these closes before the event is raised.
+	/// <see cref="Hide"/> and a show that hides the popup raise nothing, so a host that hides the popup
+	/// itself hears only the closes it did not make. A controller that the factory wired to the presenter is dismissed
+	/// on each of these closes before the event is raised.
 	/// </remarks>
 	public event EventHandler? Dismissed;
 
@@ -77,12 +79,18 @@ public sealed class SignatureHelpPresenter : IDisposable
 	/// <summary>The shared popup, which a test reads.</summary>
 	internal FeaturePopupPresenter Popup { get; }
 
-	/// <summary>Shows an answer below a document offset, or hides the popup when the content builder returns <see langword="null"/>.</summary>
+	/// <summary>
+	/// Shows an answer below a document offset, or hides the popup when the content builder
+	/// returns <see langword="null"/>.
+	/// </summary>
 	/// <param name="information">The answer to show.</param>
-	/// <param name="offset">The document offset to anchor at, which a controller passes as the offset of its request.</param>
+	/// <param name="offset">
+	/// The document offset to anchor at, which a controller passes as the offset of its request.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="information"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The content is built only for a show that can succeed, so a show while the window is inactive or after disposal calls no builder.
+	/// The content is built only for a show that can succeed, so a show while the window is inactive or after disposal
+	/// calls no builder.
 	/// </remarks>
 	public void Show(SignatureHelpInformation information, int offset)
 	{
@@ -97,9 +105,12 @@ public sealed class SignatureHelpPresenter : IDisposable
 		Popup.Show(content, offset);
 	}
 
-	/// <summary>Closes the popup without raising <see cref="Dismissed"/>; a call while it is closed does nothing.</summary>
+	/// <summary>
+	/// Closes the popup without raising <see cref="Dismissed"/>; a call while it is closed does nothing.
+	/// </summary>
 	/// <remarks>
-	/// A controller that the factory wired to the presenter is dismissed first, so it never counts a popup visible that the host closed.
+	/// A controller that the factory wired to the presenter is dismissed first, so it never counts a popup visible
+	/// that the host closed.
 	/// </remarks>
 	public void Hide()
 	{
@@ -121,12 +132,15 @@ public sealed class SignatureHelpPresenter : IDisposable
 		Popup.Dispose();
 	}
 
-	/// <summary>Wires the controller the factory created, replacing an earlier wiring, so the presenter's closes and caret moves reach it.</summary>
+	/// <summary>
+	/// Wires the controller the factory created, replacing an earlier wiring, so the presenter's closes and caret moves
+	/// reach it.
+	/// </summary>
 	/// <param name="controller">The controller, which a close of the popup or <see cref="Hide"/> dismisses.</param>
 	/// <param name="caretMoved">Invoked when the caret moves while the popup is open.</param>
 	/// <param name="typedText">
-	/// The subscription that starts the controller's requests on typed characters, which the presenter disposes when a later wiring replaces
-	/// it or the presenter is disposed, or <see langword="null"/> for none.
+	/// The subscription that starts the controller's requests on typed characters, which the presenter disposes
+	/// when a later wiring replaces it or the presenter is disposed, or <see langword="null"/> for none.
 	/// </param>
 	internal void Attach(SignatureHelpController controller, Action caretMoved, IDisposable? typedText)
 	{
@@ -137,7 +151,9 @@ public sealed class SignatureHelpPresenter : IDisposable
 		_typedText = typedText;
 	}
 
-	/// <summary>Closes the popup for the controller's own dismissal, which must not dismiss the controller again.</summary>
+	/// <summary>
+	/// Closes the popup for the controller's own dismissal, which must not dismiss the controller again.
+	/// </summary>
 	internal void HideForController() => Popup.Hide();
 
 	private void HandleCaretPositionChanged(object? sender, EventArgs e)

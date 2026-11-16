@@ -4,15 +4,19 @@ namespace Nickelony.CodeKit.TextMate;
 
 /// <summary>Parses the color spellings of TextMate theme data into <see cref="ArgbColor"/> values.</summary>
 /// <remarks>
-/// The recognized forms are <c>#RGB</c>, <c>#RGBA</c>, <c>#RRGGBB</c>, and <c>#RRGGBBAA</c> with ASCII hexadecimal digits of either case.
-/// The alpha component comes last, as TextMate and VS Code spell it, and a three-digit or six-digit form is opaque.
+/// The recognized forms are <c>#RGB</c>, <c>#RGBA</c>, <c>#RRGGBB</c>, and <c>#RRGGBBAA</c> with ASCII hexadecimal
+/// digits of either case. The alpha component comes last, as TextMate and VS Code spell it, and a three-digit
+/// or six-digit form is opaque.
 /// </remarks>
 public static class TextMateColorParser
 {
 	/// <summary>Tries to parse a TextMate theme color.</summary>
 	/// <param name="value">The color value; leading and trailing whitespace is ignored.</param>
 	/// <param name="color">The parsed color when parsing succeeds; otherwise, the default color.</param>
-	/// <returns><see langword="true"/> when <paramref name="value"/> is a recognized color spelling; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when <paramref name="value"/>
+	/// is a recognized color spelling; otherwise, <see langword="false"/>.
+	/// </returns>
 	public static bool TryParse(string? value, out ArgbColor color)
 	{
 		color = default;

@@ -31,7 +31,8 @@ public sealed record CompletionItemPayload
 
 	/// <summary>The optional documentation of the completion item.</summary>
 	/// <remarks>
-	/// A bare string reads as plain text, and the payload writes back as <c>MarkupContent</c>; see <see cref="MarkupContentPayload"/>.
+	/// A bare string reads as plain text, and the payload writes back as <c>MarkupContent</c>;
+	/// see <see cref="MarkupContentPayload"/>.
 	/// </remarks>
 	[JsonPropertyName("documentation")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -50,7 +51,10 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public InsertTextFormat? InsertTextFormat { get; init; }
 
-	/// <summary>The typed protocol insert-text mode, or <see langword="null"/> when neither the item nor the list defaults carry one.</summary>
+	/// <summary>
+	/// The typed protocol insert-text mode, or <see langword="null"/> when neither the item nor the list defaults
+	/// carry one.
+	/// </summary>
 	/// <remarks>
 	/// An unknown protocol value stays representable as an unnamed <see cref="InsertTextMode"/> value.
 	/// </remarks>
@@ -72,18 +76,24 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public bool? Preselect { get; init; }
 
-	/// <summary>The additional annotations the server attached to the item, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The additional annotations the server attached to the item, or <see langword="null"/> when the server sent none.
+	/// </summary>
 	/// <remarks>
-	/// Unknown protocol values stay representable as unnamed <see cref="CompletionItemTag"/> values; a host that does not recognize a tag ignores it.
+	/// Unknown protocol values stay representable as unnamed <see cref="CompletionItemTag"/> values;
+	/// a host that does not recognize a tag ignores it.
 	/// </remarks>
 	[JsonPropertyName("tags")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public IReadOnlyList<CompletionItemTag>? Tags { get; init; }
 
-	/// <summary>The characters that, when typed, accept the item, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The characters that, when typed, accept the item, or <see langword="null"/> when the server sent none.
+	/// </summary>
 	/// <remarks>
-	/// Entries are compared verbatim by a commit path; protocol-conforming servers send single-character entries and non-conforming entries
-	/// are preserved as supplied. The items of one completion list that take the list default share one read-only list.
+	/// Entries are compared verbatim by a commit path; protocol-conforming servers send single-character entries
+	/// and non-conforming entries are preserved as supplied. The items of one completion list that take the list
+	/// default share one read-only list.
 	/// </remarks>
 	[JsonPropertyName("commitCharacters")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -94,18 +104,25 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public CompletionTextEditPayload? TextEdit { get; init; }
 
-	/// <summary>The secondary edits applied together with the item's commit, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The secondary edits applied together with the item's commit, or <see langword="null"/> when the server
+	/// sent none.
+	/// </summary>
 	/// <remarks>
-	/// Mirrors the protocol's <c>additionalTextEdits</c> array - for example an import insertion belonging to an auto-import completion.
-	/// Every entry carries its own replacement text; a commit path applies the entries together with the primary edit.
+	/// Mirrors the protocol's <c>additionalTextEdits</c> array - for example an import insertion belonging
+	/// to an auto-import completion. Every entry carries its own replacement text; a commit path applies the entries
+	/// together with the primary edit.
 	/// </remarks>
 	[JsonPropertyName("additionalTextEdits")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public IReadOnlyList<TextEditPayload>? AdditionalTextEdits { get; init; }
 
-	/// <summary>The command the client runs after it inserts the item, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The command the client runs after it inserts the item, or <see langword="null"/> when the server sent none.
+	/// </summary>
 	/// <remarks>
-	/// A server may attach the command to the resolved item only, so a client reads it after <c>completionItem/resolve</c>.
+	/// A server may attach the command to the resolved item only, so a client reads
+	/// it after <c>completionItem/resolve</c>.
 	/// </remarks>
 	[JsonPropertyName("command")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -119,8 +136,8 @@ public sealed record CompletionItemPayload
 	public IDictionary<string, JsonElement>? ExtensionData { get; init; }
 
 	/// <remarks>
-	/// The item is deprecated when the <c>tags</c> array carries <see cref="CompletionItemTag.Deprecated"/>, or when an unmodeled <c>deprecated</c>
-	/// member is <see langword="true"/>.
+	/// The item is deprecated when the <c>tags</c> array carries <see cref="CompletionItemTag.Deprecated"/>,
+	/// or when an unmodeled <c>deprecated</c> member is <see langword="true"/>.
 	/// </remarks>
 	[JsonIgnore]
 	public bool IsDeprecated => Tags?.Contains(CompletionItemTag.Deprecated) == true || UnmodeledDeprecated == true;

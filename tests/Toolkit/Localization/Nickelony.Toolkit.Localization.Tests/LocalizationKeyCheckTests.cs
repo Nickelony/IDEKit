@@ -1,13 +1,19 @@
 namespace Nickelony.Toolkit.Localization.Tests;
 
-/// <summary>Covers the comparison of the keys in use with the keys of the files, and the scan of XAML for the keys it uses.</summary>
+/// <summary>
+/// Covers the comparison of the keys in use with the keys of the files, and the scan of XAML for the keys it uses.
+/// </summary>
 [TestClass]
 public sealed class LocalizationKeyCheckTests
 {
 	private static Localizer Load()
 	{
 		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
-			.With("en", "TombEditor", """{ "MainWindow": { "Title": "Editor", "Unused": "Nothing uses me" }, "Items": { "one": "x", "other": "y" } }""")
+			.With(
+				"en",
+				"TombEditor",
+				"""{ "MainWindow": { "Title": "Editor", "Unused": "Nothing uses me" }, "Items": { "one": "x", "other": "y" } }"""
+			)
 			.With("en", "Common", """{ "Close": "Close" }""");
 
 		var localizer = new Localizer(source, new LocalizerOptions { PreloadedFiles = ["TombEditor", "Common"] });
@@ -20,7 +26,10 @@ public sealed class LocalizationKeyCheckTests
 	[TestMethod]
 	public void Check_AKeyThatDoesNotResolve_IsReportedAsUnresolved()
 	{
-		KeyCheckReport report = LocalizationKeyCheck.Check(Load(), ["TombEditor.MainWindow.Title", "~Generic.Browse", "Common.Close", "TombEditor.MainWindow.Nope"]);
+		KeyCheckReport report = LocalizationKeyCheck.Check(
+			Load(),
+			["TombEditor.MainWindow.Title", "~Generic.Browse", "Common.Close", "TombEditor.MainWindow.Nope"]
+		);
 
 		Assert.IsFalse(report.IsComplete);
 		Assert.AreSequenceEqual(["Generic.Browse", "TombEditor.MainWindow.Nope"], report.Unresolved);
@@ -67,7 +76,9 @@ public sealed class LocalizationKeyCheckTests
 	[TestMethod]
 	public void FindKeysInXaml_AFileWithoutAClass_ContributesOnlyAbsoluteKeys()
 	{
-		const string xaml = "<ResourceDictionary><TextBlock Text=\"{loc:Localize Title}\" /><TextBlock Text=\"{loc:Localize ~Common.Close}\" /></ResourceDictionary>";
+		const string xaml =
+			"<ResourceDictionary><TextBlock Text=\"{loc:Localize Title}\" /><TextBlock Text=\"{loc:Localize ~Common.Close}\" /></ResourceDictionary>";
+
 		Assert.AreSequenceEqual(["Common.Close"], LocalizationKeyCheck.FindKeysInXaml(xaml, "ViewModel"));
 	}
 

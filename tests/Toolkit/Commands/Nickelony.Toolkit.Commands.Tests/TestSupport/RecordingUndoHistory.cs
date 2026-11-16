@@ -1,9 +1,12 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
-/// <summary>An undo history that records each scope the runner opens and closes, with the thread and the position in the shared event log.</summary>
+/// <summary>
+/// An undo history that records each scope the runner opens and closes, with the thread and the position in the shared
+/// event log.
+/// </summary>
 /// <remarks>
-/// <see cref="Log"/> holds one entry per event, such as <c>open rooms.rotate</c> and <c>close rooms.rotate</c>, and a test appends its own entries
-/// with <see cref="Note"/> to prove the order between the scope and the handler.
+/// <see cref="Log"/> holds one entry per event, such as <c>open rooms.rotate</c> and <c>close rooms.rotate</c>,
+/// and a test appends its own entries with <see cref="Note"/> to prove the order between the scope and the handler.
 /// </remarks>
 internal sealed class RecordingUndoHistory
 {
@@ -14,10 +17,14 @@ internal sealed class RecordingUndoHistory
 	/// <summary>Whether the factory returns <see langword="null"/>, as a host does that opts a command out.</summary>
 	public bool OptsOut { get; set; }
 
-	/// <summary>The exception the factory throws instead of opening a scope, or <see langword="null"/> to open one.</summary>
+	/// <summary>
+	/// The exception the factory throws instead of opening a scope, or <see langword="null"/> to open one.
+	/// </summary>
 	public Exception? FailureOnOpen { get; set; }
 
-	/// <summary>The exception a scope throws when it is disposed, or <see langword="null"/> for a quiet disposal.</summary>
+	/// <summary>
+	/// The exception a scope throws when it is disposed, or <see langword="null"/> for a quiet disposal.
+	/// </summary>
 	public Exception? FailureOnClose { get; set; }
 
 	public IReadOnlyList<string> Log

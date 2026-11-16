@@ -20,8 +20,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>Verifies the point-to-offset and point-to-caret mapping of the editor navigation operations.</summary>
 /// <remarks>
-/// The <c>TranslatePointTo</c> host hook normalizes the engine's <c>TranslatePoint</c> result so the shared tests call it the same way, and the swept
-/// width is the binding's own because the AvaloniaEdit default font is wider.
+/// The <c>TranslatePointTo</c> host hook normalizes the engine's <c>TranslatePoint</c> result so the shared tests call
+/// it the same way, and the swept width is the binding's own because the AvaloniaEdit default font is wider.
 /// </remarks>
 [STATestClass]
 #if !AVALONIA
@@ -376,8 +376,8 @@ public sealed class TextEditorNavigationExtensionsTests
 	}
 
 	/// <summary>
-	/// The point of the editor <paramref name="offsetX"/> units right of the left edge of the text view, two units inside the first row of a line.
-	/// A negative offset lies over the margins left of the text view.
+	/// The point of the editor <paramref name="offsetX"/> units right of the left edge of the text view,
+	/// two units inside the first row of a line. A negative offset lies over the margins left of the text view.
 	/// </summary>
 	private static Point PointOverLine(TextEditor editor, int lineNumber, double offsetX)
 	{

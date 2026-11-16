@@ -4,9 +4,11 @@ using Avalonia.Styling;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-/// <summary>Verifies that a popup frame whose theme the host never included logs one warning that names the theme to include.</summary>
+/// <summary>
+/// Verifies that a popup frame whose theme the host never included logs one warning that names the theme to include.
+/// </summary>
 [STATestClass]
-public sealed class FeaturePopupChromeMissingThemeTests
+public sealed partial class FeaturePopupChromeMissingThemeTests
 {
 	[TestMethod]
 	public void AFrameWithoutATemplate_LogsOneWarningForItsType_AndNamesTheThemeToInclude()
@@ -23,8 +25,8 @@ public sealed class FeaturePopupChromeMissingThemeTests
 			Assert.IsNull(first.Template);
 			Assert.HasCount(1, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(FeaturePopupChrome));
-			StringAssert.Contains(sink.Warnings[0], LanguageFeaturesResourceKeys.ThemeUri.ToString());
+			Assert.Contains(nameof(FeaturePopupChrome), sink.Warnings[0]);
+			Assert.Contains(LanguageFeaturesResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
 		}
 	}
 
@@ -37,8 +39,10 @@ public sealed class FeaturePopupChromeMissingThemeTests
 			Assert.IsEmpty(sink.Warnings);
 	}
 
-	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
-	private sealed class RecordingLogSink : ILogSink, IDisposable
+	/// <summary>
+	/// Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.
+	/// </summary>
+	private sealed partial class RecordingLogSink : ILogSink, IDisposable
 	{
 		private readonly ILogSink? _previous = Logger.Sink;
 
@@ -61,9 +65,12 @@ public sealed class FeaturePopupChromeMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
+
+		[GeneratedRegex(@"\{[^}]+\}")]
+		private static partial Regex MyRegex();
 	}
 }

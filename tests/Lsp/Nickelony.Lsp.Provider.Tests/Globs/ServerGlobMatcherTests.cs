@@ -1,6 +1,8 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the glob grammar of a server: alternatives, the case rule, and the patterns that accept every path.</summary>
+/// <summary>
+/// Covers the glob grammar of a server: alternatives, the case rule, and the patterns that accept every path.
+/// </summary>
 [TestClass]
 public sealed class ServerGlobMatcherTests
 {

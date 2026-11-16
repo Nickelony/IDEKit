@@ -13,8 +13,8 @@ public sealed class SidecarLineFileTests
 
 	/// <summary>
 	/// Restores the sidecar as the tolerant <see cref="SidecarLineFile.TryRestore"/> contract does, returning an empty
-	/// list for a missing or unreadable sidecar. The restore scenarios assert the returned numbers; the <c>TryRestore_</c> tests cover the failure
-	/// classification itself.
+	/// list for a missing or unreadable sidecar. The restore scenarios assert the returned numbers;
+	/// the <c>TryRestore_</c> tests cover the failure classification itself.
 	/// </summary>
 	private static IReadOnlyList<int> RestoreLines(string filePath, string sidecarExtension) =>
 		SidecarLineFile.TryRestore(filePath, sidecarExtension, out IReadOnlyList<int> lineNumbers) ? lineNumbers : [];
@@ -392,11 +392,7 @@ public sealed class SidecarLineFileTests
 
 		File.WriteAllText(stagedPath, "2\n");
 
-		var fileSystem = new ThrowingSidecarFileSystem
-		{
-			WriteOutcome = AtomicWriteOutcome.PublishStateUnknown,
-			WriteStagedFilePath = stagedPath,
-		};
+		var fileSystem = new ThrowingSidecarFileSystem { WriteOutcome = AtomicWriteOutcome.PublishStateUnknown, WriteStagedFilePath = stagedPath };
 
 		bool saved = SidecarLineFile.SaveWithFileSystem(filePath, lineNumbers: [2], SidecarExtension, fileSystem);
 

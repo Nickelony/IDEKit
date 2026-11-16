@@ -1,6 +1,8 @@
 namespace Nickelony.CodeKit.Text.Tests;
 
-/// <summary>Verifies the hump and separator boundaries that <see cref="IdentifierOperations.FindWordParts"/> reports.</summary>
+/// <summary>
+/// Verifies the hump and separator boundaries that <see cref="IdentifierOperations.FindWordParts"/> reports.
+/// </summary>
 [TestClass]
 public sealed class IdentifierOperationsWordPartsTests
 {

@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.AtomicFiles.Tests;
 
-/// <summary>Covers which path the resolver names for a file, a missing path, a link, a dangling link and a link loop.</summary>
+/// <summary>
+/// Covers which path the resolver names for a file, a missing path, a link, a dangling link and a link loop.
+/// </summary>
 [TestClass]
 public sealed class SymbolicLinkResolverTests
 {

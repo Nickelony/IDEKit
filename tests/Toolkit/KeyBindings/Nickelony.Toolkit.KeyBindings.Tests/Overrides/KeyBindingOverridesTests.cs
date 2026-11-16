@@ -226,7 +226,7 @@ public sealed class KeyBindingOverridesTests
 			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F5, KeyModifiers.None)),
 		]);
 
-		var service = KeyBindingTestHelpers.CreateService(loaded, catalog: catalog);
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(loaded, catalog: catalog);
 		var stroke = new KeyStroke(KeyCode.K, KeyModifiers.Control);
 
 		Assert.HasCount(1, service.GetBindings(TestCommand.Save));
@@ -239,7 +239,7 @@ public sealed class KeyBindingOverridesTests
 			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F5, KeyModifiers.None)),
 		]);
 
-		var service = KeyBindingTestHelpers.CreateService(loaded, catalog: catalog);
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(loaded, catalog: catalog);
 
 		Assert.HasCount(1, service.GetBindings(TestCommand.Save));
 

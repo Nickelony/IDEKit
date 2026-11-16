@@ -13,8 +13,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The dependency ranges a host restores come from the nuspec of a packed package, so these guards pack real packages into a temporary folder
-/// and read the ranges back instead of trusting the build files that produce them.
+/// The dependency ranges a host restores come from the nuspec of a packed package, so these guards pack real packages
+/// into a temporary folder and read the ranges back instead of trusting the build files that produce them.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

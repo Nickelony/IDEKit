@@ -4,10 +4,10 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>Runs the commands of a catalog for a request and reports how each run ended.</summary>
 /// <remarks>
-/// No outcome is an exception,
-/// so a caller that cannot handle one, such as a key press, never sees one. The runner holds no queue, so runs overlap when their callers
-/// do. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#threads-and-the-dispatcher">commands guide</see> owns
-/// the rules of threads, cancellation and the dispatcher.
+/// No outcome is an exception, so a caller that cannot handle one, such as a key press,
+/// never sees one. The runner holds no queue, so runs overlap when their callers do. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#threads-and-the-dispatcher">commands guide</see>
+/// owns the rules of threads, cancellation and the dispatcher.
 /// </remarks>
 public sealed class CommandRunner
 {
@@ -16,7 +16,8 @@ public sealed class CommandRunner
 
 	/// <param name="catalog">The commands the runner can run.</param>
 	/// <param name="options">
-	/// The dispatcher and the undo history of the host, or <see langword="null"/> for <see cref="CommandRunnerOptions.Default"/>.
+	/// The dispatcher and the undo history of the host,
+	/// or <see langword="null"/> for <see cref="CommandRunnerOptions.Default"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="catalog"/> is <see langword="null"/>.</exception>
 	public CommandRunner(ICommandCatalog catalog, CommandRunnerOptions? options = null)
@@ -31,17 +32,18 @@ public sealed class CommandRunner
 	public ICommandCatalog Catalog { get; }
 
 	/// <summary>
-	/// Runs a callback on the thread that runs handlers, or on the calling thread when the runner has no dispatcher, and completes after it ran.
+	/// Runs a callback on the thread that runs handlers, or on the calling thread when the runner has no dispatcher,
+	/// and completes after it ran.
 	/// </summary>
 	/// <param name="callback">The callback to run.</param>
 	/// <returns>
-	/// A task that completes after the callback ran, or faults with its exception. A dispatcher that has shut down faults the task and never runs
-	/// the callback.
+	/// A task that completes after the callback ran, or faults with its exception. A dispatcher that has shut
+	/// down faults the task and never runs the callback.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A component that asks the person something for a run, such as the approval of the agent bridge, calls its host through this method,
-	/// because the host shows a dialog on the thread of its handlers.
+	/// A component that asks the person something for a run, such as the approval of the agent bridge, calls its host
+	/// through this method, because the host shows a dialog on the thread of its handlers.
 	/// </remarks>
 	public Task InvokeOnHandlerThreadAsync(Action callback)
 	{
@@ -61,37 +63,45 @@ public sealed class CommandRunner
 		}
 	}
 
-	/// <summary>Raised once for every run whose command was found and whose arguments bound, immediately before its handler starts.</summary>
+	/// <summary>
+	/// Raised once for every run whose command was found and whose arguments bound,
+	/// immediately before its handler starts.
+	/// </summary>
 	/// <remarks>
-	/// With a dispatcher the event is raised on its thread, in the same visit that starts the handler. A run that ends before its handler starts,
-	/// such as a canceled token or an unknown command, raises only <see cref="Ran"/>. A subscriber that throws changes no run, and its exception goes
+	/// With a dispatcher the event is raised on its thread, in the same visit that starts the handler.
+	/// A run that ends before its handler starts, such as a canceled token or an unknown command,
+	/// raises only <see cref="Ran"/>. A subscriber that throws changes no run, and its exception goes
 	/// to <see cref="CommandRunnerOptions.ReportFault"/>.
 	/// </remarks>
 	public event EventHandler<StartedEventArgs>? Started;
 
 	/// <summary>
-	/// Raised once for every run of <see cref="Start"/> and <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>, after its result is final,
-	/// whatever the outcome.
+	/// Raised once for every run
+	/// of <see cref="Start"/> and <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>,
+	/// after its result is final, whatever the outcome.
 	/// </summary>
 	/// <remarks>
-	/// With a dispatcher the event
-	/// is raised on its thread. A subscriber that throws changes no result, and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ran-the-single-history">commands guide</see> owns
-	/// the rest.
+	/// With a dispatcher the event is raised on its thread. A subscriber that throws
+	/// changes no result, and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ran-the-single-history">commands guide</see>
+	/// owns the rest.
 	/// </remarks>
 	public event EventHandler<RanEventArgs>? Ran;
 
 	/// <summary>
-	/// Raised after the host called <see cref="NotifyStateChanged"/>, so a surface reads the availability and the checked state again.
+	/// Raised after the host called <see cref="NotifyStateChanged"/>, so a surface reads the availability
+	/// and the checked state again.
 	/// </summary>
 	/// <remarks>
-	/// With a dispatcher the event is raised on its thread, and without one on the thread of the caller of <see cref="NotifyStateChanged"/>.
-	/// A subscriber that throws changes nothing, and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
+	/// With a dispatcher the event is raised on its thread, and without one on the thread
+	/// of the caller of <see cref="NotifyStateChanged"/>. A subscriber that throws changes nothing, and its exception
+	/// goes to <see cref="CommandRunnerOptions.ReportFault"/>.
 	/// </remarks>
 	public event EventHandler<StateChangedEventArgs>? StateChanged;
 
 	/// <summary>
-	/// Tells whether a run that sends no arguments can start now, which is the question a key, a menu item and a palette entry ask.
+	/// Tells whether a run that sends no arguments can start now, which is the question a key, a menu item
+	/// and a palette entry ask.
 	/// </summary>
 	/// <param name="commandId">The id of the command.</param>
 	/// <returns>
@@ -101,8 +111,9 @@ public sealed class CommandRunner
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The caller is on the dispatcher thread, because the check reads host state. A check that throws counts as <see langword="true"/>, so the run
-	/// starts and reports the fault as <see cref="CommandRunOutcome.Failed"/> through <see cref="Ran"/> instead of the stroke falling through.
+	/// The caller is on the dispatcher thread, because the check
+	/// reads host state. A check that throws counts as <see langword="true"/>, so the run starts and reports the fault
+	/// as <see cref="CommandRunOutcome.Failed"/> through <see cref="Ran"/> instead of the stroke falling through.
 	/// </remarks>
 	public bool CanRun(string commandId)
 	{
@@ -114,17 +125,19 @@ public sealed class CommandRunner
 	}
 
 	/// <summary>
-	/// Tells why a run that sends no arguments cannot start now, which a menu item and a palette entry show beside the dimmed command.
+	/// Tells why a run that sends no arguments cannot start now, which a menu item and a palette entry show
+	/// beside the dimmed command.
 	/// </summary>
 	/// <param name="commandId">The id of the command.</param>
 	/// <returns>
-	/// The reason, which is the availability check of the descriptor or, for a single-run command (<see cref="CommandDescriptor.IsSingleRun"/>)
-	/// that is under way, a sentence that says so; <see langword="null"/> when the command can start or the catalog lacks it.
+	/// The reason, which is the availability check
+	/// of the descriptor or, for a single-run command (<see cref="CommandDescriptor.IsSingleRun"/>) that is under way,
+	/// a sentence that says so; <see langword="null"/> when the command can start or the catalog lacks it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The caller is on the dispatcher thread, because the check reads host state. A check that throws counts as available,
-	/// as for <see cref="CanRun"/>.
+	/// The caller is on the dispatcher thread, because the check reads host state. A check that throws
+	/// counts as available, as for <see cref="CanRun"/>.
 	/// </remarks>
 	public string? GetUnavailableReason(string commandId)
 	{
@@ -133,7 +146,9 @@ public sealed class CommandRunner
 	}
 
 	/// <summary>Tells the surfaces that the availability or the checked state of a command changed.</summary>
-	/// <param name="commandId">The id of the command that changed, or <see langword="null"/> when any command may have.</param>
+	/// <param name="commandId">
+	/// The id of the command that changed, or <see langword="null"/> when any command may have.
+	/// </param>
 	/// <remarks>
 	/// The availability check and the checked state are polled, so nothing else tells a menu that a host state changed.
 	/// Any thread may call it, and the call returns without waiting for the subscribers.
@@ -166,13 +181,13 @@ public sealed class CommandRunner
 	/// <param name="request">The command id and its arguments.</param>
 	/// <param name="cancellationToken">A token that can cancel the run.</param>
 	/// <returns>
-	/// The result of the run. The task never faults, and it reports <see cref="CommandRunOutcome.Canceled"/> when the token is canceled
-	/// before the handler starts or while it runs.
+	/// The result of the run. The task never faults, and it reports <see cref="CommandRunOutcome.Canceled"/>
+	/// when the token is canceled before the handler starts or while it runs.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Without a dispatcher, the task is already complete when the call returns if the handler never awaits, so a caller that cannot await reads
-	/// the result at once.
+	/// Without a dispatcher, the task is already complete when the call returns if the handler never awaits,
+	/// so a caller that cannot await reads the result at once.
 	/// </remarks>
 	public Task<CommandRunResult> RunAsync(CommandRunRequest request, CancellationToken cancellationToken = default)
 	{
@@ -180,16 +195,27 @@ public sealed class CommandRunner
 		return RunCoreAsync(request, progress: null, cancellationToken);
 	}
 
-	/// <summary>Runs a command, reports how the run ended and passes on what the handler reports along the way.</summary>
+	/// <summary>
+	/// Runs a command, reports how the run ended and passes on what the handler reports along the way.
+	/// </summary>
 	/// <param name="request">The command id and its arguments.</param>
 	/// <param name="progress">
-	/// Receives each <see cref="CommandContext.Report"/> of the handler, in the order the handler made them, on the thread
-	/// that made them. The tracked operation of the run, when <see cref="CommandRunnerOptions.Operations"/> is set, receives the same reports.
+	/// Receives each <see cref="CommandContext.Report"/> of the handler,
+	/// in the order the handler made them, on the thread that made them. The tracked operation of the run,
+	/// when <see cref="CommandRunnerOptions.Operations"/> is set, receives the same reports.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the run.</param>
-	/// <returns>The result of the run, as <see cref="RunAsync(CommandRunRequest, CancellationToken)"/> returns it.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> or <paramref name="progress"/> is <see langword="null"/>.</exception>
-	public Task<CommandRunResult> RunWithProgressAsync(CommandRunRequest request, IProgress<CommandProgress> progress, CancellationToken cancellationToken)
+	/// <returns>
+	/// The result of the run, as <see cref="RunAsync(CommandRunRequest, CancellationToken)"/> returns it.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or <paramref name="progress"/> is <see langword="null"/>.
+	/// </exception>
+	public Task<CommandRunResult> RunWithProgressAsync(
+		CommandRunRequest request,
+		IProgress<CommandProgress> progress,
+		CancellationToken cancellationToken
+	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		ArgumentNullException.ThrowIfNull(progress);
@@ -201,12 +227,14 @@ public sealed class CommandRunner
 	/// <param name="request">The command id and its arguments.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A failure of the command never reaches the caller, whether the handler throws
-	/// at once or after an await. <see cref="Start"/> is fire-and-forget by contract: <see cref="Ran"/> is the one channel that reports the result,
-	/// and the run takes no token, so a caller that needs to cancel awaits <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>
-	/// with a token it owns. On the dispatcher thread, or on a runner without a dispatcher, a handler that completes without awaiting has finished,
-	/// and <see cref="Ran"/> has been raised, when the method returns. From another thread the handler starts later on the dispatcher thread,
-	/// so code that needs the effect awaits <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>.
+	/// A failure of the command never reaches the caller,
+	/// whether the handler throws at once or after an await. <see cref="Start"/> is fire-and-forget by contract:
+	/// <see cref="Ran"/> is the one channel that reports the result, and the run takes no token,
+	/// so a caller that needs to cancel awaits <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>
+	/// with a token it owns. On the dispatcher thread, or on a runner without a dispatcher, a handler that completes
+	/// without awaiting has finished, and <see cref="Ran"/> has been raised, when the method returns.
+	/// From another thread the handler starts later on the dispatcher thread, so code that needs the effect
+	/// awaits <see cref="RunAsync(CommandRunRequest, CancellationToken)"/>.
 	/// </remarks>
 	public void Start(CommandRunRequest request)
 	{
@@ -302,7 +330,11 @@ public sealed class CommandRunner
 			{
 				if (!TryEnterSingleRun(descriptor.Id))
 				{
-					return await EndAsync(request, new CommandRunResult(CommandRunOutcome.Unavailable, message: DescribeBusy(descriptor)), viaDispatcher: true)
+					return await EndAsync(
+							request,
+							new CommandRunResult(CommandRunOutcome.Unavailable, message: DescribeBusy(descriptor)),
+							viaDispatcher: true
+						)
 						.ConfigureAwait(false);
 				}
 

@@ -3,12 +3,16 @@ using System.Runtime.CompilerServices;
 
 namespace Nickelony.Toolkit.FuzzyMatching;
 
-/// <summary>Finds the best approximate occurrence of a query inside a longer text, so a query with a typo still finds its target.</summary>
+/// <summary>
+/// Finds the best approximate occurrence of a query inside a longer text, so a query with a typo still finds
+/// its target.
+/// </summary>
 /// <remarks>
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-a-query-with-a-typo">fuzzy matching guide</see>
-/// owns the cost model and the rules that pick one occurrence among equals. The matcher is stateless and safe to call from several threads.
-/// The search takes time proportional to the product of the two lengths and memory proportional to the query, and it allocates nothing for a query
-/// of ordinary length.
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-a-query-with-a-typo">fuzzy matching guide</see>
+/// owns the cost model and the rules that pick one occurrence among equals. The matcher is stateless and safe to call
+/// from several threads. The search takes time proportional to the product of the two lengths and memory proportional
+/// to the query, and it allocates nothing for a query of ordinary length.
 /// </remarks>
 public static class ApproximateMatcher
 {
@@ -19,17 +23,23 @@ public static class ApproximateMatcher
 	private const int RowCount = 4;
 
 	/// <summary>Finds the best approximate occurrence of a query in a text.</summary>
-	/// <param name="query">The characters to look for, which may differ from their occurrence in <paramref name="text"/> by typos.</param>
+	/// <param name="query">
+	/// The characters to look for, which may differ from their occurrence in <paramref name="text"/> by typos.
+	/// </param>
 	/// <param name="text">The text to search, which the occurrence may start in and end in at any offset.</param>
 	/// <param name="comparison">How characters compare, one UTF-16 unit at a time.</param>
 	/// <returns>
-	/// The distance and the range of <paramref name="text"/> that the best occurrence covers. The range is empty at offset 0
-	/// when it covers no character, and it counts UTF-16 units, so it can end between the halves of a surrogate pair.
+	/// The distance and the range of <paramref name="text"/> that the best occurrence covers. The range is empty
+	/// at offset 0 when it covers no character, and it counts UTF-16 units, so it can end between the halves
+	/// of a surrogate pair.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="query"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="query"/> or <paramref name="text"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="comparison"/> is neither <see cref="StringComparison.Ordinal"/> nor <see cref="StringComparison.OrdinalIgnoreCase"/>,
-	/// or <paramref name="query"/> is too long for its working rows to be allocated.
+	/// <paramref name="comparison"/> is neither <see cref="StringComparison.Ordinal"/>
+	/// nor <see cref="StringComparison.OrdinalIgnoreCase"/>, or <paramref name="query"/> is too long for its working
+	/// rows to be allocated.
 	/// </exception>
 	public static ApproximateMatch Find(string query, string text, StringComparison comparison)
 	{

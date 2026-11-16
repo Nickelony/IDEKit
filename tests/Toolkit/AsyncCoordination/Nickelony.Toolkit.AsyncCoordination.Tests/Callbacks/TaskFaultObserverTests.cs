@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins the observation of a task nobody awaits: only a fault is reported, a cancellation is not, several faults arrive as one aggregate,
-/// and a throwing reporter neither escapes nor faults the returned task.
+/// Pins the observation of a task nobody awaits: only a fault is reported, a cancellation is not, several faults arrive
+/// as one aggregate, and a throwing reporter neither escapes nor faults the returned task.
 /// </summary>
 [TestClass]
 public sealed class TaskFaultObserverTests

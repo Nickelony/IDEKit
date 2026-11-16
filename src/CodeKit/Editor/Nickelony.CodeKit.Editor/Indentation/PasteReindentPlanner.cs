@@ -3,32 +3,39 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Indentation;
 
-/// <summary>Plans the edits that move a pasted block of lines to the indentation of the place it was pasted at.</summary>
+/// <summary>
+/// Plans the edits that move a pasted block of lines to the indentation of the place it was pasted at.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The planner is stateless and engine-free: a binding captures its document after the paste, calls <see cref="Plan"/> and applies the edits
-/// in the undo step of the paste. Only the leading whitespace of the pasted lines changes, and a paste of one line changes nothing.
+/// The planner is stateless and engine-free: a binding captures its document after the paste,
+/// calls <see cref="Plan"/> and applies the edits in the undo step of the paste. Only the leading whitespace
+/// of the pasted lines changes, and a paste of one line changes nothing.
 /// </para>
 /// <para>
-/// The lines keep their indentation relative to each other. Their common indentation is the smallest
-/// of the lines after the first one, and of the first one when it starts with whitespace, because a block copied from the middle of a line has lost
-/// the indentation of its first line. The block then takes a target indentation that depends on the caret:
+/// The lines keep their indentation relative to each other. Their common indentation is the smallest of the lines
+/// after the first one, and of the first one when it starts with whitespace, because a block copied from the middle
+/// of a line has lost the indentation of its first line. The block then takes a target indentation that depends
+/// on the caret:
 /// </para>
 /// <list type="bullet">
-/// <item><description>When only whitespace precedes the caret on its line, the target is that whitespace.</description></item>
+/// <item>
+/// <description>When only whitespace precedes the caret on its line, the target is that whitespace.</description>
+/// </item>
 /// <item><description>When code precedes the caret, the target is the indentation of the line.</description></item>
 /// <item>
 /// <description>
-/// At the start of a line, the target is the indentation of the line that the block
-/// pushes down when the paste ends with a line break; otherwise, the indentation that <see cref="PasteReindentRequest.IndentationPolicy"/>
+/// At the start of a line, the target is the indentation of the line that the block pushes down when the paste
+/// ends with a line break; otherwise, the indentation that <see cref="PasteReindentRequest.IndentationPolicy"/>
 /// gives the line; otherwise, the indentation of the line above.
 /// </description>
 /// </item>
 /// </list>
 /// <para>
-/// The new indentation is written in the style of <see cref="PasteReindentRequest.IndentationUnit"/>, and blank lines stay
-/// as they are. A block that starts at its first non-whitespace character and whose later lines are all deeper than its first line, such as a block
-/// header copied without its closer, takes the shallowest of those lines as its base, because the text does not say how deep the first line was.
+/// The new indentation is written in the style of <see cref="PasteReindentRequest.IndentationUnit"/>, and blank lines
+/// stay as they are. A block that starts at its first non-whitespace character and whose later lines are all deeper
+/// than its first line, such as a block header copied without its closer, takes the shallowest of those lines
+/// as its base, because the text does not say how deep the first line was.
 /// </para>
 /// </remarks>
 public static class PasteReindentPlanner
@@ -36,14 +43,16 @@ public static class PasteReindentPlanner
 	/// <summary>Plans the re-indentation of a pasted block.</summary>
 	/// <param name="request">The text after the paste, the range that was pasted and the indentation settings.</param>
 	/// <returns>
-	/// The edits in text order, in offsets of <see cref="PasteReindentRequest.Snapshot"/>, which do not overlap; empty when the block needs
-	/// no change.
+	/// The edits in text order, in offsets of <see cref="PasteReindentRequest.Snapshot"/>, which do not overlap;
+	/// empty when the block needs no change.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <see cref="PasteReindentRequest.Snapshot"/> or <see cref="PasteReindentRequest.IndentationUnit"/> is <see langword="null"/>.
+	/// <see cref="PasteReindentRequest.Snapshot"/> or <see cref="PasteReindentRequest.IndentationUnit"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <see cref="PasteReindentRequest.TabSize"/> is not positive or exceeds <see cref="IndentationOperations.MaxSize"/>.
+	/// <see cref="PasteReindentRequest.TabSize"/> is not positive
+	/// or exceeds <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	public static IReadOnlyList<TextIncrementalEdit> Plan(in PasteReindentRequest request)
 	{
@@ -88,8 +97,16 @@ public static class PasteReindentPlanner
 			PastedLine line = lines[index];
 			string? indentation = FindIndentation(lines, index, prefix, tail, target, common, tabSize, usesTabs);
 
-			if (indentation is null || (line.WhitespaceLength == indentation.Length && string.CompareOrdinal(strA: text, indexA: line.Start, strB: indentation, indexB: 0, length: indentation.Length) == 0))
+			if (
+				indentation is null
+				|| (
+					line.WhitespaceLength == indentation.Length
+					&& string.CompareOrdinal(strA: text, indexA: line.Start, strB: indentation, indexB: 0, length: indentation.Length) == 0
+				)
+			)
+			{
 				continue;
+			}
 
 			edits.Add(new TextIncrementalEdit(new TextRange(start + line.Start, line.WhitespaceLength), indentation));
 		}
@@ -98,7 +115,16 @@ public static class PasteReindentPlanner
 	}
 
 	// The leading whitespace that a pasted line takes, or null when the line stays as it is.
-	private static string? FindIndentation(List<PastedLine> lines, int index, string prefix, string tail, string target, int common, int tabSize, bool usesTabs)
+	private static string? FindIndentation(
+		List<PastedLine> lines,
+		int index,
+		string prefix,
+		string tail,
+		string target,
+		int common,
+		int tabSize,
+		bool usesTabs
+	)
 	{
 		PastedLine line = lines[index];
 
@@ -127,7 +153,14 @@ public static class PasteReindentPlanner
 		return IsBlank(prefix) ? relativeIndentation : null;
 	}
 
-	private static bool TryFindTarget(in PasteReindentRequest request, ITextLine firstLine, string prefix, string tail, bool endsWithLineBreak, out string target)
+	private static bool TryFindTarget(
+		in PasteReindentRequest request,
+		ITextLine firstLine,
+		string prefix,
+		string tail,
+		bool endsWithLineBreak,
+		out string target
+	)
 	{
 		ITextSnapshot snapshot = request.Snapshot;
 		string? policyIndentation = null;
@@ -144,7 +177,12 @@ public static class PasteReindentPlanner
 
 			if (request.IndentationPolicy is { } policy)
 			{
-				var question = new IndentationRequest(PreviousLineText: previousText, CurrentLineText: prefix + tail, IndentationUnit: request.IndentationUnit, UseSmartIndent: true)
+				var question = new IndentationRequest(
+					PreviousLineText: previousText,
+					CurrentLineText: prefix + tail,
+					IndentationUnit: request.IndentationUnit,
+					UseSmartIndent: true
+				)
 				{
 					Snapshot = snapshot,
 					PreviousLineOffset = previous.Offset,

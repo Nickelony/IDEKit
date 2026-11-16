@@ -6,8 +6,8 @@ using Lua.Standard;
 namespace Nickelony.Toolkit.Commands.Mcp.Lua.Tests;
 
 /// <summary>
-/// Compares the pattern functions that the tool installs with the ones of the interpreter on a corpus of subjects and patterns, so the replacement
-/// keeps the results and the failures that a script already relies on.
+/// Compares the pattern functions that the tool installs with the ones of the interpreter on a corpus
+/// of subjects and patterns, so the replacement keeps the results and the failures that a script already relies on.
 /// </summary>
 [TestClass]
 public sealed class LuaPatternParityTests
@@ -114,7 +114,7 @@ public sealed class LuaPatternParityTests
 
 	private static LuaState Create(bool isBounded)
 	{
-		LuaState state = LuaState.Create();
+		var state = LuaState.Create();
 
 		state.OpenBasicLibrary();
 		state.OpenStringLibrary();
@@ -276,7 +276,8 @@ public sealed class LuaPatternParityTests
 		for (int unit = 0; unit < 65536; unit++)
 			everyUnit.Append((char)unit);
 
-		const string Script = "local out = {} for first, last in string.gmatch(s, '()%' .. p .. '+()') do out[#out + 1] = first .. '-' .. last end return table.concat(out, ',')";
+		const string Script =
+			"local out = {} for first, last in string.gmatch(s, '()%' .. p .. '+()') do out[#out + 1] = first .. '-' .. last end return table.concat(out, ',')";
 
 		string expected = await RunAsync(state: Create(isBounded: false), Script, source: everyUnit.ToString(), pattern: letter);
 		string actual = await RunAsync(state: Create(isBounded: true), Script, source: everyUnit.ToString(), pattern: letter);
@@ -301,7 +302,22 @@ public sealed class LuaPatternParityTests
 			[0x61, 0x2014, 0x62],
 		];
 
-		string[] patterns = ["%a+", "%w+", "%l+", "%u+", "%d", "%s", "%p", "%g+", "[%a]+", "[a-z]+", "%x+", "[" + (char)0xE0 + "-" + (char)0xFF + "]+", ((char)0xE9).ToString()];
+		string[] patterns =
+		[
+			"%a+",
+			"%w+",
+			"%l+",
+			"%u+",
+			"%d",
+			"%s",
+			"%p",
+			"%g+",
+			"[%a]+",
+			"[a-z]+",
+			"%x+",
+			"[" + (char)0xE0 + "-" + (char)0xFF + "]+",
+			((char)0xE9).ToString(),
+		];
 
 		LuaState original = Create(isBounded: false);
 		LuaState bounded = Create(isBounded: true);
@@ -315,7 +331,11 @@ public sealed class LuaPatternParityTests
 				string expected = await RunAsync(state: original, script: "return string.match(s, p)", source, pattern);
 				string actual = await RunAsync(state: bounded, script: "return string.match(s, p)", source, pattern);
 
-				Assert.AreEqual(expected, actual, $"s={string.Join(' ', units.Select(unit => unit.ToString("X4", CultureInfo.InvariantCulture)))} p='{pattern}'");
+				Assert.AreEqual(
+					expected,
+					actual,
+					$"s={string.Join(' ', units.Select(unit => unit.ToString("X4", CultureInfo.InvariantCulture)))} p='{pattern}'"
+				);
 			}
 		}
 	}

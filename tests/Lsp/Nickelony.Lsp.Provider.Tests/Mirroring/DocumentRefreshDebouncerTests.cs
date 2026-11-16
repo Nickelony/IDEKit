@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the debouncer holds the refresh of a changed document and drops it, with a fake clock so no test waits.</summary>
+/// <summary>
+/// Covers how the debouncer holds the refresh of a changed document and drops it, with a fake clock so no test waits.
+/// </summary>
 [TestClass]
 public sealed class DocumentRefreshDebouncerTests
 {
@@ -384,7 +386,10 @@ public sealed class DocumentRefreshDebouncerTests
 			LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with
 			{
 				RefreshDebounceDelay = delay ?? s_delay,
-				DocumentIdentity = pathComparison is { } comparison ? new DocumentIdentityPolicy { FileDefault = comparison } : LanguageServerFeatureProviderOptions.Default.DocumentIdentity,
+
+				DocumentIdentity = pathComparison is { } comparison
+					? new DocumentIdentityPolicy { FileDefault = comparison }
+					: LanguageServerFeatureProviderOptions.Default.DocumentIdentity,
 			};
 
 			Documents = new MirroredDocumentTracker(options.DocumentIdentity);
@@ -430,7 +435,9 @@ public sealed class DocumentRefreshDebouncerTests
 			}
 		}
 
-		/// <summary>Opens or changes a tracked document and returns the snapshot the tracker holds afterwards.</summary>
+		/// <summary>
+		/// Opens or changes a tracked document and returns the snapshot the tracker holds afterwards.
+		/// </summary>
 		internal MirroredDocumentSnapshot Synchronize(string fileName, string content)
 		{
 			string filePath = TestPaths.Script(fileName);

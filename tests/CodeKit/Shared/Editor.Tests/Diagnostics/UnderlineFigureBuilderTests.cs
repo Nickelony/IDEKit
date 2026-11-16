@@ -134,8 +134,19 @@ public sealed class UnderlineFigureBuilderTests
 				Assert.IsLessThanOrEqualTo(Trough + Tolerance, point.Y, $"Width {width}: a point below the troughs.");
 			}
 
-			Assert.AreEqual(expected: rect.Left, actual: figure[0].X, delta: Tolerance, message: $"Width {width}: the wave must start at the left edge.");
-			Assert.AreEqual(expected: rect.Right, actual: figure[^1].X, delta: Tolerance, message: $"Width {width}: the wave must end at the right edge.");
+			Assert.AreEqual(
+				expected: rect.Left,
+				actual: figure[0].X,
+				delta: Tolerance,
+				message: $"Width {width}: the wave must start at the left edge."
+			);
+
+			Assert.AreEqual(
+				expected: rect.Right,
+				actual: figure[^1].X,
+				delta: Tolerance,
+				message: $"Width {width}: the wave must end at the right edge."
+			);
 		}
 	}
 

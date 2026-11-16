@@ -79,7 +79,7 @@ public sealed class DocumentSymbolKindTests
 	[TestMethod]
 	public void FromIdentifier_AnUnknownIdentifier_IsKeptAsACustomKind()
 	{
-		DocumentSymbolKind kind = DocumentSymbolKind.FromIdentifier("  vendor.Chapter  ");
+		var kind = DocumentSymbolKind.FromIdentifier("  vendor.Chapter  ");
 
 		Assert.AreEqual("vendor.Chapter", kind.Identifier);
 		Assert.AreEqual(kind, DocumentSymbolKind.CreateCustom("vendor.Chapter"));

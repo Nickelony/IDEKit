@@ -4,9 +4,12 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Answers a hover over a keyword, a library function or a name the document declares with its Markdown documentation.</summary>
+/// <summary>
+/// Answers a hover over a keyword, a library function or a name the document declares with its Markdown documentation.
+/// </summary>
 /// <remarks>
-/// A declared function shows its header and the <c>---</c> comment lines above it, the way the Lua language server shows them.
+/// A declared function shows its header and the <c>---</c> comment lines above it, the way the Lua language server
+/// shows them.
 /// </remarks>
 internal sealed class KeywordHoverProvider : IHoverProvider
 {

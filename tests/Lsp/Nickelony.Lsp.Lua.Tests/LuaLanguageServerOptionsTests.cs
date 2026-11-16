@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Lua.Tests;
 
-/// <summary>Pins the Lua options record: its lists take owned snapshots, and a value that cannot configure the server is rejected.</summary>
+/// <summary>
+/// Pins the Lua options record: its lists take owned snapshots, and a value that cannot configure the server
+/// is rejected.
+/// </summary>
 [TestClass]
 public sealed class LuaLanguageServerOptionsTests
 {

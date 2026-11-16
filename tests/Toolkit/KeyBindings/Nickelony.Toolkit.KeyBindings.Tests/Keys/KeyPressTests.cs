@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the key press: a value that carries the character key, the position and the modifiers of one input event, and validates them.</summary>
+/// <summary>
+/// Covers the key press: a value that carries the character key, the position and the modifiers of one input event,
+/// and validates them.
+/// </summary>
 [TestClass]
 public sealed class KeyPressTests
 {
@@ -17,7 +20,10 @@ public sealed class KeyPressTests
 		Assert.AreEqual(new KeyStroke(KeyCode.W, KeyModifiers.Control, KeyStrokeKind.Position), press.PositionStroke);
 	}
 
-	/// <summary>A dead key, a key that an input method processed and a key with no <see cref="KeyCode"/> still have a place on the keyboard.</summary>
+	/// <summary>
+	/// A dead key, a key that an input method processed and a key with no <see cref="KeyCode"/> still have a place
+	/// on the keyboard.
+	/// </summary>
 	[TestMethod]
 	public void Constructor_APositionAlone_HasNoCharacterReading()
 	{
@@ -98,7 +104,10 @@ public sealed class KeyPressTests
 		Assert.AreEqual(KeyModifiers.Control, press.Modifiers);
 	}
 
-	/// <summary>A gesture is a stroke by character, so the callers that dispatch a mouse gesture or the double tap of a modifier compile as they are.</summary>
+	/// <summary>
+	/// A gesture is a stroke by character, so the callers that dispatch a mouse gesture or the double tap of a modifier
+	/// compile as they are.
+	/// </summary>
 	[TestMethod]
 	public void ConversionFromAStroke_OfAGesture_IsAPressByCharacter()
 	{

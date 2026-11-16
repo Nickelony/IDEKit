@@ -3,7 +3,9 @@ using System.Windows.Input;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
-/// <summary>Converts between WPF <see cref="Key"/> values and the UI-framework-neutral <see cref="KeyCode"/> values.</summary>
+/// <summary>
+/// Converts between WPF <see cref="Key"/> values and the UI-framework-neutral <see cref="KeyCode"/> values.
+/// </summary>
 /// <remarks>
 /// <include file="../../../../shared/docs/KeyCodeConversion.xml" path="doc/members/member[@name='KeyCodeConversion.Remarks']/*"/>
 /// </remarks>
@@ -17,7 +19,9 @@ public static partial class KeyCodeConversion
 
 	/// <summary>Converts a WPF key to the matching <see cref="KeyCode"/>.</summary>
 	/// <param name="key">The WPF key to convert.</param>
-	/// <returns>The matching key code, or <see langword="null"/> when the key cannot be the primary key of a binding.</returns>
+	/// <returns>
+	/// The matching key code, or <see langword="null"/> when the key cannot be the primary key of a binding.
+	/// </returns>
 	public static KeyCode? ToKeyCode(Key key) => s_keyToCode.TryGetValue(key, out KeyCode code) ? code : null;
 
 	/// <summary>Converts a WPF modifier key, either side of it, to the modifier it stands for.</summary>
@@ -39,16 +43,23 @@ public static partial class KeyCodeConversion
 	/// <param name="keyCode">The key code to convert.</param>
 	/// <returns>The matching WPF key.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="keyCode"/> is not a defined <see cref="KeyCode"/> member, or it is a gesture, which has no WPF key.
+	/// <paramref name="keyCode"/> is not a defined <see cref="KeyCode"/> member, or it is a gesture,
+	/// which has no WPF key.
 	/// </exception>
 	public static Key ToWpfKey(KeyCode keyCode)
 	{
 		return s_codeToKey.TryGetValue(keyCode, out Key key)
 			? key
-			: throw new ArgumentOutOfRangeException(nameof(keyCode), keyCode, "The key code must be a defined KeyCode member that is a key and no gesture.");
+			: throw new ArgumentOutOfRangeException(
+				nameof(keyCode),
+				keyCode,
+				"The key code must be a defined KeyCode member that is a key and no gesture."
+			);
 	}
 
-	/// <summary>Converts <see cref="KeyModifiers"/> flags to the matching WPF <see cref="ModifierKeys"/> flags.</summary>
+	/// <summary>
+	/// Converts <see cref="KeyModifiers"/> flags to the matching WPF <see cref="ModifierKeys"/> flags.
+	/// </summary>
 	/// <param name="modifiers">The modifier flags to convert.</param>
 	/// <returns>The matching WPF modifier flags.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">

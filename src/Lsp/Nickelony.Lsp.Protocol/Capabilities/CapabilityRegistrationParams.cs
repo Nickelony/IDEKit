@@ -20,7 +20,10 @@ public readonly record struct CapabilityRegistrationPayload(
 	[property: JsonPropertyName("method")] string? Method
 )
 {
-	/// <summary>The options of the registration, whose shape the method decides, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The options of the registration, whose shape the method decides, or <see langword="null"/> when the server
+	/// sent none.
+	/// </summary>
 	[JsonPropertyName("registerOptions")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public JsonElement? RegisterOptions { get; init; }

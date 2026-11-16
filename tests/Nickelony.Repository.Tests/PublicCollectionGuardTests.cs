@@ -9,8 +9,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A public payload collection is read-only: the property, field and return type of a public member is never an array, a mutable collection
-/// or a bare sequence, so a host cannot change what the library hands out and the collection types stay uniform.
+/// A public payload collection is read-only: the property, field and return type of a public member is never an array,
+/// a mutable collection or a bare sequence, so a host cannot change what the library hands out and the collection types
+/// stay uniform.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -217,7 +218,10 @@ public sealed class PublicCollectionGuardTests
 		Assert.IsEmpty(violations, "Public collections:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	/// <summary>Reports whether the declared type is an array or one of the ruled-out collection types, once a task or a nullable wraps it.</summary>
+	/// <summary>
+	/// Reports whether the declared type is an array or one of the ruled-out collection types, once a task
+	/// or a nullable wraps it.
+	/// </summary>
 	private static bool IsRuledOut(TypeSyntax? type)
 	{
 		return type switch

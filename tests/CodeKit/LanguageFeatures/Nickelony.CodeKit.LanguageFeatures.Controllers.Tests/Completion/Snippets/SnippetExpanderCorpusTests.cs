@@ -5,8 +5,9 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Pins the expander against realistic protocol snippets: common completion payloads that mix defaults, choices, escapes, and line endings,
-/// plus the documented variable boundary where unsupported syntax stays literal.
+/// Pins the expander against realistic protocol snippets: common completion payloads
+/// that mix defaults, choices, escapes, and line endings, plus the documented variable boundary where unsupported
+/// syntax stays literal.
 /// </summary>
 [TestClass]
 public sealed class SnippetExpanderCorpusTests

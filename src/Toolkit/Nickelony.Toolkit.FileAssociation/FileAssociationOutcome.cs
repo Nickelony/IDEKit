@@ -13,20 +13,24 @@ public enum FileAssociationOutcome
 	Unchanged = 2,
 
 	/// <summary>
-	/// The platform fixes the association when the application is built, and nothing was written. On macOS the application declares its document
-	/// types in the <c>Info.plist</c> of its bundle, which <see cref="InfoPlistDocumentTypeBuilder"/> can render.
+	/// The platform fixes the association when the application is built, and nothing was written.
+	/// On macOS the application declares its document types in the <c>Info.plist</c> of its bundle,
+	/// which <see cref="InfoPlistDocumentTypeBuilder"/> can render.
 	/// </summary>
 	DeclaredAtBuildTime = 3,
 
 	/// <summary>The platform has no file association that an application can set.</summary>
 	Unsupported = 4,
 
-	/// <summary>The operating system or a tool it relies on refused the change, and the result names the reason.</summary>
+	/// <summary>
+	/// The operating system or a tool it relies on refused the change, and the result names the reason.
+	/// </summary>
 	Failed = 5,
 
 	/// <summary>
-	/// The association is registered, but the user's own choice names another program and wins, so files still open with that program.
-	/// The result names the program, and a request with <see cref="FileAssociationRequest.ReplacesUserChoice"/> set replaces the choice.
+	/// The association is registered, but the user's own choice names
+	/// another program and wins, so files still open with that program. The result names the program, and a request
+	/// with <see cref="FileAssociationRequest.ReplacesUserChoice"/> set replaces the choice.
 	/// </summary>
 	OverriddenByUserChoice = 6,
 }

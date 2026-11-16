@@ -6,8 +6,8 @@ using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="LineStatusMarginBaseTestsBase"/> margin scenarios; it supplies the draw pass, arranged-width,
-/// and dispatcher-pump hooks.
+/// The AvaloniaEdit binding of the shared <see cref="LineStatusMarginBaseTestsBase"/> margin scenarios;
+/// it supplies the draw pass, arranged-width, and dispatcher-pump hooks.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class LineStatusMarginBaseTests : LineStatusMarginBaseTestsBase
@@ -19,8 +19,9 @@ public sealed class LineStatusMarginBaseTests : LineStatusMarginBaseTestsBase
 	protected override void PumpRenderFrame() => AvaloniaTestHost.PumpDispatcher(Dispatcher.UIThread, DispatcherPriority.Render);
 
 	/// <summary>
-	/// Runs the margin's draw pass into a captured drawing, so the base forward walk is exercised without the bitmap tier.
-	/// Avalonia has no DrawingVisual/RenderOpen; a DrawingGroup records the same drawing content.
+	/// Runs the margin's draw pass into a captured drawing, so the base forward
+	/// walk is exercised without the bitmap tier. Avalonia has no DrawingVisual/RenderOpen; a DrawingGroup records
+	/// the same drawing content.
 	/// </summary>
 	/// <param name="margin">The margin whose draw pass is invoked.</param>
 	private static void RenderMargin(LineStatusMarginBase margin)

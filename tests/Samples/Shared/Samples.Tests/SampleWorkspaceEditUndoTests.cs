@@ -11,7 +11,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the undo of a rename that changed two documents, which the command runner groups into one step of both histories.</summary>
+/// <summary>
+/// Covers the undo of a rename that changed two documents, which the command runner groups into one step
+/// of both histories.
+/// </summary>
 [STATestClass]
 public sealed class SampleWorkspaceEditUndoTests
 {
@@ -162,7 +165,7 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				CommandRunResult blocked = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
 
-				StringAssert.Contains(blocked.Value?.GetRawText(), "refused");
+				Assert.Contains("refused", blocked.Value?.GetRawText());
 
 				CommandRunResult here = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoHereOnly));
 
@@ -229,7 +232,11 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				Assert.IsTrue(module.Editor.Undo());
 
-				await SampleTestHost.WaitUntilAsync(() => script.Editor.Text == scriptBefore, "The gesture did not undo the rename in the other tab.");
+				await SampleTestHost.WaitUntilAsync(
+					() => script.Editor.Text == scriptBefore,
+					"The gesture did not undo the rename in the other tab."
+				);
+
 				Assert.Contains("function util.shout(text)", module.Editor.Text);
 			}
 		);

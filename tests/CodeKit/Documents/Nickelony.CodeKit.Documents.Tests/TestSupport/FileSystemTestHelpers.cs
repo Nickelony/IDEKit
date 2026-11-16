@@ -5,7 +5,9 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Builds the primitives, the hashes and the links that the tests of the local file-system collaborators share.</summary>
+/// <summary>
+/// Builds the primitives, the hashes and the links that the tests of the local file-system collaborators share.
+/// </summary>
 internal static class FileSystemTestHelpers
 {
 	internal const int SharingViolation = unchecked((int)0x80070020);
@@ -40,7 +42,9 @@ internal static class FileSystemTestHelpers
 	/// <summary>The hash that a stamp records for the bytes.</summary>
 	internal static string HashOf(ReadOnlySpan<byte> bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
-	/// <summary>Creates a symbolic link to a file, or returns <see langword="false"/> where the process may not create one.</summary>
+	/// <summary>
+	/// Creates a symbolic link to a file, or returns <see langword="false"/> where the process may not create one.
+	/// </summary>
 	internal static bool TryCreateFileLink(string link, string target)
 	{
 		try
@@ -55,8 +59,8 @@ internal static class FileSystemTestHelpers
 	}
 
 	/// <summary>
-	/// Creates a link to a directory, or returns <see langword="false"/> where the process may create neither a symbolic link nor, on Windows,
-	/// a junction.
+	/// Creates a link to a directory, or returns <see langword="false"/> where the process may create
+	/// neither a symbolic link nor, on Windows, a junction.
 	/// </summary>
 	/// <remarks>
 	/// A symbolic link needs a privilege on Windows, whereas a junction does not.

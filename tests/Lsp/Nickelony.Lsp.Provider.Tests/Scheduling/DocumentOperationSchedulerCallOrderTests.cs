@@ -1,7 +1,8 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers how the scheduler reserves the places of the calls that wait for the connection and how a cancellation reaches an update that waits.
+/// Covers how the scheduler reserves the places of the calls that wait for the connection and how a cancellation
+/// reaches an update that waits.
 /// </summary>
 [TestClass]
 public sealed class DocumentOperationSchedulerCallOrderTests

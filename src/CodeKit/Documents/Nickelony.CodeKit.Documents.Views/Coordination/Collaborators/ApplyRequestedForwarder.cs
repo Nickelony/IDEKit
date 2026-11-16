@@ -1,11 +1,15 @@
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>The per-registration forwarder that passes a view's <see cref="IDocumentView.ApplyRequested"/> event on to the coordinator.</summary>
+/// <summary>
+/// The per-registration forwarder that passes a view's <see cref="IDocumentView.ApplyRequested"/> event
+/// on to the coordinator.
+/// </summary>
 /// <remarks>
-/// Delegate equality compares the target and the method, so every registration owns a distinct <see cref="Handler"/>
-/// delegate and the multicast <c>-=</c> removes exactly the entry that registration added. A shared method-group handler cannot be told apart:
-/// <c>-=</c> drops the last matching entry, so when the same view is detached and re-attached while an earlier attach is still adding its handler,
-/// one attach's undo could strip the other's live handler. The forwarder keeps every add matched to its own removal.
+/// Delegate equality compares the target and the method, so every registration owns a distinct
+/// <see cref="Handler"/> delegate and the multicast <c>-=</c> removes exactly the entry that registration added.
+/// A shared method-group handler cannot be told apart: <c>-=</c> drops the last matching entry, so when the same view
+/// is detached and re-attached while an earlier attach is still adding its handler, one attach's undo could strip
+/// the other's live handler. The forwarder keeps every add matched to its own removal.
 /// </remarks>
 internal sealed class ApplyRequestedForwarder
 {

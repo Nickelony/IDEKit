@@ -16,7 +16,11 @@ public sealed class BookmarkWorkspaceStoreTests
 
 	private static IReadOnlyList<int> Load(BookmarkWorkspaceStore store, string documentId)
 	{
-		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentId), out IReadOnlyList<int> lineNumbers), $"The load of {documentId} reported a failure.");
+		Assert.IsTrue(
+			store.TryLoad(TestDocumentUris.Of(documentId), out IReadOnlyList<int> lineNumbers),
+			$"The load of {documentId} reported a failure."
+		);
+
 		return lineNumbers;
 	}
 
@@ -373,7 +377,12 @@ public sealed class BookmarkWorkspaceStoreTests
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 
-		Assert.IsTrue(new BookmarkWorkspaceStore(workspace).TryRename(TestDocumentUris.Of(directory.GetFilePath("a.lua")), TestDocumentUris.Of(directory.GetFilePath("b.lua"))));
+		Assert.IsTrue(
+			new BookmarkWorkspaceStore(workspace).TryRename(
+				TestDocumentUris.Of(directory.GetFilePath("a.lua")),
+				TestDocumentUris.Of(directory.GetFilePath("b.lua"))
+			)
+		);
 
 		Assert.IsFalse(Directory.Exists(workspace.StateFolderPath));
 	}

@@ -4,8 +4,8 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>
-/// Reads collections of <typeparamref name="TElement"/> while skipping <see langword="null"/> or malformed elements with a warning instead of failing
-/// the whole response.
+/// Reads collections of <typeparamref name="TElement"/> while skipping <see langword="null"/> or malformed elements
+/// with a warning instead of failing the whole response.
 /// </summary>
 /// <typeparam name="TElement">The element type whose collections are read tolerantly.</typeparam>
 /// <remarks>
@@ -27,13 +27,15 @@ internal sealed class TolerantCollectionJsonConverter<TElement> : JsonConverterF
 
 	/// <param name="logger">The logger used for malformed-payload diagnostics.</param>
 	/// <param name="requireArrayRoot">
-	/// Whether a root that is neither a JSON <see langword="null"/> nor an array must fail deserialization with <see cref="JsonException"/>
-	/// instead of degrading to an empty collection. Use this for edit-bearing members, where an empty collection is a valid outcome
-	/// ("nothing to apply") and would silently turn a malformed payload into a successful no-op.
+	/// Whether a root that is neither a JSON <see langword="null"/> nor an array must fail deserialization
+	/// with <see cref="JsonException"/> instead of degrading to an empty collection. Use this for edit-bearing members,
+	/// where an empty collection is a valid outcome ("nothing to apply") and would silently turn a malformed payload
+	/// into a successful no-op.
 	/// </param>
 	/// <param name="isUsableElement">
-	/// A predicate that reports whether a bound element is usable, or <see langword="null"/> to accept every bound value. Use it for members
-	/// whose required shape an empty JSON object would otherwise satisfy as a no-op.
+	/// A predicate that reports whether a bound element is usable, or <see langword="null"/> to accept
+	/// every bound value. Use it for members whose required shape an empty JSON object would otherwise satisfy
+	/// as a no-op.
 	/// </param>
 	public TolerantCollectionJsonConverter(ILogger? logger, bool requireArrayRoot, Func<TElement, bool>? isUsableElement = null)
 	{
@@ -72,7 +74,9 @@ internal sealed class TolerantCollectionJsonConverter<TElement> : JsonConverterF
 		private readonly Func<TElement, bool>? _isUsableElement;
 
 		/// <param name="logger">The logger used for malformed-payload diagnostics.</param>
-		/// <param name="requireArrayRoot">Whether a non-array, non-<see langword="null"/> root must fail deserialization.</param>
+		/// <param name="requireArrayRoot">
+		/// Whether a non-array, non-<see langword="null"/> root must fail deserialization.
+		/// </param>
 		/// <param name="isUsableElement">The predicate that reports whether a bound element is usable.</param>
 		public TolerantCollectionConverter(ILogger logger, bool requireArrayRoot, Func<TElement, bool>? isUsableElement)
 		{

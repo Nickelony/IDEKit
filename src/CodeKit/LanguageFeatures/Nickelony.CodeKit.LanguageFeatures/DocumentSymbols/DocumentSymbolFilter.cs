@@ -7,13 +7,16 @@ public static class DocumentSymbolFilter
 	/// <param name="symbols">The symbols to narrow.</param>
 	/// <param name="filterText">The filter text; a blank value keeps every symbol.</param>
 	/// <returns>
-	/// The supplied list when <paramref name="filterText"/> is blank; otherwise, a new list of the surviving symbols, each a copy that carries
-	/// only its surviving children.
+	/// The supplied list when <paramref name="filterText"/> is blank; otherwise, a new list of the surviving symbols,
+	/// each a copy that carries only its surviving children.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="symbols"/> or <paramref name="filterText"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="symbols"/> or <paramref name="filterText"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// A symbol matches when its <see cref="DocumentSymbol.Name"/> contains <paramref name="filterText"/> by ordinal comparison
-	/// without regard to case. A symbol stays when it matches or when a descendant matches, and it keeps only the children that stay.
+	/// A symbol matches when its <see cref="DocumentSymbol.Name"/> contains <paramref name="filterText"/> by ordinal
+	/// comparison without regard to case. A symbol stays when it matches or when a descendant matches, and it keeps
+	/// only the children that stay.
 	/// </remarks>
 	public static IReadOnlyList<DocumentSymbol> FilterByName(IReadOnlyList<DocumentSymbol> symbols, string filterText)
 	{

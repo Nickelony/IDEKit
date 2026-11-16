@@ -17,9 +17,26 @@ public sealed class NavigationLocationTests
 	[TestMethod]
 	public void IsEquivalentTo_IgnoresPreferredDocumentLine()
 	{
-		var first = new NavigationLocation(DocumentUri: TestDocumentUris.Of("Path.lua"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
-		var second = new NavigationLocation(DocumentUri: TestDocumentUris.Of("Path.lua"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 9);
-		var other = new NavigationLocation(DocumentUri: TestDocumentUris.Of("Other.lua"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 9);
+		var first = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("Path.lua"),
+			CaretOffset: 5,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: 2
+		);
+
+		var second = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("Path.lua"),
+			CaretOffset: 5,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: 9
+		);
+
+		var other = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("Other.lua"),
+			CaretOffset: 5,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: 9
+		);
 
 		Assert.IsTrue(first.IsEquivalentTo(second, s_caseSensitive));
 		Assert.IsFalse(first.IsEquivalentTo(other, s_caseSensitive));
@@ -39,32 +56,62 @@ public sealed class NavigationLocationTests
 	public void IsEquivalentTo_ComparesCaretAndSelection()
 	{
 		DocumentIdentityPolicy identity = s_caseSensitive;
-		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: null);
+
+		var location = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("a.lua"),
+			CaretOffset: 5,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: null
+		);
 
 		Assert.IsFalse(
 			location.IsEquivalentTo(
-				new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 6, Selection: new TextRange(5, 3), PreferredDocumentLine: null),
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("a.lua"),
+					CaretOffset: 6,
+					Selection: new TextRange(5, 3),
+					PreferredDocumentLine: null
+				),
+
 				identity
 			)
 		);
 
 		Assert.IsFalse(
 			location.IsEquivalentTo(
-				new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 5, Selection: new TextRange(4, 3), PreferredDocumentLine: null),
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("a.lua"),
+					CaretOffset: 5,
+					Selection: new TextRange(4, 3),
+					PreferredDocumentLine: null
+				),
+
 				identity
 			)
 		);
 
 		Assert.IsFalse(
 			location.IsEquivalentTo(
-				new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 5, Selection: new TextRange(5, 4), PreferredDocumentLine: null),
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("a.lua"),
+					CaretOffset: 5,
+					Selection: new TextRange(5, 4),
+					PreferredDocumentLine: null
+				),
+
 				identity
 			)
 		);
 
 		Assert.IsTrue(
 			location.IsEquivalentTo(
-				new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 42),
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("a.lua"),
+					CaretOffset: 5,
+					Selection: new TextRange(5, 3),
+					PreferredDocumentLine: 42
+				),
+
 				identity
 			)
 		);
@@ -94,22 +141,55 @@ public sealed class NavigationLocationTests
 	[TestMethod]
 	public void Equals_DistinguishesIdentityFields()
 	{
-		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: null);
-
-		Assert.IsFalse(
-			location.Equals(new NavigationLocation(DocumentUri: TestDocumentUris.Of("b.lua"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: null))
+		var location = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("a.lua"),
+			CaretOffset: 5,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: null
 		);
 
 		Assert.IsFalse(
-			location.Equals(new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 6, Selection: new TextRange(5, 3), PreferredDocumentLine: null))
+			location.Equals(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("b.lua"),
+					CaretOffset: 5,
+					Selection: new TextRange(5, 3),
+					PreferredDocumentLine: null
+				)
+			)
 		);
 
 		Assert.IsFalse(
-			location.Equals(new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 5, Selection: new TextRange(4, 3), PreferredDocumentLine: null))
+			location.Equals(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("a.lua"),
+					CaretOffset: 6,
+					Selection: new TextRange(5, 3),
+					PreferredDocumentLine: null
+				)
+			)
 		);
 
 		Assert.IsFalse(
-			location.Equals(new NavigationLocation(DocumentUri: TestDocumentUris.Of("a.lua"), CaretOffset: 5, Selection: new TextRange(5, 4), PreferredDocumentLine: null))
+			location.Equals(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("a.lua"),
+					CaretOffset: 5,
+					Selection: new TextRange(4, 3),
+					PreferredDocumentLine: null
+				)
+			)
+		);
+
+		Assert.IsFalse(
+			location.Equals(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("a.lua"),
+					CaretOffset: 5,
+					Selection: new TextRange(5, 4),
+					PreferredDocumentLine: null
+				)
+			)
 		);
 	}
 

@@ -20,7 +20,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the command palette of the sample: what it lists, what it runs, what it remembers, and the shortcuts that open it.</summary>
+/// <summary>
+/// Covers the command palette of the sample: what it lists, what it runs, what it remembers, and the shortcuts
+/// that open it.
+/// </summary>
 [STATestClass]
 public sealed class SampleQuickPickTests
 {
@@ -855,7 +858,12 @@ public sealed class SampleQuickPickTests
 				await SampleQuickPick.OpenSymbolAsync(
 					workbench.Commands.OpenFromExplorerAsync,
 					workbench.Tabs,
-					new WorkspaceSymbol("count_words", DocumentSymbolKind.Function, new WorkspaceSymbolLocation(TestDocumentUris.Of(workbench.Files.LuaPath), range))
+
+					new WorkspaceSymbol(
+						"count_words",
+						DocumentSymbolKind.Function,
+						new WorkspaceSymbolLocation(TestDocumentUris.Of(workbench.Files.LuaPath), range)
+					)
 				);
 
 				Assert.AreSame(workbench.LuaPane(), workbench.Tabs.ActivePane);

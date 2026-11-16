@@ -6,9 +6,10 @@ namespace Nickelony.CodeKit.Markdown;
 
 /// <summary>Configures how Markdown content is rendered and how its links and code blocks are handled.</summary>
 /// <remarks>
-/// Options instances are immutable. Assigned collections are copied and frozen on assignment, so later changes to an assigned collection
-/// are not observed; record equality still compares the copied collection instances by reference, not their contents, so two options with equal
-/// collection contents are not equal. Interaction and scrolling behavior is captured when an element is created, so changing an option later
+/// Options instances are immutable. Assigned collections are copied and frozen on assignment,
+/// so later changes to an assigned collection are not observed; record equality still compares the copied
+/// collection instances by reference, not their contents, so two options with equal collection contents are not equal.
+/// Interaction and scrolling behavior is captured when an element is created, so changing an option later
 /// does not affect existing elements.
 /// </remarks>
 public sealed record MarkdownRenderOptions
@@ -32,11 +33,14 @@ public sealed record MarkdownRenderOptions
 	private readonly IReadOnlyDictionary<string, string> _highlightingAliases = s_defaultHighlightingAliases;
 	private readonly string _imagePlaceholderText = MarkdownDocumentModelBuilder.DefaultImagePlaceholderText;
 
-	/// <summary>Indicates whether content that exceeds the theme limits may scroll; defaults to <see langword="true"/>.</summary>
+	/// <summary>
+	/// Indicates whether content that exceeds the theme limits may scroll; defaults to <see langword="true"/>.
+	/// </summary>
 	/// <remarks>
-	/// When <see langword="false"/>, rendered content cannot scroll through any input, and vertical overflow is clipped at the theme limit.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#theme-and-options">Markdown guide</see> describes
-	/// the scrolling policy, including standalone code-block editors.
+	/// When <see langword="false"/>,
+	/// rendered content cannot scroll through any input, and vertical overflow is clipped at the theme limit. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#theme-and-options">Markdown guide</see>
+	/// describes the scrolling policy, including standalone code-block editors.
 	/// </remarks>
 	public bool AllowScrolling { get; init; } = true;
 
@@ -46,75 +50,94 @@ public sealed record MarkdownRenderOptions
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// A table wraps its cells down to a narrow column before it needs more room,
-	/// so a table with many columns reaches the limit. The width it needs counts a fixed minimum for each column and does not measure the text,
-	/// so a cell that holds a token that cannot wrap, such as a long URL, can need more, and the part beyond the counted width is clipped.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#wide-content">Markdown guide</see> owns the strategies
-	/// and the width a table needs.
+	/// A table wraps its cells down to a narrow
+	/// column before it needs more room, so a table with many columns reaches the limit. The width it needs
+	/// counts a fixed minimum for each column and does not measure the text, so a cell that holds a token
+	/// that cannot wrap, such as a long URL, can need more, and the part beyond the counted width is clipped. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#wide-content">Markdown guide</see>
+	/// owns the strategies and the width a table needs.
 	/// </para>
 	/// <para>
-	/// <see cref="MarkdownWideContentMode.ScrollHorizontally"/> has an effect only while <see cref="AllowScrolling"/> is <see langword="true"/>
-	/// and the theme has a finite maximum width. The enum can grow, so a consumer that switches over it keeps a default branch.
+	/// <see cref="MarkdownWideContentMode.ScrollHorizontally"/> has an effect only while <see cref="AllowScrolling"/>
+	/// is <see langword="true"/> and the theme has a finite maximum width. The enum can grow, so a consumer
+	/// that switches over it keeps a default branch.
 	/// </para>
 	/// </remarks>
 	public MarkdownWideContentMode WideContent { get; init; }
 
-	/// <summary>Indicates whether the created elements route mouse-wheel input; defaults to <see langword="true"/>.</summary>
+	/// <summary>
+	/// Indicates whether the created elements route mouse-wheel input; defaults to <see langword="true"/>.
+	/// </summary>
 	/// <remarks>
-	/// When <see langword="true"/>, a wheel over a scrollable code block moves the block before the viewer, and a wheel the viewer
-	/// cannot consume is handed to an enclosing host scroller. When <see langword="false"/>, no wheel handler is attached: the viewer keeps
-	/// the toolkit's default behavior, which consumes a wheel event at the viewer even when the viewer cannot scroll it.
+	/// When <see langword="true"/>, a wheel over a scrollable code block moves the block before the viewer,
+	/// and a wheel the viewer cannot consume is handed to an enclosing host scroller. When <see langword="false"/>,
+	/// no wheel handler is attached: the viewer keeps the toolkit's default behavior, which consumes a wheel event
+	/// at the viewer even when the viewer cannot scroll it.
 	/// </remarks>
 	public bool AllowWheelChaining { get; init; } = true;
 
 	/// <summary>
-	/// Whether rendered content allows interaction: text selection in the rendered viewer and keyboard focus on openable hyperlinks;
-	/// defaults to <see langword="false"/>.
+	/// Whether rendered content allows interaction: text selection in the rendered viewer and keyboard focus
+	/// on openable hyperlinks; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics: the viewer does not allow text selection,
-	/// hyperlinks are not keyboard-reachable, and inline code is a bordered chip. When <see langword="true"/>, hosts presenting content
-	/// in a document-style surface can let users select text and reach openable hyperlinks with the keyboard, and inline code
-	/// is text of its paragraph in the code font on the code background, so select-all and copy include it. Rendered content is never editable,
-	/// and code-block interaction stays governed by <see cref="AllowCodeBlockSelection"/>. A link whose scheme is not allowed stays unfocusable,
-	/// so interaction-enabled content adds no dead keyboard stops.
+	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics:
+	/// the viewer does not allow text selection, hyperlinks are not keyboard-reachable, and inline code
+	/// is a bordered chip. When <see langword="true"/>, hosts presenting content in a document-style surface can let
+	/// users select text and reach openable hyperlinks with the keyboard, and inline code is text of its paragraph
+	/// in the code font on the code background, so select-all and copy include it. Rendered content is never editable,
+	/// and code-block interaction stays governed by <see cref="AllowCodeBlockSelection"/>. A link whose scheme
+	/// is not allowed stays unfocusable, so interaction-enabled content adds no dead keyboard stops.
 	/// </remarks>
 	public bool AllowContentInteraction { get; init; }
 
-	/// <summary>Whether a code block allows mouse text selection and text drag-and-drop; defaults to <see langword="false"/>.</summary>
+	/// <summary>
+	/// Whether a code block allows mouse text selection and text drag-and-drop; defaults to <see langword="false"/>.
+	/// </summary>
 	/// <remarks>
 	/// Code blocks take no keyboard focus unless <see cref="CodeBlockFocus"/> says so; this controls mouse
-	/// selection and drag-and-drop only. When <see langword="false"/>, code blocks are passive. When <see langword="true"/>, hosts presenting content
-	/// outside a tooltip can let users select code with the mouse, drag it out, or copy it programmatically through the editor. A host that needs
-	/// keyboard copy sets <see cref="CodeBlockFocus"/>, or presents its own editor from <c>MarkdownRenderer.CreateCodeBlockEditor</c> and makes
-	/// it focusable itself, because the returned editor is host-owned.
+	/// selection and drag-and-drop only. When <see langword="false"/>,
+	/// code blocks are passive. When <see langword="true"/>, hosts presenting content outside a tooltip
+	/// can let users select code with the mouse, drag it out, or copy it programmatically through the editor.
+	/// A host that needs keyboard copy sets <see cref="CodeBlockFocus"/>, or presents its own editor
+	/// from <c>MarkdownRenderer.CreateCodeBlockEditor</c> and makes it focusable itself, because the returned editor
+	/// is host-owned.
 	/// </remarks>
 	public bool AllowCodeBlockSelection { get; init; }
 
-	/// <summary>Whether a hyperlink is underlined, whether or not its target can be opened; defaults to <see langword="true"/>.</summary>
+	/// <summary>
+	/// Whether a hyperlink is underlined, whether or not its target can be opened; defaults to <see langword="true"/>.
+	/// </summary>
 	public bool UnderlineLinks { get; init; } = true;
 
-	/// <summary>Whether the pointer shows the hand cursor over a hyperlink whose target can be opened; defaults to <see langword="true"/>.</summary>
+	/// <summary>
+	/// Whether the pointer shows the hand cursor over a hyperlink whose target can be opened;
+	/// defaults to <see langword="true"/>.
+	/// </summary>
 	/// <remarks>
 	/// When <see langword="false"/>, an openable link shows the arrow, as a link that cannot be opened always does.
 	/// </remarks>
 	public bool HandCursorOverLinks { get; init; } = true;
 
 	/// <summary>
-	/// Whether an openable hyperlink is a keyboard stop, or <see langword="null"/> (the default) to follow <see cref="AllowContentInteraction"/>.
+	/// Whether an openable hyperlink is a keyboard stop, or <see langword="null"/> (the default)
+	/// to follow <see cref="AllowContentInteraction"/>.
 	/// </summary>
 	/// <remarks>
-	/// A link whose target cannot be opened is never a keyboard stop, so a value of <see langword="true"/> adds no dead stop either.
+	/// A link whose target cannot be opened is never a keyboard stop, so a value of <see langword="true"/> adds no dead
+	/// stop either.
 	/// </remarks>
 	public bool? FocusableLinks { get; init; }
 
 	/// <summary>
-	/// Whether an embedded code block takes keyboard focus and a Tab stop; defaults to <see cref="MarkdownCodeBlockFocusMode.None"/>.
+	/// Whether an embedded code block takes keyboard focus and a Tab stop;
+	/// defaults to <see cref="MarkdownCodeBlockFocusMode.None"/>.
 	/// </summary>
 	/// <remarks>
 	/// A host that needs keyboard copy of a code block, or a code block in the reading order of a keyboard user,
-	/// sets <see cref="MarkdownCodeBlockFocusMode.Focusable"/> or <see cref="MarkdownCodeBlockFocusMode.TabStop"/>. A standalone editor
-	/// from <c>MarkdownRenderer.CreateCodeBlockEditor</c> belongs to the host, which makes it focusable itself.
+	/// sets <see cref="MarkdownCodeBlockFocusMode.Focusable"/> or <see cref="MarkdownCodeBlockFocusMode.TabStop"/>.
+	/// A standalone editor from <c>MarkdownRenderer.CreateCodeBlockEditor</c> belongs to the host,
+	/// which makes it focusable itself.
 	/// </remarks>
 	public MarkdownCodeBlockFocusMode CodeBlockFocus { get; init; }
 
@@ -137,9 +160,10 @@ public sealed record MarkdownRenderOptions
 	/// <summary>The URI schemes that may be opened from hyperlinks; defaults to HTTP and HTTPS.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The assigned set is copied and frozen on assignment and always compared case-insensitively, so later changes to the assigned collection
-	/// are not observed and scheme casing never matters. Email autolinks (for example <c>&lt;user@example.com&gt;</c>) target <c>mailto:</c> and stay
-	/// unopenable until the set allows the <c>mailto</c> scheme.
+	/// The assigned set is copied and frozen on assignment and always compared case-insensitively,
+	/// so later changes to the assigned collection are not observed and scheme casing never matters.
+	/// Email autolinks (for example <c>&lt;user@example.com&gt;</c>) target <c>mailto:</c> and stay unopenable
+	/// until the set allows the <c>mailto</c> scheme.
 	/// </remarks>
 	public IReadOnlySet<string> SupportedHyperlinkSchemes
 	{
@@ -152,16 +176,17 @@ public sealed record MarkdownRenderOptions
 	}
 
 	/// <summary>
-	/// Additional highlighting aliases used when resolving a code-block language: keys are language identifiers taken from a fence's info string,
-	/// and values are highlighting definition names or file extensions the editor recognizes; defaults to an empty map.
+	/// Additional highlighting aliases used when resolving a code-block language: keys are language
+	/// identifiers taken from a fence's info string, and values are highlighting definition names or file extensions
+	/// the editor recognizes; defaults to an empty map.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The assigned map is copied and frozen on assignment
-	/// and always compared case-insensitively, so later changes to the assigned collection are not observed and key casing never matters.
-	/// Aliases are consulted last, only when the language resolves neither as a highlighting definition name nor as a file extension.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#code-blocks">Markdown guide</see> owns the resolution
-	/// order and the host-owned definitions.
+	/// The assigned map is copied and frozen on assignment and always compared case-insensitively, so later changes
+	/// to the assigned collection are not observed and key casing never matters. Aliases are consulted last,
+	/// only when the language resolves neither as a highlighting definition name nor as a file extension. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#code-blocks">Markdown guide</see>
+	/// owns the resolution order and the host-owned definitions.
 	/// </remarks>
 	public IReadOnlyDictionary<string, string> HighlightingAliases
 	{
@@ -175,30 +200,34 @@ public sealed record MarkdownRenderOptions
 
 	/// <summary>The callback that opens a supported hyperlink; defaults to <see langword="null"/>.</summary>
 	/// <remarks>
-	/// The callback runs on the UI thread when a hyperlink whose scheme is listed in <see cref="SupportedHyperlinkSchemes"/> is activated.
+	/// The callback runs on the UI
+	/// thread when a hyperlink whose scheme is listed in <see cref="SupportedHyperlinkSchemes"/> is activated.
 	/// Return <see langword="true"/> when the link was handled. A <see langword="false"/> result or an exception
-	/// counts as not handled and falls through to <see cref="OpenExternalUri"/>, except an out-of-memory or cancellation exception, which propagates.
-	/// When neither callback handles the activation, the click is ignored; exclude a scheme from <see cref="SupportedHyperlinkSchemes"/> to keep
-	/// its links from being treated as activatable at all. An exception that falls through is reported as a warning through <see cref="Logger"/>
+	/// counts as not handled and falls through to <see cref="OpenExternalUri"/>, except an out-of-memory
+	/// or cancellation exception, which propagates. When neither callback handles the activation, the click is ignored;
+	/// exclude a scheme from <see cref="SupportedHyperlinkSchemes"/> to keep its links from being treated
+	/// as activatable at all. An exception that falls through is reported as a warning through <see cref="Logger"/>
 	/// when one is set.
 	/// </remarks>
 	public Func<Uri, bool>? OpenHyperlink { get; init; }
 
 	/// <summary>
-	/// The callback that opens a supported hyperlink which <see cref="OpenHyperlink"/> did not handle, including the case
-	/// where <see cref="OpenHyperlink"/> is not configured; defaults to <see langword="null"/>.
+	/// The callback that opens a supported hyperlink which <see cref="OpenHyperlink"/> did not handle,
+	/// including the case where <see cref="OpenHyperlink"/> is not configured; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// This callback is the last step of the activation chain; see <see cref="OpenHyperlink"/> for the chain contract, which governs the result
-	/// and exceptions of both callbacks.
+	/// This callback is the last step of the activation chain; see <see cref="OpenHyperlink"/> for the chain contract,
+	/// which governs the result and exceptions of both callbacks.
 	/// </remarks>
 	public Func<Uri, bool>? OpenExternalUri { get; init; }
 
-	/// <summary>An optional logger for rendering diagnostics; defaults to <see langword="null"/>, which does not log.</summary>
+	/// <summary>
+	/// An optional logger for rendering diagnostics; defaults to <see langword="null"/>, which does not log.
+	/// </summary>
 	/// <remarks>
-	/// When set, rendering failures, hyperlink-open failures, and a code-block language that is left to built-in resolution and finds no highlighting
-	/// are reported through it; the binding that reports an event declares its id on a <c>LoggerMessage</c> attribute. Without a logger,
-	/// failures are not reported.
+	/// When set, rendering failures, hyperlink-open failures, and a code-block language that is left to built-in
+	/// resolution and finds no highlighting are reported through it; the binding that reports an event declares its id
+	/// on a <c>LoggerMessage</c> attribute. Without a logger, failures are not reported.
 	/// </remarks>
 	public ILogger? Logger { get; init; }
 }

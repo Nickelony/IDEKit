@@ -7,10 +7,11 @@ using Avalonia.Logging;
 namespace Nickelony.Toolkit.Theming.Avalonia.Tests;
 
 /// <summary>
-/// Verifies that a lookless control without a template logs one warning for its type, and that a control with a template logs none.
+/// Verifies that a lookless control without a template logs one warning for its type, and that a control
+/// with a template logs none.
 /// </summary>
 [TestClass]
-public sealed class MissingTemplateReporterTests
+public sealed partial class MissingTemplateReporterTests
 {
 	private static readonly Uri s_include = new("avares://Nickelony.Toolkit.Example/Themes/Generic.axaml");
 
@@ -24,8 +25,8 @@ public sealed class MissingTemplateReporterTests
 		{
 			Assert.HasCount(1, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(UnthemedControl));
-			StringAssert.Contains(sink.Warnings[0], s_include.ToString());
+			Assert.Contains(nameof(UnthemedControl), sink.Warnings[0]);
+			Assert.Contains(s_include.ToString(), sink.Warnings[0]);
 		}
 	}
 
@@ -39,8 +40,8 @@ public sealed class MissingTemplateReporterTests
 		{
 			Assert.HasCount(2, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(FirstUnthemedControl));
-			StringAssert.Contains(sink.Warnings[1], nameof(SecondUnthemedControl));
+			Assert.Contains(nameof(FirstUnthemedControl), sink.Warnings[0]);
+			Assert.Contains(nameof(SecondUnthemedControl), sink.Warnings[1]);
 		}
 	}
 
@@ -73,9 +74,9 @@ public sealed class MissingTemplateReporterTests
 
 		Assert.HasCount(2, sink.Warnings);
 
-		StringAssert.Contains(sink.Warnings[0], nameof(PartlessControl));
-		StringAssert.Contains(sink.Warnings[0], "PART_Example");
-		StringAssert.Contains(sink.Warnings[1], "PART_Other");
+		Assert.Contains(nameof(PartlessControl), sink.Warnings[0]);
+		Assert.Contains("PART_Example", sink.Warnings[0]);
+		Assert.Contains("PART_Other", sink.Warnings[1]);
 	}
 
 	[TestMethod]
@@ -104,8 +105,10 @@ public sealed class MissingTemplateReporterTests
 
 	private sealed class TemplatedUnthemedControl : ReportingControl;
 
-	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
-	private sealed class RecordingLogSink : ILogSink, IDisposable
+	/// <summary>
+	/// Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.
+	/// </summary>
+	private sealed partial class RecordingLogSink : ILogSink, IDisposable
 	{
 		private readonly ILogSink? _previous = Logger.Sink;
 
@@ -128,9 +131,12 @@ public sealed class MissingTemplateReporterTests
 				return;
 
 			int index = 0;
-			string text = System.Text.RegularExpressions.Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
+
+		[System.Text.RegularExpressions.GeneratedRegex(@"\{[^}]+\}")]
+		private static partial System.Text.RegularExpressions.Regex MyRegex();
 	}
 }

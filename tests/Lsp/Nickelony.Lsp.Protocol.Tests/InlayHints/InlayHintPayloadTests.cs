@@ -78,7 +78,10 @@ public sealed class InlayHintPayloadTests
 	[TestMethod]
 	public void Serialize_AStringLabelGoesBackAsAString_AndALabelOfPartsAsParts()
 	{
-		InlayHintPayload plain = WireJsonTestHelpers.Deserialize<InlayHintPayload>("""{ "position": { "line": 1, "character": 2 }, "label": "a:", "data": 9 }""");
+		InlayHintPayload plain = WireJsonTestHelpers.Deserialize<InlayHintPayload>(
+			"""{ "position": { "line": 1, "character": 2 }, "label": "a:", "data": 9 }"""
+		);
+
 		JsonElement plainElement = JsonSerializer.SerializeToElement(plain);
 
 		Assert.AreEqual(JsonValueKind.String, plainElement.GetProperty("label").ValueKind);
@@ -100,7 +103,10 @@ public sealed class InlayHintPayloadTests
 	public void Serialize_InlayHintParams_UsesSpecPropertyNames()
 	{
 		JsonElement element = JsonSerializer.SerializeToElement(
-			new InlayHintParams(new TextDocumentIdentifier("file:///workspace/test.ext"), new RangePayload(new PositionPayload(1, 0), new PositionPayload(9, 0)))
+			new InlayHintParams(
+				new TextDocumentIdentifier("file:///workspace/test.ext"),
+				new RangePayload(new PositionPayload(1, 0), new PositionPayload(9, 0))
+			)
 		);
 
 		Assert.AreEqual("file:///workspace/test.ext", element.GetProperty("textDocument").GetProperty("uri").GetString());

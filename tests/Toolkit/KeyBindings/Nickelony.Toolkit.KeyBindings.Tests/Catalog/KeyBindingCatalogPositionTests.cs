@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the check of the catalog defaults under US QWERTY, where a stroke by position names its own key.</summary>
+/// <summary>
+/// Covers the check of the catalog defaults under US QWERTY, where a stroke by position names its own key.
+/// </summary>
 [TestClass]
 public sealed class KeyBindingCatalogPositionTests
 {
@@ -11,11 +13,14 @@ public sealed class KeyBindingCatalogPositionTests
 	private static KeyBindingDescriptor Describe(string commandId, params KeyChord[] defaults) =>
 		new(commandId, KeyBindingRemappingPolicy.Remappable, defaults);
 
-	/// <summary>The catalog ships to every layout, and a default must not rely on the tie-break between the two readings of a press.</summary>
+	/// <summary>
+	/// The catalog ships to every layout, and a default must not rely on the tie-break between the two readings
+	/// of a press.
+	/// </summary>
 	[TestMethod]
 	public void Constructor_ADefaultByPositionBesideTheSameKeyByCharacter_IsRefused()
 	{
-		var exception = Assert.ThrowsExactly<ArgumentException>(() =>
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
 			new KeyBindingCatalog([Describe("A", Character(KeyCode.K)), Describe("B", Position(KeyCode.K))])
 		);
 
@@ -23,12 +28,20 @@ public sealed class KeyBindingCatalogPositionTests
 	}
 
 	[TestMethod]
-	public void Constructor_ADefaultByCharacterBesideTheSameKeyByPosition_IsRefused() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new KeyBindingCatalog([Describe("A", Position(KeyCode.K)), Describe("B", Character(KeyCode.K))]));
+	public void Constructor_ADefaultByCharacterBesideTheSameKeyByPosition_IsRefused()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new KeyBindingCatalog([Describe("A", Position(KeyCode.K)), Describe("B", Character(KeyCode.K))])
+		);
+	}
 
 	[TestMethod]
-	public void Constructor_TheSamePlaceTwice_IsRefused() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new KeyBindingCatalog([Describe("A", Position(KeyCode.K)), Describe("B", Position(KeyCode.K))]));
+	public void Constructor_TheSamePlaceTwice_IsRefused()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new KeyBindingCatalog([Describe("A", Position(KeyCode.K)), Describe("B", Position(KeyCode.K))])
+		);
+	}
 
 	[TestMethod]
 	public void Constructor_DefaultsThatNameDifferentKeysUnderUsQwerty_AreAccepted()
@@ -45,7 +58,7 @@ public sealed class KeyBindingCatalogPositionTests
 	[TestMethod]
 	public void Constructor_ADefaultByPositionThatIsAPrefixOfAnotherByCharacter_IsRefused()
 	{
-		var exception = Assert.ThrowsExactly<ArgumentException>(() =>
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
 			new KeyBindingCatalog([Describe("A", Position(KeyCode.K)), Describe("B", new KeyChord(Character(KeyCode.K), Character(KeyCode.S)))])
 		);
 

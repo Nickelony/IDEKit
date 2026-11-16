@@ -6,6 +6,10 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <param name="Text">The text of the document as the editor holds it.</param>
 /// <param name="CaretOffset">The zero-based offset of the caret.</param>
 /// <param name="Selection">The selected range; an empty range is a caret without a selection.</param>
-/// <param name="FirstVisibleLine">The zero-based first line the editor shows, or <see langword="null"/> when it has not been laid out.</param>
-/// <param name="LastVisibleLine">The zero-based last line the editor shows, or <see langword="null"/> when it has not been laid out.</param>
+/// <param name="FirstVisibleLine">
+/// The zero-based first line the editor shows, or <see langword="null"/> when it has not been laid out.
+/// </param>
+/// <param name="LastVisibleLine">
+/// The zero-based last line the editor shows, or <see langword="null"/> when it has not been laid out.
+/// </param>
 public sealed record EditorViewSnapshot(string Text, int CaretOffset, TextRange Selection, int? FirstVisibleLine, int? LastVisibleLine);

@@ -4,14 +4,15 @@ namespace Nickelony.Toolkit.Undo;
 /// <typeparam name="TState">The state that the change replaces, held as a copy that the entry owns.</typeparam>
 /// <remarks>
 /// <para>
-/// <see cref="UndoHistory.BeginCapture{TState}"/> reads the state before the change,
-/// and <see cref="UndoCaptureHandle{TState}.Commit"/> records one entry. An undo captures the state now, applies the held state and holds
-/// the captured one, and a redo does the same, so one entry serves both directions and the redo state is whatever the state was when the undo ran.
-/// A change that touches a part captures that part, because every step costs the size of its state.
+/// <see cref="UndoHistory.BeginCapture{TState}"/> reads
+/// the state before the change, and <see cref="UndoCaptureHandle{TState}.Commit"/> records one entry. An undo captures
+/// the state now, applies the held state and holds the captured one, and a redo does the same, so one entry
+/// serves both directions and the redo state is whatever the state was when the undo ran. A change that touches a part
+/// captures that part, because every step costs the size of its state.
 /// </para>
 /// <para>
-/// An add or a remove is no swap, because removing an object and adding it again are different operations. Such a change implements
-/// <see cref="IUndoEntry"/> or takes <see cref="UndoEntryFactory"/>.
+/// An add or a remove is no swap, because removing an object and adding it again are different operations.
+/// Such a change implements <see cref="IUndoEntry"/> or takes <see cref="UndoEntryFactory"/>.
 /// </para>
 /// </remarks>
 public sealed record UndoCaptureRequest<TState>
@@ -21,44 +22,59 @@ public sealed record UndoCaptureRequest<TState>
 
 	/// <summary>Copies the state of the object as it is now.</summary>
 	/// <remarks>
-	/// It runs when the capture begins, when the change commits and each time the entry swaps, on the thread of the caller or of the dispatcher.
+	/// It runs when the capture begins, when the change commits and each time the entry swaps, on the thread
+	/// of the caller or of the dispatcher.
 	/// </remarks>
 	public required Func<TState> CaptureState { get; init; }
 
 	/// <summary>Puts a state back into the object.</summary>
 	public required Action<TState> ApplyState { get; init; }
 
-	/// <summary>Tells whether the held state still fits the object, or <see langword="null"/> when every state does.</summary>
+	/// <summary>
+	/// Tells whether the held state still fits the object, or <see langword="null"/> when every state does.
+	/// </summary>
 	/// <remarks>
-	/// The question is often whether the state fits the object as it is now, as it does for the geometry of a room whose size changed.
-	/// The check receives the state that the next undo or redo would apply.
+	/// The question is often whether the state fits the object as it is now, as it does for the geometry of a room
+	/// whose size changed. The check receives the state that the next undo or redo would apply.
 	/// </remarks>
 	public Func<TState, UndoReadiness>? CheckState { get; init; }
 
-	/// <summary>Merges the entry with the entry before it when both carry an equal key, or <see langword="null"/> to never merge.</summary>
+	/// <summary>
+	/// Merges the entry with the entry before it when both carry an equal key,
+	/// or <see langword="null"/> to never merge.
+	/// </summary>
 	/// <remarks>
-	/// The older entry keeps its held state and the newer one is discarded, so a drag that records a capture for each move is one step, and the state
-	/// to return to is the state before the drag.
+	/// The older entry keeps its held state and the newer one is discarded, so a drag that records a capture
+	/// for each move is one step, and the state to return to is the state before the drag.
 	/// </remarks>
 	public object? MergeKey { get; init; }
 
 	/// <summary>
-	/// Decides whether the state after the change equals the state before it, or <see langword="null"/> for the default equality of the type.
+	/// Decides whether the state after the change equals the state before it, or <see langword="null"/> for the default
+	/// equality of the type.
 	/// </summary>
 	/// <remarks>
 	/// An unchanged state records nothing, so a drag that ends where it started leaves no entry.
 	/// </remarks>
 	public IEqualityComparer<TState>? Comparer { get; init; }
 
-	/// <summary>The group that the entry joins, or <see langword="null"/> for the ambient group of the calling flow.</summary>
+	/// <summary>
+	/// The group that the entry joins, or <see langword="null"/> for the ambient group of the calling flow.
+	/// </summary>
 	/// <remarks>
-	/// A recorder in a flow that the ambient group does not reach, such as a timer that started before the group opened, names the group here.
+	/// A recorder in a flow that the ambient group does not reach, such as a timer that started
+	/// before the group opened, names the group here.
 	/// </remarks>
 	public UndoGroup? Group { get; init; }
 
-	/// <summary>The dispatcher of the thread that the object belongs to, or <see langword="null"/> to use the one of the history.</summary>
+	/// <summary>
+	/// The dispatcher of the thread that the object belongs to, or <see langword="null"/> to use
+	/// the one of the history.
+	/// </summary>
 	public IUiDispatcher? Dispatcher { get; init; }
 
-	/// <summary>Estimates the bytes that a held state occupies, or <see langword="null"/> for an entry that counts nothing.</summary>
+	/// <summary>
+	/// Estimates the bytes that a held state occupies, or <see langword="null"/> for an entry that counts nothing.
+	/// </summary>
 	public Func<TState, long>? EstimateBytes { get; init; }
 }

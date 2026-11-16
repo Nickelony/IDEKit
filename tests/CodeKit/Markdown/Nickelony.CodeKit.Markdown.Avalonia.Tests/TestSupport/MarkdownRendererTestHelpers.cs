@@ -51,15 +51,17 @@ internal static class MarkdownRendererTestHelpers
 	}
 
 	/// <summary>
-	/// Enumerates every inline in the content tree, descending through the viewer, block panels, borders, grids, and inline hosts so a scenario
-	/// can assert on emphasis, code spans, and links wherever they appear.
+	/// Enumerates every inline in the content tree, descending through the viewer, block panels, borders, grids,
+	/// and inline hosts so a scenario can assert on emphasis, code spans, and links wherever they appear.
 	/// </summary>
 	/// <param name="control">The control to search under.</param>
 	/// <returns>The inlines, in tree order.</returns>
 	internal static IEnumerable<Inline> FindInlines(Control control) =>
 		FindControls(control).OfType<TextBlock>().SelectMany(textBlock => EnumerateInlines(textBlock.Inlines));
 
-	/// <summary>Enumerates the controls in the content tree, descending through the viewer, block panels, borders, and grids.</summary>
+	/// <summary>
+	/// Enumerates the controls in the content tree, descending through the viewer, block panels, borders, and grids.
+	/// </summary>
 	/// <param name="control">The control to search under.</param>
 	/// <returns>The controls, in tree order.</returns>
 	internal static IEnumerable<Control> FindControls(Control control)

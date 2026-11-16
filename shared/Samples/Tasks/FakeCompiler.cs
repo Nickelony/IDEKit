@@ -5,31 +5,39 @@ using System.Text;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// A tool that reads like a compiler, so the tasks of the sample have output to turn into problems: it checks the Lua files below a folder,
-/// or one file, and prints what it finds in the forms of two kinds of tool.
+/// A tool that reads like a compiler, so the tasks of the sample have output to turn into problems: it checks the Lua
+/// files below a folder, or one file, and prints what it finds in the forms of two kinds of tool.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The sample runs its own executable with <see cref="Argument"/>, so the tool needs no other program and no shell. The first argument
-/// after it is the mode and the second names the file or the folder:
+/// The sample runs its own executable with <see cref="Argument"/>, so the tool needs no other program and no shell.
+/// The first argument after it is the mode and the second names the file or the folder:
 /// </para>
 /// <list type="bullet">
-/// <item><description><c>check</c> prints one line for each finding, as <c>file(line,column): severity CODE: message</c>.</description></item>
 /// <item>
 /// <description>
-/// <c>lint</c> prints the name of each file with findings once, and then an indented line for each of its findings, as a style checker does.
+/// <c>check</c> prints one line for each finding, as <c>file(line,column): severity CODE: message</c>.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// <c>watch</c> prints the lines of <c>check</c> between a begin line and an end line, and again each time a file changes, until it is stopped.
+/// <c>lint</c> prints the name of each file with findings once, and then an indented line for each of its findings,
+/// as a style checker does.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <c>watch</c> prints the lines of <c>check</c> between a begin line and an end line, and again each time
+/// a file changes, until it is stopped.
 /// </description>
 /// </item>
 /// </list>
 /// </remarks>
 internal static class FakeCompiler
 {
-	/// <summary>The argument that makes the executable of the sample act as this tool instead of opening a window.</summary>
+	/// <summary>
+	/// The argument that makes the executable of the sample act as this tool instead of opening a window.
+	/// </summary>
 	internal const string Argument = "--fake-compiler";
 
 	internal const string CheckMode = "check";
@@ -41,7 +49,8 @@ internal static class FakeCompiler
 	private static readonly TimeSpan s_watchInterval = TimeSpan.FromMilliseconds(300);
 
 	/// <summary>
-	/// Finds the command that starts this tool, which is the executable of the sample, or the .NET host with the assembly of the sample.
+	/// Finds the command that starts this tool, which is the executable of the sample, or the .NET host
+	/// with the assembly of the sample.
 	/// </summary>
 	/// <returns>The command and the arguments that come before the mode.</returns>
 	internal static (string Command, IReadOnlyList<string> Arguments) FindCommand()
@@ -51,7 +60,11 @@ internal static class FakeCompiler
 
 		if (
 			processPath is not null
-			&& string.Equals(Path.GetFileNameWithoutExtension(processPath), Path.GetFileNameWithoutExtension(assemblyPath), StringComparison.OrdinalIgnoreCase)
+			&& string.Equals(
+				Path.GetFileNameWithoutExtension(processPath),
+				Path.GetFileNameWithoutExtension(assemblyPath),
+				StringComparison.OrdinalIgnoreCase
+			)
 		)
 		{
 			return (processPath, [Argument]);
@@ -61,22 +74,38 @@ internal static class FakeCompiler
 		return (Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet", [assemblyPath, Argument]);
 	}
 
-	/// <summary>Runs the tool as the process that a task started, writing to the standard output of the process.</summary>
+	/// <summary>
+	/// Runs the tool as the process that a task started, writing to the standard output of the process.
+	/// </summary>
 	/// <param name="args">The mode and the file or folder to read, without <see cref="Argument"/>.</param>
 	/// <returns>The exit code of the process.</returns>
 	internal static int RunAsProcess(IReadOnlyList<string> args)
 	{
-		using var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)) { AutoFlush = true };
+		using var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false))
+		{
+			AutoFlush = true,
+		};
+
 		return Run(args, output);
 	}
 
 	/// <summary>Runs the tool.</summary>
 	/// <param name="args">The mode and the file or folder to read, without <see cref="Argument"/>.</param>
 	/// <param name="output">Receives the output, each line flushed when it is written.</param>
-	/// <param name="workingFolder">The folder that a relative path of the arguments is relative to and that the names of the output are relative to.</param>
+	/// <param name="workingFolder">
+	/// The folder that a relative path of the arguments is relative to and that the names of the output
+	/// are relative to.
+	/// </param>
 	/// <param name="cancellationToken">A token that ends the <c>watch</c> mode.</param>
-	/// <returns>The exit code: 1 when a finding is an error, 2 when the arguments name no mode or no file, and 0 otherwise.</returns>
-	internal static int Run(IReadOnlyList<string> args, TextWriter output, string? workingFolder = null, CancellationToken cancellationToken = default)
+	/// <returns>
+	/// The exit code: 1 when a finding is an error, 2 when the arguments name no mode or no file, and 0 otherwise.
+	/// </returns>
+	internal static int Run(
+		IReadOnlyList<string> args,
+		TextWriter output,
+		string? workingFolder = null,
+		CancellationToken cancellationToken = default
+	)
 	{
 		if (args.Count < 2 || args[0] is not (CheckMode or LintMode or WatchMode))
 		{
@@ -208,13 +237,31 @@ internal static class FakeCompiler
 	private static IEnumerable<Finding> CheckLine(string file, int line, string text)
 	{
 		if (text.IndexOf("FIXME", StringComparison.Ordinal) is var fixme and >= 0)
-			yield return new Finding(file, line, Column: fixme + 1, Severity: "error", Code: "CHK0001", Message: "FIXME must be resolved before release");
+		{
+			yield return new Finding(
+				file,
+				line,
+				Column: fixme + 1,
+				Severity: "error",
+				Code: "CHK0001",
+				Message: "FIXME must be resolved before release"
+			);
+		}
 
 		if (text.IndexOf("TODO", StringComparison.Ordinal) is var todo and >= 0)
 			yield return new Finding(file, line, Column: todo + 1, Severity: "warning", Code: "CHK0002", Message: "TODO left in the code");
 
 		if (text.IndexOf("prnt(", StringComparison.Ordinal) is var typo and >= 0)
-			yield return new Finding(file, line, Column: typo + 1, Severity: "error", Code: "CHK0003", Message: "'prnt' is not defined, did you mean 'print'?");
+		{
+			yield return new Finding(
+				file,
+				line,
+				Column: typo + 1,
+				Severity: "error",
+				Code: "CHK0003",
+				Message: "'prnt' is not defined, did you mean 'print'?"
+			);
+		}
 	}
 
 	private static IEnumerable<Finding> LintLine(string file, int line, string text)
@@ -223,10 +270,28 @@ internal static class FakeCompiler
 			yield return new Finding(file, line, Column: print + 1, Severity: "warning", Code: "no-print", Message: "Avoid print in library code");
 
 		if (text.Length > MaxLineLength)
-			yield return new Finding(file, line, Column: MaxLineLength + 1, Severity: "warning", Code: "max-line-length", Message: $"Line is {text.Length} characters, over the limit of {MaxLineLength}");
+		{
+			yield return new Finding(
+				file,
+				line,
+				Column: MaxLineLength + 1,
+				Severity: "warning",
+				Code: "max-line-length",
+				Message: $"Line is {text.Length} characters, over the limit of {MaxLineLength}"
+			);
+		}
 
 		if (text.TrimEnd().Length < text.Length)
-			yield return new Finding(file, line, Column: text.TrimEnd().Length + 1, Severity: "warning", Code: "no-trailing-spaces", Message: "Trailing whitespace");
+		{
+			yield return new Finding(
+				file,
+				line,
+				Column: text.TrimEnd().Length + 1,
+				Severity: "warning",
+				Code: "no-trailing-spaces",
+				Message: "Trailing whitespace"
+			);
+		}
 	}
 
 	private static string Describe(List<Finding> findings)

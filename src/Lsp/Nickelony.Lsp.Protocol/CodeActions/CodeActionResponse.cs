@@ -4,8 +4,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents the typed top-level code-action payload returned by a language server.</summary>
 /// <remarks>
-/// Contains every entry with a usable title, in response order. An entry without one is skipped with a warning, and a payload that is not an array
-/// yields an empty response.
+/// Contains every entry with a usable title, in response order. An entry without one is skipped with a warning,
+/// and a payload that is not an array yields an empty response.
 /// </remarks>
 [JsonConverter(typeof(CodeActionResponseJsonConverter))]
 public sealed class CodeActionResponse

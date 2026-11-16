@@ -15,8 +15,8 @@ public sealed class KeyBindingOverrideCodecTests
 	private static readonly KeyBindingOverrideCodec s_codec = new(NullLogger.Instance);
 
 	/// <summary>
-	/// Pins that every canonical member name survives a write/read round-trip, so a persisted override never resolves to a different key
-	/// after a rename.
+	/// Pins that every canonical member name survives a write/read round-trip, so a persisted override never resolves
+	/// to a different key after a rename.
 	/// </summary>
 	[TestMethod]
 	public void EveryKeyCode_RoundTripsThroughTheCodec()
@@ -47,8 +47,8 @@ public sealed class KeyBindingOverrideCodecTests
 	}
 
 	/// <summary>
-	/// Pins that the strict grammar accepts only exact canonical member names: a numeric string and the framework alias names are rejected
-	/// instead of resolving to the same key.
+	/// Pins that the strict grammar accepts only exact canonical member names: a numeric string and the framework alias
+	/// names are rejected instead of resolving to the same key.
 	/// </summary>
 	[TestMethod]
 	[DataRow("62")]
@@ -69,7 +69,9 @@ public sealed class KeyBindingOverrideCodecTests
 	public void EmptyStrokeList_DropsTheWholeBinding() =>
 		Assert.IsNull(s_codec.ParseBinding(new KeyBindingOverrideChord(), "Save", logDiagnostics: false));
 
-	/// <summary>Pins that a binding that repeats a stroke declares the chord that presses the same stroke twice.</summary>
+	/// <summary>
+	/// Pins that a binding that repeats a stroke declares the chord that presses the same stroke twice.
+	/// </summary>
 	[TestMethod]
 	public void RepeatedStroke_ParsesToTheRepeatingChord()
 	{
@@ -105,7 +107,8 @@ public sealed class KeyBindingOverrideCodecTests
 	}
 
 	/// <summary>
-	/// Pins that an oversized binding is skipped before any stroke is parsed, so a hostile document costs a count and no allocation.
+	/// Pins that an oversized binding is skipped before any stroke is parsed, so a hostile document costs a count
+	/// and no allocation.
 	/// </summary>
 	[TestMethod]
 	public void BindingPastTheCap_IsSkippedAndLogsTheEvent()
@@ -141,7 +144,10 @@ public sealed class KeyBindingOverrideCodecTests
 		Assert.IsEmpty(logger.Entries);
 	}
 
-	/// <summary>Pins that a repeated stroke keeps the bad stroke rule: a binding with an unparsable stroke is still dropped whole.</summary>
+	/// <summary>
+	/// Pins that a repeated stroke keeps the bad stroke rule: a binding with an unparsable stroke
+	/// is still dropped whole.
+	/// </summary>
 	[TestMethod]
 	public void RepeatedStrokeFollowedByAnUnparsableStroke_DropsTheWholeBinding()
 	{
@@ -155,7 +161,8 @@ public sealed class KeyBindingOverrideCodecTests
 	}
 
 	/// <summary>
-	/// Pins that modifier bits outside the defined flags are rejected, so an unknown bit never becomes a silently different combination.
+	/// Pins that modifier bits outside the defined flags are rejected, so an unknown bit never becomes a silently
+	/// different combination.
 	/// </summary>
 	[TestMethod]
 	public void UnknownModifierBits_AreRejected()

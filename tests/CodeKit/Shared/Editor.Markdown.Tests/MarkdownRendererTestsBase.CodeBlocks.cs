@@ -20,15 +20,15 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 public abstract partial class MarkdownRendererTestsBase
 {
 	/// <summary>
-	/// Presses the primary pointer button on the text surface of a code-block editor, as the pointer would, and returns whether a handler marked
-	/// the press handled.
+	/// Presses the primary pointer button on the text surface of a code-block editor,
+	/// as the pointer would, and returns whether a handler marked the press handled.
 	/// </summary>
 	protected abstract bool PressPrimaryButtonOn(EditorControl editor);
 
 	/// <summary>
 	/// Presses the primary pointer button on the vertical scroll bar of a shown code-block editor,
-	/// as the pointer would, and returns whether a handler marked the press handled. The editor must be shown, because its template hosts
-	/// the scroll bar.
+	/// as the pointer would, and returns whether a handler marked the press handled. The editor must be shown,
+	/// because its template hosts the scroll bar.
 	/// </summary>
 	protected abstract bool PressPrimaryButtonOnScrollBarOf(EditorControl editor);
 

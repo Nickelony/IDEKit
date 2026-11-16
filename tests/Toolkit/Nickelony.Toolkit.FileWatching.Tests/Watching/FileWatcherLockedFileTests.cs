@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.FileWatching.Tests;
 
 /// <summary>
-/// Covers how a watcher that waits for locked files holds back the change of a file that another program has open, with real files.
+/// Covers how a watcher that waits for locked files holds back the change of a file that another program has open,
+/// with real files.
 /// </summary>
 [TestClass]
 [OSCondition(OperatingSystems.Windows)]

@@ -1,11 +1,14 @@
 namespace Nickelony.Toolkit.TreeList;
 
-/// <summary>A source over delegates, for a host whose items live in memory: a list, a tree of objects, a model.</summary>
+/// <summary>
+/// A source over delegates, for a host whose items live in memory: a list, a tree of objects, a model.
+/// </summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
 /// <remarks>
-/// The delegates run on the controller's thread and may be called again after <see cref="RaiseChanged"/>. A host reports every change
-/// of its data through <see cref="RaiseChanged"/>, because the source cannot see a change of a model it does not own.
+/// The delegates run on the controller's thread and may be called again after <see cref="RaiseChanged"/>.
+/// A host reports every change of its data through <see cref="RaiseChanged"/>, because the source cannot see a change
+/// of a model it does not own.
 /// </remarks>
 public sealed class DelegateTreeListSource<TItem, TKey> : ITreeListSource<TItem, TKey>
 	where TKey : notnull
@@ -18,7 +21,9 @@ public sealed class DelegateTreeListSource<TItem, TKey> : ITreeListSource<TItem,
 	/// <param name="getKey">Gets the key of an item.</param>
 	/// <param name="getRoots">Gets the items at the top level.</param>
 	/// <param name="getChildren">Gets the children of an item, or <see langword="null"/> for a flat list.</param>
-	/// <param name="keyComparer">Compares the keys, or <see langword="null"/> for the default comparer of the key type.</param>
+	/// <param name="keyComparer">
+	/// Compares the keys, or <see langword="null"/> for the default comparer of the key type.
+	/// </param>
 	public DelegateTreeListSource(
 		Func<TItem, TKey> getKey,
 		Func<IReadOnlyList<TItem>> getRoots,

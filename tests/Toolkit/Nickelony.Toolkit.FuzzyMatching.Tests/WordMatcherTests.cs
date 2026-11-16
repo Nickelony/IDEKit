@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
-/// <summary>Pins the three forms of the match of the command palette: a prefix, the starts of words, and a contiguous substring.</summary>
+/// <summary>
+/// Pins the three forms of the match of the command palette: a prefix, the starts of words, and a contiguous substring.
+/// </summary>
 [TestClass]
 public sealed class WordMatcherTests
 {

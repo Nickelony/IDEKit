@@ -1,12 +1,21 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>One request to the language server: the call through the typed request methods of the client and the label its log lines use.</summary>
+/// <summary>
+/// One request to the language server: the call through the typed request methods of the client and the label its log
+/// lines use.
+/// </summary>
 /// <typeparam name="TResponse">The response the call returns.</typeparam>
-/// <param name="Label">The name the log lines of the runner give the request, which is the LSP method of the call.</param>
-/// <param name="Send">Sends the request through a client under a token that carries the timeout and the cancellation of the runner.</param>
+/// <param name="Label">
+/// The name the log lines of the runner give the request, which is the LSP method of the call.
+/// </param>
+/// <param name="Send">
+/// Sends the request through a client under a token that carries the timeout and the cancellation of the runner.
+/// </param>
 internal sealed record ServerRequest<TResponse>(string Label, Func<ILanguageServerClient, CancellationToken, Task<TResponse>> Send);
 
-/// <summary>Creates a <see cref="ServerRequest{TResponse}"/> from the typed request method of the client that sends it.</summary>
+/// <summary>
+/// Creates a <see cref="ServerRequest{TResponse}"/> from the typed request method of the client that sends it.
+/// </summary>
 internal static class ServerRequest
 {
 	/// <summary>Creates the request that calls <paramref name="send"/> with <paramref name="parameters"/>.</summary>

@@ -3,15 +3,25 @@ using Nickelony.CodeKit.Documents.Views.Tabs;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-/// <summary>Covers the layouts that a person saves by name, switches between and deletes, which the Layout menu of the window runs.</summary>
+/// <summary>
+/// Covers the layouts that a person saves by name, switches between and deletes, which the Layout menu
+/// of the window runs.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class SampleWindowLayoutTests
 {
 	private static EditorLayout LayoutOf(SampleWindow window) => window.Workbench.Tabs.Layout;
 
-	private static string Shape(SampleWindow window) =>
-		string.Join(' ', LayoutOf(window).Groups.Select(group => "[" + string.Join(' ', group.Tabs.Select(tab => Path.GetFileName(tab.DocumentUri.ToString()))) + "]"));
+	private static string Shape(SampleWindow window)
+	{
+		return string.Join(
+			' ',
+
+			LayoutOf(window)
+				.Groups.Select(group => "[" + string.Join(' ', group.Tabs.Select(tab => Path.GetFileName(tab.DocumentUri.ToString()))) + "]")
+		);
+	}
 
 	[TestMethod]
 	public async Task ALayoutSavedByName_ComesBackWhenItIsSwitchedTo_AndADeletedOneLeavesTheDefault()
@@ -78,7 +88,11 @@ public sealed class SampleWindowLayoutTests
 
 				System.Windows.Controls.MenuItem[] items = [.. layoutMenu.Items.OfType<System.Windows.Controls.MenuItem>()];
 
-				Assert.AreSequenceEqual(["_Default layout", "review", "_Save layout as...", "De_lete layout"], [.. items.Select(item => (string)item.Header)]);
+				Assert.AreSequenceEqual(
+					["_Default layout", "review", "_Save layout as...", "De_lete layout"],
+					[.. items.Select(item => (string)item.Header)]
+				);
+
 				Assert.IsTrue(items[1].IsChecked);
 				Assert.IsFalse(items[0].IsChecked);
 				Assert.IsTrue(items[3].IsEnabled);

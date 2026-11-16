@@ -5,7 +5,10 @@ using static Nickelony.Toolkit.KeyBindings.Tests.WarningLogTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Pins the gestures of the key model: a press of a mouse button and the double tap of a modifier, as strokes, chords and persisted text.</summary>
+/// <summary>
+/// Pins the gestures of the key model: a press of a mouse button and the double tap of a modifier, as strokes,
+/// chords and persisted text.
+/// </summary>
 [TestClass]
 public sealed class GestureStrokeTests
 {
@@ -144,6 +147,11 @@ public sealed class GestureStrokeTests
 		KeyBindingService service = CreateService(overrides, logger: logger);
 
 		AssertSingleWarning(logger, 4007, "Save");
-		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save).Single(), "The defaults stand, as for any invalid override.");
+
+		Assert.AreEqual(
+			new KeyStroke(KeyCode.S, KeyModifiers.Control),
+			service.GetBindings(TestCommand.Save).Single(),
+			"The defaults stand, as for any invalid override."
+		);
 	}
 }

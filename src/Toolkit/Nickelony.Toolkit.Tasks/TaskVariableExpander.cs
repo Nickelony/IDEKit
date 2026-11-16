@@ -2,25 +2,35 @@ using System.Text;
 
 namespace Nickelony.Toolkit.Tasks;
 
-/// <summary>Replaces the variables of a string, written <c>${name}</c>, with the values that a <see cref="TaskContext"/> holds.</summary>
+/// <summary>
+/// Replaces the variables of a string, written <c>${name}</c>, with the values that a <see cref="TaskContext"/> holds.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A name that <see cref="TaskContext.Values"/> holds takes that value. Otherwise, a variable is one of these, and a variable whose source
-/// the context lacks is unresolved:
+/// A name that <see cref="TaskContext.Values"/>
+/// holds takes that value. Otherwise, a variable is one of these, and a variable whose source the context lacks
+/// is unresolved:
 /// </para>
 /// <list type="bullet">
-/// <item><description><c>workspaceFolder</c> and <c>workspaceFolderBasename</c>: the folder of the workspace and its last name.</description></item>
 /// <item>
 /// <description>
-/// <c>file</c>, <c>fileDirname</c>, <c>fileBasename</c>, <c>fileBasenameNoExtension</c> and <c>fileExtname</c>: the file and its parts,
-/// the extension with its dot.
+/// <c>workspaceFolder</c> and <c>workspaceFolderBasename</c>: the folder of the workspace and its last name.
 /// </description>
 /// </item>
-/// <item><description><c>relativeFile</c>: the file relative to the workspace folder, which needs both.</description></item>
+/// <item>
+/// <description>
+/// <c>file</c>, <c>fileDirname</c>, <c>fileBasename</c>, <c>fileBasenameNoExtension</c> and <c>fileExtname</c>:
+/// the file and its parts, the extension with its dot.
+/// </description>
+/// </item>
+/// <item>
+/// <description><c>relativeFile</c>: the file relative to the workspace folder, which needs both.</description>
+/// </item>
 /// <item><description><c>pathSeparator</c>: the directory separator of the platform.</description></item>
 /// <item>
 /// <description>
-/// <c>env:NAME</c>: the environment variable, or the empty string when the environment does not define it, as a shell does.
+/// <c>env:NAME</c>: the environment variable, or the empty string when the environment
+/// does not define it, as a shell does.
 /// </description>
 /// </item>
 /// </list>
@@ -34,7 +44,9 @@ public static class TaskVariableExpander
 	/// <param name="text">The string that may hold variables.</param>
 	/// <param name="context">The values the variables read.</param>
 	/// <returns>The expanded text and the names that nothing defined.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="context"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="text"/> or <paramref name="context"/> is <see langword="null"/>.
+	/// </exception>
 	public static TaskVariableExpansion Expand(string text, TaskContext context)
 	{
 		ArgumentNullException.ThrowIfNull(text);

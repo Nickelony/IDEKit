@@ -14,8 +14,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the editor commands of the window through its command runner, as an agent reaches them: what they read of the open tabs, how they move
-/// the editors, and which paths they refuse.
+/// Covers the editor commands of the window through its command runner, as an agent reaches them: what they read
+/// of the open tabs, how they move the editors, and which paths they refuse.
 /// </summary>
 [STATestClass]
 public sealed class SampleEditorCommandTests
@@ -101,7 +101,12 @@ public sealed class SampleEditorCommandTests
 				JsonElement after = Answer(await RunAsync(workbench, "editor.getContext")).GetProperty("active");
 
 				Assert.IsGreaterThan(readVersion, editVersion);
-				Assert.AreEqual(editVersion, after.GetProperty("version").GetInt64(), "the version of the edit is the one the context reports after it");
+
+				Assert.AreEqual(
+					editVersion,
+					after.GetProperty("version").GetInt64(),
+					"the version of the edit is the one the context reports after it"
+				);
 			}
 		);
 	}
@@ -127,7 +132,10 @@ public sealed class SampleEditorCommandTests
 				JsonElement answer = Answer(await RunAsync(workbench, "editor.getContext"));
 
 				Assert.AreEqual(JsonValueKind.Null, answer.GetProperty("active").ValueKind);
-				Assert.IsFalse(answer.GetProperty("openDocuments").EnumerateArray().Any(document => document.GetProperty("path").GetString() == outside));
+
+				Assert.IsFalse(
+					answer.GetProperty("openDocuments").EnumerateArray().Any(document => document.GetProperty("path").GetString() == outside)
+				);
 			}
 		);
 	}
@@ -147,12 +155,42 @@ public sealed class SampleEditorCommandTests
 				pane.Editor.Text = "alpha\nbeta gamma\n";
 				workbench.Tabs.ActivePane = pane;
 
-				Answer(await RunAsync(workbench, "editor.goTo", Json(new { line = 1, character = 2, path = pane.FilePath })));
+				Answer(
+					await RunAsync(
+						workbench,
+						"editor.goTo",
+
+						Json(
+							new
+							{
+								line = 1,
+								character = 2,
+								path = pane.FilePath,
+							}
+						)
+					)
+				);
 
 				Assert.AreEqual(8, pane.Editor.CaretOffset);
 				Assert.AreEqual(0, pane.Editor.SelectionLength);
 
-				Answer(await RunAsync(workbench, "editor.select", Json(new { startLine = 1, startCharacter = 5, endLine = 1, endCharacter = 10, path = pane.FilePath })));
+				Answer(
+					await RunAsync(
+						workbench,
+						"editor.select",
+
+						Json(
+							new
+							{
+								startLine = 1,
+								startCharacter = 5,
+								endLine = 1,
+								endCharacter = 10,
+								path = pane.FilePath,
+							}
+						)
+					)
+				);
 
 				Assert.AreEqual("gamma", pane.Editor.SelectedText);
 
@@ -182,7 +220,7 @@ public sealed class SampleEditorCommandTests
 				CommandRunResult result = await RunAsync(workbench, "editor.goTo", Json(new { line = 9 }));
 
 				Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
-				StringAssert.Contains(result.Message, "lines 0 to 2");
+				Assert.Contains("lines 0 to 2", result.Message);
 				Assert.AreEqual(2, pane.Editor.CaretOffset);
 			}
 		);
@@ -226,9 +264,13 @@ public sealed class SampleEditorCommandTests
 				CommandRunResult outsideResult = await RunAsync(workbench, "editor.openDocument", Json(new { path = outside }));
 
 				Assert.AreEqual(CommandRunOutcome.InvalidArguments, outsideResult.Outcome);
-				StringAssert.Contains(outsideResult.Message, "outside the workspace folders");
+				Assert.Contains("outside the workspace folders", outsideResult.Message);
 
-				CommandRunResult missing = await RunAsync(workbench, "editor.openDocument", Json(new { path = Path.Combine(workbench.Files.Root, "missing.txt") }));
+				CommandRunResult missing = await RunAsync(
+					workbench,
+					"editor.openDocument",
+					Json(new { path = Path.Combine(workbench.Files.Root, "missing.txt") })
+				);
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, missing.Outcome);
 			}
@@ -268,14 +310,16 @@ public sealed class SampleEditorCommandTests
 	[DataRow("c:..\\a.txt")]
 	public void DocumentIdOf_AUriThatIsNeitherAFileNorUntitled_NamesNoDocument(string text)
 	{
-		Assert.IsFalse(DocumentUri.TryParse(text, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? uri) && SampleDocuments.DocumentIdOf(uri) is not null);
+		Assert.IsFalse(
+			DocumentUri.TryParse(text, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? uri) && SampleDocuments.DocumentIdOf(uri) is not null
+		);
 	}
 
 	[TestMethod]
 	public void DocumentIdOf_AFileAndAnUntitledDocument_NameTheirStoreIdentity()
 	{
-		DocumentUri file = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "a.txt"));
-		DocumentUri untitled = DocumentUri.Untitled("Untitled-1");
+		var file = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "a.txt"));
+		var untitled = DocumentUri.Untitled("Untitled-1");
 
 		Assert.AreEqual(file.LocalPath, SampleDocuments.DocumentIdOf(file));
 		Assert.AreEqual("untitled:Untitled-1", SampleDocuments.DocumentIdOf(untitled));
@@ -343,7 +387,7 @@ public sealed class SampleEditorCommandTests
 					CommandRunResult refused = await RunAsync(workbench, "editor.runCommand", Json(new { id }));
 
 					Assert.AreEqual(CommandRunOutcome.InvalidArguments, refused.Outcome, id);
-					StringAssert.Contains(refused.Message, $"No editor command has the id '{id}'");
+					Assert.Contains($"No editor command has the id '{id}'", refused.Message);
 				}
 
 				Assert.AreEqual("local unsaved = 1\nprint(unsaved)\n", pane.Editor.Text.Replace("\r\n", "\n", StringComparison.Ordinal));
@@ -531,7 +575,9 @@ public sealed class SampleEditorCommandTests
 
 				await WaitForDiagnosticsVersionAsync(workbench, version => version >= first, "The diagnostics carry no version of the text.");
 
-				long edited = Answer(await RunAsync(workbench, SampleCommandIds.ReplaceText, Json(new { oldText = "x", newText = "y" }))).GetProperty("version").GetInt64();
+				long edited = Answer(await RunAsync(workbench, SampleCommandIds.ReplaceText, Json(new { oldText = "x", newText = "y" })))
+					.GetProperty("version")
+					.GetInt64();
 
 				Assert.IsGreaterThan(first, edited);
 
@@ -565,7 +611,10 @@ public sealed class SampleEditorCommandTests
 				pane.Session.ReplaceLanguage(SampleLanguageFeatures.None with { DiagnosticsSource = source });
 
 				long before = Answer(await RunAsync(workbench, SampleCommandIds.ReadDocument)).GetProperty("version").GetInt64();
-				long edited = Answer(await RunAsync(workbench, SampleCommandIds.ReplaceText, Json(new { oldText = "x", newText = "y" }))).GetProperty("version").GetInt64();
+
+				long edited = Answer(await RunAsync(workbench, SampleCommandIds.ReplaceText, Json(new { oldText = "x", newText = "y" })))
+					.GetProperty("version")
+					.GetInt64();
 
 				Assert.IsGreaterThan(before, edited);
 
@@ -607,11 +656,18 @@ public sealed class SampleEditorCommandTests
 
 				pane.Session.ReplaceLanguage(SampleLanguageFeatures.None with { DiagnosticsSource = source });
 
-				source.Raise(SampleDocuments.UriOf(pane.FilePath), [new Diagnostic(DiagnosticSeverity.Warning, "Trailing whitespace.", new TextRange(1, 2))]);
+				source.Raise(
+					SampleDocuments.UriOf(pane.FilePath),
+					[new Diagnostic(DiagnosticSeverity.Warning, "Trailing whitespace.", new TextRange(1, 2))]
+				);
 
 				long read = Answer(await RunAsync(workbench, SampleCommandIds.ReadDocument)).GetProperty("version").GetInt64();
 
-				await WaitForDiagnosticsVersionAsync(workbench, version => version == read, "A set without a version was not stamped with the store version.");
+				await WaitForDiagnosticsVersionAsync(
+					workbench,
+					version => version == read,
+					"A set without a version was not stamped with the store version."
+				);
 			}
 		);
 	}
@@ -638,7 +694,11 @@ public sealed class SampleEditorCommandTests
 				Assert.AreEqual(0, answer.GetProperty("total").GetInt32());
 				Assert.IsNull(workbench.Tabs.Panes.Find(path), "Reading the diagnostics of a file opens no tab.");
 
-				CommandRunResult missing = await RunAsync(workbench, "editor.getDiagnostics", Json(new { path = Path.Combine(workbench.Files.Root, "missing.txt") }));
+				CommandRunResult missing = await RunAsync(
+					workbench,
+					"editor.getDiagnostics",
+					Json(new { path = Path.Combine(workbench.Files.Root, "missing.txt") })
+				);
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, missing.Outcome);
 			}
@@ -663,11 +723,20 @@ public sealed class SampleEditorCommandTests
 				await WaitForTrailingWhitespaceAsync(pane);
 
 				JsonElement answer = Answer(await RunAsync(workbench, "editor.getWorkspaceDiagnostics"));
-				JsonElement file = answer.GetProperty("files").EnumerateArray().Single(entry => entry.GetProperty("path").GetString() == pane.FilePath);
+
+				JsonElement file = answer
+					.GetProperty("files")
+					.EnumerateArray()
+					.Single(entry => entry.GetProperty("path").GetString() == pane.FilePath);
 
 				Assert.IsGreaterThanOrEqualTo(1, answer.GetProperty("totalFiles").GetInt32());
 				Assert.IsTrue(file.GetProperty("isOpen").GetBoolean());
-				Assert.IsTrue(file.GetProperty("diagnostics").EnumerateArray().Any(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace"));
+
+				Assert.IsTrue(
+					file.GetProperty("diagnostics")
+						.EnumerateArray()
+						.Any(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace")
+				);
 			}
 		);
 	}
@@ -687,8 +756,14 @@ public sealed class SampleEditorCommandTests
 				pane.Editor.Text = "local a = 1\nfunction greet()\n  return a\nend\n";
 				workbench.Tabs.ActivePane = pane;
 
-				JsonElement answer = Answer(await RunAsync(workbench, "editor.getDocumentSymbols", Json(new { path = pane.FilePath, filter = "gre" })));
-				JsonElement greet = answer.GetProperty("symbols").EnumerateArray().Single(symbol => symbol.GetProperty("name").GetString() == "greet");
+				JsonElement answer = Answer(
+					await RunAsync(workbench, "editor.getDocumentSymbols", Json(new { path = pane.FilePath, filter = "gre" }))
+				);
+
+				JsonElement greet = answer
+					.GetProperty("symbols")
+					.EnumerateArray()
+					.Single(symbol => symbol.GetProperty("name").GetString() == "greet");
 
 				Assert.AreEqual(pane.FilePath, answer.GetProperty("path").GetString());
 				Assert.AreEqual("function", greet.GetProperty("kind").GetString(), ignoreCase: true);

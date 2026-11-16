@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
-/// <summary>Subscribes to <see cref="CommandRunner.Ran"/> and records each event with the thread it was raised on.</summary>
+/// <summary>
+/// Subscribes to <see cref="CommandRunner.Ran"/> and records each event with the thread it was raised on.
+/// </summary>
 internal sealed class RecordingRanLog
 {
 	private readonly object _sync = new();

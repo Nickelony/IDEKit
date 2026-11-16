@@ -2,18 +2,25 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.CodeKit.Markdown;
 
-/// <summary>Resolves a code-block language to a highlighting definition, so the resolution order is defined once for every editor binding.</summary>
+/// <summary>
+/// Resolves a code-block language to a highlighting definition, so the resolution order is defined
+/// once for every editor binding.
+/// </summary>
 /// <remarks>
-/// Resolution is an exact name first, then a case-insensitive lookup, then extension and alias fallbacks. A language that resolves
-/// to nothing reports <see langword="null"/>; the caller decides whether that is worth a diagnostic.
+/// Resolution is an exact name first, then a case-insensitive lookup, then extension and alias fallbacks.
+/// A language that resolves to nothing reports <see langword="null"/>; the caller decides whether that is worth
+/// a diagnostic.
 /// </remarks>
 public static class MarkdownHighlightingResolver
 {
 	/// <summary>Resolves a code-block language to a highlighting definition.</summary>
 	/// <returns>The resolved definition, or <see langword="null"/> when the language resolves to nothing.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="aliases"/> or <paramref name="catalog"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="aliases"/> or <paramref name="catalog"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The aliases are consulted last, and the caller supplies a dictionary that already compares keys case-insensitively.
+	/// The aliases are consulted last, and the caller supplies a dictionary that already compares
+	/// keys case-insensitively.
 	/// </remarks>
 	public static TDefinition? Resolve<TDefinition>(
 		string? language,

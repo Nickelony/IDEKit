@@ -2,7 +2,10 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Sweeps hostile values through every field of the headers and the resource section, and expects only the documented refusals.</summary>
+/// <summary>
+/// Sweeps hostile values through every field of the headers and the resource section,
+/// and expects only the documented refusals.
+/// </summary>
 [TestClass]
 public sealed class MalformedExecutableTests
 {
@@ -14,14 +17,23 @@ public sealed class MalformedExecutableTests
 	[TestMethod]
 	public void ReadAndReplace_AResourceSectionThatIsTheLast_ThrowsOnlyTheDocumentedExceptions()
 	{
-		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1), PeImageTestHelpers.Square(32, 2)])));
+		byte[] image = PeImageTestHelpers.Build(
+			PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1), PeImageTestHelpers.Square(32, 2)]))
+		);
+
 		AssertOnlyRefusals(image, replacement: new IconImageSet([PeImageTestHelpers.Square(48, 3)]), extraStart: ResourceStart, extraLength: 0x200);
 	}
 
 	[TestMethod]
 	public void ReadAndReplace_AResourceSectionThatMustMoveBehindTheLastSection_ThrowsOnlyTheDocumentedExceptions()
 	{
-		var layout = new StubPeLayout { RelocVirtualAddress = 0x3000, Checksum = true, Overlay = new byte[64] };
+		var layout = new StubPeLayout
+		{
+			RelocVirtualAddress = 0x3000,
+			Checksum = true,
+			Overlay = new byte[64],
+		};
+
 		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])), layout);
 		var replacement = new IconImageSet([new IconImage(width: 48, height: 48, bitsPerPixel: 32, data: new byte[6000])]);
 
@@ -35,7 +47,9 @@ public sealed class MalformedExecutableTests
 	{
 		List<string> failures = [];
 
-		foreach (int offset in Enumerable.Range(0, HeadersEnd / 4).Concat(Enumerable.Range(extraStart / 4, extraLength / 4)).Select(index => index * 4))
+		foreach (
+			int offset in Enumerable.Range(0, HeadersEnd / 4).Concat(Enumerable.Range(extraStart / 4, extraLength / 4)).Select(index => index * 4)
+		)
 		{
 			foreach (uint value in s_hostileValues)
 			{

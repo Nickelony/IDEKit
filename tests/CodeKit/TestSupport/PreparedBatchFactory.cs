@@ -3,7 +3,8 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.Testing;
 
 /// <summary>
-/// Builds prepared edit batches for tests through the public kernel, so the tests construct batches through the same path a host uses.
+/// Builds prepared edit batches for tests through the public kernel, so the tests construct batches
+/// through the same path a host uses.
 /// </summary>
 internal static class PreparedBatchFactory
 {

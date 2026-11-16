@@ -7,20 +7,25 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 #endif
 
 /// <summary>
-/// The tables of the Windows keyboard: the place that a scan code of the main block names, and the key that a virtual key stands for.
+/// The tables of the Windows keyboard: the place that a scan code of the main block names, and the key that a virtual
+/// key stands for.
 /// </summary>
 /// <remarks>
-/// The scan codes are those of set 1, which every keyboard reports for the same place whatever its layout, so the table reads a place off a press
-/// and lists the places that a layout has to answer for. Avalonia has no <c>KeyInterop</c>, so the table of virtual keys serves the adapters.
+/// The scan codes are those of set 1, which every keyboard reports for the same place whatever its layout, so the table
+/// reads a place off a press and lists the places that a layout has to answer for. Avalonia has no <c>KeyInterop</c>,
+/// so the table of virtual keys serves the adapters.
 /// </remarks>
 internal static class WindowsKeyTable
 {
-	/// <summary>The extra key of a 102-key or 105-key keyboard, which the main block of a 101-key keyboard lacks.</summary>
+	/// <summary>
+	/// The extra key of a 102-key or 105-key keyboard, which the main block of a 101-key keyboard lacks.
+	/// </summary>
 	private const int IntlBackslashScanCode = 0x56;
 
 	/// <summary>Each place of the position set with its scan code.</summary>
 	/// <remarks>
-	/// The scan codes <c>0x73</c> and <c>0x7D</c>, the keys of the Brazilian and the Japanese layout that no US key has, are no place of the set.
+	/// The scan codes <c>0x73</c> and <c>0x7D</c>, the keys of the Brazilian and the Japanese layout
+	/// that no US key has, are no place of the set.
 	/// </remarks>
 	internal static readonly (int ScanCode, KeyCode Position)[] s_places =
 	[
@@ -90,10 +95,13 @@ internal static class WindowsKeyTable
 
 	/// <summary>Finds the key that a virtual key stands for.</summary>
 	/// <param name="virtualKey">The virtual key that a layout gives a place.</param>
-	/// <returns>The key, or <see langword="null"/> for a virtual key that no place of the position set holds on a layout.</returns>
+	/// <returns>
+	/// The key, or <see langword="null"/> for a virtual key that no place of the position set holds on a layout.
+	/// </returns>
 	/// <remarks>
-	/// A letter and a main-row digit are their own virtual keys. Each other virtual key is the OEM key that the platform names by the US character
-	/// of its place, so the key that a UK layout gives the grave place is <see cref="KeyCode.Oem8"/>.
+	/// A letter and a main-row digit are their own virtual keys. Each other virtual key is the OEM
+	/// key that the platform names by the US character of its place, so the key that a UK layout gives the grave place
+	/// is <see cref="KeyCode.Oem8"/>.
 	/// </remarks>
 	internal static KeyCode? GetKey(int virtualKey)
 	{

@@ -18,8 +18,9 @@ namespace Nickelony.Samples;
 
 /// <summary>Scrolls one editor by the mouse wheel in an eased glide to the new position instead of in a jump.</summary>
 /// <remarks>
-/// The engines scroll by a whole step on each wheel notch. The glide takes the wheel event before the engine, adds the step to the position it
-/// is gliding to, so that quick notches add up, and moves the scroll position of the editor a little on each frame.
+/// The engines scroll by a whole step on each wheel notch. The glide takes the wheel event before the engine,
+/// adds the step to the position it is gliding to, so that quick notches add up, and moves the scroll position
+/// of the editor a little on each frame.
 /// </remarks>
 internal sealed class SampleSmoothScroll : IDisposable
 {
@@ -27,8 +28,8 @@ internal sealed class SampleSmoothScroll : IDisposable
 	private const int LinesPerNotch = 3;
 
 	/// <summary>
-	/// The time in which the view covers about two thirds of the way to the position it glides to, so that one notch settles in about the 130
-	/// milliseconds that the smooth scrolling of Visual Studio Code takes.
+	/// The time in which the view covers about two thirds of the way to the position it glides to, so that one notch
+	/// settles in about the 130 milliseconds that the smooth scrolling of Visual Studio Code takes.
 	/// </summary>
 	private const double GlideSeconds = 0.04;
 

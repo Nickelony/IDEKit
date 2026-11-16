@@ -1,11 +1,16 @@
 namespace Nickelony.Toolkit.TreeList.Files.Tests;
 
-/// <summary>A clipboard in memory that plays the part of the system clipboard, shared by the tree and by whatever a test puts on it as another application.</summary>
+/// <summary>
+/// A clipboard in memory that plays the part of the system clipboard, shared by the tree and by whatever a test puts
+/// on it as another application.
+/// </summary>
 internal sealed class FakeFileClipboard : IFileClipboard
 {
 	public FileClipboardSnapshot? Content { get; set; }
 
-	/// <summary>Whether the clipboard keeps the cut flag; a system such as macOS keeps none, and hands a cut back as a copy.</summary>
+	/// <summary>
+	/// Whether the clipboard keeps the cut flag; a system such as macOS keeps none, and hands a cut back as a copy.
+	/// </summary>
 	public bool CarriesCutFlag { get; init; } = true;
 
 	public int ClearCount { get; private set; }

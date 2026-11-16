@@ -104,13 +104,9 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("aaaa\r\nbbbb\r\ncccc");
 
-		NavigationLocation location = editor.GetCodeEditor().CreateRangeLocation(
-			documentUri: TestDocumentUris.Of("path.txt"),
-			startLineNumber: 2,
-			startColumn: 2,
-			endLineNumber: 3,
-			endColumn: 3
-		);
+		NavigationLocation location = editor
+			.GetCodeEditor()
+			.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 2, startColumn: 2, endLineNumber: 3, endColumn: 3);
 
 		Assert.AreEqual(7, location.CaretOffset);
 		Assert.AreEqual(new TextRange(7, 7), location.Selection);
@@ -122,13 +118,9 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("aaaa\r\nbbbb\r\ncccc");
 
-		NavigationLocation location = editor.GetCodeEditor().CreateRangeLocation(
-			documentUri: TestDocumentUris.Of("path.txt"),
-			startLineNumber: 3,
-			startColumn: 3,
-			endLineNumber: 2,
-			endColumn: 2
-		);
+		NavigationLocation location = editor
+			.GetCodeEditor()
+			.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 3, startColumn: 3, endLineNumber: 2, endColumn: 2);
 
 		Assert.AreEqual(14, location.CaretOffset);
 		Assert.AreEqual(new TextRange(14, 0), location.Selection);
@@ -140,7 +132,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 99, Selection: new TextRange(90, 50), PreferredDocumentLine: 99);
+		var location = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("path.txt"),
+			CaretOffset: 99,
+			Selection: new TextRange(90, 50),
+			PreferredDocumentLine: 99
+		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
 
@@ -155,7 +152,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("path.txt"),
+			CaretOffset: 5,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: 2
+		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
 
@@ -175,7 +177,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 8, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("path.txt"),
+			CaretOffset: 8,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: 2
+		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
 
@@ -193,7 +200,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 99, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("path.txt"),
+			CaretOffset: 99,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: 2
+		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
 
@@ -210,7 +222,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 7, Selection: new TextRange(0, 0), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("path.txt"),
+			CaretOffset: 7,
+			Selection: new TextRange(0, 0),
+			PreferredDocumentLine: 2
+		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
 
@@ -229,9 +246,16 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		// Offsets 4 and 9 sit between the '\r' and the '\n' of the two terminators, where a later
 		// insertion would split the pair; each snaps to the end of its preceding line.
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 4, Selection: new TextRange(4, 0), PreferredDocumentLine: null)
-		);
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: 4,
+					Selection: new TextRange(4, 0),
+					PreferredDocumentLine: null
+				)
+			);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
 
@@ -239,9 +263,16 @@ public sealed class CodeEditorNavigationExtensionsTests
 		Assert.AreEqual(3, editor.SelectionStart);
 		Assert.AreEqual(0, editor.SelectionLength);
 
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 9, Selection: new TextRange(9, 0), PreferredDocumentLine: null)
-		);
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: 9,
+					Selection: new TextRange(9, 0),
+					PreferredDocumentLine: null
+				)
+			);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
 
@@ -258,7 +289,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		// The location records a reversed selection (the caret sits at the selection start); disturb the
 		// editor and restore that location.
-		var captured = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var captured = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("path.txt"),
+			CaretOffset: 5,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: 2
+		);
 
 		editor.Select(0, 0);
 		editor.CaretOffset = 0;
@@ -279,7 +315,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		var location = new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 6, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var location = new NavigationLocation(
+			DocumentUri: TestDocumentUris.Of("path.txt"),
+			CaretOffset: 6,
+			Selection: new TextRange(5, 3),
+			PreferredDocumentLine: 2
+		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
 
@@ -380,10 +421,18 @@ public sealed class CodeEditorNavigationExtensionsTests
 		Assert.IsFalse(IsLineVisible(editor, 400), "Expected the last line to be outside the visible range.");
 
 		// A preferred line beyond the document is clamped to the last line instead of throwing.
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 9999),
-			focus: EditorFocusMode.LeaveUnchanged
-		);
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: 0,
+					Selection: new TextRange(0, 0),
+					PreferredDocumentLine: 9999
+				),
+
+				focus: EditorFocusMode.LeaveUnchanged
+			);
 
 		editor.UpdateLayout();
 
@@ -407,16 +456,18 @@ public sealed class CodeEditorNavigationExtensionsTests
 		// Without a preferred line, the line of the selection start is the scroll target.
 		int selectionStart = editor.Document.GetLineByNumber(200).Offset;
 
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(
-				DocumentUri: TestDocumentUris.Of("path.txt"),
-				CaretOffset: selectionStart,
-				Selection: new TextRange(selectionStart, 0),
-				PreferredDocumentLine: null
-			),
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: selectionStart,
+					Selection: new TextRange(selectionStart, 0),
+					PreferredDocumentLine: null
+				),
 
-			focus: EditorFocusMode.LeaveUnchanged
-		);
+				focus: EditorFocusMode.LeaveUnchanged
+			);
 
 		editor.UpdateLayout();
 
@@ -437,10 +488,18 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		Assert.IsFalse(IsLineVisible(editor, 200), "Expected line 200 to be outside the visible range.");
 
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 200),
-			focus: EditorFocusMode.LeaveUnchanged
-		);
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: 0,
+					Selection: new TextRange(0, 0),
+					PreferredDocumentLine: 200
+				),
+
+				focus: EditorFocusMode.LeaveUnchanged
+			);
 
 		editor.UpdateLayout();
 
@@ -457,9 +516,16 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		// The selection start (offset 4) sits between the '\r' and the '\n'; it snaps back to the end
 		// of the preceding line, so the selection begins before the terminator instead of inside it.
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 3, Selection: new TextRange(4, 3), PreferredDocumentLine: null)
-		);
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: 3,
+					Selection: new TextRange(4, 3),
+					PreferredDocumentLine: null
+				)
+			);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
 
@@ -477,9 +543,16 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		// The selection ends between the '\r' and the '\n'; the snapped end shortens the selection
 		// to the preceding line's content.
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 4), PreferredDocumentLine: null)
-		);
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: 0,
+					Selection: new TextRange(0, 4),
+					PreferredDocumentLine: null
+				)
+			);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
 
@@ -497,9 +570,16 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		// The selection is the single '\r'; its end snaps out of the pair interior and lands on the
 		// snapped start, so the selection collapses at the recorded caret.
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 3, Selection: new TextRange(3, 1), PreferredDocumentLine: null)
-		);
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: 3,
+					Selection: new TextRange(3, 1),
+					PreferredDocumentLine: null
+				)
+			);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
 
@@ -513,14 +593,19 @@ public sealed class CodeEditorNavigationExtensionsTests
 		Assert.ThrowsExactly<InvalidOperationException>(() => CreateEditorWithoutDocument().GetWordFromOffset(0));
 
 	[TestMethod]
-	public void CreateCaretLocation_EditorWithoutDocument_Throws() =>
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateEditorWithoutDocument().CreateCaretLocation(TestDocumentUris.Of("path.txt"), lineNumber: 1, column: 1));
+	public void CreateCaretLocation_EditorWithoutDocument_Throws()
+	{
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			CreateEditorWithoutDocument().CreateCaretLocation(TestDocumentUris.Of("path.txt"), lineNumber: 1, column: 1)
+		);
+	}
 
 	[TestMethod]
 	public void CreateRangeLocation_EditorWithoutDocument_Throws()
 	{
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
-			CreateEditorWithoutDocument().CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 2)
+			CreateEditorWithoutDocument()
+				.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 2)
 		);
 	}
 
@@ -530,7 +615,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
 			CreateEditorWithoutDocument()
 				.ApplyLocation(
-					new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: 1)
+					new NavigationLocation(
+						DocumentUri: TestDocumentUris.Of("path.txt"),
+						CaretOffset: 0,
+						Selection: new TextRange(0, 0),
+						PreferredDocumentLine: 1
+					)
 				)
 		);
 	}
@@ -541,9 +631,16 @@ public sealed class CodeEditorNavigationExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		editor.GetCodeEditor().ApplyLocation(
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("path.txt"), CaretOffset: -5, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
-		);
+		editor
+			.GetCodeEditor()
+			.ApplyLocation(
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("path.txt"),
+					CaretOffset: -5,
+					Selection: new TextRange(0, 0),
+					PreferredDocumentLine: null
+				)
+			);
 
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
 
@@ -583,9 +680,14 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		Assert.IsTrue(history.CanGoBack);
 
-		using NavigationStep? back = history.BeginBack(new NavigationLocation(documentUri, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null));
+		using NavigationStep? back = history.BeginBack(
+			new NavigationLocation(documentUri, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
+		);
 
-		Assert.AreEqual(new NavigationLocation(documentUri, CaretOffset: 8, Selection: new TextRange(5, 3), PreferredDocumentLine: null), back?.Target);
+		Assert.AreEqual(
+			new NavigationLocation(documentUri, CaretOffset: 8, Selection: new TextRange(5, 3), PreferredDocumentLine: null),
+			back?.Target
+		);
 	}
 
 	[TestMethod]

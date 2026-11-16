@@ -7,25 +7,32 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
 /// <summary>Resolves a definition navigation target from the shared provider contracts.</summary>
 /// <remarks>
-/// The resolver owns the host-independent policy: when a lookup resolves to no navigation,
-/// and whether the location applies to the document the request was resolved from, which a location names by no URI or by the request's own URI.
-/// A callback is the host's call into its provider, typically <see cref="IDefinitionProvider.GetDefinitionAsync"/>. No method touches host state,
-/// so all may be called from any thread. The host applies <see cref="DefinitionNavigationTarget.DocumentStart"/> and owns opening another document
+/// The resolver owns the host-independent policy: when a lookup resolves to no navigation, and whether the location
+/// applies to the document the request was resolved from, which a location names by no URI or by the request's own URI.
+/// A callback is the host's call into its provider, typically <see cref="IDefinitionProvider.GetDefinitionAsync"/>.
+/// No method touches host state, so all may be called from any thread.
+/// The host applies <see cref="DefinitionNavigationTarget.DocumentStart"/> and owns opening another document
 /// for a cross-document target.
 /// </remarks>
 internal static class DefinitionResolver
 {
-	/// <summary>Resolves the definition of the supplied symbol name through an asynchronous definition resolver.</summary>
+	/// <summary>
+	/// Resolves the definition of the supplied symbol name through an asynchronous definition resolver.
+	/// </summary>
 	/// <param name="definitionResolverAsync">The callback that resolves definition locations asynchronously.</param>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="snapshot">The document snapshot that provides the provider's document context.</param>
 	/// <param name="symbolName">
-	/// The symbol name to resolve; a <see langword="null"/>, empty, or whitespace-only name reports no navigation before the resolver is called.
+	/// The symbol name to resolve; a <see langword="null"/>, empty, or whitespace-only name reports no navigation
+	/// before the resolver is called.
 	/// </param>
-	/// <param name="discriminator">The optional language-specific discriminator that disambiguates the symbol's definition.</param>
+	/// <param name="discriminator">
+	/// The optional language-specific discriminator that disambiguates the symbol's definition.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns>
-	/// The resolved navigation target, or <see langword="null"/> when the name is blank or the resolver resolves no applicable location.
+	/// The resolved navigation target, or <see langword="null"/> when the name is blank or the resolver resolves
+	/// no applicable location.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
@@ -54,24 +61,30 @@ internal static class DefinitionResolver
 		return CreateTarget(snapshot, location, requestDocumentUri: documentUri);
 	}
 
-	/// <summary>Resolves the definition of the symbol at an offset through an asynchronous definition resolver.</summary>
+	/// <summary>
+	/// Resolves the definition of the symbol at an offset through an asynchronous definition resolver.
+	/// </summary>
 	/// <param name="definitionResolverAsync">
-	/// The callback that resolves definition locations asynchronously, typically <see cref="IDefinitionProvider.GetDefinitionAsync"/>.
+	/// The callback that resolves definition locations asynchronously,
+	/// typically <see cref="IDefinitionProvider.GetDefinitionAsync"/>.
 	/// </param>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="snapshot">The document snapshot the offset addresses.</param>
 	/// <param name="offset">
-	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end of the document.
+	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end
+	/// of the document.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns>
-	/// The resolved navigation target, or <see langword="null"/> when the offset is outside the snapshot or the resolver resolves
-	/// no applicable location.
+	/// The resolved navigation target, or <see langword="null"/> when the offset is outside the snapshot
+	/// or the resolver resolves no applicable location.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
-	/// The request carries the identifier that contains the offset, or the one that ends at it, and the offset itself, so a provider that resolves
-	/// by name and one that resolves by position, such as a language server, both answer it. The name is empty where no identifier is there.
+	/// The request carries the identifier
+	/// that contains the offset, or the one that ends at it, and the offset itself, so a provider that resolves
+	/// by name and one that resolves by position, such as a language server, both answer it. The name is empty
+	/// where no identifier is there.
 	/// </remarks>
 	internal static async Task<DefinitionNavigationTarget?> ResolveAtOffsetAsync(
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
@@ -92,24 +105,28 @@ internal static class DefinitionResolver
 		return CreateTarget(snapshot, location, requestDocumentUri: documentUri);
 	}
 
-	/// <summary>Resolves every location of the symbol at an offset through an asynchronous resolver that answers a list.</summary>
+	/// <summary>
+	/// Resolves every location of the symbol at an offset through an asynchronous resolver that answers a list.
+	/// </summary>
 	/// <param name="locationsResolverAsync">
-	/// The callback that resolves the locations asynchronously, typically <see cref="IImplementationProvider.GetImplementationsAsync"/>.
+	/// The callback that resolves the locations asynchronously,
+	/// typically <see cref="IImplementationProvider.GetImplementationsAsync"/>.
 	/// </param>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="snapshot">The document snapshot the offset addresses.</param>
 	/// <param name="offset">
-	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end of the document.
+	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end
+	/// of the document.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
 	/// <returns>
-	/// One target for each applicable location, in the resolver's order, which is empty when the offset is outside the snapshot or the resolver
-	/// resolves no applicable location.
+	/// One target for each applicable location, in the resolver's order, which is empty when the offset
+	/// is outside the snapshot or the resolver resolves no applicable location.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
-	/// The request is the one of <see cref="ResolveAtOffsetAsync"/>. A location in this document whose position the snapshot cannot hold
-	/// is left out, as <see cref="ResolveAtOffsetAsync"/> reports it as no navigation.
+	/// The request is the one of <see cref="ResolveAtOffsetAsync"/>. A location in this document whose position
+	/// the snapshot cannot hold is left out, as <see cref="ResolveAtOffsetAsync"/> reports it as no navigation.
 	/// </remarks>
 	internal static async Task<IReadOnlyList<DefinitionNavigationTarget>> ResolveManyAtOffsetAsync(
 		Func<DefinitionRequest, CancellationToken, Task<IReadOnlyList<DefinitionLocation>>> locationsResolverAsync,
@@ -124,14 +141,15 @@ internal static class DefinitionResolver
 		if (!IsOffsetInSnapshot(snapshot, offset))
 			return [];
 
-		IReadOnlyList<DefinitionLocation> locations = await locationsResolverAsync(CreateOffsetRequest(documentUri, snapshot, offset), cancellationToken)
+		IReadOnlyList<DefinitionLocation> locations = await locationsResolverAsync(
+				CreateOffsetRequest(documentUri, snapshot, offset),
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 
 		return
 		[
-			.. locations
-				.Select(location => CreateTarget(snapshot, location, requestDocumentUri: documentUri))
-				.OfType<DefinitionNavigationTarget>(),
+			.. locations.Select(location => CreateTarget(snapshot, location, requestDocumentUri: documentUri)).OfType<DefinitionNavigationTarget>(),
 		];
 	}
 
@@ -157,11 +175,7 @@ internal static class DefinitionResolver
 
 	// A location names the requesting document either by no URI or by the request's own URI, so the URIs match by equality; a provider that
 	// spells the document another way names another document, which the host opens.
-	internal static DefinitionNavigationTarget? CreateTarget(
-		ITextSnapshot snapshot,
-		DefinitionLocation? location,
-		DocumentUri requestDocumentUri
-	)
+	internal static DefinitionNavigationTarget? CreateTarget(ITextSnapshot snapshot, DefinitionLocation? location, DocumentUri requestDocumentUri)
 	{
 		if (location is null)
 			return null;

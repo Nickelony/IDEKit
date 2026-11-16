@@ -9,8 +9,9 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="BookmarkMarginTestsBase"/> bookmark-margin scenarios; it supplies the WPF arranged-width
-/// and marker-bounds hooks and adds the <c>FrameworkPropertyMetadata</c> registration and hit-test scenarios.
+/// The AvalonEdit binding of the shared <see cref="BookmarkMarginTestsBase"/> bookmark-margin scenarios;
+/// it supplies the WPF arranged-width and marker-bounds hooks and adds the <c>FrameworkPropertyMetadata</c>
+/// registration and hit-test scenarios.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

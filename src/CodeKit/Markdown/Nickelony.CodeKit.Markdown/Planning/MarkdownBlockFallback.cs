@@ -2,20 +2,27 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 
 /// <summary>Emits a block plan, or the plain text of the block's source when emitting the block fails.</summary>
 /// <remarks>
-/// An emitter passes every block it emits through <see cref="Emit"/>, nested blocks included, so a failing block
-/// costs only itself: the blocks around it and the block that holds it stay rendered. A block with no <see cref="MarkdownBlockPlan.SourceText"/>
-/// has nothing to show, so its failure propagates to the block that holds it and, from the outermost block, to the whole-document
-/// fallback of <see cref="MarkdownRenderPipeline.CreateContent{TTree, TContent}"/>. A fatal exception (out of memory, or a canceled operation)
-/// is not absorbed.
+/// An emitter passes every block it emits through <see cref="Emit"/>,
+/// nested blocks included, so a failing block costs only itself: the blocks around it and the block
+/// that holds it stay rendered. A block with no <see cref="MarkdownBlockPlan.SourceText"/> has nothing to show,
+/// so its failure propagates to the block that holds it and, from the outermost block, to the whole-document
+/// fallback of <see cref="MarkdownRenderPipeline.CreateContent{TTree, TContent}"/>. A fatal exception (out of memory,
+/// or a canceled operation) is not absorbed.
 /// </remarks>
 public static class MarkdownBlockFallback
 {
-	/// <summary>Emits a block plan, or a plain-text paragraph of the block's source when emitting the block fails.</summary>
-	/// <returns>The emitted element, or the element of a paragraph that shows <see cref="MarkdownBlockPlan.SourceText"/> line by line.</returns>
+	/// <summary>
+	/// Emits a block plan, or a plain-text paragraph of the block's source when emitting the block fails.
+	/// </summary>
+	/// <returns>
+	/// The emitted element, or the element of a paragraph that shows <see cref="MarkdownBlockPlan.SourceText"/> line
+	/// by line.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The failure is reported once through <see cref="MarkdownRenderOptions.Logger"/>, with the kind of the block and the exception.
-	/// The fallback paragraph keeps the vertical spacing the failed plan suppressed. An exception thrown while the fallback is emitted propagates.
+	/// The failure is reported once through <see cref="MarkdownRenderOptions.Logger"/>, with the kind
+	/// of the block and the exception. The fallback paragraph keeps the vertical spacing the failed plan suppressed.
+	/// An exception thrown while the fallback is emitted propagates.
 	/// </remarks>
 	public static TElement Emit<TElement>(
 		MarkdownBlockPlan plan,

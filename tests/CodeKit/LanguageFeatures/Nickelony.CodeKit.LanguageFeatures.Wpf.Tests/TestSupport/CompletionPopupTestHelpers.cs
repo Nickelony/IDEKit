@@ -11,12 +11,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// <summary>Provides the editor, the shown popup and the key input that the completion popup tests share.</summary>
 internal static class CompletionPopupTestHelpers
 {
-	/// <summary>Opens a completion popup over an editor shown in a host window, with items that replace the range by their own text.</summary>
+	/// <summary>
+	/// Opens a completion popup over an editor shown in a host window, with items that replace the range
+	/// by their own text.
+	/// </summary>
 	/// <param name="text">The text of the document.</param>
 	/// <param name="startOffset">The offset where the replaced text starts.</param>
 	/// <param name="endOffset">The offset where the replaced text ends.</param>
 	/// <param name="itemTexts">The texts of the items; two items by default.</param>
-	/// <returns>The shown popup with its editor and host window; dispose it to close the popup and the window.</returns>
+	/// <returns>
+	/// The shown popup with its editor and host window; dispose it to close the popup and the window.
+	/// </returns>
 	internal static ShownPopup Show(string text = "sample", int startOffset = 0, int endOffset = 6, params string[] itemTexts)
 	{
 		(TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor(text);
@@ -31,7 +36,9 @@ internal static class CompletionPopupTestHelpers
 		return new ShownPopup(editor, hostWindow, popup);
 	}
 
-	/// <summary>Raises the preview stage of a key press on the text area, which is where the stacked input handlers run.</summary>
+	/// <summary>
+	/// Raises the preview stage of a key press on the text area, which is where the stacked input handlers run.
+	/// </summary>
 	/// <param name="editor">The editor, shown in a window, that receives the key.</param>
 	/// <param name="key">The key that is pressed.</param>
 	/// <returns><see langword="true"/> when a handler consumed the key; otherwise, <see langword="false"/>.</returns>

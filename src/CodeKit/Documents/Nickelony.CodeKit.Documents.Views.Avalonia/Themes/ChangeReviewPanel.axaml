@@ -59,6 +59,7 @@
 	<ControlTheme x:Key="{x:Type local:ChangeReviewPanel}" TargetType="local:ChangeReviewPanel">
 		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelBackground}" />
 		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelForeground}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Grid Background="{TemplateBinding Background}" RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">

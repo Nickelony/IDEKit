@@ -9,8 +9,9 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers how each result that carries lines or positions reaches the host when the server ends a line at more characters than the host does: the
-/// provider answers in the host's line numbering for every document whose text it holds.
+/// Covers how each result that carries lines or positions reaches the host when the server ends
+/// a line at more characters than the host does: the provider answers in the host's line numbering for every document
+/// whose text it holds.
 /// </summary>
 [TestClass]
 public sealed class ServerLineTerminatorResultScenarioTests
@@ -91,11 +92,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 		using var client = new FakeStatefulLanguageServerClient
 		{
 			FoldingRangeResponse = JsonSerializer.SerializeToElement(
-				new object[]
-				{
-					new { startLine = 2, endLine = 3 },
-					new { startLine = 0, endLine = 3 },
-				}
+				new object[] { new { startLine = 2, endLine = 3 }, new { startLine = 0, endLine = 3 } }
 			),
 		};
 
@@ -116,19 +113,22 @@ public sealed class ServerLineTerminatorResultScenarioTests
 	{
 		using var client = new FakeStatefulLanguageServerClient
 		{
-			DefinitionResponse = JsonSerializer.SerializeToElement(
-				new
-				{
-					uri = s_requestedUri.ToString(),
-					range = RangeOf(s_valueOnTheServer),
-				}
-			),
+			DefinitionResponse = JsonSerializer.SerializeToElement(new { uri = s_requestedUri.ToString(), range = RangeOf(s_valueOnTheServer) }),
 		};
 
 		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		DefinitionLocation? definition = await provider
-			.GetDefinitionAsync(new DefinitionRequest(documentUri: s_requestedUri, documentText: s_requestedText, symbolName: string.Empty, symbolOffset: ValueOffset), TestContext.CancellationToken)
+			.GetDefinitionAsync(
+				new DefinitionRequest(
+					documentUri: s_requestedUri,
+					documentText: s_requestedText,
+					symbolName: string.Empty,
+					symbolOffset: ValueOffset
+				),
+
+				TestContext.CancellationToken
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsNotNull(definition);
@@ -141,19 +141,22 @@ public sealed class ServerLineTerminatorResultScenarioTests
 	{
 		using var client = new FakeStatefulLanguageServerClient
 		{
-			DefinitionResponse = JsonSerializer.SerializeToElement(
-				new
-				{
-					uri = s_otherUri.ToString(),
-					range = RangeOf(s_targetOnTheServer),
-				}
-			),
+			DefinitionResponse = JsonSerializer.SerializeToElement(new { uri = s_otherUri.ToString(), range = RangeOf(s_targetOnTheServer) }),
 		};
 
 		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		DefinitionLocation? definition = await provider
-			.GetDefinitionAsync(new DefinitionRequest(documentUri: s_requestedUri, documentText: s_requestedText, symbolName: string.Empty, symbolOffset: ValueOffset), TestContext.CancellationToken)
+			.GetDefinitionAsync(
+				new DefinitionRequest(
+					documentUri: s_requestedUri,
+					documentText: s_requestedText,
+					symbolName: string.Empty,
+					symbolOffset: ValueOffset
+				),
+
+				TestContext.CancellationToken
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsNotNull(definition);
@@ -168,19 +171,22 @@ public sealed class ServerLineTerminatorResultScenarioTests
 
 		using var client = new FakeStatefulLanguageServerClient
 		{
-			DefinitionResponse = JsonSerializer.SerializeToElement(
-				new
-				{
-					uri = untracked.ToString(),
-					range = RangeOf(s_targetOnTheServer),
-				}
-			),
+			DefinitionResponse = JsonSerializer.SerializeToElement(new { uri = untracked.ToString(), range = RangeOf(s_targetOnTheServer) }),
 		};
 
 		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		DefinitionLocation? definition = await provider
-			.GetDefinitionAsync(new DefinitionRequest(documentUri: s_requestedUri, documentText: s_requestedText, symbolName: string.Empty, symbolOffset: ValueOffset), TestContext.CancellationToken)
+			.GetDefinitionAsync(
+				new DefinitionRequest(
+					documentUri: s_requestedUri,
+					documentText: s_requestedText,
+					symbolName: string.Empty,
+					symbolOffset: ValueOffset
+				),
+
+				TestContext.CancellationToken
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsNotNull(definition);
@@ -192,17 +198,21 @@ public sealed class ServerLineTerminatorResultScenarioTests
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsTypeDefinition = true };
 
-		client.CustomRequestHandlers["textDocument/typeDefinition"] = Answer(
-			new object[]
-			{
-				LocationOf(s_requestedUri, s_valueOnTheServer),
-			}
-		);
+		client.CustomRequestHandlers["textDocument/typeDefinition"] = Answer(new object[] { LocationOf(s_requestedUri, s_valueOnTheServer) });
 
 		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		DefinitionLocation? definition = await provider
-			.GetTypeDefinitionAsync(new DefinitionRequest(documentUri: s_requestedUri, documentText: s_requestedText, symbolName: string.Empty, symbolOffset: ValueOffset), TestContext.CancellationToken)
+			.GetTypeDefinitionAsync(
+				new DefinitionRequest(
+					documentUri: s_requestedUri,
+					documentText: s_requestedText,
+					symbolName: string.Empty,
+					symbolOffset: ValueOffset
+				),
+
+				TestContext.CancellationToken
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsNotNull(definition);
@@ -215,11 +225,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 		using var client = new FakeStatefulLanguageServerClient
 		{
 			ReferenceResponse = JsonSerializer.SerializeToElement(
-				new object[]
-				{
-					LocationOf(s_requestedUri, s_valueOnTheServer),
-					LocationOf(s_otherUri, s_targetOnTheServer),
-				}
+				new object[] { LocationOf(s_requestedUri, s_valueOnTheServer), LocationOf(s_otherUri, s_targetOnTheServer) }
 			),
 		};
 
@@ -242,7 +248,12 @@ public sealed class ServerLineTerminatorResultScenarioTests
 		client.CustomRequestHandlers["textDocument/prepareCallHierarchy"] = Answer(
 			new object[]
 			{
-				ItemOf(name: "value", uri: s_requestedUri, range: new TextPositionRange(new TextPosition(2, 0), new TextPosition(2, 15)), selectionRange: s_valueOnTheServer),
+				ItemOf(
+					name: "value",
+					uri: s_requestedUri,
+					range: new TextPositionRange(new TextPosition(2, 0), new TextPosition(2, 15)),
+					selectionRange: s_valueOnTheServer
+				),
 			}
 		);
 
@@ -264,10 +275,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsCallHierarchy = true };
 
 		client.CustomRequestHandlers["textDocument/prepareCallHierarchy"] = Answer(
-			new object[]
-			{
-				ItemOf(name: "value", uri: s_requestedUri, range: s_valueOnTheServer, selectionRange: s_valueOnTheServer),
-			}
+			new object[] { ItemOf(name: "value", uri: s_requestedUri, range: s_valueOnTheServer, selectionRange: s_valueOnTheServer) }
 		);
 
 		client.CustomRequestHandlers["callHierarchy/incomingCalls"] = Answer(
@@ -284,7 +292,9 @@ public sealed class ServerLineTerminatorResultScenarioTests
 		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		HierarchyItem item = Assert.ContainsSingle(
-			await provider.PrepareCallHierarchyAsync(new HierarchyRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken).ConfigureAwait(false)
+			await provider
+				.PrepareCallHierarchyAsync(new HierarchyRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken)
+				.ConfigureAwait(false)
 		);
 
 		IReadOnlyList<HierarchyCall>? calls = await provider.GetIncomingCallsAsync(item, TestContext.CancellationToken).ConfigureAwait(false);
@@ -303,10 +313,7 @@ public sealed class ServerLineTerminatorResultScenarioTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsCallHierarchy = true };
 
 		client.CustomRequestHandlers["textDocument/prepareCallHierarchy"] = Answer(
-			new object[]
-			{
-				ItemOf(name: "value", uri: s_requestedUri, range: s_valueOnTheServer, selectionRange: s_valueOnTheServer),
-			}
+			new object[] { ItemOf(name: "value", uri: s_requestedUri, range: s_valueOnTheServer, selectionRange: s_valueOnTheServer) }
 		);
 
 		// The ranges of an outgoing call lie in the document of the queried item, and the callee lies in another one.
@@ -324,7 +331,9 @@ public sealed class ServerLineTerminatorResultScenarioTests
 		using LanguageServerFeatureProvider provider = await CreateProviderAsync(client).ConfigureAwait(false);
 
 		HierarchyItem item = Assert.ContainsSingle(
-			await provider.PrepareCallHierarchyAsync(new HierarchyRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken).ConfigureAwait(false)
+			await provider
+				.PrepareCallHierarchyAsync(new HierarchyRequest(s_requestedUri, s_requestedText, ValueOffset), TestContext.CancellationToken)
+				.ConfigureAwait(false)
 		);
 
 		IReadOnlyList<HierarchyCall>? calls = await provider.GetOutgoingCallsAsync(item, TestContext.CancellationToken).ConfigureAwait(false);

@@ -7,8 +7,8 @@ using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 /// <summary>
-/// Covers where a feature popup opens in the headless host when its anchor sits on an edge of the text area, because Avalonia moves an anchor
-/// that shares no area with the text area to the top left corner.
+/// Covers where a feature popup opens in the headless host when its anchor sits on an edge of the text area,
+/// because Avalonia moves an anchor that shares no area with the text area to the top left corner.
 /// </summary>
 [STATestClass]
 public sealed class PopupSeamTests

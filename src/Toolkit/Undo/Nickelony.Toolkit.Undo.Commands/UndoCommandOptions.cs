@@ -2,15 +2,19 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.Toolkit.Undo.Commands;
 
-/// <summary>Chooses the thread of the notifications and the run of an undo for an <see cref="UndoCommandSet"/>.</summary>
+/// <summary>
+/// Chooses the thread of the notifications and the run of an undo for an <see cref="UndoCommandSet"/>.
+/// </summary>
 public sealed record UndoCommandOptions
 {
 	/// <summary>
-	/// The dispatcher that coalesces the notifications to the runner, or <see langword="null"/> to notify on the thread that changed the history.
+	/// The dispatcher that coalesces the notifications to the runner, or <see langword="null"/> to notify on the thread
+	/// that changed the history.
 	/// </summary>
 	/// <remarks>
-	/// A history raises <see cref="UndoHistory.Changed"/> for every keystroke on the thread that changed it. With a dispatcher, the set posts
-	/// one notification for each turn of it, so a window thread reads the titles once.
+	/// A history raises <see cref="UndoHistory.Changed"/> for every keystroke on the thread
+	/// that changed it. With a dispatcher, the set posts one notification for each turn of it, so a window thread reads
+	/// the titles once.
 	/// </remarks>
 	public IUiDispatcher? Dispatcher { get; init; }
 

@@ -3,14 +3,24 @@ namespace Nickelony.Toolkit.TreeList.Tests;
 [TestClass]
 public sealed class TreeListControllerDecorationTests
 {
-	private static readonly TreeListDecoration s_modified = new() { Kind = TreeListDecorationKind.Dimmed, Badge = "M", Tooltip = "Modified", PropagatesToAncestors = true };
+	private static readonly TreeListDecoration s_modified = new()
+	{
+		Kind = TreeListDecorationKind.Dimmed,
+		Badge = "M",
+		Tooltip = "Modified",
+		PropagatesToAncestors = true,
+	};
 
 	private readonly FakeDecorationSource _source = new();
 	private readonly List<Exception> _faults = [];
 
 	private int _childReads;
 
-	private TreeListController<FakeNode, string> Create(FakeNode[] roots, Func<FakeNode, TreeListItemDescriptor>? describe = null, bool withDecorations = true)
+	private TreeListController<FakeNode, string> Create(
+		FakeNode[] roots,
+		Func<FakeNode, TreeListItemDescriptor>? describe = null,
+		bool withDecorations = true
+	)
 	{
 		DelegateTreeListSource<FakeNode, string> inner = new(
 			getKey: node => node.Name,
@@ -36,11 +46,14 @@ public sealed class TreeListControllerDecorationTests
 	private static TreeListRow RowOf(TreeListController<FakeNode, string> controller, string label) =>
 		controller.GetRows(0, controller.RowCount).Single(row => row.Descriptor.Label == label);
 
-	private static FakeNode[] Tree() =>
-	[
-		TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c.txt"), TreeListTestHost.File("d.txt"))),
-		TreeListTestHost.File("z"),
-	];
+	private static FakeNode[] Tree()
+	{
+		return
+		[
+			TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c.txt"), TreeListTestHost.File("d.txt"))),
+			TreeListTestHost.File("z"),
+		];
+	}
 
 	[TestMethod]
 	public void ADecorationOfTheItem_ReachesTheRowWithNoSource()

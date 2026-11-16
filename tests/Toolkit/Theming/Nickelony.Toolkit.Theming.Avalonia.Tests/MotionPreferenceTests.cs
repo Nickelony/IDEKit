@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Theming.Avalonia.Tests;
 
-/// <summary>Covers the reduced-motion source: the system setting is the default answer, and the override of the host replaces it and raises the event.</summary>
+/// <summary>
+/// Covers the reduced-motion source: the system setting is the default answer, and the override of the host replaces
+/// it and raises the event.
+/// </summary>
 [TestClass]
 [DoNotParallelize]
 public sealed class MotionPreferenceTests
@@ -36,7 +39,7 @@ public sealed class MotionPreferenceTests
 	public void Changed_WhenTheOverrideChangesTheAnswer_IsRaisedOnce()
 	{
 		int count = 0;
-		EventHandler handler = (_, _) => count++;
+		void handler(object? _1, EventArgs _2) => count++;
 
 		MotionPreference.AreAnimationsEnabledOverride = true;
 		MotionPreference.Changed += handler;
@@ -59,7 +62,7 @@ public sealed class MotionPreferenceTests
 	public void Changed_WhenTheOverrideRepeatsTheAnswerOfTheSystem_IsNotRaised()
 	{
 		int count = 0;
-		EventHandler handler = (_, _) => count++;
+		void handler(object? _1, EventArgs _2) => count++;
 
 		MotionPreference.AreAnimationsEnabledOverride = null;
 

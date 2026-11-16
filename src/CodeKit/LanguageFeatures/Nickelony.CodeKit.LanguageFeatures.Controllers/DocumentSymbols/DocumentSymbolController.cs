@@ -10,7 +10,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 
 /// <summary>
-/// Keeps the symbols of one editor's document current, from a provider it asks after the document opens and after each edit settles.
+/// Keeps the symbols of one editor's document current, from a provider it asks after the document opens
+/// and after each edit settles.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -63,8 +64,10 @@ public sealed partial class DocumentSymbolController : IDisposable
 	private bool _isSnapshotStale;
 
 	/// <param name="documentUri">
-	/// The document whose symbols the controller tracks: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document
+	/// whose symbols the controller tracks: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
@@ -73,10 +76,12 @@ public sealed partial class DocumentSymbolController : IDisposable
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
-	/// is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="dispatcher"/>
+	/// is <see langword="null"/>, or a required hook is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public DocumentSymbolController(
 		DocumentUri documentUri,
 		IDocumentSymbolProvider provider,
@@ -116,15 +121,19 @@ public sealed partial class DocumentSymbolController : IDisposable
 	public DocumentSymbolSnapshot Snapshot { get; private set; }
 
 	/// <summary>
-	/// Whether <see cref="Snapshot"/> answers the text the editor holds now: <see langword="false"/> from an edit until the answer to it.
+	/// Whether <see cref="Snapshot"/> answers the text the editor holds now: <see langword="false"/> from an edit
+	/// until the answer to it.
 	/// </summary>
 	/// <remarks>
-	/// A feature that moves the caret to an offset of the snapshot checks it first, because the offsets of an older answer address text that is gone.
-	/// A failed request leaves the value <see langword="false"/> until a later request answers.
+	/// A feature that moves the caret to an offset of the snapshot checks it first, because the offsets of an older
+	/// answer address text that is gone. A failed request leaves the value <see langword="false"/> until a later
+	/// request answers.
 	/// </remarks>
 	internal bool IsSnapshotCurrent => !_isSnapshotStale;
 
-	/// <summary>Reports an edit of the document, which drops the answer in flight and restarts the settle delay.</summary>
+	/// <summary>
+	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -145,7 +154,9 @@ public sealed partial class DocumentSymbolController : IDisposable
 		_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller clears <see cref="Snapshot"/>, cancels the request in flight
@@ -166,9 +177,13 @@ public sealed partial class DocumentSymbolController : IDisposable
 		Publish(DocumentSymbolSnapshot.Empty);
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="DocumentSymbolControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight
+	/// and the scheduled one, and calls <see cref="DocumentSymbolControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="DocumentSymbolControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="DocumentSymbolControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{

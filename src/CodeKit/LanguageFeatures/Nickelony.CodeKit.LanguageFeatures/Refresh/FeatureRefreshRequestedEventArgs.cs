@@ -4,7 +4,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Refresh;
 public sealed class FeatureRefreshRequestedEventArgs : EventArgs
 {
 	/// <param name="kind">The one feature the provider asked about.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not exactly one named feature.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="kind"/> is not exactly one named feature.
+	/// </exception>
 	public FeatureRefreshRequestedEventArgs(FeatureRefreshKinds kind)
 	{
 		if (kind is not (FeatureRefreshKinds.InlayHints or FeatureRefreshKinds.CodeLenses or FeatureRefreshKinds.InlineValues))

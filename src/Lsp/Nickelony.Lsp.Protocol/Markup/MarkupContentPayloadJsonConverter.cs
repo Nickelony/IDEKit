@@ -2,12 +2,16 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Reads LSP <c>string | MarkupContent</c> into a <see cref="MarkupContentPayload"/> and writes it as <c>MarkupContent</c>.</summary>
+/// <summary>
+/// Reads LSP <c>string | MarkupContent</c> into a <see cref="MarkupContentPayload"/> and writes
+/// it as <c>MarkupContent</c>.
+/// </summary>
 /// <remarks>
-/// A bare string reads as plain text. An object reads through the same rules as a hover fragment (<c>kind</c> with <c>value</c>,
-/// a <c>language</c> code block, or a <c>value</c> alone), so a server that sends a code-block object where documentation is expected keeps its text.
-/// A JSON value of any other kind reads as <see langword="null"/> with a warning, because documentation is optional and one malformed member
-/// must not fail the response that carries it.
+/// A bare string reads as plain text. An object reads through the same rules as a hover
+/// fragment (<c>kind</c> with <c>value</c>, a <c>language</c> code block, or a <c>value</c> alone), so a server
+/// that sends a code-block object where documentation is expected keeps its text. A JSON value of any other kind reads
+/// as <see langword="null"/> with a warning, because documentation is optional and one malformed member must not fail
+/// the response that carries it.
 /// </remarks>
 internal sealed class MarkupContentPayloadJsonConverter : TolerantPayloadJsonConverter<MarkupContentPayload>
 {

@@ -4,10 +4,13 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Converts the <c>diagnosticProvider</c> capability and the options of a <c>textDocument/diagnostic</c> registration.</summary>
+/// <summary>
+/// Converts the <c>diagnosticProvider</c> capability and the options of a <c>textDocument/diagnostic</c> registration.
+/// </summary>
 /// <remarks>
-/// Reading accepts a boolean or an options object; a non-string <c>identifier</c> counts as absent, and a <c>workspaceDiagnostics</c>
-/// that is not <see langword="true"/> counts as false. Writing emits the boolean form.
+/// Reading accepts a boolean or an options object; a non-string <c>identifier</c>
+/// counts as absent, and a <c>workspaceDiagnostics</c> that is not <see langword="true"/> counts as false.
+/// Writing emits the boolean form.
 /// </remarks>
 internal sealed class DiagnosticProviderCapabilityJsonConverter : JsonConverter<DiagnosticProviderCapability>
 {
@@ -23,7 +26,8 @@ internal sealed class DiagnosticProviderCapabilityJsonConverter : JsonConverter<
 				using (var document = JsonDocument.ParseValue(ref reader))
 				{
 					bool workspaceDiagnostics =
-						JsonElementReader.TryGetProperty(document.RootElement, "workspaceDiagnostics", out JsonElement flag) && flag.ValueKind == JsonValueKind.True;
+						JsonElementReader.TryGetProperty(document.RootElement, "workspaceDiagnostics", out JsonElement flag)
+						&& flag.ValueKind == JsonValueKind.True;
 
 					return new(IsSupported: true, JsonElementReader.GetString(document.RootElement, "identifier"), workspaceDiagnostics);
 				}

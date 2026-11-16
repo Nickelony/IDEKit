@@ -28,31 +28,67 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	public static readonly StyledProperty<IImage?> IconImageProperty = AvaloniaProperty.Register<MessageBoxContent, IImage?>(nameof(IconImage));
 
 	/// <summary>Identifies the <see cref="MaxIconWidth"/> styled property.</summary>
-	public static readonly StyledProperty<double> MaxIconWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MaxIconWidth), 32.0, validate: IsFiniteNonNegative);
+	public static readonly StyledProperty<double> MaxIconWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(MaxIconWidth),
+		32.0,
+		validate: IsFiniteNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="MaxIconHeight"/> styled property.</summary>
-	public static readonly StyledProperty<double> MaxIconHeightProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MaxIconHeight), 32.0, validate: IsFiniteNonNegative);
+	public static readonly StyledProperty<double> MaxIconHeightProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(MaxIconHeight),
+		32.0,
+		validate: IsFiniteNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="MinButtonWidth"/> styled property.</summary>
-	public static readonly StyledProperty<double> MinButtonWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MinButtonWidth), 100.0, validate: IsFiniteNonNegative);
+	public static readonly StyledProperty<double> MinButtonWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(MinButtonWidth),
+		100.0,
+		validate: IsFiniteNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="MinButtonHeight"/> styled property.</summary>
-	public static readonly StyledProperty<double> MinButtonHeightProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MinButtonHeight), 0.0, validate: IsFiniteNonNegative);
+	public static readonly StyledProperty<double> MinButtonHeightProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(MinButtonHeight),
+		0.0,
+		validate: IsFiniteNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="MaxTextWidth"/> styled property.</summary>
-	public static readonly StyledProperty<double> MaxTextWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MaxTextWidth), 560.0, validate: IsPositive);
+	public static readonly StyledProperty<double> MaxTextWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(MaxTextWidth),
+		560.0,
+		validate: IsPositive
+	);
 
 	/// <summary>Identifies the <see cref="IconToMessageSpacing"/> styled property.</summary>
-	public static readonly StyledProperty<double> IconToMessageSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(IconToMessageSpacing), 16.0, validate: IsFiniteNonNegative);
+	public static readonly StyledProperty<double> IconToMessageSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(IconToMessageSpacing),
+		16.0,
+		validate: IsFiniteNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="ButtonSpacing"/> styled property.</summary>
-	public static readonly StyledProperty<double> ButtonSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(ButtonSpacing), 8.0, validate: IsFiniteNonNegative);
+	public static readonly StyledProperty<double> ButtonSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(ButtonSpacing),
+		8.0,
+		validate: IsFiniteNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="MinInputWidth"/> styled property.</summary>
-	public static readonly StyledProperty<double> MinInputWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MinInputWidth), 320.0, validate: IsFiniteNonNegative);
+	public static readonly StyledProperty<double> MinInputWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(MinInputWidth),
+		320.0,
+		validate: IsFiniteNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="MessageToInputSpacing"/> styled property.</summary>
-	public static readonly StyledProperty<double> MessageToInputSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(nameof(MessageToInputSpacing), 12.0, validate: IsFiniteNonNegative);
+	public static readonly StyledProperty<double> MessageToInputSpacingProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(MessageToInputSpacing),
+		12.0,
+		validate: IsFiniteNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="HasInput"/> direct property.</summary>
 	public static readonly DirectProperty<MessageBoxContent, bool> HasInputProperty = AvaloniaProperty.RegisterDirect<MessageBoxContent, bool>(
@@ -68,10 +104,18 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	);
 
 	/// <summary>Identifies the <see cref="MessagePanelPadding"/> styled property.</summary>
-	public static readonly StyledProperty<Thickness> MessagePanelPaddingProperty = AvaloniaProperty.Register<MessageBoxContent, Thickness>(nameof(MessagePanelPadding), new Thickness(20), validate: IsNonNegative);
+	public static readonly StyledProperty<Thickness> MessagePanelPaddingProperty = AvaloniaProperty.Register<MessageBoxContent, Thickness>(
+		nameof(MessagePanelPadding),
+		new Thickness(20),
+		validate: IsNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="ButtonsPanelPadding"/> styled property.</summary>
-	public static readonly StyledProperty<Thickness> ButtonsPanelPaddingProperty = AvaloniaProperty.Register<MessageBoxContent, Thickness>(nameof(ButtonsPanelPadding), new Thickness(12), validate: IsNonNegative);
+	public static readonly StyledProperty<Thickness> ButtonsPanelPaddingProperty = AvaloniaProperty.Register<MessageBoxContent, Thickness>(
+		nameof(ButtonsPanelPadding),
+		new Thickness(12),
+		validate: IsNonNegative
+	);
 
 	/// <summary>Identifies the <see cref="ButtonsPanelBackground"/> styled property.</summary>
 	public static readonly StyledProperty<IBrush?> ButtonsPanelBackgroundProperty = AvaloniaProperty.Register<MessageBoxContent, IBrush?>(
@@ -79,83 +123,85 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	);
 
 	/// <summary>Identifies the <see cref="DialogContentOrientation"/> styled property.</summary>
-	public static readonly StyledProperty<Orientation> DialogContentOrientationProperty = AvaloniaProperty.Register<MessageBoxContent, Orientation>(nameof(DialogContentOrientation), Orientation.Vertical, validate: IsDefined);
+	public static readonly StyledProperty<Orientation> DialogContentOrientationProperty = AvaloniaProperty.Register<MessageBoxContent, Orientation>(
+		nameof(DialogContentOrientation),
+		Orientation.Vertical,
+		validate: IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="MessagePanelOrientation"/> styled property.</summary>
-	public static readonly StyledProperty<Orientation> MessagePanelOrientationProperty = AvaloniaProperty.Register<MessageBoxContent, Orientation>(nameof(MessagePanelOrientation), Orientation.Horizontal, validate: IsDefined);
+	public static readonly StyledProperty<Orientation> MessagePanelOrientationProperty = AvaloniaProperty.Register<MessageBoxContent, Orientation>(
+		nameof(MessagePanelOrientation),
+		Orientation.Horizontal,
+		validate: IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="ButtonsPanelOrientation"/> styled property.</summary>
-	public static readonly StyledProperty<Orientation> ButtonsPanelOrientationProperty = AvaloniaProperty.Register<MessageBoxContent, Orientation>(nameof(ButtonsPanelOrientation), Orientation.Horizontal, validate: IsDefined);
+	public static readonly StyledProperty<Orientation> ButtonsPanelOrientationProperty = AvaloniaProperty.Register<MessageBoxContent, Orientation>(
+		nameof(ButtonsPanelOrientation),
+		Orientation.Horizontal,
+		validate: IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="HorizontalMessagePanelAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<HorizontalAlignment> HorizontalMessagePanelAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, HorizontalAlignment>(
-		nameof(HorizontalMessagePanelAlignment),
-		HorizontalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<HorizontalAlignment> HorizontalMessagePanelAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		HorizontalAlignment
+	>(nameof(HorizontalMessagePanelAlignment), HorizontalAlignment.Center, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="VerticalMessagePanelAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<VerticalAlignment> VerticalMessagePanelAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, VerticalAlignment>(
-		nameof(VerticalMessagePanelAlignment),
-		VerticalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<VerticalAlignment> VerticalMessagePanelAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		VerticalAlignment
+	>(nameof(VerticalMessagePanelAlignment), VerticalAlignment.Center, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="HorizontalButtonsPanelAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<HorizontalAlignment> HorizontalButtonsPanelAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, HorizontalAlignment>(
-		nameof(HorizontalButtonsPanelAlignment),
-		HorizontalAlignment.Right,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<HorizontalAlignment> HorizontalButtonsPanelAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		HorizontalAlignment
+	>(nameof(HorizontalButtonsPanelAlignment), HorizontalAlignment.Right, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="VerticalButtonsPanelAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<VerticalAlignment> VerticalButtonsPanelAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, VerticalAlignment>(
-		nameof(VerticalButtonsPanelAlignment),
-		VerticalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<VerticalAlignment> VerticalButtonsPanelAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		VerticalAlignment
+	>(nameof(VerticalButtonsPanelAlignment), VerticalAlignment.Center, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="HorizontalIconAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<HorizontalAlignment> HorizontalIconAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, HorizontalAlignment>(
-		nameof(HorizontalIconAlignment),
-		HorizontalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<HorizontalAlignment> HorizontalIconAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		HorizontalAlignment
+	>(nameof(HorizontalIconAlignment), HorizontalAlignment.Center, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="VerticalIconAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<VerticalAlignment> VerticalIconAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, VerticalAlignment>(
-		nameof(VerticalIconAlignment),
-		VerticalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<VerticalAlignment> VerticalIconAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		VerticalAlignment
+	>(nameof(VerticalIconAlignment), VerticalAlignment.Center, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="HorizontalMessageAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<HorizontalAlignment> HorizontalMessageAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, HorizontalAlignment>(
-		nameof(HorizontalMessageAlignment),
-		HorizontalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<HorizontalAlignment> HorizontalMessageAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		HorizontalAlignment
+	>(nameof(HorizontalMessageAlignment), HorizontalAlignment.Center, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="VerticalMessageAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<VerticalAlignment> VerticalMessageAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, VerticalAlignment>(
-		nameof(VerticalMessageAlignment),
-		VerticalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<VerticalAlignment> VerticalMessageAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		VerticalAlignment
+	>(nameof(VerticalMessageAlignment), VerticalAlignment.Center, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="HorizontalButtonContentAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<HorizontalAlignment> HorizontalButtonContentAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, HorizontalAlignment>(
-		nameof(HorizontalButtonContentAlignment),
-		HorizontalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<HorizontalAlignment> HorizontalButtonContentAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		HorizontalAlignment
+	>(nameof(HorizontalButtonContentAlignment), HorizontalAlignment.Center, validate: IsDefined);
 
 	/// <summary>Identifies the <see cref="VerticalButtonContentAlignment"/> styled property.</summary>
-	public static readonly StyledProperty<VerticalAlignment> VerticalButtonContentAlignmentProperty = AvaloniaProperty.Register<MessageBoxContent, VerticalAlignment>(
-		nameof(VerticalButtonContentAlignment),
-		VerticalAlignment.Center,
-		validate: IsDefined
-	);
+	public static readonly StyledProperty<VerticalAlignment> VerticalButtonContentAlignmentProperty = AvaloniaProperty.Register<
+		MessageBoxContent,
+		VerticalAlignment
+	>(nameof(VerticalButtonContentAlignment), VerticalAlignment.Center, validate: IsDefined);
 
 	private bool _hasInput;
 
@@ -172,14 +218,19 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		VerticalButtonContentAlignmentProperty.Changed.AddClassHandler<MessageBoxContent>((content, _) => content.UpdateButtons());
 	}
 
-	/// <summary>The message: text, which wraps at <see cref="MaxTextWidth"/>, or a control; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// The message: text, which wraps at <see cref="MaxTextWidth"/>, or a control; defaults to <see langword="null"/>.
+	/// </summary>
 	public object? Message
 	{
 		get => GetValue(MessageProperty);
 		set => SetValue(MessageProperty, value);
 	}
 
-	/// <summary>The icon beside the message; defaults to <see cref="MessageBoxIcon.None"/>, which leaves the room to the message.</summary>
+	/// <summary>
+	/// The icon beside the message; defaults to <see cref="MessageBoxIcon.None"/>, which leaves the room
+	/// to the message.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is not a defined icon.</exception>
 	public MessageBoxIcon Icon
 	{
@@ -187,7 +238,10 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		set => SetValue(IconProperty, value);
 	}
 
-	/// <summary>An image shown in place of the glyph of the icon, even for a box without an icon; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// An image shown in place of the glyph of the icon, even for a box without an icon;
+	/// defaults to <see langword="null"/>.
+	/// </summary>
 	public IImage? IconImage
 	{
 		get => GetValue(IconImageProperty);
@@ -226,7 +280,9 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		set => SetValue(MinButtonHeightProperty, value);
 	}
 
-	/// <summary>The width at which a text message wraps; defaults to <c>560</c>, and a message that is no text ignores it.</summary>
+	/// <summary>
+	/// The width at which a text message wraps; defaults to <c>560</c>, and a message that is no text ignores it.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is zero, negative or not a number.</exception>
 	public double MaxTextWidth
 	{
@@ -234,10 +290,14 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		set => SetValue(MaxTextWidthProperty, value);
 	}
 
-	/// <summary>Whether the box shows an input of the host below its message, so a style gives such a box another look.</summary>
+	/// <summary>
+	/// Whether the box shows an input of the host below its message, so a style gives such a box another look.
+	/// </summary>
 	public bool HasInput => _hasInput;
 
-	/// <summary>The least width of the input, which a message of the check never exceeds either; defaults to <c>320</c>.</summary>
+	/// <summary>
+	/// The least width of the input, which a message of the check never exceeds either; defaults to <c>320</c>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double MinInputWidth
 	{
@@ -293,14 +353,19 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		set => SetValue(ButtonsPanelPaddingProperty, value);
 	}
 
-	/// <summary>The background of the bar behind the buttons, which the default theme takes from <see cref="MessageBoxResourceKeys"/>.</summary>
+	/// <summary>
+	/// The background of the bar behind the buttons, which the default theme takes
+	/// from <see cref="MessageBoxResourceKeys"/>.
+	/// </summary>
 	public IBrush? ButtonsPanelBackground
 	{
 		get => GetValue(ButtonsPanelBackgroundProperty);
 		set => SetValue(ButtonsPanelBackgroundProperty, value);
 	}
 
-	/// <summary>The orientation of the message panel and the buttons; defaults to vertical, which puts the buttons below.</summary>
+	/// <summary>
+	/// The orientation of the message panel and the buttons; defaults to vertical, which puts the buttons below.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is not a defined orientation.</exception>
 	public Orientation DialogContentOrientation
 	{
@@ -308,7 +373,9 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		set => SetValue(DialogContentOrientationProperty, value);
 	}
 
-	/// <summary>The orientation of the icon and the message; defaults to horizontal, which puts the icon beside the message.</summary>
+	/// <summary>
+	/// The orientation of the icon and the message; defaults to horizontal, which puts the icon beside the message.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is not a defined orientation.</exception>
 	public Orientation MessagePanelOrientation
 	{
@@ -435,7 +502,9 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		PseudoClasses.Set(":has-input", hasInput);
 	}
 
-	/// <summary>Moves the focus to the first control of the input that takes it, and selects the text of a text box.</summary>
+	/// <summary>
+	/// Moves the focus to the first control of the input that takes it, and selects the text of a text box.
+	/// </summary>
 	/// <returns><see langword="false"/> when the box has no input or none of its controls takes the focus.</returns>
 	internal bool FocusInput()
 	{
@@ -467,13 +536,25 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	// handled events too still hears a change that a control inside the control of the host already handled.
 	private static Action ListenToChanges(Control control, Action changed)
 	{
-		EventHandler<TextChangedEventArgs> text = (_, _) => changed();
-		EventHandler<SelectionChangedEventArgs> selection = (_, _) => changed();
-		EventHandler<RoutedEventArgs> toggle = (_, _) => changed();
+		void text(object? _1, TextChangedEventArgs _2) => changed();
+		void selection(object? _1, SelectionChangedEventArgs _2) => changed();
+		void toggle(object? _1, RoutedEventArgs _2) => changed();
 
 		control.AddHandler(routedEvent: TextBox.TextChangedEvent, handler: text, routes: RoutingStrategies.Bubble, handledEventsToo: true);
-		control.AddHandler(routedEvent: SelectingItemsControl.SelectionChangedEvent, handler: selection, routes: RoutingStrategies.Bubble, handledEventsToo: true);
-		control.AddHandler(routedEvent: ToggleButton.IsCheckedChangedEvent, handler: toggle, routes: RoutingStrategies.Bubble, handledEventsToo: true);
+
+		control.AddHandler(
+			routedEvent: SelectingItemsControl.SelectionChangedEvent,
+			handler: selection,
+			routes: RoutingStrategies.Bubble,
+			handledEventsToo: true
+		);
+
+		control.AddHandler(
+			routedEvent: ToggleButton.IsCheckedChangedEvent,
+			handler: toggle,
+			routes: RoutingStrategies.Bubble,
+			handledEventsToo: true
+		);
 
 		return () =>
 		{

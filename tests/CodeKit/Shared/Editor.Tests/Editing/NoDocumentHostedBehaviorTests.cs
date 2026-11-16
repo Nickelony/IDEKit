@@ -19,7 +19,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the auto-closing helper's behavior on an editor without a document when the input is delivered through a real host window.
+/// Verifies the auto-closing helper's behavior on an editor without a document when the input is delivered
+/// through a real host window.
 /// </summary>
 /// <remarks>
 /// The non-hosted no-document cases live in <see cref="NoDocumentOperationTests"/>.

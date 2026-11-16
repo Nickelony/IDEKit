@@ -1,8 +1,9 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// The rows that a filter keeps, as a flat list in display order: the nodes whose label matches and the ancestors of those, each with the number
-/// of rows of its subtree in the list. The expand state of the nodes is not read or changed, so clearing the filter shows the tree as it was.
+/// The rows that a filter keeps, as a flat list in display order: the nodes whose label matches
+/// and the ancestors of those, each with the number of rows of its subtree in the list. The expand state of the nodes
+/// is not read or changed, so clearing the filter shows the tree as it was.
 /// </summary>
 internal sealed class FilteredRowList<TItem, TKey>
 	where TKey : notnull
@@ -19,16 +20,23 @@ internal sealed class FilteredRowList<TItem, TKey>
 
 	internal RowNode<TItem, TKey> GetNode(int index) => _rows[index];
 
-	/// <summary>Gets the characters of the label of a row that the filter matched; none for a row that is kept for the rows below it.</summary>
+	/// <summary>
+	/// Gets the characters of the label of a row that the filter matched; none for a row that is kept for the rows
+	/// below it.
+	/// </summary>
 	internal IReadOnlyList<MatchRange> GetMatchRanges(int index) => _ranges[index];
 
 	/// <summary>Gets the index of a node in the list, or -1 when the filter hides it.</summary>
 	internal int IndexOf(RowNode<TItem, TKey> node) => _indexes.GetValueOrDefault(node, -1);
 
-	/// <summary>Gets the number of rows of the node at an index and the rows of its subtree that the filter keeps.</summary>
+	/// <summary>
+	/// Gets the number of rows of the node at an index and the rows of its subtree that the filter keeps.
+	/// </summary>
 	internal int GetSubtreeRowCount(int index) => _sizes[index];
 
-	/// <summary>Tells whether the filter keeps a descendant of a node, which the row shows as an expanded node.</summary>
+	/// <summary>
+	/// Tells whether the filter keeps a descendant of a node, which the row shows as an expanded node.
+	/// </summary>
 	internal bool HasChildren(RowNode<TItem, TKey> node) => IndexOf(node) is >= 0 and var index && _sizes[index] > 1;
 
 	/// <summary>Rebuilds the list from the nodes that match a text.</summary>
@@ -51,7 +59,12 @@ internal sealed class FilteredRowList<TItem, TKey>
 			_indexes[_rows[index]] = index;
 	}
 
-	private bool Visit(RowNode<TItem, TKey> node, TreeListNodeTracker<TItem, TKey> nodes, Func<TItem, TreeListItemDescriptor> describe, TreeListFilterMatcher matcher)
+	private bool Visit(
+		RowNode<TItem, TKey> node,
+		TreeListNodeTracker<TItem, TKey> nodes,
+		Func<TItem, TreeListItemDescriptor> describe,
+		TreeListFilterMatcher matcher
+	)
 	{
 		if (node.Kind != TreeListRowKind.Item)
 			return false;

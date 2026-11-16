@@ -18,8 +18,9 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless drag preview: the default template draws the label of the model and is applied once, the theme gives the Light,
-/// Dark and high-contrast values, and a key set by the host wins without touching the template.
+/// Verifies the lookless drag preview: the default template draws the label of the model
+/// and is applied once, the theme gives the Light, Dark and high-contrast values, and a key set by the host wins
+/// without touching the template.
 /// </summary>
 [STATestClass]
 public sealed class DragPreviewTests
@@ -102,7 +103,11 @@ public sealed class DragPreviewTests
 		Assert.AreEqual(SystemColors.WindowTextColor, DragDropLookTestHelpers.ColorOf(frame));
 #endif // AVALONIA
 
-		Assert.AreEqual(new Thickness(1.0), (Thickness)thickness!, "Only high contrast frames the preview, so it stays apart from the windows it passes over.");
+		Assert.AreEqual(
+			new Thickness(1.0),
+			(Thickness)thickness!,
+			"Only high contrast frames the preview, so it stays apart from the windows it passes over."
+		);
 	}
 
 	[TestMethod]

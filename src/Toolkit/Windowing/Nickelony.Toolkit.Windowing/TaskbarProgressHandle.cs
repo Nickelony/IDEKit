@@ -4,12 +4,13 @@ namespace Nickelony.Toolkit.Windowing;
 /// <remarks>
 /// <para>
 /// Windows shows the progress on the taskbar button of the window. macOS and the desktops of Linux
-/// show nothing yet, so <see cref="IsShown"/> is <see langword="false"/> there, and so for a handle of an unknown kind and for a window whose taskbar
-/// the shell does not offer.
+/// show nothing yet, so <see cref="IsShown"/> is <see langword="false"/> there, and so for a handle of an unknown kind
+/// and for a window whose taskbar the shell does not offer.
 /// </para>
 /// <para>
-/// Create the handle after the window is shown, because the shell ignores a call made before the taskbar button exists, and use it on the thread
-/// of the user interface, because the taskbar list of the shell is a single-threaded object. Disposing the handle clears the progress.
+/// Create the handle after the window is shown, because the shell ignores a call made before the taskbar button exists,
+/// and use it on the thread of the user interface, because the taskbar list of the shell is a single-threaded object.
+/// Disposing the handle clears the progress.
 /// </para>
 /// </remarks>
 public sealed class TaskbarProgressHandle : IDisposable
@@ -21,7 +22,8 @@ public sealed class TaskbarProgressHandle : IDisposable
 	private TaskbarProgressHandle(Action<TaskbarProgressState, double>? show) => _show = show;
 
 	/// <summary>
-	/// Whether the desktop shows the progress of this handle, which is <see langword="false"/> where there is nothing to show it on.
+	/// Whether the desktop shows the progress of this handle, which is <see langword="false"/>
+	/// where there is nothing to show it on.
 	/// </summary>
 	public bool IsShown => _show is not null && Volatile.Read(ref _isDisposed) == 0;
 
@@ -44,10 +46,13 @@ public sealed class TaskbarProgressHandle : IDisposable
 	/// <summary>Sets what the taskbar button shows.</summary>
 	/// <param name="state">What the button shows.</param>
 	/// <param name="fraction">
-	/// The fraction done, clamped to the range from 0 to 1, for the states that show one; <see cref="TaskbarProgressState.None"/>
-	/// and <see cref="TaskbarProgressState.Indeterminate"/> ignore it. A value that is not a number counts as 0.
+	/// The fraction done, clamped to the range from 0 to 1, for the states
+	/// that show one; <see cref="TaskbarProgressState.None"/> and <see cref="TaskbarProgressState.Indeterminate"/>
+	/// ignore it. A value that is not a number counts as 0.
 	/// </param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="state"/> is not a member of <see cref="TaskbarProgressState"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="state"/> is not a member of <see cref="TaskbarProgressState"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	public void Set(TaskbarProgressState state, double fraction = 0)
 	{

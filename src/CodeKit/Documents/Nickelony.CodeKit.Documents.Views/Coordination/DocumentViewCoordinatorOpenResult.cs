@@ -6,24 +6,30 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Contains the result of opening a document and attaching a view.</summary>
 /// <param name="Outcome">The open-and-attach outcome.</param>
 /// <param name="Snapshot">
-/// The snapshot the view opened on, which is newer than the loaded one when a replacement reached the store before the view attached, or the current
-/// snapshot of the document the view is attached to; otherwise, <see langword="null"/>.
+/// The snapshot the view opened on, which is newer than the loaded
+/// one when a replacement reached the store before the view attached, or the current snapshot of the document the view
+/// is attached to; otherwise, <see langword="null"/>.
 /// </param>
 /// <param name="Failure">Explains a load or attachment failure, when one occurred.</param>
-/// <param name="StoreResult">The store outcome the open path reached; <see langword="null"/> when no store call happened.</param>
+/// <param name="StoreResult">
+/// The store outcome the open path reached; <see langword="null"/> when no store call happened.
+/// </param>
 /// <remarks>
 /// <para>
-/// <see cref="Snapshot"/> is <see langword="null"/> when no document was loaded: the path is invalid, missing or a directory,
-/// or the load failed or was canceled. It is also <see langword="null"/> when the view was unavailable or its id was already claimed before the load,
-/// and when an unexpected exception interrupted the open or attach or the store stopped tracking the document before the view attached
-/// (both reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>). A no-op open of an already-registered view carries the snapshot
-/// of the document the view is attached to, or <see langword="null"/> when that document is not tracked.
+/// <see cref="Snapshot"/> is <see langword="null"/>
+/// when no document was loaded: the path is invalid, missing or a directory, or the load failed or was canceled.
+/// It is also <see langword="null"/> when the view was unavailable or its id was already claimed before the load,
+/// and when an unexpected exception interrupted the open or attach or the store stopped tracking the document
+/// before the view attached (both reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
+/// A no-op open of an already-registered view carries the snapshot of the document the view
+/// is attached to, or <see langword="null"/> when that document is not tracked.
 /// </para>
 /// <para>
-/// <see cref="StoreResult"/> lets a host tell a fresh load from a document that was already open and merely
-/// received the view, and it is <see langword="null"/> when the view validation answered first. <see cref="Outcome"/> uses the coordinator vocabulary
-/// and can differ from the store outcome: a view attached to an already-open document reports <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/>
-/// while the store reported <see cref="DocumentOpenOutcome.AlreadyOpen"/>.
+/// <see cref="StoreResult"/> lets a host tell a fresh load from a document that was already open
+/// and merely received the view, and it is <see langword="null"/> when the view validation answered first.
+/// <see cref="Outcome"/> uses the coordinator vocabulary and can differ from the store outcome: a view attached
+/// to an already-open document reports <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> while the store
+/// reported <see cref="DocumentOpenOutcome.AlreadyOpen"/>.
 /// </para>
 /// </remarks>
 public sealed record DocumentViewCoordinatorOpenResult(
@@ -44,25 +50,27 @@ public enum DocumentViewCoordinatorOpenOutcome
 
 	/// <summary>The document was already open and the call was a no-op.</summary>
 	/// <remarks>
-	/// Produced when no view was supplied and the store reports the document already open, when the supplied view was already registered,
-	/// or when a concurrent <see cref="IDocumentViewCoordinator.DetachView"/> removed the view mid-attach. A registered view result carries
-	/// the current snapshot, or <see langword="null"/> when that document is not tracked.
+	/// Produced when no view was supplied and the store reports the document already open, when the supplied
+	/// view was already registered, or when a concurrent <see cref="IDocumentViewCoordinator.DetachView"/>
+	/// removed the view mid-attach. A registered view result carries the current snapshot,
+	/// or <see langword="null"/> when that document is not tracked.
 	/// </remarks>
 	AlreadyOpen = 2,
 
 	/// <summary>
-	/// The supplied view has a document, pending edits, a conflict, or could not report its id or state, so it cannot be attached
-	/// to another document; <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail when a view member threw.
+	/// The supplied view has a document, pending edits, a conflict,
+	/// or could not report its id or state, so it cannot be attached to another document;
+	/// <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail when a view member threw.
 	/// </summary>
 	ViewUnavailable = 3,
 
 	/// <summary>
-	/// The supplied view could not be attached because it is already in use: a different registered view reports the same view id, or the view
-	/// itself reported that it is attached elsewhere.
+	/// The supplied view could not be attached because it is already in use: a different registered view reports
+	/// the same view id, or the view itself reported that it is attached elsewhere.
 	/// </summary>
 	/// <remarks>
-	/// The loaded snapshot is carried when the conflict was detected after the document was loaded; the supplied view is detached
-	/// again for a duplicate id and stays untouched when its own attach reported the conflict.
+	/// The loaded snapshot is carried when the conflict was detected after the document was loaded; the supplied view
+	/// is detached again for a duplicate id and stays untouched when its own attach reported the conflict.
 	/// </remarks>
 	ViewInUse = 4,
 
@@ -75,9 +83,9 @@ public enum DocumentViewCoordinatorOpenOutcome
 	InvalidPath = 6,
 
 	/// <summary>
-	/// The path does not exist and the open options did not allow creating
-	/// a new document (<see cref="DocumentOpenOptions.CreateIfMissing"/> is <see langword="false"/>), or the store tracks no document for the URI
-	/// that <see cref="IDocumentViewCoordinator.AttachViewAsync"/> was given.
+	/// The path does not exist and the open options did not allow creating a new document
+	/// (<see cref="DocumentOpenOptions.CreateIfMissing"/> is <see langword="false"/>), or the store tracks no document
+	/// for the URI that <see cref="IDocumentViewCoordinator.AttachViewAsync"/> was given.
 	/// </summary>
 	NotFound = 7,
 
@@ -91,25 +99,27 @@ public enum DocumentViewCoordinatorOpenOutcome
 	LoadFailed = 9,
 
 	/// <summary>
-	/// Opening the document and attaching the view threw an unexpected exception, or the store stopped tracking the document
-	/// before the view attached; <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail.
+	/// Opening the document and attaching
+	/// the view threw an unexpected exception, or the store stopped tracking the document before the view attached;
+	/// <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail.
 	/// </summary>
 	/// <remarks>
 	/// Only <see cref="IDocumentViewCoordinator.OpenWithViewAsync"/> produces this outcome:
-	/// <see cref="IDocumentViewCoordinator.OpenAsync"/> lets an unexpected store exception fault its task, and missing options are argument
-	/// errors that throw instead. A document that a release, a delete or a move removed between the store open and the attach leaves the view
-	/// unopened and unregistered, and a new open of the path loads the document again.
+	/// <see cref="IDocumentViewCoordinator.OpenAsync"/> lets an unexpected store exception fault its task,
+	/// and missing options are argument errors that throw instead. A document that a release, a delete or a move
+	/// removed between the store open and the attach leaves the view unopened and unregistered, and a new open
+	/// of the path loads the document again.
 	/// </remarks>
 	OpenFailed = 10,
 
 	/// <summary>
-	/// The caller canceled the token before the view attached: during the load, or while the view's open or another attach of the same view
-	/// had not completed.
+	/// The caller canceled the token before the view attached: during the load, or while the view's open
+	/// or another attach of the same view had not completed.
 	/// </summary>
 	/// <remarks>
-	/// A view whose own open had not completed receives <see cref="IDocumentView.CloseAsync"/> at once, so it closes a document it adopts afterwards.
-	/// A document the call loaded stays tracked, except that <see cref="IDocumentViewCoordinator.CreateUntitledWithViewAsync"/> releases
-	/// the one it created.
+	/// A view whose own open had not completed receives <see cref="IDocumentView.CloseAsync"/> at once, so it closes
+	/// a document it adopts afterwards. A document the call loaded stays tracked,
+	/// except that <see cref="IDocumentViewCoordinator.CreateUntitledWithViewAsync"/> releases the one it created.
 	/// </remarks>
 	Canceled = 11,
 }

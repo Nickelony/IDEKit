@@ -6,7 +6,8 @@ public readonly record struct MatchRange
 	/// <param name="offset">The zero-based UTF-16 offset of the first matched character.</param>
 	/// <param name="length">The number of matched characters, in UTF-16 code units.</param>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="offset"/> or <paramref name="length"/> is negative, or the end of the range exceeds <see cref="int.MaxValue"/>.
+	/// <paramref name="offset"/> or <paramref name="length"/> is negative, or the end of the range
+	/// exceeds <see cref="int.MaxValue"/>.
 	/// </exception>
 	public MatchRange(int offset, int length)
 	{

@@ -4,11 +4,14 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.WorkspaceState;
 
-/// <summary>Writes a state file whole through an <see cref="AtomicFileWriter"/>, or updates the document that the file holds.</summary>
+/// <summary>
+/// Writes a state file whole through an <see cref="AtomicFileWriter"/>, or updates the document that the file holds.
+/// </summary>
 /// <remarks>
-/// Every write and update of one file takes the lock of its path, so a store that shares the path with this one, and another thread,
-/// take turns inside the process. An update compares the file with what it read immediately before the publish and reads again when they differ.
-/// A staged file that could not be moved onto the file is handed to <see cref="StateFileRecovery"/>.
+/// Every write and update of one file takes the lock of its path, so a store that shares the path
+/// with this one, and another thread, take turns inside the process. An update compares the file with what it read
+/// immediately before the publish and reads again when they differ. A staged file that could not be moved onto the file
+/// is handed to <see cref="StateFileRecovery"/>.
 /// </remarks>
 internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 {
@@ -58,13 +61,14 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 	/// <param name="filePath">The normalized path of the file.</param>
 	/// <param name="typeInfo">The serialization metadata of the document.</param>
 	/// <param name="update">
-	/// Receives the document, or <see langword="null"/> when the file is missing, and returns the new document or <see langword="null"/>
-	/// to change nothing.
+	/// Receives the document, or <see langword="null"/> when the file is missing, and returns the new document
+	/// or <see langword="null"/> to change nothing.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the update.</param>
 	/// <remarks>
-	/// A file that exists and does not decode ends the update as failed without a call of <paramref name="update"/>, so the file stays
-	/// as it is. A missing file whose recovery file exists passes the document of the recovery file, and the publish removes the recovery file.
+	/// A file that exists and does not decode ends the update as failed without a call of <paramref name="update"/>,
+	/// so the file stays as it is. A missing file whose recovery file exists passes the document of the recovery file,
+	/// and the publish removes the recovery file.
 	/// </remarks>
 	internal async Task<WorkspaceStateWriteResult> UpdateAsync<T>(
 		string stateFolderPath,

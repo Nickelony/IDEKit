@@ -4,8 +4,8 @@ using static Nickelony.CodeKit.TextMate.Tests.TextMateThemeTestHelpers;
 namespace Nickelony.CodeKit.TextMate.Tests;
 
 /// <summary>
-/// Pins that the resolver finds the rules of a scope the way a full scan of the theme's rules would: over a realistic theme and over themes
-/// whose selectors collide, and for each precedence rule on its own.
+/// Pins that the resolver finds the rules of a scope the way a full scan of the theme's rules would: over a realistic
+/// theme and over themes whose selectors collide, and for each precedence rule on its own.
 /// </summary>
 [TestClass]
 public sealed class TextMateScopeResolverLookupTests
@@ -152,13 +152,14 @@ public sealed class TextMateScopeResolverLookupTests
 	}
 
 	/// <summary>
-	/// Resolves a scope stack the way <see cref="TextMateScopeResolver"/> does, but by testing the whole rule list against each scope,
-	/// so the resolver's rule lookup has an answer to be compared with.
+	/// Resolves a scope stack the way <see cref="TextMateScopeResolver"/> does, but by testing the whole rule list
+	/// against each scope, so the resolver's rule lookup has an answer to be compared with.
 	/// </summary>
 	/// <remarks>
 	/// The resolution rules are those of the resolver,
-	/// which the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextMateGuide.md#style-resolution">TextMate guide</see> describes.
-	/// Only the way the matching rules are found differs, and there is no cache.
+	/// which the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextMateGuide.md#style-resolution">TextMate guide</see>
+	/// describes. Only the way the matching rules are found differs, and there is no cache.
 	/// </remarks>
 	private sealed class FullScanScopeResolver
 	{

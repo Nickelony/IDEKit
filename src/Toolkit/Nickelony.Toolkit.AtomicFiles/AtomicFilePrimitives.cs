@@ -1,10 +1,13 @@
 namespace Nickelony.Toolkit.AtomicFiles;
 
-/// <summary>Supplies the raw file operations that <see cref="AtomicFileWriter"/> probes, publishes and cleans up with.</summary>
+/// <summary>
+/// Supplies the raw file operations that <see cref="AtomicFileWriter"/> probes, publishes and cleans up with.
+/// </summary>
 /// <remarks>
-/// A caller substitutes an operation to make a race or a half-completed publish deterministic, and keeps the contract of its default:
-/// <see cref="ReplaceFile"/> and <see cref="MoveFile"/> take the staged file and the destination, in that order, and <see cref="ReplaceFile"/> takes
-/// the backup path after them. The record compares each delegate by reference, so two instances are equal only when they hold the same delegates.
+/// A caller substitutes an operation to make a race or a half-completed publish deterministic, and keeps the contract
+/// of its default: <see cref="ReplaceFile"/> and <see cref="MoveFile"/> take the staged file and the destination,
+/// in that order, and <see cref="ReplaceFile"/> takes the backup path after them. The record compares
+/// each delegate by reference, so two instances are equal only when they hold the same delegates.
 /// </remarks>
 public sealed record AtomicFilePrimitives
 {
@@ -29,11 +32,13 @@ public sealed record AtomicFilePrimitives
 	/// <summary>The operations that act on the local file system.</summary>
 	public static AtomicFilePrimitives Default { get; } = new();
 
-	/// <summary>Tells whether a file exists at the path, which is how the writer picks between a replace and a move.</summary>
+	/// <summary>
+	/// Tells whether a file exists at the path, which is how the writer picks between a replace and a move.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A substitute answers for a path that names a directory, and for one that cannot be probed, with <see langword="false"/>,
-	/// as <see cref="File.Exists(string)"/> does.
+	/// A substitute answers for a path that names a directory,
+	/// and for one that cannot be probed, with <see langword="false"/>, as <see cref="File.Exists(string)"/> does.
 	/// </remarks>
 	public Func<string, bool> FileExists
 	{
@@ -41,12 +46,15 @@ public sealed record AtomicFilePrimitives
 		init => _fileExists = value ?? throw new ArgumentNullException(nameof(FileExists));
 	}
 
-	/// <summary>Replaces the existing destination file with the staged file, and fails when the destination does not exist.</summary>
+	/// <summary>
+	/// Replaces the existing destination file with the staged file, and fails when the destination does not exist.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The third argument is the path where the replaced file waits while the replace runs, beside the staged file. On Windows, a replace that fails
-	/// after it set the destination aside leaves the old file there, and the writer puts it back or removes it when the write ends.
-	/// The default ignores the path on a Unix-like system, where the replace is one rename.
+	/// The third argument is the path where the replaced file waits while the replace runs,
+	/// beside the staged file. On Windows, a replace that fails after it set the destination aside leaves
+	/// the old file there, and the writer puts it back or removes it when the write ends. The default ignores the path
+	/// on a Unix-like system, where the replace is one rename.
 	/// </remarks>
 	public Action<string, string, string> ReplaceFile
 	{
@@ -54,7 +62,9 @@ public sealed record AtomicFilePrimitives
 		init => _replaceFile = value ?? throw new ArgumentNullException(nameof(ReplaceFile));
 	}
 
-	/// <summary>Moves the staged file to a destination that does not exist, and fails when the destination exists.</summary>
+	/// <summary>
+	/// Moves the staged file to a destination that does not exist, and fails when the destination exists.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public Action<string, string> MoveFile
 	{

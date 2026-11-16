@@ -21,8 +21,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the adapter that gives the editor contract over the control of the engine: the one adapter of a control, what it reads of the document,
-/// the options it maps and the events it forwards.
+/// Covers the adapter that gives the editor contract over the control of the engine: the one adapter of a control,
+/// what it reads of the document, the options it maps and the events it forwards.
 /// </summary>
 [STATestClass]
 public sealed class TextEditorAdapterTests

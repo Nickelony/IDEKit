@@ -2,7 +2,9 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Reads and stores the diagnostics a server published for the documents of a <see cref="MirroredDocumentTracker"/>.</summary>
+/// <summary>
+/// Reads and stores the diagnostics a server published for the documents of a <see cref="MirroredDocumentTracker"/>.
+/// </summary>
 internal static class MirroredDocumentTrackerDiagnosticsExtensions
 {
 	private static readonly PayloadSlot<DiagnosticsPayloadCache> s_slot = new();
@@ -12,7 +14,8 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>The cached set, or an empty set without a version when none is stored.</returns>
 	/// <remarks>
-	/// The diagnostics and their version come from one read of the cache under the tracker's lock, so they always belong together.
+	/// The diagnostics and their version come from one read of the cache under the tracker's lock,
+	/// so they always belong together.
 	/// </remarks>
 	internal static DiagnosticsSnapshot GetDiagnostics(this MirroredDocumentTracker documents, DocumentUri documentUri)
 	{
@@ -28,9 +31,9 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 	/// <param name="documents">The tracker of the documents.</param>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>
-	/// The cached diagnostic entries and the content snapshot the payload was parsed against; an empty list and <see langword="null"/>
-	/// when nothing is stored. Consumers that convert the offsets back to positions must use the returned snapshot, because it can differ
-	/// from the caller's current document text.
+	/// The cached diagnostic entries and the content snapshot the payload was parsed against; an empty list
+	/// and <see langword="null"/> when nothing is stored. Consumers that convert the offsets back to positions must use
+	/// the returned snapshot, because it can differ from the caller's current document text.
 	/// </returns>
 	internal static (IReadOnlyList<DiagnosticEntry> Entries, string? SourceContent) GetDiagnosticsWithSourceContent(
 		this MirroredDocumentTracker documents,
@@ -51,7 +54,8 @@ internal static class MirroredDocumentTrackerDiagnosticsExtensions
 	/// <param name="expectedDocumentVersion">The tracked document version observed when the payload was parsed.</param>
 	/// <param name="sourceContent">The content snapshot the diagnostic offsets were resolved against.</param>
 	/// <param name="hostVersion">
-	/// The number the host gave the text the payload was computed for, or <see langword="null"/> when the host gave that text none.
+	/// The number the host gave the text the payload was computed for, or <see langword="null"/> when the host gave
+	/// that text none.
 	/// </param>
 	/// <returns><see langword="true"/> when the payload was stored; otherwise, <see langword="false"/>.</returns>
 	internal static bool TryStoreDiagnostics(

@@ -1,14 +1,18 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Tracks the subset of file paths that its owner follows, so watcher recovery can reconcile missed file changes.</summary>
+/// <summary>
+/// Tracks the subset of file paths that its owner follows, so watcher recovery can reconcile missed file changes.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A full walk (see <see cref="FileSnapshotWalker"/>) replaces the tracked snapshot, and the forwarded changes update it. Each claims an ordering
-/// ticket before it reads the file system, so a walk or a batch that started earlier never overwrites what a later one committed.
+/// A full walk (see <see cref="FileSnapshotWalker"/>) replaces the tracked snapshot, and the forwarded
+/// changes update it. Each claims an ordering ticket before it reads the file system, so a walk or a batch that started
+/// earlier never overwrites what a later one committed.
 /// </para>
 /// <para>
-/// A walk reuses the content fingerprint of an unchanged file under an age rule.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#fingerprint-reuse">file-watching guide</see> states it.
+/// A walk reuses the content fingerprint of an unchanged file under an age rule. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#fingerprint-reuse">file-watching guide</see>
+/// states it.
 /// </para>
 /// </remarks>
 public sealed class FileSnapshotTracker : IFileSnapshotTracker
@@ -43,17 +47,24 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	private readonly SortedSet<long> _inFlightTickets = [];
 
 	/// <summary>
-	/// The internal test hooks that interleave capture and apply operations deterministically, or <see cref="FileSnapshotTrackerTestHooks.None"/>.
+	/// The internal test hooks that interleave capture and apply operations deterministically,
+	/// or <see cref="FileSnapshotTrackerTestHooks.None"/>.
 	/// </summary>
 	/// <remarks>
-	/// Internal and reachable only through <c>InternalsVisibleTo</c>; production leaves the default, so every hook branch is skipped.
+	/// Internal and reachable only through <c>InternalsVisibleTo</c>; production leaves the default, so every hook
+	/// branch is skipped.
 	/// </remarks>
 	internal FileSnapshotTrackerTestHooks TestHooks { get; init; } = FileSnapshotTrackerTestHooks.None;
 
-	/// <summary>The clock that stamps the start of each capture, which decides whether a held fingerprint is old enough to reuse.</summary>
+	/// <summary>
+	/// The clock that stamps the start of each capture, which decides whether a held fingerprint is old
+	/// enough to reuse.
+	/// </summary>
 	internal TimeProvider Clock { get; init; } = TimeProvider.System;
 
-	/// <summary>The number of per-path commit markers currently retained for the overlapping capture or apply operations.</summary>
+	/// <summary>
+	/// The number of per-path commit markers currently retained for the overlapping capture or apply operations.
+	/// </summary>
 	/// <remarks>
 	/// Internal diagnostic view; not part of the supported surface.
 	/// </remarks>
@@ -67,7 +78,9 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	}
 
 	/// <param name="rootFolderPath">The root folder whose files are captured into the tracked snapshot.</param>
-	/// <param name="watchSpecifications">The file patterns that should participate in the tracked snapshot. The list is copied on assignment.</param>
+	/// <param name="watchSpecifications">
+	/// The file patterns that should participate in the tracked snapshot. The list is copied on assignment.
+	/// </param>
 	/// <param name="pathComparison">
 	/// The comparison that decides which paths are one file, or <see langword="null"/> for the current platform's.
 	/// </param>
@@ -76,8 +89,9 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	/// <paramref name="rootFolderPath"/> or <paramref name="watchSpecifications"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="watchSpecifications"/> is empty, or one of the specification filters is <see langword="null"/>, empty, or whitespace-only,
-	/// is <c>.</c> or <c>..</c>, is rooted, or contains a directory separator.
+	/// <paramref name="watchSpecifications"/> is empty, or one of the specification
+	/// filters is <see langword="null"/>, empty, or whitespace-only, is <c>.</c> or <c>..</c>, is rooted,
+	/// or contains a directory separator.
 	/// </exception>
 	public FileSnapshotTracker(
 		string rootFolderPath,
@@ -104,7 +118,9 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	}
 
 	/// <summary>Replaces the tracked snapshot with a fresh capture of the current folder state.</summary>
-	/// <param name="cancellationToken">A token that can cancel the walk. A canceled capture leaves the tracked snapshot as it was.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the walk. A canceled capture leaves the tracked snapshot as it was.
+	/// </param>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public void CaptureTrackedSnapshot(CancellationToken cancellationToken) => PublishCapturedSnapshot(clone: false, cancellationToken);
 
@@ -115,10 +131,17 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 			return CloneSnapshot(_trackedSnapshot);
 	}
 
-	/// <summary>Captures the current folder state, replaces the tracked snapshot, and returns a stable clone of the fresh snapshot.</summary>
-	/// <param name="cancellationToken">A token that can cancel the walk. A canceled capture leaves the tracked snapshot as it was.</param>
+	/// <summary>
+	/// Captures the current folder state, replaces the tracked snapshot, and returns a stable clone
+	/// of the fresh snapshot.
+	/// </summary>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the walk. A canceled capture leaves the tracked snapshot as it was.
+	/// </param>
 	/// <returns>The newly captured snapshot as a caller-owned clone that later tracked changes cannot mutate.</returns>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the capture published.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the capture published.
+	/// </exception>
 	public IReadOnlyDictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent(CancellationToken cancellationToken) =>
 		PublishCapturedSnapshot(clone: true, cancellationToken);
 
@@ -208,11 +231,14 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	}
 
 	/// <summary>Applies a set of already forwarded file changes to the tracked snapshot.</summary>
-	/// <param name="changes">The normalized forwarded file changes. Entries whose path is empty or whitespace-only are ignored.</param>
+	/// <param name="changes">
+	/// The normalized forwarded file changes. Entries whose path is empty or whitespace-only are ignored.
+	/// </param>
 	/// <remarks>
-	/// Concurrent calls are ordered per path by the ticket each call claims before it reads the file system, so a batch that started
-	/// computing earlier cannot overwrite entries that a later-started batch already committed for the same path; observations for unrelated paths
-	/// are still applied. The file reads and content hashing for one call run outside the snapshot lock.
+	/// Concurrent calls are ordered per path by the ticket each call claims before it reads the file system,
+	/// so a batch that started computing earlier cannot overwrite entries that a later-started batch already committed
+	/// for the same path; observations for unrelated paths are still applied. The file reads and content hashing
+	/// for one call run outside the snapshot lock.
 	/// </remarks>
 	public void ApplyChanges(IReadOnlyList<FileChange> changes)
 	{

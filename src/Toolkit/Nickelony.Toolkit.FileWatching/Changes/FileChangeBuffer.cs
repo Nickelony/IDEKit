@@ -1,25 +1,29 @@
 namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>
-/// Holds the file-change coalescers a buffering owner drains together: one holds changes pending the next dispatch, and one holds drained changes
-/// that must be replayed before newer pending changes.
+/// Holds the file-change coalescers a buffering owner drains together: one holds changes pending the next dispatch,
+/// and one holds drained changes that must be replayed before newer pending changes.
 /// </summary>
 /// <param name="pathComparison">
-/// The comparison that decides which paths coalesce into one change, or <see langword="null"/> for the current platform's.
+/// The comparison that decides which paths coalesce into one change,
+/// or <see langword="null"/> for the current platform's.
 /// </param>
 /// <remarks>
 /// <para>
-/// The debouncer, which owns the dispatch timer, and the owner's forwarder buffer changes this way, so the ordering rule
-/// lives here once. The replayed buffer is drained first, so a batch that failed a dispatch attempt keeps its original order ahead of the changes
-/// buffered while the failed attempt was in flight. Draining the buffers into one batch preserves the replacement semantics of a re-buffered delete
-/// followed by a newer create for the same path: the two entries are forwarded in order instead of canceling each other out.
+/// The debouncer, which owns the dispatch timer, and the owner's forwarder buffer changes this way, so the ordering
+/// rule lives here once. The replayed buffer is drained first, so a batch that failed a dispatch attempt
+/// keeps its original order ahead of the changes buffered while the failed attempt was in flight. Draining the buffers
+/// into one batch preserves the replacement semantics of a re-buffered delete followed by a newer create
+/// for the same path: the two entries are forwarded in order instead of canceling each other out.
 /// </para>
 /// <para>
-/// Each coalescer is safe for concurrent callers, so <see cref="AddPending"/> and <see cref="AddPendingRange"/> may run on any thread,
-/// including while another thread drains: a change lands in the batch being drained or in the next one. <see cref="DrainBatch"/> is not atomic
-/// across the two coalescers, so the replayed-first order holds only when <see cref="AddReplayed"/> and <see cref="AddReplayedRange"/> do not run
-/// concurrently with it. Two concurrent drains each take a disjoint part of the changes and give no order across the two batches, so an owner
-/// that needs one ordered stream serializes the drains and the replayed additions itself.
+/// Each coalescer is safe for concurrent callers, so <see cref="AddPending"/> and <see cref="AddPendingRange"/>
+/// may run on any thread, including while another thread drains: a change lands
+/// in the batch being drained or in the next one. <see cref="DrainBatch"/> is not atomic across the two coalescers,
+/// so the replayed-first order holds only when <see cref="AddReplayed"/> and <see cref="AddReplayedRange"/>
+/// do not run concurrently with it. Two concurrent drains each take a disjoint part of the changes and give
+/// no order across the two batches, so an owner that needs one ordered stream serializes the drains and the replayed
+/// additions itself.
 /// </para>
 /// </remarks>
 public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison = null)

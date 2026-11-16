@@ -20,7 +20,7 @@ public sealed class TextChangeTests
 	[DataRow("\uD800", false, DisplayName = "ALoneSurrogateIsNoWordCharacter")]
 	public void FromInsertedText_StatesWhetherTheTextHoldsOnlyWordCharacters(string insertedText, bool expected)
 	{
-		TextChange change = TextChange.FromInsertedText(offset: 4, removedLength: 2, insertedText);
+		var change = TextChange.FromInsertedText(offset: 4, removedLength: 2, insertedText);
 
 		Assert.AreEqual(4, change.Offset);
 		Assert.AreEqual(2, change.RemovedLength);

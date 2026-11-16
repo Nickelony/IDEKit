@@ -129,7 +129,9 @@ public sealed record ChatTranscriptLabels
 		init => _propose = Require(value, nameof(Propose));
 	}
 
-	/// <summary>The note beside the name of a tool call, by its state; a state without an entry shows its name.</summary>
+	/// <summary>
+	/// The note beside the name of a tool call, by its state; a state without an entry shows its name.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned dictionary is <see langword="null"/>.</exception>
 	public IReadOnlyDictionary<ChatToolCallState, string> ToolCallStates
 	{

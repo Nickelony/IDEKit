@@ -200,7 +200,10 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 3, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens[0].Range.Offset == 9, TestPolling.DefaultTimeout)
+			await TestPolling.ForConditionAsync(
+				() => provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens[0].Range.Offset == 9,
+				TestPolling.DefaultTimeout
+			)
 		);
 
 		lock (semanticTokenUpdates)
@@ -818,7 +821,9 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 					requests.Add(method);
 
 				return Task.FromResult<object?>(
-					method == "textDocument/semanticTokens/full/delta" ? null : new Protocol.SemanticTokensResponse([0, 6, 5, 0, 0]) { ResultId = $"r{requests.Count}" }
+					method == "textDocument/semanticTokens/full/delta"
+						? null
+						: new Protocol.SemanticTokensResponse([0, 6, 5, 0, 0]) { ResultId = $"r{requests.Count}" }
 				);
 			},
 		};

@@ -3,7 +3,9 @@ using Nickelony.Toolkit.KeyBindings;
 
 namespace Nickelony.Benchmarks;
 
-/// <summary>The per-stroke cost and allocation of <see cref="KeyBindingDispatcher.Dispatch"/>, which runs on every key press.</summary>
+/// <summary>
+/// The per-stroke cost and allocation of <see cref="KeyBindingDispatcher.Dispatch"/>, which runs on every key press.
+/// </summary>
 [MemoryDiagnoser]
 public class KeyBindingDispatchBenchmarks
 {
@@ -34,10 +36,25 @@ public class KeyBindingDispatchBenchmarks
 		_chordFirstStroke = chord.Strokes[0];
 		_chordSecondStroke = chord.Strokes[1];
 
-		KeyBindingWorkloads.Require(_dispatcher.Dispatch(_boundStroke, context: null) == KeyStrokeDispatchOutcome.Dispatched, "a bound stroke dispatches");
-		KeyBindingWorkloads.Require(_dispatcher.Dispatch(_unboundStroke, context: null) == KeyStrokeDispatchOutcome.NotHandled, "an unbound stroke is not handled");
-		KeyBindingWorkloads.Require(_dispatcher.Dispatch(_chordFirstStroke, context: null) == KeyStrokeDispatchOutcome.Pending, "the first stroke of a chord is pending");
-		KeyBindingWorkloads.Require(_dispatcher.Dispatch(_chordSecondStroke, context: null) == KeyStrokeDispatchOutcome.Dispatched, "the second stroke dispatches the chord");
+		KeyBindingWorkloads.Require(
+			_dispatcher.Dispatch(_boundStroke, context: null) == KeyStrokeDispatchOutcome.Dispatched,
+			"a bound stroke dispatches"
+		);
+
+		KeyBindingWorkloads.Require(
+			_dispatcher.Dispatch(_unboundStroke, context: null) == KeyStrokeDispatchOutcome.NotHandled,
+			"an unbound stroke is not handled"
+		);
+
+		KeyBindingWorkloads.Require(
+			_dispatcher.Dispatch(_chordFirstStroke, context: null) == KeyStrokeDispatchOutcome.Pending,
+			"the first stroke of a chord is pending"
+		);
+
+		KeyBindingWorkloads.Require(
+			_dispatcher.Dispatch(_chordSecondStroke, context: null) == KeyStrokeDispatchOutcome.Dispatched,
+			"the second stroke dispatches the chord"
+		);
 	}
 
 	[Benchmark]

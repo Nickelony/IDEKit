@@ -1,8 +1,8 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.CodeKit.Documents.Views.TreeList;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.TreeList;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.DragAndDrop;
 using Nickelony.Toolkit.Operations;
@@ -17,13 +17,15 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Composes the collaborators of the sample window: the tabs, the document persister, the explorer, the language servers and the commands.
+/// Composes the collaborators of the sample window: the tabs, the document persister, the explorer,
+/// the language servers and the commands.
 /// </summary>
 /// <remarks>
-/// The constructor builds each collaborator over the state it needs, in an order in which every collaborator is built after the ones it uses.
-/// <see cref="CreateAsync"/> then starts the language servers and the agent bridge that the options name and opens the script and the settings,
-/// and <see cref="DisposeAsync"/> stops them in an order that keeps a command away from a closed store. A window reads and changes the sample
-/// through the collaborators; the workbench holds no feature code of its own.
+/// The constructor builds each collaborator over the state it needs, in an order in which every collaborator
+/// is built after the ones it uses. <see cref="CreateAsync"/> then starts the language servers and the agent bridge
+/// that the options name and opens the script and the settings, and <see cref="DisposeAsync"/> stops them in an order
+/// that keeps a command away from a closed store. A window reads and changes the sample through the collaborators;
+/// the workbench holds no feature code of its own.
 /// </remarks>
 internal sealed class SampleWorkbench : IAsyncDisposable
 {
@@ -61,7 +63,17 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
 
-		Servers = new SampleServerSet(files, logger, dispatcher, documents, panes, projectDiagnostics: _projectDiagnostics, StatusBar, editApplier, OutputLog);
+		Servers = new SampleServerSet(
+			files,
+			logger,
+			dispatcher,
+			documents,
+			panes,
+			projectDiagnostics: _projectDiagnostics,
+			StatusBar,
+			editApplier,
+			OutputLog
+		);
 
 		Tabs = new SampleTabs(
 			panes,
@@ -141,7 +153,11 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Tabs.CommandRunner = Commands.RunCommand;
 
 		Servers.WorkspaceDiagnosticsChanged += (_, _) =>
-			Panels.ShowWorkspaceProblems(Servers.WorkspaceDiagnostics, readText: Tabs.Panes.ReadText, isShown: path => Tabs.Panes.Showing(path).Any());
+			Panels.ShowWorkspaceProblems(
+				Servers.WorkspaceDiagnostics,
+				readText: Tabs.Panes.ReadText,
+				isShown: path => Tabs.Panes.Showing(path).Any()
+			);
 
 		documents.DocumentChanged += (_, _) => StatusBar.NotifyFormatChanged();
 		documents.StatusChanged += (_, e) => StatusBar.Report(e.Message);
@@ -158,10 +174,14 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	internal SampleFiles Files { get; }
 
-	/// <summary>The dispatcher of the UI thread, which the windows hand to what updates them from another thread.</summary>
+	/// <summary>
+	/// The dispatcher of the UI thread, which the windows hand to what updates them from another thread.
+	/// </summary>
 	internal UiDispatcher Dispatcher { get; }
 
-	/// <summary>Tracks each command run as an operation, which the taskbar button of a window shows as progress.</summary>
+	/// <summary>
+	/// Tracks each command run as an operation, which the taskbar button of a window shows as progress.
+	/// </summary>
 	internal OperationTracker Operations => Commands.Operations;
 
 	/// <summary>The status message and the signals that the items of the status bar may have changed.</summary>
@@ -174,11 +194,14 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	internal SamplePanels Panels { get; }
 
 	/// <summary>
-	/// Holds the drag that starts in one list of the window for the others, so a drop can cross from the explorer to the asset bins.
+	/// Holds the drag that starts in one list of the window for the others, so a drop can cross from the explorer
+	/// to the asset bins.
 	/// </summary>
 	internal DragHub DragHub { get; }
 
-	/// <summary>The undo history of each document that a tab shows, in the tracker that the explorer and the commands share.</summary>
+	/// <summary>
+	/// The undo history of each document that a tab shows, in the tracker that the explorer and the commands share.
+	/// </summary>
 	internal DocumentHistoryTracker Undo => _documents.Undo;
 
 	/// <summary>The file tree of the sample folder, with the operations that change it.</summary>
@@ -190,7 +213,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <summary>The plain lists that reorder and exchange items through the drag and drop behavior.</summary>
 	internal SampleDragListSet DragLists { get; }
 
-	/// <summary>Creates, renames and deletes the files and folders of <see cref="Explorer"/> for the commands and the dialogs.</summary>
+	/// <summary>
+	/// Creates, renames and deletes the files and folders of <see cref="Explorer"/> for the commands and the dialogs.
+	/// </summary>
 	internal SampleEntries Entries { get; }
 
 	/// <summary>Remembers the open tabs in the state of the folder and opens them again at the next start.</summary>
@@ -211,19 +236,27 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <summary>Finds and replaces text with the options of the find bar.</summary>
 	internal SampleFindAndReplace FindAndReplace { get; }
 
-	/// <summary>Applies the edits of a language server and asks the person before an edit that a change annotation marks as needing confirmation.</summary>
+	/// <summary>
+	/// Applies the edits of a language server and asks the person before an edit that a change annotation marks
+	/// as needing confirmation.
+	/// </summary>
 	internal SampleEditApplier EditApplier { get; }
 
 	/// <summary>Goes to definitions, references and problems, and renames symbols.</summary>
 	internal SampleNavigation Navigation { get; }
 
-	/// <summary>Reads what a caller with no screen cannot see: the text, the selection, the diagnostics and the rows of the lists.</summary>
+	/// <summary>
+	/// Reads what a caller with no screen cannot see: the text, the selection, the diagnostics and the rows
+	/// of the lists.
+	/// </summary>
 	internal SampleQueries Queries { get; }
 
 	/// <summary>The language servers that answer the documents, and the documents mirrored to them.</summary>
 	internal SampleServerSet Servers { get; }
 
-	/// <summary>Reviews a proposed change to documents hunk by hunk, whether an agent proposed it or the person picked a file.</summary>
+	/// <summary>
+	/// Reviews a proposed change to documents hunk by hunk, whether an agent proposed it or the person picked a file.
+	/// </summary>
 	internal SampleReviews Reviews { get; }
 
 	/// <summary>Reads what the person sees in the editor and moves around the open documents, for an agent.</summary>
@@ -244,18 +277,24 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 	/// <summary>Opens the file that a link in the text of <see cref="OutputLog"/> names.</summary>
 	internal SampleOutputLinks OutputLinks { get; }
 
-	/// <summary>The logger that the workbench passes to the libraries: the warnings and errors it receives reach <see cref="OutputLog"/>.</summary>
+	/// <summary>
+	/// The logger that the workbench passes to the libraries: the warnings and errors it receives
+	/// reach <see cref="OutputLog"/>.
+	/// </summary>
 	internal ILogger Logger { get; }
 
 	/// <summary>The commands of the window, with the runner, the key bindings and the palette that run them.</summary>
 	internal SampleCommands Commands { get; }
 
-	/// <summary>Opens the folder in the document store, starts the language servers the options name and opens the script and the settings.</summary>
+	/// <summary>
+	/// Opens the folder in the document store, starts the language servers the options name and opens the script
+	/// and the settings.
+	/// </summary>
 	/// <param name="files">The files the editors show.</param>
 	/// <param name="options">The language servers to start, or <see langword="null"/> for none.</param>
 	/// <param name="logger">
-	/// Receives every entry the libraries log, or <see langword="null"/> to pass them nowhere; the warnings and errors reach the Output tab
-	/// either way.
+	/// Receives every entry the libraries log, or <see langword="null"/> to pass them nowhere; the warnings and errors
+	/// reach the Output tab either way.
 	/// </param>
 	/// <remarks>
 	/// Call it on the UI thread.

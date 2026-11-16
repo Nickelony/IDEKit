@@ -13,6 +13,13 @@ namespace Nickelony.Samples.Wpf.Tests;
 /// <param name="ranges">The occurrences to answer.</param>
 internal sealed class FakeDocumentHighlightProvider(params TextRange[] ranges) : IDocumentHighlightProvider
 {
-	public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(DocumentHighlightRequest request, CancellationToken cancellationToken = default) =>
-		Task.FromResult<IReadOnlyList<DocumentHighlight>>([.. ranges.Select(range => new DocumentHighlight(range, DocumentHighlightKind.Read))]);
+	public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(
+		DocumentHighlightRequest request,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Task.FromResult<IReadOnlyList<DocumentHighlight>>([
+			.. ranges.Select(range => new DocumentHighlight(range, DocumentHighlightKind.Read)),
+		]);
+	}
 }

@@ -4,14 +4,14 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers the reset persistence channel and policy-free reset behavior: a throwing store propagates and leaves the runtime state untouched,
-/// and a reset removes a stored entry even for a host-reserved command.
+/// Covers the reset persistence channel and policy-free reset behavior: a throwing store propagates and leaves
+/// the runtime state untouched, and a reset removes a stored entry even for a host-reserved command.
 /// </summary>
 public partial class KeyBindingServiceTests
 {
 	/// <summary>
-	/// Pins that <c>Reset</c> shares the documented persist-before-publish channel: an exception from the overrides store is the host's to handle,
-	/// and the runtime state is left untouched.
+	/// Pins that <c>Reset</c> shares the documented persist-before-publish channel: an exception from the overrides
+	/// store is the host's to handle, and the runtime state is left untouched.
 	/// </summary>
 	[TestMethod]
 	public async Task Reset_StoreThrows_PropagatesAndKeepsState()
@@ -45,8 +45,9 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that the reset path is not policy-checked: resetting a host-reserved command removes its stored override entry and persists the snapshot,
-	/// while the runtime bindings were the catalog defaults all along because the host-reserved entry was ignored when it was loaded.
+	/// Pins that the reset path is not policy-checked: resetting a host-reserved command removes
+	/// its stored override entry and persists the snapshot, while the runtime bindings were the catalog defaults
+	/// all along because the host-reserved entry was ignored when it was loaded.
 	/// </summary>
 	[TestMethod]
 	public async Task Reset_HostReservedCommand_RemovesTheStoredEntryAndPersists()

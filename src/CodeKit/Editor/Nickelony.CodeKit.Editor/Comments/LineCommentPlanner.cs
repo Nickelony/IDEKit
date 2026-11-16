@@ -4,27 +4,36 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Comments;
 
-/// <summary>Creates editor-neutral line-comment edits for the lines touched by a selection: commenting, uncommenting, or toggling them.</summary>
+/// <summary>
+/// Creates editor-neutral line-comment edits for the lines touched by a selection: commenting, uncommenting,
+/// or toggling them.
+/// </summary>
 /// <remarks>
-/// The planner is the editor-neutral, stateless core of line-comment editing: a binding captures its document into a snapshot, calls the planner,
-/// and applies the returned edit. The transformation preserves each line's leading whitespace, leaves whitespace-only lines unchanged,
-/// and keeps each line's original terminator, so a final unterminated line gains none. Reading snapshot line metadata is a cost the planner accepts
+/// The planner is the editor-neutral, stateless core of line-comment editing: a binding captures
+/// its document into a snapshot, calls the planner, and applies the returned edit. The transformation preserves
+/// each line's leading whitespace, leaves whitespace-only lines unchanged, and keeps each line's original terminator,
+/// so a final unterminated line gains none. Reading snapshot line metadata is a cost the planner accepts
 /// because comment toggling is a user-rate command.
 /// </remarks>
 public static class LineCommentPlanner
 {
 	/// <summary>Tries to create an edit for the requested line-comment transformation on the selected lines.</summary>
 	/// <param name="request">The transformation inputs.</param>
-	/// <param name="edit">The created edit when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.</param>
+	/// <param name="edit">
+	/// The created edit when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the snapshot contains text and <see cref="LineCommentRequest.Syntax"/> provides
 	/// a non-blank line-comment delimiter; otherwise, <see langword="false"/>.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><see cref="LineCommentRequest.Snapshot"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <see cref="LineCommentRequest.Snapshot"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The transformation covers every line the selection touches: a non-collapsed selection that ends at the start of a line excludes that line,
-	/// while a collapsed selection at the start of a line includes it, and offsets outside the snapshot are clamped. The returned edit
-	/// can be a no-op, so a caller that applies edits directly should skip identical text to avoid a pointless undo entry.
+	/// The transformation covers every line the selection touches: a non-collapsed selection
+	/// that ends at the start of a line excludes that line, while a collapsed selection at the start
+	/// of a line includes it, and offsets outside the snapshot are clamped. The returned edit can be a no-op,
+	/// so a caller that applies edits directly should skip identical text to avoid a pointless undo entry.
 	/// </remarks>
 	public static bool TryCreateEdit(in LineCommentRequest request, out LineCommentEdit edit)
 	{
@@ -72,9 +81,10 @@ public static class LineCommentPlanner
 				: LineCommentActionKind.Comment;
 		}
 
-		string? sharedIndentation = effectiveAction == LineCommentActionKind.Comment && request.Placement == LineCommentPlacementMode.AtMinimumIndentation
-			? FindSharedIndentation(lineTexts)
-			: null;
+		string? sharedIndentation =
+			effectiveAction == LineCommentActionKind.Comment && request.Placement == LineCommentPlacementMode.AtMinimumIndentation
+				? FindSharedIndentation(lineTexts)
+				: null;
 
 		// Every line is blank only once for the whole selection, so the check does not run again for each line.
 		bool commentsBlankLines = sharedIndentation is not null && lineTexts.TrueForAll(IsBlank);
@@ -88,14 +98,16 @@ public static class LineCommentPlanner
 		{
 			ITextLine currentLine = lines[index];
 
-			builder.Append(TransformLine(
+			builder.Append(
+				TransformLine(
 					currentLineText: lineTexts[index],
 					commentPrefix,
 					action: effectiveAction,
 					spacing: request.Spacing,
 					sharedIndentation,
 					commentsBlankLines
-				));
+				)
+			);
 
 			// Preserve the line's original terminator (CRLF, LF, or none for a final unterminated
 			// line).
@@ -120,12 +132,13 @@ public static class LineCommentPlanner
 	}
 
 	/// <summary>
-	/// Determines whether a toggle should uncomment the selected lines: at least one non-blank line must be present, and every non-blank line
-	/// must start with the line-comment delimiter after its leading indentation.
+	/// Determines whether a toggle should uncomment the selected lines: at least one non-blank line must be present,
+	/// and every non-blank line must start with the line-comment delimiter after its leading indentation.
 	/// </summary>
 	/// <remarks>
-	/// The decision uses exactly the indentation rule of the uncomment transform (spaces and tabs), so every line it counts as commented is a line
-	/// the transform can uncomment; a mismatch would make the toggle a permanent no-op on the affected lines.
+	/// The decision uses exactly the indentation rule of the uncomment transform (spaces and tabs), so every line
+	/// it counts as commented is a line the transform can uncomment; a mismatch would make the toggle a permanent no-op
+	/// on the affected lines.
 	/// </remarks>
 	private static bool ShouldUncommentSelectedLines(List<string> lineTexts, string commentPrefix)
 	{
@@ -152,8 +165,8 @@ public static class LineCommentPlanner
 	}
 
 	/// <summary>
-	/// Determines whether the line carries the line-comment delimiter after its leading indentation, under exactly the indentation rule
-	/// of the transforms.
+	/// Determines whether the line carries the line-comment delimiter after its leading indentation,
+	/// under exactly the indentation rule of the transforms.
 	/// </summary>
 	/// <param name="currentLineText">The line text without its terminator.</param>
 	/// <param name="commentPrefix">The line-comment delimiter.</param>
@@ -173,7 +186,8 @@ public static class LineCommentPlanner
 	/// The indentation that every line shares when the delimiters line up, or <see langword="null"/> for none.
 	/// </param>
 	/// <param name="commentsBlankLines">
-	/// Whether a line of whitespace only takes the delimiter too, which a placement at the shared indentation does when every selected line is blank.
+	/// Whether a line of whitespace only takes the delimiter too, which a placement at the shared indentation
+	/// does when every selected line is blank.
 	/// </param>
 	/// <returns>The transformed line text.</returns>
 	private static string TransformLine(
@@ -194,8 +208,8 @@ public static class LineCommentPlanner
 	}
 
 	/// <summary>
-	/// Adds the comment delimiter after the line's leading whitespace, followed by a single space when requested; whitespace that is not a space
-	/// or tab is content, so the delimiter is inserted before it.
+	/// Adds the comment delimiter after the line's leading whitespace, followed by a single space when requested;
+	/// whitespace that is not a space or tab is content, so the delimiter is inserted before it.
 	/// </summary>
 	/// <param name="currentLineText">The line text without its terminator.</param>
 	/// <param name="commentPrefix">The line-comment delimiter.</param>
@@ -214,7 +228,9 @@ public static class LineCommentPlanner
 		return currentLineText[..indentationLength] + commentedPrefix + currentLineText[indentationLength..];
 	}
 
-	/// <summary>Adds the delimiter after the indentation that every selected line shares, so the delimiters line up.</summary>
+	/// <summary>
+	/// Adds the delimiter after the indentation that every selected line shares, so the delimiters line up.
+	/// </summary>
 	/// <param name="currentLineText">The line text without its terminator.</param>
 	/// <param name="commentPrefix">The line-comment delimiter.</param>
 	/// <param name="spacing">How the delimiter is followed.</param>
@@ -238,8 +254,8 @@ public static class LineCommentPlanner
 	}
 
 	/// <summary>
-	/// Finds the longest leading run of spaces and tabs that every non-blank line begins with, or, when every line is blank, that every line
-	/// begins with.
+	/// Finds the longest leading run of spaces and tabs that every non-blank
+	/// line begins with, or, when every line is blank, that every line begins with.
 	/// </summary>
 	private static string FindSharedIndentation(List<string> lineTexts)
 	{
@@ -272,8 +288,8 @@ public static class LineCommentPlanner
 	private static bool IsBlank(string lineText) => LineTextOperations.GetLeadingWhitespaceLength(lineText) == lineText.Length;
 
 	/// <summary>
-	/// Removes one leading comment delimiter and the single space that follows it when present; the space is removed regardless
-	/// of the insertion setting, so edits round-trip.
+	/// Removes one leading comment delimiter and the single space that follows it when present; the space is removed
+	/// regardless of the insertion setting, so edits round-trip.
 	/// </summary>
 	/// <param name="currentLineText">The line text without its terminator.</param>
 	/// <param name="commentPrefix">The line-comment delimiter.</param>

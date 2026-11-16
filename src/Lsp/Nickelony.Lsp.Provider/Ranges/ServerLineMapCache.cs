@@ -3,10 +3,13 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Converts the ranges of one response from the server's line numbering to the host's, and builds the line maps of a document once.
+/// Converts the ranges of one response from the server's line numbering to the host's, and builds the line maps
+/// of a document once.
 /// </summary>
 /// <param name="serverLineTerminators">The terminators that end a line for the server.</param>
-/// <param name="textOf">Returns the text the server holds for a document, or <see langword="null"/> when the provider has none.</param>
+/// <param name="textOf">
+/// Returns the text the server holds for a document, or <see langword="null"/> when the provider has none.
+/// </param>
 /// <remarks>
 /// The cache lives for one response and is not safe for concurrent use.
 /// </remarks>
@@ -46,7 +49,8 @@ internal sealed class ServerLineMapCache(LineTerminatorMode serverLineTerminator
 	/// <param name="documentUri">The document the line is in.</param>
 	/// <param name="line">The zero-based line as the server counts it.</param>
 	/// <returns>
-	/// The zero-based host line that holds the first character of the server's line, or <paramref name="line"/> when no conversion applies.
+	/// The zero-based host line that holds the first character of the server's line,
+	/// or <paramref name="line"/> when no conversion applies.
 	/// </returns>
 	internal int ToHostLine(DocumentUri documentUri, int line) =>
 		ToHost(documentUri, new TextPositionRange(new TextPosition(line, 0), new TextPosition(line, 0))).Start.Line;

@@ -12,8 +12,8 @@ using Nickelony.Toolkit.Theming.Avalonia;
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
 
 /// <summary>
-/// Verifies the border of the buttons of a box: under the high-contrast variant each button keeps the border brush of the box in every state, no
-/// other button of the application takes it, and another variant keeps the Fluent border.
+/// Verifies the border of the buttons of a box: under the high-contrast variant each button keeps the border brush
+/// of the box in every state, no other button of the application takes it, and another variant keeps the Fluent border.
 /// </summary>
 [TestClass]
 public sealed class MessageBoxButtonBorderTests
@@ -33,7 +33,7 @@ public sealed class MessageBoxButtonBorderTests
 	[DataRow(ButtonState.Disabled)]
 	public void UnderHighContrast_AButtonOfTheBox_KeepsTheBorderBrushOfTheBox_InEveryState(ButtonState state)
 	{
-		using Scene scene = Scene.Show(ThemeVariantResolver.HighContrast);
+		using var scene = Scene.Show(ThemeVariantResolver.HighContrast);
 
 		scene.Drive(scene.BoxButton, state);
 
@@ -48,7 +48,7 @@ public sealed class MessageBoxButtonBorderTests
 	[DataRow(ButtonState.Disabled)]
 	public void UnderHighContrast_AButtonOutsideTheBox_KeepsTheFluentBorder(ButtonState state)
 	{
-		using Scene scene = Scene.Show(ThemeVariantResolver.HighContrast);
+		using var scene = Scene.Show(ThemeVariantResolver.HighContrast);
 
 		scene.Drive(scene.OtherButton, state);
 
@@ -64,7 +64,7 @@ public sealed class MessageBoxButtonBorderTests
 	[DataRow(ButtonState.Disabled)]
 	public void UnderDark_AButtonOfTheBox_KeepsTheFluentBorder(ButtonState state)
 	{
-		using Scene scene = Scene.Show(ThemeVariant.Dark);
+		using var scene = Scene.Show(ThemeVariant.Dark);
 
 		scene.Drive(scene.BoxButton, state);
 
@@ -120,7 +120,11 @@ public sealed class MessageBoxButtonBorderTests
 			HostWindow host = AvaloniaToolkitTestHost.ShowInHostWindow(scope);
 
 			content.ApplyTemplate();
-			content.SetButtons(new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) }, _ => { });
+
+			content.SetButtons(
+				new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) },
+				_ => { }
+			);
 
 			Settle();
 
@@ -137,7 +141,8 @@ public sealed class MessageBoxButtonBorderTests
 
 			if (state is ButtonState.PointerOver or ButtonState.Pressed)
 			{
-				Point center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _host)
+				Point center =
+					button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _host)
 					?? throw new InvalidOperationException("The button is not in the window.");
 
 				_host.MouseMove(center);

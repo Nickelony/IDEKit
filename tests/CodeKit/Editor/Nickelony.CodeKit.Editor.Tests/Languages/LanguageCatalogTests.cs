@@ -5,9 +5,9 @@ namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>Verifies how a catalog finds the language of a file.</summary>
 [TestClass]
-public sealed class LanguageCatalogTests
+public sealed partial class LanguageCatalogTests
 {
-	private static readonly LanguageDefinition s_lua = new("lua") { Extensions = [".lua"], FirstLinePattern = new Regex(@"^#!.*\blua\b") };
+	private static readonly LanguageDefinition s_lua = new("lua") { Extensions = [".lua"], FirstLinePattern = MyRegex() };
 	private static readonly LanguageDefinition s_typeScript = new("typescript") { Extensions = [".ts"] };
 	private static readonly LanguageDefinition s_declarations = new("typescript-declarations") { Extensions = [".d.ts"] };
 	private static readonly LanguageDefinition s_makefile = new("makefile") { FileNames = ["Makefile"], Extensions = ["mk"] };
@@ -57,7 +57,7 @@ public sealed class LanguageCatalogTests
 	[TestMethod]
 	public void ALaterDefinition_WinsTheFirstLineToo()
 	{
-		var other = new LanguageDefinition("other") { FirstLinePattern = new Regex("^#!") };
+		var other = new LanguageDefinition("other") { FirstLinePattern = MyRegex1() };
 		Assert.AreEqual("other", new LanguageCatalog([s_lua, other]).FindByPath("run", "#!/usr/bin/env lua")?.Id);
 	}
 
@@ -77,7 +77,7 @@ public sealed class LanguageCatalogTests
 
 	[TestMethod]
 	public void TheLanguages_KeepTheOrderGiven() =>
-		CollectionAssert.AreEqual(new[] { s_lua, s_typeScript, s_declarations, s_makefile }, s_catalog.Languages.ToArray());
+		Assert.AreSequenceEqual([s_lua, s_typeScript, s_declarations, s_makefile], [.. s_catalog.Languages]);
 
 	[TestMethod]
 	public void AnEmptyCatalog_FindsNothing()
@@ -106,10 +106,16 @@ public sealed class LanguageCatalogTests
 
 		extensions.Clear();
 
-		CollectionAssert.AreEqual(new[] { ".lua" }, definition.Extensions.ToArray());
+		Assert.AreSequenceEqual([".lua"], [.. definition.Extensions]);
 
 		Assert.ThrowsExactly<ArgumentException>(() => new LanguageDefinition(" "));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageDefinition("lua") { Extensions = null! });
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new LanguageDefinition("lua") { FileNames = [" "] });
 	}
+
+	[GeneratedRegex(@"^#!.*\blua\b")]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex("^#!")]
+	private static partial Regex MyRegex1();
 }

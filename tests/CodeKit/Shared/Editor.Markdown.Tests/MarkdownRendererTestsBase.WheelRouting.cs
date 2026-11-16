@@ -22,7 +22,9 @@ public abstract partial class MarkdownRendererTestsBase
 		MaxVisibleCodeBlockLines = 5,
 	};
 
-	/// <summary>The vertical position of one scroller, read and moved the same way whichever toolkit scroller backs it.</summary>
+	/// <summary>
+	/// The vertical position of one scroller, read and moved the same way whichever toolkit scroller backs it.
+	/// </summary>
 	/// <param name="readOffset">Reads the current vertical offset.</param>
 	/// <param name="writeOffset">Moves the scroller to a vertical offset and lets the toolkit apply it.</param>
 	/// <param name="readScrollableHeight">Reads how far the scroller can move.</param>
@@ -43,7 +45,10 @@ public abstract partial class MarkdownRendererTestsBase
 	/// <summary>Shows the content in a window and lays it out.</summary>
 	protected abstract IDisposable ShowInHostWindow(SharedControl content);
 
-	/// <summary>Shows the content in a window under a host scroller that is shorter than the content and a filler, and lays it out.</summary>
+	/// <summary>
+	/// Shows the content in a window under a host scroller that is shorter than the content and a filler,
+	/// and lays it out.
+	/// </summary>
 	protected abstract IDisposable ShowInHostScroller(SharedControl content, out ScrollSurface hostScroller);
 
 	/// <summary>Returns the scroller of the rendered content, which scrolls the content body.</summary>

@@ -24,56 +24,65 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Creates a <see cref="CompletionController"/> that serves a text area and shows its decisions through a <see cref="CompletionPresenter"/>.
+/// Creates a <see cref="CompletionController"/> that serves a text area and shows its decisions
+/// through a <see cref="CompletionPresenter"/>.
 /// </summary>
 /// <remarks>
-/// The controller reads the document and the caret of the text area and runs on the text area's dispatcher, so it must be created on the text
-/// area's thread.
+/// The controller reads the document and the caret of the text area and runs on the text area's dispatcher,
+/// so it must be created on the text area's thread.
 /// </remarks>
 public static class CompletionControllerFactory
 {
 	/// <summary>
-	/// Creates a controller that reads <paramref name="textArea"/>, shows its decisions through <paramref name="presenter"/>,
-	/// and runs on the dispatcher of the text area.
+	/// Creates a controller that reads <paramref name="textArea"/>,
+	/// shows its decisions through <paramref name="presenter"/>, and runs on the dispatcher of the text area.
 	/// </summary>
-	/// <param name="textArea">The text area the controller serves, which <paramref name="presenter"/> was created for.</param>
+	/// <param name="textArea">
+	/// The text area the controller serves, which <paramref name="presenter"/> was created for.
+	/// </param>
 	/// <param name="documentUri">
-	/// The identifier of the edited document, which every request carries. One controller serves one document: when the text
-	/// area replaces its document, the controller stops requesting, so a host creates a new one for a document replacement or a move, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The identifier of the edited document,
+	/// which every request carries. One controller serves one document: when the text area replaces its document,
+	/// the controller stops requesting, so a host creates a new one for a document replacement or a move,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">
-	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>, its characters open completion
-	/// when typed.
+	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>,
+	/// its characters open completion when typed.
 	/// </param>
 	/// <param name="presenter">The presenter that shows the decisions, created for <paramref name="textArea"/>.</param>
 	/// <param name="hooks">
-	/// The optional host hooks, or <see langword="null"/> when the host needs none: the scope at the caret and the host context version.
-	/// The hooks that restyle the window and build the tooltip go to the <see cref="CompletionPresenter"/>.
+	/// The optional host hooks, or <see langword="null"/> when the host needs none: the scope at the caret
+	/// and the host context version. The hooks that restyle the window and build the tooltip go
+	/// to the <see cref="CompletionPresenter"/>.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="kernel">
-	/// The kernel that turns the provider's items into a decision, or <see langword="null"/> for one with the default word locator and filter.
+	/// The kernel that turns the provider's items into a decision, or <see langword="null"/> for one with the default
+	/// word locator and filter.
 	/// </param>
 	/// <param name="logger">An optional logger for request and trigger failures.</param>
 	/// <returns>The controller, which the caller disposes before the presenter.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="presenter"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>,
+	/// <paramref name="provider"/> or <paramref name="presenter"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The factory forwards each character typed into the text area, evaluated after its input applied
-	/// whichever handler applied it, and the replacement of the text area's document to the controller, so a commit of the open window runs first
-	/// and an auto-closing insert or overtype skip still triggers.
+	/// The factory forwards each character typed into the text area, evaluated after its input applied whichever
+	/// handler applied it, and the replacement of the text area's document to the controller, so a commit of the open
+	/// window runs first and an auto-closing insert or overtype skip still triggers.
 	/// </para>
 	/// <para>
-	/// Ownership follows the signature help factory. The controller owns nothing: it never disposes the presenter, which the caller keeps.
-	/// The presenter owns the engine subscriptions that the factory creates, from the moment this method returns, and disposes them when a later
-	/// controller created over the same presenter replaces them or the presenter is disposed. The caller therefore disposes the controller,
-	/// then the presenter.
+	/// Ownership follows the signature help factory. The controller owns nothing: it never disposes the presenter,
+	/// which the caller keeps. The presenter owns the engine subscriptions that the factory creates, from the moment
+	/// this method returns, and disposes them when a later controller created over the same presenter replaces
+	/// them or the presenter is disposed. The caller therefore disposes the controller, then the presenter.
 	/// </para>
 	/// </remarks>
 	public static CompletionController Create(

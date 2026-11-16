@@ -6,12 +6,15 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 
 /// <summary>
-/// Lists the symbols of the whole workspace that match the query, in the mode that the prefix <c>#</c> selects, and opens the one the user picks.
+/// Lists the symbols of the whole workspace that match the query, in the mode that the prefix <c>#</c> selects,
+/// and opens the one the user picks.
 /// </summary>
 /// <remarks>
-/// The providers filter, as VS Code lets its servers filter, so the mode ranks the rows by the first word of the typed query and hides none.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#symbols-of-the-workspace">quick pick guide</see>
-/// describes the query, the merge of several providers, the contained failures, the rows, and the resolution of a symbol without a range.
+/// The providers filter, as VS Code
+/// lets its servers filter, so the mode ranks the rows by the first word of the typed query and hides none. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#symbols-of-the-workspace">quick pick guide</see>
+/// describes the query, the merge of several providers, the contained failures, the rows, and the resolution
+/// of a symbol without a range.
 /// </remarks>
 public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 {
@@ -21,21 +24,25 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 	private readonly WorkspaceSymbolQuickPickOptions _options;
 	private readonly Action<Exception>? _reportFault;
 
-	/// <param name="getProviders">Gets the providers to search, in the order their symbols list. It runs on the dispatcher thread.</param>
+	/// <param name="getProviders">
+	/// Gets the providers to search, in the order their symbols list. It runs on the dispatcher thread.
+	/// </param>
 	/// <param name="openAsync">
-	/// Opens the document of a symbol at its range, or at its start when the range stayed unknown. It runs on the dispatcher thread, so it may touch
-	/// the UI.
+	/// Opens the document of a symbol at its range, or at its start when the range stayed unknown.
+	/// It runs on the dispatcher thread, so it may touch the UI.
 	/// </param>
 	/// <param name="identity">
-	/// The identity policy of the host, which decides which workspace roots hold a document, and which results name one document.
+	/// The identity policy of the host, which decides which workspace roots hold a document, and which results name
+	/// one document.
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="reportFault">
-	/// Receives each failure of a provider that the mode contained, and must not throw. It runs on the dispatcher thread, so it may touch the UI.
-	/// A <see langword="null"/> value drops the failures.
+	/// Receives each failure of a provider that the mode contained, and must not throw.
+	/// It runs on the dispatcher thread, so it may touch the UI. A <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="getProviders"/>, <paramref name="openAsync"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// <paramref name="getProviders"/>, <paramref name="openAsync"/> or <paramref name="identity"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public WorkspaceSymbolQuickPickProvider(
 		Func<IReadOnlyList<IWorkspaceSymbolProvider>> getProviders,
@@ -197,10 +204,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 	)
 	{
 		var request = new WorkspaceSymbolRequest(name);
-
-		return progress is null
-			? merger.MergeAsync(request, cancellationToken)
-			: merger.MergeStreamingAsync(request, progress, cancellationToken);
+		return progress is null ? merger.MergeAsync(request, cancellationToken) : merger.MergeStreamingAsync(request, progress, cancellationToken);
 	}
 
 	// Lists the newest entries once for each interval, on a pool thread, where Progress<T> would post to the synchronization context of the creating

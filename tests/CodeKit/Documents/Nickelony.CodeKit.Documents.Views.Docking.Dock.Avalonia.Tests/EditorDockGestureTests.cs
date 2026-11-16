@@ -24,7 +24,13 @@ public sealed class EditorDockGestureTests
 
 			DockTestHost.Settle();
 
-			scene.Factory.MoveDockable(sourceDock: scene.DockOf("b"), targetDock: scene.DockOf("c"), sourceDockable: scene.DocumentOf("b"), targetDockable: scene.DocumentOf("c"));
+			scene.Factory.MoveDockable(
+				sourceDock: scene.DockOf("b"),
+				targetDock: scene.DockOf("c"),
+				sourceDockable: scene.DocumentOf("b"),
+				targetDockable: scene.DocumentOf("c")
+			);
+
 			DockTestHost.Settle();
 
 			Assert.AreSame(c.Group, b.Group);
@@ -118,10 +124,18 @@ public sealed class EditorDockGestureTests
 
 			DockTestHost.Settle();
 
-			var manager = Assert.IsInstanceOfType<DockControl>(scene.Presenter.Root).DockManager;
+			IDockManager manager = Assert.IsInstanceOfType<DockControl>(scene.Presenter.Root).DockManager;
 
 			// The first drop makes a dock that the library owns, which it removes when its last document leaves.
-			Assert.IsTrue(manager.ValidateDockable(sourceDockable: scene.DocumentOf("b"), targetDockable: scene.DockOf("a"), action: DragAction.Move, operation: DockOperation.Right, bExecute: true));
+			Assert.IsTrue(
+				manager.ValidateDockable(
+					sourceDockable: scene.DocumentOf("b"),
+					targetDockable: scene.DockOf("a"),
+					action: DragAction.Move,
+					operation: DockOperation.Right,
+					bExecute: true
+				)
+			);
 
 			DockTestHost.Settle();
 
@@ -129,7 +143,15 @@ public sealed class EditorDockGestureTests
 
 			EditorGroup group = b.Group!;
 
-			Assert.IsTrue(manager.ValidateDockable(sourceDockable: scene.DocumentOf("b"), targetDockable: scene.DockOf("a"), action: DragAction.Move, operation: DockOperation.Left, bExecute: true));
+			Assert.IsTrue(
+				manager.ValidateDockable(
+					sourceDockable: scene.DocumentOf("b"),
+					targetDockable: scene.DockOf("a"),
+					action: DragAction.Move,
+					operation: DockOperation.Left,
+					bExecute: true
+				)
+			);
 
 			DockTestHost.Settle();
 
@@ -378,7 +400,12 @@ public sealed class EditorDockGestureTests
 
 			IDockWindow window = Assert.ContainsSingle(scene.Windows);
 
-			scene.Factory.MoveDockable(sourceDock: scene.DockOf("b"), targetDock: scene.DockOf("a"), sourceDockable: scene.DocumentOf("b"), targetDockable: scene.DocumentOf("a"));
+			scene.Factory.MoveDockable(
+				sourceDock: scene.DockOf("b"),
+				targetDock: scene.DockOf("a"),
+				sourceDockable: scene.DocumentOf("b"),
+				targetDockable: scene.DocumentOf("a")
+			);
 
 			Assert.IsTrue(scene.Factory.OnWindowClosing(window), "A window that no document stands in closes at once.");
 

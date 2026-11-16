@@ -66,7 +66,17 @@ internal static class EditorLayoutStateConversion
 		return new()
 		{
 			Id = group.Id,
-			Tabs = [.. group.Tabs.Select(static tab => new EditorTabState { Document = tab.DocumentUri.ToString(), IsPinned = tab.IsPinned, IsPreview = tab.IsPreview })],
+
+			Tabs =
+			[
+				.. group.Tabs.Select(static tab => new EditorTabState
+				{
+					Document = tab.DocumentUri.ToString(),
+					IsPinned = tab.IsPinned,
+					IsPreview = tab.IsPreview,
+				}),
+			],
+
 			ActiveDocument = group.ActiveTab?.DocumentUri.ToString(),
 			RecentDocuments = [.. group.RecentTabs.Select(static tab => tab.DocumentUri.ToString())],
 		};

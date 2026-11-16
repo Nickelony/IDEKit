@@ -2,7 +2,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Toolkit.FileWatching.Tests;
 
-/// <summary>Covers the watcher lifecycle of one root folder: start, failure recovery, reconciliation and disposal.</summary>
+/// <summary>
+/// Covers the watcher lifecycle of one root folder: start, failure recovery, reconciliation and disposal.
+/// </summary>
 [TestClass]
 public sealed partial class FileWatchSupervisorTests
 {
@@ -82,7 +84,8 @@ public sealed partial class FileWatchSupervisorTests
 		internal bool IsEnabled { get; set; }
 
 		/// <summary>
-		/// Answers the dispatch with the given call index (from zero), or <see langword="null"/> to complete every dispatch at once.
+		/// Answers the dispatch with the given call index (from zero), or <see langword="null"/> to complete
+		/// every dispatch at once.
 		/// </summary>
 		internal Func<int, Task>? OnDispatch { get; set; }
 
@@ -1537,9 +1540,13 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	/// <summary>
-	/// Reports a failure of the watcher from a pool thread and waits for the callback to return, as the error thread of a native watcher does.
+	/// Reports a failure of the watcher from a pool thread and waits for the callback to return, as the error thread
+	/// of a native watcher does.
 	/// </summary>
-	/// <returns><see langword="true"/> when the callback returned within the default timeout; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the callback returned
+	/// within the default timeout; otherwise, <see langword="false"/>.
+	/// </returns>
 	private bool ReportFromAnotherThread(FileWatchSupervisor supervisor, IFileWatcher watcher)
 	{
 		return Task.Run(() => supervisor.HandleWatcherFailure(watcher, new IOException("The watcher died.")), TestContext.CancellationToken)

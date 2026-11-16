@@ -3,13 +3,19 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>
-/// Represents the answer to <c>textDocument/semanticTokens/full/delta</c>: either the edits to the previous token set or a new token set.
+/// Represents the answer to <c>textDocument/semanticTokens/full/delta</c>: either the edits to the previous token set
+/// or a new token set.
 /// </summary>
-/// <param name="ResultId">The id of the resulting token set, which the next delta request names as its previous result.</param>
-/// <param name="Data">
-/// The complete token stream when the server answered with a new token set instead of edits, otherwise <see langword="null"/>.
+/// <param name="ResultId">
+/// The id of the resulting token set, which the next delta request names as its previous result.
 /// </param>
-/// <param name="Edits">The edits to the previous token stream when the server answered with a delta, otherwise <see langword="null"/>.</param>
+/// <param name="Data">
+/// The complete token stream when the server answered with a new token set instead of edits,
+/// otherwise <see langword="null"/>.
+/// </param>
+/// <param name="Edits">
+/// The edits to the previous token stream when the server answered with a delta, otherwise <see langword="null"/>.
+/// </param>
 public readonly record struct SemanticTokensDeltaResponse(
 	[property: JsonPropertyName("resultId")] string? ResultId,
 	[property: JsonPropertyName("data")] IReadOnlyList<int>? Data,

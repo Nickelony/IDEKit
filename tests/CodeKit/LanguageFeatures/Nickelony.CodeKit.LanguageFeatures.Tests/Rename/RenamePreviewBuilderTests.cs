@@ -20,7 +20,10 @@ public sealed class RenamePreviewBuilderTests
 		const string Text = "local total = 1\r\nprint(total + total)\r\n";
 
 		var edit = new WorkspaceEdit([
-			new TextDocumentEdit(First, [new TextEdit(Range(1, 6, 11), "sum"), new TextEdit(Range(0, 6, 11), "sum"), new TextEdit(Range(1, 14, 19), "sum")]),
+			new TextDocumentEdit(
+				First,
+				[new TextEdit(Range(1, 6, 11), "sum"), new TextEdit(Range(0, 6, 11), "sum"), new TextEdit(Range(1, 14, 19), "sum")]
+			),
 		]);
 
 		RenamePreview preview = RenamePreviewBuilder.Build(edit, uri => uri == First ? Text : null);
@@ -60,7 +63,9 @@ public sealed class RenamePreviewBuilderTests
 	[TestMethod]
 	public void Build_AReversedRange_KeepsTheChangeWithoutTheOriginalLines()
 	{
-		var edit = new WorkspaceEdit([new TextDocumentEdit(First, [new TextEdit(new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 1)), "x")])]);
+		var edit = new WorkspaceEdit([
+			new TextDocumentEdit(First, [new TextEdit(new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 1)), "x")]),
+		]);
 
 		RenamePreview preview = RenamePreviewBuilder.Build(edit, static _ => "abcdef");
 

@@ -8,7 +8,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
-/// <summary>Goes to the definition, the references and the problems of a document, and renames the symbol at the caret.</summary>
+/// <summary>
+/// Goes to the definition, the references and the problems of a document, and renames the symbol at the caret.
+/// </summary>
 internal sealed class SampleNavigation
 {
 	private const string NoSymbolToRename = "There is no symbol to rename at the caret.";
@@ -33,15 +35,20 @@ internal sealed class SampleNavigation
 		_queries = queries;
 	}
 
-	/// <summary>Returns the word at the caret of the pane, which the rename window offers as the new name to edit.</summary>
+	/// <summary>
+	/// Returns the word at the caret of the pane, which the rename window offers as the new name to edit.
+	/// </summary>
 	internal static string GetSymbolAtCaret(SamplePane pane) => pane.CodeEditor.GetWordFromOffset(pane.Editor.CaretOffset) ?? string.Empty;
 
-	/// <summary>Asks the language provider whether the symbol at the caret can be renamed, before the rename window opens.</summary>
+	/// <summary>
+	/// Asks the language provider whether the symbol at the caret can be renamed, before the rename window opens.
+	/// </summary>
 	/// <param name="pane">The pane whose caret names the symbol.</param>
 	/// <returns>
-	/// The name that the rename window offers for editing: the placeholder that the provider prepared, or the word at the caret when the
-	/// provider cannot prepare a rename. It is <see langword="null"/> when the window does not open: the symbol cannot be renamed, which
-	/// the status bar says with the explanation of the provider, or the request was canceled.
+	/// The name that the rename window offers for editing: the placeholder that the provider prepared,
+	/// or the word at the caret when the provider cannot prepare a rename. It is <see langword="null"/> when the window
+	/// does not open: the symbol cannot be renamed, which the status bar says with the explanation of the provider,
+	/// or the request was canceled.
 	/// </returns>
 	internal async Task<string?> PrepareRenameAsync(SamplePane pane)
 	{
@@ -64,15 +71,22 @@ internal sealed class SampleNavigation
 		}
 	}
 
-	/// <summary>Lists the references of the symbol at the caret of the pane in <see cref="SamplePanels.References"/>.</summary>
+	/// <summary>
+	/// Lists the references of the symbol at the caret of the pane in <see cref="SamplePanels.References"/>.
+	/// </summary>
 	internal async Task FindReferencesAsync(SamplePane? pane)
 	{
 		if (pane is not null)
 			await ShowReferencesAsync(pane);
 	}
 
-	/// <summary>Opens the call hierarchy of the function at the caret of a document in <see cref="SamplePanels.Hierarchy"/>, with its first level listed.</summary>
-	/// <exception cref="CommandUnavailableException">The language has no call hierarchy, or the caret names no function.</exception>
+	/// <summary>
+	/// Opens the call hierarchy of the function at the caret of a document in <see cref="SamplePanels.Hierarchy"/>,
+	/// with its first level listed.
+	/// </summary>
+	/// <exception cref="CommandUnavailableException">
+	/// The language has no call hierarchy, or the caret names no function.
+	/// </exception>
 	internal async Task<HierarchyReading> ShowCallHierarchyAsync(DocumentArguments arguments, HierarchyKind kind)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
@@ -99,8 +113,13 @@ internal sealed class SampleNavigation
 		return _panels.HierarchyReading;
 	}
 
-	/// <summary>Expands or collapses one row of <see cref="SamplePanels.Hierarchy"/>; an expansion asks the language provider for the next level once.</summary>
-	/// <exception cref="CommandUnavailableException">No hierarchy is open, the row does not exist, or the provider has no answer.</exception>
+	/// <summary>
+	/// Expands or collapses one row of <see cref="SamplePanels.Hierarchy"/>; an expansion asks the language provider
+	/// for the next level once.
+	/// </summary>
+	/// <exception cref="CommandUnavailableException">
+	/// No hierarchy is open, the row does not exist, or the provider has no answer.
+	/// </exception>
 	internal async Task<HierarchyReading> ToggleHierarchyAsync(ToggleHierarchyArguments arguments)
 	{
 		if (_panels.HierarchyTree is not { } tree)
@@ -121,7 +140,10 @@ internal sealed class SampleNavigation
 		return _panels.HierarchyReading;
 	}
 
-	/// <summary>Toggles a row for a pointer or a key of the window; a row the provider has no answer for reports it in the status bar.</summary>
+	/// <summary>
+	/// Toggles a row for a pointer or a key of the window; a row the provider has no answer for reports
+	/// it in the status bar.
+	/// </summary>
 	internal async Task ToggleHierarchyRowAsync(int index)
 	{
 		try
@@ -139,7 +161,9 @@ internal sealed class SampleNavigation
 	internal Task GoBackAsync() => GoToPlaceAsync(_tabs.History.BeginBack, "There is no place to go back to.", "Went back");
 
 	/// <summary>Moves the caret to the place that Back came from.</summary>
-	/// <exception cref="CommandUnavailableException">The navigation history holds no place to go forward to.</exception>
+	/// <exception cref="CommandUnavailableException">
+	/// The navigation history holds no place to go forward to.
+	/// </exception>
 	internal Task GoForwardAsync() => GoToPlaceAsync(_tabs.History.BeginForward, "There is no place to go forward to.", "Went forward");
 
 	/// <summary>Moves the caret to the last place that was edited, and to older ones when it is called again.</summary>
@@ -153,7 +177,9 @@ internal sealed class SampleNavigation
 	/// <summary>Selects the first problem of the active pane after the caret, wrapping to the first one.</summary>
 	internal bool GoToNextProblem() => _tabs.ActivePane is { } pane && SelectNextProblem(pane);
 
-	/// <summary>Renames the symbol at the caret of the pane in every document the language provider names, open or not.</summary>
+	/// <summary>
+	/// Renames the symbol at the caret of the pane in every document the language provider names, open or not.
+	/// </summary>
 	/// <returns>The number of documents the rename changed.</returns>
 	/// <exception cref="CommandUnavailableException">The new name is empty, or the caret is on no symbol.</exception>
 	internal async Task<int> RenameAsync(SamplePane pane, string newName)
@@ -184,7 +210,10 @@ internal sealed class SampleNavigation
 	internal Task<SelectionReading> GoToDeclarationAsync(DocumentArguments arguments) =>
 		GoToAsync(arguments, "declaration", static definitions => definitions.GoToDeclarationAsync());
 
-	/// <summary>Lists the implementations of the symbol at the caret in the references panel, and moves the caret when there is one.</summary>
+	/// <summary>
+	/// Lists the implementations of the symbol at the caret in the references panel, and moves the caret
+	/// when there is one.
+	/// </summary>
 	/// <exception cref="CommandUnavailableException">The language provider finds no implementation.</exception>
 	internal async Task<LocationsReading> FindImplementationsAsync(FindReferencesArguments arguments)
 	{
@@ -203,7 +232,10 @@ internal sealed class SampleNavigation
 		// A location in the requested document names no URI.
 		IReadOnlyList<ReferenceLocation> locations =
 		[
-			.. implementations.Select(location => new ReferenceLocation(location.DocumentUri ?? paneUri, location.SelectionRange ?? location.TargetRange)),
+			.. implementations.Select(location => new ReferenceLocation(
+				location.DocumentUri ?? paneUri,
+				location.SelectionRange ?? location.TargetRange
+			)),
 		];
 
 		_panels.ShowReferences(locations, _tabs.Panes.ReadText);
@@ -213,7 +245,9 @@ internal sealed class SampleNavigation
 	}
 
 	/// <summary>Opens the target of the link that holds the caret of a document.</summary>
-	/// <exception cref="CommandUnavailableException">The language has no link provider, or no link that can be opened holds the caret.</exception>
+	/// <exception cref="CommandUnavailableException">
+	/// The language has no link provider, or no link that can be opened holds the caret.
+	/// </exception>
 	internal async Task<SelectionReading> OpenLinkAsync(DocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
@@ -256,8 +290,12 @@ internal sealed class SampleNavigation
 		return SampleQueries.ReadLocations(await ShowReferencesAsync(pane), _panels.ReferenceLines, arguments.MaxCount);
 	}
 
-	/// <summary>Grows the selection of a document to the next enclosing syntax range of the language provider.</summary>
-	/// <exception cref="CommandUnavailableException">The language has no selection range provider, or no larger range encloses the selection.</exception>
+	/// <summary>
+	/// Grows the selection of a document to the next enclosing syntax range of the language provider.
+	/// </summary>
+	/// <exception cref="CommandUnavailableException">
+	/// The language has no selection range provider, or no larger range encloses the selection.
+	/// </exception>
 	internal async Task<SelectionReading> ExpandSelectionAsync(DocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
@@ -274,7 +312,9 @@ internal sealed class SampleNavigation
 	}
 
 	/// <summary>Restores the selection of a document before its last expansion.</summary>
-	/// <exception cref="CommandUnavailableException">The language has no selection range provider, or the selection did not grow by a step.</exception>
+	/// <exception cref="CommandUnavailableException">
+	/// The language has no selection range provider, or the selection did not grow by a step.
+	/// </exception>
 	internal SelectionReading ShrinkSelection(DocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
@@ -291,7 +331,9 @@ internal sealed class SampleNavigation
 	}
 
 	/// <summary>Moves the caret of a document to the partner of the bracket it touches.</summary>
-	/// <exception cref="CommandUnavailableException">The caret touches no bracket, or the bracket it touches has no partner.</exception>
+	/// <exception cref="CommandUnavailableException">
+	/// The caret touches no bracket, or the bracket it touches has no partner.
+	/// </exception>
 	internal SelectionReading GoToMatchingBracket(DocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
@@ -352,7 +394,12 @@ internal sealed class SampleNavigation
 		using NavigationStep? jump = _tabs.History.BeginJump(pane);
 
 		pane.CodeEditor.ApplyLocation(
-			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: target.Offset, Selection: target, PreferredDocumentLine: null)
+			new NavigationLocation(
+				DocumentUri: SampleDocuments.UriOf(pane.FilePath),
+				CaretOffset: target.Offset,
+				Selection: target,
+				PreferredDocumentLine: null
+			)
 		);
 
 		jump?.Complete();

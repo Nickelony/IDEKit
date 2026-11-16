@@ -9,7 +9,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the import of the Visual Studio Code theme files that the sample writes, and the themes that the import lists.</summary>
+/// <summary>
+/// Covers the import of the Visual Studio Code theme files that the sample writes, and the themes
+/// that the import lists.
+/// </summary>
 [STATestClass]
 public sealed class SampleThemeImportTests
 {
@@ -61,7 +64,7 @@ public sealed class SampleThemeImportTests
 					visited.Add(workbench.Tabs.Theme.Name);
 				}
 
-				CollectionAssert.AreEqual(new[] { "Nickelony Night", "Light", "Dark", "Nickelony Day", "Nickelony Night" }, visited);
+				Assert.AreSequenceEqual(["Nickelony Night", "Light", "Dark", "Nickelony Day", "Nickelony Night"], visited);
 
 				return Task.CompletedTask;
 			}
@@ -89,7 +92,7 @@ public sealed class SampleThemeImportTests
 					visited.Add(workbench.Tabs.Theme.Name);
 				}
 
-				CollectionAssert.AreEqual(new[] { "Light", "Dark", "Nickelony Day", "Nickelony Night" }, visited);
+				Assert.AreSequenceEqual(["Light", "Dark", "Nickelony Day", "Nickelony Night"], visited);
 
 				return Task.CompletedTask;
 			}

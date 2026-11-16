@@ -5,10 +5,17 @@ public static class AdjacentBookmarkLineResolver
 {
 	/// <summary>Finds the next or previous bookmarked line relative to a line.</summary>
 	/// <param name="bookmarkedLineNumbers">The one-based bookmarked line numbers in ascending order.</param>
-	/// <param name="currentLineNumber">The one-based line the search starts from; it is returned only when it is the sole bookmark.</param>
+	/// <param name="currentLineNumber">
+	/// The one-based line the search starts from; it is returned only when it is the sole bookmark.
+	/// </param>
 	/// <param name="searchForward">Whether to search toward the end of the document.</param>
-	/// <returns>The adjacent bookmarked line number, wrapping around at the ends, or <see langword="null"/> when there is no bookmark.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="bookmarkedLineNumbers"/> is <see langword="null"/>.</exception>
+	/// <returns>
+	/// The adjacent bookmarked line number, wrapping around at the ends,
+	/// or <see langword="null"/> when there is no bookmark.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="bookmarkedLineNumbers"/> is <see langword="null"/>.
+	/// </exception>
 	public static int? Resolve(IReadOnlyList<int> bookmarkedLineNumbers, int currentLineNumber, bool searchForward)
 	{
 		ArgumentNullException.ThrowIfNull(bookmarkedLineNumbers);

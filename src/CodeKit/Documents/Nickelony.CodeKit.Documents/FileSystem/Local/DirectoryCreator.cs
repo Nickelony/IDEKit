@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Creates a local directory and the missing directories above it.</summary>
 /// <remarks>
-/// A directory that already exists reports <see cref="FileDirectoryCreationOutcome.AlreadyExists"/>, because the requested end state holds.
-/// A path that exists as a file fails instead of succeeding silently.
+/// A directory that already exists reports <see cref="FileDirectoryCreationOutcome.AlreadyExists"/>,
+/// because the requested end state holds. A path that exists as a file fails instead of succeeding silently.
 /// </remarks>
 internal static class DirectoryCreator
 {

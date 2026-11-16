@@ -45,8 +45,14 @@ internal static partial class MessageBoxPresenter
 		Window? chosenOwner = owner ?? FindOwner(options);
 		SystemSound? sound = ChooseSound(icon, options);
 
-		if (options.Presentation == MessageBoxPresentationMode.Overlay && chosenOwner is not null && TryShowOverlay(owner: chosenOwner, content, caption, sound))
+		if (
+			options.Presentation == MessageBoxPresentationMode.Overlay
+			&& chosenOwner is not null
+			&& TryShowOverlay(owner: chosenOwner, content, caption, sound)
+		)
+		{
 			return;
+		}
 
 		MessageBoxWindow window = new(content, caption, options, sound);
 

@@ -5,23 +5,27 @@ using System.Windows.Input;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// Moves the real cursor over a point of an element, so the mouse device reports that point to a handler that asks for the pointer position.
+/// Moves the real cursor over a point of an element, so the mouse device reports that point to a handler that asks
+/// for the pointer position.
 /// </summary>
 /// <remarks>
-/// A synthetic <c>MouseButtonEventArgs</c> carries no position: <c>GetPosition</c> reads the cursor of the desktop. A test that moves the cursor
-/// owns the one pointer of the session, so it does not run alongside another test (<see cref="DoNotParallelizeAttribute"/>), and the scope it gets
-/// back restores the cursor where it was found.
+/// A synthetic <c>MouseButtonEventArgs</c> carries no position: <c>GetPosition</c> reads the cursor
+/// of the desktop. A test that moves the cursor owns the one pointer of the session, so it does not run
+/// alongside another test (<see cref="DoNotParallelizeAttribute"/>), and the scope it gets back restores the cursor
+/// where it was found.
 /// </remarks>
 internal static class TestCursor
 {
 	/// <summary>Moves the cursor over a point of an element and returns the scope that puts the cursor back.</summary>
-	/// <param name="element">The element that lies in a shown window; the window is raised above every other window that is not topmost.</param>
+	/// <param name="element">
+	/// The element that lies in a shown window; the window is raised above every other window that is not topmost.
+	/// </param>
 	/// <param name="point">The point in the coordinate space of <paramref name="element"/>.</param>
 	/// <returns>The scope; dispose it to restore the cursor.</returns>
 	/// <remarks>
-	/// The window receives the mouse input of the new position only when nothing covers the point, and the mouse device reports the position
-	/// only after the window received it. A session in which that does not happen within the wait, such as one in which another topmost window
-	/// covers the point, reports the test inconclusive.
+	/// The window receives the mouse input of the new position only when nothing covers the point, and the mouse device
+	/// reports the position only after the window received it. A session in which that does not happen within the wait,
+	/// such as one in which another topmost window covers the point, reports the test inconclusive.
 	/// </remarks>
 	internal static IDisposable MoveOver(FrameworkElement element, Point point)
 	{

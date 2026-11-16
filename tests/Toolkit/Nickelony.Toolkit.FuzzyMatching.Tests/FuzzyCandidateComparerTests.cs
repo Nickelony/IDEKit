@@ -106,12 +106,16 @@ public sealed class FuzzyCandidateComparerTests
 		int score = matcher.Score(label: "Document", description: "src/docs", out FuzzyMatchKind kind, out FuzzyMatchExtent extent);
 
 		Assert.IsTrue(matcher.TryMatch("Document", "src/docs", out FuzzyMatch match));
-		Assert.AreEqual(new FuzzyCandidate(label: "Document", description: "src/docs", score, kind, extent), new FuzzyCandidate("Document", "src/docs", match));
+
+		Assert.AreEqual(
+			new FuzzyCandidate(label: "Document", description: "src/docs", score, kind, extent),
+			new FuzzyCandidate("Document", "src/docs", match)
+		);
 	}
 
 	[TestMethod]
 	public void FuzzyCandidate_NullLabel_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FuzzyCandidate(null!, description: null, default(FuzzyMatch)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FuzzyCandidate(null!, description: null, default));
 
 	[TestMethod]
 	public void FuzzyMatcher_IsAnIFuzzyMatcher_AndAHostMatcherBuildsAMatch()

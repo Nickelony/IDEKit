@@ -7,15 +7,19 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 
-/// <summary>Gives the shared feature popup its WPF calls: the popup chrome, its placement and the events that close it.</summary>
+/// <summary>
+/// Gives the shared feature popup its WPF calls: the popup chrome, its placement and the events that close it.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A WPF popup is a topmost window of its own, so its frame draws a drop shadow inside a transparent margin, stays open until it is told to close,
-/// and learns of the editor window's deactivation only through the window's event.
+/// A WPF popup is a topmost window of its own, so its frame draws a drop shadow
+/// inside a transparent margin, stays open until it is told to close, and learns of the editor window's deactivation
+/// only through the window's event.
 /// </para>
 /// <para>
-/// A text area that no WPF <see cref="Window"/> owns, such as one in an <c>ElementHost</c>, reads the activation of the Win32 top-level window
-/// that hosts it through <see cref="PopupWindowInterop"/>. A text area outside any window or handle is never inactive.
+/// A text area that no WPF <see cref="Window"/> owns, such as one in an <c>ElementHost</c>, reads the activation
+/// of the Win32 top-level window that hosts it through <see cref="PopupWindowInterop"/>. A text area outside any window
+/// or handle is never inactive.
 /// </para>
 /// </remarks>
 internal static class PopupSeam
@@ -38,7 +42,8 @@ internal static class PopupSeam
 
 	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='ReleasePopup']/*"/>
 	/// <remarks>
-	/// A popup without a parent registers with its placement target, which then holds it, so clearing the target releases that registration.
+	/// A popup without a parent registers with its placement target, which then holds it, so clearing the target
+	/// releases that registration.
 	/// </remarks>
 	internal static void ReleasePopup(Popup popup) => popup.PlacementTarget = null;
 
@@ -57,8 +62,8 @@ internal static class PopupSeam
 
 	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='SubscribeClosing']/*"/>
 	/// <remarks>
-	/// The popup also closes when the text area is unloaded, because a text area that leaves the tree without holding the keyboard focus
-	/// would otherwise keep its popup over the place it left.
+	/// The popup also closes when the text area is unloaded, because a text area that leaves the tree without holding
+	/// the keyboard focus would otherwise keep its popup over the place it left.
 	/// </remarks>
 	internal static IDisposable SubscribeClosing(TextArea textArea, Action close)
 	{

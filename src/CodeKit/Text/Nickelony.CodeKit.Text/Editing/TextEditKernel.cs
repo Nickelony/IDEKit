@@ -5,16 +5,19 @@ public static class TextEditKernel
 {
 	/// <summary>Validates source-offset edits against a text snapshot and returns descending operations.</summary>
 	/// <returns>
-	/// A successful result containing descending-offset operations when all edits are valid, or a failed result with no operations and the collected
-	/// issues when any edit is rejected.
+	/// A successful result containing descending-offset operations when all edits are valid, or a failed result
+	/// with no operations and the collected issues when any edit is rejected.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> or <paramref name="edits"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="snapshot"/> or <paramref name="edits"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// A <see langword="null"/> replacement text, which a <see langword="default"/> edit carries, is reported as an issue instead of throwing.
-	/// An insertion that only touches a replacement's boundaries is accepted: one at the replacement's start lands before the replacement
-	/// text and one at its end lands after it. Multiple insertions at one source offset are ordered so applying the list in order inserts their texts
-	/// in the caller's edit order. A no-op edit contributes no operation but is still range-validated, so an out-of-range no-op is rejected;
-	/// any conflict rejects the batch.
+	/// A <see langword="null"/> replacement text, which a <see langword="default"/> edit carries,
+	/// is reported as an issue instead of throwing. An insertion that only touches a replacement's
+	/// boundaries is accepted: one at the replacement's start lands before the replacement text and one at its end
+	/// lands after it. Multiple insertions at one source offset are ordered so applying the list in order inserts
+	/// their texts in the caller's edit order. A no-op edit contributes no operation but is still range-validated,
+	/// so an out-of-range no-op is rejected; any conflict rejects the batch.
 	/// </remarks>
 	public static TextEditPreparationResult Prepare(ITextSnapshot snapshot, IEnumerable<TextIncrementalEdit> edits)
 	{
@@ -74,20 +77,24 @@ public static class TextEditKernel
 	}
 
 	/// <summary>
-	/// Prepares a batch in lenient mode: entries that are invalid or that conflict with an earlier accepted entry are skipped and reported
-	/// instead of rejecting the whole batch.
+	/// Prepares a batch in lenient mode: entries that are invalid or that conflict with an earlier accepted entry
+	/// are skipped and reported instead of rejecting the whole batch.
 	/// </summary>
 	/// <returns>
-	/// A preparation carrying the accepted operations and one issue per skipped entry; the batch may be empty when every entry was skipped.
+	/// A preparation carrying the accepted operations and one issue per skipped entry; the batch may be empty
+	/// when every entry was skipped.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> or <paramref name="edits"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="snapshot"/> or <paramref name="edits"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// Entries are evaluated in caller order, so the first valid, non-no-op entry is always accepted and a caller keeps the entry it ranks highest
-	/// by listing it first, even when a later entry overlaps it. An entry is skipped when it carries a <see langword="null"/> replacement text,
-	/// which a <see langword="default"/> edit does, has a range outside the snapshot, or conflicts with an earlier accepted entry under the shared
-	/// range rule set; a valid no-op entry is ignored. The acceptance walk compares each entry with those accepted before it, so the cost
-	/// is quadratic in the batch size. Use <see cref="Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/> when a batch
-	/// must be all-or-nothing.
+	/// Entries are evaluated in caller order, so the first valid, non-no-op entry is always accepted
+	/// and a caller keeps the entry it ranks highest by listing it first, even when a later
+	/// entry overlaps it. An entry is skipped when it carries a <see langword="null"/> replacement text,
+	/// which a <see langword="default"/> edit does, has a range outside the snapshot, or conflicts with an earlier
+	/// accepted entry under the shared range rule set; a valid no-op entry is ignored. The acceptance walk
+	/// compares each entry with those accepted before it, so the cost is quadratic in the batch size.
+	/// Use <see cref="Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/> when a batch must be all-or-nothing.
 	/// </remarks>
 	public static LenientTextEditPreparation PrepareSkippingInvalidEntries(ITextSnapshot snapshot, IEnumerable<TextIncrementalEdit> edits)
 	{
@@ -132,14 +139,15 @@ public static class TextEditKernel
 
 	/// <summary>Validates a hand-built batch of operations and returns the operations in application order.</summary>
 	/// <returns>
-	/// A successful result carrying the operations in descending application order when the batch is valid, or a failed result carrying the issues
-	/// that rejected it.
+	/// A successful result carrying the operations in descending application order when the batch is valid, or a failed
+	/// result carrying the issues that rejected it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="operations"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The operations need not be ordered. A rejected batch is reported as preparation issues instead of throwing.
-	/// <see cref="TextEditOperation"/> validates its own replacement text and offsets, so the only invalid entry is a <see langword="null"/>
-	/// element and a no-op is ignored. Ranges are not validated against a snapshot, and conflicts follow the shared range rule set;
+	/// The operations need not be ordered. A rejected batch is reported
+	/// as preparation issues instead of throwing. <see cref="TextEditOperation"/> validates its own replacement
+	/// text and offsets, so the only invalid entry is a <see langword="null"/> element and a no-op is ignored.
+	/// Ranges are not validated against a snapshot, and conflicts follow the shared range rule set;
 	/// use <see cref="Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/> to check ranges against a document.
 	/// </remarks>
 	public static TextEditPreparationResult Prepare(IReadOnlyList<TextEditOperation> operations)
@@ -189,8 +197,9 @@ public static class TextEditKernel
 
 	/// <summary>Creates the issue for an invalid edit, or <see langword="null"/> when the edit is valid.</summary>
 	/// <remarks>
-	/// An edit is classified the same way in either preparation mode: an edit is invalid when it carries a <see langword="null"/> replacement text
-	/// or has a range outside the document. The range is validated before the no-op check, so an out-of-range no-op is still reported.
+	/// An edit is classified the same way in either preparation mode: an edit is invalid when it carries
+	/// a <see langword="null"/> replacement text or has a range outside the document. The range is validated
+	/// before the no-op check, so an out-of-range no-op is still reported.
 	/// </remarks>
 	private static TextEditPreparationIssue? CreateInvalidEditIssue(TextIncrementalEdit edit, int textLength, int editIndex)
 	{
@@ -246,12 +255,16 @@ public static class TextEditKernel
 		);
 	}
 
-	/// <summary>Caps the pairwise conflict issues for one batch; the cap only shapes the report, since any conflict rejects the batch.</summary>
+	/// <summary>
+	/// Caps the pairwise conflict issues for one batch; the cap only shapes the report, since any conflict rejects
+	/// the batch.
+	/// </summary>
 	private const int MaxConflictIssueCount = 512;
 
 	/// <summary>
-	/// Adds an issue for every conflict reported by the shared conflict detector, capped at <see cref="MaxConflictIssueCount"/> so a pathological
-	/// overlapping batch cannot produce a quadratic issue list.
+	/// Adds an issue for every conflict reported by the shared conflict detector,
+	/// capped at <see cref="MaxConflictIssueCount"/> so a pathological overlapping batch cannot produce a quadratic
+	/// issue list.
 	/// </summary>
 	/// <remarks>
 	/// The issues follow the order of <see cref="TextEditConflictDetector.FindConflicts"/>.

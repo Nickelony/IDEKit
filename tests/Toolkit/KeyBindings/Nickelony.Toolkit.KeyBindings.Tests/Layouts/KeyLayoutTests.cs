@@ -2,7 +2,10 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the keyboard layout: an immutable map from each place to the key it holds and from each punctuation key to the label of its cap.</summary>
+/// <summary>
+/// Covers the keyboard layout: an immutable map from each place to the key it holds and from each punctuation key
+/// to the label of its cap.
+/// </summary>
 [TestClass]
 public sealed class KeyLayoutTests
 {
@@ -36,7 +39,10 @@ public sealed class KeyLayoutTests
 		Assert.IsNull(german.GetLabel(KeyCode.Comma));
 	}
 
-	/// <summary>The key and the label differ: on a German layout the key at the backslash place is the one the platform calls Slash, and its cap says #.</summary>
+	/// <summary>
+	/// The key and the label differ: on a German layout the key at the backslash place
+	/// is the one the platform calls Slash, and its cap says #.
+	/// </summary>
 	[TestMethod]
 	public void GetKey_AndGetLabel_TellTheKeyFromTheCapOfAPlace()
 	{
@@ -75,8 +81,12 @@ public sealed class KeyLayoutTests
 	[DataRow(KeyCode.Enter)]
 	[DataRow(KeyCode.Oem8)]
 	[DataRow(KeyCode.MouseLeft)]
-	public void Constructor_APlaceOutsideThePositionSet_Throws(KeyCode place) =>
-		Assert.ThrowsExactly<ArgumentException>(() => new KeyLayout(new Dictionary<KeyCode, KeyCode> { [place] = KeyCode.A }, new Dictionary<KeyCode, string>()));
+	public void Constructor_APlaceOutsideThePositionSet_Throws(KeyCode place)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new KeyLayout(new Dictionary<KeyCode, KeyCode> { [place] = KeyCode.A }, new Dictionary<KeyCode, string>())
+		);
+	}
 
 	[TestMethod]
 	public void Constructor_AKeyThatIsNoKey_Throws()
@@ -90,7 +100,10 @@ public sealed class KeyLayoutTests
 		);
 	}
 
-	/// <summary>The layout of a source may map a place to a key that is no place itself, as the key a UK layout gives the grave place does.</summary>
+	/// <summary>
+	/// The layout of a source may map a place to a key that is no place itself, as the key a UK layout gives the grave
+	/// place does.
+	/// </summary>
 	[TestMethod]
 	public void Constructor_AKeyThatHasNoPosition_IsAcceptedAsTheKeyOfAPlace()
 	{

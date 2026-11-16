@@ -3,8 +3,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Requests that the store stop tracking a document.</summary>
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <remarks>
-/// The release drops the document and its text from memory and writes nothing to disk. The store releases only a document without unsaved changes,
-/// so the caller commits or discards them first.
+/// The release drops the document and its text from memory and writes nothing to disk. The store releases
+/// only a document without unsaved changes, so the caller commits or discards them first.
 /// </remarks>
 public sealed record DocumentReleaseRequest(DocumentRequestIdentity Identity);
 
@@ -28,11 +28,14 @@ public enum DocumentReleaseOutcome
 	DocumentNotFound = 5,
 
 	/// <summary>
-	/// A file operation holds the document: a commit, a reload, a rename, a save-as, a delete, or a directory operation that covers it.
+	/// A file operation holds the document: a commit, a reload, a rename, a save-as, a delete, or a directory operation
+	/// that covers it.
 	/// </summary>
 	OperationInProgress = 6,
 
-	/// <summary>The caller's token was canceled before the release reached the store, so the document stays tracked.</summary>
+	/// <summary>
+	/// The caller's token was canceled before the release reached the store, so the document stays tracked.
+	/// </summary>
 	/// <remarks>
 	/// Only the asynchronous member of the view coordinator reports it; the synchronous member of the store never does.
 	/// </remarks>
@@ -43,6 +46,7 @@ public enum DocumentReleaseOutcome
 /// <param name="Outcome">The release outcome.</param>
 /// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">
-/// The current tracked state; for a released document, the state immediately before removal. <see langword="null"/> when the document was not found.
+/// The current tracked state; for a released document, the state immediately before removal.
+/// <see langword="null"/> when the document was not found.
 /// </param>
 public sealed record DocumentReleaseResult(DocumentReleaseOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot);

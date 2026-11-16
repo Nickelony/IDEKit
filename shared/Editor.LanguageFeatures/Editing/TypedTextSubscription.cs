@@ -20,24 +20,29 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 
 #endif // AVALONIA
 
-/// <summary>Reports each character typed into a text area once its input applied, whichever input handler applied it.</summary>
+/// <summary>
+/// Reports each character typed into a text area once its input applied, whichever input handler applied it.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The subscription watches the text area's preview stage of text input, handled input included, and its <c>TextEntering</c> stage,
-/// which programmatic input reaches without the preview stage. The first stage of an input captures the document version and the caret,
-/// and the report is posted to the dispatcher, so it runs after every handler of that input: the completion window's commit, an auto-closing insert
-/// and an overtype skip apply first.
+/// The subscription watches the text area's preview stage of text input, handled input included,
+/// and its <c>TextEntering</c> stage, which programmatic input reaches without the preview stage. The first stage
+/// of an input captures the document version and the caret, and the report is posted to the dispatcher, so it runs
+/// after every handler of that input: the completion window's commit, an auto-closing insert and an overtype skip
+/// apply first.
 /// </para>
 /// <para>
-/// The report runs only when the input changed the document or moved the caret, and the character before the caret
-/// is the typed one, so input that a handler consumed or replaced reports nothing, and so does a wrap of a selection, which leaves the caret
-/// after the wrapped text. Input of more than one character, such as a composition result, reports nothing. Inputs that arrive before the post
+/// The report runs only when the input changed the document
+/// or moved the caret, and the character before the caret is the typed one, so input that a handler consumed
+/// or replaced reports nothing, and so does a wrap of a selection, which leaves the caret after the wrapped text.
+/// Input of more than one character, such as a composition result, reports nothing. Inputs that arrive before the post
 /// runs report once, for the last character. The subscription must be created and disposed on the text area's thread.
 /// </para>
 /// <para>
-/// Programmatic input, such as <c>PerformTextInput</c>, reaches no preview stage, so its baseline is taken on <c>TextEntering</c>.
-/// A <c>TextEntering</c> handler subscribed before the subscription that applies the input, as an auto-closing service does, changes the document
-/// before that capture, so such input reports nothing; neither engine raises an earlier stage for it.
+/// Programmatic input, such as <c>PerformTextInput</c>, reaches no preview stage,
+/// so its baseline is taken on <c>TextEntering</c>. A <c>TextEntering</c> handler subscribed before the subscription
+/// that applies the input, as an auto-closing service does, changes the document before that capture,
+/// so such input reports nothing; neither engine raises an earlier stage for it.
 /// </para>
 /// </remarks>
 internal sealed class TypedTextSubscription : IDisposable

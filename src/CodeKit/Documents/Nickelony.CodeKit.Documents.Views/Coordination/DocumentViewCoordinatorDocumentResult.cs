@@ -7,8 +7,9 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <typeparam name="TStoreResult">The store result type of the operation.</typeparam>
 /// <remarks>
 /// When attached views blocked the operation before the store was reached,
-/// <see cref="DocumentViewCoordinatorResult{TStoreResult}.StoreResult"/> is <see langword="null"/> and <see cref="BlockedSnapshot"/>
-/// carries the current snapshot of the document. A completed operation that left a view unsynchronized reports its store outcome together
+/// <see cref="DocumentViewCoordinatorResult{TStoreResult}.StoreResult"/> is <see langword="null"/>
+/// and <see cref="BlockedSnapshot"/> carries the current
+/// snapshot of the document. A completed operation that left a view unsynchronized reports its store outcome together
 /// with <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/>.
 /// </remarks>
 [SuppressMessage(
@@ -30,16 +31,16 @@ public sealed class DocumentViewCoordinatorDocumentResult<TStoreResult> : Docume
 	}
 
 	/// <summary>
-	/// The current snapshot of the document that attached views blocked the operation on; <see langword="null"/> otherwise or when the document
-	/// is not tracked.
+	/// The current snapshot of the document that attached views blocked
+	/// the operation on; <see langword="null"/> otherwise or when the document is not tracked.
 	/// </summary>
 	public DocumentSnapshot? BlockedSnapshot { get; }
 
 	/// <summary>Creates the result of an operation that reached the document store.</summary>
 	/// <param name="storeResult">The store result.</param>
 	/// <param name="viewSynchronization">
-	/// The view-synchronization outcome, which is never <see cref="DocumentViewSynchronizationOutcome.Blocked"/> for an operation that reached
-	/// the store.
+	/// The view-synchronization outcome, which is never <see cref="DocumentViewSynchronizationOutcome.Blocked"/>
+	/// for an operation that reached the store.
 	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="viewSynchronization"/> reports <see cref="DocumentViewSynchronizationOutcome.Blocked"/>.
@@ -56,13 +57,19 @@ public sealed class DocumentViewCoordinatorDocumentResult<TStoreResult> : Docume
 		return new(storeResult, viewSynchronization, null);
 	}
 
-	/// <summary>Creates the result of an operation that attached views blocked before the document store was reached.</summary>
-	/// <param name="snapshot">The current snapshot of the document, or <see langword="null"/> when it is not tracked.</param>
+	/// <summary>
+	/// Creates the result of an operation that attached views blocked before the document store was reached.
+	/// </summary>
+	/// <param name="snapshot">
+	/// The current snapshot of the document, or <see langword="null"/> when it is not tracked.
+	/// </param>
 	/// <param name="viewSynchronization">The view-synchronization outcome, which reports the blocking views.</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="viewSynchronization"/> does not report <see cref="DocumentViewSynchronizationOutcome.Blocked"/>.
 	/// </exception>
-	/// <exception cref="ArgumentNullException"><paramref name="viewSynchronization"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="viewSynchronization"/> is <see langword="null"/>.
+	/// </exception>
 	public static DocumentViewCoordinatorDocumentResult<TStoreResult> Blocked(
 		DocumentSnapshot? snapshot,
 		DocumentViewSynchronizationResult viewSynchronization

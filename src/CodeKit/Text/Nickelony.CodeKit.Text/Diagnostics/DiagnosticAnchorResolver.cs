@@ -2,11 +2,14 @@ using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.CodeKit.Text.Diagnostics;
 
-/// <summary>Resolves offset ranges from line-map positions, including fallback anchors for empty or reversed ranges.</summary>
+/// <summary>
+/// Resolves offset ranges from line-map positions, including fallback anchors for empty or reversed ranges.
+/// </summary>
 /// <remarks>
-/// A range that maps to zero length or is reversed falls back, in order, to the word at the start position, then the non-whitespace
-/// content of that line, then a single character (widened to a full surrogate pair). On an empty line, the anchor comes from the nearest
-/// line below that has content, or else the nearest line above. The resolver carries no word policy: the caller supplies the character rules
+/// A range that maps to zero length or is reversed falls back, in order,
+/// to the word at the start position, then the non-whitespace content of that line, then a single character
+/// (widened to a full surrogate pair). On an empty line, the anchor comes from the nearest line below that has content,
+/// or else the nearest line above. The resolver carries no word policy: the caller supplies the character rules
 /// that fit its language, and the anchor never stretches across a line break.
 /// </remarks>
 public static class DiagnosticAnchorResolver
@@ -15,12 +18,16 @@ public static class DiagnosticAnchorResolver
 	/// <param name="lineMap">The line map for the document.</param>
 	/// <param name="range">The zero-based position range to resolve.</param>
 	/// <param name="wordCharacters">
-	/// The character rules of a word for the word fallback; its part-character rule decides which characters belong to the word,
-	/// so <see cref="IdentifierCharacterPolicy.Default"/> is the identifier-style choice.
+	/// The character rules of a word for the word fallback; its part-character rule decides which characters belong
+	/// to the word, so <see cref="IdentifierCharacterPolicy.Default"/> is the identifier-style choice.
 	/// </param>
-	/// <param name="resolvedRange">Receives the resolved range, or an empty range at offset <c>0</c> when no range could be resolved.</param>
+	/// <param name="resolvedRange">
+	/// Receives the resolved range, or an empty range at offset <c>0</c> when no range could be resolved.
+	/// </param>
 	/// <returns><see langword="true"/> when a usable offset range could be resolved.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="lineMap"/> or <paramref name="wordCharacters"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="lineMap"/> or <paramref name="wordCharacters"/> is <see langword="null"/>.
+	/// </exception>
 	public static bool TryResolveOffsets(
 		TextLineMap lineMap,
 		TextPositionRange range,
@@ -147,7 +154,9 @@ public static class DiagnosticAnchorResolver
 		return false;
 	}
 
-	/// <summary>Creates the anchor range of a fallback, widened to two code units for a high-surrogate/low-surrogate pair.</summary>
+	/// <summary>
+	/// Creates the anchor range of a fallback, widened to two code units for a high-surrogate/low-surrogate pair.
+	/// </summary>
 	/// <remarks>
 	/// The range is clamped to the text length, so an anchor at the very end stays valid.
 	/// </remarks>
@@ -190,8 +199,9 @@ public static class DiagnosticAnchorResolver
 
 	/// <summary>Finds the word boundaries around <paramref name="index"/> using the supplied character rule.</summary>
 	/// <remarks>
-	/// A probe that is not a word character steps back to the preceding word when one is adjacent; otherwise, it advances to the next word character.
-	/// The run is then expanded around that seed. Unlike an identifier lookup that requires the probe to sit inside a token,
+	/// A probe that is not a word character steps back to the preceding
+	/// word when one is adjacent; otherwise, it advances to the next word character. The run is then expanded
+	/// around that seed. Unlike an identifier lookup that requires the probe to sit inside a token,
 	/// a probe outside every token still anchors the preceding word (or the next one).
 	/// </remarks>
 	private static bool TryGetWordBounds(

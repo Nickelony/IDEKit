@@ -14,8 +14,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers what the commands that act on a document answer and refuse, run through the command runner with no window open, so a caller that sees
-/// no status line learns what each command did.
+/// Covers what the commands that act on a document answer and refuse, run through the command runner
+/// with no window open, so a caller that sees no status line learns what each command did.
 /// </summary>
 [STATestClass]
 public sealed class SampleDocumentCommandTests
@@ -446,11 +446,17 @@ public sealed class SampleDocumentCommandTests
 				await SampleTestHost.WaitUntilAsync(() => links.Current.Count == 1, "The links of the require did not arrive.");
 
 				pane.Editor.CaretOffset = 0;
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.OpenLink, new DocumentArguments(pane.FilePath)), "No link that can be opened");
+
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.OpenLink, new DocumentArguments(pane.FilePath)),
+					"No link that can be opened"
+				);
 
 				pane.Editor.CaretOffset = module + 2;
 
-				SelectionReading reading = Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.OpenLink, new DocumentArguments(pane.FilePath)));
+				SelectionReading reading = Read<SelectionReading>(
+					await RunAsync(workbench, SampleCommandIds.OpenLink, new DocumentArguments(pane.FilePath))
+				);
 
 				Assert.IsTrue(SampleDocuments.PathComparer.Equals(util, reading.Path), reading.Path);
 				Assert.AreSame(workbench.Tabs.Panes.Find(util), workbench.Tabs.ActivePane);
@@ -474,30 +480,43 @@ public sealed class SampleDocumentCommandTests
 				pane.Editor.Text = "local function leaf() end\nlocal function mid()\n  leaf()\nend\nlocal function top()\n  mid()\nend\ntop()";
 				pane.Editor.CaretOffset = pane.Editor.Text.IndexOf("leaf", StringComparison.Ordinal);
 
-				HierarchyReading opened = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.IncomingCalls, new DocumentArguments(pane.FilePath)));
+				HierarchyReading opened = Read<HierarchyReading>(
+					await RunAsync(workbench, SampleCommandIds.IncomingCalls, new DocumentArguments(pane.FilePath))
+				);
 
 				// The root opens with the callers of the function, and nothing below them is asked for yet.
-				CollectionAssert.AreEqual(new[] { "leaf", "mid" }, opened.Rows.Select(row => row.Name).ToArray());
-				CollectionAssert.AreEqual(new[] { "expanded", "collapsed" }, opened.Rows.Select(row => row.State).ToArray());
+				Assert.AreSequenceEqual(["leaf", "mid"], [.. opened.Rows.Select(row => row.Name)]);
+				Assert.AreSequenceEqual(["expanded", "collapsed"], [.. opened.Rows.Select(row => row.State)]);
 
 				Assert.AreEqual(2, opened.Rows[1].Start.LineIndex, "A caller opens at its first call.");
 				Assert.AreEqual(2, workbench.Panels.Hierarchy.Count);
 				Assert.StartsWith("   [+] mid", workbench.Panels.Hierarchy[1].Text);
 
-				HierarchyReading second = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(1)));
+				HierarchyReading second = Read<HierarchyReading>(
+					await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(1))
+				);
 
-				CollectionAssert.AreEqual(new[] { "leaf", "mid", "top" }, second.Rows.Select(row => row.Name).ToArray());
-				CollectionAssert.AreEqual(new[] { 0, 1, 2 }, second.Rows.Select(row => row.Depth).ToArray());
+				Assert.AreSequenceEqual(["leaf", "mid", "top"], [.. second.Rows.Select(row => row.Name)]);
+				Assert.AreSequenceEqual([0, 1, 2], [.. second.Rows.Select(row => row.Depth)]);
 
-				HierarchyReading third = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(2)));
+				HierarchyReading third = Read<HierarchyReading>(
+					await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(2))
+				);
 
 				Assert.AreEqual("(main chunk)", third.Rows[3].Name);
-				Assert.AreEqual("collapsed", third.Rows[3].State, "The main chunk is listed, and its own callers are asked for only when a person expands it.");
 
-				HierarchyReading collapsed = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(1)));
+				Assert.AreEqual(
+					"collapsed",
+					third.Rows[3].State,
+					"The main chunk is listed, and its own callers are asked for only when a person expands it."
+				);
 
-				CollectionAssert.AreEqual(new[] { "leaf", "mid" }, collapsed.Rows.Select(row => row.Name).ToArray());
-				CollectionAssert.AreEqual(new[] { "expanded", "collapsed" }, collapsed.Rows.Select(row => row.State).ToArray());
+				HierarchyReading collapsed = Read<HierarchyReading>(
+					await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(1))
+				);
+
+				Assert.AreSequenceEqual(["leaf", "mid"], [.. collapsed.Rows.Select(row => row.Name)]);
+				Assert.AreSequenceEqual(["expanded", "collapsed"], [.. collapsed.Rows.Select(row => row.State)]);
 			}
 		);
 	}
@@ -518,13 +537,19 @@ public sealed class SampleDocumentCommandTests
 				pane.Editor.Text = "local function leaf() end\nlocal function mid()\n  leaf()\nend\nprint(1)";
 
 				pane.Editor.CaretOffset = pane.Editor.Text.Length;
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.OutgoingCalls, new DocumentArguments(pane.FilePath)), "No function was found");
+
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.OutgoingCalls, new DocumentArguments(pane.FilePath)),
+					"No function was found"
+				);
 
 				pane.Editor.CaretOffset = pane.Editor.Text.IndexOf("mid", StringComparison.Ordinal);
 
-				HierarchyReading opened = Read<HierarchyReading>(await RunAsync(workbench, SampleCommandIds.OutgoingCalls, new DocumentArguments(pane.FilePath)));
+				HierarchyReading opened = Read<HierarchyReading>(
+					await RunAsync(workbench, SampleCommandIds.OutgoingCalls, new DocumentArguments(pane.FilePath))
+				);
 
-				CollectionAssert.AreEqual(new[] { "mid", "leaf" }, opened.Rows.Select(row => row.Name).ToArray());
+				Assert.AreSequenceEqual(["mid", "leaf"], [.. opened.Rows.Select(row => row.Name)]);
 				Assert.AreEqual(2, opened.Rows[1].Start.LineIndex);
 
 				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(9)), "no row 9");
@@ -552,11 +577,17 @@ public sealed class SampleDocumentCommandTests
 				await SampleTestHost.WaitUntilAsync(() => colors.Current is [{ Range.Offset: 11 }], "The color of the string did not arrive.");
 
 				pane.Editor.CaretOffset = 0;
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath)), "is not in a color");
+
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath)),
+					"is not in a color"
+				);
 
 				pane.Editor.CaretOffset = 13;
 
-				ColorReading opened = Read<ColorReading>(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath)));
+				ColorReading opened = Read<ColorReading>(
+					await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath))
+				);
 
 				Assert.AreEqual("#ff8000", opened.Text);
 				Assert.AreEqual(11, opened.Offset);
@@ -598,11 +629,16 @@ public sealed class SampleDocumentCommandTests
 
 				pane.Editor.CaretOffset = 12;
 
-				Assert.AreEqual(CommandRunOutcome.InvalidArguments, (await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath, Presentation: 9))).Outcome);
+				Assert.AreEqual(
+					CommandRunOutcome.InvalidArguments,
+					(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath, Presentation: 9))).Outcome
+				);
 
 				pane.Editor.CaretOffset = 12;
 
-				ColorReading written = Read<ColorReading>(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath, Presentation: 1)));
+				ColorReading written = Read<ColorReading>(
+					await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath, Presentation: 1))
+				);
 
 				Assert.IsTrue(written.Applied);
 				Assert.AreEqual("local c = \"rgba(255, 136, 0, 0.80)\"\nprint(c)", pane.Editor.Text);
@@ -628,7 +664,10 @@ public sealed class SampleDocumentCommandTests
 
 				pane.Session.ReplaceLanguage(SampleLanguageFeatures.None);
 
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath)), "No language provider answers colors");
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.ChangeColor, new ChangeColorArguments(pane.FilePath)),
+					"No language provider answers colors"
+				);
 			}
 		);
 	}
@@ -640,7 +679,12 @@ public sealed class SampleDocumentCommandTests
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
-			async workbench => AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(0)), "No hierarchy is open")
+
+			async workbench =>
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.ToggleHierarchyRow, new ToggleHierarchyArguments(0)),
+					"No hierarchy is open"
+				)
 		);
 	}
 
@@ -659,8 +703,15 @@ public sealed class SampleDocumentCommandTests
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.IndexOf("count", StringComparison.Ordinal) + 2;
 
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ExpandSelection, new DocumentArguments(pane.FilePath)), "No language server answers selection ranges");
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)), "No language server answers selection ranges");
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.ExpandSelection, new DocumentArguments(pane.FilePath)),
+					"No language server answers selection ranges"
+				);
+
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)),
+					"No language server answers selection ranges"
+				);
 
 				int word = Script.IndexOf("count", StringComparison.Ordinal);
 				int line = Script.IndexOf("local count", StringComparison.Ordinal);
@@ -674,7 +725,9 @@ public sealed class SampleDocumentCommandTests
 
 				pane.Editor.CaretOffset = word + 2;
 
-				SelectionReading grown = Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.ExpandSelection, new DocumentArguments(pane.FilePath)));
+				SelectionReading grown = Read<SelectionReading>(
+					await RunAsync(workbench, SampleCommandIds.ExpandSelection, new DocumentArguments(pane.FilePath))
+				);
 
 				Assert.AreEqual(word, pane.Editor.SelectionStart);
 				Assert.AreEqual(5, pane.Editor.SelectionLength);
@@ -689,7 +742,10 @@ public sealed class SampleDocumentCommandTests
 				Read<SelectionReading>(await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)));
 				Assert.AreEqual(0, pane.Editor.SelectionLength);
 
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)), "no expansion to undo");
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.ShrinkSelection, new DocumentArguments(pane.FilePath)),
+					"no expansion to undo"
+				);
 			}
 		);
 	}
@@ -709,7 +765,11 @@ public sealed class SampleDocumentCommandTests
 				// Without a language server the command is unavailable.
 				pane.Editor.Text = "print(1)   \nprint(2)  \nprint(3)   ";
 				pane.Editor.Select(0, 3);
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.FormatSelection, new DocumentArguments(pane.FilePath)), "No language server formats a range");
+
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.FormatSelection, new DocumentArguments(pane.FilePath)),
+					"No language server formats a range"
+				);
 
 				var provider = new FakePartialFormattingProvider();
 
@@ -717,7 +777,11 @@ public sealed class SampleDocumentCommandTests
 
 				// Nothing selected is unavailable too.
 				pane.Editor.Select(5, 0);
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.FormatSelection, new DocumentArguments(pane.FilePath)), "Select the text");
+
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.FormatSelection, new DocumentArguments(pane.FilePath)),
+					"Select the text"
+				);
 
 				// The selection spans the second line only.
 				pane.Editor.Select(12, 5);
@@ -746,7 +810,10 @@ public sealed class SampleDocumentCommandTests
 				SamplePane pane = workbench.LuaPane();
 
 				var overlapping = new WorkspaceEdit([
-					new TextDocumentEdit(TestDocumentUris.Of(pane.FilePath), [new TextEdit(new(new(0, 0), new(0, 5)), "a"), new TextEdit(new(new(0, 3), new(0, 8)), "b")]),
+					new TextDocumentEdit(
+						TestDocumentUris.Of(pane.FilePath),
+						[new TextEdit(new(new(0, 0), new(0, 5)), "a"), new TextEdit(new(new(0, 3), new(0, 8)), "b")]
+					),
 				]);
 
 				pane.Session.ReplaceLanguage(
@@ -1086,8 +1153,15 @@ public sealed class SampleDocumentCommandTests
 				// The in-process provider of the sample language answers neither request.
 				pane.Editor.CaretOffset = Script.LastIndexOf("greet", StringComparison.Ordinal) + 2;
 
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.GoToTypeDefinition, new DocumentArguments(pane.FilePath)), "No type definition");
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.GoToDeclaration, new DocumentArguments(pane.FilePath)), "No declaration");
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.GoToTypeDefinition, new DocumentArguments(pane.FilePath)),
+					"No type definition"
+				);
+
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.GoToDeclaration, new DocumentArguments(pane.FilePath)),
+					"No declaration"
+				);
 
 				// A location of line 5, column 7 (one-based) is where `count` is declared.
 				var location = new DefinitionLocation(new(new(4, 6), new(4, 11)));
@@ -1132,7 +1206,10 @@ public sealed class SampleDocumentCommandTests
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = 0;
 
-				AssertUnavailable(await RunAsync(workbench, SampleCommandIds.GoToImplementation, new FindReferencesArguments(pane.FilePath)), "No implementation");
+				AssertUnavailable(
+					await RunAsync(workbench, SampleCommandIds.GoToImplementation, new FindReferencesArguments(pane.FilePath)),
+					"No implementation"
+				);
 
 				var first = new DefinitionLocation(new(new(4, 6), new(4, 11)));
 				var second = new DefinitionLocation(new(new(5, 6), new(5, 11)));

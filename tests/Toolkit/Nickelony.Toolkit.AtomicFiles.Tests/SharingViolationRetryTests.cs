@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.AtomicFiles.Tests;
 
 /// <summary>
-/// Covers the retry of a replace, a move, a delete or an open directly: which failures it repeats, how often, and what it checks between attempts.
+/// Covers the retry of a replace, a move, a delete or an open directly: which failures it repeats, how often,
+/// and what it checks between attempts.
 /// </summary>
 [TestClass]
 public sealed class SharingViolationRetryTests

@@ -12,7 +12,9 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Provides the WPF half of the completion window helpers that the shared completion window tests call.</summary>
+/// <summary>
+/// Provides the WPF half of the completion window helpers that the shared completion window tests call.
+/// </summary>
 internal static class CompletionWindowTestHelpers
 {
 	/// <summary>Gets the element that draws the window frame, whose size and theme the controller sets.</summary>
@@ -35,11 +37,13 @@ internal static class CompletionWindowTestHelpers
 	/// <returns>The font size of the completion list.</returns>
 	internal static double GetFontSize(CompletionPopup window) => window.CompletionList.FontSize;
 
-	/// <summary>Makes the owner window of the popup report itself active and gives the text area the keyboard focus.</summary>
+	/// <summary>
+	/// Makes the owner window of the popup report itself active and gives the text area the keyboard focus.
+	/// </summary>
 	/// <param name="window">The completion window.</param>
 	/// <remarks>
-	/// The popup closes when the text area loses the focus while its window is not active, and a hosted test window never takes the real foreground,
-	/// so a test that waits for a pending frame holds the focus first.
+	/// The popup closes when the text area loses the focus while its window is not active, and a hosted test window
+	/// never takes the real foreground, so a test that waits for a pending frame holds the focus first.
 	/// </remarks>
 	internal static void HoldFocus(CompletionPopup window)
 	{
@@ -71,7 +75,10 @@ internal static class CompletionWindowTestHelpers
 		return () => closed;
 	}
 
-	/// <summary>Creates the show action that makes the presenter's show fail, or <see langword="null"/> when the window fails by itself.</summary>
+	/// <summary>
+	/// Creates the show action that makes the presenter's show fail, or <see langword="null"/> when the window fails
+	/// by itself.
+	/// </summary>
 	/// <returns><see langword="null"/>, because a window that has already closed cannot be shown again.</returns>
 	internal static Action<CompletionPopup>? CreateFailingShow() => null;
 
@@ -113,7 +120,9 @@ internal static class CompletionWindowTestHelpers
 		Assert.IsTrue(presenter.IsWindowOpen);
 	}
 
-	/// <summary>Waits until the preselected item at the end of a long list is selected and realized in the list.</summary>
+	/// <summary>
+	/// Waits until the preselected item at the end of a long list is selected and realized in the list.
+	/// </summary>
 	/// <param name="presenter">The presenter that tracks the window.</param>
 	/// <param name="window">The open completion window.</param>
 	/// <param name="items">The items of the window.</param>
@@ -160,7 +169,9 @@ internal static class CompletionWindowTestHelpers
 		Assert.AreEqual(expectedItemCount, listBox.Items.Count);
 	}
 
-	/// <summary>Waits until the list holds items, so a check of the list does not observe it before it is populated.</summary>
+	/// <summary>
+	/// Waits until the list holds items, so a check of the list does not observe it before it is populated.
+	/// </summary>
 	/// <param name="window">The open completion window.</param>
 	/// <remarks>
 	/// The WPF list holds its items as soon as the window is open, so there is nothing to wait for.
@@ -213,7 +224,9 @@ internal static class CompletionWindowTestHelpers
 		);
 	}
 
-	/// <summary>Gets the width that the list showing the window's items asks for, with the border of the window.</summary>
+	/// <summary>
+	/// Gets the width that the list showing the window's items asks for, with the border of the window.
+	/// </summary>
 	/// <param name="window">The completion window, whose list holds few enough items to realize all of them.</param>
 	/// <returns>The width that the real list needs when nothing constrains it.</returns>
 	internal static double GetNaturalWidth(CompletionPopup window)
@@ -247,12 +260,16 @@ internal static class CompletionWindowTestHelpers
 		completionWindow.Frame.UpdateLayout();
 		DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(index) is not null);
 
-		var container =
+		ListBoxItem container =
 			listBox.ItemContainerGenerator.ContainerFromIndex(index) as ListBoxItem
 			?? throw new InvalidOperationException("The item container was not realized.");
 
 		listBox.RaiseEvent(
-			new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent, Source = container }
+			new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+			{
+				RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent,
+				Source = container,
+			}
 		);
 	}
 

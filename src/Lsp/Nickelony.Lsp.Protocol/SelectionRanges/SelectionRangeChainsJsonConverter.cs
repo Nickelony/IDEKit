@@ -3,10 +3,13 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Reads the answer of <c>textDocument/selectionRange</c> and keeps the chain of each requested position at its index.</summary>
+/// <summary>
+/// Reads the answer of <c>textDocument/selectionRange</c> and keeps the chain of each requested position at its index.
+/// </summary>
 /// <remarks>
-/// The answer holds one chain for each requested position, in the order of the request, so an entry that is <see langword="null"/>
-/// or malformed reads as an empty chain (<see cref="SelectionRangePayload.Range"/> is <see langword="null"/>) instead of shifting
+/// The answer holds one chain
+/// for each requested position, in the order of the request, so an entry that is <see langword="null"/> or malformed
+/// reads as an empty chain (<see cref="SelectionRangePayload.Range"/> is <see langword="null"/>) instead of shifting
 /// the chains after it. A root that is not an array reads as an empty array with a warning.
 /// </remarks>
 internal sealed class SelectionRangeChainsJsonConverter : JsonConverter<SelectionRangePayload[]>

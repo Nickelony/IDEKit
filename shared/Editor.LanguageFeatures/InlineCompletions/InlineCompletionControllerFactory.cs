@@ -24,50 +24,64 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 #endif // AVALONIA
 
 /// <summary>
-/// Creates an <see cref="InlineCompletionController"/> that draws the suggestion of a provider as faded text after the caret of a text area.
+/// Creates an <see cref="InlineCompletionController"/> that draws the suggestion of a provider as faded text
+/// after the caret of a text area.
 /// </summary>
 /// <remarks>
-/// The controller reads the text and the caret of the text area and runs on the text area's dispatcher, so it must be created on the text
-/// area's thread.
+/// The controller reads the text and the caret of the text area and runs on the text area's dispatcher,
+/// so it must be created on the text area's thread.
 /// </remarks>
 public static class InlineCompletionControllerFactory
 {
 	/// <summary>
-	/// Creates a controller that asks <paramref name="provider"/> for a suggestion after typing pauses, and draws the answer as faded text
-	/// after the caret of <paramref name="textArea"/>.
+	/// Creates a controller that asks <paramref name="provider"/> for a suggestion after typing pauses,
+	/// and draws the answer as faded text after the caret of <paramref name="textArea"/>.
 	/// </summary>
-	/// <param name="textArea">The text area whose text and caret the controller asks about and whose text view draws the suggestion.</param>
-	/// <param name="documentUri">The document whose suggestions the controller shows: the URI that each request carries.</param>
+	/// <param name="textArea">
+	/// The text area whose text and caret the controller asks about and whose text view draws the suggestion.
+	/// </param>
+	/// <param name="documentUri">
+	/// The document whose suggestions the controller shows: the URI that each request carries.
+	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
 	/// <param name="configureGenerator">
-	/// Configures the generator, for example its style, before the first request, or <see langword="null"/> to keep its defaults. A host keeps
-	/// the generator to read the suggestion on show with <see cref="InlineCompletionGenerator.Ghost"/>.
+	/// Configures the generator, for example its style, before the first request,
+	/// or <see langword="null"/> to keep its defaults. A host keeps the generator to read the suggestion on show
+	/// with <see cref="InlineCompletionGenerator.Ghost"/>.
 	/// </param>
 	/// <param name="handleKeys">
-	/// Whether the text area binds the keys of the suggestion, or <see langword="false"/> for a host that routes its keys through its own commands
-	/// and calls the controller's members.
+	/// Whether the text area binds the keys of the suggestion, or <see langword="false"/> for a host that routes
+	/// its keys through its own commands and calls the controller's members.
 	/// </param>
 	/// <param name="isPopupOpen">
-	/// Tells whether a popup that takes the same keys is open, such as a completion window, or <see langword="null"/> when none is. The keys leave
-	/// the suggestion alone while it returns <see langword="true"/>, so the popup takes Tab and Escape first.
+	/// Tells whether a popup that takes the same keys is open,
+	/// such as a completion window, or <see langword="null"/> when none is. The keys leave the suggestion alone
+	/// while it returns <see langword="true"/>, so the popup takes Tab and Escape first.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
-	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view and the key handler.</returns>
+	/// <returns>
+	/// The controller, which the caller disposes; disposal removes the generator from the text view
+	/// and the key handler.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/>
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// With <paramref name="handleKeys"/> set, Tab accepts the whole suggestion, Ctrl+Right accepts its next word, Alt+] and Alt+[ show the next
-	/// and the previous one, and Escape dismisses it. Each key acts only while a suggestion is on show, no selection exists and no modal input
-	/// handler is active and <paramref name="isPopupOpen"/> does not report a popup, so an open completion window takes Tab first and Tab indents
-	/// as usual otherwise.
+	/// With <paramref name="handleKeys"/> set,
+	/// Tab accepts the whole suggestion, Ctrl+Right accepts its next word, Alt+]
+	/// and Alt+[ show the next and the previous one, and Escape dismisses it. Each key acts only while a suggestion
+	/// is on show, no selection exists and no modal input handler is active and <paramref name="isPopupOpen"/>
+	/// does not report a popup, so an open completion window takes Tab first and Tab indents as usual otherwise.
 	/// </para>
 	/// <para>
-	/// When the text area replaces its document, the controller removes the suggestion and asks
-	/// and shows nothing more, so a host recreates it, as <see cref="InlineCompletionController.HandleDocumentReplaced"/> says.
+	/// When the text area replaces its document, the controller removes the suggestion and asks and shows nothing more,
+	/// so a host recreates it, as <see cref="InlineCompletionController.HandleDocumentReplaced"/> says.
 	/// </para>
 	/// </remarks>
 	public static InlineCompletionController Create(
@@ -125,7 +139,8 @@ public static class InlineCompletionControllerFactory
 #if AVALONIA
 		void HandleKeyDown(object? sender, KeyEventArgs e)
 		{
-			e.Handled |= controller is not null
+			e.Handled |=
+				controller is not null
 				&& HandleKey(
 					controller,
 					textArea,
@@ -139,7 +154,8 @@ public static class InlineCompletionControllerFactory
 #else
 		void HandleKeyDown(object? sender, KeyEventArgs e)
 		{
-			e.Handled |= controller is not null
+			e.Handled |=
+				controller is not null
 				&& HandleKey(
 					controller,
 					textArea,
@@ -238,8 +254,15 @@ public static class InlineCompletionControllerFactory
 	)
 	{
 		// A selection or a modal input handler, such as a completion window or a snippet session, owns these keys.
-		if (isPopupOpen?.Invoke() == true || !textArea.Selection.IsEmpty || !ReferenceEquals(textArea.ActiveInputHandler, textArea.DefaultInputHandler) || controller.Current is null)
+		if (
+			isPopupOpen?.Invoke() == true
+			|| !textArea.Selection.IsEmpty
+			|| !ReferenceEquals(textArea.ActiveInputHandler, textArea.DefaultInputHandler)
+			|| controller.Current is null
+		)
+		{
 			return false;
+		}
 
 		return key switch
 		{

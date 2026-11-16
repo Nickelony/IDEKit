@@ -2,16 +2,20 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.Testing;
 
-/// <summary>A dispatcher on the test thread: it runs posted work inline and keeps scheduled callbacks until a test runs them.</summary>
+/// <summary>
+/// A dispatcher on the test thread: it runs posted work inline and keeps scheduled callbacks until a test runs them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// It stays apart from <c>FakePumpedDispatcher</c>, which queues posted work and fires timers on a virtual clock.
-/// The tests that use this double assert the delay that each <see cref="Schedule"/> call requested, make <see cref="Schedule"/> fail
-/// as a shutting-down dispatcher does, and run a pending callback whatever its delay, none of which the pumped dispatcher records or allows.
-/// The components under those tests reach <see cref="Schedule"/> only, or run inline work whose order no test pins.
+/// It stays apart from <c>FakePumpedDispatcher</c>, which queues posted work and fires timers
+/// on a virtual clock. The tests that use this double assert the delay that each <see cref="Schedule"/> call requested,
+/// make <see cref="Schedule"/> fail as a shutting-down dispatcher does, and run a pending
+/// callback whatever its delay, none of which the pumped dispatcher records or allows. The components under those tests
+/// reach <see cref="Schedule"/> only, or run inline work whose order no test pins.
 /// </para>
 /// <para>
-/// A callback whose handle was disposed does not run, unless <see cref="RunsCanceledCallbacks"/> stands for a timer that had already fired.
+/// A callback whose handle was disposed does not run, unless <see cref="RunsCanceledCallbacks"/> stands for a timer
+/// that had already fired.
 /// </para>
 /// </remarks>
 internal sealed class FakeUiDispatcher : IUiDispatcher
@@ -25,7 +29,9 @@ internal sealed class FakeUiDispatcher : IUiDispatcher
 	/// <summary>The number of scheduled callbacks that were neither canceled nor run.</summary>
 	public int PendingCount => _scheduled.Count(callback => callback.IsPending);
 
-	/// <summary>An exception that <see cref="Schedule"/> throws instead of scheduling, or <see langword="null"/> to schedule.</summary>
+	/// <summary>
+	/// An exception that <see cref="Schedule"/> throws instead of scheduling, or <see langword="null"/> to schedule.
+	/// </summary>
 	public Exception? ScheduleFailure { get; set; }
 
 	/// <summary>Whether a canceled callback still runs, as a timer that already fired does.</summary>

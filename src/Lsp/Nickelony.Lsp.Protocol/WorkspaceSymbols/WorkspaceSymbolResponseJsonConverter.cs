@@ -3,10 +3,13 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Deserializes workspace-symbol responses tolerantly so one malformed element cannot fail the whole response.</summary>
+/// <summary>
+/// Deserializes workspace-symbol responses tolerantly so one malformed element cannot fail the whole response.
+/// </summary>
 /// <remarks>
-/// A payload that is not an array produces an empty response with a warning. Both result shapes read as the same entry. An entry without a name,
-/// a numeric kind and a location with a URI is skipped with a warning, except that a JSON <see langword="null"/> is skipped silently.
+/// A payload that is not an array produces an empty response with a warning. Both result shapes read as the same entry.
+/// An entry without a name, a numeric kind and a location with a URI is skipped with a warning, except that a JSON
+/// <see langword="null"/> is skipped silently.
 /// </remarks>
 internal sealed class WorkspaceSymbolResponseJsonConverter : TolerantPayloadJsonConverter<WorkspaceSymbolResponse>
 {

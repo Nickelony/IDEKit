@@ -14,7 +14,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Drives the explorer, the tabs, the second views of a document and the file operations of the sample through its real window.</summary>
+/// <summary>
+/// Drives the explorer, the tabs, the second views of a document and the file operations of the sample
+/// through its real window.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -33,7 +36,19 @@ public sealed class SampleWindowWorkspaceTests
 			async window =>
 			{
 				// The window opens the folder lib, so its file is the row below it once the folder has loaded.
-				string[] expected = ["lib", "util.lua", "merge", "marks.txt", "README.md", "Sample.cs", "Sample.csproj", "sample.lua", "Sample.vb", "settings.json"];
+				string[] expected =
+				[
+					"lib",
+					"util.lua",
+					"merge",
+					"marks.txt",
+					"README.md",
+					"Sample.cs",
+					"Sample.csproj",
+					"sample.lua",
+					"Sample.vb",
+					"settings.json",
+				];
 
 				await SampleTestHost.WaitUntilAsync(
 					() => window.Workbench.ExplorerLabels().SequenceEqual(expected),

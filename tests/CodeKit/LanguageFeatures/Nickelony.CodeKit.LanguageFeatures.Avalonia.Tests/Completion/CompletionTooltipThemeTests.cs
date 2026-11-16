@@ -7,7 +7,9 @@ using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPopupTe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-/// <summary>Covers the look of the completion tooltip: the Light values of its keys and a host override of a key.</summary>
+/// <summary>
+/// Covers the look of the completion tooltip: the Light values of its keys and a host override of a key.
+/// </summary>
 [STATestClass]
 public sealed class CompletionTooltipThemeTests
 {
@@ -32,7 +34,9 @@ public sealed class CompletionTooltipThemeTests
 
 		using (hostWindow)
 		{
-			hostWindow.Resources[LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground] = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+			hostWindow.Resources[LanguageFeaturesResourceKeys.CompletionPresenterTooltipBackground] = new SolidColorBrush(
+				Color.FromRgb(0x12, 0x34, 0x56)
+			);
 
 			var popup = new CompletionPopup(editor.TextArea);
 

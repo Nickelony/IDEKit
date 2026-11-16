@@ -19,10 +19,13 @@ using ICSharpCode.AvalonEdit.Document;
 
 namespace Nickelony.Samples;
 
-/// <summary>The rows of the lists of a window: the outline and the problems of the active pane, and what the last searches found.</summary>
+/// <summary>
+/// The rows of the lists of a window: the outline and the problems of the active pane, and what the last
+/// searches found.
+/// </summary>
 /// <remarks>
-/// Each window shows the rows in list controls of its toolkit and hands a chosen row to <see cref="SampleTabs.NavigateToAsync"/>,
-/// which opens the file of a row that no tab shows.
+/// Each window shows the rows in list controls of its toolkit and hands a chosen
+/// row to <see cref="SampleTabs.NavigateToAsync"/>, which opens the file of a row that no tab shows.
 /// </remarks>
 internal sealed class SamplePanels
 {
@@ -35,8 +38,6 @@ internal sealed class SamplePanels
 	private readonly Stopwatch _searchPublishClock = Stopwatch.StartNew();
 
 	private TimeSpan _lastSearchPublish;
-
-	private HierarchyTree? _hierarchyTree;
 	private Func<string, string?>? _hierarchyReadText;
 
 	private readonly ProblemTracker _problemTracker = new(
@@ -74,12 +75,15 @@ internal sealed class SamplePanels
 	internal IReadOnlyList<SampleLocation> Outline { get; private set; } = [];
 
 	/// <summary>
-	/// The diagnostics of the active pane and those a language server reported for files that no tab shows, grouped by source and file in the order of
-	/// <see cref="ProblemTracker"/> and cut by its filter.
+	/// The diagnostics of the active pane and those a language server reported for files that no tab shows,
+	/// grouped by source and file in the order of <see cref="ProblemTracker"/> and cut by its filter.
 	/// </summary>
 	internal IReadOnlyList<SampleLocation> Problems { get; private set; } = [];
 
-	/// <summary>The tab title of the problems list: its counts of errors and warnings, and the number it shows of all when the filter hides some.</summary>
+	/// <summary>
+	/// The tab title of the problems list: its counts of errors and warnings, and the number it shows
+	/// of all when the filter hides some.
+	/// </summary>
 	internal string ProblemsTitle
 	{
 		get
@@ -90,13 +94,17 @@ internal sealed class SamplePanels
 			if (total == 0)
 				return "Problems";
 
-			string counts = $"{shown.Errors} {(shown.Errors == 1 ? "error" : "errors")}, {shown.Warnings} {(shown.Warnings == 1 ? "warning" : "warnings")}";
+			string counts =
+				$"{shown.Errors} {(shown.Errors == 1 ? "error" : "errors")}, {shown.Warnings} {(shown.Warnings == 1 ? "warning" : "warnings")}";
 
 			return shown.Total == total ? $"Problems ({counts})" : $"Problems ({counts}; {shown.Total} of {total} shown)";
 		}
 	}
 
-	/// <summary>The text a problem must hold, ignoring case, to stay in <see cref="Problems"/>: in its message, code, source or file name.</summary>
+	/// <summary>
+	/// The text a problem must hold, ignoring case, to stay in <see cref="Problems"/>: in its message, code,
+	/// source or file name.
+	/// </summary>
 	internal string ProblemFilterText
 	{
 		get => _problemTracker.Filter.Text ?? string.Empty;
@@ -120,21 +128,25 @@ internal sealed class SamplePanels
 	internal HierarchyReading HierarchyReading { get; private set; } = new(0, []);
 
 	/// <summary>The hierarchy the rows show, or <see langword="null"/> before a hierarchy command opened one.</summary>
-	internal HierarchyTree? HierarchyTree => _hierarchyTree;
+	internal HierarchyTree? HierarchyTree { get; private set; }
 
 	/// <summary>The matches the last find-all or find-in-files search found, one row for each match.</summary>
 	internal IReadOnlyList<SampleLocation> SearchResults { get; private set; } = [];
 
 	/// <summary>
-	/// The rows a window lists for <see cref="SearchResults"/>: a header row for each file with its match count, and below it a row for each match
-	/// of that file.
+	/// The rows a window lists for <see cref="SearchResults"/>: a header row for each file with its match count,
+	/// and below it a row for each match of that file.
 	/// </summary>
 	internal IReadOnlyList<SampleLocation> SearchRows { get; private set; } = [];
 
-	/// <summary>The line map of the text each row of <see cref="References"/> was found in, keyed by document id.</summary>
+	/// <summary>
+	/// The line map of the text each row of <see cref="References"/> was found in, keyed by document id.
+	/// </summary>
 	internal IReadOnlyDictionary<string, TextLineMap> ReferenceLines { get; private set; } = new Dictionary<string, TextLineMap>();
 
-	/// <summary>The line map of the text each row of <see cref="SearchResults"/> was found in, keyed by document id.</summary>
+	/// <summary>
+	/// The line map of the text each row of <see cref="SearchResults"/> was found in, keyed by document id.
+	/// </summary>
 	internal IReadOnlyDictionary<string, TextLineMap> SearchResultLines { get; private set; } = new Dictionary<string, TextLineMap>();
 
 	/// <summary>The text a symbol name must contain, ignoring case, to stay in <see cref="Outline"/>.</summary>
@@ -150,7 +162,9 @@ internal sealed class SamplePanels
 		}
 	}
 
-	/// <summary>Follows the outline and the problems of a new pane, and those of each language session it gets later.</summary>
+	/// <summary>
+	/// Follows the outline and the problems of a new pane, and those of each language session it gets later.
+	/// </summary>
 	internal void Watch(SamplePane pane)
 	{
 		WatchLanguage(pane);
@@ -167,7 +181,9 @@ internal sealed class SamplePanels
 		};
 	}
 
-	/// <summary>Makes the lists show the outline and the problems of another pane, or nothing when no tab is open.</summary>
+	/// <summary>
+	/// Makes the lists show the outline and the problems of another pane, or nothing when no tab is open.
+	/// </summary>
 	internal void Follow(SamplePane? pane)
 	{
 		// The pane that stops being active lists its problems no more: a server's report names it again only while no tab shows it.
@@ -195,14 +211,20 @@ internal sealed class SamplePanels
 	/// <summary>Shows the references a search found and returns how many rows it shows.</summary>
 	/// <param name="references">The references the language provider found.</param>
 	/// <param name="readText">
-	/// Returns the text of a document: the editor text of an open tab, the file on disk otherwise, or <see langword="null"/>.
+	/// Returns the text of a document: the editor text of an open tab,
+	/// the file on disk otherwise, or <see langword="null"/>.
 	/// </param>
 	internal int ShowReferences(IReadOnlyList<ReferenceLocation> references, Func<string, string?> readText)
 	{
 		List<SampleLocation> rows = [];
 		Dictionary<string, TextLineMap> lines = new(SampleDocuments.PathComparer);
 
-		foreach (IGrouping<string, ReferenceLocation> document in references.GroupBy(reference => reference.DocumentUri.LocalPath ?? reference.DocumentUri.ToString(), SampleDocuments.PathComparer))
+		foreach (
+			IGrouping<string, ReferenceLocation> document in references.GroupBy(
+				reference => reference.DocumentUri.LocalPath ?? reference.DocumentUri.ToString(),
+				SampleDocuments.PathComparer
+			)
+		)
 		{
 			if (readText(document.Key) is not { } text)
 				continue;
@@ -256,12 +278,20 @@ internal sealed class SamplePanels
 		PublishSearchResults();
 	}
 
-	/// <summary>Adds the matches a search streamed for one file; the windows are told at most every 100 milliseconds.</summary>
+	/// <summary>
+	/// Adds the matches a search streamed for one file; the windows are told at most every 100 milliseconds.
+	/// </summary>
 	internal void AddSearchFile(FileSearchFileResult file)
 	{
 		AddSearchFile(
 			file.Path,
-			[.. file.Matches.Select((FileSearchMatch match) => (new TextRange(match.Offset, match.Length), new TextPosition(match.Line, match.Character), match.Preview))],
+
+			[
+				.. file.Matches.Select(match =>
+					(new TextRange(match.Offset, match.Length), new TextPosition(match.Line, match.Character), match.Preview)
+				),
+			],
+
 			lines: null
 		);
 
@@ -270,9 +300,12 @@ internal sealed class SamplePanels
 	}
 
 	/// <summary>
-	/// Ends a search: it gives every file the line map of its text, which commands that read positions need, and tells the windows.
+	/// Ends a search: it gives every file the line map of its text, which commands that read positions need,
+	/// and tells the windows.
 	/// </summary>
-	/// <param name="readText">Returns the text of a file that streamed its matches, or <see langword="null"/> when it cannot be read.</param>
+	/// <param name="readText">
+	/// Returns the text of a file that streamed its matches, or <see langword="null"/> when it cannot be read.
+	/// </param>
 	internal void EndSearchResults(Func<string, string?> readText)
 	{
 		foreach (string path in _searchGroups.Select(group => group.Path))
@@ -317,15 +350,17 @@ internal sealed class SamplePanels
 	/// <summary>Shows a hierarchy and keeps the rows in step with it as its nodes load, expand and collapse.</summary>
 	/// <param name="tree">The hierarchy to show, which replaces the one shown before.</param>
 	/// <param name="readText">
-	/// Returns the text of a document: the editor text of an open tab, the file on disk otherwise, or <see langword="null"/>.
+	/// Returns the text of a document: the editor text of an open tab,
+	/// the file on disk otherwise, or <see langword="null"/>.
 	/// </param>
 	/// <returns>The number of rows the panel shows.</returns>
 	internal int ShowHierarchy(HierarchyTree tree, Func<string, string?> readText)
 	{
-		if (_hierarchyTree is { } previous)
+		if (HierarchyTree is { } previous)
 			previous.Changed -= OnHierarchyChanged;
 
-		_hierarchyTree = tree;
+		HierarchyTree = tree;
+
 		_hierarchyReadText = readText;
 		tree.Changed += OnHierarchyChanged;
 
@@ -338,7 +373,7 @@ internal sealed class SamplePanels
 
 	private void RefreshHierarchy()
 	{
-		if (_hierarchyTree is not { } tree || _hierarchyReadText is not { } readText)
+		if (HierarchyTree is not { } tree || _hierarchyReadText is not { } readText)
 			return;
 
 		List<SampleLocation> rows = [];
@@ -360,8 +395,17 @@ internal sealed class SamplePanels
 				lineMap.TryGetOffsets(position, out range);
 
 			string state = HierarchyState(node);
-			string? detail = node.Item.Detail is { Length: > 0 } detailText && !detailText.Contains(node.Item.Name, StringComparison.Ordinal) ? detailText : null;
-			string mark = state switch { "expanded" => "[-]", "collapsed" => "[+]", "loading" => "[~]", _ => "[ ]" };
+
+			string? detail =
+				node.Item.Detail is { Length: > 0 } detailText && !detailText.Contains(node.Item.Name, StringComparison.Ordinal) ? detailText : null;
+
+			string mark = state switch
+			{
+				"expanded" => "[-]",
+				"collapsed" => "[+]",
+				"loading" => "[~]",
+				_ => "[ ]",
+			};
 
 			rows.Add(
 				new SampleLocation(
@@ -412,7 +456,9 @@ internal sealed class SamplePanels
 		if (node.Children is null)
 			return "collapsed";
 
-		return node.Children.Count == 0 ? "leaf" : node.IsExpanded ? "expanded" : "collapsed";
+		return node.Children.Count == 0 ? "leaf"
+			: node.IsExpanded ? "expanded"
+			: "collapsed";
 	}
 
 	// A row that points into a line shows where it lies and the text of that line, the way a references list does.
@@ -502,13 +548,15 @@ internal sealed class SamplePanels
 		RebuildProblems();
 	}
 
-	/// <summary>Lists the problems that a language server reported for files that no tab shows, with those of the active pane.</summary>
+	/// <summary>
+	/// Lists the problems that a language server reported for files that no tab shows, with those of the active pane.
+	/// </summary>
 	/// <param name="files">The diagnostics by the path of each file.</param>
 	/// <param name="readText">Returns the text of a file, or <see langword="null"/> when it cannot be read.</param>
 	/// <param name="isShown">Tells whether a tab shows the file, which then lists its own problems.</param>
 	/// <remarks>
-	/// The server numbers lines and characters, and the list converts them to offsets with the text of the file, so a row opens its file at the
-	/// problem. A file that cannot be read has no row.
+	/// The server numbers lines and characters, and the list converts them to offsets with the text of the file,
+	/// so a row opens its file at the problem. A file that cannot be read has no row.
 	/// </remarks>
 	internal void ShowWorkspaceProblems(
 		IReadOnlyList<(string Path, IReadOnlyList<WorkspaceDiagnostic> Diagnostics)> files,
@@ -535,7 +583,12 @@ internal sealed class SamplePanels
 				documentUri,
 
 				[
-					.. diagnostics.Select(diagnostic => new ProblemEntry(documentUri, Severity: diagnostic.Severity, Message: diagnostic.Message, Range: diagnostic.Range)
+					.. diagnostics.Select(diagnostic => new ProblemEntry(
+						documentUri,
+						Severity: diagnostic.Severity,
+						Message: diagnostic.Message,
+						Range: diagnostic.Range
+					)
 					{
 						Source = diagnostic.Source,
 						Code = diagnostic.Code,
@@ -556,12 +609,15 @@ internal sealed class SamplePanels
 		RebuildProblems();
 	}
 
-	/// <summary>Lists the problems that one run of a task found, which replace the problems that the task listed before.</summary>
+	/// <summary>
+	/// Lists the problems that one run of a task found, which replace the problems that the task listed before.
+	/// </summary>
 	/// <param name="problems">The problems of the task, which a run or a pass of a watch task published.</param>
 	/// <param name="readText">Returns the text of a file, or <see langword="null"/> when it cannot be read.</param>
 	/// <remarks>
-	/// The tool counted the lines and the columns of the file it read, and the list converts them to offsets with the text of the file, so a row
-	/// opens its file at the problem. A problem in a file that cannot be read, and a problem that names no file, count in the title and have no row.
+	/// The tool counted the lines and the columns of the file it read, and the list converts them to offsets
+	/// with the text of the file, so a row opens its file at the problem. A problem in a file that cannot be read,
+	/// and a problem that names no file, count in the title and have no row.
 	/// </remarks>
 	internal void ShowTaskProblems(TaskProblemSet problems, Func<string, string?> readText)
 	{
@@ -600,7 +656,13 @@ internal sealed class SamplePanels
 				TextPosition start = entry.Range.Start;
 				string origin = isTaskProblem ? $"  [{entry.Source}{(entry.Code is { } code ? $" {code}" : string.Empty)}]" : string.Empty;
 
-				rows.Add(new SampleLocation($"{entry.Severity}  {DisplayName(path)}:{start.Line + 1}:{start.Character + 1}  {entry.Message}{origin}", path, range));
+				rows.Add(
+					new SampleLocation(
+						$"{entry.Severity}  {DisplayName(path)}:{start.Line + 1}:{start.Character + 1}  {entry.Message}{origin}",
+						path,
+						range
+					)
+				);
 			}
 		}
 

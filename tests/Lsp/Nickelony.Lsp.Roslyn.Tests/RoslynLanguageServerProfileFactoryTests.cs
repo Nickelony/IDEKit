@@ -17,7 +17,13 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 		var specifications = new List<FileWatchSpecification> { new("*.one", IncludeSubdirectories: true) };
 
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(
-			new RoslynLanguageDescriptor(LanguageId: "one", DisplayName: "One", SourceFileExtension: ".one", ProjectFileExtension: ".oneproj", WatchSpecifications: specifications)
+			new RoslynLanguageDescriptor(
+				LanguageId: "one",
+				DisplayName: "One",
+				SourceFileExtension: ".one",
+				ProjectFileExtension: ".oneproj",
+				WatchSpecifications: specifications
+			)
 		);
 
 		int composedCount = profile.WatchSpecifications.Count;
@@ -78,13 +84,25 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			RoslynLanguageServerProfileFactory.Create(
-				new RoslynLanguageDescriptor(LanguageId: blank, DisplayName: "Name", SourceFileExtension: ".src", ProjectFileExtension: ".proj", WatchSpecifications: [])
+				new RoslynLanguageDescriptor(
+					LanguageId: blank,
+					DisplayName: "Name",
+					SourceFileExtension: ".src",
+					ProjectFileExtension: ".proj",
+					WatchSpecifications: []
+				)
 			)
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			RoslynLanguageServerProfileFactory.Create(
-				new RoslynLanguageDescriptor(LanguageId: "id", DisplayName: blank, SourceFileExtension: ".src", ProjectFileExtension: ".proj", WatchSpecifications: [])
+				new RoslynLanguageDescriptor(
+					LanguageId: "id",
+					DisplayName: blank,
+					SourceFileExtension: ".src",
+					ProjectFileExtension: ".proj",
+					WatchSpecifications: []
+				)
 			)
 		);
 	}
@@ -125,10 +143,7 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 			profile.WatchSpecifications.Take(4).Select(specification => specification.Filter)
 		);
 
-		Assert.AreSequenceEqual(
-			WorkspaceConventions.ComposeWatchSpecifications([]),
-			profile.WatchSpecifications.Skip(4)
-		);
+		Assert.AreSequenceEqual(WorkspaceConventions.ComposeWatchSpecifications([]), profile.WatchSpecifications.Skip(4));
 	}
 
 	[TestMethod]

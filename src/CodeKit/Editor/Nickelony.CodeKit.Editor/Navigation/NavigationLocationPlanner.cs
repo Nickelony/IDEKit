@@ -5,14 +5,14 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// <summary>Plans how an editor applies a navigation location to a document without touching an editor.</summary>
 /// <remarks>
 /// <para>
-/// The caret and selection offsets are clamped to the document, and every boundary is snapped out of the interior of a CRLF terminator,
-/// the position between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair. The offset snaps to the start of the terminator.
-/// Offsets are not remapped between terminator styles, so a location captured against one style can shift when the target document uses
-/// another style.
+/// The caret and selection offsets are clamped to the document, and every boundary is snapped out of the interior
+/// of a CRLF terminator, the position between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair.
+/// The offset snaps to the start of the terminator. Offsets are not remapped between terminator styles, so a location
+/// captured against one style can shift when the target document uses another style.
 /// </para>
 /// <para>
-/// A collapsed selection collapses at the recorded caret. Inside a non-collapsed selection the recorded caret is preserved, and it is clamped
-/// to the nearest selection edge when it falls outside the selection.
+/// A collapsed selection collapses at the recorded caret. Inside a non-collapsed selection the recorded
+/// caret is preserved, and it is clamped to the nearest selection edge when it falls outside the selection.
 /// </para>
 /// </remarks>
 public static class NavigationLocationPlanner

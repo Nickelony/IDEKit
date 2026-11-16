@@ -6,7 +6,8 @@ using Nickelony.Testing;
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
 /// <summary>
-/// Pins the tags, the related information and the code link that a <see cref="Diagnostic"/> carries beside its severity and message.
+/// Pins the tags, the related information and the code link that a <see cref="Diagnostic"/> carries beside its severity
+/// and message.
 /// </summary>
 [TestClass]
 public sealed class DiagnosticDetailTests
@@ -44,8 +45,12 @@ public sealed class DiagnosticDetailTests
 	}
 
 	[TestMethod]
-	public void CodeLink_RejectsARelativeUri() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new Diagnostic(DiagnosticSeverity.Hint, "unused", new TextRange(0, 1)) { CodeLink = new Uri("docs/CS8019", UriKind.Relative) });
+	public void CodeLink_RejectsARelativeUri()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new Diagnostic(DiagnosticSeverity.Hint, "unused", new TextRange(0, 1)) { CodeLink = new Uri("docs/CS8019", UriKind.Relative) }
+		);
+	}
 
 	[TestMethod]
 	public void RelatedInformation_TakesACopyOfTheAssignedList()
@@ -61,20 +66,34 @@ public sealed class DiagnosticDetailTests
 	[TestMethod]
 	public void RelatedInformation_RejectsANullElementAndTreatsNullAsEmpty()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => new Diagnostic(DiagnosticSeverity.Hint, "unused", new TextRange(0, 1)) { RelatedInformation = [null!] });
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new Diagnostic(DiagnosticSeverity.Hint, "unused", new TextRange(0, 1)) { RelatedInformation = [null!] }
+		);
+
 		Assert.IsEmpty(new Diagnostic(DiagnosticSeverity.Hint, "unused", new TextRange(0, 1)) { RelatedInformation = null! }.RelatedInformation);
 	}
 
 	[TestMethod]
 	public void Equality_ComparesTheTagsTheLinkAndTheRelatedInformationInOrder()
 	{
-		Diagnostic Make(DiagnosticTags tags, string link, params DiagnosticRelatedInformation[] related) =>
-			new(DiagnosticSeverity.Hint, "unused", new TextRange(4, 3)) { Tags = tags, CodeLink = new Uri(link), RelatedInformation = related };
+		static Diagnostic Make(DiagnosticTags tags, string link, params DiagnosticRelatedInformation[] related)
+		{
+			return new(DiagnosticSeverity.Hint, "unused", new TextRange(4, 3))
+			{
+				Tags = tags,
+				CodeLink = new Uri(link),
+				RelatedInformation = related,
+			};
+		}
 
 		Diagnostic diagnostic = Make(DiagnosticTags.Unnecessary, "https://example.com/a", Related("a.cs"), Related("b.cs"));
 
 		Assert.AreEqual(diagnostic, Make(DiagnosticTags.Unnecessary, "https://example.com/a", Related("a.cs"), Related("b.cs")));
-		Assert.AreEqual(diagnostic.GetHashCode(), Make(DiagnosticTags.Unnecessary, "https://example.com/a", Related("a.cs"), Related("b.cs")).GetHashCode());
+
+		Assert.AreEqual(
+			diagnostic.GetHashCode(),
+			Make(DiagnosticTags.Unnecessary, "https://example.com/a", Related("a.cs"), Related("b.cs")).GetHashCode()
+		);
 
 		Assert.AreNotEqual(diagnostic, Make(DiagnosticTags.Deprecated, "https://example.com/a", Related("a.cs"), Related("b.cs")));
 		Assert.AreNotEqual(diagnostic, Make(DiagnosticTags.Unnecessary, "https://example.com/b", Related("a.cs"), Related("b.cs")));
@@ -136,7 +155,7 @@ public sealed class DiagnosticDetailTests
 	[TestMethod]
 	public void WorkspaceDiagnostic_KeepsTheDetailAndComparesItByValue()
 	{
-		WorkspaceDiagnostic Make(params DiagnosticRelatedInformation[] related)
+		static WorkspaceDiagnostic Make(params DiagnosticRelatedInformation[] related)
 		{
 			return new(DiagnosticSeverity.Warning, "obsolete", s_range)
 			{
@@ -154,6 +173,9 @@ public sealed class DiagnosticDetailTests
 		Assert.AreEqual(diagnostic.GetHashCode(), Make(Related()).GetHashCode());
 		Assert.AreNotEqual(diagnostic, Make(Related("second.cs")));
 		Assert.AreNotEqual(diagnostic, Make());
-		Assert.ThrowsExactly<ArgumentException>(() => new WorkspaceDiagnostic(DiagnosticSeverity.Hint, "unused", s_range) { CodeLink = new Uri("docs", UriKind.Relative) });
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new WorkspaceDiagnostic(DiagnosticSeverity.Hint, "unused", s_range) { CodeLink = new Uri("docs", UriKind.Relative) }
+		);
 	}
 }

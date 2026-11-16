@@ -89,7 +89,13 @@ public sealed class CompletionTriggerPolicyTests
 	[TestMethod]
 	public void AcceptsTriggerCharacter_Null_Throws()
 	{
-		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() => CompletionTriggerPolicy.Default with { AcceptsTriggerCharacter = null! });
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
+			CompletionTriggerPolicy.Default with
+			{
+				AcceptsTriggerCharacter = null!,
+			}
+		);
+
 		Assert.AreEqual("AcceptsTriggerCharacter", exception.ParamName);
 	}
 }

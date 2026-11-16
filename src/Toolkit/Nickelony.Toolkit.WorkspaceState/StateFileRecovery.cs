@@ -2,11 +2,15 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.WorkspaceState;
 
-/// <summary>Names the recovery copy of a state file and keeps the new content there when the staged file could not be moved onto the file.</summary>
+/// <summary>
+/// Names the recovery copy of a state file and keeps the new content there when the staged file could not be moved
+/// onto the file.
+/// </summary>
 /// <remarks>
-/// A publish that replaces a state file can remove the old file and then fail to move the staged file onto the freed name. The store then keeps
-/// the staged file, the only copy of the new content, beside the state file under the recovery name, which every read honors. The name is the file
-/// name plus a fixed suffix, because every process and every version that opens the folder must agree on it without a shared configuration,
+/// A publish that replaces a state file can remove the old file and then fail to move the staged
+/// file onto the freed name. The store then keeps the staged file, the only copy of the new content, beside the state
+/// file under the recovery name, which every read honors. The name is the file name plus a fixed suffix,
+/// because every process and every version that opens the folder must agree on it without a shared configuration,
 /// and a temporary name would be invisible to them. A host cannot name a state file with the suffix.
 /// </remarks>
 internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
@@ -22,7 +26,9 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 	/// <param name="filePath">The normalized path of the state file.</param>
 	internal static string PathOf(string filePath) => filePath + Suffix;
 
-	/// <summary>Determines whether a file name is the name of a recovery file, which a host cannot use for a state file.</summary>
+	/// <summary>
+	/// Determines whether a file name is the name of a recovery file, which a host cannot use for a state file.
+	/// </summary>
 	/// <param name="fileName">The name of a file in the state folder.</param>
 	internal static bool IsRecoveryName(string fileName) => fileName.EndsWith(Suffix, StringComparison.OrdinalIgnoreCase);
 
@@ -134,9 +140,15 @@ internal sealed class StateFileRecovery(AtomicFilePrimitives primitives)
 				return;
 
 			if (primitives.FileExists(recoveryPath))
+			{
 				await DeleteBestEffortAsync(backupPath).ConfigureAwait(false);
+			}
 			else
-				await SharingViolationRetry.RunAsync(() => primitives.MoveFile(backupPath, recoveryPath), CancellationToken.None).ConfigureAwait(false);
+			{
+				await SharingViolationRetry
+					.RunAsync(() => primitives.MoveFile(backupPath, recoveryPath), CancellationToken.None)
+					.ConfigureAwait(false);
+			}
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

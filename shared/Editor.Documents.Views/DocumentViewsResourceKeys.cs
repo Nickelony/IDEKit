@@ -14,33 +14,43 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// <summary>The resource keys of the document-view theme, and the addresses of the theme files.</summary>
 /// <remarks>
 /// <para>
-/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it. The tints and the icons of a review
-/// are keys of the editor package that start with <c>DiffPanel</c>, because the diff panel, the merge panel and the inline review share them.
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property
+/// is named exactly as its key string. A theme file and the code both refer to a key through this class,
+/// so a host overrides one without spelling it. The tints and the icons of a review are keys of the editor package
+/// that start with <c>DiffPanel</c>, because the diff panel, the merge panel and the inline review share them.
 /// </para>
 /// </remarks>
 public static class DocumentViewsResourceKeys
 {
-	/// <summary>The background of the change review panel, which shows around the toolbar, the list and the diff.</summary>
+	/// <summary>
+	/// The background of the change review panel, which shows around the toolbar, the list and the diff.
+	/// </summary>
 	public static ResourceKey ChangeReviewPanelBackground { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelBackground));
 
 	/// <summary>The color of the text of the change review panel, which the status line and the list take.</summary>
 	public static ResourceKey ChangeReviewPanelForeground { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelForeground));
 
 	/// <summary>The background of a button of the toolbar.</summary>
-	public static ResourceKey ChangeReviewPanelButtonBackground { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonBackground));
+	public static ResourceKey ChangeReviewPanelButtonBackground { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonBackground));
 
 	/// <summary>The color of the text of a button of the toolbar.</summary>
-	public static ResourceKey ChangeReviewPanelButtonForeground { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonForeground));
+	public static ResourceKey ChangeReviewPanelButtonForeground { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonForeground));
 
 	/// <summary>The border brush of a button of the toolbar.</summary>
-	public static ResourceKey ChangeReviewPanelButtonBorderBrush { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonBorderBrush));
+	public static ResourceKey ChangeReviewPanelButtonBorderBrush { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonBorderBrush));
 
 	/// <summary>The background of a button of the toolbar while the pointer is over it or it is pressed.</summary>
-	public static ResourceKey ChangeReviewPanelButtonBackgroundHover { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonBackgroundHover));
+	public static ResourceKey ChangeReviewPanelButtonBackgroundHover { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonBackgroundHover));
 
-	/// <summary>The color of the text of a button of the toolbar while the pointer is over it or it is pressed.</summary>
-	public static ResourceKey ChangeReviewPanelButtonForegroundHover { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonForegroundHover));
+	/// <summary>
+	/// The color of the text of a button of the toolbar while the pointer is over it or it is pressed.
+	/// </summary>
+	public static ResourceKey ChangeReviewPanelButtonForegroundHover { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonForegroundHover));
 
 	/// <summary>The background of the list of the reviewed documents.</summary>
 	public static ResourceKey ChangeReviewPanelListBackground { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListBackground));
@@ -52,19 +62,27 @@ public static class DocumentViewsResourceKeys
 	public static ResourceKey ChangeReviewPanelListBorderBrush { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListBorderBrush));
 
 	/// <summary>The background of the selected document of the list.</summary>
-	public static ResourceKey ChangeReviewPanelListRowBackgroundSelected { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowBackgroundSelected));
+	public static ResourceKey ChangeReviewPanelListRowBackgroundSelected { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowBackgroundSelected));
 
 	/// <summary>The color of the text of the selected document of the list.</summary>
-	public static ResourceKey ChangeReviewPanelListRowForegroundSelected { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowForegroundSelected));
+	public static ResourceKey ChangeReviewPanelListRowForegroundSelected { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowForegroundSelected));
 
 #if AVALONIA
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Documents.Views.Avalonia/Themes/Generic.axaml");
 #else
-	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	/// <summary>
+	/// The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go
+	/// back from Dark.
+	/// </summary>
 	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Documents.Views.Wpf;component/Themes/Light.xaml");
 
-	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	/// <summary>
+	/// The address of the Dark theme dictionary, which a WPF host merges into its application resources
+	/// for a dark look.
+	/// </summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Documents.Views.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIA
 

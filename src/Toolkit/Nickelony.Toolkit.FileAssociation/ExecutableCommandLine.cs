@@ -3,7 +3,9 @@ namespace Nickelony.Toolkit.FileAssociation;
 /// <summary>Reads the program out of a command line as a registry command or a desktop entry stores it.</summary>
 internal static class ExecutableCommandLine
 {
-	/// <summary>Takes the first token, which is quoted when the path holds a space, and expands environment variables.</summary>
+	/// <summary>
+	/// Takes the first token, which is quoted when the path holds a space, and expands environment variables.
+	/// </summary>
 	/// <returns>The program, or <see langword="null"/> when the command line is blank.</returns>
 	internal static string? ExtractExecutable(string commandLine)
 	{

@@ -37,9 +37,21 @@ public sealed partial class MessageBoxOverlay : Control
 	static MessageBoxOverlay()
 	{
 		DefaultStyleKeyProperty.OverrideMetadata(typeof(MessageBoxOverlay), new FrameworkPropertyMetadata(typeof(MessageBoxOverlay)));
-		KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(MessageBoxOverlay), new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle));
-		KeyboardNavigation.ControlTabNavigationProperty.OverrideMetadata(typeof(MessageBoxOverlay), new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle));
-		KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(MessageBoxOverlay), new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle));
+
+		KeyboardNavigation.TabNavigationProperty.OverrideMetadata(
+			typeof(MessageBoxOverlay),
+			new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle)
+		);
+
+		KeyboardNavigation.ControlTabNavigationProperty.OverrideMetadata(
+			typeof(MessageBoxOverlay),
+			new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle)
+		);
+
+		KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(
+			typeof(MessageBoxOverlay),
+			new FrameworkPropertyMetadata(KeyboardNavigationMode.Cycle)
+		);
 	}
 
 	private void UpdateHasCaption() => SetValue(s_hasCaptionKey, !string.IsNullOrEmpty(Caption));
@@ -51,7 +63,10 @@ public sealed partial class MessageBoxOverlay : Control
 		KeyDown += HandleKeyDown;
 	}
 
-	/// <summary>The caption that the frame shows, and the name that automation reports for the dialog; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// The caption that the frame shows, and the name that automation reports for the dialog;
+	/// defaults to <see langword="null"/>.
+	/// </summary>
 	public string? Caption
 	{
 		get => (string?)GetValue(CaptionProperty);

@@ -12,8 +12,16 @@ public sealed class HierarchyTreeTests
 {
 	private static readonly DocumentUri s_uri = TestDocumentUris.Of("tree.lua");
 
-	private static HierarchyItem Item(string name) =>
-		new(name, kind: DocumentSymbolKind.Function, documentUri: s_uri, range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(1, 0)), selectionRange: default);
+	private static HierarchyItem Item(string name)
+	{
+		return new(
+			name,
+			kind: DocumentSymbolKind.Function,
+			documentUri: s_uri,
+			range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(1, 0)),
+			selectionRange: default
+		);
+	}
 
 	private static HierarchyRequest Request() => new(s_uri, "text", 0);
 
@@ -25,7 +33,12 @@ public sealed class HierarchyTreeTests
 		var provider = new FakeProvider();
 		provider.Prepared.Add(Item("root"));
 
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider, request: Request(), kind: HierarchyKind.IncomingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.IncomingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		HierarchyNode root = Assert.ContainsSingle(tree.Roots);
 
@@ -37,13 +50,18 @@ public sealed class HierarchyTreeTests
 		Assert.IsFalse(root.IsExpanded);
 		Assert.AreEqual(0, provider.Expansions);
 
-		CollectionAssert.AreEqual(new[] { root }, tree.VisibleNodes.ToArray());
+		Assert.AreSequenceEqual([root], [.. tree.VisibleNodes]);
 	}
 
 	[TestMethod]
 	public async Task OpenCallsAsync_WithoutAPreparedItem_HasNoRoots()
 	{
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider: new FakeProvider(), request: Request(), kind: HierarchyKind.OutgoingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider: new FakeProvider(),
+			request: Request(),
+			kind: HierarchyKind.OutgoingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.IsEmpty(tree.Roots);
 		Assert.IsEmpty(tree.VisibleNodes);
@@ -58,13 +76,19 @@ public sealed class HierarchyTreeTests
 		provider.Incoming["root"] = [new HierarchyCall(Item("a"), [Site(3)]), new HierarchyCall(Item("b"), [])];
 		provider.Incoming["a"] = [new HierarchyCall(Item("c"), [])];
 
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider, request: Request(), kind: HierarchyKind.IncomingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.IncomingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
+
 		HierarchyNode root = tree.Roots[0];
 
 		Assert.IsTrue(await tree.ExpandAsync(root, TestContext.CancellationToken));
 		Assert.AreEqual(1, provider.Expansions);
 
-		CollectionAssert.AreEqual(new[] { "root", "a", "b" }, tree.VisibleNodes.Select(node => node.Item.Name).ToArray());
+		Assert.AreSequenceEqual(["root", "a", "b"], [.. tree.VisibleNodes.Select(node => node.Item.Name)]);
 
 		Assert.AreEqual(Site(3), Assert.ContainsSingle(root.Children![0].CallRanges));
 		Assert.AreEqual(1, root.Children[0].Depth);
@@ -73,7 +97,7 @@ public sealed class HierarchyTreeTests
 		Assert.IsTrue(await tree.ExpandAsync(root.Children[0], TestContext.CancellationToken));
 		Assert.AreEqual(2, provider.Expansions);
 
-		CollectionAssert.AreEqual(new[] { "root", "a", "c", "b" }, tree.VisibleNodes.Select(node => node.Item.Name).ToArray());
+		Assert.AreSequenceEqual(["root", "a", "c", "b"], [.. tree.VisibleNodes.Select(node => node.Item.Name)]);
 	}
 
 	[TestMethod]
@@ -83,7 +107,13 @@ public sealed class HierarchyTreeTests
 		provider.Prepared.Add(Item("root"));
 		provider.Incoming["root"] = [new HierarchyCall(Item("a"), [])];
 
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider, request: Request(), kind: HierarchyKind.IncomingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.IncomingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
+
 		HierarchyNode root = tree.Roots[0];
 
 		await tree.ExpandAsync(root, TestContext.CancellationToken);
@@ -106,7 +136,12 @@ public sealed class HierarchyTreeTests
 		provider.Prepared.Add(Item("root"));
 		provider.Outgoing["root"] = [];
 
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider, request: Request(), kind: HierarchyKind.OutgoingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.OutgoingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.IsTrue(await tree.ExpandAsync(tree.Roots[0], TestContext.CancellationToken));
 		Assert.IsEmpty(tree.Roots[0].Children!);
@@ -119,7 +154,13 @@ public sealed class HierarchyTreeTests
 		var provider = new FakeProvider();
 		provider.Prepared.Add(Item("root"));
 
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider, request: Request(), kind: HierarchyKind.IncomingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.IncomingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
+
 		HierarchyNode root = tree.Roots[0];
 
 		Assert.IsFalse(await tree.ExpandAsync(root, TestContext.CancellationToken));
@@ -140,7 +181,13 @@ public sealed class HierarchyTreeTests
 		provider.Prepared.Add(Item("root"));
 		provider.Incoming["root"] = [new HierarchyCall(Item("a"), [])];
 
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider, request: Request(), kind: HierarchyKind.IncomingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.IncomingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
+
 		HierarchyNode root = tree.Roots[0];
 
 		Task<bool> first = tree.ExpandAsync(root, TestContext.CancellationToken);
@@ -164,7 +211,12 @@ public sealed class HierarchyTreeTests
 		provider.Prepared.Add(Item("root"));
 		provider.Incoming["root"] = [new HierarchyCall(Item("a"), [])];
 
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider, request: Request(), kind: HierarchyKind.IncomingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.IncomingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		var loadingStates = new List<bool>();
 		tree.Changed += (_, _) => loadingStates.Add(tree.Roots[0].IsLoading);
@@ -172,7 +224,7 @@ public sealed class HierarchyTreeTests
 		await tree.ExpandAsync(tree.Roots[0], TestContext.CancellationToken);
 		tree.Collapse(tree.Roots[0]);
 
-		CollectionAssert.AreEqual(new[] { true, false, false }, loadingStates);
+		Assert.AreSequenceEqual([true, false, false], loadingStates);
 	}
 
 	[TestMethod]
@@ -181,7 +233,13 @@ public sealed class HierarchyTreeTests
 		var provider = new FakeProvider { Gate = new TaskCompletionSource() };
 		provider.Prepared.Add(Item("root"));
 
-		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(provider, request: Request(), kind: HierarchyKind.IncomingCalls, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.IncomingCalls,
+			cancellationToken: TestContext.CancellationToken
+		);
+
 		HierarchyNode root = tree.Roots[0];
 
 		using var cancellation = new CancellationTokenSource();
@@ -204,14 +262,25 @@ public sealed class HierarchyTreeTests
 		provider.Supertypes["Dog"] = [Item("Animal")];
 		provider.Subtypes["Dog"] = [Item("Puppy"), Item("Hound")];
 
-		HierarchyTree supertypes = await HierarchyTree.OpenTypesAsync(provider, request: Request(), kind: HierarchyKind.Supertypes, cancellationToken: TestContext.CancellationToken);
-		HierarchyTree subtypes = await HierarchyTree.OpenTypesAsync(provider, request: Request(), kind: HierarchyKind.Subtypes, cancellationToken: TestContext.CancellationToken);
+		HierarchyTree supertypes = await HierarchyTree.OpenTypesAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.Supertypes,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		HierarchyTree subtypes = await HierarchyTree.OpenTypesAsync(
+			provider,
+			request: Request(),
+			kind: HierarchyKind.Subtypes,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		await supertypes.ExpandAsync(supertypes.Roots[0], TestContext.CancellationToken);
 		await subtypes.ExpandAsync(subtypes.Roots[0], TestContext.CancellationToken);
 
-		CollectionAssert.AreEqual(new[] { "Dog", "Animal" }, supertypes.VisibleNodes.Select(node => node.Item.Name).ToArray());
-		CollectionAssert.AreEqual(new[] { "Dog", "Puppy", "Hound" }, subtypes.VisibleNodes.Select(node => node.Item.Name).ToArray());
+		Assert.AreSequenceEqual(["Dog", "Animal"], [.. supertypes.VisibleNodes.Select(node => node.Item.Name)]);
+		Assert.AreSequenceEqual(["Dog", "Puppy", "Hound"], [.. subtypes.VisibleNodes.Select(node => node.Item.Name)]);
 
 		Assert.IsEmpty(supertypes.Roots[0].Children![0].CallRanges);
 	}
@@ -245,11 +314,15 @@ public sealed class HierarchyTreeTests
 
 		public int Expansions { get; private set; }
 
-		public Task<IReadOnlyList<HierarchyItem>> PrepareCallHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult<IReadOnlyList<HierarchyItem>>(Prepared);
+		public Task<IReadOnlyList<HierarchyItem>> PrepareCallHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default)
+		{
+			return Task.FromResult<IReadOnlyList<HierarchyItem>>(Prepared);
+		}
 
-		public Task<IReadOnlyList<HierarchyItem>> PrepareTypeHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult<IReadOnlyList<HierarchyItem>>(Prepared);
+		public Task<IReadOnlyList<HierarchyItem>> PrepareTypeHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default)
+		{
+			return Task.FromResult<IReadOnlyList<HierarchyItem>>(Prepared);
+		}
 
 		public Task<IReadOnlyList<HierarchyCall>?> GetIncomingCallsAsync(HierarchyItem item, CancellationToken cancellationToken = default) =>
 			AnswerAsync(Incoming, item);

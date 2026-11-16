@@ -7,7 +7,10 @@ internal static class MotionPreferenceInterop
 {
 	private const uint GetClientAreaAnimation = 0x1042;
 
-	/// <summary>Reads whether the user left animation effects on; the answer is <see langword="true"/> when the system cannot say.</summary>
+	/// <summary>
+	/// Reads whether the user left animation effects on; the answer is <see langword="true"/> when the system
+	/// cannot say.
+	/// </summary>
 	internal static bool ReadClientAreaAnimation()
 	{
 		int enabled = 1;

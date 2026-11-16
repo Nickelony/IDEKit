@@ -33,7 +33,10 @@ public sealed class InlineCompletionControllerTests
 
 		PendingRequest request = Assert.ContainsSingle(host.Provider.Requests);
 
-		Assert.AreEqual(new InlineCompletionRequest(DocumentUri, documentText: "foxxx", caretOffset: 5, triggerKind: InlineCompletionTriggerKind.Automatic), request.Request);
+		Assert.AreEqual(
+			new InlineCompletionRequest(DocumentUri, documentText: "foxxx", caretOffset: 5, triggerKind: InlineCompletionTriggerKind.Automatic),
+			request.Request
+		);
 	}
 
 	[TestMethod]
@@ -532,7 +535,13 @@ public sealed class InlineCompletionControllerTests
 	[TestMethod]
 	public void AFailingHook_IsContainedAndLogged()
 	{
-		using var host = new Host { Text = "fo", Caret = 2, ShowFailure = new InvalidOperationException("show") };
+		using var host = new Host
+		{
+			Text = "fo",
+			Caret = 2,
+			ShowFailure = new InvalidOperationException("show"),
+		};
+
 		using InlineCompletionController controller = host.Create();
 
 		host.Provider.Answer = [Item("for", new TextRange(0, 2))];
@@ -562,10 +571,21 @@ public sealed class InlineCompletionControllerTests
 	{
 		using var host = new Host();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(documentUri: null!, provider: host.Provider, hooks: host.Hooks(), dispatcher: host.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(DocumentUri, provider: null!, hooks: host.Hooks(), dispatcher: host.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(DocumentUri, provider: host.Provider, hooks: host.Hooks(), dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionController(DocumentUri, provider: host.Provider, hooks: null!, dispatcher: host.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlineCompletionController(documentUri: null!, provider: host.Provider, hooks: host.Hooks(), dispatcher: host.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlineCompletionController(DocumentUri, provider: null!, hooks: host.Hooks(), dispatcher: host.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlineCompletionController(DocumentUri, provider: host.Provider, hooks: host.Hooks(), dispatcher: null!)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new InlineCompletionController(DocumentUri, provider: host.Provider, hooks: null!, dispatcher: host.Dispatcher)
+		);
 
 		InlineCompletionControllerHooks hooks = host.Hooks();
 
@@ -588,8 +608,15 @@ public sealed class InlineCompletionControllerTests
 	}
 
 	[TestMethod]
-	public void SettleDelay_RejectsANegativeValue() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => InlineCompletionControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) });
+	public void SettleDelay_RejectsANegativeValue()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			InlineCompletionControllerOptions.Default with
+			{
+				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+			}
+		);
+	}
 
 	public TestContext TestContext { get; set; } = null!;
 
@@ -619,7 +646,10 @@ public sealed class InlineCompletionControllerTests
 
 		internal bool Hold { get; set; }
 
-		public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(InlineCompletionRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(
+			InlineCompletionRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			var pending = new PendingRequest(request, cancellationToken);
 			Requests.Add(pending);
@@ -695,7 +725,12 @@ public sealed class InlineCompletionControllerTests
 				Provider,
 				hooks: Hooks(),
 				Dispatcher,
-				options: InlineCompletionControllerOptions.Default with { SettleDelay = s_settleDelay },
+
+				options: InlineCompletionControllerOptions.Default with
+				{
+					SettleDelay = s_settleDelay,
+				},
+
 				Logger
 			);
 

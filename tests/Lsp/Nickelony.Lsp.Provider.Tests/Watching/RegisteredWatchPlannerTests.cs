@@ -2,7 +2,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers which folders and file patterns the watchers a server registered add to the watching of the profile.</summary>
+/// <summary>
+/// Covers which folders and file patterns the watchers a server registered add to the watching of the profile.
+/// </summary>
 [TestClass]
 public sealed class RegisteredWatchPlannerTests
 {
@@ -97,7 +99,13 @@ public sealed class RegisteredWatchPlannerTests
 	[TestMethod]
 	public void Plan_SeveralWatchersOfOneFolder_MergeAndLetARecursivePatternAbsorbItsDirectTwin()
 	{
-		IReadOnlyList<RegisteredWatchPlan> plans = Plan(Watcher("config/*.cfg"), Watcher("config/**/*.cfg"), Watcher("config/*.ini"), Watcher("config/*.ini"));
+		IReadOnlyList<RegisteredWatchPlan> plans = Plan(
+			Watcher("config/*.cfg"),
+			Watcher("config/**/*.cfg"),
+			Watcher("config/*.ini"),
+			Watcher("config/*.ini")
+		);
+
 		Assert.AreSequenceEqual(["config:**/*.cfg,*.ini"], [.. plans.Select(Described)]);
 	}
 
@@ -106,10 +114,23 @@ public sealed class RegisteredWatchPlannerTests
 	{
 		FileWatchSpecification[] direct = [new("*.cfg", IncludeSubdirectories: false)];
 
-		IReadOnlyList<RegisteredWatchPlan> plans = RegisteredWatchPlanner.Plan(watchers: [Watcher("**/*.cfg")], workspaceRoots: s_roots, profileSpecifications: direct, identity: TestPaths.Identity);
+		IReadOnlyList<RegisteredWatchPlan> plans = RegisteredWatchPlanner.Plan(
+			watchers: [Watcher("**/*.cfg")],
+			workspaceRoots: s_roots,
+			profileSpecifications: direct,
+			identity: TestPaths.Identity
+		);
 
 		Assert.AreSequenceEqual([".:**/*.cfg"], [.. plans.Select(Described)]);
-		Assert.IsEmpty(RegisteredWatchPlanner.Plan(watchers: [Watcher("*.cfg", baseUri: null)], workspaceRoots: s_roots, profileSpecifications: [new("*.cfg", IncludeSubdirectories: true)], identity: TestPaths.Identity));
+
+		Assert.IsEmpty(
+			RegisteredWatchPlanner.Plan(
+				watchers: [Watcher("*.cfg", baseUri: null)],
+				workspaceRoots: s_roots,
+				profileSpecifications: [new("*.cfg", IncludeSubdirectories: true)],
+				identity: TestPaths.Identity
+			)
+		);
 	}
 
 	[TestMethod]
@@ -123,10 +144,49 @@ public sealed class RegisteredWatchPlannerTests
 		string other = Path.Combine(TestPaths.Root, "a.txt");
 		string outside = Path.Combine(TestPaths.SecondaryRoot, "a.cfg");
 
-		Assert.IsTrue(RegisteredWatchPlanner.Watches(specifications: direct, folderPath: TestPaths.Root, normalizedPath: child, comparison: TestPaths.PathComparison));
-		Assert.IsFalse(RegisteredWatchPlanner.Watches(specifications: direct, folderPath: TestPaths.Root, normalizedPath: deeper, comparison: TestPaths.PathComparison));
-		Assert.IsTrue(RegisteredWatchPlanner.Watches(specifications: recursive, folderPath: TestPaths.Root, normalizedPath: deeper, comparison: TestPaths.PathComparison));
-		Assert.IsFalse(RegisteredWatchPlanner.Watches(specifications: recursive, folderPath: TestPaths.Root, normalizedPath: other, comparison: TestPaths.PathComparison));
-		Assert.IsFalse(RegisteredWatchPlanner.Watches(specifications: recursive, folderPath: TestPaths.Root, normalizedPath: outside, comparison: TestPaths.PathComparison));
+		Assert.IsTrue(
+			RegisteredWatchPlanner.Watches(
+				specifications: direct,
+				folderPath: TestPaths.Root,
+				normalizedPath: child,
+				comparison: TestPaths.PathComparison
+			)
+		);
+
+		Assert.IsFalse(
+			RegisteredWatchPlanner.Watches(
+				specifications: direct,
+				folderPath: TestPaths.Root,
+				normalizedPath: deeper,
+				comparison: TestPaths.PathComparison
+			)
+		);
+
+		Assert.IsTrue(
+			RegisteredWatchPlanner.Watches(
+				specifications: recursive,
+				folderPath: TestPaths.Root,
+				normalizedPath: deeper,
+				comparison: TestPaths.PathComparison
+			)
+		);
+
+		Assert.IsFalse(
+			RegisteredWatchPlanner.Watches(
+				specifications: recursive,
+				folderPath: TestPaths.Root,
+				normalizedPath: other,
+				comparison: TestPaths.PathComparison
+			)
+		);
+
+		Assert.IsFalse(
+			RegisteredWatchPlanner.Watches(
+				specifications: recursive,
+				folderPath: TestPaths.Root,
+				normalizedPath: outside,
+				comparison: TestPaths.PathComparison
+			)
+		);
 	}
 }

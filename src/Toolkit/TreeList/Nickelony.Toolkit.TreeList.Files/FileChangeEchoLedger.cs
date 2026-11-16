@@ -1,10 +1,14 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>Remembers the changes that the tree made itself for a short while, so the watcher's report of the same change reloads nothing.</summary>
+/// <summary>
+/// Remembers the changes that the tree made itself for a short while, so the watcher's report of the same change
+/// reloads nothing.
+/// </summary>
 /// <remarks>
-/// The model is already current after the tree's own operation, so the ledger is an optimization against a reload and a flicker
-/// and not a correctness need: an event that nobody expected reloads its folder, and a reload is idempotent. An expectation names a path
-/// and the kind of change, ends after its window, and answers one event, so a later change of the same path by someone else is not hidden.
+/// The model is already current after the tree's own operation, so the ledger is an optimization
+/// against a reload and a flicker and not a correctness need: an event that nobody expected reloads its folder,
+/// and a reload is idempotent. An expectation names a path and the kind of change, ends after its window,
+/// and answers one event, so a later change of the same path by someone else is not hidden.
 /// </remarks>
 internal sealed class FileChangeEchoLedger
 {

@@ -23,7 +23,7 @@ public sealed class UndoConcurrencyTests
 		await Task.Delay(TestPolling.AbsenceWindow);
 
 		Assert.IsFalse(second.IsCompleted, "The second run waits for the run before it on the same history.");
-		CollectionAssert.DoesNotContain(log, "undo older");
+		Assert.DoesNotContain("undo older", log);
 
 		gated.ReleaseUndo();
 
@@ -85,8 +85,16 @@ public sealed class UndoConcurrencyTests
 
 			UndoResult[] results = await Task.WhenAll(fromA, fromB).WaitAsync(s_timeout);
 
-			Assert.IsTrue(results.All(result => result.Outcome == UndoOutcome.Applied), $"Round {round}: {string.Join(", ", results.Select(r => r.Outcome))}");
-			CollectionAssert.AreEquivalent(new[] { "newer", "older" }, results.Select(result => result.Description).ToArray());
+			Assert.IsTrue(
+				results.All(result => result.Outcome == UndoOutcome.Applied),
+				$"Round {round}: {string.Join(", ", results.Select(r => r.Outcome))}"
+			);
+
+			Assert.AreSequenceEqual(
+				["newer", "older"],
+				results.Select(result => result.Description).ToArray(),
+				Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			);
 
 			Assert.IsFalse(a.CanUndo);
 			Assert.IsFalse(b.CanUndo);
@@ -112,12 +120,12 @@ public sealed class UndoConcurrencyTests
 
 		history.Record(during);
 
-		CollectionAssert.AreEqual(new[] { "gated" }, history.UndoDescriptions.ToArray(), "The list shows the change of the run first.");
+		Assert.AreSequenceEqual(["gated"], [.. history.UndoDescriptions], "The list shows the change of the run first.");
 
 		gated.ReleaseUndo();
 		Assert.AreEqual(UndoOutcome.Applied, (await run.WaitAsync(s_timeout)).Outcome);
 
-		CollectionAssert.AreEqual(new[] { "recorded during the run" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["recorded during the run"], [.. history.UndoDescriptions]);
 
 		Assert.IsFalse(history.CanRedo, "The undone entry would sit above a state that came after it, so the record dropped it.");
 		Assert.AreEqual(0, during.DisposeCount);
@@ -144,7 +152,7 @@ public sealed class UndoConcurrencyTests
 		gated.ReleaseRedo();
 		Assert.AreEqual(UndoOutcome.Applied, (await redo.WaitAsync(s_timeout)).Outcome);
 
-		CollectionAssert.AreEqual(new[] { "recorded during the redo", "gated" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["recorded during the redo", "gated"], [.. history.UndoDescriptions]);
 		Assert.IsFalse(history.CanRedo);
 	}
 
@@ -261,12 +269,12 @@ public sealed class UndoConcurrencyTests
 		using (UndoGroup group = tracker.BeginGroup("Step"))
 			history.Record(new RecordingUndoEntry("child"), group);
 
-		CollectionAssert.AreEqual(new[] { "gated" }, history.UndoDescriptions.ToArray(), "The commit of the group waits for the run on its history.");
+		Assert.AreSequenceEqual(["gated"], [.. history.UndoDescriptions], "The commit of the group waits for the run on its history.");
 
 		gated.ReleaseUndo();
 		_ = await run.WaitAsync(s_timeout);
 
-		CollectionAssert.AreEqual(new[] { "Step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoDescriptions]);
 		Assert.IsFalse(history.CanRedo, "The commit cleared the redo list that held the undone entry.");
 	}
 

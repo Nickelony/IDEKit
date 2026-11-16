@@ -7,14 +7,15 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Holds the logical content and persistence state of an open document.</summary>
 /// <remarks>
 /// <para>
-/// The identity, the content, the version pair, the persisted baseline,
-/// the on-disk stamp and the no-BOM encoding candidates change only through the transitions of this type. Each transition requires the store
-/// lock and throws <see cref="InvalidOperationException"/> without it, changes all its fields in one call so that no reader under the lock sees
-/// a half-applied change, and leaves <see cref="PersistedVersion"/> at most <see cref="Version"/>.
+/// The identity, the content, the version pair, the persisted baseline, the on-disk stamp and the no-BOM
+/// encoding candidates change only through the transitions of this type. Each transition requires the store lock
+/// and throws <see cref="InvalidOperationException"/> without it, changes all its fields in one call so that no reader
+/// under the lock sees a half-applied change, and leaves <see cref="PersistedVersion"/> at most <see cref="Version"/>.
 /// </para>
 /// <para>
-/// <see cref="Version"/> counts the changes of the logical content and identity. <see cref="PersistedVersion"/> is the version of the content
-/// that the persisted baseline holds, so a commit that wrote an earlier version leaves it behind <see cref="Version"/>.
+/// <see cref="Version"/> counts the changes of the logical content and identity.
+/// <see cref="PersistedVersion"/> is the version of the content that the persisted baseline holds, so a commit
+/// that wrote an earlier version leaves it behind <see cref="Version"/>.
 /// </para>
 /// </remarks>
 internal sealed class LogicalDocument
@@ -95,7 +96,10 @@ internal sealed class LogicalDocument
 		UpdateDirty();
 	}
 
-	/// <summary>Restores the persisted content and format as the logical ones and moves the version on; the persisted version follows it.</summary>
+	/// <summary>
+	/// Restores the persisted content and format as the logical ones and moves the version on; the persisted version
+	/// follows it.
+	/// </summary>
 	/// <remarks>
 	/// Requires the store lock.
 	/// </remarks>
@@ -111,7 +115,10 @@ internal sealed class LogicalDocument
 		UpdateDirty();
 	}
 
-	/// <summary>Installs the disk content as both the logical content and the baseline, so the document is clean at the new version.</summary>
+	/// <summary>
+	/// Installs the disk content as both the logical content and the baseline, so the document is clean
+	/// at the new version.
+	/// </summary>
 	/// <param name="content">The decoded content of the file.</param>
 	/// <param name="fileFormat">The format the file decoded with.</param>
 	/// <param name="onDiskStamp">The stamp of the file the content was read from.</param>
@@ -133,14 +140,19 @@ internal sealed class LogicalDocument
 		UpdateDirty();
 	}
 
-	/// <summary>Installs the content that a commit or a save-as wrote as the persisted baseline; the logical content and the version stay.</summary>
+	/// <summary>
+	/// Installs the content that a commit or a save-as wrote as the persisted baseline; the logical content
+	/// and the version stay.
+	/// </summary>
 	/// <param name="content">The written content.</param>
 	/// <param name="fileFormat">The written format.</param>
-	/// <param name="version">The version of the written content, which can lag <see cref="Version"/> when an edit landed during the write.</param>
+	/// <param name="version">
+	/// The version of the written content, which can lag <see cref="Version"/> when an edit landed during the write.
+	/// </param>
 	/// <param name="onDiskStamp">The stamp of the file after the write.</param>
 	/// <remarks>
-	/// Requires the store lock. A recorded format is the one the store reads back with, so a no-BOM encoding other than the one the document last
-	/// decoded with becomes the only candidate.
+	/// Requires the store lock. A recorded format is the one the store reads back with, so a no-BOM encoding
+	/// other than the one the document last decoded with becomes the only candidate.
 	/// </remarks>
 	internal void InstallBaseline(string content, TextFileFormat fileFormat, long version, FileStamp onDiskStamp)
 	{
@@ -160,8 +172,12 @@ internal sealed class LogicalDocument
 	/// <summary>Moves the document to another URI, display name and file stamp, and moves the version on.</summary>
 	/// <param name="documentUri">The new <c>file</c> URI of the document.</param>
 	/// <param name="displayName">The new display name.</param>
-	/// <param name="onDiskStamp">The stamp of the file at the new path, or the missing stamp when the file did not move.</param>
-	/// <exception cref="InvalidOperationException">The URI is no <c>file</c> URI, or the caller does not hold the store lock.</exception>
+	/// <param name="onDiskStamp">
+	/// The stamp of the file at the new path, or the missing stamp when the file did not move.
+	/// </param>
+	/// <exception cref="InvalidOperationException">
+	/// The URI is no <c>file</c> URI, or the caller does not hold the store lock.
+	/// </exception>
 	/// <remarks>
 	/// Requires the store lock, which the caller also holds while it moves the document between the tracker's keys.
 	/// </remarks>
@@ -178,7 +194,9 @@ internal sealed class LogicalDocument
 		Version++;
 	}
 
-	/// <summary>Records the stamp that a read or a failed write observed on disk; the content and the version stay.</summary>
+	/// <summary>
+	/// Records the stamp that a read or a failed write observed on disk; the content and the version stay.
+	/// </summary>
 	/// <param name="onDiskStamp">The observed stamp.</param>
 	/// <remarks>
 	/// Requires the store lock.

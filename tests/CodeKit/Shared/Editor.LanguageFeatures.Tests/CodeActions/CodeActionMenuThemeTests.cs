@@ -21,7 +21,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the look of the code-action menu: the Light values of its keys, a host override of a key and a switch of the theme variant.</summary>
+/// <summary>
+/// Covers the look of the code-action menu: the Light values of its keys, a host override of a key and a switch
+/// of the theme variant.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -114,7 +117,6 @@ public sealed class CodeActionMenuThemeTests
 
 		presenter.CloseMenu();
 	}
-
 #endif // !AVALONIA
 
 	private static CodeActionPresenterTestHost CreateHost()

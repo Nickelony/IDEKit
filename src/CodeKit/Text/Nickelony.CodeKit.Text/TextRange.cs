@@ -2,7 +2,8 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>Represents a contiguous range of text identified by a zero-based UTF-16 offset and length.</summary>
 /// <remarks>
-/// The range is addressed by zero-based UTF-16 offsets. <see cref="TextPositionRange"/> addresses a range by line and character instead.
+/// The range is addressed by zero-based UTF-16 offsets. <see cref="TextPositionRange"/> addresses a range by line
+/// and character instead.
 /// </remarks>
 public readonly record struct TextRange
 {
@@ -14,8 +15,8 @@ public readonly record struct TextRange
 
 	/// <summary>The zero-based UTF-16 offset of the first character after the range.</summary>
 	/// <remarks>
-	/// The value never exceeds <see cref="int.MaxValue"/>: the constructor rejects a negative offset or length and any range whose end
-	/// cannot be represented.
+	/// The value never exceeds <see cref="int.MaxValue"/>: the constructor rejects a negative offset or length
+	/// and any range whose end cannot be represented.
 	/// </remarks>
 	public int EndOffset => Offset + Length;
 
@@ -42,9 +43,12 @@ public readonly record struct TextRange
 	/// <summary>Creates a range from its start offset up to its end offset.</summary>
 	/// <param name="startOffset">The zero-based UTF-16 start offset.</param>
 	/// <param name="endOffset">The zero-based UTF-16 offset of the first character after the range.</param>
-	/// <returns>The range that starts at <paramref name="startOffset"/> and ends at <paramref name="endOffset"/>.</returns>
+	/// <returns>
+	/// The range that starts at <paramref name="startOffset"/> and ends at <paramref name="endOffset"/>.
+	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="startOffset"/> is negative, or <paramref name="endOffset"/> is before <paramref name="startOffset"/>.
+	/// <paramref name="startOffset"/> is negative,
+	/// or <paramref name="endOffset"/> is before <paramref name="startOffset"/>.
 	/// </exception>
 	public static TextRange FromBounds(int startOffset, int endOffset)
 	{
@@ -55,8 +59,8 @@ public readonly record struct TextRange
 	}
 
 	/// <summary>
-	/// Determines whether this range fits within a text of the supplied length: the range offset is inside the text (or at its very end)
-	/// and the range does not extend past it.
+	/// Determines whether this range fits within a text of the supplied length: the range offset is inside the text
+	/// (or at its very end) and the range does not extend past it.
 	/// </summary>
 	/// <param name="textLength">The length of the text this range refers to.</param>
 	/// <returns><see langword="true"/> when the range fits; otherwise, <see langword="false"/>.</returns>
@@ -66,8 +70,9 @@ public readonly record struct TextRange
 	/// <param name="other">The range to compare with.</param>
 	/// <returns><see langword="true"/> when the ranges intersect; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The rule is closed: ranges that touch intersect, and an empty range intersects a range that contains its offset or has that offset
-	/// at either boundary, so a caret at the end of a span still reaches it. Two empty ranges intersect when they share an offset.
+	/// The rule is closed: ranges that touch intersect, and an empty range intersects a range that contains its offset
+	/// or has that offset at either boundary, so a caret at the end of a span still reaches it. Two empty ranges
+	/// intersect when they share an offset.
 	/// </remarks>
 	public bool Intersects(TextRange other) => Offset <= other.EndOffset && other.Offset <= EndOffset;
 
@@ -75,8 +80,8 @@ public readonly record struct TextRange
 	/// <returns>The normalized range, or <see langword="null"/> when the text is empty.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="textLength"/> is negative.</exception>
 	/// <remarks>
-	/// For a non-empty text, the start is clamped to the last character and the end to the text length, and an empty range becomes a range of length
-	/// <c>1</c> that starts at the clamped start offset.
+	/// For a non-empty text, the start is clamped to the last character and the end to the text length, and an empty
+	/// range becomes a range of length <c>1</c> that starts at the clamped start offset.
 	/// </remarks>
 	public static TextRange? Normalize(TextRange range, int textLength)
 	{
@@ -96,7 +101,8 @@ public readonly record struct TextRange
 	/// <returns>The text within this range.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The range extends beyond the end of <paramref name="text"/>; the message identifies the offending range component.
+	/// The range extends beyond the end of <paramref name="text"/>; the message identifies the offending
+	/// range component.
 	/// </exception>
 	public string GetText(string text)
 	{

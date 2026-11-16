@@ -6,6 +6,8 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 /// </summary>
 internal static class TestRequests
 {
-	/// <summary>A request that names a placeholder executable and keeps every optional property at its default.</summary>
+	/// <summary>
+	/// A request that names a placeholder executable and keeps every optional property at its default.
+	/// </summary>
 	public static ProcessRunRequest Default { get; } = new() { FileName = "tool.exe" };
 }

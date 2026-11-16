@@ -3,18 +3,22 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Holds the tracked document records by document URI, orders them by access, and evicts the idle ones oldest first.</summary>
+/// <summary>
+/// Holds the tracked document records by document URI, orders them by access, and evicts the idle ones oldest first.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The set is not thread-safe by itself: every member requires the caller to hold the tracker's lock, and a debug
-/// build asserts it. The key of an entry names the same document as its record, so removing a record by its own URI always finds it.
+/// build asserts it. The key of an entry names the same document as its record, so removing a record by its own URI
+/// always finds it.
 /// </para>
 /// <para>
 /// Each access takes the next stamp of one counter, so a larger stamp always means a more recent access.
 /// </para>
 /// <para>
-/// The set counts the idle records as they enter, leave and change their leases, so the lease changes of a tracked record go through the set's lease
-/// members and the count stays exact. A trim that finds the count within its limit reads no record.
+/// The set counts the idle records as they enter, leave and change their leases, so the lease changes of a tracked
+/// record go through the set's lease members and the count stays exact. A trim that finds the count within its limit
+/// reads no record.
 /// </para>
 /// </remarks>
 internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy identity)
@@ -55,7 +59,9 @@ internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy
 	}
 
 	/// <summary>Tracks a record under a URI, replacing the record that the URI held.</summary>
-	/// <param name="documentUri">The URI of the document, which names the same document as <paramref name="state"/>.</param>
+	/// <param name="documentUri">
+	/// The URI of the document, which names the same document as <paramref name="state"/>.
+	/// </param>
 	/// <param name="state">The record to track.</param>
 	internal void Set(DocumentUri documentUri, TrackedDocumentState state)
 	{
@@ -113,8 +119,8 @@ internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy
 	/// <summary>Returns snapshots of the records that are open on the server, ordered by document.</summary>
 	/// <returns>The open-document snapshots in the order of the comparer of the document identity.</returns>
 	/// <remarks>
-	/// The result is a fresh list of freshly created snapshots, sorted by the comparer of the document identity for a deterministic fan-out order;
-	/// a caller can neither observe nor mutate the set through it.
+	/// The result is a fresh list of freshly created snapshots, sorted by the comparer of the document identity
+	/// for a deterministic fan-out order; a caller can neither observe nor mutate the set through it.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> GetOpenSnapshots()
 	{
@@ -135,7 +141,8 @@ internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy
 	/// <summary>Returns snapshots of the records that hold a lease and are not open on the server.</summary>
 	/// <returns>The snapshots in the order of the comparer of the document identity.</returns>
 	/// <remarks>
-	/// After a restart marked every record closed, these are the records the replay still owes the server, under the URI each has now.
+	/// After a restart marked every record closed, these are the records the replay still owes the server,
+	/// under the URI each has now.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> GetSnapshotsAwaitingReopen()
 	{
@@ -153,12 +160,17 @@ internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy
 		return documents;
 	}
 
-	/// <summary>Evicts the oldest idle records until at most <paramref name="maxCount"/> idle records remain tracked.</summary>
+	/// <summary>
+	/// Evicts the oldest idle records until at most <paramref name="maxCount"/> idle records remain tracked.
+	/// </summary>
 	/// <param name="maxCount">The maximum number of idle records to keep tracked.</param>
-	/// <returns>The snapshots of the evicted records that were open on the server; an evicted record that was already closed has none.</returns>
+	/// <returns>
+	/// The snapshots of the evicted records that were open on the server; an evicted record that was already closed
+	/// has none.
+	/// </returns>
 	/// <remarks>
-	/// Idle means the record has no open or request leases, so idle server-open records are also eligible. A record with a lease is never evicted,
-	/// whatever its age.
+	/// Idle means the record has no open or request leases, so idle server-open records are also eligible.
+	/// A record with a lease is never evicted, whatever its age.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> TrimIdle(int maxCount)
 	{
@@ -194,10 +206,12 @@ internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy
 	}
 
 	/// <summary>Marks every record as closed on the server before a restart.</summary>
-	/// <returns>The snapshots of the records that still hold an open or a request lease, which the restart reopens.</returns>
+	/// <returns>
+	/// The snapshots of the records that still hold an open or a request lease, which the restart reopens.
+	/// </returns>
 	/// <remarks>
-	/// A record that only a request lease holds is replayed too, because the request in flight may retry on the new connection and asks
-	/// about the document.
+	/// A record that only a request lease holds is replayed too, because the request in flight may retry on the new
+	/// connection and asks about the document.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> MarkAllClosedForRestart()
 	{

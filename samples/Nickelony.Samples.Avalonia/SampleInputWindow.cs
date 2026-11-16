@@ -6,7 +6,8 @@ using Avalonia.Layout;
 namespace Nickelony.Samples.Avalonia;
 
 /// <summary>
-/// A prompt for one name, such as the new name of a symbol or of a file, which closes with the name or with <see langword="null"/> when canceled.
+/// A prompt for one name, such as the new name of a symbol or of a file, which closes with the name
+/// or with <see langword="null"/> when canceled.
 /// </summary>
 internal sealed class SampleInputWindow : Window
 {

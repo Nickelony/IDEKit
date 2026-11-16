@@ -22,46 +22,61 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 
 #endif // AVALONIA
 
-/// <summary>Creates a <see cref="DocumentLinkController"/> that underlines the links of a text area and opens one on a modifier click.</summary>
+/// <summary>
+/// Creates a <see cref="DocumentLinkController"/> that underlines the links of a text area and opens
+/// one on a modifier click.
+/// </summary>
 /// <remarks>
-/// The controller reads the text of the text area and runs on the text area's dispatcher, so it must be created on the text area's thread.
+/// The controller reads the text of the text area and runs on the text area's dispatcher, so it must be created
+/// on the text area's thread.
 /// </remarks>
 public static class DocumentLinkControllerFactory
 {
 	/// <summary>
-	/// Creates a controller that asks <paramref name="provider"/> for the links of <paramref name="textArea"/>, underlines the answer,
-	/// and opens the link under a click that holds <paramref name="modifiers"/>.
+	/// Creates a controller that asks <paramref name="provider"/> for the links of <paramref name="textArea"/>,
+	/// underlines the answer, and opens the link under a click that holds <paramref name="modifiers"/>.
 	/// </summary>
-	/// <param name="textArea">The text area whose text the controller asks about and whose text view underlines the links.</param>
-	/// <param name="documentUri">The document whose links the controller shows: the URI that each request carries.</param>
+	/// <param name="textArea">
+	/// The text area whose text the controller asks about and whose text view underlines the links.
+	/// </param>
+	/// <param name="documentUri">
+	/// The document whose links the controller shows: the URI that each request carries.
+	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also resolves a link when it implements <see cref="IDocumentLinkResolver"/>.
+	/// The provider the controller asks, which also resolves a link
+	/// when it implements <see cref="IDocumentLinkResolver"/>.
 	/// </param>
 	/// <param name="tryOpenAsync">
-	/// Opens the target of a link and reports whether it did. What opening means is the host's: a document in a tab, a URL in a browser.
+	/// Opens the target of a link and reports whether it did. What opening means is the host's: a document in a tab,
+	/// a URL in a browser.
 	/// </param>
 	/// <param name="configureColorizer">
-	/// Configures the colorizer, for example its style, before the controller
-	/// asks for the first links, or <see langword="null"/> to keep its defaults. A host keeps the colorizer to find the link at the caret
+	/// Configures the colorizer, for example its style, before the controller asks for the first links,
+	/// or <see langword="null"/> to keep its defaults. A host keeps the colorizer to find the link at the caret
 	/// with <see cref="DocumentLinkColorizer.FindAt"/>.
 	/// </param>
 	/// <param name="modifiers">
-	/// The modifier keys an opening click holds, and no others. Where the parameter accepts <see langword="null"/>, that value selects
-	/// the platform's command modifier: Meta on macOS and Control elsewhere.
+	/// The modifier keys an opening click holds, and no others. Where the parameter accepts <see langword="null"/>,
+	/// that value selects the platform's command modifier: Meta on macOS and Control elsewhere.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, hook and opening failures.</param>
-	/// <returns>The controller, which the caller disposes; disposal removes the colorizer from the text view and stops the click handling.</returns>
+	/// <returns>
+	/// The controller, which the caller disposes; disposal removes the colorizer from the text view and stops
+	/// the click handling.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="tryOpenAsync"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>,
+	/// <paramref name="provider"/> or <paramref name="tryOpenAsync"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A click that holds the modifiers over a link opens it and is not passed on to the editor, and the definition navigation
-	/// of <c>AttachPointerNavigation</c> leaves that click to the link whichever of the two attached first, so a Ctrl+click on a link opens the link
-	/// and a Ctrl+click elsewhere navigates.
+	/// A click that holds the modifiers over a link opens it and is not passed on to the editor, and the definition
+	/// navigation of <c>AttachPointerNavigation</c> leaves that click to the link whichever of the two attached first,
+	/// so a Ctrl+click on a link opens the link and a Ctrl+click elsewhere navigates.
 	/// </para>
 	/// <para>
 	/// When the text area replaces its document, the controller removes the links and asks

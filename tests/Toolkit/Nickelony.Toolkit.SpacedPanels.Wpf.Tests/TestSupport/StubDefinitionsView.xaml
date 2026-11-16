@@ -5,22 +5,20 @@
 	xmlns:tk="clr-namespace:Nickelony.Toolkit.SpacedPanels.Wpf;assembly=Nickelony.Toolkit.SpacedPanels.Wpf"
 >
 	<StackPanel>
-		<tk:SpacedGrid
-			x:Name="Definitions"
-			ColumnDefinitions="Auto,*,2*,32"
-			RowDefinitions="Auto,*"
-			ColumnSpacing="8"
-		>
+		<tk:SpacedGrid x:Name="Definitions" ColumnDefinitions="Auto,*,2*,32" RowDefinitions="Auto,*" ColumnSpacing="8">
 			<Border Width="10" Height="10" />
 		</tk:SpacedGrid>
+
 		<tk:SpacedGrid x:Name="Elements" ColumnSpacing="8">
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="*" />
 			</Grid.ColumnDefinitions>
+
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
 			</Grid.RowDefinitions>
+
 			<Border Width="10" Height="10" />
 		</tk:SpacedGrid>
 	</StackPanel>

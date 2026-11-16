@@ -3,11 +3,14 @@ namespace Nickelony.CodeKit.Text.Editing;
 /// <summary>Detects conflicts between text edit operations under one shared rule set.</summary>
 internal static class TextEditConflictDetector
 {
-	/// <summary>Returns the pairwise range conflicts in a batch in a deterministic order; operations that change nothing are ignored.</summary>
+	/// <summary>
+	/// Returns the pairwise range conflicts in a batch in a deterministic order; operations that change
+	/// nothing are ignored.
+	/// </summary>
 	/// <remarks>
-	/// Conflicts are ordered by the left (replacement) operation under the candidate order and then by the triggering operation,
-	/// so they are not globally sorted by the triggering edit. At most <paramref name="maximumConflictCount"/> are collected; the batch stays
-	/// rejected regardless.
+	/// Conflicts are ordered by the left (replacement) operation under the candidate
+	/// order and then by the triggering operation, so they are not globally sorted by the triggering edit.
+	/// At most <paramref name="maximumConflictCount"/> are collected; the batch stays rejected regardless.
 	/// </remarks>
 	internal static List<TextEditConflict> FindConflicts(IReadOnlyList<TextEditOperation> operations, int maximumConflictCount = int.MaxValue)
 	{
@@ -25,13 +28,15 @@ internal static class TextEditConflictDetector
 	}
 
 	/// <summary>
-	/// Returns the conflicts in a batch whose operations the caller already ordered by <see cref="TextEditOrderKey"/> ascending and filtered
-	/// to effective edits, so the preparation kernel does not filter, copy, and sort the same batch a second time.
+	/// Returns the conflicts in a batch whose operations the caller already ordered by <see cref="TextEditOrderKey"/>
+	/// ascending and filtered to effective edits, so the preparation kernel does not filter, copy,
+	/// and sort the same batch a second time.
 	/// </summary>
 	/// <remarks>
-	/// The sequence must be exactly the candidate order of <see cref="FindConflicts(IReadOnlyList{TextEditOperation}, int)"/>:
-	/// ascending by start offset, end offset, and edit index, with no <see langword="null"/> or no-op entries. The conflict order, the cap,
-	/// and the pair rules are those of that overload.
+	/// The sequence
+	/// must be exactly the candidate order of <see cref="FindConflicts(IReadOnlyList{TextEditOperation}, int)"/>:
+	/// ascending by start offset, end offset, and edit index, with no <see langword="null"/> or no-op entries.
+	/// The conflict order, the cap, and the pair rules are those of that overload.
 	/// </remarks>
 	internal static List<TextEditConflict> FindConflictsInCandidateOrder(
 		IReadOnlyList<TextEditOperation> sortedOperations,
@@ -43,8 +48,9 @@ internal static class TextEditConflictDetector
 
 	/// <summary>Reports whether two operations conflict under the shared range rule set.</summary>
 	/// <remarks>
-	/// The rule is symmetric. Two no-ops or two insertions never conflict; an insertion conflicts only when it starts strictly inside a replacement
-	/// (touching a boundary is accepted); two replacements conflict when their ranges overlap (touching ranges are accepted).
+	/// The rule is symmetric. Two no-ops or two insertions never conflict; an insertion conflicts only when it starts
+	/// strictly inside a replacement (touching a boundary is accepted); two replacements conflict when their ranges
+	/// overlap (touching ranges are accepted).
 	/// </remarks>
 	internal static bool Conflicts(TextEditOperation first, TextEditOperation second)
 	{

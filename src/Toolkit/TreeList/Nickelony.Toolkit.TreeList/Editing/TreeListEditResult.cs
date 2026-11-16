@@ -13,14 +13,18 @@ public sealed record TreeListEditResult
 	/// <summary>How the commit ended.</summary>
 	public TreeListEditOutcome Outcome { get; }
 
-	/// <summary>The key of the renamed or created item, which the controller selects and scrolls to, or <see langword="null"/>.</summary>
+	/// <summary>
+	/// The key of the renamed or created item, which the controller selects and scrolls to, or <see langword="null"/>.
+	/// </summary>
 	public object? ResultKey { get; }
 
 	/// <summary>The problem the box shows when the commit was rejected or failed.</summary>
 	public TreeListEditIssue? Issue { get; }
 
 	/// <summary>Creates the answer of a name that was applied.</summary>
-	/// <param name="resultKey">The key of the renamed or created item; a key of another type than the tree's is ignored.</param>
+	/// <param name="resultKey">
+	/// The key of the renamed or created item; a key of another type than the tree's is ignored.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="resultKey"/> is <see langword="null"/>.</exception>
 	public static TreeListEditResult Committed(object resultKey)
 	{

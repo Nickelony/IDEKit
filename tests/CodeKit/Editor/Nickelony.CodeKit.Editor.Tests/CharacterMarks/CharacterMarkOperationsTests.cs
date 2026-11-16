@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Verifies which characters the scan marks per kind, the byte order mark rule, the scopes it leaves out and the lookups by offset.
+/// Verifies which characters the scan marks per kind, the byte order mark rule, the scopes it leaves
+/// out and the lookups by offset.
 /// </summary>
 [TestClass]
 public sealed class CharacterMarkOperationsTests
@@ -132,10 +133,14 @@ public sealed class CharacterMarkOperationsTests
 	[TestMethod]
 	public void Scan_CommentsLeftOut_SkipsALineComment()
 	{
-		var options = CharacterMarkOptions.Default with { MarkInComments = false };
+		CharacterMarkOptions options = CharacterMarkOptions.Default with { MarkInComments = false };
 
 		Assert.AreEqual("1:Invisible", Describe(CharacterMarkOperations.Scan("a\u200B // note\u200B\r\nb", options, s_cStyle)));
-		Assert.AreEqual("1:Invisible 2:Invisible 15:Invisible", Describe(CharacterMarkOperations.Scan("a\u200B\u200B // note\u200B\r\nb\u200B", options, s_cStyle)));
+
+		Assert.AreEqual(
+			"1:Invisible 2:Invisible 15:Invisible",
+			Describe(CharacterMarkOperations.Scan("a\u200B\u200B // note\u200B\r\nb\u200B", options, s_cStyle))
+		);
 	}
 
 	[TestMethod]
@@ -143,14 +148,26 @@ public sealed class CharacterMarkOperationsTests
 	{
 		Assert.AreEqual(
 			"0:NoBreakSpace 12:NoBreakSpace",
-			Describe(CharacterMarkOperations.Scan("\u00A0/* a\n\u00A0b \u00A0*/\u00A0", CharacterMarkOptions.Default with { MarkInComments = false }, s_cStyle))
+
+			Describe(
+				CharacterMarkOperations.Scan(
+					"\u00A0/* a\n\u00A0b \u00A0*/\u00A0",
+
+					CharacterMarkOptions.Default with
+					{
+						MarkInComments = false,
+					},
+
+					s_cStyle
+				)
+			)
 		);
 	}
 
 	[TestMethod]
 	public void Scan_StringsLeftOut_SkipsAStringButNotTheCodeAroundIt()
 	{
-		var options = CharacterMarkOptions.Default with { MarkInStrings = false };
+		CharacterMarkOptions options = CharacterMarkOptions.Default with { MarkInStrings = false };
 		Assert.AreEqual("0:Invisible 10:Invisible", Describe(CharacterMarkOperations.Scan("\u200Bx = \"a\u200Bb\"\u200B", options, s_cStyle)));
 	}
 
@@ -184,8 +201,12 @@ public sealed class CharacterMarkOperationsTests
 	[TestMethod]
 	public void Scan_BothScopesLeftOut_MarksOnlyCode()
 	{
-		var options = CharacterMarkOptions.Default with { MarkInComments = false, MarkInStrings = false };
-		Assert.AreEqual("0:BidirectionalControl", Describe(CharacterMarkOperations.Scan("\u202E\"\u202E\" // \u202E /* \u202E */", options, s_cStyle)));
+		CharacterMarkOptions options = CharacterMarkOptions.Default with { MarkInComments = false, MarkInStrings = false };
+
+		Assert.AreEqual(
+			"0:BidirectionalControl",
+			Describe(CharacterMarkOperations.Scan("\u202E\"\u202E\" // \u202E /* \u202E */", options, s_cStyle))
+		);
 	}
 
 	[TestMethod]
@@ -204,14 +225,27 @@ public sealed class CharacterMarkOperationsTests
 			"3:Invisible 6:Invisible",
 
 			Describe(
-				CharacterMarkOperations.Scan("// \u200B \"\u200B\"", CharacterMarkOptions.Default with { MarkInComments = false, MarkInStrings = false })
+				CharacterMarkOperations.Scan(
+					"// \u200B \"\u200B\"",
+
+					CharacterMarkOptions.Default with
+					{
+						MarkInComments = false,
+						MarkInStrings = false,
+					}
+				)
 			)
 		);
 	}
 
 	[TestMethod]
-	public void Scan_ScopesKept_NeedNoSyntaxAndMarkEverything() =>
-		Assert.AreEqual("3:Invisible 6:Invisible", Describe(CharacterMarkOperations.Scan("// \u200B \"\u200B\"", CharacterMarkOptions.Default, s_cStyle)));
+	public void Scan_ScopesKept_NeedNoSyntaxAndMarkEverything()
+	{
+		Assert.AreEqual(
+			"3:Invisible 6:Invisible",
+			Describe(CharacterMarkOperations.Scan("// \u200B \"\u200B\"", CharacterMarkOptions.Default, s_cStyle))
+		);
+	}
 
 	[TestMethod]
 	public void FindFirstAtOrAfter_ReturnsTheIndexOfTheFirstMarkFromTheOffset()
@@ -305,8 +339,27 @@ public sealed class CharacterMarkOperationsTests
 	[TestMethod]
 	public void CharacterMark_EveryMarkedCharacter_HasADistinctLabelAndAName()
 	{
-		string[] characters = ["\u202A", "\u202B", "\u202C", "\u202D", "\u202E", "\u2066", "\u2067", "\u2068", "\u2069", "\u200B", "\u200C", "\u200D", "\u2060", "\uFEFF", "\u00A0", "\u202F"];
-		var options = CharacterMarkOptions.Default;
+		string[] characters =
+		[
+			"\u202A",
+			"\u202B",
+			"\u202C",
+			"\u202D",
+			"\u202E",
+			"\u2066",
+			"\u2067",
+			"\u2068",
+			"\u2069",
+			"\u200B",
+			"\u200C",
+			"\u200D",
+			"\u2060",
+			"\uFEFF",
+			"\u00A0",
+			"\u202F",
+		];
+
+		CharacterMarkOptions options = CharacterMarkOptions.Default;
 
 		IReadOnlyList<CharacterMark> marks = CharacterMarkOperations.Scan("x" + string.Concat(characters), options);
 

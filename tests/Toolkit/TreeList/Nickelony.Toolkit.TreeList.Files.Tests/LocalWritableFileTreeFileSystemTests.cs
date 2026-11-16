@@ -67,8 +67,8 @@ public sealed class LocalWritableFileTreeFileSystemTests
 
 		_fileSystem.Move(source, target, overwrite: true);
 
-		CollectionAssert.AreEqual(new[] { "new.txt" }, Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
-		CollectionAssert.AreEqual(new[] { "target" }, Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
+		Assert.AreSequenceEqual(["new.txt"], Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
+		Assert.AreSequenceEqual(["target"], Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
 	}
 
 	[TestMethod]
@@ -88,7 +88,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		Assert.AreEqual("old", File.ReadAllText(Path.Combine(target, "old.txt")));
 		Assert.IsTrue(Directory.Exists(inner));
 
-		CollectionAssert.AreEqual(new[] { "target" }, Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
+		Assert.AreSequenceEqual(["target"], Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
 	}
 
 	[TestMethod]
@@ -129,8 +129,8 @@ public sealed class LocalWritableFileTreeFileSystemTests
 
 		crossVolume.Move(source, target, overwrite: true);
 
-		CollectionAssert.AreEqual(new[] { "new.txt" }, Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
-		CollectionAssert.AreEqual(new[] { "target" }, Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
+		Assert.AreSequenceEqual(["new.txt"], Directory.GetFiles(target).Select(Path.GetFileName).ToArray());
+		Assert.AreSequenceEqual(["target"], Directory.GetDirectories(directory.Path).Select(Path.GetFileName).ToArray());
 	}
 
 	[TestMethod]
@@ -216,7 +216,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 
 		string[] names = [.. _fileSystem.ReadFolder(directory.Path).Select(entry => entry.Name).Order()];
 
-		CollectionAssert.AreEqual(new[] { "a.txt", "sub" }, names);
+		Assert.AreSequenceEqual(["a.txt", "sub"], names);
 		Assert.AreEqual(FileAttributes.Directory, _fileSystem.GetAttributes(Path.Combine(directory.Path, "sub")) & FileAttributes.Directory);
 	}
 }

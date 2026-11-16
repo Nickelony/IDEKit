@@ -7,7 +7,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the scripted answer that the chat panel of the sample streams: its approval step, its denial and its cancel.</summary>
+/// <summary>
+/// Covers the scripted answer that the chat panel of the sample streams: its approval step, its denial and its cancel.
+/// </summary>
 [STATestClass]
 public sealed class SampleChatTests
 {
@@ -49,7 +51,7 @@ public sealed class SampleChatTests
 				Assert.IsTrue(await WaitAsync(() => answer.State == ChatMessageState.Completed));
 				Assert.AreEqual(ChatToolCallState.Completed, answer.ToolCalls[0].State);
 
-				StringAssert.Contains(answer.Text, "## Summary");
+				Assert.Contains("## Summary", answer.Text);
 				Assert.IsTrue(await WaitAsync(() => !workbench.Chat.IsStreaming));
 			}
 		);
@@ -76,7 +78,7 @@ public sealed class SampleChatTests
 				Assert.IsTrue(await WaitAsync(() => transcript.Messages[1].State == ChatMessageState.Completed));
 				Assert.AreEqual(ChatToolCallState.Denied, transcript.Messages[1].ToolCalls[0].State);
 
-				StringAssert.Contains(transcript.Messages[1].Text, "I will not read the file again");
+				Assert.Contains("I will not read the file again", transcript.Messages[1].Text);
 			}
 		);
 	}

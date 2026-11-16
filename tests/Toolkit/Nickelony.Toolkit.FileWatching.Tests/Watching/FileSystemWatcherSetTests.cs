@@ -298,7 +298,7 @@ public sealed class FileSystemWatcherSetTests
 		Assert.AreEqual(FileSystemWatcherActivationOutcome.Started, outcome);
 		Assert.AreEqual(2, fixture.Set.Count);
 
-		CollectionAssert.AreEqual(new[] { ("*", false), ("*", true) }, requested);
+		Assert.AreSequenceEqual([("*", false), ("*", true)], requested);
 	}
 
 	[TestMethod]
@@ -399,6 +399,9 @@ public sealed class FileSystemWatcherSetTests
 
 		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
 
-		Assert.IsFalse(fixture.HasAnyChange(ignoredPath), "A name that differs in case from the filter is not forwarded under a case-sensitive comparison.");
+		Assert.IsFalse(
+			fixture.HasAnyChange(ignoredPath),
+			"A name that differs in case from the filter is not forwarded under a case-sensitive comparison."
+		);
 	}
 }

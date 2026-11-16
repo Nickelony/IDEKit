@@ -8,8 +8,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the editing comforts of the Edit, Transform, Navigate and View menus: new lines, text transforms, cut to the end of a line, the matching
-/// bracket and the zoom, run through the command runner with no window open.
+/// Covers the editing comforts of the Edit, Transform, Navigate and View menus: new lines, text transforms,
+/// cut to the end of a line, the matching bracket and the zoom, run through the command runner with no window open.
 /// </summary>
 [STATestClass]
 public sealed class SampleComfortCommandTests

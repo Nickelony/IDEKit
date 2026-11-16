@@ -1,10 +1,13 @@
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
-/// <summary>Turns the pointer position over an item into the placement of a drop, as a pure function of fractions.</summary>
+/// <summary>
+/// Turns the pointer position over an item into the placement of a drop, as a pure function of fractions.
+/// </summary>
 /// <remarks>
-/// The zones are values and not flags, so no extent belongs to two of them. A reorderable leaf splits at half its extent. A reorderable container
-/// splits at a quarter and three quarters: before, inside, then after, or, for an expanded container, as its first child. A drop after the last item
-/// of a nested container lands beside the container when the pointer is that far left.
+/// The zones are values and not flags,
+/// so no extent belongs to two of them. A reorderable leaf splits at half its extent. A reorderable container splits
+/// at a quarter and three quarters: before, inside, then after, or, for an expanded container, as its first child.
+/// A drop after the last item of a nested container lands beside the container when the pointer is that far left.
 /// </remarks>
 public static class DropZoneCalculator
 {

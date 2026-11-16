@@ -1,18 +1,21 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Rejects scheduler calls issued from inside a queued scheduler operation, so a queued delegate cannot deadlock against its own lane.
+/// Rejects scheduler calls issued from inside a queued scheduler operation, so a queued delegate cannot deadlock
+/// against its own lane.
 /// </summary>
 /// <remarks>
-/// The gate publishes the active operation in an <see cref="AsyncLocal{T}"/> for the duration of a queued delegate, so the check follows the flow
-/// of the delegate through its awaits. Work that must outlive the operation starts inside <see cref="RunDetached"/>, which hides the operation
-/// from it.
+/// The gate publishes the active operation in an <see cref="AsyncLocal{T}"/> for the duration of a queued delegate,
+/// so the check follows the flow of the delegate through its awaits. Work that must outlive the operation
+/// starts inside <see cref="RunDetached"/>, which hides the operation from it.
 /// </remarks>
 internal sealed class OperationReentrancyGate
 {
 	private readonly AsyncLocal<ActiveDocumentContext?> _activeDocumentContext = new();
 
-	/// <summary>Runs an operation while publishing the active-operation context so nested scheduler calls are rejected.</summary>
+	/// <summary>
+	/// Runs an operation while publishing the active-operation context so nested scheduler calls are rejected.
+	/// </summary>
 	/// <typeparam name="TResult">The operation result type.</typeparam>
 	/// <param name="context">The active-operation context to publish.</param>
 	/// <param name="operation">The operation to run.</param>
@@ -34,12 +37,13 @@ internal sealed class OperationReentrancyGate
 	}
 
 	/// <summary>
-	/// Runs one action with the flow-local active-operation context detached, so work the action starts is not treated as nested scheduler work.
+	/// Runs one action with the flow-local active-operation context detached, so work the action starts is not treated
+	/// as nested scheduler work.
 	/// </summary>
 	/// <remarks>
-	/// Only the synchronous start of <paramref name="action"/> runs inside the detached scope (that is where an async state machine or a queued
-	/// <see cref="Task.Run(Action)"/> captures its context), so work the action starts observes no active-operation scope. The originating delegate
-	/// must not await the detached work.
+	/// Only the synchronous start of <paramref name="action"/> runs inside the detached scope (that is where an async
+	/// state machine or a queued <see cref="Task.Run(Action)"/> captures its context), so work the action starts
+	/// observes no active-operation scope. The originating delegate must not await the detached work.
 	/// </remarks>
 	internal void RunDetached(Action action)
 	{
@@ -84,7 +88,8 @@ internal sealed class OperationReentrancyGate
 	}
 
 	/// <summary>
-	/// Tracks the documents whose lane is currently executing an operation so that re-entrant scheduler calls can be rejected instead of deadlocking.
+	/// Tracks the documents whose lane is currently executing an operation so that re-entrant scheduler calls
+	/// can be rejected instead of deadlocking.
 	/// </summary>
 	/// <param name="documentUris">The distinct documents whose operation is executing.</param>
 	internal sealed class ActiveDocumentContext(DocumentUri[] documentUris)
@@ -93,8 +98,8 @@ internal sealed class OperationReentrancyGate
 
 		/// <summary>Whether the operation is still executing.</summary>
 		/// <remarks>
-		/// The operation's continuation clears the flag on the executing thread while another thread may probe the context, so the flag is accessed
-		/// with <see cref="Volatile"/> semantics.
+		/// The operation's continuation clears the flag on the executing thread while another thread
+		/// may probe the context, so the flag is accessed with <see cref="Volatile"/> semantics.
 		/// </remarks>
 		internal bool IsRunning
 		{

@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
-/// <summary>Covers the single-flight gate: one run of the work for concurrent callers, and the cancellation of the callers.</summary>
+/// <summary>
+/// Covers the single-flight gate: one run of the work for concurrent callers, and the cancellation of the callers.
+/// </summary>
 [TestClass]
 public sealed class KeyedSingleFlightGateTests
 {
@@ -28,7 +30,7 @@ public sealed class KeyedSingleFlightGateTests
 
 		release.SetResult(42);
 
-		CollectionAssert.AreEqual(new[] { 42, 42, 42 }, await Task.WhenAll(first, second, third));
+		Assert.AreSequenceEqual([42, 42, 42], await Task.WhenAll(first, second, third));
 		Assert.AreEqual(1, runs);
 	}
 
@@ -185,8 +187,8 @@ public sealed class KeyedSingleFlightGateTests
 		await canceled.CancelAsync();
 		int runs = 0;
 
-		await Assert.ThrowsAsync<OperationCanceledException>(
-			() => gate.RunAsync(
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			gate.RunAsync(
 				"a",
 
 				_ =>

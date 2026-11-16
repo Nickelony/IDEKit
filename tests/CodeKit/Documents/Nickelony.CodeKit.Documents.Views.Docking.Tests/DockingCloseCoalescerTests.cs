@@ -37,7 +37,7 @@ public sealed class DockingCloseCoalescerTests
 
 		Assert.AreSame(first, second);
 		Assert.AreSame(first, repeated);
-		Assert.AreSequenceEqual(new[] { b, a }, Assert.ContainsSingle(sets));
+		Assert.AreSequenceEqual([b, a], Assert.ContainsSingle(sets));
 		Assert.IsTrue((await first).Succeeded);
 	}
 
@@ -109,7 +109,7 @@ public sealed class DockingCloseCoalescerTests
 		dispatcher.Pump();
 
 		Assert.IsTrue((await closing).Succeeded);
-		Assert.AreSequenceEqual(new[] { b, c }, Assert.ContainsSingle(sets));
+		Assert.AreSequenceEqual([b, c], Assert.ContainsSingle(sets));
 		Assert.IsNotNull(a);
 	}
 

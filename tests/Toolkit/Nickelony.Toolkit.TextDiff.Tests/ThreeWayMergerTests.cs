@@ -11,7 +11,13 @@ public sealed class ThreeWayMergerTests
 	[DataRow("a\nb\nc\nd\n", "a\nd\n", "a\nb\nc\nD\n", "a\nD\n", DisplayName = "A deletion next to the changed line")]
 	[DataRow("a\r\nb\r\nc\r\n", "a\r\nb\r\nC\r\n", "A\r\nb\r\nc\r\n", "A\r\nb\r\nC\r\n", DisplayName = "CRLF lines")]
 	[DataRow("a\r\nb\r\nc\r\n", "a\nb\r\nc\r\n", "a\r\nb\r\nC\r\n", "a\nb\r\nC\r\n", DisplayName = "A changed line terminator is a changed line")]
-	[DataRow("L\nL\nz\n", "L\nL\nL\nz\n", "M\nL\nz\n", "M\nL\nL\nz\n", DisplayName = "A duplicated line keeps the other change on the line it changed")]
+	[DataRow(
+		"L\nL\nz\n",
+		"L\nL\nL\nz\n",
+		"M\nL\nz\n",
+		"M\nL\nL\nz\n",
+		DisplayName = "A duplicated line keeps the other change on the line it changed"
+	)]
 	[DataRow("", "x", "", "x", DisplayName = "A change on one side only")]
 	public void Merge_ChangesThatShareNoLine_MergeWithoutAConflict(string baseText, string ourText, string theirText, string expected)
 	{
@@ -195,7 +201,7 @@ public sealed class ThreeWayMergerTests
 		MergeResult decided = merged.Decide(1, MergeDecision.Theirs);
 
 		Assert.AreSequenceEqual(["theirs\n"], [.. decided.GetSegmentLines(1)]);
-		Assert.AreEqual(string.Concat(Enumerable.Range(0, decided.Segments.Count).SelectMany(index => decided.GetSegmentLines(index))), decided.GetText());
+		Assert.AreEqual(string.Concat(Enumerable.Range(0, decided.Segments.Count).SelectMany(decided.GetSegmentLines)), decided.GetText());
 
 		Assert.Throws<ArgumentOutOfRangeException>(() => merged.GetSegmentLines(-1));
 		Assert.Throws<ArgumentOutOfRangeException>(() => merged.GetSegmentLines(merged.Segments.Count));

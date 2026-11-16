@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Undo.Tests;
 
-/// <summary>A deletion in an object graph cuts the links that pointed at the object, and its group undoes the removal before the cuts.</summary>
+/// <summary>
+/// A deletion in an object graph cuts the links that pointed at the object, and its group undoes the removal
+/// before the cuts.
+/// </summary>
 [TestClass]
 public sealed class UndoCascadeTests
 {
@@ -13,16 +16,16 @@ public sealed class UndoCascadeTests
 
 		DeleteObject(level, tracker, history, name: "door");
 
-		CollectionAssert.AreEqual(new[] { "lever" }, level.Objects);
-		CollectionAssert.AreEqual(new[] { "t1" }, level.Triggers.Select(trigger => trigger.Name).ToArray());
-		CollectionAssert.AreEqual(new[] { "Delete door" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["lever"], level.Objects);
+		Assert.AreSequenceEqual(["t1"], [.. level.Triggers.Select(trigger => trigger.Name)]);
+		Assert.AreSequenceEqual(["Delete door"], [.. history.UndoDescriptions]);
 
 		UndoResult undo = await history.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome, undo.Message);
 
-		CollectionAssert.AreEqual(new[] { "door", "lever" }, level.Objects);
-		CollectionAssert.AreEqual(new[] { "t0", "t1", "t2" }, level.Triggers.Select(trigger => trigger.Name).ToArray());
+		Assert.AreSequenceEqual(["door", "lever"], level.Objects);
+		Assert.AreSequenceEqual(["t0", "t1", "t2"], [.. level.Triggers.Select(trigger => trigger.Name)]);
 	}
 
 	[TestMethod]
@@ -73,7 +76,10 @@ public sealed class UndoCascadeTests
 		using (tracker.BeginGroup($"Delete {name}"))
 		{
 			// The links are computed first and cut from the end, so each recorded index stays valid when the cuts run again in this order.
-			(Trigger Trigger, int Index)[] links = [.. level.Triggers.Select((trigger, index) => (trigger, index)).Where(link => link.trigger.Target == name).Reverse()];
+			(Trigger Trigger, int Index)[] links =
+			[
+				.. level.Triggers.Select((trigger, index) => (trigger, index)).Where(link => link.trigger.Target == name).Reverse(),
+			];
 
 			foreach ((Trigger trigger, int index) in links)
 			{

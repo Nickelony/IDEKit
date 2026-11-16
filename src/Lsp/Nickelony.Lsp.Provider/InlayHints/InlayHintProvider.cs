@@ -4,8 +4,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Answers inlay-hint requests with the language server's <c>textDocument/inlayHint</c> response, and resolves the tooltip of a listed hint
-/// through <c>inlayHint/resolve</c>.
+/// Answers inlay-hint requests with the language server's <c>textDocument/inlayHint</c> response,
+/// and resolves the tooltip of a listed hint through <c>inlayHint/resolve</c>.
 /// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <param name="context">The client, the options and the logger the requests need.</param>

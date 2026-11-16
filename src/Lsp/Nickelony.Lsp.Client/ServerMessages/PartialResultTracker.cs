@@ -4,12 +4,16 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Holds the subscribers of the partial results that the server streams in <c>$/progress</c> notifications, one for each token.</summary>
+/// <summary>
+/// Holds the subscribers of the partial results that the server streams in <c>$/progress</c> notifications,
+/// one for each token.
+/// </summary>
 /// <remarks>
-/// The connection delivers a notification while it reads the frame, before it reads the frame that follows, so the handlers of a request
-/// have every partial result the server sent before its response when the response completes the request. A handler therefore runs on the thread
-/// that reads the connection and returns promptly. A handler that throws is logged, and a value that does not read as the type of the subscription
-/// is logged and dropped.
+/// The connection delivers a notification while it reads the frame, before it reads the frame that follows,
+/// so the handlers of a request have every partial result the server sent before its response when the response
+/// completes the request. A handler therefore runs on the thread that reads the connection and returns promptly.
+/// A handler that throws is logged, and a value that does not read as the type of the subscription is logged
+/// and dropped.
 /// </remarks>
 internal sealed class PartialResultTracker
 {
@@ -47,7 +51,9 @@ internal sealed class PartialResultTracker
 	/// <summary>Hands a partial result to the subscriber of its token, if there is one.</summary>
 	/// <param name="token">The token of the <c>$/progress</c> notification.</param>
 	/// <param name="value">The value of the notification.</param>
-	/// <returns><see langword="true"/> when a subscriber took the value, so no other reading of the notification applies.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a subscriber took the value, so no other reading of the notification applies.
+	/// </returns>
 	internal bool TryDeliver(string token, JsonElement value)
 	{
 		if (!_subscriptions.TryGetValue(token, out Subscription? subscription))
@@ -67,7 +73,13 @@ internal sealed class PartialResultTracker
 		}
 		catch (JsonException exception)
 		{
-			_logger.LogWarning(exception, "Dropping a partial result of token '{Token}' because it does not read as {Type}.", token, typeof(TResult).Name);
+			_logger.LogWarning(
+				exception,
+				"Dropping a partial result of token '{Token}' because it does not read as {Type}.",
+				token,
+				typeof(TResult).Name
+			);
+
 			return;
 		}
 

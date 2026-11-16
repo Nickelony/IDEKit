@@ -1,17 +1,22 @@
 namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>
-/// Replaces a failed watcher, schedules the reconciliation of the changes missed meanwhile, and reports a failure it cannot recover from.
+/// Replaces a failed watcher, schedules the reconciliation of the changes missed meanwhile, and reports a failure
+/// it cannot recover from.
 /// </summary>
 /// <remarks>
 /// The replacement start runs outside the supervisor lock, as every start does. The reconciliation runs on a background
-/// task that waits for the baseline capture first, so a failure that arrives while the baseline is still being captured recovers against the baseline
-/// and not against an empty snapshot. A replacement that fails while it starts is replaced in turn, and a failure notice replaces
-/// at most <see cref="MaxChainedRecoveries"/> watchers in a row before it reports the failure.
+/// task that waits for the baseline capture first, so a failure that arrives while the baseline is still being captured
+/// recovers against the baseline and not against an empty snapshot. A replacement that fails while it starts
+/// is replaced in turn, and a failure notice replaces at most <see cref="MaxChainedRecoveries"/> watchers in a row
+/// before it reports the failure.
 /// </remarks>
 internal sealed class WatcherRecoveryCoordinator
 {
-	/// <summary>The most replacements in a row that one failure notice starts, when each replacement fails before its start settles.</summary>
+	/// <summary>
+	/// The most replacements in a row that one failure notice starts, when each replacement fails
+	/// before its start settles.
+	/// </summary>
 	internal const int MaxChainedRecoveries = 5;
 
 	private enum RecoveryOutcome
@@ -41,8 +46,8 @@ internal sealed class WatcherRecoveryCoordinator
 	}
 
 	/// <summary>
-	/// Handles a failure reported by this root's watcher: replaces the watcher, reconciles any missed tracked changes, and reports an unrecoverable
-	/// failure for this root when recovery cannot continue.
+	/// Handles a failure reported by this root's watcher: replaces the watcher, reconciles any missed tracked changes,
+	/// and reports an unrecoverable failure for this root when recovery cannot continue.
 	/// </summary>
 	/// <param name="watcher">The failed watcher.</param>
 	/// <param name="exception">The watcher error, if one was provided.</param>
@@ -154,7 +159,10 @@ internal sealed class WatcherRecoveryCoordinator
 				_state.Watcher = null;
 		}
 
-		_context.DisposeWatcher(failedWatcher, $"Failed to dispose a {_context.DisplayName} file watcher while giving up on recovering from a watcher error.");
+		_context.DisposeWatcher(
+			failedWatcher,
+			$"Failed to dispose a {_context.DisplayName} file watcher while giving up on recovering from a watcher error."
+		);
 
 		_context.Logger.LogWarning(
 			exception,
@@ -167,7 +175,9 @@ internal sealed class WatcherRecoveryCoordinator
 		ReportRecoveryFailure(exception);
 	}
 
-	/// <summary>Attempts to replace a failed watcher, reconcile any missed tracked changes, and classify the recovery outcome.</summary>
+	/// <summary>
+	/// Attempts to replace a failed watcher, reconcile any missed tracked changes, and classify the recovery outcome.
+	/// </summary>
 	/// <param name="failedWatcher">The watcher that reported the failure.</param>
 	/// <param name="racedWatcher">
 	/// Receives the replacement when it reported a failure before its start settled, so the caller recovers it in turn.

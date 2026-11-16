@@ -4,7 +4,9 @@ using System.Linq;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>The project names and the project references that several guards read, so each guard states only its own rule.</summary>
+/// <summary>
+/// The project names and the project references that several guards read, so each guard states only its own rule.
+/// </summary>
 internal static class ProjectGraph
 {
 	/// <summary>The prefix of every project name of the repository.</summary>
@@ -35,7 +37,8 @@ internal static class ProjectGraph
 	}
 
 	/// <summary>
-	/// The engine a project name states as one of its segments, <c>Wpf</c> or <c>Avalonia</c>, or <see langword="null"/> for an engine-free project.
+	/// The engine a project name states as one of its segments, <c>Wpf</c> or <c>Avalonia</c>,
+	/// or <see langword="null"/> for an engine-free project.
 	/// </summary>
 	internal static string? EngineSegment(string projectName)
 	{

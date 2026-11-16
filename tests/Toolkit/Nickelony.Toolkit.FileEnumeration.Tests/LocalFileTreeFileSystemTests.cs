@@ -37,7 +37,9 @@ public sealed class LocalFileTreeFileSystemTests
 		if (OperatingSystem.IsWindows())
 			File.SetAttributes(hidden, FileAttributes.Hidden);
 
-		Dictionary<string, FileAttributes> attributes = LocalFileTreeFileSystem.Instance.ReadFolder(host.Root).ToDictionary(entry => entry.Name, entry => entry.Attributes, StringComparer.Ordinal);
+		var attributes = LocalFileTreeFileSystem
+			.Instance.ReadFolder(host.Root)
+			.ToDictionary(entry => entry.Name, entry => entry.Attributes, StringComparer.Ordinal);
 
 		Assert.IsTrue(attributes[hiddenName].HasFlag(FileAttributes.Hidden));
 		Assert.IsFalse(attributes["plain.txt"].HasFlag(FileAttributes.Hidden));

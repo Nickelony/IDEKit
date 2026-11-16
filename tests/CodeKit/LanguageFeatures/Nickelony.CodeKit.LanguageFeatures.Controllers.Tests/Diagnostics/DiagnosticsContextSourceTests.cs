@@ -67,7 +67,11 @@ public sealed class DiagnosticsContextSourceTests
 		using var source = new DiagnosticsContextSource(new DocumentIdentityPolicy());
 
 		source.Attach(s_uri, host.CreateController());
-		host.Push(new Diagnostic(DiagnosticSeverity.Error, "moved", new TextRange(0, 3)), new Diagnostic(DiagnosticSeverity.Error, "removed", new TextRange(4, 3)));
+
+		host.Push(
+			new Diagnostic(DiagnosticSeverity.Error, "moved", new TextRange(0, 3)),
+			new Diagnostic(DiagnosticSeverity.Error, "removed", new TextRange(4, 3))
+		);
 
 		// The editor inserted a line above the text, so the first diagnostic moved down, and the second one's text was deleted.
 		host.ShownRanges[0] = new TextRange(4, 3);

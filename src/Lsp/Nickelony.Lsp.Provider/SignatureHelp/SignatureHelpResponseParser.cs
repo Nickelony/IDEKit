@@ -9,11 +9,12 @@ internal static class SignatureHelpResponseParser
 {
 	/// <summary>Parses a signature-help payload from an LSP signature-help response.</summary>
 	/// <returns>
-	/// The parsed signature help payload including every signature with a label, or <see langword="null"/> when no signature with a label is present.
+	/// The parsed signature help payload including every signature with a label,
+	/// or <see langword="null"/> when no signature with a label is present.
 	/// </returns>
 	/// <remarks>
-	/// LSP defaults an omitted, negative, or out-of-range <c>activeSignature</c> to the first signature; the index maps across unusable payload
-	/// entries so a skipped entry does not shift the server's intended choice.
+	/// LSP defaults an omitted, negative, or out-of-range <c>activeSignature</c> to the first signature; the index maps
+	/// across unusable payload entries so a skipped entry does not shift the server's intended choice.
 	/// </remarks>
 	internal static SignatureHelpInformation? Parse(SignatureHelpPayload? response)
 	{
@@ -55,10 +56,11 @@ internal static class SignatureHelpResponseParser
 
 	/// <summary>Interprets an LSP <c>activeParameter</c> value into the active parameter selection model.</summary>
 	/// <remarks>
-	/// An absent property maps to <see cref="SignatureActiveParameterSelection.NotSpecified"/> so the next fallback level applies;
-	/// an explicit <see langword="null"/> maps to the LSP 3.18 <see cref="SignatureActiveParameterSelection.None"/> state; a non-negative index
-	/// is used verbatim. A negative index follows the pre-3.18 convention in which servers signaled "no active parameter" with <c>-1</c>, so it maps
-	/// to <see cref="SignatureActiveParameterSelection.None"/> as well.
+	/// An absent property maps to <see cref="SignatureActiveParameterSelection.NotSpecified"/>
+	/// so the next fallback level applies; an explicit <see langword="null"/> maps to the LSP
+	/// 3.18 <see cref="SignatureActiveParameterSelection.None"/> state; a non-negative index is used verbatim.
+	/// A negative index follows the pre-3.18 convention in which servers signaled "no active parameter" with <c>-1</c>,
+	/// so it maps to <see cref="SignatureActiveParameterSelection.None"/> as well.
 	/// </remarks>
 	private static SignatureActiveParameterSelection GetActiveParameter(SignatureHelpActiveParameterPayload activeParameter)
 	{

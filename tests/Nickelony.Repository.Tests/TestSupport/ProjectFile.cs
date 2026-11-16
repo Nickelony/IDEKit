@@ -33,7 +33,9 @@ internal sealed class ProjectFile
 		Document = document;
 	}
 
-	/// <summary>The project file as XML, for a guard that reads a property or a comment the model does not expose.</summary>
+	/// <summary>
+	/// The project file as XML, for a guard that reads a property or a comment the model does not expose.
+	/// </summary>
 	internal XDocument Document { get; }
 
 	/// <summary>The file name without its extension, which is also the assembly and package name.</summary>
@@ -49,24 +51,28 @@ internal sealed class ProjectFile
 	internal IReadOnlyList<string> ProjectReferences { get; }
 
 	/// <summary>
-	/// The conditional-compilation symbols of the project: the ones its file sets, and <c>AVALONIA</c> for a project whose
-	/// <c>EditorEngine</c> or <c>AdapterEngine</c> is <c>Avalonia</c>, which <c>Directory.Build.targets</c> turns into the symbol.
+	/// The conditional-compilation symbols of the project: the ones its file sets, and <c>AVALONIA</c> for a project
+	/// whose <c>EditorEngine</c> or <c>AdapterEngine</c> is <c>Avalonia</c>, which <c>Directory.Build.targets</c> turns
+	/// into the symbol.
 	/// </summary>
 	internal IReadOnlyList<string> DefineConstants { get; }
 
 	/// <summary>
-	/// The engine an editor binding project or its test project states with <c>EditorEngine</c> (<c>Wpf</c> or <c>Avalonia</c>),
-	/// or <see langword="null"/> for a project that states none.
+	/// The engine an editor binding project or its test project states with <c>EditorEngine</c>
+	/// (<c>Wpf</c> or <c>Avalonia</c>), or <see langword="null"/> for a project that states none.
 	/// </summary>
 	internal string? EditorEngine { get; }
 
 	/// <summary>
-	/// The engine a toolkit adapter project or its test project states with <c>AdapterEngine</c> (<c>Wpf</c> or <c>Avalonia</c>),
-	/// or <see langword="null"/> for a project that states none.
+	/// The engine a toolkit adapter project or its test project states with <c>AdapterEngine</c>
+	/// (<c>Wpf</c> or <c>Avalonia</c>), or <see langword="null"/> for a project that states none.
 	/// </summary>
 	internal string? AdapterEngine { get; }
 
-	/// <summary>The C# files the project compiles, below the repository root, with forward slashes: its own folder and its linked files.</summary>
+	/// <summary>
+	/// The C# files the project compiles, below the repository root, with forward slashes: its own folder
+	/// and its linked files.
+	/// </summary>
 	internal IReadOnlyList<string> Sources { get; }
 
 	internal bool IsTestProject => RelativePath.StartsWith("tests/", StringComparison.Ordinal);

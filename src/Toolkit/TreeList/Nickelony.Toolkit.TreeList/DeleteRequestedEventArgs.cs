@@ -14,6 +14,8 @@ public sealed class DeleteRequestedEventArgs<TKey> : EventArgs
 		Keys = keys;
 	}
 
-	/// <summary>The keys of the items to delete in the order of their rows, without an item whose ancestor is in the list too.</summary>
+	/// <summary>
+	/// The keys of the items to delete in the order of their rows, without an item whose ancestor is in the list too.
+	/// </summary>
 	public IReadOnlyList<TKey> Keys { get; }
 }

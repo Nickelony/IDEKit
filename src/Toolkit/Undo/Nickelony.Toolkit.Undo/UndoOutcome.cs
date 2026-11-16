@@ -13,12 +13,15 @@ public enum UndoOutcome
 	NothingToApply = 2,
 
 	/// <summary>
-	/// The entry did not run: a check said it is blocked or obsolete, it reported that it changed nothing, or a spanning entry
-	/// has an entry above it. A blocked entry stays, and an obsolete one is dropped.
+	/// The entry did not run: a check said it is blocked or obsolete,
+	/// it reported that it changed nothing, or a spanning entry has an entry above it. A blocked entry stays,
+	/// and an obsolete one is dropped.
 	/// </summary>
 	Refused = 3,
 
-	/// <summary>The entry threw after it changed state, so it is dropped and every history it was on gets a barrier.</summary>
+	/// <summary>
+	/// The entry threw after it changed state, so it is dropped and every history it was on gets a barrier.
+	/// </summary>
 	Failed = 4,
 
 	/// <summary>The token was canceled before any change.</summary>

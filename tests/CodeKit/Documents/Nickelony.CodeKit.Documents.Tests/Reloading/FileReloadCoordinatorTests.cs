@@ -9,7 +9,9 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed partial class FileReloadCoordinatorTests
 {
-	private static readonly string s_scripts = Path.GetFullPath(Path.Combine(path1: Path.GetTempPath(), path2: "file-reload-coordinator-tests", path3: "documents", path4: "scripts"));
+	private static readonly string s_scripts = Path.GetFullPath(
+		Path.Combine(path1: Path.GetTempPath(), path2: "file-reload-coordinator-tests", path3: "documents", path4: "scripts")
+	);
 
 	private static string Script(string name) => Path.Combine(s_scripts, name);
 
@@ -70,7 +72,10 @@ public sealed partial class FileReloadCoordinatorTests
 	public async Task QueueFiles_DuplicateComparison_FollowsTheStorePolicy(bool ignoreCase, int expectedReloads)
 	{
 		int reloads = 0;
-		var documents = new TrackingReader(new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(ignoreCase) } });
+
+		var documents = new TrackingReader(
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(ignoreCase) } }
+		);
 
 		var coordinator = new FileReloadCoordinator<string>(
 			documents,

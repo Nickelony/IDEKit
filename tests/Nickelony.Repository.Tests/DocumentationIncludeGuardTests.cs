@@ -11,8 +11,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// An <c>include</c> element of a doc comment names a file that exists and selects at least one element of it, because the compiler expands
-/// an include that selects nothing into no documentation and reports no error.
+/// An <c>include</c> element of a doc comment names a file that exists and selects
+/// at least one element of it, because the compiler expands an include that selects nothing into no documentation
+/// and reports no error.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

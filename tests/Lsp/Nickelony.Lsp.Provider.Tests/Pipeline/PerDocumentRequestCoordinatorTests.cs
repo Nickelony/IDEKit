@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the per-document request runner's supersession, failure classification and bounded fan-out directly.</summary>
+/// <summary>
+/// Covers the per-document request runner's supersession, failure classification and bounded fan-out directly.
+/// </summary>
 [TestClass]
 public sealed class PerDocumentRequestCoordinatorTests
 {
@@ -33,7 +35,9 @@ public sealed class PerDocumentRequestCoordinatorTests
 		internal PerDocumentRequestCoordinator Runner { get; }
 
 		/// <summary>Advances the clock by one retry wait, once the coordinator is waiting for it.</summary>
-		/// <param name="retry">The zero-based index of the retry wait in <see cref="PerDocumentRequestCoordinator.RetryDelays"/>.</param>
+		/// <param name="retry">
+		/// The zero-based index of the retry wait in <see cref="PerDocumentRequestCoordinator.RetryDelays"/>.
+		/// </param>
 		internal async Task AdvanceThroughRetryWaitAsync(int retry)
 		{
 			await TestPolling
@@ -185,7 +189,11 @@ public sealed class PerDocumentRequestCoordinatorTests
 				async token =>
 				{
 					await requestRunner
-						.SendAsync(TestRequests.Untyped<string>("textDocument/hover", new object()), fallbackValue: "fallback", cancellationToken: token)
+						.SendAsync(
+							TestRequests.Untyped<string>("textDocument/hover", new object()),
+							fallbackValue: "fallback",
+							cancellationToken: token
+						)
 						.ConfigureAwait(false);
 
 					return true;

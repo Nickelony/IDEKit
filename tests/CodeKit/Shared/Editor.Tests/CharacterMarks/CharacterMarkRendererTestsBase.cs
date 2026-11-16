@@ -29,8 +29,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The shared <see cref="CharacterMarkRenderer"/> scenarios that run identically across the editor bindings.</summary>
-/// <remarks>A binding supplies the draw-capture hook, because one engine records into a <c>DrawingVisual</c> and the other into a <c>DrawingGroup</c>.</remarks>
+/// <summary>
+/// The shared <see cref="CharacterMarkRenderer"/> scenarios that run identically across the editor bindings.
+/// </summary>
+/// <remarks>
+/// A binding supplies the draw-capture hook, because one engine records into a <c>DrawingVisual</c>
+/// and the other into a <c>DrawingGroup</c>.
+/// </remarks>
 public abstract class CharacterMarkRendererTestsBase
 {
 	// A zero-width space, a right-to-left override and a no-break space between plain letters.
@@ -38,7 +43,9 @@ public abstract class CharacterMarkRendererTestsBase
 
 	private static readonly CommentSyntax s_cStyle = new("//", new BlockCommentSyntax("/*", "*/"), StringLiteralStyles.DoubleQuoted);
 
-	/// <summary>Runs the renderer's draw pass into a captured drawing, so the recorded boxes can be inspected.</summary>
+	/// <summary>
+	/// Runs the renderer's draw pass into a captured drawing, so the recorded boxes can be inspected.
+	/// </summary>
 	/// <param name="renderer">The renderer to run.</param>
 	/// <param name="textView">The text view to draw against.</param>
 	/// <returns>The captured drawing, or <see langword="null"/> when nothing was drawn.</returns>
@@ -95,7 +102,9 @@ public abstract class CharacterMarkRendererTestsBase
 
 		VisualLine visualLine = editor.TextArea.TextView.GetVisualLine(1) ?? throw new InvalidOperationException("Visual line 1 is not available.");
 
-		return visualLine.Elements.First(element => element.RelativeTextOffset <= offset && offset < element.RelativeTextOffset + element.DocumentLength);
+		return visualLine.Elements.First(element =>
+			element.RelativeTextOffset <= offset && offset < element.RelativeTextOffset + element.DocumentLength
+		);
 	}
 
 	[TestMethod]
@@ -191,8 +200,19 @@ public abstract class CharacterMarkRendererTestsBase
 			int stops = 0;
 			int column = 0;
 
-			while ((column = visualLine.GetNextCaretPosition(visualColumn: column, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false)) >= 0)
+			while (
+				(
+					column = visualLine.GetNextCaretPosition(
+						visualColumn: column,
+						direction: LogicalDirection.Forward,
+						mode: CaretPositioningMode.Normal,
+						allowVirtualSpace: false
+					)
+				) >= 0
+			)
+			{
 				stops++;
+			}
 
 			Assert.AreEqual(MarkedText.Length, stops);
 		}
@@ -353,7 +373,10 @@ public abstract class CharacterMarkRendererTestsBase
 		{
 			TextView textView = editor.TextArea.TextView;
 
-			using var presenter = new CharacterMarkTooltipPresenter(textView, () => CharacterMarkOperations.Scan(MarkedText, CharacterMarkOptions.Default));
+			using var presenter = new CharacterMarkTooltipPresenter(
+				textView,
+				() => CharacterMarkOperations.Scan(MarkedText, CharacterMarkOptions.Default)
+			);
 
 			Box[] boxes = DrawBoxes(renderer, textView);
 
@@ -381,7 +404,10 @@ public abstract class CharacterMarkRendererTestsBase
 		{
 			TextView textView = editor.TextArea.TextView;
 
-			using var presenter = new CharacterMarkTooltipPresenter(textView, () => CharacterMarkOperations.Scan(MarkedText, CharacterMarkOptions.Default));
+			using var presenter = new CharacterMarkTooltipPresenter(
+				textView,
+				() => CharacterMarkOperations.Scan(MarkedText, CharacterMarkOptions.Default)
+			);
 
 			Box box = DrawBoxes(renderer, textView)[0];
 
@@ -405,7 +431,10 @@ public abstract class CharacterMarkRendererTestsBase
 		{
 			TextView textView = editor.TextArea.TextView;
 
-			using var presenter = new CharacterMarkTooltipPresenter(textView, () => CharacterMarkOperations.Scan(MarkedText, CharacterMarkOptions.Default));
+			using var presenter = new CharacterMarkTooltipPresenter(
+				textView,
+				() => CharacterMarkOperations.Scan(MarkedText, CharacterMarkOptions.Default)
+			);
 
 			presenter.Update(CenterOf(DrawBoxes(renderer, textView)[0]));
 

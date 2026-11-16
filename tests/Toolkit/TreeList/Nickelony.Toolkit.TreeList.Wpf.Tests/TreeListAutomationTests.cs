@@ -4,14 +4,18 @@ using System.Windows.Automation.Provider;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
-/// <summary>Covers how the list reads to assistive technology: a tree whose rows are tree items with their selection and expand state.</summary>
+/// <summary>
+/// Covers how the list reads to assistive technology: a tree whose rows are tree items with their selection
+/// and expand state.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class TreeListAutomationTests
 {
 	private static FakeViewNode[] Tree()
 	{
-		return [
+		return
+		[
 			new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs")),
 			new FakeViewNode("docs", new FakeViewNode("readme")),
 			new FakeViewNode("license"),
@@ -65,14 +69,21 @@ public sealed class TreeListAutomationTests
 
 		TreeListRowAutomationPeer[] rows = RowPeers(host);
 
-		CollectionAssert.AreEqual(new[] { "src", "a.cs", "b.cs", "docs", "license" }, rows.Select(row => row.GetName()).ToArray());
+		Assert.AreSequenceEqual(["src", "a.cs", "b.cs", "docs", "license"], [.. rows.Select(row => row.GetName())]);
 		Assert.IsTrue(rows.All(row => row.GetItemStatus().Length == 0), "The level is the nesting of the peers, not a text.");
 
 		Assert.IsTrue(rows.All(row => row.GetAutomationControlType() == AutomationControlType.TreeItem));
 
-		CollectionAssert.AreEqual(
-			new[] { ExpandCollapseState.Expanded, ExpandCollapseState.LeafNode, ExpandCollapseState.LeafNode, ExpandCollapseState.Collapsed, ExpandCollapseState.LeafNode },
-			rows.Select(row => ((IExpandCollapseProvider)row).ExpandCollapseState).ToArray()
+		Assert.AreSequenceEqual(
+			[
+				ExpandCollapseState.Expanded,
+				ExpandCollapseState.LeafNode,
+				ExpandCollapseState.LeafNode,
+				ExpandCollapseState.Collapsed,
+				ExpandCollapseState.LeafNode,
+			],
+
+			[.. rows.Select(row => ((IExpandCollapseProvider)row).ExpandCollapseState)]
 		);
 	}
 
@@ -89,9 +100,9 @@ public sealed class TreeListAutomationTests
 		AutomationPeer list = UIElementAutomationPeer.CreatePeerForElement(host.View);
 		TreeListRowAutomationPeer[] rows = RowPeers(host);
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, ChildNames(list));
-		CollectionAssert.AreEqual(new[] { "a.cs", "b.cs" }, ChildNames(rows[0]));
-		CollectionAssert.AreEqual(new[] { "readme" }, ChildNames(rows[3]));
+		Assert.AreSequenceEqual(["src", "docs", "license"], ChildNames(list));
+		Assert.AreSequenceEqual(["a.cs", "b.cs"], ChildNames(rows[0]));
+		Assert.AreSequenceEqual(["readme"], ChildNames(rows[3]));
 
 		Assert.IsEmpty(rows[1].GetChildren() ?? []);
 
@@ -139,7 +150,7 @@ public sealed class TreeListAutomationTests
 		host.View.Refresh();
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		CollectionAssert.AreEqual(new[] { "src" }, ChildNames(list));
+		Assert.AreSequenceEqual(["src"], ChildNames(list));
 		Assert.IsTrue(ChildNames(RowPeers(host)[0]).Contains("file0"));
 	}
 
@@ -160,27 +171,31 @@ public sealed class TreeListAutomationTests
 		using ViewTestHost host = new(Tree());
 
 		TreeListRowAutomationPeer docs = RowPeers(host)[1];
-		ISelectionItemProvider item = (ISelectionItemProvider)docs.GetPattern(PatternInterface.SelectionItem)!;
+		var item = (ISelectionItemProvider)docs.GetPattern(PatternInterface.SelectionItem)!;
 
 		Assert.IsFalse(item.IsSelected);
 
 		item.Select();
 		host.View.Refresh();
 
-		CollectionAssert.AreEqual(new[] { "docs" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["docs"], [.. host.Controller.SelectedKeys]);
 		Assert.IsTrue(item.IsSelected);
 
-		ISelectionItemProvider license = (ISelectionItemProvider)RowPeers(host)[2].GetPattern(PatternInterface.SelectionItem)!;
+		var license = (ISelectionItemProvider)RowPeers(host)[2].GetPattern(PatternInterface.SelectionItem)!;
 
 		license.AddToSelection();
 		host.View.Refresh();
 
-		CollectionAssert.AreEquivalent(new[] { "docs", "license" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(
+			["docs", "license"],
+			[.. host.Controller.SelectedKeys],
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 
 		license.RemoveFromSelection();
 		host.View.Refresh();
 
-		CollectionAssert.AreEqual(new[] { "docs" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["docs"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -194,9 +209,9 @@ public sealed class TreeListAutomationTests
 		host.View.Refresh();
 
 		// A provider needs a window of the system to be handed out, so the test reads the peers that the selection pattern hands out.
-		TreeListViewAutomationPeer peer = (TreeListViewAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(host.View);
+		var peer = (TreeListViewAutomationPeer)UIElementAutomationPeer.CreatePeerForElement(host.View);
 
-		CollectionAssert.AreEqual(new[] { "src", "license" }, peer.GetSelectedPeers().Select(selected => selected.GetName()).ToArray());
+		Assert.AreSequenceEqual(["src", "license"], [.. peer.GetSelectedPeers().Select(selected => selected.GetName())]);
 	}
 
 	[TestMethod]
@@ -205,7 +220,7 @@ public sealed class TreeListAutomationTests
 		using ViewTestHost host = new(Tree());
 
 		TreeListRowAutomationPeer src = RowPeers(host)[0];
-		IExpandCollapseProvider expander = (IExpandCollapseProvider)src.GetPattern(PatternInterface.ExpandCollapse)!;
+		var expander = (IExpandCollapseProvider)src.GetPattern(PatternInterface.ExpandCollapse)!;
 
 		expander.Expand();
 		host.View.Refresh();

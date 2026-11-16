@@ -2,7 +2,9 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>A mode that lists one item and accepts nothing, which a test registers beside a mode under test to switch to.</summary>
+/// <summary>
+/// A mode that lists one item and accepts nothing, which a test registers beside a mode under test to switch to.
+/// </summary>
 /// <param name="prefix">The prefix that selects the mode.</param>
 internal sealed class ScriptedModeProvider(string prefix) : IQuickPickProvider
 {

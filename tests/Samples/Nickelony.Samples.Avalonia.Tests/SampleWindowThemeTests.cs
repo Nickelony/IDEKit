@@ -3,7 +3,10 @@ using Avalonia.Styling;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
-/// <summary>Covers the theme of the window chrome, which the Avalonia window sets on the application as a requested theme variant.</summary>
+/// <summary>
+/// Covers the theme of the window chrome, which the Avalonia window sets on the application as a requested
+/// theme variant.
+/// </summary>
 [TestClass]
 public sealed class SampleWindowThemeTests
 {

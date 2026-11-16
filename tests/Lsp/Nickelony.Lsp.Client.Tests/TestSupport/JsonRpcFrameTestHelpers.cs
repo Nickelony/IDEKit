@@ -4,8 +4,8 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// Builds and parses JSON-RPC frames for the client tests, so the framing contract (a <c>Content-Length</c> header followed by the UTF-8 payload)
-/// is defined once.
+/// Builds and parses JSON-RPC frames for the client tests, so the framing contract (a <c>Content-Length</c> header
+/// followed by the UTF-8 payload) is defined once.
 /// </summary>
 internal static class JsonRpcFrameTestHelpers
 {
@@ -127,7 +127,9 @@ internal static class JsonRpcFrameTestHelpers
 	internal static string BuildNotification(string method, string paramsJson) =>
 		BuildFrame("{\"jsonrpc\":\"2.0\",\"method\":" + JsonSerializer.Serialize(method) + ",\"params\":" + paramsJson + "}");
 
-	/// <summary>Builds the frame for a message the caller wrote in full, such as a request that carries no <c>params</c> member.</summary>
+	/// <summary>
+	/// Builds the frame for a message the caller wrote in full, such as a request that carries no <c>params</c> member.
+	/// </summary>
 	/// <param name="payload">The raw JSON of the message.</param>
 	internal static string BuildRawFrame(string payload) => BuildFrame(payload);
 

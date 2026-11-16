@@ -2,7 +2,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>Runs a client against a real fake-server process that stops answering and checks the one entry it logs.</summary>
+/// <summary>
+/// Runs a client against a real fake-server process that stops answering and checks the one entry it logs.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
 public sealed class LanguageServerClientHangReportTests
@@ -115,7 +117,11 @@ public sealed class LanguageServerClientHangReportTests
 			// The wait bound applies to every request, so a server process that starts slowly makes the client report the initialize request as well.
 			// The stall under test is the echo request, so the test waits for and counts the reports that name it.
 			await TestPolling
-				.UntilAsync(() => EchoReportsOf(logger).Count > 0, TimeSpan.FromSeconds(30), "The client should log the hang report of the echo request.")
+				.UntilAsync(
+					() => EchoReportsOf(logger).Count > 0,
+					TimeSpan.FromSeconds(30),
+					"The client should log the hang report of the echo request."
+				)
 				.ConfigureAwait(false);
 
 			// A second request behind the first does not repeat the report.

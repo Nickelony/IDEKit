@@ -3,7 +3,9 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins the read-only tool: it is listed as read-only, runs a query and refuses everything else before any question.</summary>
+/// <summary>
+/// Pins the read-only tool: it is listed as read-only, runs a query and refuses everything else before any question.
+/// </summary>
 [TestClass]
 public sealed class CommandMcpServerQueryToolTests
 {

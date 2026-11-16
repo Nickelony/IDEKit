@@ -1,6 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies bracket pairing, nesting depth, unmatched brackets, string and comment skipping, and the caret lookups.</summary>
+/// <summary>
+/// Verifies bracket pairing, nesting depth, unmatched brackets, string and comment skipping, and the caret lookups.
+/// </summary>
 [TestClass]
 public sealed class BracketOperationsTests
 {
@@ -94,8 +96,7 @@ public sealed class BracketOperationsTests
 	}
 
 	[TestMethod]
-	public void Scan_WithoutPairs_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => BracketOperations.Scan("", default, null!));
+	public void Scan_WithoutPairs_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => BracketOperations.Scan("", default, null!));
 
 	[TestMethod]
 	public void Scan_OfEmptyText_FindsNothing() => Assert.AreEqual(0, BracketOperations.Scan("", default).Count);

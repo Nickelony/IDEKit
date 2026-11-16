@@ -2,9 +2,11 @@ namespace Nickelony.Toolkit.Commands.Surface;
 
 /// <summary>One item a host asks for in a context menu: a command, a separator or a submenu.</summary>
 /// <remarks>
-/// A command id converts to an entry implicitly, so a list reads <c>["edit.cut", "edit.copy", ContextMenuEntry.Separator, "edit.paste"]</c>.
-/// <see cref="CommandSurface.CreateContextMenu"/> turns the list into menu entries and drops a separator that comes first, last or twice in a row,
-/// so a host that leaves out some commands for the state it is in needs no bookkeeping for the separators between them.
+/// A command id converts
+/// to an entry implicitly, so a list reads <c>["edit.cut", "edit.copy", ContextMenuEntry.Separator, "edit.paste"]</c>.
+/// <see cref="CommandSurface.CreateContextMenu"/> turns the list into menu entries and drops a separator
+/// that comes first, last or twice in a row, so a host that leaves out some commands for the state it is in needs
+/// no bookkeeping for the separators between them.
 /// </remarks>
 public sealed class ContextMenuEntry
 {
@@ -39,10 +41,13 @@ public sealed class ContextMenuEntry
 	/// <param name="title">The plain text of the submenu header, which the host translates itself.</param>
 	/// <param name="entries">The entries of the submenu.</param>
 	/// <param name="accessKey">
-	/// A letter or a digit of <paramref name="title"/> that the header marks as its access key, or <see langword="null"/> for none.
+	/// A letter or a digit of <paramref name="title"/> that the header marks as its access key,
+	/// or <see langword="null"/> for none.
 	/// </param>
 	/// <returns>The entry.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="title"/> or <paramref name="entries"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="title"/> or <paramref name="entries"/> is <see langword="null"/>.
+	/// </exception>
 	public static ContextMenuEntry ForSubmenu(string title, IReadOnlyList<ContextMenuEntry> entries, char? accessKey = null)
 	{
 		ArgumentNullException.ThrowIfNull(title);

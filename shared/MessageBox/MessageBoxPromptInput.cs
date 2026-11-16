@@ -13,7 +13,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>The text field of a prompt as an input of the box: the field, its hint of an empty field and the check of its text.</summary>
+/// <summary>
+/// The text field of a prompt as an input of the box: the field, its hint of an empty field and the check of its text.
+/// </summary>
 internal sealed class MessageBoxPromptInput
 {
 	private readonly TextBox _textBox;

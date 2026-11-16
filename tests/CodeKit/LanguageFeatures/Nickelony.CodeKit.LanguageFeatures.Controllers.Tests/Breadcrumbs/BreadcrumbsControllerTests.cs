@@ -25,7 +25,7 @@ public sealed class BreadcrumbsControllerTests
 		shown.Controller.HandleCaretMoved(DocumentSymbolControllerTestHost.OffsetOf("local inner"));
 
 		IReadOnlyList<DocumentSymbolPathSegment> path = Assert.ContainsSingle(shown.Paths);
-		CollectionAssert.AreEqual(new[] { host.F, host.Inner }, path.Select(segment => segment.Symbol).ToArray());
+		Assert.AreSequenceEqual([host.F, host.Inner], [.. path.Select(segment => segment.Symbol)]);
 	}
 
 	[TestMethod]
@@ -76,7 +76,12 @@ public sealed class BreadcrumbsControllerTests
 		using var host = new DocumentSymbolControllerTestHost();
 		using var shown = new Shown(host);
 
-		var withName = new DocumentSymbol(name: "n", kind: DocumentSymbolKind.Function, range: TextRange.FromBounds(5, 50), selectionRange: TextRange.FromBounds(9, 10));
+		var withName = new DocumentSymbol(
+			name: "n",
+			kind: DocumentSymbolKind.Function,
+			range: TextRange.FromBounds(5, 50),
+			selectionRange: TextRange.FromBounds(9, 10)
+		);
 
 		Assert.IsTrue(shown.Controller.Pick(withName));
 		Assert.AreEqual(TextRange.FromBounds(9, 10), Assert.ContainsSingle(shown.Moves));
@@ -88,7 +93,12 @@ public sealed class BreadcrumbsControllerTests
 		using var host = new DocumentSymbolControllerTestHost();
 		using var shown = new Shown(host);
 
-		var target = new DocumentSymbol(name: "n", kind: DocumentSymbolKind.Function, range: TextRange.FromBounds(5, 50), selectionRange: TextRange.FromBounds(9, 10));
+		var target = new DocumentSymbol(
+			name: "n",
+			kind: DocumentSymbolKind.Function,
+			range: TextRange.FromBounds(5, 50),
+			selectionRange: TextRange.FromBounds(9, 10)
+		);
 
 		host.Controller.HandleTextChanged();
 

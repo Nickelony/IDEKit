@@ -5,9 +5,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
 /// <summary>Describes a signature help request against an immutable document snapshot.</summary>
 /// <remarks>
-/// The request uses a zero-based document offset, so it can be built from an editor caret without converting to line and character coordinates.
-/// <see cref="Context"/> carries the trigger and, on a retrigger, the payload shown by the previous request, so a provider can keep the selected
-/// overload stable without session state.
+/// The request uses a zero-based document offset, so it can be built from an editor caret without converting
+/// to line and character coordinates. <see cref="Context"/> carries the trigger and, on a retrigger, the payload shown
+/// by the previous request, so a provider can keep the selected overload stable without session state.
 /// </remarks>
 public sealed record SignatureHelpRequest
 {

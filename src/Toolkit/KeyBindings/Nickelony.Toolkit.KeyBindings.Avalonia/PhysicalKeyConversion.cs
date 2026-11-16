@@ -4,12 +4,14 @@ using Avalonia.Input;
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
 /// <summary>
-/// Converts the physical key of an Avalonia key event, which names a place of the keyboard whatever the layout, to the place of the position set.
+/// Converts the physical key of an Avalonia key event, which names a place of the keyboard whatever the layout,
+/// to the place of the position set.
 /// </summary>
 /// <remarks>
-/// <see cref="KeyEventArgs.PhysicalKey"/> follows the W3C codes of a browser keyboard event, so the table maps each code of the main block
-/// to the key that US QWERTY has there. <see cref="PhysicalKey.None"/>, which a platform that cannot tell reports, and the keys of the Brazilian
-/// and the Japanese layout that no US key has, <see cref="PhysicalKey.IntlRo"/> and <see cref="PhysicalKey.IntlYen"/>, name no place.
+/// <see cref="KeyEventArgs.PhysicalKey"/> follows the W3C codes of a browser keyboard event,
+/// so the table maps each code of the main block to the key that US QWERTY has there. <see cref="PhysicalKey.None"/>,
+/// which a platform that cannot tell reports, and the keys of the Brazilian and the Japanese layout
+/// that no US key has, <see cref="PhysicalKey.IntlRo"/> and <see cref="PhysicalKey.IntlYen"/>, name no place.
 /// </remarks>
 internal static class PhysicalKeyConversion
 {

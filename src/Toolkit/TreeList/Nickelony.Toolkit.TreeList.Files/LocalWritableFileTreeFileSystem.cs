@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>Reads and changes the local disk through <see cref="System.IO"/>.</summary>
 /// <remarks>
-/// A move of a folder to another volume copies it and then deletes the original. The volumes are told apart by the root of their paths,
-/// such as the drive letter, so a mount point inside one tree on Unix counts as the same volume.
+/// A move of a folder to another volume copies it and then deletes the original. The volumes are told apart by the root
+/// of their paths, such as the drive letter, so a mount point inside one tree on Unix counts as the same volume.
 /// </remarks>
 public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSystem
 {
@@ -12,8 +12,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 	/// <summary>Creates a file system on the local disk.</summary>
 	public LocalWritableFileTreeFileSystem()
-		: this(AreOnDifferentVolumes)
-	{ }
+		: this(AreOnDifferentVolumes) { }
 
 	internal LocalWritableFileTreeFileSystem(Func<string, string, bool> areOnDifferentVolumes) => _areOnDifferentVolumes = areOnDifferentVolumes;
 
@@ -114,7 +113,10 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	// A folder that is replaced is set aside under a temporary name first and deleted only after the move succeeded, so a failed move loses nothing.
 	private void MoveFolderOverFolder(string sourcePath, string destinationPath)
 	{
-		string aside = Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(destinationPath)) ?? destinationPath, $".{Guid.NewGuid():N}.replaced");
+		string aside = Path.Combine(
+			Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(destinationPath)) ?? destinationPath,
+			$".{Guid.NewGuid():N}.replaced"
+		);
 
 		Directory.Move(destinationPath, aside);
 

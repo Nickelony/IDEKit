@@ -45,7 +45,7 @@ public sealed class AvalonDockPanelLayoutTests
 		Assert.AreEqual(0, scene.Root.RootPanel.IndexOfChild(left.Parent));
 		Assert.IsFalse(left.CanDockAsTabbedDocument);
 
-		var center = Assert.IsInstanceOfType<LayoutPanel>(bottom.Parent!.Parent);
+		LayoutPanel center = Assert.IsInstanceOfType<LayoutPanel>(bottom.Parent!.Parent);
 
 		Assert.AreEqual(Orientation.Vertical, center.Orientation);
 	}
@@ -177,7 +177,7 @@ public sealed class AvalonDockPanelLayoutTests
 		other.Presenter.RestorePanels(state);
 		AvalonDockTestHost.Settle();
 
-		var pane = Assert.IsInstanceOfType<LayoutAnchorablePane>(AnchorableOf(other, "explorer").Parent);
+		LayoutAnchorablePane pane = Assert.IsInstanceOfType<LayoutAnchorablePane>(AnchorableOf(other, "explorer").Parent);
 
 		Assert.AreEqual(120, pane.DockMinWidth);
 		Assert.AreEqual(40, pane.DockMinHeight);

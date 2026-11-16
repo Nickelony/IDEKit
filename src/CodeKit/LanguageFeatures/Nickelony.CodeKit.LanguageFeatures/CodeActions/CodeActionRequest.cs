@@ -7,14 +7,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 /// <summary>Describes a code-action request against an immutable document snapshot.</summary>
 /// <remarks>
 /// <para>
-/// The request addresses the document range the provider is asked about with zero-based UTF-16 offsets; a provider that needs
-/// additional contextual state resolves it from <see cref="DocumentText"/> and the range itself. A host that derives the range from editor
-/// state (for example the caret's diagnostic span) owns that mapping before constructing the request, and orders and clamps a selection first
-/// because the request rejects a reversed or out-of-range one.
+/// The request addresses the document range the provider is asked about with zero-based UTF-16 offsets;
+/// a provider that needs additional contextual state resolves it from <see cref="DocumentText"/>
+/// and the range itself. A host that derives the range from editor state (for example the caret's diagnostic span)
+/// owns that mapping before constructing the request, and orders and clamps a selection first because the request
+/// rejects a reversed or out-of-range one.
 /// </para>
 /// <para>
-/// <see cref="Diagnostics"/>, <see cref="Only"/> and <see cref="TriggerKind"/> are optional context that a host sets with an object initializer.
-/// Record equality compares both lists by reference.
+/// <see cref="Diagnostics"/>, <see cref="Only"/> and <see cref="TriggerKind"/> are optional context that a host sets
+/// with an object initializer. Record equality compares both lists by reference.
 /// </para>
 /// </remarks>
 public sealed record CodeActionRequest
@@ -28,7 +29,9 @@ public sealed record CodeActionRequest
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="range"/> extends beyond the end of the document text.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="range"/> extends beyond the end of the document text.
+	/// </exception>
 	public CodeActionRequest(DocumentUri documentUri, string documentText, TextRange range)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -55,9 +58,12 @@ public sealed record CodeActionRequest
 	/// or <see langword="null"/> when the host reports none and leaves the provider to use the diagnostics it knows.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned list contains a <see langword="null"/> element.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">The range of an assigned diagnostic extends beyond the end of the document text.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The range of an assigned diagnostic extends beyond the end of the document text.
+	/// </exception>
 	/// <remarks>
-	/// An empty list states that no diagnostic belongs to the range, which differs from <see langword="null"/>. The setter copies the list.
+	/// An empty list states that no diagnostic belongs to the range, which differs from <see langword="null"/>.
+	/// The setter copies the list.
 	/// </remarks>
 	public IReadOnlyList<Diagnostic>? Diagnostics
 	{
@@ -87,13 +93,16 @@ public sealed record CodeActionRequest
 	}
 
 	/// <summary>
-	/// The action kinds the host asks for (for example <c>quickfix</c> or <c>refactor</c>), or <see langword="null"/> to ask for every kind.
+	/// The action kinds the host asks for (for example <c>quickfix</c> or <c>refactor</c>),
+	/// or <see langword="null"/> to ask for every kind.
 	/// </summary>
-	/// <exception cref="ArgumentException">The assigned list contains a <see langword="null"/> or blank element.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned list contains a <see langword="null"/> or blank element.
+	/// </exception>
 	/// <remarks>
-	/// A kind selects itself and the kinds below it, so <c>refactor</c> also selects <c>refactor.extract</c>. The provider forwards
-	/// the kinds to the server, which decides which actions it offers. The setter copies the list and trims the surrounding whitespace of each kind,
-	/// as <see cref="CodeAction.Kind"/> does.
+	/// A kind selects itself and the kinds below it, so <c>refactor</c> also selects <c>refactor.extract</c>.
+	/// The provider forwards the kinds to the server, which decides which actions it offers. The setter copies the list
+	/// and trims the surrounding whitespace of each kind, as <see cref="CodeAction.Kind"/> does.
 	/// </remarks>
 	public IReadOnlyList<string>? Only
 	{
@@ -122,8 +131,9 @@ public sealed record CodeActionRequest
 
 	/// <summary>Why the host asks for code actions, or <see langword="null"/> when it states none.</summary>
 	/// <remarks>
-	/// The provider forwards the kind to the server, and a request that states none sends none. The controller fills in the kind of a request
-	/// that leaves it unset, because it knows whether the user or the caret movement caused the request.
+	/// The provider forwards the kind to the server, and a request that states none sends none. The controller fills
+	/// in the kind of a request that leaves it unset, because it knows whether the user or the caret movement caused
+	/// the request.
 	/// </remarks>
 	public CodeActionTriggerKind? TriggerKind { get; init; }
 }

@@ -2,17 +2,22 @@ namespace Nickelony.CodeKit.Markdown.Model;
 
 /// <summary>A block-level node of the engine-neutral Markdown content model.</summary>
 /// <remarks>
-/// The model is produced once by <see cref="MarkdownDocumentModelBuilder"/> and turned into toolkit elements by each editor binding's emitter,
-/// so the Markdig walk and the mapping decisions it encodes are defined once for every binding. The nodes carry no toolkit types and no resolved
-/// brushes or font sizes; a binding's emitter resolves those from its own theme while it walks the model. The nodes are records, but their list
-/// members compare by reference, so two separately built models are never equal.
+/// The model is produced once by <see cref="MarkdownDocumentModelBuilder"/> and turned into toolkit
+/// elements by each editor binding's emitter, so the Markdig walk and the mapping decisions it encodes are defined
+/// once for every binding. The nodes carry no toolkit types and no resolved brushes or font sizes; a binding's emitter
+/// resolves those from its own theme while it walks the model. The nodes are records, but their list members
+/// compare by reference, so two separately built models are never equal.
 /// </remarks>
 public abstract record MarkdownBlock
 {
-	/// <summary>The Markdown the block was parsed from, or <see langword="null"/> when the block did not come from one source range.</summary>
+	/// <summary>
+	/// The Markdown the block was parsed from, or <see langword="null"/> when the block did not come
+	/// from one source range.
+	/// </summary>
 	/// <remarks>
-	/// An emitter that fails to render the block shows this text as plain text, so the blocks around it stay rendered. A block built
-	/// without a source range, such as the list that holds a document's footnotes, has none, and its failure falls to the block that contains it.
+	/// An emitter that fails to render the block shows this text as plain text,
+	/// so the blocks around it stay rendered. A block built without a source range, such as the list that holds
+	/// a document's footnotes, has none, and its failure falls to the block that contains it.
 	/// </remarks>
 	public string? SourceText { get; init; }
 }
@@ -32,11 +37,15 @@ public sealed record MarkdownHeading(int Level, IReadOnlyList<MarkdownInline> In
 /// or <see langword="null"/> for an indented block.
 /// </param>
 /// <param name="Code">
-/// The code text as the source holds it: its line terminators are not normalized, and its last line keeps its terminator when the source has one.
+/// The code text as the source holds it: its line terminators are not normalized, and its last line keeps
+/// its terminator when the source has one.
 /// </param>
 public sealed record MarkdownCodeBlock(string? Language, string Code) : MarkdownBlock
 {
-	/// <summary>The code as a renderer shows it: with line feeds only, without one final line feed, and empty when the block is blank.</summary>
+	/// <summary>
+	/// The code as a renderer shows it: with line feeds only, without one final line feed, and empty when the block
+	/// is blank.
+	/// </summary>
 	public string NormalizedCode => MarkdownBlockTextNormalizer.Normalize(Code);
 }
 
@@ -46,9 +55,9 @@ public sealed record MarkdownQuote(IReadOnlyList<MarkdownBlock> Blocks) : Markdo
 
 /// <summary>An ordered or bulleted list.</summary>
 /// <remarks>
-/// <c>StartIndex</c> is the first number of an ordered list and always <c>1</c> for a bulleted list; a CommonMark list that starts at zero
-/// is reported as <c>1</c> because the text marker styles reject a lower start. A loose list has items separated by blank lines, and a tight list
-/// suppresses the block spacing that separates its items.
+/// <c>StartIndex</c> is the first number of an ordered list and always <c>1</c> for a bulleted list; a CommonMark list
+/// that starts at zero is reported as <c>1</c> because the text marker styles reject a lower start. A loose list
+/// has items separated by blank lines, and a tight list suppresses the block spacing that separates its items.
 /// </remarks>
 public sealed record MarkdownList(bool IsOrdered, int StartIndex, bool IsLoose, IReadOnlyList<MarkdownListItem> Items) : MarkdownBlock;
 
@@ -62,8 +71,9 @@ public sealed record MarkdownThematicBreak : MarkdownBlock;
 /// <summary>A pipe table.</summary>
 /// <param name="Rows">The table's rows, the first of which is the header row.</param>
 /// <param name="ColumnAlignments">
-/// The GFM column alignment for each column; <see langword="null"/> for an unaligned column. The alignment is a column property,
-/// resolved from a cell's starting column into that cell's own <see cref="MarkdownTableCell.Alignment"/>.
+/// The GFM column alignment for each column; <see langword="null"/> for an unaligned column.
+/// The alignment is a column property, resolved from a cell's starting column into that cell's
+/// own <see cref="MarkdownTableCell.Alignment"/>.
 /// </param>
 public sealed record MarkdownTable(IReadOnlyList<MarkdownTableRow> Rows, IReadOnlyList<MarkdownColumnAlignment?> ColumnAlignments) : MarkdownBlock;
 
@@ -74,10 +84,12 @@ public sealed record MarkdownTableRow(bool IsHeader, IReadOnlyList<MarkdownTable
 
 /// <summary>One cell of a <see cref="MarkdownTableRow"/>.</summary>
 /// <param name="Blocks">The cell's block content.</param>
-/// <param name="Alignment">The alignment resolved from the cell's starting column, or <see langword="null"/> for an unaligned column.</param>
+/// <param name="Alignment">
+/// The alignment resolved from the cell's starting column, or <see langword="null"/> for an unaligned column.
+/// </param>
 /// <remarks>
-/// A renderer pads the cell itself, so it removes the vertical block spacing from the blocks the cell holds; that spacing would leave dead space
-/// above and below the content.
+/// A renderer pads the cell itself, so it removes the vertical block spacing from the blocks the cell holds;
+/// that spacing would leave dead space above and below the content.
 /// </remarks>
 public sealed record MarkdownTableCell(IReadOnlyList<MarkdownBlock> Blocks, MarkdownColumnAlignment? Alignment);
 

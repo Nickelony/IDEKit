@@ -23,7 +23,12 @@ public sealed class GestureTests
 
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			var window = new Window { Content = new Border { Width = 200, Height = 200 }, Width = 200, Height = 200 };
+			var window = new Window
+			{
+				Content = new Border { Width = 200, Height = 200 },
+				Width = 200,
+				Height = 200,
+			};
 
 			window.AddHandler(InputElement.PointerPressedEvent, (_, e) => strokes.Add(e.ToKeyStroke()), RoutingStrategies.Tunnel);
 			window.Show();
@@ -43,7 +48,12 @@ public sealed class GestureTests
 	[DataRow(MouseButton.Right, RawInputModifiers.Shift, KeyCode.MouseRight, KeyModifiers.Shift)]
 	[DataRow(MouseButton.XButton1, RawInputModifiers.None, KeyCode.MouseBack, KeyModifiers.None)]
 	[DataRow(MouseButton.XButton2, RawInputModifiers.Meta, KeyCode.MouseForward, KeyModifiers.Meta)]
-	public void ToKeyStroke_APointerPress_NamesTheButtonAndTheModifiers(MouseButton button, RawInputModifiers raw, KeyCode key, KeyModifiers modifiers)
+	public void ToKeyStroke_APointerPress_NamesTheButtonAndTheModifiers(
+		MouseButton button,
+		RawInputModifiers raw,
+		KeyCode key,
+		KeyModifiers modifiers
+	)
 	{
 		List<KeyStroke?> strokes = Press(window => window.MouseDown(s_inside, button, raw));
 		Assert.AreEqual(new KeyStroke(key, modifiers), strokes.Single());
@@ -60,7 +70,10 @@ public sealed class GestureTests
 			window.MouseUp(s_inside, MouseButton.Left);
 		});
 
-		Assert.AreSequenceEqual([new KeyStroke(KeyCode.MouseLeft, KeyModifiers.None), new KeyStroke(KeyCode.MouseLeftDouble, KeyModifiers.None)], strokes.Select(stroke => stroke!.Value));
+		Assert.AreSequenceEqual(
+			[new KeyStroke(KeyCode.MouseLeft, KeyModifiers.None), new KeyStroke(KeyCode.MouseLeftDouble, KeyModifiers.None)],
+			strokes.Select(stroke => stroke!.Value)
+		);
 	}
 
 	[TestMethod]
@@ -70,18 +83,26 @@ public sealed class GestureTests
 	[TestMethod]
 	public void HandlePointerPressed_ABoundGesture_RunsItsCommandAndReportsDispatched()
 	{
-		KeyBindingService service = CreateService(
-			CreateOverrides(TestCommand.Save, ("MouseMiddle", (int)KeyModifiers.None))
-		);
+		KeyBindingService service = CreateService(CreateOverrides(TestCommand.Save, ("MouseMiddle", (int)KeyModifiers.None)));
 
 		(KeyBindingDispatcher dispatcher, List<string> ran, _) = CreateDispatcher(service);
 		var outcomes = new List<KeyStrokeDispatchOutcome>();
 
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			var window = new Window { Content = new Border { Width = 200, Height = 200 }, Width = 200, Height = 200 };
+			var window = new Window
+			{
+				Content = new Border { Width = 200, Height = 200 },
+				Width = 200,
+				Height = 200,
+			};
 
-			window.AddHandler(InputElement.PointerPressedEvent, (_, e) => outcomes.Add(dispatcher.HandlePointerPressed(e, null)), RoutingStrategies.Tunnel);
+			window.AddHandler(
+				InputElement.PointerPressedEvent,
+				(_, e) => outcomes.Add(dispatcher.HandlePointerPressed(e, null)),
+				RoutingStrategies.Tunnel
+			);
+
 			window.Show();
 
 			window.MouseDown(s_inside, MouseButton.Middle);
@@ -102,7 +123,12 @@ public sealed class GestureTests
 
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			var window = new Window { Content = new Border { Width = 200, Height = 200 }, Width = 200, Height = 200 };
+			var window = new Window
+			{
+				Content = new Border { Width = 200, Height = 200 },
+				Width = 200,
+				Height = 200,
+			};
 
 			window.AddHandler(
 				InputElement.PointerPressedEvent,
@@ -184,7 +210,11 @@ public sealed class GestureTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => detector.HandleKeyDown(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => detector.HandleKeyUp(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => ModifierDoubleTapDetectorExtensions.HandleKeyDown(null!, TestKeyEvents.CreateKeyDown(Key.A)));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			ModifierDoubleTapDetectorExtensions.HandleKeyDown(null!, TestKeyEvents.CreateKeyDown(Key.A))
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => ModifierDoubleTapDetectorExtensions.HandleKeyUp(null!, TestKeyEvents.CreateKeyDown(Key.A)));
 	}
 

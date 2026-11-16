@@ -2,7 +2,9 @@ using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Toolkit.FileAssociation.Tests;
 
-/// <summary>Answers each tool run from a script and records the runs, so the Linux platform runs without the tools.</summary>
+/// <summary>
+/// Answers each tool run from a script and records the runs, so the Linux platform runs without the tools.
+/// </summary>
 internal sealed class ScriptedProcessRunner : IProcessRunner
 {
 	private readonly List<string> _commandLines = [];
@@ -14,20 +16,49 @@ internal sealed class ScriptedProcessRunner : IProcessRunner
 	internal IReadOnlyList<string> CommandLines => _commandLines;
 
 	/// <summary>Scripts the answer to one command line; every other run exits with code 0 and no output.</summary>
-	internal void Answer(string commandLine, int exitCode, string standardOutput = "") =>
-		_answers[commandLine] = new ProcessRunResult { Outcome = ProcessRunOutcome.Exited, ExitCode = exitCode, StandardOutput = standardOutput };
+	internal void Answer(string commandLine, int exitCode, string standardOutput = "")
+	{
+		_answers[commandLine] = new ProcessRunResult
+		{
+			Outcome = ProcessRunOutcome.Exited,
+			ExitCode = exitCode,
+			StandardOutput = standardOutput,
+		};
+	}
 
 	/// <summary>Scripts a tool that is not installed.</summary>
-	internal void Missing(string commandLine) =>
-		_answers[commandLine] = new ProcessRunResult { Outcome = ProcessRunOutcome.NoProcessHandle, Exception = new FileNotFoundException("The tool is not installed.") };
+	internal void Missing(string commandLine)
+	{
+		_answers[commandLine] = new ProcessRunResult
+		{
+			Outcome = ProcessRunOutcome.NoProcessHandle,
+			Exception = new FileNotFoundException("The tool is not installed."),
+		};
+	}
 
-	/// <summary>Scripts the answer to every command line that starts with a prefix, for a run whose last argument is a random path.</summary>
-	internal void AnswerAny(string prefix, int exitCode, string standardOutput = "") =>
-		_prefixAnswers[prefix] = new ProcessRunResult { Outcome = ProcessRunOutcome.Exited, ExitCode = exitCode, StandardOutput = standardOutput };
+	/// <summary>
+	/// Scripts the answer to every command line that starts with a prefix, for a run whose last argument
+	/// is a random path.
+	/// </summary>
+	internal void AnswerAny(string prefix, int exitCode, string standardOutput = "")
+	{
+		_prefixAnswers[prefix] = new ProcessRunResult
+		{
+			Outcome = ProcessRunOutcome.Exited,
+			ExitCode = exitCode,
+			StandardOutput = standardOutput,
+		};
+	}
 
 	/// <summary>Scripts a tool that is not installed, for every command line that starts with a prefix.</summary>
-	internal void MissingAny(string prefix) =>
-		_prefixAnswers[prefix] = new ProcessRunResult { Outcome = ProcessRunOutcome.NoProcessHandle, Exception = new FileNotFoundException("The tool is not installed.") };
+	internal void MissingAny(string prefix)
+	{
+		_prefixAnswers[prefix] = new ProcessRunResult
+		{
+			Outcome = ProcessRunOutcome.NoProcessHandle,
+			Exception = new FileNotFoundException("The tool is not installed."),
+		};
+	}
 
 	public ProcessRunResult Run(ProcessRunRequest request, CancellationToken cancellationToken = default)
 	{
@@ -44,7 +75,12 @@ internal sealed class ScriptedProcessRunner : IProcessRunner
 				return prefixAnswer;
 		}
 
-		return new ProcessRunResult { Outcome = ProcessRunOutcome.Exited, ExitCode = 0, StandardOutput = string.Empty };
+		return new ProcessRunResult
+		{
+			Outcome = ProcessRunOutcome.Exited,
+			ExitCode = 0,
+			StandardOutput = string.Empty,
+		};
 	}
 
 	public Task<ProcessRunResult> RunAsync(ProcessRunRequest request, CancellationToken cancellationToken = default) =>

@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -40,7 +41,7 @@ public sealed class InlayHintTests
 	[TestMethod]
 	public void Request_RejectsAMissingArgumentAndARangeBeyondTheText()
 	{
-		var documentUri = TestDocumentUris.Of("scripts/main.lua");
+		DocumentUri documentUri = TestDocumentUris.Of("scripts/main.lua");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new InlayHintRequest(null!, "text", new TextRange(0, 1)));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new InlayHintRequest(documentUri, null!, new TextRange(0, 1)));
@@ -58,6 +59,9 @@ public sealed class InlayHintTests
 		Assert.AreEqual(FeatureRefreshKinds.CodeLenses, new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.CodeLenses).Kind);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.None));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.InlayHints | FeatureRefreshKinds.CodeLenses));
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.InlayHints | FeatureRefreshKinds.CodeLenses)
+		);
 	}
 }

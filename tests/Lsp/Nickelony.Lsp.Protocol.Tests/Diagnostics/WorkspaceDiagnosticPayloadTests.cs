@@ -17,7 +17,11 @@ public sealed class WorkspaceDiagnosticPayloadTests
 		string full = JsonSerializer.Serialize(withAll, LspSerialization.ForPayloads());
 		string bare = JsonSerializer.Serialize(new WorkspaceDiagnosticParams([]), LspSerialization.ForPayloads());
 
-		Assert.AreEqual("""{"previousResultIds":[{"uri":"file:///a.lua","value":"r1"}],"identifier":"project","partialResultToken":"token-1"}""", full);
+		Assert.AreEqual(
+			"""{"previousResultIds":[{"uri":"file:///a.lua","value":"r1"}],"identifier":"project","partialResultToken":"token-1"}""",
+			full
+		);
+
 		Assert.AreEqual("""{"previousResultIds":[]}""", bare);
 	}
 

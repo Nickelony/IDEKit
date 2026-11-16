@@ -7,7 +7,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how a request recovers from a connection failure or a startup failure: one restart, one retry, and the failure reports.</summary>
+/// <summary>
+/// Covers how a request recovers from a connection failure or a startup failure: one restart, one retry,
+/// and the failure reports.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRequestRecoveryTests
 {

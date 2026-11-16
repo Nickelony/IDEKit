@@ -3,7 +3,9 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
-/// <summary>Covers the edit that the client commits for a completion whose command the Roslyn language server leaves to it.</summary>
+/// <summary>
+/// Covers the edit that the client commits for a completion whose command the Roslyn language server leaves to it.
+/// </summary>
 [TestClass]
 public sealed class ClientCompletionEditBuilderTests
 {
@@ -18,10 +20,7 @@ public sealed class ClientCompletionEditBuilderTests
 		Assert.IsNotNull(edit);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(8, 4), new TextPosition(8, 13)), edit.Range);
 
-		Assert.AreEqual(
-			"public override global::System.String Describe()\r\n    {\r\n        return base.Describe();\r\n    }",
-			edit.NewText
-		);
+		Assert.AreEqual("public override global::System.String Describe()\r\n    {\r\n        return base.Describe();\r\n    }", edit.NewText);
 
 		Assert.IsFalse(edit.IsSnippet);
 		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResultCaret, edit.ResultingCaretOffset);
@@ -43,15 +42,31 @@ public sealed class ClientCompletionEditBuilderTests
 	[TestMethod]
 	public void Build_SnippetText_IsMarkedAsASnippet()
 	{
-		ClientCompletionEdit? edit = Build(ComplexEditCommand, """{ "uri": "u" }""", """{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "newText": "x$0" }""", "true", "2");
+		ClientCompletionEdit? edit = Build(
+			ComplexEditCommand,
+			"""{ "uri": "u" }""",
+			"""{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "newText": "x$0" }""",
+			"true",
+			"2"
+		);
 
 		Assert.IsNotNull(edit);
 		Assert.IsTrue(edit.IsSnippet);
 	}
 
 	[TestMethod]
-	public void Build_CommandsOfOtherNames_ReturnNull() =>
-		Assert.IsNull(Build("roslyn.client.nestedCodeAction", """{ "uri": "u" }""", """{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "newText": "x" }""", "false", "-1"));
+	public void Build_CommandsOfOtherNames_ReturnNull()
+	{
+		Assert.IsNull(
+			Build(
+				"roslyn.client.nestedCodeAction",
+				"""{ "uri": "u" }""",
+				"""{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "newText": "x" }""",
+				"false",
+				"-1"
+			)
+		);
+	}
 
 	[TestMethod]
 	public void Build_WithoutTheEdit_ReturnsNull()
@@ -68,7 +83,13 @@ public sealed class ClientCompletionEditBuilderTests
 	public void Build_EditWithoutText_ReturnsNull()
 	{
 		Assert.IsNull(
-			Build(ComplexEditCommand, """{ "uri": "u" }""", """{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } } }""", "false", "-1")
+			Build(
+				ComplexEditCommand,
+				"""{ "uri": "u" }""",
+				"""{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } } }""",
+				"false",
+				"-1"
+			)
 		);
 	}
 
@@ -101,6 +122,10 @@ public sealed class ClientCompletionEditBuilderTests
 		);
 	}
 
-	private static ClientCompletionEdit? Build(string name, params string[] arguments) =>
-		ClientCompletionEditBuilder.Build(new ClientCompletionCommand(name, [.. arguments.Select(static argument => JsonDocument.Parse(argument).RootElement.Clone())]));
+	private static ClientCompletionEdit? Build(string name, params string[] arguments)
+	{
+		return ClientCompletionEditBuilder.Build(
+			new ClientCompletionCommand(name, [.. arguments.Select(static argument => JsonDocument.Parse(argument).RootElement.Clone())])
+		);
+	}
 }

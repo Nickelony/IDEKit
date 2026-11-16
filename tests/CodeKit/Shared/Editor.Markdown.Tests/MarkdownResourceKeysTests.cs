@@ -13,13 +13,17 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Pins the keys of the Markdown theme: each key resolves to a color of the Light theme, and each variant of the theme gives it another one.</summary>
+/// <summary>
+/// Pins the keys of the Markdown theme: each key resolves to a color of the Light theme, and each variant of the theme
+/// gives it another one.
+/// </summary>
 [STATestClass]
 public sealed class MarkdownResourceKeysTests
 {
 	private static IEnumerable<object> Keys()
 	{
-		return [
+		return
+		[
 			MarkdownResourceKeys.MarkdownRendererForeground,
 			MarkdownResourceKeys.MarkdownRendererLinkForeground,
 			MarkdownResourceKeys.MarkdownRendererBorderBrush,
@@ -35,9 +39,9 @@ public sealed class MarkdownResourceKeysTests
 		{
 			object? resolved =
 #if AVALONIA
-				Application.Current!.TryGetResource(key, ThemeVariant.Light, out object? found) ? found : null;
+			Application.Current!.TryGetResource(key, ThemeVariant.Light, out object? found) ? found : null;
 #else
-				new Border().TryFindResource(key);
+			new Border().TryFindResource(key);
 #endif
 
 			Assert.IsNotNull(resolved, $"The theme resolves no resource for the key {key}.");
@@ -54,14 +58,13 @@ public sealed class MarkdownResourceKeysTests
 
 #if AVALONIA
 	[TestMethod]
-	public void ThemeUri_NamesTheThemeFileOfThePackage() =>
-		StringAssert.EndsWith(MarkdownResourceKeys.ThemeUri.ToString(), "/Themes/Generic.axaml");
+	public void ThemeUri_NamesTheThemeFileOfThePackage() => Assert.EndsWith("/Themes/Generic.axaml", MarkdownResourceKeys.ThemeUri.ToString());
 #else
 	[TestMethod]
 	public void ThemeUris_NameTheLightAndTheDarkDictionaryOfThePackage()
 	{
-		StringAssert.EndsWith(MarkdownResourceKeys.LightThemeUri.ToString(), "/Themes/Light.xaml");
-		StringAssert.EndsWith(MarkdownResourceKeys.DarkThemeUri.ToString(), "/Themes/Dark.xaml");
+		Assert.EndsWith("/Themes/Light.xaml", MarkdownResourceKeys.LightThemeUri.ToString());
+		Assert.EndsWith("/Themes/Dark.xaml", MarkdownResourceKeys.DarkThemeUri.ToString());
 	}
 #endif // AVALONIA
 }

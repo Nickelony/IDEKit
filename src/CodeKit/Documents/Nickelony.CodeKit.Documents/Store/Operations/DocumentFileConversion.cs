@@ -8,8 +8,13 @@ internal static class DocumentFileConversion
 {
 	/// <summary>Normalizes a path and builds the <c>file</c> URI of the result.</summary>
 	/// <param name="path">The path, in the caller's spelling.</param>
-	/// <param name="documentUri">Receives the URI; its <see cref="DocumentUri.LocalPath"/> is the normalized path.</param>
-	/// <returns><see langword="true"/> when the path is a valid fully qualified path with a URI; otherwise, <see langword="false"/>.</returns>
+	/// <param name="documentUri">
+	/// Receives the URI; its <see cref="DocumentUri.LocalPath"/> is the normalized path.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the path is a valid fully qualified path
+	/// with a URI; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal static bool TryCreate([NotNullWhen(true)] string? path, [NotNullWhen(true)] out DocumentUri? documentUri)
 	{
 		documentUri = null;

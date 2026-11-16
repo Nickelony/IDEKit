@@ -1,13 +1,15 @@
 namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>
-/// Owns the native file-system watchers of one <see cref="FileWatcher"/>, wires their events to its callbacks, and stops them together.
+/// Owns the native file-system watchers of one <see cref="FileWatcher"/>, wires their events to its callbacks,
+/// and stops them together.
 /// </summary>
 /// <remarks>
-/// Every member takes the set's lock. The activation callbacks run under it, so a watcher error that a starting watcher raises is handled
-/// only after the activation finished. The set starts one unfiltered watcher per <see cref="FileWatchSpecification.IncludeSubdirectories"/>
-/// value and filters file names in managed code, because each <see cref="FileSystemWatcher"/> holds its own OS handle and buffer, and before .NET 11
-/// its own inotify instance on Linux against a small per-user limit.
+/// Every member takes the set's lock. The activation callbacks run under it, so a watcher
+/// error that a starting watcher raises is handled only after the activation finished. The set starts one unfiltered
+/// watcher per <see cref="FileWatchSpecification.IncludeSubdirectories"/> value and filters file names in managed code,
+/// because each <see cref="FileSystemWatcher"/> holds its own OS handle and buffer, and before .NET 11 its own inotify
+/// instance on Linux against a small per-user limit.
 /// </remarks>
 internal sealed class FileSystemWatcherSet
 {
@@ -22,12 +24,15 @@ internal sealed class FileSystemWatcherSet
 	private readonly object _syncRoot = new();
 
 	/// <param name="rootFolderPath">The root folder that each watcher observes.</param>
-	/// <param name="pathComparison">The comparison that decides whether file-name casing matters when an event's file name is matched.</param>
+	/// <param name="pathComparison">
+	/// The comparison that decides whether file-name casing matters when an event's file name is matched.
+	/// </param>
 	/// <param name="queueChange">Queues one changed file for the next dispatch.</param>
 	/// <param name="handleError">Handles an error that a registered watcher raised, naming the watcher.</param>
 	/// <param name="createFileSystemWatcher">
-	/// Creates the file-system watcher of one scope, or <see langword="null"/> for the built-in one. The set passes the scope specification:
-	/// the filter <c>*</c> with the <see cref="FileWatchSpecification.IncludeSubdirectories"/> value the scope shares.
+	/// Creates the file-system watcher of one scope, or <see langword="null"/> for the built-in one. The set passes
+	/// the scope specification: the filter <c>*</c> with the <see cref="FileWatchSpecification.IncludeSubdirectories"/>
+	/// value the scope shares.
 	/// </param>
 	/// <param name="bufferSize">The internal buffer size in bytes that each watcher is given.</param>
 	/// <param name="logger">The logger instance.</param>
@@ -63,7 +68,8 @@ internal sealed class FileSystemWatcherSet
 	/// <summary>Reports whether a watcher belongs to the current set.</summary>
 	/// <param name="watcher">The watcher that raised an error.</param>
 	/// <returns>
-	/// <see langword="false"/> for a watcher that a later activation or a stop superseded, because its errors belong to a set that was replaced.
+	/// <see langword="false"/> for a watcher that a later activation or a stop superseded, because its errors belong
+	/// to a set that was replaced.
 	/// </returns>
 	internal bool Contains(FileSystemWatcher watcher)
 	{
@@ -80,8 +86,9 @@ internal sealed class FileSystemWatcherSet
 	/// <param name="onActivated">Invoked under the set's lock once every watcher is active.</param>
 	/// <returns>How the activation ended.</returns>
 	/// <remarks>
-	/// Each watcher is registered before it starts raising events: the error handler ignores errors from watchers that are not registered,
-	/// so activating a not-yet-registered watcher could drop its failure and leave a dead registration behind.
+	/// Each watcher is registered before it starts raising events: the error handler ignores errors from watchers
+	/// that are not registered, so activating a not-yet-registered watcher could drop its failure and leave a dead
+	/// registration behind.
 	/// </remarks>
 	internal FileSystemWatcherActivationOutcome Activate(
 		IReadOnlyList<FileWatchSpecification> specifications,
@@ -127,9 +134,10 @@ internal sealed class FileSystemWatcherSet
 
 	/// <summary>Stops and disposes all active file-system watchers.</summary>
 	/// <remarks>
-	/// Disposing the watchers synchronously from an error callback is safe on .NET 8: <see cref="FileSystemWatcher"/> raises <c>Error</c>
-	/// on a thread-pool callback that <c>Dispose</c> does not join. The stop stays synchronous so the owner's failure callback always observes
-	/// an already-stopped set and can recreate it immediately.
+	/// Disposing the watchers synchronously from an error callback is safe
+	/// on .NET 8: <see cref="FileSystemWatcher"/> raises <c>Error</c> on a thread-pool callback that <c>Dispose</c>
+	/// does not join. The stop stays synchronous so the owner's failure callback always observes an already-stopped set
+	/// and can recreate it immediately.
 	/// </remarks>
 	internal void StopAll()
 	{
@@ -149,12 +157,15 @@ internal sealed class FileSystemWatcherSet
 	}
 
 	/// <summary>Creates and configures a file-system watcher for one scope without starting it.</summary>
-	/// <param name="scope">The native specification and the specifications that decide which events are forwarded.</param>
+	/// <param name="scope">
+	/// The native specification and the specifications that decide which events are forwarded.
+	/// </param>
 	/// <returns>The configured, not yet activated file-system watcher.</returns>
 	/// <remarks>
-	/// The notify filter and buffer size are applied on every platform but interpreted with full fidelity only on Windows; on other platforms
-	/// they are best-effort hints, and a native overflow or watch failure still surfaces through <see cref="FileSystemWatcher.Error"/>.
-	/// Correctness never depends on the buffer size because a reported failure resynchronizes the root folder, and the caller registers the watcher
+	/// The notify filter and buffer size are applied on every platform but interpreted with full
+	/// fidelity only on Windows; on other platforms they are best-effort hints, and a native overflow or watch
+	/// failure still surfaces through <see cref="FileSystemWatcher.Error"/>. Correctness never depends on the buffer
+	/// size because a reported failure resynchronizes the root folder, and the caller registers the watcher
 	/// before activating it so a failure raised while it starts is never treated as an unknown (superseded) watcher.
 	/// </remarks>
 	private FileSystemWatcher CreateWatcher(WatchScope scope)
@@ -234,7 +245,9 @@ internal sealed class FileSystemWatcherSet
 		}
 	}
 
-	/// <summary>One native watcher: the specification it is created with and the specifications whose file names it forwards.</summary>
+	/// <summary>
+	/// One native watcher: the specification it is created with and the specifications whose file names it forwards.
+	/// </summary>
 	/// <param name="Native">The specification the native watcher is created with.</param>
 	/// <param name="Members">The specifications that decide which events of the watcher are forwarded.</param>
 	private sealed record WatchScope(FileWatchSpecification Native, FileWatchSpecification[] Members)

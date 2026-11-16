@@ -111,8 +111,8 @@ public sealed class FileNestingPolicyTests
 	{
 		FileNestingPolicy policy = new([new("*.b", ["${capture}.x"]), new("*.a", ["${capture}.x", "${capture}.y"])]);
 
-		CollectionAssert.AreEqual(new[] { "f.b", "f.a" }, policy.GetParentCandidates("f.x").ToArray());
-		CollectionAssert.AreEqual(new[] { "f.a" }, policy.GetParentCandidates("f.y").ToArray());
+		Assert.AreSequenceEqual(["f.b", "f.a"], [.. policy.GetParentCandidates("f.x")]);
+		Assert.AreSequenceEqual(["f.a"], [.. policy.GetParentCandidates("f.y")]);
 
 		Assert.IsEmpty(policy.GetParentCandidates("f.z"));
 	}
@@ -152,7 +152,12 @@ public sealed class FileNestingPolicyTests
 	[TestMethod]
 	public void GetFollowingNames_FollowsAChangeOfCase()
 	{
-		IReadOnlyDictionary<string, string> following = s_default.GetFollowingNames(["Counter.razor", "Counter.razor.cs"], "Counter.razor", "counter.razor");
+		IReadOnlyDictionary<string, string> following = s_default.GetFollowingNames(
+			["Counter.razor", "Counter.razor.cs"],
+			"Counter.razor",
+			"counter.razor"
+		);
+
 		Assert.AreEqual("counter.razor.cs", following["Counter.razor.cs"]);
 	}
 
@@ -172,7 +177,7 @@ public sealed class FileNestingPolicyTests
 	[TestMethod]
 	public void Default_HoldsTheRulesOfDefaultRules()
 	{
-		CollectionAssert.AreEqual(FileNestingPolicy.DefaultRules.ToArray(), FileNestingPolicy.Default.Rules.ToArray());
+		Assert.AreSequenceEqual([.. FileNestingPolicy.DefaultRules], [.. FileNestingPolicy.Default.Rules]);
 		Assert.IsNotEmpty(FileNestingPolicy.Default.Rules);
 	}
 
@@ -182,7 +187,7 @@ public sealed class FileNestingPolicyTests
 		FileNestingRule rule = new("*.a", ["${capture}.b"]);
 		FileNestingPolicy policy = new([rule], LocalPathComparisonPolicy.CaseSensitive);
 
-		CollectionAssert.AreEqual(new[] { rule }, policy.Rules.ToArray());
+		Assert.AreSequenceEqual([rule], [.. policy.Rules]);
 
 		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, policy.Comparison);
 	}

@@ -3,8 +3,8 @@ using Avalonia.Media;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="TextRunStyleApplierTestsBase"/> run-style scenarios; it supplies the font-family
-/// and typeface-construction hooks.
+/// The AvaloniaEdit binding of the shared <see cref="TextRunStyleApplierTestsBase"/> run-style scenarios;
+/// it supplies the font-family and typeface-construction hooks.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class TextRunStyleApplierTests : TextRunStyleApplierTestsBase

@@ -5,18 +5,20 @@ using Nickelony.Toolkit.TreeList.Files;
 namespace Nickelony.CodeKit.Documents.Views.TreeList;
 
 /// <summary>
-/// Keeps the documents of a store from losing unsaved text to a delete of the file operations of a tree list, and tells the host what each create,
-/// move and delete did.
+/// Keeps the documents of a store from losing unsaved text to a delete of the file operations of a tree list,
+/// and tells the host what each create, move and delete did.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A delete of a file, or of a folder with a document below it, is refused while a document it would take away has unsaved changes.
-/// The refusal stops the operation with the name of the document, so the host can offer to save first. A pending edit of a view counts as unsaved,
-/// because the participant asks the view coordinator to publish it before it looks.
+/// A delete of a file, or of a folder with a document below it, is refused while a document it would take
+/// away has unsaved changes. The refusal stops the operation with the name of the document, so the host can offer
+/// to save first. A pending edit of a view counts as unsaved, because the participant asks the view coordinator
+/// to publish it before it looks.
 /// </para>
 /// <para>
-/// The participant changes no document. A move and a delete re-key and close the documents through <see cref="DocumentWritableFileTreeFileSystem"/>,
-/// which a service built with this participant uses as its file system.
+/// The participant changes no document. A move and a delete re-key and close
+/// the documents through <see cref="DocumentWritableFileTreeFileSystem"/>, which a service built with this participant
+/// uses as its file system.
 /// </para>
 /// </remarks>
 public sealed class DocumentFileOperationParticipant : IFileOperationParticipant

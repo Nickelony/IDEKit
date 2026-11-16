@@ -2,7 +2,9 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
-/// <summary>Covers the payloads of a dynamic registration: its options, the file watchers and the pull-diagnostic source.</summary>
+/// <summary>
+/// Covers the payloads of a dynamic registration: its options, the file watchers and the pull-diagnostic source.
+/// </summary>
 [TestClass]
 public sealed class DynamicRegistrationPayloadTests
 {
@@ -85,7 +87,11 @@ public sealed class DynamicRegistrationPayloadTests
 	{
 		var document = new TextDocumentIdentifier("file:///a.lua");
 
-		string withIdentifier = JsonSerializer.Serialize(new DocumentDiagnosticParams(document, "r1") { Identifier = "project" }, LspSerialization.ForPayloads());
+		string withIdentifier = JsonSerializer.Serialize(
+			new DocumentDiagnosticParams(document, "r1") { Identifier = "project" },
+			LspSerialization.ForPayloads()
+		);
+
 		string without = JsonSerializer.Serialize(new DocumentDiagnosticParams(document), LspSerialization.ForPayloads());
 
 		Assert.Contains("\"identifier\":\"project\"", withIdentifier);

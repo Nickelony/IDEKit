@@ -20,8 +20,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Gutter;
 /// <summary>A line number margin that draws the number of the caret line in a stronger color than the others.</summary>
 /// <remarks>
 /// The engine's margin has one color for every number. The stronger color is the resource
-/// of the key <see cref="EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive"/>, which the margin resolves through itself, so a switch
-/// of the theme variant reaches it.
+/// of the key <see cref="EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive"/>, which the margin
+/// resolves through itself, so a switch of the theme variant reaches it.
 /// </remarks>
 internal sealed partial class ActiveLineNumberMargin
 {

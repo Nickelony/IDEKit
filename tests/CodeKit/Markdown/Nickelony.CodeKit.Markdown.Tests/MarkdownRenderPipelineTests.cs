@@ -4,7 +4,10 @@ using Nickelony.CodeKit.Markdown.Planning;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
-/// <summary>Pins the steps the Markdown renderers share around their emitters, driven with text trees so no toolkit element is needed.</summary>
+/// <summary>
+/// Pins the steps the Markdown renderers share around their emitters, driven with text trees so no toolkit element
+/// is needed.
+/// </summary>
 [TestClass]
 public sealed class MarkdownRenderPipelineTests
 {

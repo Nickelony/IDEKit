@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>
-/// Picks, for each requested size, the image of an icon to use: an exact one, a scaled-down larger one, or a scaled-up smaller one.
+/// Picks, for each requested size, the image of an icon to use: an exact one, a scaled-down larger one, or a scaled-up
+/// smaller one.
 /// </summary>
 internal static class IconSizeResolver
 {

@@ -6,31 +6,36 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Tabs;
 
 /// <summary>
-/// Closes tabs of an <see cref="EditorLayout"/> by the close rules, and asks the host before the last tab of an unsaved document goes.
+/// Closes tabs of an <see cref="EditorLayout"/> by the close rules, and asks the host before the last tab of an unsaved
+/// document goes.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A rule chooses its tabs when it starts and spares the pinned tabs, except <c>CloseAsync</c>, which closes the tabs it is given,
-/// and <see cref="CloseAllAsync"/> and <see cref="CloseAreaAsync"/> with <c>includePinned</c>. The closer closes the chosen tabs one at a time
-/// in strip order, and the tabs of a set or an area as one operation. A tab needs an answer from the host when no other tab shows its document
-/// and the document has unsaved changes, which the coordinator reports as a dirty snapshot or a view with pending edits. A tab whose document
-/// another tab still shows closes without a question, so closing one of two views of an unsaved document never asks.
+/// A rule chooses its tabs when it starts and spares the pinned tabs, except <c>CloseAsync</c>, which closes the tabs
+/// it is given, and <see cref="CloseAllAsync"/> and <see cref="CloseAreaAsync"/> with <c>includePinned</c>.
+/// The closer closes the chosen tabs one at a time in strip order, and the tabs of a set or an area as one operation.
+/// A tab needs an answer from the host when no other tab shows its document and the document has unsaved changes,
+/// which the coordinator reports as a dirty snapshot or a view with pending edits. A tab whose document another tab
+/// still shows closes without a question, so closing one of two views of an unsaved document never asks.
 /// </para>
 /// <para>
-/// The host saves or drops the changes inside its answer, because only it knows how, such as the file to give an untitled document.
-/// The answer <see cref="EditorTabCloseDecision.Close"/> closes the tab, and <see cref="EditorTabCloseDecision.Keep"/> stops the whole
-/// close at that tab. The closer calls the host on the thread of the dispatcher before the first await of the hook, and it awaits the returned
-/// task off that thread. Operations run one after another, so the host is never asked twice at once, and a tab that closed while an operation waited
-/// is skipped.
+/// The host saves or drops the changes inside its answer, because only it knows how, such as the file
+/// to give an untitled document. The answer <see cref="EditorTabCloseDecision.Close"/> closes the tab,
+/// and <see cref="EditorTabCloseDecision.Keep"/> stops the whole close at that tab. The closer calls the host
+/// on the thread of the dispatcher before the first await of the hook, and it awaits the returned task off that thread.
+/// Operations run one after another, so the host is never asked twice at once, and a tab that closed while an operation
+/// waited is skipped.
 /// </para>
 /// <para>
-/// A host disposes the views of the closed tabs when <see cref="EditorLayout.TabClosed"/> reports them, because the closer closes a tab
+/// A host disposes
+/// the views of the closed tabs when <see cref="EditorLayout.TabClosed"/> reports them, because the closer closes a tab
 /// through <see cref="EditorLayout.Remove"/>.
 /// </para>
 /// </remarks>
 public sealed class EditorTabCloser : IDisposable
 {
-	private const string OverloadJustification = "The overload takes a list where the other takes one tab, so a call with a tab or a list never binds to the wrong one.";
+	private const string OverloadJustification =
+		"The overload takes a list where the other takes one tab, so a call with a tab or a list never binds to the wrong one.";
 
 	private readonly EditorLayout _layout;
 	private readonly IDocumentViewCoordinator _coordinator;
@@ -44,16 +49,17 @@ public sealed class EditorTabCloser : IDisposable
 	/// <param name="layout">The layout whose tabs the closer closes.</param>
 	/// <param name="coordinator">The coordinator that says which documents have unsaved changes.</param>
 	/// <param name="confirmCloseAsync">
-	/// Asks the host what to do with the unsaved changes of the document of a tab that is about to close, and saves or drops them. The closer calls
-	/// it on the thread of <paramref name="dispatcher"/> before the first await of the hook, and never twice at once, so its code up to the first
-	/// await may show a window. The token is canceled when the caller of the close cancels its token or the closer is disposed.
+	/// Asks the host what to do with the unsaved changes of the document of a tab that is about to close,
+	/// and saves or drops them. The closer calls it on the thread of <paramref name="dispatcher"/> before the first
+	/// await of the hook, and never twice at once, so its code up to the first await may show a window.
+	/// The token is canceled when the caller of the close cancels its token or the closer is disposed.
 	/// </param>
 	/// <param name="dispatcher">
 	/// The dispatcher of the thread that owns the layout, on which every layout change and every call of the hook runs.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="layout"/>, <paramref name="coordinator"/>, <paramref name="confirmCloseAsync"/> or <paramref name="dispatcher"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="layout"/>, <paramref name="coordinator"/>,
+	/// <paramref name="confirmCloseAsync"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
 	public EditorTabCloser(
 		EditorLayout layout,
@@ -87,16 +93,19 @@ public sealed class EditorTabCloser : IDisposable
 	}
 
 	/// <summary>Closes a set of tabs, pinned or not, as one operation.</summary>
-	/// <param name="tabs">The tabs to close, in the order they close; a tab that is closed already counts as closed.</param>
+	/// <param name="tabs">
+	/// The tabs to close, in the order they close; a tab that is closed already counts as closed.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the close.</param>
 	/// <returns>How the close ended.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tabs"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="tabs"/> holds a <see langword="null"/> tab.</exception>
 	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
 	/// <remarks>
-	/// The host is asked once for each unsaved document, one at a time, and a <see cref="EditorTabCloseDecision.Keep"/> answer stops the rest,
-	/// so closing the tabs of a window with one call asks in the order of <paramref name="tabs"/> and never keeps closing after a person
-	/// kept a document. The tabs after the one that stopped the close stay open.
+	/// The host is asked once for each unsaved document, one at a time, and a <see cref="EditorTabCloseDecision.Keep"/>
+	/// answer stops the rest, so closing the tabs of a window with one call
+	/// asks in the order of <paramref name="tabs"/> and never keeps closing after a person kept a document.
+	/// The tabs after the one that stopped the close stay open.
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public Task<EditorTabCloseResult> CloseAsync(IReadOnlyList<EditorTab> tabs, CancellationToken cancellationToken = default)
@@ -111,7 +120,9 @@ public sealed class EditorTabCloser : IDisposable
 		return RunAsync(() => chosen, cancellationToken);
 	}
 
-	/// <summary>Closes the tabs of an area as one operation, the pinned ones excepted unless a flag includes them.</summary>
+	/// <summary>
+	/// Closes the tabs of an area as one operation, the pinned ones excepted unless a flag includes them.
+	/// </summary>
 	/// <param name="area">The area whose tabs close, such as a floating window that a person closes.</param>
 	/// <param name="includePinned">Whether the pinned tabs close too.</param>
 	/// <param name="cancellationToken">A token that can cancel the close.</param>
@@ -119,10 +130,11 @@ public sealed class EditorTabCloser : IDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="area"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
 	/// <remarks>
-	/// The close follows <see cref="CloseAsync(IReadOnlyList{EditorTab}, CancellationToken)"/>: the host is asked once for each unsaved document,
-	/// in the order of the groups of the area, and a <see cref="EditorTabCloseDecision.Keep"/> answer stops the rest. An area whose pinned tabs
-	/// stay open stays in the layout. An area that left the layout, or that belongs to another layout, closes no tab, because its groups may live
-	/// on in another area.
+	/// The close follows <see cref="CloseAsync(IReadOnlyList{EditorTab}, CancellationToken)"/>:
+	/// the host is asked once for each unsaved document, in the order of the groups
+	/// of the area, and a <see cref="EditorTabCloseDecision.Keep"/> answer stops the rest. An area whose pinned tabs
+	/// stay open stays in the layout. An area that left the layout, or that belongs to another layout, closes no tab,
+	/// because its groups may live on in another area.
 	/// </remarks>
 	public Task<EditorTabCloseResult> CloseAreaAsync(EditorArea area, bool includePinned = false, CancellationToken cancellationToken = default)
 	{
@@ -163,13 +175,8 @@ public sealed class EditorTabCloser : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the close.</param>
 	/// <returns>How the close ended.</returns>
 	/// <exception cref="ObjectDisposedException">The closer was disposed before the call.</exception>
-	public Task<EditorTabCloseResult> CloseSavedAsync(EditorGroup? group = null, CancellationToken cancellationToken = default)
-	{
-		return RunAsync(
-			() => ChooseTabs(TabsOf(group).Where(tab => !HasUnsavedChanges(tab.DocumentUri)), includePinned: false),
-			cancellationToken
-		);
-	}
+	public Task<EditorTabCloseResult> CloseSavedAsync(EditorGroup? group = null, CancellationToken cancellationToken = default) =>
+		RunAsync(() => ChooseTabs(TabsOf(group).Where(tab => !HasUnsavedChanges(tab.DocumentUri)), includePinned: false), cancellationToken);
 
 	/// <summary>Closes every tab of a group, or of every group.</summary>
 	/// <param name="group">The group whose tabs close, or <see langword="null"/> for every group.</param>
@@ -188,7 +195,8 @@ public sealed class EditorTabCloser : IDisposable
 
 	/// <summary>Ends the operation that is running and refuses the next one.</summary>
 	/// <remarks>
-	/// The operation that is running or waiting reports <see cref="EditorTabCloseOutcome.Canceled"/> and keeps the tabs that closed before.
+	/// The operation that is running or waiting reports <see cref="EditorTabCloseOutcome.Canceled"/> and keeps the tabs
+	/// that closed before.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -215,7 +223,7 @@ public sealed class EditorTabCloser : IDisposable
 	private bool HasUnsavedChanges(DocumentUri documentUri)
 	{
 		return (_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot) && snapshot.IsDirty)
-		|| _coordinator.GetAttachedViews(documentUri).Any(static view => view.HasPendingEdits);
+			|| _coordinator.GetAttachedViews(documentUri).Any(static view => view.HasPendingEdits);
 	}
 
 	// The tab that goes last is the one that carries the document away, so it is the one the host is asked about.
@@ -227,7 +235,7 @@ public sealed class EditorTabCloser : IDisposable
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
 		// A disposal ends the wait for the gate and the run, so an operation never outlives the closer.
-		using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
+		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
 		CancellationToken token = linked.Token;
 
 		try
@@ -255,7 +263,11 @@ public sealed class EditorTabCloser : IDisposable
 		}
 	}
 
-	private async Task<EditorTabCloseResult> CloseChosenAsync(Func<IReadOnlyList<EditorTab>> choose, List<EditorTab> closed, CancellationToken cancellationToken)
+	private async Task<EditorTabCloseResult> CloseChosenAsync(
+		Func<IReadOnlyList<EditorTab>> choose,
+		List<EditorTab> closed,
+		CancellationToken cancellationToken
+	)
 	{
 		IReadOnlyList<EditorTab> chosen = [];
 
@@ -297,6 +309,8 @@ public sealed class EditorTabCloser : IDisposable
 
 		await _dispatcher.InvokeAsync(() => asked = _confirmCloseAsync(tab, cancellationToken)).ConfigureAwait(false);
 
-		return await (asked ?? throw new InvalidOperationException("The dispatcher completed the call without running the hook.")).ConfigureAwait(false);
+		return await (asked ?? throw new InvalidOperationException("The dispatcher completed the call without running the hook.")).ConfigureAwait(
+			false
+		);
 	}
 }

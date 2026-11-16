@@ -3,23 +3,26 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Claims a provider's one teardown, tells its collaborators that disposal has begun, and releases the callers that wait for the teardown.
+/// Claims a provider's one teardown, tells its collaborators that disposal has begun, and releases the callers
+/// that wait for the teardown.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The first disposal caller claims the teardown with <see cref="TryBegin"/>. A later caller waits on <see cref="Completed"/> instead of returning
-/// while the teardown continues, so a returned dispose call means disposal finished.
+/// The first disposal caller claims the teardown with <see cref="TryBegin"/>. A later caller
+/// waits on <see cref="Completed"/> instead of returning while the teardown continues, so a returned dispose call means
+/// disposal finished.
 /// </para>
 /// <para>
-/// <see cref="Signal"/> cancels <see cref="Token"/>, and <see cref="IsDisposed"/> reads that token, so a collaborator that observes
-/// one observes the other. A callback registered on the token that throws is logged and does not escape <see cref="Signal"/>, so the teardown
-/// that follows still runs. The token source is never disposed on purpose: linking a request token against the token of a disposed source throws
+/// <see cref="Signal"/> cancels <see cref="Token"/>, and <see cref="IsDisposed"/> reads that token,
+/// so a collaborator that observes one observes the other. A callback registered on the token
+/// that throws is logged and does not escape <see cref="Signal"/>, so the teardown that follows still runs.
+/// The token source is never disposed on purpose: linking a request token against the token of a disposed source throws
 /// <see cref="ObjectDisposedException"/> where the documented disposal fallback should surface instead.
 /// </para>
 /// <para>
-/// <c>ClientLifetime</c> of the Client package claims a disposal the same way, and the two stay separate copies on purpose.
-/// They differ in who runs the teardown: <c>ClientLifetime</c> runs it and releases its token source afterwards, whereas this type leaves
-/// the teardown to its caller and never disposes its source.
+/// <c>ClientLifetime</c> of the Client package claims a disposal the same way, and the two
+/// stay separate copies on purpose. They differ in who runs the teardown: <c>ClientLifetime</c> runs it and releases
+/// its token source afterwards, whereas this type leaves the teardown to its caller and never disposes its source.
 /// </para>
 /// </remarks>
 [SuppressMessage(
@@ -37,7 +40,9 @@ internal sealed class ProviderLifetime
 
 	private int _started;
 
-	/// <param name="logger">The logger that receives the failures of cancellation callbacks, or <see langword="null"/> for none.</param>
+	/// <param name="logger">
+	/// The logger that receives the failures of cancellation callbacks, or <see langword="null"/> for none.
+	/// </param>
 	internal ProviderLifetime(ILogger? logger = null) => _logger = logger ?? NullLogger.Instance;
 
 	/// <summary>The token that is canceled once disposal starts; it stays linkable after the cancellation.</summary>
@@ -50,7 +55,9 @@ internal sealed class ProviderLifetime
 	internal Task Completed => _completion.Task;
 
 	/// <summary>Claims the one-time right to tear the provider down.</summary>
-	/// <returns><see langword="true"/> when the caller should perform the teardown; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the caller should perform the teardown; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryBegin() => Interlocked.Exchange(ref _started, 1) == 0;
 
 	/// <summary>Cancels <see cref="Token"/> so every operation linked to it observes disposal.</summary>
@@ -64,6 +71,8 @@ internal sealed class ProviderLifetime
 		);
 	}
 
-	/// <summary>Completes <see cref="Completed"/> once the first caller's teardown has finished, releasing every later caller.</summary>
+	/// <summary>
+	/// Completes <see cref="Completed"/> once the first caller's teardown has finished, releasing every later caller.
+	/// </summary>
 	internal void Complete() => _completion.TrySetResult();
 }

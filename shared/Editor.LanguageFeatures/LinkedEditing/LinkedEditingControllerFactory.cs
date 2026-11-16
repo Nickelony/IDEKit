@@ -30,40 +30,50 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.LinkedEditing;
 #endif // AVALONIA
 
 /// <summary>
-/// Creates a <see cref="LinkedEditingController"/> that writes an edit of one linked range of an editor's document into the others.
+/// Creates a <see cref="LinkedEditingController"/> that writes an edit of one linked range of an editor's document
+/// into the others.
 /// </summary>
 /// <remarks>
-/// The controller reads the text and the caret of the editor and runs on the editor's dispatcher, so it must be created on the editor's thread.
+/// The controller reads the text and the caret of the editor and runs on the editor's dispatcher, so it must be created
+/// on the editor's thread.
 /// </remarks>
 public static class LinkedEditingControllerFactory
 {
 	/// <summary>
 	/// Creates a controller that asks <paramref name="provider"/> for the ranges that change together
-	/// with the one at the caret of <paramref name="editor"/>, shades them, and keeps their content equal as the user types in one of them.
+	/// with the one at the caret of <paramref name="editor"/>, shades them, and keeps their content equal as the user
+	/// types in one of them.
 	/// </summary>
 	/// <param name="editor">The editor whose text and caret the controller reads and whose document it edits.</param>
-	/// <param name="documentUri">The document whose ranges the controller links: the URI that each request carries.</param>
+	/// <param name="documentUri">
+	/// The document whose ranges the controller links: the URI that each request carries.
+	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
 	/// <param name="configureRenderer">
-	/// Configures the renderer that shades the linked ranges, for example its <see cref="DocumentHighlightRenderer.TextBrush"/>,
-	/// before the controller asks for the first ranges, or <see langword="null"/> to keep its defaults.
+	/// Configures the renderer that shades
+	/// the linked ranges, for example its <see cref="DocumentHighlightRenderer.TextBrush"/>, before the controller asks
+	/// for the first ranges, or <see langword="null"/> to keep its defaults.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the renderer from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="documentUri"/> or <paramref name="provider"/>
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="editor"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="editor"/>.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The controller reads a change of the document after the whole update that holds it ended and before the update closes
-	/// its undo step, so the edit of the user and the edits that the controller writes into the other ranges are one undo step. A move of the caret
-	/// during the update waits for the change, so the linked ranges are current when the controller compares them with the caret.
+	/// The controller reads a change of the document after the whole update that holds it ended and before the update
+	/// closes its undo step, so the edit of the user and the edits that the controller writes into the other ranges
+	/// are one undo step. A move of the caret during the update waits for the change, so the linked ranges are current
+	/// when the controller compares them with the caret.
 	/// </para>
 	/// <para>
-	/// When the editor replaces its document, the controller ends the linking and asks
-	/// and writes nothing more, so a host recreates it, as <see cref="LinkedEditingController.HandleDocumentReplaced"/> says.
+	/// When the editor replaces its document, the controller ends the linking and asks and writes nothing more,
+	/// so a host recreates it, as <see cref="LinkedEditingController.HandleDocumentReplaced"/> says.
 	/// </para>
 	/// </remarks>
 	public static LinkedEditingController Create(

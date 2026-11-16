@@ -44,9 +44,16 @@
 		<Setter Property="CornerRadius" Value="{DynamicResource FeaturePopupChromeCornerRadius}" />
 		<Setter Property="Padding" Value="{DynamicResource FeaturePopupChromePadding}" />
 		<Setter Property="MaxWidth" Value="{DynamicResource FeaturePopupChromeMaxWidth}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
-				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+				<Border
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+					CornerRadius="{TemplateBinding CornerRadius}"
+					Padding="{TemplateBinding Padding}"
+				>
 					<ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" />
 				</Border>
 			</ControlTemplate>

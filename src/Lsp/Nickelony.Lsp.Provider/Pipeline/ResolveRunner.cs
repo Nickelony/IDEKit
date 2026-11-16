@@ -1,9 +1,13 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Sends the request of a resolve operation and adopts its answer only while the connection that listed the item is still active.</summary>
+/// <summary>
+/// Sends the request of a resolve operation and adopts its answer only while the connection that listed the item
+/// is still active.
+/// </summary>
 /// <remarks>
-/// Every outcome other than an adopted answer returns the unresolved item: a request the server answers with nothing, a connection that changed
-/// while the server computed the answer, an answer the caller does not adopt, and any failure except the caller's cancellation, which is logged.
+/// Every outcome other than an adopted answer returns the unresolved item: a request the server
+/// answers with nothing, a connection that changed while the server computed the answer, an answer the caller
+/// does not adopt, and any failure except the caller's cancellation, which is logged.
 /// </remarks>
 internal static class ResolveRunner
 {
@@ -13,8 +17,12 @@ internal static class ResolveRunner
 	/// <param name="requestRunner">The runner that sends the request.</param>
 	/// <param name="request">The resolve request, which sends the payload the server listed back.</param>
 	/// <param name="unresolvedItem">The item to return when the answer is not adopted.</param>
-	/// <param name="isListingConnectionActive">Reports whether the connection that listed the item is still active.</param>
-	/// <param name="adopt">Turns the answer into the resolved item, or returns <see langword="null"/> to keep the unresolved one.</param>
+	/// <param name="isListingConnectionActive">
+	/// Reports whether the connection that listed the item is still active.
+	/// </param>
+	/// <param name="adopt">
+	/// Turns the answer into the resolved item, or returns <see langword="null"/> to keep the unresolved one.
+	/// </param>
 	/// <param name="logFailure">Logs a failure of the request or of <paramref name="adopt"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the resolve request.</param>
 	/// <param name="logConnectionChanged">

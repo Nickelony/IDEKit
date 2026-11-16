@@ -3,14 +3,15 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
 /// <summary>
-/// Owns the request lifetime of one controller: the latest-request gate, the generation counter, the disposal flag, and the token
-/// that disposal cancels.
+/// Owns the request lifetime of one controller: the latest-request gate, the generation counter, the disposal flag,
+/// and the token that disposal cancels.
 /// </summary>
 /// <remarks>
-/// The gate is private, so every request passes the disposal check. A request that starts after disposal reports
-/// <see cref="RequestOutcome.Canceled"/> and runs no delegate. Disposal cancels the request in flight without invalidating it, so that request
-/// reports <see cref="RequestOutcome.Canceled"/> instead of <see cref="RequestOutcome.Superseded"/>. Disposal sets the flag
-/// before it cancels the request, so a continuation that observes the flag stops publishing.
+/// The gate is private, so every request passes the disposal check. A request that starts
+/// after disposal reports <see cref="RequestOutcome.Canceled"/> and runs no delegate. Disposal cancels the request
+/// in flight without invalidating it, so that request reports <see cref="RequestOutcome.Canceled"/>
+/// instead of <see cref="RequestOutcome.Superseded"/>. Disposal sets the flag before it cancels the request,
+/// so a continuation that observes the flag stops publishing.
 /// </remarks>
 public sealed class RequestLifetime : IDisposable
 {
@@ -29,23 +30,25 @@ public sealed class RequestLifetime : IDisposable
 	/// <summary>Starts a new generation, which makes every earlier one stale.</summary>
 	/// <returns>The new generation, which <see cref="IsCurrent"/> accepts until the next call.</returns>
 	/// <remarks>
-	/// A controller stamps its request with a generation and checks it in the publication step it dispatches, which runs after the gate's
-	/// own latest-request check, so a newer request, a dismissal or an invalidation that lands in between still drops the result.
+	/// A controller stamps its request with a generation and checks it in the publication step it dispatches,
+	/// which runs after the gate's own latest-request check, so a newer request, a dismissal or an invalidation
+	/// that lands in between still drops the result.
 	/// </remarks>
 	public int AdvanceGeneration() => Interlocked.Increment(ref _generation);
 
 	/// <summary>Determines whether the generation is the newest and the lifetime is not disposed.</summary>
 	/// <param name="generation">A value returned by <see cref="AdvanceGeneration"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> when no later generation started and the lifetime is not disposed; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when no later generation started and the lifetime
+	/// is not disposed; otherwise, <see langword="false"/>.
 	/// </returns>
 	public bool IsCurrent(int generation) => !IsDisposed && generation == Volatile.Read(ref _generation);
 
 	/// <summary>A token that is canceled when the lifetime is disposed.</summary>
 	/// <remarks>
-	/// A callback that runs outside the supersedable request pipeline - for example an invoked code action - has no per-request token to observe,
-	/// so it receives this token instead and can stop when the controller shuts down. The token is captured once, so it stays readable
-	/// after disposal.
+	/// A callback that runs outside the supersedable request pipeline - for example an invoked
+	/// code action - has no per-request token to observe, so it receives this token instead and can stop
+	/// when the controller shuts down. The token is captured once, so it stays readable after disposal.
 	/// </remarks>
 	public CancellationToken LifetimeToken { get; }
 
@@ -57,14 +60,15 @@ public sealed class RequestLifetime : IDisposable
 
 	/// <summary>Marks outstanding requests as stale unless the lifetime is disposed.</summary>
 	/// <remarks>
-	/// The disposal check runs inside the gate's critical section, so an invalidation never reaches a request that disposal canceled;
-	/// that request reports <see cref="RequestOutcome.Canceled"/> and not <see cref="RequestOutcome.Superseded"/>.
+	/// The disposal check runs inside the gate's critical section, so an invalidation
+	/// never reaches a request that disposal canceled; that request reports <see cref="RequestOutcome.Canceled"/>
+	/// and not <see cref="RequestOutcome.Superseded"/>.
 	/// </remarks>
 	public void InvalidateRequests() => _gate.InvalidateIf(IsActive);
 
 	/// <summary>
-	/// Cancels the outstanding request and marks outstanding requests as stale, so a context change leaves no request that could still publish.
-	/// The invalidation is a no-op once the lifetime is disposed.
+	/// Cancels the outstanding request and marks outstanding requests as stale, so a context change leaves no request
+	/// that could still publish. The invalidation is a no-op once the lifetime is disposed.
 	/// </summary>
 	public void CancelAndInvalidate()
 	{
@@ -73,8 +77,8 @@ public sealed class RequestLifetime : IDisposable
 	}
 
 	/// <summary>
-	/// Runs a request as the latest one: it is admitted only while the lifetime is not disposed, and its result is applied only while the lifetime
-	/// is not disposed.
+	/// Runs a request as the latest one: it is admitted only while the lifetime is not disposed, and its result
+	/// is applied only while the lifetime is not disposed.
 	/// </summary>
 	/// <typeparam name="TState">The type of the state captured for the request.</typeparam>
 	/// <typeparam name="TResult">The type of the computed result.</typeparam>
@@ -82,15 +86,15 @@ public sealed class RequestLifetime : IDisposable
 	/// <param name="computeAsync">Computes the result and observes the request's token to stop early.</param>
 	/// <param name="apply">Applies the accepted result.</param>
 	/// <param name="continueOnCapturedContext">
-	/// <see langword="true"/> (the default) to resume the continuation, including <paramref name="apply"/>, on the caller's
-	/// captured synchronization context; <see langword="false"/> to resume it on the thread pool, so the returned task completes without a turn
-	/// of the caller's thread.
+	/// <see langword="true"/> (the default) to resume the continuation, including <paramref name="apply"/>,
+	/// on the caller's captured synchronization context; <see langword="false"/> to resume it on the thread pool,
+	/// so the returned task completes without a turn of the caller's thread.
 	/// </param>
 	/// <param name="onFailure">Reports a failure that still belongs to the request.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The outcome of the run, which is <see cref="RequestOutcome.Canceled"/> when the lifetime was disposed before the request was admitted
-	/// or before its result could be applied.
+	/// The outcome of the run, which is <see cref="RequestOutcome.Canceled"/> when the lifetime was disposed
+	/// before the request was admitted or before its result could be applied.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="computeAsync"/> or <paramref name="apply"/> is <see langword="null"/>; the returned task faults.
@@ -123,7 +127,8 @@ public sealed class RequestLifetime : IDisposable
 	}
 
 	/// <summary>
-	/// Ends the lifetime: marks it disposed, then cancels the outstanding request and the lifetime token. The method is idempotent.
+	/// Ends the lifetime: marks it disposed, then cancels the outstanding request and the lifetime token.
+	/// The method is idempotent.
 	/// </summary>
 	public void Dispose()
 	{

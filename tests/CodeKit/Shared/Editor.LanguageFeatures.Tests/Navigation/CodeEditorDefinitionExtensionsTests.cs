@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.Editor;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA

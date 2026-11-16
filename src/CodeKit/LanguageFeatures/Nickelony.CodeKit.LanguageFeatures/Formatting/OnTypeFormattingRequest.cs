@@ -14,8 +14,8 @@ public sealed record OnTypeFormattingRequest
 	/// <param name="triggerCharacter">The typed character that triggered the request.</param>
 	/// <param name="options">The formatting options.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="documentText"/>, <paramref name="triggerCharacter"/> or <paramref name="options"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="documentText"/>,
+	/// <paramref name="triggerCharacter"/> or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="caretOffset"/> is negative or greater than the length of <paramref name="documentText"/>.
@@ -43,7 +43,9 @@ public sealed record OnTypeFormattingRequest
 	/// <summary>The document text after the character was typed.</summary>
 	public string DocumentText { get; }
 
-	/// <summary>The zero-based UTF-16 offset of the caret in <see cref="DocumentText"/>, which follows the typed character.</summary>
+	/// <summary>
+	/// The zero-based UTF-16 offset of the caret in <see cref="DocumentText"/>, which follows the typed character.
+	/// </summary>
 	public int CaretOffset { get; }
 
 	/// <summary>The typed character that triggered the request.</summary>

@@ -15,8 +15,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// <summary>Groups the menu presentation inputs of a <see cref="CodeActionPresenter"/>.</summary>
 /// <remarks>
 /// <para>
-/// Grouping the options and the menu factory gives the presenter's constructor one presentation argument instead of a growing run of adjacent ones.
-/// The menu options reject <see langword="null"/> and validate themselves, so a presentation that exists is valid.
+/// Grouping the options and the menu factory gives the presenter's constructor
+/// one presentation argument instead of a growing run of adjacent ones. The menu options reject <see langword="null"/>
+/// and validate themselves, so a presentation that exists is valid.
 /// </para>
 /// <para>
 /// The look of the menu is a set of keys,
@@ -38,11 +39,14 @@ public sealed record CodeActionPresentationOptions
 		init => _menuOptions = value ?? throw new ArgumentNullException(nameof(MenuOptions));
 	}
 
-	/// <summary>Creates the menu the presenter shows for a text area, or <see langword="null"/> for the <c>ContextMenu</c> menu.</summary>
+	/// <summary>
+	/// Creates the menu the presenter shows for a text area, or <see langword="null"/> for the <c>ContextMenu</c> menu.
+	/// </summary>
 	/// <remarks>
-	/// The presenter calls the factory once, from its constructor, and disposes the menu it returns. A replacement menu owns its chrome, so the keys
-	/// of the menu, <see cref="CodeActionMenuHooks"/> and the height of <see cref="MenuOptions"/> do not reach it, while the anchor offsets
-	/// of <see cref="MenuOptions"/> still position the anchor it receives.
+	/// The presenter calls the factory once, from its constructor, and disposes the menu it returns.
+	/// A replacement menu owns its chrome, so the keys of the menu, <see cref="CodeActionMenuHooks"/> and the height
+	/// of <see cref="MenuOptions"/> do not reach it, while the anchor offsets of <see cref="MenuOptions"/>
+	/// still position the anchor it receives.
 	/// </remarks>
 	public Func<TextArea, ICodeActionMenu>? MenuFactory { get; init; }
 }

@@ -14,13 +14,17 @@ public sealed record TextEditPreparationIssue
 		Message = message;
 	}
 
-	/// <summary>The machine-readable category of the issue; branch on this instead of matching <see cref="Message"/> text.</summary>
+	/// <summary>
+	/// The machine-readable category of the issue; branch on this instead of matching <see cref="Message"/> text.
+	/// </summary>
 	public TextEditPreparationIssueKind Kind { get; }
 
 	/// <summary>The index of the edit the issue concerns; for a conflict, the edit that triggered it.</summary>
 	public int EditIndex { get; }
 
-	/// <summary>The index of the other conflicting edit, or <see langword="null"/> when the issue concerns a single edit.</summary>
+	/// <summary>
+	/// The index of the other conflicting edit, or <see langword="null"/> when the issue concerns a single edit.
+	/// </summary>
 	public int? RelatedEditIndex { get; }
 
 	/// <summary>The human-readable description of the issue.</summary>

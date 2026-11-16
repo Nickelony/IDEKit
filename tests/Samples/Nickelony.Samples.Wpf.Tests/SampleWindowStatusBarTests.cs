@@ -3,7 +3,8 @@ using System.Windows.Controls;
 namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>
-/// Covers the status bar menus of the window, which draw their check marks through the checkable state that the Fluent template reads.
+/// Covers the status bar menus of the window, which draw their check marks through the checkable state that the Fluent
+/// template reads.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

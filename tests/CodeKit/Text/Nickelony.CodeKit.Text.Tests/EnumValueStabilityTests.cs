@@ -6,8 +6,15 @@ namespace Nickelony.CodeKit.Text.Tests;
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void IdentifierVocabularyValues_AreStable() =>
-		AssertPinnedValues((IdentifierSpanMode.Containing, 0), (IdentifierSpanMode.EndingAtOffset, 1), (IdentifierSpanMode.AtOffset, 2), (IdentifierSpanMode.Nearest, 3));
+	public void IdentifierVocabularyValues_AreStable()
+	{
+		AssertPinnedValues(
+			(IdentifierSpanMode.Containing, 0),
+			(IdentifierSpanMode.EndingAtOffset, 1),
+			(IdentifierSpanMode.AtOffset, 2),
+			(IdentifierSpanMode.Nearest, 3)
+		);
+	}
 
 	[TestMethod]
 	public void DiagnosticVocabularyValues_AreStable()
@@ -38,8 +45,7 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void LineTerminatorModeValues_AreStable() =>
-		AssertPinnedValues((LineTerminatorMode.Standard, 0), (LineTerminatorMode.Unicode, 1));
+	public void LineTerminatorModeValues_AreStable() => AssertPinnedValues((LineTerminatorMode.Standard, 0), (LineTerminatorMode.Unicode, 1));
 
 	[TestMethod]
 	public void LineEditVocabularyValues_AreStable()
@@ -61,8 +67,8 @@ public sealed class EnumValueStabilityTests
 	}
 
 	/// <summary>
-	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail
-	/// the test.
+	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
+	/// or a duplicated numeric value all fail the test.
 	/// </summary>
 	private static void AssertPinnedValues<TEnum>(params (TEnum Member, int Value)[] pinned)
 		where TEnum : struct, Enum

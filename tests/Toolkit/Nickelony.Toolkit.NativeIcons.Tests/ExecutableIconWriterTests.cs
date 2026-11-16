@@ -2,7 +2,9 @@ using System.Reflection.PortableExecutable;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the rewrite of the resource section: the new icon, the resources that stay, and what moves in the file.</summary>
+/// <summary>
+/// Covers the rewrite of the resource section: the new icon, the resources that stay, and what moves in the file.
+/// </summary>
 [TestClass]
 public sealed class ExecutableIconWriterTests
 {
@@ -100,7 +102,13 @@ public sealed class ExecutableIconWriterTests
 	[TestMethod]
 	public void Replace_ANewSectionThatReachesTheNextOne_MovesItBehindTheLastSectionAndKeepsTheOthersInPlace()
 	{
-		var layout = new StubPeLayout { RelocVirtualAddress = 0x3000, Checksum = true, Overlay = [9, 8, 7, 6] };
+		var layout = new StubPeLayout
+		{
+			RelocVirtualAddress = 0x3000,
+			Checksum = true,
+			Overlay = [9, 8, 7, 6],
+		};
+
 		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(SmallIcon()), layout);
 
 		byte[] changed = ExecutableIconWriter.Replace(image, Icon(new IconImage(width: 256, height: 256, bitsPerPixel: 32, data: new byte[0x1800])));
@@ -151,7 +159,11 @@ public sealed class ExecutableIconWriterTests
 	[TestMethod]
 	public void Replace_TheIconsOfTheOldGroup_AreRemovedFromTheResources()
 	{
-		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(Icon(PeImageTestHelpers.Square(16, 1), PeImageTestHelpers.Square(24, 2), PeImageTestHelpers.Square(32, 3))));
+		byte[] image = PeImageTestHelpers.Build(
+			PeImageTestHelpers.TreeWithIcon(
+				Icon(PeImageTestHelpers.Square(16, 1), PeImageTestHelpers.Square(24, 2), PeImageTestHelpers.Square(32, 3))
+			)
+		);
 
 		byte[] changed = ExecutableIconWriter.Replace(image, Icon(PeImageTestHelpers.Square(64, 4)));
 
@@ -182,7 +194,7 @@ public sealed class ExecutableIconWriterTests
 
 	[TestMethod]
 	public void Replace_NoPeImage_ThrowsInvalidData() =>
-		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconWriter.Replace(new byte[] { 1, 2, 3, 4 }, SmallIcon()));
+		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconWriter.Replace([1, 2, 3, 4], SmallIcon()));
 
 	[TestMethod]
 	public void Replace_AnImageLargerThanTheGroupDirectoryCanState_ThrowsArgumentException()
@@ -223,6 +235,9 @@ public sealed class ExecutableIconWriterTests
 	public async Task ReplaceAsync_AMissingFile_ThrowsIOException()
 	{
 		string path = Path.Combine(Path.GetTempPath(), $"icons-{Guid.NewGuid():N}.exe");
-		await Assert.ThrowsAsync<FileNotFoundException>(() => ExecutableIconWriter.ReplaceAsync(path, SmallIcon(), cancellationToken: TestContext.CancellationToken));
+
+		await Assert.ThrowsAsync<FileNotFoundException>(() =>
+			ExecutableIconWriter.ReplaceAsync(path, SmallIcon(), cancellationToken: TestContext.CancellationToken)
+		);
 	}
 }

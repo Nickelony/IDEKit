@@ -6,36 +6,46 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Toolkit.FileSearch;
 
-/// <summary>Searches the text of the files below a folder of the local disk, and plans the replacement of a match in a text.</summary>
+/// <summary>
+/// Searches the text of the files below a folder of the local disk, and plans the replacement of a match in a text.
+/// </summary>
 /// <remarks>
-/// The walk comes from <see cref="FileTreeWalker"/>, so it skips every link and leaves out what the exclude
-/// globs and the <c>.gitignore</c> files name. A file on disk is skipped when it is larger than <see cref="FileSearchQuery.MaxFileBytes"/>,
-/// when <see cref="TextFileCodec.LooksBinary"/> takes it for a binary file, when it cannot be read, or when no candidate
-/// encoding decodes it; the progress counts it as skipped. A file in which a match attempt exceeds the time limit of the pattern is counted as timed
-/// out instead.
+/// The walk comes from <see cref="FileTreeWalker"/>,
+/// so it skips every link and leaves out what the exclude globs and the <c>.gitignore</c> files name.
+/// A file on disk is skipped when it is larger than <see cref="FileSearchQuery.MaxFileBytes"/>,
+/// when <see cref="TextFileCodec.LooksBinary"/> takes it for a binary file, when it cannot be read,
+/// or when no candidate encoding decodes it; the progress counts it as skipped. A file in which a match attempt exceeds
+/// the time limit of the pattern is counted as timed out instead.
 /// </remarks>
 public static class FileSearchOperations
 {
 	private const int PreviewLength = 200;
 	private const int PreviewContext = 40;
 
-	/// <summary>Starts a search of a folder on a thread of the pool and returns the handle that streams its files.</summary>
+	/// <summary>
+	/// Starts a search of a folder on a thread of the pool and returns the handle that streams its files.
+	/// </summary>
 	/// <param name="root">The absolute path of the folder to search.</param>
 	/// <param name="query">What to find and which files to read.</param>
-	/// <param name="options">The unsaved text of open documents and the encodings of the files, or <see langword="null"/> for none.</param>
+	/// <param name="options">
+	/// The unsaved text of open documents and the encodings of the files, or <see langword="null"/> for none.
+	/// </param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel the search; the files already found stay in <see cref="FileSearchHandle.Files"/>, and the handle ends
-	/// with an <see cref="OperationCanceledException"/>.
+	/// A token that can cancel the search; the files already found stay in <see cref="FileSearchHandle.Files"/>,
+	/// and the handle ends with an <see cref="OperationCanceledException"/>.
 	/// </param>
 	/// <returns>The handle of the running search.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="root"/> or <paramref name="query"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="root"/> or <paramref name="query"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="root"/> is not an absolute path, or <paramref name="query"/> is unusable,
 	/// which <see cref="FileSearchQuery.Validate"/> describes.
 	/// </exception>
 	/// <remarks>
-	/// <see cref="FileSearchOptions.UnsavedText"/> runs on the thread of the search. A file whose match attempt exceeds the time limit of the pattern
-	/// is not searched, and the totals count it in <see cref="FileSearchProgress.FilesTimedOut"/>.
+	/// <see cref="FileSearchOptions.UnsavedText"/> runs on the thread of the search.
+	/// A file whose match attempt exceeds the time limit of the pattern is not searched, and the totals count
+	/// it in <see cref="FileSearchProgress.FilesTimedOut"/>.
 	/// </remarks>
 	public static FileSearchHandle StartSearch(
 		string root,
@@ -50,7 +60,13 @@ public static class FileSearchOperations
 		if (query.Validate() is { } reason)
 			throw new ArgumentException(reason, nameof(query));
 
-		return StartSearch(root: LocalPath.Normalize(root), query, regex: FileSearchMatcher.CreateRegex(query), options: options ?? FileSearchOptions.Default, cancellationToken);
+		return StartSearch(
+			root: LocalPath.Normalize(root),
+			query,
+			regex: FileSearchMatcher.CreateRegex(query),
+			options: options ?? FileSearchOptions.Default,
+			cancellationToken
+		);
 	}
 
 	internal static FileSearchHandle StartSearch(
@@ -85,7 +101,9 @@ public static class FileSearchOperations
 		var totals = new FileSearchProgress();
 		bool truncated = false;
 
-		foreach (string path in FileTreeWalker.List(directory: root, root, filter: excludes, fileSystem, gitIgnore, entryFilter: null, cancellationToken))
+		foreach (
+			string path in FileTreeWalker.List(directory: root, root, filter: excludes, fileSystem, gitIgnore, entryFilter: null, cancellationToken)
+		)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
@@ -139,8 +157,12 @@ public static class FileSearchOperations
 
 	private static bool IsIncluded(PathGlobFilter includes, string path, string root, FileSearchQuery query)
 	{
-		return LocalPath.TryGetRelativePathWithSlashes(normalizedPath: path, normalizedDirectory: root, comparison: query.PathComparison, out string relativePath)
-		&& includes.ExcludesPath(relativePath);
+		return LocalPath.TryGetRelativePathWithSlashes(
+				normalizedPath: path,
+				normalizedDirectory: root,
+				comparison: query.PathComparison,
+				out string relativePath
+			) && includes.ExcludesPath(relativePath);
 	}
 
 	private static string? ReadDiskText(string path, FileSearchQuery query, FileSearchOptions options)
@@ -158,7 +180,8 @@ public static class FileSearchOperations
 				? null
 				: TextFileCodec.Decode(bytes, noBomEncodings: options.NoBomEncodings, encoding: out _, hasBom: out _);
 		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or DecoderFallbackException or EncodingUnavailableException)
+		catch (Exception exception)
+			when (exception is IOException or UnauthorizedAccessException or DecoderFallbackException or EncodingUnavailableException)
 		{
 			return null;
 		}
@@ -240,18 +263,20 @@ public static class FileSearchOperations
 	/// <param name="text">The text to replace in, which is the text the host will edit.</param>
 	/// <param name="query">What to replace; its globs and limits do not apply.</param>
 	/// <param name="replacement">
-	/// The replacement text. For a regular expression, <c>$1</c> and the other substitutions of <see cref="Match.Result(string)"/> expand per match;
-	/// for a literal pattern, the text is used as is.
+	/// The replacement text. For a regular expression, <c>$1</c> and the other substitutions
+	/// of <see cref="Match.Result(string)"/> expand per match; for a literal pattern, the text is used as is.
 	/// </param>
 	/// <returns>The edits in text order, which never overlap; empty when nothing matches.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="text"/>, <paramref name="query"/> or <paramref name="replacement"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="query"/> has an empty pattern or a regular expression that does not parse.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="query"/> has an empty pattern or a regular expression that does not parse.
+	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeded the time limit of the pattern.</exception>
 	/// <remarks>
-	/// The planning matches again instead of reusing a search result, so the edits address the text as it is now, and a match found by a search
-	/// that has since changed is not replaced.
+	/// The planning matches again instead of reusing a search result, so the edits address the text
+	/// as it is now, and a match found by a search that has since changed is not replaced.
 	/// </remarks>
 	public static IReadOnlyList<FileSearchEdit> PlanReplacement(string text, FileSearchQuery query, string replacement)
 	{

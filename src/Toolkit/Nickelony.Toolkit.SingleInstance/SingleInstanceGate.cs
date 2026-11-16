@@ -7,21 +7,25 @@ using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.Toolkit.SingleInstance;
 
-/// <summary>Lets one instance of an application own a name, and lets every later instance hand its command line to the owner.</summary>
+/// <summary>
+/// Lets one instance of an application own a name, and lets every later instance hand its command line to the owner.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The owner holds a per-user lock file and a per-user pipe, so the gate works the same on Windows, Linux and macOS,
-/// where a window message would not. The operating system releases the lock when the owner exits or crashes, so a stale lock never keeps
-/// the next start out. A later instance calls <see cref="SendAsync"/> and then exits.
+/// where a window message would not. The operating system releases the lock when the owner exits or crashes, so a stale
+/// lock never keeps the next start out. A later instance calls <see cref="SendAsync"/> and then exits.
 /// </para>
 /// <para>
-/// The lock file lives in a folder of the user that nobody else enters: below the runtime folder of the user (<c>XDG_RUNTIME_DIR</c>)
-/// when there is one, and otherwise below the local application data folder. On Unix the folder and the file are created readable
-/// by their owner alone, and one that another user owns is refused.
+/// The lock file lives in a folder of the user that nobody else enters: below the runtime folder
+/// of the user (<c>XDG_RUNTIME_DIR</c>) when there is one, and otherwise below the local application data folder.
+/// On Unix the folder and the file are created readable by their owner alone, and one that another user owns
+/// is refused.
 /// </para>
 /// <para>
-/// The pipe admits the current user alone, as <see cref="UserPipe"/> says, and the owner reads one bounded message per connection, so a peer
-/// that sends garbage costs one refused message. Another user on the same machine has a pipe and a lock of its own.
+/// The pipe admits the current user alone, as <see cref="UserPipe"/> says, and the owner reads one bounded
+/// message per connection, so a peer that sends garbage costs one refused message. Another user on the same machine
+/// has a pipe and a lock of its own.
 /// </para>
 /// </remarks>
 public sealed class SingleInstanceGate : IDisposable
@@ -82,34 +86,43 @@ public sealed class SingleInstanceGate : IDisposable
 	public static int MaxArgumentBytes => SingleInstanceMessageCodec.MaxArgumentBytes;
 
 	/// <summary>Takes the name for this instance when no other instance of the current user owns it.</summary>
-	/// <param name="appName">The name of the application, which follows the rules of <see cref="UserPipe.ValidateName"/>.</param>
-	/// <param name="gate">The gate of the owner, which the caller disposes when the application exits; otherwise, <see langword="null"/>.</param>
+	/// <param name="appName">
+	/// The name of the application, which follows the rules of <see cref="UserPipe.ValidateName"/>.
+	/// </param>
+	/// <param name="gate">
+	/// The gate of the owner, which the caller disposes when the application exits; otherwise, <see langword="null"/>.
+	/// </param>
 	/// <param name="handleArguments">
-	/// Receives the command line of each later instance, or <see langword="null"/> to ignore them. It runs on the dispatcher
-	/// thread when there is a dispatcher and on a thread-pool thread otherwise, once per message,
-	/// in the order of the messages and never twice at once. The acknowledgment of a hand-over does not wait for it. An exception it throws goes
+	/// Receives the command
+	/// line of each later instance, or <see langword="null"/> to ignore them. It runs on the dispatcher thread
+	/// when there is a dispatcher and on a thread-pool thread otherwise, once per message, in the order of the messages
+	/// and never twice at once. The acknowledgment of a hand-over does not wait for it. An exception it throws goes
 	/// to <paramref name="reportFault"/>.
 	/// </param>
 	/// <param name="dispatcher">
 	/// The dispatcher that runs <paramref name="handleArguments"/>, or <see langword="null"/> for a thread-pool thread.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives the exception of <paramref name="handleArguments"/> and <paramref name="handleCloseRequest"/> and the I/O fault of a connection,
-	/// or <see langword="null"/> to drop them.
+	/// Receives the exception of <paramref name="handleArguments"/> and <paramref name="handleCloseRequest"/>
+	/// and the I/O fault of a connection, or <see langword="null"/> to drop them.
 	/// </param>
 	/// <param name="handleCloseRequest">
-	/// Answers a request of <see cref="SingleInstanceCloser"/> to close,
-	/// with the reason that the requester gave, or <see langword="null"/> for an application that does not listen
-	/// for such requests. The handler saves the work or asks the user, and answers <see cref="SingleInstanceCloseDecision.Agree"/> with the action
-	/// that ends the application, or <see cref="SingleInstanceCloseDecision.Refuse"/>. It runs on the dispatcher thread when there is a dispatcher
-	/// and on a thread-pool thread otherwise, may take as long as the user does, and runs for one request at a time. A hand-over of a command line
+	/// Answers a request of <see cref="SingleInstanceCloser"/> to close, with the reason that the requester gave,
+	/// or <see langword="null"/> for an application that does not listen for such requests. The handler saves
+	/// the work or asks the user, and answers <see cref="SingleInstanceCloseDecision.Agree"/> with the action
+	/// that ends the application, or <see cref="SingleInstanceCloseDecision.Refuse"/>. It runs on the dispatcher
+	/// thread when there is a dispatcher and on a thread-pool thread otherwise, may take as long
+	/// as the user does, and runs for one request at a time. A hand-over of a command line
 	/// does not wait for it. Its token is canceled when the gate is disposed.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when this instance is the owner; otherwise, <see langword="false"/>, and the instance hands its command line
-	/// over with <see cref="SendAsync(string, IReadOnlyList{string}, CancellationToken)"/> and exits.
+	/// <see langword="true"/> when this instance is the owner; otherwise, <see langword="false"/>, and the instance
+	/// hands its command line over with <see cref="SendAsync(string, IReadOnlyList{string}, CancellationToken)"/>
+	/// and exits.
 	/// </returns>
-	/// <exception cref="ArgumentException"><paramref name="appName"/> breaks the rules of <see cref="UserPipe.ValidateName"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="appName"/> breaks the rules of <see cref="UserPipe.ValidateName"/>.
+	/// </exception>
 	/// <exception cref="UnauthorizedAccessException">
 	/// The user has no folder for the lock file, the lock folder or file cannot be created, or another user owns it.
 	/// </exception>
@@ -150,7 +163,13 @@ public sealed class SingleInstanceGate : IDisposable
 				string closePipeName = ClosePipeNameOf(appName);
 
 				firstCloseServer = UserPipe.CreateServer(closePipeName, isFirstInstance: true);
-				closeListener = new CloseRequestServer(pipeName: closePipeName, handler: handleCloseRequest, dispatcher, reportFault: reportFault ?? (static _ => { }));
+
+				closeListener = new CloseRequestServer(
+					pipeName: closePipeName,
+					handler: handleCloseRequest,
+					dispatcher,
+					reportFault: reportFault ?? (static _ => { })
+				);
 			}
 
 			gate = new SingleInstanceGate(pipeName, lockFile, firstServer, handleArguments, dispatcher, reportFault, closeListener, firstCloseServer);
@@ -180,8 +199,9 @@ public sealed class SingleInstanceGate : IDisposable
 	/// more than <see cref="MaxArgumentBytes"/> bytes.
 	/// </exception>
 	/// <remarks>
-	/// A connection that finds no owner within a few seconds ends as <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance
-	/// may then call <see cref="TryAcquire"/> again to become the owner.
+	/// A connection that finds no owner within a few seconds
+	/// ends as <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance may then call
+	/// <see cref="TryAcquire"/> again to become the owner.
 	/// </remarks>
 	public static async Task<SingleInstanceSendOutcome> SendAsync(
 		string appName,
@@ -205,7 +225,11 @@ public sealed class SingleInstanceGate : IDisposable
 
 			// A timer bounds the wait and not the token of the read alone, so an owner that accepted the connection and never answers cannot
 			// hold a later instance past the timeout.
-			int read = await client.ReadAsync(acknowledgment, cancellationToken).AsTask().WaitAsync(s_connectTimeout, cancellationToken).ConfigureAwait(false);
+			int read = await client
+				.ReadAsync(acknowledgment, cancellationToken)
+				.AsTask()
+				.WaitAsync(s_connectTimeout, cancellationToken)
+				.ConfigureAwait(false);
 
 			return read == 1 ? SingleInstanceSendOutcome.Delivered : SingleInstanceSendOutcome.Failed;
 		}

@@ -313,8 +313,9 @@ public sealed class ConnectionSessionSupervisorTests
 	}
 
 	/// <summary>
-	/// Pins the detached-session cleanup chain: a second failed-session cleanup must not start until the first has finished, so two near-simultaneous
-	/// connection failures never tear down their resources concurrently.
+	/// Pins the detached-session cleanup chain: a second failed-session
+	/// cleanup must not start until the first has finished, so two near-simultaneous connection failures never tear
+	/// down their resources concurrently.
 	/// </summary>
 	[TestMethod]
 	public async Task DetachedSessionCleanup_WhenTwoSessionsFail_SerializesTheSecondBehindTheFirst()

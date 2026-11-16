@@ -13,23 +13,25 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
 /// <summary>Applies the single operation of a keystroke to an editor through its edit target.</summary>
 /// <remarks>
-/// The auto-closing service applies one operation for each keystroke, and the default target of the editor takes
-/// it without the <see cref="PreparedTextEdits"/> carrier and its defensive copy. The other editing helpers work over the editor contract and prepare
-/// a batch.
+/// The auto-closing service applies one operation for each keystroke, and the default target of the editor
+/// takes it without the <see cref="PreparedTextEdits"/> carrier and its defensive copy. The other editing helpers work
+/// over the editor contract and prepare a batch.
 /// </remarks>
 internal static class TextEditorEditApplier
 {
 	/// <summary>
-	/// Applies a single <paramref name="operation"/> through <paramref name="editTarget"/>, or directly to the editor's document when no target
-	/// is supplied.
+	/// Applies a single <paramref name="operation"/> through <paramref name="editTarget"/>, or directly to the editor's
+	/// document when no target is supplied.
 	/// </summary>
 	/// <param name="textEditor">The editor whose document is edited.</param>
 	/// <param name="operation">The validated operation to apply.</param>
-	/// <param name="editTarget">The target to apply to, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="editTarget">
+	/// The target to apply to, or <see langword="null"/> to edit the editor's document directly.
+	/// </param>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
-	/// This is the single-operation fast path of the typing hot path. For the default target it bypasses the carrier; a host target keeps
-	/// the documented batch contract, so the one operation travels as a one-operation batch.
+	/// This is the single-operation fast path of the typing hot path. For the default target it bypasses the carrier;
+	/// a host target keeps the documented batch contract, so the one operation travels as a one-operation batch.
 	/// </remarks>
 	internal static void ApplySingleOperation(TextEditor textEditor, TextEditOperation operation, ITextEditTarget? editTarget)
 	{

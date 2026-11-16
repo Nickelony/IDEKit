@@ -3,8 +3,8 @@ using System.Windows.Media;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="TextRunStyleApplierTestsBase"/> run-style scenarios; it supplies the WPF font-family
-/// and typeface-construction hooks.
+/// The AvalonEdit binding of the shared <see cref="TextRunStyleApplierTestsBase"/> run-style scenarios;
+/// it supplies the WPF font-family and typeface-construction hooks.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

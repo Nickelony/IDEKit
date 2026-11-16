@@ -24,7 +24,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies that the generator draws the values at the end of the lines of a laid-out text view, and that the caret passes them by.</summary>
+/// <summary>
+/// Verifies that the generator draws the values at the end of the lines of a laid-out text view, and that the caret
+/// passes them by.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -48,7 +51,9 @@ public sealed class InlineValueGeneratorTests
 	private static VisualLine VisualLineOf(TextEditor editor, int lineNumber)
 	{
 		editor.TextArea.TextView.EnsureVisualLines();
-		return editor.TextArea.TextView.GetVisualLine(lineNumber) ?? throw new InvalidOperationException($"Visual line {lineNumber} is not available.");
+
+		return editor.TextArea.TextView.GetVisualLine(lineNumber)
+			?? throw new InvalidOperationException($"Visual line {lineNumber} is not available.");
 	}
 
 	private static IEnumerable<VisualLineElement> Runs(VisualLine line) =>
@@ -130,12 +135,50 @@ public sealed class InlineValueGeneratorTests
 			Assert.AreEqual(11, endOfText);
 
 			// The text view gives the end of a line one stop of its own, which lies after the run and stands at the same offset as the end of the text.
-			Assert.AreEqual(afterRun, line.GetNextCaretPosition(visualColumn: endOfText, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
-			Assert.AreEqual(-1, line.GetNextCaretPosition(visualColumn: afterRun, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+			Assert.AreEqual(
+				afterRun,
+
+				line.GetNextCaretPosition(
+					visualColumn: endOfText,
+					direction: LogicalDirection.Forward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
+
+			Assert.AreEqual(
+				-1,
+
+				line.GetNextCaretPosition(
+					visualColumn: afterRun,
+					direction: LogicalDirection.Forward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 
 			// A step back from either side of the run lands before the last character, so the run costs no key press going back.
-			Assert.AreEqual(endOfText - 1, line.GetNextCaretPosition(visualColumn: endOfText, direction: LogicalDirection.Backward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
-			Assert.AreEqual(endOfText - 1, line.GetNextCaretPosition(visualColumn: afterRun, direction: LogicalDirection.Backward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+			Assert.AreEqual(
+				endOfText - 1,
+
+				line.GetNextCaretPosition(
+					visualColumn: endOfText,
+					direction: LogicalDirection.Backward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
+
+			Assert.AreEqual(
+				endOfText - 1,
+
+				line.GetNextCaretPosition(
+					visualColumn: afterRun,
+					direction: LogicalDirection.Backward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 		}
 	}
 
@@ -166,7 +209,11 @@ public sealed class InlineValueGeneratorTests
 
 		using (window)
 		{
-			generator.SetValues(new TextRange(0, Source.Length + 10), [Value(Source.Length, "past the text"), Value(6, string.Empty), Value(7, "kept")]);
+			generator.SetValues(
+				new TextRange(0, Source.Length + 10),
+				[Value(Source.Length, "past the text"), Value(6, string.Empty), Value(7, "kept")]
+			);
+
 			Assert.AreEqual("kept", Assert.ContainsSingle(generator.Values).Text);
 		}
 	}

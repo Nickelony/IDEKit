@@ -1,6 +1,6 @@
 #if AVALONIA
-using AvaloniaApplication = Avalonia.Application;
 using Nickelony.CodeKit.Editor.Avalonia.Themes;
+using AvaloniaApplication = Avalonia.Application;
 #else
 using System.Windows;
 using Nickelony.CodeKit.Editor.Wpf.Themes;
@@ -9,17 +9,22 @@ using Nickelony.CodeKit.Editor.Wpf.Themes;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Writes the editor colors of the current theme into the resources of the application, and puts the theme files back when the theme has none.
+/// Writes the editor colors of the current theme into the resources of the application, and puts the theme files
+/// back when the theme has none.
 /// </summary>
 /// <remarks>
-/// The colors of an imported theme override the Light and Dark entries of the theme files for every editor of the application, so the editors,
-/// their find matches, squiggles, margins and scroll bars take the imported look without a restyle by the sample.
+/// The colors of an imported theme override the Light and Dark entries of the theme files for every editor
+/// of the application, so the editors, their find matches, squiggles, margins and scroll bars take the imported look
+/// without a restyle by the sample.
 /// </remarks>
 internal sealed class SampleThemeColors : IDisposable
 {
 	private IDisposable? _applied;
 
-	/// <summary>Replaces the colors of the previous theme with those of a theme, or with none when the theme has no editor colors.</summary>
+	/// <summary>
+	/// Replaces the colors of the previous theme with those of a theme, or with none when the theme
+	/// has no editor colors.
+	/// </summary>
 	/// <param name="theme">The theme that the editors show next.</param>
 	internal void Apply(SampleTheme theme)
 	{

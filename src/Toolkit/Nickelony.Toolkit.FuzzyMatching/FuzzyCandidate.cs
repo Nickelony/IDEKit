@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FuzzyMatching;
 
-/// <summary>A matched candidate as <see cref="FuzzyCandidateComparer{T}"/> reads it: its texts and how the query matched them.</summary>
+/// <summary>
+/// A matched candidate as <see cref="FuzzyCandidateComparer{T}"/> reads it: its texts and how the query matched them.
+/// </summary>
 public readonly record struct FuzzyCandidate
 {
 	/// <param name="label">The primary text of the candidate.</param>

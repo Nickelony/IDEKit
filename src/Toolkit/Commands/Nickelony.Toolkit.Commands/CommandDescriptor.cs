@@ -4,20 +4,26 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace Nickelony.Toolkit.Commands;
 
-/// <summary>Describes one command to the catalog and the runner: its id, kind, display text, parameter schema and handler.</summary>
+/// <summary>
+/// Describes one command to the catalog and the runner: its id, kind, display text, parameter schema and handler.
+/// </summary>
 /// <remarks>
-/// A descriptor is immutable: the <c>With</c> methods return copies.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#targets-are-parameters">commands guide</see> says
-/// why a parameter an agent may omit needs a default value.
+/// A descriptor is immutable: the <c>With</c> methods return copies. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#targets-are-parameters">commands guide</see>
+/// says why a parameter an agent may omit needs a default value.
 /// </remarks>
 public sealed class CommandDescriptor
 {
 	/// <summary>The length of the longest id a command takes, in characters.</summary>
 	public static int MaxIdLength { get; } = 256;
 
-	/// <summary>Tells whether a string can be the id of a command: one to <see cref="MaxIdLength"/> characters and no whitespace.</summary>
+	/// <summary>
+	/// Tells whether a string can be the id of a command: one to <see cref="MaxIdLength"/> characters
+	/// and no whitespace.
+	/// </summary>
 	/// <remarks>
-	/// A control character is refused too. A host that takes an id from outside, such as a tool call, checks it here before it logs or echoes it.
+	/// A control character is refused too. A host that takes an id from outside, such as a tool call,
+	/// checks it here before it logs or echoes it.
 	/// </remarks>
 	public static bool IsValidId([NotNullWhen(true)] string? id) =>
 		!string.IsNullOrEmpty(id) && id.Length <= MaxIdLength && CommandRequestText.IsValidId(id);
@@ -79,38 +85,52 @@ public sealed class CommandDescriptor
 	/// <summary>What the command does to the host and whether it needs a person.</summary>
 	public CommandKind Kind { get; }
 
-	/// <summary>The human-readable name of the command, or <see langword="null"/> when a list shows its <see cref="Id"/>.</summary>
+	/// <summary>
+	/// The human-readable name of the command, or <see langword="null"/> when a list shows its <see cref="Id"/>.
+	/// </summary>
 	/// <remarks>
-	/// The title is plain text that a surface shows as written; a mnemonic or an access key arrives as a separate member.
+	/// The title is plain text that a surface shows as written; a mnemonic or an access key arrives
+	/// as a separate member.
 	/// </remarks>
 	public string? Title { get; }
 
-	/// <summary>The group a command list shows the command under, such as <c>Rooms</c>, or <see langword="null"/> when it has none.</summary>
+	/// <summary>
+	/// The group a command list shows the command under, such as <c>Rooms</c>,
+	/// or <see langword="null"/> when it has none.
+	/// </summary>
 	public string? Category { get; }
 
-	/// <summary>What the command does and when to prefer it over a similar one, or <see langword="null"/> when it has no description.</summary>
+	/// <summary>
+	/// What the command does and when to prefer
+	/// it over a similar one, or <see langword="null"/> when it has no description.
+	/// </summary>
 	/// <remarks>
-	/// An agent reads it in the command list before it asks for the schema, so a command an agent can reach carries one. A preset does not inherit
-	/// the description of its target, as it does not inherit the title or the category.
+	/// An agent reads it in the command list before it asks for the schema, so a command an agent
+	/// can reach carries one. A preset does not inherit the description of its target, as it does not inherit the title
+	/// or the category.
 	/// </remarks>
 	public string? Description { get; }
 
 	/// <summary>The ids the command answered to before, so a stored id still finds it after a rename.</summary>
 	/// <remarks>
-	/// <see cref="CommandCatalog"/> resolves a former id to the command, so a recorded request, a stored key binding and a recent entry that name
-	/// the old id still reach it. A list shows <see cref="Id"/> only.
+	/// <see cref="CommandCatalog"/> resolves a former id to the command, so a recorded request, a stored key binding
+	/// and a recent entry that name the old id still reach it. A list shows <see cref="Id"/> only.
 	/// </remarks>
 	public IReadOnlyList<string> FormerIds => _state.FormerIds;
 
-	/// <summary>Other names a search finds the command by, such as an older title or a word from another tool.</summary>
+	/// <summary>
+	/// Other names a search finds the command by, such as an older title or a word from another tool.
+	/// </summary>
 	/// <remarks>
-	/// The command palette matches the query against <see cref="Title"/> and <see cref="Category"/> first and then against these names,
-	/// and the <c>filter</c> of the agent bridge's <c>list_commands</c> matches them too. A name is never shown.
+	/// The command palette matches the query against <see cref="Title"/> and <see cref="Category"/>
+	/// first and then against these names, and the <c>filter</c> of the agent bridge's <c>list_commands</c>
+	/// matches them too. A name is never shown.
 	/// </remarks>
 	public IReadOnlyList<string> SearchAliases => _state.SearchAliases;
 
 	/// <summary>
-	/// Whether a second run waits out the first: the runner ends it as <see cref="CommandRunOutcome.Unavailable"/> while one is under way.
+	/// Whether a second run waits out the first: the runner ends it as <see cref="CommandRunOutcome.Unavailable"/>
+	/// while one is under way.
 	/// </summary>
 	public bool IsSingleRun => _state.IsSingleRun;
 
@@ -121,7 +141,8 @@ public sealed class CommandDescriptor
 	public CommandPlacement? ToolbarPlacement { get; }
 
 	/// <summary>
-	/// The character of <see cref="Title"/> that a menu marks as the access key, or <see langword="null"/> when the command has none.
+	/// The character of <see cref="Title"/> that a menu marks as the access key,
+	/// or <see langword="null"/> when the command has none.
 	/// </summary>
 	/// <remarks>
 	/// The title stays plain text. A surface marks the first occurrence of the character in the title, ignoring case,
@@ -129,60 +150,75 @@ public sealed class CommandDescriptor
 	/// </remarks>
 	public char? AccessKey { get; }
 
-	/// <summary>The key of the icon that a surface shows beside the command, or <see langword="null"/> when it shows none.</summary>
+	/// <summary>
+	/// The key of the icon that a surface shows beside the command, or <see langword="null"/> when it shows none.
+	/// </summary>
 	/// <remarks>
 	/// The key is the host's own: the host's icon factory resolves it, and the library never reads it.
 	/// </remarks>
 	public string? IconId { get; }
 
-	/// <summary>Whether the command has a checked state, which a menu shows as a check mark and a toolbar as a pressed button.</summary>
+	/// <summary>
+	/// Whether the command has a checked state, which a menu shows as a check mark and a toolbar as a pressed button.
+	/// </summary>
 	public bool IsCheckable => _isChecked is not null;
 
 	/// <summary>Whether the command is a preset of another command, with its arguments filled in.</summary>
 	public bool IsPreset => PresetTargetId is not null;
 
-	/// <summary>The id of the command that a preset runs, or <see langword="null"/> when the command is not a preset.</summary>
+	/// <summary>
+	/// The id of the command that a preset runs, or <see langword="null"/> when the command is not a preset.
+	/// </summary>
 	/// <remarks>
 	/// The catalog may not list the target, because a preset runs it either way.
 	/// </remarks>
 	public string? PresetTargetId => _invoker.PresetTargetId;
 
-	/// <summary>Whether a request that sends no arguments binds, so a key, a menu or a palette entry can run the command.</summary>
+	/// <summary>
+	/// Whether a request that sends no arguments binds, so a key, a menu or a palette entry can run the command.
+	/// </summary>
 	/// <remarks>
-	/// It is <see langword="true"/> for a preset, for a command that takes no arguments and for one whose arguments record gives
-	/// every member a default. A command can still end as <see cref="CommandRunOutcome.Unavailable"/>, because binding is not availability.
+	/// It is <see langword="true"/> for a preset, for a command that takes no arguments and for one whose arguments
+	/// record gives every member a default. A command can still end as <see cref="CommandRunOutcome.Unavailable"/>,
+	/// because binding is not availability.
 	/// </remarks>
 	public bool RunsWithoutArguments => _invoker.BindsWithoutArguments;
 
 	/// <summary>The JSON schema of the arguments, generated from the arguments record on first use.</summary>
 	/// <remarks>
-	/// A member without a default
-	/// is listed under <c>required</c>, and a <see cref="System.ComponentModel.DescriptionAttribute"/> becomes a <c>description</c>.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#arguments-and-the-schema">commands guide</see> lists
-	/// the rest.
+	/// A member without a default is listed under <c>required</c>,
+	/// and a <see cref="System.ComponentModel.DescriptionAttribute"/> becomes a <c>description</c>. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#arguments-and-the-schema">commands guide</see>
+	/// lists the rest.
 	/// </remarks>
 	public JsonElement ParameterSchema => _invoker.ParameterSchema;
 
 	/// <summary>
-	/// The JSON schema of the answer, generated from the result type on first use, or <see langword="null"/> when the command answers with nothing.
+	/// The JSON schema of the answer, generated from the result type on first use,
+	/// or <see langword="null"/> when the command answers with nothing.
 	/// </summary>
 	/// <remarks>
-	/// The schema follows the rules of <see cref="ParameterSchema"/>, so a <see cref="System.ComponentModel.DescriptionAttribute"/> on a member
-	/// becomes a <c>description</c>. A preset has the schema of its target.
+	/// The schema follows the rules of <see cref="ParameterSchema"/>,
+	/// so a <see cref="System.ComponentModel.DescriptionAttribute"/> on a member becomes a <c>description</c>.
+	/// A preset has the schema of its target.
 	/// </remarks>
 	public JsonElement? ResultSchema => _invoker.ResultSchema;
 
 	/// <summary>Creates a command that takes an arguments record and answers with data.</summary>
-	/// <typeparam name="TArguments">The arguments record, bound from the JSON of the request. It serializes as a JSON object.</typeparam>
+	/// <typeparam name="TArguments">
+	/// The arguments record, bound from the JSON of the request. It serializes as a JSON object.
+	/// </typeparam>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="kind"/> is not a defined value,
-	/// or <typeparamref name="TArguments"/> does not serialize as a JSON object, so no request could bind it.
+	/// <paramref name="id"/> is empty or holds whitespace or a control character,
+	/// <paramref name="kind"/> is not a defined value, or <typeparamref name="TArguments"/> does not serialize
+	/// as a JSON object, so no request could bind it.
 	/// </exception>
 	/// <remarks>
-	/// A handler that cannot run now throws <see cref="CommandUnavailableException"/>, and one that rejects an argument that bound, such as the id
-	/// of a room that does not exist, throws <see cref="CommandInvalidArgumentsException"/>.
+	/// A handler that cannot run now throws <see cref="CommandUnavailableException"/>,
+	/// and one that rejects an argument that bound, such as the id of a room that does not exist,
+	/// throws <see cref="CommandInvalidArgumentsException"/>.
 	/// </remarks>
 	public static CommandDescriptor Create<TArguments, TResult>(
 		string id,
@@ -198,33 +234,44 @@ public sealed class CommandDescriptor
 		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handler));
 	}
 
-	/// <summary>Creates a command that takes an arguments record and answers with data, reading both types from a source-generated context.</summary>
-	/// <typeparam name="TArguments">The arguments record, bound from the JSON of the request. It serializes as a JSON object.</typeparam>
+	/// <summary>
+	/// Creates a command that takes an arguments record and answers with data, reading both types
+	/// from a source-generated context.
+	/// </summary>
+	/// <typeparam name="TArguments">
+	/// The arguments record, bound from the JSON of the request. It serializes as a JSON object.
+	/// </typeparam>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
 	/// <param name="id">The id of the command.</param>
 	/// <param name="kind">What the command does to the host.</param>
 	/// <param name="argumentsInfo">
-	/// The type information of <typeparamref name="TArguments"/>, from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.
+	/// The type information of <typeparamref name="TArguments"/>,
+	/// from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.
 	/// </param>
-	/// <param name="resultInfo">The type information of <typeparamref name="TResult"/>, from the same or another context.</param>
+	/// <param name="resultInfo">
+	/// The type information of <typeparamref name="TResult"/>, from the same or another context.
+	/// </param>
 	/// <param name="handler">Runs the command.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="argumentsInfo"/>, <paramref name="resultInfo"/> or <paramref name="handler"/> is <see langword="null"/>.
+	/// <paramref name="argumentsInfo"/>, <paramref name="resultInfo"/> or <paramref name="handler"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="kind"/> is not a defined value,
-	/// or <paramref name="argumentsInfo"/> does not serialize as a JSON object, so no request could bind it.
+	/// <paramref name="id"/> is empty or holds whitespace or a control character,
+	/// <paramref name="kind"/> is not a defined value, or <paramref name="argumentsInfo"/> does not serialize
+	/// as a JSON object, so no request could bind it.
 	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// The overload binds, serializes and generates the schemas without reflection
-	/// over the two types, so it works under native AOT. The options of the contexts decide the rules, so a context that reads what the reflection
-	/// overload reads sets camel-case names, case-insensitive names, strict numbers, an error for an unmapped member, nullable annotations,
-	/// required constructor parameters and string enums with camel-case names.
+	/// over the two types, so it works under native AOT. The options of the contexts decide the rules, so a context
+	/// that reads what the reflection overload reads sets camel-case names, case-insensitive names, strict numbers,
+	/// an error for an unmapped member, nullable annotations, required constructor parameters and string enums
+	/// with camel-case names.
 	/// </para>
 	/// <para>
-	/// The schemas read the <see cref="System.ComponentModel.DescriptionAttribute"/> of a member through the attribute provider
-	/// of the type information.
+	/// The schemas read the <see cref="System.ComponentModel.DescriptionAttribute"/> of a member through the attribute
+	/// provider of the type information.
 	/// </para>
 	/// </remarks>
 	public static CommandDescriptor Create<TArguments, TResult>(
@@ -245,17 +292,24 @@ public sealed class CommandDescriptor
 		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handler, argumentsInfo, resultInfo));
 	}
 
-	/// <summary>Creates a command that takes no arguments and answers with data, reading the answer from a source-generated context.</summary>
+	/// <summary>
+	/// Creates a command that takes no arguments and answers with data, reading the answer
+	/// from a source-generated context.
+	/// </summary>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
 	/// <param name="id">The id of the command.</param>
 	/// <param name="kind">What the command does to the host.</param>
 	/// <param name="resultInfo">
-	/// The type information of <typeparamref name="TResult"/>, from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.
+	/// The type information of <typeparamref name="TResult"/>,
+	/// from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.
 	/// </param>
 	/// <param name="handler">Runs the command.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="resultInfo"/> or <paramref name="handler"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="resultInfo"/> or <paramref name="handler"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="id"/> is empty or holds whitespace or a control character, or <paramref name="kind"/> is not a defined value.
+	/// <paramref name="id"/> is empty or holds whitespace or a control character,
+	/// or <paramref name="kind"/> is not a defined value.
 	/// </exception>
 	/// <remarks>
 	/// The overload serializes the answer without reflection over its type. The remarks of
@@ -275,7 +329,11 @@ public sealed class CommandDescriptor
 		return Build(
 			id,
 			kind,
-			new TypedCommandInvoker<NoArguments, TResult>((_, context, cancellationToken) => handler(context, cancellationToken), resultInfo: resultInfo)
+
+			new TypedCommandInvoker<NoArguments, TResult>(
+				(_, context, cancellationToken) => handler(context, cancellationToken),
+				resultInfo: resultInfo
+			)
 		);
 	}
 
@@ -283,7 +341,8 @@ public sealed class CommandDescriptor
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="id"/> is empty or holds whitespace or a control character, or <paramref name="kind"/> is not a defined value.
+	/// <paramref name="id"/> is empty or holds whitespace or a control character,
+	/// or <paramref name="kind"/> is not a defined value.
 	/// </exception>
 	public static CommandDescriptor Create<TResult>(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task<TResult>> handler)
 	{
@@ -294,13 +353,14 @@ public sealed class CommandDescriptor
 	/// <summary>Creates a command that takes no arguments and answers with nothing.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="kind"/> is not a defined value,
-	/// or it is <see cref="CommandKind.Query"/>, because a query answers with data.
+	/// <paramref name="id"/> is empty or holds whitespace or a control character,
+	/// <paramref name="kind"/> is not a defined value, or it is <see cref="CommandKind.Query"/>, because a query
+	/// answers with data.
 	/// </exception>
 	/// <remarks>
-	/// A command answers with data wherever it can.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#a-command-returns-data">commands guide</see> says
-	/// when it has nothing to say.
+	/// A command answers with data wherever it can. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#a-command-returns-data">commands guide</see>
+	/// says when it has nothing to say.
 	/// </remarks>
 	public static CommandDescriptor CreateWithoutResult(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task> handler)
 	{
@@ -323,16 +383,21 @@ public sealed class CommandDescriptor
 		);
 	}
 
-	/// <summary>Creates a command that runs another command with its arguments filled in, so a key, a menu or the palette can run it.</summary>
+	/// <summary>
+	/// Creates a command that runs another command with its arguments filled in, so a key, a menu or the palette
+	/// can run it.
+	/// </summary>
 	/// <typeparam name="TArguments">The arguments record of the target.</typeparam>
-	/// <exception cref="ArgumentNullException"><paramref name="target"/> or <paramref name="arguments"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="target"/> or <paramref name="arguments"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="target"/> is a preset or takes no arguments,
-	/// or <typeparamref name="TArguments"/> is not its arguments record.
+	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="target"/> is a preset
+	/// or takes no arguments, or <typeparamref name="TArguments"/> is not its arguments record.
 	/// </exception>
 	/// <remarks>
-	/// The preset has the kind and the availability check of its target and runs it whether or not the catalog lists the target. It has no title,
-	/// category or description until it is given one.
+	/// The preset has the kind and the availability check of its target and runs it whether or not the catalog
+	/// lists the target. It has no title, category or description until it is given one.
 	/// </remarks>
 	public static CommandDescriptor Preset<TArguments>(string id, CommandDescriptor target, TArguments arguments)
 	{
@@ -363,58 +428,116 @@ public sealed class CommandDescriptor
 	/// <summary>Returns a copy of the descriptor with a title.</summary>
 	/// <param name="title">The human-readable name of the command.</param>
 	/// <returns>The copy.</returns>
-	/// <exception cref="ArgumentException"><paramref name="title"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="title"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public CommandDescriptor WithTitle(string title)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(title);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, title, Category, Description, availability: _availability, surface: GetSurface(), state: _state);
+
+		return new CommandDescriptor(
+			Id,
+			Kind,
+			invoker: _invoker,
+			title,
+			Category,
+			Description,
+			availability: _availability,
+			surface: GetSurface(),
+			state: _state
+		);
 	}
 
 	/// <summary>Returns a copy of the descriptor with a category.</summary>
 	/// <param name="category">The group a command list shows the command under.</param>
 	/// <returns>The copy.</returns>
-	/// <exception cref="ArgumentException"><paramref name="category"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="category"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public CommandDescriptor WithCategory(string category)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(category);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, category, Description, availability: _availability, surface: GetSurface(), state: _state);
+
+		return new CommandDescriptor(
+			Id,
+			Kind,
+			invoker: _invoker,
+			Title,
+			category,
+			Description,
+			availability: _availability,
+			surface: GetSurface(),
+			state: _state
+		);
 	}
 
 	/// <summary>Returns a copy of the descriptor with a description.</summary>
 	/// <param name="description">What the command does and when to prefer it, in words an agent reads.</param>
 	/// <returns>The copy.</returns>
-	/// <exception cref="ArgumentException"><paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public CommandDescriptor WithDescription(string description)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, description, availability: _availability, surface: GetSurface(), state: _state);
+
+		return new CommandDescriptor(
+			Id,
+			Kind,
+			invoker: _invoker,
+			Title,
+			Category,
+			description,
+			availability: _availability,
+			surface: GetSurface(),
+			state: _state
+		);
 	}
 
-	/// <summary>Returns a copy of the descriptor with the check that tells whether a run without arguments can start now.</summary>
+	/// <summary>
+	/// Returns a copy of the descriptor with the check that tells whether a run without arguments can start now.
+	/// </summary>
 	/// <param name="getUnavailableReason">
-	/// Returns <see langword="null"/> when the command can run, and otherwise the reason it cannot, in words that say what to change.
-	/// It runs on the dispatcher thread of the runner, so it reads host state without marshaling, and it stays cheap because a key press,
-	/// a menu and a palette listing ask for it.
+	/// Returns <see langword="null"/> when the command can run, and otherwise the reason it cannot, in words that say
+	/// what to change. It runs on the dispatcher thread of the runner, so it reads host state without marshaling,
+	/// and it stays cheap because a key press, a menu and a palette listing ask for it.
 	/// </param>
 	/// <returns>The copy.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="getUnavailableReason"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="getUnavailableReason"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The check answers one question: can a run with no arguments start.
-	/// A run with arguments skips it, and its handler decides, because only the handler can tell whether the arguments name something that exists.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#availability">commands guide</see> owns the rest.
+	/// The check
+	/// answers one question: can a run with no arguments start. A run with arguments skips it, and its handler decides,
+	/// because only the handler can tell whether the arguments name something that exists. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#availability">commands guide</see>
+	/// owns the rest.
 	/// </remarks>
 	public CommandDescriptor WithAvailability(Func<string?> getUnavailableReason)
 	{
 		ArgumentNullException.ThrowIfNull(getUnavailableReason);
-		return new CommandDescriptor(Id, Kind, invoker: _invoker, Title, Category, Description, availability: getUnavailableReason, surface: GetSurface(), state: _state);
+
+		return new CommandDescriptor(
+			Id,
+			Kind,
+			invoker: _invoker,
+			Title,
+			Category,
+			Description,
+			availability: getUnavailableReason,
+			surface: GetSurface(),
+			state: _state
+		);
 	}
 
 	/// <summary>Returns a copy of the descriptor that a menu lists.</summary>
 	/// <param name="menu">
-	/// The menu that lists the command, as a path of plain-text names separated by <c>/</c>, such as <c>File</c> or <c>File/Recent</c>.
-	/// The menus appear in the order the catalog first names them.
+	/// The menu that lists the command, as a path of plain-text names separated by <c>/</c>,
+	/// such as <c>File</c> or <c>File/Recent</c>. The menus appear in the order the catalog first names them.
 	/// </param>
-	/// <param name="beginsGroup">Whether a separator comes before the command, unless the command is the first one of its menu.</param>
+	/// <param name="beginsGroup">
+	/// Whether a separator comes before the command, unless the command is the first one of its menu.
+	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="menu"/> is not a path, or the command needs arguments, because a menu item sends none.
@@ -429,12 +552,16 @@ public sealed class CommandDescriptor
 
 	/// <summary>Returns a copy of the descriptor that a toolbar lists.</summary>
 	/// <param name="toolbar">
-	/// The plain-text name of the toolbar that lists the command. The toolbars appear in the order the catalog first names them.
+	/// The plain-text name of the toolbar that lists the command. The toolbars appear in the order the catalog first
+	/// names them.
 	/// </param>
-	/// <param name="beginsGroup">Whether a separator comes before the command, unless the command is the first one of its toolbar.</param>
+	/// <param name="beginsGroup">
+	/// Whether a separator comes before the command, unless the command is the first one of its toolbar.
+	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="toolbar"/> is empty, whitespace-only or a path, or the command needs arguments, because a toolbar button sends none.
+	/// <paramref name="toolbar"/> is empty, whitespace-only or a path, or the command needs arguments,
+	/// because a toolbar button sends none.
 	/// </exception>
 	public CommandDescriptor WithToolbarPlacement(string toolbar, bool beginsGroup = false)
 	{
@@ -444,7 +571,9 @@ public sealed class CommandDescriptor
 		return Copy(GetSurface() with { ToolbarPlacement = placement });
 	}
 
-	/// <summary>Returns a copy of the descriptor with the character of its title that a menu marks as the access key.</summary>
+	/// <summary>
+	/// Returns a copy of the descriptor with the character of its title that a menu marks as the access key.
+	/// </summary>
 	/// <param name="accessKey">A letter or a digit.</param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentException"><paramref name="accessKey"/> is not a letter or a digit.</exception>
@@ -459,7 +588,9 @@ public sealed class CommandDescriptor
 	/// <summary>Returns a copy of the descriptor with the key of the icon that a surface shows beside it.</summary>
 	/// <param name="iconId">The host's key of the icon.</param>
 	/// <returns>The copy.</returns>
-	/// <exception cref="ArgumentException"><paramref name="iconId"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="iconId"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public CommandDescriptor WithIcon(string iconId)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(iconId);
@@ -468,8 +599,9 @@ public sealed class CommandDescriptor
 
 	/// <summary>Returns a copy of the descriptor with a checked state.</summary>
 	/// <param name="getIsChecked">
-	/// Tells whether the command is on now. It runs on the dispatcher thread of the runner and stays cheap, like the availability check, and the host
-	/// calls <see cref="CommandRunner.NotifyStateChanged"/> when its answer changes.
+	/// Tells whether the command is on now. It runs on the dispatcher thread of the runner
+	/// and stays cheap, like the availability check, and the host calls <see cref="CommandRunner.NotifyStateChanged"/>
+	/// when its answer changes.
 	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="getIsChecked"/> is <see langword="null"/>.</exception>
@@ -480,13 +612,17 @@ public sealed class CommandDescriptor
 	}
 
 	/// <summary>Returns a copy of the descriptor that also answers to the ids it had before.</summary>
-	/// <param name="formerIds">The former ids, none equal to <see cref="Id"/>, each a valid id and none repeated.</param>
+	/// <param name="formerIds">
+	/// The former ids, none equal to <see cref="Id"/>, each a valid id and none repeated.
+	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="formerIds"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">An id is not valid (<see cref="IsValidId"/>), equals <see cref="Id"/> or repeats another.</exception>
+	/// <exception cref="ArgumentException">
+	/// An id is not valid (<see cref="IsValidId"/>), equals <see cref="Id"/> or repeats another.
+	/// </exception>
 	/// <remarks>
-	/// The call replaces the former ids of the descriptor. <see cref="CommandCatalog"/> refuses a former id that is the id or the former id
-	/// of another command.
+	/// The call replaces the former ids of the descriptor. <see cref="CommandCatalog"/> refuses a former id
+	/// that is the id or the former id of another command.
 	/// </remarks>
 	public CommandDescriptor WithFormerIds(params string[] formerIds)
 	{
@@ -500,7 +636,12 @@ public sealed class CommandDescriptor
 				throw new ArgumentException($"The former id '{formerId}' of the command '{Id}' must be a valid command id.", nameof(formerIds));
 
 			if (!seen.Add(formerId))
-				throw new ArgumentException($"The former id '{formerId}' of the command '{Id}' is the id itself or repeats another.", nameof(formerIds));
+			{
+				throw new ArgumentException(
+					$"The former id '{formerId}' of the command '{Id}' is the id itself or repeats another.",
+					nameof(formerIds)
+				);
+			}
 		}
 
 		return Copy(_state with { FormerIds = Array.AsReadOnly([.. formerIds]) });
@@ -527,13 +668,19 @@ public sealed class CommandDescriptor
 		return Copy(_state with { SearchAliases = Array.AsReadOnly([.. searchAliases.Distinct(StringComparer.OrdinalIgnoreCase)]) });
 	}
 
-	/// <summary>Returns a copy of the descriptor whose displayed title follows the state of the host, such as Pin Tab and Unpin Tab.</summary>
+	/// <summary>
+	/// Returns a copy of the descriptor whose displayed title follows the state of the host, such as Pin Tab
+	/// and Unpin Tab.
+	/// </summary>
 	/// <param name="getContextTitle">
-	/// Returns the title for the state now, or <see langword="null"/> to show <see cref="Title"/>. It runs on the dispatcher thread of the runner
-	/// and stays cheap, like the availability check, and the host calls <see cref="CommandRunner.NotifyStateChanged"/> when its answer changes.
+	/// Returns the title for the state now, or <see langword="null"/> to show <see cref="Title"/>.
+	/// It runs on the dispatcher thread of the runner and stays cheap, like the availability check, and the host calls
+	/// <see cref="CommandRunner.NotifyStateChanged"/> when its answer changes.
 	/// </param>
 	/// <returns>The copy.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="getContextTitle"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="getContextTitle"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// A menu and the command palette show the context title. A host that translates its titles reads the English text
 	/// from <see cref="GetContextTitle"/> in its title hook and looks that up.
@@ -548,20 +695,25 @@ public sealed class CommandDescriptor
 	/// <returns>The copy.</returns>
 	/// <remarks>
 	/// While a run of the command is under way, <see cref="CommandRunner"/> ends another request
-	/// for it as <see cref="CommandRunOutcome.Unavailable"/> and reports the command as unavailable, so a menu item and a palette entry show it busy.
-	/// A preset does not take the setting from its target.
+	/// for it as <see cref="CommandRunOutcome.Unavailable"/> and reports the command as unavailable, so a menu item
+	/// and a palette entry show it busy. A preset does not take the setting from its target.
 	/// </remarks>
 	public CommandDescriptor WithSingleRun() => Copy(_state with { IsSingleRun = true });
 
 	/// <summary>Asks the checked state whether the command is on now.</summary>
-	/// <returns><see langword="true"/> when the command declares a checked state and it is on; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the command declares a checked state
+	/// and it is on; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
 	/// The method calls the check of the host, so an exception of the check reaches the caller.
 	/// </remarks>
 	public bool GetIsChecked() => _isChecked?.Invoke() ?? false;
 
 	/// <summary>Asks the context title what the command is called in the state of the host now.</summary>
-	/// <returns>The title, or <see langword="null"/> when the command declares none or it answers with no text.</returns>
+	/// <returns>
+	/// The title, or <see langword="null"/> when the command declares none or it answers with no text.
+	/// </returns>
 	/// <remarks>
 	/// The method calls the function of the host, so an exception of the function reaches the caller.
 	/// </remarks>
@@ -614,6 +766,16 @@ public sealed class CommandDescriptor
 		if (!Enum.IsDefined(kind))
 			throw new ArgumentException("The kind must be a defined value.", nameof(kind));
 
-		return new CommandDescriptor(id, kind, invoker, title: null, category: null, description: null, availability: null, surface: default, state: new DescriptorState(FormerIds: [], SearchAliases: [], ContextTitle: null, IsSingleRun: false));
+		return new CommandDescriptor(
+			id,
+			kind,
+			invoker,
+			title: null,
+			category: null,
+			description: null,
+			availability: null,
+			surface: default,
+			state: new DescriptorState(FormerIds: [], SearchAliases: [], ContextTitle: null, IsSingleRun: false)
+		);
 	}
 }

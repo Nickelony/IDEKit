@@ -3,8 +3,9 @@
 	<members>
 		<member name="SubscribeTunnelingTextInput">
 			<summary>
-			  Subscribes the handler that carries the commit-character policy on the tunneling text-input stage, which runs before the text
-			  area raises <c>TextEntering</c>, so the policy does not depend on the subscription order of the host's own input services.
+			  Subscribes the handler that carries the commit-character policy on the tunneling text-input stage,
+			  which runs before the text area raises <c>TextEntering</c>, so the policy does not depend
+			  on the subscription order of the host's own input services.
 			</summary>
 			<param name="textArea">The text area to subscribe.</param>
 			<param name="handler">The handler that receives the typed text.</param>
@@ -27,8 +28,8 @@
 			<param name="listBox">The completion-list list box that received the click.</param>
 			<param name="e">The click event.</param>
 			<returns>
-			  The clicked item, or <see langword="null" /> when the event is already handled, is not a primary-button click, or did not land
-			  on an item.
+			  The clicked item, or <see langword="null" /> when the event is already handled,
+			  is not a primary-button click, or did not land on an item.
 			</returns>
 		</member>
 
@@ -39,12 +40,16 @@
 		</member>
 
 		<member name="RefreshItems">
-			<summary>Makes the list of the completion window show the items that its collection holds after a replacement.</summary>
+			<summary>
+			  Makes the list of the completion window show the items that its collection holds after a replacement.
+			</summary>
 			<param name="window">The completion window whose list shows the items.</param>
 		</member>
 
 		<member name="CreateWindow">
-			<summary>Creates a completion window that carries the keyed look of the completion frame and the height cap.</summary>
+			<summary>
+			  Creates a completion window that carries the keyed look of the completion frame and the height cap.
+			</summary>
 			<param name="textArea">The text area the window completes in.</param>
 			<param name="maxHeight">The maximum window height.</param>
 			<returns>The created window, which is not shown yet.</returns>
@@ -52,15 +57,23 @@
 
 		<member name="MeasureRequiredWidth">
 			<summary>
-			  Measures the width that the completion window needs to show the items without clipping them, under the item template, the chrome and
-			  the font that the window's list carries now, which a host sets on the list and which is not read from the editor.
+			  Measures the width that the completion window needs to show
+			  the items without clipping them, under the item template, the chrome and the font that the window's
+			  list carries now, which a host sets on the list and which is not read from the editor.
 			</summary>
-			<param name="window">The completion window whose item template, item container style and font the measurement reproduces.</param>
+			<param name="window">
+			  The completion window whose item template, item container style and font the measurement reproduces.
+			</param>
 			<param name="textArea">The text area the window completes in.</param>
-			<param name="items">The items to measure, laid out together without virtualization, so the caller bounds their number.</param>
-			<param name="maxHeight">The maximum window height, which decides whether the list needs a vertical scroll bar.</param>
+			<param name="items">
+			  The items to measure, laid out together without virtualization, so the caller bounds their number.
+			</param>
+			<param name="maxHeight">
+			  The maximum window height, which decides whether the list needs a vertical scroll bar.
+			</param>
 			<returns>
-			  The width of the window in device-independent units, including its chrome and the room of a vertical scroll bar that takes space.
+			  The width of the window in device-independent units, including its chrome and the room of a vertical
+			  scroll bar that takes space.
 			</returns>
 		</member>
 	</members>

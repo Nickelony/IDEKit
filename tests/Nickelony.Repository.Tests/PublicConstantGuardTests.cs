@@ -9,9 +9,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A public or protected value is never a <c>const</c> outside the name classes, because the compiler copies a constant into every caller,
-/// so a later change of its value never reaches a host that was compiled against the older one. A value that a library may change is a static
-/// read-only property.
+/// A public or protected value is never a <c>const</c> outside the name classes, because the compiler
+/// copies a constant into every caller, so a later change of its value never reaches a host that was compiled
+/// against the older one. A value that a library may change is a static read-only property.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

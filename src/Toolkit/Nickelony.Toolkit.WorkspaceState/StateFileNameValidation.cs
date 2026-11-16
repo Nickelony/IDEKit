@@ -5,9 +5,10 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <summary>Validates the name of a state file and the name of a state folder inside a workspace.</summary>
 /// <remarks>
 /// The check is the same on every platform, so a state folder that is copied between systems keeps names
-/// that every system can hold. A name has no path separator, no control character and none of <c>:*?"&lt;&gt;|</c>, does not end in a dot or a space,
-/// and is not <c>.</c> or <c>..</c>. A Windows device name such as <c>CON</c> or <c>COM1</c> is refused in any case and with any extension,
-/// because Windows resolves it to the device and not to a file.
+/// that every system can hold. A name has no path separator, no control character and none of <c>:*?"&lt;&gt;|</c>,
+/// does not end in a dot or a space, and is not <c>.</c> or <c>..</c>. A Windows device name such as <c>CON</c>
+/// or <c>COM1</c> is refused in any case and with any extension, because Windows resolves it to the device
+/// and not to a file.
 /// </remarks>
 internal static class StateFileNameValidation
 {
@@ -34,10 +35,15 @@ internal static class StateFileNameValidation
 		}
 	}
 
-	/// <summary>Throws when a name cannot be the name of a state file: it is no single portable name, or it is a recovery file name.</summary>
+	/// <summary>
+	/// Throws when a name cannot be the name of a state file: it is no single portable name, or it is a recovery
+	/// file name.
+	/// </summary>
 	/// <param name="name">The name to check.</param>
 	/// <param name="parameterName">The parameter name that the exception reports.</param>
-	/// <exception cref="ArgumentException"><paramref name="name"/> is blank, not a portable single name, or ends in the recovery suffix.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="name"/> is blank, not a portable single name, or ends in the recovery suffix.
+	/// </exception>
 	internal static void ValidateFile(string? name, string parameterName)
 	{
 		Validate(name, parameterName);

@@ -6,15 +6,20 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.Samples;
 
-/// <summary>Lists the hexadecimal colors that a quoted string holds, and writes a color back as hexadecimal text or as an <c>rgb</c> call.</summary>
+/// <summary>
+/// Lists the hexadecimal colors that a quoted string holds, and writes a color back as hexadecimal text
+/// or as an <c>rgb</c> call.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A color is a string such as <c>"#ff8000"</c>, <c>"#f80"</c> or <c>"#ff8000cc"</c> whose quotes match, and the range covers the digits and the
-/// leading <c>#</c> without the quotes. The first presentation keeps the hexadecimal form, with the alpha digits only when the color is not opaque,
-/// and the second writes <c>rgb(255, 128, 0)</c> or <c>rgba(255, 128, 0, 0.80)</c>.
+/// A color is a string such as <c>"#ff8000"</c>, <c>"#f80"</c> or <c>"#ff8000cc"</c> whose quotes match, and the range
+/// covers the digits and the leading <c>#</c> without the quotes. The first presentation keeps the hexadecimal form,
+/// with the alpha digits only when the color is not opaque, and the second writes <c>rgb(255, 128, 0)</c>
+/// or <c>rgba(255, 128, 0, 0.80)</c>.
 /// </para>
 /// <para>
-/// The language-server provider of the sample answers the same requests from the Lua server, which finds the same strings.
+/// The language-server provider of the sample answers the same requests from the Lua server,
+/// which finds the same strings.
 /// </para>
 /// </remarks>
 internal sealed partial class HexColorProvider : IDocumentColorProvider, IColorPresentationProvider
@@ -32,17 +37,18 @@ internal sealed partial class HexColorProvider : IDocumentColorProvider, IColorP
 		return Task.FromResult<IReadOnlyList<DocumentColor>?>(colors);
 	}
 
-	public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(ColorPresentationRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(
+		ColorPresentationRequest request,
+		CancellationToken cancellationToken = default
+	)
 	{
 		string hex = ToHex(request.Color);
 		string call = ToCall(request.Color);
 
-		return Task.FromResult<IReadOnlyList<ColorPresentation>>(
-			[
-				new ColorPresentation(hex, new TextIncrementalEdit(request.Range, hex)),
-				new ColorPresentation(call, new TextIncrementalEdit(request.Range, call)),
-			]
-		);
+		return Task.FromResult<IReadOnlyList<ColorPresentation>>([
+			new ColorPresentation(hex, new TextIncrementalEdit(request.Range, hex)),
+			new ColorPresentation(call, new TextIncrementalEdit(request.Range, call)),
+		]);
 	}
 
 	[GeneratedRegex("""(?<quote>["'])(?<hex>#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3}))\k<quote>""", RegexOptions.CultureInvariant)]

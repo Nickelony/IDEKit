@@ -2,18 +2,22 @@ using Nickelony.Toolkit.FuzzyMatching;
 
 namespace Nickelony.Toolkit.QuickPick;
 
-/// <summary>Turns the items a provider returned into the rows of the list: it filters, ranks, groups and highlights them.</summary>
+/// <summary>
+/// Turns the items a provider returned into the rows of the list: it filters, ranks, groups and highlights them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The filter mode of the provider decides the filter and the order. A query keeps the items it matches and ranks them by kind, then score;
+/// The filter mode of the provider
+/// decides the filter and the order. A query keeps the items it matches and ranks them by kind, then score;
 /// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#filtering-and-ranking">guide</see>
-/// lists the order of equal scores. An empty query keeps the order of the provider, except that a provider with a recent group lists its recently
-/// accepted items first, in the order of use, under that group. A group is listed by its order, and groups of equal order by the position
-/// of their first item.
+/// lists the order of equal scores. An empty query keeps the order of the provider, except that a provider
+/// with a recent group lists its recently accepted items first, in the order of use, under that group.
+/// A group is listed by its order, and groups of equal order by the position of their first item.
 /// </para>
 /// <para>
-/// The ranker holds no state and reads only its arguments, so it runs on any thread. It checks the token between candidates. It sorts only the best
-/// candidates that can reach a row and builds the highlight ranges of the listed rows alone.
+/// The ranker holds no state and reads only its arguments, so it runs on any thread.
+/// It checks the token between candidates. It sorts only the best candidates that can reach a row and builds
+/// the highlight ranges of the listed rows alone.
 /// </para>
 /// </remarks>
 internal static class QuickPickRanker
@@ -25,7 +29,9 @@ internal static class QuickPickRanker
 
 	/// <summary>Builds the rows for one query.</summary>
 	/// <param name="filterMode">How the provider that returned the items asked its items to be filtered.</param>
-	/// <param name="recentGroup">The group of the recent items of that provider, or <see langword="null"/> when it keeps none.</param>
+	/// <param name="recentGroup">
+	/// The group of the recent items of that provider, or <see langword="null"/> when it keeps none.
+	/// </param>
 	/// <param name="items">The items the provider returned; a <see langword="null"/> entry is skipped.</param>
 	/// <param name="query">The text typed after the prefix of the provider.</param>
 	/// <param name="recentKeys">The keys of the recently accepted items of the provider, the latest first.</param>
@@ -35,7 +41,9 @@ internal static class QuickPickRanker
 	/// </param>
 	/// <param name="cancellationToken">A token that stops the ranking between two candidates.</param>
 	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
-	/// <exception cref="InvalidOperationException"><paramref name="createMatcher"/> returned <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// <paramref name="createMatcher"/> returned <see langword="null"/>.
+	/// </exception>
 	internal static IReadOnlyList<QuickPickRow> Rank(
 		QuickPickFilterMode filterMode,
 		QuickPickGroup? recentGroup,
@@ -56,7 +64,18 @@ internal static class QuickPickRanker
 		{
 			QuickPickFilterMode.None => Unfiltered(items, recentRanks, cancellationToken),
 			QuickPickFilterMode.Words => FilterByWords(items, query, recentRanks, cancellationToken, out listsRecentFirst),
-			_ => FilterByScore(filterMode, items, query, recentRanks, maxItemCount, createMatcher, cancellationToken, out matcher, out listsRecentFirst),
+
+			_ => FilterByScore(
+				filterMode,
+				items,
+				query,
+				recentRanks,
+				maxItemCount,
+				createMatcher,
+				cancellationToken,
+				out matcher,
+				out listsRecentFirst
+			),
 		};
 
 		if (recentGroup is not null && listsRecentFirst)

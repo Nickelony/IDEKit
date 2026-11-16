@@ -2,23 +2,26 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Drains the debounced file changes into batches and dispatches them, retrying a failed batch with bounded backoff.</summary>
+/// <summary>
+/// Drains the debounced file changes into batches and dispatches them, retrying a failed batch with bounded backoff.
+/// </summary>
 /// <remarks>
 /// <para>
 /// One dispatch runs at a time. A failed batch is requeued at the front of the debouncer with an exponential delay
-/// that starts at the retry base delay; when the attempt limit is reached the batch is dropped and the owner is told, so it can replace the watcher
-/// that feeds this dispatcher. A dispatch that completes resets the failure count.
+/// that starts at the retry base delay; when the attempt limit is reached the batch is dropped and the owner is told,
+/// so it can replace the watcher that feeds this dispatcher. A dispatch that completes resets the failure count.
 /// </para>
 /// <para>
-/// A <see cref="LockedFileGate"/>, when one is given, probes each drained file first: a file that does not open for reading
-/// goes back to the debouncer for a later pass, and the batch reaches the owner without it. Holding a file back is no failure, so it never counts
-/// toward the attempt limit, and it delays the changes of other files by no more than the retry base delay.
+/// A <see cref="LockedFileGate"/>, when one is given, probes each drained file first: a file that does not open
+/// for reading goes back to the debouncer for a later pass, and the batch reaches the owner without it. Holding a file
+/// back is no failure, so it never counts toward the attempt limit, and it delays the changes of other files
+/// by no more than the retry base delay.
 /// </para>
 /// <para>
-/// Once disposal began, nothing is delivered: a pending dispatch is skipped, and a drained batch whose dispatch
-/// fails or observes cancellation is dropped. A dispatch callback that completes normally has already delivered its batch, even when disposal began
-/// while it was in flight. The dispatch gate is never disposed, because a dispatch that is still waiting on it when disposal begins must not fault
-/// with an <see cref="ObjectDisposedException"/>.
+/// Once disposal began, nothing is delivered: a pending dispatch is skipped, and a drained batch whose dispatch fails
+/// or observes cancellation is dropped. A dispatch callback that completes normally has already delivered its batch,
+/// even when disposal began while it was in flight. The dispatch gate is never disposed, because a dispatch
+/// that is still waiting on it when disposal begins must not fault with an <see cref="ObjectDisposedException"/>.
 /// </para>
 /// </remarks>
 [SuppressMessage(
@@ -52,13 +55,16 @@ internal sealed class FileChangeDispatcher
 
 	private int _consecutiveDispatchFailures;
 
-	/// <param name="debouncer">The debouncer whose pending changes are drained, and which schedules the retries.</param>
+	/// <param name="debouncer">
+	/// The debouncer whose pending changes are drained, and which schedules the retries.
+	/// </param>
 	/// <param name="dispatchAsync">The callback that delivers one drained batch to the owner.</param>
 	/// <param name="isDisposed">Reports whether the owner is disposed.</param>
 	/// <param name="retryBaseDelay">The delay before the first retry; each further retry doubles it.</param>
 	/// <param name="maxDispatchAttempts">The number of consecutive failures after which a batch is dropped.</param>
 	/// <param name="onRetriesExhausted">
-	/// Invoked with the last failure, the number of consecutive failures and the number of dropped changes when a batch used up its attempts.
+	/// Invoked with the last failure, the number of consecutive failures and the number of dropped changes when a batch
+	/// used up its attempts.
 	/// </param>
 	/// <param name="rootFolderPath">The root folder that the log text names.</param>
 	/// <param name="logger">The logger instance.</param>
@@ -93,9 +99,10 @@ internal sealed class FileChangeDispatcher
 
 	/// <summary>Dispatches any currently pending changes.</summary>
 	/// <remarks>
-	/// Changes are not delivered once disposal began: the dispatch is skipped when the owner is already disposed, and a drained batch whose dispatch
-	/// fails or observes cancellation after disposal started is dropped. A dispatch callback that completes normally has already delivered its batch,
-	/// even when disposal began while the dispatch was in flight.
+	/// Changes are not delivered once disposal began: the dispatch is skipped when the owner is already disposed,
+	/// and a drained batch whose dispatch fails or observes cancellation after disposal started is dropped.
+	/// A dispatch callback that completes normally has already delivered its batch, even when disposal began
+	/// while the dispatch was in flight.
 	/// </remarks>
 	internal async Task DispatchPendingAsync()
 	{
@@ -195,7 +202,9 @@ internal sealed class FileChangeDispatcher
 		}
 	}
 
-	/// <summary>Forgets the failures of the previous run, so a restarted watcher begins with a full set of attempts.</summary>
+	/// <summary>
+	/// Forgets the failures of the previous run, so a restarted watcher begins with a full set of attempts.
+	/// </summary>
 	internal void ResetFailureCount() => Interlocked.Exchange(ref _consecutiveDispatchFailures, 0);
 
 	/// <summary>Returns the bounded exponential retry delay for the supplied consecutive failure count.</summary>

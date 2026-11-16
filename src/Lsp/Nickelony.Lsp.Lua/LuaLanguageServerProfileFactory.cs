@@ -2,10 +2,13 @@ using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.Lsp.Lua;
 
-/// <summary>Creates the profile that makes <see cref="LanguageServerFeatureProvider"/> serve Lua through LuaLS.</summary>
+/// <summary>
+/// Creates the profile that makes <see cref="LanguageServerFeatureProvider"/> serve Lua through LuaLS.
+/// </summary>
 /// <remarks>
-/// The provider owns the language-server client that it creates and the workspace watcher the framework creates;
-/// see the repository's <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see>
+/// The provider owns
+/// the language-server client that it creates and the workspace watcher the framework creates; see the repository's
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see>
 /// for the construction, disposal, and threading contract.
 /// </remarks>
 public static class LuaLanguageServerProfileFactory
@@ -37,9 +40,10 @@ public static class LuaLanguageServerProfileFactory
 
 	/// <summary>The client capabilities LuaLS needs beyond the shared baseline.</summary>
 	/// <remarks>
-	/// The advertised code-action kinds mirror the kinds LuaLS itself serves. The provider maps kinds as opaque strings, so the set only bounds
-	/// which literal code actions LuaLS may return. The <c>global</c> semantic-token modifier extends the LSP modifier set in lua-language-server,
-	/// so this package declares it instead of the shared token vocabulary.
+	/// The advertised code-action kinds mirror the kinds LuaLS itself serves.
+	/// The provider maps kinds as opaque strings, so the set only bounds which literal code actions LuaLS may return.
+	/// The <c>global</c> semantic-token modifier extends the LSP modifier set in lua-language-server, so this package
+	/// declares it instead of the shared token vocabulary.
 	/// </remarks>
 	internal static LanguageServerClientCapabilitiesOptions ClientCapabilities { get; } =
 		LanguageServerClientCapabilitiesOptions.Default with
@@ -49,14 +53,17 @@ public static class LuaLanguageServerProfileFactory
 		};
 
 	/// <summary>Creates the Lua profile.</summary>
-	/// <param name="options">The LuaLS settings overrides to apply for this workspace, or <see langword="null"/> for the defaults.</param>
+	/// <param name="options">
+	/// The LuaLS settings overrides to apply for this workspace, or <see langword="null"/> for the defaults.
+	/// </param>
 	/// <returns>
-	/// A profile whose watch specifications mirror every Lua file and the LuaLS configuration files. The options apply to a client
-	/// that the provider creates itself, not to one that the host supplies.
+	/// A profile whose watch specifications mirror every Lua file and the LuaLS configuration files. The options apply
+	/// to a client that the provider creates itself, not to one that the host supplies.
 	/// </returns>
 	/// <remarks>
-	/// The profile keeps the default <see cref="LanguageServerProfile.DocumentSchemes"/>, so the provider serves <c>file</c> documents
-	/// only and no <c>untitled</c> or other document reaches LuaLS; the server is not verified against a document that is no file.
+	/// The profile keeps the default <see cref="LanguageServerProfile.DocumentSchemes"/>, so the provider serves
+	/// <c>file</c> documents only and no <c>untitled</c> or other document reaches LuaLS; the server is not verified
+	/// against a document that is no file.
 	/// </remarks>
 	public static LanguageServerProfile Create(LuaLanguageServerOptions? options = null)
 	{

@@ -1,22 +1,26 @@
 namespace Nickelony.Toolkit.AtomicFiles;
 
-/// <summary>Replaces a folder with a staged folder so that a failed replacement leaves the old folder working.</summary>
+/// <summary>
+/// Replaces a folder with a staged folder so that a failed replacement leaves the old folder working.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A component folder that an update deletes and extracts in place is empty or half written when the update fails.
-/// The replacer swaps instead: the caller stages the complete new folder beside the destination, and the replacer moves the old folder aside,
-/// moves the staged folder in, and deletes the old folder. A move within a volume is a rename, so the destination holds the old folder or the new
-/// one and never a mix.
+/// The replacer swaps instead: the caller stages the complete new folder beside the destination, and the replacer moves
+/// the old folder aside, moves the staged folder in, and deletes the old folder. A move within a volume is a rename,
+/// so the destination holds the old folder or the new one and never a mix.
 /// </para>
 /// <para>
-/// When the staged folder cannot be moved in, the replacer puts the old folder back and ends as <see cref="AtomicFolderReplaceOutcome.RolledBack"/>.
-/// A move that fails with a sharing violation or an access refusal runs again after a short delay, a bounded number of times,
-/// because a scanner or an indexer holds a folder briefly. A process that works in the folder, or holds a file of it open, keeps the move failing,
+/// When the staged folder cannot be moved in, the replacer puts the old folder
+/// back and ends as <see cref="AtomicFolderReplaceOutcome.RolledBack"/>. A move that fails with a sharing violation
+/// or an access refusal runs again after a short delay, a bounded number of times, because a scanner or an indexer
+/// holds a folder briefly. A process that works in the folder, or holds a file of it open, keeps the move failing,
 /// and <see cref="FileHolderLocator"/> names it.
 /// </para>
 /// <para>
-/// The token is observed before the old folder is moved and during the delays before that move. Once the old folder is aside, the replacer runs
-/// to its end, because a swap that stopped there would leave the destination missing.
+/// The token is observed before the old folder is moved and during the delays before that move.
+/// Once the old folder is aside, the replacer runs to its end, because a swap that stopped there would leave
+/// the destination missing.
 /// </para>
 /// </remarks>
 public sealed class AtomicFolderReplacer
@@ -29,10 +33,15 @@ public sealed class AtomicFolderReplacer
 
 	internal AtomicFolderReplacer(FolderPrimitives primitives) => _primitives = primitives;
 
-	/// <summary>Names a folder beside the destination where the caller stages the new content, so the swap never crosses a volume.</summary>
+	/// <summary>
+	/// Names a folder beside the destination where the caller stages the new content, so the swap never crosses
+	/// a volume.
+	/// </summary>
 	/// <param name="destinationFolderPath">The folder to be replaced.</param>
 	/// <returns>A hidden sibling of the destination that no folder holds; the replacer creates nothing.</returns>
-	/// <exception cref="ArgumentException"><paramref name="destinationFolderPath"/> is blank or names a volume root.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="destinationFolderPath"/> is blank or names a volume root.
+	/// </exception>
 	public static string CreateStagingFolderPath(string destinationFolderPath) => SiblingPath(destinationFolderPath, "staged");
 
 	/// <summary>Replaces the destination folder with the staged folder.</summary>
@@ -40,7 +49,9 @@ public sealed class AtomicFolderReplacer
 	/// <param name="cancellationToken">A token that can cancel the replacement before the old folder is moved.</param>
 	/// <returns>The outcome; an I/O or authorization error is reported through it and not thrown.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">A path of the request is blank, or the staged folder and the destination are the same folder.</exception>
+	/// <exception cref="ArgumentException">
+	/// A path of the request is blank, or the staged folder and the destination are the same folder.
+	/// </exception>
 	public async Task<AtomicFolderReplaceResult> ReplaceAsync(AtomicFolderReplaceRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
@@ -56,7 +67,12 @@ public sealed class AtomicFolderReplacer
 			return new AtomicFolderReplaceResult(AtomicFolderReplaceOutcome.Canceled);
 
 		if (!_primitives.DirectoryExists(staged))
-			return new AtomicFolderReplaceResult(AtomicFolderReplaceOutcome.Failed, new DirectoryNotFoundException($"The staged folder '{staged}' does not exist."));
+		{
+			return new AtomicFolderReplaceResult(
+				AtomicFolderReplaceOutcome.Failed,
+				new DirectoryNotFoundException($"The staged folder '{staged}' does not exist.")
+			);
+		}
 
 		try
 		{
@@ -124,7 +140,10 @@ public sealed class AtomicFolderReplacer
 	{
 		return SharingViolationRetry.RunAsync(
 			() => _primitives.MoveDirectory(source, destination),
-			isTransient: static exception => exception is UnauthorizedAccessException || (exception is IOException io && SharingViolationRetry.IsSharingViolation(io)),
+
+			isTransient: static exception =>
+				exception is UnauthorizedAccessException || (exception is IOException io && SharingViolationRetry.IsSharingViolation(io)),
+
 			cancellationToken
 		);
 	}
@@ -134,7 +153,10 @@ public sealed class AtomicFolderReplacer
 		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 
 		string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderPath));
-		string parent = Path.GetDirectoryName(full) ?? throw new ArgumentException($"'{folderPath}' names a volume root, which has no sibling.", nameof(folderPath));
+
+		string parent =
+			Path.GetDirectoryName(full)
+			?? throw new ArgumentException($"'{folderPath}' names a volume root, which has no sibling.", nameof(folderPath));
 
 		return Path.Combine(parent, $".{Path.GetFileName(full)}.{Guid.NewGuid():N}.{kind}");
 	}

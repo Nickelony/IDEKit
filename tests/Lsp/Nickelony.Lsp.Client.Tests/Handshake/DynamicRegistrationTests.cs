@@ -4,7 +4,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>Covers how the dynamic registrations of a server reach the negotiated capabilities and the capabilities the client advertises.</summary>
+/// <summary>
+/// Covers how the dynamic registrations of a server reach the negotiated capabilities and the capabilities
+/// the client advertises.
+/// </summary>
 [TestClass]
 public sealed class DynamicRegistrationTests
 {
@@ -126,7 +129,14 @@ public sealed class DynamicRegistrationTests
 
 		Assert.IsFalse(state.Capabilities.SupportsCallHierarchy);
 		Assert.IsFalse(state.Capabilities.SupportsTypeHierarchy);
-		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/prepareCallHierarchy"), Registration("2", "textDocument/prepareTypeHierarchy")]));
+
+		Assert.IsTrue(
+			state.TryRegisterCapabilities(
+				1,
+				[Registration("1", "textDocument/prepareCallHierarchy"), Registration("2", "textDocument/prepareTypeHierarchy")]
+			)
+		);
+
 		Assert.IsTrue(state.Capabilities.SupportsCallHierarchy);
 		Assert.IsTrue(state.Capabilities.SupportsTypeHierarchy);
 
@@ -234,7 +244,14 @@ public sealed class DynamicRegistrationTests
 
 		state.TryRegisterCapabilities(
 			1,
-			[Registration("1", "textDocument/completion", """{ "documentSelector": null, "triggerCharacters": [".", ":"], "resolveProvider": true }""")]
+
+			[
+				Registration(
+					"1",
+					"textDocument/completion",
+					"""{ "documentSelector": null, "triggerCharacters": [".", ":"], "resolveProvider": true }"""
+				),
+			]
 		);
 
 		Assert.IsTrue(state.Capabilities.SupportsCompletion);
@@ -251,8 +268,17 @@ public sealed class DynamicRegistrationTests
 			1,
 
 			[
-				Registration("1", "textDocument/completion", """{ "documentSelector": [{ "language": "a" }], "triggerCharacters": [".", ":"], "resolveProvider": true }"""),
-				Registration("2", "textDocument/completion", """{ "documentSelector": [{ "language": "b" }], "triggerCharacters": [":", "("], "resolveProvider": false }"""),
+				Registration(
+					"1",
+					"textDocument/completion",
+					"""{ "documentSelector": [{ "language": "a" }], "triggerCharacters": [".", ":"], "resolveProvider": true }"""
+				),
+
+				Registration(
+					"2",
+					"textDocument/completion",
+					"""{ "documentSelector": [{ "language": "b" }], "triggerCharacters": [":", "("], "resolveProvider": false }"""
+				),
 			]
 		);
 
@@ -293,7 +319,12 @@ public sealed class DynamicRegistrationTests
 			1,
 
 			[
-				Registration("1", "textDocument/semanticTokens", """{ "legend": { "tokenTypes": ["a", "b"], "tokenModifiers": [] }, "full": true }"""),
+				Registration(
+					"1",
+					"textDocument/semanticTokens",
+					"""{ "legend": { "tokenTypes": ["a", "b"], "tokenModifiers": [] }, "full": true }"""
+				),
+
 				Registration("2", "textDocument/semanticTokens", """{ "legend": { "tokenTypes": ["c"], "tokenModifiers": [] }, "full": true }"""),
 			]
 		);
@@ -440,7 +471,12 @@ public sealed class DynamicRegistrationTests
 			1,
 
 			[
-				Registration("d1", "textDocument/diagnostic", """{ "identifier": "project", "interFileDependencies": true, "workspaceDiagnostics": true }"""),
+				Registration(
+					"d1",
+					"textDocument/diagnostic",
+					"""{ "identifier": "project", "interFileDependencies": true, "workspaceDiagnostics": true }"""
+				),
+
 				Registration("d2", "textDocument/diagnostic", """{ "identifier": "static" }"""),
 				Registration("d3", "textDocument/diagnostic", """{ "interFileDependencies": false, "workspaceDiagnostics": false }"""),
 			]
@@ -522,7 +558,12 @@ public sealed class DynamicRegistrationTests
 	[TestMethod]
 	public void Build_WhenHonoringRegistration_LeavesOutTheWatchedFilesTheHostDoesNotDeclare()
 	{
-		JsonObject actual = ClientCapabilitiesBuilder.Build(clientCapabilities: null, hooks: new LanguageServerClientHooks(), logger: NullLogger.Instance, honorDynamicRegistration: true);
+		JsonObject actual = ClientCapabilitiesBuilder.Build(
+			clientCapabilities: null,
+			hooks: new LanguageServerClientHooks(),
+			logger: NullLogger.Instance,
+			honorDynamicRegistration: true
+		);
 
 		Assert.IsNull(actual["workspace"]?["didChangeWatchedFiles"]);
 		Assert.IsNull(actual["textDocument"]);
@@ -532,7 +573,10 @@ public sealed class DynamicRegistrationTests
 	public void Build_WhenHonoringRegistration_KeepsTheMembersOfTheWatchedFilesTheHostDeclares()
 	{
 		JsonObject actual = ClientCapabilitiesBuilder.Build(
-			clientCapabilities: JsonNode.Parse("""{ "workspace": { "didChangeWatchedFiles": { "dynamicRegistration": false, "relativePatternSupport": true } } }"""),
+			clientCapabilities: JsonNode.Parse(
+				"""{ "workspace": { "didChangeWatchedFiles": { "dynamicRegistration": false, "relativePatternSupport": true } } }"""
+			),
+
 			hooks: new LanguageServerClientHooks(),
 			logger: NullLogger.Instance,
 			honorDynamicRegistration: true
@@ -548,7 +592,10 @@ public sealed class DynamicRegistrationTests
 	public void Build_WithoutHonoringRegistration_KeepsEveryFlagOff()
 	{
 		JsonObject actual = ClientCapabilitiesBuilder.Build(
-			JsonNode.Parse("""{ "workspace": { "symbol": { "dynamicRegistration": true } }, "textDocument": { "hover": { "dynamicRegistration": true } } }"""),
+			JsonNode.Parse(
+				"""{ "workspace": { "symbol": { "dynamicRegistration": true } }, "textDocument": { "hover": { "dynamicRegistration": true } } }"""
+			),
+
 			new LanguageServerClientHooks(),
 			NullLogger.Instance
 		);

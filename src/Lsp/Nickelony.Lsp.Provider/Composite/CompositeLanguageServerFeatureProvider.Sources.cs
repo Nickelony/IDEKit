@@ -15,29 +15,31 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The event carries the diagnostics that every member that serves the document holds, in member order, not only those of the member
-	/// that raised it, and the version that <see cref="GetDiagnostics"/> describes.
+	/// The event carries the diagnostics that every member that serves the document holds, in member order,
+	/// not only those of the member that raised it, and the version that <see cref="GetDiagnostics"/> describes.
 	/// </remarks>
 	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The event carries the tokens that <see cref="GetSemanticTokens"/> holds for the document after the change of the member that raised it.
+	/// The event carries the tokens that <see cref="GetSemanticTokens"/> holds for the document after the change
+	/// of the member that raised it.
 	/// </remarks>
 	public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The snapshot merges the snapshots of the members: a flag is set when a member sets it, and a list of characters joins the lists of the members
-	/// without a repeat.
+	/// The snapshot merges the snapshots of the members: a flag is set when a member sets it, and a list of characters
+	/// joins the lists of the members without a repeat.
 	/// </remarks>
 	public LanguageServerFeatureProviderCapabilities Capabilities => CapabilitiesMerger.Merge(HeldCapabilities());
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The diagnostics of the members that serve the document, in member order. The version is the oldest one that the members state,
-	/// because a member that computed its set for older text makes the merged set describe that text too; it is <see langword="null"/> when a member
-	/// that holds diagnostics states none. A member that holds no diagnostics and states no version says nothing about the text.
+	/// The diagnostics of the members that serve the document, in member order.
+	/// The version is the oldest one that the members state, because a member that computed its set for older
+	/// text makes the merged set describe that text too; it is <see langword="null"/> when a member that holds
+	/// diagnostics states none. A member that holds no diagnostics and states no version says nothing about the text.
 	/// </remarks>
 	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 	{
@@ -50,8 +52,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The tokens of the first member that serves the document and holds some for it, which keep the legend of that member, because two legends
-	/// do not merge.
+	/// The tokens of the first member that serves the document and holds some for it, which keep the legend
+	/// of that member, because two legends do not merge.
 	/// </remarks>
 	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri)
 	{
@@ -69,7 +71,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public async Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, int startOffset, int endOffset, CancellationToken cancellationToken = default)
+	public async Task RequestSemanticTokensForRangeAsync(
+		DocumentUri documentUri,
+		int startOffset,
+		int endOffset,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 

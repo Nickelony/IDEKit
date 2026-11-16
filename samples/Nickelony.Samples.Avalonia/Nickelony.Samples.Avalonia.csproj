@@ -83,6 +83,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Content Include="..\..\shared\Samples\Languages\**\*" Link="Languages\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+		<Content
+			Include="..\..\shared\Samples\Languages\**\*"
+			Link="Languages\%(RecursiveDir)%(Filename)%(Extension)"
+			CopyToOutputDirectory="PreserveNewest"
+		/>
 	</ItemGroup>
 </Project>

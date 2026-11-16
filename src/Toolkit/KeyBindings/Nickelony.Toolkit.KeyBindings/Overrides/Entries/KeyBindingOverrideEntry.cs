@@ -12,7 +12,10 @@ public sealed class KeyBindingOverrideEntry
 		Bindings = [];
 	}
 
-	/// <summary>The id of the catalog command this entry overrides, stored as the <c>Id</c> XML attribute and the <c>id</c> JSON member.</summary>
+	/// <summary>
+	/// The id of the catalog command this entry overrides, stored as the <c>Id</c> XML attribute and the <c>id</c>
+	/// JSON member.
+	/// </summary>
 	/// <remarks>
 	/// The value is matched ordinally (case-sensitive) against <see cref="KeyBindingDescriptor.CommandId"/>.
 	/// </remarks>

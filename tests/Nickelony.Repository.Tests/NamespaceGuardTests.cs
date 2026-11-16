@@ -453,7 +453,9 @@ public sealed class NamespaceGuardTests
 		);
 	}
 
-	/// <summary>The namespaces that the <c>GlobalUsings.cs</c> of a project imports, leaving out a static import and an alias.</summary>
+	/// <summary>
+	/// The namespaces that the <c>GlobalUsings.cs</c> of a project imports, leaving out a static import and an alias.
+	/// </summary>
 	private static IEnumerable<string> GlobalUsingNamespaces(ProjectFile project)
 	{
 		string file = Path.Combine(RepositoryPaths.Root(), project.RelativeDirectory.Replace('/', Path.DirectorySeparatorChar), "GlobalUsings.cs");

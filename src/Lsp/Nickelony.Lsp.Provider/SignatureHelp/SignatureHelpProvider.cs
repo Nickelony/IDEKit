@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Answers signature-help requests with the language server's <c>textDocument/signatureHelp</c> response.</summary>
+/// <summary>
+/// Answers signature-help requests with the language server's <c>textDocument/signatureHelp</c> response.
+/// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 internal sealed class SignatureHelpProvider(IDocumentRequestPipeline pipeline) : ISignatureHelpProvider
 {

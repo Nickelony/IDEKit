@@ -22,10 +22,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	[DataRow("""{ }""", false, false)]
 	public void Negotiate_ReadsTheWillSaveOptions(string capabilitiesJson, bool expectedWillSave, bool expectedWillSaveWaitUntil)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(capabilitiesJson),
-			requireTextDocumentSynchronization: false
-		);
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(capabilitiesJson), requireTextDocumentSynchronization: false);
 
 		Assert.AreEqual(expectedWillSave, negotiated.SupportsWillSave);
 		Assert.AreEqual(expectedWillSaveWaitUntil, negotiated.SupportsWillSaveWaitUntil);
@@ -39,10 +36,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	[DataRow("""{ }""", false, false)]
 	public void Negotiate_ReadsTheWorkspaceDiagnosticsOptionOfThePullProvider(string capabilitiesJson, bool expectedPull, bool expectedWorkspace)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(capabilitiesJson),
-			requireTextDocumentSynchronization: false
-		);
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(capabilitiesJson), requireTextDocumentSynchronization: false);
 
 		Assert.AreEqual(expectedPull, negotiated.SupportsPullDiagnostics);
 		Assert.AreEqual(expectedWorkspace, negotiated.SupportsWorkspaceDiagnostics);
@@ -76,11 +70,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	[TestMethod]
 	public void Negotiate_WithoutFileOperations_ReadsNone()
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response("""{ "textDocumentSync": 2 }"""),
-			requireTextDocumentSynchronization: false
-		);
-
+		NegotiatedServerCapabilities negotiated = Negotiate(Response("""{ "textDocumentSync": 2 }"""), requireTextDocumentSynchronization: false);
 		Assert.AreEqual(NegotiatedFileOperations.None, negotiated.FileOperations);
 	}
 
@@ -101,17 +91,34 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
-	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": { "delta": true }, "range": true } }""", true, true, true)]
-	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": true, "range": { } } }""", true, false, true)]
+	[DataRow(
+		"""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": { "delta": true }, "range": true } }""",
+		true,
+		true,
+		true
+	)]
+	[DataRow(
+		"""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": true, "range": { } } }""",
+		true,
+		false,
+		true
+	)]
 	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "range": true } }""", false, false, true)]
-	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": { "delta": false }, "range": false } }""", true, false, false)]
-	[DataRow("""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": false, "range": true } }""", false, false, true)]
+	[DataRow(
+		"""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": { "delta": false }, "range": false } }""",
+		true,
+		false,
+		false
+	)]
+	[DataRow(
+		"""{ "semanticTokensProvider": { "legend": { "tokenTypes": ["a"], "tokenModifiers": [] }, "full": false, "range": true } }""",
+		false,
+		false,
+		true
+	)]
 	public void Negotiate_ReadsTheSemanticTokenRequests(string capabilitiesJson, bool expectedFull, bool expectedDelta, bool expectedRange)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(capabilitiesJson),
-			requireTextDocumentSynchronization: false
-		);
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(capabilitiesJson), requireTextDocumentSynchronization: false);
 
 		Assert.AreEqual(expectedFull, negotiated.SupportsSemanticTokensFull);
 		Assert.AreEqual(expectedDelta, negotiated.SupportsSemanticTokensDelta);
@@ -119,20 +126,12 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
-	public void Negotiate_NullResponse_ThrowsNotSupportedException()
-	{
-		Assert.ThrowsExactly<NotSupportedException>(() =>
-			Negotiate(null, requireTextDocumentSynchronization: false)
-		);
-	}
+	public void Negotiate_NullResponse_ThrowsNotSupportedException() =>
+		Assert.ThrowsExactly<NotSupportedException>(() => Negotiate(null, requireTextDocumentSynchronization: false));
 
 	[TestMethod]
-	public void Negotiate_ResponseWithoutCapabilities_ThrowsNotSupportedException()
-	{
-		Assert.ThrowsExactly<NotSupportedException>(() =>
-			Negotiate(new InitializeResponse(), requireTextDocumentSynchronization: false)
-		);
-	}
+	public void Negotiate_ResponseWithoutCapabilities_ThrowsNotSupportedException() =>
+		Assert.ThrowsExactly<NotSupportedException>(() => Negotiate(new InitializeResponse(), requireTextDocumentSynchronization: false));
 
 	[TestMethod]
 	[DataRow("utf-8")]
@@ -140,10 +139,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	public void Negotiate_PositionEncodingOtherThanUtf16_ThrowsNotSupportedException(string encoding)
 	{
 		Assert.ThrowsExactly<NotSupportedException>(() =>
-			Negotiate(
-				Response($$"""{ "positionEncoding": "{{encoding}}", "textDocumentSync": 1 }"""),
-				requireTextDocumentSynchronization: false
-			)
+			Negotiate(Response($$"""{ "positionEncoding": "{{encoding}}", "textDocumentSync": 1 }"""), requireTextDocumentSynchronization: false)
 		);
 	}
 
@@ -161,20 +157,13 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
-	public void Negotiate_NoTextSynchronizationWhenRequired_ThrowsNotSupportedException()
-	{
-		Assert.ThrowsExactly<NotSupportedException>(() =>
-			Negotiate(Response("{ }"), requireTextDocumentSynchronization: true)
-		);
-	}
+	public void Negotiate_NoTextSynchronizationWhenRequired_ThrowsNotSupportedException() =>
+		Assert.ThrowsExactly<NotSupportedException>(() => Negotiate(Response("{ }"), requireTextDocumentSynchronization: true));
 
 	[TestMethod]
 	public void Negotiate_NoTextSynchronizationWhenNotRequired_ReadsNone()
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response("{ }"),
-			requireTextDocumentSynchronization: false
-		);
+		NegotiatedServerCapabilities negotiated = Negotiate(Response("{ }"), requireTextDocumentSynchronization: false);
 
 		Assert.AreEqual(TextDocumentSyncKind.None, negotiated.TextDocumentSyncKind);
 		Assert.IsFalse(negotiated.SupportsHover);
@@ -194,16 +183,9 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		DisplayName = "Asked for with the text left out"
 	)]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "save": { "includeText": true } } }""", true, true, DisplayName = "Asked for with the text")]
-	public void Negotiate_TheSaveOption_SetsTheSaveFlags(
-		string capabilitiesJson,
-		bool expectedSupportsDidSave,
-		bool expectedIncludesText
-	)
+	public void Negotiate_TheSaveOption_SetsTheSaveFlags(string capabilitiesJson, bool expectedSupportsDidSave, bool expectedIncludesText)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(capabilitiesJson),
-			requireTextDocumentSynchronization: true
-		);
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(capabilitiesJson), requireTextDocumentSynchronization: true);
 
 		Assert.AreEqual(TextDocumentSyncKind.Incremental, negotiated.TextDocumentSyncKind);
 		Assert.AreEqual(expectedSupportsDidSave, negotiated.SupportsDidSave);
@@ -222,21 +204,14 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	[DataRow("""{ "textDocumentSync": 3 }""", false, DisplayName = "A number that is no known kind")]
 	public void Negotiate_TheOpenCloseOption_SetsTheOpenCloseFlag(string capabilitiesJson, bool? expectedOpenClose)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(capabilitiesJson),
-			requireTextDocumentSynchronization: false
-		);
-
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(capabilitiesJson), requireTextDocumentSynchronization: false);
 		Assert.AreEqual<bool?>(expectedOpenClose, negotiated.SupportsDidOpenClose);
 	}
 
 	[TestMethod]
 	public void Negotiate_NoTextSynchronization_AsksForNoSave()
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response("{ }"),
-			requireTextDocumentSynchronization: false
-		);
+		NegotiatedServerCapabilities negotiated = Negotiate(Response("{ }"), requireTextDocumentSynchronization: false);
 
 		Assert.IsFalse(negotiated.SupportsDidSave);
 		Assert.IsFalse(negotiated.DidSaveIncludesText);
@@ -253,11 +228,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	)]
 	public void Negotiate_FoldingRangeProvider_SetsTheFlag(string capabilitiesJson, bool expected)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(capabilitiesJson),
-			requireTextDocumentSynchronization: true
-		);
-
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(capabilitiesJson), requireTextDocumentSynchronization: true);
 		Assert.AreEqual(expected, negotiated.SupportsFoldingRanges);
 	}
 
@@ -348,10 +319,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	[DataRow("""{ "textDocumentSync": 2, "renameProvider": { "prepareProvider": true } }""", true, true, DisplayName = "Advertised with prepare")]
 	public void Negotiate_RenameProvider_SetsTheRenameAndThePrepareFlags(string capabilities, bool expectedRename, bool expectedPrepare)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(capabilities),
-			requireTextDocumentSynchronization: true
-		);
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(capabilities), requireTextDocumentSynchronization: true);
 
 		Assert.AreEqual(expectedRename, negotiated.SupportsRename);
 		Assert.AreEqual(expectedPrepare, negotiated.SupportsPrepareRename);
@@ -391,16 +359,9 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		true,
 		DisplayName = "Advertised with resolve"
 	)]
-	public void Negotiate_WorkspaceSymbolProvider_SetsTheSymbolAndTheResolveFlags(
-		string capabilities,
-		bool expectedSymbols,
-		bool expectedResolve
-	)
+	public void Negotiate_WorkspaceSymbolProvider_SetsTheSymbolAndTheResolveFlags(string capabilities, bool expectedSymbols, bool expectedResolve)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(capabilities),
-			requireTextDocumentSynchronization: true
-		);
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(capabilities), requireTextDocumentSynchronization: true);
 
 		Assert.AreEqual(expectedSymbols, negotiated.SupportsWorkspaceSymbols);
 		Assert.AreEqual(expectedResolve, negotiated.SupportsWorkspaceSymbolResolve);
@@ -444,11 +405,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	[DataRow("""{ "executeCommandProvider": { } }""")]
 	public void Negotiate_WithoutExecuteCommands_ListsNone(string extraMembers)
 	{
-		NegotiatedServerCapabilities negotiated = Negotiate(
-			Response(extraMembers),
-			requireTextDocumentSynchronization: false
-		);
-
+		NegotiatedServerCapabilities negotiated = Negotiate(Response(extraMembers), requireTextDocumentSynchronization: false);
 		Assert.IsEmpty(negotiated.ExecuteCommands);
 	}
 

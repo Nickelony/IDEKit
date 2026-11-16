@@ -9,25 +9,33 @@ public static class TransferEffectOperations
 	/// <param name="preferred">The effect the target prefers when no key says otherwise.</param>
 	/// <param name="options">The keys that mean copy and link.</param>
 	/// <returns>
-	/// The link modifiers pick <see cref="TransferEffects.Link"/> and the copy modifier picks <see cref="TransferEffects.Copy"/>
-	/// when the effect is allowed; otherwise, the preferred effect, otherwise, the first allowed effect of move, copy and link;
-	/// <see cref="TransferEffects.None"/> when none is allowed.
+	/// The link
+	/// modifiers pick <see cref="TransferEffects.Link"/> and the copy modifier picks <see cref="TransferEffects.Copy"/>
+	/// when the effect is allowed; otherwise, the preferred effect, otherwise, the first allowed effect of move,
+	/// copy and link; <see cref="TransferEffects.None"/> when none is allowed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	public static TransferEffects Choose(
-		TransferEffects allowed,
-		InputModifiers modifiers,
-		TransferEffects preferred,
-		DragOptions options
-	)
+	public static TransferEffects Choose(TransferEffects allowed, InputModifiers modifiers, TransferEffects preferred, DragOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);
 
-		if (options.LinkModifier != InputModifiers.None && (modifiers & options.LinkModifier) == options.LinkModifier && allowed.HasFlag(TransferEffects.Link))
+		if (
+			options.LinkModifier != InputModifiers.None
+			&& (modifiers & options.LinkModifier) == options.LinkModifier
+			&& allowed.HasFlag(TransferEffects.Link)
+		)
+		{
 			return TransferEffects.Link;
+		}
 
-		if (options.CopyModifier != InputModifiers.None && (modifiers & options.CopyModifier) == options.CopyModifier && allowed.HasFlag(TransferEffects.Copy))
+		if (
+			options.CopyModifier != InputModifiers.None
+			&& (modifiers & options.CopyModifier) == options.CopyModifier
+			&& allowed.HasFlag(TransferEffects.Copy)
+		)
+		{
 			return TransferEffects.Copy;
+		}
 
 		if (preferred != TransferEffects.None && (allowed & preferred) == preferred)
 			return preferred;

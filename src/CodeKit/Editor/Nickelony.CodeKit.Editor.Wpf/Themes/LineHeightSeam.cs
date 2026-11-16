@@ -7,11 +7,14 @@ using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
-/// <summary>Gives the text of an editor the line height of its ratio, through a composite font family on its text area.</summary>
+/// <summary>
+/// Gives the text of an editor the line height of its ratio, through a composite font family on its text area.
+/// </summary>
 /// <remarks>
-/// The text formatter takes the height of a line from the line spacing of the font family, and only a family without a name of its own accepts
-/// a line spacing. The text area therefore gets a composite family whose single map targets the family of the editor, and the descendants
-/// of the text area, the text view and the margins, inherit it, while <see cref="Control.FontFamily"/> of the editor stays what the host set.
+/// The text formatter takes the height of a line from the line spacing of the font family,
+/// and only a family without a name of its own accepts a line spacing. The text area therefore gets a composite
+/// family whose single map targets the family of the editor, and the descendants of the text area, the text view
+/// and the margins, inherit it, while <see cref="Control.FontFamily"/> of the editor stays what the host set.
 /// </remarks>
 internal static class LineHeightSeam
 {
@@ -32,7 +35,9 @@ internal static class LineHeightSeam
 		)
 	);
 
-	/// <summary>Applies the ratio to the editor, or gives the height back to the engine when the ratio is <c>0</c>.</summary>
+	/// <summary>
+	/// Applies the ratio to the editor, or gives the height back to the engine when the ratio is <c>0</c>.
+	/// </summary>
 	internal static void Apply(TextEditor editor, double ratio)
 	{
 		if (ratio > 0.0)

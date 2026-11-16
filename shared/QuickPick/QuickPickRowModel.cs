@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.FuzzyMatching;
-
 #if AVALONIA
 using IconImage = Avalonia.Media.IImage;
 
@@ -13,16 +12,19 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// What the template of a row of a <see cref="QuickPickBox"/> binds to: the text, the highlight runs, the icon and the states of one row.
+/// What the template of a row of a <see cref="QuickPickBox"/> binds to: the text, the highlight runs,
+/// the icon and the states of one row.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The presenter creates one model for each <see cref="QuickPickRow"/> it shows. The runs and the icon are computed on first read, so a long list
-/// pays only for the rows that the list realizes. A text, a description, a detail or a trailing text that is empty reads as <see langword="null"/>,
-/// so a template hides its element with a test for <see langword="null"/>.
+/// The presenter creates one model for each <see cref="QuickPickRow"/> it shows. The runs and the icon
+/// are computed on first read, so a long list pays only for the rows that the list realizes. A text, a description,
+/// a detail or a trailing text that is empty reads as <see langword="null"/>, so a template hides its element
+/// with a test for <see langword="null"/>.
 /// </para>
 /// <para>
-/// <see cref="QuickPickRowKind.Separator"/> and <see cref="QuickPickRowKind.Message"/> rows have a <see cref="Text"/> and no item states.
+/// <see cref="QuickPickRowKind.Separator"/> and <see cref="QuickPickRowKind.Message"/> rows have a <see cref="Text"/>
+/// and no item states.
 /// </para>
 /// </remarks>
 public sealed class QuickPickRowModel
@@ -42,7 +44,8 @@ public sealed class QuickPickRowModel
 	}
 
 	/// <summary>
-	/// The row the model describes, which a template reads for anything the model does not repeat, such as <see cref="QuickPickItem.Tag"/>.
+	/// The row the model describes, which a template reads for anything the model does not repeat,
+	/// such as <see cref="QuickPickItem.Tag"/>.
 	/// </summary>
 	public QuickPickRow Row { get; }
 
@@ -53,15 +56,18 @@ public sealed class QuickPickRowModel
 	public string Text => Row.Item?.Label ?? Row.Message ?? Row.SeparatorLabel ?? string.Empty;
 
 	/// <summary>
-	/// The characters of <see cref="Text"/> cut into plain and bold runs at the highlight ranges of an item, which together hold the whole text.
+	/// The characters of <see cref="Text"/> cut into plain and bold runs at the highlight ranges of an item,
+	/// which together hold the whole text.
 	/// </summary>
-	public IReadOnlyList<(string Text, bool IsBold)> TextRuns =>
-		_textRuns ??= HighlightSplitter.Split(Text, Row.Item?.LabelHighlights ?? []);
+	public IReadOnlyList<(string Text, bool IsBold)> TextRuns => _textRuns ??= HighlightSplitter.Split(Text, Row.Item?.LabelHighlights ?? []);
 
 	/// <summary>The secondary text of an item, or <see langword="null"/> for none.</summary>
 	public string? Description => NullIfEmpty(Row.Item?.Description);
 
-	/// <summary>The characters of <see cref="Description"/> cut into plain and bold runs at its highlight ranges; empty for none.</summary>
+	/// <summary>
+	/// The characters of <see cref="Description"/> cut into plain and bold runs at its highlight ranges;
+	/// empty for none.
+	/// </summary>
 	public IReadOnlyList<(string Text, bool IsBold)> DescriptionRuns =>
 		_descriptionRuns ??= Description is { } description ? HighlightSplitter.Split(description, Row.Item?.DescriptionHighlights ?? []) : [];
 
@@ -72,11 +78,12 @@ public sealed class QuickPickRowModel
 	public string? TrailingText => NullIfEmpty(Row.Item?.TrailingText);
 
 	/// <summary>
-	/// The image that the icon hook of the presenter returns for the item, or <see langword="null"/> when the item has no icon or the hook
-	/// returns none.
+	/// The image that the icon hook of the presenter returns for the item, or <see langword="null"/> when the item
+	/// has no icon or the hook returns none.
 	/// </summary>
 	/// <remarks>
-	/// The hook runs on the first read, on the UI thread of the host element, and its result is kept for the lifetime of the model.
+	/// The hook runs on the first read, on the UI thread of the host element, and its result is kept for the lifetime
+	/// of the model.
 	/// </remarks>
 	public IconImage? Icon
 	{

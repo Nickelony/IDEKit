@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>
-/// Configures <see cref="AppBundleIconWriter"/>: the name of the icon file, the sizes it holds and whether a missing size may be enlarged.
+/// Configures <see cref="AppBundleIconWriter"/>: the name of the icon file, the sizes it holds and whether a missing
+/// size may be enlarged.
 /// </summary>
 public sealed record AppBundleIconOptions
 {
@@ -16,7 +17,9 @@ public sealed record AppBundleIconOptions
 	/// which is also the value of <c>CFBundleIconFile</c>; the default is <c>AppIcon</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The value is blank, ends in <c>.icns</c>, or holds a path separator or a control character.</exception>
+	/// <exception cref="ArgumentException">
+	/// The value is blank, ends in <c>.icns</c>, or holds a path separator or a control character.
+	/// </exception>
 	public string IconFileName
 	{
 		get => _iconFileName;
@@ -24,16 +27,29 @@ public sealed record AppBundleIconOptions
 		{
 			ArgumentNullException.ThrowIfNull(value, nameof(IconFileName));
 
-			if (string.IsNullOrWhiteSpace(value) || value.EndsWith(".icns", StringComparison.OrdinalIgnoreCase) || value.Any(c => char.IsControl(c) || c is '/' or '\\' or ':'))
-				throw new ArgumentException("The icon file name is a plain name without a folder and without the .icns extension.", nameof(IconFileName));
+			if (
+				string.IsNullOrWhiteSpace(value)
+				|| value.EndsWith(".icns", StringComparison.OrdinalIgnoreCase)
+				|| value.Any(c => char.IsControl(c) || c is '/' or '\\' or ':')
+			)
+			{
+				throw new ArgumentException(
+					"The icon file name is a plain name without a folder and without the .icns extension.",
+					nameof(IconFileName)
+				);
+			}
 
 			_iconFileName = value;
 		}
 	}
 
-	/// <summary>The pixel sizes of the images in the file; the default is every size in <see cref="IcnsCodec.SupportedSizes"/>.</summary>
+	/// <summary>
+	/// The pixel sizes of the images in the file; the default is every size in <see cref="IcnsCodec.SupportedSizes"/>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The value is empty or holds a size that is not in <see cref="IcnsCodec.SupportedSizes"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The value is empty or holds a size that is not in <see cref="IcnsCodec.SupportedSizes"/>.
+	/// </exception>
 	public IReadOnlyList<int> Sizes
 	{
 		get => _sizes;
@@ -49,7 +65,8 @@ public sealed record AppBundleIconOptions
 	}
 
 	/// <summary>
-	/// Whether a size above the largest square image of the source may be made by enlarging that image; the default is <see langword="false"/>.
+	/// Whether a size above the largest square image of the source may be made by enlarging that image;
+	/// the default is <see langword="false"/>.
 	/// </summary>
 	public bool AllowUpscaling { get; init; }
 }

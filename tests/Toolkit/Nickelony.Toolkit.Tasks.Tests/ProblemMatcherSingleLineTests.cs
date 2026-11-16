@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Tasks.Tests;
 
 /// <summary>Covers a matcher whose problem is one line of the output.</summary>
 [TestClass]
-public sealed class ProblemMatcherSingleLineTests
+public sealed partial class ProblemMatcherSingleLineTests
 {
 	[TestMethod]
 	public void HandleLine_NamedGroups_ReadEveryField()
@@ -34,7 +34,7 @@ public sealed class ProblemMatcherSingleLineTests
 			[
 				new ProblemPattern
 				{
-					Regex = new Regex(@"^(\w+) at (\d+):(\d+) - (.+)$", RegexOptions.CultureInvariant),
+					Regex = MyRegex(),
 					SeverityGroup = "1",
 					LineGroup = "2",
 					ColumnGroup = "3",
@@ -60,7 +60,12 @@ public sealed class ProblemMatcherSingleLineTests
 		{
 			Patterns =
 			[
-				new ProblemPattern { Regex = new Regex(@"^(?<where>\d+): (?<what>.+)$", RegexOptions.CultureInvariant), LineGroup = "where", MessageGroup = "what" },
+				new ProblemPattern
+				{
+					Regex = MyRegex1(),
+					LineGroup = "where",
+					MessageGroup = "what",
+				},
 			],
 		};
 
@@ -80,7 +85,7 @@ public sealed class ProblemMatcherSingleLineTests
 			[
 				new ProblemPattern
 				{
-					Regex = new Regex(@"^(?<line>\d+):(?<column>\d+)-(?<endLine>\d+):(?<endColumn>\d+) (?<message>.+)$", RegexOptions.CultureInvariant),
+					Regex = MyRegex2(),
 				},
 			],
 		};
@@ -117,7 +122,7 @@ public sealed class ProblemMatcherSingleLineTests
 		var matcher = new ProblemMatcher
 		{
 			DefaultSeverity = expected == ProblemSeverity.Error ? ProblemSeverity.Information : ProblemSeverity.Error,
-			Patterns = [new ProblemPattern { Regex = new Regex(@"^(?<severity>[\w ]+): (?<message>.+)$", RegexOptions.CultureInvariant) }],
+			Patterns = [new ProblemPattern { Regex = MyRegex3() }],
 		};
 
 		ProblemMatch? problem = matcher.CreateSession().HandleLine($"{word}: text");
@@ -156,7 +161,11 @@ public sealed class ProblemMatcherSingleLineTests
 	[TestMethod]
 	public void HandleLine_TheDefaultSeverity_IsError()
 	{
-		var matcher = new ProblemMatcher { Patterns = [new ProblemPattern { Regex = new Regex(@"^(?<message>.+)$", RegexOptions.CultureInvariant) }] };
+		var matcher = new ProblemMatcher
+		{
+			Patterns = [new ProblemPattern { Regex = new Regex(@"^(?<message>.+)$", RegexOptions.CultureInvariant) }],
+		};
+
 		Assert.AreEqual(ProblemSeverity.Error, matcher.CreateSession().HandleLine("anything")?.Severity);
 	}
 
@@ -220,10 +229,7 @@ public sealed class ProblemMatcherSingleLineTests
 		{
 			Patterns =
 			[
-				new ProblemPattern
-				{
-					Regex = new Regex(@"^(?<message>(a+)+)$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(5)),
-				},
+				new ProblemPattern { Regex = new Regex(@"^(?<message>(a+)+)$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(5)) },
 			],
 		};
 
@@ -236,13 +242,7 @@ public sealed class ProblemMatcherSingleLineTests
 	[TestMethod]
 	public void FindProblems_AnOutput_ReturnsTheProblemsInTheOrderOfTheLines()
 	{
-		string[] output =
-		[
-			"Compiling...",
-			"a.cs(1,2): warning W1: first",
-			"b.cs(3,4): error E2: second",
-			"Done.",
-		];
+		string[] output = ["Compiling...", "a.cs(1,2): warning W1: first", "b.cs(3,4): error E2: second", "Done."];
 
 		IReadOnlyList<ProblemMatch> problems = TestMatchers.Flat().FindProblems(output);
 
@@ -257,4 +257,15 @@ public sealed class ProblemMatcherSingleLineTests
 
 	[TestMethod]
 	public void FindProblems_NullLines_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => TestMatchers.Flat().FindProblems(null!));
+
+	[GeneratedRegex(@"^(\w+) at (\d+):(\d+) - (.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"^(?<where>\d+): (?<what>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"^(?<line>\d+):(?<column>\d+)-(?<endLine>\d+):(?<endColumn>\d+) (?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex2();
+	[GeneratedRegex(@"^(?<severity>[\w ]+): (?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex3();
 }

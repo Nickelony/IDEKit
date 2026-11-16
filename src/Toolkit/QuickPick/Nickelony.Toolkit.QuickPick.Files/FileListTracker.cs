@@ -6,22 +6,27 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
 
-/// <summary>Keeps the list of files below the root folders, walking each root once and then applying what its file watcher reports.</summary>
+/// <summary>
+/// Keeps the list of files below the root folders, walking each root once and then applying what its file
+/// watcher reports.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The first query starts the work: a watcher per root, then one walk of every root on a pool thread. A change that a watcher
-/// reports while the walk runs is held back and re-checked after the walk is installed. After that, the tracker never walks to answer a query,
-/// because every created, deleted or moved file or folder is applied to the list as it is reported. The watchers, their replacement and their retry
-/// belong to a <see cref="RootFolderWatchSupervisor"/>, which asks this tracker to walk again after a replacement and to drop the files of a root
-/// that is gone.
+/// The first query starts the work:
+/// a watcher per root, then one walk of every root on a pool thread. A change that a watcher reports while the walk
+/// runs is held back and re-checked after the walk is installed. After that, the tracker never walks to answer a query,
+/// because every created, deleted or moved file or folder is applied to the list as it is reported. The watchers,
+/// their replacement and their retry belong to a <see cref="RootFolderWatchSupervisor"/>, which asks this tracker
+/// to walk again after a replacement and to drop the files of a root that is gone.
 /// </para>
 /// <para>
-/// A change is applied by asking the file system what is at the path now, never by trusting the kind of the report, so reports that arrive late
-/// or out of order cannot leave a stale file behind.
+/// A change is applied by asking the file system what is at the path now, never by trusting the kind of the report,
+/// so reports that arrive late or out of order cannot leave a stale file behind.
 /// </para>
 /// <para>
-/// Three locks nest in one order. The walk lock admits one walk, or the drop of a root, at a time. The reconcile lock serializes the application
-/// of changes with the installation of a walk. The state lock guards the list and is never held while the file system is read.
+/// Three locks nest in one order. The walk lock admits one walk, or the drop of a root, at a time. The reconcile lock
+/// serializes the application of changes with the installation of a walk. The state lock guards the list
+/// and is never held while the file system is read.
 /// </para>
 /// </remarks>
 internal sealed class FileListTracker : IDisposable
@@ -62,13 +67,19 @@ internal sealed class FileListTracker : IDisposable
 	/// <param name="createWatcher">Creates the watcher of a root.</param>
 	/// <param name="enumerate">Enumerates the files below a folder.</param>
 	/// <param name="fileSystem">Answers what is at a path, which decides what a report of the watcher changes.</param>
-	/// <param name="honorsGitIgnore">Whether the <c>.gitignore</c> files of the roots keep files out of the list.</param>
-	/// <param name="entryFilter">Judges each entry after the globs and the <c>.gitignore</c> files, or <see langword="null"/> to judge none.</param>
+	/// <param name="honorsGitIgnore">
+	/// Whether the <c>.gitignore</c> files of the roots keep files out of the list.
+	/// </param>
+	/// <param name="entryFilter">
+	/// Judges each entry after the globs and the <c>.gitignore</c> files, or <see langword="null"/> to judge none.
+	/// </param>
 	/// <param name="pathComparison">The comparison that decides which paths are one file.</param>
 	/// <param name="fileGroup">The group of the items of the files.</param>
 	/// <param name="timeProvider">The clock that measures the retry interval of a watcher.</param>
 	/// <param name="reportFault">Receives each failure the tracker contained.</param>
-	/// <exception cref="ArgumentException">A root is <see langword="null"/>, empty, relative or listed twice.</exception>
+	/// <exception cref="ArgumentException">
+	/// A root is <see langword="null"/>, empty, relative or listed twice.
+	/// </exception>
 	internal FileListTracker(
 		IReadOnlyList<string> rootPaths,
 		PathGlobFilter filter,
@@ -118,10 +129,14 @@ internal sealed class FileListTracker : IDisposable
 	/// <summary>Raised on a pool thread after the list changed.</summary>
 	internal event EventHandler? Changed;
 
-	/// <summary>The comparison that decides which paths are one file, which the provider keys its own tables by.</summary>
+	/// <summary>
+	/// The comparison that decides which paths are one file, which the provider keys its own tables by.
+	/// </summary>
 	internal LocalPathComparisonPolicy PathComparison { get; }
 
-	/// <summary>The number of walks that were installed, which a test reads to tell a change applied by the watcher from a walk.</summary>
+	/// <summary>
+	/// The number of walks that were installed, which a test reads to tell a change applied by the watcher from a walk.
+	/// </summary>
 	internal int WalkCount => Volatile.Read(ref _walkCount);
 
 	/// <summary>Starts the watchers and the first walk when no query did, and waits for the first walk.</summary>
@@ -464,7 +479,7 @@ internal sealed class FileListTracker : IDisposable
 	private bool Reconcile(IEnumerable<string> paths)
 	{
 		bool changed = false;
-		GitIgnoreFilter?[] gitIgnores = new GitIgnoreFilter?[_roots.Length];
+		var gitIgnores = new GitIgnoreFilter?[_roots.Length];
 
 		// A batch judges each folder above its paths once.
 		Dictionary<string, bool> shownFolders = new(PathComparison.Comparer);
@@ -579,8 +594,17 @@ internal sealed class FileListTracker : IDisposable
 			return true;
 		}
 
-		if (!LocalPath.TryGetRelativePathWithSlashes(normalizedPath: folder, normalizedDirectory: root, comparison: PathComparison, out string relativePath))
+		if (
+			!LocalPath.TryGetRelativePathWithSlashes(
+				normalizedPath: folder,
+				normalizedDirectory: root,
+				comparison: PathComparison,
+				out string relativePath
+			)
+		)
+		{
 			return true;
+		}
 
 		var entry = new FileTreeEntry(folder, Path.GetFileName(folder), IsDirectory: true) { Attributes = attributes };
 

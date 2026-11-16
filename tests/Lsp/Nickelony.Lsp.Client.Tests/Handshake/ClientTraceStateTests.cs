@@ -1,6 +1,8 @@
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>Covers how the handshake and the host send the trace level without one level overtaking a newer one.</summary>
+/// <summary>
+/// Covers how the handshake and the host send the trace level without one level overtaking a newer one.
+/// </summary>
 [TestClass]
 public sealed class ClientTraceStateTests
 {
@@ -112,7 +114,9 @@ public sealed class ClientTraceStateTests
 		var state = new ClientTraceState(TraceValue.Messages);
 		int sends = 0;
 
-		await state.SendCurrentAsync(_ => Task.FromResult(++sends), heldLevel: TraceValue.Messages, TestContext.CancellationToken).ConfigureAwait(false);
+		await state
+			.SendCurrentAsync(_ => Task.FromResult(++sends), heldLevel: TraceValue.Messages, TestContext.CancellationToken)
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(0, sends);
 	}
@@ -139,7 +143,11 @@ public sealed class ClientTraceStateTests
 
 		using var cancellation = new CancellationTokenSource();
 
-		Task waiter = state.SendCurrentAsync(_ => throw new InvalidOperationException("A canceled wait must not send."), heldLevel: null, cancellation.Token);
+		Task waiter = state.SendCurrentAsync(
+			_ => throw new InvalidOperationException("A canceled wait must not send."),
+			heldLevel: null,
+			cancellation.Token
+		);
 
 		await cancellation.CancelAsync().ConfigureAwait(false);
 

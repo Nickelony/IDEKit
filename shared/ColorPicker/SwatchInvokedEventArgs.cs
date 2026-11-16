@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Interactivity;
 
@@ -12,7 +11,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Carries one gesture of a person on a swatch, which a picker above the grid turns into a change of its color.</summary>
+/// <summary>
+/// Carries one gesture of a person on a swatch, which a picker above the grid turns into a change of its color.
+/// </summary>
 public sealed class SwatchInvokedEventArgs : RoutedEventArgs
 {
 	internal SwatchInvokedEventArgs(RoutedEvent routedEvent, object source, ColorPalette palette, int index, ColorSwatchActionKind action)

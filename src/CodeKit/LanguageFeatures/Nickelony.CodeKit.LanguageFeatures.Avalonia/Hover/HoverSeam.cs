@@ -12,16 +12,17 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 
 /// <summary>
-/// Gives the hover presenter and its pointer source their Avalonia calls: the pointer subscriptions on a text area and the quick-fix row.
+/// Gives the hover presenter and its pointer source their Avalonia calls: the pointer subscriptions on a text area
+/// and the quick-fix row.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The pointer events are the spot where the engines disagree on names: Avalonia raises the routed pointer-moved event, which the source listens
-/// to on both routing stages, and the pointer-exited event.
+/// The pointer events are the spot where the engines disagree on names: Avalonia raises the routed pointer-moved event,
+/// which the source listens to on both routing stages, and the pointer-exited event.
 /// </para>
 /// <para>
-/// The toolkit has no inline hyperlink, so the link of the quick-fix row is a text block that acts on a pointer release and reports
-/// itself to assistive technology as a hyperlink that a client invokes.
+/// The toolkit has no inline hyperlink, so the link of the quick-fix row is a text block that acts on a pointer release
+/// and reports itself to assistive technology as a hyperlink that a client invokes.
 /// </para>
 /// </remarks>
 internal static class HoverSeam

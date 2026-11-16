@@ -3,22 +3,24 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Renders a key stroke or a key chord as display text for menus, toolbars, and shortcut editors.</summary>
 /// <remarks>
 /// <see cref="KeyDisplayTextFormatter"/> is the package default and carries no desktop conventions, so its text
-/// is identical on every host; a host selects a formatter through <c>KeyBindingServiceOptions.DisplayTextFormatter</c>. A formatter that changes
-/// only the labels, the modifier order, or the separators derives from that default and overrides its text hooks, keeping the stroke sequencing
-/// and the uninitialized-stroke contract in one place.
+/// is identical on every host; a host selects a formatter through <c>KeyBindingServiceOptions.DisplayTextFormatter</c>.
+/// A formatter that changes only the labels, the modifier order, or the separators derives from that default
+/// and overrides its text hooks, keeping the stroke sequencing and the uninitialized-stroke contract in one place.
 /// </remarks>
 public interface IKeyDisplayTextFormatter
 {
 	/// <summary>Returns the display text for a single key stroke.</summary>
 	/// <param name="keyStroke">The key stroke to render.</param>
 	/// <param name="layout">
-	/// The active keyboard layout, or <see langword="null"/> when none is known. A stroke by position shows what the key at its place shows
-	/// under the layout, and a stroke by character of a punctuation key may show the label of its cap.
+	/// The active keyboard layout, or <see langword="null"/> when none is known. A stroke by position
+	/// shows what the key at its place shows under the layout, and a stroke by character of a punctuation key may show
+	/// the label of its cap.
 	/// </param>
 	/// <returns>The display text, for example <c>Control+Shift+S</c>.</returns>
 	/// <exception cref="ArgumentException"><paramref name="keyStroke"/> is uninitialized.</exception>
 	/// <remarks>
-	/// Without a layout, or for a place that the layout does not know, a stroke by position shows its canonical text, such as <c>Control+[W]</c>.
+	/// Without a layout, or for a place that the layout does not know, a stroke by position shows its canonical text,
+	/// such as <c>Control+[W]</c>.
 	/// </remarks>
 	string GetDisplayText(KeyStroke keyStroke, KeyLayout? layout);
 

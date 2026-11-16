@@ -27,8 +27,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory wires a diagnostics controller to a real text area: the renderer, the edit notifications and the anchored lookup.
-/// The pull and push ordering is covered by the controller tests, which run without an editor.
+/// Verifies that the factory wires a diagnostics controller to a real text area: the renderer, the edit notifications
+/// and the anchored lookup. The pull and push ordering is covered by the controller tests, which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -293,7 +293,13 @@ public sealed class DiagnosticsControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("sample");
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source: null)
+			DiagnosticsControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				identity: new DocumentIdentityPolicy(),
+				provider: null,
+				source: null
+			)
 		);
 
 		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());
@@ -328,11 +334,23 @@ public sealed class DiagnosticsControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("sample");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: null!, DocumentUri, identity: new DocumentIdentityPolicy(), provider: new ErrorWordProvider(), source: null)
+			DiagnosticsControllerFactory.Create(
+				textArea: null!,
+				DocumentUri,
+				identity: new DocumentIdentityPolicy(),
+				provider: new ErrorWordProvider(),
+				source: null
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			DiagnosticsControllerFactory.Create(textArea: editor.TextArea, documentUri: TestDocumentUris.Of(" "), identity: new DocumentIdentityPolicy(), provider: new ErrorWordProvider(), source: null)
+			DiagnosticsControllerFactory.Create(
+				textArea: editor.TextArea,
+				documentUri: TestDocumentUris.Of(" "),
+				identity: new DocumentIdentityPolicy(),
+				provider: new ErrorWordProvider(),
+				source: null
+			)
 		);
 
 		Assert.IsEmpty(editor.TextArea.TextView.BackgroundRenderers.OfType<DiagnosticsRenderer>());

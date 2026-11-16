@@ -2,8 +2,9 @@ namespace Nickelony.Toolkit.Undo;
 
 /// <summary>One item on the lists of a history, which every history that the entry spans shares.</summary>
 /// <remarks>
-/// The revisions are the states that the saved point compares: <see cref="Before"/> holds, for each history, the revision that the history
-/// had before the entry ran, and <see cref="After"/> is the revision that the entry made. An undo moves a history back to its <see cref="Before"/>.
+/// The revisions are the states that the saved point compares: <see cref="Before"/> holds, for each history,
+/// the revision that the history had before the entry ran, and <see cref="After"/> is the revision that the entry made.
+/// An undo moves a history back to its <see cref="Before"/>.
 /// </remarks>
 internal sealed class UndoNode
 {

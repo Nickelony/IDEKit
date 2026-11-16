@@ -15,8 +15,9 @@ namespace Nickelony.Samples;
 
 /// <summary>Shows a Markdown document rendered, as a second view of the document beside its editor.</summary>
 /// <remarks>
-/// The preview is read-only, so it never has pending edits and never publishes. The coordinator hands it every new snapshot of the document,
-/// whether an editor published it, a reload read it or a language-server edit made it, and the preview renders it again.
+/// The preview is read-only, so it never has pending edits and never publishes. The coordinator hands
+/// it every new snapshot of the document, whether an editor published it, a reload read it or a language-server
+/// edit made it, and the preview renders it again.
 /// </remarks>
 internal sealed class MarkdownPreviewView : IDocumentView
 {
@@ -69,7 +70,10 @@ internal sealed class MarkdownPreviewView : IDocumentView
 		return ValueTask.FromResult(new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed));
 	}
 
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
+		DocumentViewIdentityChange change,
+		CancellationToken cancellationToken = default
+	)
 	{
 		Show(change.Snapshot);
 		DocumentRenamed?.Invoke(this, EventArgs.Empty);

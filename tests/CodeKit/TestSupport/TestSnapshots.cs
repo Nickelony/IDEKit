@@ -10,11 +10,17 @@ namespace Nickelony.CodeKit.Testing;
 /// <summary>Creates document snapshots for tests that only need a well-formed snapshot.</summary>
 internal static class TestSnapshots
 {
-	/// <summary>The file format shared by the test snapshots (UTF-8 without a byte-order mark, LF line terminators).</summary>
+	/// <summary>
+	/// The file format shared by the test snapshots (UTF-8 without a byte-order mark, LF line terminators).
+	/// </summary>
 	public static TextFileFormat FileFormat { get; } = new(TextEncoding.Utf8, false, LineTerminatorStyle.Lf);
 
-	/// <summary>Creates a clean snapshot of the document that a test names the way <see cref="TestDocumentUris.Of"/> reads it.</summary>
-	/// <param name="document">A fully qualified path, a URI, or a bare name; the text doubles as the display name.</param>
+	/// <summary>
+	/// Creates a clean snapshot of the document that a test names the way <see cref="TestDocumentUris.Of"/> reads it.
+	/// </summary>
+	/// <param name="document">
+	/// A fully qualified path, a URI, or a bare name; the text doubles as the display name.
+	/// </param>
 	/// <param name="content">The snapshot content.</param>
 	/// <param name="version">The logical and persisted version; the default is zero.</param>
 	/// <param name="documentKey">The document incarnation; a new one when omitted.</param>

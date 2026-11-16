@@ -3,23 +3,27 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <summary>Describes which features the connected language server advertises, as one immutable snapshot.</summary>
 /// <remarks>
 /// <para>
-/// A flag is <see langword="false"/> before the first successful start, while the provider is not available, and after disposal,
-/// so a host reads the snapshot again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/> instead of treating
-/// <see langword="false"/> as final. A feature the server does not advertise returns its documented fallback rather than failing. The provider sends
-/// no request for a feature whose flag is <see langword="false"/>, except hover, definition, completion and signature help, which it sends anyway,
-/// so for those a flag gates presentation, not the request.
+/// A flag is <see langword="false"/>
+/// before the first successful start, while the provider is not available, and after disposal,
+/// so a host reads the snapshot again after <see cref="ILanguageServerCapabilitiesSource.CapabilitiesChanged"/>
+/// instead of treating <see langword="false"/> as final. A feature the server
+/// does not advertise returns its documented fallback rather than failing. The provider sends no request
+/// for a feature whose flag is <see langword="false"/>, except hover, definition, completion and signature help,
+/// which it sends anyway, so for those a flag gates presentation, not the request.
 /// </para>
 /// <para>
-/// The snapshot carries a flag for each feature a host can offer or hide. The trigger characters
-/// tell a host which typed characters open completion and signature help, which differ by server. The concrete <c>LanguageServerFeatureProvider</c>
+/// The snapshot
+/// carries a flag for each feature a host can offer or hide. The trigger characters tell a host which typed characters
+/// open completion and signature help, which differ by server. The concrete <c>LanguageServerFeatureProvider</c>
 /// also answers them through <see cref="CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters"/>
-/// and <see cref="CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters"/>, which the editor controllers read.
-/// A decorator or a fake of <see cref="ILanguageServerFeatureProvider"/> answers neither unless it implements them itself, so it opens no completion
-/// on the server's characters.
+/// and <see cref="CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters"/>,
+/// which the editor controllers read. A decorator or a fake of <see cref="ILanguageServerFeatureProvider"/> answers
+/// neither unless it implements them itself, so it opens no completion on the server's characters.
 /// </para>
 /// <para>
-/// Equality compares every flag and each trigger-character list by content, element by element in order, so a host that reads the snapshot
-/// again after a change event compares it with the one it kept to learn whether anything changed.
+/// Equality compares every flag and each trigger-character list by content, element by element in order,
+/// so a host that reads the snapshot again after a change event compares it with the one it kept to learn
+/// whether anything changed.
 /// </para>
 /// </remarks>
 public sealed record LanguageServerFeatureProviderCapabilities
@@ -86,8 +90,8 @@ public sealed record LanguageServerFeatureProviderCapabilities
 
 	/// <summary>Indicates whether the server advertises the check that precedes a rename.</summary>
 	/// <remarks>
-	/// A host asks the provider to prepare a rename whatever this flag says: a server without it is answered with the identifier at the offset.
-	/// The flag tells a host whether the server vets the position.
+	/// A host asks the provider to prepare a rename whatever this flag says: a server without it is answered
+	/// with the identifier at the offset. The flag tells a host whether the server vets the position.
 	/// </remarks>
 	public bool SupportsPrepareRename { get; init; }
 
@@ -133,10 +137,14 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	/// <summary>The characters that the server updates signature help on when it is already open.</summary>
 	public IReadOnlyList<string> SignatureHelpRetriggerCharacters { get; init; } = [];
 
-	/// <summary>Determines whether the other snapshot advertises the same features and the same trigger characters in the same order.</summary>
+	/// <summary>
+	/// Determines whether the other snapshot advertises the same features and the same trigger characters
+	/// in the same order.
+	/// </summary>
 	/// <param name="other">The snapshot to compare with.</param>
 	/// <returns>
-	/// <see langword="true"/> when every flag is equal and each list holds equal strings in the same order; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when every flag is equal and each list holds equal strings
+	/// in the same order; otherwise, <see langword="false"/>.
 	/// </returns>
 	public bool Equals(LanguageServerFeatureProviderCapabilities? other)
 	{

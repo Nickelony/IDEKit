@@ -9,17 +9,21 @@ using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
-/// <summary>Keeps the text of one editor in step with a document, so a host implements only reading, replacing and locking the text.</summary>
+/// <summary>
+/// Keeps the text of one editor in step with a document, so a host implements only reading, replacing and locking
+/// the text.
+/// </summary>
 /// <remarks>
-/// The editor
-/// holds pending edits while its text differs from the last snapshot the view acknowledged, and a derived view calls <see cref="HandleTextChanged"/>
-/// after each change of that text. A publication carries the line terminator style of its text, so converting the terminators
-/// of the editor needs no call of the host, and a text without a line terminator keeps the style the document recorded. The coordinator calls
-/// every member on <see cref="Dispatcher"/>, and every member returns a completed task. A call to a view on the thread of the coordinator's
-/// own step is therefore a synchronous one, and a call to a view on another dispatcher is one that completes later, which leaves the windows that
-/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-on-their-own-dispatcher">document views guide</see>
-/// describes. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable outcome of the call,
-/// with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
+/// The editor holds pending edits while its text differs from the last
+/// snapshot the view acknowledged, and a derived view calls <see cref="HandleTextChanged"/> after each change
+/// of that text. A publication carries the line terminator style of its text, so converting the terminators
+/// of the editor needs no call of the host, and a text without a line terminator keeps the style the document recorded.
+/// The coordinator calls every member on <see cref="Dispatcher"/>, and every member returns a completed task.
+/// A call to a view on the thread of the coordinator's own step is therefore a synchronous one, and a call
+/// to a view on another dispatcher is one that completes later, which leaves the windows that the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#views-on-their-own-dispatcher">document views guide</see>
+/// describes. A <see cref="ReplaceText"/> or <see cref="IsReadOnly"/> that throws turns into the failed or unavailable
+/// outcome of the call, with the exception attached; a <see cref="ReadText"/> that throws propagates to the caller.
 /// </remarks>
 public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocumentPublishingView, IDocumentDispatcherView, ISavedTextSource, IDisposable
 {
@@ -43,14 +47,18 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <param name="viewId">The stable identifier of the view, which the coordinator reports in its results.</param>
 	/// <param name="dispatcher">
-	/// The dispatcher of the thread that owns the editor, which runs a debounced publication and every call of the coordinator that does not run
-	/// on that thread already.
+	/// The dispatcher of the thread that owns the editor, which runs a debounced publication and every call
+	/// of the coordinator that does not run on that thread already.
 	/// </param>
 	/// <param name="publishDelay">
-	/// How long the text must stay unchanged before the view publishes it; <see cref="TimeSpan.Zero"/> publishes on each change,
-	/// and <see langword="null"/> publishes only when the coordinator asks through <see cref="PublishPendingEditsAsync"/>.
+	/// How long
+	/// the text must stay unchanged before the view publishes it; <see cref="TimeSpan.Zero"/> publishes on each change,
+	/// and <see langword="null"/> publishes only when the coordinator asks
+	/// through <see cref="PublishPendingEditsAsync"/>.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="viewId"/> or <paramref name="dispatcher"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="viewId"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="publishDelay"/> is negative.</exception>
 	protected DocumentTextViewBase(string viewId, IUiDispatcher dispatcher, TimeSpan? publishDelay)
 	{
@@ -74,24 +82,31 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <inheritdoc/>
 	public event EventHandler<ApplyRequestedEventArgs>? ApplyRequested;
 
-	/// <summary>Raised after <see cref="IsDirty"/> changed, so a tab can show whether the document has unsaved changes.</summary>
+	/// <summary>
+	/// Raised after <see cref="IsDirty"/> changed, so a tab can show whether the document has unsaved changes.
+	/// </summary>
 	public event EventHandler? DirtyChanged;
 
 	/// <inheritdoc/>
 	public event EventHandler? SavedTextChanged;
 
 	/// <summary>
-	/// Raised after <see cref="HasConflict"/> changed, so the host can offer <see cref="KeepViewText"/> and <see cref="TakeStoreText"/>.
+	/// Raised after <see cref="HasConflict"/> changed, so the host can offer <see cref="KeepViewText"/>
+	/// and <see cref="TakeStoreText"/>.
 	/// </summary>
 	/// <remarks>
-	/// The view raises it inside the coordinator's acknowledgment, which a UI dispatcher runs inline on its thread, so a handler posts
-	/// its resolution.
+	/// The view raises it inside the coordinator's acknowledgment, which a UI dispatcher runs inline on its thread,
+	/// so a handler posts its resolution.
 	/// </remarks>
 	public event EventHandler? ConflictChanged;
 
-	/// <summary>Raised after an identity change gave the document another <see cref="DocumentUri"/>, so the host can follow the rename.</summary>
+	/// <summary>
+	/// Raised after an identity change gave the document another <see cref="DocumentUri"/>, so the host can follow
+	/// the rename.
+	/// </summary>
 	/// <remarks>
-	/// The view raises it inside the coordinator's acknowledgment, so a handler that attaches or detaches views posts that work.
+	/// The view raises it inside the coordinator's acknowledgment, so a handler that attaches or detaches views posts
+	/// that work.
 	/// </remarks>
 	public event EventHandler? DocumentRenamed;
 
@@ -103,10 +118,12 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The text is that of the last snapshot the view synchronized to that had no unsaved changes, because the store's snapshot holds
-	/// the current text of the document. A view opened on a document with unsaved changes has no saved text until a snapshot without them arrives,
-	/// such as the one of the next save. <see cref="SavedTextChanged"/> follows the first such snapshot and each one with a newer persisted version,
-	/// which a save, a reload from disk and a rename produce, and it follows <see cref="CloseAsync"/>, which clears the text.
+	/// The text is that of the last snapshot the view synchronized to that had no unsaved changes,
+	/// because the store's snapshot holds the current text of the document. A view opened on a document
+	/// with unsaved changes has no saved text until a snapshot without them arrives, such as the one of the next save.
+	/// <see cref="SavedTextChanged"/> follows the first such snapshot and each one with a newer persisted version,
+	/// which a save, a reload from disk and a rename produce, and it follows <see cref="CloseAsync"/>,
+	/// which clears the text.
 	/// </remarks>
 	public ITextSnapshot? SavedText { get; private set; }
 
@@ -118,9 +135,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The view
-	/// reports a conflict when it moves onto text another writer changed while it held pending edits, and a line hunk of each change overlaps
-	/// with different lines. The typed text then stays pending and unpublished until <see cref="KeepViewText"/>, <see cref="TakeStoreText"/>,
+	/// The view reports a conflict when it moves onto text another writer
+	/// changed while it held pending edits, and a line hunk of each change overlaps with different lines.
+	/// The typed text then stays pending and unpublished until <see cref="KeepViewText"/>, <see cref="TakeStoreText"/>,
 	/// an adopted snapshot such as a discard, or <see cref="CloseAsync"/> ends the conflict. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#merging-another-writers-change">document views guide</see>
 	/// owns the merge rule.
@@ -167,8 +184,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A view with no open document, or a disposed one, reports <see cref="DocumentViewRefreshOutcome.Failed"/>, and a snapshot older
-	/// than the one the view holds is ignored.
+	/// A view with no open document, or a disposed one, reports <see cref="DocumentViewRefreshOutcome.Failed"/>,
+	/// and a snapshot older than the one the view holds is ignored.
 	/// </remarks>
 	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
@@ -202,10 +219,14 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="change"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Text the user typed meanwhile stays pending against the renamed document, merged with a change another writer made meanwhile,
-	/// as an overtaken publication is. A view with no open document, or a disposed one, reports <see cref="DocumentViewIdentityOutcome.Failed"/>.
+	/// Text the user typed meanwhile stays pending against the renamed document, merged with a change
+	/// another writer made meanwhile, as an overtaken publication is. A view with no open document,
+	/// or a disposed one, reports <see cref="DocumentViewIdentityOutcome.Failed"/>.
 	/// </remarks>
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
+		DocumentViewIdentityChange change,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(change);
 		return new ValueTask<DocumentViewIdentityResult>(AcknowledgeIdentityCore(change));
@@ -243,11 +264,12 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The acknowledgment of the view's own publication moves the base of the edits to the snapshot of the result, and a publication held
-	/// back meanwhile follows against the new base. When another writer changed the document first, the view merges its typed change into the newer
-	/// text by line hunks and publishes the result, unless a hunk of each side overlaps with different lines, which <see cref="HasConflict"/> reports
-	/// while the acknowledgment still counts as applied. An applied change that is not the view's own publication, such as a discard,
-	/// replaces the editor text.
+	/// The acknowledgment of the view's own publication moves the base of the edits to the snapshot
+	/// of the result, and a publication held back meanwhile follows against the new base. When another writer changed
+	/// the document first, the view merges its typed change into the newer text by line hunks and publishes the result,
+	/// unless a hunk of each side overlaps with different lines, which <see cref="HasConflict"/> reports
+	/// while the acknowledgment still counts as applied. An applied change that is not the view's own publication,
+	/// such as a discard, replaces the editor text.
 	/// </para>
 	/// <para>
 	/// A snapshot older than the one the view holds is ignored, and a view with no open document,
@@ -315,9 +337,10 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// While an earlier publication awaits its acknowledgment, the view raises nothing and publishes again once that acknowledgment arrives,
-	/// because both would carry the same base version. A view with a conflict raises nothing, and neither does a call after disposal,
-	/// such as a debounced tick that fires late. The raise happens inside the call, which returns a completed task.
+	/// While an earlier publication awaits its acknowledgment, the view raises
+	/// nothing and publishes again once that acknowledgment arrives, because both would carry the same base version.
+	/// A view with a conflict raises nothing, and neither does a call after disposal, such as a debounced tick
+	/// that fires late. The raise happens inside the call, which returns a completed task.
 	/// </remarks>
 	public ValueTask PublishPendingEditsAsync(CancellationToken cancellationToken = default)
 	{
@@ -337,24 +360,28 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <summary>Ends a conflict with the view's side of each conflicting region and publishes the result.</summary>
 	/// <remarks>
-	/// Call it on the dispatcher thread; a view without a conflict does nothing. Every hunk of either side that conflicts with none stays,
-	/// so the other writer loses only its side of the conflicting regions. When the store changed again meanwhile, the publication is rejected,
-	/// and the view merges or reports a conflict as it does for any other publication. A <see cref="ReplaceText"/> that throws propagates,
+	/// Call it on the dispatcher thread; a view without a conflict does nothing. Every hunk of either side
+	/// that conflicts with none stays, so the other writer loses only its side of the conflicting regions.
+	/// When the store changed again meanwhile, the publication is rejected, and the view merges
+	/// or reports a conflict as it does for any other publication. A <see cref="ReplaceText"/> that throws propagates,
 	/// and the conflict stays.
 	/// </remarks>
 	public void KeepViewText() => Resolve(keepsViewSide: true);
 
 	/// <summary>Ends a conflict with the store's side of each conflicting region and publishes the result.</summary>
 	/// <remarks>
-	/// A host that lets the user decide offers it beside <see cref="KeepViewText"/> as the choice that accepts the other writer's text.
-	/// Call it on the dispatcher thread; a view without a conflict does nothing. Every hunk of either side that conflicts with none stays,
-	/// so the typed text loses only its side of the conflicting regions. A store that changed again meanwhile answers the publication
-	/// with its newer snapshot, which the view merges. A <see cref="ReplaceText"/> that throws propagates, and the conflict stays.
+	/// A host that lets
+	/// the user decide offers it beside <see cref="KeepViewText"/> as the choice that accepts the other writer's text.
+	/// Call it on the dispatcher thread; a view without a conflict does nothing. Every hunk of either side
+	/// that conflicts with none stays, so the typed text loses only its side of the conflicting regions.
+	/// A store that changed again meanwhile answers the publication with its newer snapshot, which the view merges.
+	/// A <see cref="ReplaceText"/> that throws propagates, and the conflict stays.
 	/// </remarks>
 	public void TakeStoreText() => Resolve(keepsViewSide: false);
 
 	/// <summary>
-	/// Ends <paramref name="request"/> when it is the publication in flight, because its apply threw and no acknowledgment follows.
+	/// Ends <paramref name="request"/> when it is the publication in flight, because its apply threw
+	/// and no acknowledgment follows.
 	/// </summary>
 	/// <param name="request">The replacement whose apply threw.</param>
 	/// <remarks>
@@ -369,7 +396,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The view forgets a publication that awaits its acknowledgment, a conflict and its <see cref="SavedText"/>,
-	/// which raises <see cref="SavedTextChanged"/> when it had one, and retries a read-only restore that a lease release left pending.
+	/// which raises <see cref="SavedTextChanged"/> when it had one, and retries a read-only restore that a lease
+	/// release left pending.
 	/// </remarks>
 	public ValueTask CloseAsync(CancellationToken cancellationToken = default)
 	{
@@ -389,8 +417,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The first entry saves <see cref="IsReadOnly"/> and sets it, and a nested entry only counts. A view with no open document,
-	/// or a disposed one, reports a failure and leaves the editor alone.
+	/// The first entry saves <see cref="IsReadOnly"/> and sets it, and a nested entry only counts.
+	/// A view with no open document, or a disposed one, reports a failure and leaves the editor alone.
 	/// </remarks>
 	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
@@ -402,9 +430,10 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The release of the last entry restores <see cref="IsReadOnly"/>, also after a close, so a lease entered before the close does not leave
-	/// the editor read-only. A release counts down even when the restore throws, and the next release of the last entry or <see cref="CloseAsync"/>
-	/// retries the restore. A disposed view reports a failure.
+	/// The release of the last entry restores <see cref="IsReadOnly"/>, also after a close, so a lease entered
+	/// before the close does not leave the editor read-only. A release counts down even when the restore throws,
+	/// and the next release of the last entry or <see cref="CloseAsync"/> retries the restore. A disposed view reports
+	/// a failure.
 	/// </remarks>
 	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
 		new(_isDisposed ? FailedLease("The view is disposed.") : _leases.Release());
@@ -438,15 +467,22 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	protected abstract string ReadText();
 
 	/// <summary>Makes <paramref name="text"/> the text the editor shows.</summary>
-	/// <param name="text">The text of the snapshot the view adopts, or the typed text with another writer's change merged in.</param>
+	/// <param name="text">
+	/// The text of the snapshot the view adopts, or the typed text with another writer's change merged in.
+	/// </param>
 	/// <remarks>
-	/// Replace only the runs of lines and the characters that differ, as <c>ReplaceContent</c> of an editor binding does, so the caret,
-	/// the selection and the scroll position outside them stay. The view ignores a <see cref="HandleTextChanged"/> call that the replacement raises.
-	/// When it throws, the view keeps the snapshot it had unless the editor shows the new text anyway, so other editor text counts as pending edits.
+	/// Replace only the runs of lines and the characters that differ,
+	/// as <c>ReplaceContent</c> of an editor binding does, so the caret, the selection and the scroll
+	/// position outside them stay. The view ignores a <see cref="HandleTextChanged"/> call that the replacement raises.
+	/// When it throws, the view keeps the snapshot it had unless the editor shows the new text anyway, so other editor
+	/// text counts as pending edits.
 	/// </remarks>
 	protected abstract void ReplaceText(string text);
 
-	/// <summary>Updates the dirty state after the editor text changed, and publishes the text when the publish delay asks for it.</summary>
+	/// <summary>
+	/// Updates the dirty state after the editor text changed, and publishes the text when the publish delay asks
+	/// for it.
+	/// </summary>
 	/// <remarks>
 	/// A call after disposal is ignored, because an editor can raise a change while it is torn down.
 	/// </remarks>
@@ -639,8 +675,13 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	// A snapshot without unsaved changes holds the text of the file, and a new persisted version means the file was written or read again.
 	private void FollowSavedText(DocumentSnapshot snapshot)
 	{
-		if (snapshot.IsDirty || (SavedText is not null && snapshot.DocumentKey == _savedDocumentKey && snapshot.PersistedVersion == _savedPersistedVersion))
+		if (
+			snapshot.IsDirty
+			|| (SavedText is not null && snapshot.DocumentKey == _savedDocumentKey && snapshot.PersistedVersion == _savedPersistedVersion)
+		)
+		{
 			return;
+		}
 
 		SavedText = snapshot.Text;
 

@@ -2,17 +2,24 @@ using System.Text.Json;
 
 namespace Nickelony.Samples;
 
-/// <summary>The values of the settings file: the editor look, the hover delay and the command the Run button starts.</summary>
+/// <summary>
+/// The values of the settings file: the editor look, the hover delay and the command the Run button starts.
+/// </summary>
 /// <param name="Theme">The name of the theme in <see cref="SampleThemes.Catalog"/>.</param>
 /// <param name="FontSize">The editor font size in points.</param>
 /// <param name="TabSize">
-/// The number of spaces one indentation level inserts, or the width of a tab, in a file that does not show its own size.
+/// The number of spaces one indentation level inserts, or the width of a tab, in a file that does not show
+/// its own size.
 /// </param>
 /// <param name="HoverDelay">How long the pointer rests over a name before its hover shows.</param>
 /// <param name="TrimTrailingWhitespace">Whether saving removes the trailing whitespace of every line.</param>
 /// <param name="RunCommand">The command line the Run button starts.</param>
-/// <param name="AutosaveOnFocusLoss">Whether the files with unsaved changes are saved when the window loses the focus.</param>
-/// <param name="AutosaveSeconds">How many seconds without a change save the files with unsaved changes, or 0 for no idle save.</param>
+/// <param name="AutosaveOnFocusLoss">
+/// Whether the files with unsaved changes are saved when the window loses the focus.
+/// </param>
+/// <param name="AutosaveSeconds">
+/// How many seconds without a change save the files with unsaved changes, or 0 for no idle save.
+/// </param>
 internal sealed record SampleSettings(
 	string Theme,
 	double FontSize,
@@ -37,8 +44,8 @@ internal sealed record SampleSettings(
 		);
 
 	/// <summary>
-	/// Reads the settings from JSON text, keeping the default for a missing, mistyped or out-of-range member, or returns <see langword="null"/>
-	/// for text that is not a JSON object.
+	/// Reads the settings from JSON text, keeping the default for a missing, mistyped or out-of-range member,
+	/// or returns <see langword="null"/> for text that is not a JSON object.
 	/// </summary>
 	internal static SampleSettings? FromJson(string json)
 	{

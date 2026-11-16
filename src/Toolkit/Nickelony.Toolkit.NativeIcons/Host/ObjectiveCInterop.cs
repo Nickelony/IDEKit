@@ -3,11 +3,15 @@ using System.Runtime.Versioning;
 
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>Calls the Objective-C runtime of macOS through <c>objc_msgSend</c>, for the few AppKit calls that draw the icon of a file.</summary>
+/// <summary>
+/// Calls the Objective-C runtime of macOS through <c>objc_msgSend</c>, for the few AppKit calls that draw the icon
+/// of a file.
+/// </summary>
 /// <remarks>
-/// <c>objc_msgSend</c> takes the receiver, the selector and the arguments of the method it sends, so each method shape that the renderer
-/// needs has an overload with that shape. A value that is a pointer or an integer travels as <see cref="IntPtr"/> or <see cref="nint"/>,
-/// a <c>BOOL</c> as <see cref="sbyte"/>, and a rectangle as <see cref="ImageBounds"/>.
+/// <c>objc_msgSend</c> takes the receiver, the selector and the arguments of the method it sends, so each method
+/// shape that the renderer needs has an overload with that shape. A value that is a pointer or an integer
+/// travels as <see cref="IntPtr"/> or <see cref="nint"/>, a <c>BOOL</c> as <see cref="sbyte"/>, and a rectangle
+/// as <see cref="ImageBounds"/>.
 /// </remarks>
 [SupportedOSPlatform("macos")]
 internal static class ObjectiveCInterop
@@ -15,7 +19,10 @@ internal static class ObjectiveCInterop
 	private const string ObjcLibrary = "/usr/lib/libobjc.A.dylib";
 	private const string AppKitLibrary = "/System/Library/Frameworks/AppKit.framework/AppKit";
 
-	/// <summary>Loads the AppKit framework, so its classes are registered with the runtime of a process that has not used it yet.</summary>
+	/// <summary>
+	/// Loads the AppKit framework, so its classes are registered with the runtime of a process that has not used
+	/// it yet.
+	/// </summary>
 	internal static void LoadAppKit() => _ = NativeLibrary.TryLoad(AppKitLibrary, out _);
 
 	/// <summary>Finds a class by its name.</summary>
@@ -54,7 +61,11 @@ internal static class ObjectiveCInterop
 	{
 		return SendInitBitmap(
 			receiver: allocated,
-			selector: Selector("initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bytesPerRow:bitsPerPixel:"),
+
+			selector: Selector(
+				"initWithBitmapDataPlanes:pixelsWide:pixelsHigh:bitsPerSample:samplesPerPixel:hasAlpha:isPlanar:colorSpaceName:bytesPerRow:bitsPerPixel:"
+			),
+
 			planes: IntPtr.Zero,
 			width,
 			height,
@@ -103,5 +114,12 @@ internal static class ObjectiveCInterop
 	);
 
 	[DllImport(ObjcLibrary, EntryPoint = "objc_msgSend")]
-	private static extern void SendDraw(IntPtr receiver, IntPtr selector, ImageBounds destination, ImageBounds source, nuint operation, double fraction);
+	private static extern void SendDraw(
+		IntPtr receiver,
+		IntPtr selector,
+		ImageBounds destination,
+		ImageBounds source,
+		nuint operation,
+		double fraction
+	);
 }

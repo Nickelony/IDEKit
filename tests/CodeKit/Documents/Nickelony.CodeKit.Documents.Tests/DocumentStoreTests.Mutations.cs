@@ -327,7 +327,11 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentMutationResult result = store.Replace(
-			new DocumentReplaceRequest(new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("missing.lua")), 0), "content", s_defaultFormat)
+			new DocumentReplaceRequest(
+				new(new DocumentKey(Guid.NewGuid()), TestDocumentUris.Of(TestPath("missing.lua")), 0),
+				"content",
+				s_defaultFormat
+			)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.DocumentNotFound, result.Outcome);

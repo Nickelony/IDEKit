@@ -3,8 +3,9 @@ namespace Nickelony.CodeKit.Text.Validation;
 /// <summary>Applies the shared normalization for optional text payload values.</summary>
 /// <remarks>
 /// <para>
-/// Optional display and identity text is trimmed and blank values are treated as absent, so payloads and their consumers agree on one policy.
-/// Text with matching semantics that is compared verbatim deliberately does not use this helper.
+/// Optional display and identity text is trimmed and blank values are treated as absent,
+/// so payloads and their consumers agree on one policy. Text with matching semantics that is compared verbatim
+/// deliberately does not use this helper.
 /// </para>
 /// </remarks>
 public static class OptionalTextNormalizer

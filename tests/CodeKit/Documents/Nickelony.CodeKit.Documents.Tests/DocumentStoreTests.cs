@@ -152,7 +152,10 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 
-		await using var store = new DocumentStore(fileSystem, new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } });
+		await using var store = new DocumentStore(
+			fileSystem,
+			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
+		);
 
 		await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken);
 		await store.OpenAsync(TestPath("folder", "a.lua"), s_openOptions, TestContext.CancellationToken);
@@ -178,7 +181,9 @@ public sealed partial class DocumentStoreTests
 		await store.DisposeAsync();
 		await store.DisposeAsync();
 
-		ObjectDisposedException disposed = Assert.ThrowsExactly<ObjectDisposedException>(() => store.TryGetSnapshot(TestDocumentUris.Of(TestPath("script.lua")), out _));
+		ObjectDisposedException disposed = Assert.ThrowsExactly<ObjectDisposedException>(() =>
+			store.TryGetSnapshot(TestDocumentUris.Of(TestPath("script.lua")), out _)
+		);
 
 		Assert.AreEqual(typeof(DocumentStore).FullName, disposed.ObjectName);
 
@@ -354,9 +359,13 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, null!, initial.Version))));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, null!, initial.Version)))
+		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.Release(new DocumentReleaseRequest(new(initial.DocumentKey, null!, initial.Version))));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			store.Release(new DocumentReleaseRequest(new(initial.DocumentKey, null!, initial.Version)))
+		);
 
 		// The identity is validated before the destination path, so the argument error is reported even
 		// when the destination is also unnormalizable.
@@ -456,8 +465,15 @@ public sealed partial class DocumentStoreTests
 			throw new NotSupportedException("This double does not script file moves.");
 		}
 
-		public virtual Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, DocumentIdentityPolicy identity, CancellationToken cancellationToken) =>
+		public virtual Task<FileMoveResult> MoveDirectoryAsync(
+			string sourcePath,
+			string destinationPath,
+			DocumentIdentityPolicy identity,
+			CancellationToken cancellationToken
+		)
+		{
 			throw new NotSupportedException("This double does not script directory moves.");
+		}
 
 		public virtual Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken) =>
 			throw new NotSupportedException("This double does not script deletes.");
@@ -486,15 +502,18 @@ public sealed partial class DocumentStoreTests
 		public Task<FileReadResult>? PendingRead { get; set; }
 
 		/// <summary>
-		/// When set, returned as the read without observing the cancellation token, so a test can complete a read after the store was disposed
-		/// instead of the read ending by cancellation.
+		/// When set, returned as the read without observing the cancellation token, so a test can complete a read
+		/// after the store was disposed instead of the read ending by cancellation.
 		/// </summary>
 		public Task<FileReadResult>? PendingReadIgnoringCancellation { get; set; }
 
 		/// <summary>Signals that a read started; waiters name the one-based read ordinal.</summary>
 		public TestSignal Reads { get; } = new();
 
-		/// <summary>Runs inside each read before it observes the cancellation token, as a host callback of the operation that reads.</summary>
+		/// <summary>
+		/// Runs inside each read before it observes the cancellation token, as a host callback of the operation
+		/// that reads.
+		/// </summary>
 		public Action? ReadObserver { get; set; }
 
 		public Queue<Task<FileReadResult>> ReadResults { get; } = new();
@@ -502,7 +521,8 @@ public sealed partial class DocumentStoreTests
 		public Queue<FileStamp> CapturedStamps { get; } = new();
 
 		/// <summary>
-		/// Captures that need a faulted or externally completed task instead of a queued stamp. Checked before <see cref="CapturedStamps"/>.
+		/// Captures that need a faulted or externally completed task instead of a queued stamp.
+		/// Checked before <see cref="CapturedStamps"/>.
 		/// </summary>
 		public Queue<Task<FileStamp>> CaptureTasks { get; } = new();
 
@@ -510,7 +530,9 @@ public sealed partial class DocumentStoreTests
 
 		public Task<FileReplacementResult>? PendingReplacement { get; set; }
 
-		/// <summary>Signals that a replacement (commit or save-as) started; waiters name the one-based ordinal.</summary>
+		/// <summary>
+		/// Signals that a replacement (commit or save-as) started; waiters name the one-based ordinal.
+		/// </summary>
 		public TestSignal Replacements { get; } = new();
 
 		public FileReplacementOutcome ReplacementOutcome { get; set; } = FileReplacementOutcome.Replaced;
@@ -546,7 +568,8 @@ public sealed partial class DocumentStoreTests
 		public Task<FileStamp>? PendingCapturedStamp { get; set; }
 
 		/// <summary>
-		/// When set, returned as the capture and abandoned when the capture's token is canceled, as a file system that honors the token would.
+		/// When set, returned as the capture and abandoned when the capture's token is canceled, as a file system
+		/// that honors the token would.
 		/// </summary>
 		public Task<FileStamp>? PendingCapturedStampObservingCancellation { get; set; }
 
@@ -619,14 +642,16 @@ public sealed partial class DocumentStoreTests
 		public Task<FileMoveResult>? PendingMoveDirectory { get; set; }
 
 		/// <summary>
-		/// When set, invoked with the cancellation token of a directory move so a test can observe the token the store linked to its lifetime token.
+		/// When set, invoked with the cancellation token of a directory move so a test can observe the token the store
+		/// linked to its lifetime token.
 		/// </summary>
 		public Action<CancellationToken>? MoveDirectoryCancellationObserver { get; set; }
 
 		public Task<FileDeleteResult>? PendingDirectoryDelete { get; set; }
 
 		/// <summary>
-		/// When set, the matching file-system operation throws instead of returning a result, modeling a local file system whose platform call fails.
+		/// When set, the matching file-system operation throws instead of returning a result, modeling a local file
+		/// system whose platform call fails.
 		/// </summary>
 		public bool ThrowOnMove { get; set; }
 
@@ -682,7 +707,12 @@ public sealed partial class DocumentStoreTests
 			return PendingMove?.WaitAsync(cancellationToken) ?? Task.FromResult(MoveResult);
 		}
 
-		public override Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, DocumentIdentityPolicy identity, CancellationToken cancellationToken)
+		public override Task<FileMoveResult> MoveDirectoryAsync(
+			string sourcePath,
+			string destinationPath,
+			DocumentIdentityPolicy identity,
+			CancellationToken cancellationToken
+		)
 		{
 			MoveDirectoryCount++;
 			LastMoveDirectorySource = sourcePath;

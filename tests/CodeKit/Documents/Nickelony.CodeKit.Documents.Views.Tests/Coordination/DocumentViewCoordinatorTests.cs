@@ -147,7 +147,10 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task Constructor_InheritsStorePathComparisonWhenNoOverrideIsSupplied()
 	{
 		await using var fixture = new CoordinatorTestHost(
-			options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
+			options: new DocumentStoreOptions
+			{
+				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+			}
 		);
 
 		DocumentSnapshot first = await fixture.OpenViewAsync();

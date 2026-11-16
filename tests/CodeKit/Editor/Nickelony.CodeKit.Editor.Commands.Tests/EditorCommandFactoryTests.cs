@@ -6,8 +6,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
 /// <summary>
-/// Covers the editor commands through a command runner: the context a query reads, the commands that open a document and move the caret,
-/// the selection and the scroll position, the bounds they refuse, the workspace folders, and the command that runs an editor command by id.
+/// Covers the editor commands through a command runner: the context a query reads, the commands that open
+/// a document and move the caret, the selection and the scroll position, the bounds they refuse, the workspace folders,
+/// and the command that runs an editor command by id.
 /// </summary>
 [TestClass]
 public sealed class EditorCommandFactoryTests
@@ -34,8 +35,8 @@ public sealed class EditorCommandFactoryTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = ["relative"] }));
 
-		Assert.ThrowsExactly<ArgumentException>(
-			() => new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root, TestPaths.Root] })
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root, TestPaths.Root] })
 		);
 	}
 
@@ -48,7 +49,12 @@ public sealed class EditorCommandFactoryTests
 		string[] expected = ["editor.getContext", "editor.goTo", "editor.openDocument", "editor.revealLine", "editor.select"];
 
 		Assert.AreSequenceEqual(expected, [.. without.Descriptors.Select(command => command.Id).Order(StringComparer.Ordinal)]);
-		Assert.AreSequenceEqual([.. expected.Append("editor.runCommand").Order(StringComparer.Ordinal)], [.. with.Descriptors.Select(command => command.Id).Order(StringComparer.Ordinal)]);
+
+		Assert.AreSequenceEqual(
+			[.. expected.Append("editor.runCommand").Order(StringComparer.Ordinal)],
+			[.. with.Descriptors.Select(command => command.Id).Order(StringComparer.Ordinal)]
+		);
+
 		Assert.AreEqual(CommandKind.Query, without.Descriptors.Single(command => command.Id == "editor.getContext").Kind);
 		Assert.IsTrue(without.Descriptors.Where(command => command.Id != "editor.getContext").All(command => command.Kind == CommandKind.Action));
 		Assert.IsTrue(with.Descriptors.All(command => !string.IsNullOrWhiteSpace(command.Description)));
@@ -116,7 +122,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult noPath = await host.RunAsync("editor.goTo {\"line\":0}");
 
 		Assert.AreEqual(CommandRunOutcome.Unavailable, noPath.Outcome);
-		StringAssert.Contains(noPath.Message, "outside the workspace folders");
+		Assert.Contains("outside the workspace folders", noPath.Message);
 		Assert.IsEmpty(host.Opened);
 	}
 
@@ -125,7 +131,9 @@ public sealed class EditorCommandFactoryTests
 	{
 		DocumentUri elsewhere = TestDocumentUris.Of(Path.Combine(TestPaths.SecondaryRoot, "other.lua"));
 
-		using var host = new EditorCommandTestHost(documents: [new FakeContextDocument(s_first, "one"), new FakeContextDocument(elsewhere, "two") { IsActive = true }]);
+		using var host = new EditorCommandTestHost(
+			documents: [new FakeContextDocument(s_first, "one"), new FakeContextDocument(elsewhere, "two") { IsActive = true }]
+		);
 
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext"));
 
@@ -151,7 +159,12 @@ public sealed class EditorCommandFactoryTests
 
 		Assert.AreEqual(7, with.GetProperty("active").GetProperty("version").GetInt64());
 		Assert.AreEqual(7, with.GetProperty("openDocuments")[0].GetProperty("version").GetInt64());
-		Assert.AreEqual(JsonValueKind.Null, with.GetProperty("openDocuments")[1].GetProperty("version").ValueKind, "the host numbers no such document");
+
+		Assert.AreEqual(
+			JsonValueKind.Null,
+			with.GetProperty("openDocuments")[1].GetProperty("version").ValueKind,
+			"the host numbers no such document"
+		);
 
 		Assert.AreEqual(JsonValueKind.Null, without.GetProperty("active").GetProperty("version").ValueKind);
 		Assert.AreEqual(JsonValueKind.Null, without.GetProperty("openDocuments")[0].GetProperty("version").ValueKind);
@@ -172,7 +185,11 @@ public sealed class EditorCommandFactoryTests
 		}
 
 		using var mklink = System.Diagnostics.Process.Start(
-			new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"") { CreateNoWindow = true, UseShellExecute = false }
+			new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
+			{
+				CreateNoWindow = true,
+				UseShellExecute = false,
+			}
 		);
 
 		mklink?.WaitForExit();
@@ -236,7 +253,7 @@ public sealed class EditorCommandFactoryTests
 		editor.MoveCaret(2, 4);
 		editor.Log.Clear();
 
-		var request = $"editor.openDocument {JsonSerializer.Serialize(new { path = s_secondPath })}";
+		string request = $"editor.openDocument {JsonSerializer.Serialize(new { path = s_secondPath })}";
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync(request));
 
 		Assert.AreEqual(s_second.ToString(), host.Opened.Single().ToString(), "the document the hook was asked to show");
@@ -254,7 +271,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = s_secondPath })}");
 
 		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
-		StringAssert.Contains(result.Message, s_secondPath);
+		Assert.Contains(s_secondPath, result.Message);
 	}
 
 	[TestMethod]
@@ -263,7 +280,15 @@ public sealed class EditorCommandFactoryTests
 		using var host = new EditorCommandTestHost();
 		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
-		string arguments = JsonSerializer.Serialize(new { line = 1, character = 2, path = s_secondPath });
+		string arguments = JsonSerializer.Serialize(
+			new
+			{
+				line = 1,
+				character = 2,
+				path = s_secondPath,
+			}
+		);
+
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.goTo {arguments}"));
 
 		Assert.AreSequenceEqual(["move:2:3"], [.. editor.Log]);
@@ -293,7 +318,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult result = await host.RunAsync("editor.goTo {\"line\":0}");
 
 		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
-		StringAssert.Contains(result.Message, "Open a document first");
+		Assert.Contains("Open a document first", result.Message);
 		Assert.IsEmpty(host.Opened);
 	}
 
@@ -307,11 +332,19 @@ public sealed class EditorCommandFactoryTests
 		using var host = new EditorCommandTestHost();
 		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
-		string arguments = JsonSerializer.Serialize(new { line, character, path = s_secondPath });
+		string arguments = JsonSerializer.Serialize(
+			new
+			{
+				line,
+				character,
+				path = s_secondPath,
+			}
+		);
+
 		CommandRunResult result = await host.RunAsync($"editor.goTo {arguments}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
-		StringAssert.Contains(result.Message, expectedMessage);
+		Assert.Contains(expectedMessage, result.Message);
 		Assert.IsEmpty(editor.Log);
 	}
 
@@ -321,7 +354,17 @@ public sealed class EditorCommandFactoryTests
 		using var host = new EditorCommandTestHost();
 		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
-		string arguments = JsonSerializer.Serialize(new { startLine = 0, startCharacter = 2, endLine = 1, endCharacter = 4, path = s_secondPath });
+		string arguments = JsonSerializer.Serialize(
+			new
+			{
+				startLine = 0,
+				startCharacter = 2,
+				endLine = 1,
+				endCharacter = 4,
+				path = s_secondPath,
+			}
+		);
+
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.select {arguments}"));
 
 		Assert.AreSequenceEqual(["select:0:2-1:4"], [.. editor.Log]);
@@ -334,17 +377,37 @@ public sealed class EditorCommandFactoryTests
 		using var host = new EditorCommandTestHost();
 		FakeCodeEditor editor = host.AddEditor(s_second, 5, 8, 3);
 
-		string reversed = JsonSerializer.Serialize(new { startLine = 1, startCharacter = 4, endLine = 0, endCharacter = 2, path = s_secondPath });
+		string reversed = JsonSerializer.Serialize(
+			new
+			{
+				startLine = 1,
+				startCharacter = 4,
+				endLine = 0,
+				endCharacter = 2,
+				path = s_secondPath,
+			}
+		);
+
 		CommandRunResult reversedResult = await host.RunAsync($"editor.select {reversed}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, reversedResult.Outcome);
-		StringAssert.Contains(reversedResult.Message, "ends before it starts");
+		Assert.Contains("ends before it starts", reversedResult.Message);
 
-		string beyond = JsonSerializer.Serialize(new { startLine = 0, startCharacter = 0, endLine = 2, endCharacter = 4, path = s_secondPath });
+		string beyond = JsonSerializer.Serialize(
+			new
+			{
+				startLine = 0,
+				startCharacter = 0,
+				endLine = 2,
+				endCharacter = 4,
+				path = s_secondPath,
+			}
+		);
+
 		CommandRunResult beyondResult = await host.RunAsync($"editor.select {beyond}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, beyondResult.Outcome);
-		StringAssert.Contains(beyondResult.Message, "end of the range");
+		Assert.Contains("end of the range", beyondResult.Message);
 		Assert.IsEmpty(editor.Log);
 	}
 
@@ -387,7 +450,7 @@ public sealed class EditorCommandFactoryTests
 			CommandRunResult result = await host.RunAsync($"{id} {arguments}");
 
 			Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome, id);
-			StringAssert.Contains(result.Message, "outside the workspace folders");
+			Assert.Contains("outside the workspace folders", result.Message);
 		}
 
 		Assert.IsEmpty(host.Opened);
@@ -425,7 +488,10 @@ public sealed class EditorCommandFactoryTests
 		host.AddEditor(s_first, 5);
 
 		EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = s_firstPath })}"));
-		EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = Path.Combine("Scripts", "first.lua") })}"));
+
+		EditorCommandTestHost.ValueOf(
+			await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = Path.Combine("Scripts", "first.lua") })}")
+		);
 
 		Assert.HasCount(2, host.Opened);
 		Assert.AreEqual(s_first.ToString(), host.Opened[0].ToString());
@@ -452,7 +518,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = "first.lua" })}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
-		StringAssert.Contains(result.Message, "full path");
+		Assert.Contains("full path", result.Message);
 	}
 
 	[TestMethod]
@@ -461,7 +527,15 @@ public sealed class EditorCommandFactoryTests
 		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
 		FakeCodeEditor editor = host.AddEditor(TestDocumentUris.NonFile, 4);
 
-		string arguments = JsonSerializer.Serialize(new { line = 0, character = 1, path = TestDocumentUris.NonFile.ToString() });
+		string arguments = JsonSerializer.Serialize(
+			new
+			{
+				line = 0,
+				character = 1,
+				path = TestDocumentUris.NonFile.ToString(),
+			}
+		);
+
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync($"editor.goTo {arguments}"));
 
 		Assert.AreSequenceEqual(["move:1:2"], [.. editor.Log]);
@@ -481,13 +555,17 @@ public sealed class EditorCommandFactoryTests
 		foreach (DocumentUri opened in host.Opened)
 		{
 			Assert.IsTrue(opened.IsFile, $"{opened} reached the hook as a {opened.Scheme} URI");
-			Assert.IsTrue(opened.LocalPath.StartsWith(TestPaths.Root, StringComparison.OrdinalIgnoreCase), $"{opened} lies outside the workspace folders");
+
+			Assert.IsTrue(
+				opened.LocalPath.StartsWith(TestPaths.Root, StringComparison.OrdinalIgnoreCase),
+				$"{opened} lies outside the workspace folders"
+			);
 		}
 
 		if (OperatingSystem.IsWindows())
 		{
 			Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome, result.Message);
-			StringAssert.Contains(result.Message, "outside the workspace folders");
+			Assert.Contains("outside the workspace folders", result.Message);
 			Assert.IsEmpty(host.Opened);
 		}
 	}
@@ -504,8 +582,8 @@ public sealed class EditorCommandFactoryTests
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
 
-		StringAssert.Contains(result.Message, "is not served");
-		StringAssert.Contains(result.Message, "file, untitled");
+		Assert.Contains("is not served", result.Message);
+		Assert.Contains("file, untitled", result.Message);
 
 		Assert.IsEmpty(host.Opened);
 	}
@@ -521,7 +599,9 @@ public sealed class EditorCommandFactoryTests
 
 		Assert.AreEqual("git", host.Opened.Single().Scheme);
 
-		CommandRunResult untitled = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = TestDocumentUris.NonFile.ToString() })}");
+		CommandRunResult untitled = await host.RunAsync(
+			$"editor.openDocument {JsonSerializer.Serialize(new { path = TestDocumentUris.NonFile.ToString() })}"
+		);
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, untitled.Outcome, "a host that lists only git serves no untitled document");
 	}
@@ -560,7 +640,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult unknown = await host.RunAsync("editor.runCommand {\"id\":\"unknown\"}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, unknown.Outcome);
-		StringAssert.Contains(unknown.Message, "No editor command has the id 'unknown'");
+		Assert.Contains("No editor command has the id 'unknown'", unknown.Message);
 
 		CommandRunResult blank = await host.RunAsync("editor.runCommand {\"id\":\" \"}");
 

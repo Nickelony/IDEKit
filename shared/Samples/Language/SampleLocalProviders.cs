@@ -13,12 +13,13 @@ using Nickelony.CodeKit.LanguageFeatures.Folding;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The providers of the sample that need no language server: the words of the open documents, the folds by markers, brackets and indentation, an outline
-/// from regular expressions, and the marks of the word at the caret.
+/// The providers of the sample that need no language server: the words of the open documents, the folds by markers,
+/// brackets and indentation, an outline from regular expressions, and the marks of the word at the caret.
 /// </summary>
 /// <remarks>
-/// A document gets these providers while no language server answers its language, and the server replaces all of them when it starts, so no feature is
-/// answered twice. The words and the folds of Lua follow its language configuration; the other languages are described here, in code.
+/// A document gets these providers while no language server answers its language, and the server
+/// replaces all of them when it starts, so no feature is answered twice. The words and the folds of Lua follow
+/// its language configuration; the other languages are described here, in code.
 /// </remarks>
 internal static class SampleLocalProviders
 {
@@ -28,9 +29,21 @@ internal static class SampleLocalProviders
 
 	private static readonly RegexSymbolRule[] s_cSharpSymbols =
 	[
-		Rule(@"^[ \t]*(?:(?:public|internal|private|protected|static|sealed|abstract|partial|readonly|unsafe|file|new)[ \t]+)*(?:class|record)[ \t]+(?<name>\w+)", DocumentSymbolKind.Class),
-		Rule(@"^[ \t]*(?:(?:public|internal|private|protected|static|readonly|partial|unsafe|file|new)[ \t]+)*struct[ \t]+(?<name>\w+)", DocumentSymbolKind.Struct),
-		Rule(@"^[ \t]*(?:(?:public|internal|private|protected|partial|unsafe|file|new)[ \t]+)*interface[ \t]+(?<name>\w+)", DocumentSymbolKind.Interface),
+		Rule(
+			@"^[ \t]*(?:(?:public|internal|private|protected|static|sealed|abstract|partial|readonly|unsafe|file|new)[ \t]+)*(?:class|record)[ \t]+(?<name>\w+)",
+			DocumentSymbolKind.Class
+		),
+
+		Rule(
+			@"^[ \t]*(?:(?:public|internal|private|protected|static|readonly|partial|unsafe|file|new)[ \t]+)*struct[ \t]+(?<name>\w+)",
+			DocumentSymbolKind.Struct
+		),
+
+		Rule(
+			@"^[ \t]*(?:(?:public|internal|private|protected|partial|unsafe|file|new)[ \t]+)*interface[ \t]+(?<name>\w+)",
+			DocumentSymbolKind.Interface
+		),
+
 		Rule(@"^[ \t]*(?:(?:public|internal|private|protected|file|new)[ \t]+)*enum[ \t]+(?<name>\w+)", DocumentSymbolKind.Enum),
 
 		Rule(
@@ -41,30 +54,53 @@ internal static class SampleLocalProviders
 
 	private static readonly RegexSymbolRule[] s_visualBasicSymbols =
 	[
-		Rule(@"^[ \t]*(?:(?:Public|Friend|Private|Protected|Partial)[ \t]+)*Module[ \t]+(?<name>\w+)", DocumentSymbolKind.Module, RegexOptions.IgnoreCase),
-		Rule(@"^[ \t]*(?:(?:Public|Friend|Private|Protected|Partial|MustInherit|NotInheritable)[ \t]+)*Class[ \t]+(?<name>\w+)", DocumentSymbolKind.Class, RegexOptions.IgnoreCase),
-		Rule(@"^[ \t]*(?:(?:Public|Friend|Private|Protected|Shared|Overrides|Overridable)[ \t]+)*(?:Function|Sub)[ \t]+(?<name>\w+)[ \t]*\((?<detail>[^)]*)\)", DocumentSymbolKind.Function, RegexOptions.IgnoreCase),
+		Rule(
+			@"^[ \t]*(?:(?:Public|Friend|Private|Protected|Partial)[ \t]+)*Module[ \t]+(?<name>\w+)",
+			DocumentSymbolKind.Module,
+			RegexOptions.IgnoreCase
+		),
+
+		Rule(
+			@"^[ \t]*(?:(?:Public|Friend|Private|Protected|Partial|MustInherit|NotInheritable)[ \t]+)*Class[ \t]+(?<name>\w+)",
+			DocumentSymbolKind.Class,
+			RegexOptions.IgnoreCase
+		),
+
+		Rule(
+			@"^[ \t]*(?:(?:Public|Friend|Private|Protected|Shared|Overrides|Overridable)[ \t]+)*(?:Function|Sub)[ \t]+(?<name>\w+)[ \t]*\((?<detail>[^)]*)\)",
+			DocumentSymbolKind.Function,
+			RegexOptions.IgnoreCase
+		),
 	];
 
 	private static readonly RegexSymbolRule[] s_jsonSymbols = [Rule(@"^[ \t]*""(?<name>[^""\\\r\n]+)""[ \t]*:", DocumentSymbolKind.Key)];
 
-	/// <summary>Creates the word completion of a language, which also offers the words of the other open documents of it.</summary>
+	/// <summary>
+	/// Creates the word completion of a language, which also offers the words of the other open documents of it.
+	/// </summary>
 	/// <param name="kind">The language of the document.</param>
 	/// <param name="otherDocuments">Returns the texts of the open documents of the language.</param>
 	internal static WordCompletionProvider CreateWordCompletion(SampleDocumentKind kind, Func<IReadOnlyList<string>> otherDocuments) =>
 		new(CreateWordOptions(kind, otherDocuments));
 
-	/// <summary>Creates the options of the word completion of a language, for a provider that adds words to a list of its own.</summary>
+	/// <summary>
+	/// Creates the options of the word completion of a language, for a provider that adds words to a list of its own.
+	/// </summary>
 	internal static WordCompletionOptions CreateWordOptions(SampleDocumentKind kind, Func<IReadOnlyList<string>> otherDocuments) =>
 		new() { WordPattern = WordPatternOf(kind), OtherDocuments = otherDocuments };
 
 	/// <summary>Creates the provider that marks the occurrences of the word at the caret.</summary>
 	internal static IDocumentHighlightProvider CreateHighlights(SampleDocumentKind kind) => new WordDocumentHighlightProvider(WordPatternOf(kind));
 
-	/// <summary>Creates the provider that folds a document of a language by markers, brackets and indentation.</summary>
+	/// <summary>
+	/// Creates the provider that folds a document of a language by markers, brackets and indentation.
+	/// </summary>
 	internal static IFoldingRangeProvider CreateFolding(SampleDocumentKind kind) => new StructuralFoldingRangeProvider(FoldingOptionsOf(kind));
 
-	/// <summary>Creates the outline of a language from regular expressions, or <see langword="null"/> for a language with no rules.</summary>
+	/// <summary>
+	/// Creates the outline of a language from regular expressions, or <see langword="null"/> for a language
+	/// with no rules.
+	/// </summary>
 	internal static IDocumentSymbolProvider? CreateSymbols(SampleDocumentKind kind)
 	{
 		return kind switch

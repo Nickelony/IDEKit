@@ -4,9 +4,10 @@ namespace Nickelony.Toolkit.LocalPaths;
 
 /// <summary>Normalizes local file-system paths into the one spelling used as its identity.</summary>
 /// <remarks>
-/// A path is normalized for identity, so it must be fully qualified: a relative path would resolve against the process's current directory
-/// and bind the path's identity to ambient process state. A normalized path is a full path with unified separators and no trailing separator.
-/// It preserves the input casing and is not Unicode-normalized, so it is a display and protocol value rather than a case-insensitive key:
+/// A path is normalized for identity, so it must be fully qualified: a relative path
+/// would resolve against the process's current directory and bind the path's identity to ambient process state.
+/// A normalized path is a full path with unified separators and no trailing separator. It preserves the input
+/// casing and is not Unicode-normalized, so it is a display and protocol value rather than a case-insensitive key:
 /// compare normalized paths with the <see cref="LocalPathComparisonPolicy"/> of the host.
 /// </remarks>
 public static class LocalPath
@@ -18,15 +19,18 @@ public static class LocalPath
 	/// <exception cref="ArgumentException">
 	/// <paramref name="path"/> is empty, whitespace-only, relative, or invalid on the current platform.
 	/// </exception>
-	/// <exception cref="PathTooLongException">The resolved path exceeds the platform-specific maximum length.</exception>
+	/// <exception cref="PathTooLongException">
+	/// The resolved path exceeds the platform-specific maximum length.
+	/// </exception>
 	/// <exception cref="NotSupportedException">
 	/// <paramref name="path"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
 	/// </exception>
 	/// <remarks>
-	/// On Windows the colon of an alternate data stream (<c>c:\a.lua:stream</c>) and a path
-	/// that the operating system resolves to a device (<c>c:\NUL</c>) throw. The check asks the operating system and keeps no list of device names.
-	/// An extended-length path (<c>\\?\C:\a.lua</c>, <c>\\?\UNC\server\share\a.lua</c>) returns as the standard path of the same file,
-	/// and one that names a volume without a drive letter or a share throws.
+	/// On Windows the colon of an alternate data stream (<c>c:\a.lua:stream</c>) and a path that the operating
+	/// system resolves to a device (<c>c:\NUL</c>) throw. The check asks the operating system and keeps
+	/// no list of device names. An extended-length path (<c>\\?\C:\a.lua</c>, <c>\\?\UNC\server\share\a.lua</c>)
+	/// returns as the standard path of the same file, and one that names a volume without a drive letter
+	/// or a share throws.
 	/// </remarks>
 	public static string Normalize(string path) => Normalize(path, nameof(path));
 
@@ -55,25 +59,32 @@ public static class LocalPath
 		}
 	}
 
-	/// <summary>Validates and normalizes a list of root folders, rejecting the roots that one volume treats as one folder.</summary>
+	/// <summary>
+	/// Validates and normalizes a list of root folders, rejecting the roots that one volume treats as one folder.
+	/// </summary>
 	/// <param name="rootPaths">The root folders to normalize.</param>
-	/// <param name="identity">The policy that decides which roots are duplicates, by the case rule of the volume that holds each root.</param>
+	/// <param name="identity">
+	/// The policy that decides which roots are duplicates, by the case rule of the volume that holds each root.
+	/// </param>
 	/// <param name="rootPathsExpression">
-	/// The argument expression of <paramref name="rootPaths"/>, which the compiler supplies and the exceptions report as the parameter name,
-	/// so a constructor that forwards its own parameter reports that parameter. A caller omits it.
+	/// The argument expression of <paramref name="rootPaths"/>, which the compiler supplies and the exceptions
+	/// report as the parameter name, so a constructor that forwards its own parameter reports that parameter.
+	/// A caller omits it.
 	/// </param>
 	/// <returns>The normalized root paths in caller order, which preserve the caller's casing.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="rootPaths"/> or <paramref name="identity"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="rootPaths"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="rootPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry,
-	/// where duplicates follow <paramref name="identity"/>.
+	/// <paramref name="rootPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative,
+	/// or duplicate entry, where duplicates follow <paramref name="identity"/>.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
 	/// An entry names a stream or a device on Windows, as <see cref="Normalize(string)"/> rejects.
 	/// </exception>
 	/// <remarks>
-	/// Two roots that differ only by case are one folder on a volume that the policy declares case-insensitive and two folders on a volume
-	/// that it declares case-sensitive. An empty list is valid and names no root folder.
+	/// Two roots that differ only by case are one folder on a volume that the policy declares case-insensitive and two
+	/// folders on a volume that it declares case-sensitive. An empty list is valid and names no root folder.
 	/// </remarks>
 	public static IReadOnlyList<string> NormalizeRoots(
 		IReadOnlyList<string> rootPaths,
@@ -112,17 +123,21 @@ public static class LocalPath
 
 	/// <summary>Determines whether a normalized path is a directory itself or lies beneath it.</summary>
 	/// <param name="normalizedPath">The normalized path to test.</param>
-	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <param name="normalizedDirectory">
+	/// The normalized directory, which ends in a separator only when it is a drive root.
+	/// </param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <returns>
-	/// <see langword="true"/> when the path equals the directory or continues it past a directory separator; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the path equals the directory or continues
+	/// it past a directory separator; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A sibling that shares a name prefix with the directory is not beneath it. Both arguments must be normalized: a path that spells a separator
-	/// with the alternate character, where the platform has one, does not continue the directory.
+	/// A sibling that shares a name prefix with the directory is not beneath it. Both arguments must be normalized:
+	/// a path that spells a separator with the alternate character, where the platform has one, does not continue
+	/// the directory.
 	/// </remarks>
 	public static bool IsDirectoryOrDescendant(string normalizedPath, string normalizedDirectory, LocalPathComparisonPolicy comparison)
 	{
@@ -139,12 +154,17 @@ public static class LocalPath
 			|| normalizedPath[normalizedDirectory.Length] == Path.DirectorySeparatorChar;
 	}
 
-	/// <summary>Gets the part of a normalized path below a normalized directory, written with the separators of the platform.</summary>
+	/// <summary>
+	/// Gets the part of a normalized path below a normalized directory, written with the separators of the platform.
+	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
-	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <param name="normalizedDirectory">
+	/// The normalized directory, which ends in a separator only when it is a drive root.
+	/// </param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <param name="relativePath">
-	/// The path below the directory, which is empty when the path is the directory itself and when the method returns <see langword="false"/>.
+	/// The path below the directory, which is empty when the path is the directory itself and when the method
+	/// returns <see langword="false"/>.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the path equals the directory
@@ -154,8 +174,9 @@ public static class LocalPath
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The policy decides which paths lie beneath the directory, whereas <see cref="Path.GetRelativePath(string, string)"/> compares ordinally
-	/// on a Unix-like system and walks up with <c>..</c> instead of reporting a path outside. The remainder keeps the casing of the path.
+	/// The policy decides which paths lie beneath the directory,
+	/// whereas <see cref="Path.GetRelativePath(string, string)"/> compares ordinally on a Unix-like system and walks
+	/// up with <c>..</c> instead of reporting a path outside. The remainder keeps the casing of the path.
 	/// </remarks>
 	public static bool TryGetRelativePath(
 		string normalizedPath,
@@ -181,20 +202,28 @@ public static class LocalPath
 		return true;
 	}
 
-	/// <summary>Gets the part of a normalized path below a normalized directory, written with slashes on every platform.</summary>
+	/// <summary>
+	/// Gets the part of a normalized path below a normalized directory, written with slashes on every platform.
+	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
-	/// <param name="normalizedDirectory">The normalized directory, which ends in a separator only when it is a drive root.</param>
+	/// <param name="normalizedDirectory">
+	/// The normalized directory, which ends in a separator only when it is a drive root.
+	/// </param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <param name="relativePath">
-	/// The path below the directory, which is empty when the path is the directory itself and when the method returns <see langword="false"/>.
+	/// The path below the directory, which is empty when the path is the directory itself and when the method
+	/// returns <see langword="false"/>.
 	/// </param>
-	/// <returns><see langword="true"/> when the path equals the directory or lies beneath it; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the path equals the directory
+	/// or lies beneath it; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The slash form suits a key or a glob that must read the same on every platform. Only the directory separator turns into a slash,
-	/// so on a Unix-like system a backslash stays part of a file name.
+	/// The slash form suits a key or a glob that must read the same on every platform. Only the directory separator
+	/// turns into a slash, so on a Unix-like system a backslash stays part of a file name.
 	/// </remarks>
 	public static bool TryGetRelativePathWithSlashes(
 		string normalizedPath,
@@ -211,15 +240,19 @@ public static class LocalPath
 		return isBelow;
 	}
 
-	/// <summary>Moves a normalized path from one directory onto another, keeping the part below the directory.</summary>
-	/// <param name="normalizedPath">The normalized path to move, which is the source directory or lies beneath it.</param>
+	/// <summary>
+	/// Moves a normalized path from one directory onto another, keeping the part below the directory.
+	/// </summary>
+	/// <param name="normalizedPath">
+	/// The normalized path to move, which is the source directory or lies beneath it.
+	/// </param>
 	/// <param name="normalizedSourceDirectory">The normalized directory that the path lies beneath.</param>
 	/// <param name="destinationDirectory">The directory that takes its place, which is used as given.</param>
 	/// <param name="comparison">The policy that decides whether the path lies beneath the source directory.</param>
 	/// <returns>The destination directory joined with the part of the path below the source directory.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="normalizedPath"/>, <paramref name="normalizedSourceDirectory"/> or <paramref name="destinationDirectory"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="normalizedPath"/>, <paramref name="normalizedSourceDirectory"/>
+	/// or <paramref name="destinationDirectory"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="normalizedPath"/> is neither <paramref name="normalizedSourceDirectory"/> nor beneath it.
@@ -246,17 +279,20 @@ public static class LocalPath
 		return Path.Combine(destinationDirectory, relativePath);
 	}
 
-	/// <summary>Describes a folder by its path below the root folder that holds it, for a list that shows where a file lives.</summary>
+	/// <summary>
+	/// Describes a folder by its path below the root folder that holds it, for a list that shows where a file lives.
+	/// </summary>
 	/// <param name="normalizedRoots">The normalized root folders.</param>
 	/// <param name="normalizedFolder">The normalized folder to describe.</param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <returns>
-	/// The path below the first root that holds the folder, written with slashes, with the name of the root in front when there are several roots.
-	/// A root itself is <see langword="null"/> when there is one root and its name when there are several. A folder that no root holds
-	/// is its normalized path.
+	/// The path below the first root that holds the folder, written with slashes, with the name of the root in front
+	/// when there are several roots. A root itself is <see langword="null"/> when there is one root and its name
+	/// when there are several. A folder that no root holds is its normalized path.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="normalizedRoots"/>, an entry of it or <paramref name="normalizedFolder"/> is <see langword="null"/>.
+	/// <paramref name="normalizedRoots"/>, an entry of it or <paramref name="normalizedFolder"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public static string? DescribeFolder(IReadOnlyList<string> normalizedRoots, string normalizedFolder, LocalPathComparisonPolicy comparison)
 	{
@@ -268,12 +304,7 @@ public static class LocalPath
 			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRoots));
 
 			if (
-				TryGetRelativePathWithSlashes(
-					normalizedPath: normalizedFolder,
-					normalizedDirectory: root,
-					comparison,
-					relativePath: out string below
-				)
+				TryGetRelativePathWithSlashes(normalizedPath: normalizedFolder, normalizedDirectory: root, comparison, relativePath: out string below)
 			)
 			{
 				return DescribeBelow(normalizedRoots, root, below);
@@ -284,19 +315,20 @@ public static class LocalPath
 	}
 
 	/// <summary>
-	/// Describes a folder by its path below the root folder that holds it, reading each folder name by the rule of the volume that holds it.
+	/// Describes a folder by its path below the root folder that holds it, reading each folder name by the rule
+	/// of the volume that holds it.
 	/// </summary>
 	/// <param name="normalizedRoots">The normalized root folders.</param>
 	/// <param name="normalizedFolder">The normalized folder to describe.</param>
 	/// <param name="comparer">The comparer that decides whether the folder lies below a root.</param>
 	/// <returns>
-	/// The path below the first root that holds the folder, written with slashes, with the name of the root in front when there are several roots.
-	/// A root itself is <see langword="null"/> when there is one root and its name when there are several. A folder that no root holds
-	/// is its normalized path.
+	/// The path below the first root that holds the folder, written with slashes, with the name of the root in front
+	/// when there are several roots. A root itself is <see langword="null"/> when there is one root and its name
+	/// when there are several. A folder that no root holds is its normalized path.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="normalizedRoots"/>, an entry of it, <paramref name="normalizedFolder"/> or <paramref name="comparer"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="normalizedRoots"/>, an entry of it, <paramref name="normalizedFolder"/>
+	/// or <paramref name="comparer"/> is <see langword="null"/>.
 	/// </exception>
 	public static string? DescribeFolder(IReadOnlyList<string> normalizedRoots, string normalizedFolder, DocumentUriComparer comparer)
 	{

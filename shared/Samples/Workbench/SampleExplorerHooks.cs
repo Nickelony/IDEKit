@@ -9,12 +9,13 @@ using Nickelony.Toolkit.TreeList.Files;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Follows the file operations of the explorer in the rest of the workbench: it opens the tab of a new file, moves the bookmarks of a renamed
-/// document, and closes the tabs and clears the bookmarks of a deleted one.
+/// Follows the file operations of the explorer in the rest of the workbench: it opens the tab of a new file,
+/// moves the bookmarks of a renamed document, and closes the tabs and clears the bookmarks of a deleted one.
 /// </summary>
 /// <remarks>
-/// The participant of the library calls each hook on a pool thread, so every touch of a tab goes through the dispatcher. The document store
-/// has renamed or deleted the document by then, because the file system of the explorer routes those steps through it.
+/// The participant of the library calls each hook on a pool thread, so every touch of a tab
+/// goes through the dispatcher. The document store has renamed or deleted the document by then, because the file system
+/// of the explorer routes those steps through it.
 /// </remarks>
 internal sealed class SampleExplorerHooks
 {
@@ -32,7 +33,13 @@ internal sealed class SampleExplorerHooks
 	/// <param name="documents">Tells which views the store still holds after a delete.</param>
 	/// <param name="bookmarks">Carries the bookmarks of a renamed document over to its new path.</param>
 	/// <param name="statusBar">Receives the outcome of each change.</param>
-	internal SampleExplorerHooks(IUiDispatcher dispatcher, SampleTabs tabs, SampleDocuments documents, IBookmarkStore bookmarks, SampleStatusBar statusBar)
+	internal SampleExplorerHooks(
+		IUiDispatcher dispatcher,
+		SampleTabs tabs,
+		SampleDocuments documents,
+		IBookmarkStore bookmarks,
+		SampleStatusBar statusBar
+	)
 	{
 		_dispatcher = dispatcher;
 		_tabs = tabs;
@@ -87,7 +94,8 @@ internal sealed class SampleExplorerHooks
 	private async Task CompleteDeleteAsync(string path)
 	{
 		// The listing of a file holds the file alone, and the listing of a folder holds the files below it.
-		bool isFolder = _removing.TryGetValue(path, out string[]? listed) && !(listed.Length == 1 && SampleDocuments.PathComparer.Equals(listed[0], path));
+		bool isFolder =
+			_removing.TryGetValue(path, out string[]? listed) && !(listed.Length == 1 && SampleDocuments.PathComparer.Equals(listed[0], path));
 
 		// The coordinator closed and detached the view of every document the delete removed, so a tab whose view is not tracked has nothing to show.
 		await _dispatcher

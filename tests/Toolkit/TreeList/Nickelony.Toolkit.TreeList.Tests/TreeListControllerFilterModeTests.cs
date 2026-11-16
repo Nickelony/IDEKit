@@ -7,18 +7,16 @@ public sealed class TreeListControllerFilterModeTests
 {
 	private static TreeListTestHost CreateHost()
 	{
-		return new(
-			[
-				TreeListTestHost.Folder(
-					"src",
-					TreeListTestHost.Folder("core", TreeListTestHost.File("a.cs"), TreeListTestHost.File("b.cs")),
-					TreeListTestHost.Folder("tests", TreeListTestHost.File("a.test.cs"))
-				),
+		return new([
+			TreeListTestHost.Folder(
+				"src",
+				TreeListTestHost.Folder("core", TreeListTestHost.File("a.cs"), TreeListTestHost.File("b.cs")),
+				TreeListTestHost.Folder("tests", TreeListTestHost.File("a.test.cs"))
+			),
 
-				TreeListTestHost.Folder("docs", TreeListTestHost.File("readme")),
-				TreeListTestHost.File("license"),
-			]
-		);
+			TreeListTestHost.Folder("docs", TreeListTestHost.File("readme")),
+			TreeListTestHost.File("license"),
+		]);
 	}
 
 	[TestMethod]
@@ -42,7 +40,7 @@ public sealed class TreeListControllerFilterModeTests
 		host.Controller.SetFilterText("acs");
 
 		Assert.AreEqual(TreeListFilterMode.Fuzzy, host.Controller.FilterMode);
-		CollectionAssert.AreEqual(new[] { "src", "  core", "    a.cs", "  tests", "    a.test.cs" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "  core", "    a.cs", "  tests", "    a.test.cs"], host.Layout());
 	}
 
 	[TestMethod]
@@ -56,7 +54,7 @@ public sealed class TreeListControllerFilterModeTests
 
 		host.Controller.SetFilterMode(TreeListFilterMode.Fuzzy);
 
-		CollectionAssert.AreEqual(new[] { "src", "  core", "    a.cs", "  tests", "    a.test.cs" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "  core", "    a.cs", "  tests", "    a.test.cs"], host.Layout());
 
 		host.Controller.SetFilterMode(TreeListFilterMode.Substring);
 
@@ -76,7 +74,7 @@ public sealed class TreeListControllerFilterModeTests
 		Assert.AreEqual(raised, host.StateChangedCount);
 		Assert.AreEqual(version, host.Controller.Version);
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "docs", "license"], host.Layout());
 	}
 
 	[TestMethod]

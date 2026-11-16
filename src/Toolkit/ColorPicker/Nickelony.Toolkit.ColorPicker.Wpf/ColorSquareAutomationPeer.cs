@@ -5,12 +5,15 @@ using System.Windows.Automation.Provider;
 namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 /// <summary>
-/// Exposes a color square as one element whose value is its saturation and its value, so a screen reader reads both and a client sets both.
+/// Exposes a color square as one element whose value is its saturation and its value, so a screen reader reads
+/// both and a client sets both.
 /// </summary>
 /// <remarks>
-/// UI Automation has no pattern for two axes, and the square takes the focus as one element whose arrow keys move both axes. The value pattern
-/// therefore carries both as text, saturation first and value second, in percent: <c>80%, 55%</c>. A client sets both with one text,
-/// which is one change of the color. The control type is custom, because the slider type requires a range value that one number cannot give.
+/// UI Automation has no pattern for two axes,
+/// and the square takes the focus as one element whose arrow keys move both axes. The value pattern therefore carries
+/// both as text, saturation first and value second, in percent: <c>80%, 55%</c>. A client sets both with one text,
+/// which is one change of the color. The control type is custom, because the slider type requires a range value
+/// that one number cannot give.
 /// </remarks>
 internal sealed class ColorSquareAutomationPeer : FrameworkElementAutomationPeer, IValueProvider
 {

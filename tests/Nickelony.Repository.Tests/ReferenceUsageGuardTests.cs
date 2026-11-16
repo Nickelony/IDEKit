@@ -10,12 +10,13 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A library references the projects whose types its code uses and no others, so a reference list shows what a package builds on and a package
-/// that stops using a dependency drops it.
+/// A library references the projects whose types its code uses and no others, so a reference list shows what a package
+/// builds on and a package that stops using a dependency drops it.
 /// </summary>
 /// <remarks>
-/// A <c>using</c> directive, a global using and a project <c>Using</c> item make a namespace visible and count as no use: a type of the namespace
-/// has to appear in code, qualified by its namespace or found through a namespace that the file sees.
+/// A <c>using</c> directive, a global using and a project <c>Using</c> item make a namespace visible and count
+/// as no use: a type of the namespace has to appear in code, qualified by its namespace or found through a namespace
+/// that the file sees.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -127,8 +128,9 @@ public sealed class ReferenceUsageGuardTests
 	private static string Short(string project) => project["Nickelony.".Length..];
 
 	/// <summary>
-	/// The public types of other libraries that the files of a library use: a name that resolves through a namespace the file sees,
-	/// or one that a qualifier makes explicit, and a call of an extension method that a visible namespace holds.
+	/// The public types of other libraries that the files of a library use: a name that resolves through a namespace
+	/// the file sees, or one that a qualifier makes explicit, and a call of an extension method that a visible
+	/// namespace holds.
 	/// </summary>
 	private static HashSet<PublicType> UsedTypes(
 		ProjectFile library,
@@ -224,7 +226,10 @@ public sealed class ReferenceUsageGuardTests
 		return used;
 	}
 
-	/// <summary>The namespaces that every file of a library sees: its global usings and the <c>Using</c> items of its project file.</summary>
+	/// <summary>
+	/// The namespaces that every file of a library sees: its global usings and the <c>Using</c> items
+	/// of its project file.
+	/// </summary>
 	private static HashSet<string> ProjectImports(ProjectFile library, IEnumerable<ProductFile> sources)
 	{
 		HashSet<string> imports = new(StringComparer.Ordinal);
@@ -255,7 +260,8 @@ public sealed class ReferenceUsageGuardTests
 	}
 
 	/// <summary>
-	/// The namespaces a file declares and the ones around them, because a file sees the types of every enclosing namespace without a using.
+	/// The namespaces a file declares and the ones around them, because a file sees the types of every enclosing
+	/// namespace without a using.
 	/// </summary>
 	private static HashSet<string> EnclosingNamespaces(SyntaxNode root)
 	{
@@ -276,7 +282,9 @@ public sealed class ReferenceUsageGuardTests
 		return names;
 	}
 
-	/// <summary>The text left of a name written as <c>A.B.Name</c>, or <see langword="null"/> for a name that stands alone.</summary>
+	/// <summary>
+	/// The text left of a name written as <c>A.B.Name</c>, or <see langword="null"/> for a name that stands alone.
+	/// </summary>
 	private static string? QualifierOf(SyntaxNode name)
 	{
 		SyntaxNode? left = name.Parent switch
@@ -290,7 +298,8 @@ public sealed class ReferenceUsageGuardTests
 	}
 
 	/// <summary>
-	/// The public types that a library declares at the top level of a namespace, once each, with the extension methods of all their parts.
+	/// The public types that a library declares at the top level of a namespace, once each, with the extension methods
+	/// of all their parts.
 	/// </summary>
 	private static IEnumerable<PublicType> PublicTypes(ProjectFile library, IEnumerable<ProductFile> files)
 	{
@@ -328,7 +337,9 @@ public sealed class ReferenceUsageGuardTests
 		return types.Values;
 	}
 
-	/// <summary>The names of the extension methods that a static class declares, or none for any other member.</summary>
+	/// <summary>
+	/// The names of the extension methods that a static class declares, or none for any other member.
+	/// </summary>
 	private static IEnumerable<string> ExtensionMethodNames(MemberDeclarationSyntax member)
 	{
 		if (member is not ClassDeclarationSyntax declaration || !declaration.Modifiers.Any(SyntaxKind.StaticKeyword))

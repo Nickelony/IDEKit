@@ -5,9 +5,10 @@ namespace Nickelony.Toolkit.FileEnumeration;
 
 /// <summary>Reads the local disk for a walk and a file list.</summary>
 /// <remarks>
-/// A folder lists its hidden and system entries and leaves out every link: an entry with a link target, such as a symbolic link or a junction.
-/// On Windows the reparse-point attribute also marks a cloud-sync placeholder and a deduplicated file, which have no link target and are listed
-/// like any other entry, in a process whatever its placeholder compatibility mode. <see cref="GetAttributes"/> reports the attribute only for a link.
+/// A folder lists its hidden and system entries and leaves out every link: an entry with a link target,
+/// such as a symbolic link or a junction. On Windows the reparse-point attribute also marks a cloud-sync
+/// placeholder and a deduplicated file, which have no link target and are listed like any other entry, in a process
+/// whatever its placeholder compatibility mode. <see cref="GetAttributes"/> reports the attribute only for a link.
 /// Listing and reading attributes download nothing from a cloud provider.
 /// </remarks>
 public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
@@ -36,7 +37,10 @@ public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
 				folderPath,
 
 				static (ref FileSystemEntry entry) =>
-					new FileTreeEntry(entry.ToFullPath(), entry.FileName.ToString(), entry.IsDirectory) { Attributes = entry.Attributes & ~FileAttributes.ReparsePoint },
+					new FileTreeEntry(entry.ToFullPath(), entry.FileName.ToString(), entry.IsDirectory)
+					{
+						Attributes = entry.Attributes & ~FileAttributes.ReparsePoint,
+					},
 
 				s_options
 			)

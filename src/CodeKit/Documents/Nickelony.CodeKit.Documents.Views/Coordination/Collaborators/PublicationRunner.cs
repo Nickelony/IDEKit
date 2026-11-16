@@ -6,17 +6,18 @@ using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Runs the publication of the views: the apply of an edit that a view raises, and the wait that a host asks for until the store applied
-/// what the views published.
+/// Runs the publication of the views: the apply of an edit that a view raises, and the wait that a host asks
+/// for until the store applied what the views published.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A view that publishes its own edits raises <see cref="IDocumentView.ApplyRequested"/>, and the runner applies the edit to the store
-/// without blocking the raising view.
+/// A view that publishes its own edits raises <see cref="IDocumentView.ApplyRequested"/>, and the runner applies
+/// the edit to the store without blocking the raising view.
 /// </para>
 /// <para>
-/// The runner tracks the applies in flight, so a publication that a host asks for completes only after them. It reports a view that cannot publish,
-/// that throws or that holds a conflict as <c>Blocked</c>, and a token that the caller canceled as <c>Canceled</c>.
+/// The runner tracks the applies in flight, so a publication that a host asks for completes
+/// only after them. It reports a view that cannot publish, that throws or that holds a conflict as <c>Blocked</c>,
+/// and a token that the caller canceled as <c>Canceled</c>.
 /// </para>
 /// </remarks>
 internal sealed class PublicationRunner
@@ -93,11 +94,10 @@ internal sealed class PublicationRunner
 						_synchronizer.CollectBlockingViewIssues(section, views, includeUnsynchronizedState: true, blockingIssues: blocking);
 
 						section.Then(() =>
-							{
-								if (blocking.Count == 0 && _store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
-									published = snapshot;
-							}
-						);
+						{
+							if (blocking.Count == 0 && _store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
+								published = snapshot;
+						});
 					}
 				)
 				.ConfigureAwait(false);

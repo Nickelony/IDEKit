@@ -1,14 +1,18 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Counts the consecutive request timeouts of the newest connection generation and decides when a timeout-driven restart is due.</summary>
+/// <summary>
+/// Counts the consecutive request timeouts of the newest connection generation and decides when a timeout-driven
+/// restart is due.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A settlement from a superseded connection generation is ignored: only a generation at least as new as the tracked one may clear the streak
-/// and the once-per-generation restart latch. A late success from a replaced connection cannot mask consecutive timeouts on the active one.
+/// A settlement from a superseded connection generation is ignored: only a generation at least as new as the tracked
+/// one may clear the streak and the once-per-generation restart latch. A late success from a replaced connection
+/// cannot mask consecutive timeouts on the active one.
 /// </para>
 /// <para>
-/// A timeout on a newer generation than the tracked one starts a streak for that generation. A restart is due once per generation, when the streak
-/// reaches the threshold; a zero threshold disables the restart.
+/// A timeout on a newer generation than the tracked one starts a streak for that generation. A restart is due
+/// once per generation, when the streak reaches the threshold; a zero threshold disables the restart.
 /// </para>
 /// </remarks>
 internal sealed class RequestTimeoutCounter
@@ -27,14 +31,20 @@ internal sealed class RequestTimeoutCounter
 	private bool _hasPendingRestartRequest;
 
 	/// <param name="restartThreshold">
-	/// The number of consecutive timeouts on one generation that makes a restart due, or <c>0</c> to disable timeout-driven restarts.
+	/// The number of consecutive timeouts on one generation that makes a restart due, or <c>0</c> to disable
+	/// timeout-driven restarts.
 	/// </param>
 	internal RequestTimeoutCounter(int restartThreshold) => RestartThreshold = restartThreshold;
 
-	/// <summary>The number of consecutive timeouts on one generation that makes a restart due, or <c>0</c> when restarts are disabled.</summary>
+	/// <summary>
+	/// The number of consecutive timeouts on one generation that makes a restart due, or <c>0</c> when restarts
+	/// are disabled.
+	/// </summary>
 	internal int RestartThreshold { get; }
 
-	/// <summary>The connection generation the bookkeeping applies to, or <c>-1</c> before the first settlement or timeout.</summary>
+	/// <summary>
+	/// The connection generation the bookkeeping applies to, or <c>-1</c> before the first settlement or timeout.
+	/// </summary>
 	/// <remarks>
 	/// A test reads this state; production code never branches on it.
 	/// </remarks>
@@ -61,10 +71,12 @@ internal sealed class RequestTimeoutCounter
 	}
 
 	/// <summary>
-	/// Resets the bookkeeping after a request settled on its connection generation without timing out, or after a new connection generation finished
-	/// starting successfully.
+	/// Resets the bookkeeping after a request settled on its connection generation without timing out, or after a new
+	/// connection generation finished starting successfully.
 	/// </summary>
-	/// <param name="connectionGeneration">The connection generation that settled without timing out or finished starting.</param>
+	/// <param name="connectionGeneration">
+	/// The connection generation that settled without timing out or finished starting.
+	/// </param>
 	internal void Reset(long connectionGeneration)
 	{
 		lock (_syncRoot)
@@ -78,7 +90,9 @@ internal sealed class RequestTimeoutCounter
 		}
 	}
 
-	/// <summary>Records that the provider is ending the session of a connection generation because its requests kept timing out.</summary>
+	/// <summary>
+	/// Records that the provider is ending the session of a connection generation because its requests kept timing out.
+	/// </summary>
 	/// <remarks>
 	/// The caller records the request before it ends the session, so a start that settles as soon as the session
 	/// ends finds it, and withdraws it with <see cref="WithdrawRestartRequest"/> when the session was not ended.
@@ -89,7 +103,10 @@ internal sealed class RequestTimeoutCounter
 			_hasPendingRestartRequest = true;
 	}
 
-	/// <summary>Withdraws the request that <see cref="RecordRestartRequested"/> recorded for a session that was not ended after all.</summary>
+	/// <summary>
+	/// Withdraws the request that <see cref="RecordRestartRequested"/> recorded for a session that was not ended
+	/// after all.
+	/// </summary>
 	internal void WithdrawRestartRequest()
 	{
 		lock (_syncRoot)
@@ -98,8 +115,8 @@ internal sealed class RequestTimeoutCounter
 
 	/// <summary>Takes the record that the provider ended the session that the start in progress replaces.</summary>
 	/// <returns>
-	/// <see langword="true"/> when the provider ended that session itself, so the start is no sign of a server that dies
-	/// on its own; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the provider ended that session itself, so the start is no sign of a server
+	/// that dies on its own; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal bool TryTakeRestartRequest()
 	{
@@ -114,7 +131,10 @@ internal sealed class RequestTimeoutCounter
 
 	/// <summary>Records one request timeout for its connection generation.</summary>
 	/// <param name="connectionGeneration">The connection generation the timed-out attempt observed.</param>
-	/// <returns>The consecutive timeouts on that generation, and whether a restart is due now, which is at most once per generation.</returns>
+	/// <returns>
+	/// The consecutive timeouts on that generation, and whether a restart
+	/// is due now, which is at most once per generation.
+	/// </returns>
 	internal (int ConsecutiveTimeouts, bool RestartDue) RecordTimeout(long connectionGeneration)
 	{
 		lock (_syncRoot)

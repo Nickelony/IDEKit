@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Tests;
 
-/// <summary>Owns an in-memory tree, the source over it and the controller of the tests, and exposes both to a test.</summary>
+/// <summary>
+/// Owns an in-memory tree, the source over it and the controller of the tests, and exposes both to a test.
+/// </summary>
 internal sealed class TreeListTestHost : IDisposable
 {
 	public TreeListTestHost(
@@ -50,9 +52,10 @@ internal sealed class TreeListTestHost : IDisposable
 
 	public int StateChangedCount { get; private set; }
 
-	/// <summary>Lists the labels of all rows as indented text, which a test compares with the expected layout.</summary>
-	public string[] Layout() =>
-		[.. Controller.GetRows(0, Controller.RowCount).Select(row => new string(' ', row.Depth * 2) + row.Descriptor.Label)];
+	/// <summary>
+	/// Lists the labels of all rows as indented text, which a test compares with the expected layout.
+	/// </summary>
+	public string[] Layout() => [.. Controller.GetRows(0, Controller.RowCount).Select(row => new string(' ', row.Depth * 2) + row.Descriptor.Label)];
 
 	public string[] Labels() => [.. Controller.GetRows(0, Controller.RowCount).Select(row => row.Descriptor.Label)];
 

@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 
 /// <summary>
-/// Writes a <see cref="DocumentSymbolKind"/> as its identifier and reads it back through <see cref="DocumentSymbolKind.FromIdentifier(string)"/>.
+/// Writes a <see cref="DocumentSymbolKind"/> as its identifier and reads
+/// it back through <see cref="DocumentSymbolKind.FromIdentifier(string)"/>.
 /// </summary>
 internal sealed class DocumentSymbolKindJsonConverter : IdentifierJsonConverter<DocumentSymbolKind>
 {

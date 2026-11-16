@@ -19,7 +19,9 @@ public sealed class CompletionItemLabelDetailsPayloadTests
 	[TestMethod]
 	public void Deserialize_WithOneMemberMissing_LeavesItNull()
 	{
-		CompletionItemPayload? item = JsonSerializer.Deserialize<CompletionItemPayload>("""{ "label": "print", "labelDetails": { "detail": "(value)" } }""");
+		CompletionItemPayload? item = JsonSerializer.Deserialize<CompletionItemPayload>(
+			"""{ "label": "print", "labelDetails": { "detail": "(value)" } }"""
+		);
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("(value)", item.LabelDetails?.Detail);
@@ -51,7 +53,10 @@ public sealed class CompletionItemLabelDetailsPayloadTests
 	[TestMethod]
 	public void Serialize_WritesOnlyTheMembersThatAreSet()
 	{
-		string json = JsonSerializer.Serialize(new CompletionItemPayload { Label = "print", LabelDetails = new CompletionItemLabelDetailsPayload("(value)") });
+		string json = JsonSerializer.Serialize(
+			new CompletionItemPayload { Label = "print", LabelDetails = new CompletionItemLabelDetailsPayload("(value)") }
+		);
+
 		Assert.AreEqual("""{"label":"print","labelDetails":{"detail":"(value)"}}""", json);
 	}
 }

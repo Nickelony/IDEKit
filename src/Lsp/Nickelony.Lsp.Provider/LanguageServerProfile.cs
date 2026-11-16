@@ -7,16 +7,17 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>The data and rules that make <c>LanguageServerFeatureProvider</c> serve one language.</summary>
 /// <remarks>
 /// <para>
-/// A language package ships a factory that returns a profile, and the host hands the profile to the provider with its workspace roots
-/// and the server executable path. The names appear in the provider's log and diagnostic text, and the failure messages default to sentences built
-/// from them.
+/// A language package ships a factory that returns a profile, and the host hands the profile to the provider
+/// with its workspace roots and the server executable path. The names appear in the provider's log and diagnostic text,
+/// and the failure messages default to sentences built from them.
 /// </para>
 /// <para>
-/// The profile validates its values as they are assigned and copies its lists. The provider checks each watch specification when it is constructed.
+/// The profile validates its values as they are assigned and copies its lists. The provider checks each watch
+/// specification when it is constructed.
 /// </para>
 /// <para>
-/// A member added later is an optional init-only property with a default, never a <see langword="required"/> one, so a profile factory compiled
-/// against the profile still builds.
+/// A member added later is an optional init-only property with a default,
+/// never a <see langword="required"/> one, so a profile factory compiled against the profile still builds.
 /// </para>
 /// </remarks>
 public sealed record LanguageServerProfile
@@ -41,7 +42,9 @@ public sealed record LanguageServerProfile
 	private readonly string? _persistentStartupFailureMessage;
 	private readonly string? _missingClientFailureMessage;
 
-	/// <summary>The language identifier sent as the <c>languageId</c> of opened documents, for example <c>"lua"</c>.</summary>
+	/// <summary>
+	/// The language identifier sent as the <c>languageId</c> of opened documents, for example <c>"lua"</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is empty or whitespace-only.</exception>
 	/// <remarks>
@@ -58,21 +61,24 @@ public sealed record LanguageServerProfile
 	}
 
 	/// <summary>
-	/// The language identifier of the documents that end in a file extension, which a server of several languages needs; empty by default,
-	/// so every document is opened with <see cref="LanguageId"/>.
+	/// The language identifier of the documents that end in a file extension, which a server
+	/// of several languages needs; empty by default, so every document is opened with <see cref="LanguageId"/>.
 	/// </summary>
-	/// <exception cref="ArgumentNullException">The value, or one of its keys or values, is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// The value, or one of its keys or values, is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// A key is not a single extension that starts with a dot, a value is blank, or two keys differ only in case.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The key is the last extension of a file name with its dot, such as <c>".vb"</c>, and the provider compares it without regard to case,
-	/// as a file name on Windows compares. A document with another extension, or none, is opened with <see cref="LanguageId"/>. The profile copies
-	/// the map.
+	/// The key is the last extension of a file name with its dot,
+	/// such as <c>".vb"</c>, and the provider compares it without regard to case, as a file name on Windows compares.
+	/// A document with another extension, or none, is opened with <see cref="LanguageId"/>. The profile copies the map.
 	/// </para>
 	/// <para>
-	/// The identifier is read when a document is opened, and the provider opens it again with the identifier of its new name after a rename.
+	/// The identifier is read when a document is opened, and the provider opens it again with the identifier of its new
+	/// name after a rename.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyDictionary<string, string> LanguageIdsByExtension
@@ -102,7 +108,10 @@ public sealed record LanguageServerProfile
 		}
 	}
 
-	/// <summary>The name of the language in log and diagnostic text, for example <c>"Lua"</c>, <c>"C#"</c> or <c>"Visual Basic"</c>.</summary>
+	/// <summary>
+	/// The name of the language in log and diagnostic text, for example <c>"Lua"</c>,
+	/// <c>"C#"</c> or <c>"Visual Basic"</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is empty or whitespace-only.</exception>
 	public required string LanguageDisplayName
@@ -115,7 +124,9 @@ public sealed record LanguageServerProfile
 		}
 	}
 
-	/// <summary>The name of the language server in log and diagnostic text, for example <c>"Lua language server"</c>.</summary>
+	/// <summary>
+	/// The name of the language server in log and diagnostic text, for example <c>"Lua language server"</c>.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is empty or whitespace-only.</exception>
 	public required string ServerDisplayName
@@ -129,8 +140,8 @@ public sealed record LanguageServerProfile
 	}
 
 	/// <summary>
-	/// The file patterns mirrored to the language server and tracked for recovery snapshots, or an empty list to disable workspace watching.
-	/// The accepted pattern grammar is defined by <see cref="FileWatchSpecification"/>.
+	/// The file patterns mirrored to the language server and tracked for recovery snapshots, or an empty list
+	/// to disable workspace watching. The accepted pattern grammar is defined by <see cref="FileWatchSpecification"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public required IReadOnlyList<FileWatchSpecification> WatchSpecifications
@@ -144,17 +155,20 @@ public sealed record LanguageServerProfile
 	}
 
 	/// <summary>
-	/// The file names that configure the language server, such as <c>.luarc.json</c>; none by default. A change to one of them makes the provider ask
-	/// the client to push the settings before it forwards the change.
+	/// The file names that configure the language server, such as <c>.luarc.json</c>; none by default.
+	/// A change to one of them makes the provider ask the client to push the settings before it forwards the change.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value, or one of its entries, is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">An entry is blank, is <c>.</c> or <c>..</c>, or holds a directory separator.</exception>
+	/// <exception cref="ArgumentException">
+	/// An entry is blank, is <c>.</c> or <c>..</c>, or holds a directory separator.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A name matches a changed file anywhere in the workspace, and the file name is compared under the case
-	/// rule of <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/> (its <see cref="DocumentIdentityPolicy.FileDefault"/>),
-	/// the rule the workspace watchers apply. The names add to <see cref="LanguageServerProfileHooks.IsConfigurationPath"/>, which stays the home
-	/// of a rule that only code can decide.
+	/// A name matches a changed file anywhere in the workspace, and the file
+	/// name is compared under the case rule of <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>
+	/// (its <see cref="DocumentIdentityPolicy.FileDefault"/>), the rule the workspace watchers apply.
+	/// The names add to <see cref="LanguageServerProfileHooks.IsConfigurationPath"/>, which stays the home of a rule
+	/// that only code can decide.
 	/// </para>
 	/// <para>
 	/// Naming a file here does not watch it: <see cref="WatchSpecifications"/> must select it as well.
@@ -171,8 +185,15 @@ public sealed record LanguageServerProfile
 			{
 				ArgumentNullException.ThrowIfNull(name, nameof(value));
 
-				if (string.IsNullOrWhiteSpace(name) || name is "." or ".." || name.Contains(Path.DirectorySeparatorChar) || name.Contains(Path.AltDirectorySeparatorChar))
+				if (
+					string.IsNullOrWhiteSpace(name)
+					|| name is "." or ".."
+					|| name.Contains(Path.DirectorySeparatorChar)
+					|| name.Contains(Path.AltDirectorySeparatorChar)
+				)
+				{
 					throw new ArgumentException($"'{name}' is no file name.", nameof(value));
+				}
 			}
 
 			_configurationFileNames = Array.AsReadOnly([.. value]);
@@ -187,12 +208,13 @@ public sealed record LanguageServerProfile
 	/// <exception cref="ArgumentException">The list is empty, or an entry is no URI scheme.</exception>
 	/// <remarks>
 	/// <para>
-	/// The provider synchronizes and serves a document whose scheme the list names, and ignores a call about any other. A language package widens
-	/// the list only for a scheme its server handles, such as <c>untitled</c> for a document that has no file yet.
+	/// The provider synchronizes and serves a document whose scheme the list names,
+	/// and ignores a call about any other. A language package widens the list only for a scheme its server handles,
+	/// such as <c>untitled</c> for a document that has no file yet.
 	/// </para>
 	/// <para>
-	/// The profile stores each scheme once, in lowercase, as a URI scheme compares. Watching reads files only, so a document of another scheme
-	/// is never watched.
+	/// The profile stores each scheme once, in lowercase, as a URI scheme compares.
+	/// Watching reads files only, so a document of another scheme is never watched.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<string> DocumentSchemes
@@ -223,7 +245,10 @@ public sealed record LanguageServerProfile
 		}
 	}
 
-	/// <summary>The rules of the language that only code can express; <see cref="LanguageServerProfileHooks.Default"/> when unset.</summary>
+	/// <summary>
+	/// The rules of the language that only code can express;
+	/// <see cref="LanguageServerProfileHooks.Default"/> when unset.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public LanguageServerProfileHooks Hooks
 	{
@@ -236,22 +261,28 @@ public sealed record LanguageServerProfile
 	}
 
 	/// <summary>
-	/// The diagnostic-mapping rules of the language, or <see langword="null"/> to expose no diagnostics: the provider then drops every published
-	/// or pulled payload.
+	/// The diagnostic-mapping rules of the language, or <see langword="null"/> to expose no diagnostics:
+	/// the provider then drops every published or pulled payload.
 	/// </summary>
 	/// <remarks>
-	/// A provider that needs different rules overrides the individual values of <see cref="DiagnosticMappingPolicy.Default"/>.
-	/// A delegate of the policy that throws is contained, and the payload it was read for is dropped.
+	/// A provider that needs different rules overrides the individual
+	/// values of <see cref="DiagnosticMappingPolicy.Default"/>. A delegate of the policy that throws is contained,
+	/// and the payload it was read for is dropped.
 	/// </remarks>
 	public DiagnosticMappingPolicy? DiagnosticMappingPolicy { get; init; }
 
-	/// <summary>The characters that end a line for the language server; <see cref="LineTerminatorMode.Standard"/> by default.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="LineTerminatorMode"/>.</exception>
+	/// <summary>
+	/// The characters that end a line for the language server; <see cref="LineTerminatorMode.Standard"/> by default.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is not a defined <see cref="LineTerminatorMode"/>.
+	/// </exception>
 	/// <remarks>
-	/// A server that also ends a line at U+0085, U+2028 and U+2029 numbers the lines of a document differently from an editor
-	/// that does not, so the provider counts the lines of the text it sends in the mode named here and converts the lines and positions
-	/// of each result back to the host's numbering over the text of the document they lie in. A position in a document whose text the provider
-	/// does not hold stays as the server sent it.
+	/// A server that also ends a line at U+0085, U+2028 and U+2029 numbers the lines of a document
+	/// differently from an editor that does not, so the provider counts the lines of the text it sends in the mode
+	/// named here and converts the lines and positions of each result back to the host's numbering over the text
+	/// of the document they lie in. A position in a document whose text the provider does not hold stays as the server
+	/// sent it.
 	/// </remarks>
 	public LineTerminatorMode ServerLineTerminators
 	{
@@ -265,7 +296,10 @@ public sealed record LanguageServerProfile
 		}
 	}
 
-	/// <summary>The client capabilities that the language server needs beyond the shared baseline, for a client that the provider creates.</summary>
+	/// <summary>
+	/// The client capabilities that the language server needs beyond the shared baseline, for a client
+	/// that the provider creates.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public LanguageServerClientCapabilitiesOptions ClientCapabilities
 	{
@@ -284,8 +318,8 @@ public sealed record LanguageServerProfile
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A language package states its default arguments here, and a host overrides one setting with <c>with</c>,
-	/// for example <c>profile with { Launch = profile.Launch with { EnvironmentVariables = variables } }</c>, so the package's arguments stay
-	/// in place.
+	/// for example <c>profile with { Launch = profile.Launch with { EnvironmentVariables = variables } }</c>,
+	/// so the package's arguments stay in place.
 	/// </remarks>
 	public LanguageServerLaunchOptions Launch
 	{
@@ -297,10 +331,13 @@ public sealed record LanguageServerProfile
 		}
 	}
 
-	/// <summary>The message of the startup-failure report for a transient failure, which the provider retries.</summary>
+	/// <summary>
+	/// The message of the startup-failure report for a transient failure, which the provider retries.
+	/// </summary>
 	/// <remarks>
-	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/> and <see cref="LanguageDisplayName"/> and tells
-	/// the host that the provider retries when the language features are requested again.
+	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/>
+	/// and <see cref="LanguageDisplayName"/> and tells the host that the provider retries when the language features
+	/// are requested again.
 	/// </remarks>
 	public string? TransientStartupFailureMessage
 	{
@@ -310,9 +347,12 @@ public sealed record LanguageServerProfile
 		init => _transientStartupFailureMessage = value;
 	}
 
-	/// <summary>The message of the startup-failure report for a persistent failure, after which the provider stays failed.</summary>
+	/// <summary>
+	/// The message of the startup-failure report for a persistent failure, after which the provider stays failed.
+	/// </summary>
 	/// <remarks>
-	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/> and <see cref="LanguageDisplayName"/>.
+	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/>
+	/// and <see cref="LanguageDisplayName"/>.
 	/// </remarks>
 	public string? PersistentStartupFailureMessage
 	{
@@ -322,9 +362,12 @@ public sealed record LanguageServerProfile
 		init => _persistentStartupFailureMessage = value;
 	}
 
-	/// <summary>The message of the persistent startup-failure report for a provider that has no language-server client.</summary>
+	/// <summary>
+	/// The message of the persistent startup-failure report for a provider that has no language-server client.
+	/// </summary>
 	/// <remarks>
-	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/> and <see cref="LanguageDisplayName"/>.
+	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/>
+	/// and <see cref="LanguageDisplayName"/>.
 	/// </remarks>
 	public string? MissingClientFailureMessage
 	{
@@ -335,7 +378,8 @@ public sealed record LanguageServerProfile
 	}
 
 	/// <summary>
-	/// Returns the language identifier that a document opens with: the one its extension names, otherwise, <see cref="LanguageId"/>.
+	/// Returns the language identifier
+	/// that a document opens with: the one its extension names, otherwise, <see cref="LanguageId"/>.
 	/// </summary>
 	/// <param name="documentUri">The document.</param>
 	internal string GetLanguageId(DocumentUri documentUri)

@@ -5,10 +5,13 @@ using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Runs the operations that recover a document from its file: a commit, a reload and an external-conflict resolution.</summary>
+/// <summary>
+/// Runs the operations that recover a document from its file: a commit, a reload and an external-conflict resolution.
+/// </summary>
 /// <remarks>
-/// A view with pending edits or a conflict blocks the operation, because the operation would replace that state. A view whose only outstanding state
-/// is a prior synchronization failure does not block it, so the operation can be retried, and its refresh retries the failed synchronization.
+/// A view with pending edits or a conflict blocks the operation, because the operation would replace that state.
+/// A view whose only outstanding state is a prior synchronization failure does not block it, so the operation
+/// can be retried, and its refresh retries the failed synchronization.
 /// </remarks>
 internal sealed class RecoverOperationRunner
 {

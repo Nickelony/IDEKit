@@ -3,20 +3,23 @@ using System.Net.Sockets;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Connects to a language server over TCP, either one that already listens or one the transport starts.</summary>
+/// <summary>
+/// Connects to a language server over TCP, either one that already listens or one the transport starts.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The protocol runs over the socket exactly as it runs over the standard streams of <see cref="StdioLanguageServerTransport"/>.
-/// A server that the transport starts is launched with the same <see cref="LanguageServerLaunchOptions"/>, so the arguments name
-/// the port that it listens on. The client then watches that process like a stdio server: it reads its standard error, ends it with the connection,
-/// and treats an unexpected exit as a lost connection. The transport discards the standard output of a server it started, because the protocol
-/// does not run over it.
+/// The protocol runs over the socket exactly
+/// as it runs over the standard streams of <see cref="StdioLanguageServerTransport"/>. A server that the transport
+/// starts is launched with the same <see cref="LanguageServerLaunchOptions"/>, so the arguments name
+/// the port that it listens on. The client then watches that process like a stdio server: it reads its standard error,
+/// ends it with the connection, and treats an unexpected exit as a lost connection. The transport discards the standard
+/// output of a server it started, because the protocol does not run over it.
 /// </para>
 /// <para>
-/// A server the transport attaches to has no process, so the client relies on the socket alone: the end of the stream ends the connection.
-/// Teardown sends <c>shutdown</c> and <c>exit</c> and closes the socket without ending a process the transport did not start. The instance holds
-/// only its settings, so one instance can serve any number of clients, and every connect opens a new socket, and starts a new process
-/// when the transport starts the server.
+/// A server the transport attaches to has no process, so the client relies on the socket alone: the end of the stream
+/// ends the connection. Teardown sends <c>shutdown</c> and <c>exit</c> and closes the socket without ending a process
+/// the transport did not start. The instance holds only its settings, so one instance can serve any number of clients,
+/// and every connect opens a new socket, and starts a new process when the transport starts the server.
 /// </para>
 /// </remarks>
 public sealed class TcpLanguageServerTransport : ILanguageServerTransport
@@ -51,20 +54,34 @@ public sealed class TcpLanguageServerTransport : ILanguageServerTransport
 
 	/// <summary>Creates a transport that attaches to a server that already listens.</summary>
 	/// <param name="port">The port the server listens on.</param>
-	/// <param name="options">The connection settings, or <see langword="null"/> for <see cref="TcpLanguageServerTransportOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The connection settings, or <see langword="null"/> for <see cref="TcpLanguageServerTransportOptions.Default"/>.
+	/// </param>
 	/// <returns>The transport.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="port"/> is outside 1 to 65535.</exception>
 	public static TcpLanguageServerTransport Attach(int port, TcpLanguageServerTransportOptions? options = null) =>
 		new(serverExecutablePath: null, port, launch: LanguageServerLaunchOptions.Default, options, timeProvider: TimeProvider.System);
 
-	/// <summary>Creates a transport that starts a server which listens on a port, and attaches to it once it does.</summary>
+	/// <summary>
+	/// Creates a transport that starts a server which listens on a port, and attaches to it once it does.
+	/// </summary>
 	/// <param name="serverExecutablePath">The language-server executable path.</param>
-	/// <param name="port">The port the server listens on, which its arguments in <paramref name="launch"/> name.</param>
-	/// <param name="launch">The launch settings, or <see langword="null"/> for <see cref="LanguageServerLaunchOptions.Default"/>.</param>
-	/// <param name="options">The connection settings, or <see langword="null"/> for <see cref="TcpLanguageServerTransportOptions.Default"/>.</param>
+	/// <param name="port">
+	/// The port the server listens on, which its arguments in <paramref name="launch"/> name.
+	/// </param>
+	/// <param name="launch">
+	/// The launch settings, or <see langword="null"/> for <see cref="LanguageServerLaunchOptions.Default"/>.
+	/// </param>
+	/// <param name="options">
+	/// The connection settings, or <see langword="null"/> for <see cref="TcpLanguageServerTransportOptions.Default"/>.
+	/// </param>
 	/// <returns>The transport.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="serverExecutablePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="serverExecutablePath"/> is empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="serverExecutablePath"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="serverExecutablePath"/> is empty or whitespace-only.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="port"/> is outside 1 to 65535.</exception>
 	public static TcpLanguageServerTransport Launch(
 		string serverExecutablePath,
@@ -74,10 +91,19 @@ public sealed class TcpLanguageServerTransport : ILanguageServerTransport
 	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(serverExecutablePath);
-		return new TcpLanguageServerTransport(serverExecutablePath, port, launch: launch ?? LanguageServerLaunchOptions.Default, options, timeProvider: TimeProvider.System);
+
+		return new TcpLanguageServerTransport(
+			serverExecutablePath,
+			port,
+			launch: launch ?? LanguageServerLaunchOptions.Default,
+			options,
+			timeProvider: TimeProvider.System
+		);
 	}
 
-	/// <summary>Creates a transport on the supplied clock, so a test lets the listen timeout pass without waiting.</summary>
+	/// <summary>
+	/// Creates a transport on the supplied clock, so a test lets the listen timeout pass without waiting.
+	/// </summary>
 	internal static TcpLanguageServerTransport Create(
 		string? serverExecutablePath,
 		int port,
@@ -93,13 +119,19 @@ public sealed class TcpLanguageServerTransport : ILanguageServerTransport
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <exception cref="SocketException">The server refused the connection, or the host cannot be reached.</exception>
-	/// <exception cref="TimeoutException">A server that the transport started did not listen within the listen timeout.</exception>
-	/// <exception cref="InvalidOperationException">The server process could not be started, or it exited before it listened.</exception>
+	/// <exception cref="TimeoutException">
+	/// A server that the transport started did not listen within the listen timeout.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The server process could not be started, or it exited before it listened.
+	/// </exception>
 	/// <exception cref="System.ComponentModel.Win32Exception">
-	/// The operating system could not launch the executable, for example because it does not exist or the working directory does not exist.
+	/// The operating system could not launch the executable, for example because it does not exist or the working
+	/// directory does not exist.
 	/// </exception>
 	/// <remarks>
-	/// A failed or canceled attempt ends a process the transport started and closes its socket, so nothing outlives the exception.
+	/// A failed or canceled attempt ends a process the transport started and closes its socket, so nothing outlives
+	/// the exception.
 	/// </remarks>
 	public async Task<ILanguageServerConnection> ConnectAsync(LanguageServerConnectRequest request, CancellationToken cancellationToken)
 	{
@@ -128,7 +160,10 @@ public sealed class TcpLanguageServerTransport : ILanguageServerTransport
 	}
 
 	/// <summary>Names the transport and where it connects, which the client's startup-failure log reports.</summary>
-	/// <returns>The description, for example <c>tcp 127.0.0.1:6008</c>, followed by the executable when the transport starts the server.</returns>
+	/// <returns>
+	/// The description, for example <c>tcp 127.0.0.1:6008</c>, followed by the executable when the transport starts
+	/// the server.
+	/// </returns>
 	public override string ToString() =>
 		_serverExecutablePath is null ? $"tcp {_options.Host}:{_port}" : $"tcp {_options.Host}:{_port} started from '{_serverExecutablePath}'";
 
@@ -201,13 +236,17 @@ public sealed class TcpLanguageServerTransport : ILanguageServerTransport
 		}
 	}
 
-	/// <summary>Owns the socket, and the process when the transport started the server, of one TCP connection.</summary>
+	/// <summary>
+	/// Owns the socket, and the process when the transport started the server, of one TCP connection.
+	/// </summary>
 	private sealed class TcpLanguageServerConnection : ILanguageServerConnection
 	{
 		private readonly TcpClient _client;
 
 		/// <param name="client">The connected socket.</param>
-		/// <param name="process">The server process the transport started, or <see langword="null"/> for a server it attached to.</param>
+		/// <param name="process">
+		/// The server process the transport started, or <see langword="null"/> for a server it attached to.
+		/// </param>
 		internal TcpLanguageServerConnection(TcpClient client, Process? process)
 		{
 			_client = client;

@@ -4,10 +4,14 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Follows a link in the text of the Output tab: it opens the file that the link names at its line and column, and reports a web address.</summary>
+/// <summary>
+/// Follows a link in the text of the Output tab: it opens the file that the link names at its line and column,
+/// and reports a web address.
+/// </summary>
 /// <remarks>
-/// The scanner finds the files below the sample folder, so a relative path in the output of a command that ran there leads to its file. The sample
-/// leaves a web address to the host of a real editor and shows it in the status line.
+/// The scanner finds the files below the sample folder, so a relative path in the output of a command
+/// that ran there leads to its file. The sample leaves a web address to the host of a real editor and shows
+/// it in the status line.
 /// </remarks>
 internal sealed class SampleOutputLinks
 {
@@ -26,7 +30,9 @@ internal sealed class SampleOutputLinks
 	}
 
 	/// <summary>Finds the link that covers a character of the text of the Output tab.</summary>
-	/// <param name="text">The text of the tab, whose lines end with a line feed or a carriage return and a line feed.</param>
+	/// <param name="text">
+	/// The text of the tab, whose lines end with a line feed or a carriage return and a line feed.
+	/// </param>
 	/// <param name="index">The zero-based index of the character.</param>
 	/// <returns>The target of the link, or <see langword="null"/> when the character is on no link.</returns>
 	internal OutputLinkTarget? FindTarget(string text, int index)
@@ -52,7 +58,10 @@ internal sealed class SampleOutputLinks
 	/// <summary>Follows the link that covers a character of the text of the Output tab.</summary>
 	/// <param name="text">The text of the tab.</param>
 	/// <param name="index">The zero-based index of the character.</param>
-	/// <returns><see langword="true"/> when the character was on a link and the file opened or the address was reported; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the character was on a link and the file opened
+	/// or the address was reported; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal async Task<bool> FollowAsync(string text, int index)
 	{
 		switch (FindTarget(text, index))

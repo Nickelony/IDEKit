@@ -6,12 +6,15 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 
 /// <summary>Plans the transforms that reorder, remove or trim the lines of a block.</summary>
 /// <remarks>
-/// A unit is one line, or the lines of a collapsed fold, which move and compare as one. The terminators stay where they are, so a reorder leaves
-/// the text without a final terminator as it was, and a mixed text keeps the terminator that follows each position.
+/// A unit is one line, or the lines of a collapsed fold, which move and compare as one. The terminators stay
+/// where they are, so a reorder leaves the text without a final terminator as it was, and a mixed text keeps
+/// the terminator that follows each position.
 /// </remarks>
 internal static class LineBlockPlanner
 {
-	/// <summary>Sorts the units by the text of their first line, in code point order, and keeps equal lines in their order.</summary>
+	/// <summary>
+	/// Sorts the units by the text of their first line, in code point order, and keeps equal lines in their order.
+	/// </summary>
 	internal static LineEditPlan? Sort(ITextSnapshot snapshot, IReadOnlyList<(int First, int Last)> units, bool descending)
 	{
 		string[] keys = [.. units.Select(unit => GetLineText(snapshot, unit.First))];
@@ -28,7 +31,9 @@ internal static class LineBlockPlanner
 	internal static LineEditPlan? Reverse(ITextSnapshot snapshot, IReadOnlyList<(int First, int Last)> units) =>
 		Reorder(snapshot, units, [.. Enumerable.Range(0, units.Count).Reverse()]);
 
-	/// <summary>Removes every unit whose text an earlier unit of the block already has, together with its terminator.</summary>
+	/// <summary>
+	/// Removes every unit whose text an earlier unit of the block already has, together with its terminator.
+	/// </summary>
 	internal static LineEditPlan? RemoveDuplicates(ITextSnapshot snapshot, IReadOnlyList<(int First, int Last)> units)
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -89,7 +94,10 @@ internal static class LineBlockPlanner
 		int selectionStart = MapThroughRemovals(edits, selection.Selection.Offset);
 		int selectionEnd = MapThroughRemovals(edits, selection.Selection.EndOffset);
 
-		return new LineEditPlan(edits, new EditorSelection(MapThroughRemovals(edits, selection.CaretOffset), TextRange.FromBounds(selectionStart, selectionEnd)));
+		return new LineEditPlan(
+			edits,
+			new EditorSelection(MapThroughRemovals(edits, selection.CaretOffset), TextRange.FromBounds(selectionStart, selectionEnd))
+		);
 	}
 
 	private static LineEditPlan? Reorder(ITextSnapshot snapshot, IReadOnlyList<(int First, int Last)> units, int[] order)
@@ -132,7 +140,10 @@ internal static class LineBlockPlanner
 		);
 
 		// The units keep their lengths in total, so the block ends where it ended, and the selection covers it whole.
-		return new LineEditPlan([new TextIncrementalEdit(replaced, reordered.ToString())], new EditorSelection(blockEnd, TextRange.FromBounds(blockStart, blockEnd)));
+		return new LineEditPlan(
+			[new TextIncrementalEdit(replaced, reordered.ToString())],
+			new EditorSelection(blockEnd, TextRange.FromBounds(blockStart, blockEnd))
+		);
 	}
 
 	// A run that ends the text takes the terminator before it along, so the line above becomes the last line; any other run takes its own.

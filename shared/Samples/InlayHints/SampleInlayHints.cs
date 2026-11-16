@@ -12,16 +12,23 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
 
 namespace Nickelony.Samples;
 
-/// <summary>Draws the inlay hints of one editor between its characters, over the answers of a hint provider for the lines the editor shows.</summary>
+/// <summary>
+/// Draws the inlay hints of one editor between its characters, over the answers of a hint provider for the lines
+/// the editor shows.
+/// </summary>
 internal sealed class SampleInlayHints : IDisposable
 {
 	private readonly InlayHintController _controller;
 	private readonly InlayHintGenerator _generator;
 
 	/// <param name="editor">The editor whose text view draws the hints.</param>
-	/// <param name="provider">Answers the hint requests, and resolves a hint when it implements <see cref="IInlayHintResolver"/>.</param>
+	/// <param name="provider">
+	/// Answers the hint requests, and resolves a hint when it implements <see cref="IInlayHintResolver"/>.
+	/// </param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleInlayHints(TextEditor editor, IInlayHintProvider provider, DocumentUri documentUri, ILogger? logger = null)
 	{
 		InlayHintGenerator? generator = null;

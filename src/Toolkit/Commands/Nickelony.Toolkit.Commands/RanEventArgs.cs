@@ -1,11 +1,15 @@
 namespace Nickelony.Toolkit.Commands;
 
-/// <summary>Carries a finished run to the subscribers of <see cref="CommandRunner.Ran"/>: what was asked and how it ended.</summary>
+/// <summary>
+/// Carries a finished run to the subscribers of <see cref="CommandRunner.Ran"/>: what was asked and how it ended.
+/// </summary>
 public sealed class RanEventArgs : EventArgs
 {
 	/// <param name="request">The request that was run.</param>
 	/// <param name="result">How the run ended.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> or <paramref name="result"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or <paramref name="result"/> is <see langword="null"/>.
+	/// </exception>
 	public RanEventArgs(CommandRunRequest request, CommandRunResult result)
 	{
 		ArgumentNullException.ThrowIfNull(request);

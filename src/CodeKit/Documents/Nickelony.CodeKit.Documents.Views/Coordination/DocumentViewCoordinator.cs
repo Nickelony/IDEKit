@@ -7,9 +7,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Coordinates view attachment, publication, and synchronization with the document store.</summary>
 /// <remarks>
-/// The coordinator tracks its registered views by document URI and records a failed view synchronization as unsynchronized, retaining the failure
-/// detail until a successful refresh or identity acknowledgment clears it. It never reads or invokes a view member while holding its own state lock,
-/// and a throwing view accessor is isolated: reads used for bookkeeping degrade to a safe default, and the operation reports the view
+/// The coordinator tracks its registered views by document URI and records
+/// a failed view synchronization as unsynchronized, retaining the failure detail until a successful refresh or identity
+/// acknowledgment clears it. It never reads or invokes a view member while holding its own state lock, and a throwing
+/// view accessor is isolated: reads used for bookkeeping degrade to a safe default, and the operation reports the view
 /// as unsynchronized where it can report a result.
 /// </remarks>
 public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
@@ -30,20 +31,25 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// The dispatcher that runs the coordinator's own steps and the members of the views that carry no dispatcher
 	/// of their own, such as the dispatcher of the UI thread that owns the views.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="dispatcher"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="store"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The coordinator runs every action that touches its state or a view member through <see cref="IUiDispatcher.InvokeAsync"/>,
-	/// except the event subscription and the members of a view that implements <see cref="IDocumentDispatcherView"/> with another dispatcher,
-	/// which run on that dispatcher, and never blocks while waiting. A view call that has not completed when its action returns is awaited,
-	/// and the step continues in a new dispatched action. A view fault is reported through the operation result where the operation reports
-	/// one and is recorded as unsynchronized view state otherwise; a fault raised by the dispatcher itself surfaces as a failure of the operation
-	/// (the open path reports it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
+	/// The coordinator runs every action that touches its state or a view
+	/// member through <see cref="IUiDispatcher.InvokeAsync"/>, except the event subscription and the members of a view
+	/// that implements <see cref="IDocumentDispatcherView"/> with another dispatcher, which run on that dispatcher,
+	/// and never blocks while waiting. A view call that has not completed when its action returns is awaited,
+	/// and the step continues in a new dispatched action. A view fault is reported through the operation
+	/// result where the operation reports one and is recorded as unsynchronized view state otherwise; a fault raised
+	/// by the dispatcher itself surfaces as a failure of the operation (the open path reports
+	/// it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
 	/// </para>
 	/// <para>
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher">document views guide</see>
-	/// states what the dispatcher must do. The coordinator gives no ordering guarantee between concurrent operations, and a second coordinator
-	/// over the same store tracks only its own views.
+	/// The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher">document views guide</see>
+	/// states what the dispatcher must do. The coordinator gives no ordering guarantee between concurrent operations,
+	/// and a second coordinator over the same store tracks only its own views.
 	/// </para>
 	/// </remarks>
 	public DocumentViewCoordinator(IDocumentStore store, IUiDispatcher dispatcher)
@@ -65,7 +71,12 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		// The view calls observe this token, and the stop cancels it before it waits for the operations that are active.
 		var lifetime = new CancellationTokenSource();
 
-		var dispatch = new ViewDispatcher(onCoordinator: DispatchViewActionAsync, coordinatorDispatcher: dispatcher, carry: stopGate.Carry, lifetimeToken: lifetime.Token);
+		var dispatch = new ViewDispatcher(
+			onCoordinator: DispatchViewActionAsync,
+			coordinatorDispatcher: dispatcher,
+			carry: stopGate.Carry,
+			lifetimeToken: lifetime.Token
+		);
 
 		_views = new ViewTracker(owner: this, syncRoot: stateLock, stopGate, options: _store.Options, onApplyRequested: HandleApplyRequested);
 
@@ -85,14 +96,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 		_operations = new CoordinatorOperationRunner(owner: this, syncRoot: stateLock, stopGate, attachedChanges: _attachedChanges);
 
-		_teardown = new CoordinatorTeardown(
-			syncRoot: stateLock,
-			lifetime,
-			stopGate,
-			views: _views,
-			dispatch,
-			attachedChanges: _attachedChanges
-		);
+		_teardown = new CoordinatorTeardown(syncRoot: stateLock, lifetime, stopGate, views: _views, dispatch, attachedChanges: _attachedChanges);
 
 		_destroy = new DestroyOperationRunner(
 			store: _store,
@@ -107,13 +111,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		_recover = new RecoverOperationRunner(store: _store, views: _views, synchronizer, operations: _operations);
 		_follow = new FollowOperationRunner(store: _store, views: _views, synchronizer, deleteLeases, operations: _operations);
 
-		_publication = new PublicationRunner(
-			store: _store,
-			views: _views,
-			synchronizer,
-			dispatch,
-			operations: _operations
-		);
+		_publication = new PublicationRunner(store: _store, views: _views, synchronizer, dispatch, operations: _operations);
 	}
 
 	/// <inheritdoc/>
@@ -224,7 +222,11 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	/// <inheritdoc/>
-	public Task<DocumentViewCoordinatorOpenResult> AttachViewAsync(DocumentUri documentUri, IDocumentView view, CancellationToken cancellationToken = default)
+	public Task<DocumentViewCoordinatorOpenResult> AttachViewAsync(
+		DocumentUri documentUri,
+		IDocumentView view,
+		CancellationToken cancellationToken = default
+	)
 	{
 		// Validated before dispatch, as OpenWithViewAsync does, so a missing argument throws synchronously.
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -352,7 +354,10 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	/// <inheritdoc/>
-	public Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
+	public Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(
+		DocumentUri documentUri,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		return _publication.PublishPendingEditsAsync(documentUri, cancellationToken);
@@ -384,9 +389,10 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <summary>Stops the coordinator and releases all registered views.</summary>
 	/// <returns>A task that completes when the coordinator has stopped.</returns>
 	/// <remarks>
-	/// Disposal delegates to <see cref="StopAsync"/>: new operations are rejected, active operations are awaited, and registered views are closed
-	/// through the dispatcher. The store the coordinator was constructed with is not disposed; its lifetime belongs to the host. Calling this member
-	/// more than once observes the same stop completion, and calling it from inside an active operation throws as <see cref="StopAsync"/> does.
+	/// Disposal delegates to <see cref="StopAsync"/>: new operations are rejected, active operations are awaited,
+	/// and registered views are closed through the dispatcher. The store the coordinator was constructed
+	/// with is not disposed; its lifetime belongs to the host. Calling this member more than once observes
+	/// the same stop completion, and calling it from inside an active operation throws as <see cref="StopAsync"/> does.
 	/// </remarks>
 	public ValueTask DisposeAsync() => new(StopAsync());
 

@@ -5,11 +5,12 @@ using StreamJsonRpc;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Tears down one connection session: the graceful shutdown sequence, forced termination, resource release, and the wait for its background loops.
+/// Tears down one connection session: the graceful shutdown sequence, forced termination, resource release,
+/// and the wait for its background loops.
 /// </summary>
 /// <remarks>
-/// The stages run in a fixed order, and a failure
-/// in one stage never skips the release of the session's resources or the wait for its background loops. The order and its rationale live
+/// The stages run in a fixed order, and a failure in one stage never skips
+/// the release of the session's resources or the wait for its background loops. The order and its rationale live
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class SessionTeardown
@@ -31,13 +32,22 @@ internal sealed class SessionTeardown
 	// sequence is still terminated promptly.
 	private static readonly TimeSpan s_serverExitGracePeriod = TimeSpan.FromMilliseconds(500);
 
-	/// <param name="context">The shared connection-collaborator context (logger, workspace display text, and lifetime).</param>
+	/// <param name="context">
+	/// The shared connection-collaborator context (logger, workspace display text, and lifetime).
+	/// </param>
 	/// <param name="protocolSender">Sends the graceful shutdown and exit messages.</param>
-	/// <param name="standardErrorReader">Reports the recent standard error of a session when a teardown stage fails.</param>
-	/// <param name="backgroundTaskObserver">Observes the stages that disposal abandons and reports the loops that ended during disposal.</param>
-	/// <param name="shutdownRequestTimeout">How long graceful shutdown waits for the server to answer the <c>shutdown</c> request.</param>
+	/// <param name="standardErrorReader">
+	/// Reports the recent standard error of a session when a teardown stage fails.
+	/// </param>
+	/// <param name="backgroundTaskObserver">
+	/// Observes the stages that disposal abandons and reports the loops that ended during disposal.
+	/// </param>
+	/// <param name="shutdownRequestTimeout">
+	/// How long graceful shutdown waits for the server to answer the <c>shutdown</c> request.
+	/// </param>
 	/// <param name="responsivenessProbe">
-	/// The request that tells a slow server from a hung one before an unresponsive session is terminated, or <see langword="null"/> for none.
+	/// The request that tells a slow server from a hung one before an unresponsive session is terminated,
+	/// or <see langword="null"/> for none.
 	/// </param>
 	internal SessionTeardown(
 		ConnectionCollaboratorContext context,
@@ -62,7 +72,8 @@ internal sealed class SessionTeardown
 	/// <summary>Disposes one connection session and all of its associated resources.</summary>
 	/// <param name="session">The session to dispose.</param>
 	/// <remarks>
-	/// A session that the host marked unresponsive skips the graceful sequence and its waits, unless the probe shows that the server still answers.
+	/// A session that the host marked unresponsive skips the graceful sequence and its waits, unless the probe shows
+	/// that the server still answers.
 	/// </remarks>
 	internal async Task DisposeSessionAsync(ConnectionSession session)
 	{
@@ -235,7 +246,9 @@ internal sealed class SessionTeardown
 	/// <param name="exitDispatchTimestamp">
 	/// The timestamp of the exit dispatch, or <see langword="null"/> when no exit notification was dispatched.
 	/// </param>
-	/// <returns>The remaining budget, never negative; the whole timeout when no exit notification was dispatched.</returns>
+	/// <returns>
+	/// The remaining budget, never negative; the whole timeout when no exit notification was dispatched.
+	/// </returns>
 	private TimeSpan GetRemainingExitBudget(long? exitDispatchTimestamp)
 	{
 		if (exitDispatchTimestamp is not long startTimestamp)
@@ -245,14 +258,18 @@ internal sealed class SessionTeardown
 		return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
 	}
 
-	/// <summary>Waits for the messages written to the session's handler to reach the connection's write stream.</summary>
+	/// <summary>
+	/// Waits for the messages written to the session's handler to reach the connection's write stream.
+	/// </summary>
 	/// <param name="session">The session being torn down.</param>
 	/// <param name="outboundDrained">
-	/// The handler's <see cref="TolerantHeaderDelimitedMessageHandler.OutboundDrained"/> task, read before the release clears the handler.
+	/// The handler's <see cref="TolerantHeaderDelimitedMessageHandler.OutboundDrained"/> task, read before the release
+	/// clears the handler.
 	/// </param>
 	/// <param name="timeout">What remains of the exit budget.</param>
 	/// <remarks>
-	/// When the bound elapses, the release goes on and closes the stream, which drops the messages that the copy has not written yet.
+	/// When the bound elapses, the release goes on and closes the stream, which drops the messages that the copy
+	/// has not written yet.
 	/// </remarks>
 	private async Task WaitForOutboundDrainAsync(ConnectionSession session, Task outboundDrained, TimeSpan timeout)
 	{
@@ -284,11 +301,13 @@ internal sealed class SessionTeardown
 		}
 	}
 
-	/// <summary>Sends the responsiveness probe of the options, if any, and reports whether the server answered it in time.</summary>
+	/// <summary>
+	/// Sends the responsiveness probe of the options, if any, and reports whether the server answered it in time.
+	/// </summary>
 	/// <param name="session">The session marked unresponsive.</param>
 	/// <returns>
-	/// <see langword="true"/> when a probe is configured and the server answered it, with a result or with an error response,
-	/// within the probe timeout; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when a probe is configured and the server answered it, with a result
+	/// or with an error response, within the probe timeout; otherwise, <see langword="false"/>.
 	/// </returns>
 	private async Task<bool> ServerAnswersProbeAsync(ConnectionSession session)
 	{
@@ -389,7 +408,10 @@ internal sealed class SessionTeardown
 		}
 	}
 
-	/// <summary>Logs that the server did not acknowledge the shutdown request and observes the late task so its failure is not unobserved.</summary>
+	/// <summary>
+	/// Logs that the server did not acknowledge the shutdown request and observes the late task so its failure
+	/// is not unobserved.
+	/// </summary>
 	/// <param name="session">The session that timed out.</param>
 	/// <param name="shutdownTask">The still-running shutdown request, when it was issued.</param>
 	private void HandleShutdownTimeout(ConnectionSession session, Task<object?>? shutdownTask)
@@ -410,8 +432,8 @@ internal sealed class SessionTeardown
 	/// <summary>Tries to queue the exit notification to the server within the shutdown request timeout.</summary>
 	/// <param name="session">The session being shut down.</param>
 	/// <remarks>
-	/// The dispatch is bounded so no teardown call site can wait forever on a server that stopped draining its standard input;
-	/// when the bound elapses, teardown continues and relies on forced process termination.
+	/// The dispatch is bounded so no teardown call site can wait forever on a server that stopped draining
+	/// its standard input; when the bound elapses, teardown continues and relies on forced process termination.
 	/// </remarks>
 	private async Task SendExitNotificationAsync(ConnectionSession session)
 	{
@@ -449,15 +471,19 @@ internal sealed class SessionTeardown
 		}
 	}
 
-	/// <summary>Waits for the server process to exit after the graceful shutdown sequence, within a short grace period.</summary>
+	/// <summary>
+	/// Waits for the server process to exit after the graceful shutdown sequence, within a short grace period.
+	/// </summary>
 	/// <param name="serverProcess">The server process that should exit on its own.</param>
 	/// <returns>
-	/// <see langword="true"/> when the process exited within the grace period; otherwise, <see langword="false"/> so the caller forces termination.
+	/// <see langword="true"/> when the process exited
+	/// within the grace period; otherwise, <see langword="false"/> so the caller forces termination.
 	/// </returns>
 	/// <remarks>
-	/// The exit notification dispatch completing only proves that the message reached the handler's outbound pipe, not that the server
-	/// read it or finished its own teardown; without the wait an orderly exit races forced termination and its final standard error output is lost.
-	/// The grace period is deliberately short because a server that ignores the shutdown sequence must still be terminated promptly.
+	/// The exit notification dispatch completing only proves that the message reached the handler's outbound pipe,
+	/// not that the server read it or finished its own teardown; without the wait an orderly exit races forced
+	/// termination and its final standard error output is lost. The grace period is deliberately short because a server
+	/// that ignores the shutdown sequence must still be terminated promptly.
 	/// </remarks>
 	private async Task<bool> WaitForServerExitAsync(Process serverProcess)
 	{

@@ -9,20 +9,22 @@ namespace Nickelony.Lsp.Provider;
 /// action through <c>codeAction/resolve</c>, and runs its command through <c>workspace/executeCommand</c>.
 /// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
-/// <param name="context">The client, the tracked documents, the document identity and the logger the requests need.</param>
-/// <param name="requestRunner">The runner that sends the resolve and command requests, which are not scoped to a document.</param>
+/// <param name="context">
+/// The client, the tracked documents, the document identity and the logger the requests need.
+/// </param>
+/// <param name="requestRunner">
+/// The runner that sends the resolve and command requests, which are not scoped to a document.
+/// </param>
 /// <param name="clientCodeActionsFactory">
-/// Builds the actions to offer in place of an action whose command only the client can run, or is <see langword="null"/> to omit such an action.
+/// Builds the actions to offer in place of an action whose command only the client can run,
+/// or is <see langword="null"/> to omit such an action.
 /// </param>
 internal sealed class CodeActionProvider(
 	IDocumentRequestPipeline pipeline,
 	ProviderContext context,
 	RequestRunner requestRunner,
 	Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? clientCodeActionsFactory = null
-)
-	: ICodeActionProvider,
-		ICodeActionResolver,
-		ICodeActionCommandRunner
+) : ICodeActionProvider, ICodeActionResolver, ICodeActionCommandRunner
 {
 	// Host-built command arguments reach the server with the wire casing the client uses for every payload it serializes itself.
 	private static readonly JsonSerializerOptions s_argumentOptions = LspSerialization.ForPayloads();
@@ -41,7 +43,9 @@ internal sealed class CodeActionProvider(
 
 					TextPositionRange range = lineMap.GetPositionRange(request.Range);
 
-					(IReadOnlyList<DiagnosticEntry> diagnostics, string? sourceContent) = context.Documents.GetDiagnosticsWithSourceContent(document.DocumentUri);
+					(IReadOnlyList<DiagnosticEntry> diagnostics, string? sourceContent) = context.Documents.GetDiagnosticsWithSourceContent(
+						document.DocumentUri
+					);
 
 					return ServerRequest.Create(
 						LspMethodNames.CodeAction,

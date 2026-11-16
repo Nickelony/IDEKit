@@ -5,8 +5,9 @@ namespace Nickelony.CodeKit.Documents.Failures;
 
 /// <summary>Lists the stable failure codes produced by document operations.</summary>
 /// <remarks>
-/// <see cref="DocumentOperationFailure.Code"/> carries one of these values for store failures. A custom file-system implementation reports
-/// its own failures with the codes that describe its operation, reusing these spellings where they fit.
+/// <see cref="DocumentOperationFailure.Code"/> carries one of these values for store failures. A custom file-system
+/// implementation reports its own failures with the codes that describe its operation, reusing these spellings
+/// where they fit.
 /// </remarks>
 public static class DocumentOperationFailureCodes
 {
@@ -29,33 +30,37 @@ public static class DocumentOperationFailureCodes
 
 	/// <summary>The file content is not valid for the selected encoding.</summary>
 	/// <remarks>
-	/// A decode failure and an encode failure both report this code with the failing operation's own outcome, so a host can distinguish an encoding
-	/// problem from an I/O problem.
+	/// A decode failure and an encode failure both report this code with the failing operation's own outcome, so a host
+	/// can distinguish an encoding problem from an I/O problem.
 	/// </remarks>
 	public const string InvalidEncoding = "InvalidEncoding";
 
 	/// <summary>The file is binary, so no text encoding decodes it.</summary>
 	/// <remarks>
-	/// An open, a reload and a conflict resolution report it when <see cref="TextFileCodec.LooksBinary"/> takes the bytes for a binary file,
-	/// and nothing is tracked or changed. The store has no document for bytes, so a host that shows a binary file opens it with its own viewer.
+	/// An open, a reload and a conflict resolution report it when <see cref="TextFileCodec.LooksBinary"/> takes
+	/// the bytes for a binary file, and nothing is tracked or changed. The store has no document for bytes, so a host
+	/// that shows a binary file opens it with its own viewer.
 	/// </remarks>
 	public const string BinaryFile = "BinaryFile";
 
 	public const string MoveFailed = "MoveFailed";
 
 	/// <summary>
-	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move also failed.
+	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move
+	/// also failed.
 	/// </summary>
 	public const string MoveStateUnknown = "MoveStateUnknown";
 
 	public const string DeleteFailed = "DeleteFailed";
 
-	/// <summary>A directory could not be created for a reason other than a permission failure or a file at the path.</summary>
+	/// <summary>
+	/// A directory could not be created for a reason other than a permission failure or a file at the path.
+	/// </summary>
 	public const string CreateDirectoryFailed = "CreateDirectoryFailed";
 
 	/// <summary>
-	/// A file or directory could not be accessed because of a permission failure, reported by the read, write, move, and delete paths in place
-	/// of the generic failure code.
+	/// A file or directory could not be accessed because of a permission failure, reported by the read, write, move,
+	/// and delete paths in place of the generic failure code.
 	/// </summary>
 	public const string AccessDenied = "AccessDenied";
 
@@ -67,16 +72,23 @@ public static class DocumentOperationFailureCodes
 
 	public const string Canceled = "Canceled";
 
-	/// <summary>A reload asked for an encoding, but the file system returned decoded content, so there are no bytes to decode.</summary>
+	/// <summary>
+	/// A reload asked for an encoding, but the file system returned decoded content, so there are no bytes to decode.
+	/// </summary>
 	/// <remarks>
-	/// A custom file system that decodes inside its read must return the bytes for a document to be reopened with an encoding.
+	/// A custom file system that decodes inside its read must return the bytes for a document to be reopened
+	/// with an encoding.
 	/// </remarks>
 	public const string EncodingNotApplicable = "EncodingNotApplicable";
 
-	/// <summary>The process cannot resolve an encoding that the operation needs, typically because no code-page provider is registered.</summary>
+	/// <summary>
+	/// The process cannot resolve an encoding that the operation needs, typically because no code-page provider
+	/// is registered.
+	/// </summary>
 	/// <remarks>
-	/// An open, a reload, a conflict resolution and a save report it in place of <see cref="InvalidEncoding"/> when the encoding
-	/// cannot be resolved at all. Registering the provider recovers, because nothing is cached for the failure.
+	/// An open, a reload, a conflict resolution and a save report it in place of <see cref="InvalidEncoding"/>
+	/// when the encoding cannot be resolved at all. Registering the provider recovers, because nothing is cached
+	/// for the failure.
 	/// </remarks>
 	public const string EncodingUnavailable = "EncodingUnavailable";
 

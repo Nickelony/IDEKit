@@ -5,7 +5,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Reloading;
 
 /// <summary>
-/// Reloads the tracked documents whose files changed on disk, one file and one pass at a time, prompting the host only for conflicts.
+/// Reloads the tracked documents whose files changed on disk, one file and one pass at a time, prompting the host
+/// only for conflicts.
 /// </summary>
 /// <typeparam name="TDecision">
 /// The host-neutral value that <see cref="FileReloadHooks{TDecision}.DecideReload"/>
@@ -13,10 +14,11 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// it through without interpreting it, which is why the type parameter cannot be erased behind a non-generic facade.
 /// </typeparam>
 /// <remarks>
-/// A watcher that awaits a pass inside its dispatch stalls while a conflict prompt is open, and counts a throwing hook as a failed dispatch,
-/// so it queues the paths and starts the pass without awaiting it. A hook must not await the pass it runs in, because that pass waits for the hook.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#reload-coordination">document store guide</see> describes
-/// the passes and the threads that the hooks run on.
+/// A watcher that awaits a pass inside its dispatch stalls
+/// while a conflict prompt is open, and counts a throwing hook as a failed dispatch, so it queues the paths and starts
+/// the pass without awaiting it. A hook must not await the pass it runs in, because that pass waits for the hook. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#reload-coordination">document store guide</see>
+/// describes the passes and the threads that the hooks run on.
 /// </remarks>
 public sealed class FileReloadCoordinator<TDecision>
 {
@@ -29,13 +31,14 @@ public sealed class FileReloadCoordinator<TDecision>
 	private TaskCompletionSource? _pass;
 
 	/// <param name="documents">
-	/// The store whose documents the hooks reload; its identity policy decides which queued paths are duplicates, and it tells which paths it tracks.
+	/// The store whose documents the hooks reload; its identity policy decides which queued paths are duplicates,
+	/// and it tells which paths it tracks.
 	/// </param>
 	/// <param name="hooks">Reload a document, decide and resolve a conflict, and report a failed reload.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documents"/> or <paramref name="hooks"/> is <see langword="null"/>,
-	/// or <see cref="FileReloadHooks{TDecision}.ResolveConflict"/> is supplied while <see cref="FileReloadHooks{TDecision}.DecideReload"/>
-	/// is <see langword="null"/>.
+	/// or <see cref="FileReloadHooks{TDecision}.ResolveConflict"/> is supplied
+	/// while <see cref="FileReloadHooks{TDecision}.DecideReload"/> is <see langword="null"/>.
 	/// </exception>
 	public FileReloadCoordinator(IDocumentReader documents, FileReloadHooks<TDecision> hooks)
 	{
@@ -71,8 +74,12 @@ public sealed class FileReloadCoordinator<TDecision>
 		}
 	}
 
-	/// <summary>Queues files for a reload; blank paths and paths already queued under the store's identity policy are ignored.</summary>
-	/// <exception cref="ArgumentNullException"><paramref name="filePaths"/> or one of its paths is <see langword="null"/>.</exception>
+	/// <summary>
+	/// Queues files for a reload; blank paths and paths already queued under the store's identity policy are ignored.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="filePaths"/> or one of its paths is <see langword="null"/>.
+	/// </exception>
 	public void QueueFiles(IEnumerable<string> filePaths)
 	{
 		ArgumentNullException.ThrowIfNull(filePaths);
@@ -89,17 +96,25 @@ public sealed class FileReloadCoordinator<TDecision>
 		}
 	}
 
-	/// <summary>Reloads the queued files, starting a pass or joining the one that runs, and completes when the pass has drained the queue.</summary>
+	/// <summary>
+	/// Reloads the queued files, starting a pass or joining the one that runs, and completes when the pass has drained
+	/// the queue.
+	/// </summary>
 	/// <param name="cancellationToken">
-	/// A token that cancels the pass before its next file when this call starts it, and that stops only the wait when the call joins a pass.
+	/// A token that cancels the pass before its next file when this call starts it, and that stops only the wait
+	/// when the call joins a pass.
 	/// </param>
-	/// <exception cref="OperationCanceledException">The pass or the wait was canceled; the files not reloaded yet stay queued.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// The pass or the wait was canceled; the files not reloaded yet stay queued.
+	/// </exception>
 	/// <remarks>
 	/// Reloaded and unchanged results are not reported as failures.
-	/// Only <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> or <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/>
-	/// resolves a conflict; any other outcome, including <see langword="null"/>, is reported as the original conflict result.
-	/// A <see cref="DocumentReloadOutcome.Canceled"/> result, for example of a disposed store, stops the pass without being a failure, and a hook
-	/// exception faults the pass; both leave the file and the files after it queued.
+	/// Only <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/>
+	/// or <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/> resolves a conflict;
+	/// any other outcome, including <see langword="null"/>, is reported as the original conflict result.
+	/// A <see cref="DocumentReloadOutcome.Canceled"/> result, for example of a disposed store,
+	/// stops the pass without being a failure, and a hook exception faults the pass; both leave the file and the files
+	/// after it queued.
 	/// </remarks>
 	public Task ProcessQueuedFilesAsync(CancellationToken cancellationToken = default)
 	{

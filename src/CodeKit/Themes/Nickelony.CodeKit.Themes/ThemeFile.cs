@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Themes;
 
-/// <summary>The UTF-8 text of one theme file and where it came from, which turns the offset of a value into the place of an issue.</summary>
+/// <summary>
+/// The UTF-8 text of one theme file and where it came from, which turns the offset of a value into the place
+/// of an issue.
+/// </summary>
 /// <param name="Utf8">The text without a byte order mark.</param>
 /// <param name="FilePath">The file that holds the text, or <see langword="null"/> when it came from a string.</param>
 internal sealed record ThemeFile(byte[] Utf8, string? FilePath)

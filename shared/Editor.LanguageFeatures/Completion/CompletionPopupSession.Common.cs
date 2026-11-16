@@ -13,13 +13,16 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Keeps a shown completion popup in step with its text area: it filters the list as the caret moves, follows the edits, and closes the popup.
+/// Keeps a shown completion popup in step with its text area: it filters the list as the caret moves,
+/// follows the edits, and closes the popup.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The session subscribes when the popup is shown and unsubscribes when it closes, and it closes the popup by the rules
-/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup">language-features guide</see>
-/// lists. A rule that reads the state of the window runs after the pending input, so a focus change that the user's own click causes settles first.
+/// The session
+/// subscribes when the popup is shown and unsubscribes when it closes, and it closes the popup by the rules the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup">language-features guide</see>
+/// lists. A rule that reads the state of the window runs after the pending input, so a focus change that the user's
+/// own click causes settles first.
 /// </para>
 /// <para>
 /// The session is created and used on the thread of the text area.
@@ -72,7 +75,9 @@ internal sealed partial class CompletionPopupSession : IDisposable
 		_textArea.PopStackedInputHandler(_inputHandler);
 	}
 
-	/// <summary>Subscribes to the events of the text area, its window and its text view that differ by engine.</summary>
+	/// <summary>
+	/// Subscribes to the events of the text area, its window and its text view that differ by engine.
+	/// </summary>
 	private partial void SubscribeToEngine();
 
 	/// <summary>Removes the subscriptions that <see cref="SubscribeToEngine"/> made.</summary>

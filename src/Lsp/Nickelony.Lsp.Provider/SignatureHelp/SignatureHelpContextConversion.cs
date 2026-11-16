@@ -4,12 +4,14 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Projects the editor's signature-help trigger context onto the protocol payload that a <c>textDocument/signatureHelp</c> request carries.
+/// Projects the editor's signature-help trigger context onto the protocol payload
+/// that a <c>textDocument/signatureHelp</c> request carries.
 /// </summary>
 internal static class SignatureHelpContextConversion
 {
 	/// <summary>
-	/// Projects an editor-side trigger context into the protocol payload, or reports <see langword="null"/> when the caller supplied no context.
+	/// Projects an editor-side trigger context into the protocol payload, or reports <see langword="null"/>
+	/// when the caller supplied no context.
 	/// </summary>
 	internal static SignatureHelpContextPayload? ToProtocol(SignatureHelpContext? context)
 	{
@@ -26,8 +28,9 @@ internal static class SignatureHelpContextConversion
 
 	/// <summary>Rebuilds the visible signature-help payload as a spec-shaped <c>SignatureHelp</c> object.</summary>
 	/// <remarks>
-	/// Parameter labels are forwarded as label text, so the offset range the editor model may carry is dropped, and documentation keeps
-	/// its markup kind. The signature-level active parameter is left to the payload-level index, which carries the effective selection.
+	/// Parameter labels are forwarded as label text, so the offset range the editor model
+	/// may carry is dropped, and documentation keeps its markup kind. The signature-level active parameter is left
+	/// to the payload-level index, which carries the effective selection.
 	/// </remarks>
 	private static SignatureHelpPayload? ToProtocolResponse(SignatureHelpInformation? activeSignatureHelp)
 	{

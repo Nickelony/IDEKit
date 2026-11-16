@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.Editor.Diff;
 
 /// <summary>
-/// Tells a diff view which color a changed line or word takes: the removed color of the original side or the added color of the modified side.
+/// Tells a diff view which color a changed line or word takes: the removed color of the original side or the added
+/// color of the modified side.
 /// </summary>
 public enum DiffHighlightKind
 {

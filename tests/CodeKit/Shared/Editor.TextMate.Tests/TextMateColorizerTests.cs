@@ -440,12 +440,13 @@ public sealed class TextMateColorizerTests
 	}
 
 	/// <summary>
-	/// Hands the colorizer a real, still-pending dispatcher operation so the coalescing gate stays closed until the test drives the captured
-	/// action itself.
+	/// Hands the colorizer a real, still-pending dispatcher operation so the coalescing gate stays closed
+	/// until the test drives the captured action itself.
 	/// </summary>
 	/// <remarks>
-	/// A <see langword="null"/> return reopens the gate immediately, so coalescing is observable only through a trackable operation.
-	/// The operation carries a no-op: the captured action is what the test runs, and running it here as well would double-count redraws.
+	/// A <see langword="null"/> return reopens the gate immediately, so coalescing is observable
+	/// only through a trackable operation. The operation carries a no-op: the captured action is what the test runs,
+	/// and running it here as well would double-count redraws.
 	/// </remarks>
 	private static DispatcherOperation PendingNoOpOperation()
 #if AVALONIA

@@ -4,7 +4,10 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
-/// <summary>Covers how the WPF adapter finds the place of a key event: from the scan code of the routed key message, or from the layout of the thread.</summary>
+/// <summary>
+/// Covers how the WPF adapter finds the place of a key event: from the scan code of the routed key message,
+/// or from the layout of the thread.
+/// </summary>
 [TestClass]
 public sealed class KeyPositionReaderTests
 {
@@ -26,7 +29,10 @@ public sealed class KeyPositionReaderTests
 		};
 	}
 
-	/// <summary>Primitives that fail the test when the reader asks the layout, so a test of the message proves the message was enough.</summary>
+	/// <summary>
+	/// Primitives that fail the test when the reader asks the layout, so a test of the message proves the message
+	/// was enough.
+	/// </summary>
 	private static KeyboardLayoutPrimitives LayoutNotAsked()
 	{
 		return new(
@@ -46,11 +52,19 @@ public sealed class KeyPositionReaderTests
 	[DataRow(WmKeyDown, 'A', 0x1E, KeyCode.A)]
 	public void GetPosition_ACurrentKeyMessage_NamesThePlaceOfItsScanCode(int message, char virtualKey, int scanCode, KeyCode expected)
 	{
-		KeyCode? position = KeyPositionReader.GetPosition(KeyInterop.KeyFromVirtualKey(virtualKey), KeyMessage(message, virtualKey, scanCode), LayoutNotAsked());
+		KeyCode? position = KeyPositionReader.GetPosition(
+			KeyInterop.KeyFromVirtualKey(virtualKey),
+			KeyMessage(message, virtualKey, scanCode),
+			LayoutNotAsked()
+		);
+
 		Assert.AreEqual(expected, position);
 	}
 
-	/// <summary>On AZERTY the key that reports the virtual key Z sits at the place of W, so the scan code and not the virtual key names the place.</summary>
+	/// <summary>
+	/// On AZERTY the key that reports the virtual key Z sits at the place of W, so the scan code and not the virtual
+	/// key names the place.
+	/// </summary>
 	[TestMethod]
 	public void GetPosition_TheKeyOfAnotherLayout_NamesThePlaceOfTheScanCodeAndNotTheKey()
 	{
@@ -62,21 +76,38 @@ public sealed class KeyPositionReaderTests
 	public void GetPosition_AnExtendedKeyMessage_NamesNoPlace()
 	{
 		// The extended Insert key and the keypad keys share scan codes with main-block keys, so the extended flag is the difference.
-		Assert.IsNull(KeyPositionReader.GetPosition(Key.Insert, KeyMessage(message: WmKeyDown, virtualKey: (char)0x2D, scanCode: 0x52, extended: true), LayoutNotAsked()));
-		Assert.IsNull(KeyPositionReader.GetPosition(Key.W, KeyMessage(message: WmKeyDown, virtualKey: 'W', scanCode: 0x11, extended: true), LayoutNotAsked()));
+		Assert.IsNull(
+			KeyPositionReader.GetPosition(
+				Key.Insert,
+				KeyMessage(message: WmKeyDown, virtualKey: (char)0x2D, scanCode: 0x52, extended: true),
+				LayoutNotAsked()
+			)
+		);
+
+		Assert.IsNull(
+			KeyPositionReader.GetPosition(Key.W, KeyMessage(message: WmKeyDown, virtualKey: 'W', scanCode: 0x11, extended: true), LayoutNotAsked())
+		);
 	}
 
 	[TestMethod]
 	public void GetPosition_AMessageThatIsNoKeyMessage_IsNotTheMessageOfTheEvent()
 	{
 		var keyboard = new FakeWindowsKeyboard(UsLayout);
-		var charMessage = new MSG { message = 0x0102, wParam = 'W', lParam = (nint)(1 | (0x20 << 16)) };
+
+		var charMessage = new MSG
+		{
+			message = 0x0102,
+			wParam = 'W',
+			lParam = (nint)(1 | (0x20 << 16)),
+		};
 
 		// The scan code 0x20 of this message belongs to D, and the event is the key W, so the answer comes from the layout.
 		Assert.AreEqual(KeyCode.W, KeyPositionReader.GetPosition(Key.W, charMessage, keyboard.Primitives));
 	}
 
-	/// <summary>A message of another key is stale for an event that code synthesized, so the reader asks the layout.</summary>
+	/// <summary>
+	/// A message of another key is stale for an event that code synthesized, so the reader asks the layout.
+	/// </summary>
 	[TestMethod]
 	public void GetPosition_AMessageOfAnotherKey_FallsBackToTheLayout()
 	{
@@ -96,13 +127,16 @@ public sealed class KeyPositionReaderTests
 		}
 	}
 
-	/// <summary>A virtual key that the layout puts at another place reads as that place: the key labeled Z of an AZERTY keyboard is at the place of W.</summary>
+	/// <summary>
+	/// A virtual key that the layout puts at another place reads as that place: the key labeled Z of an AZERTY keyboard
+	/// is at the place of W.
+	/// </summary>
 	[TestMethod]
 	public void GetPosition_NoKeyMessageUnderAnotherLayout_NamesThePlaceTheLayoutGivesTheKey()
 	{
 		const nint azerty = 0x040C040C;
 
-		var keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(azerty);
+		FakeWindowsKeyboard keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(azerty);
 
 		keyboard.SetPlace(handle: azerty, position: KeyCode.W, virtualKey: 0x5A).SetPlace(handle: azerty, position: KeyCode.Z, virtualKey: 0x57);
 		keyboard.Active = azerty;
@@ -114,7 +148,7 @@ public sealed class KeyPositionReaderTests
 	[TestMethod]
 	public void GetPosition_NoKeyMessageAndAnExtendedScanCode_NamesNoPlace()
 	{
-		var primitives = LayoutNotAsked() with { GetLayout = _ => UsLayout, GetScanCode = (_, _) => 0xE04D };
+		KeyboardLayoutPrimitives primitives = LayoutNotAsked() with { GetLayout = _ => UsLayout, GetScanCode = (_, _) => 0xE04D };
 		Assert.IsNull(KeyPositionReader.GetPosition(Key.Right, default, primitives));
 	}
 
@@ -129,7 +163,9 @@ public sealed class KeyPositionReaderTests
 	public void GetPosition_NoKey_NamesNoPlace() =>
 		Assert.IsNull(KeyPositionReader.GetPosition(Key.None, KeyMessage(WmKeyDown, 'W', 0x11), LayoutNotAsked()));
 
-	/// <summary>The message of a key that an input method took carries the processing key and the scan code of the press.</summary>
+	/// <summary>
+	/// The message of a key that an input method took carries the processing key and the scan code of the press.
+	/// </summary>
 	[TestMethod]
 	public void GetPosition_TheProcessingKeyOfAnInputMethod_NamesThePlaceOfTheProcessedKey()
 	{

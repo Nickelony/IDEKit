@@ -5,7 +5,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the pull side of the diagnostics source directly: result-id threading, the mapping hand-off and the capability gate.</summary>
+/// <summary>
+/// Covers the pull side of the diagnostics source directly: result-id threading, the mapping hand-off
+/// and the capability gate.
+/// </summary>
 [TestClass]
 public sealed class DiagnosticsPullCoordinatorTests
 {
@@ -76,8 +79,16 @@ public sealed class DiagnosticsPullCoordinatorTests
 	private static DocumentDiagnosticReportPayload FullReport(string? resultId, params DiagnosticPayload[] items) =>
 		new(DocumentDiagnosticReportPayload.FullKind, resultId, items);
 
-	private static DiagnosticPayload Diagnostic(string message) =>
-		new(Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)), Severity: Protocol.DiagnosticSeverity.Error, message, Source: null, Code: null);
+	private static DiagnosticPayload Diagnostic(string message)
+	{
+		return new(
+			Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)),
+			Severity: Protocol.DiagnosticSeverity.Error,
+			message,
+			Source: null,
+			Code: null
+		);
+	}
 
 	[TestMethod]
 	public async Task Trigger_WithoutAPriorReport_SendsNoPreviousResultId()
@@ -96,7 +107,10 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));
 
-		Assert.AreSequenceEqual([DocumentUri.FromLocalPath(fixture.Path).ToString()], [.. fixture.Raised.Select(static raised => raised.Path.ToString())]);
+		Assert.AreSequenceEqual(
+			[DocumentUri.FromLocalPath(fixture.Path).ToString()],
+			[.. fixture.Raised.Select(static raised => raised.Path.ToString())]
+		);
 
 		JsonElement parameters = await fixture.PullAsync(expectedRequestCount: 1);
 
@@ -274,7 +288,13 @@ public sealed class DiagnosticsPullCoordinatorTests
 		DiagnosticPayload fromProject = Diagnostic("from the project");
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1", fromProject), "project");
-		fixture.Coordinator.ApplyReportCore(fixture.Document, new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "r2", null), "document");
+
+		fixture.Coordinator.ApplyReportCore(
+			fixture.Document,
+			new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "r2", null),
+			"document"
+		);
+
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r3", Diagnostic("from the document")), "document");
 
 		Assert.HasCount(2, stored);

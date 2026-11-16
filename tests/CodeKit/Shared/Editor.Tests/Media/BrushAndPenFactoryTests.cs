@@ -19,8 +19,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins what the brush and pen factory produces in each engine: the color of a brush from a color, and the thickness, round caps and dash pattern
-/// of a pen. A brush or pen is shareable when the engine marks it frozen or immutable.
+/// Pins what the brush and pen factory produces in each engine: the color of a brush from a color, and the thickness,
+/// round caps and dash pattern of a pen. A brush or pen is shareable when the engine marks it frozen or immutable.
 /// </summary>
 [TestClass]
 public sealed class BrushAndPenFactoryTests

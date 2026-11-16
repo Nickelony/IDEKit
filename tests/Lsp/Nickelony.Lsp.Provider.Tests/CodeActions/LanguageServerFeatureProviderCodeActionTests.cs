@@ -3,7 +3,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the code-action request through the framework pipeline: the request, the diagnostics context, and the mapped response.</summary>
+/// <summary>
+/// Covers the code-action request through the framework pipeline: the request, the diagnostics context,
+/// and the mapped response.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderCodeActionTests
 {
@@ -47,7 +50,12 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		IReadOnlyList<CodeAction> actions = await provider.GetCodeActionsAsync(
-			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
+			new CodeActionRequest(
+				TestDocumentUris.Of(filePath),
+				content,
+				content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))
+			),
+
 			TestContext.CancellationToken
 		);
 
@@ -82,7 +90,10 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		using var client = new FakeStatefulLanguageServerClient { CodeActionResponse = JsonSerializer.SerializeToElement(Array.Empty<object>()) };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		await provider.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(filePath), content, new TextRange(11, 10)), TestContext.CancellationToken);
+		await provider.GetCodeActionsAsync(
+			new CodeActionRequest(TestDocumentUris.Of(filePath), content, new TextRange(11, 10)),
+			TestContext.CancellationToken
+		);
 
 		JsonElement range = client.GetLastRequestParameters("textDocument/codeAction").GetProperty("range");
 
@@ -135,7 +146,12 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		Assert.HasCount(2, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
+			new CodeActionRequest(
+				TestDocumentUris.Of(filePath),
+				content,
+				content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))
+			),
+
 			TestContext.CancellationToken
 		);
 
@@ -195,7 +211,12 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		Assert.HasCount(2, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(1, 2)))),
+			new CodeActionRequest(
+				TestDocumentUris.Of(filePath),
+				content,
+				content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(1, 2)))
+			),
+
 			TestContext.CancellationToken
 		);
 
@@ -336,7 +357,12 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
+			new CodeActionRequest(
+				TestDocumentUris.Of(filePath),
+				content,
+				content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))
+			),
+
 			TestContext.CancellationToken
 		);
 
@@ -545,7 +571,12 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		Assert.HasCount(1, provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		await provider.GetCodeActionsAsync(
-			new CodeActionRequest(TestDocumentUris.Of(filePath), content, content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))),
+			new CodeActionRequest(
+				TestDocumentUris.Of(filePath),
+				content,
+				content.RangeAt(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)))
+			),
+
 			TestContext.CancellationToken
 		);
 

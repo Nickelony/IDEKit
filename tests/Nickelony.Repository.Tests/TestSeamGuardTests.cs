@@ -9,8 +9,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A test seam in product code stays inert in production: a test hook runs only when a test installed it, a hooks type hands out no settable factory,
-/// and no type keeps static mutable state that a test could set.
+/// A test seam in product code stays inert in production: a test hook runs only when a test installed it, a hooks type
+/// hands out no settable factory, and no type keeps static mutable state that a test could set.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -188,8 +188,9 @@ public sealed class TestSeamGuardTests
 	}
 
 	/// <summary>
-	/// The hook member that a call invokes, the expression that reads the hook, and whether the call goes through <c>?.Invoke()</c>.
-	/// A call of a member that is no delegate invocation yields a <see langword="null"/> name.
+	/// The hook member that a call invokes, the expression that reads the hook,
+	/// and whether the call goes through <c>?.Invoke()</c>. A call of a member that is no delegate invocation yields
+	/// a <see langword="null"/> name.
 	/// </summary>
 	private static (string? Name, ExpressionSyntax? Hook, bool NullConditional) HookOf(InvocationExpressionSyntax call)
 	{
@@ -217,7 +218,10 @@ public sealed class TestSeamGuardTests
 		};
 	}
 
-	/// <summary>Reports whether the call is awaited inside an <c>if</c> whose condition tests the same hook against <see langword="null"/>.</summary>
+	/// <summary>
+	/// Reports whether the call is awaited inside an <c>if</c> whose condition tests the same hook
+	/// against <see langword="null"/>.
+	/// </summary>
 	private static bool IsAwaitedAfterNullCheck(InvocationExpressionSyntax call, ExpressionSyntax hook)
 	{
 		if (!call.Ancestors().TakeWhile(node => node is not StatementSyntax).Any(node => node is AwaitExpressionSyntax))
@@ -243,7 +247,8 @@ public sealed class TestSeamGuardTests
 	}
 
 	/// <summary>
-	/// Reports whether the type is a function that produces a value other than a task, so a test could replace what the type creates.
+	/// Reports whether the type is a function that produces a value other than a task, so a test could replace
+	/// what the type creates.
 	/// </summary>
 	private static bool IsFactory(TypeSyntax type)
 	{

@@ -51,7 +51,10 @@ public sealed partial class TreeListRowElement : Control
 		private set => SetValue(s_isSelectedKey, value);
 	}
 
-	/// <summary>Whether the list has the keyboard focus, which tells a selection that is in use from one that rests; the list sets it.</summary>
+	/// <summary>
+	/// Whether the list has the keyboard focus, which tells a selection that is in use from one that rests;
+	/// the list sets it.
+	/// </summary>
 	public bool IsSelectionActive
 	{
 		get => (bool)GetValue(IsSelectionActiveProperty);
@@ -79,7 +82,10 @@ public sealed partial class TreeListRowElement : Control
 		private set => SetValue(s_isReadOnlyKey, value);
 	}
 
-	/// <summary>What the decoration of the row makes of it, such as <see cref="TreeListDecorationKind.Dimmed"/>; the list sets it.</summary>
+	/// <summary>
+	/// What the decoration of the row makes of it, such as <see cref="TreeListDecorationKind.Dimmed"/>;
+	/// the list sets it.
+	/// </summary>
 	public TreeListDecorationKind DecorationKind
 	{
 		get => (TreeListDecorationKind)GetValue(DecorationKindProperty);

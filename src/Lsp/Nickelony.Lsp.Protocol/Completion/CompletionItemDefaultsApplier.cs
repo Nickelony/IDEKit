@@ -2,10 +2,14 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Folds the <c>itemDefaults</c> of one completion list into the items that were bound from it, reading each default at most once.</summary>
+/// <summary>
+/// Folds the <c>itemDefaults</c> of one completion list into the items that were bound from it, reading each default
+/// at most once.
+/// </summary>
 /// <remarks>
-/// A default is read the first time an item needs it, so a list whose items all carry their own members never reads it, and a malformed default fails
-/// only a list that uses it. The items that take a default share what was read, so they hold the same commit-character list instance.
+/// A default is read the first time an item needs it, so a list whose items all carry their own members
+/// never reads it, and a malformed default fails only a list that uses it. The items that take a default share
+/// what was read, so they hold the same commit-character list instance.
 /// </remarks>
 internal sealed class CompletionItemDefaultsApplier
 {
@@ -39,14 +43,20 @@ internal sealed class CompletionItemDefaultsApplier
 
 	/// <summary>Folds the list defaults into a completion item that was already bound to its payload.</summary>
 	/// <param name="item">The bound completion item.</param>
-	/// <param name="itemElement">The item's raw JSON element, inspected to detect members the item itself carries.</param>
-	/// <returns>The item with the applicable defaults applied, or <paramref name="item"/> itself when none applies.</returns>
+	/// <param name="itemElement">
+	/// The item's raw JSON element, inspected to detect members the item itself carries.
+	/// </param>
+	/// <returns>
+	/// The item with the applicable defaults applied, or <paramref name="item"/> itself when none applies.
+	/// </returns>
 	/// <remarks>
-	/// A default is applied only when the item carries no non-<see langword="null"/> member of that name; an absent member and a JSON
-	/// <see langword="null"/> member alike take the default. The member presence is read from the raw element with the same case-insensitive
-	/// lookup the protocol serializer options apply, so a casing variant cannot silently change the result. The <c>editRange</c> default
-	/// fills <c>textEdit</c> with the item's <c>textEditText</c>, or its <c>label</c> when the item carries no <c>textEditText</c>.
-	/// An empty <c>textEditText</c> is the new text, as LSP 3.17 defines it, so the edit then removes the replaced range.
+	/// A default is applied only when the item carries no non-<see langword="null"/> member of that name;
+	/// an absent member and a JSON <see langword="null"/> member alike take the default. The member presence
+	/// is read from the raw element with the same case-insensitive lookup the protocol serializer options apply,
+	/// so a casing variant cannot silently change the result. The <c>editRange</c> default fills <c>textEdit</c>
+	/// with the item's <c>textEditText</c>, or its <c>label</c> when the item carries no <c>textEditText</c>.
+	/// An empty <c>textEditText</c> is the new text, as LSP 3.17 defines it, so the edit then removes
+	/// the replaced range.
 	/// </remarks>
 	internal CompletionItemPayload Apply(CompletionItemPayload item, JsonElement itemElement)
 	{
@@ -111,7 +121,8 @@ internal sealed class CompletionItemDefaultsApplier
 	/// <param name="propertyName">The member name to look for.</param>
 	/// <param name="value">Receives the member's value.</param>
 	/// <returns>
-	/// <see langword="true"/> when the member is present with a non-<see langword="null"/> value; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the member is present
+	/// with a non-<see langword="null"/> value; otherwise, <see langword="false"/>.
 	/// </returns>
 	private static bool TryGetNonNullProperty(JsonElement element, string propertyName, out JsonElement value) =>
 		JsonElementReader.TryGetProperty(element, propertyName, out value) && value.ValueKind != JsonValueKind.Null;
@@ -138,7 +149,9 @@ internal sealed class CompletionItemDefaultsApplier
 	/// <summary>Reads the <c>editRange</c> default into a text edit that has no new text yet.</summary>
 	/// <param name="editRange">The <c>editRange</c> default, either a range or an insert and replace pair.</param>
 	/// <param name="options">The serializer options that deserialize the ranges.</param>
-	/// <returns>The text edit to copy for each item, or <see langword="null"/> when the default has neither shape.</returns>
+	/// <returns>
+	/// The text edit to copy for each item, or <see langword="null"/> when the default has neither shape.
+	/// </returns>
 	private static CompletionTextEditPayload? ReadTextEditTemplate(JsonElement editRange, JsonSerializerOptions options)
 	{
 		if (LooksLikeProtocolRange(editRange))

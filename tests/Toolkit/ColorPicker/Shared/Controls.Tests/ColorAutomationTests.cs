@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -24,8 +23,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies what UI Automation sees of the color parts: the slider is a slider with a range value on the scale of its channel that a client reads
-/// and sets, and the square is one element whose value text holds the saturation and the value, and which a client reads and sets as one text.
+/// Verifies what UI Automation sees of the color parts: the slider is a slider with a range value on the scale
+/// of its channel that a client reads and sets, and the square is one element whose value text holds the saturation
+/// and the value, and which a client reads and sets as one text.
 /// </summary>
 [STATestClass]
 public sealed class ColorAutomationTests

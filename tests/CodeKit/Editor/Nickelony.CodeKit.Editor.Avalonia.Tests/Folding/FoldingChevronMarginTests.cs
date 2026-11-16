@@ -11,8 +11,9 @@ using Nickelony.Toolkit.Theming.Avalonia;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the Avalonia draw-pass
-/// and chevron-counting hooks and presses the margin with a routed pointer event at the pressed row.
+/// The AvaloniaEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios;
+/// it supplies the Avalonia draw-pass and chevron-counting hooks and presses the margin with a routed pointer event
+/// at the pressed row.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
@@ -73,7 +74,9 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 		TextArea textArea = editor.TextArea;
 		TopLevel root = TopLevel.GetTopLevel(textArea) ?? throw new InvalidOperationException("The text area is not in a window.");
 
-		textArea.RaiseEvent(CreatePointerEvent(routedEvent: InputElement.PointerExitedEvent, source: textArea, root, rootPosition: new Point(-1.0, -1.0)));
+		textArea.RaiseEvent(
+			CreatePointerEvent(routedEvent: InputElement.PointerExitedEvent, source: textArea, root, rootPosition: new Point(-1.0, -1.0))
+		);
 	}
 
 	private static PointerEventArgs CreatePointerEvent(RoutedEvent routedEvent, Control source, TopLevel root, Point rootPosition)

@@ -6,8 +6,9 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="ChangeMarkerMarginTestsBase"/> change-marker margin scenarios; it supplies the WPF arranged-width
-/// and marker-bounds hooks and adds the <c>FrameworkPropertyMetadata</c> registration scenarios.
+/// The AvalonEdit binding of the shared <see cref="ChangeMarkerMarginTestsBase"/> change-marker margin scenarios;
+/// it supplies the WPF arranged-width and marker-bounds hooks and adds the <c>FrameworkPropertyMetadata</c>
+/// registration scenarios.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

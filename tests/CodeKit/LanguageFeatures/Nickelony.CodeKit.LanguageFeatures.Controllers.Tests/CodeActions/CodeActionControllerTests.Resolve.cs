@@ -8,19 +8,24 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers how the controller runs a chosen action: the provider resolves an action without an edit, the host's hook applies it, and the provider
-/// then runs its command, each only for the action the user chose and only while the editor still holds the text the action was requested for.
+/// Covers how the controller runs a chosen action: the provider resolves an action without an edit,
+/// the host's hook applies it, and the provider then runs its command, each only for the action the user chose
+/// and only while the editor still holds the text the action was requested for.
 /// </summary>
 public sealed partial class CodeActionControllerTests
 {
 	private static readonly WorkspaceEdit s_edit = new([
-		new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")]),
+		new TextDocumentEdit(
+			TestDocumentUris.Of("a.lua"),
+			[new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")]
+		),
 	]);
 
 	private static readonly CodeActionCommand s_command = new("Remove spaces", "lua.removeSpace", ["file:///a.lua"]);
 
 	/// <summary>
-	/// A provider that offers what the test publishes, resolves and runs commands as the test scripts, and logs each call in the order it happens.
+	/// A provider that offers what the test publishes, resolves and runs commands as the test scripts,
+	/// and logs each call in the order it happens.
 	/// </summary>
 	private sealed class ScriptedProvider(CodeActionTestHost host, List<string> events)
 		: ICodeActionProvider,

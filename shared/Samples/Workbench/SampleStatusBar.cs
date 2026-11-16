@@ -2,8 +2,8 @@ namespace Nickelony.Samples;
 
 /// <summary>The status message of the window and the signals that its status bar items may have changed.</summary>
 /// <remarks>
-/// A window that opens after a message was reported reads <see cref="Message"/> once, because nothing raised <see cref="StatusChanged"/> for a notice
-/// from the start.
+/// A window that opens after a message was reported reads <see cref="Message"/> once, because nothing raised
+/// <see cref="StatusChanged"/> for a notice from the start.
 /// </remarks>
 internal sealed class SampleStatusBar
 {
@@ -13,11 +13,15 @@ internal sealed class SampleStatusBar
 	/// <summary>Raised after the indentation of the active pane changed, so the status bar follows.</summary>
 	internal event EventHandler? IndentationChanged;
 
-	/// <summary>Raised after the encoding or the line terminators of the active pane may have changed, so the status bar follows.</summary>
+	/// <summary>
+	/// Raised after the encoding or the line terminators of the active pane may have changed, so the status
+	/// bar follows.
+	/// </summary>
 	internal event EventHandler? FormatChanged;
 
 	/// <summary>
-	/// The message that the status line shows now: the last one <see cref="StatusChanged"/> carried, or the notice of a start-up problem.
+	/// The message that the status line shows now: the last one <see cref="StatusChanged"/> carried, or the notice
+	/// of a start-up problem.
 	/// </summary>
 	internal string Message { get; private set; } = string.Empty;
 

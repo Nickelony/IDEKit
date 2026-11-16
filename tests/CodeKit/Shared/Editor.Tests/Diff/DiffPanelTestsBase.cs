@@ -195,10 +195,16 @@ public abstract class DiffPanelTestsBase
 		var panel = new DiffPanel();
 		var seen = new List<object>();
 
-		panel.ConfigureEditors(editor => seen.Add(editor));
+		panel.ConfigureEditors(seen.Add);
 
 		Assert.HasCount(3, seen);
-		CollectionAssert.AreEquivalent(new object[] { panel.OriginalEditor, panel.ModifiedEditor, panel.InlineEditor }, seen);
+
+		Assert.AreSequenceEqual(
+			[panel.OriginalEditor, panel.ModifiedEditor, panel.InlineEditor],
+			seen,
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
+
 		Assert.Throws<ArgumentNullException>(() => panel.ConfigureEditors(null!));
 	}
 
@@ -295,6 +301,9 @@ public abstract class DiffPanelTestsBase
 		// Modified line 150 faces original line 125, because 25 lines were added above.
 		int facing = originalView.GetDocumentLineByVisualTop(originalView.VerticalOffset).LineNumber;
 
-		Assert.IsTrue(Math.Abs(facing - 125) <= 1, $"the original editor shows line {facing}; modified offset {modifiedView.VerticalOffset}, original offset {originalView.VerticalOffset}, extent {originalView.DocumentHeight}");
+		Assert.IsTrue(
+			Math.Abs(facing - 125) <= 1,
+			$"the original editor shows line {facing}; modified offset {modifiedView.VerticalOffset}, original offset {originalView.VerticalOffset}, extent {originalView.DocumentHeight}"
+		);
 	}
 }

@@ -4,11 +4,15 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Runs the handshake that follows the activation of one connection session and publishes the readiness of its generation.</summary>
+/// <summary>
+/// Runs the handshake that follows the activation of one connection session and publishes the readiness
+/// of its generation.
+/// </summary>
 /// <remarks>
 /// The steps are the initialize request, the capture of the negotiated capabilities, the initialized notification,
-/// the host's session-start notifications, the settings push, the readiness publication and the trace level that the host set meanwhile.
-/// Each publication is fenced on the connection generation, so a session that was invalidated while the handshake ran is not reported as ready.
+/// the host's session-start notifications, the settings push, the readiness publication and the trace
+/// level that the host set meanwhile. Each publication is fenced on the connection generation, so a session
+/// that was invalidated while the handshake ran is not reported as ready.
 /// </remarks>
 internal sealed class HandshakeRunner
 {
@@ -21,11 +25,15 @@ internal sealed class HandshakeRunner
 	private readonly SessionStartNotificationBuilder _sessionStartNotificationBuilder;
 	private readonly ClientTraceState _traceLevel;
 
-	/// <param name="context">The shared connection-collaborator context (state, logger and workspace display text).</param>
+	/// <param name="context">
+	/// The shared connection-collaborator context (state, logger and workspace display text).
+	/// </param>
 	/// <param name="protocolSender">Sends the handshake requests and notifications.</param>
 	/// <param name="settingsCache">Supplies the settings snapshot that the handshake pushes.</param>
 	/// <param name="initializeParamsBuilder">Builds the parameters of the initialize request.</param>
-	/// <param name="sessionStartNotificationBuilder">Builds the notifications sent right after the initialized notification.</param>
+	/// <param name="sessionStartNotificationBuilder">
+	/// Builds the notifications sent right after the initialized notification.
+	/// </param>
 	/// <param name="traceLevel">The trace level that the host can change while the session starts.</param>
 	internal HandshakeRunner(
 		ConnectionCollaboratorContext context,
@@ -47,15 +55,18 @@ internal sealed class HandshakeRunner
 	}
 
 	/// <summary>
-	/// Completes the post-activation handshake sequence: initialize request, capability capture, initialized notification,
-	/// session-start notifications, settings push, and readiness publication.
+	/// Completes the post-activation handshake sequence: initialize request, capability capture,
+	/// initialized notification, session-start notifications, settings push, and readiness publication.
 	/// </summary>
 	/// <param name="session">The activated connection session.</param>
 	/// <param name="initializeCancellationToken">
-	/// A token that can cancel the initialize request; it is canceled when the configured timeout elapses or startup is canceled.
+	/// A token that can cancel the initialize request; it is canceled when the configured timeout elapses or startup
+	/// is canceled.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the remaining handshake notifications.</param>
-	/// <returns><see langword="true"/> when the session is ready after the handshake; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the session is ready after the handshake; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal async Task<bool> RunAsync(ConnectionSession session, CancellationToken initializeCancellationToken, CancellationToken cancellationToken)
 	{
 		// The roots can change while the handshake runs, so the server is told what the request carried and learns the rest afterwards.
@@ -149,14 +160,17 @@ internal sealed class HandshakeRunner
 		return true;
 	}
 
-	/// <summary>Publishes readiness and tells the server of the folders that joined or left since the initialize request.</summary>
+	/// <summary>
+	/// Publishes readiness and tells the server of the folders that joined or left since the initialize request.
+	/// </summary>
 	/// <param name="session">The session that completed the handshake.</param>
 	/// <param name="advertisedRoots">The roots the initialize request carried.</param>
 	/// <param name="cancellationToken">A token that can cancel the notification.</param>
 	/// <remarks>
-	/// A folder change made while the session was not ready sent nothing, so this step sends it. It holds the change gate while it compares
-	/// and publishes readiness, so a change either applied before the comparison and is sent here, or applies after readiness and sends
-	/// its own notification, and the server never hears of a change twice.
+	/// A folder change made while the session was not ready sent nothing, so this step sends it. It holds the change
+	/// gate while it compares and publishes readiness, so a change either applied before the comparison
+	/// and is sent here, or applies after readiness and sends its own notification, and the server never hears
+	/// of a change twice.
 	/// </remarks>
 	private async Task MarkReadyAsync(ConnectionSession session, WorkspaceFoldersSnapshot advertisedRoots, CancellationToken cancellationToken)
 	{

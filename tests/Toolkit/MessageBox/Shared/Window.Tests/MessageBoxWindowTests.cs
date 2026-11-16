@@ -11,8 +11,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the window of the message box from one source for both toolkits: the buttons of a preset set with their captions and keys,
-/// the outcome of a click, and the outcome of a window that closes without a choice, which is how Escape and the close button answer.
+/// Verifies the window of the message box from one source for both toolkits: the buttons of a preset
+/// set with their captions and keys, the outcome of a click, and the outcome of a window that closes without a choice,
+/// which is how Escape and the close button answer.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxWindowTests
@@ -133,11 +134,7 @@ public sealed class MessageBoxWindowTests
 	[TestMethod]
 	public void CustomButtons_AnswerTheOutcomeTypeOfTheHost_AndTheCancelRoleAnswersWhenTheWindowCloses()
 	{
-		MessageBoxButton<SaveKind>[] buttons =
-		[
-			new("Save", SaveKind.Save, MessageBoxButtonRoles.Default),
-			new("Discard", SaveKind.Discard),
-		];
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, MessageBoxButtonRoles.Default), new("Discard", SaveKind.Discard)];
 
 		MessageBoxWindowOptions options = MessageBoxWindowTestHelpers.Quiet(MessageBoxWindowOptions.Default);
 
@@ -214,7 +211,14 @@ public sealed class MessageBoxWindowTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxWindow.ShowAsync(owner: null, message: null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			MessageBoxWindow.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, icon: MessageBoxIcon.None, buttons: null!, options: null)
+			MessageBoxWindow.ShowAsync<SaveKind>(
+				owner: null,
+				message: "text",
+				caption: null,
+				icon: MessageBoxIcon.None,
+				buttons: null!,
+				options: null
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>

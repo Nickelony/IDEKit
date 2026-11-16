@@ -14,8 +14,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the text prompt from one source: it returns the text that was entered, refuses the text its check refuses with the message below the
-/// field, and cancels on Escape and on the close button, in both presentations.
+/// Verifies the text prompt from one source: it returns the text that was entered, refuses the text its check refuses
+/// with the message below the field, and cancels on Escape and on the close button, in both presentations.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxPromptTests
@@ -53,7 +53,12 @@ public sealed class MessageBoxPromptTests
 			Task<MessageBoxPromptResult> result = Present(
 				owner,
 				mode: MessageBoxPresentationMode.Overlay,
-				prompt: MessageBoxPromptOptions.Default with { InitialValue = "Untitled" },
+
+				prompt: MessageBoxPromptOptions.Default with
+				{
+					InitialValue = "Untitled",
+				},
+
 				out MessageBoxContent content
 			);
 
@@ -79,7 +84,17 @@ public sealed class MessageBoxPromptTests
 
 		try
 		{
-			Task<MessageBoxPromptResult> result = Present(owner, mode, prompt: MessageBoxPromptOptions.Default with { Validate = RefuseSlashes }, out MessageBoxContent content);
+			Task<MessageBoxPromptResult> result = Present(
+				owner,
+				mode,
+
+				prompt: MessageBoxPromptOptions.Default with
+				{
+					Validate = RefuseSlashes,
+				},
+
+				out MessageBoxContent content
+			);
 
 			Assert.IsTrue(content.DefaultButton!.IsEnabled);
 
@@ -112,7 +127,13 @@ public sealed class MessageBoxPromptTests
 			Task<MessageBoxPromptResult> result = Present(
 				owner,
 				mode: MessageBoxPresentationMode.Overlay,
-				prompt: MessageBoxPromptOptions.Default with { InitialValue = "a/b", Validate = RefuseSlashes },
+
+				prompt: MessageBoxPromptOptions.Default with
+				{
+					InitialValue = "a/b",
+					Validate = RefuseSlashes,
+				},
+
 				out MessageBoxContent content
 			);
 
@@ -140,7 +161,17 @@ public sealed class MessageBoxPromptTests
 
 		try
 		{
-			Task<MessageBoxPromptResult> result = Present(owner, mode, prompt: MessageBoxPromptOptions.Default with { InitialValue = "kept" }, out MessageBoxContent content);
+			Task<MessageBoxPromptResult> result = Present(
+				owner,
+				mode,
+
+				prompt: MessageBoxPromptOptions.Default with
+				{
+					InitialValue = "kept",
+				},
+
+				out MessageBoxContent content
+			);
 
 			Assert.IsTrue(content.TryCancel());
 
@@ -159,7 +190,12 @@ public sealed class MessageBoxPromptTests
 
 		try
 		{
-			Task<MessageBoxPromptResult> result = Present(owner, mode: MessageBoxPresentationMode.Window, prompt: MessageBoxPromptOptions.Default, out MessageBoxContent content);
+			Task<MessageBoxPromptResult> result = Present(
+				owner,
+				mode: MessageBoxPresentationMode.Window,
+				prompt: MessageBoxPromptOptions.Default,
+				out MessageBoxContent content
+			);
 
 			MessageBoxWindowTestHelpers.WindowOf(content)!.Close();
 
@@ -180,7 +216,13 @@ public sealed class MessageBoxPromptTests
 		{
 			_ = MessageBoxWindowTestHelpers.PresentPromptAsync(
 				owner,
-				options: MessageBoxWindowOptions.Default with { Presentation = MessageBoxPresentationMode.Overlay, Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "_Abandon" } },
+
+				options: MessageBoxWindowOptions.Default with
+				{
+					Presentation = MessageBoxPresentationMode.Overlay,
+					Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "_Abandon" },
+				},
+
 				prompt: MessageBoxPromptOptions.Default,
 				out MessageBoxContent content
 			);
@@ -202,7 +244,17 @@ public sealed class MessageBoxPromptTests
 
 		try
 		{
-			_ = Present(owner, mode: MessageBoxPresentationMode.Overlay, prompt: MessageBoxPromptOptions.Default with { Placeholder = "File name" }, out MessageBoxContent content);
+			_ = Present(
+				owner,
+				mode: MessageBoxPresentationMode.Overlay,
+
+				prompt: MessageBoxPromptOptions.Default with
+				{
+					Placeholder = "File name",
+				},
+
+				out MessageBoxContent content
+			);
 
 			Assert.IsTrue(IsPlaceholderShown(content, "File name"));
 
@@ -222,8 +274,25 @@ public sealed class MessageBoxPromptTests
 
 	private static string? RefuseSlashes(string text) => text.Contains('/', StringComparison.Ordinal) ? "A name has no slash." : null;
 
-	private static Task<MessageBoxPromptResult> Present(Window owner, MessageBoxPresentationMode mode, MessageBoxPromptOptions prompt, out MessageBoxContent content) =>
-		MessageBoxWindowTestHelpers.PresentPromptAsync(owner, options: MessageBoxWindowOptions.Default with { Presentation = mode }, prompt, out content);
+	private static Task<MessageBoxPromptResult> Present(
+		Window owner,
+		MessageBoxPresentationMode mode,
+		MessageBoxPromptOptions prompt,
+		out MessageBoxContent content
+	)
+	{
+		return MessageBoxWindowTestHelpers.PresentPromptAsync(
+			owner,
+
+			options: MessageBoxWindowOptions.Default with
+			{
+				Presentation = mode,
+			},
+
+			prompt,
+			out content
+		);
+	}
 
 	private static TextBox FieldOf(MessageBoxContent content) => MessageBoxWindowTestHelpers.Descendant<TextBox>(content.InputPart!)!;
 

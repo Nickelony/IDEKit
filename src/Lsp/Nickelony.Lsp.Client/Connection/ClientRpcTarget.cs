@@ -7,8 +7,9 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Answers the requests and notifications that the language server sends over JSON-RPC.</summary>
 /// <remarks>
-/// A synchronous host hook runs through <see cref="CallbackContainment"/>. An asynchronous hook keeps its own catch blocks, because each maps
-/// a cancellation or a fault of the hook to the answer the server expects, which the synchronous containment cannot return.
+/// A synchronous host hook runs through <see cref="CallbackContainment"/>. An asynchronous hook keeps
+/// its own catch blocks, because each maps a cancellation or a fault of the hook to the answer the server expects,
+/// which the synchronous containment cannot return.
 /// </remarks>
 internal sealed class ClientRpcTarget
 {
@@ -34,10 +35,15 @@ internal sealed class ClientRpcTarget
 	private readonly bool _honorDynamicRegistration;
 
 	/// <param name="context">
-	/// The shared connection-collaborator context (the generation predicate, logger, workspace folders, and host hooks).
+	/// The shared connection-collaborator context (the generation predicate, logger, workspace folders,
+	/// and host hooks).
 	/// </param>
-	/// <param name="serverMessageRouter">Queues semantic-token and diagnostic refresh requests and diagnostics payloads.</param>
-	/// <param name="settingsSnapshotCache">The cached settings snapshot that answers the configuration requests.</param>
+	/// <param name="serverMessageRouter">
+	/// Queues semantic-token and diagnostic refresh requests and diagnostics payloads.
+	/// </param>
+	/// <param name="settingsSnapshotCache">
+	/// The cached settings snapshot that answers the configuration requests.
+	/// </param>
 	/// <param name="connectionGeneration">The connection generation associated with the RPC target.</param>
 	internal ClientRpcTarget(
 		ConnectionCollaboratorContext context,
@@ -64,10 +70,11 @@ internal sealed class ClientRpcTarget
 	/// <param name="parameters">The requested configuration sections.</param>
 	/// <returns>The requested configuration elements.</returns>
 	/// <remarks>
-	/// The response is positional: the <c>workspace/configuration</c> result array must hold one entry per requested item, in the request's order.
-	/// When the RPC target's connection generation does not accept server messages, the method still returns an array of <see langword="null"/>
-	/// entries sized to the request rather than an empty array, so the server's positional read stays aligned. The cached settings snapshot
-	/// is not consulted for a stale generation.
+	/// The response is positional: the <c>workspace/configuration</c> result array
+	/// must hold one entry per requested item, in the request's order. When the RPC target's connection generation
+	/// does not accept server messages, the method still returns an array of <see langword="null"/> entries sized
+	/// to the request rather than an empty array, so the server's positional read stays aligned. The cached settings
+	/// snapshot is not consulted for a stale generation.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.Configuration, UseSingleObjectParameterDeserialization = true)]
 	public JsonElement?[] WorkspaceConfiguration(WorkspaceConfigurationParams parameters)
@@ -80,7 +87,8 @@ internal sealed class ClientRpcTarget
 
 	/// <summary>Returns the workspace folders advertised to the language server.</summary>
 	/// <returns>
-	/// The current workspace folder array, or <see langword="null"/> for a session without workspace folders, as <c>initialize</c> states it.
+	/// The current workspace folder array, or <see langword="null"/> for a session without workspace folders,
+	/// as <c>initialize</c> states it.
 	/// </returns>
 	[JsonRpcMethod(LspMethodNames.WorkspaceFolders)]
 	public WorkspaceFolder[]? WorkspaceFolders()
@@ -116,14 +124,18 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.InlineValueRefresh)]
 	public Task<object?> RefreshInlineValuesAsync() => AcknowledgeRefreshAsync(ServerRefreshKind.InlineValues);
 
-	/// <summary>Records the capabilities the server registers dynamically, or ignores them when the client does not honor registration.</summary>
+	/// <summary>
+	/// Records the capabilities the server registers dynamically, or ignores them when the client
+	/// does not honor registration.
+	/// </summary>
 	/// <param name="parameters">The capability registration payload.</param>
 	/// <returns><see langword="null"/>.</returns>
 	/// <remarks>
-	/// A client that honors registration merges each registration of a method in <see cref="HonoredDynamicCapability.All"/>
-	/// into the negotiated capabilities, and queues the refresh that makes a new diagnostic source or token provider take effect.
-	/// A registration without an identifier or method, one for a method the client does not honor, and every registration of a client
-	/// that does not honor registration are logged and ignored.
+	/// A client that honors registration merges
+	/// each registration of a method in <see cref="HonoredDynamicCapability.All"/> into the negotiated capabilities,
+	/// and queues the refresh that makes a new diagnostic source or token provider take effect.
+	/// A registration without an identifier or method, one for a method the client does not honor,
+	/// and every registration of a client that does not honor registration are logged and ignored.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.RegisterCapability, UseSingleObjectParameterDeserialization = true)]
 	public object? RegisterCapability(CapabilityRegistrationParams parameters)
@@ -132,7 +144,13 @@ internal sealed class ClientRpcTarget
 			return null;
 
 		if (!_honorDynamicRegistration || !_canAcceptServerMessagesForGeneration(_connectionGeneration))
-			return LogIgnoredUnsupportedDynamicCapability(LspMethodNames.RegisterCapability, parameters.Registrations, DescribeCapabilityRegistrations);
+		{
+			return LogIgnoredUnsupportedDynamicCapability(
+				LspMethodNames.RegisterCapability,
+				parameters.Registrations,
+				DescribeCapabilityRegistrations
+			);
+		}
 
 		var accepted = new List<DynamicCapabilityDescriptor>();
 		var ignored = new List<CapabilityRegistrationPayload>();
@@ -166,11 +184,14 @@ internal sealed class ClientRpcTarget
 		return null;
 	}
 
-	/// <summary>Removes the capabilities the server unregisters, or ignores them when the client does not honor registration.</summary>
+	/// <summary>
+	/// Removes the capabilities the server unregisters, or ignores them when the client does not honor registration.
+	/// </summary>
 	/// <param name="parameters">The capability unregistration payload.</param>
 	/// <returns><see langword="null"/>.</returns>
 	/// <remarks>
-	/// An identifier that no registration carries is ignored, so the answer never fails a server that unregisters twice.
+	/// An identifier that no registration carries is ignored, so the answer never fails a server
+	/// that unregisters twice.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.UnregisterCapability, UseSingleObjectParameterDeserialization = true)]
 	public object? UnregisterCapability(CapabilityUnregistrationParams parameters)
@@ -228,8 +249,8 @@ internal sealed class ClientRpcTarget
 	/// <summary>Logs and ignores a dynamic capability request that this client deliberately does not support.</summary>
 	/// <returns><see langword="null"/>.</returns>
 	/// <remarks>
-	/// The requested capability names are formatted only when the matching message is enabled, so the diagnostic string is not built for a host
-	/// that does not log it.
+	/// The requested capability names are formatted only when the matching message is enabled, so the diagnostic string
+	/// is not built for a host that does not log it.
 	/// </remarks>
 	private object? LogIgnoredUnsupportedDynamicCapability<TPayload>(
 		string method,
@@ -292,11 +313,13 @@ internal sealed class ClientRpcTarget
 	}
 
 	/// <summary>Acknowledges a work-done progress creation request.</summary>
-	/// <param name="parameters">The protocol payload, whose token the later <c>$/progress</c> notifications repeat.</param>
+	/// <param name="parameters">
+	/// The protocol payload, whose token the later <c>$/progress</c> notifications repeat.
+	/// </param>
 	/// <returns><see langword="null"/>.</returns>
 	/// <remarks>
-	/// The reports reach the progress hook as notifications, so the acknowledgment keeps no state. A client without the hook logs the request
-	/// as ignored.
+	/// The reports reach the progress hook as notifications, so the acknowledgment keeps no state.
+	/// A client without the hook logs the request as ignored.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.WorkDoneProgressCreate, UseSingleObjectParameterDeserialization = true)]
 	[SuppressMessage(
@@ -315,10 +338,11 @@ internal sealed class ClientRpcTarget
 	/// <summary>Queues diagnostics published by the language server.</summary>
 	/// <param name="parameters">The diagnostics notification payload.</param>
 	/// <remarks>
-	/// A <see langword="null"/> payload is a defensive guard, because the tolerant message
-	/// handler drops a frame whose <c>params</c> is neither an array nor an object before dispatch. A <see langword="null"/> payload and a degraded
-	/// payload (see <see cref="PublishDiagnosticsParams.IsDegraded"/>) are dropped with a log instead of being queued, because consumers treat
-	/// an empty diagnostics list as "clear this document" and a malformed payload must not clear the diagnostics already stored for the document.
+	/// A <see langword="null"/> payload is a defensive guard, because the tolerant message handler drops
+	/// a frame whose <c>params</c> is neither an array nor an object before dispatch. A <see langword="null"/> payload
+	/// and a degraded payload (see <see cref="PublishDiagnosticsParams.IsDegraded"/>) are dropped with a log
+	/// instead of being queued, because consumers treat an empty diagnostics list as "clear this document"
+	/// and a malformed payload must not clear the diagnostics already stored for the document.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.PublishDiagnostics, UseSingleObjectParameterDeserialization = true)]
 	public void PublishDiagnostics(PublishDiagnosticsParams parameters)
@@ -356,12 +380,13 @@ internal sealed class ClientRpcTarget
 	public void LogMessage(WindowMessageParams parameters) => LogServerMessage(LspMethodNames.LogMessage, parameters);
 
 	/// <summary>
-	/// Hands a server trace message to the log-trace hook, or logs it through the host logger at debug level when the host set none.
+	/// Hands a server trace message to the log-trace hook, or logs it through the host logger at debug level
+	/// when the host set none.
 	/// </summary>
 	/// <param name="parameters">The trace message and its optional details.</param>
 	/// <remarks>
-	/// A message from a connection generation that does not accept server messages is dropped. A hook that throws is logged, and the message
-	/// is then logged as it is without a hook.
+	/// A message from a connection generation that does not accept server messages is dropped.
+	/// A hook that throws is logged, and the message is then logged as it is without a hook.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.LogTrace, UseSingleObjectParameterDeserialization = true)]
 	public void LogTrace(LogTraceParams parameters)
@@ -386,11 +411,13 @@ internal sealed class ClientRpcTarget
 		);
 	}
 
-	/// <summary>Hands a server message to the show-message hook, or logs it through the host logger when the host set none.</summary>
+	/// <summary>
+	/// Hands a server message to the show-message hook, or logs it through the host logger when the host set none.
+	/// </summary>
 	/// <param name="parameters">The window message payload.</param>
 	/// <remarks>
-	/// A message without text is not surfaced, and a message from a connection generation that does not accept server messages is dropped.
-	/// A hook that throws is logged, and the message is then logged as it is without a hook.
+	/// A message without text is not surfaced, and a message from a connection generation that does not accept server
+	/// messages is dropped. A hook that throws is logged, and the message is then logged as it is without a hook.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.ShowMessage, UseSingleObjectParameterDeserialization = true)]
 	public void ShowMessage(WindowMessageParams parameters)
@@ -416,14 +443,15 @@ internal sealed class ClientRpcTarget
 	}
 
 	/// <summary>
-	/// Asks the host to choose one of the actions of a server message, or logs the message and answers <see langword="null"/> when the host set
-	/// no hook.
+	/// Asks the host to choose one of the actions of a server message, or logs the message and answers
+	/// <see langword="null"/> when the host set no hook.
 	/// </summary>
 	/// <param name="parameters">The message and its actions.</param>
 	/// <param name="cancellationToken">A token that the server's cancellation of the request cancels.</param>
 	/// <returns>
-	/// The action the hook chose, or <see langword="null"/> when the user chose none, the hook chose an action the server did not offer,
-	/// the hook is unset or failed, or the request was canceled. A failed hook is logged, and the message is then logged as it is without a hook.
+	/// The action the hook chose, or <see langword="null"/> when the user chose none, the hook chose an action
+	/// the server did not offer, the hook is unset or failed, or the request was canceled. A failed hook is logged,
+	/// and the message is then logged as it is without a hook.
 	/// </returns>
 	[JsonRpcMethod(LspMethodNames.ShowMessageRequest, UseSingleObjectParameterDeserialization = true)]
 	public async Task<MessageActionItemPayload?> ShowMessageRequestAsync(ShowMessageRequestParams parameters, CancellationToken cancellationToken)
@@ -471,16 +499,21 @@ internal sealed class ClientRpcTarget
 		}
 	}
 
-	/// <summary>Asks the host to apply an edit that the server sent, or answers that the client did not apply it when the host set no hook.</summary>
+	/// <summary>
+	/// Asks the host to apply an edit that the server sent, or answers that the client did not apply it when the host
+	/// set no hook.
+	/// </summary>
 	/// <param name="parameters">The edit and its label.</param>
 	/// <param name="cancellationToken">A token that the server's cancellation of the request cancels.</param>
 	/// <returns>
-	/// The answer of the hook; an answer that did not apply the edit, with a fixed reason, when the hook is unset, failed or was canceled.
+	/// The answer of the hook; an answer that did not apply the edit, with a fixed reason, when the hook is unset,
+	/// failed or was canceled.
 	/// </returns>
 	/// <remarks>
-	/// Requests run one at a time in the order they arrive, because two edits applied at once can interleave on one document. A request that waits
-	/// for the one before it is canceled with its token, and it checks that its connection is still current once it holds the gate,
-	/// because the connection can end while it waits. A hook that throws is logged and answered as an unset hook is.
+	/// Requests run one at a time in the order they arrive, because two edits applied at once can interleave
+	/// on one document. A request that waits for the one before it is canceled with its token, and it checks
+	/// that its connection is still current once it holds the gate, because the connection can end while it waits.
+	/// A hook that throws is logged and answered as an unset hook is.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.ApplyEdit, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ApplyWorkspaceEditResponse> ApplyWorkspaceEditAsync(ApplyWorkspaceEditParams parameters, CancellationToken cancellationToken)
@@ -521,10 +554,13 @@ internal sealed class ClientRpcTarget
 		}
 	}
 
-	/// <summary>Hands a telemetry event to the telemetry hook, and logs it at debug level when the host set none.</summary>
+	/// <summary>
+	/// Hands a telemetry event to the telemetry hook, and logs it at debug level when the host set none.
+	/// </summary>
 	/// <param name="parameters">The protocol payload, any JSON value.</param>
 	/// <remarks>
-	/// A hook that throws is logged. A notification from a connection generation that does not accept server messages is dropped.
+	/// A hook that throws is logged. A notification from a connection generation that does not accept server messages
+	/// is dropped.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.TelemetryEvent, UseSingleObjectParameterDeserialization = true)]
 	public void TelemetryEvent(JsonElement parameters)
@@ -551,10 +587,13 @@ internal sealed class ClientRpcTarget
 	/// <summary>Asks the host to show a document and answers whether it did.</summary>
 	/// <param name="parameters">The protocol payload.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
-	/// <returns>The result, which reports no success for a request the host did not show, a hook that threw, or a connection that ended.</returns>
+	/// <returns>
+	/// The result, which reports no success for a request the host did not show, a hook that threw, or a connection
+	/// that ended.
+	/// </returns>
 	/// <remarks>
-	/// The request runs without a gate, so a host shows each document on its own. A client without the hook advertises no <c>window.showDocument</c>
-	/// support and answers the request as a failure when a server sends it anyway.
+	/// The request runs without a gate, so a host shows each document on its own. A client without the hook advertises
+	/// no <c>window.showDocument</c> support and answers the request as a failure when a server sends it anyway.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.ShowDocument, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ShowDocumentResponse> ShowDocumentAsync(ShowDocumentParams parameters, CancellationToken cancellationToken)
@@ -579,12 +618,15 @@ internal sealed class ClientRpcTarget
 		}
 	}
 
-	/// <summary>Hands a work-done progress report to the progress hook, and ignores any other progress notification.</summary>
+	/// <summary>
+	/// Hands a work-done progress report to the progress hook, and ignores any other progress notification.
+	/// </summary>
 	/// <param name="parameters">The progress parameters: a token and the value the notification carries.</param>
 	/// <remarks>
-	/// A notification of a token that a host subscribed to is a partial result, which the connection delivered
-	/// to the subscriber when it read the frame, so this method does nothing for it. Any other notification whose value is not a <c>begin</c>,
-	/// <c>report</c> or <c>end</c> report is logged at debug level and not surfaced. A hook that throws is logged.
+	/// A notification of a token that a host subscribed to is a partial result, which the connection
+	/// delivered to the subscriber when it read the frame, so this method does nothing for it. Any other notification
+	/// whose value is not a <c>begin</c>, <c>report</c> or <c>end</c> report is logged at debug level and not surfaced.
+	/// A hook that throws is logged.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.Progress, UseSingleObjectParameterDeserialization = true)]
 	public void Progress(JsonElement parameters)
@@ -643,7 +685,8 @@ internal sealed class ClientRpcTarget
 		LogIgnoredUnsupportedServerMessage(LspMethodNames.Hello, "this client does not surface nonstandard startup notifications");
 
 	/// <summary>
-	/// Reports whether the connection generation of this target still accepts server messages, and logs a drop at debug level when it does not.
+	/// Reports whether the connection generation of this target still accepts server messages, and logs a drop at debug
+	/// level when it does not.
 	/// </summary>
 	/// <param name="method">The method name of the message.</param>
 	private bool CanAcceptMessage(string method)
@@ -696,7 +739,9 @@ internal sealed class ClientRpcTarget
 	/// <returns>The text, or its cut form with a note of the cut.</returns>
 	private string? DescribeLoggedText(string text) => LoggedServerText.Cut(text, _maxLoggedTextCharacters);
 
-	/// <summary>Logs a trace notification from the language server at debug level, with its details at trace level.</summary>
+	/// <summary>
+	/// Logs a trace notification from the language server at debug level, with its details at trace level.
+	/// </summary>
 	/// <param name="parameters">The trace payload.</param>
 	private void LogServerTrace(LogTraceParams parameters)
 	{

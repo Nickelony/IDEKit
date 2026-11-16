@@ -21,15 +21,33 @@ public sealed class InlayHintProviderTests
 
 	private static InlayHintRequest Request(TextRange? range = null) => new(s_documentUri, Document, range ?? new TextRange(0, Document.Length));
 
-	private static IReadOnlyList<InlayHintPayload> HintWithoutATooltip() =>
-		[Payload(new { position = PositionOf(0, 4), label = "count:", kind = 2, data = new { id = 17 } })];
+	private static IReadOnlyList<InlayHintPayload> HintWithoutATooltip()
+	{
+		return
+		[
+			Payload(
+				new
+				{
+					position = PositionOf(0, 4),
+					label = "count:",
+					kind = 2,
+					data = new { id = 17 },
+				}
+			),
+		];
+	}
 
 	private static (SynchronizerTestHost Host, RecordingDocumentRequestPipeline Pipeline, InlayHintProvider Provider) Create(
 		Action<FakeLanguageServerClient>? configure = null,
 		ILogger? logger = null
 	)
 	{
-		var client = new FakeLanguageServerClient { ConnectionGeneration = Generation, SupportsInlayHints = true, SupportsInlayHintResolve = true };
+		var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			SupportsInlayHints = true,
+			SupportsInlayHintResolve = true,
+		};
 
 		configure?.Invoke(client);
 
@@ -100,11 +118,30 @@ public sealed class InlayHintProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<InlayHintPayload>)
-				[
-					Payload(new { position = PositionOf(0, 4), label = "count:", kind = 2, paddingRight = true, tooltip = "The count." }),
-					Payload(new { position = PositionOf(1, 6), label = new object[] { new { value = ": " }, new { value = "number" } }, kind = 1, paddingLeft = true }),
-				];
+			pipeline.Response =
+				(IReadOnlyList<InlayHintPayload>)
+					[
+						Payload(
+							new
+							{
+								position = PositionOf(0, 4),
+								label = "count:",
+								kind = 2,
+								paddingRight = true,
+								tooltip = "The count.",
+							}
+						),
+
+						Payload(
+							new
+							{
+								position = PositionOf(1, 6),
+								label = new object[] { new { value = ": " }, new { value = "number" } },
+								kind = 1,
+								paddingLeft = true,
+							}
+						),
+					];
 
 			IReadOnlyList<InlayHint>? hints = await provider.GetInlayHintsAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -133,10 +170,17 @@ public sealed class InlayHintProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<InlayHintPayload>)
-				[
-					Payload(new { position = PositionOf(0, 4), label = new object[] { new { value = "a", tooltip = "first" }, new { value = "b", tooltip = "second" } } }),
-				];
+			pipeline.Response =
+				(IReadOnlyList<InlayHintPayload>)
+					[
+						Payload(
+							new
+							{
+								position = PositionOf(0, 4),
+								label = new object[] { new { value = "a", tooltip = "first" }, new { value = "b", tooltip = "second" } },
+							}
+						),
+					];
 
 			IReadOnlyList<InlayHint>? hints = await provider.GetInlayHintsAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -151,14 +195,15 @@ public sealed class InlayHintProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<InlayHintPayload>)
-				[
-					Payload(new { label = "no position" }),
-					Payload(new { position = PositionOf(0, 4) }),
-					Payload(new { position = PositionOf(0, 4), label = string.Empty }),
-					Payload(new { position = PositionOf(-1, 0), label = "negative" }),
-					Payload(new { position = PositionOf(0, 7), label = "kept:" }),
-				];
+			pipeline.Response =
+				(IReadOnlyList<InlayHintPayload>)
+					[
+						Payload(new { label = "no position" }),
+						Payload(new { position = PositionOf(0, 4) }),
+						Payload(new { position = PositionOf(0, 4), label = string.Empty }),
+						Payload(new { position = PositionOf(-1, 0), label = "negative" }),
+						Payload(new { position = PositionOf(0, 7), label = "kept:" }),
+					];
 
 			IReadOnlyList<InlayHint>? hints = await provider.GetInlayHintsAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -189,7 +234,18 @@ public sealed class InlayHintProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<InlayHintPayload>)[Payload(new { position = PositionOf(0, 4), label = "count:", tooltip = "known" })];
+			pipeline.Response =
+				(IReadOnlyList<InlayHintPayload>)
+					[
+						Payload(
+							new
+							{
+								position = PositionOf(0, 4),
+								label = "count:",
+								tooltip = "known",
+							}
+						),
+					];
 
 			IReadOnlyList<InlayHint>? hints = await provider.GetInlayHintsAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false);
 			InlayHint hint = Assert.ContainsSingle(hints!);
@@ -208,7 +264,11 @@ public sealed class InlayHintProviderTests
 		{
 			var bare = new InlayHint(0, "x");
 			var foreignData = new InlayHint(0, "x") { Data = "not an offer" };
-			var foreignOffer = new InlayHint(0, "x") { Data = new InlayHintOffer(new InlayHintPayload(), Owner: new object(), ConnectionGeneration: Generation) };
+
+			var foreignOffer = new InlayHint(0, "x")
+			{
+				Data = new InlayHintOffer(new InlayHintPayload(), Owner: new object(), ConnectionGeneration: Generation),
+			};
 
 			Assert.AreSame(bare, await provider.ResolveAsync(bare, TestContext.CancellationToken).ConfigureAwait(false));
 			Assert.AreSame(foreignData, await provider.ResolveAsync(foreignData, TestContext.CancellationToken).ConfigureAwait(false));
@@ -255,7 +315,14 @@ public sealed class InlayHintProviderTests
 	{
 		object? sent = null;
 
-		InlayHintPayload answer = Payload(new { position = PositionOf(9, 9), label = "other", tooltip = "The count." });
+		InlayHintPayload answer = Payload(
+			new
+			{
+				position = PositionOf(9, 9),
+				label = "other",
+				tooltip = "The count.",
+			}
+		);
 
 		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, InlayHintProvider provider) = Create(client =>
 			client.SendRequestHandler = (method, parameters, _) =>
@@ -288,7 +355,14 @@ public sealed class InlayHintProviderTests
 	[TestMethod]
 	public async Task ResolveAsync_WhenTheConnectionChangesWhileTheServerComputes_DiscardsTheAnswer()
 	{
-		InlayHintPayload answer = Payload(new { position = PositionOf(0, 4), label = "count:", tooltip = "The count." });
+		InlayHintPayload answer = Payload(
+			new
+			{
+				position = PositionOf(0, 4),
+				label = "count:",
+				tooltip = "The count.",
+			}
+		);
 
 		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, InlayHintProvider provider) = Create();
 

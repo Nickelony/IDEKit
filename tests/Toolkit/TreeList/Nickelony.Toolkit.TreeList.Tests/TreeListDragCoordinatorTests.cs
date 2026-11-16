@@ -12,18 +12,26 @@ public sealed class TreeListDragCoordinatorTests
 
 	private static TreeListTestHost CreateHost()
 	{
-		return new(
-			[
-				TreeListTestHost.Folder("src", TreeListTestHost.File("a.cs"), TreeListTestHost.File("b.cs")),
-				TreeListTestHost.Folder("docs", TreeListTestHost.File("readme")),
-				TreeListTestHost.File("c"),
-				TreeListTestHost.File("d"),
-			]
-		);
+		return new([
+			TreeListTestHost.Folder("src", TreeListTestHost.File("a.cs"), TreeListTestHost.File("b.cs")),
+			TreeListTestHost.Folder("docs", TreeListTestHost.File("readme")),
+			TreeListTestHost.File("c"),
+			TreeListTestHost.File("d"),
+		]);
 	}
 
-	private TreeListDragCoordinator<FakeNode, string> CreateCoordinator(TreeListTestHost host, TreeListDragCoordinatorOptions? options = null) =>
-		new(controller: host.Controller, hub: _hub, sourcePolicy: _policy, dropPolicy: _policy, options, timeProvider: _clock, reportFault: _faults.Add);
+	private TreeListDragCoordinator<FakeNode, string> CreateCoordinator(TreeListTestHost host, TreeListDragCoordinatorOptions? options = null)
+	{
+		return new(
+			controller: host.Controller,
+			hub: _hub,
+			sourcePolicy: _policy,
+			dropPolicy: _policy,
+			options,
+			timeProvider: _clock,
+			reportFault: _faults.Add
+		);
+	}
 
 	private static DragPayload ExternalFiles(params string[] files) => new DragHub().ReadPayload(null, files, null);
 
@@ -40,7 +48,7 @@ public sealed class TreeListDragCoordinatorTests
 		SystemDragRequest? request = coordinator.StartDrag();
 
 		Assert.IsNotNull(request);
-		CollectionAssert.AreEqual(new object[] { "c", "d" }, request.Session.Keys.ToArray());
+		Assert.AreSequenceEqual(["c", "d"], request.Session.Keys.ToArray());
 
 		Assert.AreEqual("2 items", request.Label);
 		Assert.AreEqual(Both, request.AllowedEffects);
@@ -93,7 +101,7 @@ public sealed class TreeListDragCoordinatorTests
 		coordinator.HandlePress(3, InputModifiers.None);
 		coordinator.HandleRelease(3, InputModifiers.None);
 
-		CollectionAssert.AreEqual(new[] { "d" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -153,7 +161,7 @@ public sealed class TreeListDragCoordinatorTests
 		_policy.Files = ["C:\\root\\c"];
 		coordinator.HandlePress(2, InputModifiers.None);
 
-		CollectionAssert.AreEqual(new[] { "C:\\root\\c" }, coordinator.StartDrag()?.FilePaths.ToArray());
+		Assert.AreSequenceEqual(["C:\\root\\c"], coordinator.StartDrag()?.FilePaths.ToArray());
 	}
 
 	[TestMethod]
@@ -162,7 +170,14 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		TransferEffects effect = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 10.0, viewportHeight: 400.0);
+		TransferEffects effect = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 10.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.Move, effect);
 		Assert.AreEqual(DropIndicatorKind.Item, coordinator.State.Indicator);
@@ -178,7 +193,14 @@ public sealed class TreeListDragCoordinatorTests
 
 		await host.Controller.ExpandAsync("src");
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(DropIndicatorKind.Subtree, coordinator.State.Indicator);
 		Assert.AreEqual(3, coordinator.State.IndicatorCount);
@@ -190,7 +212,14 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: DropHit.None,
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(DropIndicatorKind.Target, coordinator.State.Indicator);
 		Assert.IsTrue(_policy.Decided[0].Position.IsRoot);
@@ -200,9 +229,24 @@ public sealed class TreeListDragCoordinatorTests
 	public void HandleDragOver_InAReorderableTree_DrawsALineBetweenRows()
 	{
 		using TreeListTestHost host = CreateHost();
-		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host, TreeListDragCoordinatorOptions.Default with { ZonePolicy = DropZonePolicy.Reorderable });
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 2, Fraction: 0.8, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(
+			host,
+
+			TreeListDragCoordinatorOptions.Default with
+			{
+				ZonePolicy = DropZonePolicy.Reorderable,
+			}
+		);
+
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 2, Fraction: 0.8, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(DropIndicatorKind.Line, coordinator.State.Indicator);
 		Assert.AreEqual(2, coordinator.State.IndicatorIndex);
@@ -217,7 +261,14 @@ public sealed class TreeListDragCoordinatorTests
 
 		host.Controller.ToggleRow(0);
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual("src", _policy.Decided[0].Position.TargetKey);
 		Assert.IsTrue(_policy.Decided[0].Position.IsBubbled);
@@ -231,7 +282,14 @@ public sealed class TreeListDragCoordinatorTests
 
 		_policy.DecideAnswer = _ => DropDecision.Reject("Read-only.");
 
-		TransferEffects effect = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.None, effect);
 		Assert.AreEqual(DropIndicatorKind.None, coordinator.State.Indicator);
@@ -247,7 +305,14 @@ public sealed class TreeListDragCoordinatorTests
 
 		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Copy) with { Hint = "Copy to src" };
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual("Copy to src", coordinator.State.Hint);
 		Assert.AreEqual(TransferEffects.Copy, coordinator.State.Effect);
@@ -259,7 +324,14 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		TransferEffects effect = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.None, effect);
 	}
@@ -272,7 +344,14 @@ public sealed class TreeListDragCoordinatorTests
 
 		_policy.DecideAnswer = _ => throw new InvalidOperationException("broken");
 
-		TransferEffects effect = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.None, effect);
 		Assert.HasCount(1, _faults);
@@ -284,7 +363,14 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 3.0, viewportHeight: 400.0);
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 3.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.IsLessThan(0.0, coordinator.State.AutoScrollStep);
 	}
@@ -295,7 +381,14 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		coordinator.HandleDragLeave();
 
@@ -312,7 +405,16 @@ public sealed class TreeListDragCoordinatorTests
 		coordinator.StateChanged += (_, _) => raised++;
 
 		for (int step = 0; step < 3; step++)
-			_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		{
+			_ = coordinator.HandleDragOver(
+				payload: ExternalFiles("x"),
+				hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+				modifiers: InputModifiers.None,
+				allowedEffects: Both,
+				pointerY: 100.0,
+				viewportHeight: 400.0
+			);
+		}
 
 		Assert.AreEqual(1, raised);
 	}
@@ -330,8 +432,23 @@ public sealed class TreeListDragCoordinatorTests
 		SystemDragRequest request = coordinator.StartDrag()!;
 		DragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
 
-		TransferEffects overItself = coordinator.HandleDragOver(payload, hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
-		TransferEffects overChild = coordinator.HandleDragOver(payload, hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects overItself = coordinator.HandleDragOver(
+			payload,
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		TransferEffects overChild = coordinator.HandleDragOver(
+			payload,
+			hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.None, overItself);
 		Assert.AreEqual(TransferEffects.None, overChild);
@@ -352,7 +469,13 @@ public sealed class TreeListDragCoordinatorTests
 
 		_policy.DropAnswer = _ => TransferResult.Completed(TransferEffects.Move, ["c"]);
 
-		DropResult drop = coordinator.HandleDrop(payload, hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both);
+		DropResult drop = coordinator.HandleDrop(
+			payload,
+			hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both
+		);
+
 		coordinator.HandleDragFinished(drop.Effect);
 		TransferResult result = await drop.Completion;
 		await request.Session.Completion;
@@ -381,7 +504,13 @@ public sealed class TreeListDragCoordinatorTests
 		SystemDragRequest first = coordinator.StartDrag()!;
 		DragPayload payload = _hub.ReadPayload(first.DescriptorText, [], null);
 
-		DropResult drop = coordinator.HandleDrop(payload, hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both);
+		DropResult drop = coordinator.HandleDrop(
+			payload,
+			hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both
+		);
+
 		coordinator.HandleDragFinished(drop.Effect);
 
 		Assert.IsNull(_hub.Active);
@@ -406,10 +535,16 @@ public sealed class TreeListDragCoordinatorTests
 
 		_policy.DropAnswer = _ => TransferResult.Completed(TransferEffects.Copy, ["c", "d"]);
 
-		DropResult drop = coordinator.HandleDrop(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both);
+		DropResult drop = coordinator.HandleDrop(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both
+		);
+
 		_ = await drop.Completion;
 
-		CollectionAssert.AreEqual(new[] { "c", "d" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["c", "d"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -422,14 +557,21 @@ public sealed class TreeListDragCoordinatorTests
 
 		DropHit hit = new(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1);
 
-		foreach (TransferResult answer in new[] { TransferResult.Canceled(), TransferResult.Failed("disk full"), TransferResult.Completed(TransferEffects.Copy, []) })
+		foreach (
+			TransferResult answer in new[]
+			{
+				TransferResult.Canceled(),
+				TransferResult.Failed("disk full"),
+				TransferResult.Completed(TransferEffects.Copy, []),
+			}
+		)
 		{
 			_policy.DropAnswer = _ => answer;
 
 			DropResult drop = coordinator.HandleDrop(payload: ExternalFiles("x"), hit, modifiers: InputModifiers.None, allowedEffects: Both);
 			_ = await drop.Completion;
 
-			CollectionAssert.AreEqual(new[] { "c" }, host.Controller.SelectedKeys.ToArray(), answer.Outcome.ToString());
+			Assert.AreSequenceEqual(["c"], [.. host.Controller.SelectedKeys], answer.Outcome.ToString());
 		}
 	}
 
@@ -441,7 +583,12 @@ public sealed class TreeListDragCoordinatorTests
 
 		_policy.DecideAnswer = _ => DropDecision.Reject();
 
-		DropResult drop = coordinator.HandleDrop(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both);
+		DropResult drop = coordinator.HandleDrop(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both
+		);
 
 		Assert.AreEqual(TransferEffects.None, drop.Effect);
 		Assert.AreEqual(TransferOutcome.Canceled, (await drop.Completion).Outcome);
@@ -456,7 +603,13 @@ public sealed class TreeListDragCoordinatorTests
 
 		_policy.DropAnswer = _ => throw new IOException("disk full");
 
-		DropResult drop = coordinator.HandleDrop(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both);
+		DropResult drop = coordinator.HandleDrop(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both
+		);
+
 		TransferResult result = await drop.Completion;
 
 		Assert.AreEqual(TransferOutcome.Failed, result.Outcome);
@@ -470,11 +623,17 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		_ = coordinator.HandleDrop(payload: ExternalFiles("C:\\a.txt", "C:\\b.txt"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+		_ = coordinator.HandleDrop(
+			payload: ExternalFiles("C:\\a.txt", "C:\\b.txt"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Copy
+		);
 
 		DropRequest offer = _policy.Decided[0];
+
 		Assert.IsTrue(offer.Payload.IsExternal);
-		CollectionAssert.AreEqual(new[] { "C:\\a.txt", "C:\\b.txt" }, offer.Payload.Files.ToArray());
+		Assert.AreSequenceEqual(["C:\\a.txt", "C:\\b.txt"], [.. offer.Payload.Files]);
 	}
 
 	[TestMethod]
@@ -523,7 +682,13 @@ public sealed class TreeListDragCoordinatorTests
 		SystemDragRequest request = coordinator.StartDrag()!;
 		DragPayload payload = _hub.ReadPayload(request.DescriptorText, [], null);
 
-		DropResult drop = coordinator.HandleDrop(payload, hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both);
+		DropResult drop = coordinator.HandleDrop(
+			payload,
+			hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both
+		);
+
 		coordinator.HandleDragFinished(drop.Effect);
 		_ = await drop.Completion;
 
@@ -538,7 +703,15 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
 		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		_clock.Advance(TimeSpan.FromMilliseconds(400));
 		coordinator.Tick();
@@ -556,10 +729,27 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
 		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
 		_clock.Advance(TimeSpan.FromMilliseconds(400));
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 120.0, viewportHeight: 400.0);
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 1, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 120.0,
+			viewportHeight: 400.0
+		);
+
 		_clock.Advance(TimeSpan.FromMilliseconds(400));
 		coordinator.Tick();
 
@@ -572,7 +762,14 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		_clock.Advance(TimeSpan.FromSeconds(5));
 		coordinator.Tick();
@@ -587,7 +784,15 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
 		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
-		_ = coordinator.HandleDragOver(payload: ExternalFiles("x"), hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+
+		_ = coordinator.HandleDragOver(
+			payload: ExternalFiles("x"),
+			hit: new DropHit(ItemIndex: 0, Fraction: 0.5, Offset: 10.0, SegmentIndex: -1),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		coordinator.HandleDragLeave();
 		_clock.Advance(TimeSpan.FromSeconds(5));
@@ -611,4 +816,5 @@ public sealed class TreeListDragCoordinatorTests
 		Assert.IsNotNull(request);
 		Assert.AreSame(_hub, adapter.Hub);
 		Assert.AreEqual(DropState.Idle, adapter.State);
-	}}
+	}
+}

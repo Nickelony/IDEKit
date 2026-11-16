@@ -4,19 +4,20 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Testing;
 
 /// <summary>
-/// Records every watcher creation and hands out the queued watchers, or a default watcher: a <see cref="StubFileWatcher"/> unless the test switched
-/// the root to a real <see cref="FileWatcher"/>.
+/// Records every watcher creation and hands out the queued watchers, or a default watcher:
+/// a <see cref="StubFileWatcher"/> unless the test switched the root to a real <see cref="FileWatcher"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A creation records the root, the dispatch delegate and the failure callback the framework passed, so a test can deliver a batch or a failure
-/// the way the watcher of that root would. A queued exception makes the next creation for its root throw, and <see cref="ThrowOnCreateFor"/> makes
-/// every later creation for a root throw.
+/// A creation records the root, the dispatch delegate and the failure callback the framework passed, so a test
+/// can deliver a batch or a failure the way the watcher of that root would. A queued exception makes the next creation
+/// for its root throw, and <see cref="ThrowOnCreateFor"/> makes every later creation for a root throw.
 /// </para>
 /// <para>
-/// The default watcher of a root is passive, so a test controls every change the framework sees: the watcher never observes the file system,
-/// and a change it would report before a replacement capture could see it cannot empty a reconciliation delta. A test that needs real file-system
-/// events switches a root, or every root, to a real watcher with <see cref="UseRealWatcher"/> or <see cref="RealWatcherSpecifications"/>.
+/// The default watcher of a root is passive, so a test controls every change the framework sees:
+/// the watcher never observes the file system, and a change it would report before a replacement capture could see
+/// it cannot empty a reconciliation delta. A test that needs real file-system events switches a root, or every root,
+/// to a real watcher with <see cref="UseRealWatcher"/> or <see cref="RealWatcherSpecifications"/>.
 /// </para>
 /// </remarks>
 internal sealed class RecordingFileWatcherFactory
@@ -33,19 +34,20 @@ internal sealed class RecordingFileWatcherFactory
 	);
 
 	/// <summary>
-	/// The watch specifications of the real watchers that every root without its own switch gets, or <see langword="null"/> for passive watchers.
+	/// The watch specifications of the real watchers that every root without its own switch gets,
+	/// or <see langword="null"/> for passive watchers.
 	/// </summary>
 	public IReadOnlyList<FileWatchSpecification>? RealWatcherSpecifications { get; set; }
 
 	/// <summary>
-	/// Whether a passive watcher answers <see cref="FileWatcherStartOutcome.RootFolderMissing"/> to its start while its root does not exist,
-	/// as the real watcher does, instead of starting regardless.
+	/// Whether a passive watcher answers <see cref="FileWatcherStartOutcome.RootFolderMissing"/> to its start
+	/// while its root does not exist, as the real watcher does, instead of starting regardless.
 	/// </summary>
 	public bool PassiveWatchersReportAMissingRoot { get; set; }
 
 	/// <summary>
-	/// The failure that the start of every passive watcher reports, as the real watcher does when its file-system watcher cannot be created,
-	/// or <see langword="null"/> for starts that succeed.
+	/// The failure that the start of every passive watcher reports, as the real watcher does when its file-system
+	/// watcher cannot be created, or <see langword="null"/> for starts that succeed.
 	/// </summary>
 	public Exception? PassiveWatcherStartupFailure { get; set; }
 
@@ -62,7 +64,9 @@ internal sealed class RecordingFileWatcherFactory
 	/// <summary>The factory the supervisor, the coordinator context or the provider takes.</summary>
 	public FileWatcherFactory Factory => Create;
 
-	/// <summary>Switches one root to real watchers, which observe the file system for the given specifications.</summary>
+	/// <summary>
+	/// Switches one root to real watchers, which observe the file system for the given specifications.
+	/// </summary>
 	/// <param name="rootFolderPath">The root folder whose later creations return a real watcher.</param>
 	/// <param name="watchSpecifications">The specifications the real watcher watches.</param>
 	public void UseRealWatcher(string rootFolderPath, IReadOnlyList<FileWatchSpecification> watchSpecifications)
@@ -71,7 +75,10 @@ internal sealed class RecordingFileWatcherFactory
 			_rootWatchers[rootFolderPath] = watchSpecifications;
 	}
 
-	/// <summary>Keeps one root on passive watchers even when <see cref="RealWatcherSpecifications"/> switches the other roots to real ones.</summary>
+	/// <summary>
+	/// Keeps one root on passive watchers even when <see cref="RealWatcherSpecifications"/> switches the other roots
+	/// to real ones.
+	/// </summary>
 	/// <param name="rootFolderPath">The root folder whose later creations return a passive watcher.</param>
 	public void UsePassiveWatcher(string rootFolderPath)
 	{
@@ -112,7 +119,8 @@ internal sealed class RecordingFileWatcherFactory
 	}
 
 	/// <summary>
-	/// Returns the latest creation for one root that returned a watcher, which carries the dispatch delegate and the failure callback in use.
+	/// Returns the latest creation for one root that returned a watcher, which carries the dispatch delegate
+	/// and the failure callback in use.
 	/// </summary>
 	/// <param name="rootFolderPath">The root folder to look up.</param>
 	/// <returns>The latest creation that did not throw.</returns>
@@ -123,7 +131,10 @@ internal sealed class RecordingFileWatcherFactory
 			?? throw new InvalidOperationException($"No watcher was created for '{rootFolderPath}' yet.");
 	}
 
-	/// <summary>Returns the passive watcher of a root's latest creation, or <see langword="null"/> when there is none or it was disposed.</summary>
+	/// <summary>
+	/// Returns the passive watcher of a root's latest creation,
+	/// or <see langword="null"/> when there is none or it was disposed.
+	/// </summary>
 	/// <param name="rootFolderPath">The root folder to look up.</param>
 	/// <returns>The watcher that is still in use for the root.</returns>
 	public StubFileWatcher? GetActiveWatcher(string rootFolderPath)
@@ -132,7 +143,9 @@ internal sealed class RecordingFileWatcherFactory
 		return latest is StubFileWatcher { IsDisposed: false } watcher ? watcher : null;
 	}
 
-	/// <summary>Reports a failure of one watcher the factory returned, through the callback the framework registered with it.</summary>
+	/// <summary>
+	/// Reports a failure of one watcher the factory returned, through the callback the framework registered with it.
+	/// </summary>
 	/// <param name="watcher">The watcher that fails, which can be one the framework already replaced.</param>
 	/// <param name="exception">The failure to report, or <see langword="null"/> for none.</param>
 	/// <exception cref="InvalidOperationException">The factory returned no such watcher.</exception>
@@ -236,7 +249,9 @@ internal sealed class RecordingFileWatcherFactory
 		Action<IFileWatcher, Exception?> OnWatcherFailed
 	)
 	{
-		/// <summary>Reports a failure of the watcher this call returned, through the callback the framework registered with it.</summary>
+		/// <summary>
+		/// Reports a failure of the watcher this call returned, through the callback the framework registered with it.
+		/// </summary>
 		/// <param name="exception">The failure to report, or <see langword="null"/> for none.</param>
 		/// <exception cref="InvalidOperationException">The call threw, so there is no watcher to fail.</exception>
 		public void Fail(Exception? exception) =>

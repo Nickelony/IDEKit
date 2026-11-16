@@ -4,14 +4,17 @@ using Avalonia.Interactivity;
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
 /// <summary>
-/// Admits the press of a key once while the key is held, because Avalonia reports no auto-repeat flag on <see cref="KeyEventArgs"/>.
+/// Admits the press of a key once while the key is held, because Avalonia reports no auto-repeat flag
+/// on <see cref="KeyEventArgs"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The gate records each admitted key and forgets it when the key is released. It observes <see cref="InputElement.KeyUpEvent"/> on the tunnel
-/// stage of every element of the application, handled events included, so a release that another handler consumed, or that went to a popup
-/// or another window, still clears the key. It forgets every key too when focus leaves the scope, also into a popup of the scope, and when the window
-/// that contains the scope is deactivated, because a release that goes to another application is not observed at all.
+/// The gate records each admitted key and forgets it when the key is released.
+/// It observes <see cref="InputElement.KeyUpEvent"/> on the tunnel stage of every element of the application,
+/// handled events included, so a release that another handler consumed, or that went to a popup or another window,
+/// still clears the key. It forgets every key too when focus leaves the scope, also into a popup of the scope,
+/// and when the window that contains the scope is deactivated, because a release that goes to another application
+/// is not observed at all.
 /// </para>
 /// <para>
 /// The gate is not thread-safe: it observes input events and must be created, used and disposed on the UI thread.
@@ -29,7 +32,9 @@ public sealed class KeyRepeatGate : IDisposable
 	private bool _isDisposed;
 
 	/// <summary>Creates a gate that observes the key releases and the focus loss of <paramref name="scope"/>.</summary>
-	/// <param name="scope">The element whose key releases the gate observes, such as the window that routes every key press to the adapter.</param>
+	/// <param name="scope">
+	/// The element whose key releases the gate observes, such as the window that routes every key press to the adapter.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
 	public KeyRepeatGate(InputElement scope)
 	{
@@ -51,8 +56,8 @@ public sealed class KeyRepeatGate : IDisposable
 	/// <summary>Records a key press and tells whether the key was up before it.</summary>
 	/// <param name="e">The key-down event to inspect.</param>
 	/// <returns>
-	/// <see langword="true"/> when the key was not held, so the press is new; <see langword="false"/> when the key is still held
-	/// from an earlier press, so the event is a repeat.
+	/// <see langword="true"/> when the key was not held, so the press is new; <see langword="false"/> when the key
+	/// is still held from an earlier press, so the event is a repeat.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">

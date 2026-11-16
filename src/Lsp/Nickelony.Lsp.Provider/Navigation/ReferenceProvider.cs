@@ -4,7 +4,9 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Answers reference requests with the language server's <c>textDocument/references</c> response.</summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
-/// <param name="context">The provider context, whose options decide whether a location is in the requested document.</param>
+/// <param name="context">
+/// The provider context, whose options decide whether a location is in the requested document.
+/// </param>
 internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IReferenceProvider
 {
 	/// <inheritdoc/>
@@ -25,7 +27,12 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Provi
 
 					parseResponse: (response, document) =>
 						RequestedDocumentUriReplacer.Replace(
-							locations: ReferenceResponseParser.Parse(response, context.Options.FileUriAuthority, document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)),
+							locations: ReferenceResponseParser.Parse(
+								response,
+								context.Options.FileUriAuthority,
+								document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)
+							),
+
 							requestDocumentUri: request.DocumentUri,
 							comparer: context.Options.DocumentIdentity.Comparer
 						),

@@ -1,11 +1,13 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// The claims of a published snapshot, indexed by their chords under one layout, so the claims that a chord collides with are found without a scan.
+/// The claims of a published snapshot, indexed by their chords under one layout, so the claims that a chord collides
+/// with are found without a scan.
 /// </summary>
 /// <remarks>
-/// The index belongs to one analysis and is never cached, because the next call may run under another layout. A claim is found by the chord
-/// with each place replaced by the key the layout gives it, and each candidate is confirmed with <see cref="LayoutPairingRules.ChordsPair"/>.
+/// The index belongs to one analysis and is never cached, because the next call may run under another layout.
+/// A claim is found by the chord with each place replaced by the key the layout gives it, and each candidate
+/// is confirmed with <see cref="LayoutPairingRules.ChordsPair"/>.
 /// </remarks>
 internal sealed class LayoutClaimIndex
 {
@@ -40,9 +42,12 @@ internal sealed class LayoutClaimIndex
 	/// <summary>Every claim of the snapshot.</summary>
 	internal IReadOnlyList<IndexedClaim> All => _all;
 
-	/// <summary>The groups of claims whose chords name the same keys once each place is replaced by the key the layout gives it.</summary>
+	/// <summary>
+	/// The groups of claims whose chords name the same keys once each place is replaced by the key the layout gives it.
+	/// </summary>
 	/// <remarks>
-	/// A group is a set of candidates: two of its claims may still name different places that the layout maps to one key.
+	/// A group is a set of candidates: two of its claims may still name different places that the layout maps
+	/// to one key.
 	/// </remarks>
 	internal IEnumerable<IReadOnlyList<IndexedClaim>> CandidateGroups => _byNormalizedChord.Values;
 
@@ -61,13 +66,20 @@ internal sealed class LayoutClaimIndex
 		}
 	}
 
-	/// <summary>Finds the claims that decide a chord in a context: those of the context when it has any, otherwise the always-active ones.</summary>
+	/// <summary>
+	/// Finds the claims that decide a chord in a context: those of the context
+	/// when it has any, otherwise the always-active ones.
+	/// </summary>
 	/// <param name="chord">The chord to look up.</param>
-	/// <param name="context">The context token of the proposal, or <see langword="null"/> for the always-active context.</param>
-	/// <returns>The claims of the first tier that has one, and whether any context-scoped claim pairs with the chord.</returns>
+	/// <param name="context">
+	/// The context token of the proposal, or <see langword="null"/> for the always-active context.
+	/// </param>
+	/// <returns>
+	/// The claims of the first tier that has one, and whether any context-scoped claim pairs with the chord.
+	/// </returns>
 	/// <remarks>
-	/// A context claim shadows an always-active claim of the same chord, so the always-active
-	/// claims count only when the context has none. An always-active proposal is active in every context, so a context-scoped claim
+	/// A context claim shadows an always-active claim of the same chord, so the always-active claims count
+	/// only when the context has none. An always-active proposal is active in every context, so a context-scoped claim
 	/// competes with it, which the second value reports.
 	/// </remarks>
 	internal (IReadOnlyList<IndexedClaim> Hits, bool HasContextScopedClaim) FindCoActive(KeyChord chord, string? context)

@@ -21,7 +21,10 @@ using PointerClickArgs = System.Windows.Input.MouseButtonEventArgs;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
-/// <summary>Selects items in a completion window: the clicked item, the best match for the typed word, and the provider-preselected item.</summary>
+/// <summary>
+/// Selects items in a completion window: the clicked item, the best match for the typed word,
+/// and the provider-preselected item.
+/// </summary>
 internal static class CompletionListSelection
 {
 	// A query that cannot match a completion item; it invalidates the completion list's memoized query (see ResetFilter).
@@ -32,8 +35,8 @@ internal static class CompletionListSelection
 	/// <param name="e">The click event.</param>
 	/// <returns><see langword="true"/> when the click landed on an item; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The completion list keeps the text area's keyboard focus, so the click selects the item explicitly; selecting a different
-	/// item raises SelectionChanged, which schedules the tooltip update.
+	/// The completion list keeps the text area's keyboard focus, so the click selects the item explicitly;
+	/// selecting a different item raises SelectionChanged, which schedules the tooltip update.
 	/// </remarks>
 	internal static bool SelectClickedItem(ListBox listBox, PointerClickArgs e)
 	{
@@ -68,7 +71,8 @@ internal static class CompletionListSelection
 	/// <param name="completionWindow">The window whose list is selected.</param>
 	/// <param name="textArea">The text area whose document holds the typed word.</param>
 	/// <param name="isListUnfiltered">
-	/// Whether the engine leaves the items the kernel kept in the list, so an item that its own match rejects is listed unselected.
+	/// Whether the engine leaves the items the kernel kept in the list, so an item that its own match rejects
+	/// is listed unselected.
 	/// </param>
 	internal static void SelectInitialItem(CompletionPopup completionWindow, TextArea textArea, bool isListUnfiltered)
 	{
@@ -77,18 +81,24 @@ internal static class CompletionListSelection
 		ApplyPreselection(completionWindow);
 	}
 
-	/// <summary>Re-filters the list against the typed word after its item set was replaced, then applies the provider's preselection.</summary>
+	/// <summary>
+	/// Re-filters the list against the typed word after its item set was replaced,
+	/// then applies the provider's preselection.
+	/// </summary>
 	/// <param name="completionWindow">The window whose list is refreshed.</param>
 	/// <param name="textArea">The text area whose document holds the typed word.</param>
 	/// <param name="isListUnfiltered">
-	/// Whether the engine leaves the items the kernel kept in the list, so an item that its own match rejects is listed unselected.
+	/// Whether the engine leaves the items the kernel kept in the list, so an item that its own match rejects
+	/// is listed unselected.
 	/// </param>
 	/// <remarks>
-	/// The completion list memoizes the query it last applied, returns early for the same one, and filters from the item
-	/// view it held when that query ran. A refresh that replaced the item set under an unchanged
-	/// query would therefore early-return and keep the previous items visible. The reset query - a NUL, which no completion label contains,
-	/// so it can neither match an item nor extend the memoized query - invalidates that memo, and the real query then re-filters the replaced items.
-	/// Both behaviors are the engine's own, not a documented contract: re-check the sequence against the engine source.
+	/// The completion list memoizes the query
+	/// it last applied, returns early for the same one, and filters from the item view it held when that query ran.
+	/// A refresh that replaced the item set under an unchanged query would therefore early-return and keep
+	/// the previous items visible. The reset query - a NUL, which no completion label contains, so it can neither match
+	/// an item nor extend the memoized query - invalidates that memo, and the real query then re-filters
+	/// the replaced items. Both behaviors are the engine's own, not a documented contract: re-check the sequence
+	/// against the engine source.
 	/// </remarks>
 	internal static void RefreshFilter(CompletionPopup completionWindow, TextArea textArea, bool isListUnfiltered)
 	{

@@ -13,6 +13,7 @@
 	<Style TargetType="{x:Type local:DropLine}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropLineBackground}}" />
 		<Setter Property="Thickness" Value="{DynamicResource {x:Static local:DragDropResourceKeys.DropLineThickness}}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:DropLine}">

@@ -77,17 +77,22 @@ public sealed partial class HoverController : IDisposable
 	/// and disposes in <see cref="Dispose"/>; when the constructor throws, the caller still owns it.
 	/// </param>
 	/// <param name="provider">
-	/// The provider that supplies the hover content for a request, or <see langword="null"/> for a controller that shows the diagnostic
-	/// under the pointer and asks for no hover content.
+	/// The provider that supplies the hover content for a request, or <see langword="null"/> for a controller
+	/// that shows the diagnostic under the pointer and asks for no hover content.
 	/// </param>
 	/// <param name="hooks">The hover callbacks; the hook group documents which members are required.</param>
-	/// <param name="dispatcher">The dispatcher whose thread the interactive members, the pointer reads and the display callback run on.</param>
+	/// <param name="dispatcher">
+	/// The dispatcher whose thread the interactive members, the pointer reads and the display callback run on.
+	/// </param>
 	/// <param name="logger">An optional logger for request failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="pointerSource"/>, <paramref name="hooks"/>, or <paramref name="dispatcher"/> is <see langword="null"/>, or a required
-	/// hook is <see langword="null"/>; <see cref="HoverControllerHooks.BuildRequest"/> is required when <paramref name="provider"/> is supplied.
+	/// <paramref name="pointerSource"/>, <paramref name="hooks"/>,
+	/// or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>;
+	/// <see cref="HoverControllerHooks.BuildRequest"/> is required when <paramref name="provider"/> is supplied.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public HoverController(
 		IHoverPointerSource pointerSource,
 		IHoverProvider? provider,
@@ -120,11 +125,15 @@ public sealed partial class HoverController : IDisposable
 	}
 
 	/// <summary>
-	/// Requests hover presentation content for the document offset under the pointer, showing hover or diagnostic content when appropriate,
-	/// or asking the host to hide its hover popup when the evaluation has nothing to show.
+	/// Requests hover presentation content for the document offset under the pointer, showing hover or diagnostic
+	/// content when appropriate, or asking the host to hide its hover popup when the evaluation has nothing to show.
 	/// </summary>
-	/// <returns>A task that completes after the evaluation concluded; a contained failure is logged instead of faulting it.</returns>
-	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the returned task faults.</exception>
+	/// <returns>
+	/// A task that completes after the evaluation concluded; a contained failure is logged instead of faulting it.
+	/// </returns>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the controller's dispatcher thread; the returned task faults.
+	/// </exception>
 	public async Task RequestAsync()
 	{
 		if (_lifetime.IsDisposed)
@@ -247,8 +256,8 @@ public sealed partial class HoverController : IDisposable
 
 	/// <summary>Cancels the in-flight hover request, if any.</summary>
 	/// <remarks>
-	/// The canceled request's result is rejected because its cancellation token is canceled; use <see cref="InvalidateRequests"/> to reject
-	/// outstanding requests without canceling them.
+	/// The canceled request's result is rejected because its cancellation token is canceled;
+	/// use <see cref="InvalidateRequests"/> to reject outstanding requests without canceling them.
 	/// </remarks>
 	public void CancelInFlightRequest()
 	{
@@ -271,11 +280,14 @@ public sealed partial class HoverController : IDisposable
 		_lifetime.AdvanceGeneration();
 	}
 
-	/// <summary>Cancels the in-flight hover request, marks outstanding work as stale, and disposes the pointer source.</summary>
+	/// <summary>
+	/// Cancels the in-flight hover request, marks outstanding work as stale, and disposes the pointer source.
+	/// </summary>
 	/// <remarks>
-	/// Disposal does not dismiss host popups: the host must close any visible hover or diagnostic popup as part of its own teardown,
-	/// and the controller does not call <c>ShowHover</c> after disposal. After disposal, <see cref="RequestAsync"/> returns a completed task
-	/// and <see cref="CancelInFlightRequest"/> and <see cref="InvalidateRequests"/> do nothing.
+	/// Disposal does not dismiss host popups: the host must close any visible hover or diagnostic popup
+	/// as part of its own teardown, and the controller does not call <c>ShowHover</c> after disposal. After disposal,
+	/// <see cref="RequestAsync"/> returns a completed task and <see cref="CancelInFlightRequest"/>
+	/// and <see cref="InvalidateRequests"/> do nothing.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -305,19 +317,22 @@ public sealed partial class HoverController : IDisposable
 	}
 
 	/// <summary>
-	/// Checks whether the outcome of a hover request, a completed result or the fallback of a failure, may be displayed and resolves the evaluation
-	/// state that the publication callback displays.
+	/// Checks whether the outcome of a hover request, a completed result or the fallback of a failure, may be displayed
+	/// and resolves the evaluation state that the publication callback displays.
 	/// </summary>
-	/// <param name="state">The evaluation state captured when the hover request started, with the host context version and the generation.</param>
+	/// <param name="state">
+	/// The evaluation state captured when the hover request started, with the host context version and the generation.
+	/// </param>
 	/// <param name="hoveredOffset">The offset that was hovered when the request started.</param>
 	/// <param name="displayState">
 	/// The evaluation state to display for an accepted outcome; <see langword="default"/> when the outcome is rejected.
 	/// </param>
 	/// <returns><see langword="true"/> when the outcome may be displayed; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The outcome is rejected when the controller is disposed or a newer request, a supersession, a cancellation, or an invalidation
-	/// made the request stale. It is also rejected when the host context version changed since the request started, when the pointer resolves
-	/// to no offset, or when the pointer now maps to a different request offset than the one the request carries.
+	/// The outcome is rejected when the controller is disposed or a newer request, a supersession, a cancellation,
+	/// or an invalidation made the request stale. It is also rejected when the host context version changed
+	/// since the request started, when the pointer resolves to no offset, or when the pointer now maps to a different
+	/// request offset than the one the request carries.
 	/// </remarks>
 	private bool TryResolveDisplayState(
 		(HoverDecision Decision, int ContextVersion, int Generation) state,

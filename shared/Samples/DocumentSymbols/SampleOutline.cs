@@ -11,10 +11,12 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Samples;
 
-/// <summary>Keeps the outline of one editor's document, which a document-symbol provider answers again after each edit settles.</summary>
+/// <summary>
+/// Keeps the outline of one editor's document, which a document-symbol provider answers again after each edit settles.
+/// </summary>
 /// <remarks>
-/// The provider answers the whole tree, and the filter narrows it on this side, so typing in the filter box sends no request. A request gate keeps
-/// only the newest request current.
+/// The provider answers the whole tree, and the filter narrows it on this side, so typing in the filter box
+/// sends no request. A request gate keeps only the newest request current.
 /// </remarks>
 internal sealed class SampleOutline : IDisposable
 {
@@ -31,7 +33,9 @@ internal sealed class SampleOutline : IDisposable
 	private string _filter = string.Empty;
 
 	/// <param name="editor">The editor whose document the outline describes.</param>
-	/// <param name="provider">Answers the document-symbol requests, or <see langword="null"/> when the document has no outline.</param>
+	/// <param name="provider">
+	/// Answers the document-symbol requests, or <see langword="null"/> when the document has no outline.
+	/// </param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	internal SampleOutline(TextEditor editor, IDocumentSymbolProvider? provider, DocumentUri documentUri)
 	{
@@ -49,7 +53,9 @@ internal sealed class SampleOutline : IDisposable
 	/// <summary>Raised on the UI thread after <see cref="Symbols"/> changed.</summary>
 	internal event EventHandler? Changed;
 
-	/// <summary>The symbols of the last answer whose names contain the filter, with the ancestors that lead to them.</summary>
+	/// <summary>
+	/// The symbols of the last answer whose names contain the filter, with the ancestors that lead to them.
+	/// </summary>
 	internal IReadOnlyList<DocumentSymbol> Symbols => DocumentSymbolFilter.FilterByName(_symbols, _filter);
 
 	/// <summary>The text a symbol name must contain, ignoring case, to stay in <see cref="Symbols"/>.</summary>

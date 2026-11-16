@@ -102,8 +102,18 @@ public sealed class DocumentFileOperationParticipantTests
 		await host.OpenAsync(path);
 		await host.MakeUnsavedAsync(path, "alpha and more");
 
-		foreach (FileOperationKind kind in new[] { FileOperationKind.Move, FileOperationKind.CreateFile, FileOperationKind.CreateFolder, FileOperationKind.Copy })
+		foreach (
+			FileOperationKind kind in new[]
+			{
+				FileOperationKind.Move,
+				FileOperationKind.CreateFile,
+				FileOperationKind.CreateFolder,
+				FileOperationKind.Copy,
+			}
+		)
+		{
 			Assert.IsNull(await host.Participant.PrepareAsync(new FileOperationStep(kind, path), CancellationToken.None));
+		}
 	}
 
 	[TestMethod]
@@ -159,10 +169,22 @@ public sealed class DocumentFileOperationParticipantTests
 
 		await using DocumentFileTestHost host = new(hooks);
 
-		foreach (FileOperationKind kind in new[] { FileOperationKind.CreateFile, FileOperationKind.Move, FileOperationKind.Delete, FileOperationKind.CreateFolder, FileOperationKind.Copy, FileOperationKind.Restore })
+		foreach (
+			FileOperationKind kind in new[]
+			{
+				FileOperationKind.CreateFile,
+				FileOperationKind.Move,
+				FileOperationKind.Delete,
+				FileOperationKind.CreateFolder,
+				FileOperationKind.Copy,
+				FileOperationKind.Restore,
+			}
+		)
+		{
 			await host.Participant.CompleteAsync(new FileOperationStep(kind, "p"), CancellationToken.None);
+		}
 
-		CollectionAssert.AreEqual(new[] { "created:p", "moved:p", "deleted:p" }, calls);
+		Assert.AreSequenceEqual(["created:p", "moved:p", "deleted:p"], calls);
 	}
 
 	[TestMethod]

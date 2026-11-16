@@ -15,9 +15,9 @@ public sealed class DockingMapTests
 		EditorGroup group = tab.Group!;
 		EditorArea area = layout.MainArea;
 
-		var pane = new object();
-		var document = new object();
-		var window = new object();
+		object pane = new();
+		object document = new();
+		object window = new();
 
 		map.Bind(group, pane);
 		map.Bind(tab, document);
@@ -41,9 +41,9 @@ public sealed class DockingMapTests
 
 		EditorTab tab = layout.Open(DockingTestHost.Uri("a"));
 
-		var pane = new object();
-		var document = new object();
-		var window = new object();
+		object pane = new();
+		object document = new();
+		object window = new();
 
 		map.Bind(tab.Group!, pane);
 		map.Bind(tab, document);
@@ -68,8 +68,8 @@ public sealed class DockingMapTests
 		EditorTab first = layout.Open(DockingTestHost.Uri("a"));
 		EditorTab second = layout.Split(first, EditorSplitKind.Right);
 
-		var key = new object();
-		var other = new object();
+		object key = new();
+		object other = new();
 
 		map.Bind(first.Group!, key);
 		map.Bind(second.Group!, key);
@@ -105,7 +105,7 @@ public sealed class DockingMapTests
 		var map = new DockingMap();
 
 		EditorTab tab = layout.Open(DockingTestHost.Uri("a"));
-		var key = new object();
+		object key = new();
 
 		map.Bind(tab, key);
 

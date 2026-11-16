@@ -3,18 +3,20 @@ using Nickelony.Toolkit.ColorSpaces;
 namespace Nickelony.CodeKit.Themes;
 
 /// <summary>
-/// The colors of a theme file that the editor surfaces read: which key of the file colors which theme resource key, and the colors a file leaves out.
+/// The colors of a theme file that the editor surfaces read: which key of the file colors which theme resource key,
+/// and the colors a file leaves out.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A mapping names the theme resource key by the name of its property in <c>EditorResourceKeys</c>, which is also the key string, so the neutral
-/// map holds no engine type. A mapping lists the keys of the file in order of preference, and the Dark and Light colors of a key that the file leaves
-/// out are the values of the Dark and Light theme files of the package that owns the key.
+/// A mapping names the theme resource key by the name of its property in <c>EditorResourceKeys</c>,
+/// which is also the key string, so the neutral map holds no engine type. A mapping lists the keys of the file
+/// in order of preference, and the Dark and Light colors of a key that the file leaves out are the values of the Dark
+/// and Light theme files of the package that owns the key.
 /// </para>
 /// <para>
-/// A <see cref="Composed"/> mapping composes a color with an alpha over the editor background, because the surface it colors is a text or a stroke
-/// that must not show the layer under it. An <see cref="Overlay"/> mapping keeps the alpha, because the surface is a fill that the editor draws
-/// over text or other fills.
+/// A <see cref="Composed"/> mapping composes a color with an alpha over the editor background, because the surface
+/// it colors is a text or a stroke that must not show the layer under it. An <see cref="Overlay"/> mapping
+/// keeps the alpha, because the surface is a fill that the editor draws over text or other fills.
 /// </para>
 /// </remarks>
 internal static class EditorColorMap
@@ -27,7 +29,14 @@ internal static class EditorColorMap
 		Composed(key: "EditorSurfaceLineNumbersForegroundActive", sources: "editorLineNumber.activeForeground", dark: "#CCCCCC", light: "#171184"),
 		Overlay(key: "EditorSurfaceScrollBarThumbBackground", sources: "scrollbarSlider.background", dark: "#66797979", light: "#66646464"),
 		Overlay(key: "EditorSurfaceScrollBarThumbBackgroundHover", sources: "scrollbarSlider.hoverBackground", dark: "#B3646464", light: "#B3646464"),
-		Overlay(key: "EditorSurfaceScrollBarThumbBackgroundPressed", sources: "scrollbarSlider.activeBackground", dark: "#66BFBFBF", light: "#99000000"),
+
+		Overlay(
+			key: "EditorSurfaceScrollBarThumbBackgroundPressed",
+			sources: "scrollbarSlider.activeBackground",
+			dark: "#66BFBFBF",
+			light: "#99000000"
+		),
+
 		Overlay(key: "EditorSurfaceSelectionBrush", sources: "editor.selectionBackground", dark: "#264F78", light: "#ADD6FF"),
 		Overlay(key: "EditorSurfaceCurrentLineBackground", sources: "editor.lineHighlightBackground", dark: "#2A2D2E", light: "#F2F2F2"),
 		Composed(key: "EditorSurfaceCurrentLineOutlineBrush", sources: "editor.lineHighlightBorder", dark: "#282828", light: "#EEEEEE"),
@@ -45,12 +54,32 @@ internal static class EditorColorMap
 		Composed(key: "DiagnosticsRendererWarningBrush", sources: "editorWarning.foreground", dark: "#E0CCA700", light: "#E0E2A52C"),
 		Composed(key: "DiagnosticsRendererInformationBrush", sources: "editorInfo.foreground", dark: "#E03794FF", light: "#E058AAFF"),
 		Composed(key: "DiagnosticsRendererHintBrush", sources: "editorHint.foreground", dark: "#C0A6A6A6", light: "#C0808080"),
-		Overlay(key: "IndentationGuideRendererBrush", sources: "editorIndentGuide.background1|editorIndentGuide.background", dark: "#28FFFFFF", light: "#70808080"),
-		Overlay(key: "IndentationGuideRendererBrushActive", sources: "editorIndentGuide.activeBackground1|editorIndentGuide.activeBackground", dark: "#5CFFFFFF", light: "#C0808080"),
+
+		Overlay(
+			key: "IndentationGuideRendererBrush",
+			sources: "editorIndentGuide.background1|editorIndentGuide.background",
+			dark: "#28FFFFFF",
+			light: "#70808080"
+		),
+
+		Overlay(
+			key: "IndentationGuideRendererBrushActive",
+			sources: "editorIndentGuide.activeBackground1|editorIndentGuide.activeBackground",
+			dark: "#5CFFFFFF",
+			light: "#C0808080"
+		),
+
 		Composed(key: "BracketPairColorizerDepth1Brush", sources: "editorBracketHighlight.foreground1", dark: "#FFD700", light: "#0431FA"),
 		Composed(key: "BracketPairColorizerDepth2Brush", sources: "editorBracketHighlight.foreground2", dark: "#DA70D6", light: "#319331"),
 		Composed(key: "BracketPairColorizerDepth3Brush", sources: "editorBracketHighlight.foreground3", dark: "#179FFF", light: "#7B3814"),
-		Composed(key: "BracketPairColorizerUnmatchedBrush", sources: "editorBracketHighlight.unexpectedBracket.foreground", dark: "#FF6464", light: "#E54B4B"),
+
+		Composed(
+			key: "BracketPairColorizerUnmatchedBrush",
+			sources: "editorBracketHighlight.unexpectedBracket.foreground",
+			dark: "#FF6464",
+			light: "#E54B4B"
+		),
+
 		Overlay(key: "BracketPairColorizerMatchBrush", sources: "editorBracketMatch.background", dark: "#40FFFFFF", light: "#60808080"),
 		Composed(key: "ChangeMarkerMarginMarkerBrush", sources: "editorGutter.modifiedBackground", dark: "#3794FF", light: "#1E90FF"),
 		Composed(key: "FoldingChevronMarginBrush", sources: "editorGutter.foldingControlForeground", dark: "#B4A0A0A0", light: "#B4808080"),
@@ -68,7 +97,10 @@ internal static class EditorColorMap
 	/// <summary>Tells whether a key of a theme file colors any theme resource key.</summary>
 	internal static bool IsMapped(string fileKey) => s_sources.Contains(fileKey);
 
-	/// <summary>Returns the color of every mapped theme resource key: the color that the file writes, or the color of the kind's theme.</summary>
+	/// <summary>
+	/// Returns the color of every mapped theme resource key: the color that the file writes, or the color
+	/// of the kind's theme.
+	/// </summary>
 	/// <param name="fileColors">The colors of the file keyed by the names that the file uses.</param>
 	/// <param name="kind">The kind of the theme, which chooses the colors of the keys that the file leaves out.</param>
 	internal static Dictionary<string, ArgbColor> Resolve(IReadOnlyDictionary<string, ArgbColor> fileColors, ColorThemeKind kind)
@@ -79,7 +111,9 @@ internal static class EditorColorMap
 		ArgbColor defaultBackground = isDark ? background.Dark : background.Light;
 
 		// A background with an alpha composes over the background of the kind, and every other color with an alpha composes over this result.
-		ArgbColor editorBackground = TryFind(background, fileColors, out ArgbColor written) ? ComposeOver(written, defaultBackground) : defaultBackground;
+		ArgbColor editorBackground = TryFind(background, fileColors, out ArgbColor written)
+			? ComposeOver(written, defaultBackground)
+			: defaultBackground;
 
 		Dictionary<string, ArgbColor> colors = new(Entries.Count, StringComparer.Ordinal);
 

@@ -141,7 +141,7 @@ public sealed partial class CommandRunnerTests
 	{
 		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		CommandDescriptor overlapping = CommandDescriptor.Create<int>(
+		var overlapping = CommandDescriptor.Create<int>(
 			"level.build",
 			CommandKind.Action,
 
@@ -262,7 +262,10 @@ public sealed partial class CommandRunnerTests
 		CommandRunner runner = CreateRunner(
 			null,
 			Margin(() => reason),
-			TestCommands.Parameterless("view.padding", (_, _) => Task.FromResult(1)).WithAvailability(() => throw new InvalidOperationException("The selection is gone."))
+
+			TestCommands
+				.Parameterless("view.padding", (_, _) => Task.FromResult(1))
+				.WithAvailability(() => throw new InvalidOperationException("The selection is gone."))
 		);
 
 		Assert.AreEqual("Open a document first.", runner.GetUnavailableReason("view.margin"));

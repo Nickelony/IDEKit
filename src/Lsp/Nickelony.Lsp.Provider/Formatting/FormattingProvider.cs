@@ -8,7 +8,8 @@ namespace Nickelony.Lsp.Provider;
 /// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <remarks>
-/// The edit names the document by the request's identifier, as the host named it, so a planner that matches it ordinally finds it.
+/// The edit names the document by the request's identifier, as the host named it, so a planner that matches
+/// it ordinally finds it.
 /// </remarks>
 internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IFormattingProvider, IRangeFormattingProvider, IOnTypeFormattingProvider
 {
@@ -82,7 +83,14 @@ internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IF
 					buildRequest: (textDocument, position, _) =>
 						ServerRequest.Create(
 							LspMethodNames.OnTypeFormatting,
-							new DocumentOnTypeFormattingParams(textDocument, position, Character: request.TriggerCharacter, Options: ToPayload(request.Options)),
+
+							new DocumentOnTypeFormattingParams(
+								textDocument,
+								position,
+								Character: request.TriggerCharacter,
+								Options: ToPayload(request.Options)
+							),
+
 							LanguageServerClientExtensions.RequestOnTypeFormattingAsync
 						),
 

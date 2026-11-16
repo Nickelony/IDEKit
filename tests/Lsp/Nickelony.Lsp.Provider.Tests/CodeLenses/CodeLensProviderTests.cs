@@ -43,11 +43,17 @@ public sealed class CodeLensProviderTests
 		return (host, pipeline, new CodeLensProvider(pipeline, host.Context, host.Runner));
 	}
 
-	private static async Task<CodeLens> ListedWithoutACommandAsync(RecordingDocumentRequestPipeline pipeline, CodeLensProvider provider, CancellationToken cancellationToken)
+	private static async Task<CodeLens> ListedWithoutACommandAsync(
+		RecordingDocumentRequestPipeline pipeline,
+		CodeLensProvider provider,
+		CancellationToken cancellationToken
+	)
 	{
 		pipeline.Response = LensWithoutACommand();
 
-		IReadOnlyList<CodeLens>? lenses = await provider.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), cancellationToken).ConfigureAwait(false);
+		IReadOnlyList<CodeLens>? lenses = await provider
+			.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), cancellationToken)
+			.ConfigureAwait(false);
 
 		return Assert.ContainsSingle(lenses!);
 	}
@@ -81,7 +87,11 @@ public sealed class CodeLensProviderTests
 		(SynchronizerTestHost host, _, CodeLensProvider provider) = Create();
 
 		using (host)
-			Assert.IsNull(await provider.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), TestContext.CancellationToken).ConfigureAwait(false));
+		{
+			Assert.IsNull(
+				await provider.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), TestContext.CancellationToken).ConfigureAwait(false)
+			);
+		}
 	}
 
 	[TestMethod]
@@ -91,13 +101,29 @@ public sealed class CodeLensProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<CodeLensPayload>)
-				[
-					Payload(new { range = RangeOf(0, 15, 15), command = new { title = " 1 reference ", command = "show.references", arguments = new object[] { 15 } } }),
-					Payload(new { range = RangeOf(1, 0, 5), command = new { title = "Docs", command = "client.only" } }),
-				];
+			pipeline.Response =
+				(IReadOnlyList<CodeLensPayload>)
+					[
+						Payload(
+							new
+							{
+								range = RangeOf(0, 15, 15),
 
-			IReadOnlyList<CodeLens>? lenses = await provider.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), TestContext.CancellationToken).ConfigureAwait(false);
+								command = new
+								{
+									title = " 1 reference ",
+									command = "show.references",
+									arguments = new object[] { 15 },
+								},
+							}
+						),
+
+						Payload(new { range = RangeOf(1, 0, 5), command = new { title = "Docs", command = "client.only" } }),
+					];
+
+			IReadOnlyList<CodeLens>? lenses = await provider
+				.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), TestContext.CancellationToken)
+				.ConfigureAwait(false);
 
 			Assert.IsNotNull(lenses);
 			Assert.HasCount(2, lenses);
@@ -123,7 +149,9 @@ public sealed class CodeLensProviderTests
 		{
 			pipeline.Response = (IReadOnlyList<CodeLensPayload>)[Payload(new { data = 1 }), Payload(new { range = RangeOf(0, 15, 15), data = 2 })];
 
-			IReadOnlyList<CodeLens>? lenses = await provider.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), TestContext.CancellationToken).ConfigureAwait(false);
+			IReadOnlyList<CodeLens>? lenses = await provider
+				.GetCodeLensesAsync(new CodeLensRequest(s_documentUri, Document), TestContext.CancellationToken)
+				.ConfigureAwait(false);
 
 			CodeLens lens = Assert.ContainsSingle(lenses!);
 
@@ -145,7 +173,11 @@ public sealed class CodeLensProviderTests
 		{
 			var titled = new CodeLens(new TextRange(0, 0), "known");
 			var bare = new CodeLens(new TextRange(0, 0));
-			var foreign = new CodeLens(new TextRange(0, 0)) { Data = new CodeLensOffer(new CodeLensPayload(), Owner: new object(), ConnectionGeneration: Generation) };
+
+			var foreign = new CodeLens(new TextRange(0, 0))
+			{
+				Data = new CodeLensOffer(new CodeLensPayload(), Owner: new object(), ConnectionGeneration: Generation),
+			};
 
 			Assert.AreSame(titled, await provider.ResolveAsync(titled, TestContext.CancellationToken).ConfigureAwait(false));
 			Assert.AreSame(bare, await provider.ResolveAsync(bare, TestContext.CancellationToken).ConfigureAwait(false));

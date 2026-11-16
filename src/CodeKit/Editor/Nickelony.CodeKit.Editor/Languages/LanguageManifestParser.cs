@@ -4,19 +4,22 @@ using System.Text.RegularExpressions;
 namespace Nickelony.CodeKit.Editor.Languages;
 
 /// <summary>
-/// Reads the languages and the grammars that the manifest of a Visual Studio Code extension contributes, so a host adds a language by dropping files
-/// in a folder.
+/// Reads the languages and the grammars that the manifest of a Visual Studio Code extension contributes, so a host adds
+/// a language by dropping files in a folder.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The input is the <c>package.json</c> of an extension, or any JSON object that holds <c>languages</c> and <c>grammars</c> arrays directly,
-/// which is the shape of its <c>contributes</c> member. Each entry of <c>languages</c> becomes a <see cref="LanguageDefinition"/>
-/// with its <c>id</c>, <c>extensions</c>, <c>filenames</c>, <c>firstLine</c> pattern and <c>configuration</c> path, and the entry
-/// of <c>grammars</c> whose <c>language</c> names the same id adds the scope name and the path of the grammar. A grammar with no <c>language</c>,
-/// such as an injection, is ignored, and so are <c>aliases</c> and <c>filenamePatterns</c>.
+/// The input is the <c>package.json</c> of an extension,
+/// or any JSON object that holds <c>languages</c> and <c>grammars</c> arrays directly, which is the shape
+/// of its <c>contributes</c> member. Each entry of <c>languages</c> becomes a <see cref="LanguageDefinition"/>
+/// with its <c>id</c>, <c>extensions</c>, <c>filenames</c>, <c>firstLine</c> pattern and <c>configuration</c> path,
+/// and the entry of <c>grammars</c> whose <c>language</c> names the same id adds the scope name and the path
+/// of the grammar. A grammar with no <c>language</c>, such as an injection, is ignored, and so are <c>aliases</c>
+/// and <c>filenamePatterns</c>.
 /// </para>
 /// <para>
-/// The reader opens no file. It resolves each relative path against the folder of the manifest, so the definitions hold absolute paths.
+/// The reader opens no file. It resolves each relative path against the folder of the manifest, so the definitions hold
+/// absolute paths.
 /// </para>
 /// </remarks>
 public static class LanguageManifestParser
@@ -25,11 +28,16 @@ public static class LanguageManifestParser
 
 	/// <summary>Reads the languages of a manifest.</summary>
 	/// <param name="json">The text of the manifest.</param>
-	/// <param name="baseDirectory">The folder that holds the manifest, against which the relative paths of the entries resolve.</param>
+	/// <param name="baseDirectory">
+	/// The folder that holds the manifest, against which the relative paths of the entries resolve.
+	/// </param>
 	/// <returns>One definition per entry of <c>languages</c>, in the order of the manifest.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="json"/> or <paramref name="baseDirectory"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="json"/> or <paramref name="baseDirectory"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="FormatException">
-	/// The text is not JSON, the document is not an object, or an entry has another shape than the format gives it. The message names the member.
+	/// The text is not JSON, the document is not an object, or an entry has another shape
+	/// than the format gives it. The message names the member.
 	/// </exception>
 	public static IReadOnlyList<LanguageDefinition> Parse(string json, string baseDirectory)
 	{
@@ -42,7 +50,8 @@ public static class LanguageManifestParser
 		if (root.ValueKind != JsonValueKind.Object)
 			throw Malformed("(document)", "an object");
 
-		JsonElement contributes = root.TryGetProperty("contributes", out JsonElement member) && member.ValueKind == JsonValueKind.Object ? member : root;
+		JsonElement contributes =
+			root.TryGetProperty("contributes", out JsonElement member) && member.ValueKind == JsonValueKind.Object ? member : root;
 
 		Dictionary<string, (string ScopeName, string Path)> grammars = new(StringComparer.OrdinalIgnoreCase);
 
@@ -56,8 +65,14 @@ public static class LanguageManifestParser
 				RequireObject(grammar, path);
 
 				// A grammar with no language, such as an injection into the grammars of other languages, belongs to no definition.
-				if (ReadText(grammar, "language", path) is not { } language || ReadText(grammar, "scopeName", path) is not { } scopeName || ReadText(grammar, "path", path) is not { } grammarPath)
+				if (
+					ReadText(grammar, "language", path) is not { } language
+					|| ReadText(grammar, "scopeName", path) is not { } scopeName
+					|| ReadText(grammar, "path", path) is not { } grammarPath
+				)
+				{
 					continue;
+				}
 
 				grammars[language] = (scopeName, Resolve(baseDirectory, grammarPath));
 			}
@@ -82,8 +97,15 @@ public static class LanguageManifestParser
 					{
 						Extensions = ReadStrings(language, "extensions", path),
 						FileNames = ReadStrings(language, "filenames", path),
-						FirstLinePattern = ReadText(language, "firstLine", path) is { } firstLine ? CompileFirstLine(firstLine, $"{path}.firstLine") : null,
-						ConfigurationPath = ReadText(language, "configuration", path) is { } configuration ? Resolve(baseDirectory, configuration) : null,
+
+						FirstLinePattern = ReadText(language, "firstLine", path) is { } firstLine
+							? CompileFirstLine(firstLine, $"{path}.firstLine")
+							: null,
+
+						ConfigurationPath = ReadText(language, "configuration", path) is { } configuration
+							? Resolve(baseDirectory, configuration)
+							: null,
+
 						GrammarScopeName = grammar.ScopeName,
 						GrammarPath = grammar.Path,
 					}

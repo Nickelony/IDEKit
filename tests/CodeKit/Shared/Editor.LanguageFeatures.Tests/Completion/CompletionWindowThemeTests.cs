@@ -25,7 +25,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the look of the completion window frame: the Light values of its keys, a host override of a key and a switch of the theme variant.</summary>
+/// <summary>
+/// Covers the look of the completion window frame: the Light values of its keys, a host override of a key and a switch
+/// of the theme variant.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -42,15 +45,13 @@ public sealed class CompletionWindowThemeTests
 	[TestMethod]
 	public void OpenOrRefresh_GivesTheFrameTheLightValuesOfItsKeys()
 	{
-		using (OpenedWindow opened = Open())
-		{
-			var frame = GetFrameElement(opened.Window);
+		using OpenedWindow opened = Open();
+		var frame = GetFrameElement(opened.Window);
 
-			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
-			Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(GetForeground(opened.Window)));
-			Assert.AreEqual(Color.FromRgb(0xA0, 0xA0, 0xA0), ColorOf(frame.BorderBrush));
-			Assert.AreEqual(1.0, frame.BorderThickness.Left);
-		}
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(GetForeground(opened.Window)));
+		Assert.AreEqual(Color.FromRgb(0xA0, 0xA0, 0xA0), ColorOf(frame.BorderBrush));
+		Assert.AreEqual(1.0, frame.BorderThickness.Left);
 	}
 
 	[TestMethod]
@@ -58,32 +59,33 @@ public sealed class CompletionWindowThemeTests
 	{
 		Brush background = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
 
-		using (OpenedWindow opened = Open(configureHost: window => window.Resources[LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground] = background))
-			Assert.AreSame(background, GetFrameElement(opened.Window).Background);
+		using OpenedWindow opened = Open(configureHost: window =>
+			window.Resources[LanguageFeaturesResourceKeys.CompletionPresenterWindowBackground] = background
+		);
+
+		Assert.AreSame(background, GetFrameElement(opened.Window).Background);
 	}
 
 	[TestMethod]
 	public void OpenOrRefresh_ThenASwitchToDark_RestylesTheOpenWindowWithoutAnotherOpen()
 	{
-		using (OpenedWindow opened = Open())
-		{
-			var frame = GetFrameElement(opened.Window);
+		using OpenedWindow opened = Open();
+		var frame = GetFrameElement(opened.Window);
 
-			Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(frame.Background));
 
 #if AVALONIA
-			opened.Host.RequestedThemeVariant = ThemeVariant.Dark;
-			TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
+		opened.Host.RequestedThemeVariant = ThemeVariant.Dark;
+		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
-			opened.Host.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = LanguageFeaturesResourceKeys.DarkThemeUri });
-			TestHost.PumpDispatcher(opened.Host.Dispatcher, DispatcherPriority.Background);
+		opened.Host.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = LanguageFeaturesResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(opened.Host.Dispatcher, DispatcherPriority.Background);
 #endif
 
-			Assert.IsTrue(IsShown(opened.Window));
-			Assert.AreEqual(Color.FromRgb(0x25, 0x25, 0x26), ColorOf(frame.Background));
-			Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(GetForeground(opened.Window)));
-			Assert.AreEqual(Color.FromRgb(0x55, 0x55, 0x55), ColorOf(frame.BorderBrush));
-		}
+		Assert.IsTrue(IsShown(opened.Window));
+		Assert.AreEqual(Color.FromRgb(0x25, 0x25, 0x26), ColorOf(frame.Background));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(GetForeground(opened.Window)));
+		Assert.AreEqual(Color.FromRgb(0x55, 0x55, 0x55), ColorOf(frame.BorderBrush));
 	}
 
 	private static OpenedWindow Open(Action<HostWindow>? configureHost = null)
@@ -101,7 +103,8 @@ public sealed class CompletionWindowThemeTests
 	}
 
 	// Ends the session in the order the presenters ask for: the controller, the completion presenter, then the host window.
-	private sealed record OpenedWindow(CompletionController Controller, CompletionPresenter Completion, HostWindow Host, CompletionPopup Window) : IDisposable
+	private sealed record OpenedWindow(CompletionController Controller, CompletionPresenter Completion, HostWindow Host, CompletionPopup Window)
+		: IDisposable
 	{
 		public void Dispose()
 		{

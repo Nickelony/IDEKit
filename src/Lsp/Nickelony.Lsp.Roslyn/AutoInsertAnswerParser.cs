@@ -5,8 +5,9 @@ namespace Nickelony.Lsp.Roslyn;
 
 /// <summary>Parses the answer of the Roslyn language server to <c>textDocument/_vs_onAutoInsert</c>.</summary>
 /// <remarks>
-/// The answer holds the edit as <c>_vs_textEdit</c> and its format as <c>_vs_textEditFormat</c>, where <c>2</c> says the text is a snippet.
-/// An answer without an edit, such as the JSON <c>null</c> of a character the server writes nothing for, reads as no edit.
+/// The answer holds the edit as <c>_vs_textEdit</c> and its format as <c>_vs_textEditFormat</c>, where <c>2</c> says
+/// the text is a snippet. An answer without an edit, such as the JSON <c>null</c> of a character the server
+/// writes nothing for, reads as no edit.
 /// </remarks>
 internal static class AutoInsertAnswerParser
 {

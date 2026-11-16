@@ -2,7 +2,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the server copy of a document is closed: after the last open lease, behind a request lease, and after an idle trim.</summary>
+/// <summary>
+/// Covers how the server copy of a document is closed: after the last open lease, behind a request lease,
+/// and after an idle trim.
+/// </summary>
 [TestClass]
 public sealed class DocumentCloserTests
 {

@@ -4,7 +4,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Checks and copies the handlers that a host registers in <see cref="LanguageServerClientHooks.ServerMessages"/>.</summary>
+/// <summary>
+/// Checks and copies the handlers that a host registers in <see cref="LanguageServerClientHooks.ServerMessages"/>.
+/// </summary>
 internal static class ServerMessageHandlerValidation
 {
 	// Every method that the RPC target of the client answers; a test keeps the set equal to the methods that target declares.
@@ -35,7 +37,9 @@ internal static class ServerMessageHandlerValidation
 		StringComparer.Ordinal
 	);
 
-	/// <summary>Copies the handlers a host supplied and rejects a method name the client cannot give to a host.</summary>
+	/// <summary>
+	/// Copies the handlers a host supplied and rejects a method name the client cannot give to a host.
+	/// </summary>
 	/// <param name="handlers">The handlers by method name.</param>
 	/// <param name="parameterName">The name of the member being assigned, which an exception reports.</param>
 	/// <returns>A frozen copy of <paramref name="handlers"/>.</returns>
@@ -59,7 +63,12 @@ internal static class ServerMessageHandlerValidation
 				throw new ArgumentException($"The method '{method}' is reserved by JSON-RPC.", parameterName);
 
 			if (ClientMethods.Contains(method))
-				throw new ArgumentException($"The client answers '{method}' itself, and a host hook or the provider framework serves it.", parameterName);
+			{
+				throw new ArgumentException(
+					$"The client answers '{method}' itself, and a host hook or the provider framework serves it.",
+					parameterName
+				);
+			}
 
 			if (handler is null)
 				throw new ArgumentException($"The handler of '{method}' must not be null.", parameterName);

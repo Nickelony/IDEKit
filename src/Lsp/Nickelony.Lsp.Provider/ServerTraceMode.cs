@@ -1,6 +1,8 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>How much of its own work a language server reports to the host through <see cref="ServerTraceMessage"/>.</summary>
+/// <summary>
+/// How much of its own work a language server reports to the host through <see cref="ServerTraceMessage"/>.
+/// </summary>
 public enum ServerTraceMode
 {
 	/// <summary>The server reports nothing.</summary>

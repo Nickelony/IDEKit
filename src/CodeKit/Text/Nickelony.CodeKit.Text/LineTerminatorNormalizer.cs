@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>Normalizes the line terminators of text to line feeds.</summary>
 /// <remarks>
-/// LF, CRLF, and lone CR are line terminators; normalization replaces every CRLF and lone CR with a single LF. The original instance is returned
-/// when the text contains no carriage return, so a no-op is detectable by reference.
+/// LF, CRLF, and lone CR are line terminators; normalization replaces every CRLF and lone CR with a single LF.
+/// The original instance is returned when the text contains no carriage return, so a no-op is detectable by reference.
 /// </remarks>
 public static class LineTerminatorNormalizer
 {

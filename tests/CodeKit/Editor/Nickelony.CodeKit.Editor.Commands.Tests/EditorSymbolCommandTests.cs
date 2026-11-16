@@ -8,8 +8,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
 /// <summary>
-/// Covers the queries that list the symbols of a document and search the symbols of the workspace: the positions of the answer, the cut, the
-/// filter the provider receives, the range a resolver adds, the wait for a server that loads, and the folders that bound the paths.
+/// Covers the queries that list the symbols of a document and search the symbols
+/// of the workspace: the positions of the answer, the cut, the filter the provider receives, the range a resolver adds,
+/// the wait for a server that loads, and the folders that bound the paths.
 /// </summary>
 [TestClass]
 public sealed class EditorSymbolCommandTests
@@ -22,8 +23,13 @@ public sealed class EditorSymbolCommandTests
 	private static readonly DocumentUri s_document = TestDocumentUris.Of(s_path);
 	private static readonly DocumentUri s_other = TestDocumentUris.Of(s_otherPath);
 
-	private static DocumentSymbol Symbol(string name, DocumentSymbolKind kind, int offset, int length, params DocumentSymbol[] children) =>
-		new(name, kind, range: new TextRange(offset, length), selectionRange: new TextRange(offset, Math.Min(length, name.Length))) { Children = children };
+	private static DocumentSymbol Symbol(string name, DocumentSymbolKind kind, int offset, int length, params DocumentSymbol[] children)
+	{
+		return new(name, kind, range: new TextRange(offset, length), selectionRange: new TextRange(offset, Math.Min(length, name.Length)))
+		{
+			Children = children,
+		};
+	}
 
 	private static WorkspaceSymbol Located(string name, DocumentUri uri, TextPositionRange? range = null) =>
 		new(name, DocumentSymbolKind.Function, new WorkspaceSymbolLocation(uri, range));
@@ -44,9 +50,27 @@ public sealed class EditorSymbolCommandTests
 		);
 
 		Assert.IsFalse(without.Descriptors.Any(command => command.Id.EndsWith("Symbols", StringComparison.Ordinal)));
-		Assert.AreSequenceEqual(["editor.searchWorkspaceSymbols"], [.. workspaceOnly.Descriptors.Select(command => command.Id).Where(id => id.EndsWith("Symbols", StringComparison.Ordinal))]);
-		Assert.AreSequenceEqual(["editor.getDocumentSymbols", "editor.searchWorkspaceSymbols"], [.. both.Descriptors.Select(command => command.Id).Where(id => id.EndsWith("Symbols", StringComparison.Ordinal)).Order(StringComparer.Ordinal)]);
-		Assert.IsTrue(both.Descriptors.Where(command => command.Id.EndsWith("Symbols", StringComparison.Ordinal)).All(command => command.Kind == CommandKind.Query));
+
+		Assert.AreSequenceEqual(
+			["editor.searchWorkspaceSymbols"],
+			[.. workspaceOnly.Descriptors.Select(command => command.Id).Where(id => id.EndsWith("Symbols", StringComparison.Ordinal))]
+		);
+
+		Assert.AreSequenceEqual(
+			["editor.getDocumentSymbols", "editor.searchWorkspaceSymbols"],
+
+			[
+				.. both
+					.Descriptors.Select(command => command.Id)
+					.Where(id => id.EndsWith("Symbols", StringComparison.Ordinal))
+					.Order(StringComparer.Ordinal),
+			]
+		);
+
+		Assert.IsTrue(
+			both.Descriptors.Where(command => command.Id.EndsWith("Symbols", StringComparison.Ordinal))
+				.All(command => command.Kind == CommandKind.Query)
+		);
 	}
 
 	[TestMethod]
@@ -112,7 +136,7 @@ public sealed class EditorSymbolCommandTests
 	[TestMethod]
 	public async Task GetDocumentSymbols_AnswersTheIdentifierOfEachKind_AndAnAnswerReadsACustomKindBack()
 	{
-		DocumentSymbolKind chapter = DocumentSymbolKind.CreateCustom("vendor.Chapter");
+		var chapter = DocumentSymbolKind.CreateCustom("vendor.Chapter");
 
 		DocumentSymbol[] symbols =
 		[
@@ -156,7 +180,13 @@ public sealed class EditorSymbolCommandTests
 
 		foreach (CommandDescriptor command in new[] { documentSymbols, workspaceSymbols })
 		{
-			JsonElement kind = command.ResultSchema!.Value.GetProperty("properties").GetProperty("symbols").GetProperty("items").GetProperty("properties").GetProperty("kind");
+			JsonElement kind = command
+				.ResultSchema!.Value.GetProperty("properties")
+				.GetProperty("symbols")
+				.GetProperty("items")
+				.GetProperty("properties")
+				.GetProperty("kind");
+
 			Assert.Contains("as a string", kind.GetProperty("description").GetString()!, command.Id);
 		}
 	}
@@ -164,7 +194,10 @@ public sealed class EditorSymbolCommandTests
 	[TestMethod]
 	public async Task GetDocumentSymbols_ARangePastTheEndOfTheText_IsClampedInsteadOfFailing()
 	{
-		DocumentSymbol[] symbols = [new(name: "late", kind: DocumentSymbolKind.Variable, range: new TextRange(Text.Length - 2, 500), selectionRange: null)];
+		DocumentSymbol[] symbols =
+		[
+			new(name: "late", kind: DocumentSymbolKind.Variable, range: new TextRange(Text.Length - 2, 500), selectionRange: null),
+		];
 
 		using var host = new EditorCommandTestHost(
 			readText: (_, _) => Task.FromResult<string?>(Text),
@@ -207,14 +240,12 @@ public sealed class EditorSymbolCommandTests
 	[TestMethod]
 	public async Task SearchWorkspaceSymbols_AnswersTheIdentifierOfAKind_AndAnAnswerReadsACustomKindBack()
 	{
-		DocumentSymbolKind chapter = DocumentSymbolKind.CreateCustom("vendor.Chapter");
+		var chapter = DocumentSymbolKind.CreateCustom("vendor.Chapter");
 
-		var provider = new FakeWorkspaceSymbolProvider(
-			[
-				new WorkspaceSymbol("greet", chapter, new WorkspaceSymbolLocation(s_document, Range(1, 9, 14))),
-				Located("greeting", s_other, Range(2, 0, 3)),
-			]
-		);
+		var provider = new FakeWorkspaceSymbolProvider([
+			new WorkspaceSymbol("greet", chapter, new WorkspaceSymbolLocation(s_document, Range(1, 9, 14))),
+			Located("greeting", s_other, Range(2, 0, 3)),
+		]);
 
 		using var host = new EditorCommandTestHost(workspaceSymbolProviders: () => [provider]);
 
@@ -263,7 +294,10 @@ public sealed class EditorSymbolCommandTests
 	[TestMethod]
 	public async Task SearchWorkspaceSymbols_CutsToMaxCountAndResolvesOnlyTheSymbolsItAnswers()
 	{
-		var provider = new FakeWorkspaceSymbolProvider([Located("a", s_document), Located("b", s_document), Located("c", s_document)]) { ResolvedRange = Range(0, 0, 1) };
+		var provider = new FakeWorkspaceSymbolProvider([Located("a", s_document), Located("b", s_document), Located("c", s_document)])
+		{
+			ResolvedRange = Range(0, 0, 1),
+		};
 
 		using var host = new EditorCommandTestHost(workspaceSymbolProviders: () => [provider]);
 
@@ -281,7 +315,10 @@ public sealed class EditorSymbolCommandTests
 		DocumentUri outside = TestDocumentUris.Of(Path.Combine(TestPaths.SecondaryRoot, "lib.lua"));
 		var provider = new FakeWorkspaceSymbolProvider([Located("inside", s_document, Range(0, 0, 1)), Located("outside", outside, Range(0, 0, 1))]);
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }, workspaceSymbolProviders: () => [provider]);
+		using var host = new EditorCommandTestHost(
+			new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] },
+			workspaceSymbolProviders: () => [provider]
+		);
 
 		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.searchWorkspaceSymbols", new { query = "x" }));
 
@@ -336,7 +373,10 @@ public sealed class EditorSymbolCommandTests
 
 		provider.StartLoading();
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceSymbolLoadWait = TimeSpan.Zero }, workspaceSymbolProviders: () => [provider]);
+		using var host = new EditorCommandTestHost(
+			new EditorCommandOptions { WorkspaceSymbolLoadWait = TimeSpan.Zero },
+			workspaceSymbolProviders: () => [provider]
+		);
 
 		EditorCommandTestHost.ValueOf(await host.RunAsync("editor.searchWorkspaceSymbols", new { query = "gre" }));
 

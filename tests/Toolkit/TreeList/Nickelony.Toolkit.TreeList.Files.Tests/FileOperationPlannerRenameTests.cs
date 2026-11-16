@@ -19,7 +19,7 @@ public sealed class FileOperationPlannerRenameTests
 		Assert.AreEqual(file, plan.Steps[0].SourcePath);
 		Assert.AreEqual(_tree.PathOf("src/b.txt"), plan.Steps[0].Path);
 
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("src/b.txt") }, plan.ResultPaths.ToArray());
+		Assert.AreSequenceEqual([_tree.PathOf("src/b.txt")], [.. plan.ResultPaths]);
 	}
 
 	[TestMethod]
@@ -82,7 +82,7 @@ public sealed class FileOperationPlannerRenameTests
 	public void PlanRename_WithASeparator_ExplainsThatAMoveChangesTheFolder()
 	{
 		string file = _tree.AddFile("a.txt");
-		StringAssert.Contains(CreatePlanner().PlanRename(file, "x/y").Issue?.Message, "Move the item");
+		Assert.Contains("Move the item", CreatePlanner().PlanRename(file, "x/y").Issue?.Message);
 	}
 
 	[TestMethod]
@@ -104,7 +104,10 @@ public sealed class FileOperationPlannerRenameTests
 		Assert.IsNull(FileOperationPlanner.CreateInverse("Delete", [new FileOperationStep(FileOperationKind.Delete, _tree.PathOf("a"))]));
 
 		Assert.IsNull(
-			FileOperationPlanner.CreateInverse("Move", [new FileOperationStep(FileOperationKind.Move, _tree.PathOf("b")) { SourcePath = _tree.PathOf("a"), Overwrite = true }])
+			FileOperationPlanner.CreateInverse(
+				"Move",
+				[new FileOperationStep(FileOperationKind.Move, _tree.PathOf("b")) { SourcePath = _tree.PathOf("a"), Overwrite = true }]
+			)
 		);
 	}
 }

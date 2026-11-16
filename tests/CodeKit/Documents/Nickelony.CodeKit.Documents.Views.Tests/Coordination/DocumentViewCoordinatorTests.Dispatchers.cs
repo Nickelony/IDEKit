@@ -49,7 +49,10 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	// Attaches one view in each window to the document of the fixture, and then makes the named members complete later.
-	private async Task<(GatedWindowView A, GatedWindowView B, DocumentSnapshot Snapshot)> AttachTwoWindowsAsync(Windows windows, params string[] yieldOn)
+	private async Task<(GatedWindowView A, GatedWindowView B, DocumentSnapshot Snapshot)> AttachTwoWindowsAsync(
+		Windows windows,
+		params string[] yieldOn
+	)
 	{
 		var a = new GatedWindowView("a", windows.WindowA);
 		var b = new GatedWindowView("b", windows.WindowB);
@@ -121,7 +124,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		foreach (GatedWindowView view in new[] { a, b })
 		{
 			Assert.AreEqual(1, view.CloseCount);
-			Assert.IsLessThan(Array.IndexOf(view.Calls, "CloseAsync:start"), Array.IndexOf(view.Calls, "ReleaseDeleteLeaseAsync:end"), "The lease is released before the close.");
+
+			Assert.IsLessThan(
+				Array.IndexOf(view.Calls, "CloseAsync:start"),
+				Array.IndexOf(view.Calls, "ReleaseDeleteLeaseAsync:end"),
+				"The lease is released before the close."
+			);
 		}
 
 		AssertTouchedOnlyOn(a, windows.ThreadA);
@@ -201,11 +209,19 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		view.GateOn(Open);
 
-		Task<DocumentViewCoordinatorOpenResult> first = fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, view, TestContext.CancellationToken);
+		Task<DocumentViewCoordinatorOpenResult> first = fixture.Coordinator.AttachViewAsync(
+			snapshot.DocumentUri,
+			view,
+			TestContext.CancellationToken
+		);
 
 		await view.StartedAsync(Open);
 
-		Task<DocumentViewCoordinatorOpenResult> second = fixture.Coordinator.AttachViewAsync(snapshot.DocumentUri, view, TestContext.CancellationToken);
+		Task<DocumentViewCoordinatorOpenResult> second = fixture.Coordinator.AttachViewAsync(
+			snapshot.DocumentUri,
+			view,
+			TestContext.CancellationToken
+		);
 
 		// The second attach holds no claim on the view, so it waits for the first one to finish with it.
 		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
@@ -330,7 +346,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		// The second window has nothing to publish, and its publication ends before the first one raises its edit.
 		b.Resume(Publish);
-		await TestPolling.UntilAsync(() => b.Calls.Contains("PublishPendingEditsAsync:end"), s_viewTimeout, "The publication of the second window ended.");
+
+		await TestPolling.UntilAsync(
+			() => b.Calls.Contains("PublishPendingEditsAsync:end"),
+			s_viewTimeout,
+			"The publication of the second window ended."
+		);
 
 		Assert.IsFalse(publish.IsCompleted, "The call waits for the publication of the first window.");
 		Assert.IsTrue(b.Type("late"));

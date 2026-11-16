@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 
 /// <summary>Identifies a symbol reference in a source file.</summary>
 /// <remarks>
-/// <see cref="Range"/> uses the line and character model of <see cref="TextPosition"/>; range values are stored as supplied and are not validated
-/// against a document.
+/// <see cref="Range"/> uses the line and character model of <see cref="TextPosition"/>; range values are stored
+/// as supplied and are not validated against a document.
 /// </remarks>
 public sealed record ReferenceLocation
 {

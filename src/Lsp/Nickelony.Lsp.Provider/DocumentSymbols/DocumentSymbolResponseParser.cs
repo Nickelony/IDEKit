@@ -6,8 +6,13 @@ namespace Nickelony.Lsp.Provider;
 
 internal static class DocumentSymbolResponseParser
 {
-	/// <summary>Parses document symbols from an LSP document-symbol response into the shared offset-based model.</summary>
-	/// <returns>The parsed symbols in response order with nested children preserved, or an empty list when no usable symbol is present.</returns>
+	/// <summary>
+	/// Parses document symbols from an LSP document-symbol response into the shared offset-based model.
+	/// </summary>
+	/// <returns>
+	/// The parsed symbols in response order with nested children preserved, or an empty list when no usable symbol
+	/// is present.
+	/// </returns>
 	internal static IReadOnlyList<DocumentSymbol> Parse(
 		DocumentSymbolResponse? response,
 		TextLineMap lineMap,
@@ -39,9 +44,13 @@ internal static class DocumentSymbolResponseParser
 	/// <param name="payload">The symbol payload to parse.</param>
 	/// <param name="lineMap">The line map of the document content.</param>
 	/// <param name="requestDocumentUri">The URI of the requested document.</param>
-	/// <param name="documentIdentity">The identity that decides whether a flat symbol entry targets the requested document.</param>
+	/// <param name="documentIdentity">
+	/// The identity that decides whether a flat symbol entry targets the requested document.
+	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
-	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
+	/// <param name="maxLoggedTextCharacters">
+	/// The most characters of server text one log line carries, or <see langword="null"/> for no cut.
+	/// </param>
 	/// <returns>The parsed symbol, or <see langword="null"/> when the entry is not usable.</returns>
 	private static DocumentSymbol? ParseSymbol(
 		DocumentSymbolPayload payload,
@@ -111,9 +120,13 @@ internal static class DocumentSymbolResponseParser
 	/// <param name="children">The child payloads, or <see langword="null"/> when none are present.</param>
 	/// <param name="lineMap">The line map of the document content.</param>
 	/// <param name="requestDocumentUri">The URI of the requested document.</param>
-	/// <param name="documentIdentity">The identity that decides whether a flat symbol entry targets the requested document.</param>
+	/// <param name="documentIdentity">
+	/// The identity that decides whether a flat symbol entry targets the requested document.
+	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
-	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
+	/// <param name="maxLoggedTextCharacters">
+	/// The most characters of server text one log line carries, or <see langword="null"/> for no cut.
+	/// </param>
 	/// <returns>The parsed children in response order, or an empty list when none are usable.</returns>
 	private static List<DocumentSymbol> ParseChildSymbols(
 		IReadOnlyList<DocumentSymbolPayload>? children,
@@ -146,7 +159,8 @@ internal static class DocumentSymbolResponseParser
 	/// <param name="textRange">Receives the converted offset range.</param>
 	/// <returns><see langword="true"/> when the range maps to a representable offset range.</returns>
 	/// <remarks>
-	/// A malformed range yields an entry without a range instead of an entry that points at the file start, because the shared rule rejects it.
+	/// A malformed range yields an entry without a range instead of an entry that points at the file start,
+	/// because the shared rule rejects it.
 	/// </remarks>
 	private static bool TryConvertRange(RangePayload? range, TextLineMap lineMap, out TextRange textRange) =>
 		ProtocolRangeConversion.TryGetOffsetRange(range, lineMap, out textRange);

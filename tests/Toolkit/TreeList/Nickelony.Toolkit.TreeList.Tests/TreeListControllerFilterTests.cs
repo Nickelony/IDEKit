@@ -30,7 +30,7 @@ public sealed class TreeListControllerFilterTests
 
 		host.Controller.SetFilterText("a.");
 
-		CollectionAssert.AreEqual(new[] { "src", "  core", "    a.cs", "  tests", "    a.test.cs" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "  core", "    a.cs", "  tests", "    a.test.cs"], host.Layout());
 
 		TreeListRow[] rows = [.. host.Controller.GetRows(0, host.Controller.RowCount)];
 
@@ -46,7 +46,7 @@ public sealed class TreeListControllerFilterTests
 
 		host.Controller.SetFilterText("EADM");
 
-		CollectionAssert.AreEqual(new[] { "docs", "  readme" }, host.Layout());
+		Assert.AreSequenceEqual(["docs", "  readme"], host.Layout());
 	}
 
 	[TestMethod]
@@ -56,7 +56,7 @@ public sealed class TreeListControllerFilterTests
 
 		host.Controller.SetFilterText("docs");
 
-		CollectionAssert.AreEqual(new[] { "docs" }, host.Layout());
+		Assert.AreSequenceEqual(["docs"], host.Layout());
 		Assert.IsFalse(host.Controller.GetRows(0, 1)[0].IsExpandable);
 	}
 
@@ -69,7 +69,7 @@ public sealed class TreeListControllerFilterTests
 
 		host.Controller.SetFilterText("b.cs");
 
-		CollectionAssert.AreEqual(new[] { "src", "  core", "    b.cs" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "  core", "    b.cs"], host.Layout());
 	}
 
 	[TestMethod]
@@ -84,13 +84,13 @@ public sealed class TreeListControllerFilterTests
 
 		host.Controller.SetFilterText("a.cs");
 
-		CollectionAssert.AreEqual(new[] { "src", "  core", "    a.cs" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "  core", "    a.cs"], host.Layout());
 		Assert.AreEqual(0, host.Controller.SelectedCount);
 
 		host.Controller.ClearFilter();
 
-		CollectionAssert.AreEqual(before, host.Layout());
-		CollectionAssert.AreEqual(new[] { "readme" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(before, host.Layout());
+		Assert.AreSequenceEqual(["readme"], [.. host.Controller.SelectedKeys]);
 
 		Assert.IsNull(host.Controller.FilterText);
 	}
@@ -103,7 +103,7 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SetFilterText("core");
 		host.Controller.SetFilterText(string.Empty);
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "docs", "license"], host.Layout());
 		Assert.AreEqual(string.Empty, host.Controller.FilterText);
 	}
 
@@ -178,7 +178,7 @@ public sealed class TreeListControllerFilterTests
 
 		host.Controller.ClearFilter();
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, host.Layout());
+		Assert.AreSequenceEqual(["src", "docs", "license"], host.Layout());
 	}
 
 	[TestMethod]
@@ -189,12 +189,12 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SetFilterText("a.");
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.SelectAll, InputModifiers.Control, pageSize: 5));
-		CollectionAssert.AreEqual(new[] { "src", "core", "a.cs", "tests", "a.test.cs" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["src", "core", "a.cs", "tests", "a.test.cs"], [.. host.Controller.SelectedKeys]);
 
 		host.Controller.ClearFilter();
 
 		Assert.AreEqual(1, host.Controller.SelectedCount);
-		CollectionAssert.AreEqual(new[] { "src" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["src"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -213,7 +213,7 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Delete, InputModifiers.None, pageSize: 5));
 
-		CollectionAssert.AreEqual(new[] { "readme" }, deleted);
+		Assert.AreSequenceEqual(["readme"], deleted);
 	}
 
 	[TestMethod]
@@ -230,7 +230,7 @@ public sealed class TreeListControllerFilterTests
 
 		host.Controller.ClearFilter();
 
-		CollectionAssert.AreEqual(new[] { "license" }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual(["license"], [.. host.Controller.SelectedKeys]);
 		Assert.AreEqual(2, host.Controller.FocusIndex);
 	}
 
@@ -251,8 +251,8 @@ public sealed class TreeListControllerFilterTests
 		Assert.AreEqual(host.Controller.FindRowIndex("tests"), host.Controller.FocusIndex);
 		Assert.IsGreaterThanOrEqualTo(0, host.Controller.FocusIndex);
 
-		CollectionAssert.Contains(host.Labels(), "tests");
-		CollectionAssert.DoesNotContain(host.Labels(), "a.cs");
+		Assert.Contains("tests", host.Labels());
+		Assert.DoesNotContain("a.cs", host.Labels());
 	}
 
 	[TestMethod]
@@ -301,7 +301,7 @@ public sealed class TreeListControllerFilterTests
 		host.Roots[1].Children.Add(new FakeNode("readme2"));
 		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("docs"));
 
-		CollectionAssert.AreEqual(new[] { "docs", "  readme", "  readme2" }, host.Layout());
+		Assert.AreSequenceEqual(["docs", "  readme", "  readme2"], host.Layout());
 	}
 
 	[TestMethod]
@@ -327,7 +327,7 @@ public sealed class TreeListControllerFilterTests
 		Assert.AreEqual(5, host.Controller.GetSubtreeRowCount(0));
 		Assert.AreEqual(2, host.Controller.GetSubtreeRowCount(1));
 
-		CollectionAssert.AreEqual(new[] { "tests", "src" }, host.Controller.GetClosedAncestors(4).Select(ancestor => (string)ancestor.Key).ToArray());
+		Assert.AreSequenceEqual(["tests", "src"], [.. host.Controller.GetClosedAncestors(4).Select(ancestor => (string)ancestor.Key)]);
 	}
 
 	[TestMethod]
@@ -353,7 +353,17 @@ public sealed class TreeListControllerFilterTests
 	[TestMethod]
 	public void AFilter_OverATenThousandRowTree_AnswersWithinAFrame()
 	{
-		FakeNode[] folders = [.. Enumerable.Range(0, 100).Select(folder => TreeListTestHost.Folder($"folder{folder}", [.. Enumerable.Range(0, 99).Select(file => TreeListTestHost.File($"file{folder}-{file}"))]))];
+		FakeNode[] folders =
+		[
+			.. Enumerable
+				.Range(0, 100)
+				.Select(folder =>
+					TreeListTestHost.Folder(
+						$"folder{folder}",
+						[.. Enumerable.Range(0, 99).Select(file => TreeListTestHost.File($"file{folder}-{file}"))]
+					)
+				),
+		];
 
 		using TreeListTestHost host = new(folders);
 
@@ -366,7 +376,7 @@ public sealed class TreeListControllerFilterTests
 
 		for (int run = 0; run < 5; run++)
 		{
-			Stopwatch watch = Stopwatch.StartNew();
+			var watch = Stopwatch.StartNew();
 
 			host.Controller.SetFilterText($"file{run}-5");
 			int count = host.Controller.GetRows(0, 30).Count;

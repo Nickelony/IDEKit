@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.Documents.Views.Tabs;
 public sealed record EditorAreaArrangement
 {
 	/// <summary>
-	/// The id of the area to arrange, or <see langword="null"/> for the layout to keep the id of the main area and to assign one to a new
-	/// floating area.
+	/// The id of the area to arrange, or <see langword="null"/> for the layout to keep the id of the main area
+	/// and to assign one to a new floating area.
 	/// </summary>
 	public string? Id { get; init; }
 
@@ -17,6 +17,8 @@ public sealed record EditorAreaArrangement
 	/// <summary>Where the window of a floating area stands; the main area takes <see langword="null"/>.</summary>
 	public WindowBounds? Bounds { get; init; }
 
-	/// <summary>Whether the window of a floating area is maximized; the main area takes <see langword="false"/>.</summary>
+	/// <summary>
+	/// Whether the window of a floating area is maximized; the main area takes <see langword="false"/>.
+	/// </summary>
 	public bool IsMaximized { get; init; }
 }

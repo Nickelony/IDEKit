@@ -21,7 +21,11 @@ public sealed class WorkspaceEditTests
 	[TestMethod]
 	public void HasChanges_DocumentsWithoutEdits_IsFalse()
 	{
-		var workspaceEdit = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), []), new TextDocumentEdit(TestDocumentUris.Of("b.lua"), [])]);
+		var workspaceEdit = new WorkspaceEdit([
+			new TextDocumentEdit(TestDocumentUris.Of("a.lua"), []),
+			new TextDocumentEdit(TestDocumentUris.Of("b.lua"), []),
+		]);
+
 		Assert.IsFalse(workspaceEdit.HasChanges);
 	}
 
@@ -30,7 +34,11 @@ public sealed class WorkspaceEditTests
 	{
 		var workspaceEdit = new WorkspaceEdit([
 			new TextDocumentEdit(TestDocumentUris.Of("a.lua"), []),
-			new TextDocumentEdit(TestDocumentUris.Of("b.lua"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "replacement")]),
+
+			new TextDocumentEdit(
+				TestDocumentUris.Of("b.lua"),
+				[new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "replacement")]
+			),
 		]);
 
 		Assert.IsTrue(workspaceEdit.HasChanges);
@@ -146,8 +154,15 @@ public sealed class WorkspaceEditTests
 	[TestMethod]
 	public void Equals_IndependentlyConstructedFileOperations_AreEqual()
 	{
-		var first = new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("b.lua")) { Overwrite = true }, new DeleteFile(FileUri("c.lua")) { Recursive = true }]);
-		var second = new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("b.lua")) { Overwrite = true }, new DeleteFile(FileUri("c.lua")) { Recursive = true }]);
+		var first = new WorkspaceEdit([
+			new RenameFile(FileUri("a.lua"), FileUri("b.lua")) { Overwrite = true },
+			new DeleteFile(FileUri("c.lua")) { Recursive = true },
+		]);
+
+		var second = new WorkspaceEdit([
+			new RenameFile(FileUri("a.lua"), FileUri("b.lua")) { Overwrite = true },
+			new DeleteFile(FileUri("c.lua")) { Recursive = true },
+		]);
 
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
@@ -156,9 +171,20 @@ public sealed class WorkspaceEditTests
 	[TestMethod]
 	public void Equals_FileOperationsWithOtherOptions_AreNotEqual()
 	{
-		Assert.AreNotEqual(new WorkspaceEdit([new CreateFile(FileUri("a.lua"))]), new WorkspaceEdit([new CreateFile(FileUri("a.lua")) { IgnoreIfExists = true }]));
-		Assert.AreNotEqual(new WorkspaceEdit([new DeleteFile(FileUri("a.lua"))]), new WorkspaceEdit([new DeleteFile(FileUri("a.lua")) { IgnoreIfNotExists = true }]));
-		Assert.AreNotEqual(new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("b.lua"))]), new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("c.lua"))]));
+		Assert.AreNotEqual(
+			new WorkspaceEdit([new CreateFile(FileUri("a.lua"))]),
+			new WorkspaceEdit([new CreateFile(FileUri("a.lua")) { IgnoreIfExists = true }])
+		);
+
+		Assert.AreNotEqual(
+			new WorkspaceEdit([new DeleteFile(FileUri("a.lua"))]),
+			new WorkspaceEdit([new DeleteFile(FileUri("a.lua")) { IgnoreIfNotExists = true }])
+		);
+
+		Assert.AreNotEqual(
+			new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("b.lua"))]),
+			new WorkspaceEdit([new RenameFile(FileUri("a.lua"), FileUri("c.lua"))])
+		);
 	}
 
 	[TestMethod]
@@ -178,7 +204,10 @@ public sealed class WorkspaceEditTests
 	public void HasChanges_DeletionEdit_IsTrue()
 	{
 		var workspaceEdit = new WorkspaceEdit([
-			new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 3)), string.Empty)]),
+			new TextDocumentEdit(
+				TestDocumentUris.Of("a.lua"),
+				[new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 3)), string.Empty)]
+			),
 		]);
 
 		Assert.IsTrue(workspaceEdit.HasChanges);

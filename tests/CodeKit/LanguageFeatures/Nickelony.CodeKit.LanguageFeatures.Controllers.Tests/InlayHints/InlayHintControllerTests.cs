@@ -576,7 +576,13 @@ public sealed class InlayHintControllerTests
 	public void Options_DefaultSettleDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), InlayHintControllerOptions.Default.SettleDelay);
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => InlayHintControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) });
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			InlayHintControllerOptions.Default with
+			{
+				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+			}
+		);
 	}
 
 	public TestContext TestContext { get; set; } = null!;
@@ -697,7 +703,12 @@ public sealed class InlayHintControllerTests
 				Provider,
 				hooks,
 				Dispatcher,
-				options: InlayHintControllerOptions.Default with { SettleDelay = s_settleDelay },
+
+				options: InlayHintControllerOptions.Default with
+				{
+					SettleDelay = s_settleDelay,
+				},
+
 				Logger
 			);
 		}

@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.TreeList.Files.Tests;
 
-/// <summary>Wires a file tree the way a host does: a source over an in-memory disk, a service, a policy, a controller and a coordinator.</summary>
+/// <summary>
+/// Wires a file tree the way a host does: a source over an in-memory disk, a service, a policy,
+/// a controller and a coordinator.
+/// </summary>
 internal sealed class FileTreeTestHost : IDisposable
 {
 	public FileTreeTestHost(
@@ -12,7 +15,15 @@ internal sealed class FileTreeTestHost : IDisposable
 	{
 		Tree = new FakeWritableFileTree(TestPaths.Root, ignoreCase: true);
 		Source = new FileTreeSource(Tree.Root, Tree, options ?? FileTreeSourceOptions.Default with { CompactFolders = false });
-		Service = new FileOperationService(fileSystem: Tree, namePolicy: FileNamePolicy.Windows, participants: null, conflictResolver: resolver, nesting: nesting);
+
+		Service = new FileOperationService(
+			fileSystem: Tree,
+			namePolicy: FileNamePolicy.Windows,
+			participants: null,
+			conflictResolver: resolver,
+			nesting: nesting
+		);
+
 		Follow = Source.Follow(Service);
 		Policy = new FileTreePolicy(Service, Source) { ConfirmMove = confirmMove };
 
@@ -25,7 +36,14 @@ internal sealed class FileTreeTestHost : IDisposable
 		);
 
 		Hub = new DragHub();
-		Coordinator = new TreeListDragCoordinator<FileTreeItem, string>(Controller, Hub, sourcePolicy: Policy, dropPolicy: Policy, reportFault: Faults.Add);
+
+		Coordinator = new TreeListDragCoordinator<FileTreeItem, string>(
+			Controller,
+			Hub,
+			sourcePolicy: Policy,
+			dropPolicy: Policy,
+			reportFault: Faults.Add
+		);
 	}
 
 	public FakeWritableFileTree Tree { get; }
@@ -47,10 +65,16 @@ internal sealed class FileTreeTestHost : IDisposable
 	private IDisposable Follow { get; }
 
 	public string[] Labels() =>
-		[.. Controller.GetRows(0, Controller.RowCount).Select(row => (row.Kind == TreeListRowKind.Placeholder ? "<new>" : row.Descriptor.Label))];
+		[.. Controller.GetRows(0, Controller.RowCount).Select(row => row.Kind == TreeListRowKind.Placeholder ? "<new>" : row.Descriptor.Label)];
 
-	public Task WaitForRowsAsync(params string[] expected) =>
-		TestPolling.UntilOnCallerContextAsync(() => Labels().SequenceEqual(expected), TestPolling.DefaultTimeout, $"Expected rows [{string.Join(", ", expected)}] but saw [{string.Join(", ", Labels())}].");
+	public Task WaitForRowsAsync(params string[] expected)
+	{
+		return TestPolling.UntilOnCallerContextAsync(
+			() => Labels().SequenceEqual(expected),
+			TestPolling.DefaultTimeout,
+			$"Expected rows [{string.Join(", ", expected)}] but saw [{string.Join(", ", Labels())}]."
+		);
+	}
 
 	public void Dispose()
 	{

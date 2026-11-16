@@ -1,13 +1,15 @@
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
 /// <summary>
-/// Turns the items a control found into the session of a drag out, and reports the end of the drag of the system to the source policy.
+/// Turns the items a control found into the session of a drag out, and reports the end of the drag of the system
+/// to the source policy.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The coordinator holds no static state: the drag in progress lives in the <see cref="DragHub"/> it was given, so sources that share a hub exchange
-/// items across windows and item types, and sources with their own hub stay apart. It owns the role of a source and nothing of the role of a target,
-/// so a control that only drags needs no <see cref="DropTargetCoordinator"/>.
+/// The coordinator holds no static state: the drag in progress lives in the <see cref="DragHub"/> it was given,
+/// so sources that share a hub exchange items across windows and item types, and sources with their own hub stay apart.
+/// It owns the role of a source and nothing of the role of a target, so a control that only drags needs
+/// no <see cref="DropTargetCoordinator"/>.
 /// </para>
 /// <para>
 /// The members belong to the UI thread.
@@ -22,10 +24,12 @@ public sealed class DragSourceCoordinator
 
 	/// <summary>Creates a coordinator for a source.</summary>
 	/// <param name="hub">The hub that holds the drag in progress; controls that exchange items share one.</param>
-	/// <param name="policy">What the source lets the user drag out, or <see langword="null"/> for a source that cannot be dragged from.</param>
+	/// <param name="policy">
+	/// What the source lets the user drag out, or <see langword="null"/> for a source that cannot be dragged from.
+	/// </param>
 	/// <param name="reportFault">
-	/// Receives each failure the coordinator contained, such as a policy that threw. It runs on the thread of the failure and must not throw.
-	/// A <see langword="null"/> value drops the failures.
+	/// Receives each failure the coordinator contained, such as a policy that threw. It runs on the thread
+	/// of the failure and must not throw. A <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="hub"/> is <see langword="null"/>.</exception>
 	public DragSourceCoordinator(DragHub hub, IDragSourcePolicy? policy = null, Action<Exception>? reportFault = null)
@@ -41,7 +45,9 @@ public sealed class DragSourceCoordinator
 	/// <summary>The hub that holds the drag in progress.</summary>
 	public DragHub Hub { get; }
 
-	/// <summary>The id of this source, which its sessions carry and a target compares to tell a drop on the source itself.</summary>
+	/// <summary>
+	/// The id of this source, which its sessions carry and a target compares to tell a drop on the source itself.
+	/// </summary>
 	public Guid SourceId { get; } = Guid.NewGuid();
 
 	/// <summary>Creates the session of a drag out and offers it to the hub.</summary>
@@ -54,12 +60,12 @@ public sealed class DragSourceCoordinator
 	/// <param name="keys">The keys of the items, or <see langword="null"/> when the items are their own keys.</param>
 	/// <param name="origin">The collection the items were dragged out of, or <see langword="null"/>.</param>
 	/// <returns>
-	/// What to start the drag of the system with, or <see langword="null"/> when the source has no policy, no item can be dragged, or the hub holds
-	/// a drag.
+	/// What to start the drag of the system with, or <see langword="null"/> when the source has no policy,
+	/// no item can be dragged, or the hub holds a drag.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="source"/>, <paramref name="items"/>, <paramref name="itemType"/> or <paramref name="firstItemLabel"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="source"/>, <paramref name="items"/>,
+	/// <paramref name="itemType"/> or <paramref name="firstItemLabel"/> is <see langword="null"/>.
 	/// </exception>
 	public SystemDragRequest? Begin(
 		object source,
@@ -109,7 +115,13 @@ public sealed class DragSourceCoordinator
 
 		_session = session;
 
-		return new SystemDragRequest(session, DescriptorText: DragHub.DescribeSession(session).ToText(), FilePaths: files, AllowedEffects: allowed, label);
+		return new SystemDragRequest(
+			session,
+			DescriptorText: DragHub.DescribeSession(session).ToText(),
+			FilePaths: files,
+			AllowedEffects: allowed,
+			label
+		);
 	}
 
 	/// <summary>Reports that the drag of the operating system ended.</summary>
@@ -133,9 +145,18 @@ public sealed class DragSourceCoordinator
 	private void EndWhenCompleted(DragSession session)
 	{
 		if (session.Completion.IsCompleted)
+		{
 			Hub.End(session);
+		}
 		else
-			_ = session.Completion.ContinueWith(continuationAction: _ => Hub.End(session), cancellationToken: CancellationToken.None, continuationOptions: TaskContinuationOptions.ExecuteSynchronously, scheduler: TaskScheduler.Default);
+		{
+			_ = session.Completion.ContinueWith(
+				continuationAction: _ => Hub.End(session),
+				cancellationToken: CancellationToken.None,
+				continuationOptions: TaskContinuationOptions.ExecuteSynchronously,
+				scheduler: TaskScheduler.Default
+			);
+		}
 	}
 
 	private void HandleSessionCompleted(DragSession session, TransferResult result)

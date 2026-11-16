@@ -8,12 +8,17 @@ public sealed record RangeFormattingRequest
 {
 	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
-	/// <param name="range">The span of <paramref name="documentText"/> to format, whose offsets are zero-based UTF-16 code units.</param>
+	/// <param name="range">
+	/// The span of <paramref name="documentText"/> to format, whose offsets are zero-based UTF-16 code units.
+	/// </param>
 	/// <param name="options">The formatting options.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="options"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="options"/>
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="range"/> does not lie within <paramref name="documentText"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="range"/> does not lie within <paramref name="documentText"/>.
+	/// </exception>
 	public RangeFormattingRequest(DocumentUri documentUri, string documentText, TextRange range, FormattingOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);

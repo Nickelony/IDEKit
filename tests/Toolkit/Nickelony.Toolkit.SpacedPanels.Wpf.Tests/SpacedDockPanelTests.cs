@@ -4,13 +4,21 @@ using static Nickelony.Toolkit.SpacedPanels.Wpf.Tests.SpacedPanelTestHelpers;
 
 namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 
-/// <summary>Verifies the dock panel against the numbers of the Avalonia 12.1.3 dock panel with the same children, which a probe measured.</summary>
+/// <summary>
+/// Verifies the dock panel against the numbers of the Avalonia 12.1.3 dock panel with the same children,
+/// which a probe measured.
+/// </summary>
 [STATestClass]
 public sealed class SpacedDockPanelTests
 {
 	private static SpacedDockPanel Create(bool lastChildFill, bool collapseTop = false)
 	{
-		SpacedDockPanel panel = new() { LastChildFill = lastChildFill, HorizontalSpacing = 10, VerticalSpacing = 5 };
+		SpacedDockPanel panel = new()
+		{
+			LastChildFill = lastChildFill,
+			HorizontalSpacing = 10,
+			VerticalSpacing = 5,
+		};
 
 		AddDocked(panel, side: Dock.Left, width: 50, height: 20);
 

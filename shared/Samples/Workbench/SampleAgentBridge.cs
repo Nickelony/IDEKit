@@ -5,11 +5,14 @@ using Nickelony.Toolkit.Commands.Mcp;
 
 namespace Nickelony.Samples;
 
-/// <summary>Serves the commands of the window that the rule below allows to an agent that connects over a pipe.</summary>
+/// <summary>
+/// Serves the commands of the window that the rule below allows to an agent that connects over a pipe.
+/// </summary>
 /// <remarks>
 /// The keys and the menus reach commands that an agent must not, so <see cref="IsExposedToAgents"/> decides
-/// which commands the bridge exposes. The action commands take the document as an optional path and report their result, so an agent can work
-/// on a document that is not the active one. The person approves each command the first time an agent runs it in a session, through the question
+/// which commands the bridge exposes. The action commands take the document as an optional
+/// path and report their result, so an agent can work on a document that is not the active one. The person approves
+/// each command the first time an agent runs it in a session, through the question
 /// that <see cref="ApproveAsync"/> asks.
 /// </remarks>
 internal sealed class SampleAgentBridge : IAsyncDisposable
@@ -53,18 +56,24 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Asks the person whether an agent may run a command, given the title of the command, the name the agent's client gave itself and a token
-	/// that is canceled when the bridge stops waiting. The window sets it; until then, no agent runs a command.
+	/// Asks the person whether an agent may run a command, given the title of the command,
+	/// the name the agent's client gave itself and a token that is canceled when the bridge stops waiting.
+	/// The window sets it; until then, no agent runs a command.
 	/// </summary>
 	/// <remarks>
 	/// The bridge calls it on the UI thread, where the runner starts its handlers, one question at a time.
 	/// </remarks>
 	internal Func<string, string, CancellationToken, Task<bool>> ApproveAsync { get; set; } = (_, _, _) => Task.FromResult(false);
 
-	/// <summary>Whether an agent reaches a command through the bridge: every command of the catalog except the ones it must not run.</summary>
+	/// <summary>
+	/// Whether an agent reaches a command through the bridge: every command of the catalog except the ones
+	/// it must not run.
+	/// </summary>
 	internal static bool IsExposedToAgents(CommandDescriptor command) => !s_keptFromAgents.Contains(command.Id);
 
-	/// <summary>Starts the agent bridge unless it runs, and reports in the status line when another window serves the name.</summary>
+	/// <summary>
+	/// Starts the agent bridge unless it runs, and reports in the status line when another window serves the name.
+	/// </summary>
 	/// <param name="runner">Runs the commands that an agent calls.</param>
 	/// <param name="name">The name of the pipe.</param>
 	internal void Start(CommandRunner runner, string name = PipeName)
@@ -99,8 +108,13 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 		return isAllowed ? CommandMcpApprovalDecision.AllowForSession : CommandMcpApprovalDecision.Refuse;
 	}
 
-	/// <summary>Writes the setup text of every common agent for the running bridge: a command line or a configuration entry each.</summary>
-	/// <returns>The text, or <see langword="null"/> when the bridge does not run, because the text names the bridge that serves.</returns>
+	/// <summary>
+	/// Writes the setup text of every common agent for the running bridge: a command line or a configuration
+	/// entry each.
+	/// </summary>
+	/// <returns>
+	/// The text, or <see langword="null"/> when the bridge does not run, because the text names the bridge that serves.
+	/// </returns>
 	internal string? DescribeSetup()
 	{
 		if (_server is not { } bridge)
@@ -110,7 +124,7 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 
 		return string.Join(
 			"\n\n",
-			CommandMcpAgentSnippetFactory.Create(bridge, options).Select((CommandMcpAgentSnippet snippet) => $"{snippet.Agent} - {snippet.Target}\n{snippet.Text}")
+			CommandMcpAgentSnippetFactory.Create(bridge, options).Select(snippet => $"{snippet.Agent} - {snippet.Target}\n{snippet.Text}")
 		);
 	}
 

@@ -6,10 +6,11 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// <summary>Decides which files and folders below a root folder a walk leaves out, by a list of path globs.</summary>
 /// <remarks>
 /// <para>
-/// A glob without a slash is matched against the name of an entry at any depth, and a trailing slash alone does not change that. A glob with a slash
-/// before its last name, or at its start, is matched segment by segment against the path of an entry below the root, written with slashes:
-/// a segment matches one segment of the path with the simple wildcards, and the segment <c>**</c> matches zero or more segments.
-/// A folder that matches excludes everything below it: the walk does not enter it, and <see cref="ExcludesPath"/> tests each folder of a path.
+/// A glob without a slash is matched against the name of an entry at any depth, and a trailing slash
+/// alone does not change that. A glob with a slash before its last name, or at its start, is matched segment by segment
+/// against the path of an entry below the root, written with slashes: a segment matches one segment of the path
+/// with the simple wildcards, and the segment <c>**</c> matches zero or more segments. A folder that matches excludes
+/// everything below it: the walk does not enter it, and <see cref="ExcludesPath"/> tests each folder of a path.
 /// </para>
 /// <para>
 /// The filter is immutable, so any thread can call it.
@@ -56,7 +57,9 @@ public sealed class PathGlobFilter
 		PathComparison = pathComparison;
 	}
 
-	/// <summary>The comparison that decides whether casing matters, which a walk also uses to place a folder below its root.</summary>
+	/// <summary>
+	/// The comparison that decides whether casing matters, which a walk also uses to place a folder below its root.
+	/// </summary>
 	public LocalPathComparisonPolicy PathComparison { get; }
 
 	/// <summary>Tells whether one file or folder is excluded, without looking at the folders above it.</summary>
@@ -85,8 +88,8 @@ public sealed class PathGlobFilter
 	/// <summary>Tells whether a glob selects the entry a path names, without looking at the folders above it.</summary>
 	/// <param name="relativePath">The path of the entry below the root, written with slashes.</param>
 	/// <remarks>
-	/// A caller that uses the globs to select entries, not to leave them out, reads this as the inclusion test: a glob without a slash selects
-	/// the entry by its last name, and the other globs select it by the whole path.
+	/// A caller that uses the globs to select entries, not to leave them out, reads this as the inclusion test:
+	/// a glob without a slash selects the entry by its last name, and the other globs select it by the whole path.
 	/// </remarks>
 	public bool Matches(string relativePath)
 	{

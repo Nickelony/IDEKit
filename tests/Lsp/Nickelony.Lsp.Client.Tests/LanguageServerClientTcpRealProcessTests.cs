@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// Exercises the client over the real TCP transport against the compiled fake server, with the cases that the stdio transport passes
-/// in <see cref="LanguageServerClientRealProcessTests"/>.
+/// Exercises the client over the real TCP transport against the compiled fake server, with the cases that the stdio
+/// transport passes in <see cref="LanguageServerClientRealProcessTests"/>.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
@@ -78,7 +78,12 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		try
 		{
 			Assert.IsTrue(
-				(await client.EnsureStartedAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded
+				(
+					await client
+						.EnsureStartedAsync(CancellationToken.None)
+						.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
+						.ConfigureAwait(false)
+				).Succeeded
 			);
 
 			JsonElement result = await client
@@ -109,7 +114,12 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		try
 		{
 			Assert.IsTrue(
-				(await client.EnsureStartedAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded
+				(
+					await client
+						.EnsureStartedAsync(CancellationToken.None)
+						.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
+						.ConfigureAwait(false)
+				).Succeeded
 			);
 
 			LanguageServerRequestRejectedException rejection = await Assert
@@ -136,7 +146,11 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [Path.GetTempPath()],
 			transport: StartedOn(port, "--exit-immediately"),
-			options: Options() with { RequireTextDocumentSynchronization = false }
+
+			options: Options() with
+			{
+				RequireTextDocumentSynchronization = false,
+			}
 		);
 
 		try
@@ -220,7 +234,12 @@ public sealed class LanguageServerClientTcpRealProcessTests
 	{
 		int port = TcpLanguageServerTransportTests.FindFreePort();
 
-		var startInfo = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
+		var startInfo = new ProcessStartInfo("dotnet")
+		{
+			UseShellExecute = false,
+			CreateNoWindow = true,
+			RedirectStandardError = true,
+		};
 
 		foreach (string argument in TcpLanguageServerTransportTests.FakeServerArguments(port, "--capabilities", CapabilitiesArgument))
 			startInfo.ArgumentList.Add(argument);
@@ -231,8 +250,10 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		try
 		{
 			// The fake server accepts one connection, so the test reads its report that it listens instead of connecting to find out.
-			while (await server.StandardError.ReadLineAsync(TestContext.CancellationToken).ConfigureAwait(false) is { } line && line != "fake-server listening")
-			{ }
+			while (
+				await server.StandardError.ReadLineAsync(TestContext.CancellationToken).ConfigureAwait(false) is { } line
+				&& line != "fake-server listening"
+			) { }
 
 			var client = new LanguageServerClient(
 				workspaceRootDirectoryPaths: [Path.GetTempPath()],
@@ -306,7 +327,12 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		try
 		{
 			Assert.IsTrue(
-				(await client.EnsureStartedAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded
+				(
+					await client
+						.EnsureStartedAsync(CancellationToken.None)
+						.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
+						.ConfigureAwait(false)
+				).Succeeded
 			);
 
 			// The answer reaches the server on the socket, which logs the response it read.

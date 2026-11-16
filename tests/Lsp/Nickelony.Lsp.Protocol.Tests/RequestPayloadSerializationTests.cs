@@ -3,8 +3,8 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 /// <summary>
-/// Pins the wire shape of the outbound request and notification payloads: the JSON property names a language server receives, nested member shapes,
-/// and the omission of optional members.
+/// Pins the wire shape of the outbound request and notification payloads: the JSON property names
+/// a language server receives, nested member shapes, and the omission of optional members.
 /// </summary>
 [TestClass]
 public sealed class RequestPayloadSerializationTests

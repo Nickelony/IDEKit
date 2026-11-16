@@ -18,7 +18,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the find bar over a hosted editor: the moves between matches, the selection scope and the replacements.</summary>
+/// <summary>
+/// Covers the find bar over a hosted editor: the moves between matches, the selection scope and the replacements.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]

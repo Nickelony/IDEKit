@@ -27,36 +27,48 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 
 #endif // AVALONIA
 
-/// <summary>Creates a <see cref="DocumentColorController"/> that draws a swatch in front of each color of an editor's document.</summary>
+/// <summary>
+/// Creates a <see cref="DocumentColorController"/> that draws a swatch in front of each color of an editor's document.
+/// </summary>
 /// <remarks>
-/// The controller reads the text of the editor and runs on the editor's dispatcher, so it must be created on the editor's thread.
+/// The controller reads the text of the editor and runs on the editor's dispatcher, so it must be created
+/// on the editor's thread.
 /// </remarks>
 public static class DocumentColorControllerFactory
 {
 	/// <summary>
-	/// Creates a controller that asks <paramref name="provider"/> for the colors of the document <paramref name="editor"/> shows, draws a swatch
-	/// in front of each, and writes a chosen presentation into the document as one undo step.
+	/// Creates a controller that asks <paramref name="provider"/> for the colors
+	/// of the document <paramref name="editor"/> shows, draws a swatch in front of each, and writes a chosen
+	/// presentation into the document as one undo step.
 	/// </summary>
-	/// <param name="editor">The editor whose text the controller asks about and whose text view draws the swatches.</param>
-	/// <param name="documentUri">The document whose colors the controller shows: the URI that each request carries.</param>
+	/// <param name="editor">
+	/// The editor whose text the controller asks about and whose text view draws the swatches.
+	/// </param>
+	/// <param name="documentUri">
+	/// The document whose colors the controller shows: the URI that each request carries.
+	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also presents a color when it implements <see cref="IColorPresentationProvider"/>.
+	/// The provider the controller asks, which also presents a color
+	/// when it implements <see cref="IColorPresentationProvider"/>.
 	/// </param>
 	/// <param name="configureGenerator">
-	/// Configures the generator, for example to subscribe to <see cref="DocumentColorGenerator.ColorActivated"/>, before the controller
-	/// asks for the first colors, or <see langword="null"/> to keep its defaults. A host keeps the generator to read the colors on show
-	/// with <see cref="DocumentColorGenerator.Colors"/>.
+	/// Configures the generator, for example to subscribe to <see cref="DocumentColorGenerator.ColorActivated"/>,
+	/// before the controller asks for the first colors, or <see langword="null"/> to keep its defaults. A host keeps
+	/// the generator to read the colors on show with <see cref="DocumentColorGenerator.Colors"/>.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="documentUri"/> or <paramref name="provider"/>
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="editor"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="editor"/>.
+	/// </exception>
 	/// <remarks>
-	/// When the editor replaces its document, the controller removes the swatches and asks
-	/// and shows nothing more, so a host recreates it, as <see cref="DocumentColorController.HandleDocumentReplaced"/> says.
+	/// When the editor replaces its document, the controller removes the swatches and asks and shows nothing more,
+	/// so a host recreates it, as <see cref="DocumentColorController.HandleDocumentReplaced"/> says.
 	/// </remarks>
 	public static DocumentColorController Create(
 		TextEditor editor,

@@ -1,9 +1,12 @@
 namespace Nickelony.Toolkit.Commands.Surface;
 
-/// <summary>A context menu built from a list of commands, with the state of each command kept current until the menu is disposed.</summary>
+/// <summary>
+/// A context menu built from a list of commands, with the state of each command kept current until the menu
+/// is disposed.
+/// </summary>
 /// <remarks>
-/// The surface refreshes the commands of an open context menu together with the others. A host that opens a menu for each request disposes
-/// it when the menu closes, so the surface stops following it.
+/// The surface refreshes the commands of an open context menu together with the others. A host that opens a menu
+/// for each request disposes it when the menu closes, so the surface stops following it.
 /// </remarks>
 public sealed class SurfaceContextMenu : IDisposable
 {

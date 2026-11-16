@@ -6,7 +6,9 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the opener directly: the load, the join of a concurrent open, the rejected paths and the stop.</summary>
+/// <summary>
+/// Covers the opener directly: the load, the join of a concurrent open, the rejected paths and the stop.
+/// </summary>
 [TestClass]
 public sealed class DocumentOpenerTests
 {

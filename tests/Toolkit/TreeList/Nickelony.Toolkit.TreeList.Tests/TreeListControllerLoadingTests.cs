@@ -34,7 +34,7 @@ public sealed class TreeListControllerLoadingTests
 		source.Release(_folder);
 		await expanding;
 
-		CollectionAssert.AreEqual(new[] { "lib", "a.cs", "b.cs", "readme" }, controller.GetRows(0, 5).Select(row => row.Descriptor.Label).ToArray());
+		Assert.AreSequenceEqual(["lib", "a.cs", "b.cs", "readme"], [.. controller.GetRows(0, 5).Select(row => row.Descriptor.Label)]);
 	}
 
 	[TestMethod]

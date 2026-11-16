@@ -5,9 +5,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 /// <summary>Reports the caret, selection, and document of an editor to a <see cref="CodeActionController"/>.</summary>
 /// <remarks>
-/// The source listens to the caret, the selection, the document of the editor, and the content of the document it currently shows.
-/// A document replacement raises <see cref="DocumentReplaced"/> after the editor shows the new document, so the controller that reacts finds the new
-/// document in place. The events are raised on the editor's thread.
+/// The source listens to the caret, the selection, the document of the editor, and the content
+/// of the document it currently shows. A document replacement raises <see cref="DocumentReplaced"/> after the editor
+/// shows the new document, so the controller that reacts finds the new document in place. The events are raised
+/// on the editor's thread.
 /// </remarks>
 internal sealed class CodeActionSelectionSource : ICodeActionSelectionSource
 {

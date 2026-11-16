@@ -4,8 +4,8 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers context-scoped bindings: the declared token set, context-scoped lookup and prefix probes, validation and replacement across contexts,
-/// and the persistence round trip.
+/// Covers context-scoped bindings: the declared token set, context-scoped lookup and prefix probes,
+/// validation and replacement across contexts, and the persistence round trip.
 /// </summary>
 [TestClass]
 public sealed class KeyBindingContextScenarioTests
@@ -17,8 +17,8 @@ public sealed class KeyBindingContextScenarioTests
 	private static readonly KeyStroke s_findStroke = new(KeyCode.F, KeyModifiers.Control);
 
 	/// <summary>
-	/// Builds a catalog in which the <c>geometry</c> and <c>texture</c> commands are not co-active, so they may claim the same chord,
-	/// while the always-active command competes with both.
+	/// Builds a catalog in which the <c>geometry</c> and <c>texture</c> commands are not co-active, so they may claim
+	/// the same chord, while the always-active command competes with both.
 	/// </summary>
 	private static KeyBindingCatalog CreateTwoContextCatalog()
 	{
@@ -42,8 +42,8 @@ public sealed class KeyBindingContextScenarioTests
 	}
 
 	/// <summary>
-	/// Pins the declared set as a set of tokens: two commands scoped to the same token contribute one entry, so the set describes the contexts a host
-	/// can publish rather than the commands in them.
+	/// Pins the declared set as a set of tokens: two commands scoped to the same token contribute one entry, so the set
+	/// describes the contexts a host can publish rather than the commands in them.
 	/// </summary>
 	[TestMethod]
 	public void Contexts_SharedTokenAcrossCommands_IsListedOnce()

@@ -5,13 +5,15 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>
-/// A document reader that answers the snapshots a test puts in <see cref="Snapshots"/>, as the store does for the documents it tracks.
+/// A document reader that answers the snapshots a test puts in <see cref="Snapshots"/>, as the store
+/// does for the documents it tracks.
 /// </summary>
 internal sealed class StubDocumentReader : IDocumentReader
 {
 	internal Dictionary<DocumentUri, DocumentSnapshot> Snapshots { get; }
 
-	public DocumentStoreOptions Options { get; } = new() { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } };
+	public DocumentStoreOptions Options { get; } =
+		new() { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } };
 
 	public StubDocumentReader() => Snapshots = new Dictionary<DocumentUri, DocumentSnapshot>(Options.DocumentIdentity.Comparer);
 

@@ -4,8 +4,9 @@ public sealed partial class LanguageServerFeatureProvider
 {
 	/// <inheritdoc/>
 	/// <remarks>
-	/// See the class remarks for the disposal contract. The provider tears down what it owns, and unsubscribes from the owned client,
-	/// before it disposes that client. A later caller waits for the teardown the first caller started instead of returning while it continues.
+	/// See the class remarks for the disposal contract. The provider tears down what it owns,
+	/// and unsubscribes from the owned client, before it disposes that client. A later caller waits for the teardown
+	/// the first caller started instead of returning while it continues.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -32,10 +33,11 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Shares one teardown with <see cref="Dispose"/>: whichever overload runs first performs it, and a later caller waits for that teardown
-	/// to finish instead of returning while it continues. This overload awaits the owned client's asynchronous teardown instead of blocking
-	/// the calling thread on it, so a host with a synchronization context can dispose the provider without deadlocking its thread;
-	/// a later synchronous caller still blocks its own thread until the shared teardown completes.
+	/// Shares one teardown with <see cref="Dispose"/>: whichever overload runs first performs it, and a later
+	/// caller waits for that teardown to finish instead of returning while it continues. This overload awaits the owned
+	/// client's asynchronous teardown instead of blocking the calling thread on it, so a host with a synchronization
+	/// context can dispose the provider without deadlocking its thread; a later synchronous caller still blocks
+	/// its own thread until the shared teardown completes.
 	/// </remarks>
 	public async ValueTask DisposeAsync()
 	{
@@ -60,10 +62,13 @@ public sealed partial class LanguageServerFeatureProvider
 		}
 	}
 
-	/// <summary>Performs the provider-owned teardown steps shared by <see cref="Dispose"/> and <see cref="DisposeAsync"/>.</summary>
+	/// <summary>
+	/// Performs the provider-owned teardown steps shared by <see cref="Dispose"/> and <see cref="DisposeAsync"/>.
+	/// </summary>
 	/// <remarks>
-	/// Each step runs under its own guard: a step that throws is logged, and the steps after it still run, so the client is disposed
-	/// after the provider has stopped listening to it. The disposal signal contains the failures of its cancellation callbacks itself.
+	/// Each step runs under its own guard: a step that throws is logged, and the steps after it still run,
+	/// so the client is disposed after the provider has stopped listening to it. The disposal signal contains
+	/// the failures of its cancellation callbacks itself.
 	/// </remarks>
 	private void DisposeCore()
 	{

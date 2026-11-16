@@ -8,17 +8,20 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 
-/// <summary>Gives the shared feature popup its Avalonia calls: the popup chrome, its placement and the events that close it.</summary>
+/// <summary>
+/// Gives the shared feature popup its Avalonia calls: the popup chrome, its placement and the events that close it.
+/// </summary>
 /// <remarks>
 /// <para>
-/// An Avalonia popup outside the logical tree takes no control themes, so a code block of the content, which is an editor,
-/// would render as an empty frame; the popup therefore takes the text area as its logical parent. Its window is opaque, so the frame draws no shadow
-/// that would need a transparent margin. The toolkit closes the popup by itself when the text area leaves the visual tree, which the shared presenter
-/// counts as a close on its own.
+/// An Avalonia popup outside the logical tree takes no control themes, so a code block of the content,
+/// which is an editor, would render as an empty frame; the popup therefore takes the text area as its logical parent.
+/// Its window is opaque, so the frame draws no shadow that would need a transparent margin. The toolkit closes
+/// the popup by itself when the text area leaves the visual tree, which the shared presenter counts as a close
+/// on its own.
 /// </para>
 /// <para>
-/// A text area that sits in a popup of its own has a popup root as its top level, which is never active, so the window that counts
-/// is the one that hosts the popup chain.
+/// A text area that sits in a popup of its own has a popup root as its top level, which is never active, so the window
+/// that counts is the one that hosts the popup chain.
 /// </para>
 /// </remarks>
 internal static class PopupSeam
@@ -48,9 +51,9 @@ internal static class PopupSeam
 	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='SetAnchor']/*"/>
 	/// <remarks>
 	/// Avalonia opens a popup at the top left corner of its target when the anchor shares no area with the target.
-	/// An anchor on the bottom edge of the text area, such as the last line of a document scrolled to its end, would therefore open the popup
-	/// over the text instead of below the line. The anchor moves to the nearest place inside the text area, which leaves the popup at the edge
-	/// it belongs to, also when the line scrolls out of view.
+	/// An anchor on the bottom edge of the text area, such as the last line of a document scrolled to its end,
+	/// would therefore open the popup over the text instead of below the line. The anchor moves to the nearest place
+	/// inside the text area, which leaves the popup at the edge it belongs to, also when the line scrolls out of view.
 	/// </remarks>
 	internal static void SetAnchor(Popup popup, Rect anchor) =>
 		popup.PlacementRect = popup.PlacementTarget is { } target ? KeepInside(anchor, target.Bounds.Size) : anchor;

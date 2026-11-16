@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Maps conflict kinds to the message each reporting channel uses.</summary>
 /// <remarks>
-/// A preparation issue describes the edit that was rejected, while an <see cref="ArgumentException"/> names the input contract
-/// that the batch violates.
+/// A preparation issue describes the edit that was rejected, while an <see cref="ArgumentException"/> names the input
+/// contract that the batch violates.
 /// </remarks>
 internal static class TextEditConflictMessages
 {

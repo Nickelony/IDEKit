@@ -1,7 +1,9 @@
 namespace Nickelony.Toolkit.TreeList.Tests;
 
 /// <summary>A source that names the ancestors of a key from the parent links of an in-memory tree.</summary>
-internal sealed class FakeAncestorSource(DelegateTreeListSource<FakeNode, string> inner, IReadOnlyList<FakeNode> roots) : ITreeListSource<FakeNode, string>, ITreeListAncestorSource<string>
+internal sealed class FakeAncestorSource(DelegateTreeListSource<FakeNode, string> inner, IReadOnlyList<FakeNode> roots)
+	: ITreeListSource<FakeNode, string>,
+		ITreeListAncestorSource<string>
 {
 	public IEqualityComparer<string> KeyComparer => inner.KeyComparer;
 

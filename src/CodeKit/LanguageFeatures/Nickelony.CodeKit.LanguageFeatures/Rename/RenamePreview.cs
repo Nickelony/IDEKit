@@ -3,15 +3,20 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Rename;
 
-/// <summary>Describes what a rename would change, per document and per edit, for a host to show before it applies the edit.</summary>
+/// <summary>
+/// Describes what a rename would change, per document and per edit, for a host to show before it applies the edit.
+/// </summary>
 /// <remarks>
-/// The model is built by <see cref="RenamePreviewBuilder"/> from the edit and the texts it addresses, and it applies nothing.
+/// The model is built by <see cref="RenamePreviewBuilder"/> from the edit and the texts it addresses,
+/// and it applies nothing.
 /// </remarks>
 public sealed record RenamePreview
 {
 	/// <param name="documents">The documents the rename changes, in the order of the edit.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="documents"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="documents"/> contains a <see langword="null"/> element.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="documents"/> contains a <see langword="null"/> element.
+	/// </exception>
 	public RenamePreview(IReadOnlyList<RenamePreviewDocument> documents)
 	{
 		ArgumentNullException.ThrowIfNull(documents);
@@ -32,8 +37,12 @@ public sealed record RenamePreviewDocument
 {
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="changes">The changes, ordered by position.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="changes"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="changes"/> contains a <see langword="null"/> element.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="changes"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="changes"/> contains a <see langword="null"/> element.
+	/// </exception>
 	public RenamePreviewDocument(DocumentUri documentUri, IReadOnlyList<RenamePreviewChange> changes)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -71,19 +80,24 @@ public sealed record RenamePreviewChange
 	public string NewText { get; }
 
 	/// <summary>
-	/// The text the edit replaces, or <see langword="null"/> when the text of the document was unavailable or the range is reversed.
+	/// The text the edit replaces, or <see langword="null"/> when the text of the document was unavailable or the range
+	/// is reversed.
 	/// </summary>
 	public string? OriginalText { get; init; }
 
 	/// <summary>
-	/// The line that holds the start of the range, without its terminator, or <see langword="null"/> when <see cref="OriginalText"/> is.
+	/// The line that holds the start of the range, without its terminator,
+	/// or <see langword="null"/> when <see cref="OriginalText"/> is.
 	/// </summary>
 	public string? OriginalLine { get; init; }
 
-	/// <summary><see cref="OriginalLine"/> with this edit applied alone, or <see langword="null"/> when <see cref="OriginalText"/> is.</summary>
+	/// <summary>
+	/// <see cref="OriginalLine"/> with this edit applied alone,
+	/// or <see langword="null"/> when <see cref="OriginalText"/> is.
+	/// </summary>
 	/// <remarks>
-	/// A range that spans several lines joins the start of its first line to the end of its last, and a replacement that holds line terminators makes
-	/// the text span several lines.
+	/// A range that spans several lines joins the start of its first line to the end of its last, and a replacement
+	/// that holds line terminators makes the text span several lines.
 	/// </remarks>
 	public string? ResultLine { get; init; }
 }

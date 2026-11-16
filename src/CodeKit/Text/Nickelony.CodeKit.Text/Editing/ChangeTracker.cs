@@ -2,17 +2,21 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.CodeKit.Text.Editing;
 
-/// <summary>Records the changes made to a text and carries a batch of edits prepared against an earlier version through them.</summary>
+/// <summary>
+/// Records the changes made to a text and carries a batch of edits prepared against an earlier version through them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A feature captures <see cref="Version"/> when it sends a request, and maps the answer's edits through the changes since with <see cref="TryMap"/>.
-/// A change that overlaps the text an edit replaces refuses the whole batch, while a change before or after the replaced text moves the edit.
-/// Text typed at either end of a replaced range stays outside it, so the edit keeps replacing the same text, and text typed at the offset of an empty
-/// range moves the range after the typed text.
+/// A feature captures <see cref="Version"/> when it sends a request, and maps the answer's edits through the changes
+/// since with <see cref="TryMap"/>. A change that overlaps the text an edit replaces refuses the whole batch,
+/// while a change before or after the replaced text moves the edit. Text typed at either end of a replaced range
+/// stays outside it, so the edit keeps replacing the same text, and text typed at the offset of an empty range moves
+/// the range after the typed text.
 /// </para>
 /// <para>
-/// A mapped edit still replaces the same text, but the surroundings changed, so a feature whose answer depends on its surroundings, such as a rename,
-/// refuses a stale answer instead of mapping it. The tracker is not thread-safe; it belongs to the thread that edits the text.
+/// A mapped edit still replaces the same text, but the surroundings changed, so a feature whose answer depends
+/// on its surroundings, such as a rename, refuses a stale answer instead of mapping it. The tracker is not thread-safe;
+/// it belongs to the thread that edits the text.
 /// </para>
 /// </remarks>
 public sealed class ChangeTracker
@@ -22,15 +26,21 @@ public sealed class ChangeTracker
 	// The version of the first recorded change, so a version that was discarded or reset is told apart from one that never existed.
 	private long _firstVersion;
 
-	/// <summary>The number of changes recorded so far, which advances by one for each recorded change and each <see cref="Reset"/>.</summary>
+	/// <summary>
+	/// The number of changes recorded so far, which advances by one for each recorded change
+	/// and each <see cref="Reset"/>.
+	/// </summary>
 	public long Version => _firstVersion + _changes.Count;
 
 	/// <summary>Records one change that replaced a range of the text.</summary>
 	/// <param name="change">The change, whose offset addresses the text before it.</param>
-	/// <exception cref="ArgumentOutOfRangeException">A length or the offset of <paramref name="change"/> is negative.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// A length or the offset of <paramref name="change"/> is negative.
+	/// </exception>
 	/// <remarks>
-	/// A feature that tells typing inside a word from other typing, such as the carry of semantic tokens, needs the change
-	/// to state <see cref="TextChange.InsertsWordCharacters"/>, which <see cref="TextChange.FromInsertedText"/> computes.
+	/// A feature that tells typing inside a word from other typing,
+	/// such as the carry of semantic tokens, needs the change to state <see cref="TextChange.InsertsWordCharacters"/>,
+	/// which <see cref="TextChange.FromInsertedText"/> computes.
 	/// </remarks>
 	public void Record(TextChange change)
 	{
@@ -41,18 +51,22 @@ public sealed class ChangeTracker
 		_changes.Add(change);
 	}
 
-	/// <summary>Forgets the recorded changes and makes every earlier version unmappable, as a swap of the whole text does.</summary>
+	/// <summary>
+	/// Forgets the recorded changes and makes every earlier version unmappable, as a swap of the whole text does.
+	/// </summary>
 	public void Reset()
 	{
 		_firstVersion = Version + 1;
 		_changes.Clear();
 	}
 
-	/// <summary>Forgets the changes recorded before a version, so a tracker that outlives its requests stays small.</summary>
+	/// <summary>
+	/// Forgets the changes recorded before a version, so a tracker that outlives its requests stays small.
+	/// </summary>
 	/// <param name="version">The oldest version that a request can still map from.</param>
 	/// <remarks>
-	/// Mapping from a version older than <paramref name="version"/> is refused afterwards. A version beyond <see cref="Version"/>
-	/// discards everything.
+	/// Mapping from a version older than <paramref name="version"/> is refused afterwards.
+	/// A version beyond <see cref="Version"/> discards everything.
 	/// </remarks>
 	public void Discard(long version)
 	{
@@ -66,12 +80,16 @@ public sealed class ChangeTracker
 	}
 
 	/// <summary>Returns the changes recorded since a version, in the order they were made.</summary>
-	/// <param name="sinceVersion">The <see cref="Version"/> that was captured when the text matched what the caller computed.</param>
-	/// <param name="changes">Receives a copy of the changes made since, or <see langword="null"/> when the tracker does not hold them.</param>
+	/// <param name="sinceVersion">
+	/// The <see cref="Version"/> that was captured when the text matched what the caller computed.
+	/// </param>
+	/// <param name="changes">
+	/// Receives a copy of the changes made since, or <see langword="null"/> when the tracker does not hold them.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the tracker holds every change since <paramref name="sinceVersion"/>, which is none when the version
-	/// is the current one; <see langword="false"/> when the text was reset or the changes were discarded since, or the version is ahead
-	/// of the tracker.
+	/// <see langword="true"/> when the tracker holds every change since <paramref name="sinceVersion"/>,
+	/// which is none when the version is the current one; <see langword="false"/> when the text was reset
+	/// or the changes were discarded since, or the version is ahead of the tracker.
 	/// </returns>
 	public bool TryGetChangesSince(long sinceVersion, [NotNullWhen(true)] out IReadOnlyList<TextChange>? changes)
 	{
@@ -87,10 +105,13 @@ public sealed class ChangeTracker
 	/// <summary>Maps a batch prepared against the text at an earlier version to the text now.</summary>
 	/// <param name="edits">The batch, whose ranges address the text at <paramref name="sinceVersion"/>.</param>
 	/// <param name="sinceVersion">The <see cref="Version"/> that was captured when the text matched the batch.</param>
-	/// <param name="mapped">The batch moved through the changes since, or <see langword="null"/> when it is refused.</param>
+	/// <param name="mapped">
+	/// The batch moved through the changes since, or <see langword="null"/> when it is refused.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when no change overlaps the text an edit replaces; <see langword="false"/> when one does, when the text
-	/// was reset since, or when the tracker does not hold the changes since <paramref name="sinceVersion"/>.
+	/// <see langword="true"/> when no change overlaps the text an edit replaces;
+	/// <see langword="false"/> when one does, when the text was reset since, or when the tracker does not hold
+	/// the changes since <paramref name="sinceVersion"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="edits"/> is <see langword="null"/>.</exception>
 	public bool TryMap(PreparedTextEdits edits, long sinceVersion, [NotNullWhen(true)] out PreparedTextEdits? mapped)

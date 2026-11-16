@@ -24,8 +24,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless content of a box: the default template finds every part, the theme gives the Light and Dark values, a key set by the host
-/// wins without touching the template, the icon kind selects its glyph, and the buttons answer by one path.
+/// Verifies the lookless content of a box: the default template finds every part, the theme gives the Light
+/// and Dark values, a key set by the host wins without touching the template, the icon kind selects its glyph,
+/// and the buttons answer by one path.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxContentTests
@@ -58,7 +59,10 @@ public sealed class MessageBoxContentTests
 	{
 		var content = new MessageBoxContent { Icon = MessageBoxIcon.Question, Message = "Text" };
 
-		content.SetButtons(new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) }, _ => { });
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) },
+			_ => { }
+		);
 
 		int applications = 0;
 
@@ -68,7 +72,7 @@ public sealed class MessageBoxContentTests
 
 		using IDisposable scope = TestHost.Realize(content);
 
-		var parts = new object?[] { content.IconHostPart, content.IconGlyphPart, content.IconPicturePart, content.MessagePart, content.ButtonsPart };
+		object?[] parts = [content.IconHostPart, content.IconGlyphPart, content.IconPicturePart, content.MessagePart, content.ButtonsPart];
 
 		content.Icon = MessageBoxIcon.Error;
 		content.Message = "Other text";
@@ -76,7 +80,10 @@ public sealed class MessageBoxContentTests
 		content.ButtonSpacing = 3;
 		content.IconImage = MessageBoxWindowTestHelpers.CreateImage();
 
-		Assert.AreSequenceEqual(parts, new object?[] { content.IconHostPart, content.IconGlyphPart, content.IconPicturePart, content.MessagePart, content.ButtonsPart });
+		Assert.AreSequenceEqual(
+			parts,
+			[content.IconHostPart, content.IconGlyphPart, content.IconPicturePart, content.MessagePart, content.ButtonsPart]
+		);
 
 #if AVALONIA
 		Assert.AreEqual(1, applications, "A rebind sets properties and never applies the template again.");
@@ -244,7 +251,11 @@ public sealed class MessageBoxContentTests
 
 		withCancel.CloseHost = () => closed = true;
 
-		withCancel.SetButtons(new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel) }, answers.Add);
+		withCancel.SetButtons(
+			new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel) },
+			answers.Add
+		);
+
 		withoutCancel.SetButtons(new MessageBoxButton<SaveKind>[] { new("Save", SaveKind.Save) }, answers.Add);
 
 		Assert.IsFalse(withoutCancel.TryCancel());
@@ -296,7 +307,10 @@ public sealed class MessageBoxContentTests
 	{
 		var content = new MessageBoxContent();
 
-		content.SetButtons(new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) }, _ => { });
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[] { new("Yes", MessageBoxOutcome.Yes), new("No", MessageBoxOutcome.No) },
+			_ => { }
+		);
 
 		using IDisposable scope = TestHost.Realize(content);
 
@@ -328,9 +342,21 @@ public sealed class MessageBoxContentTests
 	{
 		return icon switch
 		{
-			MessageBoxIcon.Question => (MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry, MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush),
-			MessageBoxIcon.Error => (MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry, MessageBoxResourceKeys.MessageBoxContentErrorIconBrush),
-			MessageBoxIcon.Warning => (MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry, MessageBoxResourceKeys.MessageBoxContentWarningIconBrush),
+			MessageBoxIcon.Question => (
+				MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry,
+				MessageBoxResourceKeys.MessageBoxContentQuestionIconBrush
+			),
+
+			MessageBoxIcon.Error => (
+				MessageBoxResourceKeys.MessageBoxContentErrorIconGeometry,
+				MessageBoxResourceKeys.MessageBoxContentErrorIconBrush
+			),
+
+			MessageBoxIcon.Warning => (
+				MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry,
+				MessageBoxResourceKeys.MessageBoxContentWarningIconBrush
+			),
+
 			_ => (MessageBoxResourceKeys.MessageBoxContentInformationIconGeometry, MessageBoxResourceKeys.MessageBoxContentInformationIconBrush),
 		};
 	}

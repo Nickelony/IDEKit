@@ -16,18 +16,29 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the providers that need no language server: which documents get them, what they answer, and that a server replaces them.</summary>
+/// <summary>
+/// Covers the providers that need no language server: which documents get them, what they answer, and that a server
+/// replaces them.
+/// </summary>
 [STATestClass]
 public sealed class SampleLocalProvidersTests
 {
-	private static async Task<IReadOnlyList<CompletionItem>> CompleteAsync(SamplePane pane, int caretOffset) =>
-		await pane.Session.Features.Completion!.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text, caretOffset));
+	private static async Task<IReadOnlyList<CompletionItem>> CompleteAsync(SamplePane pane, int caretOffset)
+	{
+		return await pane.Session.Features.Completion!.GetCompletionItemsAsync(
+			new CompletionRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text, caretOffset)
+		);
+	}
 
 	private static async Task<IReadOnlyList<FoldingRange>> FoldAsync(SamplePane pane) =>
 		(await pane.Session.Features.Folding!.GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text)))!;
 
-	private static async Task<IReadOnlyList<DocumentSymbol>> OutlineAsync(SamplePane pane) =>
-		await pane.Session.Features.DocumentSymbols!.GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text, string.Empty));
+	private static async Task<IReadOnlyList<DocumentSymbol>> OutlineAsync(SamplePane pane)
+	{
+		return await pane.Session.Features.DocumentSymbols!.GetDocumentSymbolsAsync(
+			new DocumentSymbolRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text, string.Empty)
+		);
+	}
 
 	[TestMethod]
 	public async Task ACSharpFile_WithNoServer_ShowsEachProviderThatNeedsNone()
@@ -53,14 +64,17 @@ public sealed class SampleLocalProvidersTests
 
 				// The class and its two methods, found by regular expressions and nested by indentation.
 				DocumentSymbol greeter = (await OutlineAsync(pane)).Single(symbol => symbol.Name == "Greeter");
-				CollectionAssert.AreEqual(new[] { "Greet", "Main" }, greeter.Children.Select(symbol => symbol.Name).ToArray());
+				Assert.AreSequenceEqual(["Greet", "Main"], [.. greeter.Children.Select(symbol => symbol.Name)]);
 
 				// The curly brackets of the class fold it, from the line of its opening brace.
 				Assert.IsTrue((await FoldAsync(pane)).Any(range => range.StartLine == 4));
 
 				// The occurrences of Greet: its declaration and its call.
 				int caret = pane.Editor.Text.IndexOf("Greet(string", StringComparison.Ordinal) + 2;
-				IReadOnlyList<DocumentHighlight> marks = await features.DocumentHighlights!.GetDocumentHighlightsAsync(new DocumentHighlightRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text, caret));
+
+				IReadOnlyList<DocumentHighlight> marks = await features.DocumentHighlights!.GetDocumentHighlightsAsync(
+					new DocumentHighlightRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text, caret)
+				);
 
 				Assert.IsGreaterThanOrEqualTo(2, marks.Count);
 			}
@@ -79,7 +93,11 @@ public sealed class SampleLocalProvidersTests
 			{
 				SamplePane pane = workbench.SettingsPane();
 
-				CollectionAssert.IsSubsetOf(new[] { "theme", "fontSize", "tabSize" }, (await OutlineAsync(pane)).Select(symbol => symbol.Name).ToArray());
+				CollectionAssert.IsSubsetOf(
+					new[] { "theme", "fontSize", "tabSize" },
+					(await OutlineAsync(pane)).Select(symbol => symbol.Name).ToArray()
+				);
+
 				Assert.IsTrue((await FoldAsync(pane)).Any(range => range.StartLine == 0));
 
 				// The checks of the settings file stay beside the providers that need no server.
@@ -106,13 +124,18 @@ public sealed class SampleLocalProvidersTests
 				Assert.IsInstanceOfType<WordDocumentHighlightProvider>(pane.Session.Features.DocumentHighlights);
 
 				// The function greet folds by its indentation, up to the line before its end.
-				Assert.IsTrue((await FoldAsync(pane)).Any(range => range.StartLine == pane.Editor.Text.Split('\n').ToList().FindIndex(line => line.StartsWith("local function greet", StringComparison.Ordinal))));
+				Assert.IsTrue(
+					(await FoldAsync(pane)).Any(range =>
+						range.StartLine
+						== pane.Editor.Text.Split('\n').ToList().FindIndex(line => line.StartsWith("local function greet", StringComparison.Ordinal))
+					)
+				);
 
 				// A word that only the other Lua file holds.
 				string[] words = [.. (await CompleteAsync(pane, caretOffset: pane.Editor.Text.Length)).Select(item => item.Label)];
 
-				CollectionAssert.Contains(words, "shout");
-				CollectionAssert.Contains(words, "greet");
+				Assert.Contains("shout", words);
+				Assert.Contains("greet", words);
 			}
 		);
 	}

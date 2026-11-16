@@ -3,12 +3,15 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Collects the symbols that a server streams for one search and reports each batch to the host as it arrives.</summary>
+/// <summary>
+/// Collects the symbols that a server streams for one search and reports each batch to the host as it arrives.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A search that reports nothing creates it without a progress and subscribes to nothing. Otherwise, the search subscribes to the partial
-/// results of a token that its request carries, and <see cref="Complete"/> ends the delivery, so a batch that arrives after the response is dropped
-/// and the list the search returns matches what the host was told.
+/// A search that reports nothing creates
+/// it without a progress and subscribes to nothing. Otherwise, the search subscribes to the partial results of a token
+/// that its request carries, and <see cref="Complete"/> ends the delivery, so a batch that arrives after the response
+/// is dropped and the list the search returns matches what the host was told.
 /// </para>
 /// <para>
 /// A batch is reported under the lock that appends it, so the host sees the batches in the order the server sent them.
@@ -25,7 +28,9 @@ internal sealed class StreamedSymbolSet(IProgress<IReadOnlyList<WorkspaceSymbol>
 	/// <summary>Subscribes to the partial results of a new token, when the search reports its batches.</summary>
 	/// <param name="client">The client whose server streams.</param>
 	/// <param name="handler">Receives each partial result.</param>
-	/// <returns>The token for the request, or <see langword="null"/> when the search reports nothing or the client is disposed.</returns>
+	/// <returns>
+	/// The token for the request, or <see langword="null"/> when the search reports nothing or the client is disposed.
+	/// </returns>
 	internal string? Subscribe(ILanguageServerClient client, Action<WorkspaceSymbolResponse?> handler)
 	{
 		if (progress is null)

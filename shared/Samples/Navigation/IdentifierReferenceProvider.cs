@@ -4,7 +4,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
-/// <summary>Answers a reference request with every whole-name occurrence of the name at the request offset in the document of the request.</summary>
+/// <summary>
+/// Answers a reference request with every whole-name occurrence of the name at the request offset in the document
+/// of the request.
+/// </summary>
 internal sealed class IdentifierReferenceProvider : IReferenceProvider
 {
 	public Task<IReadOnlyList<ReferenceLocation>> GetReferencesAsync(ReferenceRequest request, CancellationToken cancellationToken = default)

@@ -6,9 +6,10 @@ namespace Nickelony.Toolkit.TreeList.Avalonia;
 
 /// <summary>Exposes the list as a tree whose rows on screen are tree items, with the rows that are selected.</summary>
 /// <remarks>
-/// A client walks from sibling to sibling by asking the parent of a peer for its children, so every child that this peer lists must name this peer
-/// as its parent. The stock peers of the scroll bar and the boxes name the panel of the template, which lists the rows after them, so a walk went
-/// on from the last child back into the rows without end and a search of the list never returned. The template builds the scroll bar and the boxes
+/// A client walks from sibling to sibling by asking the parent of a peer for its children, so every child
+/// that this peer lists must name this peer as its parent. The stock peers of the scroll bar and the boxes name
+/// the panel of the template, which lists the rows after them, so a walk went on from the last child back into the rows
+/// without end and a search of the list never returned. The template builds the scroll bar and the boxes
 /// from <see cref="TreeListScrollBar"/> and <see cref="TreeListEditBox"/>, whose peers name the list.
 /// </remarks>
 internal sealed class TreeListViewAutomationPeer(TreeListView owner) : ControlAutomationPeer(owner), ISelectionProvider

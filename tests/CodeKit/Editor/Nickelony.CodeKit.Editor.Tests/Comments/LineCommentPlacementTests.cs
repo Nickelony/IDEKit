@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies where <see cref="LineCommentPlacementMode.AtMinimumIndentation"/> puts the delimiter, and that it round-trips.</summary>
+/// <summary>
+/// Verifies where <see cref="LineCommentPlacementMode.AtMinimumIndentation"/> puts the delimiter,
+/// and that it round-trips.
+/// </summary>
 [TestClass]
 public sealed class LineCommentPlacementTests
 {

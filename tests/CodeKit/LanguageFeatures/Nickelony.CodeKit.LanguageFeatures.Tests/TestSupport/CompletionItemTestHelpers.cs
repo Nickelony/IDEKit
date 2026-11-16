@@ -6,7 +6,9 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
-/// <summary>Creates a <see cref="CompletionItem"/> with every property set and compares the payload of two items.</summary>
+/// <summary>
+/// Creates a <see cref="CompletionItem"/> with every property set and compares the payload of two items.
+/// </summary>
 internal static class CompletionItemTestHelpers
 {
 	/// <summary>Creates an item whose every public property holds a non-default value.</summary>
@@ -36,7 +38,8 @@ internal static class CompletionItemTestHelpers
 	}
 
 	/// <summary>
-	/// Asserts that every public property of the two items is equal, element by element for a collection, except the excluded ones.
+	/// Asserts that every public property of the two items is equal, element by element for a collection,
+	/// except the excluded ones.
 	/// </summary>
 	/// <param name="expected">The item that holds the expected values.</param>
 	/// <param name="actual">The item to compare with it.</param>

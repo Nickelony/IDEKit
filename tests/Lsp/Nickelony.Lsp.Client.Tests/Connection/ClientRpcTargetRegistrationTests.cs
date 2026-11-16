@@ -3,7 +3,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>Covers how the RPC target answers <c>client/registerCapability</c> and <c>client/unregisterCapability</c> for a client that honors them.</summary>
+/// <summary>
+/// Covers how the RPC target answers <c>client/registerCapability</c> and <c>client/unregisterCapability</c>
+/// for a client that honors them.
+/// </summary>
 [TestClass]
 public sealed class ClientRpcTargetRegistrationTests
 {
@@ -24,14 +27,23 @@ public sealed class ClientRpcTargetRegistrationTests
 			Host = new ClientCollaboratorTestHost(
 				Logger,
 				canAcceptServerMessagesForGeneration: generation => _gateOpen && generation == Generation,
-				options: LanguageServerClientOptions.Default with { HonorDynamicRegistration = honorDynamicRegistration }
+
+				options: LanguageServerClientOptions.Default with
+				{
+					HonorDynamicRegistration = honorDynamicRegistration,
+				}
 			);
 
 			Host.State.SetActiveSession(ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(Generation, process: null));
 			Host.State.CaptureServerCapabilitiesForGeneration(Generation, s_server);
 			Host.State.MarkCapabilityReadyForGeneration(Generation);
 
-			Target = new ClientRpcTarget(context: Host.Context, serverMessageRouter: Host.Router, settingsSnapshotCache: Host.SettingsCache, connectionGeneration: Generation);
+			Target = new ClientRpcTarget(
+				context: Host.Context,
+				serverMessageRouter: Host.Router,
+				settingsSnapshotCache: Host.SettingsCache,
+				connectionGeneration: Generation
+			);
 		}
 
 		internal RecordingLogger Logger { get; }
@@ -132,7 +144,10 @@ public sealed class ClientRpcTargetRegistrationTests
 		using var fixture = new TestHost();
 
 		object? result = fixture.Target.UnregisterCapability(
-			new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("missing", "textDocument/hover"), new CapabilityUnregistrationPayload(null, null)])
+			new CapabilityUnregistrationParams([
+				new CapabilityUnregistrationPayload("missing", "textDocument/hover"),
+				new CapabilityUnregistrationPayload(null, null),
+			])
 		);
 
 		Assert.IsNull(result);
@@ -154,7 +169,9 @@ public sealed class ClientRpcTargetRegistrationTests
 
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
-		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/diagnostic", """{ "identifier": "project" }""")]));
+		fixture.Target.RegisterCapability(
+			new CapabilityRegistrationParams([Registration("1", "textDocument/diagnostic", """{ "identifier": "project" }""")])
+		);
 
 		await refreshed.Task.WaitAsync(TestPolling.DefaultTimeout);
 
@@ -171,12 +188,16 @@ public sealed class ClientRpcTargetRegistrationTests
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		fixture.Target.RegisterCapability(
-			new CapabilityRegistrationParams([Registration("w", "workspace/didChangeWatchedFiles", """{ "watchers": [{ "globPattern": "**/*.cfg" }] }""")])
+			new CapabilityRegistrationParams([
+				Registration("w", "workspace/didChangeWatchedFiles", """{ "watchers": [{ "globPattern": "**/*.cfg" }] }"""),
+			])
 		);
 
 		await TestPolling.UntilAsync(() => changes.Count == 1 && fixture.Host.Router.IsDrained, TestPolling.DefaultTimeout);
 
-		fixture.Target.UnregisterCapability(new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("w", "workspace/didChangeWatchedFiles")]));
+		fixture.Target.UnregisterCapability(
+			new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("w", "workspace/didChangeWatchedFiles")])
+		);
 
 		await TestPolling.UntilAsync(() => changes.Count == 2 && fixture.Host.Router.IsDrained, TestPolling.DefaultTimeout);
 
@@ -197,7 +218,10 @@ public sealed class ClientRpcTargetRegistrationTests
 
 		// The same registration again, and the unregistration of an identifier nothing carries, leave the capabilities as they are.
 		fixture.Target.RegisterCapability(new CapabilityRegistrationParams([Registration("1", "textDocument/hover")]));
-		fixture.Target.UnregisterCapability(new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("missing", "textDocument/hover")]));
+
+		fixture.Target.UnregisterCapability(
+			new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("missing", "textDocument/hover")])
+		);
 
 		await Task.Delay(TestPolling.AbsenceWindow);
 
@@ -257,7 +281,11 @@ public sealed class ClientRpcTargetRegistrationTests
 
 		fixture.Target.RegisterCapability(
 			new CapabilityRegistrationParams([
-				Registration("1", "textDocument/semanticTokens", """{ "legend": { "tokenTypes": ["keyword"], "tokenModifiers": [] }, "full": true }"""),
+				Registration(
+					"1",
+					"textDocument/semanticTokens",
+					"""{ "legend": { "tokenTypes": ["keyword"], "tokenModifiers": [] }, "full": true }"""
+				),
 			])
 		);
 

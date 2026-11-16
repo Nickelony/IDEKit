@@ -109,7 +109,15 @@ public sealed class WorkspaceSymbolMergerTests
 		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server], new DocumentIdentityPolicy()));
 
 		Assert.HasCount(5, merged.Entries);
-		Assert.HasCount(4, merged.Entries.Where(entry => entry.Symbol.Location.DocumentUri.ToString() == TestDocumentUris.Of("util.lua").ToString()).Select(entry => entry.Identity).Distinct());
+
+		Assert.HasCount(
+			4,
+
+			merged
+				.Entries.Where(entry => entry.Symbol.Location.DocumentUri.ToString() == TestDocumentUris.Of("util.lua").ToString())
+				.Select(entry => entry.Identity)
+				.Distinct()
+		);
 	}
 
 	[TestMethod]
@@ -144,8 +152,13 @@ public sealed class WorkspaceSymbolMergerTests
 	{
 		string folder = Path.Combine(Path.GetTempPath(), "WS");
 
-		var upper = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: Path.Combine(folder, "Util.lua"), line: 3));
-		var lower = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: Path.Combine(folder, "util.lua"), line: 3));
+		var upper = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: Path.Combine(folder, "Util.lua"), line: 3)
+		);
+
+		var lower = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: Path.Combine(folder, "util.lua"), line: 3)
+		);
 
 		var caseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
 		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
@@ -215,7 +228,9 @@ public sealed class WorkspaceSymbolMergerTests
 	{
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([new NullAnsweringProvider(), healthy], new DocumentIdentityPolicy()));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(
+			new WorkspaceSymbolMerger([new NullAnsweringProvider(), healthy], new DocumentIdentityPolicy())
+		);
 
 		Assert.AreSequenceEqual(["Util"], Names(merged));
 		Assert.IsEmpty(merged.Faults);
@@ -423,7 +438,12 @@ public sealed class WorkspaceSymbolMergerTests
 		var healthy = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, "util.lua"));
 
 		List<string> faults = [];
-		var merger = new WorkspaceSymbolMerger([slowest, fastest, healthy], new DocumentIdentityPolicy(), reportFault: fault => faults.Add(fault.Message));
+
+		var merger = new WorkspaceSymbolMerger(
+			[slowest, fastest, healthy],
+			new DocumentIdentityPolicy(),
+			reportFault: fault => faults.Add(fault.Message)
+		);
 
 		IReadOnlyList<WorkspaceSymbol> symbols = await merger.GetWorkspaceSymbolsAsync(
 			new WorkspaceSymbolRequest("u"),
@@ -455,7 +475,9 @@ public sealed class WorkspaceSymbolMergerTests
 		var broken = new RecordingWorkspaceSymbolProvider { Failure = new InvalidOperationException("The server fell over.") };
 		List<Exception> faults = [];
 
-		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([broken], new DocumentIdentityPolicy(), reportFault: faults.Add));
+		WorkspaceSymbolMergeResult merged = await MergeAsync(
+			new WorkspaceSymbolMerger([broken], new DocumentIdentityPolicy(), reportFault: faults.Add)
+		);
 
 		Assert.HasCount(1, merged.Faults);
 		Assert.IsEmpty(faults);

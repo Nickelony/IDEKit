@@ -9,12 +9,13 @@ namespace Nickelony.Toolkit.UserPipes;
 
 /// <summary>Derives the per-user pipe of an application name and opens the server and client ends of it.</summary>
 /// <remarks>
-/// The server end admits the current user, and on Windows the user of the process token
-/// while it denies network logons, because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open to a network logon of the same account.
-/// Elsewhere the pipe is a Unix socket, and the runtime closes each connection whose peer is another user. The name holds a tag of the current user,
-/// so users of one machine never share a pipe. On Windows an elevated process owns the pipe as the Administrators group, which is the default
-/// owner of its token, and the client end refuses a pipe whose owner differs from its own default owner, so an elevated and an unelevated process
-/// of one user do not reach each other.
+/// The server end admits the current user, and on Windows the user of the process token while it denies network logons,
+/// because <see cref="PipeOptions.CurrentUserOnly"/> leaves the pipe open to a network logon of the same account.
+/// Elsewhere the pipe is a Unix socket, and the runtime closes each connection whose peer is another user.
+/// The name holds a tag of the current user, so users of one machine never share a pipe. On Windows an elevated
+/// process owns the pipe as the Administrators group, which is the default owner of its token, and the client end
+/// refuses a pipe whose owner differs from its own default owner, so an elevated and an unelevated process of one user
+/// do not reach each other.
 /// </remarks>
 public static class UserPipe
 {
@@ -22,7 +23,8 @@ public static class UserPipe
 	private const int InstanceBound = 8;
 
 	/// <summary>
-	/// The longest name or prefix, which keeps the socket path of the pipe under the limit of macOS, where the temporary folder is long.
+	/// The longest name or prefix, which keeps the socket path of the pipe under the limit of macOS,
+	/// where the temporary folder is long.
 	/// </summary>
 	public static int MaxNameLength => NameLengthBound;
 
@@ -30,11 +32,14 @@ public static class UserPipe
 	public static int MaxInstances => InstanceBound;
 
 	/// <summary>
-	/// Checks that a name is short and holds letters, digits, dots, hyphens and underscores, so it is safe as a pipe name on every platform.
+	/// Checks that a name is short and holds letters, digits, dots, hyphens and underscores, so it is safe as a pipe
+	/// name on every platform.
 	/// </summary>
 	/// <param name="name">The name to check.</param>
 	/// <param name="parameterName">The name of the parameter that the exception reports.</param>
-	/// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.
+	/// </exception>
 	public static void ValidateName(string name, string parameterName)
 	{
 		ArgumentNullException.ThrowIfNull(parameterName);
@@ -50,7 +55,9 @@ public static class UserPipe
 	}
 
 	/// <summary>The pipe name of an application name, which holds a tag of the current user.</summary>
-	/// <param name="prefix">What the pipe is for, so two features of one application never share a pipe; it follows the rules of the name.</param>
+	/// <param name="prefix">
+	/// What the pipe is for, so two features of one application never share a pipe; it follows the rules of the name.
+	/// </param>
 	/// <param name="name">The application name, which follows the rules of <see cref="ValidateName"/>.</param>
 	/// <returns>The same pipe name for the same prefix, name and user.</returns>
 	/// <exception cref="ArgumentException">
@@ -70,7 +77,8 @@ public static class UserPipe
 	/// <summary>Creates one server instance of the pipe.</summary>
 	/// <param name="pipeName">The name from <see cref="PipeName"/>.</param>
 	/// <param name="isFirstInstance">
-	/// Whether the instance must be the first of its pipe. On Windows the creation then fails while any process serves the name.
+	/// Whether the instance must be the first of its pipe. On Windows the creation then fails while any process serves
+	/// the name.
 	/// </param>
 	/// <returns>The server end, which admits the current user alone.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="pipeName"/> is <see langword="null"/>.</exception>
@@ -111,10 +119,13 @@ public static class UserPipe
 		);
 	}
 
-	/// <summary>Determines whether a server already listens on the pipe, by connecting to it and closing the connection at once.</summary>
+	/// <summary>
+	/// Determines whether a server already listens on the pipe, by connecting to it and closing the connection at once.
+	/// </summary>
 	/// <param name="pipeName">The name from <see cref="PipeName"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> when a server accepted the connection or the pipe belongs to another user; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when a server accepted the connection or the pipe belongs
+	/// to another user; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="pipeName"/> is <see langword="null"/>.</exception>
 	public static bool IsServed(string pipeName)

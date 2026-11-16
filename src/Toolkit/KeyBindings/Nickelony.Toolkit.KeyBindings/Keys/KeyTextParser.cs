@@ -2,30 +2,34 @@ using System.Collections.Frozen;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Reads the text of a key stroke or a key chord that a person typed or that a display profile rendered.</summary>
+/// <summary>
+/// Reads the text of a key stroke or a key chord that a person typed or that a display profile rendered.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="Canonical"/> reads the canonical names - the <see cref="KeyCode"/> member names,
-/// the main-row digits and the modifier aliases <c>ctrl</c>, <c>cmd</c>, <c>command</c>, <c>super</c>, <c>win</c> and <c>windows</c> -
-/// which is what <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> read. <c>KeyDisplayProfile.CreateParser</c> adds the text
-/// a display profile renders, such as <c>NumPad 0</c> or <c>Esc</c> and, over the macOS profile, the glyph modifiers written
-/// without a separator (<c>⇧⌘Z</c>), so a shortcut editor reads back the text it showed.
+/// <see cref="Canonical"/> reads the canonical names - the <see cref="KeyCode"/> member names, the main-row digits
+/// and the modifier aliases <c>ctrl</c>, <c>cmd</c>, <c>command</c>, <c>super</c>, <c>win</c> and <c>windows</c> -
+/// which is what <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> read.
+/// <c>KeyDisplayProfile.CreateParser</c> adds the text a display profile renders, such as <c>NumPad 0</c>
+/// or <c>Esc</c> and, over the macOS profile, the glyph modifiers written without a separator (<c>⇧⌘Z</c>),
+/// so a shortcut editor reads back the text it showed.
 /// </para>
 /// <para>
 /// A parser is immutable. <see cref="WithModifierAlias"/>, <see cref="WithoutModifierAlias"/>,
-/// <see cref="WithKeyAlias"/> and <see cref="WithoutKeyAlias"/> return copies with another alias set, and the rendered labels
-/// of the profile are aliases too. A label of the profile wins over a canonical name when both spell the same text, such as the macOS <c>Delete</c>
-/// for the Backspace key. Matching ignores case.
+/// <see cref="WithKeyAlias"/> and <see cref="WithoutKeyAlias"/> return copies with another alias set, and the rendered
+/// labels of the profile are aliases too. A label of the profile wins over a canonical name when both spell
+/// the same text, such as the macOS <c>Delete</c> for the Backspace key. Matching ignores case.
 /// </para>
 /// <para>
 /// A stroke is modifiers joined by <c>+</c> (whitespace around it is ignored), by the separator of the profile,
-/// or by nothing after a glyph, and then one key. A chord is strokes separated by a space, a tab, a comma or the stroke separator of the profile,
-/// and a run of separators is tolerated. A key label may hold a space, so the parser tries each label that fits and keeps the reading that consumes
-/// the whole text.
+/// or by nothing after a glyph, and then one key. A chord is strokes separated by a space, a tab, a comma or the stroke
+/// separator of the profile, and a run of separators is tolerated. A key label may hold a space, so the parser tries
+/// each label that fits and keeps the reading that consumes the whole text.
 /// </para>
 /// <para>
-/// A key in brackets, such as <c>Ctrl+[W]</c>, is a stroke by position. Only a whole canonical name of a key of the position set is read
-/// between the brackets, never a label of a display profile or an alias, so <c>[Comma]</c> is a stroke by position and <c>[,]</c> is not.
+/// A key in brackets, such as <c>Ctrl+[W]</c>, is a stroke by position. Only a whole canonical
+/// name of a key of the position set is read between the brackets, never a label of a display profile or an alias,
+/// so <c>[Comma]</c> is a stroke by position and <c>[,]</c> is not.
 /// </para>
 /// </remarks>
 public sealed class KeyTextParser
@@ -67,14 +71,24 @@ public sealed class KeyTextParser
 		_strokeSeparator = strokeSeparator;
 
 		// The longest label is tried first, so a label that holds a shorter one, such as "Num 0" and "Num", is read whole.
-		_modifierLabels = [.. modifiers.Select(pair => new LabelEntry<KeyModifiers>(pair.Key, pair.Value)).OrderByDescending(label => label.Text.Length)];
+		_modifierLabels =
+		[
+			.. modifiers.Select(pair => new LabelEntry<KeyModifiers>(pair.Key, pair.Value)).OrderByDescending(label => label.Text.Length),
+		];
+
 		_keyLabels = [.. keys.Select(pair => new LabelEntry<KeyCode>(pair.Key, pair.Value)).OrderByDescending(label => label.Text.Length)];
 	}
 
-	/// <summary>The parser of the canonical names, which <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> use.</summary>
+	/// <summary>
+	/// The parser of the canonical names,
+	/// which <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> use.
+	/// </summary>
 	public static KeyTextParser Canonical { get; } = CreateCanonical();
 
-	/// <summary>Returns a parser that reads the given labels and the names this parser reads, and joins text with the given separators.</summary>
+	/// <summary>
+	/// Returns a parser that reads the given labels and the names this parser reads, and joins text
+	/// with the given separators.
+	/// </summary>
 	/// <remarks>
 	/// A label replaces a name of the same text, so the label of a profile wins over a canonical name.
 	/// </remarks>
@@ -126,8 +140,8 @@ public sealed class KeyTextParser
 	/// <param name="modifier">The modifier the text names; exactly one defined flag.</param>
 	/// <returns>The parser with the alias; an existing alias of the same text is replaced.</returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="modifier"/> is not exactly
-	/// one defined modifier.
+	/// <paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only,
+	/// or <paramref name="modifier"/> is not exactly one defined modifier.
 	/// </exception>
 	public KeyTextParser WithModifierAlias(string alias, KeyModifiers modifier)
 	{
@@ -138,13 +152,22 @@ public sealed class KeyTextParser
 
 		var modifiers = new Dictionary<string, KeyModifiers>(_modifiers, StringComparer.OrdinalIgnoreCase) { [alias] = modifier };
 
-		return new KeyTextParser(modifiers: modifiers.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), keys: _keys, modifierSeparator: _modifierSeparator, strokeSeparator: _strokeSeparator);
+		return new KeyTextParser(
+			modifiers: modifiers.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+			keys: _keys,
+			modifierSeparator: _modifierSeparator,
+			strokeSeparator: _strokeSeparator
+		);
 	}
 
 	/// <summary>Returns a parser without the alias of a modifier.</summary>
-	/// <param name="alias">The text to remove, such as <c>win</c>; a text the parser does not read changes nothing.</param>
+	/// <param name="alias">
+	/// The text to remove, such as <c>win</c>; a text the parser does not read changes nothing.
+	/// </param>
 	/// <returns>The parser without the alias.</returns>
-	/// <exception cref="ArgumentException"><paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public KeyTextParser WithoutModifierAlias(string alias)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(alias);
@@ -152,7 +175,12 @@ public sealed class KeyTextParser
 		var modifiers = new Dictionary<string, KeyModifiers>(_modifiers, StringComparer.OrdinalIgnoreCase);
 
 		return modifiers.Remove(alias)
-			? new KeyTextParser(modifiers: modifiers.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), keys: _keys, modifierSeparator: _modifierSeparator, strokeSeparator: _strokeSeparator)
+			? new KeyTextParser(
+				modifiers: modifiers.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+				keys: _keys,
+				modifierSeparator: _modifierSeparator,
+				strokeSeparator: _strokeSeparator
+			)
 			: this;
 	}
 
@@ -161,7 +189,8 @@ public sealed class KeyTextParser
 	/// <param name="key">The key the text names; a defined member.</param>
 	/// <returns>The parser with the alias; an existing alias of the same text is replaced.</returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="key"/> is not a defined member.
+	/// <paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only,
+	/// or <paramref name="key"/> is not a defined member.
 	/// </exception>
 	public KeyTextParser WithKeyAlias(string alias, KeyCode key)
 	{
@@ -172,13 +201,20 @@ public sealed class KeyTextParser
 
 		var keys = new Dictionary<string, KeyCode>(_keys, StringComparer.OrdinalIgnoreCase) { [alias] = key };
 
-		return new KeyTextParser(modifiers: _modifiers, keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), modifierSeparator: _modifierSeparator, strokeSeparator: _strokeSeparator);
+		return new KeyTextParser(
+			modifiers: _modifiers,
+			keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+			modifierSeparator: _modifierSeparator,
+			strokeSeparator: _strokeSeparator
+		);
 	}
 
 	/// <summary>Returns a parser without the alias of a key.</summary>
 	/// <param name="alias">The text to remove; a text the parser does not read changes nothing.</param>
 	/// <returns>The parser without the alias.</returns>
-	/// <exception cref="ArgumentException"><paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="alias"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
 	public KeyTextParser WithoutKeyAlias(string alias)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(alias);
@@ -186,14 +222,25 @@ public sealed class KeyTextParser
 		var keys = new Dictionary<string, KeyCode>(_keys, StringComparer.OrdinalIgnoreCase);
 
 		return keys.Remove(alias)
-			? new KeyTextParser(modifiers: _modifiers, keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase), modifierSeparator: _modifierSeparator, strokeSeparator: _strokeSeparator)
+			? new KeyTextParser(
+				modifiers: _modifiers,
+				keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+				modifierSeparator: _modifierSeparator,
+				strokeSeparator: _strokeSeparator
+			)
 			: this;
 	}
 
-	/// <summary>Tries to read a single stroke, such as <c>Ctrl+S</c>, <c>ctrl + s</c> or, over a profile, <c>⇧⌘Z</c>.</summary>
+	/// <summary>
+	/// Tries to read a single stroke, such as <c>Ctrl+S</c>, <c>ctrl + s</c> or, over a profile, <c>⇧⌘Z</c>.
+	/// </summary>
 	/// <param name="text">The text to read.</param>
-	/// <param name="keyStroke">The stroke when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> stroke.</param>
-	/// <returns><see langword="true"/> when the text is a single valid stroke; otherwise, <see langword="false"/>.</returns>
+	/// <param name="keyStroke">
+	/// The stroke when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> stroke.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the text is a single valid stroke; otherwise, <see langword="false"/>.
+	/// </returns>
 	public bool TryParseStroke(string? text, out KeyStroke keyStroke)
 	{
 		keyStroke = default;
@@ -217,7 +264,9 @@ public sealed class KeyTextParser
 
 	/// <summary>Tries to read a chord, such as <c>Ctrl+K Ctrl+S</c> or <c>ctrl+k, ctrl+s</c>.</summary>
 	/// <param name="text">The text to read.</param>
-	/// <param name="keyChord">The chord when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> chord.</param>
+	/// <param name="keyChord">
+	/// The chord when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> chord.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the text is a valid chord
 	/// of at most <see cref="KeyChord.MaxStrokeCount"/> strokes; otherwise, <see langword="false"/>.
@@ -370,8 +419,18 @@ public sealed class KeyTextParser
 		return cursor;
 	}
 
-	private static bool StartsWith(string text, int position, string value) =>
-		position + value.Length <= text.Length && string.Compare(strA: text, indexA: position, strB: value, indexB: 0, length: value.Length, comparisonType: StringComparison.OrdinalIgnoreCase) == 0;
+	private static bool StartsWith(string text, int position, string value)
+	{
+		return position + value.Length <= text.Length
+			&& string.Compare(
+				strA: text,
+				indexA: position,
+				strB: value,
+				indexB: 0,
+				length: value.Length,
+				comparisonType: StringComparison.OrdinalIgnoreCase
+			) == 0;
+	}
 
 	private readonly record struct LabelEntry<TValue>(string Text, TValue Value);
 }

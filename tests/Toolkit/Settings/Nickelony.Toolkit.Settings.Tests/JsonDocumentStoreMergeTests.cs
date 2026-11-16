@@ -3,7 +3,9 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.Settings.Tests;
 
-/// <summary>Covers the save that merges the document with a file another process changed, instead of refusing it.</summary>
+/// <summary>
+/// Covers the save that merges the document with a file another process changed, instead of refusing it.
+/// </summary>
 [TestClass]
 public sealed class JsonDocumentStoreMergeTests
 {
@@ -59,7 +61,11 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings { Recent = ["one"] });
+
+		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings { Recent = ["one"] }
+		);
 
 		first.Current.Recent.Add("from the first");
 		await first.SaveAsync(first.Current, Token);
@@ -69,8 +75,8 @@ public sealed class JsonDocumentStoreMergeTests
 
 		Assert.AreEqual(JsonDocumentSaveOutcome.Merged, saved.Outcome);
 
-		CollectionAssert.AreEqual(new[] { "one", "from the first", "from the second" }, Strings((await ReadFileAsync(path))["Recent"]));
-		CollectionAssert.AreEqual(new[] { "one", "from the first", "from the second" }, second.Current.Recent);
+		Assert.AreSequenceEqual(["one", "from the first", "from the second"], Strings((await ReadFileAsync(path))["Recent"]));
+		Assert.AreSequenceEqual(["one", "from the first", "from the second"], second.Current.Recent);
 	}
 
 	[TestMethod]
@@ -79,7 +85,11 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings { Recent = ["a", "b", "c"] });
+
+		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings { Recent = ["a", "b", "c"] }
+		);
 
 		first.Current.Recent.Remove("b");
 		await first.SaveAsync(first.Current, Token);
@@ -88,7 +98,7 @@ public sealed class JsonDocumentStoreMergeTests
 		second.Current.Name = "second";
 		await second.SaveAsync(second.Current, Token);
 
-		CollectionAssert.AreEqual(new[] { "a" }, Strings((await ReadFileAsync(path))["Recent"]));
+		Assert.AreSequenceEqual(["a"], Strings((await ReadFileAsync(path))["Recent"]));
 	}
 
 	[TestMethod]
@@ -97,7 +107,11 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings());
+
+		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings()
+		);
 
 		first.Current.Size = 50;
 		await first.SaveAsync(first.Current, Token);
@@ -118,7 +132,11 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings());
+
+		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings()
+		);
 
 		first.Current.Name = "first";
 		await first.SaveAsync(first.Current, Token);
@@ -158,7 +176,12 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings());
+
+		(JsonDocumentStore<FakeEvolvingSettings> first, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings()
+		);
+
 		List<JsonDocumentLoadResult<FakeEvolvingSettings>> changes = [];
 
 		second.Changed += (_, e) => changes.Add(e.Load);
@@ -220,7 +243,11 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> _, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings());
+
+		(JsonDocumentStore<FakeEvolvingSettings> _, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings()
+		);
 
 		File.Delete(path);
 
@@ -236,7 +263,11 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> _, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings());
+
+		(JsonDocumentStore<FakeEvolvingSettings> _, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings()
+		);
 
 		await File.WriteAllTextAsync(path, "{ a hand edit with a mistake", Token);
 
@@ -253,7 +284,11 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> _, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings());
+
+		(JsonDocumentStore<FakeEvolvingSettings> _, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings()
+		);
 
 		await File.WriteAllTextAsync(path, """{"Size":"large"}""", Token);
 
@@ -338,7 +373,12 @@ public sealed class JsonDocumentStoreMergeTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("settings.json");
-		(JsonDocumentStore<FakeEvolvingSettings> _, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(path, new FakeEvolvingSettings());
+
+		(JsonDocumentStore<FakeEvolvingSettings> _, JsonDocumentStore<FakeEvolvingSettings> second) = await CreateSharedFileAsync(
+			path,
+			new FakeEvolvingSettings()
+		);
+
 		string before = await File.ReadAllTextAsync(path, Token);
 
 		using var canceled = new CancellationTokenSource();

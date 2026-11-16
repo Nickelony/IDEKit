@@ -73,8 +73,14 @@ public sealed class MessageBoxWindowSettingsTests
 		Assert.AreSame(image, MessageBoxPresenter.CreateContent("Text", icon, options with { UsePathIcons = false }).IconImage);
 #endif // AVALONIA
 
-		foreach (MessageBoxIcon other in new[] { MessageBoxIcon.Question, MessageBoxIcon.Error, MessageBoxIcon.Warning, MessageBoxIcon.Information }.Where(other => other != icon))
+		foreach (
+			MessageBoxIcon other in new[] { MessageBoxIcon.Question, MessageBoxIcon.Error, MessageBoxIcon.Warning, MessageBoxIcon.Information }.Where(
+				other => other != icon
+			)
+		)
+		{
 			Assert.AreNotSame(image, MessageBoxPresenter.CreateContent("Text", other, options).IconImage);
+		}
 	}
 
 	[TestMethod]
@@ -207,7 +213,10 @@ public sealed class MessageBoxWindowSettingsTests
 	[TestMethod]
 	public void UsePathIcons_DrawsTheGlyph_AndTheDefaultLoadsTheSystemIcon()
 	{
-		Assert.IsNull(MessageBoxPresenter.CreateContent("Text", MessageBoxIcon.Question, MessageBoxWindowOptions.Default with { UsePathIcons = true }).IconImage);
+		Assert.IsNull(
+			MessageBoxPresenter.CreateContent("Text", MessageBoxIcon.Question, MessageBoxWindowOptions.Default with { UsePathIcons = true }).IconImage
+		);
+
 		Assert.IsNotNull(MessageBoxPresenter.CreateContent("Text", MessageBoxIcon.Question, MessageBoxWindowOptions.Default).IconImage);
 	}
 #else

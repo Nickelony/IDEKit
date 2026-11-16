@@ -20,8 +20,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the view draws its drop indicator with the lookless controls of the drag and drop package: it places them where the coordinator says,
-/// their templates stay while the pointer moves, and a key that the host sets on the view reaches them.
+/// Verifies that the view draws its drop indicator with the lookless controls of the drag and drop package:
+/// it places them where the coordinator says, their templates stay while the pointer moves, and a key that the host
+/// sets on the view reaches them.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -31,11 +32,28 @@ public sealed class TreeListDropOverlayTests
 {
 	private static FakeViewNode[] Flat(int count) => [.. Enumerable.Range(0, count).Select(index => new FakeViewNode($"item{index}"))];
 
-	private static FakeViewNode[] Tree() =>
-		[new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs")), new FakeViewNode("docs", new FakeViewNode("readme")), new FakeViewNode("license")];
+	private static FakeViewNode[] Tree()
+	{
+		return
+		[
+			new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs")),
+			new FakeViewNode("docs", new FakeViewNode("readme")),
+			new FakeViewNode("license"),
+		];
+	}
 
-	private static DropInput Over(double y, double x = 100.0) =>
-		new(DescriptorText: null, Files: ["C:\\x.txt"], Text: null, x, y, Modifiers: InputModifiers.None, AllowedEffects: TransferEffects.Move | TransferEffects.Copy);
+	private static DropInput Over(double y, double x = 100.0)
+	{
+		return new(
+			DescriptorText: null,
+			Files: ["C:\\x.txt"],
+			Text: null,
+			x,
+			y,
+			Modifiers: InputModifiers.None,
+			AllowedEffects: TransferEffects.Move | TransferEffects.Copy
+		);
+	}
 
 	[TestMethod]
 	public void ADragOverTheLowerHalfOfARow_ShowsTheLineOfTheLowerEdgeOfTheRow_AndNoHighlight()
@@ -48,7 +66,13 @@ public sealed class TreeListDropOverlayTests
 
 		Assert.IsTrue(IsShown(line));
 		Assert.IsFalse(IsShown(Find<DropHighlight>(host)));
-		Assert.AreEqual((3 * ViewTestHost.RowHeight) - (line.Thickness / 2.0), Canvas.GetTop(line), "The line is centered on the edge between two rows.");
+
+		Assert.AreEqual(
+			(3 * ViewTestHost.RowHeight) - (line.Thickness / 2.0),
+			Canvas.GetTop(line),
+			"The line is centered on the edge between two rows."
+		);
+
 		Assert.AreEqual(TreeListRowElement.ExpanderWidth, Canvas.GetLeft(line));
 		Assert.IsGreaterThan(0.0, line.Width);
 	}
@@ -108,7 +132,7 @@ public sealed class TreeListDropOverlayTests
 
 		for (int frame = 0; frame < 40; frame++)
 		{
-			_ = host.View.HandleDragOver(Over(y: ((frame % 8) * ViewTestHost.RowHeight / 2.0) + 3.0));
+			_ = host.View.HandleDragOver(Over(y: (frame % 8 * ViewTestHost.RowHeight / 2.0) + 3.0));
 			host.UpdateLayout();
 		}
 

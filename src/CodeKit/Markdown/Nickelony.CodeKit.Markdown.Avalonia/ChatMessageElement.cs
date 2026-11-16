@@ -17,14 +17,19 @@ internal sealed partial class ChatMessageElement : ContentControl
 	{
 		FocusableProperty.OverrideDefaultValue<ChatMessageElement>(false);
 
-		RoleProperty.Changed.AddClassHandler<ChatMessageElement>(static (element, e) =>
-		{
-			element.PseudoClasses.Set(":user", e.NewValue is ChatRole.User);
-			element.PseudoClasses.Set(":system", e.NewValue is ChatRole.System);
-		});
+		RoleProperty.Changed.AddClassHandler<ChatMessageElement>(
+			static (element, e) =>
+			{
+				element.PseudoClasses.Set(":user", e.NewValue is ChatRole.User);
+				element.PseudoClasses.Set(":system", e.NewValue is ChatRole.System);
+			}
+		);
 	}
 
-	/// <summary>The role of the message, which the theme selects to give the frame the background of a user message or a system message.</summary>
+	/// <summary>
+	/// The role of the message, which the theme selects to give the frame the background of a user message
+	/// or a system message.
+	/// </summary>
 	internal ChatRole Role
 	{
 		get => GetValue(RoleProperty);

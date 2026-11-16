@@ -5,8 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Identifies a text document together with the optional document version a payload refers to.</summary>
 /// <param name="Uri">The document URI.</param>
 /// <param name="Version">
-/// The document version the payload applies to, or <see langword="null"/> when the payload applies to whatever version the document
-/// has when it arrives (or when the server omitted the version).
+/// The document version the payload applies to, or <see langword="null"/> when the payload applies to whatever version
+/// the document has when it arrives (or when the server omitted the version).
 /// </param>
 /// <remarks>
 /// A numeric version lets a host reject edits computed against a stale document.

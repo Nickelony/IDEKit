@@ -1,8 +1,8 @@
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// The test language the Roslyn tests serve, so a test controls the language identifier and the watch pattern instead of depending
-/// on a shipped language.
+/// The test language the Roslyn tests serve, so a test controls the language identifier and the watch pattern
+/// instead of depending on a shipped language.
 /// </summary>
 internal static class TestRoslynLanguages
 {

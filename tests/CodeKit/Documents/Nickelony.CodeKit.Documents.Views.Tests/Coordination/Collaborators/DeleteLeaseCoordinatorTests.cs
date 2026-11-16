@@ -19,7 +19,12 @@ public sealed class DeleteLeaseCoordinatorTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } },
+
+				options: new DocumentStoreOptions
+				{
+					DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+				},
+
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -193,7 +198,10 @@ public sealed class DeleteLeaseCoordinatorTests
 		List<DocumentViewSynchronizationIssue> issues = [];
 
 		await ViewSection
-			.RunAsync(new ViewDispatcher(TestHost.Inline), section => fixture.Leases.Release(section, views: [view], failedViewIssues: issues, recordState: false))
+			.RunAsync(
+				new ViewDispatcher(TestHost.Inline),
+				section => fixture.Leases.Release(section, views: [view], failedViewIssues: issues, recordState: false)
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, issues.Single().Failure?.Code);

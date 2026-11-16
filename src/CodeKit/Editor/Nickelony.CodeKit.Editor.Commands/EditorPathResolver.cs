@@ -31,8 +31,9 @@ internal sealed class EditorPathResolver
 
 	/// <summary>Resolves a path argument, where no path means the active document.</summary>
 	/// <remarks>
-	/// A path is a <c>file</c> URI, a URI of a scheme the options list, or a local path, and a relative path starts at the first workspace folder,
-	/// because the working folder of the process means nothing to a caller. A text of one letter and a colon is a drive, so it is a local path.
+	/// A path is a <c>file</c> URI, a URI of a scheme the options list, or a local path, and a relative
+	/// path starts at the first workspace folder, because the working folder of the process means nothing to a caller.
+	/// A text of one letter and a colon is a drive, so it is a local path.
 	/// </remarks>
 	internal DocumentUri ResolveUri(string? path)
 	{
@@ -57,24 +58,33 @@ internal sealed class EditorPathResolver
 		if (!uri.IsFile && !IsServedScheme(uri))
 		{
 			string served = string.Join(", ", _schemes.Prepend("file"));
-			throw new CommandInvalidArgumentsException($"The scheme '{uri.Scheme}' is not served. Pass a local path or a URI with the scheme {served}.");
+
+			throw new CommandInvalidArgumentsException(
+				$"The scheme '{uri.Scheme}' is not served. Pass a local path or a URI with the scheme {served}."
+			);
 		}
 
 		if (!IsReachable(uri))
-			throw new CommandInvalidArgumentsException($"{uri.LocalPath} is outside the workspace folders. Pass a path inside {string.Join(", ", _roots ?? [])}.");
+		{
+			throw new CommandInvalidArgumentsException(
+				$"{uri.LocalPath} is outside the workspace folders. Pass a path inside {string.Join(", ", _roots ?? [])}."
+			);
+		}
 
 		return uri;
 	}
 
 	/// <summary>
-	/// Tells whether a document may be reached: a file inside a folder, or any file when no folders bound the commands, and a document
-	/// that is no file when its scheme is one the options list.
+	/// Tells whether a document may be reached: a file inside a folder, or any file when no folders bound the commands,
+	/// and a document that is no file when its scheme is one the options list.
 	/// </summary>
 	internal bool IsReachable(DocumentUri uri) =>
 		uri.IsFile ? _roots is null || _roots.Any(root => DocumentComparer.IsDirectoryOrDescendant(uri.LocalPath, root)) : IsServedScheme(uri);
 
 	/// <summary>Captures the editor context without the documents that the commands refuse to reach.</summary>
-	/// <returns>The snapshot of the context service, whose active document and open documents are all reachable.</returns>
+	/// <returns>
+	/// The snapshot of the context service, whose active document and open documents are all reachable.
+	/// </returns>
 	internal EditorContextSnapshot CaptureReachable()
 	{
 		EditorContextSnapshot snapshot = _context.Capture();

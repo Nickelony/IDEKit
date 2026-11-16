@@ -430,7 +430,13 @@ public sealed class InlineValueControllerTests
 		using var host = new Host { Visible = new TextRange(0, 20) };
 		using InlineValueController controller = host.Create();
 
-		host.Provider.Answer = [TextValue(offset: 25, text: "below"), TextValue(offset: Source.Length, text: "past the text"), TextValue(offset: 6, text: "kept")];
+		host.Provider.Answer =
+		[
+			TextValue(offset: 25, text: "below"),
+			TextValue(offset: Source.Length, text: "past the text"),
+			TextValue(offset: 6, text: "kept"),
+		];
+
 		controller.Context = s_stopped;
 
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
@@ -683,7 +689,13 @@ public sealed class InlineValueControllerTests
 	public void Options_DefaultSettleDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), InlineValueControllerOptions.Default.SettleDelay);
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => InlineValueControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) });
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			InlineValueControllerOptions.Default with
+			{
+				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+			}
+		);
 	}
 
 	private sealed class PendingRequest(InlineValueRequest request, CancellationToken token)
@@ -789,7 +801,12 @@ public sealed class InlineValueControllerTests
 				Provider,
 				hooks,
 				Dispatcher,
-				options: InlineValueControllerOptions.Default with { SettleDelay = s_settleDelay },
+
+				options: InlineValueControllerOptions.Default with
+				{
+					SettleDelay = s_settleDelay,
+				},
+
 				Logger
 			);
 		}

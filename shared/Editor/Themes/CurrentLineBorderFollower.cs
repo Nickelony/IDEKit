@@ -23,12 +23,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 #endif // AVALONIA
 
 /// <summary>
-/// Keeps the current-line border of a text view in step with the keys of the editor theme, until a host assigns a border of its own.
+/// Keeps the current-line border of a text view in step with the keys of the editor theme, until a host assigns
+/// a border of its own.
 /// </summary>
 /// <remarks>
-/// A style cannot build a pen from two keys that follow a switch of the theme variant, so <see cref="EditorSurface.ApplyStyle"/> gives the text
-/// view one follower. The follower assigns its pen without taking the place of a host's, because a border that the host sets on the text view
-/// outranks it.
+/// A style cannot build a pen from two keys that follow a switch of the theme variant,
+/// so <see cref="EditorSurface.ApplyStyle"/> gives the text view one follower. The follower assigns its pen
+/// without taking the place of a host's, because a border that the host sets on the text view outranks it.
 /// </remarks>
 internal sealed class CurrentLineBorderFollower
 {
@@ -36,7 +37,7 @@ internal sealed class CurrentLineBorderFollower
 
 	private static readonly Brush s_fallbackBrush = new ArgbColor(A: 0xFF, R: 0xEE, G: 0xEE, B: 0xEE).ToBrush();
 
-	private static readonly ConditionalWeakTable<TextView, CurrentLineBorderFollower> s_followers = new();
+	private static readonly ConditionalWeakTable<TextView, CurrentLineBorderFollower> s_followers = [];
 
 	private readonly TextView _textView;
 	private readonly ThemeResourceSource<Brush> _brushSource;
@@ -59,7 +60,9 @@ internal sealed class CurrentLineBorderFollower
 		Assign();
 	}
 
-	/// <summary>Gives the text view the border of the keys; the text view keeps one follower for as long as it lives.</summary>
+	/// <summary>
+	/// Gives the text view the border of the keys; the text view keeps one follower for as long as it lives.
+	/// </summary>
 	/// <param name="textView">The text view whose current line gets the border.</param>
 	internal static void Follow(TextView textView) => s_followers.GetValue(textView, static view => new CurrentLineBorderFollower(view));
 

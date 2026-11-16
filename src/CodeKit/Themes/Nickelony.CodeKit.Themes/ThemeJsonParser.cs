@@ -3,19 +3,21 @@ using System.Text.Json;
 
 namespace Nickelony.CodeKit.Themes;
 
-/// <summary>Reads the JSON of a theme file, with comments and trailing commas, into nodes that remember where each value starts.</summary>
+/// <summary>
+/// Reads the JSON of a theme file, with comments and trailing commas, into nodes that remember where each value starts.
+/// </summary>
 internal static class ThemeJsonParser
 {
-	private static readonly JsonReaderOptions s_options = new()
-	{
-		CommentHandling = JsonCommentHandling.Skip,
-		AllowTrailingCommas = true,
-	};
+	private static readonly JsonReaderOptions s_options = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
 	/// <summary>Reads the root value of UTF-8 text.</summary>
 	/// <param name="utf8">The text without a byte order mark.</param>
-	/// <param name="filePath">The file that holds the text, or <see langword="null"/> when it came from a string.</param>
-	/// <exception cref="ColorThemeFormatException">The text is not JSON; the issue holds the place of the first fault.</exception>
+	/// <param name="filePath">
+	/// The file that holds the text, or <see langword="null"/> when it came from a string.
+	/// </param>
+	/// <exception cref="ColorThemeFormatException">
+	/// The text is not JSON; the issue holds the place of the first fault.
+	/// </exception>
 	internal static ThemeJsonNode Parse(ReadOnlySpan<byte> utf8, string? filePath)
 	{
 		try
@@ -34,10 +36,7 @@ internal static class ThemeJsonParser
 		}
 		catch (JsonException exception)
 		{
-			long offset = exception.LineNumber is { } line && exception.BytePositionInLine is { } position
-				? OffsetOf(utf8, line, position)
-				: 0;
-
+			long offset = exception.LineNumber is { } line && exception.BytePositionInLine is { } position ? OffsetOf(utf8, line, position) : 0;
 			throw new ColorThemeFormatException(CreateIssue(utf8, filePath, offset, message: FirstSentence(exception.Message)));
 		}
 	}

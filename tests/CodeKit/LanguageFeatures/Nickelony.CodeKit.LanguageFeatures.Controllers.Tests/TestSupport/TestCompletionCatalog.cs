@@ -6,7 +6,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 internal static class TestCompletionCatalog
 {
 	/// <summary>
-	/// Three items in a fixed order whose insert texts extend their labels, so filtering and replacement ranges stay distinguishable.
+	/// Three items in a fixed order whose insert texts extend their labels, so filtering and replacement ranges
+	/// stay distinguishable.
 	/// </summary>
 	internal static IReadOnlyList<CompletionItem> Items { get; } =
 	[

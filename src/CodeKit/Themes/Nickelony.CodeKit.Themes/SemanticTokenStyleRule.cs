@@ -3,8 +3,8 @@ using Nickelony.Toolkit.ColorSpaces;
 namespace Nickelony.CodeKit.Themes;
 
 /// <summary>
-/// One entry of <c>semanticTokenColors</c>: a selector and the style properties it sets, where <see langword="null"/> leaves a property
-/// to a less specific rule.
+/// One entry of <c>semanticTokenColors</c>: a selector and the style properties it sets,
+/// where <see langword="null"/> leaves a property to a less specific rule.
 /// </summary>
 /// <param name="TokenType">The semantic token type that the selector names, or <c>*</c> for every type.</param>
 /// <param name="Modifiers">The modifiers that a token must all carry.</param>
@@ -29,7 +29,8 @@ internal sealed record SemanticTokenStyleRule(
 
 	/// <summary>Splits a selector of the form <c>type.modifier.modifier:language</c> into its parts.</summary>
 	/// <returns>
-	/// <see langword="true"/> when the selector has a type, and no empty modifier and no empty language; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the selector has a type, and no empty modifier
+	/// and no empty language; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal static bool TryParseSelector(string selector, out string tokenType, out string[] modifiers, out string? languageId)
 	{

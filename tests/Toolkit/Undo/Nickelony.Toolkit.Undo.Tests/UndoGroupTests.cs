@@ -18,7 +18,7 @@ public sealed class UndoGroupTests
 			Assert.IsFalse(history.CanUndo, "An open group commits when it is disposed.");
 		}
 
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Rename symbol"], [.. history.UndoDescriptions]);
 
 		log.Clear();
 		UndoResult undo = await history.UndoAsync();
@@ -26,12 +26,12 @@ public sealed class UndoGroupTests
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
 		Assert.AreEqual("Rename symbol", undo.Description);
 
-		CollectionAssert.AreEqual(new[] { "check-undo second", "check-undo first", "undo second", "undo first" }, log);
+		Assert.AreSequenceEqual(["check-undo second", "check-undo first", "undo second", "undo first"], log);
 
 		log.Clear();
 		_ = await history.RedoAsync();
 
-		CollectionAssert.AreEqual(new[] { "check-redo first", "check-redo second", "redo first", "redo second" }, log);
+		Assert.AreSequenceEqual(["check-redo first", "check-redo second", "redo first", "redo second"], log);
 	}
 
 	[TestMethod]
@@ -79,7 +79,7 @@ public sealed class UndoGroupTests
 			history.Record(new RecordingUndoEntry("b"));
 		}
 
-		CollectionAssert.AreEqual(new[] { "Outer" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Outer"], [.. history.UndoDescriptions]);
 
 		_ = await history.UndoAsync();
 
@@ -110,7 +110,7 @@ public sealed class UndoGroupTests
 		using (tracker.BeginGroup("Rename"))
 			history.Record(new RecordingUndoEntry("rename file"));
 
-		CollectionAssert.AreEqual(new[] { "Rename" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Rename"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -139,7 +139,7 @@ public sealed class UndoGroupTests
 
 		history.Record(new RecordingUndoEntry("late"), group);
 
-		CollectionAssert.AreEqual(new[] { "late", "Step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["late", "Step"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -161,7 +161,7 @@ public sealed class UndoGroupTests
 			// The group committed what it collected, which is the point of the test.
 		}
 
-		CollectionAssert.AreEqual(new[] { "Failing step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Failing step"], [.. history.UndoDescriptions]);
 		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
 	}
 
@@ -179,7 +179,7 @@ public sealed class UndoGroupTests
 			history.Record(new RecordingUndoEntry("after the awaits"));
 		}
 
-		CollectionAssert.AreEqual(new[] { "Async step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Async step"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -194,13 +194,13 @@ public sealed class UndoGroupTests
 			Assert.IsTrue(history.CanUndo, "Without the group the entry went onto the list at once.");
 		}
 
-		CollectionAssert.AreEqual(new[] { "alone" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["alone"], [.. history.UndoDescriptions]);
 		history.Clear();
 
 		using (UndoGroup group = tracker.BeginGroup("Step"))
 			await RecordWithoutTheContextAsync(history, new RecordingUndoEntry("joined"), group);
 
-		CollectionAssert.AreEqual(new[] { "Step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -210,7 +210,7 @@ public sealed class UndoGroupTests
 		UndoHistory history = tracker.CreateHistory("document");
 		TaskCompletionSource open = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Task earlier = Task.Run(async () =>
+		var earlier = Task.Run(async () =>
 		{
 			await open.Task;
 			history.Record(new RecordingUndoEntry("debounced"));
@@ -224,7 +224,7 @@ public sealed class UndoGroupTests
 			history.Record(new RecordingUndoEntry("inside"));
 		}
 
-		CollectionAssert.AreEqual(new[] { "Step", "debounced" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Step", "debounced"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -239,7 +239,7 @@ public sealed class UndoGroupTests
 			ExecutionContext.Run(frame, _ => history.Record(new RecordingUndoEntry("in a nested frame")), null);
 		}
 
-		CollectionAssert.AreEqual(new[] { "Step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoDescriptions]);
 	}
 
 	private static Task RecordWithoutTheContextAsync(UndoHistory history, IUndoEntry entry, UndoGroup? group)
@@ -265,7 +265,7 @@ public sealed class UndoGroupTests
 
 		history.Record(new RecordingUndoEntry("after"));
 
-		CollectionAssert.AreEqual(new[] { "after" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["after"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -280,7 +280,7 @@ public sealed class UndoGroupTests
 		using (tracker.BeginGroup("Second"))
 			history.Record(new RecordingUndoEntry("b"));
 
-		CollectionAssert.AreEqual(new[] { "Second", "First" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Second", "First"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -299,8 +299,8 @@ public sealed class UndoGroupTests
 			second.Record(new RecordingUndoEntry("change b", log));
 		}
 
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, first.UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, second.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Rename symbol"], [.. first.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. second.UndoDescriptions]);
 
 		UndoResult result = await first.UndoAsync();
 
@@ -310,7 +310,7 @@ public sealed class UndoGroupTests
 		Assert.IsTrue(first.CanRedo);
 		Assert.IsTrue(second.CanRedo);
 
-		CollectionAssert.AreEqual(new[] { "undo change b", "undo change a" }, log.Where(line => line.StartsWith("undo ", StringComparison.Ordinal)).ToArray());
+		Assert.AreSequenceEqual(["undo change b", "undo change a"], [.. log.Where(line => line.StartsWith("undo ", StringComparison.Ordinal))]);
 	}
 
 	[TestMethod]
@@ -332,7 +332,7 @@ public sealed class UndoGroupTests
 		_ = await history.UndoAsync();
 
 		Assert.IsFalse(history.CanUndo, "What the playback of an entry records belongs to that entry.");
-		CollectionAssert.AreEqual(new[] { "playback" }, history.RedoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["playback"], [.. history.RedoDescriptions]);
 	}
 
 	[TestMethod]
@@ -351,13 +351,11 @@ public sealed class UndoGroupTests
 		{
 			seen = tracker.RunningEntry;
 
-			forked = Task.Run(
-				async () =>
-				{
-					await gate.Task;
-					return tracker.RunningEntry;
-				}
-			);
+			forked = Task.Run(async () =>
+			{
+				await gate.Task;
+				return tracker.RunningEntry;
+			});
 		};
 
 		history.Record(entry);
@@ -400,8 +398,8 @@ public sealed class UndoGroupTests
 		Assert.AreEqual(0, afterBarrier.DisposeCount);
 		Assert.AreEqual(0, other.DisposeCount);
 
-		CollectionAssert.AreEqual(new[] { "Step" }, first.UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { "Step" }, second.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Step"], [.. first.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Step"], [.. second.UndoDescriptions]);
 	}
 
 	[TestMethod]

@@ -7,12 +7,14 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// <remarks>
 /// <para>
 /// The key is read from <see cref="KeyEventArgs.Key"/> and the modifiers from <see cref="KeyEventArgs.KeyModifiers"/>.
-/// <see cref="KeyEventArgs.Key"/> is the layout-resolved virtual key, so a binding by character follows the active keyboard layout.
-/// <see cref="ToKeyStroke"/> returns <see langword="null"/> for IME-processed and dead-character events and for keys that cannot be bound,
-/// and <see cref="ToKeyPress"/> adds the place that <see cref="KeyEventArgs.PhysicalKey"/> names.
+/// <see cref="KeyEventArgs.Key"/> is the layout-resolved virtual key, so a binding by character
+/// follows the active keyboard layout. <see cref="ToKeyStroke"/> returns <see langword="null"/> for IME-processed
+/// and dead-character events and for keys that cannot be bound, and <see cref="ToKeyPress"/> adds the place
+/// that <see cref="KeyEventArgs.PhysicalKey"/> names.
 /// </para>
 /// <para>
-/// The conversion does not inspect AltGr; <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> applies that filter for hosts that dispatch
+/// The conversion does not inspect AltGr;
+/// <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> applies that filter for hosts that dispatch
 /// the converted stroke, and <see cref="IsAltGr"/> owns the detection.
 /// </para>
 /// </remarks>
@@ -41,19 +43,22 @@ public static class KeyEventArgsExtensions
 	}
 
 	/// <summary>
-	/// Creates a <see cref="KeyPress"/> from an Avalonia key event, which carries the key of the event and the place that the key sits at.
+	/// Creates a <see cref="KeyPress"/> from an Avalonia key event, which carries the key of the event and the place
+	/// that the key sits at.
 	/// </summary>
 	/// <param name="e">The Avalonia key event whose key, physical key and modifier keys are read.</param>
 	/// <returns>
-	/// The key press, or <see langword="null"/> for a press of a modifier alone and for a key that has neither a key of the model nor a place.
+	/// The key press, or <see langword="null"/> for a press of a modifier alone and for a key that has neither a key
+	/// of the model nor a place.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// <see cref="KeyEventArgs.PhysicalKey"/> follows the W3C codes and does not depend on the layout,
-	/// and a platform that cannot tell reports <see cref="PhysicalKey.None"/>, which names no place. An IME-processed or dead-character event
-	/// has no key of the model, so its press keeps the place alone and a binding by position can still name it. The conversion does not inspect AltGr
-	/// or the processing of an input method; <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> applies those filters for hosts that dispatch
-	/// the converted press.
+	/// <see cref="KeyEventArgs.PhysicalKey"/> follows the W3C codes and does not depend
+	/// on the layout, and a platform that cannot tell reports <see cref="PhysicalKey.None"/>, which names no place.
+	/// An IME-processed or dead-character event has no key of the model, so its press keeps the place
+	/// alone and a binding by position can still name it. The conversion does not inspect AltGr or the processing
+	/// of an input method; <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> applies those filters for hosts
+	/// that dispatch the converted press.
 	/// </remarks>
 	public static KeyPress? ToKeyPress(this KeyEventArgs e)
 	{
@@ -69,16 +74,20 @@ public static class KeyEventArgsExtensions
 	}
 
 	/// <summary>
-	/// Determines whether a key event is an AltGr stroke, the press of a key that types a character under the AltGr level of the layout.
+	/// Determines whether a key event is an AltGr stroke, the press of a key that types a character under the AltGr
+	/// level of the layout.
 	/// </summary>
 	/// <param name="e">The Avalonia key event to inspect.</param>
-	/// <returns><see langword="true"/> when the event is an AltGr stroke; otherwise, <see langword="false"/>, always on Linux and macOS.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the event is an AltGr stroke; otherwise, <see langword="false"/>, always on Linux
+	/// and macOS.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Windows reports
-	/// AltGr as left Control plus right Alt, the report of a genuine Ctrl+Alt chord, so the method reads what the platform adds to tell them apart.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see> owns the detection
-	/// rules and what they do on Linux and macOS.
+	/// Windows reports AltGr as left Control plus right Alt,
+	/// the report of a genuine Ctrl+Alt chord, so the method reads what the platform adds to tell them apart. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#altgr-and-auto-repeat">guide</see>
+	/// owns the detection rules and what they do on Linux and macOS.
 	/// </remarks>
 	public static bool IsAltGr(this KeyEventArgs e)
 	{

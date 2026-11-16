@@ -1,9 +1,10 @@
 namespace Nickelony.Toolkit.TreeList.Files.Tests;
 
 /// <summary>
-/// Builds a solution view from the public members of the package: a source of several project folders that reads each with its own
-/// <see cref="FileTreeSource"/>, a key that names the project of a row, group rows that no folder stands behind, and one
-/// <see cref="FileOperationService"/> that moves a file between the projects.
+/// Builds a solution view from the public members of the package: a source of several
+/// project folders that reads each with its own <see cref="FileTreeSource"/>, a key that names the project
+/// of a row, group rows that no folder stands behind, and one <see cref="FileOperationService"/> that moves a file
+/// between the projects.
 /// </summary>
 [TestClass]
 public sealed class SolutionViewSpikeTests
@@ -60,7 +61,7 @@ public sealed class SolutionViewSpikeTests
 		host.Controller.Collapse(host.Key("Libs", "libs/core"));
 
 		await host.WaitForRowsAsync("Core", "Core.cs", "Libs", "core");
-		CollectionAssert.AreEqual(new[] { host.Key("Core", "libs/core/Core.cs") }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual([host.Key("Core", "libs/core/Core.cs")], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -84,7 +85,7 @@ public sealed class SolutionViewSpikeTests
 		Assert.IsFalse(host.Tree.Paths().Contains("app/src/Program.cs"));
 
 		await host.WaitForRowsAsync("App", "src", "Core", "Core.cs", "Program.cs");
-		CollectionAssert.AreEqual(new[] { host.Key("Core", "libs/core/Program.cs") }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual([host.Key("Core", "libs/core/Program.cs")], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -108,7 +109,7 @@ public sealed class SolutionViewSpikeTests
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 
 		await host.WaitForRowsAsync("App", "Core", "src", "util", "Util.cs", "Program.cs", "Core.cs");
-		CollectionAssert.AreEqual(new[] { host.Key("Core", "libs/core/src") }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual([host.Key("Core", "libs/core/src")], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -127,7 +128,11 @@ public sealed class SolutionViewSpikeTests
 		await host.Controller.ExpandAsync(host.Key("Core", "libs/core"));
 		await host.WaitForRowsAsync("App", "src", "Program.cs", "Core", "Core.cs");
 
-		host.Source.SetStructure([SolutionHost.Group("Libraries", host.Project("Core", "libs/core")), host.Project("App", "app"), host.Project("Docs", "docs")]);
+		host.Source.SetStructure([
+			SolutionHost.Group("Libraries", host.Project("Core", "libs/core")),
+			host.Project("App", "app"),
+			host.Project("Docs", "docs"),
+		]);
 
 		await host.WaitForRowsAsync("Libraries", "App", "src", "Program.cs", "Docs");
 		await host.Controller.ExpandAsync(SolutionHost.Group("Libraries").Key);
@@ -158,7 +163,10 @@ public sealed class SolutionViewSpikeTests
 		bool showsNotes = false;
 
 		var coreFilter = new FileTreeEntryFilter(
-			(entry, _) => entry.Name.EndsWith(".md", StringComparison.Ordinal) && !Volatile.Read(ref showsNotes) ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown
+			(entry, _) =>
+				entry.Name.EndsWith(".md", StringComparison.Ordinal) && !Volatile.Read(ref showsNotes)
+					? FileTreeEntryVisibility.Hidden
+					: FileTreeEntryVisibility.Shown
 		);
 
 		_ = host.Tree.AddFile("libs/core/Core.cs");
@@ -178,7 +186,7 @@ public sealed class SolutionViewSpikeTests
 
 		await host.WaitForRowsAsync("Core", "Core.cs", "Core.md", "Libs", "core", "Core.cs", "Core.md");
 
-		CollectionAssert.AreEqual(new[] { host.Key("Libs", "libs/core/Core.md") }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual([host.Key("Libs", "libs/core/Core.md")], [.. host.Controller.SelectedKeys]);
 
 		Volatile.Write(ref showsNotes, false);
 		coreFilter.Invalidate();
@@ -235,9 +243,17 @@ public sealed class SolutionViewSpikeTests
 	}
 
 	// The tree list source of the solution: the structure that the host describes, and the folder of each project read by a file tree source.
-	private sealed class SolutionSource : ITreeListSource<SolutionItem, SolutionKey>, ITreeListAncestorSource<SolutionKey>, ITreeListFilterSource<SolutionKey>, IDisposable
+	private sealed class SolutionSource
+		: ITreeListSource<SolutionItem, SolutionKey>,
+			ITreeListAncestorSource<SolutionKey>,
+			ITreeListFilterSource<SolutionKey>,
+			IDisposable
 	{
-		private static readonly FileTreeSourceOptions s_projectOptions = FileTreeSourceOptions.Default with { ShowRoot = true, CompactFolders = false };
+		private static readonly FileTreeSourceOptions s_projectOptions = FileTreeSourceOptions.Default with
+		{
+			ShowRoot = true,
+			CompactFolders = false,
+		};
 
 		private readonly FakeWritableFileTree _tree;
 		private readonly FileOperationService _service;
@@ -330,7 +346,10 @@ public sealed class SolutionViewSpikeTests
 		}
 
 		// Each project searches its own folder, and the matches carry the group and the project row above the folders of the project.
-		public async ValueTask<IReadOnlyList<TreeListFilterMatch<SolutionKey>>> FindMatchesAsync(TreeListFilterQuery query, CancellationToken cancellationToken)
+		public async ValueTask<IReadOnlyList<TreeListFilterMatch<SolutionKey>>> FindMatchesAsync(
+			TreeListFilterQuery query,
+			CancellationToken cancellationToken
+		)
 		{
 			List<TreeListFilterMatch<SolutionKey>> matches = [];
 
@@ -406,7 +425,9 @@ public sealed class SolutionViewSpikeTests
 
 				string moved = s_projectOptions.PathComparison.Comparer.Equals(key.Path, oldPath)
 					? newPath
-					: LocalPath.Normalize(Path.Combine(newPath, key.Path[oldPath.Length..].TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)));
+					: LocalPath.Normalize(
+						Path.Combine(newPath, key.Path[oldPath.Length..].TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+					);
 
 				return new SolutionKey(FindProject(projectId, moved), moved);
 			}
@@ -435,8 +456,11 @@ public sealed class SolutionViewSpikeTests
 		private bool Holds(string projectId, string path) =>
 			_projects.TryGetValue(projectId, out FileTreeSource? project) && IsSelfOrBelow(path, project.RootFolderPath);
 
-		private static bool IsSelfOrBelow(string path, string folder) =>
-			s_projectOptions.PathComparison.Comparer.Equals(path, folder) || LocalPath.IsDirectoryOrDescendant(path, folder, s_projectOptions.PathComparison);
+		private static bool IsSelfOrBelow(string path, string folder)
+		{
+			return s_projectOptions.PathComparison.Comparer.Equals(path, folder)
+				|| LocalPath.IsDirectoryOrDescendant(path, folder, s_projectOptions.PathComparison);
+		}
 	}
 
 	// Adapts the drag and the drop of the tree to the policy of the project that holds the row, so one move runs through the shared service.
@@ -472,10 +496,16 @@ public sealed class SolutionViewSpikeTests
 
 			try
 			{
-				TransferResult result = await source.GetPolicy(projectId).DropAsync(request with { TargetItem = folder }, decision, cancellationToken).ConfigureAwait(false);
+				TransferResult result = await source
+					.GetPolicy(projectId)
+					.DropAsync(request with { TargetItem = folder }, decision, cancellationToken)
+					.ConfigureAwait(false);
 
 				return result.Outcome == TransferOutcome.Completed
-					? TransferResult.Completed(result.Effect, [.. result.NewKeys.OfType<string>().Select(path => (object)new SolutionKey(projectId, path))])
+					? TransferResult.Completed(
+						result.Effect,
+						[.. result.NewKeys.OfType<string>().Select(path => (object)new SolutionKey(projectId, path))]
+					)
 					: result;
 			}
 			finally
@@ -502,7 +532,14 @@ public sealed class SolutionViewSpikeTests
 			);
 
 			Hub = new DragHub();
-			Coordinator = new TreeListDragCoordinator<SolutionItem, SolutionKey>(Controller, Hub, sourcePolicy: Policy, dropPolicy: Policy, reportFault: Faults.Add);
+
+			Coordinator = new TreeListDragCoordinator<SolutionItem, SolutionKey>(
+				Controller,
+				Hub,
+				sourcePolicy: Policy,
+				dropPolicy: Policy,
+				reportFault: Faults.Add
+			);
 		}
 
 		public FakeWritableFileTree Tree { get; }
@@ -530,8 +567,14 @@ public sealed class SolutionViewSpikeTests
 
 		public string[] Labels() => [.. Controller.GetRows(0, Controller.RowCount).Select(row => row.Descriptor.Label)];
 
-		public Task WaitForRowsAsync(params string[] expected) =>
-			TestPolling.UntilOnCallerContextAsync(() => Labels().SequenceEqual(expected), TestPolling.DefaultTimeout, $"Expected rows [{string.Join(", ", expected)}] but saw [{string.Join(", ", Labels())}].");
+		public Task WaitForRowsAsync(params string[] expected)
+		{
+			return TestPolling.UntilOnCallerContextAsync(
+				() => Labels().SequenceEqual(expected),
+				TestPolling.DefaultTimeout,
+				$"Expected rows [{string.Join(", ", expected)}] but saw [{string.Join(", ", Labels())}]."
+			);
+		}
 
 		// Presses a row, drags the selection and drops it on another row, the way a window does, and waits for the transfer.
 		public async Task<TransferResult> DropSelectionAsync(int row, int target)

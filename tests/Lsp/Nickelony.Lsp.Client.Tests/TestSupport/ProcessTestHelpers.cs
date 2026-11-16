@@ -55,7 +55,10 @@ internal static class ProcessTestHelpers
 		return Process.Start(startInfo) ?? throw new InvalidOperationException("Unable to start the exit-code test process.");
 	}
 
-	/// <summary>Starts a process that writes the given lines to its standard error and exits; an empty string writes a blank line.</summary>
+	/// <summary>
+	/// Starts a process that writes the given lines to its standard error and exits; an empty string writes
+	/// a blank line.
+	/// </summary>
 	internal static Process StartProcessThatWritesToStandardError(params string[] lines)
 	{
 		string commands = string.Join(" & ", lines.Select(line => line.Length == 0 ? "echo. 1>&2" : "echo " + line + " 1>&2"));

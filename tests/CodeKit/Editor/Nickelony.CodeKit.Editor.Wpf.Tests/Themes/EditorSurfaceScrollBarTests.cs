@@ -9,7 +9,8 @@ using Nickelony.CodeKit.Editor.Wpf.Themes;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// Covers the scroll bars that the editor style gives an editor: thin, with no arrows, floating over the text, and colored by keys.
+/// Covers the scroll bars that the editor style gives an editor: thin, with no arrows, floating over the text,
+/// and colored by keys.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -63,7 +64,14 @@ public sealed class EditorSurfaceScrollBarTests
 
 		Assert.AreEqual(Visibility.Visible, vertical.Visibility);
 		Assert.AreEqual(14.0, vertical.ActualWidth);
-		Assert.AreEqual(expected: viewer.ActualWidth, actual: presenter.ActualWidth, delta: 0.5, message: "The bar floats over the text, so the content takes the whole width.");
+
+		Assert.AreEqual(
+			expected: viewer.ActualWidth,
+			actual: presenter.ActualWidth,
+			delta: 0.5,
+			message: "The bar floats over the text, so the content takes the whole width."
+		);
+
 		Assert.AreEqual(Color.FromArgb(a: 0x66, r: 0x64, g: 0x64, b: 0x64), ThumbColorOf(vertical));
 	}
 
@@ -77,7 +85,10 @@ public sealed class EditorSurfaceScrollBarTests
 
 		(_, ScrollBar vertical) = ScrollBarsOf(editor);
 
-		Assert.IsEmpty(Descendants<RepeatButton>(vertical).Where(button => button.Command != ScrollBar.PageUpCommand && button.Command != ScrollBar.PageDownCommand));
+		Assert.IsEmpty(
+			Descendants<RepeatButton>(vertical)
+				.Where(button => button.Command != ScrollBar.PageUpCommand && button.Command != ScrollBar.PageDownCommand)
+		);
 	}
 
 	[TestMethod]
@@ -117,7 +128,12 @@ public sealed class EditorSurfaceScrollBarTests
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10));
 		using HostWindow window = hostWindow;
 
-		var outside = new ScrollViewer { Content = new Border { Height = 4000.0 }, VerticalScrollBarVisibility = ScrollBarVisibility.Visible };
+		var outside = new ScrollViewer
+		{
+			Content = new Border { Height = 4000.0 },
+			VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
+		};
+
 		var grid = new Grid();
 
 		grid.ColumnDefinitions.Add(new ColumnDefinition());

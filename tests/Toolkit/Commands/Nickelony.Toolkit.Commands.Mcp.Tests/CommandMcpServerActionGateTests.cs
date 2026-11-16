@@ -5,7 +5,10 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins the turn of the actions: one command that changes state runs at a time across all sessions, and a query runs beside it.</summary>
+/// <summary>
+/// Pins the turn of the actions: one command that changes state runs at a time across all sessions, and a query runs
+/// beside it.
+/// </summary>
 [TestClass]
 public sealed class CommandMcpServerActionGateTests
 {
@@ -181,7 +184,13 @@ public sealed class CommandMcpServerActionGateTests
 		var commands = new RecordingMcpCommands();
 		var runner = new CommandRunner(new CommandCatalog(commands.All()));
 
-		using var tools = new CommandMcpToolSet(runner, isExposed: _ => true, options: CommandMcpServerOptions.Default, logger: NullLogger.Instance, noticeInterval: TimeSpan.FromMilliseconds(20));
+		using var tools = new CommandMcpToolSet(
+			runner,
+			isExposed: _ => true,
+			options: CommandMcpServerOptions.Default,
+			logger: NullLogger.Instance,
+			noticeInterval: TimeSpan.FromMilliseconds(20)
+		);
 
 		var notices = new RecordingCommandProgress();
 
@@ -190,7 +199,12 @@ public sealed class CommandMcpServerActionGateTests
 		Assert.AreEqual(0, notices.Count);
 	}
 
-	private static async Task<CallToolResult> RunAsync(CommandMcpToolSet tools, string id, CancellationToken cancellationToken, IProgress<CommandProgress>? progress = null)
+	private static async Task<CallToolResult> RunAsync(
+		CommandMcpToolSet tools,
+		string id,
+		CancellationToken cancellationToken,
+		IProgress<CommandProgress>? progress = null
+	)
 	{
 		using var document = JsonDocument.Parse($$"""{"id":"{{id}}"}""");
 

@@ -4,12 +4,15 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Replaces a local file only while it still matches the stamp the caller holds, and reports how the replacement ended.</summary>
+/// <summary>
+/// Replaces a local file only while it still matches the stamp the caller holds, and reports how the replacement ended.
+/// </summary>
 /// <remarks>
-/// <see cref="AtomicFileWriter"/> stages, flushes, publishes and cleans up, so the destination
-/// holds either the old content or the complete new content. This writer adds the stamp check around that publish: a stale destination is rejected
-/// before staging by a metadata probe, and the probe runs again after staging and before each retry of the publish. It also reads the destination
-/// again after a failure, because a failed publish leaves open whether the new content reached it.
+/// <see cref="AtomicFileWriter"/> stages, flushes, publishes and cleans up, so the destination holds either the old
+/// content or the complete new content. This writer adds the stamp check around that publish: a stale destination
+/// is rejected before staging by a metadata probe, and the probe runs again after staging and before each retry
+/// of the publish. It also reads the destination again after a failure, because a failed publish leaves open
+/// whether the new content reached it.
 /// </remarks>
 internal sealed class StampedFileWriter
 {

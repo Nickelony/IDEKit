@@ -3,11 +3,13 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Deserializes one signature-help signature tolerantly so one malformed element cannot fail the whole response.</summary>
+/// <summary>
+/// Deserializes one signature-help signature tolerantly so one malformed element cannot fail the whole response.
+/// </summary>
 /// <remarks>
-/// An unusable payload shape produces an empty signature placeholder instead of throwing, and malformed parameter entries become empty placeholders:
-/// the signature's <c>activeParameter</c> value is a position in the parameter array, so dropping an entry would silently re-target
-/// the active parameter.
+/// An unusable payload shape produces an empty signature placeholder instead of throwing, and malformed parameter
+/// entries become empty placeholders: the signature's <c>activeParameter</c> value is a position
+/// in the parameter array, so dropping an entry would silently re-target the active parameter.
 /// </remarks>
 internal sealed class SignatureInformationPayloadJsonConverter : TolerantPayloadJsonConverter<SignatureInformationPayload>
 {

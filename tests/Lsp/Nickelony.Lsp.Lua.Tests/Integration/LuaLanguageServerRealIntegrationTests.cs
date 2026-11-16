@@ -17,8 +17,9 @@ namespace Nickelony.Lsp.Lua.Tests;
 
 /// <summary>Live tests against a developer-supplied LuaLS archive.</summary>
 /// <remarks>
-/// The archive is supplied by the developer, so the tests are inconclusive when <c>NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE</c> is unset or the expected
-/// executable is missing after extraction. A malformed archive fails during setup.
+/// The archive is supplied by the developer, so the tests are inconclusive
+/// when <c>NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE</c> is unset or the expected executable is missing after extraction.
+/// A malformed archive fails during setup.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
@@ -62,7 +63,11 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		var updatedLineMap = TextLineMap.Build(UpdatedContent);
 
 		await WaitForConditionAsync(
-			() => script.Provider.GetSemanticTokens(TestDocumentUris.Of(script.FilePath)).Tokens.Any(token => token.Range.Offset >= updatedLineMap.GetLineStartOffset(2)),
+			() =>
+				script
+					.Provider.GetSemanticTokens(TestDocumentUris.Of(script.FilePath))
+					.Tokens.Any(token => token.Range.Offset >= updatedLineMap.GetLineStartOffset(2)),
+
 			s_integrationTimeout,
 			"Expected semantic tokens to reflect the updated live document content."
 		);
@@ -175,7 +180,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		using var script = new LiveScript("folding.lua", content);
 
 		IReadOnlyList<FoldingRange>? ranges = await TestPolling.WaitForAsync(
-			action: () => script.Provider.GetFoldingRangesAsync(new FoldingRangeRequest(TestDocumentUris.Of(script.FilePath), content), TestContext.CancellationToken),
+			action: () =>
+				script.Provider.GetFoldingRangesAsync(
+					new FoldingRangeRequest(TestDocumentUris.Of(script.FilePath), content),
+					TestContext.CancellationToken
+				),
+
 			isSatisfied: folds => folds is not null && folds.Any(fold => fold.StartLine == 0),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to return a folding range for the function of the opened document.",
@@ -216,7 +226,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		IReadOnlyList<CompletionItem> libraryItems = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetCompletionItemsAsync(
-					new CompletionRequest(TestDocumentUris.Of(script.FilePath), libraryAwareContent, libraryAwareContent.OffsetAt(new TextPosition(1, 3))),
+					new CompletionRequest(
+						TestDocumentUris.Of(script.FilePath),
+						libraryAwareContent,
+						libraryAwareContent.OffsetAt(new TextPosition(1, 3))
+					),
+
 					TestContext.CancellationToken
 				),
 
@@ -300,7 +315,8 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			failureMessage: "Expected the save to make LuaLS diagnose the document that uses the global the saved document no longer defines.",
 
 			describeLastResult: _ =>
-				"Last diagnostic codes: " + string.Join(", ", provider.GetDiagnostics(TestDocumentUris.Of(usingPath)).Diagnostics.Select(diagnostic => diagnostic.Code))
+				"Last diagnostic codes: "
+				+ string.Join(", ", provider.GetDiagnostics(TestDocumentUris.Of(usingPath)).Diagnostics.Select(diagnostic => diagnostic.Code))
 		);
 	}
 
@@ -316,7 +332,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		WorkspaceEdit? formatting = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetFormattingEditsAsync(
-					new FormattingRequest(TestDocumentUris.Of(script.FilePath), content, new FormattingOptions { TabSize = tabSize, InsertSpaces = insertSpaces }),
+					new FormattingRequest(
+						TestDocumentUris.Of(script.FilePath),
+						content,
+						new FormattingOptions { TabSize = tabSize, InsertSpaces = insertSpaces }
+					),
+
 					TestContext.CancellationToken
 				),
 
@@ -420,7 +441,10 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		SignatureHelpInformation? help = await TestPolling.WaitForAsync(
 			action: () =>
-				script.Provider.GetSignatureHelpAsync(new SignatureHelpRequest(TestDocumentUris.Of(script.FilePath), content, caretOffset), TestContext.CancellationToken),
+				script.Provider.GetSignatureHelpAsync(
+					new SignatureHelpRequest(TestDocumentUris.Of(script.FilePath), content, caretOffset),
+					TestContext.CancellationToken
+				),
 
 			isSatisfied: signatureHelp => signatureHelp is not null,
 			timeout: s_integrationTimeout,
@@ -591,7 +615,11 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			describeLastResult: locations => "Last reference count: " + locations.Count
 		);
 
-		Assert.AreEqual(3, references.Count(location => LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(location.DocumentUri, filePath)));
+		Assert.AreEqual(
+			3,
+			references.Count(location => LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(location.DocumentUri, filePath))
+		);
+
 		Assert.Contains(location => location.Range.Start.Line == 0 && location.Range.Start.Character == 6, references);
 		Assert.AreEqual(2, references.Count(location => location.Range.Start.Line == 1));
 	}
@@ -654,8 +682,8 @@ public sealed class LuaLanguageServerRealIntegrationTests
 	/// <summary>Returns the id of the live process that was launched from the executable of the test session.</summary>
 	/// <param name="executablePath">The path of the extracted language-server executable.</param>
 	/// <remarks>
-	/// The provider exposes no process identity, but each session extracts the archive into a folder of its own, so the executable path names
-	/// the process the provider launched.
+	/// The provider exposes no process identity, but each session extracts the archive into a folder
+	/// of its own, so the executable path names the process the provider launched.
 	/// </remarks>
 	private static int GetRequiredServerProcessId(string executablePath)
 	{
@@ -689,8 +717,12 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		}
 	}
 
-	private static bool HasUndefinedGlobal(LanguageServerFeatureProvider provider, string filePath) =>
-		provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics.Any(diagnostic => string.Equals(diagnostic.Code, "undefined-global", StringComparison.Ordinal));
+	private static bool HasUndefinedGlobal(LanguageServerFeatureProvider provider, string filePath)
+	{
+		return provider
+			.GetDiagnostics(TestDocumentUris.Of(filePath))
+			.Diagnostics.Any(diagnostic => string.Equals(diagnostic.Code, "undefined-global", StringComparison.Ordinal));
+	}
 
 	private static async Task WaitForConditionAsync(Func<bool> predicate, TimeSpan timeout, string failureMessage)
 	{
@@ -744,7 +776,8 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 	/// <summary>Applies <paramref name="edits"/> to <paramref name="text"/> and returns the result.</summary>
 	/// <remarks>
-	/// The edits address the original text, so they are applied from the end backwards and each keeps the offsets of those before it.
+	/// The edits address the original text, so they are applied from the end backwards and each keeps the offsets
+	/// of those before it.
 	/// </remarks>
 	private static string ApplyEdits(string text, IReadOnlyList<TextEdit> edits)
 	{
@@ -762,7 +795,9 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		return result;
 	}
 
-	/// <summary>A scratch workspace with one script, a provider over the real server, and the script opened in it.</summary>
+	/// <summary>
+	/// A scratch workspace with one script, a provider over the real server, and the script opened in it.
+	/// </summary>
 	private sealed class LiveScript : IDisposable
 	{
 		private readonly RealLuaLanguageServerTestSession _session = new();

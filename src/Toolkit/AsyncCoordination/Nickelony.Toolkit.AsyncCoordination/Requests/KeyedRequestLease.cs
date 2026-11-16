@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
-/// <summary>Holds the slot of one request in a <see cref="KeyedLatestRequestGate{TKey}"/> until the request settles.</summary>
+/// <summary>
+/// Holds the slot of one request in a <see cref="KeyedLatestRequestGate{TKey}"/> until the request settles.
+/// </summary>
 /// <typeparam name="TKey">The key type of the gate.</typeparam>
 /// <remarks>
 /// Disposing the lease releases the slot and the token source of the request, unless a newer request for the same key
@@ -22,7 +24,9 @@ public readonly struct KeyedRequestLease<TKey> : IDisposable
 		CancellationToken = cancellationToken;
 	}
 
-	/// <summary>The token that a newer request, a cancellation of the key, the close of the gate or the caller's token cancels.</summary>
+	/// <summary>
+	/// The token that a newer request, a cancellation of the key, the close of the gate or the caller's token cancels.
+	/// </summary>
 	public CancellationToken CancellationToken { get; }
 
 	/// <summary>Releases the slot the request held.</summary>

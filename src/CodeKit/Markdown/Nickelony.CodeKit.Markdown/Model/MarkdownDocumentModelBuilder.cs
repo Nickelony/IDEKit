@@ -16,11 +16,14 @@ using MarkdigTableRow = Markdig.Extensions.Tables.TableRow;
 
 namespace Nickelony.CodeKit.Markdown.Model;
 
-/// <summary>Parses Markdown and walks the Markdig AST into the engine-neutral <see cref="MarkdownDocumentModel"/>.</summary>
+/// <summary>
+/// Parses Markdown and walks the Markdig AST into the engine-neutral <see cref="MarkdownDocumentModel"/>.
+/// </summary>
 /// <remarks>
-/// The pipeline is deliberately narrow so unsupported Markdig constructs render as literal text instead of an approximation with the wrong style.
-/// Raw HTML is shown literally rather than interpreted. A footnote definition becomes an item of the ordered list that follows a thematic break
-/// at the end of the document, and a footnote reference becomes a <see cref="MarkdownFootnoteReference"/>.
+/// The pipeline is deliberately narrow so unsupported Markdig constructs render as literal
+/// text instead of an approximation with the wrong style. Raw HTML is shown literally rather than interpreted.
+/// A footnote definition becomes an item of the ordered list that follows a thematic break at the end of the document,
+/// and a footnote reference becomes a <see cref="MarkdownFootnoteReference"/>.
 /// </remarks>
 public static class MarkdownDocumentModelBuilder
 {
@@ -37,17 +40,20 @@ public static class MarkdownDocumentModelBuilder
 
 	/// <summary>Parses the given Markdown and walks it into the neutral document model.</summary>
 	/// <param name="markdown">
-	/// The Markdown content to parse; its line terminators should be line feeds, because code text keeps them unchanged.
+	/// The Markdown content to parse; its line terminators should be line feeds, because code text keeps
+	/// them unchanged.
 	/// </param>
 	/// <param name="supportedSchemes">
-	/// The URI schemes a link target may use to be reported as openable, matched against the lowercase scheme of the target.
+	/// The URI schemes a link target may use to be reported as openable, matched against the lowercase scheme
+	/// of the target.
 	/// </param>
 	/// <param name="imagePlaceholderText">
 	/// The text that stands for an image that has no URL, such as a localized word; <c>image</c> by default.
 	/// </param>
 	/// <returns>The document model.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="markdown"/>, <paramref name="supportedSchemes"/> or <paramref name="imagePlaceholderText"/> is <see langword="null"/>.
+	/// <paramref name="markdown"/>, <paramref name="supportedSchemes"/> or <paramref name="imagePlaceholderText"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="imagePlaceholderText"/> is empty or white space.</exception>
 	public static MarkdownDocumentModel Build(
@@ -154,8 +160,7 @@ public static class MarkdownDocumentModelBuilder
 		return lines.Count == 0 ? string.Empty : lines.ToString() + lines.Lines[lines.Count - 1].NewLine.AsString();
 	}
 
-	private static MarkdownParagraph BuildParagraph(ContainerInline? inline, MarkdownBuildContext context) =>
-		new(BuildInlines(inline, context));
+	private static MarkdownParagraph BuildParagraph(ContainerInline? inline, MarkdownBuildContext context) => new(BuildInlines(inline, context));
 
 	private static MarkdownList BuildList(ListBlock listBlock, string markdown, MarkdownBuildContext context)
 	{
@@ -198,9 +203,7 @@ public static class MarkdownDocumentModelBuilder
 
 			foreach (MarkdigTableCell markdownCell in markdownRow.Cast<MarkdigTableCell>())
 			{
-				cells.Add(
-					new MarkdownTableCell(BuildChildren(markdownCell, markdown, context), GetColumnAlignment(tableBlock, columnIndex))
-				);
+				cells.Add(new MarkdownTableCell(BuildChildren(markdownCell, markdown, context), GetColumnAlignment(tableBlock, columnIndex)));
 
 				// GFM column alignment is carried by the table's column definitions, not by the cells, and a
 				// pipe table has no spanning cells, so each cell advances exactly one column.

@@ -4,7 +4,10 @@ using Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-/// <summary>The AvalonEdit binding of the shared <see cref="CharacterMarkRendererTestsBase"/> renderer scenarios; it supplies the WPF draw capture.</summary>
+/// <summary>
+/// The AvalonEdit binding of the shared <see cref="CharacterMarkRendererTestsBase"/> renderer scenarios;
+/// it supplies the WPF draw capture.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class CharacterMarkRendererTests : CharacterMarkRendererTestsBase

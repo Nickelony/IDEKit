@@ -14,13 +14,14 @@ internal static class CodeActionContextConversion
 {
 	/// <summary>Builds the protocol context for the range that a code-action request names.</summary>
 	/// <returns>
-	/// A context of the diagnostics the request names, or, when it names none, those cached diagnostics that intersect the requested range,
-	/// or an empty context when the cache describes other text. The context carries the request's kind filter.
+	/// A context of the diagnostics the request names, or, when it names none, those cached diagnostics that intersect
+	/// the requested range, or an empty context when the cache describes other text. The context carries the request's
+	/// kind filter.
 	/// </returns>
 	/// <remarks>
-	/// A diagnostic the request names is echoed from the cache when the cache holds an equal diagnostic for the request's text, because the server
-	/// derives its quick fixes from fields that the shared diagnostic does not model; otherwise, it is built from the fields the shared
-	/// diagnostic has.
+	/// A diagnostic the request names is echoed from the cache when the cache holds an equal diagnostic
+	/// for the request's text, because the server derives its quick fixes from fields that the shared diagnostic
+	/// does not model; otherwise, it is built from the fields the shared diagnostic has.
 	/// </remarks>
 	internal static CodeActionContextPayload ToProtocol(
 		CodeActionRequest request,

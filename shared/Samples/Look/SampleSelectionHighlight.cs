@@ -19,10 +19,14 @@ using EngineBrush = System.Windows.Media.Brush;
 
 namespace Nickelony.Samples;
 
-/// <summary>Marks the other occurrences of the selected word in the lines on screen, as Monaco does with its selection highlight.</summary>
+/// <summary>
+/// Marks the other occurrences of the selected word in the lines on screen,
+/// as Monaco does with its selection highlight.
+/// </summary>
 /// <remarks>
-/// The engines highlight nothing but the selection itself. A background renderer on the selection layer finds the other matches in the visible
-/// lines only, so the cost follows the screen and never the length of the document. A selection that is a whole word matches whole words.
+/// The engines highlight nothing but the selection itself. A background renderer on the selection layer finds
+/// the other matches in the visible lines only, so the cost follows the screen and never the length of the document.
+/// A selection that is a whole word matches whole words.
 /// </remarks>
 internal sealed class SampleSelectionHighlight : IBackgroundRenderer, IDisposable
 {
@@ -79,7 +83,11 @@ internal sealed class SampleSelectionHighlight : IBackgroundRenderer, IDisposabl
 			DocumentLine line = visualLine.FirstDocumentLine;
 			string text = document.GetText(line.Offset, line.Length);
 
-			for (int index = text.IndexOf(selected, StringComparison.Ordinal); index >= 0; index = text.IndexOf(selected, index + selected.Length, StringComparison.Ordinal))
+			for (
+				int index = text.IndexOf(selected, StringComparison.Ordinal);
+				index >= 0;
+				index = text.IndexOf(selected, index + selected.Length, StringComparison.Ordinal)
+			)
 			{
 				int offset = line.Offset + index;
 

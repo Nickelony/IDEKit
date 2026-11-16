@@ -17,8 +17,8 @@ namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins the conversion of the neutral resolution result into the toolkit's brush and text decorations; the selector, ranking, and value rules
-/// are pinned by the neutral scope resolver suite.
+/// Pins the conversion of the neutral resolution result into the toolkit's brush
+/// and text decorations; the selector, ranking, and value rules are pinned by the neutral scope resolver suite.
 /// </summary>
 [TestClass]
 public sealed class TextMateThemeStyleResolverTests

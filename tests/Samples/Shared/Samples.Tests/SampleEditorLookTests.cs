@@ -14,7 +14,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the modern look of the sample editors: what it changes on an editor, and that turning it off puts the engine's look back.</summary>
+/// <summary>
+/// Covers the modern look of the sample editors: what it changes on an editor, and that turning it off puts
+/// the engine's look back.
+/// </summary>
 [STATestClass]
 public sealed class SampleEditorLookTests
 {
@@ -128,7 +131,7 @@ public sealed class SampleEditorLookTests
 
 				double classic = textView.DefaultLineHeight;
 
-				Assert.IsGreaterThanOrEqualTo(1.35 * pane.Editor.FontSize - 0.5, modern);
+				Assert.IsGreaterThanOrEqualTo((1.35 * pane.Editor.FontSize) - 0.5, modern);
 				Assert.IsLessThanOrEqualTo(modern, classic);
 
 				window.Workbench.Commands.RunCommand(SampleCommandIds.ToggleModernLook);
@@ -175,5 +178,4 @@ public sealed class SampleEditorLookTests
 		return (viewer.ActualWidth, presenter.ActualWidth);
 	}
 #endif // !AVALONIA
-
 }

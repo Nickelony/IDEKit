@@ -8,30 +8,35 @@ namespace Nickelony.Testing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is the one queue-and-clock engine of the pumped test doubles. It exposes the thread as a <see cref="SynchronizationContext"/>
-/// and a <see cref="System.TimeProvider"/> because the quick pick controller takes the context of its creating thread and a time provider,
-/// and its internal dispatcher is built over them. <c>FakePumpedDispatcher</c> in the test support of the language-feature controllers wraps
-/// the same engine as a public <c>IUiDispatcher</c> with priorities, so the two differ only in the facade a test reaches.
+/// This is the one queue-and-clock engine of the pumped test doubles.
+/// It exposes the thread as a <see cref="SynchronizationContext"/> and a <see cref="System.TimeProvider"/>
+/// because the quick pick controller takes the context of its creating thread and a time provider, and its internal
+/// dispatcher is built over them. <c>FakePumpedDispatcher</c> in the test support of the language-feature controllers
+/// wraps the same engine as a public <c>IUiDispatcher</c> with priorities, so the two differ only in the facade
+/// a test reaches.
 /// </para>
 /// <para>
-/// On the owner thread, <see cref="SynchronizationContext.Send"/> runs the call inline, as the context of a UI toolkit does. From another thread
-/// it queues the call and blocks until the owner pumps; a blocking call outranks normal work, like the send priority of the toolkits.
+/// On the owner thread, <see cref="SynchronizationContext.Send"/> runs the call inline,
+/// as the context of a UI toolkit does. From another thread it queues the call
+/// and blocks until the owner pumps; a blocking call outranks normal work, like the send priority of the toolkits.
 /// <see cref="SynchronizationContext.Post"/> always queues. Queued work runs by priority, then by arrival.
 /// </para>
 /// <para>
-/// A timer created through <see cref="TimeProvider"/> waits on a virtual clock that only <see cref="Advance"/> moves, so a debounce
-/// costs no wall time and a test states how much time passed, including that a timer must not have fired yet. A timer that comes due joins the queue
-/// at background priority, and a timer disposed after that still runs nothing.
+/// A timer created through <see cref="TimeProvider"/> waits on a virtual clock that only <see cref="Advance"/> moves,
+/// so a debounce costs no wall time and a test states how much time passed, including that a timer
+/// must not have fired yet. A timer that comes due joins the queue at background priority, and a timer disposed
+/// after that still runs nothing.
 /// </para>
 /// <para>
-/// The constructor either installs the context as the thread's <see cref="SynchronizationContext"/>, which is the production
-/// shape because a continuation that captured it queues here, or clears the thread's context, so a continuation resumes on the thread pool
-/// whatever the test runner installed.
+/// The constructor either installs the context as the thread's <see cref="SynchronizationContext"/>,
+/// which is the production shape because a continuation that captured it queues here, or clears the thread's context,
+/// so a continuation resumes on the thread pool whatever the test runner installed.
 /// </para>
 /// <para>
-/// A test that installs it pumps with <see cref="PumpUntil"/> and never awaits a pending task, because the continuation of a suspended await
-/// runs only when the owner pumps. <see cref="Dispose"/> restores the previous context, because the test host reuses its threads, and then cancels
-/// the calls that wait for the owner and rejects later ones the way a shutdown of a UI thread does.
+/// A test that installs it pumps with <see cref="PumpUntil"/> and never awaits a pending task, because the continuation
+/// of a suspended await runs only when the owner pumps. <see cref="Dispose"/> restores the previous context,
+/// because the test host reuses its threads, and then cancels the calls that wait for the owner and rejects later ones
+/// the way a shutdown of a UI thread does.
 /// </para>
 /// </remarks>
 internal sealed class FakePumpedUiThread : IDisposable
@@ -61,8 +66,8 @@ internal sealed class FakePumpedUiThread : IDisposable
 	private bool _isShutDown;
 
 	/// <param name="installSynchronizationContext">
-	/// <see langword="true"/> to make the context the synchronization context of the creating thread until it is disposed;
-	/// <see langword="false"/> to clear the thread's synchronization context for the same time.
+	/// <see langword="true"/> to make the context the synchronization context of the creating thread
+	/// until it is disposed; <see langword="false"/> to clear the thread's synchronization context for the same time.
 	/// </param>
 	public FakePumpedUiThread(bool installSynchronizationContext)
 	{
@@ -76,7 +81,10 @@ internal sealed class FakePumpedUiThread : IDisposable
 		SynchronizationContext.SetSynchronizationContext(_installedContext);
 	}
 
-	/// <summary>The context that posts to the owner thread, which is also the thread's current context when the constructor installed it.</summary>
+	/// <summary>
+	/// The context that posts to the owner thread, which is also the thread's current context when the constructor
+	/// installed it.
+	/// </summary>
 	public SynchronizationContext Context { get; }
 
 	/// <summary>The clock whose timers fire only when <see cref="Advance"/> reaches them.</summary>
@@ -119,7 +127,9 @@ internal sealed class FakePumpedUiThread : IDisposable
 	public bool CheckAccess() => Environment.CurrentManagedThreadId == OwnerThreadId;
 
 	/// <summary>Runs the queued work until the queue is empty, without moving the virtual clock.</summary>
-	/// <exception cref="InvalidOperationException">The caller is not on the owner thread, or the work keeps queuing more work.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the owner thread, or the work keeps queuing more work.
+	/// </exception>
 	/// <remarks>
 	/// A failure of a posted callback propagates to the caller, so a test fails where the work ran.
 	/// </remarks>
@@ -135,11 +145,13 @@ internal sealed class FakePumpedUiThread : IDisposable
 	}
 
 	/// <summary>
-	/// Runs queued work and waits for work that other threads queue, until the condition holds; then asserts it. The virtual clock stays
-	/// where it is, so a timer fires only through <see cref="Advance"/>.
+	/// Runs queued work and waits for work that other threads queue, until the condition holds;
+	/// then asserts it. The virtual clock stays where it is, so a timer fires only through <see cref="Advance"/>.
 	/// </summary>
 	/// <param name="condition">The condition to wait for.</param>
-	/// <param name="timeout">The wall-clock limit for the wait, which every pass of the wait checks; five seconds by default.</param>
+	/// <param name="timeout">
+	/// The wall-clock limit for the wait, which every pass of the wait checks; five seconds by default.
+	/// </param>
 	/// <exception cref="InvalidOperationException">The caller is not on the owner thread.</exception>
 	public void PumpUntil(Func<bool> condition, TimeSpan? timeout = null)
 	{
@@ -166,7 +178,9 @@ internal sealed class FakePumpedUiThread : IDisposable
 		Assert.IsTrue(condition(), "The expected dispatcher work did not complete within the allotted time.");
 	}
 
-	/// <summary>Moves the virtual clock forward, running the queued work and each timer that comes due on the way, in due order.</summary>
+	/// <summary>
+	/// Moves the virtual clock forward, running the queued work and each timer that comes due on the way, in due order.
+	/// </summary>
 	/// <param name="duration">How far to move the clock.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
 	/// <exception cref="InvalidOperationException">
@@ -200,7 +214,10 @@ internal sealed class FakePumpedUiThread : IDisposable
 		}
 	}
 
-	/// <summary>Restores the previous synchronization context, cancels the calls that wait for the owner, and rejects later ones.</summary>
+	/// <summary>
+	/// Restores the previous synchronization context, cancels the calls that wait for the owner,
+	/// and rejects later ones.
+	/// </summary>
 	public void Dispose()
 	{
 		QueuedWork[] abandoned;
@@ -234,7 +251,8 @@ internal sealed class FakePumpedUiThread : IDisposable
 	}
 
 	/// <summary>
-	/// Runs <paramref name="callback"/> inline on the owner thread, or queues it at send priority from another thread and blocks until it ran.
+	/// Runs <paramref name="callback"/> inline on the owner thread, or queues it at send priority from another thread
+	/// and blocks until it ran.
 	/// </summary>
 	/// <param name="callback">The call to run.</param>
 	internal void Send(Action callback)
@@ -264,8 +282,8 @@ internal sealed class FakePumpedUiThread : IDisposable
 	}
 
 	/// <summary>
-	/// Runs <paramref name="callback"/> inline on the owner thread, with a failure carried by the returned task, or queues it at normal priority
-	/// from another thread; the task completes when the call ran.
+	/// Runs <paramref name="callback"/> inline on the owner thread, with a failure carried by the returned task,
+	/// or queues it at normal priority from another thread; the task completes when the call ran.
 	/// </summary>
 	/// <param name="callback">The call to run.</param>
 	/// <returns>The task that completes with the call.</returns>
@@ -307,10 +325,12 @@ internal sealed class FakePumpedUiThread : IDisposable
 	}
 
 	/// <summary>
-	/// Creates a timer that queues <paramref name="callback"/> at background priority once the virtual clock has moved by <paramref name="dueTime"/>.
+	/// Creates a timer that queues <paramref name="callback"/> at background priority once the virtual clock has moved
+	/// by <paramref name="dueTime"/>.
 	/// </summary>
 	/// <param name="dueTime">
-	/// How far the clock moves before the timer comes due; a negative value never comes due, as a timer of <see cref="System.TimeProvider"/> does.
+	/// How far the clock moves before the timer comes due; a negative value never comes due, as a timer
+	/// of <see cref="System.TimeProvider"/> does.
 	/// </param>
 	/// <param name="callback">The call to queue.</param>
 	/// <returns>The timer, whose disposal also suppresses a tick that was already queued.</returns>

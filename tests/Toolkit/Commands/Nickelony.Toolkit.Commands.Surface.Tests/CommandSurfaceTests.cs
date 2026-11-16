@@ -190,7 +190,11 @@ public sealed class CommandSurfaceTests
 			{
 				GetTitle = descriptor => language == "de" && descriptor.Id == "file.save" ? "Speichern" : null,
 				GetMenuTitle = path => language == "de" && path == "File" ? "Datei" : null,
-				GetMenuAccessKey = path => path != "File" ? null : language == "de" ? 'D' : 'F',
+
+				GetMenuAccessKey = path =>
+					path != "File" ? null
+					: language == "de" ? 'D'
+					: 'F',
 			}
 		);
 
@@ -234,7 +238,10 @@ public sealed class CommandSurfaceTests
 
 		Assert.AreSequenceEqual(["One"], surface.Menus.Select(menu => menu.Title));
 
-		catalog.Replace([TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"), TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two")]);
+		catalog.Replace([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("One"),
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("Two"),
+		]);
 
 		Assert.AreEqual(1, rebuilt);
 		Assert.AreSequenceEqual(["One", "Two"], surface.Menus.Select(menu => menu.Title));

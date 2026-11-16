@@ -129,8 +129,7 @@ public sealed class LocalPathTests
 	}
 
 	[TestMethod]
-	public void NormalizeRoots_EmptyList_ModelsAFolderlessSession() =>
-		Assert.IsEmpty(LocalPath.NormalizeRoots([], new DocumentIdentityPolicy()));
+	public void NormalizeRoots_EmptyList_ModelsAFolderlessSession() => Assert.IsEmpty(LocalPath.NormalizeRoots([], new DocumentIdentityPolicy()));
 
 	[TestMethod]
 	public void NormalizeRoots_NormalizesEachRootAndKeepsCallerOrder()

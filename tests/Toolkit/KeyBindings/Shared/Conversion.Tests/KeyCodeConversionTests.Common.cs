@@ -12,10 +12,13 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Pins the key and modifier conversions of the adapter <see cref="KeyCodeConversion"/>, which both toolkits share.</summary>
+/// <summary>
+/// Pins the key and modifier conversions of the adapter <see cref="KeyCodeConversion"/>, which both toolkits share.
+/// </summary>
 /// <remarks>
-/// <c>[TestClass]</c> is deliberate: the suite maps values without touching the event pipeline of the toolkit, so it needs no STA thread.
-/// The key table of each toolkit, which names its own keys, lives in the engine half of the class.
+/// <c>[TestClass]</c> is deliberate: the suite maps values without touching the event pipeline of the toolkit,
+/// so it needs no STA thread. The key table of each toolkit, which names its own keys, lives in the engine half
+/// of the class.
 /// </remarks>
 [TestClass]
 public sealed partial class KeyCodeConversionTests

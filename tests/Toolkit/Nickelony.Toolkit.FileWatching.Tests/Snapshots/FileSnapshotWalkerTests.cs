@@ -15,12 +15,7 @@ public sealed class FileSnapshotWalkerTests
 		params FileWatchSpecification[] specifications
 	)
 	{
-		return new(
-			rootFolderPath: LocalPath.Normalize(root),
-			watchSpecifications: specifications,
-			pathComparison,
-			logger: NullLogger.Instance
-		);
+		return new(rootFolderPath: LocalPath.Normalize(root), watchSpecifications: specifications, pathComparison, logger: NullLogger.Instance);
 	}
 
 	[TestMethod]

@@ -3,8 +3,8 @@ using System.Text;
 namespace Nickelony.Toolkit.LocalPaths.Tests;
 
 /// <summary>
-/// Generates URIs and policies from a fixed seed and checks that equality, hash code and order agree for every pair, and that the result matches
-/// a folder-by-folder walk that shares no code with the comparer.
+/// Generates URIs and policies from a fixed seed and checks that equality, hash code and order agree for every pair,
+/// and that the result matches a folder-by-folder walk that shares no code with the comparer.
 /// </summary>
 [TestClass]
 public sealed class DocumentUriComparerTests
@@ -170,7 +170,7 @@ public sealed class DocumentUriComparerTests
 					contained++;
 
 					// The directory and the part below it name the path again, in whatever case the volumes treat as the same.
-					DocumentUri rebuilt = DocumentUri.FromLocalPath(relativePath.Length == 0 ? directory : Path.Combine(directory, relativePath));
+					var rebuilt = DocumentUri.FromLocalPath(relativePath.Length == 0 ? directory : Path.Combine(directory, relativePath));
 					Assert.IsTrue(policy.Comparer.Equals(rebuilt, DocumentUri.FromLocalPath(path)), context);
 				}
 			}
@@ -215,7 +215,7 @@ public sealed class DocumentUriComparerTests
 		while (uris.Count < UriCount)
 		{
 			string path = Path.Combine(s_root, "Work", Path.Combine(GenerateSegments(random, random.Next(1, 5))));
-			DocumentUri uri = DocumentUri.FromLocalPath(path);
+			var uri = DocumentUri.FromLocalPath(path);
 
 			// A URI read back from its own text is another instance of the same document.
 			Assert.IsTrue(DocumentUri.TryParse(uri.ToString(), FileUriAuthorityPolicy.LocalOnly, out DocumentUri? reparsed));
@@ -290,7 +290,11 @@ public sealed class DocumentUriComparerTests
 	private static bool WalkEquals(DocumentIdentityPolicy policy, DocumentUri first, DocumentUri second)
 	{
 		if (first.LocalPath is not { } firstPath || second.LocalPath is not { } secondPath)
-			return first.LocalPath is null && second.LocalPath is null && string.Equals(first.ToString(), second.ToString(), StringComparison.Ordinal);
+		{
+			return first.LocalPath is null
+				&& second.LocalPath is null
+				&& string.Equals(first.ToString(), second.ToString(), StringComparison.Ordinal);
+		}
 
 		string[] firstFolders = Folders(firstPath);
 		string[] secondFolders = Folders(secondPath);
@@ -313,8 +317,13 @@ public sealed class DocumentUriComparerTests
 
 			foreach ((string[] rootFolders, LocalPathComparisonPolicy rule) in volumes)
 			{
-				if (rootFolders.Length == i + 1 && rootFolders.Select((folder, index) => string.Equals(folder, firstFolders[index], comparisons[index])).All(matches => matches))
+				if (
+					rootFolders.Length == i + 1
+					&& rootFolders.Select((folder, index) => string.Equals(folder, firstFolders[index], comparisons[index])).All(matches => matches)
+				)
+				{
 					current = rule.Comparison;
+				}
 			}
 		}
 

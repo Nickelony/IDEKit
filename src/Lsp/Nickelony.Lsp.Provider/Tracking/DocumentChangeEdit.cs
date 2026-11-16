@@ -3,9 +3,11 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Describes a single incremental <c>textDocument/didChange</c> range edit computed from the difference between the last-synced and newly-synced
-/// document contents.
+/// Describes a single incremental <c>textDocument/didChange</c> range edit computed from the difference
+/// between the last-synced and newly-synced document contents.
 /// </summary>
-/// <param name="Range">The replaced range in the last-synced content, as zero-based line and UTF-16 character positions.</param>
+/// <param name="Range">
+/// The replaced range in the last-synced content, as zero-based line and UTF-16 character positions.
+/// </param>
 /// <param name="Text">The replacement text.</param>
 internal readonly record struct DocumentChangeEdit(TextPositionRange Range, string Text);

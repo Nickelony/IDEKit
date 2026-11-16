@@ -3,16 +3,18 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 /// <summary>
-/// Runs a host-supplied callback so that its fault is reported and never escapes into the dispatcher, timer or event-handler frame that invoked it.
+/// Runs a host-supplied callback so that its fault is reported and never escapes into the dispatcher,
+/// timer or event-handler frame that invoked it.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The caller passes the call that reports the fault, so the helper needs no logger and every package keeps its own log text and event id.
+/// The caller passes the call that reports the fault, so the helper needs no logger and every package keeps its own log
+/// text and event id.
 /// </para>
 /// <para>
 /// Every exception is contained, <see cref="OperationCanceledException"/> included: a host callback is synchronous
-/// code with no cancellation contract, so a cancellation it throws is treated like any other host failure. An exception thrown by <c>reportFault</c>
-/// itself propagates.
+/// code with no cancellation contract, so a cancellation it throws is treated like any other host failure.
+/// An exception thrown by <c>reportFault</c> itself propagates.
 /// </para>
 /// </remarks>
 public static class CallbackContainment
@@ -42,7 +44,9 @@ public static class CallbackContainment
 	/// <typeparam name="TResult">The callback's result type.</typeparam>
 	/// <param name="callback">The host callback to run.</param>
 	/// <param name="reportFault">Reports the exception that <paramref name="callback"/> threw.</param>
-	/// <param name="result">The callback's result when it completed; otherwise, the default of <typeparamref name="TResult"/>.</param>
+	/// <param name="result">
+	/// The callback's result when it completed; otherwise, the default of <typeparamref name="TResult"/>.
+	/// </param>
 	/// <returns><see langword="true"/> when the callback completed; otherwise, <see langword="false"/>.</returns>
 	public static bool TryRun<TResult>(Func<TResult> callback, Action<Exception> reportFault, [MaybeNullWhen(false)] out TResult result)
 	{
@@ -85,17 +89,22 @@ public static class CallbackContainment
 		}
 	}
 
-	/// <summary>Cancels a source so that a fault of a callback registered on its token is reported and never escapes.</summary>
+	/// <summary>
+	/// Cancels a source so that a fault of a callback registered on its token is reported and never escapes.
+	/// </summary>
 	/// <param name="source">The source to cancel.</param>
-	/// <param name="reportFault">Reports the <see cref="AggregateException"/> that holds the faults of the callbacks that threw.</param>
+	/// <param name="reportFault">
+	/// Reports the <see cref="AggregateException"/> that holds the faults of the callbacks that threw.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the source is canceled, whether or not a callback threw; otherwise, <see langword="false"/> because the source
-	/// was already disposed.
+	/// <see langword="true"/> when the source is canceled,
+	/// whether or not a callback threw; otherwise, <see langword="false"/> because the source was already disposed.
 	/// </returns>
 	/// <remarks>
-	/// Every registered callback runs even when an earlier one throws, so the token is canceled and the later callbacks
-	/// have run when this call returns. A callback can run inline on the calling thread, so a caller that holds a lock a callback may need cancels
-	/// after it releases the lock. A source that is already canceled runs nothing again and returns <see langword="true"/>.
+	/// Every registered callback runs even when an earlier one throws, so the token is canceled and the later
+	/// callbacks have run when this call returns. A callback can run inline on the calling thread, so a caller
+	/// that holds a lock a callback may need cancels after it releases the lock. A source that is already canceled runs
+	/// nothing again and returns <see langword="true"/>.
 	/// </remarks>
 	public static bool TryCancel(CancellationTokenSource source, Action<Exception> reportFault)
 	{

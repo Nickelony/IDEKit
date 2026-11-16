@@ -4,21 +4,25 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges;
 
-/// <summary>Grows the selection of one editor one syntactic step at a time, and shrinks it back along the steps it grew.</summary>
+/// <summary>
+/// Grows the selection of one editor one syntactic step at a time, and shrinks it back along the steps it grew.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="ExpandAsync"/> asks the provider for the chain of ranges that enclose the selection and selects the first one that is larger
-/// than the selection. The chain is kept, so the next expansion of the selection that the controller made steps along it without another request,
-/// and <see cref="Shrink"/> restores the selection before each expansion, one step back at a time.
+/// <see cref="ExpandAsync"/> asks the provider for the chain of ranges that enclose the selection and selects the first
+/// one that is larger than the selection. The chain is kept, so the next expansion of the selection that the controller
+/// made steps along it without another request, and <see cref="Shrink"/> restores the selection before each expansion,
+/// one step back at a time.
 /// </para>
 /// <para>
 /// A selection that the user changed, an edit reported through <see cref="HandleTextChanged"/> and a document replaced
-/// through <see cref="HandleDocumentReplaced"/> end the steps, because the kept chain and the kept selections describe a state the editor left.
-/// A step whose answer arrives after the text or the selection changed selects nothing.
+/// through <see cref="HandleDocumentReplaced"/> end the steps, because the kept chain and the kept selections describe
+/// a state the editor left. A step whose answer arrives after the text or the selection changed selects nothing.
 /// </para>
 /// <para>
 /// The controller serves one document,
-/// as the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+/// as the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 /// says, and every member runs on the thread that owns the editor.
 /// </para>
 /// </remarks>
@@ -40,11 +44,14 @@ public sealed class SelectionRangeController : IDisposable
 	private bool _isDocumentReplaced;
 	private bool _isDisposed;
 
-	/// <param name="documentUri">The document whose selection the controller grows: the URI that each request carries.</param>
+	/// <param name="documentUri">
+	/// The document whose selection the controller grows: the URI that each request carries.
+	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
 	/// <param name="hooks">The editor callbacks; the controller rejects a hook that is <see langword="null"/>.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>, or a hook is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>, or a hook
+	/// is <see langword="null"/>.
 	/// </exception>
 	public SelectionRangeController(DocumentUri documentUri, ISelectionRangeProvider provider, SelectionRangeControllerHooks hooks)
 	{
@@ -71,8 +78,9 @@ public sealed class SelectionRangeController : IDisposable
 	/// <returns><see langword="true"/> when the selection grew; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
-	/// The method returns <see langword="false"/> when the provider has no range that holds the selection, when the selection is the outermost range,
-	/// and when the text or the selection changed while the provider worked. A fault of the provider reaches the caller.
+	/// The method returns <see langword="false"/> when the provider has no range that holds the selection,
+	/// when the selection is the outermost range, and when the text or the selection changed while the provider worked.
+	/// A fault of the provider reaches the caller.
 	/// </remarks>
 	public async Task<bool> ExpandAsync(CancellationToken cancellationToken = default)
 	{
@@ -120,7 +128,8 @@ public sealed class SelectionRangeController : IDisposable
 	/// <summary>Restores the selection before the last expansion.</summary>
 	/// <returns><see langword="true"/> when the selection shrank; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The method returns <see langword="false"/> and ends the steps when the selection differs from the one the controller made.
+	/// The method returns <see langword="false"/> and ends the steps when the selection differs
+	/// from the one the controller made.
 	/// </remarks>
 	public bool Shrink()
 	{
@@ -143,7 +152,8 @@ public sealed class SelectionRangeController : IDisposable
 
 	/// <summary>Ends the steps and calls <see cref="SelectionRangeControllerHooks.Detach"/>.</summary>
 	/// <remarks>
-	/// No hook other than <see cref="SelectionRangeControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="SelectionRangeControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{

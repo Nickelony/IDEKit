@@ -5,8 +5,8 @@ namespace Nickelony.Toolkit.Commands;
 /// of <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
 /// </summary>
 /// <remarks>
-/// A subscriber that cannot use the ids, such as a menu that rebuilds in full, ignores them. An id is the current id of the command
-/// and never a former id, and no id is in two of the lists.
+/// A subscriber that cannot use the ids, such as a menu that rebuilds in full, ignores them. An id is the current id
+/// of the command and never a former id, and no id is in two of the lists.
 /// </remarks>
 public sealed class CommandsChangedEventArgs : EventArgs
 {
@@ -15,9 +15,12 @@ public sealed class CommandsChangedEventArgs : EventArgs
 	/// <param name="replacedIds">
 	/// The ids of the commands that stayed under their id and became another descriptor. The event args copy the list.
 	/// </param>
-	/// <param name="contributor">The contributor that caused the change, or <see langword="null"/> when no contributor did.</param>
+	/// <param name="contributor">
+	/// The contributor that caused the change, or <see langword="null"/> when no contributor did.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="addedIds"/>, <paramref name="removedIds"/> or <paramref name="replacedIds"/> is <see langword="null"/>.
+	/// <paramref name="addedIds"/>, <paramref name="removedIds"/> or <paramref name="replacedIds"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public CommandsChangedEventArgs(
 		IReadOnlyList<string> addedIds,
@@ -47,7 +50,8 @@ public sealed class CommandsChangedEventArgs : EventArgs
 
 	/// <summary>The contributor that caused the change, or <see langword="null"/> when no contributor did.</summary>
 	/// <remarks>
-	/// The contributor is the string that was given to the catalog, such as the id of the plugin that registered the commands.
+	/// The contributor is the string that was given to the catalog, such as the id of the plugin that registered
+	/// the commands.
 	/// </remarks>
 	public string? Contributor { get; }
 }

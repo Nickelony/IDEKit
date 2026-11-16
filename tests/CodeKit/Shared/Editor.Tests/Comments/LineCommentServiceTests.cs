@@ -13,10 +13,10 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 
@@ -25,8 +25,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the editor application half of line-comment editing: the editor document edit, the edit-target routing, the no-op skip,
-/// and the selection restore.
+/// Verifies the editor application half of line-comment editing: the editor document edit, the edit-target routing,
+/// the no-op skip, and the selection restore.
 /// </summary>
 /// <remarks>
 /// The edit computation itself is covered by the Editor <c>LineCommentPlannerTests</c>.
@@ -160,7 +160,13 @@ public sealed class LineCommentServiceTests
 		int originalLength = editor.Document.TextLength;
 
 		editor.SelectAll();
-		service.ApplyEdit(editor: editor.GetCodeEditor(), commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, editTarget: target);
+
+		service.ApplyEdit(
+			editor: editor.GetCodeEditor(),
+			commentSyntax: s_doubleSlashSyntax,
+			action: LineCommentActionKind.Comment,
+			editTarget: target
+		);
 
 		Assert.HasCount(1, target.Operations);
 
@@ -221,7 +227,13 @@ public sealed class LineCommentServiceTests
 		var target = new RecordingEditTarget();
 
 		editor.SelectAll();
-		service.ApplyEdit(editor: editor.GetCodeEditor(), commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, editTarget: target);
+
+		service.ApplyEdit(
+			editor: editor.GetCodeEditor(),
+			commentSyntax: s_doubleSlashSyntax,
+			action: LineCommentActionKind.Comment,
+			editTarget: target
+		);
 
 		// The target deliberately violates the contract by not publishing the edit to the editor
 		// document; the documented behavior is that the document keeps its content while the restored
@@ -351,7 +363,12 @@ public sealed class LineCommentServiceTests
 
 		editor.Select(0, editor.Text.Length);
 
-		service.ApplyEdit(editor: editor.GetCodeEditor(), commentSyntax: s_doubleSlashSyntax, action: LineCommentActionKind.Comment, placement: LineCommentPlacementMode.AtMinimumIndentation);
+		service.ApplyEdit(
+			editor: editor.GetCodeEditor(),
+			commentSyntax: s_doubleSlashSyntax,
+			action: LineCommentActionKind.Comment,
+			placement: LineCommentPlacementMode.AtMinimumIndentation
+		);
 
 		Assert.AreEqual("  //   a\n  // b", editor.Text);
 	}

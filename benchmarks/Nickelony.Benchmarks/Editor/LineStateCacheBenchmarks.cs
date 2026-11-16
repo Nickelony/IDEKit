@@ -5,8 +5,8 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Benchmarks;
 
 /// <summary>
-/// The incremental line-state cache: a first scan through every line, which materializes one string per line for the transition,
-/// and the rescan of the second half after an edit in the middle.
+/// The incremental line-state cache: a first scan through every line, which materializes one string per line
+/// for the transition, and the rescan of the second half after an edit in the middle.
 /// </summary>
 [MemoryDiagnoser]
 public class LineStateCacheBenchmarks
@@ -42,7 +42,9 @@ public class LineStateCacheBenchmarks
 	[Benchmark]
 	public int FullScan() => CreateCache(_original).GetLineStartState(LineCount);
 
-	/// <summary>Each call swaps the document between its two versions, so every call edits the middle and rescans what follows.</summary>
+	/// <summary>
+	/// Each call swaps the document between its two versions, so every call edits the middle and rescans what follows.
+	/// </summary>
 	[Benchmark]
 	public int RescanAfterAnEditInTheMiddle()
 	{

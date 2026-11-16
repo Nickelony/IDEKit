@@ -55,7 +55,11 @@ public sealed class FindReplaceOperationsTests
 	public void BuildRegexOptions_IgnoresCaseUnlessRequestedAndAnchorsAtEachLine()
 	{
 		Assert.AreEqual(RegexOptions.Multiline, FindReplaceOperations.BuildRegexOptions(caseSensitive: true));
-		Assert.AreEqual(RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, FindReplaceOperations.BuildRegexOptions(caseSensitive: false));
+
+		Assert.AreEqual(
+			RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+			FindReplaceOperations.BuildRegexOptions(caseSensitive: false)
+		);
 	}
 
 	[TestMethod]

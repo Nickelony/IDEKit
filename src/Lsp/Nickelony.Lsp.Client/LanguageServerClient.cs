@@ -59,13 +59,16 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	/// <inheritdoc/>
 	public Task StopAsync(CancellationToken cancellationToken) => Composition.Startup.StopAsync(cancellationToken);
 
-	/// <summary>Marks one specific connection generation unhealthy only when it is still the active generation.</summary>
+	/// <summary>
+	/// Marks one specific connection generation unhealthy only when it is still the active generation.
+	/// </summary>
 	/// <param name="connectionGeneration">
 	/// The observed connection generation to invalidate, as reported by <see cref="ConnectionGeneration"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the observed generation was still active and was marked unhealthy; otherwise, <see langword="false"/>.
-	/// Connection generations start at <c>1</c>, so the pre-start generation <c>0</c> is never marked unhealthy.
+	/// <see langword="true"/> when the observed generation was still active
+	/// and was marked unhealthy; otherwise, <see langword="false"/>. Connection generations start at <c>1</c>,
+	/// so the pre-start generation <c>0</c> is never marked unhealthy.
 	/// </returns>
 	public bool TryMarkConnectionUnhealthy(long connectionGeneration)
 	{
@@ -170,7 +173,9 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 
 	/// <summary>Applies one change of the workspace folders, raises the event for it and tells the server.</summary>
 	/// <param name="directoryPath">The directory the change names.</param>
-	/// <param name="apply">Applies the change to the roots and returns it, or <see langword="null"/> when it changes nothing.</param>
+	/// <param name="apply">
+	/// Applies the change to the roots and returns it, or <see langword="null"/> when it changes nothing.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the change.</param>
 	/// <returns><see langword="true"/> when the roots changed; otherwise, <see langword="false"/>.</returns>
 	private async Task<bool> ChangeWorkspaceFoldersAsync(
@@ -203,7 +208,9 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		}
 	}
 
-	/// <summary>Sends <c>workspace/didChangeWorkspaceFolders</c> to a ready connection whose server asked for it.</summary>
+	/// <summary>
+	/// Sends <c>workspace/didChangeWorkspaceFolders</c> to a ready connection whose server asked for it.
+	/// </summary>
 	/// <param name="change">The change that applied.</param>
 	/// <param name="cancellationToken">A token that can cancel waiting for local dispatch.</param>
 	private async Task NotifyWorkspaceFoldersChangedAsync(WorkspaceFoldersChangedEventArgs change, CancellationToken cancellationToken)
@@ -226,7 +233,10 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		catch (LanguageServerConnectionUnavailableException exception)
 		{
 			// The folders already changed, and the session that replaces this one is told them in its initialize request.
-			_logger.LogDebug(exception, "The workspace folder change was not sent because the connection is unavailable; the next session carries it.");
+			_logger.LogDebug(
+				exception,
+				"The workspace folder change was not sent because the connection is unavailable; the next session carries it."
+			);
 		}
 	}
 
@@ -239,7 +249,11 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		if (handlers is null)
 			return;
 
-		foreach (EventHandler<WorkspaceFoldersChangedEventArgs> handler in handlers.GetInvocationList().Cast<EventHandler<WorkspaceFoldersChangedEventArgs>>())
+		foreach (
+			EventHandler<WorkspaceFoldersChangedEventArgs> handler in handlers
+				.GetInvocationList()
+				.Cast<EventHandler<WorkspaceFoldersChangedEventArgs>>()
+		)
 		{
 			try
 			{
@@ -285,27 +299,37 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <param name="workspaceRootDirectoryPaths">
-	/// The workspace root directories to host, or an empty list for a folderless session. The first entry is the primary
-	/// root published as the initialize <c>rootUri</c>; every entry is advertised as a workspace folder in the caller's order. Entries may be nested;
-	/// duplicates are rejected by comparing normalized paths under <see cref="LanguageServerClientOptions.DocumentIdentity"/>, which applies the case
-	/// rule of the volume of each root.
+	/// The workspace root directories to host, or an empty list for a folderless session.
+	/// The first entry is the primary root published as the initialize <c>rootUri</c>; every entry is advertised
+	/// as a workspace folder in the caller's order. Entries may be nested; duplicates are rejected by comparing
+	/// normalized paths under <see cref="LanguageServerClientOptions.DocumentIdentity"/>, which applies the case rule
+	/// of the volume of each root.
 	/// </param>
 	/// <param name="transport">
-	/// The transport that opens each connection, for example a <see cref="StdioLanguageServerTransport"/> that launches the server executable.
+	/// The transport that opens each connection, for example a <see cref="StdioLanguageServerTransport"/> that launches
+	/// the server executable.
 	/// </param>
 	/// <param name="hooks">
-	/// The delegates that receive the server messages the client does not surface by itself, or <see langword="null"/> for none.
+	/// The delegates that receive the server messages the client
+	/// does not surface by itself, or <see langword="null"/> for none.
 	/// </param>
-	/// <param name="options">The client configuration, or <see langword="null"/> for <see cref="LanguageServerClientOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The client configuration, or <see langword="null"/> for <see cref="LanguageServerClientOptions.Default"/>.
+	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry.
+	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative,
+	/// or duplicate entry.
 	/// </exception>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="workspaceRootDirectoryPaths"/> or <paramref name="transport"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="NotSupportedException">A workspace root directory path uses a path form the host cannot normalize.</exception>
-	/// <exception cref="PathTooLongException">A workspace root directory path exceeds the host path-length limit.</exception>
+	/// <exception cref="NotSupportedException">
+	/// A workspace root directory path uses a path form the host cannot normalize.
+	/// </exception>
+	/// <exception cref="PathTooLongException">
+	/// A workspace root directory path exceeds the host path-length limit.
+	/// </exception>
 	public LanguageServerClient(
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
 		ILanguageServerTransport transport,

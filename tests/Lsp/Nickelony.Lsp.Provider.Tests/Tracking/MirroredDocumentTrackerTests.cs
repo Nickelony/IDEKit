@@ -101,8 +101,8 @@ public sealed partial class MirroredDocumentTrackerTests
 	{
 		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
 
-		DocumentUri first = DocumentUri.FromLocalPath(TestPaths.Script("spelling.ext"));
-		DocumentUri second = DocumentUri.FromLocalPath(TestPaths.Script("SPELLING.EXT"));
+		var first = DocumentUri.FromLocalPath(TestPaths.Script("spelling.ext"));
+		var second = DocumentUri.FromLocalPath(TestPaths.Script("SPELLING.EXT"));
 
 		tracker.Synchronize(documentUri: first, content: "return 1", leases: DocumentLeaseKinds.Open, includeChangeRange: true, requestLease: null);
 		tracker.Synchronize(documentUri: second, content: "return 1", leases: DocumentLeaseKinds.Open, includeChangeRange: true, requestLease: null);

@@ -208,7 +208,9 @@ public sealed class AvalonDockBehaviorTests
 		_ = scene.Layout.Float(b.Group!);
 		AvalonDockTestHost.Settle();
 
-		var control = Assert.IsInstanceOfType<LayoutDocumentFloatingWindowControl>(Assert.ContainsSingle(scene.Manager.FloatingWindows));
+		LayoutDocumentFloatingWindowControl control = Assert.IsInstanceOfType<LayoutDocumentFloatingWindowControl>(
+			Assert.ContainsSingle(scene.Manager.FloatingWindows)
+		);
 
 		control.CloseWindowCommand.Execute(null);
 
@@ -293,11 +295,15 @@ public sealed class AvalonDockBehaviorTests
 
 		foreach (EditorTab tab in new[] { a, b, a })
 		{
-			LayoutDocumentTabItem header = FindVisual<LayoutDocumentTabItem>(scene.Manager).First(candidate => candidate.Model == scene.DocumentOf((string)tab.Tag!));
+			LayoutDocumentTabItem header = FindVisual<LayoutDocumentTabItem>(scene.Manager)
+				.First(candidate => candidate.Model == scene.DocumentOf((string)tab.Tag!));
 
 			scene.Presenter.PrepareTabMenu(header);
 
-			Assert.AreSequenceEqual(["Pin " + tab.Tag], [.. scene.Manager.DocumentContextMenu.Items.OfType<MenuItem>().Select(item => (string)item.Header)]);
+			Assert.AreSequenceEqual(
+				["Pin " + tab.Tag],
+				[.. scene.Manager.DocumentContextMenu.Items.OfType<MenuItem>().Select(item => (string)item.Header)]
+			);
 		}
 
 		Assert.AreSequenceEqual([a, b, a], scene.MenuTabs);

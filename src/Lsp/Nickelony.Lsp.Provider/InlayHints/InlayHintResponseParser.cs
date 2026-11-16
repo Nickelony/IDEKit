@@ -12,8 +12,8 @@ internal static class InlayHintResponseParser
 
 	/// <summary>Parses the hints of a <c>textDocument/inlayHint</c> response into the shared model.</summary>
 	/// <remarks>
-	/// A hint without a position or without label text is dropped individually, and a hint whose position lies beyond the text is placed at the end
-	/// of the text, as every position conversion does.
+	/// A hint without a position or without label text is dropped individually, and a hint whose position lies
+	/// beyond the text is placed at the end of the text, as every position conversion does.
 	/// </remarks>
 	internal static IReadOnlyList<InlayHint> Parse(
 		IReadOnlyList<InlayHintPayload>? response,
@@ -55,7 +55,9 @@ internal static class InlayHintResponseParser
 	/// <summary>Parses the hint that an <c>inlayHint/resolve</c> request answered.</summary>
 	/// <param name="resolved">The resolved hint payload.</param>
 	/// <param name="hint">The hint that was resolved, whose offset and label the answer keeps.</param>
-	/// <param name="offer">The offer of the hint that was resolved, whose owner and generation the answer inherits.</param>
+	/// <param name="offer">
+	/// The offer of the hint that was resolved, whose owner and generation the answer inherits.
+	/// </param>
 	/// <returns>The resolved hint, or <see langword="null"/> when the answer adds no tooltip.</returns>
 	internal static InlayHint? ParseResolved(InlayHintPayload resolved, InlayHint hint, InlayHintOffer offer)
 	{

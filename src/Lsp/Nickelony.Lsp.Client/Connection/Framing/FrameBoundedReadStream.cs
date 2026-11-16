@@ -3,22 +3,26 @@ using System.Globalization;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Passes the server's output through unchanged and throws a <see cref="ServerOutputLimitException"/> as soon as a frame announces more bytes
-/// than <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> allows, or announces its length in a form the stream cannot compare with the bound.
+/// Passes the server's output through unchanged and throws a <see cref="ServerOutputLimitException"/>
+/// as soon as a frame announces more bytes than <see cref="LanguageServerOutputOptions.MaxFrameBytes"/> allows,
+/// or announces its length in a form the stream cannot compare with the bound.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The stream reads the header block of each frame as the bytes pass and compares the announced content length with the bound
-/// before it lets the content through, so the message handler never buffers more than the header block and the read that carried it. The header lines
-/// are the <c>Content-Length: n</c> and <c>Content-Type</c> lines of the base protocol, each ended by a line feed, and a blank line ends the block.
-/// A header block that passes the bound without a blank line fails the same way.
+/// The stream reads the header block of each frame as the bytes pass and compares the announced content
+/// length with the bound before it lets the content through, so the message handler never buffers more than the header
+/// block and the read that carried it. The header lines are the <c>Content-Length: n</c> and <c>Content-Type</c>
+/// lines of the base protocol, each ended by a line feed, and a blank line ends the block. A header block that passes
+/// the bound without a blank line fails the same way.
 /// </para>
 /// <para>
-/// The stream reads a <c>Content-Length</c> line only in the plain form of the base protocol: the name in any letter case, then digits,
-/// with spaces or tabs around them. The message handler also reads a sign and other whitespace, matches the name
-/// in one letter case only, and keeps the last of several lines. The stream and the handler could read two different lengths for those forms
-/// and let a larger frame through. The session therefore fails on a sign, a value that is not digits, more than <see cref="MaxLengthDigits"/> digits
-/// after the leading zeros, a line longer than <see cref="TrackedLineBytes"/> bytes, and a second line in one header block.
+/// The stream reads
+/// a <c>Content-Length</c> line only in the plain form of the base protocol: the name in any letter case, then digits,
+/// with spaces or tabs around them. The message handler also reads a sign and other whitespace,
+/// matches the name in one letter case only, and keeps the last of several lines. The stream and the handler could read
+/// two different lengths for those forms and let a larger frame through. The session therefore fails on a sign,
+/// a value that is not digits, more than <see cref="MaxLengthDigits"/> digits after the leading zeros, a line longer
+/// than <see cref="TrackedLineBytes"/> bytes, and a second line in one header block.
 /// </para>
 /// <para>
 /// The stream leaves its inner stream open, because the connection owns it.
@@ -48,7 +52,9 @@ internal sealed class FrameBoundedReadStream : Stream
 
 	/// <param name="inner">The stream the server's output arrives on.</param>
 	/// <param name="maximum">The most bytes one frame may hold, header block and content together.</param>
-	/// <param name="limitExceeded">Receives the failure immediately before the stream throws it, or <see langword="null"/> for none.</param>
+	/// <param name="limitExceeded">
+	/// Receives the failure immediately before the stream throws it, or <see langword="null"/> for none.
+	/// </param>
 	internal FrameBoundedReadStream(Stream inner, int maximum, Action<ServerOutputLimitException>? limitExceeded = null)
 	{
 		_inner = inner;

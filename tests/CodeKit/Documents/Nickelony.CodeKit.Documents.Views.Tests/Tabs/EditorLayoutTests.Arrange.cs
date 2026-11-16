@@ -22,18 +22,13 @@ public sealed partial class EditorLayoutTests
 
 		layout.Changed += (_, _) => changed++;
 
-		layout.Arrange(
-			new EditorArrangement
-			{
-				Main = new EditorAreaArrangement { Root = Rows([Leaf(gc), Leaf(ga), Leaf(gb)], [1, 2, 1]) },
-			}
-		);
+		layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Root = Rows([Leaf(gc), Leaf(ga), Leaf(gb)], [1, 2, 1]) } });
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreEqual(EditorSplitOrientation.Rows, root.Orientation);
-		Assert.AreSequenceEqual(new[] { gc, ga, gb }, root.Children);
-		Assert.AreSequenceEqual(new[] { 0.25, 0.5, 0.25 }, root.Sizes);
+		Assert.AreSequenceEqual([gc, ga, gb], root.Children);
+		Assert.AreSequenceEqual([0.25, 0.5, 0.25], root.Sizes);
 		Assert.AreEqual("a", Names(ga));
 		Assert.AreEqual("b", Names(gb));
 		Assert.AreEqual("c", Names(gc));
@@ -124,9 +119,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab a = layout.Open(Uri("a"));
 		EditorGroup first = a.Group!;
 
-		layout.Arrange(
-			new EditorArrangement { Main = new EditorAreaArrangement { Root = Columns([Leaf(first), Leaf("new")]) } }
-		);
+		layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Root = Columns([Leaf(first), Leaf("new")]) } });
 
 		EditorGroup created = layout.Groups[1];
 
@@ -168,7 +161,14 @@ public sealed partial class EditorLayoutTests
 
 				Floating =
 				[
-					new EditorAreaArrangement { Id = two.Id, Root = Leaf(gc), Bounds = new WindowBounds(X: 1, Y: 2, Width: 30, Height: 40), IsMaximized = true },
+					new EditorAreaArrangement
+					{
+						Id = two.Id,
+						Root = Leaf(gc),
+						Bounds = new WindowBounds(X: 1, Y: 2, Width: 30, Height: 40),
+						IsMaximized = true,
+					},
+
 					new EditorAreaArrangement { Root = Leaf(gb) },
 				],
 			}
@@ -214,7 +214,16 @@ public sealed partial class EditorLayoutTests
 			new EditorArrangement
 			{
 				Main = new EditorAreaArrangement { Root = Leaf(a.Group!) },
-				Floating = [new EditorAreaArrangement { Id = "window", Root = Leaf("floating"), Bounds = new WindowBounds(X: 5, Y: 6, Width: 7, Height: 8) }],
+
+				Floating =
+				[
+					new EditorAreaArrangement
+					{
+						Id = "window",
+						Root = Leaf("floating"),
+						Bounds = new WindowBounds(X: 5, Y: 6, Width: 7, Height: 8),
+					},
+				],
 			}
 		);
 
@@ -237,17 +246,14 @@ public sealed partial class EditorLayoutTests
 		layout.Arrange(
 			new EditorArrangement
 			{
-				Main = new EditorAreaArrangement
-				{
-					Root = Columns([Leaf(a.Group!), Columns([Leaf(b.Group!), Leaf(c.Group!)], [1, 3])], [1, 1]),
-				},
+				Main = new EditorAreaArrangement { Root = Columns([Leaf(a.Group!), Columns([Leaf(b.Group!), Leaf(c.Group!)], [1, 3])], [1, 1]) },
 			}
 		);
 
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
-		Assert.AreSequenceEqual(new[] { a.Group, b.Group, c.Group }, root.Children);
-		Assert.AreSequenceEqual(new[] { 0.5, 0.125, 0.375 }, root.Sizes);
+		Assert.AreSequenceEqual([a.Group, b.Group, c.Group], root.Children);
+		Assert.AreSequenceEqual([0.5, 0.125, 0.375], root.Sizes);
 	}
 
 	[TestMethod]
@@ -287,12 +293,19 @@ public sealed partial class EditorLayoutTests
 
 		layout.Changed += (_, _) => changed++;
 
-		EditorAreaArrangement Main(EditorArrangementNode root) => new() { Root = root };
+		static EditorAreaArrangement Main(EditorArrangementNode root) => new() { Root = root };
 
 		EditorArrangementNode[] unreadable =
 		[
 			new(),
-			new() { GroupId = ga.Id, Orientation = EditorSplitOrientation.Columns, Children = [Leaf(gb)] },
+
+			new()
+			{
+				GroupId = ga.Id,
+				Orientation = EditorSplitOrientation.Columns,
+				Children = [Leaf(gb)],
+			},
+
 			new() { GroupId = ga.Id, Sizes = [1] },
 			new() { Orientation = EditorSplitOrientation.Columns, Children = [Leaf(ga)] },
 			new() { Orientation = EditorSplitOrientation.Columns, Children = [] },
@@ -314,31 +327,51 @@ public sealed partial class EditorLayoutTests
 
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Arrange(new EditorArrangement { Main = Main(Leaf(ga)), Floating = [Main(Leaf(ga))] }));
 
-		Assert.ThrowsExactly<ArgumentException>(
-			() =>
-				layout.Arrange(
-					new EditorArrangement
-					{
-						Main = Main(Leaf(ga)),
-						Floating = [new EditorAreaArrangement { Id = "w", Root = Leaf(gb) }, new EditorAreaArrangement { Id = "w", Root = Leaf("c") }],
-					}
-				)
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			layout.Arrange(
+				new EditorArrangement
+				{
+					Main = Main(Leaf(ga)),
+					Floating = [new EditorAreaArrangement { Id = "w", Root = Leaf(gb) }, new EditorAreaArrangement { Id = "w", Root = Leaf("c") }],
+				}
+			)
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(
-			() => layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Id = "w", Root = Leaf(ga) }, Floating = [new EditorAreaArrangement { Id = "w", Root = Leaf(gb) }] })
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			layout.Arrange(
+				new EditorArrangement
+				{
+					Main = new EditorAreaArrangement { Id = "w", Root = Leaf(ga) },
+					Floating = [new EditorAreaArrangement { Id = "w", Root = Leaf(gb) }],
+				}
+			)
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(
-			() => layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Id = " ", Root = Leaf(ga) } })
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			layout.Arrange(
+				new EditorArrangement
+				{
+					Main = new EditorAreaArrangement { Id = " ", Root = Leaf(ga) },
+				}
+			)
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(
-			() => layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Root = Leaf(ga), Bounds = new WindowBounds(X: 0, Y: 0, Width: 1, Height: 1) } })
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			layout.Arrange(
+				new EditorArrangement
+				{
+					Main = new EditorAreaArrangement { Root = Leaf(ga), Bounds = new WindowBounds(X: 0, Y: 0, Width: 1, Height: 1) },
+				}
+			)
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(
-			() => layout.Arrange(new EditorArrangement { Main = new EditorAreaArrangement { Root = Leaf(ga), IsMaximized = true } })
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			layout.Arrange(
+				new EditorArrangement
+				{
+					Main = new EditorAreaArrangement { Root = Leaf(ga), IsMaximized = true },
+				}
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Arrange(null!));
@@ -381,10 +414,7 @@ public sealed partial class EditorLayoutTests
 	{
 		return string.Join(
 			';',
-
-			new[] { layout.MainArea }
-				.Concat(layout.FloatingAreas)
-				.Select(area => $"{area.Id}:{area.Bounds}:{area.IsMaximized}:{ShapeOf(area.Root)}")
+			new[] { layout.MainArea }.Concat(layout.FloatingAreas).Select(area => $"{area.Id}:{area.Bounds}:{area.IsMaximized}:{ShapeOf(area.Root)}")
 		);
 	}
 
@@ -392,8 +422,12 @@ public sealed partial class EditorLayoutTests
 	{
 		return node switch
 		{
-			EditorSplit split => $"{split.Orientation}({string.Join(',', split.Children.Zip(split.Sizes, (child, size) => $"{ShapeOf(child)}={size:0.####}"))})",
-			EditorGroup group => $"{group.Id}[{string.Join('+', group.Tabs.Select(tab => $"{tab.DocumentUri}{(tab.IsPinned ? "!" : string.Empty)}{(tab.IsPreview ? "?" : string.Empty)}"))}]",
+			EditorSplit split =>
+				$"{split.Orientation}({string.Join(',', split.Children.Zip(split.Sizes, (child, size) => $"{ShapeOf(child)}={size:0.####}"))})",
+
+			EditorGroup group =>
+				$"{group.Id}[{string.Join('+', group.Tabs.Select(tab => $"{tab.DocumentUri}{(tab.IsPinned ? "!" : string.Empty)}{(tab.IsPreview ? "?" : string.Empty)}"))}]",
+
 			_ => "?",
 		};
 	}

@@ -27,8 +27,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the choice of the items that size a completion window, the clamp of the measured width, and the bound on the number of items
-/// that one measurement lays out; the measured widths themselves are pinned in the <c>CompletionWindowSizingTests.Measurement.cs</c> partial.
+/// Covers the choice of the items that size a completion window, the clamp of the measured width,
+/// and the bound on the number of items that one measurement lays out; the measured widths themselves are pinned
+/// in the <c>CompletionWindowSizingTests.Measurement.cs</c> partial.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -206,7 +207,8 @@ public sealed partial class CompletionWindowSizingTests
 	}
 
 	/// <summary>
-	/// Supplies a completion item whose displayed content is an arbitrary element, for ranking tests that exercise the rich-content fallback.
+	/// Supplies a completion item whose displayed content is an arbitrary element, for ranking tests that exercise
+	/// the rich-content fallback.
 	/// </summary>
 	private sealed class RichContentCompletionData(string filterText, object content) : ICompletionData
 	{
@@ -232,7 +234,9 @@ public sealed partial class CompletionWindowSizingTests
 			throw new NotSupportedException("Completion insertion is not exercised by these tests.");
 	}
 
-	/// <summary>Supplies a completion item that counts how often its displayed content and its image are read.</summary>
+	/// <summary>
+	/// Supplies a completion item that counts how often its displayed content and its image are read.
+	/// </summary>
 	private sealed class ReadCountingCompletionData(string text) : ICompletionData
 	{
 		public int ContentReadCount { get; private set; }

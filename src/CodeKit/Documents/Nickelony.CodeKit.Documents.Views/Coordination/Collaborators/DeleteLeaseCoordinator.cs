@@ -3,36 +3,45 @@ using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Enters and releases the delete lease that protects attached views from a file delete, a directory move, or a directory delete.</summary>
+/// <summary>
+/// Enters and releases the delete lease that protects attached views from a file delete, a directory move,
+/// or a directory delete.
+/// </summary>
 /// <param name="viewTracker">The tracker that records a release failure as unsynchronized view state.</param>
 /// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
 /// <remarks>
 /// <para>
-/// Every lease call reaches a view through the dispatcher. The entered leases are latched on live views and the caller owns them: every exit path
-/// that skips the explicit release releases them from a <see cref="DeleteLeaseSet"/>, or the views stay leased for every later synchronization.
+/// Every lease call reaches a view through the dispatcher. The entered leases
+/// are latched on live views and the caller owns them: every exit path that skips the explicit release releases
+/// them from a <see cref="DeleteLeaseSet"/>, or the views stay leased for every later synchronization.
 /// </para>
 /// <para>
-/// A release failure is recorded as unsynchronized view state when the view stays attached after the operation, and is reported through the issue
-/// list when the caller supplies one.
+/// A release failure is recorded as unsynchronized view state when the view stays attached after the operation,
+/// and is reported through the issue list when the caller supplies one.
 /// </para>
 /// <para>
-/// A view whose lease call completes later keeps the leased operation closed: the check of the views waits for every entry, because the lease
-/// is the barrier that holds once the entry completed, and the release runs after the store operation whatever the outcome of the entries.
+/// A view whose lease call completes later keeps the leased operation closed: the check of the views
+/// waits for every entry, because the lease is the barrier that holds once the entry completed, and the release runs
+/// after the store operation whatever the outcome of the entries.
 /// </para>
 /// </remarks>
 internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispatcher dispatch)
 {
-	/// <summary>Runs a store operation between the entry and the release of the delete lease on the views it can destroy or move.</summary>
+	/// <summary>
+	/// Runs a store operation between the entry and the release of the delete lease on the views it can destroy
+	/// or move.
+	/// </summary>
 	/// <typeparam name="TStoreResult">The result type of the store operation.</typeparam>
 	/// <typeparam name="TResult">The result type of the coordinator operation.</typeparam>
 	/// <param name="plan">The steps that differ between the leased operations.</param>
 	/// <returns>
-	/// The blocked result when a view rejected its lease or its state blocks the operation; otherwise, the result built from the store result
-	/// and the views that stayed unsynchronized.
+	/// The blocked result when a view rejected its lease or its state blocks the operation; otherwise, the result built
+	/// from the store result and the views that stayed unsynchronized.
 	/// </returns>
 	/// <remarks>
-	/// A store operation that did not take effect releases the leases at once. One that did releases them inside the same dispatched action
-	/// that updates the views, and every exit releases whatever lease is still held.
+	/// A store operation that did not take effect releases the leases at once. One that did releases
+	/// them inside the same dispatched action that updates the views, and every exit releases whatever lease
+	/// is still held.
 	/// </remarks>
 	internal async Task<TResult> RunAsync<TStoreResult, TResult>(LeasedOperationDescriptor<TStoreResult, TResult> plan)
 	{
@@ -80,21 +89,22 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	}
 
 	/// <summary>
-	/// Enters the delete lease on every view, then checks the state of the views, and returns the views that rejected, threw or block,
-	/// with the failure each reported.
+	/// Enters the delete lease on every view, then checks the state of the views, and returns the views that rejected,
+	/// threw or block, with the failure each reported.
 	/// </summary>
 	/// <param name="views">The views to lease.</param>
 	/// <param name="enteredLeases">Receives the leases that were entered.</param>
 	/// <param name="collectBlockingIssues">
-	/// Starts the checks of the state of the views and adds the views whose state blocks the operation to the list it receives,
-	/// or <see langword="null"/> for an operation that no view state blocks.
+	/// Starts the checks of the state of the views and adds the views whose state blocks the operation
+	/// to the list it receives, or <see langword="null"/> for an operation that no view state blocks.
 	/// </param>
 	/// <remarks>
 	/// The check starts after every entry completed, in the dispatched action of the last entry,
-	/// so typing that the dispatcher runs between two actions cannot land between the entries and the check, and a lease that makes an editor
-	/// read-only already holds when the check reads it. A view with a dispatcher of its own answers the check in a later action, and the lease keeps
-	/// it from changing until then. When any view fails or blocks, the leases that were already entered are rolled back and the rollback's release
-	/// failures join the returned issues.
+	/// so typing that the dispatcher runs between two actions cannot land between the entries and the check,
+	/// and a lease that makes an editor read-only already holds when the check reads it. A view with a dispatcher
+	/// of its own answers the check in a later action, and the lease keeps it from changing until then. When any view
+	/// fails or blocks, the leases that were already entered are rolled back and the rollback's release failures join
+	/// the returned issues.
 	/// </remarks>
 	internal async Task<List<DocumentViewSynchronizationIssue>> EnterAsync(
 		IEnumerable<IDocumentView> views,
@@ -114,33 +124,30 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 					// A rejected or failed entry rolls back the entries that succeeded, and the check follows the rollback.
 					section.Then(() =>
-						{
-							if (issues.Count == 0)
-								return;
+					{
+						if (issues.Count == 0)
+							return;
 
-							Release(section, enteredLeases, issues);
-						}
-					);
+						Release(section, enteredLeases, issues);
+					});
 
 					section.Then(() =>
+					{
+						if (collectBlockingIssues is null)
+							return;
+
+						List<DocumentViewSynchronizationIssue> blockingIssues = [];
+						collectBlockingIssues(section, blockingIssues);
+
+						section.Then(() =>
 						{
-							if (collectBlockingIssues is null)
+							if (blockingIssues.Count == 0)
 								return;
 
-							List<DocumentViewSynchronizationIssue> blockingIssues = [];
-							collectBlockingIssues(section, blockingIssues);
-
-							section.Then(() =>
-								{
-									if (blockingIssues.Count == 0)
-										return;
-
-									issues.AddRange(blockingIssues);
-									Release(section, enteredLeases, issues);
-								}
-							);
-						}
-					);
+							issues.AddRange(blockingIssues);
+							Release(section, enteredLeases, issues);
+						});
+					});
 				}
 			)
 			.ConfigureAwait(false);
@@ -158,12 +165,17 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		ViewSection.RunAsync(dispatch, section => Release(section, enteredLeases, failedViewIssues));
 
 	/// <summary>Releases the lease of every view; runs inside a dispatched action.</summary>
-	/// <param name="section">The section whose dispatched action runs the call, and which continues after a release that completes later.</param>
+	/// <param name="section">
+	/// The section whose dispatched action runs the call, and which continues after a release that completes later.
+	/// </param>
 	/// <param name="views">The leased views, which leave the list one at a time as their releases start.</param>
-	/// <param name="failedViewIssues">Receives an issue for each lease whose release failed, or <see langword="null"/> to report none.</param>
+	/// <param name="failedViewIssues">
+	/// Receives an issue for each lease whose release failed, or <see langword="null"/> to report none.
+	/// </param>
 	/// <param name="recordState">
-	/// <see langword="true"/> to record a release failure as unsynchronized view state because the view stays attached after the operation;
-	/// <see langword="false"/> when the views are detached afterwards, where recording state for a view about to disappear is pointless.
+	/// <see langword="true"/> to record a release failure as unsynchronized view state because the view stays attached
+	/// after the operation; <see langword="false"/> when the views are detached afterwards, where recording state
+	/// for a view about to disappear is pointless.
 	/// </param>
 	internal void Release(
 		ViewSection section,
@@ -199,11 +211,14 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		}
 	}
 
-	/// <summary>Releases the leases that an exit path skipped, as the best effort of <see cref="DeleteLeaseSet.DisposeAsync"/>.</summary>
+	/// <summary>
+	/// Releases the leases that an exit path skipped, as the best effort of <see cref="DeleteLeaseSet.DisposeAsync"/>.
+	/// </summary>
 	/// <param name="views">The leases still held.</param>
 	/// <remarks>
-	/// The entered leases were latched on live views, so leaving them set would block every later synchronization. A failure here cannot be reported
-	/// through a result the caller never receives, so it is recorded as unsynchronized view state instead.
+	/// The entered leases were latched on live views, so leaving them set would block every later synchronization.
+	/// A failure here cannot be reported through a result the caller never receives, so it is recorded
+	/// as unsynchronized view state instead.
 	/// </remarks>
 	internal async Task ReleaseViaDispatchAsync(List<IDocumentDeleteLeaseView> views)
 	{
@@ -240,7 +255,10 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	// A lease release that reports any outcome but Released or throws is a failure; a thrown call gets the
 	// delete-lease failure code with its exception detail, while a reported outcome without a detail stays
 	// null because the view chose to report none.
-	private static async ValueTask<(bool Failed, DocumentOperationFailure? Failure)> ReleaseLeaseAsync(IDocumentDeleteLeaseView view, CancellationToken cancellationToken)
+	private static async ValueTask<(bool Failed, DocumentOperationFailure? Failure)> ReleaseLeaseAsync(
+		IDocumentDeleteLeaseView view,
+		CancellationToken cancellationToken
+	)
 	{
 		try
 		{

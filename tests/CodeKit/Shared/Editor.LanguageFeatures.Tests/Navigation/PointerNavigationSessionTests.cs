@@ -87,10 +87,24 @@ public sealed class PointerNavigationSessionTests
 			Assert.AreEqual(s_charlieOffset, editor.CaretOffset);
 
 			using NavigationStep? back = history.BeginBack(
-				new NavigationLocation(DocumentUri: TestDocumentUris.Of("elsewhere.txt"), CaretOffset: 0, Selection: default, PreferredDocumentLine: null)
+				new NavigationLocation(
+					DocumentUri: TestDocumentUris.Of("elsewhere.txt"),
+					CaretOffset: 0,
+					Selection: default,
+					PreferredDocumentLine: null
+				)
 			);
 
-			Assert.AreEqual(new NavigationLocation(DocumentUri, CaretOffset: s_alphaOffset + 2, Selection: new TextRange(s_alphaOffset + 2, 0), PreferredDocumentLine: null), back?.Target);
+			Assert.AreEqual(
+				new NavigationLocation(
+					DocumentUri,
+					CaretOffset: s_alphaOffset + 2,
+					Selection: new TextRange(s_alphaOffset + 2, 0),
+					PreferredDocumentLine: null
+				),
+
+				back?.Target
+			);
 		}
 	}
 

@@ -207,7 +207,11 @@ public sealed class RequestAttemptRunnerTests
 			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.IsTrue(settlingStartFoundTheRequest, "The restart request was recorded after the session ended, so a start that settled in between exempted nothing.");
+		Assert.IsTrue(
+			settlingStartFoundTheRequest,
+			"The restart request was recorded after the session ended, so a start that settled in between exempted nothing."
+		);
+
 		Assert.IsFalse(timeouts.TryTakeRestartRequest(), "The start took the request.");
 	}
 
@@ -243,7 +247,9 @@ public sealed class RequestAttemptRunnerTests
 		};
 
 		await Assert
-			.ThrowsAsync<InvalidOperationException>(() => AttemptAsync(CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(20)), client))
+			.ThrowsAsync<InvalidOperationException>(() =>
+				AttemptAsync(CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(20)), client)
+			)
 			.ConfigureAwait(false);
 
 		Assert.IsFalse(timeouts.TryTakeRestartRequest());

@@ -7,8 +7,8 @@ using System.Windows.Media.Imaging;
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
 /// <summary>
-/// Loads the system icon of a message box, hides the title bar icon of its window and checks a window handle, through the Win32 calls WPF
-/// does not wrap.
+/// Loads the system icon of a message box, hides the title bar icon of its window and checks a window handle,
+/// through the Win32 calls WPF does not wrap.
 /// </summary>
 internal static class MessageBoxIconInterop
 {
@@ -22,7 +22,9 @@ internal static class MessageBoxIconInterop
 
 	private delegate int LoadIconWithScaleDown(IntPtr instance, int name, int width, int height, out IntPtr icon);
 
-	/// <summary>Loads the system icon of a message box at the given size, scaled down by the common controls where they can.</summary>
+	/// <summary>
+	/// Loads the system icon of a message box at the given size, scaled down by the common controls where they can.
+	/// </summary>
 	internal static ImageSource LoadSystemIcon(MessageBoxIcon icon, int width, int height)
 	{
 		int name = GetSystemIconName(icon);

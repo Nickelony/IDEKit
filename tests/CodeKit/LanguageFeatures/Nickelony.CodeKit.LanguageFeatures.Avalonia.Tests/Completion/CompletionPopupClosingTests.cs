@@ -12,7 +12,8 @@ using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionPopupTe
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 /// <summary>
-/// Covers how an open completion popup follows its text area: the range, the filter, the repositioning and the rules that close it.
+/// Covers how an open completion popup follows its text area: the range, the filter, the repositioning and the rules
+/// that close it.
 /// </summary>
 [STATestClass]
 public sealed class CompletionPopupClosingTests

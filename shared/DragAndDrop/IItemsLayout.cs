@@ -2,17 +2,21 @@ using System.Collections;
 
 #if AVALONIA
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
+
 #else
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
+
 #endif
 
 /// <summary>
-/// The facts of an items control that the attacher and the indicator ask for: where a pointer lands, where an item is and what is selected.
+/// The facts of an items control that the attacher and the indicator ask for: where a pointer lands, where an item
+/// is and what is selected.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A flat list and a tree implement it over their own containers, so the attacher has one flow for both. The key of a position is the index of a row
-/// of the layout, boxed, because two items can be equal.
+/// A flat list and a tree implement it over their own containers, so the attacher
+/// has one flow for both. The key of a position is the index of a row of the layout, boxed, because two items
+/// can be equal.
 /// </para>
 /// <para>
 /// The members belong to the UI thread.
@@ -23,10 +27,14 @@ internal interface IItemsLayout : IDropTargetLayout
 	/// <summary>Whether the element is a control that holds items.</summary>
 	bool IsItemsControl { get; }
 
-	/// <summary>The list that receives dropped items at the top level, or <see langword="null"/> when the control has none.</summary>
+	/// <summary>
+	/// The list that receives dropped items at the top level, or <see langword="null"/> when the control has none.
+	/// </summary>
 	IList? List { get; }
 
-	/// <summary>Whether the items are shown in an order of their own, which a reorder of the list could not keep.</summary>
+	/// <summary>
+	/// Whether the items are shown in an order of their own, which a reorder of the list could not keep.
+	/// </summary>
 	bool HasOrderedView { get; }
 
 	/// <summary>Whether the items are laid out along the horizontal axis.</summary>
@@ -51,7 +59,10 @@ internal interface IItemsLayout : IDropTargetLayout
 	/// <param name="count">The number of rows, which is at least one.</param>
 	ItemBounds? GetHighlightBounds(int index, int count);
 
-	/// <summary>Gets how far a line at a level sits from the start of a row, which is negative for a level shallower than the row.</summary>
+	/// <summary>
+	/// Gets how far a line at a level sits from the start of a row, which is negative for a level shallower
+	/// than the row.
+	/// </summary>
 	/// <param name="index">The index of the row.</param>
 	/// <param name="level">The level at which the dropped items appear.</param>
 	double GetLevelOffset(int index, int level);
@@ -60,7 +71,9 @@ internal interface IItemsLayout : IDropTargetLayout
 	/// <param name="index">The index of the row.</param>
 	object? GetItem(int index);
 
-	/// <summary>Gets the list that holds an item, or <see langword="null"/> when no list the layout knows holds it.</summary>
+	/// <summary>
+	/// Gets the list that holds an item, or <see langword="null"/> when no list the layout knows holds it.
+	/// </summary>
 	/// <param name="item">The item.</param>
 	IList? GetListOf(object item);
 

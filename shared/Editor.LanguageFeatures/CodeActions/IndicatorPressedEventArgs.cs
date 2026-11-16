@@ -28,8 +28,8 @@ public sealed class IndicatorPressedEventArgs : EventArgs
 
 	/// <summary>The point where the default gesture anchors the menu, in the text area's coordinate space.</summary>
 	/// <remarks>
-	/// A host that owns the gesture passes this point to <see cref="CodeActionPresenter.TryOpenMenu(int, Point)"/> to open the same menu,
-	/// or offsets it to anchor its own popup.
+	/// A host that owns the gesture passes this point to <see cref="CodeActionPresenter.TryOpenMenu(int, Point)"/>
+	/// to open the same menu, or offsets it to anchor its own popup.
 	/// </remarks>
 	public Point Anchor { get; }
 }

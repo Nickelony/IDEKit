@@ -11,7 +11,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the drafts that keep unsaved typing across a crash, and the autosave that the settings turn on.</summary>
+/// <summary>
+/// Covers the drafts that keep unsaved typing across a crash, and the autosave that the settings turn on.
+/// </summary>
 [STATestClass]
 public sealed class SampleDraftsTests
 {
@@ -54,7 +56,7 @@ public sealed class SampleDraftsTests
 				Assert.StartsWith("-- typed before the crash\n", pane.Editor.Text);
 				Assert.IsTrue(pane.View.IsDirty);
 
-				StringAssert.Contains(workbench.StatusBar.Message, "Restored unsaved changes of sample.lua");
+				Assert.Contains("Restored unsaved changes of sample.lua", workbench.StatusBar.Message);
 
 				return Task.CompletedTask;
 			}
@@ -81,7 +83,7 @@ public sealed class SampleDraftsTests
 				Assert.AreEqual("-- changed by another program\n", pane.Editor.Text);
 				Assert.IsFalse(pane.View.IsDirty);
 
-				StringAssert.Contains(workbench.StatusBar.Message, "kept the draft of sample.lua (FileChanged)");
+				Assert.Contains("kept the draft of sample.lua (FileChanged)", workbench.StatusBar.Message);
 
 				return Task.CompletedTask;
 			}

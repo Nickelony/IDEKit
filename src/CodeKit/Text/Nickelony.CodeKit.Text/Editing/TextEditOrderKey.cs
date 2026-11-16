@@ -1,9 +1,12 @@
 namespace Nickelony.CodeKit.Text.Editing;
 
-/// <summary>The shared ordering key for edit operations: ascending start offset, then ascending end offset, then ascending edit index.</summary>
+/// <summary>
+/// The shared ordering key for edit operations: ascending start offset, then ascending end offset,
+/// then ascending edit index.
+/// </summary>
 /// <remarks>
-/// The edit-index tie-break keeps the order total while edit indexes are unique per batch, so diagnostics are deterministic; a hand-built batch
-/// that reuses an edit index leaves the tied operations unordered.
+/// The edit-index tie-break keeps the order total while edit indexes are unique per batch,
+/// so diagnostics are deterministic; a hand-built batch that reuses an edit index leaves the tied operations unordered.
 /// </remarks>
 internal readonly record struct TextEditOrderKey(TextRange Range, int EditIndex) : IComparable<TextEditOrderKey>
 {

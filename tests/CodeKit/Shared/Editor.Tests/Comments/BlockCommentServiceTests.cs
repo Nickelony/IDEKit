@@ -9,16 +9,19 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the editor application half of block-comment editing: the batch edit, the undo step and the selection restore.</summary>
+/// <summary>
+/// Verifies the editor application half of block-comment editing: the batch edit, the undo step
+/// and the selection restore.
+/// </summary>
 /// <remarks>
 /// The plan itself is covered by the Editor <c>BlockCommentPlannerTests</c>.
 /// </remarks>
@@ -107,7 +110,12 @@ public sealed class BlockCommentServiceTests
 		var document = new TextDocument("a b c");
 		var service = new BlockCommentService();
 
-		bool created = service.TryCreatePlan(snapshot: new TextDocumentSnapshot(document), selection: new TextRange(2, 1), commentSyntax: s_cLike, out BlockCommentPlan plan);
+		bool created = service.TryCreatePlan(
+			snapshot: new TextDocumentSnapshot(document),
+			selection: new TextRange(2, 1),
+			commentSyntax: s_cLike,
+			out BlockCommentPlan plan
+		);
 
 		Assert.IsTrue(created);
 		Assert.HasCount(2, plan.Edits);
@@ -119,6 +127,9 @@ public sealed class BlockCommentServiceTests
 		var service = new BlockCommentService();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.ApplyEdit(null!, s_cLike));
-		Assert.ThrowsExactly<ArgumentNullException>(() => service.TryCreatePlan(snapshot: null!, selection: default, commentSyntax: s_cLike, plan: out _));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			service.TryCreatePlan(snapshot: null!, selection: default, commentSyntax: s_cLike, plan: out _)
+		);
 	}
 }

@@ -5,16 +5,24 @@ using Nickelony.CodeKit.Editor.Wpf.Diff;
 
 namespace Nickelony.Samples.Wpf;
 
-/// <summary>A window that compares two texts in a <see cref="DiffPanel"/>, side by side or inline, with the changes one click apart.</summary>
+/// <summary>
+/// A window that compares two texts in a <see cref="DiffPanel"/>, side by side or inline, with the changes
+/// one click apart.
+/// </summary>
 internal sealed class SampleDiffWindow : Window
 {
 	private readonly DiffPanel _panel = new();
 	private readonly Button _layout = new() { Content = "_Inline" };
 
 	/// <param name="title">The title of the window.</param>
-	/// <param name="originalText">The text on the left, which the panel never edits except when the user stages a hunk.</param>
+	/// <param name="originalText">
+	/// The text on the left, which the panel never edits except when the user stages a hunk.
+	/// </param>
 	/// <param name="modifiedText">The text on the right.</param>
-	/// <param name="apply">Takes the modified text when the user applies it, or <see langword="null"/> for a comparison that changes nothing.</param>
+	/// <param name="apply">
+	/// Takes the modified text when the user applies it, or <see langword="null"/> for a comparison
+	/// that changes nothing.
+	/// </param>
 	internal SampleDiffWindow(string title, string originalText, string modifiedText, Action<string>? apply)
 	{
 		Title = title;

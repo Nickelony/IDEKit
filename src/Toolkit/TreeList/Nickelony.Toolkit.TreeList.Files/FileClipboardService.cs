@@ -1,15 +1,16 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// Cuts, copies and pastes the files of a tree through the clipboard of the operating system, and runs a paste through the same service call
-/// as a drop.
+/// Cuts, copies and pastes the files of a tree through the clipboard of the operating system, and runs a paste
+/// through the same service call as a drop.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A cut puts the paths on the clipboard marked to move, and a paste of cut files moves them and empties the clipboard once they moved.
-/// The clipboard is shared with the file manager and other applications, so files copied there paste into the tree as a copy, and files cut
-/// there paste as a move. A paste settles name conflicts through the conflict resolver of the service, once for the whole paste, and does not ask
-/// the move question of <see cref="FileTreePolicy.ConfirmMove"/>, because the user already chose the move.
+/// A cut puts the paths on the clipboard marked to move, and a paste of cut files moves them and empties
+/// the clipboard once they moved. The clipboard is shared with the file manager and other applications,
+/// so files copied there paste into the tree as a copy, and files cut there paste as a move. A paste settles
+/// name conflicts through the conflict resolver of the service, once for the whole paste, and does not ask the move
+/// question of <see cref="FileTreePolicy.ConfirmMove"/>, because the user already chose the move.
 /// </para>
 /// </remarks>
 public sealed class FileClipboardService
@@ -23,7 +24,9 @@ public sealed class FileClipboardService
 
 	/// <summary>Creates a service.</summary>
 	/// <param name="service">The service that carries out a paste.</param>
-	/// <param name="source">The source of the tree, which names the folder that receives a paste when no item is focused.</param>
+	/// <param name="source">
+	/// The source of the tree, which names the folder that receives a paste when no item is focused.
+	/// </param>
 	/// <param name="clipboard">The clipboard of the operating system.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="service"/>, <paramref name="source"/> or <paramref name="clipboard"/> is <see langword="null"/>.
@@ -52,7 +55,9 @@ public sealed class FileClipboardService
 	}
 
 	/// <summary>Puts files on the clipboard to be moved by a paste.</summary>
-	/// <param name="paths">The files and folders; the root folder of the tree stays out, because it cannot move.</param>
+	/// <param name="paths">
+	/// The files and folders; the root folder of the tree stays out, because it cannot move.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
 	public Task CutAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
@@ -67,7 +72,8 @@ public sealed class FileClipboardService
 
 	/// <summary>Brings the files of the clipboard into the folder of an item, as a drop on it does.</summary>
 	/// <param name="targetPath">
-	/// The focused item: a folder receives the files, a file passes them to its folder, and <see langword="null"/> means the root folder.
+	/// The focused item: a folder receives the files, a file passes them to its folder,
+	/// and <see langword="null"/> means the root folder.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <returns>How the operation ended, or <see langword="null"/> when the clipboard holds no files.</returns>
@@ -83,7 +89,12 @@ public sealed class FileClipboardService
 		bool isCut = snapshot.IsCut || IsOwnCut(snapshot.Paths);
 
 		FileOperationResult result = await _service
-			.TransferAsync(sourcePaths: snapshot.Paths, targetFolder: folder, effect: isCut ? TransferEffects.Move : TransferEffects.Copy, cancellationToken)
+			.TransferAsync(
+				sourcePaths: snapshot.Paths,
+				targetFolder: folder,
+				effect: isCut ? TransferEffects.Move : TransferEffects.Copy,
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 
 		if (isCut && result.Succeeded && result.CompletedSteps.Count > 0)

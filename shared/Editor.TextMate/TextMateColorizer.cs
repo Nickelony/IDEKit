@@ -20,30 +20,33 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Applies the styles the <see cref="TextMateThemeStyleResolver"/> resolves from TextMate tokens to the editor's document lines as they are rendered.
+/// Applies the styles the <see cref="TextMateThemeStyleResolver"/> resolves from TextMate tokens to the editor's
+/// document lines as they are rendered.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Colorizing runs on the UI thread while the editor builds visual lines, and the transformer never tokenizes from the paint path. Lines the model
-/// has not tokenized yet render with the base style until the model's background tokenizer completes them.
+/// Colorizing runs on the UI thread while the editor builds visual lines, and the transformer never tokenizes
+/// from the paint path. Lines the model has not tokenized yet render with the base style until the model's background
+/// tokenizer completes them.
 /// </para>
 /// <para>
-/// Token-change notifications can arrive from the model's tokenizer thread. The transformer coalesces them into a single
-/// queued redraw scoped to the changed line range through the text view's dispatcher, and skips the redraw when it is disposed or the dispatcher
-/// has shut down. Add and remove the transformer on the UI thread that owns the view, because mutating <see cref="TextView.LineTransformers"/>
-/// requires it.
+/// Token-change notifications can arrive from the model's tokenizer thread. The transformer coalesces
+/// them into a single queued redraw scoped to the changed line range through the text view's dispatcher,
+/// and skips the redraw when it is disposed or the dispatcher has shut down. Add and remove the transformer on the UI
+/// thread that owns the view, because mutating <see cref="TextView.LineTransformers"/> requires it.
 /// </para>
 /// <para>
-/// Coloring follows the model's background pass in document order; a region scrolled into view can stay with the base style
-/// until the pass reaches it, because the transformer does not prioritize the visible viewport.
+/// Coloring follows the model's background pass in document order; a region scrolled into view can stay with the base
+/// style until the pass reaches it, because the transformer does not prioritize the visible viewport.
 /// </para>
 /// <para>
-/// Text decorations are applied with the editor's <c>SetTextDecorations</c> semantics, which union the requested decorations with the decorations
-/// already present on the element. Hosts that stack several colorizing transformers should account for that behavior.
+/// Text decorations are applied with the editor's <c>SetTextDecorations</c> semantics, which union the requested
+/// decorations with the decorations already present on the element. Hosts that stack several colorizing transformers
+/// should account for that behavior.
 /// </para>
 /// <para>
-/// Disposing removes the token-change listener but does not remove the transformer from <see cref="TextView.LineTransformers"/>;
-/// the session that owns the colorizer removes it.
+/// Disposing removes the token-change listener but does not remove
+/// the transformer from <see cref="TextView.LineTransformers"/>; the session that owns the colorizer removes it.
 /// </para>
 /// </remarks>
 internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDisposable, IModelTokensChangedListener
@@ -75,7 +78,8 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 
 	/// <param name="textView">The text view to redraw when tokens change.</param>
 	/// <param name="model">
-	/// The TextMate model providing per-line tokens; it must tokenize the document rendered by <paramref name="textView"/>.
+	/// The TextMate model providing per-line tokens; it must tokenize the document rendered
+	/// by <paramref name="textView"/>.
 	/// </param>
 	/// <param name="styleResolver">The resolver translating token scopes into visual styles.</param>
 	internal TextMateColorizer(TextView textView, TMModel model, TextMateThemeStyleResolver styleResolver)
@@ -87,18 +91,21 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 		) { }
 
 	/// <summary>
-	/// Initializes a new instance of the <see cref="TextMateColorizer"/> class with an explicit redraw dispatch, so the coalescing behavior
-	/// can be driven without the text view's own redraw entry point, which <see cref="TextView.Redraw()"/> does not make virtual.
+	/// Initializes a new instance of the <see cref="TextMateColorizer"/> class with an explicit redraw dispatch,
+	/// so the coalescing behavior can be driven without the text view's own redraw entry point,
+	/// which <see cref="TextView.Redraw()"/> does not make virtual.
 	/// </summary>
 	/// <param name="model">The TextMate model providing per-line tokens.</param>
 	/// <param name="styleResolver">The resolver translating token scopes into visual styles.</param>
 	/// <param name="queueRedraw">
-	/// Queues a redraw action and returns the queued dispatcher operation. A <see langword="null"/> return means the redraw cannot be tracked,
-	/// so the coalescing gate is reopened immediately instead of waiting for the action to run.
+	/// Queues a redraw action and returns the queued dispatcher operation. A <see langword="null"/> return means
+	/// the redraw cannot be tracked, so the coalescing gate is reopened immediately instead of waiting for the action
+	/// to run.
 	/// </param>
 	/// <param name="redrawRange">
-	/// Redraws an inclusive range of document line indexes on the text view. The default redraws the whole view when it has no document,
-	/// and requests no redraw for a range that covers no lines of the document once clamped to it.
+	/// Redraws an inclusive range of document line indexes on the text view. The default redraws the whole view
+	/// when it has no document, and requests no redraw for a range that covers no lines of the document once clamped
+	/// to it.
 	/// </param>
 	internal TextMateColorizer(
 		TMModel model,
@@ -179,7 +186,9 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 		return styles;
 	}
 
-	/// <summary>Colors the lines with another resolver from their next paint on, keeping the tokens the model already produced.</summary>
+	/// <summary>
+	/// Colors the lines with another resolver from their next paint on, keeping the tokens the model already produced.
+	/// </summary>
 	/// <remarks>
 	/// Call it on the view's thread, which paints the lines.
 	/// </remarks>
@@ -190,8 +199,9 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	}
 
 	/// <summary>
-	/// Stops listening for token changes from the TextMate model, without removing the transformer from <see cref="TextView.LineTransformers"/>;
-	/// the session that owns the colorizer removes it.
+	/// Stops listening for token changes from the TextMate model,
+	/// without removing the transformer from <see cref="TextView.LineTransformers"/>; the session that owns
+	/// the colorizer removes it.
 	/// </summary>
 	public void Dispose()
 	{
@@ -267,7 +277,8 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 
 	/// <summary>Widens the pending redraw to cover the changed lines of one token-change notification.</summary>
 	/// <param name="ranges">
-	/// The changed line ranges reported by the model, or <see langword="null"/> (or an empty list) to request a whole-document redraw.
+	/// The changed line ranges reported by the model, or <see langword="null"/> (or an empty list)
+	/// to request a whole-document redraw.
 	/// </param>
 	private void AccumulatePendingRange(List<ModelRange>? ranges)
 	{
@@ -309,7 +320,9 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	}
 
 	/// <summary>Reads and resets the pending redraw range.</summary>
-	/// <returns>The inclusive range of line indexes to redraw, or an empty range when no notification reported changed lines.</returns>
+	/// <returns>
+	/// The inclusive range of line indexes to redraw, or an empty range when no notification reported changed lines.
+	/// </returns>
 	private (int FirstLineIndex, int LastLineIndex) TakePendingRange()
 	{
 		lock (_pendingRangeLock)
@@ -324,7 +337,8 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	}
 
 	/// <summary>
-	/// Queues a redraw action on the text view's dispatcher, returning the queued operation so the coalescing gate can observe its abortion.
+	/// Queues a redraw action on the text view's dispatcher, returning the queued operation so the coalescing gate
+	/// can observe its abortion.
 	/// </summary>
 	/// <param name="textView">The text view whose dispatcher queues the redraw.</param>
 	/// <param name="action">The redraw action to queue.</param>
@@ -339,7 +353,8 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	}
 
 	/// <summary>
-	/// Redraws the given inclusive range of document line indexes on the text view, clamped to the document that is current when the redraw runs.
+	/// Redraws the given inclusive range of document line indexes on the text view, clamped to the document
+	/// that is current when the redraw runs.
 	/// </summary>
 	/// <param name="textView">The text view to redraw.</param>
 	/// <param name="firstLineIndex">The line index of the first line to redraw.</param>
@@ -373,11 +388,16 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 #endif
 	}
 
-	/// <summary>Computes the document offset range that covers the given inclusive range of document line indexes, clamped to the document.</summary>
+	/// <summary>
+	/// Computes the document offset range that covers the given inclusive range of document line indexes,
+	/// clamped to the document.
+	/// </summary>
 	/// <param name="document">The document to clamp against.</param>
 	/// <param name="firstLineIndex">The line index of the first line to redraw.</param>
 	/// <param name="lastLineIndex">The line index of the last line to redraw.</param>
-	/// <returns>The offset and length to redraw, or <see langword="null"/> when the clamped range covers no lines.</returns>
+	/// <returns>
+	/// The offset and length to redraw, or <see langword="null"/> when the clamped range covers no lines.
+	/// </returns>
 	internal static (int Offset, int Length)? ComputeRedrawRange(TextDocument document, int firstLineIndex, int lastLineIndex)
 	{
 		int firstIndex = Math.Max(0, firstLineIndex);
@@ -406,8 +426,9 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	}
 
 	/// <summary>
-	/// The coalescing gate: an interlocked flag that is closed while a queued redraw has not run yet, kept as a separate object so a queued
-	/// dispatcher operation's abort handler captures it without capturing the owning transformer.
+	/// The coalescing gate: an interlocked flag that is closed while a queued
+	/// redraw has not run yet, kept as a separate object so a queued dispatcher operation's abort handler captures
+	/// it without capturing the owning transformer.
 	/// </summary>
 	private sealed class RedrawGate
 	{

@@ -5,19 +5,24 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Problems;
 
-/// <summary>Holds the problems of the documents of a workspace, grouped by source, project and document with counts, and filtered.</summary>
+/// <summary>
+/// Holds the problems of the documents of a workspace, grouped by source, project and document with counts,
+/// and filtered.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A host sets the problems of one document at a time, as a language server publishes them, and the tracker keeps the rest. A tool that reports
-/// problems in many documents at once, such as a build, sets them by its source instead, and each set replaces the earlier one of that source
-/// as a whole. Between two sets, <see cref="HandleTextChanged"/> moves the problems of a document with its edits, so a row stays on its text
+/// A host sets the problems of one document at a time, as a language server publishes them, and the tracker
+/// keeps the rest. A tool that reports problems in many documents at once, such as a build,
+/// sets them by its source instead, and each set replaces the earlier one of that source as a whole. Between two sets,
+/// <see cref="HandleTextChanged"/> moves the problems of a document with its edits, so a row stays on its text
 /// while the user types and the tool has not answered yet.
 /// </para>
 /// <para>
-/// <see cref="Groups"/> holds the problems that pass <see cref="Filter"/>, grouped as <see cref="ProblemTrackerOptions.Grouping"/> says.
+/// <see cref="Groups"/> holds
+/// the problems that pass <see cref="Filter"/>, grouped as <see cref="ProblemTrackerOptions.Grouping"/> says.
 /// The counts of each group, <see cref="ShownCounts"/> and <see cref="TotalCounts"/> follow the same problems,
-/// and <see cref="TotalCounts"/> ignores the filter. The tracker is safe to call from any thread, and it raises <see cref="Changed"/> on the thread
-/// that changed it.
+/// and <see cref="TotalCounts"/> ignores the filter. The tracker is safe to call from any thread, and it raises
+/// <see cref="Changed"/> on the thread that changed it.
 /// </para>
 /// </remarks>
 public sealed class ProblemTracker
@@ -31,7 +36,9 @@ public sealed class ProblemTracker
 	private ProblemFilter _filter = ProblemFilter.None;
 	private IReadOnlyList<ProblemGroup>? _groups;
 
-	/// <param name="options">The grouping and the identity policy, or <see langword="null"/> for <see cref="ProblemTrackerOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The grouping and the identity policy, or <see langword="null"/> for <see cref="ProblemTrackerOptions.Default"/>.
+	/// </param>
 	public ProblemTracker(ProblemTrackerOptions? options = null)
 	{
 		options ??= ProblemTrackerOptions.Default;
@@ -44,7 +51,10 @@ public sealed class ProblemTracker
 	/// <summary>Raised after the problems or the filter changed, so a view lists the groups again.</summary>
 	public event EventHandler? Changed;
 
-	/// <summary>The filter that <see cref="Groups"/> applies; <see cref="ProblemFilter.None"/> until <see cref="SetFilter"/> sets another.</summary>
+	/// <summary>
+	/// The filter that <see cref="Groups"/> applies; <see cref="ProblemFilter.None"/> until <see cref="SetFilter"/>
+	/// sets another.
+	/// </summary>
 	public ProblemFilter Filter
 	{
 		get
@@ -56,8 +66,8 @@ public sealed class ProblemTracker
 
 	/// <summary>The problems that pass the filter, grouped as the options say, in a stable order.</summary>
 	/// <remarks>
-	/// A group sorts by its label ignoring case, and the problems of a document by severity, line and character. The list is a copy that a later
-	/// change leaves as it was.
+	/// A group sorts by its label ignoring case, and the problems of a document by severity, line and character.
+	/// The list is a copy that a later change leaves as it was.
 	/// </remarks>
 	public IReadOnlyList<ProblemGroup> Groups
 	{
@@ -91,9 +101,12 @@ public sealed class ProblemTracker
 	/// <summary>Replaces the problems of one document with the ones given.</summary>
 	/// <param name="documentUri">The document the problems are in.</param>
 	/// <param name="problems">The problems of the document; an empty list removes the document.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="problems"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// A problem names its own document, and the tracker files it under <paramref name="documentUri"/> whatever that names.
+	/// A problem names its own document, and the tracker files it under <paramref name="documentUri"/>
+	/// whatever that names.
 	/// </remarks>
 	public void SetDocumentProblems(DocumentUri documentUri, IReadOnlyList<ProblemEntry> problems)
 	{
@@ -120,15 +133,20 @@ public sealed class ProblemTracker
 
 	/// <summary>Replaces every problem that one source reported, in whatever documents, with the ones given.</summary>
 	/// <param name="source">
-	/// The tool that reported the problems, such as the name of a build task; each problem takes it as its <see cref="ProblemEntry.Source"/>.
+	/// The tool that reported the problems, such as the name of a build task; each problem takes
+	/// it as its <see cref="ProblemEntry.Source"/>.
 	/// </param>
-	/// <param name="problems">The problems of the source, each naming its own document; an empty list removes the source.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
+	/// <param name="problems">
+	/// The problems of the source, each naming its own document; an empty list removes the source.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="source"/> or <paramref name="problems"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="source"/> is blank.</exception>
 	/// <remarks>
-	/// The problems of a source live beside the problems that <see cref="SetDocumentProblems"/> sets and never replace them: a build and a language
-	/// server can both report on one document. <see cref="RemoveDocument"/> leaves the problems of a source alone,
-	/// and <see cref="Clear"/> removes them.
+	/// The problems of a source live beside the problems that <see cref="SetDocumentProblems"/>
+	/// sets and never replace them: a build and a language server can both report on one document.
+	/// <see cref="RemoveDocument"/> leaves the problems of a source alone, and <see cref="Clear"/> removes them.
 	/// </remarks>
 	public void SetSourceProblems(string source, IReadOnlyList<ProblemEntry> problems)
 	{
@@ -157,7 +175,8 @@ public sealed class ProblemTracker
 	}
 
 	/// <summary>
-	/// Removes the problems that <see cref="SetDocumentProblems"/> set for one document, as a host does when the document is deleted.
+	/// Removes the problems that <see cref="SetDocumentProblems"/> set for one document, as a host
+	/// does when the document is deleted.
 	/// </summary>
 	/// <param name="documentUri">The document whose problems go.</param>
 	/// <returns><see langword="true"/> when the document had problems; otherwise, <see langword="false"/>.</returns>
@@ -217,15 +236,17 @@ public sealed class ProblemTracker
 	/// <summary>Moves the problems of a document with an edit of its text.</summary>
 	/// <param name="documentUri">The document that changed.</param>
 	/// <param name="textBefore">The text the problems were positioned in.</param>
-	/// <param name="changes">The changes in the order they were made, each in the text that the changes before it left.</param>
+	/// <param name="changes">
+	/// The changes in the order they were made, each in the text that the changes before it left.
+	/// </param>
 	/// <param name="textAfter">The text after the last change.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A start moves right with text inserted at it and an end stays put when text is inserted at it, so typing at the edge
-	/// of a problem does not grow it. An edit inside a problem stretches or shrinks it, an edit across an edge
-	/// moves that edge to the front or the back of the replacement, and an edit that deletes all of its text leaves an empty
-	/// range where the text was. The problems of the document move whether a document set or a source set holds them, and a document without problems
-	/// changes nothing.
+	/// A start moves right with text inserted at it and an end stays put when text
+	/// is inserted at it, so typing at the edge of a problem does not grow it. An edit inside a problem stretches
+	/// or shrinks it, an edit across an edge moves that edge to the front or the back of the replacement, and an edit
+	/// that deletes all of its text leaves an empty range where the text was. The problems of the document move
+	/// whether a document set or a source set holds them, and a document without problems changes nothing.
 	/// </remarks>
 	public void HandleTextChanged(DocumentUri documentUri, string textBefore, IReadOnlyList<TextChange> changes, string textAfter)
 	{
@@ -237,7 +258,11 @@ public sealed class ProblemTracker
 		lock (_syncRoot)
 		{
 			_ = _documents.TryGetValue(documentUri, out ProblemEntry[]? entries);
-			string[] movedSources = [.. _sources.Where(pair => pair.Value.Any(entry => _identity.Equals(entry.DocumentUri, documentUri))).Select(static pair => pair.Key)];
+
+			string[] movedSources =
+			[
+				.. _sources.Where(pair => pair.Value.Any(entry => _identity.Equals(entry.DocumentUri, documentUri))).Select(static pair => pair.Key),
+			];
 
 			if (entries is null && movedSources.Length == 0)
 				return;
@@ -253,7 +278,14 @@ public sealed class ProblemTracker
 				_sources[source] =
 				[
 					.. _sources[source]
-						.Select(entry => _identity.Equals(entry.DocumentUri, documentUri) ? entry with { Range = Move(range: entry.Range, before, changes, after) } : entry),
+						.Select(entry =>
+							_identity.Equals(entry.DocumentUri, documentUri)
+								? entry with
+								{
+									Range = Move(range: entry.Range, before, changes, after),
+								}
+								: entry
+						),
 				];
 			}
 
@@ -297,7 +329,7 @@ public sealed class ProblemTracker
 	private List<ProblemEntry> ShownEntries()
 	{
 		string? text = string.IsNullOrWhiteSpace(_filter.Text) ? null : _filter.Text;
-		return AllEntries().Where(entry => Passes(entry, _filter.Severities, text)).ToList();
+		return [.. AllEntries().Where(entry => Passes(entry, _filter.Severities, text))];
 	}
 
 	private IEnumerable<ProblemEntry> AllEntries() =>
@@ -329,9 +361,13 @@ public sealed class ProblemTracker
 
 		foreach ((string key, IEnumerable<ProblemEntry> group) in Partition(kind, entries))
 		{
-			ProblemEntry[] members = [.. group.OrderBy(static entry => entry.Severity == DiagnosticSeverity.None ? int.MaxValue : (int)entry.Severity)
-				.ThenBy(static entry => entry.Range.Start)
-				.ThenBy(static entry => entry.Message, StringComparer.Ordinal)];
+			ProblemEntry[] members =
+			[
+				.. group
+					.OrderBy(static entry => entry.Severity == DiagnosticSeverity.None ? int.MaxValue : (int)entry.Severity)
+					.ThenBy(static entry => entry.Range.Start)
+					.ThenBy(static entry => entry.Message, StringComparer.Ordinal),
+			];
 
 			groups.Add(
 				new ProblemGroup(
@@ -345,7 +381,12 @@ public sealed class ProblemTracker
 			);
 		}
 
-		return [.. groups.OrderBy(static group => group.Label, StringComparer.OrdinalIgnoreCase).ThenBy(static group => group.Key, StringComparer.Ordinal)];
+		return
+		[
+			.. groups
+				.OrderBy(static group => group.Label, StringComparer.OrdinalIgnoreCase)
+				.ThenBy(static group => group.Key, StringComparer.Ordinal),
+		];
 	}
 
 	// A document is one group whatever spelling of its URI a problem carries, because a source set files its problems under the URIs of the tool.
@@ -369,8 +410,12 @@ public sealed class ProblemTracker
 		};
 	}
 
-	private static string Describe(DocumentUri documentUri) =>
-		documentUri.LocalPath is { } path ? Path.GetFileName(path) : Uri.UnescapeDataString(documentUri.ToString()[(documentUri.Scheme.Length + 1)..]);
+	private static string Describe(DocumentUri documentUri)
+	{
+		return documentUri.LocalPath is { } path
+			? Path.GetFileName(path)
+			: Uri.UnescapeDataString(documentUri.ToString()[(documentUri.Scheme.Length + 1)..]);
+	}
 
 	private static ProblemCounts Count(IEnumerable<ProblemEntry> entries)
 	{

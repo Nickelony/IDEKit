@@ -7,21 +7,27 @@ using Nickelony.CodeKit.Editor.Scanning;
 
 namespace Nickelony.CodeKit.Editor.Languages;
 
-/// <summary>Reads the <c>language-configuration.json</c> format of Visual Studio Code into a <see cref="LanguageConfiguration"/>.</summary>
+/// <summary>
+/// Reads the <c>language-configuration.json</c> format of Visual Studio Code
+/// into a <see cref="LanguageConfiguration"/>.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The reader accepts the comments and trailing commas that the format allows. A pattern is a string or an object with a <c>pattern</c>
-/// and <c>flags</c> member, and the flags <c>i</c>, <c>m</c> and <c>s</c> set the matching options, so a pattern of Visual Studio Code runs
-/// as a .NET pattern. Every pattern gets a match timeout, because a pattern of a file that a user adds runs on the thread of the editor.
+/// The reader accepts the comments and trailing commas that the format allows. A pattern is a string
+/// or an object with a <c>pattern</c> and <c>flags</c> member, and the flags <c>i</c>, <c>m</c> and <c>s</c> set
+/// the matching options, so a pattern of Visual Studio Code runs as a .NET pattern. Every pattern gets a match timeout,
+/// because a pattern of a file that a user adds runs on the thread of the editor.
 /// </para>
 /// <para>
-/// The members that the editor has a feature for are read: <c>comments</c>, <c>brackets</c>,
-/// <c>autoClosingPairs</c> with <c>notIn</c>, <c>autoCloseBefore</c>, <c>surroundingPairs</c>, <c>wordPattern</c>, <c>indentationRules</c>,
-/// <c>folding</c> and <c>onEnterRules</c>. A pair list that is missing falls back as the format says: <c>autoClosingPairs</c> to <c>brackets</c>.
-/// The string literals of a language, which comment scanning needs, come from the pairs whose opening and closing token are one quote.
-/// A <c>stringLiterals</c> member names them outright with <c>double</c>, <c>single</c>, <c>backtick</c>, <c>tripleDouble</c>, <c>tripleSingle</c>,
-/// <c>longBracket</c> and <c>verbatimDouble</c>; Visual Studio Code ignores that member. The other members, such as <c>colorizedBracketPairs</c>,
-/// are ignored.
+/// The members that the editor
+/// has a feature for are read: <c>comments</c>, <c>brackets</c>, <c>autoClosingPairs</c> with <c>notIn</c>,
+/// <c>autoCloseBefore</c>, <c>surroundingPairs</c>, <c>wordPattern</c>, <c>indentationRules</c>,
+/// <c>folding</c> and <c>onEnterRules</c>. A pair list that is missing falls back as the format says:
+/// <c>autoClosingPairs</c> to <c>brackets</c>. The string literals of a language, which comment scanning needs,
+/// come from the pairs whose opening and closing token are one quote. A <c>stringLiterals</c> member
+/// names them outright with <c>double</c>, <c>single</c>, <c>backtick</c>, <c>tripleDouble</c>, <c>tripleSingle</c>,
+/// <c>longBracket</c> and <c>verbatimDouble</c>; Visual Studio Code ignores that member. The other members,
+/// such as <c>colorizedBracketPairs</c>, are ignored.
 /// </para>
 /// </remarks>
 public static class LanguageConfigurationParser
@@ -32,11 +38,14 @@ public static class LanguageConfigurationParser
 
 	/// <summary>Reads a language configuration from its JSON text.</summary>
 	/// <param name="json">The text of the file.</param>
-	/// <returns>The configuration the file declares; a file with no known member gives a configuration that declares nothing.</returns>
+	/// <returns>
+	/// The configuration the file declares; a file with no known member gives a configuration that declares nothing.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
 	/// <exception cref="FormatException">
-	/// The text is not JSON, the document is not an object, a member has another shape than the format gives it, or a pattern is not a regular
-	/// expression that .NET accepts. The message names the member.
+	/// The text is not JSON, the document is not an object, a member has another shape
+	/// than the format gives it, or a pattern is not a regular expression that .NET accepts. The message names
+	/// the member.
 	/// </exception>
 	public static LanguageConfiguration Parse(string json)
 	{
@@ -49,15 +58,24 @@ public static class LanguageConfigurationParser
 			throw Malformed("(document)", "an object");
 
 		List<PairEntry>? brackets = Optional(root, "brackets") is { } bracketsElement ? ReadPairs(bracketsElement, "brackets") : null;
-		List<PairEntry>? autoClosing = Optional(root, "autoClosingPairs") is { } autoClosingElement ? ReadPairs(autoClosingElement, "autoClosingPairs") : null;
-		List<PairEntry>? surrounding = Optional(root, "surroundingPairs") is { } surroundingElement ? ReadPairs(surroundingElement, "surroundingPairs") : null;
+
+		List<PairEntry>? autoClosing = Optional(root, "autoClosingPairs") is { } autoClosingElement
+			? ReadPairs(autoClosingElement, "autoClosingPairs")
+			: null;
+
+		List<PairEntry>? surrounding = Optional(root, "surroundingPairs") is { } surroundingElement
+			? ReadPairs(surroundingElement, "surroundingPairs")
+			: null;
 
 		StringLiteralStyles? declaredStyles = Optional(root, "stringLiterals") is { } stylesElement ? ReadStringLiterals(stylesElement) : null;
 		StringLiteralStyles styles = declaredStyles ?? DeriveStringLiterals(brackets, autoClosing, surrounding);
 
 		return new LanguageConfiguration
 		{
-			Comments = Optional(root, "comments") is { } commentsElement ? ReadComments(commentsElement, styles) : new CommentSyntax(null, null, styles),
+			Comments = Optional(root, "comments") is { } commentsElement
+				? ReadComments(commentsElement, styles)
+				: new CommentSyntax(null, null, styles),
+
 			Brackets = ReadBrackets(brackets),
 			AutoClosingPairs = ReadAutoClosingPairs(autoClosing ?? brackets, surrounding),
 			AutoCloseBefore = Optional(root, "autoCloseBefore") is { } beforeElement ? ReadString(beforeElement, "autoCloseBefore") : null,
@@ -90,13 +108,20 @@ public static class LanguageConfigurationParser
 		if (Optional(element, "lineComment") is { } lineElement)
 		{
 			// A later release of the format gives the delimiter as an object that also says whether the toggle indents it.
-			JsonElement delimiter = lineElement.ValueKind == JsonValueKind.Object && Optional(lineElement, "comment") is { } comment ? comment : lineElement;
+			JsonElement delimiter =
+				lineElement.ValueKind == JsonValueKind.Object && Optional(lineElement, "comment") is { } comment ? comment : lineElement;
+
 			line = ReadString(delimiter, "comments.lineComment");
 		}
 
 		if (Optional(element, "blockComment") is { } blockElement)
 		{
-			RequireKind(element: blockElement, kind: JsonValueKind.Array, path: "comments.blockComment", expected: "an array of the opening and the closing delimiter");
+			RequireKind(
+				element: blockElement,
+				kind: JsonValueKind.Array,
+				path: "comments.blockComment",
+				expected: "an array of the opening and the closing delimiter"
+			);
 
 			if (blockElement.GetArrayLength() != 2)
 				throw Malformed("comments.blockComment", "an array of the opening and the closing delimiter");
@@ -400,7 +425,10 @@ public static class LanguageConfigurationParser
 		}
 		catch (ArgumentException exception)
 		{
-			throw new FormatException($"The language configuration member '{path}' is not a regular expression that .NET accepts: {exception.Message}", exception);
+			throw new FormatException(
+				$"The language configuration member '{path}' is not a regular expression that .NET accepts: {exception.Message}",
+				exception
+			);
 		}
 	}
 

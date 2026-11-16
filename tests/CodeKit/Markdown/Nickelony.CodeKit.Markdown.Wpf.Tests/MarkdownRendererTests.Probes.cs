@@ -198,12 +198,14 @@ public sealed partial class MarkdownRendererTests
 
 			first ??= focused;
 
-			stops.Add(focused switch
-			{
-				Hyperlink => LinkStop,
-				ICSharpCode.AvalonEdit.Editing.TextArea => EditorStop,
-				_ => focused.GetType().Name,
-			});
+			stops.Add(
+				focused switch
+				{
+					Hyperlink => LinkStop,
+					ICSharpCode.AvalonEdit.Editing.TextArea => EditorStop,
+					_ => focused.GetType().Name,
+				}
+			);
 
 			window.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
 		}

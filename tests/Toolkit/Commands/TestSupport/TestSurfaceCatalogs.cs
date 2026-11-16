@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Testing;
 
 /// <summary>
-/// Builds the commands of the surface tests: a command that records its runs and a catalog with a placement for each kind of entry.
+/// Builds the commands of the surface tests: a command that records its runs and a catalog with a placement
+/// for each kind of entry.
 /// </summary>
 internal static class TestSurfaceCatalogs
 {
@@ -21,12 +22,10 @@ internal static class TestSurfaceCatalogs
 			.WithTitle(title);
 	}
 
-	/// <summary>A File menu with a separator before Save and a submenu, an Edit menu, and a toolbar, listed in that order.</summary>
-	internal static CommandCatalog Create(
-		List<string> runs,
-		Func<string?>? saveAvailability = null,
-		Func<bool>? wordWrap = null
-	)
+	/// <summary>
+	/// A File menu with a separator before Save and a submenu, an Edit menu, and a toolbar, listed in that order.
+	/// </summary>
+	internal static CommandCatalog Create(List<string> runs, Func<string?>? saveAvailability = null, Func<bool>? wordWrap = null)
 	{
 		CommandDescriptor save = Action("file.save", "Save", runs).WithMenuPlacement("File", beginsGroup: true).WithAccessKey('S');
 

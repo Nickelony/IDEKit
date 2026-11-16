@@ -2,9 +2,9 @@ namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Identifies the rule that rejected one edit of a preparation batch.</summary>
 /// <remarks>
-/// <see cref="InsertionInsideReplacement"/> and <see cref="ReplacementOverlap"/> report a conflict between two edits of the batch,
-/// and the other members reject one edit on its own. The set can grow as preparation learns another rule, so a <see langword="switch"/> over it keeps
-/// a default branch.
+/// <see cref="InsertionInsideReplacement"/> and <see cref="ReplacementOverlap"/> report a conflict between two edits
+/// of the batch, and the other members reject one edit on its own. The set can grow as preparation learns another rule,
+/// so a <see langword="switch"/> over it keeps a default branch.
 /// </remarks>
 public enum TextEditPreparationIssueKind
 {

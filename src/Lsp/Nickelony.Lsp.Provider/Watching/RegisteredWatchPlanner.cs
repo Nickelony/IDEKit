@@ -6,10 +6,11 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Derives the folders and file patterns to watch for the file watchers that a server registered.</summary>
 /// <remarks>
 /// <para>
-/// A glob selects files by a path, and the watching engine selects them by a file-name pattern below a folder, so the plan over-approximates:
-/// the folder is the glob's leading literal directories below its base, the pattern is the glob's last segment, and the watch recurses
-/// whenever the glob holds a directory segment after the folder. <see cref="RegisteredFileWatcherFilter"/> still decides which of the watched changes
-/// reach the server.
+/// A glob selects files by a path, and the watching engine selects them by a file-name
+/// pattern below a folder, so the plan over-approximates: the folder is the glob's leading literal directories
+/// below its base, the pattern is the glob's last segment, and the watch recurses whenever the glob holds a directory
+/// segment after the folder. <see cref="RegisteredFileWatcherFilter"/> still decides which of the watched changes reach
+/// the server.
 /// </para>
 /// <para>
 /// A pattern that the profile's own watch already covers adds nothing, so it plans no watch.
@@ -19,9 +20,13 @@ internal static class RegisteredWatchPlanner
 {
 	/// <summary>Plans the watches that the registered watchers need beyond the profile's own.</summary>
 	/// <param name="watchers">The watchers the server registered.</param>
-	/// <param name="workspaceRoots">The normalized roots that a pattern without a base is relative to, and that the profile watches.</param>
+	/// <param name="workspaceRoots">
+	/// The normalized roots that a pattern without a base is relative to, and that the profile watches.
+	/// </param>
 	/// <param name="profileSpecifications">The file patterns the profile watches below each root.</param>
-	/// <param name="identity">The document identity whose file case rule decides how patterns and folders compare.</param>
+	/// <param name="identity">
+	/// The document identity whose file case rule decides how patterns and folders compare.
+	/// </param>
 	/// <returns>One plan per folder, in the order the registrations first named it.</returns>
 	internal static IReadOnlyList<RegisteredWatchPlan> Plan(
 		IReadOnlyList<FileSystemWatcherPayload> watchers,
@@ -61,8 +66,8 @@ internal static class RegisteredWatchPlanner
 	/// <param name="normalizedPath">The normalized path of the file.</param>
 	/// <param name="comparison">The comparison that decides whether casing matters.</param>
 	/// <returns>
-	/// <see langword="true"/> when the path lies below the folder, directly or as deep as a pattern recurses, and its name
-	/// matches a pattern; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the path lies below the folder, directly or as deep as a pattern recurses,
+	/// and its name matches a pattern; otherwise, <see langword="false"/>.
 	/// </returns>
 	internal static bool Watches(
 		IReadOnlyList<FileWatchSpecification> specifications,
@@ -79,14 +84,22 @@ internal static class RegisteredWatchPlanner
 
 		foreach (FileWatchSpecification specification in specifications)
 		{
-			if ((specification.IncludeSubdirectories || isDirectChild) && FileSystemName.MatchesSimpleExpression(MatchFilter(specification.Filter), fileName, comparison.IgnoreCase))
+			if (
+				(specification.IncludeSubdirectories || isDirectChild)
+				&& FileSystemName.MatchesSimpleExpression(MatchFilter(specification.Filter), fileName, comparison.IgnoreCase)
+			)
+			{
 				return true;
+			}
 		}
 
 		return false;
 	}
 
-	private static IEnumerable<(string Folder, string Name, bool Recurses)> Derive(FileSystemWatcherPayload watcher, IReadOnlyList<string> workspaceRoots)
+	private static IEnumerable<(string Folder, string Name, bool Recurses)> Derive(
+		FileSystemWatcherPayload watcher,
+		IReadOnlyList<string> workspaceRoots
+	)
 	{
 		string pattern = watcher.Pattern.Replace('\\', '/');
 
@@ -155,7 +168,12 @@ internal static class RegisteredWatchPlanner
 		if (segment.Contains('[') || ServerGlobMatcher.ExpandAlternatives(segment) is not { } alternatives)
 			return ["*"];
 
-		return [.. alternatives.Where(static alternative => alternative is not ("" or "." or "..") && !string.IsNullOrWhiteSpace(alternative)).Distinct(StringComparer.Ordinal)];
+		return
+		[
+			.. alternatives
+				.Where(static alternative => alternative is not ("" or "." or "..") && !string.IsNullOrWhiteSpace(alternative))
+				.Distinct(StringComparer.Ordinal),
+		];
 	}
 
 	private static bool IsCovered(

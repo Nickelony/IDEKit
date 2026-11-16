@@ -5,12 +5,14 @@ using Dock.Model.Core;
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 
 /// <summary>
-/// The factory of the dock, which holds the reconcile of the editor layout while the library executes one drop and requests it when the drop is done.
+/// The factory of the dock, which holds the reconcile of the editor layout while the library executes one drop
+/// and requests it when the drop is done.
 /// </summary>
 /// <remarks>
-/// A drop on a pane edge is made of several calls of the library: it moves the document into a new dock and then splits the target with that dock.
-/// The events of the first call arrive while the document stands in a dock that is part of no layout yet, so a reconcile there would put the document
-/// back and undo the drop. The library reports the whole execution of a drop through <see cref="IDockOperationObserver"/>.
+/// A drop on a pane edge is made of several calls of the library: it moves the document into a new dock and then splits
+/// the target with that dock. The events of the first call arrive while the document stands in a dock that is part
+/// of no layout yet, so a reconcile there would put the document back and undo the drop. The library reports the whole
+/// execution of a drop through <see cref="IDockOperationObserver"/>.
 /// </remarks>
 internal sealed class EditorDockFactory : Factory, IDockOperationObserver, IDockDropPolicy, IDockWindowClosePolicy
 {
@@ -33,7 +35,11 @@ internal sealed class EditorDockFactory : Factory, IDockOperationObserver, IDock
 	bool IDockDropPolicy.CanDrop(IDockable source, IDockable target, DockOperation operation)
 	{
 		if (source is ITool)
-			return operation == DockOperation.Fill && source.Owner is { } owner && (ReferenceEquals(target, owner) || ReferenceEquals(target.Owner, owner));
+		{
+			return operation == DockOperation.Fill
+				&& source.Owner is { } owner
+				&& (ReferenceEquals(target, owner) || ReferenceEquals(target.Owner, owner));
+		}
 
 		return source is not IDocument || target is IDocumentDock || target is IDocument and not ITool;
 	}

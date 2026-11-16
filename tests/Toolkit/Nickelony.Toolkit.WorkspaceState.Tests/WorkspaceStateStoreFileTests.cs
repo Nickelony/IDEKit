@@ -6,7 +6,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
 /// <summary>
-/// Covers reading and writing a named state file whole: the bytes, the typed form, a missing file, a damaged file and a failed publish.
+/// Covers reading and writing a named state file whole: the bytes, the typed form, a missing file, a damaged file
+/// and a failed publish.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreFileTests
@@ -253,7 +254,7 @@ public sealed class WorkspaceStateStoreFileTests
 
 		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, (await store.ReadAsync("entries.json", typeInfo, Token)).Outcome);
 
-		FakeEntriesDocument document = FakeEntriesDocument.With(current: null, "a", 1);
+		var document = FakeEntriesDocument.With(current: null, "a", 1);
 
 		WorkspaceStateWriteResult written = await store.WriteAsync(fileName: "entries.json", document, typeInfo, cancellationToken: Token);
 		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync("entries.json", typeInfo, Token);

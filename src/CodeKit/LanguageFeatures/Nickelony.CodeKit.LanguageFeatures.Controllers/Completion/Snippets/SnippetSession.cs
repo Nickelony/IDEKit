@@ -3,22 +3,27 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
-/// <summary>Tracks the tabstops of one inserted snippet through the edits of the document, so a binding can step through and mirror them.</summary>
+/// <summary>
+/// Tracks the tabstops of one inserted snippet through the edits of the document, so a binding can step
+/// through and mirror them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The session holds every occurrence of every tabstop as a range of the document. The ranges follow edits: an edit inside an occurrence
-/// grows it and every occurrence that holds it, text typed at the edge of the occurrence that owns the edit stays inside that occurrence,
-/// and a tabstop that touches another never takes the text typed in its neighbor. A tabstop whose text an edit replaces together with the text
-/// around it is dropped, and an edit that cuts across the edge of a tabstop, or replaces the whole snippet, ends the session.
+/// The session holds every occurrence of every tabstop as a range of the document. The ranges follow edits:
+/// an edit inside an occurrence grows it and every occurrence that holds it, text typed at the edge of the occurrence
+/// that owns the edit stays inside that occurrence, and a tabstop that touches another never takes the text typed
+/// in its neighbor. A tabstop whose text an edit replaces together with the text around it is dropped, and an edit
+/// that cuts across the edge of a tabstop, or replaces the whole snippet, ends the session.
 /// </para>
 /// <para>
 /// <see cref="MoveNext"/> and <see cref="MovePrevious"/> visit the tabstops by ascending index,
-/// as the LSP orders them, and the tabstop after the last one is the final tabstop, which ends the session. The occurrences of one index
-/// mirror each other: <see cref="Track"/> returns the edits that copy the occurrence an edit touched into the others, and the session already counts
-/// them as applied.
+/// as the LSP orders them, and the tabstop after the last one is the final tabstop, which ends the session.
+/// The occurrences of one index mirror each other: <see cref="Track"/> returns the edits that copy the occurrence
+/// an edit touched into the others, and the session already counts them as applied.
 /// </para>
 /// <para>
-/// A session belongs to one document and one thread. The class names no editor engine, so a binding drives it from the events of its editor.
+/// A session belongs to one document and one thread. The class names no editor engine, so a binding drives
+/// it from the events of its editor.
 /// </para>
 /// </remarks>
 public sealed class SnippetSession
@@ -41,7 +46,10 @@ public sealed class SnippetSession
 		Text = text;
 	}
 
-	/// <summary>The text that the snippet inserts: the expansion's text, with every occurrence of a tabstop holding the text that names it.</summary>
+	/// <summary>
+	/// The text that the snippet inserts: the expansion's text, with every occurrence of a tabstop holding the text
+	/// that names it.
+	/// </summary>
 	public string Text { get; private set; }
 
 	/// <summary>Whether the session has ended, which no member undoes.</summary>
@@ -50,15 +58,20 @@ public sealed class SnippetSession
 	/// <summary>The range of the inserted text as the document holds it now.</summary>
 	public TextRange Span => TextRange.FromBounds(_spanStart, _spanEnd);
 
-	/// <summary>The range of the final tabstop, which is empty at the end of the text when the snippet names none.</summary>
+	/// <summary>
+	/// The range of the final tabstop, which is empty at the end of the text when the snippet names none.
+	/// </summary>
 	public TextRange FinalRange => _final.Range;
 
 	/// <summary>The index of the current tabstop, or <see langword="null"/> while none is current.</summary>
 	public int? ActiveIndex => _active > 0 ? _active : null;
 
-	/// <summary>The occurrences of the numbered tabstops that remain, in text order, with the ranges they hold now.</summary>
+	/// <summary>
+	/// The occurrences of the numbered tabstops that remain, in text order, with the ranges they hold now.
+	/// </summary>
 	/// <remarks>
-	/// A tabstop whose text an edit replaced along with its surroundings is not listed, so a binding that draws the tabstops draws this list.
+	/// A tabstop whose text an edit replaced along with its surroundings is not listed, so a binding that draws
+	/// the tabstops draws this list.
 	/// </remarks>
 	public IReadOnlyList<SnippetPlaceholder> Placeholders
 	{
@@ -80,15 +93,18 @@ public sealed class SnippetSession
 	/// <param name="expansion">The expansion of the snippet.</param>
 	/// <param name="startOffset">The offset of the document where the snippet's <see cref="Text"/> is inserted.</param>
 	/// <returns>
-	/// The session, or <see langword="null"/> when the expansion has no tabstop besides the final one, or holds a placeholder that lies
-	/// outside its text or overlaps another without holding it.
+	/// The session, or <see langword="null"/> when the expansion has no tabstop
+	/// besides the final one, or holds a placeholder that lies outside its text or overlaps another without holding it.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">The text or the placeholders of <paramref name="expansion"/> are <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// The text or the placeholders of <paramref name="expansion"/> are <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="startOffset"/> is negative.</exception>
 	/// <remarks>
-	/// The occurrences of a tabstop copy the text of the first occurrence that has text, so <see cref="Text"/> is the text to insert, and it differs
-	/// from the text of the expansion when a repeat of a tabstop has none. The caller inserts <see cref="Text"/> at <paramref name="startOffset"/>
-	/// and drives the session from then on.
+	/// The occurrences of a tabstop copy the text of the first occurrence that has text,
+	/// so <see cref="Text"/> is the text to insert, and it differs from the text of the expansion when a repeat
+	/// of a tabstop has none. The caller inserts <see cref="Text"/> at <paramref name="startOffset"/> and drives
+	/// the session from then on.
 	/// </remarks>
 	public static SnippetSession? Create(SnippetExpansion expansion, int startOffset)
 	{
@@ -114,7 +130,12 @@ public sealed class SnippetSession
 			if (placeholder.Index == 0 && final is not null)
 				continue;
 
-			var occurrence = new TabstopRange(index: placeholder.Index, start: placeholder.Range.Offset, end: placeholder.Range.EndOffset, choices: placeholder.Choices);
+			var occurrence = new TabstopRange(
+				index: placeholder.Index,
+				start: placeholder.Range.Offset,
+				end: placeholder.Range.EndOffset,
+				choices: placeholder.Choices
+			);
 
 			if (placeholder.Index == 0)
 				final = occurrence;
@@ -146,8 +167,9 @@ public sealed class SnippetSession
 
 	/// <summary>Makes the next tabstop current, or the final one when none follows.</summary>
 	/// <returns>
-	/// The range to select: the first occurrence of the tabstop that became current, or the empty range of the caret at the end of the final tabstop,
-	/// after which <see cref="IsEnded"/> is <see langword="true"/>. A session that has ended returns the final range.
+	/// The range to select: the first occurrence of the tabstop that became current, or the empty
+	/// range of the caret at the end of the final tabstop, after which <see cref="IsEnded"/> is <see langword="true"/>.
+	/// A session that has ended returns the final range.
 	/// </returns>
 	public TextRange MoveNext()
 	{
@@ -174,7 +196,9 @@ public sealed class SnippetSession
 	}
 
 	/// <summary>Makes the previous tabstop current, or the first one when none precedes the current one.</summary>
-	/// <returns>The first occurrence of the tabstop that became current, or the final range of a session that has ended.</returns>
+	/// <returns>
+	/// The first occurrence of the tabstop that became current, or the final range of a session that has ended.
+	/// </returns>
 	public TextRange MovePrevious()
 	{
 		if (IsEnded)
@@ -211,11 +235,14 @@ public sealed class SnippetSession
 	/// <summary>Ends the session where the caret is.</summary>
 	public void End() => IsEnded = true;
 
-	/// <summary>Reports where the caret is, which ends the session when it left the snippet and follows it to the tabstop that holds it.</summary>
+	/// <summary>
+	/// Reports where the caret is, which ends the session when it left the snippet and follows it to the tabstop
+	/// that holds it.
+	/// </summary>
 	/// <param name="caretOffset">The offset of the caret.</param>
 	/// <remarks>
-	/// A caret inside the occurrence of the current tabstop leaves it current; a caret inside another tabstop makes that one current, and a caret
-	/// in the text between the tabstops changes nothing.
+	/// A caret inside the occurrence of the current tabstop leaves it current; a caret inside another tabstop makes
+	/// that one current, and a caret in the text between the tabstops changes nothing.
 	/// </remarks>
 	public void FollowCaret(int caretOffset)
 	{
@@ -248,20 +275,26 @@ public sealed class SnippetSession
 	}
 
 	/// <summary>
-	/// Moves the occurrences through the changes the document received and returns the edits that keep the repeats of a tabstop equal.
+	/// Moves the occurrences through the changes the document received and returns the edits that keep the repeats
+	/// of a tabstop equal.
 	/// </summary>
-	/// <param name="changes">The changes in the order they happened, each addressing the text as the ones before it left it.</param>
+	/// <param name="changes">
+	/// The changes in the order they happened, each addressing the text as the ones before it left it.
+	/// </param>
 	/// <param name="snapshot">The text after the changes.</param>
 	/// <returns>
-	/// The edits to apply to <paramref name="snapshot"/>, in descending order of their ranges, which the session already counts as applied.
-	/// The list is empty when no repeat of a tabstop differs and when the changes ended the session.
+	/// The edits to apply to <paramref name="snapshot"/>, in descending order of their ranges, which the session
+	/// already counts as applied. The list is empty when no repeat of a tabstop differs and when the changes ended
+	/// the session.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="changes"/> or <paramref name="snapshot"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="changes"/> or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// An edit is owned by the occurrence that holds it: the occurrence of the current tabstop first,
-	/// and otherwise the smallest one. The session ends when a change cuts across the edge of an occurrence or of the snippet, leaves the text
-	/// shorter than the snippet, or drops the last tabstop. The caller applies the returned edits as part of the user's edit, and does not report
-	/// them as changes again.
+	/// and otherwise the smallest one. The session ends when a change cuts across the edge of an occurrence
+	/// or of the snippet, leaves the text shorter than the snippet, or drops the last tabstop. The caller applies
+	/// the returned edits as part of the user's edit, and does not report them as changes again.
 	/// </remarks>
 	public IReadOnlyList<TextIncrementalEdit> Track(IReadOnlyList<TextChange> changes, ITextSnapshot snapshot)
 	{
@@ -275,7 +308,16 @@ public sealed class SnippetSession
 
 		foreach (TextChange change in changes)
 		{
-			if (!TryFollow(offset: change.Offset, removed: change.RemovedLength, inserted: change.InsertedLength, owner: null, looksUpOwner: true, touched))
+			if (
+				!TryFollow(
+					offset: change.Offset,
+					removed: change.RemovedLength,
+					inserted: change.InsertedLength,
+					owner: null,
+					looksUpOwner: true,
+					touched
+				)
+			)
 			{
 				End();
 				return [];
@@ -298,8 +340,14 @@ public sealed class SnippetSession
 		var sources = new List<TabstopRange>();
 
 		// The occurrence that holds text names what its repeats hold, and the first one does when none has text.
-		foreach (IGrouping<int, TabstopRange> group in _occurrences.Where(static occurrence => occurrence.Index > 0).GroupBy(static occurrence => occurrence.Index))
+		foreach (
+			IGrouping<int, TabstopRange> group in _occurrences
+				.Where(static occurrence => occurrence.Index > 0)
+				.GroupBy(static occurrence => occurrence.Index)
+		)
+		{
 			sources.Add(group.FirstOrDefault(static occurrence => occurrence.Length > 0) ?? group.First());
+		}
 
 		string text = Text;
 
@@ -496,7 +544,11 @@ public sealed class SnippetSession
 		var copies = new List<(TabstopRange Target, string Text)>();
 		var copied = new HashSet<int>();
 
-		foreach (TabstopRange source in sources.Where(static occurrence => occurrence.IsAlive && occurrence.Index > 0).OrderBy(static occurrence => occurrence.Order))
+		foreach (
+			TabstopRange source in sources
+				.Where(static occurrence => occurrence.IsAlive && occurrence.Index > 0)
+				.OrderBy(static occurrence => occurrence.Order)
+		)
 		{
 			if (!copied.Add(source.Index))
 				continue;
@@ -545,10 +597,10 @@ public sealed class SnippetSession
 	private static bool IsCopyTarget(TabstopRange target, TabstopRange source)
 	{
 		return target.IsAlive
-		&& !ReferenceEquals(target, source)
-		&& target.Index == source.Index
-		&& !(source.Start <= target.Start && target.End <= source.End)
-		&& !(target.Start <= source.Start && source.End <= target.End);
+			&& !ReferenceEquals(target, source)
+			&& target.Index == source.Index
+			&& !(source.Start <= target.Start && target.End <= source.End)
+			&& !(target.Start <= source.Start && source.End <= target.End);
 	}
 
 	private enum EditRelationKind

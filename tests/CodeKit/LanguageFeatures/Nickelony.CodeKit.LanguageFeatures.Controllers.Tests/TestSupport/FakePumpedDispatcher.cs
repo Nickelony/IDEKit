@@ -5,23 +5,26 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// An <see cref="IUiDispatcher"/> for the thread that created it, whose queued work and timers run only when a test pumps it, so a controller test
-/// runs without a UI toolkit.
+/// An <see cref="IUiDispatcher"/> for the thread that created it, whose queued work and timers run
+/// only when a test pumps it, so a controller test runs without a UI toolkit.
 /// </summary>
 /// <remarks>
-/// It is the <see cref="IUiDispatcher"/> facade of <see cref="FakePumpedUiThread"/>, which owns the queue, the virtual clock,
-/// and the synchronization context. The facade adds what the interface asks for: the four priorities of <see cref="UiDispatcherPriority"/>,
-/// the owner-thread checks, and <see cref="Schedule"/>, which rejects a negative delay where a timer of a <see cref="System.TimeProvider"/>
+/// It is the <see cref="IUiDispatcher"/> facade of <see cref="FakePumpedUiThread"/>,
+/// which owns the queue, the virtual clock, and the synchronization context.
+/// The facade adds what the interface asks for: the four priorities of <see cref="UiDispatcherPriority"/>,
+/// the owner-thread checks, and <see cref="Schedule"/>,
+/// which rejects a negative delay where a timer of a <see cref="System.TimeProvider"/>
 /// never comes due. On the owner thread, <see cref="Invoke(Action)"/> and <see cref="InvokeAsync"/> run inline,
-/// as the engine adapters do. From another thread they queue the call and block, or complete, when the owner pumps. <see cref="Post"/> always queues.
+/// as the engine adapters do. From another thread they queue the call and block, or complete, when the owner pumps.
+/// <see cref="Post"/> always queues.
 /// </remarks>
 internal sealed class FakePumpedDispatcher : IUiDispatcher, IDisposable
 {
 	private readonly FakePumpedUiThread _thread;
 
 	/// <param name="installSynchronizationContext">
-	/// <see langword="true"/> to make the dispatcher the synchronization context of the creating thread until it is disposed;
-	/// <see langword="false"/> to clear the thread's synchronization context for the same time.
+	/// <see langword="true"/> to make the dispatcher the synchronization context of the creating thread
+	/// until it is disposed; <see langword="false"/> to clear the thread's synchronization context for the same time.
 	/// </param>
 	public FakePumpedDispatcher(bool installSynchronizationContext) => _thread = new FakePumpedUiThread(installSynchronizationContext);
 

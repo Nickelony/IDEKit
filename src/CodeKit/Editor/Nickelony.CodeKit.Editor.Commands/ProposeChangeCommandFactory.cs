@@ -3,10 +3,12 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Commands;
 
-/// <summary>Creates the command that proposes edits to documents and waits while the host lets the person review them.</summary>
+/// <summary>
+/// Creates the command that proposes edits to documents and waits while the host lets the person review them.
+/// </summary>
 /// <remarks>
-/// A review can last minutes, and a client that sent a progress token gives up on silence, so the command reports that it waits when the review opens
-/// and again at each notice interval until the review closes.
+/// A review can last minutes, and a client that sent a progress token gives up on silence, so the command reports
+/// that it waits when the review opens and again at each notice interval until the review closes.
 /// </remarks>
 internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, EditorCommandHooks hooks, TimeSpan noticeInterval)
 {
@@ -48,11 +50,15 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 
 		List<ProposedDocument> documents = [];
 
-		foreach (IGrouping<DocumentUri, ProposedEdit> group in arguments.Edits.GroupBy(edit => paths.ResolveGivenUri(edit.Path), paths.DocumentComparer))
+		foreach (
+			IGrouping<DocumentUri, ProposedEdit> group in arguments.Edits.GroupBy(edit => paths.ResolveGivenUri(edit.Path), paths.DocumentComparer)
+		)
 		{
 			string path = EditorPathResolver.PathOf(group.Key);
 
-			string text = await readText(group.Key, cancellationToken).ConfigureAwait(true) ?? throw new CommandUnavailableException($"{path} cannot be read.");
+			string text =
+				await readText(group.Key, cancellationToken).ConfigureAwait(true) ?? throw new CommandUnavailableException($"{path} cannot be read.");
+
 			string proposed = ProposedTextBuilder.Build(text, group, Path.GetFileName(path));
 
 			if (!string.Equals(proposed, text, StringComparison.Ordinal))
@@ -85,9 +91,10 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 
 	private async Task ReportWaitAsync(CommandContext context, int documentCount, CancellationToken cancellationToken)
 	{
-		string message = documentCount == 1
-			? "Waiting for the person to review the proposed change to 1 document."
-			: $"Waiting for the person to review the proposed change to {documentCount} documents.";
+		string message =
+			documentCount == 1
+				? "Waiting for the person to review the proposed change to 1 document."
+				: $"Waiting for the person to review the proposed change to {documentCount} documents.";
 
 		try
 		{

@@ -17,7 +17,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers a hover controller from the factory that shows its hovers through a presenter over a shown editor.</summary>
+/// <summary>
+/// Covers a hover controller from the factory that shows its hovers through a presenter over a shown editor.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]

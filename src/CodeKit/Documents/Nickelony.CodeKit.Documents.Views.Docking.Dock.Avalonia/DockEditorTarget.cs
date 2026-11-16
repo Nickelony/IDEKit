@@ -13,17 +13,20 @@ using DockOrientation = Dock.Model.Core.Orientation;
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 
 /// <summary>
-/// Reads the editor area of a Dock layout as a snapshot and makes it show the snapshot of an editor layout, reusing its documents and docks.
+/// Reads the editor area of a Dock layout as a snapshot and makes it show the snapshot of an editor layout,
+/// reusing its documents and docks.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The editor area is one proportional dock that holds the root node of the layout, and each floating area is a window of Dock with a root dock
-/// that holds the root node of that area. A group is a document dock that creates no document of its own, a tab is a document that holds the view
-/// of the host, and a split is a proportional dock with a splitter between its children. The target reuses the document and the dock of an element
-/// the library already has, so a view keeps its place and its state, and it removes what a snapshot lacks.
+/// The editor area is one proportional dock that holds the root node of the layout, and each floating area is a window
+/// of Dock with a root dock that holds the root node of that area. A group is a document dock that creates no document
+/// of its own, a tab is a document that holds the view of the host, and a split is a proportional dock with a splitter
+/// between its children. The target reuses the document and the dock of an element the library already has, so a view
+/// keeps its place and its state, and it removes what a snapshot lacks.
 /// </para>
 /// </remarks>
-internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock area, EditorDockPresenterHooks hooks, Layoutable? view = null) : IDockingTarget
+internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock area, EditorDockPresenterHooks hooks, Layoutable? view = null)
+	: IDockingTarget
 {
 	// The pane that last had the focus, which a panel that took the focus since keeps, and the document it showed then. A pane that the target
 	// put the focus on stands here even when the library reports the focus elsewhere, such as a pane of a window that is not active.
@@ -32,10 +35,11 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 	// The document that the target made for a tab, which the tab keeps for its life, so the host is asked for the content of a tab once even when the
 	// map lost the pair because the library showed the document in no pane for a moment.
-	private readonly ConditionalWeakTable<EditorTab, Document> _documents = new();
+	private readonly ConditionalWeakTable<EditorTab, Document> _documents = [];
 
 	/// <summary>
-	/// Whether a call of <see cref="Realize"/> is running, which tells the handlers of the closing events to let the library's own removals through.
+	/// Whether a call of <see cref="Realize"/> is running, which tells the handlers of the closing events to let
+	/// the library's own removals through.
 	/// </summary>
 	internal bool IsRealizing { get; private set; }
 
@@ -106,7 +110,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 	}
 
 	private static bool Holds(IDockable dockable) =>
-		dockable is IDocument and not ITool || dockable is IDock dock && (dock.VisibleDockables?.Any(Holds) ?? false);
+		dockable is IDocument and not ITool || (dockable is IDock dock && (dock.VisibleDockables?.Any(Holds) ?? false));
 
 	private static IDockable? FirstChild(IDock dock) => dock.VisibleDockables?.FirstOrDefault(static child => child is not IProportionalDockSplitter);
 
@@ -131,7 +135,15 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		bool isMeasured = double.IsFinite(window.Width) && double.IsFinite(window.Height) && window.Width > 0 && window.Height > 0;
 
 		return (
-			isMeasured ? new WindowBounds(X: (int)Math.Round(window.X), Y: (int)Math.Round(window.Y), Width: (int)Math.Round(window.Width), Height: (int)Math.Round(window.Height)) : null,
+			isMeasured
+				? new WindowBounds(
+					X: (int)Math.Round(window.X),
+					Y: (int)Math.Round(window.Y),
+					Width: (int)Math.Round(window.Width),
+					Height: (int)Math.Round(window.Height)
+				)
+				: null,
+
 			window.WindowState == DockWindowState.Maximized
 		);
 	}
@@ -234,7 +246,15 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 	private DocumentDock BuildPane(DockingPaneSnapshot pane, DockingMap map)
 	{
-		var dock = pane.Key as DocumentDock ?? new DocumentDock { Id = NewId(), Title = string.Empty, CanCreateDocument = false, IsCollapsable = false };
+		DocumentDock dock =
+			pane.Key as DocumentDock
+			?? new DocumentDock
+			{
+				Id = NewId(),
+				Title = string.Empty,
+				CanCreateDocument = false,
+				IsCollapsable = false,
+			};
 
 		if (pane.Key is null && pane.Group is { } group)
 			map.Bind(group, dock);
@@ -276,8 +296,20 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		}
 	}
 
-	private Document DocumentOf(EditorTab tab) =>
-		_documents.GetValue(tab, key => new Document { Id = NewId(), CanFloat = true, CanClose = true, Content = hooks.ContentOf(key) });
+	private Document DocumentOf(EditorTab tab)
+	{
+		return _documents.GetValue(
+			tab,
+
+			key => new Document
+			{
+				Id = NewId(),
+				CanFloat = true,
+				CanClose = true,
+				Content = hooks.ContentOf(key),
+			}
+		);
+	}
 
 	private void ShowState(Document document, EditorTab tab)
 	{

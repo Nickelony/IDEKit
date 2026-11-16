@@ -16,7 +16,7 @@ public sealed class TreeListSeamTests
 	[TestMethod]
 	public void ACompositionOfAnInputMethodEditor_IsReportedFromItsFirstTextToTheFinishedText()
 	{
-		TextBox box = new TextBox();
+		var box = new TextBox();
 		List<bool> states = [];
 
 		TreeListSeam.AttachEditBox(box, changed: _ => { }, key: _ => true, lostFocus: () => { }, compositionChanged: states.Add);
@@ -24,17 +24,17 @@ public sealed class TreeListSeamTests
 		Raise(box, TextCompositionManager.PreviewTextInputStartEvent, "n");
 		Raise(box, TextCompositionManager.PreviewTextInputUpdateEvent, "ni");
 
-		CollectionAssert.AreEqual(new[] { true, true }, states);
+		Assert.AreSequenceEqual([true, true], states);
 
 		Raise(box, TextCompositionManager.TextInputEvent, string.Empty);
 
-		CollectionAssert.AreEqual(new[] { true, true, false }, states);
+		Assert.AreSequenceEqual([true, true, false], states);
 	}
 
 	[TestMethod]
 	public void ACompositionThatTheUserEmptiesWithoutFinishing_EndsWithoutAFinishedText()
 	{
-		TextBox box = new TextBox();
+		var box = new TextBox();
 		List<bool> states = [];
 
 		TreeListSeam.AttachEditBox(box, changed: _ => { }, key: _ => true, lostFocus: () => { }, compositionChanged: states.Add);
@@ -42,13 +42,13 @@ public sealed class TreeListSeamTests
 		Raise(box, TextCompositionManager.PreviewTextInputUpdateEvent, "ni");
 		Raise(box, TextCompositionManager.PreviewTextInputUpdateEvent, string.Empty);
 
-		CollectionAssert.AreEqual(new[] { true, false }, states);
+		Assert.AreSequenceEqual([true, false], states);
 	}
 
 	[TestMethod]
 	public void TheFinishedText_EndsTheCompositionEvenWhenTheBoxMarkedTheEventHandled()
 	{
-		TextBox box = new TextBox();
+		var box = new TextBox();
 		List<bool> states = [];
 
 		box.AddHandler(TextCompositionManager.TextInputEvent, new TextCompositionEventHandler((_, e) => e.Handled = true));
@@ -57,7 +57,7 @@ public sealed class TreeListSeamTests
 		Raise(box, TextCompositionManager.PreviewTextInputUpdateEvent, "ni");
 		Raise(box, TextCompositionManager.TextInputEvent, string.Empty);
 
-		CollectionAssert.AreEqual(new[] { true, false }, states);
+		Assert.AreSequenceEqual([true, false], states);
 	}
 
 	private sealed class FakeComposition : TextComposition

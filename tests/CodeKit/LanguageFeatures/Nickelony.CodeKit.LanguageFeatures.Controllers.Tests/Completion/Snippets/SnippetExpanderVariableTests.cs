@@ -136,7 +136,7 @@ public sealed class SnippetExpanderVariableTests
 	[TestMethod]
 	public void Expand_ATransformThatBacktracksCatastrophicallyWithAGroupReference_KeepsItsSourceTextAndAddsNoTabstop()
 	{
-		string? Pathological(string name) => new string('a', 40) + "!";
+		static string? Pathological(string name) => new string('a', 40) + "!";
 
 		SnippetExpansion result = SnippetExpander.WithVariables(Pathological).Expand("${V/(a+)+$/$1/}");
 
@@ -183,7 +183,11 @@ public sealed class SnippetExpanderVariableTests
 	[TestMethod]
 	public void WithVariables_TheExpanderCanReplaceTheDefaultOnTheCommitPath()
 	{
-		var item = new CompletionItem("header") { InsertText = "-- ${TM_FILENAME}: ${1:note}", InsertTextFormat = CompletionInsertTextFormat.Snippet };
+		var item = new CompletionItem("header")
+		{
+			InsertText = "-- ${TM_FILENAME}: ${1:note}",
+			InsertTextFormat = CompletionInsertTextFormat.Snippet,
+		};
 
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item, SnippetExpander.WithVariables(Resolve));
 
@@ -192,13 +196,12 @@ public sealed class SnippetExpanderVariableTests
 	}
 
 	[TestMethod]
-	public void Default_ResolvesNoVariable() =>
-		Assert.AreEqual("${TM_FILENAME}", SnippetExpander.Default.Expand("${TM_FILENAME}").Text);
+	public void Default_ResolvesNoVariable() => Assert.AreEqual("${TM_FILENAME}", SnippetExpander.Default.Expand("${TM_FILENAME}").Text);
 
 	[TestMethod]
 	public void Expand_ATransformThatBacktracksCatastrophically_IsNotApplied()
 	{
-		string? Pathological(string name) => new string('a', 40) + "!";
+		static string? Pathological(string name) => new string('a', 40) + "!";
 
 		SnippetExpansion result = SnippetExpander.WithVariables(Pathological).Expand("${V/(a+)+$/x/}");
 

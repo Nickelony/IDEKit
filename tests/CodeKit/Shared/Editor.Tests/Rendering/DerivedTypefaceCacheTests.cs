@@ -20,8 +20,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins the key of the derived typeface cache: each input of the derivation decides on its own whether an entry is reused, so a typeface derived
-/// for one base typeface or one set of style traits is never handed to another.
+/// Pins the key of the derived typeface cache: each input of the derivation decides
+/// on its own whether an entry is reused, so a typeface derived for one base typeface or one set of style traits
+/// is never handed to another.
 /// </summary>
 [TestClass]
 public sealed class DerivedTypefaceCacheTests

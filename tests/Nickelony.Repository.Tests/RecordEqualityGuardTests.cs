@@ -9,11 +9,12 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A record that replaces the synthesized equality declares <c>GetHashCode</c> beside <c>Equals</c> and names every member in both, so a member added
-/// later cannot drop out of the comparison unnoticed.
+/// A record that replaces the synthesized equality declares <c>GetHashCode</c> beside <c>Equals</c> and names
+/// every member in both, so a member added later cannot drop out of the comparison unnoticed.
 /// </summary>
 /// <remarks>
-/// A record that names its role as a capability snapshot, which a host compares to detect a change, compares its collections by content.
+/// A record that names its role as a capability snapshot, which a host compares to detect a change,
+/// compares its collections by content.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -208,7 +209,8 @@ public sealed class RecordEqualityGuardTests
 	}
 
 	/// <summary>
-	/// The declared <c>Equals</c> whose one parameter is the record itself, or <see langword="null"/> when the compiler synthesizes it.
+	/// The declared <c>Equals</c> whose one parameter is the record itself, or <see langword="null"/> when the compiler
+	/// synthesizes it.
 	/// </summary>
 	private static MethodDeclarationSyntax? DeclaredEquals(RecordDeclarationSyntax record)
 	{
@@ -241,8 +243,9 @@ public sealed class RecordEqualityGuardTests
 	}
 
 	/// <summary>
-	/// The members that carry the value of the record: its positional parameters and each instance property that stores one, which has an <c>init</c>
-	/// or <c>set</c> accessor or is an automatic property. A property that computes its value from other members is not state.
+	/// The members that carry the value of the record: its positional parameters and each instance
+	/// property that stores one, which has an <c>init</c> or <c>set</c> accessor or is an automatic property.
+	/// A property that computes its value from other members is not state.
 	/// </summary>
 	private static IEnumerable<string> StateMembers(RecordDeclarationSyntax record)
 	{

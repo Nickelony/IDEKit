@@ -24,11 +24,13 @@ using Nickelony.CodeKit.Documents.Views.Wpf;
 
 namespace Nickelony.Samples;
 
-/// <summary>Holds the editor tabs and the Markdown previews of the window, with the settings and the theme that they show.</summary>
+/// <summary>
+/// Holds the editor tabs and the Markdown previews of the window, with the settings and the theme that they show.
+/// </summary>
 /// <remarks>
-/// Every member runs on the UI thread. <see cref="Layout"/> owns which tab stands in which group, the pinned tabs and the order of use,
-/// and <see cref="Closer"/> closes tabs by the close rules. The panes themselves live in <see cref="Panes"/>, which the language servers
-/// and the project check read.
+/// Every member runs on the UI thread. <see cref="Layout"/> owns which tab stands
+/// in which group, the pinned tabs and the order of use, and <see cref="Closer"/> closes tabs by the close rules.
+/// The panes themselves live in <see cref="Panes"/>, which the language servers and the project check read.
 /// </remarks>
 internal sealed class SampleTabs : IDisposable
 {
@@ -109,27 +111,43 @@ internal sealed class SampleTabs : IDisposable
 		_editApplier = editApplier;
 
 		Layout = new EditorLayout(SampleDocuments.Identity);
-		Closer = new EditorTabCloser(Layout, coordinator: documents.Coordinator, confirmCloseAsync: (tab, cancellationToken) => ConfirmCloseAsync(tab, cancellationToken), dispatcher);
+
+		Closer = new EditorTabCloser(
+			Layout,
+			coordinator: documents.Coordinator,
+			confirmCloseAsync: (tab, cancellationToken) => ConfirmCloseAsync(tab, cancellationToken),
+			dispatcher
+		);
 
 		Layout.TabClosed += HandleTabClosed;
 		Layout.Changed += (_, _) => HandleLayoutChanged();
 	}
 
-	/// <summary>Raised after a tab opened, closed, moved, was pinned or took the place of another, so the window updates its tabs.</summary>
+	/// <summary>
+	/// Raised after a tab opened, closed, moved, was pinned or took the place of another, so the window updates
+	/// its tabs.
+	/// </summary>
 	internal event EventHandler? TabsChanged;
 
 	/// <summary>
-	/// Raised after <see cref="ActivePane"/> changed, for example when a navigation opened another document, so the window shows that pane.
+	/// Raised after <see cref="ActivePane"/> changed, for example when a navigation opened another document,
+	/// so the window shows that pane.
 	/// </summary>
 	internal event EventHandler? ActivePaneChanged;
 
 	/// <summary>Raised after <see cref="Theme"/> changed, so the window chrome can follow the editors.</summary>
 	internal event EventHandler? ThemeChanged;
 
-	/// <summary>The groups of the editor area, the tabs of each group, the pinned tabs and the order each group showed its tabs in.</summary>
+	/// <summary>
+	/// The groups of the editor area, the tabs of each group, the pinned tabs and the order each group showed
+	/// its tabs in.
+	/// </summary>
 	internal EditorLayout Layout { get; }
 
-	/// <summary>Closes tabs by the close rules, and asks <see cref="ConfirmCloseAsync"/> before the last tab of an unsaved document goes.</summary>
+	/// <summary>
+	/// Closes tabs by the close rules, and asks <see cref="ConfirmCloseAsync"/> before the last tab of an unsaved
+	/// document goes.
+	/// </summary>
 	internal EditorTabCloser Closer { get; }
 
 	/// <summary>
@@ -142,9 +160,10 @@ internal sealed class SampleTabs : IDisposable
 	/// <summary>The editor panes, in the order they opened.</summary>
 	internal SamplePaneSet Panes { get; }
 
-	/// <summary>The editor panes in the order the groups show them: group by group, each strip from its first tab.</summary>
-	internal IReadOnlyList<SamplePane> OrderedPanes =>
-		[.. Layout.Groups.SelectMany(group => group.Tabs).Select(tab => tab.Tag).OfType<SamplePane>()];
+	/// <summary>
+	/// The editor panes in the order the groups show them: group by group, each strip from its first tab.
+	/// </summary>
+	internal IReadOnlyList<SamplePane> OrderedPanes => [.. Layout.Groups.SelectMany(group => group.Tabs).Select(tab => tab.Tag).OfType<SamplePane>()];
 
 	/// <summary>The Markdown previews, each a view of a document beside its editor.</summary>
 	internal IReadOnlyList<MarkdownPreviewView> Previews =>
@@ -156,18 +175,23 @@ internal sealed class SampleTabs : IDisposable
 	internal SampleTheme Theme { get; private set; }
 
 	/// <summary>
-	/// Whether the callbacks of views and documents have stopped changing the tabs, which the disposal of the workbench starts with.
+	/// Whether the callbacks of views and documents have stopped changing the tabs, which the disposal of the workbench
+	/// starts with.
 	/// </summary>
 	internal bool IsStopped { get; private set; }
 
 	/// <summary>The back, forward and last-edit places of the open documents.</summary>
 	internal SampleNavigationHistory History { get; } = new();
 
-	/// <summary>The pane that the last navigation reached, which the command that follows a definition reads to tell where the caret is.</summary>
+	/// <summary>
+	/// The pane that the last navigation reached, which the command that follows a definition reads to tell
+	/// where the caret is.
+	/// </summary>
 	internal SamplePane? NavigatedPane { get; set; }
 
 	/// <summary>
-	/// The pane that has the focus, which the editing commands act on and the lists follow, or <see langword="null"/> when no tab is open.
+	/// The pane that has the focus, which the editing commands act on and the lists follow,
+	/// or <see langword="null"/> when no tab is open.
 	/// </summary>
 	internal SamplePane? ActivePane
 	{
@@ -181,10 +205,12 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Whether the keyboard focus is in the file explorer, which makes the history of the tree the one that the undo and redo commands act on;
-	/// otherwise, they act on the history of the document of <see cref="ActivePane"/>.
+	/// Whether the keyboard focus is in the file explorer, which makes the history of the tree the one that the undo
+	/// and redo commands act on; otherwise, they act on the history of the document of <see cref="ActivePane"/>.
 	/// </summary>
-	/// <remarks>The window sets it when the focus enters or leaves the explorer.</remarks>
+	/// <remarks>
+	/// The window sets it when the focus enters or leaves the explorer.
+	/// </remarks>
 	internal bool IsExplorerFocused
 	{
 		get => _isExplorerFocused;
@@ -200,22 +226,24 @@ internal sealed class SampleTabs : IDisposable
 
 	/// <summary>Finds the tab of the layout that holds a pane or a preview.</summary>
 	/// <returns>The tab, or <see langword="null"/> when no group holds the view.</returns>
-	internal EditorTab? TabOf(object view) =>
-		Layout.Groups.SelectMany(group => group.Tabs).FirstOrDefault(tab => ReferenceEquals(tab.Tag, view));
+	internal EditorTab? TabOf(object view) => Layout.Groups.SelectMany(group => group.Tabs).FirstOrDefault(tab => ReferenceEquals(tab.Tag, view));
 
 	/// <summary>Shows a file in a tab: the tab that shows it already, or a new one in the active group.</summary>
 	/// <param name="path">The file to show.</param>
 	/// <param name="activate">Whether the tab becomes the active one.</param>
 	/// <param name="encoding">
-	/// The one encoding to read a file that no tab shows with, or <see langword="null"/> to try the candidates of the sample.
+	/// The one encoding to read a file that no tab shows with, or <see langword="null"/> to try the candidates
+	/// of the sample.
 	/// </param>
 	/// <param name="preview">
-	/// Whether a new tab is the preview tab of the group, which the next preview replaces, as for a file that a click or a jump reached.
-	/// A tab that shows the file already is a tab to keep open from then on when this is <see langword="false"/>.
+	/// Whether a new tab is the preview tab of the group, which the next preview replaces,
+	/// as for a file that a click or a jump reached. A tab that shows the file already is a tab to keep open
+	/// from then on when this is <see langword="false"/>.
 	/// </param>
 	/// <remarks>
-	/// A file that does not exist opens as a new, empty document, which a save creates. A file that a tab of another group shows is shown
-	/// by that tab, so only a split puts one document in more than one group. Two opens of one file that overlap make one tab.
+	/// A file that does not exist opens as a new, empty document, which a save creates. A file that a tab
+	/// of another group shows is shown by that tab, so only a split puts one document in more than one group.
+	/// Two opens of one file that overlap make one tab.
 	/// </remarks>
 	internal async Task<SamplePane> OpenAsync(string path, bool activate = true, TextEncoding? encoding = null, bool preview = false)
 	{
@@ -242,7 +270,8 @@ internal sealed class SampleTabs : IDisposable
 
 	/// <summary>Creates an untitled document and shows it in a new tab, which becomes the active one.</summary>
 	/// <remarks>
-	/// The document has no file until a save as gives it one, and its tab closes with the document: the persister releases it.
+	/// The document has no file until a save as gives it one, and its tab closes with the document:
+	/// the persister releases it.
 	/// </remarks>
 	internal async Task<SamplePane> NewUntitledAsync()
 	{
@@ -268,7 +297,10 @@ internal sealed class SampleTabs : IDisposable
 		return pane;
 	}
 
-	/// <summary>Shows a row of a list: it opens the file of the row when no tab shows it, activates its pane and selects the row's range.</summary>
+	/// <summary>
+	/// Shows a row of a list: it opens the file of the row when no tab shows it, activates its pane and selects
+	/// the row's range.
+	/// </summary>
 	/// <returns><see langword="true"/> when the file could be shown; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> NavigateToAsync(SampleLocation location)
 	{
@@ -302,9 +334,12 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Shows a place of the navigation history: the tab of its document, opened when it is closed, with the caret and the selection of the place.
+	/// Shows a place of the navigation history: the tab of its document, opened when it is closed, with the caret
+	/// and the selection of the place.
 	/// </summary>
-	/// <returns><see langword="false"/> when the document is gone, or cannot be read, so the place cannot be shown.</returns>
+	/// <returns>
+	/// <see langword="false"/> when the document is gone, or cannot be read, so the place cannot be shown.
+	/// </returns>
 	internal async Task<bool> ShowPlaceAsync(NavigationLocation place)
 	{
 		if (place.DocumentUri is not { } documentUri || SampleDocuments.DocumentIdOf(documentUri) is not { } documentId)
@@ -339,7 +374,8 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Opens the document of a pane in a second editor in a new group, which the store keeps in step with the first as either one is typed in.
+	/// Opens the document of a pane in a second editor in a new group, which the store keeps in step with the first
+	/// as either one is typed in.
 	/// </summary>
 	/// <param name="pane">The pane whose document the new group shows.</param>
 	/// <param name="kind">Whether the new group stands to the right of the group of the pane or below it.</param>
@@ -347,8 +383,8 @@ internal sealed class SampleTabs : IDisposable
 		pane is null ? null : await SplitCoreAsync(pane, kind);
 
 	/// <summary>
-	/// Shows the document of a pane in the group beside the group of the pane: the view of that group when it has one, else a new view, in a new
-	/// group to the right when no group stands beside.
+	/// Shows the document of a pane in the group beside the group of the pane: the view of that group
+	/// when it has one, else a new view, in a new group to the right when no group stands beside.
 	/// </summary>
 	internal async Task<SamplePane?> ShowToTheSideAsync(SamplePane pane)
 	{
@@ -391,7 +427,8 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Switches every editor and preview to the named theme of the catalog, which lists the imported themes beside the built-in ones.
+	/// Switches every editor and preview to the named theme of the catalog, which lists the imported themes
+	/// beside the built-in ones.
 	/// </summary>
 	internal void SetTheme(string name)
 	{
@@ -411,7 +448,8 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Runs a command of the window by its id, which the window sets once its commands exist; a code lens runs its command through it.
+	/// Runs a command of the window by its id, which the window sets once its commands exist; a code lens runs
+	/// its command through it.
 	/// </summary>
 	internal Action<string>? CommandRunner { get; set; }
 
@@ -431,7 +469,10 @@ internal sealed class SampleTabs : IDisposable
 		_statusBar.Report(InlineCompletionsEnabled ? "Inline suggestions on" : "Inline suggestions off");
 	}
 
-	/// <summary>Whether the editors have the modern look that the sample toggles: the line height, the gutter, a smooth caret and smooth scrolling.</summary>
+	/// <summary>
+	/// Whether the editors have the modern look that the sample toggles: the line height, the gutter, a smooth caret
+	/// and smooth scrolling.
+	/// </summary>
 	internal bool ModernLookEnabled { get; private set; } = true;
 
 	/// <summary>Turns the modern look of every editor off or on, and of the editors that open later.</summary>
@@ -487,7 +528,9 @@ internal sealed class SampleTabs : IDisposable
 		_statusBar.Report(LinkedEditingEnabled ? "Linked editing on" : "Linked editing off");
 	}
 
-	/// <summary>Whether the editors draw the values of a stopped debugger at the end of the lines above the caret.</summary>
+	/// <summary>
+	/// Whether the editors draw the values of a stopped debugger at the end of the lines above the caret.
+	/// </summary>
 	internal bool InlineValuesEnabled { get; private set; }
 
 	/// <summary>Turns the inline values of every editor on or off, and of the editors that open later.</summary>
@@ -501,10 +544,14 @@ internal sealed class SampleTabs : IDisposable
 		_statusBar.Report(InlineValuesEnabled ? "Inline values on" : "Inline values off");
 	}
 
-	/// <summary>Whether the editors move a pasted block of lines to the indentation of the place it was pasted at.</summary>
+	/// <summary>
+	/// Whether the editors move a pasted block of lines to the indentation of the place it was pasted at.
+	/// </summary>
 	internal bool PasteReindentEnabled { get; private set; } = true;
 
-	/// <summary>Turns the re-indentation of pasted text of every editor on or off, and of the editors that open later.</summary>
+	/// <summary>
+	/// Turns the re-indentation of pasted text of every editor on or off, and of the editors that open later.
+	/// </summary>
 	internal void TogglePasteReindent()
 	{
 		PasteReindentEnabled = !PasteReindentEnabled;
@@ -549,12 +596,13 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Writes the sample's Visual Studio Code theme files into the <c>themes</c> folder of the open folder, reads them, lists the themes
-	/// in the catalog beside the built-in ones and switches to the first.
+	/// Writes the sample's Visual Studio Code theme files into the <c>themes</c>
+	/// folder of the open folder, reads them, lists the themes in the catalog beside the built-in ones and switches
+	/// to the first.
 	/// </summary>
 	/// <remarks>
-	/// A file that cannot be read is reported with its place in the status bar, and the other themes still import. The catalog is built
-	/// again from the built-in themes each time, so importing twice lists each theme once.
+	/// A file that cannot be read is reported with its place in the status bar, and the other themes still import.
+	/// The catalog is built again from the built-in themes each time, so importing twice lists each theme once.
 	/// </remarks>
 	internal void ImportThemes()
 	{
@@ -586,7 +634,8 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Makes the editors follow new settings: the font size, the tab size where the text shows no indentation, and the hover delay.
+	/// Makes the editors follow new settings: the font size, the tab size where the text shows no indentation,
+	/// and the hover delay.
 	/// </summary>
 	internal void ApplySettings(SampleSettings settings)
 	{
@@ -603,7 +652,10 @@ internal sealed class SampleTabs : IDisposable
 		_statusBar.NotifyIndentationChanged();
 	}
 
-	/// <summary>Makes the other views of the document of a pane follow its indentation, because each editor has options of its own.</summary>
+	/// <summary>
+	/// Makes the other views of the document of a pane follow its indentation, because each editor has options
+	/// of its own.
+	/// </summary>
 	/// <remarks>
 	/// The other views receive the converted text from the store, so only the indentation settings need to follow.
 	/// </remarks>
@@ -657,7 +709,8 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Finds the tab that a command acts on: the tab of the named document, or the tab the active group shows when no document is named.
+	/// Finds the tab that a command acts on: the tab of the named document, or the tab the active group shows
+	/// when no document is named.
 	/// </summary>
 	/// <exception cref="CommandUnavailableException">No tab is open, or the named document is not open.</exception>
 	internal EditorTab RequireTab(string? path)
@@ -710,8 +763,13 @@ internal sealed class SampleTabs : IDisposable
 		return Task.FromResult(Describe(tab));
 	}
 
-	/// <summary>Shows the tab that the active group showed before the active one, or the one it showed least recently.</summary>
-	/// <param name="step">What <see cref="EditorGroup.GetRecentTab"/> takes: 1 for the tab shown before, -1 for the one shown least recently.</param>
+	/// <summary>
+	/// Shows the tab that the active group showed before the active one, or the one it showed least recently.
+	/// </summary>
+	/// <param name="step">
+	/// What <see cref="EditorGroup.GetRecentTab"/> takes: 1 for the tab shown before, -1 for the one shown
+	/// least recently.
+	/// </param>
 	internal Task<OpenedFile> ShowRecentTabAsync(int step)
 	{
 		EditorTab tab = Layout.ActivateRecent(step) ?? throw new CommandUnavailableException("Fewer than two tabs are open in the active group.");
@@ -719,7 +777,8 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Awaits the release of the untitled documents that the last close carried away, so a command answers once their names are free.
+	/// Awaits the release of the untitled documents that the last close carried away, so a command answers
+	/// once their names are free.
 	/// </summary>
 	internal async Task AwaitReleasesAsync()
 	{
@@ -743,7 +802,8 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Makes the panes of a document that took another file follow it now, instead of when the view callback reaches the dispatcher.
+	/// Makes the panes of a document that took another file follow it now, instead of when the view callback reaches
+	/// the dispatcher.
 	/// </summary>
 	/// <param name="documentKey">The key of the document, which a rename and a save as keep.</param>
 	internal void FollowRenamedDocument(DocumentKey documentKey)
@@ -752,7 +812,10 @@ internal sealed class SampleTabs : IDisposable
 			FollowRename(pane);
 	}
 
-	/// <summary>Removes the tab of a pane and disposes it, with no question about unsaved text; the group shows the tab used before it.</summary>
+	/// <summary>
+	/// Removes the tab of a pane and disposes it, with no question about unsaved text; the group shows the tab used
+	/// before it.
+	/// </summary>
 	internal void RemovePane(SamplePane pane)
 	{
 		if (TabOf(pane) is { } tab)
@@ -762,7 +825,10 @@ internal sealed class SampleTabs : IDisposable
 	/// <summary>Stops the callbacks of views and documents from changing the tabs.</summary>
 	internal void Stop() => IsStopped = true;
 
-	/// <summary>Disposes every pane, after the document store stopped, so no reload can touch an editor that is already disposed.</summary>
+	/// <summary>
+	/// Disposes every pane, after the document store stopped, so no reload can touch an editor
+	/// that is already disposed.
+	/// </summary>
 	public void Dispose()
 	{
 		Closer.Dispose();
@@ -872,7 +938,7 @@ internal sealed class SampleTabs : IDisposable
 
 		// A preview is a tab of a name of its own, so the tabs that show the document are its editors, and the close of the last editor of an
 		// unsaved document asks the question however many previews stay open.
-		DocumentUri previewUri = DocumentUri.Untitled($"preview-{number}");
+		var previewUri = DocumentUri.Untitled($"preview-{number}");
 
 		if (TabOf(pane) is not { Group: { } group } source)
 			Layout.Open(previewUri, tag: preview);
@@ -913,11 +979,16 @@ internal sealed class SampleTabs : IDisposable
 	{
 		TabsChanged?.Invoke(this, EventArgs.Empty);
 
-		SamplePane? shown = Layout.ActiveTab?.Tag as SamplePane;
+		var shown = Layout.ActiveTab?.Tag as SamplePane;
 
 		// A preview in front leaves the editing commands on the pane they acted on while it is open, and the first open pane otherwise.
 		if (shown is null && Layout.ActiveTab is not null)
-			shown = _activePane is { } current && TabOf(current) is not null ? current : OrderedPanes is [var first, ..] ? first : null;
+		{
+			shown =
+				_activePane is { } current && TabOf(current) is not null ? current
+				: OrderedPanes is [var first, ..] ? first
+				: null;
+		}
 
 		if (shown == _activePane)
 			return;
@@ -1046,9 +1117,7 @@ internal sealed class SampleTabs : IDisposable
 
 		pane.View.KeepViewText();
 
-		_statusBar.Report(
-			$"{pane.Title}: two views changed the same lines, and the later change replaced the side of the other view"
-		);
+		_statusBar.Report($"{pane.Title}: two views changed the same lines, and the later change replaced the side of the other view");
 	}
 
 	// The coordinator moved the view with the document, so the pane keeps its editor and view and rebuilds only the language session, whose

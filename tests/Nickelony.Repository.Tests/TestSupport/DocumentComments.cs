@@ -8,7 +8,10 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>Reads the XML doc comments of a C# source text: the elements a member documents, how long each is, and which markup it uses.</summary>
+/// <summary>
+/// Reads the XML doc comments of a C# source text: the elements a member documents, how long each is, and which markup
+/// it uses.
+/// </summary>
 /// <remarks>
 /// Each method takes the text of one file, so a test can pin a bad case and an honest case without a file on disk.
 /// </remarks>
@@ -25,16 +28,41 @@ internal static partial class DocumentComments
 	[
 		.. new[]
 		{
-			"the", "a", "an", "of", "whether", "gets", "sets", "value", "indicates", "to", "for", "is", "are", "in", "by", "with",
-			"and", "or", "this", "that", "returns", "creates", "specified",
+			"the",
+			"a",
+			"an",
+			"of",
+			"whether",
+			"gets",
+			"sets",
+			"value",
+			"indicates",
+			"to",
+			"for",
+			"is",
+			"are",
+			"in",
+			"by",
+			"with",
+			"and",
+			"or",
+			"this",
+			"that",
+			"returns",
+			"creates",
+			"specified",
 		}.Select(Stem),
 	];
 
-	/// <summary>A sentence ends at a mark that whitespace and a capital letter follow, so "e.g. a file" stays whole.</summary>
+	/// <summary>
+	/// A sentence ends at a mark that whitespace and a capital letter follow, so "e.g. a file" stays whole.
+	/// </summary>
 	[GeneratedRegex(@"(?<=[.!?])\s+(?=[A-Z])", RegexOptions.CultureInvariant)]
 	private static partial Regex SentenceEnd();
 
-	/// <summary>A backtick, a bold or italic pair, a link or a heading marker: Markdown that the editor shows as raw marks.</summary>
+	/// <summary>
+	/// A backtick, a bold or italic pair, a link or a heading marker: Markdown that the editor shows as raw marks.
+	/// </summary>
 	[GeneratedRegex(@"`|\*\*|(?<!\w)__\w|\[[^\]\r\n]+\]\([^)\r\n]+\)", RegexOptions.CultureInvariant)]
 	private static partial Regex MarkdownSyntax();
 
@@ -80,7 +108,10 @@ internal static partial class DocumentComments
 		return elements;
 	}
 
-	/// <summary>Finds the markup that a <c>///</c> comment may not use: Markdown syntax, <c>b</c>, <c>i</c> and <c>br</c>, a list with no type, and an item with loose text.</summary>
+	/// <summary>
+	/// Finds the markup that a <c>///</c> comment may not use: Markdown syntax, <c>b</c>, <c>i</c> and <c>br</c>,
+	/// a list with no type, and an item with loose text.
+	/// </summary>
 	internal static List<string> MarkupViolations(string text)
 	{
 		List<string> violations = [];
@@ -101,8 +132,13 @@ internal static partial class DocumentComments
 						if (IsAny(name, "b", "i", "br"))
 							violations.Add($"{Line(node)}: <{name}> is not markup that the editor and the site both render");
 
-						if (name == "list" && !element.StartTag.Attributes.OfType<XmlAttributeSyntax>().Any(attribute => attribute.Name.ToString() == "type"))
+						if (
+							name == "list"
+							&& !element.StartTag.Attributes.OfType<XmlAttributeSyntax>().Any(attribute => attribute.Name.ToString() == "type")
+						)
+						{
 							violations.Add($"{Line(node)}: <list> has no type, so the site drops its items");
+						}
 
 						if (name == "item" && !IsWrapped(element))
 							violations.Add($"{Line(node)}: <item> holds text outside <description>, which the site drops");
@@ -126,7 +162,10 @@ internal static partial class DocumentComments
 		return violations;
 	}
 
-	/// <summary>Finds the summaries that open as the signature already does: an accessor property that gets, or a constructor that initializes an instance.</summary>
+	/// <summary>
+	/// Finds the summaries that open as the signature already does: an accessor property that gets, or a constructor
+	/// that initializes an instance.
+	/// </summary>
 	internal static List<string> SummaryOpeningViolations(string text)
 	{
 		List<string> violations = [];
@@ -148,7 +187,9 @@ internal static partial class DocumentComments
 		return violations;
 	}
 
-	/// <summary>Finds the public and protected members whose summary says nothing that the split name does not.</summary>
+	/// <summary>
+	/// Finds the public and protected members whose summary says nothing that the split name does not.
+	/// </summary>
 	internal static List<string> RestatedSummaries(string text)
 	{
 		List<string> violations = [];
@@ -176,8 +217,13 @@ internal static partial class DocumentComments
 
 	private static bool IsDocumentedKind(SyntaxNode node)
 	{
-		return node is BaseMethodDeclarationSyntax or BasePropertyDeclarationSyntax or BaseFieldDeclarationSyntax or EnumMemberDeclarationSyntax
-			or BaseTypeDeclarationSyntax or DelegateDeclarationSyntax;
+		return node
+			is BaseMethodDeclarationSyntax
+				or BasePropertyDeclarationSyntax
+				or BaseFieldDeclarationSyntax
+				or EnumMemberDeclarationSyntax
+				or BaseTypeDeclarationSyntax
+				or DelegateDeclarationSyntax;
 	}
 
 	// A member that a NuGet reader sees: it is public or protected, or it belongs to an interface.
@@ -245,8 +291,7 @@ internal static partial class DocumentComments
 
 	private static IEnumerable<DocumentationCommentTriviaSyntax> Comments(SyntaxNode root)
 	{
-		return root
-			.DescendantTrivia()
+		return root.DescendantTrivia()
 			.Where(trivia => trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
 			.Select(trivia => trivia.GetStructure())
 			.OfType<DocumentationCommentTriviaSyntax>();

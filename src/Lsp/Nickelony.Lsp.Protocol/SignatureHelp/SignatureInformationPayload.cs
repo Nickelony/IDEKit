@@ -4,8 +4,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a single signature entry within a signature-help response.</summary>
 /// <remarks>
-/// Malformed parameter elements are replaced with empty placeholders instead of being dropped, so the <c>activeParameter</c> index stays aligned
-/// with the server's parameter array.
+/// Malformed parameter elements are replaced with empty placeholders instead of being dropped,
+/// so the <c>activeParameter</c> index stays aligned with the server's parameter array.
 /// </remarks>
 [JsonConverter(typeof(SignatureInformationPayloadJsonConverter))]
 public sealed record SignatureInformationPayload
@@ -16,7 +16,8 @@ public sealed record SignatureInformationPayload
 
 	/// <summary>The optional documentation of the signature.</summary>
 	/// <remarks>
-	/// A bare string reads as plain text, and the payload writes back as <c>MarkupContent</c>; see <see cref="MarkupContentPayload"/>.
+	/// A bare string reads as plain text, and the payload writes back as <c>MarkupContent</c>;
+	/// see <see cref="MarkupContentPayload"/>.
 	/// </remarks>
 	[JsonPropertyName("documentation")]
 	public MarkupContentPayload? Documentation { get; init; }

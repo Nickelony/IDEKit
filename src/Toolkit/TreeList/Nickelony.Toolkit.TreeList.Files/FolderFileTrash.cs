@@ -1,10 +1,12 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>Keeps the deleted items in a trash folder, one subfolder for each delete, and puts them back from there.</summary>
+/// <summary>
+/// Keeps the deleted items in a trash folder, one subfolder for each delete, and puts them back from there.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The trash folder should lie outside the folder a file tree shows, so the tree does not list the trash. The folder grows
-/// until the host empties it, because a delete that cannot be undone any more is the host's to finish.
+/// The trash folder should lie outside the folder a file tree shows, so the tree does not list the trash.
+/// The folder grows until the host empties it, because a delete that cannot be undone any more is the host's to finish.
 /// </para>
 /// <para>
 /// The items move through the file system the trash is given, so a move across volumes copies and then deletes,
@@ -19,7 +21,9 @@ public sealed class FolderFileTrash : IFileTrash
 	/// <summary>Creates a trash in a folder.</summary>
 	/// <param name="fileSystem">The file system that moves the items.</param>
 	/// <param name="trashFolder">The folder that receives the items; it is created when it does not exist.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> or <paramref name="trashFolder"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="fileSystem"/> or <paramref name="trashFolder"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="trashFolder"/> is empty.</exception>
 	public FolderFileTrash(IWritableFileTreeFileSystem fileSystem, string trashFolder)
 	{

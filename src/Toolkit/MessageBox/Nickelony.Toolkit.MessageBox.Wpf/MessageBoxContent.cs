@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-
 using PathShape = System.Windows.Shapes.Path;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
@@ -13,12 +12,19 @@ public sealed partial class MessageBoxContent : Control
 	public static readonly DependencyProperty MessageProperty = Register<object?>(nameof(Message), null, changed: HandleMessageChanged);
 
 	/// <summary>Identifies the <see cref="Icon"/> dependency property.</summary>
-	public static readonly DependencyProperty IconProperty = Register(name: nameof(Icon), defaultValue: MessageBoxIcon.None, validate: IsDefined, changed: HandleIconChanged);
+	public static readonly DependencyProperty IconProperty = Register(
+		name: nameof(Icon),
+		defaultValue: MessageBoxIcon.None,
+		validate: IsDefined,
+		changed: HandleIconChanged
+	);
 
 	/// <summary>Identifies the <see cref="IconImage"/> dependency property.</summary>
 	public static readonly DependencyProperty IconImageProperty = Register<ImageSource?>(nameof(IconImage), null, changed: HandleIconChanged);
 
-	/// <summary>Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(MessageBoxContent));
 
 	/// <summary>Identifies the <see cref="MaxIconWidth"/> dependency property.</summary>
@@ -28,13 +34,28 @@ public sealed partial class MessageBoxContent : Control
 	public static readonly DependencyProperty MaxIconHeightProperty = Register(nameof(MaxIconHeight), 32.0, IsFiniteNonNegative);
 
 	/// <summary>Identifies the <see cref="MinButtonWidth"/> dependency property.</summary>
-	public static readonly DependencyProperty MinButtonWidthProperty = Register(name: nameof(MinButtonWidth), defaultValue: 75.0, validate: IsFiniteNonNegative, changed: HandleButtonChanged);
+	public static readonly DependencyProperty MinButtonWidthProperty = Register(
+		name: nameof(MinButtonWidth),
+		defaultValue: 75.0,
+		validate: IsFiniteNonNegative,
+		changed: HandleButtonChanged
+	);
 
 	/// <summary>Identifies the <see cref="MinButtonHeight"/> dependency property.</summary>
-	public static readonly DependencyProperty MinButtonHeightProperty = Register(name: nameof(MinButtonHeight), defaultValue: 23.0, validate: IsFiniteNonNegative, changed: HandleButtonChanged);
+	public static readonly DependencyProperty MinButtonHeightProperty = Register(
+		name: nameof(MinButtonHeight),
+		defaultValue: 23.0,
+		validate: IsFiniteNonNegative,
+		changed: HandleButtonChanged
+	);
 
 	/// <summary>Identifies the <see cref="MaxTextWidth"/> dependency property.</summary>
-	public static readonly DependencyProperty MaxTextWidthProperty = Register(name: nameof(MaxTextWidth), defaultValue: 560.0, validate: IsPositive, changed: HandleMessageChanged);
+	public static readonly DependencyProperty MaxTextWidthProperty = Register(
+		name: nameof(MaxTextWidth),
+		defaultValue: 560.0,
+		validate: IsPositive,
+		changed: HandleMessageChanged
+	);
 
 	/// <summary>Identifies the <see cref="IconToMessageSpacing"/> dependency property.</summary>
 	public static readonly DependencyProperty IconToMessageSpacingProperty = Register(nameof(IconToMessageSpacing), 12.0, IsFiniteNonNegative);
@@ -43,7 +64,12 @@ public sealed partial class MessageBoxContent : Control
 	public static readonly DependencyProperty ButtonSpacingProperty = Register(nameof(ButtonSpacing), 6.0, IsFiniteNonNegative);
 
 	/// <summary>Identifies the <see cref="MinInputWidth"/> dependency property.</summary>
-	public static readonly DependencyProperty MinInputWidthProperty = Register(name: nameof(MinInputWidth), defaultValue: 280.0, validate: IsFiniteNonNegative, changed: HandleInputChanged);
+	public static readonly DependencyProperty MinInputWidthProperty = Register(
+		name: nameof(MinInputWidth),
+		defaultValue: 280.0,
+		validate: IsFiniteNonNegative,
+		changed: HandleInputChanged
+	);
 
 	/// <summary>Identifies the <see cref="MessageToInputSpacing"/> dependency property.</summary>
 	public static readonly DependencyProperty MessageToInputSpacingProperty = Register(nameof(MessageToInputSpacing), 12.0, IsFiniteNonNegative);
@@ -75,13 +101,25 @@ public sealed partial class MessageBoxContent : Control
 	public static readonly DependencyProperty ButtonsPanelBackgroundProperty = Register<Brush?>(nameof(ButtonsPanelBackground), null);
 
 	/// <summary>Identifies the <see cref="DialogContentOrientation"/> dependency property.</summary>
-	public static readonly DependencyProperty DialogContentOrientationProperty = Register(nameof(DialogContentOrientation), Orientation.Vertical, IsDefined);
+	public static readonly DependencyProperty DialogContentOrientationProperty = Register(
+		nameof(DialogContentOrientation),
+		Orientation.Vertical,
+		IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="MessagePanelOrientation"/> dependency property.</summary>
-	public static readonly DependencyProperty MessagePanelOrientationProperty = Register(nameof(MessagePanelOrientation), Orientation.Horizontal, IsDefined);
+	public static readonly DependencyProperty MessagePanelOrientationProperty = Register(
+		nameof(MessagePanelOrientation),
+		Orientation.Horizontal,
+		IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="ButtonsPanelOrientation"/> dependency property.</summary>
-	public static readonly DependencyProperty ButtonsPanelOrientationProperty = Register(nameof(ButtonsPanelOrientation), Orientation.Horizontal, IsDefined);
+	public static readonly DependencyProperty ButtonsPanelOrientationProperty = Register(
+		nameof(ButtonsPanelOrientation),
+		Orientation.Horizontal,
+		IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="HorizontalMessagePanelAlignment"/> dependency property.</summary>
 	public static readonly DependencyProperty HorizontalMessagePanelAlignmentProperty = Register(
@@ -112,10 +150,18 @@ public sealed partial class MessageBoxContent : Control
 	);
 
 	/// <summary>Identifies the <see cref="HorizontalIconAlignment"/> dependency property.</summary>
-	public static readonly DependencyProperty HorizontalIconAlignmentProperty = Register(nameof(HorizontalIconAlignment), HorizontalAlignment.Center, IsDefined);
+	public static readonly DependencyProperty HorizontalIconAlignmentProperty = Register(
+		nameof(HorizontalIconAlignment),
+		HorizontalAlignment.Center,
+		IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="VerticalIconAlignment"/> dependency property.</summary>
-	public static readonly DependencyProperty VerticalIconAlignmentProperty = Register(nameof(VerticalIconAlignment), VerticalAlignment.Center, IsDefined);
+	public static readonly DependencyProperty VerticalIconAlignmentProperty = Register(
+		nameof(VerticalIconAlignment),
+		VerticalAlignment.Center,
+		IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="HorizontalMessageAlignment"/> dependency property.</summary>
 	public static readonly DependencyProperty HorizontalMessageAlignmentProperty = Register(
@@ -125,7 +171,11 @@ public sealed partial class MessageBoxContent : Control
 	);
 
 	/// <summary>Identifies the <see cref="VerticalMessageAlignment"/> dependency property.</summary>
-	public static readonly DependencyProperty VerticalMessageAlignmentProperty = Register(nameof(VerticalMessageAlignment), VerticalAlignment.Center, IsDefined);
+	public static readonly DependencyProperty VerticalMessageAlignmentProperty = Register(
+		nameof(VerticalMessageAlignment),
+		VerticalAlignment.Center,
+		IsDefined
+	);
 
 	/// <summary>Identifies the <see cref="HorizontalButtonContentAlignment"/> dependency property.</summary>
 	public static readonly DependencyProperty HorizontalButtonContentAlignmentProperty = Register(
@@ -146,14 +196,19 @@ public sealed partial class MessageBoxContent : Control
 	static MessageBoxContent() =>
 		DefaultStyleKeyProperty.OverrideMetadata(typeof(MessageBoxContent), new FrameworkPropertyMetadata(typeof(MessageBoxContent)));
 
-	/// <summary>The message: text, which wraps at <see cref="MaxTextWidth"/>, or a control; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// The message: text, which wraps at <see cref="MaxTextWidth"/>, or a control; defaults to <see langword="null"/>.
+	/// </summary>
 	public object? Message
 	{
 		get => GetValue(MessageProperty);
 		set => SetValue(MessageProperty, value);
 	}
 
-	/// <summary>The icon beside the message; defaults to <see cref="MessageBoxIcon.None"/>, which leaves the room to the message.</summary>
+	/// <summary>
+	/// The icon beside the message; defaults to <see cref="MessageBoxIcon.None"/>, which leaves the room
+	/// to the message.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is not a defined icon.</exception>
 	public MessageBoxIcon Icon
 	{
@@ -161,7 +216,10 @@ public sealed partial class MessageBoxContent : Control
 		set => SetValue(IconProperty, value);
 	}
 
-	/// <summary>An image shown in place of the glyph of the icon, even for a box without an icon; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// An image shown in place of the glyph of the icon, even for a box without an icon;
+	/// defaults to <see langword="null"/>.
+	/// </summary>
 	public ImageSource? IconImage
 	{
 		get => (ImageSource?)GetValue(IconImageProperty);
@@ -183,7 +241,9 @@ public sealed partial class MessageBoxContent : Control
 		set => SetValue(MaxIconWidthProperty, value);
 	}
 
-	/// <summary>The height of the icon area, and the size the system icon is loaded at; defaults to <c>32</c>.</summary>
+	/// <summary>
+	/// The height of the icon area, and the size the system icon is loaded at; defaults to <c>32</c>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double MaxIconHeight
 	{
@@ -207,7 +267,9 @@ public sealed partial class MessageBoxContent : Control
 		set => SetValue(MinButtonHeightProperty, value);
 	}
 
-	/// <summary>The width at which a text message wraps; defaults to <c>560</c>, and a message that is no text ignores it.</summary>
+	/// <summary>
+	/// The width at which a text message wraps; defaults to <c>560</c>, and a message that is no text ignores it.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is zero, negative or not a number.</exception>
 	public double MaxTextWidth
 	{
@@ -215,10 +277,14 @@ public sealed partial class MessageBoxContent : Control
 		set => SetValue(MaxTextWidthProperty, value);
 	}
 
-	/// <summary>Whether the box shows an input of the host below its message, so a style gives such a box another look.</summary>
+	/// <summary>
+	/// Whether the box shows an input of the host below its message, so a style gives such a box another look.
+	/// </summary>
 	public bool HasInput => (bool)GetValue(HasInputProperty);
 
-	/// <summary>The least width of the input, which a message of the check never exceeds either; defaults to <c>280</c>.</summary>
+	/// <summary>
+	/// The least width of the input, which a message of the check never exceeds either; defaults to <c>280</c>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double MinInputWidth
 	{
@@ -274,14 +340,19 @@ public sealed partial class MessageBoxContent : Control
 		set => SetValue(ButtonsPanelPaddingProperty, value);
 	}
 
-	/// <summary>The background of the bar behind the buttons, which the default theme takes from <see cref="MessageBoxResourceKeys"/>.</summary>
+	/// <summary>
+	/// The background of the bar behind the buttons, which the default theme takes
+	/// from <see cref="MessageBoxResourceKeys"/>.
+	/// </summary>
 	public Brush? ButtonsPanelBackground
 	{
 		get => (Brush?)GetValue(ButtonsPanelBackgroundProperty);
 		set => SetValue(ButtonsPanelBackgroundProperty, value);
 	}
 
-	/// <summary>The orientation of the message panel and the buttons; defaults to vertical, which puts the buttons below.</summary>
+	/// <summary>
+	/// The orientation of the message panel and the buttons; defaults to vertical, which puts the buttons below.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is not a defined orientation.</exception>
 	public Orientation DialogContentOrientation
 	{
@@ -289,7 +360,9 @@ public sealed partial class MessageBoxContent : Control
 		set => SetValue(DialogContentOrientationProperty, value);
 	}
 
-	/// <summary>The orientation of the icon and the message; defaults to horizontal, which puts the icon beside the message.</summary>
+	/// <summary>
+	/// The orientation of the icon and the message; defaults to horizontal, which puts the icon beside the message.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is not a defined orientation.</exception>
 	public Orientation MessagePanelOrientation
 	{
@@ -438,7 +511,9 @@ public sealed partial class MessageBoxContent : Control
 		{
 			FrameworkElement lookup = button.IsLoaded ? button : this;
 
-			Style? desired = (styleKey is null ? null : lookup.TryFindResource(styleKey) as Style) ?? lookup.TryFindResource(MessageBoxResourceKeys.MessageBoxContentButtonStyle) as Style;
+			Style? desired =
+				(styleKey is null ? null : lookup.TryFindResource(styleKey) as Style)
+				?? lookup.TryFindResource(MessageBoxResourceKeys.MessageBoxContentButtonStyle) as Style;
 
 			if (desired is not null)
 				button.Style = desired;
@@ -451,7 +526,9 @@ public sealed partial class MessageBoxContent : Control
 
 	private void SetHasInput(bool hasInput) => SetValue(s_hasInputKey, hasInput);
 
-	/// <summary>Moves the focus to the first control of the input that takes it, and selects the text of a text box.</summary>
+	/// <summary>
+	/// Moves the focus to the first control of the input that takes it, and selects the text of a text box.
+	/// </summary>
 	/// <returns><see langword="false"/> when the box has no input or none of its controls takes the focus.</returns>
 	internal bool FocusInput()
 	{
@@ -468,7 +545,7 @@ public sealed partial class MessageBoxContent : Control
 
 	private static UIElement? FindFocusable(DependencyObject root)
 	{
-		if (root is UIElement { Focusable: true, IsEnabled: true, IsVisible: true } element && root is not Control { IsTabStop: false })
+		if (root is UIElement { Focusable: true, IsEnabled: true, IsVisible: true } element and not Control { IsTabStop: false })
 			return element;
 
 		int count = VisualTreeHelper.GetChildrenCount(root);

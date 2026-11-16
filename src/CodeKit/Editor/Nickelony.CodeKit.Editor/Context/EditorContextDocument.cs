@@ -5,11 +5,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Context;
 
 /// <summary>
-/// Gives <see cref="EditorContextService"/> the text, the caret, the selection and the visible lines of a <see cref="CodeEditor"/>.
+/// Gives <see cref="EditorContextService"/> the text, the caret, the selection and the visible lines
+/// of a <see cref="CodeEditor"/>.
 /// </summary>
 /// <remarks>
-/// <see cref="IChangeNotificationSource.Changed"/> is raised for a change of the text, the caret, the selection or the scroll position.
-/// The document follows the editor for its lifetime and belongs to the thread of the editor, so <see cref="Dispose"/> detaches it.
+/// <see cref="IChangeNotificationSource.Changed"/> is raised for a change of the text, the caret,
+/// the selection or the scroll position. The document follows the editor for its lifetime and belongs to the thread
+/// of the editor, so <see cref="Dispose"/> detaches it.
 /// </remarks>
 public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 {
@@ -22,12 +24,23 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 	/// <param name="editor">The editor whose view the document captures.</param>
 	/// <param name="documentUri">The URI the host opened the document with.</param>
 	/// <param name="isActive">Tells whether the person works in this document now.</param>
-	/// <param name="languageId">The language of the document, or <see langword="null"/> when the host names none.</param>
-	/// <param name="isDirty">Tells whether the document has unsaved changes, or <see langword="null"/> when the host does not track it.</param>
+	/// <param name="languageId">
+	/// The language of the document, or <see langword="null"/> when the host names none.
+	/// </param>
+	/// <param name="isDirty">
+	/// Tells whether the document has unsaved changes, or <see langword="null"/> when the host does not track it.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="documentUri"/> or <paramref name="isActive"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="documentUri"/> or <paramref name="isActive"/>
+	/// is <see langword="null"/>.
 	/// </exception>
-	public EditorContextDocument(CodeEditor editor, DocumentUri documentUri, Func<bool> isActive, string? languageId = null, Func<bool>? isDirty = null)
+	public EditorContextDocument(
+		CodeEditor editor,
+		DocumentUri documentUri,
+		Func<bool> isActive,
+		string? languageId = null,
+		Func<bool>? isDirty = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(documentUri);

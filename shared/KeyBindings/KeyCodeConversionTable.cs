@@ -10,10 +10,14 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 #endif
 
-/// <summary>The explicit toolkit-<c>Key</c> to <see cref="KeyCode"/> mapping the adapters build their lookup from.</summary>
+/// <summary>
+/// The explicit toolkit-<c>Key</c> to <see cref="KeyCode"/> mapping the adapters build their lookup from.
+/// </summary>
 internal static class KeyCodeConversionTable
 {
-	/// <summary>The explicit mapping between a toolkit <c>Key</c> and the <see cref="KeyCode"/> it represents.</summary>
+	/// <summary>
+	/// The explicit mapping between a toolkit <c>Key</c> and the <see cref="KeyCode"/> it represents.
+	/// </summary>
 	internal static readonly (Key Key, KeyCode Code)[] s_pairs =
 	[
 		(Key.Cancel, KeyCode.Cancel),

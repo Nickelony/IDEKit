@@ -12,7 +12,8 @@ internal enum OperationBeginOutcome
 /// <summary>The outcome of an operation's pre-gate check.</summary>
 /// <remarks>
 /// A non-<see cref="Proceed"/> value stops the operation before the disk gate is taken
-/// and is carried on <see cref="OperationBeginResult.PreGateOutcome"/>, so the caller can map it to its own outcome without out-of-band state.
+/// and is carried on <see cref="OperationBeginResult.PreGateOutcome"/>, so the caller can map it to its own outcome
+/// without out-of-band state.
 /// </remarks>
 internal enum OperationPreGateOutcome
 {

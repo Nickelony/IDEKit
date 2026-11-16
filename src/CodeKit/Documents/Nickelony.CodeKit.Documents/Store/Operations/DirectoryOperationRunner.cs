@@ -8,13 +8,15 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Runs a directory rename or a recursive delete over every tracked document under a directory.</summary>
 /// <remarks>
 /// <para>
-/// An operation publishes its directory reservation before it validates anything, so an open for a path in the subtree waits
-/// and a file rename into the subtree reports a busy destination from then on. It acquires the disk gate of every tracked descendant without waiting,
-/// registers as one admitted operation that holds them, and checks each descendant's stamp before the file system moves or deletes the tree.
+/// An operation publishes its directory reservation before it validates anything, so an open for a path in the subtree
+/// waits and a file rename into the subtree reports a busy destination from then on. It acquires the disk
+/// gate of every tracked descendant without waiting, registers as one admitted operation
+/// that holds them, and checks each descendant's stamp before the file system moves or deletes the tree.
 /// </para>
 /// <para>
-/// Every exit releases what the operation published, in the order the gates require: the plan's own reservations, then the operation and its gates,
-/// then the directory reservation. A release that throws does not skip the ones after it.
+/// Every exit releases what the operation published, in the order the gates require: the plan's own reservations,
+/// then the operation and its gates, then the directory reservation. A release that throws does not skip the ones
+/// after it.
 /// </para>
 /// </remarks>
 internal sealed class DirectoryOperationRunner
@@ -34,7 +36,8 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="operationGate">The gate that registers the operation and releases the reservations.</param>
 	/// <param name="testHooks">The hooks a test uses to hold the operation at its interleaving points.</param>
 	/// <param name="options">
-	/// The document store options whose identity policy decides whether two URIs name one document, and which paths lie under a directory.
+	/// The document store options whose identity policy decides whether two URIs name one document, and which paths lie
+	/// under a directory.
 	/// </param>
 	/// <param name="fileSystem">The file system that moves and deletes the directory.</param>
 	/// <param name="io">The file work that scans the descendant stamps and resolves the moved stamps.</param>
@@ -548,14 +551,19 @@ internal sealed class DirectoryOperationRunner
 	private sealed class Plan<TResult>
 		where TResult : class
 	{
-		/// <summary>Validates the captured descendants under the state lock and before the disk gates are taken.</summary>
+		/// <summary>
+		/// Validates the captured descendants under the state lock and before the disk gates are taken.
+		/// </summary>
 		/// <remarks>
-		/// Receives the operation's own directory reservation, which a check against the other active directory operations excludes.
-		/// Returns the result that stops the operation, or <see langword="null"/> to proceed.
+		/// Receives the operation's own directory reservation, which a check
+		/// against the other active directory operations excludes. Returns the result that stops the operation,
+		/// or <see langword="null"/> to proceed.
 		/// </remarks>
 		internal required Func<List<LogicalDocument>, DirectoryOperationReservation, TResult?> Validate { get; init; }
 
-		/// <summary>Runs under the state lock after the disk gates are acquired, to publish the operation's reservations.</summary>
+		/// <summary>
+		/// Runs under the state lock after the disk gates are acquired, to publish the operation's reservations.
+		/// </summary>
 		internal Action<List<LogicalDocument>>? PostGateSetup { get; init; }
 
 		/// <summary>Runs the operation's file-system step and tracking update and returns its result.</summary>
@@ -564,9 +572,12 @@ internal sealed class DirectoryOperationRunner
 		/// <summary>Builds the result for one of the runner's shared stop reasons.</summary>
 		internal required Func<List<LogicalDocument>, AbortReason, string?, Exception?, TResult> CreateAbortResult { get; init; }
 
-		/// <summary>Releases the operation-specific reservations before the operation completes and releases its gates.</summary>
+		/// <summary>
+		/// Releases the operation-specific reservations before the operation completes and releases its gates.
+		/// </summary>
 		/// <remarks>
-		/// A repeated call releases nothing more, because the skeleton calls it once for a throwing setup and once for every exit.
+		/// A repeated call releases nothing more, because the skeleton calls it once for a throwing setup
+		/// and once for every exit.
 		/// </remarks>
 		internal Action? ReleaseReservations { get; init; }
 	}
@@ -620,7 +631,11 @@ internal sealed class DirectoryOperationRunner
 
 		for (int index = 0; index < documents.Count; index++)
 		{
-			movedStamps[index] = await _io.ResolveMovedStampAsync(destinationUris[index].GetFilePath(), documents[index].OnDiskStamp, linkedCancellation.Token)
+			movedStamps[index] = await _io.ResolveMovedStampAsync(
+					destinationUris[index].GetFilePath(),
+					documents[index].OnDiskStamp,
+					linkedCancellation.Token
+				)
 				.ConfigureAwait(false);
 		}
 

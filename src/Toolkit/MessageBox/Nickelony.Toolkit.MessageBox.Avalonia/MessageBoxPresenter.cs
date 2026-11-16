@@ -21,7 +21,9 @@ internal static partial class MessageBoxPresenter
 		Show(owner, content, caption, options, isModal, lifetime: Application.Current?.ApplicationLifetime);
 	}
 
-	/// <summary>Shows the content in the presentation that the options and the lifetime of the application choose.</summary>
+	/// <summary>
+	/// Shows the content in the presentation that the options and the lifetime of the application choose.
+	/// </summary>
 	internal static void Show(
 		TopLevel? owner,
 		MessageBoxContent content,
@@ -80,7 +82,7 @@ internal static partial class MessageBoxPresenter
 			overlay.Height = bounds.Height;
 		}
 
-		EventHandler<SizeChangedEventArgs> follow = (_, _) => Cover(layer.Bounds);
+		void follow(object? _1, SizeChangedEventArgs _2) => Cover(layer.Bounds);
 		layer.SizeChanged += follow;
 		Cover(layer.Bounds);
 		object? previouslyFocused = topLevel.FocusManager?.GetFocusedElement();

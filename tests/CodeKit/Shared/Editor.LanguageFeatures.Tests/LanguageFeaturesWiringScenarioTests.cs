@@ -55,16 +55,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Constructs the editor subsystems through their public API, so a breaking change fails to compile here.</summary>
+/// <summary>
+/// Constructs the editor subsystems through their public API, so a breaking change fails to compile here.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif
 public sealed class LanguageFeaturesWiringScenarioTests
 {
-	/// <summary>Constructs every subsystem through its public API, so a breaking change to the construction stops compiling here.</summary>
+	/// <summary>
+	/// Constructs every subsystem through its public API, so a breaking change to the construction stops
+	/// compiling here.
+	/// </summary>
 	/// <remarks>
-	/// The behavioral coverage of each subsystem lives in its own suite; this method only checks that the wiring constructs.
+	/// The behavioral coverage of each subsystem lives in its own suite; this method only checks
+	/// that the wiring constructs.
 	/// </remarks>
 	[TestMethod]
 	public void Wiring_ConstructsEverySubsystem()
@@ -124,11 +130,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 			new CodeActionControllerHooks(BuildRequest: static _ => null, ExecuteActionAsync: static (_, _) => Task.CompletedTask)
 		);
 
-		using var codeActionPresenter = new CodeActionPresenter(
-			editor.TextArea,
-			codeActions,
-			presentation: CodeActionPresentationOptions.Default
-		);
+		using var codeActionPresenter = new CodeActionPresenter(editor.TextArea, codeActions, presentation: CodeActionPresentationOptions.Default);
 
 		editor.TextArea.LeftMargins.Add(codeActionPresenter.Margin);
 
@@ -155,7 +157,9 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		editor.TextArea.TextView.LineTransformers.Remove(colorizer);
 	}
 
-	/// <summary>One provider that answers every feature contract the controllers ask for with its documented empty result.</summary>
+	/// <summary>
+	/// One provider that answers every feature contract the controllers ask for with its documented empty result.
+	/// </summary>
 	private sealed class EmptyLanguageFeatureProvider
 		: ICompletionProvider,
 			IHoverProvider,
@@ -182,8 +186,8 @@ public sealed class LanguageFeaturesWiringScenarioTests
 	}
 
 	/// <summary>
-	/// Checks that a debounced scheduled request asks the provider and opens the completion list through the default completion data adapter,
-	/// because no <see cref="CompletionPresenterHooks.CompletionItemFactory"/> is supplied.
+	/// Checks that a debounced scheduled request asks the provider and opens the completion list through the default
+	/// completion data adapter, because no <see cref="CompletionPresenterHooks.CompletionItemFactory"/> is supplied.
 	/// </summary>
 	[TestMethod]
 	public void Wiring_ScheduledRequestRunsTheDefaultCompletionAdapter()
@@ -196,11 +200,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		CompletionPresenterHooks hooks = CompletionTooltipTestHelpers.CreateWiringHooks(editor);
 		CompletionControllerOptions options = CompletionControllerOptions.Default with { RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0) };
 
-		var completion = new CompletionPresenter(
-			editor.TextArea,
-			CompletionPresentationOptions.Default,
-			hooks
-		);
+		var completion = new CompletionPresenter(editor.TextArea, CompletionPresentationOptions.Default, hooks);
 
 		CompletionController controller = CompletionControllerFactory.Create(
 			textArea: editor.TextArea,

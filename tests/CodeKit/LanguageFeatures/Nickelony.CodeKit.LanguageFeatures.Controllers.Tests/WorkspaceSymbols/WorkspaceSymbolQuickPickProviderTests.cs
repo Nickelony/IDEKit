@@ -52,11 +52,19 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	// The mode lists each streamed report at once, so a test reads the listing without waiting for an interval.
-	private static WorkspaceSymbolQuickPickProvider StreamingProviderOver(IReadOnlyList<IWorkspaceSymbolProvider> providers, TimeSpan? interval = null)
+	private static WorkspaceSymbolQuickPickProvider StreamingProviderOver(
+		IReadOnlyList<IWorkspaceSymbolProvider> providers,
+		TimeSpan? interval = null
+	)
 	{
 		return ProviderOver(
 			providers,
-			options: WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], InterimInterval = interval ?? TimeSpan.Zero }
+
+			options: WorkspaceSymbolQuickPickOptions.Default with
+			{
+				RootPaths = [s_root],
+				InterimInterval = interval ?? TimeSpan.Zero,
+			}
 		);
 	}
 
@@ -86,10 +94,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		WorkspaceSymbol old = Symbol(name: "SpawnOld", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 8);
 		WorkspaceSymbol current = Symbol(name: "SpawnEnemy", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 6);
 
-		var server = new RecordingWorkspaceSymbolProvider(
-			new WorkspaceSymbol(old.Name, old.Kind, old.Location) { IsDeprecated = true },
-			current
-		);
+		var server = new RecordingWorkspaceSymbolProvider(new WorkspaceSymbol(old.Name, old.Kind, old.Location) { IsDeprecated = true }, current);
 
 		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([server]), "Spawn", TestContext.CancellationToken);
 
@@ -281,13 +286,23 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] };
 
 		IReadOnlyList<QuickPickItem> ignoringCase = await ListAsync(
-			ProviderOver([upper, lower], options: options, identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }),
+			ProviderOver(
+				[upper, lower],
+				options: options,
+				identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }
+			),
+
 			"u",
 			TestContext.CancellationToken
 		);
 
 		IReadOnlyList<QuickPickItem> matchingCase = await ListAsync(
-			ProviderOver([upper, lower], options: options, identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }),
+			ProviderOver(
+				[upper, lower],
+				options: options,
+				identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }
+			),
+
 			"u",
 			TestContext.CancellationToken
 		);
@@ -317,7 +332,11 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] };
 
-		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([upper, lower], options: options, identity: identity), "u", TestContext.CancellationToken);
+		IReadOnlyList<QuickPickItem> items = await ListAsync(
+			ProviderOver([upper, lower], options: options, identity: identity),
+			"u",
+			TestContext.CancellationToken
+		);
 
 		// The default region reads the two spellings as one document, and the case-sensitive volume keeps them apart.
 		Assert.HasCount(3, items);
@@ -504,7 +523,15 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server], interval: TimeSpan.FromMilliseconds(50))
 			.GetItemsAsync(
-				new QuickPickRequest("ut", []) { ReportInterimItems = items => { lock (reported) reported.Add(Labels(items)); } },
+				new QuickPickRequest("ut", [])
+				{
+					ReportInterimItems = items =>
+					{
+						lock (reported)
+							reported.Add(Labels(items));
+					},
+				},
+
 				TestContext.CancellationToken
 			);
 
@@ -543,7 +570,10 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		int reports = 0;
 
 		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server])
-			.GetItemsAsync(new QuickPickRequest("ut", []) { ReportInterimItems = _ => Interlocked.Increment(ref reports) }, TestContext.CancellationToken);
+			.GetItemsAsync(
+				new QuickPickRequest("ut", []) { ReportInterimItems = _ => Interlocked.Increment(ref reports) },
+				TestContext.CancellationToken
+			);
 
 		gate.SetResult(true);
 
@@ -586,7 +616,10 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		int reports = 0;
 
 		Task<IReadOnlyList<QuickPickItem>> listing = StreamingProviderOver([server], interval: TimeSpan.FromMilliseconds(200))
-			.GetItemsAsync(new QuickPickRequest("ut", []) { ReportInterimItems = _ => Interlocked.Increment(ref reports) }, TestContext.CancellationToken);
+			.GetItemsAsync(
+				new QuickPickRequest("ut", []) { ReportInterimItems = _ => Interlocked.Increment(ref reports) },
+				TestContext.CancellationToken
+			);
 
 		server.Progress!.Report([Symbol("Util", DocumentSymbolKind.Class, InRoot("util.lua"))]);
 
@@ -930,7 +963,10 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	{
 		WorkspaceSymbolQuickPickProvider provider = ProviderOver([]);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolQuickPickProvider(null!, (_, _) => Task.CompletedTask, new DocumentIdentityPolicy()));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new WorkspaceSymbolQuickPickProvider(null!, (_, _) => Task.CompletedTask, new DocumentIdentityPolicy())
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolQuickPickProvider(() => [], null!, new DocumentIdentityPolicy()));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceSymbolQuickPickProvider(() => [], (_, _) => Task.CompletedTask, null!));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.GetItemsAsync(null!, TestContext.CancellationToken));
@@ -970,7 +1006,11 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 		loading.EndLoading(Symbol(name: "SpawnWave", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 4));
 
-		Assert.AreSequenceEqual(["SpawnWave"], Labels(await search.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)));
+		Assert.AreSequenceEqual(
+			["SpawnWave"],
+			Labels(await search.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false))
+		);
+
 		Assert.AreEqual(2, loading.AskCount, "The symbols arrive without another keystroke.");
 	}
 
@@ -989,14 +1029,22 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 		loading.EndLoading(Symbol(name: "SpawnWave", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 4));
 
-		Assert.AreSequenceEqual(["SpawnWave"], Labels(await search.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)));
+		Assert.AreSequenceEqual(
+			["SpawnWave"],
+			Labels(await search.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false))
+		);
+
 		Assert.AreSame(failure, Assert.ContainsSingle(faults));
 	}
 
 	[TestMethod]
 	public async Task GetItemsAsync_ASearchThatFindsSymbols_DoesNotWaitForTheLoad()
 	{
-		var loading = new LoadingProvider { Answer = [Symbol(name: "SpawnNow", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 1)] };
+		var loading = new LoadingProvider
+		{
+			Answer = [Symbol(name: "SpawnNow", kind: DocumentSymbolKind.Method, path: InRoot("Program.cs"), line: 1)],
+		};
+
 		WorkspaceSymbolQuickPickProvider provider = ProviderOver([loading]);
 
 		Assert.AreSequenceEqual(["SpawnNow"], Labels(await ListAsync(provider, "Spawn", TestContext.CancellationToken).ConfigureAwait(false)));
@@ -1020,7 +1068,12 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 		WorkspaceSymbolQuickPickProvider provider = ProviderOver(
 			[loading],
-			options: WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], LoadingWait = TimeSpan.FromMilliseconds(50) }
+
+			options: WorkspaceSymbolQuickPickOptions.Default with
+			{
+				RootPaths = [s_root],
+				LoadingWait = TimeSpan.FromMilliseconds(50),
+			}
 		);
 
 		Assert.IsEmpty(await ListAsync(provider, "Spawn", TestContext.CancellationToken).ConfigureAwait(false));
@@ -1034,7 +1087,12 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 		WorkspaceSymbolQuickPickProvider provider = ProviderOver(
 			[loading],
-			options: WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], LoadingWait = TimeSpan.Zero }
+
+			options: WorkspaceSymbolQuickPickOptions.Default with
+			{
+				RootPaths = [s_root],
+				LoadingWait = TimeSpan.Zero,
+			}
 		);
 
 		Assert.IsEmpty(await ListAsync(provider, "Spawn", TestContext.CancellationToken).ConfigureAwait(false));
@@ -1057,8 +1115,15 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public void LoadingWait_RejectsANegativeValue() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => WorkspaceSymbolQuickPickOptions.Default with { LoadingWait = TimeSpan.FromMilliseconds(-1) });
+	public void LoadingWait_RejectsANegativeValue()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			WorkspaceSymbolQuickPickOptions.Default with
+			{
+				LoadingWait = TimeSpan.FromMilliseconds(-1),
+			}
+		);
+	}
 
 	private static async Task WaitUntilAsync(Func<bool> condition)
 	{
@@ -1101,10 +1166,16 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			_loaded.TrySetResult();
 		}
 
-		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(WorkspaceSymbolRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+			WorkspaceSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			int ask = Interlocked.Increment(ref _askCount);
-			return ask == 1 && FirstAskFailure is { } failure ? Task.FromException<IReadOnlyList<WorkspaceSymbol>>(failure) : Task.FromResult(_answer);
+
+			return ask == 1 && FirstAskFailure is { } failure
+				? Task.FromException<IReadOnlyList<WorkspaceSymbol>>(failure)
+				: Task.FromResult(_answer);
 		}
 
 		public Task WaitUntilLoadedAsync(CancellationToken cancellationToken = default)
@@ -1120,7 +1191,10 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 		internal int AskCount => Volatile.Read(ref _askCount);
 
-		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(WorkspaceSymbolRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+			WorkspaceSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			Interlocked.Increment(ref _askCount);
 			return Task.FromResult<IReadOnlyList<WorkspaceSymbol>>([]);

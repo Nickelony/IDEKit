@@ -71,11 +71,13 @@ internal static class RegexHighlightingRuleSetConversion
 	}
 
 	/// <summary>
-	/// The end expression mapped onto a span that has none: a pattern that cannot match any text, so the span stays open to the document end.
+	/// The end expression mapped onto a span that has none: a pattern that cannot match any text, so the span stays
+	/// open to the document end.
 	/// </summary>
 	/// <remarks>
-	/// The editor's highlight engine requires a non-<see langword="null"/> end expression, so the <see langword="null"/>
-	/// from <see cref="RegexHighlightingSpan.End"/> never reaches it. The pattern cannot backtrack, so the finite bound is generous and never fires;
+	/// The editor's highlight engine requires a non-<see langword="null"/> end expression,
+	/// so the <see langword="null"/> from <see cref="RegexHighlightingSpan.End"/>
+	/// never reaches it. The pattern cannot backtrack, so the finite bound is generous and never fires;
 	/// passing one keeps the "bound every highlighting regex" rule uniform with the rules hosts supply.
 	/// </remarks>
 	private static readonly Regex s_neverMatchingEndExpression = new(@"(?!)", RegexOptions.None, TimeSpan.FromSeconds(1));

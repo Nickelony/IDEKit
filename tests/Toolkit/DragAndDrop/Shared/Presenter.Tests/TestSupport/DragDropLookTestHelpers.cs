@@ -15,7 +15,10 @@ using Element = System.Windows.FrameworkElement;
 namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 
 #endif // AVALONIA
-/// <summary>Reads the values that the theme of the drag and drop package gives a control, in the one call shape that the engines share.</summary>
+/// <summary>
+/// Reads the values that the theme of the drag and drop package gives a control, in the one call shape
+/// that the engines share.
+/// </summary>
 internal static class DragDropLookTestHelpers
 {
 	/// <summary>Reads the color of a solid brush.</summary>
@@ -28,7 +31,9 @@ internal static class DragDropLookTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Applies the template of a control that has none yet, which does nothing when the control has one.</summary>
+	/// <summary>
+	/// Applies the template of a control that has none yet, which does nothing when the control has one.
+	/// </summary>
 	internal static void ApplyTemplate(Element element)
 	{
 #if AVALONIA
@@ -61,14 +66,20 @@ internal static class DragDropLookTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Reads the value of a key under high contrast: the fixed palette in Avalonia and the system colors in WPF.</summary>
+	/// <summary>
+	/// Reads the value of a key under high contrast: the fixed palette in Avalonia and the system colors in WPF.
+	/// </summary>
 	internal static object? HighContrastValue(Element element, object key)
 	{
 #if AVALONIA
 		_ = element.TryFindResource(key, ThemeVariantResolver.HighContrast, out object? value);
 		return value;
 #else
-		ResourceDictionary classic = new() { Source = new Uri("pack://application:,,,/Nickelony.Toolkit.DragAndDrop.Wpf;component/Themes/Classic.xaml") };
+		ResourceDictionary classic = new()
+		{
+			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.DragAndDrop.Wpf;component/Themes/Classic.xaml"),
+		};
+
 		return classic[key];
 #endif // AVALONIA
 	}

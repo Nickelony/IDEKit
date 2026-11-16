@@ -2,7 +2,10 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the ICNS entries the encoder writes, the PNG and run-length entries the decoder reads, and the entries it reports.</summary>
+/// <summary>
+/// Covers the ICNS entries the encoder writes, the PNG and run-length entries the decoder reads, and the entries
+/// it reports.
+/// </summary>
 [TestClass]
 public sealed class IcnsCodecTests
 {
@@ -14,7 +17,7 @@ public sealed class IcnsCodecTests
 		[.. Enumerable.Range(0, image.Width * image.Height).Select(i => image.Pixels.Span[(i * 4) + channel])];
 
 	[TestMethod]
-	public void SupportedSizes_AreTheSevenPngSizes() => Assert.AreSequenceEqual(s_allSizes, IcnsCodec.SupportedSizes.ToArray());
+	public void SupportedSizes_AreTheSevenPngSizes() => Assert.AreSequenceEqual(s_allSizes, [.. IcnsCodec.SupportedSizes]);
 
 	[TestMethod]
 	public void Encode_EverySupportedSize_WritesTheTypesOfThatSize()
@@ -22,8 +25,8 @@ public sealed class IcnsCodecTests
 		List<(string Type, byte[] Data)> entries = IcnsTestHelpers.Parse(IcnsCodec.Encode(Icon(s_allSizes)));
 
 		Assert.AreSequenceEqual(
-			new[] { "icp4", "icp5", "ic11", "icp6", "ic12", "ic07", "ic08", "ic13", "ic09", "ic14", "ic10" },
-			entries.Select(entry => entry.Type).ToArray()
+			["icp4", "icp5", "ic11", "icp6", "ic12", "ic07", "ic08", "ic13", "ic09", "ic14", "ic10"],
+			[.. entries.Select(entry => entry.Type)]
 		);
 	}
 
@@ -32,13 +35,18 @@ public sealed class IcnsCodecTests
 	{
 		IcnsDecodeResult result = IcnsCodec.Decode(IcnsCodec.Encode(Icon(s_allSizes)));
 
-		Assert.AreSequenceEqual(s_allSizes, result.Images.Select(image => image.Width).ToArray());
+		Assert.AreSequenceEqual(s_allSizes, [.. result.Images.Select(image => image.Width)]);
 		Assert.IsEmpty(result.SkippedTypes);
 
 		foreach (IconImage image in result.Images)
 		{
 			Assert.IsTrue(image.IsPng);
-			Assert.AreSequenceEqual(IcnsTestHelpers.Pattern(image.Width, image.Width).Pixels.ToArray(), image.Decode().Pixels.ToArray(), $"{image.Width} pixels");
+
+			Assert.AreSequenceEqual(
+				IcnsTestHelpers.Pattern(image.Width, image.Width).Pixels.ToArray(),
+				image.Decode().Pixels.ToArray(),
+				$"{image.Width} pixels"
+			);
 		}
 	}
 
@@ -77,8 +85,7 @@ public sealed class IcnsCodecTests
 	}
 
 	[TestMethod]
-	public void Encode_ASizeTheFormatLacks_ThrowsArgumentException() =>
-		Assert.ThrowsExactly<ArgumentException>(() => IcnsCodec.Encode(Icon(48)));
+	public void Encode_ASizeTheFormatLacks_ThrowsArgumentException() => Assert.ThrowsExactly<ArgumentException>(() => IcnsCodec.Encode(Icon(48)));
 
 	[TestMethod]
 	public void Encode_ANonSquareImage_ThrowsArgumentException()
@@ -108,7 +115,7 @@ public sealed class IcnsCodecTests
 	public void Encode_APngWhoseDataIsCut_ThrowsInvalidData()
 	{
 		byte[] png = PngCodec.Encode(IcnsTestHelpers.Pattern(32, 4));
-		var icon = new IconImageSet([new IconImage(width: 32, height: 32, bitsPerPixel: 32, data: png[..^30])]);
+		var icon = new IconImageSet([new IconImage(width: 32, height: 32, bitsPerPixel: 32, data: png.AsMemory()[..^30])]);
 
 		Assert.ThrowsExactly<InvalidDataException>(() => IcnsCodec.Encode(icon));
 	}
@@ -133,7 +140,13 @@ public sealed class IcnsCodecTests
 	{
 		RasterImage expected = IcnsTestHelpers.Pattern(16, 5);
 
-		byte[] rgb = [.. IcnsTestHelpers.Rle(Plane(expected, 0)), .. IcnsTestHelpers.Rle(Plane(expected, 1)), .. IcnsTestHelpers.Rle(Plane(expected, 2))];
+		byte[] rgb =
+		[
+			.. IcnsTestHelpers.Rle(Plane(expected, 0)),
+			.. IcnsTestHelpers.Rle(Plane(expected, 1)),
+			.. IcnsTestHelpers.Rle(Plane(expected, 2)),
+		];
+
 		byte[] file = IcnsTestHelpers.Build(("is32", rgb), ("s8mk", Plane(expected, 3)));
 
 		IcnsDecodeResult result = IcnsCodec.Decode(file);
@@ -146,7 +159,17 @@ public sealed class IcnsCodecTests
 	{
 		RasterImage expected = IcnsTestHelpers.Pattern(128, 2);
 
-		byte[] rgb = [0, 0, 0, 0, .. IcnsTestHelpers.Rle(Plane(expected, 0)), .. IcnsTestHelpers.Rle(Plane(expected, 1)), .. IcnsTestHelpers.Rle(Plane(expected, 2))];
+		byte[] rgb =
+		[
+			0,
+			0,
+			0,
+			0,
+			.. IcnsTestHelpers.Rle(Plane(expected, 0)),
+			.. IcnsTestHelpers.Rle(Plane(expected, 1)),
+			.. IcnsTestHelpers.Rle(Plane(expected, 2)),
+		];
+
 		byte[] file = IcnsTestHelpers.Build(("it32", rgb), ("t8mk", Plane(expected, 3)));
 
 		Assert.AreSequenceEqual(expected.Pixels.ToArray(), IcnsCodec.Decode(file).Images[0].Decode().Pixels.ToArray());
@@ -157,7 +180,12 @@ public sealed class IcnsCodecTests
 	{
 		RasterImage pattern = IcnsTestHelpers.Pattern(32, 4);
 
-		byte[] rgb = [.. IcnsTestHelpers.Rle(Plane(pattern, 0)), .. IcnsTestHelpers.Rle(Plane(pattern, 1)), .. IcnsTestHelpers.Rle(Plane(pattern, 2))];
+		byte[] rgb =
+		[
+			.. IcnsTestHelpers.Rle(Plane(pattern, 0)),
+			.. IcnsTestHelpers.Rle(Plane(pattern, 1)),
+			.. IcnsTestHelpers.Rle(Plane(pattern, 2)),
+		];
 
 		RasterImage decoded = IcnsCodec.Decode(IcnsTestHelpers.Build(("il32", rgb))).Images[0].Decode();
 
@@ -179,7 +207,10 @@ public sealed class IcnsCodecTests
 			.. IcnsTestHelpers.Rle(Plane(expected, 2)),
 		];
 
-		Assert.AreSequenceEqual(expected.Pixels.ToArray(), IcnsCodec.Decode(IcnsTestHelpers.Build(("ic04", argb))).Images[0].Decode().Pixels.ToArray());
+		Assert.AreSequenceEqual(
+			expected.Pixels.ToArray(),
+			IcnsCodec.Decode(IcnsTestHelpers.Build(("ic04", argb))).Images[0].Decode().Pixels.ToArray()
+		);
 	}
 
 	[TestMethod]
@@ -188,7 +219,13 @@ public sealed class IcnsCodecTests
 		RasterImage pngPixels = IcnsTestHelpers.Pattern(16, 1);
 		RasterImage runLengthPixels = IcnsTestHelpers.Pattern(16, 99);
 
-		byte[] rgb = [.. IcnsTestHelpers.Rle(Plane(runLengthPixels, 0)), .. IcnsTestHelpers.Rle(Plane(runLengthPixels, 1)), .. IcnsTestHelpers.Rle(Plane(runLengthPixels, 2))];
+		byte[] rgb =
+		[
+			.. IcnsTestHelpers.Rle(Plane(runLengthPixels, 0)),
+			.. IcnsTestHelpers.Rle(Plane(runLengthPixels, 1)),
+			.. IcnsTestHelpers.Rle(Plane(runLengthPixels, 2)),
+		];
+
 		byte[] file = IcnsTestHelpers.Build(("is32", rgb), ("icp4", PngCodec.Encode(pngPixels)));
 
 		Assert.AreSequenceEqual(pngPixels.Pixels.ToArray(), IcnsCodec.Decode(file).Images[0].Decode().Pixels.ToArray());
@@ -203,14 +240,14 @@ public sealed class IcnsCodecTests
 		IcnsDecodeResult result = IcnsCodec.Decode(file);
 
 		Assert.HasCount(1, result.Images);
-		Assert.AreSequenceEqual(new[] { "ic07" }, result.SkippedTypes.ToArray());
+		Assert.AreSequenceEqual(["ic07"], [.. result.SkippedTypes]);
 	}
 
 	[TestMethod]
 	public void Decode_AOneBitIconEntry_IsReported()
 	{
 		byte[] file = IcnsTestHelpers.Build(("ICN#", new byte[256]), ("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))));
-		Assert.AreSequenceEqual(new[] { "ICN#" }, IcnsCodec.Decode(file).SkippedTypes.ToArray());
+		Assert.AreSequenceEqual(["ICN#"], [.. IcnsCodec.Decode(file).SkippedTypes]);
 	}
 
 	[TestMethod]
@@ -221,13 +258,18 @@ public sealed class IcnsCodecTests
 		IcnsDecodeResult result = IcnsCodec.Decode(file);
 
 		Assert.HasCount(1, result.Images);
-		Assert.AreSequenceEqual(new[] { "is32" }, result.SkippedTypes.ToArray());
+		Assert.AreSequenceEqual(["is32"], [.. result.SkippedTypes]);
 	}
 
 	[TestMethod]
 	public void Decode_TheTableOfContentsAndTheDescriptiveEntries_AreIgnored()
 	{
-		byte[] file = IcnsTestHelpers.Build(("TOC ", new byte[16]), ("icnV", new byte[4]), ("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))), ("name", new byte[8]));
+		byte[] file = IcnsTestHelpers.Build(
+			("TOC ", new byte[16]),
+			("icnV", new byte[4]),
+			("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))),
+			("name", new byte[8])
+		);
 
 		IcnsDecodeResult result = IcnsCodec.Decode(file);
 
@@ -240,8 +282,7 @@ public sealed class IcnsCodecTests
 		Assert.ThrowsExactly<InvalidDataException>(() => IcnsCodec.Decode(IcnsTestHelpers.Build(("ICN#", new byte[256]))));
 
 	[TestMethod]
-	public void Decode_BytesThatAreNoIcnsFile_ThrowsInvalidData() =>
-		Assert.ThrowsExactly<InvalidDataException>(() => IcnsCodec.Decode(new byte[40]));
+	public void Decode_BytesThatAreNoIcnsFile_ThrowsInvalidData() => Assert.ThrowsExactly<InvalidDataException>(() => IcnsCodec.Decode(new byte[40]));
 
 	[TestMethod]
 	public void Decode_AnEntryThatReachesPastTheFile_ThrowsInvalidData()
@@ -265,12 +306,15 @@ public sealed class IcnsCodecTests
 	[DataRow(1u, 0x80000000u)]
 	public void Decode_APngEntryWhoseHeaderStatesAnImpossibleSize_IsReportedInsteadOfFailingTheFile(uint width, uint height)
 	{
-		byte[] file = IcnsTestHelpers.Build(("icp5", PngTestHelpers.HeaderOnly(width, height)), ("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))));
+		byte[] file = IcnsTestHelpers.Build(
+			("icp5", PngTestHelpers.HeaderOnly(width, height)),
+			("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1)))
+		);
 
 		IcnsDecodeResult result = IcnsCodec.Decode(file);
 
 		Assert.HasCount(1, result.Images);
-		Assert.AreSequenceEqual(new[] { "icp5" }, result.SkippedTypes.ToArray());
+		Assert.AreSequenceEqual(["icp5"], [.. result.SkippedTypes]);
 	}
 
 	[TestMethod]
@@ -284,14 +328,18 @@ public sealed class IcnsCodecTests
 
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
-		Assert.AreSequenceEqual(new[] { "icp5" }, result.SkippedTypes.ToArray());
+		Assert.AreSequenceEqual(["icp5"], [.. result.SkippedTypes]);
 		Assert.IsLessThan(4L << 20, allocated, $"The decoder allocated {allocated:N0} bytes.");
 	}
 
 	[TestMethod]
 	public void Decode_APngEntryOfAnotherSizeThanItsType_IsReported()
 	{
-		byte[] file = IcnsTestHelpers.Build(("icp5", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))), ("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))));
-		Assert.AreSequenceEqual(new[] { "icp5" }, IcnsCodec.Decode(file).SkippedTypes.ToArray());
+		byte[] file = IcnsTestHelpers.Build(
+			("icp5", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1))),
+			("icp4", PngCodec.Encode(IcnsTestHelpers.Pattern(16, 1)))
+		);
+
+		Assert.AreSequenceEqual(["icp5"], [.. IcnsCodec.Decode(file).SkippedTypes]);
 	}
 }

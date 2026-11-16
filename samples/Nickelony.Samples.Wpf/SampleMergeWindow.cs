@@ -7,18 +7,27 @@ using Nickelony.CodeKit.Editor.Wpf.Diff;
 
 namespace Nickelony.Samples.Wpf;
 
-/// <summary>A window that merges two edits of one text in a <see cref="MergePanel"/>, with the conflicts one click apart.</summary>
+/// <summary>
+/// A window that merges two edits of one text in a <see cref="MergePanel"/>, with the conflicts one click apart.
+/// </summary>
 internal sealed class SampleMergeWindow : Window
 {
 	private readonly MergePanel _panel = new();
-	private readonly TextBlock _status = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(left: 6, top: 0, right: 6, bottom: 0) };
+
+	private readonly TextBlock _status = new()
+	{
+		VerticalAlignment = VerticalAlignment.Center,
+		Margin = new Thickness(left: 6, top: 0, right: 6, bottom: 0),
+	};
 
 	private readonly Button _showBase = new() { Content = "Show _base" };
 	private readonly Button _save = new() { Content = "_Save merged copy" };
 
 	/// <param name="title">The title of the window.</param>
 	/// <param name="baseFile">The file of the common ancestor.</param>
-	/// <param name="currentFile">The file of the current side, which a text merge calls ours; the merged copy is written beside it.</param>
+	/// <param name="currentFile">
+	/// The file of the current side, which a text merge calls ours; the merged copy is written beside it.
+	/// </param>
 	/// <param name="incomingFile">The file of the incoming side, which a text merge calls theirs.</param>
 	internal SampleMergeWindow(string title, string baseFile, string currentFile, string incomingFile)
 	{
@@ -98,7 +107,10 @@ internal sealed class SampleMergeWindow : Window
 
 	private void SaveMergedCopy(string currentFile)
 	{
-		string path = Path.Combine(Path.GetDirectoryName(currentFile) ?? string.Empty, $"{Path.GetFileNameWithoutExtension(currentFile)}.merged{Path.GetExtension(currentFile)}");
+		string path = Path.Combine(
+			Path.GetDirectoryName(currentFile) ?? string.Empty,
+			$"{Path.GetFileNameWithoutExtension(currentFile)}.merged{Path.GetExtension(currentFile)}"
+		);
 
 		File.WriteAllText(path, _panel.ResultText);
 		_status.Text = $"Saved {Path.GetFileName(path)}.";

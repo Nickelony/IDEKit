@@ -4,12 +4,14 @@ using System.Windows.Controls.Primitives;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf;
 
 /// <summary>
-/// A <see cref="UniformGrid"/> with a gap between its rows and between its columns, measured and arranged as the Avalonia 12 uniform grid does.
+/// A <see cref="UniformGrid"/> with a gap between its rows and between its columns, measured and arranged
+/// as the Avalonia 12 uniform grid does.
 /// </summary>
 /// <remarks>
-/// Every cell is as large as the largest child asks for, and a collapsed child takes no cell.
-/// When <see cref="UniformGrid.Rows"/> and <see cref="UniformGrid.Columns"/> are both 0, the grid is as many rows as columns, enough to hold
-/// the visible children. A <see cref="UniformGrid.FirstColumn"/> that is not smaller than the column count counts as 0.
+/// Every cell is as large as the largest child asks for, and a collapsed
+/// child takes no cell. When <see cref="UniformGrid.Rows"/> and <see cref="UniformGrid.Columns"/>
+/// are both 0, the grid is as many rows as columns, enough to hold the visible children.
+/// A <see cref="UniformGrid.FirstColumn"/> that is not smaller than the column count counts as 0.
 /// </remarks>
 public sealed class SpacedUniformGrid : UniformGrid
 {
@@ -23,14 +25,18 @@ public sealed class SpacedUniformGrid : UniformGrid
 	private int _columns;
 	private int _firstColumn;
 
-	/// <summary>The gap between two rows, in device-independent pixels; 0 by default. A negative value overlaps the rows.</summary>
+	/// <summary>
+	/// The gap between two rows, in device-independent pixels; 0 by default. A negative value overlaps the rows.
+	/// </summary>
 	public double RowSpacing
 	{
 		get => (double)GetValue(RowSpacingProperty);
 		set => SetValue(RowSpacingProperty, value);
 	}
 
-	/// <summary>The gap between two columns, in device-independent pixels; 0 by default. A negative value overlaps the columns.</summary>
+	/// <summary>
+	/// The gap between two columns, in device-independent pixels; 0 by default. A negative value overlaps the columns.
+	/// </summary>
 	public double ColumnSpacing
 	{
 		get => (double)GetValue(ColumnSpacingProperty);
@@ -46,8 +52,8 @@ public sealed class SpacedUniformGrid : UniformGrid
 		double columnGap = PanelSpacing.Resolve(this, ColumnSpacing, horizontal: true);
 
 		Size cellConstraint = new(
-			Share(constraint.Width - (_columns - 1) * columnGap, _columns),
-			Share(constraint.Height - (_rows - 1) * rowGap, _rows)
+			Share(constraint.Width - ((_columns - 1) * columnGap), _columns),
+			Share(constraint.Height - ((_rows - 1) * rowGap), _rows)
 		);
 
 		double cellWidth = 0;
@@ -64,7 +70,10 @@ public sealed class SpacedUniformGrid : UniformGrid
 		cellWidth = PanelSpacing.ResolveSize(this, cellWidth, horizontal: true);
 		cellHeight = PanelSpacing.ResolveSize(this, cellHeight, horizontal: false);
 
-		return new Size(Math.Max(cellWidth * _columns + columnGap * (_columns - 1), 0), Math.Max(cellHeight * _rows + rowGap * (_rows - 1), 0));
+		return new Size(
+			Math.Max((cellWidth * _columns) + (columnGap * (_columns - 1)), 0),
+			Math.Max((cellHeight * _rows) + (rowGap * (_rows - 1)), 0)
+		);
 	}
 
 	/// <inheritdoc/>
@@ -73,8 +82,13 @@ public sealed class SpacedUniformGrid : UniformGrid
 		double rowGap = PanelSpacing.Resolve(this, RowSpacing, horizontal: false);
 		double columnGap = PanelSpacing.Resolve(this, ColumnSpacing, horizontal: true);
 
-		double cellWidth = PanelSpacing.ResolveSize(this, Math.Max(Share(arrangeSize.Width - (_columns - 1) * columnGap, _columns), 0), horizontal: true);
-		double cellHeight = PanelSpacing.ResolveSize(this, Math.Max(Share(arrangeSize.Height - (_rows - 1) * rowGap, _rows), 0), horizontal: false);
+		double cellWidth = PanelSpacing.ResolveSize(
+			this,
+			Math.Max(Share(arrangeSize.Width - ((_columns - 1) * columnGap), _columns), 0),
+			horizontal: true
+		);
+
+		double cellHeight = PanelSpacing.ResolveSize(this, Math.Max(Share(arrangeSize.Height - ((_rows - 1) * rowGap), _rows), 0), horizontal: false);
 
 		int column = _firstColumn;
 		int row = 0;

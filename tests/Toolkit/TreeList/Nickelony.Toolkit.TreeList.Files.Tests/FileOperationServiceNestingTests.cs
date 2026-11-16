@@ -34,17 +34,17 @@ public sealed class FileOperationServiceNestingTests
 		FileOperationResult result = await service.RenameAsync(parent, "Clicker.razor", CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { "Clicker.razor", "Clicker.razor.cs", "Index.razor" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["Clicker.razor", "Clicker.razor.cs", "Index.razor"], [.. _tree.Paths()]);
 
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
-		CollectionAssert.AreEqual(new[] { "Counter.razor", "Counter.razor.cs", "Index.razor" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["Counter.razor", "Counter.razor.cs", "Index.razor"], [.. _tree.Paths()]);
 
 		UndoResult redo = await service.History.RedoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome);
-		CollectionAssert.AreEqual(new[] { "Clicker.razor", "Clicker.razor.cs", "Index.razor" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["Clicker.razor", "Clicker.razor.cs", "Index.razor"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -55,16 +55,15 @@ public sealed class FileOperationServiceNestingTests
 
 		_ = await CreateService(withParticipant: true).RenameAsync(parent, "Clicker.razor", CancellationToken.None);
 
-		CollectionAssert.AreEqual(
-			new[]
-			{
+		Assert.AreSequenceEqual(
+			[
 				"docs prepare Move Clicker.razor",
 				"docs complete Move Clicker.razor",
 				"docs prepare Move Clicker.razor.cs",
 				"docs complete Move Clicker.razor.cs",
-			},
+			],
 
-			_journal.ToArray()
+			[.. _journal]
 		);
 	}
 
@@ -78,8 +77,17 @@ public sealed class FileOperationServiceNestingTests
 
 		FoldersChangedEventArgs change = _changes.Single();
 
-		CollectionAssert.AreEquivalent(new[] { _tree.PathOf("Clicker.razor"), _tree.PathOf("Clicker.razor.cs") }, change.CreatedPaths.ToArray());
-		CollectionAssert.AreEquivalent(new[] { parent, _tree.PathOf("Counter.razor.cs") }, change.DeletedPaths.ToArray());
+		Assert.AreSequenceEqual(
+			[_tree.PathOf("Clicker.razor"), _tree.PathOf("Clicker.razor.cs")],
+			[.. change.CreatedPaths],
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
+
+		Assert.AreSequenceEqual(
+			[parent, _tree.PathOf("Counter.razor.cs")],
+			[.. change.DeletedPaths],
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -93,7 +101,7 @@ public sealed class FileOperationServiceNestingTests
 		FileOperationResult result = await CreateService().RenameAsync(parent, "Clicker.razor", CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { "Clicker.razor", "Clicker.razor.cs", "Counter.razor.cs" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["Clicker.razor", "Clicker.razor.cs", "Counter.razor.cs"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -105,6 +113,6 @@ public sealed class FileOperationServiceNestingTests
 		FileOperationResult result = await CreateService().RenameAsync(parent, "counter.razor", CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { "counter.razor", "counter.razor.cs" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["counter.razor", "counter.razor.cs"], [.. _tree.Paths()]);
 	}
 }

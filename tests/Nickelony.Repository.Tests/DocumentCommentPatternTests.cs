@@ -4,7 +4,10 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>Pins what the readers of <c>///</c> comments catch and what they let through, so a rule of the markup or the openings keeps its honest cases.</summary>
+/// <summary>
+/// Pins what the readers of <c>///</c> comments catch and what they let through, so a rule of the markup
+/// or the openings keeps its honest cases.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class DocumentCommentPatternTests
@@ -58,8 +61,12 @@ public sealed class DocumentCommentPatternTests
 	[DataRow("/// <summary>Shows the <see cref=\"Sample\"/> of the item - a dash with spaces inside a sentence.</summary>")]
 	[DataRow("/// <example>\n/// <code>\n/// var text = `raw`;\n/// </code>\n/// </example>")]
 	[DataRow("/// <remarks>\n/// <list type=\"bullet\">\n/// <item><description>A fact.</description></item>\n/// </list>\n/// </remarks>")]
-	[DataRow("/// <remarks>\n/// <list type=\"number\">\n/// <item>\n/// <description>A step, <see cref=\"Sample\"/>.</description>\n/// </item>\n/// </list>\n/// </remarks>")]
-	[DataRow("/// <remarks>\n/// <list type=\"table\">\n/// <listheader><term>Key</term><description>Effect</description></listheader>\n/// <item><term>A</term><description>B</description></item>\n/// </list>\n/// </remarks>")]
+	[DataRow(
+		"/// <remarks>\n/// <list type=\"number\">\n/// <item>\n/// <description>A step, <see cref=\"Sample\"/>.</description>\n/// </item>\n/// </list>\n/// </remarks>"
+	)]
+	[DataRow(
+		"/// <remarks>\n/// <list type=\"table\">\n/// <listheader><term>Key</term><description>Effect</description></listheader>\n/// <item><term>A</term><description>B</description></item>\n/// </list>\n/// </remarks>"
+	)]
 	public void MarkupLetsTheRenderedFormsThrough(string comment) =>
 		Assert.IsEmpty(DocumentComments.MarkupViolations(Declare(comment)), $"The markup guard should allow:{System.Environment.NewLine}{comment}");
 
@@ -70,7 +77,10 @@ public sealed class DocumentCommentPatternTests
 	[DataRow("/// <summary>Initializes a new instance of the <see cref=\"Sample\"/> class.</summary>\npublic Sample() { }")]
 	public void OpeningsBanTheWordsThatTheSignatureAlreadySays(string member)
 	{
-		Assert.IsNotEmpty(DocumentComments.SummaryOpeningViolations(Wrap(member)), $"The opening guard should ban:{System.Environment.NewLine}{member}");
+		Assert.IsNotEmpty(
+			DocumentComments.SummaryOpeningViolations(Wrap(member)),
+			$"The opening guard should ban:{System.Environment.NewLine}{member}"
+		);
 	}
 
 	[TestMethod]
@@ -80,7 +90,10 @@ public sealed class DocumentCommentPatternTests
 	[DataRow("/// <summary>Gets the item from the cache, or <see langword=\"null\"/> when it is absent.</summary>\npublic string? Get() => null;")]
 	public void OpeningsLetTheAgreedFormsThrough(string member)
 	{
-		Assert.IsEmpty(DocumentComments.SummaryOpeningViolations(Wrap(member)), $"The opening guard should allow:{System.Environment.NewLine}{member}");
+		Assert.IsEmpty(
+			DocumentComments.SummaryOpeningViolations(Wrap(member)),
+			$"The opening guard should allow:{System.Environment.NewLine}{member}"
+		);
 	}
 
 	[TestMethod]
@@ -90,7 +103,10 @@ public sealed class DocumentCommentPatternTests
 	[DataRow("/// <summary>The problem.</summary>\npublic string Problem { get; }")]
 	public void RestatementFindsASummaryWhoseWordsAllComeFromTheName(string member)
 	{
-		Assert.IsNotEmpty(DocumentComments.RestatedSummaries(Wrap(member)), $"The restatement report should list:{System.Environment.NewLine}{member}");
+		Assert.IsNotEmpty(
+			DocumentComments.RestatedSummaries(Wrap(member)),
+			$"The restatement report should list:{System.Environment.NewLine}{member}"
+		);
 	}
 
 	[TestMethod]
@@ -100,7 +116,10 @@ public sealed class DocumentCommentPatternTests
 	[DataRow("/// <summary>The name.</summary>\nprivate string Name { get; }")]
 	public void RestatementLeavesASharpSummaryAndAHiddenMemberAlone(string member)
 	{
-		Assert.IsEmpty(DocumentComments.RestatedSummaries(Wrap(member)), $"The restatement report should not list:{System.Environment.NewLine}{member}");
+		Assert.IsEmpty(
+			DocumentComments.RestatedSummaries(Wrap(member)),
+			$"The restatement report should not list:{System.Environment.NewLine}{member}"
+		);
 	}
 
 	// A comment of the test sits above a member of a class, so the parser attaches it the way it does in the library.

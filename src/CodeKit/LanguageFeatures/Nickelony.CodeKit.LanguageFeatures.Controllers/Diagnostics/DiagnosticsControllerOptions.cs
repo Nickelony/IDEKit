@@ -4,14 +4,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
 /// <summary>Stores the options used by a diagnostics controller.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned,
-/// so an invalid value fails at the offending expression rather than at controller construction.
+/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression;
+/// each option validates itself when assigned, so an invalid value fails at the offending expression
+/// rather than at controller construction.
 /// </remarks>
 public sealed record DiagnosticsControllerOptions
 {
 	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(300.0);
 
-	/// <summary>How long the text must stay unchanged after an edit before the controller pulls diagnostics; defaults to 300 milliseconds.</summary>
+	/// <summary>
+	/// How long the text must stay unchanged after an edit before the controller pulls diagnostics;
+	/// defaults to 300 milliseconds.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// Every edit restarts the delay, so typing pulls once, after the last keystroke.

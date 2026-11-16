@@ -2,7 +2,10 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the installation for the current user: the copy of a staged tree, the cache tool, the shell notification and the touch of a bundle.</summary>
+/// <summary>
+/// Covers the installation for the current user: the copy of a staged tree, the cache tool, the shell notification
+/// and the touch of a bundle.
+/// </summary>
 [TestClass]
 public sealed class IconInstallerTests : IDisposable
 {
@@ -13,8 +16,21 @@ public sealed class IconInstallerTests : IDisposable
 
 	public void Dispose() => _tree.Dispose();
 
-	private IconInstaller Installer(bool linux = false, bool mac = false, bool windows = false, Action? notify = null, DateTime? now = null) =>
-		new(_tree.Roots, _runner, new IconInstallPrimitives(IsLinux: () => linux, IsMacOS: () => mac, IsWindows: () => windows, NotifyShell: notify ?? (() => { }), GetUtcNow: () => now ?? DateTime.UtcNow));
+	private IconInstaller Installer(bool linux = false, bool mac = false, bool windows = false, Action? notify = null, DateTime? now = null)
+	{
+		return new(
+			_tree.Roots,
+			_runner,
+
+			new IconInstallPrimitives(
+				IsLinux: () => linux,
+				IsMacOS: () => mac,
+				IsWindows: () => windows,
+				NotifyShell: notify ?? (() => { }),
+				GetUtcNow: () => now ?? DateTime.UtcNow
+			)
+		);
+	}
 
 	private string Stage()
 	{
@@ -39,10 +55,23 @@ public sealed class IconInstallerTests : IDisposable
 		Assert.AreEqual(IconInstallOutcome.Installed, result.Outcome, result.Detail);
 		Assert.IsTrue(result.Succeeded);
 		Assert.IsNull(result.Detail);
-		Assert.AreSequenceEqual(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(Path.Combine(path1: target, path2: "32x32", path3: "apps", path4: "tool.png"), TestContext.CancellationToken));
-		Assert.AreSequenceEqual(new byte[] { 4, 5 }, await File.ReadAllBytesAsync(Path.Combine(path1: target, path2: "scalable", path3: "apps", path4: "tool.svg"), TestContext.CancellationToken));
+
+		Assert.AreSequenceEqual(
+			new byte[] { 1, 2, 3 },
+			await File.ReadAllBytesAsync(Path.Combine(path1: target, path2: "32x32", path3: "apps", path4: "tool.png"), TestContext.CancellationToken)
+		);
+
+		Assert.AreSequenceEqual(
+			new byte[] { 4, 5 },
+
+			await File.ReadAllBytesAsync(
+				Path.Combine(path1: target, path2: "scalable", path3: "apps", path4: "tool.svg"),
+				TestContext.CancellationToken
+			)
+		);
+
 		Assert.HasCount(2, result.CopiedFiles);
-		Assert.AreSequenceEqual([$"gtk-update-icon-cache -f -t {target}"], _runner.CommandLines.ToArray());
+		Assert.AreSequenceEqual([$"gtk-update-icon-cache -f -t {target}"], [.. _runner.CommandLines]);
 	}
 
 	[TestMethod]
@@ -91,7 +120,8 @@ public sealed class IconInstallerTests : IDisposable
 	[TestMethod]
 	public async Task InstallLinuxThemeAsync_NoStagedTheme_HasNothingToInstall()
 	{
-		IconInstallResult result = await Installer(linux: true).InstallLinuxThemeAsync(Path.Combine(_tree.Home, "empty"), cancellationToken: TestContext.CancellationToken);
+		IconInstallResult result = await Installer(linux: true)
+			.InstallLinuxThemeAsync(Path.Combine(_tree.Home, "empty"), cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(IconInstallOutcome.NothingToInstall, result.Outcome);
 		Assert.IsEmpty(_runner.CommandLines);
@@ -122,8 +152,12 @@ public sealed class IconInstallerTests : IDisposable
 	[DataRow("a/b")]
 	[DataRow("..")]
 	[DataRow(".hidden")]
-	public async Task InstallLinuxThemeAsync_ANameThatIsNoPlainFolder_ThrowsArgumentException(string theme) =>
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => Installer(linux: true).InstallLinuxThemeAsync("root", theme, TestContext.CancellationToken));
+	public async Task InstallLinuxThemeAsync_ANameThatIsNoPlainFolder_ThrowsArgumentException(string theme)
+	{
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			Installer(linux: true).InstallLinuxThemeAsync("root", theme, TestContext.CancellationToken)
+		);
+	}
 
 	[TestMethod]
 	public void NotifyWindowsShell_OnWindows_CallsTheShell()

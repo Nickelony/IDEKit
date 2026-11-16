@@ -3,13 +3,14 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>
-/// Forwards every <see cref="IDocumentFileSystem"/> member to an inner implementation so a host can override only the operations that need
-/// host policy.
+/// Forwards every <see cref="IDocumentFileSystem"/> member to an inner implementation so a host can override
+/// only the operations that need host policy.
 /// </summary>
 /// <remarks>
-/// Derive and override the members that implement host behavior - routing a delete through a trash store, for example - while the rest keep
-/// forwarding to <see cref="Inner"/>. An override preserves the member's contract: expected environmental failures are reported through the result,
-/// only an unexpected exception is thrown, and an expected stamp is validated before a mutation.
+/// Derive and override the members that implement host behavior - routing a delete through a trash store,
+/// for example - while the rest keep forwarding to <see cref="Inner"/>. An override preserves the member's contract:
+/// expected environmental failures are reported through the result, only an unexpected exception is thrown,
+/// and an expected stamp is validated before a mutation.
 /// </remarks>
 public abstract class DocumentFileSystemDecorator : IDocumentFileSystem
 {

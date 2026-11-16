@@ -22,6 +22,9 @@ public sealed class HunkActionRequestedEventArgs : EventArgs
 	/// <summary>What the icon does.</summary>
 	public DiffHunkActionKind Action { get; }
 
-	/// <summary>Whether a handler performed the action itself, so the view leaves its texts alone. The default is <see langword="false"/>.</summary>
+	/// <summary>
+	/// Whether a handler performed the action itself, so the view leaves its texts alone.
+	/// The default is <see langword="false"/>.
+	/// </summary>
 	public bool Handled { get; set; }
 }

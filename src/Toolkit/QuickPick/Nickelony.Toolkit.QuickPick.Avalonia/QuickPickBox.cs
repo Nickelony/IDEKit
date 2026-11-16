@@ -62,7 +62,10 @@ public sealed partial class QuickPickBox : TemplatedControl
 		box => box.HasText
 	);
 
-	/// <summary>Identifies the <c>HighlightRuns</c> attached property, which a template sets on a text block to draw runs of text.</summary>
+	/// <summary>
+	/// Identifies the <c>HighlightRuns</c> attached property, which a template sets on a text block to draw runs
+	/// of text.
+	/// </summary>
 	public static readonly AttachedProperty<IReadOnlyList<(string Text, bool IsBold)>?> HighlightRunsProperty = AvaloniaProperty.RegisterAttached<
 		QuickPickBox,
 		TextBlock,
@@ -84,7 +87,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 		);
 	}
 
-	/// <summary>The rows the list shows, or <see langword="null"/> for none; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// The rows the list shows, or <see langword="null"/> for none; defaults to <see langword="null"/>.
+	/// </summary>
 	public IReadOnlyList<QuickPickRowModel>? Rows
 	{
 		get => GetValue(RowsProperty);
@@ -92,7 +97,8 @@ public sealed partial class QuickPickBox : TemplatedControl
 	}
 
 	/// <summary>
-	/// The text that hints at the mode while the input is empty, and the name of the input for a screen reader; defaults to an empty text.
+	/// The text that hints at the mode while the input is empty, and the name of the input for a screen reader;
+	/// defaults to an empty text.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
 	public string Placeholder
@@ -102,7 +108,8 @@ public sealed partial class QuickPickBox : TemplatedControl
 	}
 
 	/// <summary>
-	/// The template of a row, which receives a <see cref="QuickPickRowModel"/>; the default theme draws one layout for each kind of row.
+	/// The template of a row, which receives a <see cref="QuickPickRowModel"/>; the default theme draws one layout
+	/// for each kind of row.
 	/// </summary>
 	public IDataTemplate? ItemTemplate
 	{
@@ -110,7 +117,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 		set => SetValue(ItemTemplateProperty, value);
 	}
 
-	/// <summary>The number of rows the list shows before it scrolls, and the number a page key moves; defaults to <c>10</c>.</summary>
+	/// <summary>
+	/// The number of rows the list shows before it scrolls, and the number a page key moves; defaults to <c>10</c>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is not positive.</exception>
 	public int MaxVisibleRows
 	{
@@ -134,7 +143,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 		set => SetValue(TopOffsetProperty, value);
 	}
 
-	/// <summary>Whether the bar of a slow query shows; the presenter sets it while the controller waits for a provider.</summary>
+	/// <summary>
+	/// Whether the bar of a slow query shows; the presenter sets it while the controller waits for a provider.
+	/// </summary>
 	public bool IsBusy
 	{
 		get => GetValue(IsBusyProperty);
@@ -157,7 +168,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 
 	/// <summary>Sets the runs of text that the text block draws, bold or plain, in place of its text.</summary>
 	/// <param name="element">The text block.</param>
-	/// <param name="value">The runs, such as the <see cref="QuickPickRowModel.TextRuns"/> of a row, or <see langword="null"/> for none.</param>
+	/// <param name="value">
+	/// The runs, such as the <see cref="QuickPickRowModel.TextRuns"/> of a row, or <see langword="null"/> for none.
+	/// </param>
 	public static void SetHighlightRuns(TextBlock element, IReadOnlyList<(string Text, bool IsBold)>? value)
 	{
 		ArgumentNullException.ThrowIfNull(element);

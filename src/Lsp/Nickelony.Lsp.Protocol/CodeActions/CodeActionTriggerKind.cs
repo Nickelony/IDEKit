@@ -2,8 +2,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Describes why a code-action request was sent, using the LSP <c>CodeActionTriggerKind</c> mapping.</summary>
 /// <remarks>
-/// The numeric values match the protocol values and are serialized as numbers. A value outside the defined range stays representable
-/// as an unnamed enum value; a server treats a request it cannot classify like <see cref="Invoked"/>.
+/// The numeric values match the protocol values and are serialized as numbers. A value outside the defined range stays
+/// representable as an unnamed enum value; a server treats a request it cannot classify like <see cref="Invoked"/>.
 /// </remarks>
 public enum CodeActionTriggerKind
 {

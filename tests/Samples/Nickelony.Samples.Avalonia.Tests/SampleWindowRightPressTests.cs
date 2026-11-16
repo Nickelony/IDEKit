@@ -7,7 +7,10 @@ using AvaloniaEdit.Rendering;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
-/// <summary>Verifies the right press of the sample editors: it keeps a selection it lands in and otherwise moves the caret to the pointer.</summary>
+/// <summary>
+/// Verifies the right press of the sample editors: it keeps a selection it lands in and otherwise moves the caret
+/// to the pointer.
+/// </summary>
 [TestClass]
 public sealed class SampleWindowRightPressTests
 {

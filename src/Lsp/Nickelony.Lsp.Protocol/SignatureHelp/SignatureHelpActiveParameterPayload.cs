@@ -3,20 +3,21 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>
-/// Represents the <c>activeParameter</c> of a signature-help response or of one of its signatures: absent, an explicit <see langword="null"/>,
-/// or an index.
+/// Represents the <c>activeParameter</c> of a signature-help response or of one of its signatures: absent,
+/// an explicit <see langword="null"/>, or an index.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The protocol's <c>uinteger | null</c>
-/// value has three observable states, and a consumer needs all of them. <see cref="Absent"/> (the <see langword="default"/> value) means the property
-/// was not sent, so the next level of the protocol's fallback applies. <see cref="Null"/> means the server reported no active parameter.
-/// <see cref="FromIndex(int)"/> carries the index as sent, which includes the negative index that servers of earlier protocol versions used
-/// for no active parameter, so a consumer interprets it.
+/// The protocol's <c>uinteger | null</c> value has three observable states, and a consumer needs
+/// all of them. <see cref="Absent"/> (the <see langword="default"/> value) means the property was not sent, so the next
+/// level of the protocol's fallback applies. <see cref="Null"/> means the server reported no active parameter.
+/// <see cref="FromIndex(int)"/> carries the index as sent, which includes the negative index that servers of earlier
+/// protocol versions used for no active parameter, so a consumer interprets it.
 /// </para>
 /// <para>
-/// A value that is neither <see langword="null"/> nor an integer that fits <see cref="int"/> reads as <see cref="Absent"/>.
-/// The signature-help payload converters read and write this value: an absent value is not written.
+/// A value that is neither <see langword="null"/> nor an integer that fits <see cref="int"/>
+/// reads as <see cref="Absent"/>. The signature-help payload converters read and write this value: an absent value
+/// is not written.
 /// </para>
 /// </remarks>
 public readonly record struct SignatureHelpActiveParameterPayload
@@ -38,14 +39,18 @@ public readonly record struct SignatureHelpActiveParameterPayload
 	/// <summary>The value of a property that was not sent; the default value of the type.</summary>
 	public static SignatureHelpActiveParameterPayload Absent => default;
 
-	/// <summary>The value of a property that the server sent as a JSON <see langword="null"/>: no parameter is active.</summary>
+	/// <summary>
+	/// The value of a property that the server sent as a JSON <see langword="null"/>: no parameter is active.
+	/// </summary>
 	public static SignatureHelpActiveParameterPayload Null { get; } = new(NullState, 0);
 
 	public bool IsAbsent => _state == 0;
 
 	public bool IsNull => _state == NullState;
 
-	/// <summary>The index as sent, or <see langword="null"/> when the value is <see cref="Absent"/> or <see cref="Null"/>.</summary>
+	/// <summary>
+	/// The index as sent, or <see langword="null"/> when the value is <see cref="Absent"/> or <see cref="Null"/>.
+	/// </summary>
 	public int? Index => _state == IndexState ? _index : null;
 
 	/// <summary>Creates the value of an index, which is kept as given.</summary>
@@ -55,7 +60,8 @@ public readonly record struct SignatureHelpActiveParameterPayload
 
 	/// <summary>Reads the <c>activeParameter</c> member of a payload object.</summary>
 	/// <remarks>
-	/// A value of any other shape reads as <see cref="Absent"/> and logs a warning, so a malformed member cannot fail the payload that holds it.
+	/// A value of any other shape reads as <see cref="Absent"/> and logs a warning, so a malformed member cannot fail
+	/// the payload that holds it.
 	/// </remarks>
 	internal static SignatureHelpActiveParameterPayload ReadFrom(JsonElement owner, ILogger logger)
 	{

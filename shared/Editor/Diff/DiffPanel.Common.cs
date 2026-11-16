@@ -27,26 +27,29 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
 #endif // AVALONIA
 
-/// <summary>Shows two texts and the difference between them in editors: side by side, or inline in one read-only editor.</summary>
+/// <summary>
+/// Shows two texts and the difference between them in editors: side by side, or inline in one read-only editor.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The original text is read-only, the modified text is editable unless <see cref="IsModifiedReadOnly"/> is set, and a change to either text
-/// computes the diff again after a short pause. The changed lines and words are tinted, and a gutter beside each editor offers one icon per hunk:
-/// the modified side reverts the hunk to the original lines, and the original side stages it, which copies the modified lines into the original text.
-/// The two editors scroll together by the line mapping of the diff.
+/// The original text is read-only, the modified text is editable unless <see cref="IsModifiedReadOnly"/> is set,
+/// and a change to either text computes the diff again after a short pause. The changed lines and words are tinted,
+/// and a gutter beside each editor offers one icon per hunk: the modified side reverts the hunk to the original lines,
+/// and the original side stages it, which copies the modified lines into the original text. The two editors scroll
+/// together by the line mapping of the diff.
 /// </para>
 /// <para>
-/// A revert or a stage is one change of the document, so one undo step undoes it. The panel configures its editors only for the diff,
-/// so a host sets the syntax highlighting of all of them with <see cref="SyntaxHighlighting"/> and the font and the other editor options
-/// with <see cref="ConfigureEditors"/>.
+/// A revert or a stage is one change of the document, so one undo step undoes it. The panel configures its editors
+/// only for the diff, so a host sets the syntax highlighting of all of them with <see cref="SyntaxHighlighting"/>
+/// and the font and the other editor options with <see cref="ConfigureEditors"/>.
 /// </para>
 /// <para>
-/// The panel is a lookless control. The panel creates
-/// its three editors itself, so a test or a host configures them without a template, and the default template shows each in a content
-/// presenter that it names <c>PART_OriginalEditorHost</c>, <c>PART_ModifiedEditorHost</c> and <c>PART_InlineEditorHost</c>; a template that lacks
-/// a part shows no editor there. The state is <see cref="Layout"/>: a WPF template triggers on the value <c>Inline</c>, and an Avalonia theme selects
-/// the pseudo-class <c>:inline</c>. The look is a key of <see cref="EditorResourceKeys"/> that starts with <c>DiffPanel</c>, or a standard property
-/// of the control.
+/// The panel is a lookless control. The panel creates its three editors itself, so a test
+/// or a host configures them without a template, and the default template shows each in a content presenter
+/// that it names <c>PART_OriginalEditorHost</c>, <c>PART_ModifiedEditorHost</c> and <c>PART_InlineEditorHost</c>;
+/// a template that lacks a part shows no editor there. The state is <see cref="Layout"/>: a WPF template triggers
+/// on the value <c>Inline</c>, and an Avalonia theme selects the pseudo-class <c>:inline</c>. The look is a key
+/// of <see cref="EditorResourceKeys"/> that starts with <c>DiffPanel</c>, or a standard property of the control.
 /// </para>
 /// </remarks>
 public sealed partial class DiffPanel
@@ -63,10 +66,6 @@ public sealed partial class DiffPanel
 
 	private static readonly TimeSpan s_refreshDelay = TimeSpan.FromMilliseconds(200);
 
-	private readonly TextEditor _originalEditor = new();
-	private readonly TextEditor _modifiedEditor = new();
-	private readonly TextEditor _inlineEditor = new();
-
 	private readonly DiffHighlightRenderer _originalRenderer;
 	private readonly DiffHighlightRenderer _modifiedRenderer;
 	private readonly DiffHighlightRenderer _inlineRenderer;
@@ -81,37 +80,47 @@ public sealed partial class DiffPanel
 	private ContentPresenter? _inlineHost;
 
 	private DiffOptions _options = new() { MaxComputationTime = TimeSpan.FromSeconds(1) };
-	private DiffResult _result = LineDiffer.Compare(string.Empty, string.Empty);
 	private List<int> _inlineChangeStarts = [];
 	private bool _isSyncingScroll;
 
 	/// <summary>Creates a panel that shows two empty texts.</summary>
 	public DiffPanel()
 	{
-		DiffEditorOperations.Configure(_originalEditor, isReadOnly: true);
-		DiffEditorOperations.Configure(_modifiedEditor, isReadOnly: false);
-		DiffEditorOperations.Configure(_inlineEditor, isReadOnly: true);
+		DiffEditorOperations.Configure(OriginalEditor, isReadOnly: true);
+		DiffEditorOperations.Configure(ModifiedEditor, isReadOnly: false);
+		DiffEditorOperations.Configure(InlineEditor, isReadOnly: true);
 
-		_originalRenderer = AttachRenderer(_originalEditor);
-		_modifiedRenderer = AttachRenderer(_modifiedEditor);
-		_inlineRenderer = AttachRenderer(_inlineEditor);
+		_originalRenderer = AttachRenderer(OriginalEditor);
+		_modifiedRenderer = AttachRenderer(ModifiedEditor);
+		_inlineRenderer = AttachRenderer(InlineEditor);
 
-		_stageMargin = new DiffHunkMargin(Geometry.Parse(StageIconData), static hunk => hunk.Original, hunk => RequestHunkAction(DiffHunkActionKind.Stage, hunk));
-		_revertMargin = new DiffHunkMargin(Geometry.Parse(RevertIconData), static hunk => hunk.Modified, hunk => RequestHunkAction(DiffHunkActionKind.Revert, hunk));
+		_stageMargin = new DiffHunkMargin(
+			Geometry.Parse(StageIconData),
+			static hunk => hunk.Original,
+			hunk => RequestHunkAction(DiffHunkActionKind.Stage, hunk)
+		);
 
-		_originalEditor.TextArea.LeftMargins.Add(_stageMargin);
-		_modifiedEditor.TextArea.LeftMargins.Add(_revertMargin);
+		_revertMargin = new DiffHunkMargin(
+			Geometry.Parse(RevertIconData),
+			static hunk => hunk.Modified,
+			hunk => RequestHunkAction(DiffHunkActionKind.Revert, hunk)
+		);
 
-		_originalEditor.Document.TextChanged += HandleOriginalTextChanged;
-		_modifiedEditor.Document.TextChanged += HandleModifiedTextChanged;
+		OriginalEditor.TextArea.LeftMargins.Add(_stageMargin);
+		ModifiedEditor.TextArea.LeftMargins.Add(_revertMargin);
 
-		_originalEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => SyncScroll(_originalEditor, _modifiedEditor, sourceIsOriginal: true);
-		_modifiedEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => SyncScroll(_modifiedEditor, _originalEditor, sourceIsOriginal: false);
+		OriginalEditor.Document.TextChanged += HandleOriginalTextChanged;
+		ModifiedEditor.Document.TextChanged += HandleModifiedTextChanged;
+
+		OriginalEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => SyncScroll(OriginalEditor, ModifiedEditor, sourceIsOriginal: true);
+		ModifiedEditor.TextArea.TextView.ScrollOffsetChanged += (_, _) => SyncScroll(ModifiedEditor, OriginalEditor, sourceIsOriginal: false);
 
 		_refreshTimer.Tick += (_, _) => Refresh();
 	}
 
-	/// <summary>Raised after the original text changed, whether by the host, by a stage or by the pause that follows an edit.</summary>
+	/// <summary>
+	/// Raised after the original text changed, whether by the host, by a stage or by the pause that follows an edit.
+	/// </summary>
 	public event EventHandler? OriginalTextChanged;
 
 	/// <summary>Raised after the modified text changed, whether by the host, by the user or by a revert.</summary>
@@ -122,23 +131,25 @@ public sealed partial class DiffPanel
 
 	/// <summary>Raised when the user clicks the icon of a hunk, before the panel acts on it.</summary>
 	/// <remarks>
-	/// A handler that performs the action itself, such as one that applies
-	/// a hunk to a document, sets <see cref="HunkActionRequestedEventArgs.Handled"/>, and the panel leaves its texts alone.
+	/// A handler that performs the action itself, such as one that applies a hunk
+	/// to a document, sets <see cref="HunkActionRequestedEventArgs.Handled"/>, and the panel leaves its texts alone.
 	/// <see cref="StageHunk"/> and <see cref="RevertHunk"/> raise nothing.
 	/// </remarks>
 	public event EventHandler<HunkActionRequestedEventArgs>? HunkActionRequested;
 
 	/// <summary>The read-only editor of the original text in the side-by-side layout.</summary>
-	public TextEditor OriginalEditor => _originalEditor;
+	public TextEditor OriginalEditor { get; } = new();
 
 	/// <summary>The editor of the modified text in the side-by-side layout.</summary>
-	public TextEditor ModifiedEditor => _modifiedEditor;
+	public TextEditor ModifiedEditor { get; } = new();
 
-	/// <summary>The read-only editor of the inline layout, which holds the unified text and not either source text.</summary>
-	public TextEditor InlineEditor => _inlineEditor;
+	/// <summary>
+	/// The read-only editor of the inline layout, which holds the unified text and not either source text.
+	/// </summary>
+	public TextEditor InlineEditor { get; } = new();
 
 	/// <summary>The latest diff between the two texts. It is empty until the first text is assigned.</summary>
-	public DiffResult Result => _result;
+	public DiffResult Result { get; private set; } = LineDiffer.Compare(string.Empty, string.Empty);
 
 	/// <summary>The original text, such as the saved text of a file or the text in the index.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
@@ -147,8 +158,8 @@ public sealed partial class DiffPanel
 	/// </remarks>
 	public string OriginalText
 	{
-		get => _originalEditor.Document.Text;
-		set => ReplaceText(_originalEditor, value ?? throw new ArgumentNullException(nameof(value)));
+		get => OriginalEditor.Document.Text;
+		set => ReplaceText(OriginalEditor, value ?? throw new ArgumentNullException(nameof(value)));
 	}
 
 	/// <summary>The modified text, such as the text in the editor.</summary>
@@ -158,18 +169,23 @@ public sealed partial class DiffPanel
 	/// </remarks>
 	public string ModifiedText
 	{
-		get => _modifiedEditor.Document.Text;
-		set => ReplaceText(_modifiedEditor, value ?? throw new ArgumentNullException(nameof(value)));
+		get => ModifiedEditor.Document.Text;
+		set => ReplaceText(ModifiedEditor, value ?? throw new ArgumentNullException(nameof(value)));
 	}
 
-	/// <summary>Whether the modified editor refuses input, which also turns off the revert icons. The default is <see langword="false"/>.</summary>
+	/// <summary>
+	/// Whether the modified editor refuses input, which also turns off the revert icons.
+	/// The default is <see langword="false"/>.
+	/// </summary>
 	public bool IsModifiedReadOnly
 	{
-		get => _modifiedEditor.IsReadOnly;
-		set => _modifiedEditor.IsReadOnly = value;
+		get => ModifiedEditor.IsReadOnly;
+		set => ModifiedEditor.IsReadOnly = value;
 	}
 
-	/// <summary>The options of the diff. The default compares exactly, allows one second and finds the changed words.</summary>
+	/// <summary>
+	/// The options of the diff. The default compares exactly, allows one second and finds the changed words.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public DiffOptions Options
 	{
@@ -181,48 +197,63 @@ public sealed partial class DiffPanel
 		}
 	}
 
-	/// <summary>The syntax highlighting of <see cref="OriginalEditor"/>, <see cref="ModifiedEditor"/> and <see cref="InlineEditor"/>.</summary>
+	/// <summary>
+	/// The syntax highlighting of <see cref="OriginalEditor"/>,
+	/// <see cref="ModifiedEditor"/> and <see cref="InlineEditor"/>.
+	/// </summary>
 	/// <remarks>
-	/// Assigning it sets the highlighting of every editor of the panel. A highlighting that is not a definition, such as a TextMate session,
-	/// is installed with <see cref="ConfigureEditors"/>.
+	/// Assigning it sets the highlighting of every editor of the panel. A highlighting that is not a definition,
+	/// such as a TextMate session, is installed with <see cref="ConfigureEditors"/>.
 	/// </remarks>
 	public IHighlightingDefinition? SyntaxHighlighting
 	{
-		get => _modifiedEditor.SyntaxHighlighting;
+		get => ModifiedEditor.SyntaxHighlighting;
 		set
 		{
-			_originalEditor.SyntaxHighlighting = value;
-			_modifiedEditor.SyntaxHighlighting = value;
-			_inlineEditor.SyntaxHighlighting = value;
+			OriginalEditor.SyntaxHighlighting = value;
+			ModifiedEditor.SyntaxHighlighting = value;
+			InlineEditor.SyntaxHighlighting = value;
 		}
 	}
 
-	/// <summary>The number of times the template was applied, which stays at one while the panel shows other texts and other layouts.</summary>
+	/// <summary>
+	/// The number of times the template was applied, which stays at one while the panel shows other texts
+	/// and other layouts.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
-	/// <summary>The part that shows <see cref="OriginalEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	/// <summary>
+	/// The part that shows <see cref="OriginalEditor"/>, or <see langword="null"/> while the template lacks it.
+	/// </summary>
 	internal ContentPresenter? OriginalHostPart => _originalHost;
 
-	/// <summary>The part that shows <see cref="ModifiedEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	/// <summary>
+	/// The part that shows <see cref="ModifiedEditor"/>, or <see langword="null"/> while the template lacks it.
+	/// </summary>
 	internal ContentPresenter? ModifiedHostPart => _modifiedHost;
 
-	/// <summary>The part that shows <see cref="InlineEditor"/>, or <see langword="null"/> while the template lacks it.</summary>
+	/// <summary>
+	/// The part that shows <see cref="InlineEditor"/>, or <see langword="null"/> while the template lacks it.
+	/// </summary>
 	internal ContentPresenter? InlineHostPart => _inlineHost;
 
-	/// <summary>Runs an action once for each of <see cref="OriginalEditor"/>, <see cref="ModifiedEditor"/> and <see cref="InlineEditor"/>.</summary>
+	/// <summary>
+	/// Runs an action once for each of <see cref="OriginalEditor"/>,
+	/// <see cref="ModifiedEditor"/> and <see cref="InlineEditor"/>.
+	/// </summary>
 	/// <param name="configure">Sets the font, the options or the highlighting of the editor it receives.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The documents of the editors stay the same for the life of the panel, so a highlighting that binds to a document survives
-	/// <see cref="OriginalText"/> and <see cref="ModifiedText"/> assignments.
+	/// The documents of the editors stay the same for the life of the panel, so a highlighting that binds to a document
+	/// survives <see cref="OriginalText"/> and <see cref="ModifiedText"/> assignments.
 	/// </remarks>
 	public void ConfigureEditors(Action<TextEditor> configure)
 	{
 		ArgumentNullException.ThrowIfNull(configure);
 
-		configure(_originalEditor);
-		configure(_modifiedEditor);
-		configure(_inlineEditor);
+		configure(OriginalEditor);
+		configure(ModifiedEditor);
+		configure(InlineEditor);
 	}
 
 	/// <summary>Computes the diff now and repaints, instead of after the pause that follows an edit.</summary>
@@ -230,25 +261,28 @@ public sealed partial class DiffPanel
 	{
 		_refreshTimer.Stop();
 
-		_result = LineDiffer.Compare(_originalEditor.Document.Text, _modifiedEditor.Document.Text, _options);
+		Result = LineDiffer.Compare(OriginalEditor.Document.Text, ModifiedEditor.Document.Text, _options);
 
-		_originalRenderer.Highlights = DiffHighlightMap.ForOriginal(_result);
-		_modifiedRenderer.Highlights = DiffHighlightMap.ForModified(_result);
+		_originalRenderer.Highlights = DiffHighlightMap.ForOriginal(Result);
+		_modifiedRenderer.Highlights = DiffHighlightMap.ForModified(Result);
 
-		_stageMargin.SetHunks(_result.Hunks);
-		_revertMargin.SetHunks(_result.Hunks);
+		_stageMargin.SetHunks(Result.Hunks);
+		_revertMargin.SetHunks(Result.Hunks);
 
 		if (Layout == DiffLayoutMode.Inline)
 			ShowInlineDocument();
 
-		DiffUpdated?.Invoke(this, new DiffUpdatedEventArgs(_result));
+		DiffUpdated?.Invoke(this, new DiffUpdatedEventArgs(Result));
 	}
 
-	/// <summary>Gives the lines of <paramref name="hunk"/> their original text back, in one undo step of the modified editor.</summary>
+	/// <summary>
+	/// Gives the lines of <paramref name="hunk"/> their original text back, in one undo step of the modified editor.
+	/// </summary>
 	/// <param name="hunk">A hunk of <see cref="Result"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A call during the pause after an edit computes the diff and does nothing else, because the hunk may describe older text.
+	/// A call during the pause after an edit computes the diff and does nothing else, because the hunk may describe
+	/// older text.
 	/// </remarks>
 	public void RevertHunk(DiffHunk hunk)
 	{
@@ -257,18 +291,20 @@ public sealed partial class DiffPanel
 		if (!TryUseCurrentDiff())
 			return;
 
-		DiffEdit edit = _result.GetRevertEdit(hunk);
-		_modifiedEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
+		DiffEdit edit = Result.GetRevertEdit(hunk);
+		ModifiedEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
 
 		Refresh();
 	}
 
-	/// <summary>Copies the modified lines of <paramref name="hunk"/> into the original text, so the two texts agree on the hunk.</summary>
+	/// <summary>
+	/// Copies the modified lines of <paramref name="hunk"/> into the original text, so the two texts agree on the hunk.
+	/// </summary>
 	/// <param name="hunk">A hunk of <see cref="Result"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A host that keeps the original text elsewhere, such as an index, reads <see cref="OriginalText"/> when <see cref="OriginalTextChanged"/>
-	/// is raised.
+	/// A host that keeps the original text elsewhere, such as an index,
+	/// reads <see cref="OriginalText"/> when <see cref="OriginalTextChanged"/> is raised.
 	/// </remarks>
 	public void StageHunk(DiffHunk hunk)
 	{
@@ -277,8 +313,8 @@ public sealed partial class DiffPanel
 		if (!TryUseCurrentDiff())
 			return;
 
-		DiffEdit edit = _result.GetStageEdit(hunk);
-		_originalEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
+		DiffEdit edit = Result.GetStageEdit(hunk);
+		OriginalEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
 
 		Refresh();
 	}
@@ -315,9 +351,9 @@ public sealed partial class DiffPanel
 
 	private void AttachParts(ContentPresenter? originalHost, ContentPresenter? modifiedHost, ContentPresenter? inlineHost)
 	{
-		Host(ref _originalHost, originalHost, _originalEditor);
-		Host(ref _modifiedHost, modifiedHost, _modifiedEditor);
-		Host(ref _inlineHost, inlineHost, _inlineEditor);
+		Host(ref _originalHost, originalHost, OriginalEditor);
+		Host(ref _modifiedHost, modifiedHost, ModifiedEditor);
+		Host(ref _inlineHost, inlineHost, InlineEditor);
 	}
 
 	private void RequestHunkAction(DiffHunkActionKind action, DiffHunk hunk)
@@ -376,12 +412,12 @@ public sealed partial class DiffPanel
 
 	private void ShowInlineDocument()
 	{
-		InlineDiffDocument document = InlineDiffDocumentBuilder.Build(_result);
+		InlineDiffDocument document = InlineDiffDocumentBuilder.Build(Result);
 
-		int caretOffset = _inlineEditor.CaretOffset;
+		int caretOffset = InlineEditor.CaretOffset;
 
-		_inlineEditor.Document.Text = document.Text;
-		_inlineEditor.CaretOffset = Math.Min(caretOffset, document.Text.Length);
+		InlineEditor.Document.Text = document.Text;
+		InlineEditor.CaretOffset = Math.Min(caretOffset, document.Text.Length);
 		_inlineRenderer.Highlights = document.Highlights;
 
 		_inlineChangeStarts = FindInlineChangeStarts(document);
@@ -405,7 +441,7 @@ public sealed partial class DiffPanel
 
 	private bool MoveToChange(bool forward)
 	{
-		TextEditor editor = Layout == DiffLayoutMode.Inline ? _inlineEditor : _modifiedEditor;
+		TextEditor editor = Layout == DiffLayoutMode.Inline ? InlineEditor : ModifiedEditor;
 		int caretLine = editor.TextArea.Caret.Line - 1;
 
 		int target = Layout == DiffLayoutMode.Inline ? FindInlineChange(caretLine, forward) : FindModifiedChange(caretLine, forward);
@@ -423,8 +459,8 @@ public sealed partial class DiffPanel
 
 	private int FindModifiedChange(int caretLine, bool forward)
 	{
-		int index = forward ? _result.FindNextHunkIndex(caretLine) : _result.FindPreviousHunkIndex(caretLine);
-		return index < 0 ? -1 : _result.Hunks[index].Modified.Start;
+		int index = forward ? Result.FindNextHunkIndex(caretLine) : Result.FindPreviousHunkIndex(caretLine);
+		return index < 0 ? -1 : Result.Hunks[index].Modified.Start;
 	}
 
 	private int FindInlineChange(int caretLine, bool forward)
@@ -451,11 +487,13 @@ public sealed partial class DiffPanel
 		DocumentLine firstLine = sourceView.GetDocumentLineByVisualTop(sourceView.VerticalOffset);
 
 		int sourceLine = firstLine.LineNumber - 1;
-		int targetLine = sourceIsOriginal ? _result.MapOriginalLineToModified(sourceLine) : _result.MapModifiedLineToOriginal(sourceLine);
+		int targetLine = sourceIsOriginal ? Result.MapOriginalLineToModified(sourceLine) : Result.MapModifiedLineToOriginal(sourceLine);
 
 		targetLine = Math.Clamp(targetLine, 0, target.Document.LineCount - 1);
 
-		double offset = target.TextArea.TextView.GetVisualTopByDocumentLine(targetLine + 1) + (sourceView.VerticalOffset - sourceView.GetVisualTopByDocumentLine(firstLine.LineNumber));
+		double offset =
+			target.TextArea.TextView.GetVisualTopByDocumentLine(targetLine + 1)
+			+ (sourceView.VerticalOffset - sourceView.GetVisualTopByDocumentLine(firstLine.LineNumber));
 
 		_isSyncingScroll = true;
 

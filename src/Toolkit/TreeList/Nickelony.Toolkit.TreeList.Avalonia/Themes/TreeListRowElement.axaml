@@ -2,7 +2,12 @@
 	The Light, Dark and HighContrast values of the keys of TreeListRowElement, the keys that are the same in every variant, and the control theme of
 	the control. The states of the row select the standard properties of the control, which the template binds.
 -->
-<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.TreeList.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.Toolkit.TreeList.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="TreeListRowElementForeground" Color="#1E1E1E" />
@@ -46,11 +51,17 @@
 		<Setter Property="BorderThickness" Value="{DynamicResource TreeListRowElementBorderThickness}" />
 		<Setter Property="Focusable" Value="False" />
 		<Setter Property="IsTabStop" Value="False" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
-				<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+				<Border
+					Background="{TemplateBinding Background}"
+					BorderBrush="{TemplateBinding BorderBrush}"
+					BorderThickness="{TemplateBinding BorderThickness}"
+				>
 					<DockPanel LastChildFill="True">
 						<TextBlock Name="PART_Badge" Margin="8,0,8,0" VerticalAlignment="Center" DockPanel.Dock="Right" FontWeight="SemiBold" />
+
 						<StackPanel Orientation="Horizontal">
 							<Border Name="PART_Indent" />
 							<TextBlock Name="PART_Expander" VerticalAlignment="Center" TextAlignment="Center" />

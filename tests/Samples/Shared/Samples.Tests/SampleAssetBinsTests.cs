@@ -11,7 +11,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the two asset lists, which hold items of different types and exchange them through one drag hub.</summary>
+/// <summary>
+/// Covers the two asset lists, which hold items of different types and exchange them through one drag hub.
+/// </summary>
 [STATestClass]
 public sealed class SampleAssetBinsTests
 {
@@ -76,7 +78,15 @@ public sealed class SampleAssetBinsTests
 				SystemDragRequest request = bins.ModelsDrag.StartDrag()!;
 				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 
-				TransferEffects effect = bins.SlotsDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects effect = bins.SlotsDrag.HandleDragOver(
+					payload,
+					hit: DropHit.None,
+					modifiers: InputModifiers.None,
+					allowedEffects: MoveOrCopy,
+					pointerY: 100.0,
+					viewportHeight: 400.0
+				);
+
 				DropResult drop = bins.SlotsDrag.HandleDrop(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 
 				bins.ModelsDrag.HandleDragFinished(drop.Effect);
@@ -86,9 +96,9 @@ public sealed class SampleAssetBinsTests
 				Assert.AreEqual(TransferEffects.Copy, effect);
 				Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 
-				CollectionAssert.AreEqual(new object[] { 11, 12 }, result.NewKeys.ToArray());
-				CollectionAssert.AreEqual(new[] { 11, 12 }, bins.Slots.SelectedKeys.ToArray());
-				CollectionAssert.AreEqual(new[] { "Existing slot", "Lara", "Wolf" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
+				Assert.AreSequenceEqual([11, 12], [.. result.NewKeys]);
+				Assert.AreSequenceEqual([11, 12], [.. bins.Slots.SelectedKeys]);
+				Assert.AreSequenceEqual(["Existing slot", "Lara", "Wolf"], [.. bins.SlotItems.Select(slot => slot.Label)]);
 
 				Assert.AreEqual(2, bins.Models.SelectedCount);
 			}
@@ -119,7 +129,7 @@ public sealed class SampleAssetBinsTests
 				bins.ModelsDrag.HandleDragFinished(drop.Effect);
 				_ = await drop.Completion;
 
-				CollectionAssert.AreEqual(new[] { "Bear", "Existing slot" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
+				Assert.AreSequenceEqual(["Bear", "Existing slot"], [.. bins.SlotItems.Select(slot => slot.Label)]);
 			}
 		);
 	}
@@ -138,23 +148,31 @@ public sealed class SampleAssetBinsTests
 
 				await CopyTwoModelsAsync(workbench);
 
-				CollectionAssert.AreEqual(new[] { "Existing slot", "Lara", "Wolf" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
+				Assert.AreSequenceEqual(["Existing slot", "Lara", "Wolf"], [.. bins.SlotItems.Select(slot => slot.Label)]);
 
 				// Wolf goes above the first slot, and then the first two slots go below the last one.
-				TransferResult first = await DragSlotsAsync(workbench, rows: [2], target: new DropHit(ItemIndex: 0, Fraction: 0.1, Offset: 20.0, SegmentIndex: -1));
+				TransferResult first = await DragSlotsAsync(
+					workbench,
+					rows: [2],
+					target: new DropHit(ItemIndex: 0, Fraction: 0.1, Offset: 20.0, SegmentIndex: -1)
+				);
 
 				Assert.AreEqual(TransferOutcome.Completed, first.Outcome);
 				Assert.AreEqual(TransferEffects.Move, first.Effect);
 
-				CollectionAssert.AreEqual(new[] { "Wolf", "Existing slot", "Lara" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
-				CollectionAssert.AreEqual(new[] { 12 }, bins.Slots.SelectedKeys.ToArray());
+				Assert.AreSequenceEqual(["Wolf", "Existing slot", "Lara"], [.. bins.SlotItems.Select(slot => slot.Label)]);
+				Assert.AreSequenceEqual([12], [.. bins.Slots.SelectedKeys]);
 
-				TransferResult second = await DragSlotsAsync(workbench, rows: [0, 1], target: new DropHit(ItemIndex: 2, Fraction: 0.9, Offset: 20.0, SegmentIndex: -1));
+				TransferResult second = await DragSlotsAsync(
+					workbench,
+					rows: [0, 1],
+					target: new DropHit(ItemIndex: 2, Fraction: 0.9, Offset: 20.0, SegmentIndex: -1)
+				);
 
 				Assert.AreEqual(TransferOutcome.Completed, second.Outcome);
 
-				CollectionAssert.AreEqual(new[] { "Lara", "Wolf", "Existing slot" }, bins.SlotItems.Select(slot => slot.Label).ToArray());
-				CollectionAssert.AreEqual(new[] { 12, 10 }, bins.Slots.SelectedKeys.ToArray());
+				Assert.AreSequenceEqual(["Lara", "Wolf", "Existing slot"], [.. bins.SlotItems.Select(slot => slot.Label)]);
+				Assert.AreSequenceEqual([12, 10], [.. bins.Slots.SelectedKeys]);
 			}
 		);
 	}
@@ -180,8 +198,23 @@ public sealed class SampleAssetBinsTests
 				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 
 				// The lower half of the slot above the dragged one, and the upper half of the slot below it, both land where the slot is.
-				TransferEffects belowTheSlotAbove = bins.SlotsDrag.HandleDragOver(payload, hit: new DropHit(ItemIndex: 0, Fraction: 0.9, Offset: 20.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
-				TransferEffects aboveTheSlotBelow = bins.SlotsDrag.HandleDragOver(payload, hit: new DropHit(ItemIndex: 2, Fraction: 0.1, Offset: 20.0, SegmentIndex: -1), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects belowTheSlotAbove = bins.SlotsDrag.HandleDragOver(
+					payload,
+					hit: new DropHit(ItemIndex: 0, Fraction: 0.9, Offset: 20.0, SegmentIndex: -1),
+					modifiers: InputModifiers.None,
+					allowedEffects: MoveOrCopy,
+					pointerY: 100.0,
+					viewportHeight: 400.0
+				);
+
+				TransferEffects aboveTheSlotBelow = bins.SlotsDrag.HandleDragOver(
+					payload,
+					hit: new DropHit(ItemIndex: 2, Fraction: 0.1, Offset: 20.0, SegmentIndex: -1),
+					modifiers: InputModifiers.None,
+					allowedEffects: MoveOrCopy,
+					pointerY: 100.0,
+					viewportHeight: 400.0
+				);
 
 				bins.SlotsDrag.HandleDragFinished(TransferEffects.None);
 				_ = await request.Session.Completion;
@@ -210,7 +243,14 @@ public sealed class SampleAssetBinsTests
 				SystemDragRequest request = bins.ModelsDrag.StartDrag()!;
 				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 
-				TransferEffects effect = bins.SlotsDrag.HandleDragOver(payload, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects effect = bins.SlotsDrag.HandleDragOver(
+					payload,
+					hit: DropHit.None,
+					modifiers: InputModifiers.None,
+					allowedEffects: TransferEffects.Move,
+					pointerY: 100.0,
+					viewportHeight: 400.0
+				);
 
 				bins.ModelsDrag.HandleDragFinished(TransferEffects.None);
 				_ = await request.Session.Completion;
@@ -238,13 +278,28 @@ public sealed class SampleAssetBinsTests
 				SystemDragRequest request = bins.ModelsDrag.StartDrag()!;
 				DragPayload models = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 
-				TransferEffects overExplorer = workbench.Explorer.Coordinator.HandleDragOver(payload: models, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects overExplorer = workbench.Explorer.Coordinator.HandleDragOver(
+					payload: models,
+					hit: DropHit.None,
+					modifiers: InputModifiers.None,
+					allowedEffects: MoveOrCopy,
+					pointerY: 100.0,
+					viewportHeight: 400.0
+				);
 
 				bins.ModelsDrag.HandleDragFinished(TransferEffects.None);
 				_ = await request.Session.Completion;
 
 				DragPayload files = workbench.DragHub.ReadPayload(null, [Path.Combine(directory.Path, "README.md")], null);
-				TransferEffects overSlots = bins.SlotsDrag.HandleDragOver(payload: files, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+
+				TransferEffects overSlots = bins.SlotsDrag.HandleDragOver(
+					payload: files,
+					hit: DropHit.None,
+					modifiers: InputModifiers.None,
+					allowedEffects: MoveOrCopy,
+					pointerY: 100.0,
+					viewportHeight: 400.0
+				);
 
 				Assert.AreEqual(TransferEffects.None, overExplorer);
 				Assert.AreEqual(TransferEffects.None, overSlots);

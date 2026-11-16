@@ -6,8 +6,9 @@ namespace Nickelony.CodeKit.LanguageFeatures;
 /// <summary>The one JSON form of an open-vocabulary kind: its identifier, as a string.</summary>
 /// <typeparam name="TKind">The open-vocabulary kind.</typeparam>
 /// <remarks>
-/// Reading accepts a string only and resolves it through <see cref="FromIdentifier(string)"/>, so a well-known name in any casing reads as its member
-/// and every other name reads as a custom kind. A blank string, a number or any other JSON kind is a <see cref="JsonException"/>.
+/// Reading accepts a string only and resolves it through <see cref="FromIdentifier(string)"/>,
+/// so a well-known name in any casing reads as its member and every other name reads as a custom kind. A blank string,
+/// a number or any other JSON kind is a <see cref="JsonException"/>.
 /// </remarks>
 internal abstract class IdentifierJsonConverter<TKind> : JsonConverter<TKind>
 	where TKind : class

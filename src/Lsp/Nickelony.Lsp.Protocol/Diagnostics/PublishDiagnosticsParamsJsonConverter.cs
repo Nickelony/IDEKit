@@ -4,12 +4,12 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>
-/// Reads and writes <see cref="PublishDiagnosticsParams"/> values, skipping malformed diagnostic entries with a warning instead of failing
-/// the whole notification.
+/// Reads and writes <see cref="PublishDiagnosticsParams"/> values, skipping malformed diagnostic entries with a warning
+/// instead of failing the whole notification.
 /// </summary>
 /// <remarks>
-/// Malformed diagnostic entries are skipped with a warning; a payload whose root is not an object degrades to an empty payload. Writing omits absent
-/// required members rather than writing JSON <see langword="null"/>.
+/// Malformed diagnostic entries are skipped with a warning; a payload whose root is not an object degrades
+/// to an empty payload. Writing omits absent required members rather than writing JSON <see langword="null"/>.
 /// </remarks>
 internal sealed class PublishDiagnosticsParamsJsonConverter : TolerantPayloadJsonConverter<PublishDiagnosticsParams>
 {

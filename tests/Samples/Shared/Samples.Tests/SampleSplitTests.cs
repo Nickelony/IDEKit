@@ -9,7 +9,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the second views of a document: the group they sit in while the document is renamed, and the groups a split makes.</summary>
+/// <summary>
+/// Covers the second views of a document: the group they sit in while the document is renamed, and the groups
+/// a split makes.
+/// </summary>
 [STATestClass]
 public sealed class SampleSplitTests
 {

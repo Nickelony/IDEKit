@@ -5,11 +5,15 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
-/// <summary>Computes shared completion-session decisions from a provider, a document snapshot, and the word being typed at the caret.</summary>
+/// <summary>
+/// Computes shared completion-session decisions from a provider, a document snapshot, and the word being typed
+/// at the caret.
+/// </summary>
 /// <remarks>
-/// Custom word and replacement-range rules come from a <see cref="CompletionWordLocator"/> or a per-call <see cref="CompletionWordSpan"/>,
-/// and a language-specific <see cref="CompletionItemFilter"/> may be injected. The kernel holds no per-request state and adopts an injected filter's
-/// list without a copy; locators and filters must be thread-safe when the kernel is shared.
+/// Custom word and replacement-range rules come from a <see cref="CompletionWordLocator"/>
+/// or a per-call <see cref="CompletionWordSpan"/>, and a language-specific <see cref="CompletionItemFilter"/>
+/// may be injected. The kernel holds no per-request state and adopts an injected filter's list without a copy;
+/// locators and filters must be thread-safe when the kernel is shared.
 /// </remarks>
 public sealed class CompletionSessionKernel
 {
@@ -17,12 +21,14 @@ public sealed class CompletionSessionKernel
 	private readonly CompletionItemFilter _filter;
 
 	/// <param name="wordLocator">
-	/// The strategy that locates the word being typed and its replacement range, or <see langword="null"/> to use the default locator,
-	/// which resolves the identifier run before the caret with <see cref="IdentifierCharacterPolicy.Default"/>.
+	/// The strategy that locates the word being typed and its replacement range,
+	/// or <see langword="null"/> to use the default locator, which resolves the identifier run before the caret
+	/// with <see cref="IdentifierCharacterPolicy.Default"/>.
 	/// </param>
 	/// <param name="filter">
-	/// The strategy that reduces completion items to those matching the word being typed,
-	/// or <see langword="null"/> to use <see cref="CompletionFilter.FilterByWord"/>. The strategy must return a non-<see langword="null"/> list.
+	/// The strategy that reduces completion items to those matching
+	/// the word being typed, or <see langword="null"/> to use <see cref="CompletionFilter.FilterByWord"/>.
+	/// The strategy must return a non-<see langword="null"/> list.
 	/// </param>
 	public CompletionSessionKernel(CompletionWordLocator? wordLocator = null, CompletionItemFilter? filter = null)
 	{
@@ -31,39 +37,50 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Computes a completion session decision by asking the provider for the snapshot's completion items, with the word and replacement range
-	/// that the configured <see cref="CompletionWordLocator"/> finds at the caret.
+	/// Computes a completion session decision by asking the provider for the snapshot's completion items, with the word
+	/// and replacement range that the configured <see cref="CompletionWordLocator"/> finds at the caret.
 	/// </summary>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="provider">The completion provider to invoke.</param>
 	/// <param name="snapshot">The document snapshot the caret refers to.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
 	/// <param name="context">
-	/// The reason the completion request was triggered, or <see langword="null"/> when the caller does not specify one; the request carries
-	/// <see cref="CompletionContext.Invoked"/> in that case.
+	/// The reason the completion request was triggered, or <see langword="null"/> when the caller
+	/// does not specify one; the request carries <see cref="CompletionContext.Invoked"/> in that case.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns>
 	/// One of the following decisions:
 	/// <list type="bullet">
-	/// <item><description>An opening decision that carries the filtered items and the replacement range.</description></item>
+	/// <item>
+	/// <description>An opening decision that carries the filtered items and the replacement range.</description>
+	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="CompletionSessionDirective.NoMatches"/> when the provider returned items but the current word filtered every one out.
+	/// <see cref="CompletionSessionDirective.NoMatches"/> when the provider returned items but the current word
+	/// filtered every one out.
 	/// </description>
 	/// </item>
-	/// <item><description><see cref="CompletionSessionDirective.None"/> when the provider returned no items.</description></item>
+	/// <item>
+	/// <description><see cref="CompletionSessionDirective.None"/> when the provider returned no items.</description>
+	/// </item>
 	/// </list>
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="snapshot"/>
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the provider answers.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretOffset"/> is negative or greater than the snapshot text length.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled before the provider answers.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The provider or the configured completion item filter returned <see langword="null"/>
-	/// instead of an item list or returned a list containing a <see langword="null"/> item, or the configured word locator returned a range
-	/// that lies outside the snapshot. All are return-contract violations; see <see cref="ICompletionProvider"/>, <see cref="CompletionItemFilter"/>,
+	/// The provider or the configured
+	/// completion item filter returned <see langword="null"/> instead of an item list or returned a list containing
+	/// a <see langword="null"/> item, or the configured word locator returned a range that lies outside the snapshot.
+	/// All are return-contract violations; see <see cref="ICompletionProvider"/>, <see cref="CompletionItemFilter"/>,
 	/// and <see cref="CompletionWordLocator"/>.
 	/// </exception>
 	public Task<CompletionSessionDirective> GetDirectiveAsync(
@@ -86,37 +103,41 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Computes a completion session decision by asking the provider for the snapshot's completion items, with a word and replacement range
-	/// the caller supplies in place of the configured <see cref="CompletionWordLocator"/>.
+	/// Computes a completion session decision by asking the provider for the snapshot's completion items, with a word
+	/// and replacement range the caller supplies in place of the configured <see cref="CompletionWordLocator"/>.
 	/// </summary>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="provider">The completion provider to invoke.</param>
 	/// <param name="snapshot">The document snapshot the caret refers to.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
 	/// <param name="wordSpan">
-	/// The word and replacement range. The range lies within the snapshot and contains the caret, as the LSP requires of a completion's
-	/// replacement range.
+	/// The word and replacement range. The range lies within the snapshot and contains the caret, as the LSP requires
+	/// of a completion's replacement range.
 	/// </param>
 	/// <param name="context">
-	/// The reason the completion request was triggered, or <see langword="null"/> when the caller does not specify one; the request carries
-	/// <see cref="CompletionContext.Invoked"/> in that case.
+	/// The reason the completion request was triggered, or <see langword="null"/> when the caller
+	/// does not specify one; the request carries <see cref="CompletionContext.Invoked"/> in that case.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns>The decision, as <see cref="GetDirectiveAsync"/> returns it.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="snapshot"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="snapshot"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="documentUri"/> is blank, or the range of <paramref name="wordSpan"/> does not contain the caret.
 	/// </exception>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the provider answers.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled before the provider answers.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length, or the range of <paramref name="wordSpan"/> lies
-	/// outside the snapshot.
+	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length, or the range
+	/// of <paramref name="wordSpan"/> lies outside the snapshot.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The provider or the configured completion item filter returned <see langword="null"/> instead of an item list or returned a list containing
-	/// a <see langword="null"/> item; see <see cref="ICompletionProvider"/> and <see cref="CompletionItemFilter"/>.
+	/// The provider or the configured completion item filter returned
+	/// <see langword="null"/> instead of an item list or returned a list containing a <see langword="null"/> item;
+	/// see <see cref="ICompletionProvider"/> and <see cref="CompletionItemFilter"/>.
 	/// </exception>
 	public Task<CompletionSessionDirective> GetDirectiveForWordSpanAsync(
 		DocumentUri documentUri,
@@ -139,38 +160,43 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Moves a decision that was computed for an earlier snapshot onto the word at the caret now, when the caret has only moved on within that word
-	/// since the request.
+	/// Moves a decision that was computed for an earlier snapshot onto the word at the caret now, when the caret
+	/// has only moved on within that word since the request.
 	/// </summary>
 	/// <param name="directive">The decision, computed against <paramref name="requestSnapshot"/>.</param>
 	/// <param name="requestSnapshot">The snapshot the decision was computed against.</param>
 	/// <param name="snapshot">The snapshot of the document now.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
-	/// <param name="retargeted">The decision to apply when the method returns <see langword="true"/>; otherwise, the default value.</param>
+	/// <param name="retargeted">
+	/// The decision to apply when the method returns <see langword="true"/>; otherwise, the default value.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the decision still describes the word at the caret; otherwise, <see langword="false"/>, and the caller discards
-	/// the decision.
+	/// <see langword="true"/> when the decision still describes the word
+	/// at the caret; otherwise, <see langword="false"/>, and the caller discards the decision.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="requestSnapshot"/> or <paramref name="snapshot"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretOffset"/> is negative or greater than the snapshot text length.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The configured word locator returned a range that lies outside the snapshot, or the configured filter returned <see langword="null"/>
-	/// or a list that contains a <see langword="null"/> item.
+	/// The configured word locator returned a range that lies outside the snapshot, or the configured filter returned
+	/// <see langword="null"/> or a list that contains a <see langword="null"/> item.
 	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// The configured <see cref="CompletionWordLocator"/> finds the word at the caret now. The decision stays
-	/// valid when that word starts where the decision's replacement range starts, ends no earlier than the range does, and begins with the text
-	/// the range held in the request snapshot. The returned decision then replaces the grown word and carries
-	/// the items filtered again by it with the configured filter, so a list opens filtered by the text typed since the request without a new request,
-	/// because the filter over a longer word only narrows the items. When no item matches the grown word, the returned decision
+	/// valid when that word starts where the decision's replacement range starts, ends no earlier
+	/// than the range does, and begins with the text the range held in the request snapshot. The returned decision
+	/// then replaces the grown word and carries the items filtered again by it with the configured filter,
+	/// so a list opens filtered by the text typed since the request without a new request, because the filter
+	/// over a longer word only narrows the items. When no item matches the grown word, the returned decision
 	/// is <see cref="CompletionSessionDirective.NoMatches"/>.
 	/// </para>
 	/// <para>
-	/// A caret that left the word, moved back into it, or sits in text that an edit before the word shifted fails the test.
-	/// A decision without a replacement range carries nothing to move and is returned unchanged.
+	/// A caret that left the word, moved back into it, or sits in text that an edit before the word shifted
+	/// fails the test. A decision without a replacement range carries nothing to move and is returned unchanged.
 	/// </para>
 	/// </remarks>
 	public bool TryRetarget(
@@ -206,33 +232,39 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Moves a decision that was computed for an earlier snapshot onto an explicit word span, when the caret has only moved on within that word
-	/// since the request.
+	/// Moves a decision that was computed for an earlier snapshot onto an explicit word span, when the caret
+	/// has only moved on within that word since the request.
 	/// </summary>
 	/// <param name="directive">The decision, computed against <paramref name="requestSnapshot"/>.</param>
 	/// <param name="requestSnapshot">The snapshot the decision was computed against.</param>
 	/// <param name="snapshot">The snapshot of the document now.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
 	/// <param name="currentWord">The word at the caret now, which replaces the configured word locator.</param>
-	/// <param name="retargeted">The decision to apply when the method returns <see langword="true"/>; otherwise, the default value.</param>
+	/// <param name="retargeted">
+	/// The decision to apply when the method returns <see langword="true"/>; otherwise, the default value.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the decision still describes the word at the caret; otherwise, <see langword="false"/>, and the caller discards
-	/// the decision.
+	/// <see langword="true"/> when the decision still describes the word
+	/// at the caret; otherwise, <see langword="false"/>, and the caller discards the decision.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="requestSnapshot"/> or <paramref name="snapshot"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length, or the range of <paramref name="currentWord"/> lies
-	/// outside the snapshot.
+	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length, or the range
+	/// of <paramref name="currentWord"/> lies outside the snapshot.
 	/// </exception>
-	/// <exception cref="ArgumentException">The range of <paramref name="currentWord"/> does not contain the caret.</exception>
+	/// <exception cref="ArgumentException">
+	/// The range of <paramref name="currentWord"/> does not contain the caret.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The configured filter returned <see langword="null"/> or a list that contains a <see langword="null"/> item.
 	/// </exception>
 	/// <remarks>
-	/// The span is validated like the explicit span of <see cref="GetDirectiveForWordSpanAsync"/>, and the decision is tested
-	/// as <see cref="TryRetarget(CompletionSessionDirective, ITextSnapshot, ITextSnapshot, int, out CompletionSessionDirective)"/> tests it.
+	/// The span
+	/// is validated like the explicit span of <see cref="GetDirectiveForWordSpanAsync"/>, and the decision is tested as
+	/// <see cref="TryRetarget(CompletionSessionDirective, ITextSnapshot, ITextSnapshot, int, out CompletionSessionDirective)"/>
+	/// tests it.
 	/// </remarks>
 	public bool TryRetarget(
 		CompletionSessionDirective directive,
@@ -303,19 +335,33 @@ public sealed class CompletionSessionKernel
 		// The items were filtered for the shorter word, so the grown word narrows them; an engine that does not filter its list cannot do it.
 		IReadOnlyList<CompletionItem> items = FilterItems(directiveItems, currentWord.Word);
 
-		retargeted = items.Count > 0
-			? new CompletionSessionDirective(directive.ShouldClose, items, word)
-			: CompletionSessionDirective.NoMatches with { ShouldClose = directive.ShouldClose };
+		retargeted =
+			items.Count > 0
+				? new CompletionSessionDirective(directive.ShouldClose, items, word)
+				: CompletionSessionDirective.NoMatches with
+				{
+					ShouldClose = directive.ShouldClose,
+				};
 
 		return true;
 	}
 
-	/// <summary>Reports whether the configured word locator finds a non-empty word that the caret has moved into and has not left.</summary>
+	/// <summary>
+	/// Reports whether the configured word locator finds a non-empty word that the caret has moved
+	/// into and has not left.
+	/// </summary>
 	/// <param name="snapshot">The snapshot of the document.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
-	/// <returns><see langword="true"/> when the word starts before the caret and ends at or after it; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretOffset"/> is negative or greater than the snapshot text length.</exception>
-	/// <exception cref="InvalidOperationException">The configured word locator returned a range that lies outside the snapshot.</exception>
+	/// <returns>
+	/// <see langword="true"/> when the word starts before the caret and ends
+	/// at or after it; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="caretOffset"/> is negative or greater than the snapshot text length.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The configured word locator returned a range that lies outside the snapshot.
+	/// </exception>
 	internal bool IsCaretInWord(ITextSnapshot snapshot, int caretOffset)
 	{
 		TextOffsetValidation.ValidateOffset(
@@ -425,8 +471,8 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Rejects an item list that carries a <see langword="null"/> element, so the failure names the offending producer instead of surfacing later
-	/// inside a host that reads an item.
+	/// Rejects an item list that carries a <see langword="null"/> element, so the failure names the offending producer
+	/// instead of surfacing later inside a host that reads an item.
 	/// </summary>
 	/// <param name="items">The item list to validate.</param>
 	/// <param name="producer">The producer description used in the exception message.</param>

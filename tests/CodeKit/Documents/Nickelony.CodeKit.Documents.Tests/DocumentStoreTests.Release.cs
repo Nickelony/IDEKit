@@ -337,6 +337,9 @@ public sealed partial class DocumentStoreTests
 
 		store.Release(ReleaseOf(released));
 
-		Assert.AreSequenceEqual([TestPath("a", "one.lua"), TestPath("b", "two.lua")], store.GetSnapshots().Select(snapshot => snapshot.DocumentUri.LocalPath));
+		Assert.AreSequenceEqual(
+			[TestPath("a", "one.lua"), TestPath("b", "two.lua")],
+			store.GetSnapshots().Select(snapshot => snapshot.DocumentUri.LocalPath)
+		);
 	}
 }

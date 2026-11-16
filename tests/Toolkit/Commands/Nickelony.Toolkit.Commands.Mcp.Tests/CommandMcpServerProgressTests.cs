@@ -3,10 +3,14 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins the progress of a call: a handler's reports reach a client that sent a progress token, in order and before the answer.</summary>
+/// <summary>
+/// Pins the progress of a call: a handler's reports reach a client that sent a progress token,
+/// in order and before the answer.
+/// </summary>
 /// <remarks>
-/// The tests read the lines of the pipe in the order they arrive. The SDK client handles each incoming message on a task of its own and drops a
-/// progress notification whose task runs after the answer completed the call, so it cannot pin the order or the arrival.
+/// The tests read the lines of the pipe in the order they arrive. The SDK client handles each incoming
+/// message on a task of its own and drops a progress notification whose task runs after the answer completed the call,
+/// so it cannot pin the order or the arrival.
 /// </remarks>
 [TestClass]
 public sealed class CommandMcpServerProgressTests
@@ -73,7 +77,12 @@ public sealed class CommandMcpServerProgressTests
 
 		Assert.AreEqual("""{"rooms":[7]}""", answer.Text);
 		Assert.IsFalse(answer.IsError);
-		Assert.AreSequenceEqual(["Compiling the rooms.", "Compiling the textures.", "Writing the level."], [.. notifications.Select(value => value.Message)]);
+
+		Assert.AreSequenceEqual(
+			["Compiling the rooms.", "Compiling the textures.", "Writing the level."],
+			[.. notifications.Select(value => value.Message)]
+		);
+
 		Assert.AreSequenceEqual([25f, 50f, 100f], [.. notifications.Select(value => value.Progress)]);
 		Assert.IsTrue(notifications.All(value => value.Total == 100f));
 	}
@@ -154,7 +163,13 @@ public sealed class CommandMcpServerProgressTests
 		CommandMcpApprovalGate gate = CreateGate(callback, TimeSpan.FromMilliseconds(20));
 		var notices = new RecordingCommandProgress();
 
-		Task<CommandMcpApprovalOutcome> asking = gate.RequestAsync(command: Steps(), arguments: null, clientName: "test", progress: notices, cancellationToken: CancellationToken.None);
+		Task<CommandMcpApprovalOutcome> asking = gate.RequestAsync(
+			command: Steps(),
+			arguments: null,
+			clientName: "test",
+			progress: notices,
+			cancellationToken: CancellationToken.None
+		);
 
 		await notices.WaitForAsync(3, s_timeout);
 		callback.Answer(true);
@@ -175,7 +190,14 @@ public sealed class CommandMcpServerProgressTests
 		var notices = new RecordingCommandProgress();
 
 		_ = await gate.RequestAsync(command: Steps(), arguments: null, clientName: "test", progress: null, cancellationToken: CancellationToken.None);
-		_ = await gate.RequestAsync(command: Steps(), arguments: null, clientName: "test", progress: notices, cancellationToken: CancellationToken.None);
+
+		_ = await gate.RequestAsync(
+			command: Steps(),
+			arguments: null,
+			clientName: "test",
+			progress: notices,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.AreEqual(0, notices.Count);
 	}
@@ -189,7 +211,13 @@ public sealed class CommandMcpServerProgressTests
 		var notices = new RecordingCommandProgress();
 		using var canceled = new CancellationTokenSource();
 
-		Task<CommandMcpApprovalOutcome> asking = gate.RequestAsync(command: Steps(), arguments: null, clientName: "test", progress: notices, cancellationToken: canceled.Token);
+		Task<CommandMcpApprovalOutcome> asking = gate.RequestAsync(
+			command: Steps(),
+			arguments: null,
+			clientName: "test",
+			progress: notices,
+			cancellationToken: canceled.Token
+		);
 
 		await notices.WaitForAsync(2, s_timeout);
 		await canceled.CancelAsync();
@@ -202,6 +230,14 @@ public sealed class CommandMcpServerProgressTests
 		Assert.AreEqual(after, notices.Count);
 	}
 
-	private static CommandMcpApprovalGate CreateGate(RecordingApprovalCallback callback, TimeSpan noticeInterval) =>
-		new(options: callback.Options(TimeSpan.FromSeconds(30)), logger: Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, turn: new SemaphoreSlim(1, 1), cancellationToken: CancellationToken.None, noticeInterval: noticeInterval);
+	private static CommandMcpApprovalGate CreateGate(RecordingApprovalCallback callback, TimeSpan noticeInterval)
+	{
+		return new(
+			options: callback.Options(TimeSpan.FromSeconds(30)),
+			logger: Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance,
+			turn: new SemaphoreSlim(1, 1),
+			cancellationToken: CancellationToken.None,
+			noticeInterval: noticeInterval
+		);
+	}
 }

@@ -13,13 +13,16 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>The layout of the items of one items control, which turns a pointer position into the place a drop lands.</summary>
+/// <summary>
+/// The layout of the items of one items control, which turns a pointer position into the place a drop lands.
+/// </summary>
 /// <param name="element">The control whose items the layout measures.</param>
 /// <remarks>
 /// <para>
-/// A flat list has no descendants and no expandable item, so the layout reports a subtree of one item, no item inside the dragged
-/// ones and nothing to expand. The policy judges a drop beside a dragged item, because the move of two items that are not adjacent
-/// is a real one. The key of an item is its index in the control, boxed, because two items of a list can be equal.
+/// A flat list has no descendants and no expandable item, so the layout reports a subtree
+/// of one item, no item inside the dragged ones and nothing to expand. The policy judges a drop beside a dragged item,
+/// because the move of two items that are not adjacent is a real one. The key of an item is its index
+/// in the control, boxed, because two items of a list can be equal.
 /// </para>
 /// <para>
 /// Only realized containers have bounds, so a virtualized list is safe. The members belong to the UI thread.
@@ -40,8 +43,10 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 
 	/// <inheritdoc/>
 	public bool IsHorizontal =>
-		(DragDropBehavior.GetOrientation(element) ?? (ItemsControlSeam.IsHorizontal(element) ? LayoutOrientation.Horizontal : LayoutOrientation.Vertical))
-		== LayoutOrientation.Horizontal;
+		(
+			DragDropBehavior.GetOrientation(element)
+			?? (ItemsControlSeam.IsHorizontal(element) ? LayoutOrientation.Horizontal : LayoutOrientation.Vertical)
+		) == LayoutOrientation.Horizontal;
 
 	/// <summary>The number of items the control shows.</summary>
 	internal int ItemCount => ItemsControlSeam.GetItemCount(element);
@@ -78,12 +83,12 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 
 	/// <inheritdoc/>
 	/// <returns>
-	/// The place: before or after the item under the pointer, after the nearest item along the axis when the pointer is over no item, and the whole
-	/// control for a list with no realized item.
+	/// The place: before or after the item under the pointer, after the nearest item along the axis when the pointer
+	/// is over no item, and the whole control for a list with no realized item.
 	/// </returns>
 	/// <remarks>
-	/// The place is before or after the item under the pointer, after the nearest item along the axis when the pointer is over no item, and the whole
-	/// control for a list with no realized item.
+	/// The place is before or after the item under the pointer, after the nearest item along the axis when the pointer
+	/// is over no item, and the whole control for a list with no realized item.
 	/// </remarks>
 	public ItemPlacement Locate(double x, double y)
 	{
@@ -93,7 +98,14 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 		ItemsControlSeam.GetRealizedBounds(element, _realized);
 
 		if (_realized.Count == 0)
-			return new ItemPlacement(Position: new DropPosition(TargetKey: null, DropPlacementKind.Inside, Level: 0), Item: null, list, InsertIndex: list?.Count ?? -1);
+		{
+			return new ItemPlacement(
+				Position: new DropPosition(TargetKey: null, DropPlacementKind.Inside, Level: 0),
+				Item: null,
+				list,
+				InsertIndex: list?.Count ?? -1
+			);
+		}
 
 		double pointer = isHorizontal ? x : y;
 		ItemBounds nearest = _realized[0];
@@ -103,7 +115,11 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 		{
 			double start = bounds.GetStart(isHorizontal);
 			double end = bounds.GetEnd(isHorizontal);
-			double distance = pointer < start ? start - pointer : pointer > end ? pointer - end : 0.0;
+
+			double distance =
+				pointer < start ? start - pointer
+				: pointer > end ? pointer - end
+				: 0.0;
 
 			if (distance >= nearestDistance)
 				continue;
@@ -120,7 +136,12 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 		double fraction = isHorizontal && ItemsControlSeam.IsRightToLeft(element) ? 1.0 - along : along;
 
 		DropHit hit = new(ItemIndex: nearest.Index, fraction, Offset: isHorizontal ? y - nearest.Top : x - nearest.Left, SegmentIndex: -1);
-		DropPosition position = DropZoneCalculator.Resolve(hit, GetDescriptor(nearest.Index, includeClosedAncestors: false), DropZonePolicy.Reorderable);
+
+		DropPosition position = DropZoneCalculator.Resolve(
+			hit,
+			GetDescriptor(nearest.Index, includeClosedAncestors: false),
+			DropZonePolicy.Reorderable
+		);
 
 		object? item = ItemsControlSeam.GetItem(element, nearest.Index);
 		int listIndex = GetListIndex(list, item, nearest.Index);

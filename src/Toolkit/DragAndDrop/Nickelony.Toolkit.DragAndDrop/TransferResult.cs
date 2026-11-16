@@ -17,7 +17,8 @@ public sealed record TransferResult
 
 	/// <summary>What the transfer did to the items.</summary>
 	/// <remarks>
-	/// A source deletes nothing because of a <see cref="TransferEffects.Move"/> when <see cref="IsReported"/> is <see langword="true"/>.
+	/// A source deletes nothing because of a <see cref="TransferEffects.Move"/> when <see cref="IsReported"/>
+	/// is <see langword="true"/>.
 	/// </remarks>
 	public TransferEffects Effect { get; }
 
@@ -28,12 +29,15 @@ public sealed record TransferResult
 	public string? Message { get; }
 
 	/// <summary>
-	/// Whether the target is another application that the operating system reported, so only <see cref="Effect"/> is known and the source cannot tell
-	/// whether the items arrived.
+	/// Whether the target is another application that the operating system reported, so only <see cref="Effect"/>
+	/// is known and the source cannot tell whether the items arrived.
 	/// </summary>
 	public bool IsReported { get; }
 
-	/// <summary>Creates the result of a drop on another application, of which only the effect that the operating system reported is known.</summary>
+	/// <summary>
+	/// Creates the result of a drop on another application, of which only the effect that the operating system reported
+	/// is known.
+	/// </summary>
 	/// <param name="effect">The effect the operating system reported.</param>
 	public static TransferResult Reported(TransferEffects effect) =>
 		new(outcome: TransferOutcome.Completed, effect, newKeys: [], message: null, isReported: true);

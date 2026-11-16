@@ -3,11 +3,14 @@ using System.IO.Pipelines;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Copies the messages that a connection's message handler writes to an outbound pipe on to the connection's write stream.</summary>
+/// <summary>
+/// Copies the messages that a connection's message handler writes to an outbound pipe on to the connection's
+/// write stream.
+/// </summary>
 /// <remarks>
-/// It owns the pipe and the copy and leaves the write stream open, because the connection owns
-/// the stream and its disposal releases it. A completed write only puts a message into the pipe, so teardown waits for the copy before it releases
-/// the connection.
+/// It owns the pipe and the copy and leaves the write stream open, because the connection owns the stream
+/// and its disposal releases it. A completed write only puts a message into the pipe, so teardown waits for the copy
+/// before it releases the connection.
 /// </remarks>
 internal sealed class OutboundStreamForwarder
 {
@@ -30,9 +33,13 @@ internal sealed class OutboundStreamForwarder
 	internal PipeWriter Writer => _pipe.Writer;
 
 	/// <summary>Starts copying the pipe to the write stream.</summary>
-	/// <returns>The copy, which completes once the writer completes and every message reached the stream, or at the first failed write.</returns>
+	/// <returns>
+	/// The copy, which completes once the writer completes and every message reached the stream, or at the first
+	/// failed write.
+	/// </returns>
 	/// <remarks>
-	/// A failed write completes the pipe with its exception, so the next flush of the writer throws it instead of filling a pipe that nothing copies.
+	/// A failed write completes the pipe with its exception, so the next flush of the writer throws
+	/// it instead of filling a pipe that nothing copies.
 	/// </remarks>
 	internal Task Start() => CopyAsync(_pipe.Reader);
 

@@ -2,7 +2,9 @@ using System.Text;
 
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
-/// <summary>Verifies the validation, collection snapshots, equality, and defaults of <see cref="ProcessRunRequest"/>.</summary>
+/// <summary>
+/// Verifies the validation, collection snapshots, equality, and defaults of <see cref="ProcessRunRequest"/>.
+/// </summary>
 [TestClass]
 public sealed class ProcessRunRequestTests
 {
@@ -67,7 +69,12 @@ public sealed class ProcessRunRequestTests
 	{
 		var period = TimeSpan.FromMilliseconds(milliseconds);
 
-		var request = new ProcessRunRequest { FileName = "tool.exe", TerminationGracePeriod = period, OutputDrainGracePeriod = period };
+		var request = new ProcessRunRequest
+		{
+			FileName = "tool.exe",
+			TerminationGracePeriod = period,
+			OutputDrainGracePeriod = period,
+		};
 
 		Assert.AreEqual(period, request.TerminationGracePeriod);
 		Assert.AreEqual(period, request.OutputDrainGracePeriod);
@@ -76,7 +83,7 @@ public sealed class ProcessRunRequestTests
 	[TestMethod]
 	public void Equality_NewRunMembers_AreSignificant()
 	{
-		Action<string> callback = static _ => { };
+		static void callback(string _) { }
 
 		var baseline = new ProcessRunRequest
 		{

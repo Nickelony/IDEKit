@@ -4,11 +4,14 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>Checks one file name against the rules of a file system, and compares two names the way that file system does.</summary>
+/// <summary>
+/// Checks one file name against the rules of a file system, and compares two names the way that file system does.
+/// </summary>
 /// <remarks>
-/// A name that breaks a rule of the system is an error, and a name that works but surprises, such as a leading dot that hides the item on Unix,
-/// is a warning. A name is never trimmed or changed silently. The preset for the current platform is a guess about the volume; a host that knows
-/// better picks the style of the volume, or <see cref="Portable"/> for a name that must be valid everywhere.
+/// A name that breaks a rule of the system is an error, and a name that works but surprises, such as a leading dot
+/// that hides the item on Unix, is a warning. A name is never trimmed or changed silently. The preset for the current
+/// platform is a guess about the volume; a host that knows better picks the style of the volume,
+/// or <see cref="Portable"/> for a name that must be valid everywhere.
 /// </remarks>
 public sealed partial class FileNamePolicy
 {
@@ -25,7 +28,10 @@ public sealed partial class FileNamePolicy
 	/// <summary>The rules of macOS.</summary>
 	public static FileNamePolicy MacOS { get; } = new(FileNameStyle.MacOS);
 
-	/// <summary>The strictest union of the rules, which also rejects two names of one batch that differ only by case or normalization.</summary>
+	/// <summary>
+	/// The strictest union of the rules, which also rejects two names of one batch that differ only by case
+	/// or normalization.
+	/// </summary>
 	public static FileNamePolicy Portable { get; } = new(FileNameStyle.Portable);
 
 	/// <summary>The rules of the operating system that runs the process.</summary>
@@ -37,17 +43,23 @@ public sealed partial class FileNamePolicy
 	/// <summary>Which rules the policy applies.</summary>
 	public FileNameStyle Style { get; }
 
-	/// <summary>The comparison of file names that matches the style: case-insensitive on Windows, macOS and in the portable style.</summary>
+	/// <summary>
+	/// The comparison of file names that matches the style: case-insensitive on Windows,
+	/// macOS and in the portable style.
+	/// </summary>
 	public LocalPathComparisonPolicy Comparison => new(Style != FileNameStyle.Linux);
 
 	/// <summary>Tells whether two names are the same name on a file system of this style.</summary>
 	/// <param name="left">The first name.</param>
 	/// <param name="right">The second name.</param>
 	/// <returns>
-	/// <see langword="true"/> when the names are equal ignoring case on Windows, macOS and in the portable style, which also compares the names
-	/// in Unicode normalization form C, because macOS stores a name in a form of its own; Linux compares the code units.
+	/// <see langword="true"/> when the names are equal ignoring case on Windows, macOS and in the portable style,
+	/// which also compares the names in Unicode normalization form C, because macOS stores a name in a form
+	/// of its own; Linux compares the code units.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="left"/> or <paramref name="right"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="left"/> or <paramref name="right"/> is <see langword="null"/>.
+	/// </exception>
 	public bool NamesAreEqual(string left, string right)
 	{
 		ArgumentNullException.ThrowIfNull(left);
@@ -64,7 +76,9 @@ public sealed partial class FileNamePolicy
 
 	/// <summary>Checks a name.</summary>
 	/// <param name="name">One name, without a separator.</param>
-	/// <returns>The first problem with the name, or <see langword="null"/> when the name is valid on a system of this style.</returns>
+	/// <returns>
+	/// The first problem with the name, or <see langword="null"/> when the name is valid on a system of this style.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
 	public TreeListEditIssue? Validate(string name)
 	{
@@ -102,11 +116,15 @@ public sealed partial class FileNamePolicy
 		};
 	}
 
-	/// <summary>Finds the first name of the series "name copy.ext", "name copy 2.ext" that a folder does not hold.</summary>
+	/// <summary>
+	/// Finds the first name of the series "name copy.ext", "name copy 2.ext" that a folder does not hold.
+	/// </summary>
 	/// <param name="name">The name to copy.</param>
 	/// <param name="exists">Tells whether the folder holds a name.</param>
 	/// <returns>The name itself when it is free; otherwise, the first free name of the series.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="exists"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="name"/> or <paramref name="exists"/> is <see langword="null"/>.
+	/// </exception>
 	public static string GetUniqueName(string name, Func<string, bool> exists)
 	{
 		ArgumentNullException.ThrowIfNull(name);
@@ -129,7 +147,10 @@ public sealed partial class FileNamePolicy
 		}
 	}
 
-	[GeneratedRegex(@"^(CON|PRN|AUX|NUL|COM[0-9\u00B9\u00B2\u00B3]|LPT[0-9\u00B9\u00B2\u00B3]|CONIN\$|CONOUT\$)\s*(\..*)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+	[GeneratedRegex(
+		@"^(CON|PRN|AUX|NUL|COM[0-9\u00B9\u00B2\u00B3]|LPT[0-9\u00B9\u00B2\u00B3]|CONIN\$|CONOUT\$)\s*(\..*)?$",
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
+	)]
 	private static partial Regex ReservedDeviceName();
 
 	private static TreeListEditIssue Error(string message) => new(TreeListEditSeverity.Error, message);

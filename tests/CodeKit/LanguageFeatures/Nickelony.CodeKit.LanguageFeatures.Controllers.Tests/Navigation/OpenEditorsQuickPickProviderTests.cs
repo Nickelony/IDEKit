@@ -5,7 +5,8 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers the open editors mode: the order of the tabs, what a row shows, the filter, and the activation of the tab the user picks.
+/// Covers the open editors mode: the order of the tabs, what a row shows, the filter, and the activation of the tab
+/// the user picks.
 /// </summary>
 [TestClass]
 public sealed class OpenEditorsQuickPickProviderTests
@@ -119,9 +120,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 			Assert.AreEqual("ungespeichert", localized.Controller.State.ActiveItem!.TrailingText);
 		}
 
-		using var hidden = new QuickPickTestHost(
-			CreateProvider(() => editors, _ => { }, new OpenEditorsQuickPickOptions { UnsavedText = null })
-		);
+		using var hidden = new QuickPickTestHost(CreateProvider(() => editors, _ => { }, new OpenEditorsQuickPickOptions { UnsavedText = null }));
 
 		hidden.Controller.Open("edt ");
 
@@ -176,7 +175,10 @@ public sealed class OpenEditorsQuickPickProviderTests
 
 		host.Controller.Open("edt ");
 
-		Assert.AreSequenceEqual(["sub", Path.Combine(path1: root, path2: "cs", path3: "SRC", path4: "sub")], host.Controller.State.Rows.Select(row => row.Item!.Description));
+		Assert.AreSequenceEqual(
+			["sub", Path.Combine(path1: root, path2: "cs", path3: "SRC", path4: "sub")],
+			host.Controller.State.Rows.Select(row => row.Item!.Description)
+		);
 	}
 
 	[TestMethod]
@@ -225,7 +227,12 @@ public sealed class OpenEditorsQuickPickProviderTests
 		[
 			Editor("Alpha.cs"),
 			Editor("Beta.cs"),
-			new("Gamma.lua", DocumentUri.FromLocalPath(Path.Combine(path1: Path.GetTempPath(), path2: "work", path3: "lib", path4: "Gamma.lua")), false),
+
+			new(
+				"Gamma.lua",
+				DocumentUri.FromLocalPath(Path.Combine(path1: Path.GetTempPath(), path2: "work", path3: "lib", path4: "Gamma.lua")),
+				false
+			),
 		];
 
 		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }));

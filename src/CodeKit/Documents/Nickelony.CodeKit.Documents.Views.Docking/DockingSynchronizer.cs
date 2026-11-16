@@ -3,19 +3,24 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking;
 
-/// <summary>Keeps an editor layout and a docking library in step both ways, with the layout as the source of truth.</summary>
+/// <summary>
+/// Keeps an editor layout and a docking library in step both ways, with the layout as the source of truth.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A library changes its own arrangement first, during a drag or a command, so each edit of the library is a proposal:
-/// <see cref="Reconcile"/> reads what the library shows, turns it into operations of the layout, which applies its rules, and makes the library
-/// show the layout again when the layout differs, such as a tab that merged or a pin border that held. A change of the layout reaches the library
-/// through <see cref="Realize"/> on its own. The edits that the synchronizer makes are not read as new proposals, and a library edit that arrives
-/// while a reconcile is pending or held waits for it, because that reconcile reads the library first and repairs it afterward. A change of the layout
-/// that such a reconcile meets, such as a group the layout moved meanwhile, stays as the layout has it.
+/// A library changes its own arrangement first, during a drag or a command, so each edit
+/// of the library is a proposal: <see cref="Reconcile"/> reads what the library shows, turns it into operations
+/// of the layout, which applies its rules, and makes the library show the layout again when the layout differs,
+/// such as a tab that merged or a pin border that held. A change of the layout reaches the library
+/// through <see cref="Realize"/> on its own. The edits that the synchronizer makes are not read as new proposals,
+/// and a library edit that arrives while a reconcile is pending or held waits for it, because that reconcile reads
+/// the library first and repairs it afterward. A change of the layout that such a reconcile meets, such as a group
+/// the layout moved meanwhile, stays as the layout has it.
 /// </para>
 /// <para>
-/// A synchronizer belongs to the thread of its library and of its layout. Call <see cref="Realize"/> once after the wiring so the library
-/// shows the layout, and dispose the synchronizer before the library.
+/// A synchronizer belongs to the thread of its library and of its layout.
+/// Call <see cref="Realize"/> once after the wiring so the library shows the layout, and dispose the synchronizer
+/// before the library.
 /// </para>
 /// </remarks>
 public sealed class DockingSynchronizer : IDisposable
@@ -38,8 +43,12 @@ public sealed class DockingSynchronizer : IDisposable
 
 	/// <param name="layout">The layout that owns the arrangement.</param>
 	/// <param name="target">The surface over the docking library.</param>
-	/// <param name="dispatcher">The dispatcher of the thread that owns the layout and the library, on which a requested reconcile runs.</param>
-	/// <param name="logger">Receives a reconcile or a realize that failed, or <see langword="null"/> to log nothing.</param>
+	/// <param name="dispatcher">
+	/// The dispatcher of the thread that owns the layout and the library, on which a requested reconcile runs.
+	/// </param>
+	/// <param name="logger">
+	/// Receives a reconcile or a realize that failed, or <see langword="null"/> to log nothing.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="layout"/>, <paramref name="target"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
@@ -61,14 +70,17 @@ public sealed class DockingSynchronizer : IDisposable
 	/// <summary>The pairs of library objects and layout elements, which the target reads and binds.</summary>
 	public DockingMap Map { get; } = new();
 
-	/// <summary>Reads what the library shows, applies it to the layout, and makes the library equal the layout when they differ.</summary>
+	/// <summary>
+	/// Reads what the library shows, applies it to the layout, and makes the library equal the layout when they differ.
+	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// A call that arrives while the synchronizer is applying a change, or after it was disposed, does nothing.
 	/// </para>
 	/// <para>
-	/// A reconcile that fails is logged, and the layout is shown over the library, because the layout is the source of truth and a failed read leaves
-	/// the library as the only part that can be wrong. No exception leaves the call, so a posted reconcile cannot end the dispatcher.
+	/// A reconcile that fails is logged, and the layout is shown over the library, because the layout is the source
+	/// of truth and a failed read leaves the library as the only part that can be wrong. No exception leaves the call,
+	/// so a posted reconcile cannot end the dispatcher.
 	/// </para>
 	/// </remarks>
 	public void Reconcile()
@@ -95,9 +107,10 @@ public sealed class DockingSynchronizer : IDisposable
 	/// <summary>Makes the library show the layout, which a change of the layout needs and a start does once.</summary>
 	/// <remarks>
 	/// The call does nothing while a reconcile is pending or running, because that reconcile repairs the library
-	/// after it read it. During a <see cref="Hold"/> it asks for the reconcile that runs when the last hold ends, so a change of the layout reaches
-	/// the library even when the library raised no event meanwhile. A call that fails is logged and asks for a reconcile, which repairs the library
-	/// on the next turn, so no exception reaches the host call that changed the layout.
+	/// after it read it. During a <see cref="Hold"/> it asks for the reconcile that runs when the last hold ends,
+	/// so a change of the layout reaches the library even when the library raised no event meanwhile. A call that fails
+	/// is logged and asks for a reconcile, which repairs the library on the next turn, so no exception reaches the host
+	/// call that changed the layout.
 	/// </remarks>
 	public void Realize()
 	{
@@ -144,10 +157,13 @@ public sealed class DockingSynchronizer : IDisposable
 			RequestReconcile();
 	}
 
-	/// <summary>Asks for a reconcile that runs once on the dispatcher after the call that raised the library event has returned.</summary>
+	/// <summary>
+	/// Asks for a reconcile that runs once on the dispatcher after the call that raised the library event has returned.
+	/// </summary>
 	/// <remarks>
-	/// Requests that arrive before it runs share it, and a request during a <see cref="Hold"/> waits for the release of the last hold.
-	/// A request that arrives while the synchronizer applies a change is the library reporting that change, and is ignored.
+	/// Requests that arrive before it runs share it, and a request during a <see cref="Hold"/> waits
+	/// for the release of the last hold. A request that arrives while the synchronizer applies a change is the library
+	/// reporting that change, and is ignored.
 	/// </remarks>
 	public void RequestReconcile()
 	{
@@ -169,10 +185,12 @@ public sealed class DockingSynchronizer : IDisposable
 	}
 
 	/// <summary>
-	/// Holds every reconcile until the returned handle is disposed, such as while a person drags a window whose move loop pumps the dispatcher.
+	/// Holds every reconcile until the returned handle is disposed, such as while a person drags a window whose move
+	/// loop pumps the dispatcher.
 	/// </summary>
 	/// <returns>
-	/// A handle that releases the hold; the reconcile that was requested meanwhile is requested again when the last hold is released.
+	/// A handle that releases the hold; the reconcile that was requested meanwhile is requested again when the last
+	/// hold is released.
 	/// </returns>
 	public IDisposable Hold()
 	{

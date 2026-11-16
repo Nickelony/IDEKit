@@ -4,7 +4,8 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Maps the diagnostic tags between the protocol and the shared <see cref="DiagnosticTags"/> flags.</summary>
 /// <remarks>
-/// The mapping is explicit instead of a cast, so a tag the library does not define is ignored and never reaches the editor as an undefined flag.
+/// The mapping is explicit instead of a cast, so a tag the library does not define is ignored and never reaches
+/// the editor as an undefined flag.
 /// </remarks>
 internal static class DiagnosticTagConversion
 {

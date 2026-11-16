@@ -1,8 +1,8 @@
 namespace Nickelony.CodeKit.Documents.Views.Tabs;
 
 /// <summary>
-/// Holds the operations on the nodes of an area's arrangement that keep it normal: no split inside a split of its orientation and no split
-/// of one child.
+/// Holds the operations on the nodes of an area's arrangement that keep it normal: no split inside a split
+/// of its orientation and no split of one child.
 /// </summary>
 internal static class EditorTree
 {

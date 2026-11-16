@@ -12,7 +12,8 @@ using Nickelony.CodeKit.Markdown.Planning;
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 /// <summary>
-/// Turns the render plan of the engine-neutral <see cref="MarkdownDocumentModel"/> into an Avalonia control tree for <see cref="MarkdownRenderer"/>.
+/// Turns the render plan of the engine-neutral <see cref="MarkdownDocumentModel"/> into an Avalonia control tree
+/// for <see cref="MarkdownRenderer"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -51,7 +52,9 @@ internal static class MarkdownPanelEmitter
 		return panel;
 	}
 
-	/// <summary>Creates the empty block panel that carries the theme's flow direction, before any block is added.</summary>
+	/// <summary>
+	/// Creates the empty block panel that carries the theme's flow direction, before any block is added.
+	/// </summary>
 	internal static StackPanel CreateBasePanel(MarkdownThemeResources resources) =>
 		new() { Orientation = Orientation.Vertical, FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection) };
 

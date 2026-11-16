@@ -7,9 +7,13 @@ using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Samples;
 
-/// <summary>Keeps the documents of the tabs in step with their files: it saves, reverts and closes them, and follows a change on disk.</summary>
+/// <summary>
+/// Keeps the documents of the tabs in step with their files: it saves, reverts and closes them, and follows a change
+/// on disk.
+/// </summary>
 /// <remarks>
-/// A tab with unsaved changes closes only after the window answered what to do with them, through <see cref="DecideSaveAsync"/>.
+/// A tab with unsaved changes closes only after the window answered
+/// what to do with them, through <see cref="DecideSaveAsync"/>.
 /// </remarks>
 internal sealed class SampleDocumentPersister
 {
@@ -38,13 +42,14 @@ internal sealed class SampleDocumentPersister
 	}
 
 	/// <summary>
-	/// Asks whether to save a tab with unsaved changes that closes; the window shows the question, and without one the changes are dropped.
+	/// Asks whether to save a tab with unsaved changes that closes; the window shows the question,
+	/// and without one the changes are dropped.
 	/// </summary>
 	internal Func<SamplePane, Task<SampleSaveDecision>> DecideSaveAsync { get; set; } = _ => Task.FromResult(SampleSaveDecision.Discard);
 
 	/// <summary>
-	/// Asks whether to save the documents with unsaved changes when the window closes; the window shows the question, and without one the changes
-	/// are dropped.
+	/// Asks whether to save the documents with unsaved changes when the window closes; the window shows the question,
+	/// and without one the changes are dropped.
 	/// </summary>
 	/// <remarks>
 	/// The question covers every such document at once, so a window with one document asks the question
@@ -54,7 +59,8 @@ internal sealed class SampleDocumentPersister
 		_ => Task.FromResult(SampleSaveDecision.Discard);
 
 	/// <summary>
-	/// Asks for the file that a document without one is saved as; the window shows the question, and without one no file is chosen.
+	/// Asks for the file that a document without one is saved as; the window shows the question,
+	/// and without one no file is chosen.
 	/// </summary>
 	/// <remarks>
 	/// A save, a save all and the question of a closing tab route an untitled document here. The answer is a path,
@@ -64,11 +70,13 @@ internal sealed class SampleDocumentPersister
 
 	/// <summary>Writes the pane's text to its file and makes it the baseline of the change markers.</summary>
 	/// <param name="pane">The pane whose document is saved.</param>
-	/// <param name="format">The encoding and the byte-order mark to save with, or <see langword="null"/> to keep those of the document.</param>
+	/// <param name="format">
+	/// The encoding and the byte-order mark to save with, or <see langword="null"/> to keep those of the document.
+	/// </param>
 	/// <returns><see langword="true"/> when the file was written; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Saving the settings file applies its values. A save that fails reports the outcome and the failure code of the store.
-	/// A document without a file is saved as the file that <see cref="ChooseSavePathAsync"/> answers.
+	/// Saving the settings file applies its values. A save that fails reports the outcome and the failure code
+	/// of the store. A document without a file is saved as the file that <see cref="ChooseSavePathAsync"/> answers.
 	/// </remarks>
 	internal async Task<bool> SaveAsync(SamplePane? pane, TextFileFormat? format = null)
 	{
@@ -118,13 +126,16 @@ internal sealed class SampleDocumentPersister
 		return null;
 	}
 
-	/// <summary>Writes the pane's text to a file that does not exist yet, and the document, with every tab that shows it, takes that file.</summary>
+	/// <summary>
+	/// Writes the pane's text to a file that does not exist yet, and the document, with every tab
+	/// that shows it, takes that file.
+	/// </summary>
 	/// <param name="pane">The pane whose document is saved.</param>
 	/// <param name="path">The full path of the file to write.</param>
 	/// <returns>Why the file was not written, or <see langword="null"/> when it was.</returns>
 	/// <remarks>
-	/// The write is atomic and keeps the file of a document that had one, so only the new file holds the text. The tabs follow at once: their title,
-	/// path and language session are those of the new file when the call returns.
+	/// The write is atomic and keeps the file of a document that had one, so only the new file holds the text.
+	/// The tabs follow at once: their title, path and language session are those of the new file when the call returns.
 	/// </remarks>
 	internal async Task<string?> WriteAsAsync(SamplePane pane, string path)
 	{
@@ -166,7 +177,9 @@ internal sealed class SampleDocumentPersister
 	}
 
 	/// <summary>Saves every document with unsaved changes, and answers the files it wrote.</summary>
-	/// <exception cref="CommandUnavailableException">A file was not written. The others were, and the message names each failure.</exception>
+	/// <exception cref="CommandUnavailableException">
+	/// A file was not written. The others were, and the message names each failure.
+	/// </exception>
 	internal async Task<IReadOnlyList<string>> SaveAllAsync()
 	{
 		List<string> written = [];
@@ -185,18 +198,25 @@ internal sealed class SampleDocumentPersister
 		return failures.Count == 0 ? written : throw new CommandUnavailableException(string.Join(" ", failures));
 	}
 
-	/// <summary>Closes a tab, first asking what to do with unsaved changes when no other tab shows the document.</summary>
+	/// <summary>
+	/// Closes a tab, first asking what to do with unsaved changes when no other tab shows the document.
+	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the tab closed; otherwise, <see langword="false"/> because the answer or a failed save kept it open.
+	/// <see langword="true"/> when the tab closed; otherwise, <see langword="false"/> because the answer or a failed
+	/// save kept it open.
 	/// </returns>
 	/// <remarks>
 	/// A tab that stays open says why in the status line.
 	/// </remarks>
 	internal async Task<bool> CloseAsync(SamplePane pane) => _tabs.TabOf(pane) is not { } tab || await CloseAsync(tab);
 
-	/// <summary>Closes a tab of a pane or of a preview, first asking what to do with unsaved changes when no other tab shows the document.</summary>
+	/// <summary>
+	/// Closes a tab of a pane or of a preview, first asking what to do with unsaved changes when no other tab shows
+	/// the document.
+	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the tab closed; otherwise, <see langword="false"/> because the answer or a failed save kept it open.
+	/// <see langword="true"/> when the tab closed; otherwise, <see langword="false"/> because the answer or a failed
+	/// save kept it open.
 	/// </returns>
 	/// <remarks>
 	/// A tab that stays open says why in the status line.
@@ -215,11 +235,12 @@ internal sealed class SampleDocumentPersister
 
 	/// <summary>Asks once what to do with the unsaved changes of every document when the window closes.</summary>
 	/// <returns>
-	/// <see langword="true"/> when the window may close; otherwise, <see langword="false"/> because the answer or a failed save kept it open.
+	/// <see langword="true"/> when the window may close; otherwise, <see langword="false"/> because the answer
+	/// or a failed save kept it open.
 	/// </returns>
 	/// <remarks>
-	/// A document with several views counts once. Saving writes each document through the path of a closing tab, and the first save that fails keeps
-	/// the window open, so no text is lost.
+	/// A document with several views counts once. Saving writes each document through the path of a closing tab,
+	/// and the first save that fails keeps the window open, so no text is lost.
 	/// </remarks>
 	internal async Task<bool> ConfirmCloseAsync()
 	{
@@ -388,7 +409,9 @@ internal sealed class SampleDocumentPersister
 		// An untitled document has nothing to reopen, so its last tab takes the document away, and its name is free again.
 		await _tabs.AwaitReleasesAsync();
 
-		string? stayed = result is { Outcome: EditorTabCloseOutcome.Declined, DeclinedTab: { } declined } ? _keepReason ?? $"{SampleTabs.Describe(declined).Title} stays open." : null;
+		string? stayed = result is { Outcome: EditorTabCloseOutcome.Declined, DeclinedTab: { } declined }
+			? _keepReason ?? $"{SampleTabs.Describe(declined).Title} stays open."
+			: null;
 
 		return (result, stayed);
 	}

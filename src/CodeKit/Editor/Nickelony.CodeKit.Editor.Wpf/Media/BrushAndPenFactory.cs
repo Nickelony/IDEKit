@@ -17,7 +17,9 @@ internal static class BrushAndPenFactory
 	}
 
 	/// <summary>Creates a frozen pen with the supplied brush and thickness.</summary>
-	/// <param name="brush">The brush that strokes the pen, or <see langword="null"/> for a pen that strokes nothing.</param>
+	/// <param name="brush">
+	/// The brush that strokes the pen, or <see langword="null"/> for a pen that strokes nothing.
+	/// </param>
 	/// <param name="thickness">The pen thickness; must not be negative.</param>
 	/// <returns>A frozen pen.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="thickness"/> is negative.</exception>
@@ -35,13 +37,16 @@ internal static class BrushAndPenFactory
 	}
 
 	/// <summary>
-	/// Creates a frozen pen with the supplied thickness and dash pattern, using round line caps and starting the pattern at offset zero.
+	/// Creates a frozen pen with the supplied thickness and dash pattern, using round line caps and starting
+	/// the pattern at offset zero.
 	/// </summary>
-	/// <param name="brush">The brush that strokes the pen, or <see langword="null"/> for a pen that strokes nothing.</param>
+	/// <param name="brush">
+	/// The brush that strokes the pen, or <see langword="null"/> for a pen that strokes nothing.
+	/// </param>
 	/// <param name="thickness">The pen thickness; must not be negative.</param>
 	/// <param name="dashPattern">
-	/// The dash pattern. WPF interprets each value as a multiple of the pen's thickness, so <c>[1.0, 3.0]</c> draws a dash one thickness long
-	/// and a gap three thicknesses long, not 1- and 3-DIP lengths.
+	/// The dash pattern. WPF interprets each value as a multiple of the pen's thickness, so <c>[1.0, 3.0]</c> draws
+	/// a dash one thickness long and a gap three thicknesses long, not 1- and 3-DIP lengths.
 	/// </param>
 	/// <returns>A frozen pen.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="thickness"/> is negative.</exception>

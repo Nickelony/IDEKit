@@ -6,7 +6,9 @@ using Nickelony.Toolkit.Theming;
 
 namespace Nickelony.Samples;
 
-/// <summary>The themes of the sample, built from the Tomorrow palettes, and the catalog that looks them up by name.</summary>
+/// <summary>
+/// The themes of the sample, built from the Tomorrow palettes, and the catalog that looks them up by name.
+/// </summary>
 internal static class SampleThemes
 {
 	private static readonly Palette s_light = new(
@@ -44,16 +46,20 @@ internal static class SampleThemes
 		Variable: "#E6C8FF"
 	);
 
-	internal static ThemeCatalog<SampleTheme> Catalog { get; } = CreateCatalog([Create("Light", isDark: false, s_light), Create("Dark", isDark: true, s_dark)]);
+	internal static ThemeCatalog<SampleTheme> Catalog { get; } =
+		CreateCatalog([Create("Light", isDark: false, s_light), Create("Dark", isDark: true, s_dark)]);
 
-	/// <summary>Creates a catalog of themes, with Light first, so a theme that a host imported is listed beside the built-in ones.</summary>
+	/// <summary>
+	/// Creates a catalog of themes, with Light first, so a theme that a host imported is listed
+	/// beside the built-in ones.
+	/// </summary>
 	/// <param name="themes">The themes of the catalog.</param>
 	internal static ThemeCatalog<SampleTheme> CreateCatalog(IEnumerable<SampleTheme> themes) =>
 		new(themes, defaultThemeName: "Light", new ThemeCatalogHooks<SampleTheme>(theme => theme.Name));
 
 	/// <summary>
-	/// Creates the theme of a color theme file: its token rules, semantic styles and editor colors, and the palette that the popups
-	/// and the previews take.
+	/// Creates the theme of a color theme file: its token rules, semantic styles and editor colors, and the palette
+	/// that the popups and the previews take.
 	/// </summary>
 	/// <param name="imported">The theme that <see cref="ColorThemeReader"/> read.</param>
 	internal static SampleTheme FromColorTheme(ColorTheme imported)
@@ -62,8 +68,8 @@ internal static class SampleThemes
 		ArgbColor foreground = imported.Colors["EditorSurfaceForeground"];
 
 		// The popups take a surface and a border that stand out from the editor a little, in the direction of its text.
-		ArgbColor surface = ArgbColor.Blend(background, foreground, 0.06);
-		ArgbColor border = ArgbColor.Blend(background, foreground, 0.2);
+		var surface = ArgbColor.Blend(background, foreground, 0.06);
+		var border = ArgbColor.Blend(background, foreground, 0.2);
 
 		var tokens = new TextMateScopeResolver(imported.TokenTheme);
 
@@ -82,7 +88,12 @@ internal static class SampleThemes
 			Number: TokenColor("constant.numeric"),
 			Function: imported.SemanticStyles.Resolve("function").Foreground ?? TokenColor("entity.name.function"),
 			TokenTheme: imported.TokenTheme,
-			MarkdownTheme: MarkdownRenderTheme.Default with { MaxWidth = 560 },
+
+			MarkdownTheme: MarkdownRenderTheme.Default with
+			{
+				MaxWidth = 560,
+			},
+
 			EditorColors: imported.Colors,
 			SemanticStyles: imported.SemanticStyles
 		);

@@ -21,7 +21,7 @@ public sealed class OpenKindJsonTests
 	[TestMethod]
 	public void Deserialize_ReadsAWellKnownIdentifierInAnyCasingAsTheWellKnownKind()
 	{
-		var holder = JsonSerializer.Deserialize<Holder>("""{"Symbol":"function","Completion":"KEYWORD","Folding":"region"}""");
+		Holder? holder = JsonSerializer.Deserialize<Holder>("""{"Symbol":"function","Completion":"KEYWORD","Folding":"region"}""");
 
 		Assert.IsNotNull(holder);
 		Assert.AreSame(DocumentSymbolKind.Function, holder.Symbol);

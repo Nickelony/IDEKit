@@ -4,9 +4,9 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Defines the tunable provider framework defaults used by <c>LanguageServerFeatureProvider</c>.</summary>
 /// <remarks>
-/// Override individual values on <see cref="Default"/> with a <c>with</c> expression or an object initializer, then pass the instance
-/// to the provider constructor. Each property validates its value when it is assigned and throws <see cref="ArgumentOutOfRangeException"/>
-/// for one outside its supported range.
+/// Override individual values on <see cref="Default"/> with a <c>with</c> expression or an object initializer,
+/// then pass the instance to the provider constructor. Each property validates its value when it is assigned and throws
+/// <see cref="ArgumentOutOfRangeException"/> for one outside its supported range.
 /// </remarks>
 public sealed record LanguageServerFeatureProviderOptions
 {
@@ -38,8 +38,9 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// The value is not greater than zero, or exceeds <see cref="int.MaxValue"/> milliseconds.
 	/// </exception>
 	/// <remarks>
-	/// A request that times out returns its documented fallback value, and consecutive timeouts on one connection generation mark it unhealthy
-	/// once <see cref="RequestTimeoutRestartThreshold"/> is reached, so the next request restarts the connection.
+	/// A request that times out returns its documented fallback value, and consecutive timeouts on one connection
+	/// generation mark it unhealthy once <see cref="RequestTimeoutRestartThreshold"/> is reached, so the next request
+	/// restarts the connection.
 	/// </remarks>
 	public TimeSpan RequestTimeout
 	{
@@ -59,13 +60,16 @@ public sealed record LanguageServerFeatureProviderOptions
 		}
 	}
 
-	/// <summary>The longest a save waits for the server's <c>textDocument/willSaveWaitUntil</c> answer; defaults to 1.5 seconds.</summary>
+	/// <summary>
+	/// The longest a save waits for the server's <c>textDocument/willSaveWaitUntil</c> answer; defaults to 1.5 seconds.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The value is not greater than zero, or exceeds <see cref="int.MaxValue"/> milliseconds.
 	/// </exception>
 	/// <remarks>
-	/// A save is waiting, so the bound is far shorter than <see cref="RequestTimeout"/>. A server that answers later has its edits dropped
-	/// and the host saves without them. The timeout does not count toward <see cref="RequestTimeoutRestartThreshold"/>.
+	/// A save is waiting, so the bound is far shorter than <see cref="RequestTimeout"/>.
+	/// A server that answers later has its edits dropped and the host saves without them. The timeout does not count
+	/// toward <see cref="RequestTimeoutRestartThreshold"/>.
 	/// </remarks>
 	public TimeSpan WillSaveWaitUntilTimeout
 	{
@@ -86,22 +90,24 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The number of consecutive request timeouts on one connection generation before that connection is marked unhealthy and the next request
-	/// triggers a restart; defaults to 2.
+	/// The number of consecutive request timeouts on one connection generation before that connection is marked
+	/// unhealthy and the next request triggers a restart; defaults to 2.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	/// <remarks>
 	/// <para>
-	/// Zero disables timeout-driven restarts, so a request that times out always returns its fallback value without restarting the connection.
+	/// Zero disables timeout-driven restarts, so a request that times out always returns its fallback value
+	/// without restarting the connection.
 	/// </para>
 	/// <para>
-	/// Restarting on repeated timeouts is a deliberate fail-safe for an unresponsive server. Disable it (or raise <see cref="RequestTimeout"/>)
-	/// for servers that legitimately exceed the timeout while they index a workspace, so a slow-but-healthy server is not restarted after it discards
-	/// its warm-up work.
+	/// Restarting on repeated timeouts is a deliberate fail-safe for an unresponsive server.
+	/// Disable it (or raise <see cref="RequestTimeout"/>) for servers that legitimately exceed the timeout
+	/// while they index a workspace, so a slow-but-healthy server is not restarted after it discards its warm-up work.
 	/// </para>
 	/// <para>
-	/// The restart ends the session without the graceful shutdown unless the profile's <see cref="LanguageServerProfileHooks.ResponsivenessProbe"/>
-	/// shows that the server still answers. It does not count toward <see cref="MaxServerRestarts"/>.
+	/// The restart ends the session without the graceful shutdown unless the profile's
+	/// <see cref="LanguageServerProfileHooks.ResponsivenessProbe"/> shows that the server still answers.
+	/// It does not count toward <see cref="MaxServerRestarts"/>.
 	/// </para>
 	/// </remarks>
 	public int RequestTimeoutRestartThreshold
@@ -123,12 +129,13 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The number of consecutive startup failures after which the provider enters the failed state and stops attempting to start
-	/// until <c>RestartServerAsync</c> clears the count or it is recreated; defaults to 3.
+	/// The number of consecutive startup failures after which the provider enters the failed state and stops attempting
+	/// to start until <c>RestartServerAsync</c> clears the count or it is recreated; defaults to 3.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
-	/// A failed restart replay (a start that succeeds but cannot reopen its tracked documents) also counts as a failed startup attempt.
+	/// A failed restart replay (a start that succeeds but cannot reopen its tracked documents) also counts as a failed
+	/// startup attempt.
 	/// </remarks>
 	public int HardStartupFailureThreshold
 	{
@@ -143,17 +150,19 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The number of times the provider restarts a server that started and then died within <see cref="ServerRestartWindow"/> before it enters
-	/// the failed state and stops starting the server until <c>RestartServerAsync</c> clears the count or it is recreated; defaults to 3.
+	/// The number of times the provider restarts a server that started and then died
+	/// within <see cref="ServerRestartWindow"/> before it enters the failed state and stops starting the server
+	/// until <c>RestartServerAsync</c> clears the count or it is recreated; defaults to 3.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than one.</exception>
 	/// <remarks>
-	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures,
-	/// so a server that starts and then crashes never reaches it. This limit counts the starts that succeeded after the previous
-	/// session exited or lost its connection, and not the first start, a replay that resumes on a ready client, or the starts that follow
-	/// a session the provider ended itself because its requests timed out. The start after the last allowed restart is refused, and the provider
-	/// reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also stops the provider's client,
-	/// which ends the process of the last session.
+	/// <see cref="HardStartupFailureThreshold"/> counts
+	/// consecutive start failures, so a server that starts and then crashes never reaches it. This limit counts
+	/// the starts that succeeded after the previous session exited or lost its connection, and not the first start,
+	/// a replay that resumes on a ready client, or the starts that follow a session the provider ended
+	/// itself because its requests timed out. The start after the last allowed restart is refused, and the provider
+	/// reports it with the failure code <see cref="ProviderFailureCodes.RestartLimitReached"/>. The refusal also stops
+	/// the provider's client, which ends the process of the last session.
 	/// </remarks>
 	public int MaxServerRestarts
 	{
@@ -167,7 +176,9 @@ public sealed record LanguageServerFeatureProviderOptions
 		}
 	}
 
-	/// <summary>The time span in which <see cref="MaxServerRestarts"/> restarts are allowed; defaults to 5 minutes.</summary>
+	/// <summary>
+	/// The time span in which <see cref="MaxServerRestarts"/> restarts are allowed; defaults to 5 minutes.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not greater than zero.</exception>
 	public TimeSpan ServerRestartWindow
 	{
@@ -182,8 +193,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The maximum number of idle tracked documents the provider keeps alive before it trims the least recently used idle documents and closes
-	/// them on the server; defaults to 16.
+	/// The maximum number of idle tracked documents the provider keeps alive before it trims the least recently used
+	/// idle documents and closes them on the server; defaults to 16.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	/// <remarks>
@@ -191,8 +202,9 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// Zero disables idle document retention, so an idle document is closed as soon as its last lease is released.
 	/// </para>
 	/// <para>
-	/// Idle means the document has no open lease and no temporary request lease. Documents held by an open lease are never trimmed, and a document
-	/// whose close was deferred because a request lease was still active is closed when that lease is released regardless of this cap.
+	/// Idle means the document has no open lease and no temporary request lease. Documents held by an open lease
+	/// are never trimmed, and a document whose close was deferred because a request lease was still active is closed
+	/// when that lease is released regardless of this cap.
 	/// </para>
 	/// </remarks>
 	public int MaxTrackedIdleDocuments
@@ -208,14 +220,17 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// How long the provider waits after the last change of a document before it refreshes that document's semantic tokens and pulls its diagnostics;
-	/// defaults to 150 milliseconds.
+	/// How long the provider waits after the last change of a document before it refreshes that document's semantic
+	/// tokens and pulls its diagnostics; defaults to 150 milliseconds.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is negative, or exceeds <see cref="int.MaxValue"/> milliseconds.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is negative, or exceeds <see cref="int.MaxValue"/> milliseconds.
+	/// </exception>
 	/// <remarks>
-	/// A burst of changes starts one semantic-token request and one diagnostics pull once the burst ends,
-	/// because each request in the middle of a burst would be superseded by the next change before the server answered it. Zero starts both requests
-	/// at every change. The delay applies to a change only: an open, a restart replay, a rename and a refresh request from the server
+	/// A burst of changes starts one semantic-token
+	/// request and one diagnostics pull once the burst ends, because each request in the middle of a burst
+	/// would be superseded by the next change before the server answered it. Zero starts both requests at every change.
+	/// The delay applies to a change only: an open, a restart replay, a rename and a refresh request from the server
 	/// start at once, and <c>textDocument/didChange</c> never waits.
 	/// </remarks>
 	public TimeSpan RefreshDebounceDelay
@@ -237,19 +252,23 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The policy that decides which spellings of a document URI identify one document; defaults to a policy with the case rule of the current
-	/// platform and no declared volume.
+	/// The policy that decides which spellings of a document URI identify one document; defaults to a policy
+	/// with the case rule of the current platform and no declared volume.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Every collection the provider keys by document compares URIs through this one value: the tracked documents,
-	/// their lanes and their request keys, the pending closes and the held refreshes, and a case-only rename is a rename exactly where the volume
-	/// of the file is case-sensitive. A host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/>,
-	/// or sets <see cref="DocumentIdentityPolicy.FileDefault"/> to <see cref="LocalPathComparisonPolicy.CaseSensitive"/>, and two paths that differ
-	/// only by case stay two documents there. The workspace watchers, change buffers and snapshots compare paths under <c>FileDefault</c> alone,
-	/// and so does the file name of <see cref="LanguageServerProfile.ConfigurationFileNames"/>. The language-package conventions that compare
-	/// file extensions in code follow the platform instead. The provider hands this instance to the client it creates from a server executable path,
-	/// which compares its workspace roots and coalesces its diagnostics under it. A client that the host built itself takes
+	/// Every collection the provider keys by document compares URIs through this one value:
+	/// the tracked documents, their lanes and their request keys, the pending closes and the held refreshes,
+	/// and a case-only rename is a rename exactly where the volume of the file is case-sensitive.
+	/// A host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/>,
+	/// or sets
+	/// <see cref="DocumentIdentityPolicy.FileDefault"/> to <see cref="LocalPathComparisonPolicy.CaseSensitive"/>,
+	/// and two paths that differ only by case stay two documents there. The workspace watchers,
+	/// change buffers and snapshots compare paths under <c>FileDefault</c> alone, and so does the file
+	/// name of <see cref="LanguageServerProfile.ConfigurationFileNames"/>. The language-package conventions
+	/// that compare file extensions in code follow the platform instead. The provider hands
+	/// this instance to the client it creates from a server executable path, which compares its workspace
+	/// roots and coalesces its diagnostics under it. A client that the host built itself takes
 	/// its own <c>LanguageServerClientOptions.DocumentIdentity</c>, which the host sets to the same instance.
 	/// </remarks>
 	public DocumentIdentityPolicy DocumentIdentity
@@ -259,16 +278,20 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// What a file URI with a remote authority in a server answer becomes; defaults to <see cref="FileUriAuthorityPolicy.LocalOnly"/>.
+	/// What a file URI with a remote authority in a server answer becomes;
+	/// defaults to <see cref="FileUriAuthorityPolicy.LocalOnly"/>.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="FileUriAuthorityPolicy"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is not a defined <see cref="FileUriAuthorityPolicy"/>.
+	/// </exception>
 	/// <remarks>
 	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference,
-	/// a workspace symbol or an edit target whose URI names another machine, because a UNC path can make Windows authenticate to the machine
-	/// a server named. A URI of another scheme has no authority to resolve, so the policy does not touch it. Diagnostics and outlines of a tracked
-	/// document hand the host no path and are not affected, while <see cref="ReportWorkspaceDiagnostics"/> names a document that nothing tracks
-	/// and so applies the policy. A host whose workspace sits on a network share, and whose server answers with <c>file://server/share/...</c> URIs,
-	/// sets <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
+	/// a workspace symbol or an edit target whose URI names another machine, because a UNC path can make
+	/// Windows authenticate to the machine a server named. A URI of another scheme has no authority to resolve,
+	/// so the policy does not touch it. Diagnostics and outlines of a tracked document hand the host no path
+	/// and are not affected, while <see cref="ReportWorkspaceDiagnostics"/> names a document that nothing tracks
+	/// and so applies the policy. A host whose workspace sits on a network share, and whose server answers
+	/// with <c>file://server/share/...</c> URIs, sets <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
 	/// </remarks>
 	public FileUriAuthorityPolicy FileUriAuthority
 	{
@@ -288,7 +311,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The provider also cuts the server text of its own log lines at <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/>.
+	/// The provider also cuts the server text of its own log lines
+	/// at <see cref="LanguageServerOutputOptions.MaxLoggedTextCharacters"/>.
 	/// </remarks>
 	public LanguageServerOutputOptions ServerOutput
 	{
@@ -308,19 +332,24 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The locale of the user interface as a language tag such as <c>en-US</c>, which the server may use for its messages; defaults to none.
+	/// The locale of the user interface as a language tag such as <c>en-US</c>, which the server may use
+	/// for its messages; defaults to none.
 	/// </summary>
 	public string? Locale { get; init; }
 
 	/// <summary>The name and version of the host application, which the server may log; defaults to none.</summary>
 	public HostApplication? HostApplication { get; init; }
 
-	/// <summary>The trace level the language server starts with; defaults to <see cref="ServerTraceMode.Off"/>.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="ServerTraceMode"/>.</exception>
+	/// <summary>
+	/// The trace level the language server starts with; defaults to <see cref="ServerTraceMode.Off"/>.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is not a defined <see cref="ServerTraceMode"/>.
+	/// </exception>
 	/// <remarks>
 	/// The server reports its trace messages to <see cref="LanguageServerFeatureProviderHooks.LogTrace"/>.
-	/// <c>LanguageServerFeatureProvider.SetTraceAsync</c> changes the level of a running server, and a restart starts the new session with the level
-	/// it set.
+	/// <c>LanguageServerFeatureProvider.SetTraceAsync</c> changes the level of a running server, and a restart starts
+	/// the new session with the level it set.
 	/// </remarks>
 	public ServerTraceMode Trace
 	{
@@ -335,81 +364,92 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// Whether the provider lets the server register its capabilities, file watchers and pull-diagnostic sources at run time;
-	/// defaults to <see langword="false"/>.
+	/// Whether the provider lets the server register its capabilities, file watchers and pull-diagnostic sources
+	/// at run time; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// The option is <see cref="LanguageServerClientOptions.HonorDynamicRegistration"/> of the client the provider creates. A registered file watcher
-	/// narrows the changes the provider forwards to the files its globs and kinds select, and a server that registers several pull-diagnostic sources
-	/// is pulled once per source identifier.
+	/// The option is <see cref="LanguageServerClientOptions.HonorDynamicRegistration"/>
+	/// of the client the provider creates. A registered file watcher narrows the changes the provider forwards
+	/// to the files its globs and kinds select, and a server that registers several pull-diagnostic sources is pulled
+	/// once per source identifier.
 	/// </remarks>
 	public bool HonorDynamicRegistration { get; init; }
 
 	/// <summary>
-	/// Whether the provider reports the diagnostics of documents the provider does not track, through <see cref="IWorkspaceDiagnosticsSource"/>;
-	/// defaults to <see langword="false"/>, which drops them.
+	/// Whether the provider reports the diagnostics of documents the provider
+	/// does not track, through <see cref="IWorkspaceDiagnosticsSource"/>; defaults to <see langword="false"/>,
+	/// which drops them.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// A server that analyzes
-	/// a whole workspace publishes diagnostics for files the host never opened, or answers <c>workspace/diagnostic</c> with them, which the provider
-	/// sends to a server that advertises it and sends again after each answer, so a server
-	/// that holds the request open until something changes keeps the list current. Each report carries the line and character the server gave,
-	/// because the provider reads no file, and it names the document by the URI the server sent, so a file URI that names another machine
-	/// is dropped unless <see cref="FileUriAuthority"/> allows it. A profile without a <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/>
-	/// reports nothing.
+	/// A server that analyzes a whole workspace publishes diagnostics
+	/// for files the host never opened, or answers <c>workspace/diagnostic</c> with them, which the provider
+	/// sends to a server that advertises it and sends again after each answer, so a server that holds the request
+	/// open until something changes keeps the list current. Each report carries the line and character the server gave,
+	/// because the provider reads no file, and it names the document by the URI the server sent, so a file
+	/// URI that names another machine is dropped unless <see cref="FileUriAuthority"/> allows it. A profile without a
+	/// <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/> reports nothing.
 	/// </para>
 	/// <para>
-	/// The provider keeps the last report of each document until the server replaces it or restarts, and drops a document's report when the host
-	/// opens that document, so a list never shows a file twice.
+	/// The provider keeps the last report of each document until the server replaces it or restarts,
+	/// and drops a document's report when the host opens that document, so a list never shows a file twice.
 	/// </para>
 	/// </remarks>
 	public bool ReportWorkspaceDiagnostics { get; init; }
 
 	/// <summary>
-	/// Whether the host carries out the file operations of a workspace edit, so a server may create, rename and delete files in the edits it returns
-	/// and in the edits it asks the host to apply; defaults to <see langword="false"/>, which drops such an edit whole.
+	/// Whether the host carries out the file operations of a workspace edit, so a server may create, rename and delete
+	/// files in the edits it returns and in the edits it asks the host to apply; defaults to <see langword="false"/>,
+	/// which drops such an edit whole.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The setting is what the provider tells a server it supports: it advertises <c>workspace.workspaceEdit.documentChanges</c>,
-	/// <c>resourceOperations</c> for create, rename and delete, and the <c>abort</c> failure handling, under which the host stops at the first
-	/// step that fails and keeps the steps before it. Without it the provider advertises none of them, and drops an edit with a file operation
-	/// that a server sends anyway, so a host that applies only text never applies half of an edit.
+	/// The setting is what the provider tells a server it supports:
+	/// it advertises <c>workspace.workspaceEdit.documentChanges</c>, <c>resourceOperations</c> for create,
+	/// rename and delete, and the <c>abort</c> failure handling, under which the host stops at the first step
+	/// that fails and keeps the steps before it. Without it the provider advertises none of them, and drops an edit
+	/// with a file operation that a server sends anyway, so a host that applies only text never applies half
+	/// of an edit.
 	/// </para>
 	/// <para>
-	/// A host that sets it applies the edits with <c>WorkspaceEditApplier</c>,
-	/// which carries out the steps in order, or with an applier of its own that does the same. A rename edit and a code
-	/// action then carry the operations as <see cref="ResourceOperation"/> steps in <see cref="WorkspaceEdit.Changes"/>, and an edit the server
-	/// asks for through <see cref="LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit"/> reaches the hook with them. A file URI of another machine
-	/// is dropped as <see cref="FileUriAuthority"/> decides.
+	/// A host that sets it applies the edits with <c>WorkspaceEditApplier</c>, which carries out the steps in order,
+	/// or with an applier of its own that does the same. A rename edit and a code action then carry
+	/// the operations as <see cref="ResourceOperation"/> steps in <see cref="WorkspaceEdit.Changes"/>, and an edit
+	/// the server asks for through <see cref="LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit"/> reaches
+	/// the hook with them. A file URI of another machine is dropped as <see cref="FileUriAuthority"/> decides.
 	/// </para>
 	/// </remarks>
 	public bool ApplyResourceOperations { get; init; }
 
 	/// <summary>
-	/// Whether the host asks the person before it applies an edit whose change annotations ask for confirmation, so a server may annotate the changes
-	/// of the edits it returns and asks the host to apply; defaults to <see langword="false"/>.
+	/// Whether the host asks the person before it applies an edit whose change annotations
+	/// ask for confirmation, so a server may annotate the changes of the edits it returns and asks the host to apply;
+	/// defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The setting is what the provider tells a server it supports: it advertises <c>workspace.workspaceEdit.documentChanges</c>
-	/// and <c>changeAnnotationSupport</c> with <c>groupsOnLabel</c>. Without it the provider advertises no change annotation, so a server sends none.
+	/// The setting
+	/// is what the provider tells a server it supports: it advertises <c>workspace.workspaceEdit.documentChanges</c>
+	/// and <c>changeAnnotationSupport</c> with <c>groupsOnLabel</c>. Without it the provider advertises
+	/// no change annotation, so a server sends none.
 	/// </para>
 	/// <para>
-	/// A host that sets it also sets <c>WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync</c> on the applier it applies
-	/// the edits with, because an applier that has no such hook refuses an edit that needs confirmation. The edits then carry each annotation
-	/// in the <see cref="TextEdit.Annotation"/> of a text edit and the <see cref="ResourceOperation.Annotation"/> of a file operation.
+	/// A host that sets it also sets <c>WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync</c> on the applier
+	/// it applies the edits with, because an applier that has no such hook refuses an edit that needs confirmation.
+	/// The edits then carry each annotation in the <see cref="TextEdit.Annotation"/> of a text edit
+	/// and the <see cref="ResourceOperation.Annotation"/> of a file operation.
 	/// </para>
 	/// </remarks>
 	public bool ConfirmAnnotatedEdits { get; init; }
 
 	/// <summary>
-	/// The debounce, retry and buffer choices of the watcher that follows each workspace root; defaults to <see cref="FileWatcherOptions.Default"/>.
+	/// The debounce, retry and buffer choices of the watcher that follows each workspace root;
+	/// defaults to <see cref="FileWatcherOptions.Default"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The options reach the stock watcher the provider creates. A watcher a host supplies through the factory of the provider keeps its own choices.
+	/// The options reach the stock watcher the provider creates. A watcher a host supplies through the factory
+	/// of the provider keeps its own choices.
 	/// </remarks>
 	public FileWatcherOptions FileWatching
 	{
@@ -422,14 +462,15 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// How long the provider waits before it starts the watcher of a workspace root again while the folder does not exist; defaults to 5 seconds.
+	/// How long the provider waits before it starts the watcher of a workspace root again while the folder
+	/// does not exist; defaults to 5 seconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not greater than zero.</exception>
 	/// <remarks>
 	/// A root that is missing at start, or deleted later, is reported once through <c>WorkspaceFileWatchFailed</c>
-	/// with the code <see cref="ProviderFailureCodes.FileWatchRootUnavailable"/>, and the provider starts its watcher again on this interval.
-	/// When a watched root was deleted, the provider compares the files after the folder reappears with the files the server last knew,
-	/// so the changes made meanwhile reach the server.
+	/// with the code <see cref="ProviderFailureCodes.FileWatchRootUnavailable"/>, and the provider starts its watcher
+	/// again on this interval. When a watched root was deleted, the provider compares the files after the folder
+	/// reappears with the files the server last knew, so the changes made meanwhile reach the server.
 	/// </remarks>
 	public TimeSpan MissingRootRetryInterval
 	{
@@ -444,21 +485,22 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// Names the folder of a workspace root in the workspace folders that the client advertises, or is <see langword="null"/> to name
-	/// it after the last segment of its path.
+	/// Names the folder of a workspace root in the workspace folders that the client advertises,
+	/// or is <see langword="null"/> to name it after the last segment of its path.
 	/// </summary>
 	/// <remarks>
-	/// The delegate receives the normalized root directory path and returns the display name a server shows for the folder, such as the name
-	/// of a project. It runs when the client builds its roots and when a root is added, and a name that is blank counts as the path's last segment.
-	/// A server may use the name in its own messages, and the roots keep their paths whatever the names are.
+	/// The delegate receives the normalized root directory path and returns the display
+	/// name a server shows for the folder, such as the name of a project. It runs when the client builds its roots
+	/// and when a root is added, and a name that is blank counts as the path's last segment. A server may use the name
+	/// in its own messages, and the roots keep their paths whatever the names are.
 	/// </remarks>
 	public Func<string, string>? WorkspaceFolderName { get; init; }
 
 	/// <summary>The version the provider gives a document it first mirrors to the server; defaults to 1.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is below 1.</exception>
 	/// <remarks>
-	/// Each change of the document adds 1 to its version, which a server uses to tell the texts of one document apart. The version zero is reserved
-	/// to mean that no version is known, so the first version is at least 1.
+	/// Each change of the document adds 1 to its version, which a server uses to tell the texts of one document apart.
+	/// The version zero is reserved to mean that no version is known, so the first version is at least 1.
 	/// </remarks>
 	public int InitialDocumentVersion
 	{
@@ -470,8 +512,13 @@ public sealed record LanguageServerFeatureProviderOptions
 		}
 	}
 
-	/// <summary>Resolves the document identity of a collaborator that takes the options as an optional argument.</summary>
+	/// <summary>
+	/// Resolves the document identity of a collaborator that takes the options as an optional argument.
+	/// </summary>
 	/// <param name="options">The provider options, or <see langword="null"/> for <see cref="Default"/>.</param>
-	/// <returns>The document identity of <paramref name="options"/>, or of <see cref="Default"/> when it is <see langword="null"/>.</returns>
+	/// <returns>
+	/// The document identity of <paramref name="options"/>, or of <see cref="Default"/>
+	/// when it is <see langword="null"/>.
+	/// </returns>
 	internal static DocumentIdentityPolicy DocumentIdentityOf(LanguageServerFeatureProviderOptions? options) => (options ?? Default).DocumentIdentity;
 }

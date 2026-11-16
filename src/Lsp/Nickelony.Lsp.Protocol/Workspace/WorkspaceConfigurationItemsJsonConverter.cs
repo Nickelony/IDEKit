@@ -5,8 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Reads the <c>workspace/configuration</c> request items while preserving request positions.</summary>
 /// <remarks>
-/// Entries are never skipped: a dropped entry would shift every later answer to the wrong section. A root that is not an array degrades to an empty
-/// collection with a warning.
+/// Entries are never skipped: a dropped entry would shift every later answer to the wrong section.
+/// A root that is not an array degrades to an empty collection with a warning.
 /// </remarks>
 internal sealed class WorkspaceConfigurationItemsJsonConverter : JsonConverter<WorkspaceConfigurationItemPayload[]>
 {
@@ -48,7 +48,8 @@ internal sealed class WorkspaceConfigurationItemsJsonConverter : JsonConverter<W
 	}
 
 	/// <summary>
-	/// Reads one request entry, marking <see langword="null"/> or malformed entries as placeholders whose answer is <see langword="null"/>.
+	/// Reads one request entry, marking <see langword="null"/> or malformed entries as placeholders whose answer
+	/// is <see langword="null"/>.
 	/// </summary>
 	/// <param name="element">The entry to read.</param>
 	private WorkspaceConfigurationItemPayload ReadItem(JsonElement element)
@@ -57,9 +58,10 @@ internal sealed class WorkspaceConfigurationItemsJsonConverter : JsonConverter<W
 		{
 			// An object with no section member, or with a null section, requests the whole settings root, which is legal. The lookup
 			// ignores case, as the reflection-bound members of the serializer options do, so a differently cased section member is still found.
-			string? scopeUri = JsonElementReader.TryGetProperty(element, "scopeUri", out JsonElement scopeElement) && scopeElement.ValueKind == JsonValueKind.String
-				? scopeElement.GetString()
-				: null;
+			string? scopeUri =
+				JsonElementReader.TryGetProperty(element, "scopeUri", out JsonElement scopeElement) && scopeElement.ValueKind == JsonValueKind.String
+					? scopeElement.GetString()
+					: null;
 
 			if (!JsonElementReader.TryGetProperty(element, "section", out JsonElement sectionElement))
 				return new WorkspaceConfigurationItemPayload(Section: null) { ScopeUri = scopeUri };

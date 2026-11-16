@@ -1,8 +1,9 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// The flattened rows of a tree: nodes that count the rows of their expanded subtrees, so the row at an index, the index of a node and a splice
-/// of thousands of children cost logarithmic time per level instead of a rebuild of the whole list.
+/// The flattened rows of a tree: nodes that count the rows of their expanded subtrees, so the row at an index,
+/// the index of a node and a splice of thousands of children cost logarithmic time per level instead of a rebuild
+/// of the whole list.
 /// </summary>
 internal sealed class RowTree<TItem, TKey>
 	where TKey : notnull
@@ -58,7 +59,10 @@ internal sealed class RowTree<TItem, TKey>
 		return current == Root ? index : -1;
 	}
 
-	/// <summary>Gets the node whose row follows the row of <paramref name="node"/>, or <see langword="null"/> after the last row.</summary>
+	/// <summary>
+	/// Gets the node whose row follows the row of <paramref name="node"/>,
+	/// or <see langword="null"/> after the last row.
+	/// </summary>
 	internal static RowNode<TItem, TKey>? Next(RowNode<TItem, TKey> node)
 	{
 		if (node.IsExpanded && node.Children.Count > 0)

@@ -5,8 +5,8 @@ using static Nickelony.Toolkit.SpacedPanels.Wpf.Tests.SpacedPanelTestHelpers;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 
 /// <summary>
-/// Verifies the rectangles and desired sizes of the grid against the numbers of the Avalonia 12.1.3 grid with the same children,
-/// which a probe measured. The one documented difference is a child that spans several tracks.
+/// Verifies the rectangles and desired sizes of the grid against the numbers of the Avalonia 12.1.3 grid
+/// with the same children, which a probe measured. The one documented difference is a child that spans several tracks.
 /// </summary>
 [STATestClass]
 public sealed class SpacedGridTests
@@ -250,10 +250,10 @@ public sealed class SpacedGridTests
 		grid.Layout(101, 10);
 
 		// A gap of 5 is 7.5 device pixels, which rounds to 8, so every gap covers 8 device pixels.
-		double[] edges = grid.Children.Cast<UIElement>().Select(child => (child.TranslatePoint(new Point(), grid).X * 1.5)).ToArray();
+		double[] edges = [.. grid.Children.Cast<UIElement>().Select(child => child.TranslatePoint(new Point(), grid).X * 1.5)];
 
-		Assert.AreEqual(8, Math.Round(edges[1] - (edges[0] + ((FrameworkElement)grid.Children[0]).RenderSize.Width * 1.5)));
-		Assert.AreEqual(8, Math.Round(edges[2] - (edges[1] + ((FrameworkElement)grid.Children[1]).RenderSize.Width * 1.5)));
+		Assert.AreEqual(8, Math.Round(edges[1] - (edges[0] + (((FrameworkElement)grid.Children[0]).RenderSize.Width * 1.5))));
+		Assert.AreEqual(8, Math.Round(edges[2] - (edges[1] + (((FrameworkElement)grid.Children[1]).RenderSize.Width * 1.5))));
 	}
 
 	[TestMethod]
@@ -297,7 +297,12 @@ public sealed class SpacedGridTests
 			outer.Layout(500, 500);
 
 			Assert.AreEqual(2, leaf.ArrangeCount, $"depth {depth}");
-			Assert.AreEqual(depth * 14, (int)leaf.TranslatePoint(new Point(), outer).X, $"depth {depth}: each level adds a cell of 10 and a gap of 4");
+
+			Assert.AreEqual(
+				depth * 14,
+				(int)leaf.TranslatePoint(new Point(), outer).X,
+				$"depth {depth}: each level adds a cell of 10 and a gap of 4"
+			);
 		}
 	}
 

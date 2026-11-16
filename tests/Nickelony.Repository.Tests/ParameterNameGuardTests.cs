@@ -8,9 +8,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The token parameter that cancels a member's own work is <c>cancellationToken</c> and a logger parameter is <c>logger</c>, so a reader finds
-/// the same name in every member and an analyzer or a search by name works across the repository. A token with another job takes a name for that job
-/// and carries a row.
+/// The token parameter that cancels a member's own work is <c>cancellationToken</c> and a logger
+/// parameter is <c>logger</c>, so a reader finds the same name in every member and an analyzer or a search by name
+/// works across the repository. A token with another job takes a name for that job and carries a row.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -89,7 +89,8 @@ public sealed class ParameterNameGuardTests
 	}
 
 	/// <summary>
-	/// The parameters of the given type, in a member or a record, whose name is not the expected one and that the list does not excuse.
+	/// The parameters of the given type, in a member or a record, whose name is not the expected one and that the list
+	/// does not excuse.
 	/// </summary>
 	private static List<string> Violations(AllowList allowed, string typeName, string expectedName, string advice)
 	{
@@ -139,7 +140,8 @@ public sealed class ParameterNameGuardTests
 	}
 
 	/// <summary>
-	/// The member, local function, delegate or record that declares the parameter, or <see langword="null"/> for a lambda or an accessor.
+	/// The member, local function, delegate or record that declares the parameter,
+	/// or <see langword="null"/> for a lambda or an accessor.
 	/// </summary>
 	private static (string Owner, string Name, bool IsPositionalRecordParameter)? DeclaringMember(ParameterSyntax parameter)
 	{

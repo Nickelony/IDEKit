@@ -15,13 +15,15 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Builds the content of a message box from its options and shows it in the chosen presentation, so a window and an overlay answer by one path.
+/// Builds the content of a message box from its options and shows it in the chosen presentation, so a window
+/// and an overlay answer by one path.
 /// </summary>
 internal static partial class MessageBoxPresenter
 {
 	/// <summary>
-	/// Builds the content, shows it and returns the task that completes when the box answers. A window opens as a modal dialog
-	/// when <c>isModal</c> is set, and a test clears it so the call does not block; <c>content</c> receives the content that the box shows.
+	/// Builds the content, shows it and returns the task that completes when the box answers.
+	/// A window opens as a modal dialog when <c>isModal</c> is set, and a test clears it so the call does not block;
+	/// <c>content</c> receives the content that the box shows.
 	/// </summary>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		MessageBoxOwner? owner,
@@ -40,8 +42,9 @@ internal static partial class MessageBoxPresenter
 	}
 
 	/// <summary>
-	/// Builds the content and shows it like the other overload, and completes with what <c>answer</c> makes of the outcome. The answer runs on the UI
-	/// thread at the moment the box answers, so it can read the controls of the box before they are released.
+	/// Builds the content and shows it like the other overload, and completes with what <c>answer</c> makes
+	/// of the outcome. The answer runs on the UI thread at the moment the box answers, so it can read the controls
+	/// of the box before they are released.
 	/// </summary>
 	internal static Task<TResult> PresentAsync<TOutcome, TResult>(
 		MessageBoxOwner? owner,
@@ -66,8 +69,9 @@ internal static partial class MessageBoxPresenter
 	}
 
 	/// <summary>
-	/// Shows a text prompt: the field below the message, and the OK and Cancel buttons of the labels. It completes with the text of the field
-	/// when the OK button answers, which it reads on the UI thread at that moment.
+	/// Shows a text prompt: the field below the message, and the OK and Cancel buttons of the labels.
+	/// It completes with the text of the field when the OK button answers, which it reads on the UI thread
+	/// at that moment.
 	/// </summary>
 	internal static Task<MessageBoxPromptResult> PresentPromptAsync(
 		MessageBoxOwner? owner,
@@ -103,9 +107,15 @@ internal static partial class MessageBoxPresenter
 	}
 
 	/// <summary>
-	/// Creates the content with the message, the icon and the input, lets the options configure it, and gives it the image of its icon.
+	/// Creates the content with the message, the icon and the input,
+	/// lets the options configure it, and gives it the image of its icon.
 	/// </summary>
-	internal static MessageBoxContent CreateContent(object message, MessageBoxIcon icon, MessageBoxWindowOptions options, MessageBoxInput? input = null)
+	internal static MessageBoxContent CreateContent(
+		object message,
+		MessageBoxIcon icon,
+		MessageBoxWindowOptions options,
+		MessageBoxInput? input = null
+	)
 	{
 		var content = new MessageBoxContent { Message = message, Icon = icon };
 
@@ -119,9 +129,12 @@ internal static partial class MessageBoxPresenter
 		return content;
 	}
 
-	/// <summary>Returns the image that replaces the icon glyph, or <see langword="null"/> when the glyph shows.</summary>
+	/// <summary>
+	/// Returns the image that replaces the icon glyph, or <see langword="null"/> when the glyph shows.
+	/// </summary>
 	/// <remarks>
-	/// An image of the host wins, then the icon of the box decides: none collapses the area, and otherwise the override of the icon.
+	/// An image of the host wins, then the icon of the box decides: none collapses the area, and otherwise the override
+	/// of the icon.
 	/// </remarks>
 	private static IconImage? ResolveIconImage(MessageBoxContent content, MessageBoxIcon icon, MessageBoxWindowOptions options)
 	{

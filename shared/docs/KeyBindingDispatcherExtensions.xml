@@ -3,18 +3,20 @@
 	<members>
 		<member name="KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled">
 			<para>
-			  The method does not mark the event handled, whether it dispatches or not. The caller sets the event's <c>Handled</c> property
-			  for both <see cref="KeyStrokeDispatchOutcome.Dispatched" /> and <see cref="KeyStrokeDispatchOutcome.Pending" />, so a host that runs
-			  several handlers keeps control of the consumption order while a buffered chord still consumes the stroke.
+			  The method does not mark the event handled, whether it dispatches or not. The caller sets
+			  the event's <c>Handled</c> property for both <see cref="KeyStrokeDispatchOutcome.Dispatched" />
+			  and <see cref="KeyStrokeDispatchOutcome.Pending" />, so a host that runs several handlers keeps control
+			  of the consumption order while a buffered chord still consumes the stroke.
 			</para>
 		</member>
 
 		<member name="KeyBindingDispatcherExtensions.CancelPendingChordOnFocusLoss.Remarks">
 			<para>
-			  The dispatcher keeps the buffered chord of a context until the next stroke, so a chord started in one place could complete in
-			  another after the focus left. Focus that moves between two elements inside <c>scope</c> keeps the chord. The element leaving
-			  the visual tree also cancels it. The scope holds the dispatcher until the result is disposed, so dispose the result once the
-			  dispatcher is out of use. The call must run on the UI thread.
+			  The dispatcher keeps the buffered chord of a context until the next stroke, so a chord
+			  started in one place could complete in another after the focus left. Focus that moves between two elements
+			  inside <c>scope</c> keeps the chord. The element leaving the visual tree also cancels it. The scope holds
+			  the dispatcher until the result is disposed, so dispose the result once the dispatcher is out of use.
+			  The call must run on the UI thread.
 			</para>
 		</member>
 	</members>

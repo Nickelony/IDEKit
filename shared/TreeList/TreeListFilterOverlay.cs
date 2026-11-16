@@ -9,10 +9,12 @@ using System.Windows.Controls;
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
 #endif // AVALONIA
-/// <summary>The filter box of a list: a text box in a band above the rows whose text keeps the rows that contain it.</summary>
+/// <summary>
+/// The filter box of a list: a text box in a band above the rows whose text keeps the rows that contain it.
+/// </summary>
 /// <remarks>
-/// The box is a part of the template of the view, which docks it above the canvas of the rows, so an open box takes a band of its own and the rows
-/// start below it. The overlay sizes and fills it and leaves its look to the theme.
+/// The box is a part of the template of the view, which docks it above the canvas of the rows, so an open box takes
+/// a band of its own and the rows start below it. The overlay sizes and fills it and leaves its look to the theme.
 /// </remarks>
 internal sealed class TreeListFilterOverlay
 {
@@ -23,34 +25,39 @@ internal sealed class TreeListFilterOverlay
 	private readonly ITreeListController _controller;
 	private readonly Action _focusList;
 	private readonly Action<bool> _noMatchesChanged;
-	private readonly TextBox _box;
 
-	private bool _isOpen;
 	private bool _isUpdating;
 	private bool _isComposing;
 
 	internal TreeListFilterOverlay(TextBox box, ITreeListController controller, Action focusList, Action<bool> noMatchesChanged)
 	{
-		_box = box;
+		FilterBox = box;
+
 		_controller = controller;
 		_focusList = focusList;
 		_noMatchesChanged = noMatchesChanged;
 
-		TreeListSeam.SetVisible(_box, false);
-		TreeListSeam.SetMargin(_box, horizontal: Margin, vertical: Margin / 2.0);
-		TreeListSeam.SetAccessibleName(_box, "Filter");
+		TreeListSeam.SetVisible(FilterBox, false);
+		TreeListSeam.SetMargin(FilterBox, horizontal: Margin, vertical: Margin / 2.0);
+		TreeListSeam.SetAccessibleName(FilterBox, "Filter");
 
-		TreeListSeam.AttachEditBox(box: _box, changed: HandleTextChanged, key: HandleKey, lostFocus: () => { }, compositionChanged: HandleCompositionChanged);
+		TreeListSeam.AttachEditBox(
+			box: FilterBox,
+			changed: HandleTextChanged,
+			key: HandleKey,
+			lostFocus: () => { },
+			compositionChanged: HandleCompositionChanged
+		);
 	}
 
 	/// <summary>Whether the box is shown.</summary>
-	internal bool IsOpen => _isOpen;
+	internal bool IsOpen { get; private set; }
 
 	/// <summary>Whether the box holds the keyboard focus, so its keys belong to it.</summary>
-	internal bool HasFocus => _isOpen && _box.IsKeyboardFocusWithin;
+	internal bool HasFocus => IsOpen && FilterBox.IsKeyboardFocusWithin;
 
 	/// <summary>The text box, which a test types into.</summary>
-	internal TextBox FilterBox => _box;
+	internal TextBox FilterBox { get; }
 
 	internal void Update(string? text, int rowCount, TreeListViewLayout layout)
 	{
@@ -60,7 +67,7 @@ internal sealed class TreeListFilterOverlay
 			return;
 		}
 
-		bool opening = !_isOpen;
+		bool opening = !IsOpen;
 
 		_isUpdating = true;
 
@@ -68,22 +75,23 @@ internal sealed class TreeListFilterOverlay
 		{
 			double width = Math.Min(MaxBoxWidth, Math.Max(MinBoxWidth, layout.Width - (2.0 * Margin)));
 
-			_box.Width = width;
-			_box.Height = layout.RowHeight;
+			FilterBox.Width = width;
+			FilterBox.Height = layout.RowHeight;
 
-			TreeListSeam.SetVisible(_box, true);
+			TreeListSeam.SetVisible(FilterBox, true);
 
 			_noMatchesChanged(text.Length > 0 && rowCount == 0);
 
 			if (opening)
 			{
-				_isOpen = true;
-				_box.Text = text;
-				TreeListSeam.SelectRange(_box, 0, text.Length);
+				IsOpen = true;
+				FilterBox.Text = text;
+
+				TreeListSeam.SelectRange(FilterBox, 0, text.Length);
 			}
-			else if (!_isComposing && (_box.Text ?? string.Empty) != text)
+			else if (!_isComposing && (FilterBox.Text ?? string.Empty) != text)
 			{
-				_box.Text = text;
+				FilterBox.Text = text;
 			}
 		}
 		finally
@@ -93,30 +101,32 @@ internal sealed class TreeListFilterOverlay
 
 		if (opening)
 		{
-			TreeListSeam.FocusElement(_box);
-			TreeListSeam.FocusElementLater(_box, () => _isOpen);
+			TreeListSeam.FocusElement(FilterBox);
+			TreeListSeam.FocusElementLater(FilterBox, () => IsOpen);
 		}
 	}
 
 	internal void Close()
 	{
-		if (!_isOpen)
+		if (!IsOpen)
 			return;
 
-		_isOpen = false;
+		IsOpen = false;
 		_isComposing = false;
 
-		TreeListSeam.SetVisible(_box, false);
+		TreeListSeam.SetVisible(FilterBox, false);
 		_noMatchesChanged(false);
 	}
 
 	private void HandleTextChanged(string text)
 	{
-		if (!_isUpdating && _isOpen && !_isComposing)
+		if (!_isUpdating && IsOpen && !_isComposing)
 			_controller.SetFilterText(text);
 	}
 
-	/// <summary>Tells the box that a composition of an input method editor began or ended; the filter follows the finished text.</summary>
+	/// <summary>
+	/// Tells the box that a composition of an input method editor began or ended; the filter follows the finished text.
+	/// </summary>
 	internal void HandleCompositionChanged(bool isComposing)
 	{
 		if (_isComposing == isComposing)
@@ -124,13 +134,14 @@ internal sealed class TreeListFilterOverlay
 
 		_isComposing = isComposing;
 
-		if (!isComposing && _isOpen && !_isUpdating)
-			_controller.SetFilterText(_box.Text ?? string.Empty);
+		if (!isComposing && IsOpen && !_isUpdating)
+			_controller.SetFilterText(FilterBox.Text ?? string.Empty);
 	}
 
 	/// <summary>Reacts to a key of the box.</summary>
 	/// <returns>
-	/// <see langword="false"/> while a composition runs, because the input method editor owns the key then; otherwise, <see langword="true"/>.
+	/// <see langword="false"/> while a composition runs, because the input method editor owns
+	/// the key then; otherwise, <see langword="true"/>.
 	/// </returns>
 	internal bool HandleKey(TreeListEditBoxKind key)
 	{

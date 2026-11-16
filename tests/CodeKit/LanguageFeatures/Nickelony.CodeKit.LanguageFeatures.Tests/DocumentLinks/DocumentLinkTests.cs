@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -10,7 +11,7 @@ public sealed class DocumentLinkTests
 	[TestMethod]
 	public void Constructor_StoresTheRangeAndTheTarget()
 	{
-		var target = TestDocumentUris.Of("scripts/util.lua");
+		DocumentUri target = TestDocumentUris.Of("scripts/util.lua");
 		var link = new DocumentLink(new TextRange(4, 8), target);
 
 		Assert.AreEqual(new TextRange(4, 8), link.Range);
@@ -45,7 +46,7 @@ public sealed class DocumentLinkTests
 	[TestMethod]
 	public void Request_RejectsAMissingArgument()
 	{
-		var documentUri = TestDocumentUris.Of("scripts/main.lua");
+		DocumentUri documentUri = TestDocumentUris.Of("scripts/main.lua");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentLinkRequest(null!, "text"));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentLinkRequest(documentUri, null!));

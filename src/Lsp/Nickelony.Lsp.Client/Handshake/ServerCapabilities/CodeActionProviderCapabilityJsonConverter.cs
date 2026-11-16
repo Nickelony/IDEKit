@@ -6,8 +6,9 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Converts the <c>codeActionProvider</c> capability.</summary>
 /// <remarks>
-/// Reading accepts a boolean or an options object; writing always emits the boolean form. A non-boolean <c>resolveProvider</c> counts
-/// as not advertised, a non-array <c>codeActionKinds</c> reads as none, and an entry of it that is not a string is skipped.
+/// Reading accepts a boolean or an options object; writing always emits
+/// the boolean form. A non-boolean <c>resolveProvider</c> counts as not advertised, a non-array <c>codeActionKinds</c>
+/// reads as none, and an entry of it that is not a string is skipped.
 /// </remarks>
 internal sealed class CodeActionProviderCapabilityJsonConverter : JsonConverter<CodeActionProviderCapability>
 {
@@ -50,8 +51,13 @@ internal sealed class CodeActionProviderCapabilityJsonConverter : JsonConverter<
 
 	private static List<string>? ReadKinds(JsonElement options)
 	{
-		if (!JsonElementReader.TryGetProperty(options, "codeActionKinds", out JsonElement kindsElement) || kindsElement.ValueKind != JsonValueKind.Array)
+		if (
+			!JsonElementReader.TryGetProperty(options, "codeActionKinds", out JsonElement kindsElement)
+			|| kindsElement.ValueKind != JsonValueKind.Array
+		)
+		{
 			return null;
+		}
 
 		List<string> kinds = [];
 

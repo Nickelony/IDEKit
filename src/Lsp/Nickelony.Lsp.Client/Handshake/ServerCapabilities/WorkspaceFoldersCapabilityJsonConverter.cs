@@ -6,8 +6,9 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Converts the workspace-folders capability of the server.</summary>
 /// <remarks>
-/// Reading accepts the options object. A <c>changeNotifications</c> that is <see langword="true"/> or a non-empty string asks for the notification,
-/// and any other value does not. A value that is no object counts as no support. Writing emits the object form.
+/// Reading accepts the options object. A <c>changeNotifications</c> that is <see langword="true"/> or a non-empty
+/// string asks for the notification, and any other value does not. A value that is no object counts as no support.
+/// Writing emits the object form.
 /// </remarks>
 internal sealed class WorkspaceFoldersCapabilityJsonConverter : JsonConverter<WorkspaceFoldersCapability>
 {

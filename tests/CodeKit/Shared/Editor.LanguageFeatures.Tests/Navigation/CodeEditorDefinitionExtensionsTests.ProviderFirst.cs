@@ -50,19 +50,21 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		using (hostWindow)
 		{
 			// A language server names the requesting document too, so the location carries this document's identifier.
-			bool navigated = await editor.GetCodeEditor().GoToDefinitionAsync(
-				DocumentUri,
-				provider: new StubDefinitionProvider(LocationAt(3, 8, DocumentUri)),
-				offset: 0,
+			bool navigated = await editor
+				.GetCodeEditor()
+				.GoToDefinitionAsync(
+					DocumentUri,
+					provider: new StubDefinitionProvider(LocationAt(3, 8, DocumentUri)),
+					offset: 0,
 
-				tryNavigateCrossFileDefinitionAsync: (_, _) =>
-				{
-					callbackCalled = true;
-					return Task.FromResult(false);
-				},
+					tryNavigateCrossFileDefinitionAsync: (_, _) =>
+					{
+						callbackCalled = true;
+						return Task.FromResult(false);
+					},
 
-				cancellationToken: TestContext.CancellationToken
-			);
+					cancellationToken: TestContext.CancellationToken
+				);
 
 			Assert.IsTrue(navigated);
 			Assert.IsFalse(callbackCalled);
@@ -78,19 +80,21 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		using (hostWindow)
 		{
-			bool navigated = await editor.GetCodeEditor().GoToDefinitionAsync(
-				DocumentUri,
-				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
-				offset: 0,
+			bool navigated = await editor
+				.GetCodeEditor()
+				.GoToDefinitionAsync(
+					DocumentUri,
+					provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
+					offset: 0,
 
-				tryNavigateCrossFileDefinitionAsync: (location, _) =>
-				{
-					reported = location;
-					return Task.FromResult(true);
-				},
+					tryNavigateCrossFileDefinitionAsync: (location, _) =>
+					{
+						reported = location;
+						return Task.FromResult(true);
+					},
 
-				cancellationToken: TestContext.CancellationToken
-			);
+					cancellationToken: TestContext.CancellationToken
+				);
 
 			Assert.IsTrue(navigated);
 			Assert.AreEqual(TestDocumentUris.Of("other.txt").ToString(), reported?.DocumentUri!.ToString());
@@ -106,12 +110,14 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		using (hostWindow)
 		{
-			Task<bool> navigation = editor.GetCodeEditor().GoToDefinitionAsync(
-				DocumentUri,
-				provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
-				offset: 0,
-				cancellationToken: TestContext.CancellationToken
-			);
+			Task<bool> navigation = editor
+				.GetCodeEditor()
+				.GoToDefinitionAsync(
+					DocumentUri,
+					provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
+					offset: 0,
+					cancellationToken: TestContext.CancellationToken
+				);
 
 			// Replacing the document instance invalidates the snapshot even though the returned line and column would still fit the new document.
 			editor.Document = new TextDocument("other gamma = 4\nother delta = 5\nother epsilon = 6");
@@ -135,12 +141,14 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			using var cancellation = new CancellationTokenSource();
 
 			// The provider answers a location after the cancellation, the way one that cannot cancel its work does.
-			Task<bool> navigation = editor.GetCodeEditor().GoToDefinitionAsync(
-				DocumentUri,
-				provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
-				offset: 0,
-				cancellationToken: cancellation.Token
-			);
+			Task<bool> navigation = editor
+				.GetCodeEditor()
+				.GoToDefinitionAsync(
+					DocumentUri,
+					provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
+					offset: 0,
+					cancellationToken: cancellation.Token
+				);
 
 			cancellation.Cancel();
 			answer.SetResult(LocationAt(3, 8));
@@ -163,19 +171,21 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		{
 			using var cancellation = new CancellationTokenSource();
 
-			Task<bool> navigation = editor.GetCodeEditor().GoToDefinitionAsync(
-				DocumentUri,
-				provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
-				offset: 0,
+			Task<bool> navigation = editor
+				.GetCodeEditor()
+				.GoToDefinitionAsync(
+					DocumentUri,
+					provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
+					offset: 0,
 
-				tryNavigateCrossFileDefinitionAsync: (_, _) =>
-				{
-					callbackCalled = true;
-					return Task.FromResult(true);
-				},
+					tryNavigateCrossFileDefinitionAsync: (_, _) =>
+					{
+						callbackCalled = true;
+						return Task.FromResult(true);
+					},
 
-				cancellationToken: cancellation.Token
-			);
+					cancellationToken: cancellation.Token
+				);
 
 			cancellation.Cancel();
 			answer.SetResult(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt")));

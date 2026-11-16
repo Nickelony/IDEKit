@@ -18,7 +18,10 @@ public enum DocumentSaveAsOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The document was saved at the destination path; a destination that resolves to the document's own file is saved in place.</summary>
+	/// <summary>
+	/// The document was saved at the destination path; a destination that resolves to the document's own file is saved
+	/// in place.
+	/// </summary>
 	SavedAs = 1,
 
 	InvalidPath = 2,
@@ -35,14 +38,14 @@ public enum DocumentSaveAsOutcome
 	DestinationExists = 7,
 
 	/// <summary>
-	/// A tracked document already occupies the destination path. The document issuing the save is excluded: saving onto its own file is a save
-	/// in place and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>.
+	/// A tracked document already occupies the destination path. The document issuing the save is excluded:
+	/// saving onto its own file is a save in place and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>.
 	/// </summary>
 	DestinationInUse = 8,
 
 	/// <summary>
-	/// The destination path is reserved by another operation: a file move or save-as destination reservation, or a directory whose rename
-	/// or recursive delete is in flight.
+	/// The destination path is reserved by another operation: a file move or save-as destination reservation,
+	/// or a directory whose rename or recursive delete is in flight.
 	/// </summary>
 	DestinationBusy = 9,
 
@@ -60,13 +63,15 @@ public enum DocumentSaveAsOutcome
 /// <summary>Contains the outcome of saving a document at a destination path.</summary>
 /// <param name="Outcome">The save-as outcome.</param>
 /// <param name="RequestedIdentity">
-/// The document instance, URI, and version supplied with the request: the identity before the save-as. The retargeted identity
-/// is in <see cref="Snapshot"/>.
+/// The document instance, URI, and version supplied with the request: the identity before the save-as.
+/// The retargeted identity is in <see cref="Snapshot"/>.
 /// </param>
-/// <param name="Snapshot">The current document state; <see langword="null"/> when the document was not found or the request path was invalid.</param>
+/// <param name="Snapshot">
+/// The current document state; <see langword="null"/> when the document was not found or the request path was invalid.
+/// </param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp that closes the write: the resulting destination stamp after a successful save-as, or the stamp observed when a conflict or destination
-/// collision was detected; <see langword="null"/> when none was observed.
+/// The stamp that closes the write: the resulting destination stamp after a successful save-as, or the stamp observed
+/// when a conflict or destination collision was detected; <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentSaveAsResult(

@@ -67,7 +67,10 @@ public sealed class WorkspaceDiagnosticsParserTests
 	[TestMethod]
 	public void Parse_ReadsANumericCodeAsItsJsonText()
 	{
-		WorkspaceDiagnostic diagnostic = Assert.ContainsSingle(Parse(Payload(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, code: JsonSerializer.SerializeToElement(1002))));
+		WorkspaceDiagnostic diagnostic = Assert.ContainsSingle(
+			Parse(Payload(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, code: JsonSerializer.SerializeToElement(1002)))
+		);
+
 		Assert.AreEqual("1002", diagnostic.Code);
 	}
 
@@ -75,7 +78,14 @@ public sealed class WorkspaceDiagnosticsParserTests
 	public void Parse_ReplacesABlankMessageWithTheFallbackOfThePolicy()
 	{
 		WorkspaceDiagnostic diagnostic = Assert.ContainsSingle(
-			WorkspaceDiagnosticsParser.Parse([Payload(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, message: "  ")], DiagnosticMappingPolicy.Default with { UnknownMessage = "Unknown test diagnostic." })
+			WorkspaceDiagnosticsParser.Parse(
+				[Payload(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, message: "  ")],
+
+				DiagnosticMappingPolicy.Default with
+				{
+					UnknownMessage = "Unknown test diagnostic.",
+				}
+			)
 		);
 
 		Assert.AreEqual("Unknown test diagnostic.", diagnostic.Message);
@@ -84,7 +94,10 @@ public sealed class WorkspaceDiagnosticsParserTests
 	[TestMethod]
 	public void Parse_ClampsNegativeCoordinatesAndCollapsesAReversedRangeToItsStart()
 	{
-		ReadOnlyCollection<WorkspaceDiagnostic> parsed = Parse(Payload(startLine: -2, startCharacter: -1, endLine: 4, endCharacter: -7), Payload(startLine: 5, startCharacter: 3, endLine: 2, endCharacter: 8));
+		ReadOnlyCollection<WorkspaceDiagnostic> parsed = Parse(
+			Payload(startLine: -2, startCharacter: -1, endLine: 4, endCharacter: -7),
+			Payload(startLine: 5, startCharacter: 3, endLine: 2, endCharacter: 8)
+		);
 
 		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 0), new TextPosition(4, 0)), parsed[0].Range);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(5, 3), new TextPosition(5, 3)), parsed[1].Range);
@@ -93,9 +106,17 @@ public sealed class WorkspaceDiagnosticsParserTests
 	[TestMethod]
 	public void Parse_LeavesOutADiagnosticWithoutARange()
 	{
-		var withoutRange = new DiagnosticPayload(Range: null, Severity: Protocol.DiagnosticSeverity.Error, Message: "no range", Source: null, Code: null);
+		var withoutRange = new DiagnosticPayload(
+			Range: null,
+			Severity: Protocol.DiagnosticSeverity.Error,
+			Message: "no range",
+			Source: null,
+			Code: null
+		);
 
-		WorkspaceDiagnostic diagnostic = Assert.ContainsSingle(Parse(withoutRange, Payload(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, message: "kept")));
+		WorkspaceDiagnostic diagnostic = Assert.ContainsSingle(
+			Parse(withoutRange, Payload(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, message: "kept"))
+		);
 
 		Assert.AreEqual("kept", diagnostic.Message);
 	}
@@ -105,9 +126,27 @@ public sealed class WorkspaceDiagnosticsParserTests
 	{
 		ReadOnlyCollection<WorkspaceDiagnostic> parsed = Parse(
 			Payload(startLine: 2, startCharacter: 0, endLine: 2, endCharacter: 1, message: "late"),
-			Payload(startLine: 1, startCharacter: 5, endLine: 1, endCharacter: 6, message: "warning second", severity: Protocol.DiagnosticSeverity.Warning),
+
+			Payload(
+				startLine: 1,
+				startCharacter: 5,
+				endLine: 1,
+				endCharacter: 6,
+				message: "warning second",
+				severity: Protocol.DiagnosticSeverity.Warning
+			),
+
 			Payload(startLine: 1, startCharacter: 5, endLine: 1, endCharacter: 6, message: "error", severity: Protocol.DiagnosticSeverity.Error),
-			Payload(startLine: 1, startCharacter: 5, endLine: 1, endCharacter: 6, message: "warning third", severity: Protocol.DiagnosticSeverity.Warning),
+
+			Payload(
+				startLine: 1,
+				startCharacter: 5,
+				endLine: 1,
+				endCharacter: 6,
+				message: "warning third",
+				severity: Protocol.DiagnosticSeverity.Warning
+			),
+
 			Payload(startLine: 1, startCharacter: 0, endLine: 1, endCharacter: 1, message: "early")
 		);
 

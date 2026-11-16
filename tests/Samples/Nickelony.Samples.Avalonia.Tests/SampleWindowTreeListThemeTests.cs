@@ -5,8 +5,8 @@ using Nickelony.Toolkit.TreeList.Avalonia;
 namespace Nickelony.Samples.Avalonia.Tests;
 
 /// <summary>
-/// Covers how the explorer takes its look from the keys of the tree list: the theme picker of the sample restyles it through the theme of the
-/// package, and a key that the application defines wins.
+/// Covers how the explorer takes its look from the keys of the tree list: the theme picker of the sample restyles
+/// it through the theme of the package, and a key that the application defines wins.
 /// </summary>
 [TestClass]
 public sealed class SampleWindowTreeListThemeTests

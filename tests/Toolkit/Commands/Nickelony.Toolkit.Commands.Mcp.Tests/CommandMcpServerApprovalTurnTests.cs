@@ -20,13 +20,24 @@ public sealed class CommandMcpServerApprovalTurnTests
 		var commands = new RecordingMcpCommands();
 		var probe = new RecordingApprovalCallback();
 
-		await using var host = McpTestHost.Start(commands.All(), new CommandRunnerOptions { Dispatcher = dispatcher }, serverOptions: probe.Options());
+		await using var host = McpTestHost.Start(
+			commands.All(),
+			new CommandRunnerOptions { Dispatcher = dispatcher },
+			serverOptions: probe.Options()
+		);
+
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.list"}""");
 
 		Assert.AreNotEqual(true, result.IsError);
-		Assert.AreEqual(dispatcher.ThreadId, probe.Single().ThreadId, "the callback shows a dialog, so it starts where the handlers of the runner start");
+
+		Assert.AreEqual(
+			dispatcher.ThreadId,
+			probe.Single().ThreadId,
+			"the callback shows a dialog, so it starts where the handlers of the runner start"
+		);
+
 		Assert.IsFalse(probe.Single().IsThreadPoolThread);
 	}
 
@@ -50,7 +61,12 @@ public sealed class CommandMcpServerApprovalTurnTests
 
 		var probe = new RecordingApprovalCallback();
 
-		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), new CommandRunnerOptions { Dispatcher = dispatcher }, serverOptions: probe.Options());
+		await using var host = McpTestHost.Start(
+			new RecordingMcpCommands().All(),
+			new CommandRunnerOptions { Dispatcher = dispatcher },
+			serverOptions: probe.Options()
+		);
+
 		McpClient client = await host.ConnectAsync();
 
 		dispatcher.RefusesWork = true;
@@ -138,12 +154,12 @@ public sealed class CommandMcpServerApprovalTurnTests
 		CallToolResult first = await one.CallAsync("run_command", """{"id":"rooms.list"}""");
 
 		Assert.AreEqual(true, first.IsError);
-		StringAssert.Contains(first.Text(), "Nobody");
+		Assert.Contains("Nobody", first.Text());
 
 		CallToolResult second = await other.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
 
 		Assert.AreEqual(true, second.IsError);
-		StringAssert.Contains(second.Text(), "Nobody");
+		Assert.Contains("Nobody", second.Text());
 
 		Assert.HasCount(1, probe.Asks, "the first dialog is still open, so no second one is shown over it");
 		Assert.AreEqual(0, commands.RotateRuns);
@@ -155,7 +171,11 @@ public sealed class CommandMcpServerApprovalTurnTests
 	{
 		var probe = new RecordingApprovalCallback { HoldEach = true, IgnoresToken = true };
 
-		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options(timeout: TimeSpan.FromMilliseconds(400)));
+		await using var host = McpTestHost.Start(
+			new RecordingMcpCommands().All(),
+			serverOptions: probe.Options(timeout: TimeSpan.FromMilliseconds(400))
+		);
+
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult unanswered = await client.CallAsync("run_command", """{"id":"rooms.list"}""");

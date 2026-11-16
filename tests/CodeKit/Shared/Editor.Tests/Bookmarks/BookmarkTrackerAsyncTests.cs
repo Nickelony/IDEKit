@@ -35,7 +35,7 @@ public sealed class BookmarkTrackerAsyncTests
 		bool saved = await tracker.SaveToAsync(store, s_document);
 
 		Assert.IsTrue(saved);
-		CollectionAssert.AreEqual(new[] { 2 }, store.Saved.Single().ToArray());
+		Assert.AreSequenceEqual([2], [.. store.Saved.Single()]);
 	}
 
 	[TestMethod]
@@ -55,7 +55,7 @@ public sealed class BookmarkTrackerAsyncTests
 
 		await first;
 
-		CollectionAssert.AreEqual(new[] { 1 }, store.Saved.Single().ToArray());
+		Assert.AreSequenceEqual([1], [.. store.Saved.Single()]);
 	}
 
 	[TestMethod]
@@ -85,8 +85,8 @@ public sealed class BookmarkTrackerAsyncTests
 		store.Release();
 		await second;
 
-		CollectionAssert.AreEqual(new[] { 1 }, store.Saved[0].ToArray());
-		CollectionAssert.AreEqual(new[] { 1, 2 }, store.Saved[1].ToArray());
+		Assert.AreSequenceEqual([1], [.. store.Saved[0]]);
+		Assert.AreSequenceEqual([1, 2], [.. store.Saved[1]]);
 	}
 
 	[TestMethod]
@@ -122,7 +122,7 @@ public sealed class BookmarkTrackerAsyncTests
 		bool restored = await tracker.RestoreFromAsync(store, s_document);
 
 		Assert.IsTrue(restored);
-		CollectionAssert.AreEqual(new[] { 2, 3 }, tracker.GetMarkedLineNumbers().ToArray());
+		Assert.AreSequenceEqual([2, 3], [.. tracker.GetMarkedLineNumbers()]);
 	}
 
 	[TestMethod]
@@ -135,7 +135,7 @@ public sealed class BookmarkTrackerAsyncTests
 		tracker.RestoreBookmarks([2]);
 
 		Assert.IsFalse(await tracker.RestoreFromAsync(store, s_document));
-		CollectionAssert.AreEqual(new[] { 2 }, tracker.GetMarkedLineNumbers().ToArray());
+		Assert.AreSequenceEqual([2], [.. tracker.GetMarkedLineNumbers()]);
 	}
 
 	[TestMethod]
@@ -200,7 +200,11 @@ public sealed class BookmarkTrackerAsyncTests
 
 		public bool TryRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri) => throw new NotSupportedException();
 
-		public async Task<bool> TrySaveAsync(DocumentUri documentUri, IReadOnlyList<int> bookmarkLineNumbers, CancellationToken cancellationToken = default)
+		public async Task<bool> TrySaveAsync(
+			DocumentUri documentUri,
+			IReadOnlyList<int> bookmarkLineNumbers,
+			CancellationToken cancellationToken = default
+		)
 		{
 			lock (_sync)
 				Started++;

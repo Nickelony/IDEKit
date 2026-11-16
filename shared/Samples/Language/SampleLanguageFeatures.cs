@@ -4,9 +4,9 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
+using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
-using Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
@@ -24,18 +24,25 @@ using Nickelony.Lsp.Provider.Abstractions;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The language-feature contracts the editor session consumes, whichever implementation answers them; a missing contract leaves its feature off.
+/// The language-feature contracts the editor session consumes,
+/// whichever implementation answers them; a missing contract leaves its feature off.
 /// </summary>
 /// <param name="Completion">Answers completion requests.</param>
 /// <param name="Hover">Answers hover requests.</param>
 /// <param name="SignatureHelp">Answers signature-help requests.</param>
 /// <param name="CodeActions">Answers code-action requests.</param>
-/// <param name="Diagnostics">Answers diagnostics requests, or <see langword="null"/> when the implementation publishes diagnostics instead.</param>
-/// <param name="DiagnosticsSource">Publishes diagnostics, or <see langword="null"/> when the implementation answers requests instead.</param>
+/// <param name="Diagnostics">
+/// Answers diagnostics requests, or <see langword="null"/> when the implementation publishes diagnostics instead.
+/// </param>
+/// <param name="DiagnosticsSource">
+/// Publishes diagnostics, or <see langword="null"/> when the implementation answers requests instead.
+/// </param>
 /// <param name="SemanticTokens">Publishes semantic tokens.</param>
 /// <param name="Formatting">Answers formatting requests.</param>
 /// <param name="RangeFormatting">Answers range formatting requests.</param>
-/// <param name="OnTypeFormatting">Answers on-type formatting requests, and names the characters that trigger them when it can.</param>
+/// <param name="OnTypeFormatting">
+/// Answers on-type formatting requests, and names the characters that trigger them when it can.
+/// </param>
 /// <param name="Rename">Answers rename requests.</param>
 /// <param name="Definitions">Answers definition requests.</param>
 /// <param name="TypeDefinitions">Answers type definition requests.</param>
@@ -45,19 +52,33 @@ namespace Nickelony.Samples;
 /// <param name="DocumentHighlights">Answers document highlight requests.</param>
 /// <param name="SelectionRanges">Answers selection range requests, which grow and shrink the selection.</param>
 /// <param name="DocumentLinks">Answers document link requests, which underline the ranges that open a file.</param>
-/// <param name="InlayHints">Answers inlay hint requests, which draw labels between the characters of the shown lines.</param>
-/// <param name="InlineCompletions">Answers inline completion requests, which draw a suggestion as faded text after the caret.</param>
+/// <param name="InlayHints">
+/// Answers inlay hint requests, which draw labels between the characters of the shown lines.
+/// </param>
+/// <param name="InlineCompletions">
+/// Answers inline completion requests, which draw a suggestion as faded text after the caret.
+/// </param>
 /// <param name="CodeLenses">Answers code lens requests, which draw lines of text above the declarations.</param>
-/// <param name="DocumentColors">Answers document color requests, which draw a swatch in front of the text of each color.</param>
-/// <param name="LinkedEditing">Answers linked editing requests, which keep the ranges that change together equal while the user types.</param>
-/// <param name="InlineValues">Answers inline value requests, which draw the values of a stopped debugger at the end of the lines.</param>
-/// <param name="CallHierarchy">Answers call hierarchy requests, which list the callers and the callees of a function level by level.</param>
-/// <param name="TypeHierarchy">Answers type hierarchy requests, which list the supertypes and the subtypes of a type level by level.</param>
+/// <param name="DocumentColors">
+/// Answers document color requests, which draw a swatch in front of the text of each color.
+/// </param>
+/// <param name="LinkedEditing">
+/// Answers linked editing requests, which keep the ranges that change together equal while the user types.
+/// </param>
+/// <param name="InlineValues">
+/// Answers inline value requests, which draw the values of a stopped debugger at the end of the lines.
+/// </param>
+/// <param name="CallHierarchy">
+/// Answers call hierarchy requests, which list the callers and the callees of a function level by level.
+/// </param>
+/// <param name="TypeHierarchy">
+/// Answers type hierarchy requests, which list the supertypes and the subtypes of a type level by level.
+/// </param>
 /// <param name="DocumentSymbols">Answers the document-symbol requests of the outline.</param>
 /// <param name="Folding">Answers the folding-range requests of the folding margin.</param>
 /// <param name="ServerVersions">
-/// Tells the editor which texts the language server received, so it can carry the tokens of the server through later typing, or
-/// <see langword="null"/> when no language server answers.
+/// Tells the editor which texts the language server received, so it can carry the tokens of the server
+/// through later typing, or <see langword="null"/> when no language server answers.
 /// </param>
 internal sealed record SampleLanguageFeatures(
 	ICompletionProvider? Completion = null,
@@ -97,7 +118,8 @@ internal sealed record SampleLanguageFeatures(
 
 	/// <summary>The in-process providers for the Lua-like sample language, which need no language server.</summary>
 	/// <param name="openDocuments">
-	/// Lists the open documents of the sample language with their current text, which a rename reaches besides the document it starts in.
+	/// Lists the open documents of the sample language with their current text, which a rename reaches
+	/// besides the document it starts in.
 	/// </param>
 	internal static SampleLanguageFeatures CreateLua(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments)
 	{
@@ -129,20 +151,25 @@ internal sealed record SampleLanguageFeatures(
 		);
 	}
 
-	/// <summary>The providers for a Markdown file: the outline of its headings, and a fold for the section below each of them.</summary>
+	/// <summary>
+	/// The providers for a Markdown file: the outline of its headings, and a fold for the section below each of them.
+	/// </summary>
 	internal static SampleLanguageFeatures CreateMarkdown() =>
 		new(DocumentSymbols: new MarkdownHeadingSymbolProvider(), Folding: new MarkdownHeadingFoldingProvider());
 
 	/// <summary>
-	/// The providers for a document of a language that no language server answers: the words of the open documents, the folds, the outline from regular
-	/// expressions and the marks of the word at the caret, which the library provides for a host with no server.
+	/// The providers for a document of a language that no language server answers:
+	/// the words of the open documents, the folds, the outline from regular expressions and the marks of the word
+	/// at the caret, which the library provides for a host with no server.
 	/// </summary>
-	/// <remarks>
-	/// The sample picks one answerer for each language: a language whose server runs gets <see cref="FromServer"/>, and any other gets these providers,
-	/// so a server never answers beside them.
-	/// </remarks>
 	/// <param name="kind">The language of the document.</param>
-	/// <param name="otherDocuments">Returns the texts of the open documents of the language, whose words the completion offers.</param>
+	/// <param name="otherDocuments">
+	/// Returns the texts of the open documents of the language, whose words the completion offers.
+	/// </param>
+	/// <remarks>
+	/// The sample picks one answerer for each language: a language whose server runs gets <see cref="FromServer"/>,
+	/// and any other gets these providers, so a server never answers beside them.
+	/// </remarks>
 	internal static SampleLanguageFeatures CreateLocal(SampleDocumentKind kind, Func<IReadOnlyList<string>> otherDocuments)
 	{
 		return new SampleLanguageFeatures(
@@ -154,8 +181,8 @@ internal sealed record SampleLanguageFeatures(
 	}
 
 	/// <summary>
-	/// The providers for the settings file, which is plain JSON: the regular-expression checks and the trailing-whitespace fix, and the providers
-	/// that need no server.
+	/// The providers for the settings file, which is plain JSON: the regular-expression checks
+	/// and the trailing-whitespace fix, and the providers that need no server.
 	/// </summary>
 	internal static SampleLanguageFeatures CreateSettings(Func<IReadOnlyList<string>>? otherDocuments = null)
 	{
@@ -166,11 +193,17 @@ internal sealed record SampleLanguageFeatures(
 		};
 	}
 
-	/// <summary>The features of a language server provider: one object answers every contract and pushes diagnostics and semantic tokens.</summary>
+	/// <summary>
+	/// The features of a language server provider: one object answers every contract and pushes diagnostics
+	/// and semantic tokens.
+	/// </summary>
 	/// <param name="server">The provider that answers.</param>
-	/// <param name="versions">The versions of the texts that the sample mirrors to the provider, or <see langword="null"/> for none.</param>
+	/// <param name="versions">
+	/// The versions of the texts that the sample mirrors to the provider, or <see langword="null"/> for none.
+	/// </param>
 	/// <param name="onTypeFormatting">
-	/// Answers the on-type formatting requests in place of <paramref name="server"/>, or <see langword="null"/> to let the server answer them.
+	/// Answers the on-type formatting requests in place of <paramref name="server"/>, or <see langword="null"/> to let
+	/// the server answer them.
 	/// </param>
 	internal static SampleLanguageFeatures FromServer(
 		ILanguageServerFeatureProvider server,

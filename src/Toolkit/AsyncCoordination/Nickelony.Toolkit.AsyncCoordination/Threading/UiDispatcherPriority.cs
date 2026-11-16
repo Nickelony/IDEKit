@@ -2,10 +2,11 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 
 /// <summary>Identifies the priority at which a neutral UI dispatch callback is queued.</summary>
 /// <remarks>
-/// The set is the intersection of the priorities that the supported toolkits define; an adapter maps each member
-/// to the closest priority its toolkit's dispatcher defines, so the exact numeric value is not part of the contract. From the highest to the lowest
-/// priority the order is <see cref="Normal"/>, <see cref="Render"/>, <see cref="Background"/> and <see cref="ContextIdle"/>, which is not the order
-/// of the values: a dispatcher runs queued work of a higher priority first. A dispatcher with a single queue ignores the priority.
+/// The set is the intersection of the priorities that the supported toolkits define; an adapter maps
+/// each member to the closest priority its toolkit's dispatcher defines, so the exact numeric value is not part
+/// of the contract. From the highest to the lowest priority the order is <see cref="Normal"/>, <see cref="Render"/>,
+/// <see cref="Background"/> and <see cref="ContextIdle"/>, which is not the order of the values: a dispatcher runs
+/// queued work of a higher priority first. A dispatcher with a single queue ignores the priority.
 /// </remarks>
 public enum UiDispatcherPriority
 {

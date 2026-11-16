@@ -16,7 +16,12 @@ public sealed partial class DocumentTextViewBaseTests
 
 		view.DirtyChanged += (_, _) => dirtyChanges++;
 
-		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(
+			initialText: "typed",
+			options: s_openOptions,
+			view,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, created.Outcome);
 		Assert.AreEqual("typed", view.Text);
@@ -30,7 +35,10 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.IsTrue(view.IsDirty);
 		Assert.AreEqual(1, dirtyChanges);
 
-		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(view.DocumentUri!, TestContext.CancellationToken);
+		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(
+			view.DocumentUri!,
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
 		Assert.AreEqual("typed more", published.Snapshot?.Content);
@@ -50,7 +58,14 @@ public sealed partial class DocumentTextViewBaseTests
 
 		view.DocumentRenamed += (_, _) => renamed++;
 
-		DocumentSnapshot untitled = (await host.Coordinator.CreateUntitledWithViewAsync(initialText: "typed", options: s_openOptions, view, cancellationToken: TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot untitled = (
+			await host.Coordinator.CreateUntitledWithViewAsync(
+				initialText: "typed",
+				options: s_openOptions,
+				view,
+				cancellationToken: TestContext.CancellationToken
+			)
+		).Snapshot!;
 
 		// The host publishes what the user typed before it saves, so the file holds the text the user sees.
 		view.Type("typed more");
@@ -87,9 +102,16 @@ public sealed partial class DocumentTextViewBaseTests
 		view.DocumentRenamed += (_, _) => renamed++;
 		view.Open(untitled);
 
-		DocumentSnapshot file = TestSnapshots.Create(documentUri: DocumentUri.FromLocalPath(path), content: "typed", version: 1, documentKey: untitled.DocumentKey);
+		DocumentSnapshot file = TestSnapshots.Create(
+			documentUri: DocumentUri.FromLocalPath(path),
+			content: "typed",
+			version: 1,
+			documentKey: untitled.DocumentKey
+		);
 
-		DocumentViewIdentityResult acknowledged = view.AcknowledgeIdentity(new DocumentViewIdentityChange(untitled.DocumentKey, untitled.DocumentUri, file));
+		DocumentViewIdentityResult acknowledged = view.AcknowledgeIdentity(
+			new DocumentViewIdentityChange(untitled.DocumentKey, untitled.DocumentUri, file)
+		);
 
 		Assert.AreEqual(DocumentViewIdentityOutcome.Updated, acknowledged.Outcome);
 		Assert.AreEqual(1, renamed);

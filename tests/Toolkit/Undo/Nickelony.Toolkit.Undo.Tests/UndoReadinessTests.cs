@@ -16,8 +16,8 @@ public sealed class UndoReadinessTests
 	[TestMethod]
 	public void Blocked_And_Obsolete_CarryTheirReason()
 	{
-		UndoReadiness blocked = UndoReadiness.Blocked("The path exists.");
-		UndoReadiness obsolete = UndoReadiness.Obsolete("The item is gone.");
+		var blocked = UndoReadiness.Blocked("The path exists.");
+		var obsolete = UndoReadiness.Obsolete("The item is gone.");
 
 		Assert.AreEqual(UndoReadinessKind.Blocked, blocked.Kind);
 		Assert.AreEqual("The path exists.", blocked.Reason);
@@ -36,7 +36,7 @@ public sealed class UndoReadinessTests
 	[TestMethod]
 	public void RefusedException_CarriesTheReadinessAndItsReasonAsTheMessage()
 	{
-		UndoReadiness readiness = UndoReadiness.Blocked("The path exists.");
+		var readiness = UndoReadiness.Blocked("The path exists.");
 		UndoRefusedException exception = new(readiness);
 
 		Assert.AreEqual(readiness, exception.Readiness);

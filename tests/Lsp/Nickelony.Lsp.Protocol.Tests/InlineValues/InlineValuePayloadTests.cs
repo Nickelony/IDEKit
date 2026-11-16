@@ -55,7 +55,7 @@ public sealed class InlineValuePayloadTests
 			new InlineValueContextPayload(FrameId: 7, StoppedLocation: new RangePayload(new PositionPayload(4, 0), new PositionPayload(4, 6)))
 		);
 
-		using JsonDocument document = JsonDocument.Parse(WireJsonTestHelpers.Serialize(parameters));
+		using var document = JsonDocument.Parse(WireJsonTestHelpers.Serialize(parameters));
 		JsonElement json = document.RootElement;
 
 		Assert.AreEqual("file:///a.lua", json.GetProperty("textDocument").GetProperty("uri").GetString());
@@ -69,7 +69,7 @@ public sealed class InlineValuePayloadTests
 	{
 		var payload = new InlineValuePayload { Range = new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)), Text = "x" };
 
-		using JsonDocument document = JsonDocument.Parse(WireJsonTestHelpers.Serialize(payload));
+		using var document = JsonDocument.Parse(WireJsonTestHelpers.Serialize(payload));
 
 		Assert.IsFalse(document.RootElement.TryGetProperty("variableName", out _));
 		Assert.IsFalse(document.RootElement.TryGetProperty("caseSensitiveLookup", out _));

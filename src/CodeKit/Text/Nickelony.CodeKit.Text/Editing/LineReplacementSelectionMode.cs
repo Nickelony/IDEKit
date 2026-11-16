@@ -2,8 +2,9 @@ namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Specifies what happens to the selection after a line replacement.</summary>
 /// <remarks>
-/// The zero value is <see cref="Collapse"/>, the most common choice, so a <see langword="default"/> value collapses the selection;
-/// the Framework Design Guidelines give zero to the most common default when no inert member fits.
+/// The zero value is <see cref="Collapse"/>, the most common choice, so a <see langword="default"/>
+/// value collapses the selection; the Framework Design Guidelines give zero to the most common default when no inert
+/// member fits.
 /// </remarks>
 public enum LineReplacementSelectionMode
 {

@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TextDiff;
 
-/// <summary>A host's answer for one conflict of a three-way merge: take our lines, their lines, both, or lines the user wrote.</summary>
+/// <summary>
+/// A host's answer for one conflict of a three-way merge: take our lines, their lines, both, or lines the user wrote.
+/// </summary>
 public sealed record MergeDecision
 {
 	private MergeDecision(MergeDecisionKind kind, IReadOnlyList<string> editedLines)
@@ -25,7 +27,9 @@ public sealed record MergeDecision
 	public IReadOnlyList<string> EditedLines { get; }
 
 	/// <summary>Takes <paramref name="lines"/> in place of both sides.</summary>
-	/// <param name="lines">The lines to write, with the line terminators they should keep. An empty list removes the conflict.</param>
+	/// <param name="lines">
+	/// The lines to write, with the line terminators they should keep. An empty list removes the conflict.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="lines"/> is <see langword="null"/>.</exception>
 	public static MergeDecision Edit(IReadOnlyList<string> lines)
 	{

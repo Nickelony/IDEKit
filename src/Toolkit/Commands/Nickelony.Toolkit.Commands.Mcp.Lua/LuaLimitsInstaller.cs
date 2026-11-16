@@ -2,17 +2,20 @@ using Lua;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
-/// <summary>Replaces the library functions that build a string of any size with ones that refuse a string above the bound.</summary>
+/// <summary>
+/// Replaces the library functions that build a string of any size with ones that refuse a string above the bound.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <c>string.rep</c> and <c>table.concat</c> allocate their whole result in one call, which the interpreter can neither interrupt nor measure
-/// before it happens. Each replacement works out the length of the result from its arguments, raises a Lua error that the script can catch
-/// when the result would exceed the bound, and otherwise calls the function it replaces. The concatenation operator is not a library function,
+/// <c>string.rep</c> and <c>table.concat</c> allocate their whole result in one call, which the interpreter
+/// can neither interrupt nor measure before it happens. Each replacement works out the length of the result
+/// from its arguments, raises a Lua error that the script can catch when the result would exceed the bound,
+/// and otherwise calls the function it replaces. The concatenation operator is not a library function,
 /// so <see cref="LuaMemoryWatcher"/> bounds it.
 /// </para>
 /// <para>
-/// The replacement reads a number argument as the function does, through <c>tonumber</c>, so a count written as the text <c>"1e9"</c> does not slip
-/// past the bound.
+/// The replacement reads a number argument as the function does, through <c>tonumber</c>, so a count written
+/// as the text <c>"1e9"</c> does not slip past the bound.
 /// </para>
 /// </remarks>
 internal static class LuaLimitsInstaller
@@ -26,7 +29,9 @@ internal static class LuaLimitsInstaller
 	/// <returns>A sixteenth of the bound, in characters of two bytes.</returns>
 	internal static int MaxStringCharacters(long maxMemoryBytes) => (int)Math.Min(int.MaxValue / 2, maxMemoryBytes / 16 / sizeof(char));
 
-	/// <summary>Replaces <c>string.rep</c> and <c>table.concat</c> of a state whose string and table libraries are open.</summary>
+	/// <summary>
+	/// Replaces <c>string.rep</c> and <c>table.concat</c> of a state whose string and table libraries are open.
+	/// </summary>
 	/// <param name="state">The state to change.</param>
 	/// <param name="maxMemoryBytes">The bound on the growth of the heap, of which a sixteenth bounds a string.</param>
 	internal static void Install(LuaState state, long maxMemoryBytes)
@@ -41,16 +46,31 @@ internal static class LuaLimitsInstaller
 		LuaFunction rep = strings[new LuaValue("rep")].Read<LuaFunction>();
 		LuaFunction concat = tables[new LuaValue("concat")].Read<LuaFunction>();
 
-		strings[new LuaValue("rep")] = new LuaValue(new LuaFunction("rep", (context, token) => RepAsync(context, rep, toNumber, maxCharacters, cancellationToken: token)));
-		tables[new LuaValue("concat")] = new LuaValue(new LuaFunction("concat", (context, token) => ConcatAsync(context, concat, toNumber, maxCharacters, cancellationToken: token)));
+		strings[new LuaValue("rep")] = new LuaValue(
+			new LuaFunction("rep", (context, token) => RepAsync(context, rep, toNumber, maxCharacters, cancellationToken: token))
+		);
+
+		tables[new LuaValue("concat")] = new LuaValue(
+			new LuaFunction("concat", (context, token) => ConcatAsync(context, concat, toNumber, maxCharacters, cancellationToken: token))
+		);
 	}
 
-	private static async ValueTask<int> RepAsync(LuaFunctionExecutionContext context, LuaFunction rep, LuaFunction toNumber, int maxCharacters, CancellationToken cancellationToken)
+	private static async ValueTask<int> RepAsync(
+		LuaFunctionExecutionContext context,
+		LuaFunction rep,
+		LuaFunction toNumber,
+		int maxCharacters,
+		CancellationToken cancellationToken
+	)
 	{
 		LuaState state = context.State;
 		LuaValue[] arguments = context.Arguments.ToArray();
 
-		if (arguments.Length >= 2 && TextLength(arguments[0]) is { } length && await ToNumberAsync(state, toNumber, value: arguments[1], cancellationToken).ConfigureAwait(false) is { } count)
+		if (
+			arguments.Length >= 2
+			&& TextLength(arguments[0]) is { } length
+			&& await ToNumberAsync(state, toNumber, value: arguments[1], cancellationToken).ConfigureAwait(false) is { } count
+		)
 		{
 			// A count below one gives the empty string, as the reference implementation does.
 			if (count < 1)
@@ -63,14 +83,20 @@ internal static class LuaLimitsInstaller
 			if (length == 0 && separatorLength == 0)
 				return context.Return(new LuaValue(string.Empty));
 
-			if (copies * length + (copies - 1) * separatorLength > maxCharacters)
+			if ((copies * length) + ((copies - 1) * separatorLength) > maxCharacters)
 				throw Raise(state, $"The string that string.rep would build is longer than {maxCharacters} characters.");
 		}
 
 		return context.Return(await state.CallAsync(new LuaValue(rep), arguments, cancellationToken).ConfigureAwait(false));
 	}
 
-	private static async ValueTask<int> ConcatAsync(LuaFunctionExecutionContext context, LuaFunction concat, LuaFunction toNumber, int maxCharacters, CancellationToken cancellationToken)
+	private static async ValueTask<int> ConcatAsync(
+		LuaFunctionExecutionContext context,
+		LuaFunction concat,
+		LuaFunction toNumber,
+		int maxCharacters,
+		CancellationToken cancellationToken
+	)
 	{
 		LuaState state = context.State;
 		LuaValue[] arguments = context.Arguments.ToArray();
@@ -107,7 +133,15 @@ internal static class LuaLimitsInstaller
 	}
 
 	// Stops at the first item that is no string and no number, because the function raises its own error there.
-	private static void CheckConcat(LuaState state, LuaTable list, double first, double last, long separatorLength, int maxCharacters, CancellationToken cancellationToken)
+	private static void CheckConcat(
+		LuaState state,
+		LuaTable list,
+		double first,
+		double last,
+		long separatorLength,
+		int maxCharacters,
+		CancellationToken cancellationToken
+	)
 	{
 		double total = 0;
 		long visited = 0;

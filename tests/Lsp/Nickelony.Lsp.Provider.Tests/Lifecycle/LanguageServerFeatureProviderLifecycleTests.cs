@@ -763,8 +763,8 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 	}
 
 	/// <summary>
-	/// A snapshot tracker whose first capture blocks until it is released or canceled, standing in for a slow capture of a large workspace.
-	/// Later captures return at once.
+	/// A snapshot tracker whose first capture blocks until it is released or canceled, standing in for a slow capture
+	/// of a large workspace. Later captures return at once.
 	/// </summary>
 	private sealed class CaptureGatedSnapshotTracker : IFileSnapshotTracker, IDisposable
 	{

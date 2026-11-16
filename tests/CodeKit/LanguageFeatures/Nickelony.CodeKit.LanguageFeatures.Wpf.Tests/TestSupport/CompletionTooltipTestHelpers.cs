@@ -25,7 +25,10 @@ internal static class CompletionTooltipTestHelpers
 		};
 	}
 
-	/// <summary>Creates the hooks that the wiring smoke tests pass: the editor's font, the item text, and the item's own description.</summary>
+	/// <summary>
+	/// Creates the hooks that the wiring smoke tests pass: the editor's font, the item text, and the item's
+	/// own description.
+	/// </summary>
 	/// <param name="editor">The editor whose font reaches the completion window.</param>
 	/// <returns>The hooks.</returns>
 	internal static CompletionPresenterHooks CreateWiringHooks(TextEditor editor)
@@ -46,7 +49,8 @@ internal static class CompletionTooltipTestHelpers
 	/// <param name="window">The completion window.</param>
 	/// <returns>An action that asserts the stale content is gone.</returns>
 	/// <remarks>
-	/// The selection of the refreshed list can reopen the tooltip, so the invariant is that the stale content is gone, not that nothing is open.
+	/// The selection of the refreshed list can reopen the tooltip, so the invariant is that the stale content is gone,
+	/// not that nothing is open.
 	/// </remarks>
 	internal static Action ArmStaleTooltip(CompletionPopup window)
 	{

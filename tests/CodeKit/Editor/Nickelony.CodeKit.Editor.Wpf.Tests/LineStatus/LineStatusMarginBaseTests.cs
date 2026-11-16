@@ -5,8 +5,8 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="LineStatusMarginBaseTestsBase"/> margin scenarios; it supplies the WPF draw pass, arranged-width,
-/// and dispatcher-pump hooks.
+/// The AvalonEdit binding of the shared <see cref="LineStatusMarginBaseTestsBase"/> margin scenarios;
+/// it supplies the WPF draw pass, arranged-width, and dispatcher-pump hooks.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

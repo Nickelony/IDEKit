@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Localization.Tests;
 
 /// <summary>
-/// Covers the pseudo-language conversion and a localizer that runs on it, which proves the switch, the fallback and the growth of text.
+/// Covers the pseudo-language conversion and a localizer that runs on it, which proves the switch,
+/// the fallback and the growth of text.
 /// </summary>
 [TestClass]
 public sealed class PseudoLocalizerTests
@@ -11,8 +12,8 @@ public sealed class PseudoLocalizerTests
 	{
 		string converted = PseudoLocalizer.Convert("Save the file");
 
-		StringAssert.StartsWith(converted, "[");
-		StringAssert.EndsWith(converted, "]");
+		Assert.StartsWith("[", converted);
+		Assert.EndsWith("]", converted);
 
 		Assert.IsGreaterThan((int)("Save the file".Length * 1.3), converted.Length);
 		Assert.AreNotEqual("Save the file", converted);
@@ -35,9 +36,18 @@ public sealed class PseudoLocalizerTests
 	[TestMethod]
 	public void Localizer_RunningOnThePseudoLanguage_SwitchesFallsBackAndStillFillsPlaceholders()
 	{
-		var english = new Dictionary<string, string> { ["Title"] = "Save the file", ["Count"] = "{0} files", ["OnlyEnglish"] = "Fallback text" };
+		var english = new Dictionary<string, string>
+		{
+			["Title"] = "Save the file",
+			["Count"] = "{0} files",
+			["OnlyEnglish"] = "Fallback text",
+		};
 
-		var pseudo = new Dictionary<string, string> { ["Title"] = PseudoLocalizer.Convert(english["Title"]), ["Count"] = PseudoLocalizer.Convert(english["Count"]) };
+		var pseudo = new Dictionary<string, string>
+		{
+			["Title"] = PseudoLocalizer.Convert(english["Title"]),
+			["Count"] = PseudoLocalizer.Convert(english["Count"]),
+		};
 
 		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
 			.With("en", "App", System.Text.Json.JsonSerializer.Serialize(english))

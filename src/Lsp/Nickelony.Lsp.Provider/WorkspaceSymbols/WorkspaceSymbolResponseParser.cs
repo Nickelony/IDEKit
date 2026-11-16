@@ -9,11 +9,13 @@ internal static class WorkspaceSymbolResponseParser
 {
 	/// <summary>Parses workspace symbols from an LSP workspace-symbol response into the shared model.</summary>
 	/// <remarks>
-	/// A symbol whose URI no document can have, such as a <c>file</c> URI that names another machine under the default authority policy,
-	/// is dropped individually. A symbol in a document that is no file, such as a metadata document of the server, keeps its URI,
-	/// whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>, and the host decides how to open it. A symbol whose range is missing
-	/// or malformed keeps no range, so a host resolves it before it opens the symbol. When <paramref name="positions"/> is set, the range of a symbol
-	/// in a document whose text the provider holds is converted to the host's line numbering.
+	/// A symbol whose URI
+	/// no document can have, such as a <c>file</c> URI that names another machine under the default authority policy,
+	/// is dropped individually. A symbol in a document that is no file, such as a metadata document
+	/// of the server, keeps its URI, whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>, and the host
+	/// decides how to open it. A symbol whose range is missing or malformed keeps no range, so a host resolves
+	/// it before it opens the symbol. When <paramref name="positions"/> is set, the range of a symbol in a document
+	/// whose text the provider holds is converted to the host's line numbering.
 	/// </remarks>
 	internal static IReadOnlyList<WorkspaceSymbol> Parse(
 		WorkspaceSymbolResponse? response,
@@ -41,12 +43,17 @@ internal static class WorkspaceSymbolResponseParser
 
 	/// <summary>Parses the symbol that a <c>workspaceSymbol/resolve</c> request answered.</summary>
 	/// <param name="resolved">The resolved symbol payload.</param>
-	/// <param name="offer">The offer of the symbol that was resolved, whose owner and generation the answer inherits.</param>
+	/// <param name="offer">
+	/// The offer of the symbol that was resolved, whose owner and generation the answer inherits.
+	/// </param>
 	/// <param name="logger">The logger that records a symbol the parser had to drop.</param>
 	/// <param name="authority">What a symbol URI with a remote authority becomes.</param>
-	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
+	/// <param name="maxLoggedTextCharacters">
+	/// The most characters of server text one log line carries, or <see langword="null"/> for no cut.
+	/// </param>
 	/// <param name="positions">
-	/// Converts the range of the symbol to the host's line numbering, or <see langword="null"/> to keep the server's positions.
+	/// Converts the range of the symbol to the host's line numbering, or <see langword="null"/> to keep
+	/// the server's positions.
 	/// </param>
 	/// <returns>The resolved symbol, or <see langword="null"/> when the payload is not usable.</returns>
 	internal static WorkspaceSymbol? ParseResolved(

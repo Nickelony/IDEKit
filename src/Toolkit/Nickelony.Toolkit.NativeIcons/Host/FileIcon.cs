@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>The size of the icon that the shell shows for a file, by the names that the Windows shell gives its image lists.</summary>
+/// <summary>
+/// The size of the icon that the shell shows for a file, by the names that the Windows shell gives its image lists.
+/// </summary>
 public enum FileIconSizeKind
 {
 	/// <summary>The small icon of a list view, nominally 16 pixels.</summary>
@@ -14,8 +16,8 @@ public enum FileIconSizeKind
 
 	/// <summary>The jumbo icon, nominally 256 pixels.</summary>
 	/// <remarks>
-	/// A file whose icon has no image that large gets the extra large image on Windows, so a jumbo result as wide as the extra large one tells
-	/// that the file has no larger icon.
+	/// A file whose icon has no image that large gets the extra large image on Windows, so a jumbo result as wide
+	/// as the extra large one tells that the file has no larger icon.
 	/// </remarks>
 	Jumbo,
 }
@@ -29,7 +31,10 @@ public enum FileIconOutcome
 	/// <summary>The result holds a raster image in <see cref="FileIconResult.Image"/>.</summary>
 	Found = 1,
 
-	/// <summary>The result holds an SVG file in <see cref="FileIconResult.Svg"/>, because the icon theme holds the icon as an SVG file.</summary>
+	/// <summary>
+	/// The result holds an SVG file in <see cref="FileIconResult.Svg"/>, because the icon theme holds the icon
+	/// as an SVG file.
+	/// </summary>
 	FoundVector = 2,
 
 	/// <summary>The file or folder does not exist.</summary>
@@ -41,7 +46,9 @@ public enum FileIconOutcome
 	/// <summary>The host operating system offers no lookup of file icons that this package can reach.</summary>
 	Unsupported = 5,
 
-	/// <summary>The system or a tool refused the lookup; <see cref="FileIconResult.Detail"/> names the reason.</summary>
+	/// <summary>
+	/// The system or a tool refused the lookup; <see cref="FileIconResult.Detail"/> names the reason.
+	/// </summary>
 	Failed = 6,
 }
 
@@ -68,10 +75,13 @@ public sealed record FileIconRequest
 	public FileIconSizeKind Size { get; init; } = FileIconSizeKind.Large;
 
 	/// <summary>
-	/// The edge in pixels to ask for instead of <see cref="Size"/>, or <see langword="null"/> to use it. Windows takes the nearest of its four sizes,
-	/// and macOS renders the size asked for. Linux takes the nearest size of the icon theme.
+	/// The edge in pixels to ask for instead of <see cref="Size"/>,
+	/// or <see langword="null"/> to use it. Windows takes the nearest of its four sizes, and macOS renders
+	/// the size asked for. Linux takes the nearest size of the icon theme.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is outside the range from 1 to <see cref="RasterImage.MaxSize"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is outside the range from 1 to <see cref="RasterImage.MaxSize"/>.
+	/// </exception>
 	public int? PixelSize
 	{
 		get => _pixelSize;
@@ -88,9 +98,9 @@ public sealed record FileIconRequest
 	}
 
 	/// <summary>
-	/// Whether the lookup may answer with an SVG file of the icon theme; the default is <see langword="true"/>. A host that cannot draw
-	/// SVG sets <see langword="false"/>, and the lookup then looks for raster images only and goes on to the next icon name. Windows and macOS
-	/// always answer with a raster image.
+	/// Whether the lookup may answer with an SVG file of the icon theme; the default is <see langword="true"/>.
+	/// A host that cannot draw SVG sets <see langword="false"/>, and the lookup then looks for raster images
+	/// only and goes on to the next icon name. Windows and macOS always answer with a raster image.
 	/// </summary>
 	public bool AllowVector { get; init; } = true;
 }
@@ -101,25 +111,35 @@ public sealed record FileIconResult
 	/// <summary>How the lookup ended.</summary>
 	public required FileIconOutcome Outcome { get; init; }
 
-	/// <summary>The icon as a PNG image whose size is the actual size the system gave, which can differ from the one asked for.</summary>
+	/// <summary>
+	/// The icon as a PNG image whose size is the actual size the system gave, which can differ from the one asked for.
+	/// </summary>
 	public IconImage? Image { get; init; }
 
-	/// <summary>The icon as an SVG file, when <see cref="Outcome"/> is <see cref="FileIconOutcome.FoundVector"/>.</summary>
+	/// <summary>
+	/// The icon as an SVG file, when <see cref="Outcome"/> is <see cref="FileIconOutcome.FoundVector"/>.
+	/// </summary>
 	public ReadOnlyMemory<byte>? Svg { get; init; }
 
 	/// <summary>The reason of a failure, or a note about the icon.</summary>
 	public string? Detail { get; init; }
 
-	/// <summary>Writes the image as the bytes of an ICO file, which <c>System.Drawing.Icon</c> and most imaging libraries read.</summary>
+	/// <summary>
+	/// Writes the image as the bytes of an ICO file, which <c>System.Drawing.Icon</c> and most imaging libraries read.
+	/// </summary>
 	/// <returns>The complete content of an ICO file with the one image.</returns>
-	/// <exception cref="InvalidOperationException">The result holds no raster image, or the image is larger than an ICO file allows.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The result holds no raster image, or the image is larger than an ICO file allows.
+	/// </exception>
 	public byte[] ToIcoBytes()
 	{
 		if (Image is not { } image)
 			throw new InvalidOperationException("The result holds no raster image.");
 
 		return image.Width > IconFileCodec.MaxImageSize || image.Height > IconFileCodec.MaxImageSize
-			? throw new InvalidOperationException($"An ICO file holds images of at most {IconFileCodec.MaxImageSize} pixels, and the icon is {image.Width} by {image.Height}.")
+			? throw new InvalidOperationException(
+				$"An ICO file holds images of at most {IconFileCodec.MaxImageSize} pixels, and the icon is {image.Width} by {image.Height}."
+			)
 			: IconFileCodec.Encode(new IconImageSet([image]));
 	}
 }

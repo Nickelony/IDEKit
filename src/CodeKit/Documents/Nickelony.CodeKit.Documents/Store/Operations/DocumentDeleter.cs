@@ -6,7 +6,8 @@ namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Deletes a tracked document's file and stops tracking the document.</summary>
 /// <remarks>
-/// A delete publishes a delete reservation for the document before it starts, and releases the reservation before its admission completes.
+/// A delete publishes a delete reservation for the document before it starts, and releases the reservation
+/// before its admission completes.
 /// </remarks>
 internal sealed class DocumentDeleter
 {

@@ -3,17 +3,22 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
-/// <summary>Lists the open tabs of the host in the mode that the prefix <c>edt </c> selects, and activates the tab the user picks.</summary>
+/// <summary>
+/// Lists the open tabs of the host in the mode that the prefix <c>edt </c> selects, and activates the tab
+/// the user picks.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The host supplies the tabs in the order it wants them listed, such as the order of its tab strip or the most recently used first, so the list
-/// of an empty query is that order. A query filters the tabs by title and by folder, as the file mode does. A row shows the folder of the document
-/// below its workspace root, as <see cref="OpenEditorsQuickPickOptions.RootPaths"/> says. A tab whose document has unsaved changes shows
-/// <see cref="OpenEditorsQuickPickOptions.UnsavedText"/> at the right edge and carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>.
+/// The host supplies the tabs in the order it wants them listed,
+/// such as the order of its tab strip or the most recently used first, so the list of an empty query is that order.
+/// A query filters the tabs by title and by folder, as the file mode does. A row shows the folder of the document
+/// below its workspace root, as <see cref="OpenEditorsQuickPickOptions.RootPaths"/> says. A tab whose document
+/// has unsaved changes shows <see cref="OpenEditorsQuickPickOptions.UnsavedText"/> at the right edge
+/// and carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>.
 /// </para>
 /// <para>
-/// Both callbacks run on the dispatcher thread, and the controller calls <see cref="AcceptAsync"/> one call at a time, so a host callback
-/// is never entered twice at once.
+/// Both callbacks run on the dispatcher thread, and the controller calls <see cref="AcceptAsync"/> one call at a time,
+/// so a host callback is never entered twice at once.
 /// </para>
 /// </remarks>
 public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
@@ -23,14 +28,18 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 	private readonly DocumentIdentityPolicy _identity;
 	private readonly OpenEditorsQuickPickOptions _options;
 
-	/// <param name="listOpenTabs">Lists the open tabs in the order the quick pick shows them. It runs on the dispatcher thread.</param>
+	/// <param name="listOpenTabs">
+	/// Lists the open tabs in the order the quick pick shows them. It runs on the dispatcher thread.
+	/// </param>
 	/// <param name="activate">Makes the tab of a descriptor the active one. It runs on the dispatcher thread.</param>
 	/// <param name="identity">
-	/// The identity policy of the host, which decides which workspace roots hold a document, by the case rule of the volume that holds each folder.
+	/// The identity policy of the host, which decides which workspace roots hold a document, by the case rule
+	/// of the volume that holds each folder.
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="listOpenTabs"/>, <paramref name="activate"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// <paramref name="listOpenTabs"/>, <paramref name="activate"/> or <paramref name="identity"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public OpenEditorsQuickPickProvider(
 		Func<IReadOnlyList<OpenTabDescriptor>> listOpenTabs,

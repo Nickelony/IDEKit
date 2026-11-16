@@ -1,17 +1,20 @@
 namespace Nickelony.Toolkit.Windowing;
 
 /// <summary>
-/// Fits the bounds a window wants to the screens that exist now, so a window saved on a screen that is gone opens where the user can reach it.
+/// Fits the bounds a window wants to the screens that exist now, so a window saved on a screen that is gone opens
+/// where the user can reach it.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The planner picks the screen that the wanted bounds overlap most, or the screen under the point they start at, or the primary
-/// screen when they lie on none. It shrinks the window to the working area of that screen, never below the minimum size, and moves it onto the area.
-/// A window larger than the area starts at the top-left corner of the area, so its title bar can be reached.
+/// The planner picks the screen that the wanted bounds overlap most, or the screen
+/// under the point they start at, or the primary screen when they lie on none. It shrinks the window to the working
+/// area of that screen, never below the minimum size, and moves it onto the area. A window larger than the area starts
+/// at the top-left corner of the area, so its title bar can be reached.
 /// </para>
 /// <para>
-/// With <see cref="WindowFitRequest.CenterOver"/> the planner centers the window over those bounds and then moves it onto the working area
-/// of the screen that they overlap most. All values are pixels of the virtual desktop, so the caller converts the units of its toolkit first.
+/// With <see cref="WindowFitRequest.CenterOver"/> the planner centers the window over those bounds and then moves
+/// it onto the working area of the screen that they overlap most. All values are pixels of the virtual desktop,
+/// so the caller converts the units of its toolkit first.
 /// </para>
 /// </remarks>
 public static class WindowFitPlanner
@@ -19,7 +22,9 @@ public static class WindowFitPlanner
 	/// <summary>Plans where a window opens.</summary>
 	/// <param name="request">The wanted bounds, the screens and the optional bounds to center over.</param>
 	/// <returns>The bounds to apply, and the index of the screen they are on.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> or its screens are <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or its screens are <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">The request lists no screen.</exception>
 	public static WindowFitPlan Plan(WindowFitRequest request)
 	{

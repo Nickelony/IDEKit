@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>A write stream that forwards to another stream until a test blocks it, and then parks every write until the test releases it.</summary>
+/// <summary>
+/// A write stream that forwards to another stream until a test blocks it, and then parks every write until the test
+/// releases it.
+/// </summary>
 internal sealed class GatedForwardingWriteStream : Stream
 {
 	private readonly Stream _inner;

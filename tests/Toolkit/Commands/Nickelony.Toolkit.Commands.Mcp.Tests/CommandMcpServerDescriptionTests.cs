@@ -5,7 +5,8 @@ using ModelContextProtocol.Protocol;
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
 /// <summary>
-/// Pins what an agent reads about a command before it asks for the schema: the description, and a listing a host cannot break with its own text.
+/// Pins what an agent reads about a command before it asks for the schema: the description, and a listing a host
+/// cannot break with its own text.
 /// </summary>
 [TestClass]
 public sealed class CommandMcpServerDescriptionTests

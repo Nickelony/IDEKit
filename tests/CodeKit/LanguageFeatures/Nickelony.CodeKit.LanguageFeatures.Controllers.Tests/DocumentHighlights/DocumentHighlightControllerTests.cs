@@ -250,10 +250,21 @@ public sealed class DocumentHighlightControllerTests
 		using var host = new Host();
 		DocumentHighlightControllerHooks hooks = host.Hooks();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(documentUri: null!, provider: host.Provider, hooks, dispatcher: host.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: null!, hooks, dispatcher: host.Dispatcher));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks, dispatcher: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks: null!, dispatcher: host.Dispatcher));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new DocumentHighlightController(documentUri: null!, provider: host.Provider, hooks, dispatcher: host.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new DocumentHighlightController(DocumentUri, provider: null!, hooks, dispatcher: host.Dispatcher)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks, dispatcher: null!)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new DocumentHighlightController(DocumentUri, provider: host.Provider, hooks: null!, dispatcher: host.Dispatcher)
+		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			_ = new DocumentHighlightController(
@@ -307,7 +318,9 @@ public sealed class DocumentHighlightControllerTests
 	[TestMethod]
 	public void TheSettleDelayOption_RejectsANegativeValue()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = DocumentHighlightControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = DocumentHighlightControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) }
+		);
 	}
 
 	private sealed class PendingRequest(DocumentHighlightRequest request, CancellationToken token)
@@ -336,7 +349,10 @@ public sealed class DocumentHighlightControllerTests
 
 		internal bool Hold { get; set; }
 
-		public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(DocumentHighlightRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(
+			DocumentHighlightRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			var pending = new PendingRequest(request, cancellationToken);
 			Requests.Add(pending);
@@ -376,7 +392,7 @@ public sealed class DocumentHighlightControllerTests
 			{
 				GetText = () => Text,
 				GetCaretOffset = () => Caret,
-				ShowHighlights = highlights => Shown.Add(highlights),
+				ShowHighlights = Shown.Add,
 				Detach = () => DetachCount++,
 			};
 		}
@@ -388,7 +404,12 @@ public sealed class DocumentHighlightControllerTests
 				Provider,
 				hooks: Hooks(),
 				Dispatcher,
-				options: DocumentHighlightControllerOptions.Default with { SettleDelay = s_settleDelay },
+
+				options: DocumentHighlightControllerOptions.Default with
+				{
+					SettleDelay = s_settleDelay,
+				},
+
 				Logger
 			);
 		}

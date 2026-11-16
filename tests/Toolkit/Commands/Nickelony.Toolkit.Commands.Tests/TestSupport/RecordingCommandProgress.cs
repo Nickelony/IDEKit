@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
-/// <summary>Records the reports of a handler in the order they arrive, without a synchronization context to reorder them.</summary>
+/// <summary>
+/// Records the reports of a handler in the order they arrive, without a synchronization context to reorder them.
+/// </summary>
 internal sealed class RecordingCommandProgress : IProgress<CommandProgress>
 {
 	private readonly List<CommandProgress> _reports = [];

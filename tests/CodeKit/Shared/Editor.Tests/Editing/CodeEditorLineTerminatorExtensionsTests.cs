@@ -379,7 +379,9 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 		TextEditor editor = CreateEditor("one line");
 
 		// The conversion has no terminator to replace, so the engine falls back to Environment.NewLine for the first new line.
-		Assert.IsFalse(editor.GetCodeEditor().ConvertLineTerminators(Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf));
+		Assert.IsFalse(
+			editor.GetCodeEditor().ConvertLineTerminators(Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf)
+		);
 
 		editor.CaretOffset = editor.Text.Length;
 		editor.TextArea.PerformTextInput("\n");

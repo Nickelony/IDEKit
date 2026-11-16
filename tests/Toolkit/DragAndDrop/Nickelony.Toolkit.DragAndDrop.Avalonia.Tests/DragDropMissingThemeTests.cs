@@ -7,10 +7,11 @@ using Avalonia.Styling;
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
 
 /// <summary>
-/// Verifies that a drag and drop control whose theme the host did not include logs one warning for its type that names the theme to include.
+/// Verifies that a drag and drop control whose theme the host did not include logs one warning for its type that names
+/// the theme to include.
 /// </summary>
 [STATestClass]
-public sealed class DragDropMissingThemeTests
+public sealed partial class DragDropMissingThemeTests
 {
 	[TestMethod]
 	public void AControlWithoutATemplate_LogsOneWarningForItsType_AndNamesTheThemeToInclude()
@@ -26,8 +27,8 @@ public sealed class DragDropMissingThemeTests
 		{
 			Assert.HasCount(1, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(DropLine));
-			StringAssert.Contains(sink.Warnings[0], DragDropResourceKeys.ThemeUri.ToString());
+			Assert.Contains(nameof(DropLine), sink.Warnings[0]);
+			Assert.Contains(DragDropResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
 
 			Assert.AreEqual(0, first.TemplateApplyCount);
 		}
@@ -41,19 +42,21 @@ public sealed class DragDropMissingThemeTests
 	{
 		using RecordingLogSink sink = new();
 
-		TemplatedControl control = (TemplatedControl)Activator.CreateInstance(type)!;
+		var control = (TemplatedControl)Activator.CreateInstance(type)!;
 
 		control.Theme = new ControlTheme(type);
 
 		using (AvaloniaToolkitTestHost.ShowInHostWindow(control))
 		{
 			Assert.HasCount(1, sink.Warnings);
-			StringAssert.Contains(sink.Warnings[0], type.Name);
+			Assert.Contains(type.Name, sink.Warnings[0]);
 		}
 	}
 
-	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
-	private sealed class RecordingLogSink : ILogSink, IDisposable
+	/// <summary>
+	/// Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.
+	/// </summary>
+	private sealed partial class RecordingLogSink : ILogSink, IDisposable
 	{
 		private readonly ILogSink? _previous = Logger.Sink;
 
@@ -76,9 +79,12 @@ public sealed class DragDropMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
+
+		[GeneratedRegex(@"\{[^}]+\}")]
+		private static partial Regex MyRegex();
 	}
 }

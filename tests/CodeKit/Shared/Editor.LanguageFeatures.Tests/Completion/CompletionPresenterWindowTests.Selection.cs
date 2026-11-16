@@ -27,8 +27,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the completion window's initial-selection policy and the close-when-empty behavior: which item becomes selected for the window query,
-/// how preselection overrides the best-match ranking, and when an empty filtered list closes the window.
+/// Covers the completion window's initial-selection policy and the close-when-empty behavior: which item becomes
+/// selected for the window query, how preselection overrides the best-match ranking, and when an empty filtered list
+/// closes the window.
 /// </summary>
 public sealed partial class CompletionPresenterWindowTests
 {
@@ -129,14 +130,22 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_ASubsequenceMatch_IsHiddenByTheEngineByDefault()
 	{
-		int count = CountListedItemsForSubsequenceQuery(CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false }));
+		int count = CountListedItemsForSubsequenceQuery(
+			CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false })
+		);
+
 		Assert.AreEqual(0, count);
 	}
 
 	[TestMethod]
 	public void OpenOrRefresh_FiltersListDisabled_KeepsTheSubsequenceMatchTheKernelKept()
 	{
-		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false });
+		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
+			CompletionWindowOptions.Default with
+			{
+				DismissWhenEmpty = false,
+			}
+		);
 
 		int count = CountListedItemsForSubsequenceQuery(presentation with { FiltersList = false });
 
@@ -146,8 +155,15 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_FiltersListDisabled_SelectsTheFirstItemWhenTheEngineMatchesNone()
 	{
-		CompletionPresentationOptions presentation =
-			CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false }) with { FiltersList = false };
+		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
+			CompletionWindowOptions.Default with
+			{
+				DismissWhenEmpty = false,
+			}
+		) with
+		{
+			FiltersList = false,
+		};
 
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(presentation: presentation);
@@ -158,7 +174,9 @@ public sealed partial class CompletionPresenterWindowTests
 			{
 				using (hosted.Controller)
 				{
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e"), CreateItem("xsxaxmxpxlxe")], TextRange.FromBounds(0, 6)));
+					Assert.IsTrue(
+						hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e"), CreateItem("xsxaxmxpxlxe")], TextRange.FromBounds(0, 6))
+					);
 
 					CompletionPopup completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
@@ -177,8 +195,15 @@ public sealed partial class CompletionPresenterWindowTests
 	[TestMethod]
 	public void OpenOrRefresh_FiltersListDisabled_AnInPlaceRefreshSelectsTheFirstItemWhenTheEngineMatchesNone()
 	{
-		CompletionPresentationOptions presentation =
-			CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { DismissWhenEmpty = false }) with { FiltersList = false };
+		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
+			CompletionWindowOptions.Default with
+			{
+				DismissWhenEmpty = false,
+			}
+		) with
+		{
+			FiltersList = false,
+		};
 
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(presentation: presentation);
@@ -196,7 +221,9 @@ public sealed partial class CompletionPresenterWindowTests
 
 					DispatcherTestHelpers.PumpUntilIdle(DispatcherPriority.ApplicationIdle);
 
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e"), CreateItem("xsxaxmxpxlxe")], TextRange.FromBounds(0, 6)));
+					Assert.IsTrue(
+						hosted.Completion.OpenOrRefresh([CreateItem("s_a_m_p_l_e"), CreateItem("xsxaxmxpxlxe")], TextRange.FromBounds(0, 6))
+					);
 
 					ListBox listBox = completionWindow.CompletionList.ListBox;
 

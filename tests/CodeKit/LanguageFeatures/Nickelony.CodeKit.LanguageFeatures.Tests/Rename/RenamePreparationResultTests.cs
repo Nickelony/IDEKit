@@ -13,7 +13,7 @@ public sealed class RenamePreparationResultTests
 	{
 		var preparation = new RenamePreparation(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 3)), "ab");
 
-		RenamePreparationResult result = RenamePreparationResult.Renameable(preparation);
+		var result = RenamePreparationResult.Renameable(preparation);
 
 		Assert.AreEqual(RenamePreparationOutcome.Renameable, result.Outcome);
 		Assert.AreSame(preparation, result.Preparation);
@@ -21,13 +21,12 @@ public sealed class RenamePreparationResultTests
 	}
 
 	[TestMethod]
-	public void Renameable_NullPreparation_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => RenamePreparationResult.Renameable(null!));
+	public void Renameable_NullPreparation_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => RenamePreparationResult.Renameable(null!));
 
 	[TestMethod]
 	public void NotRenameable_CarriesTheMessageOfTheServer()
 	{
-		RenamePreparationResult result = RenamePreparationResult.NotRenameable("You cannot rename this element");
+		var result = RenamePreparationResult.NotRenameable("You cannot rename this element");
 
 		Assert.AreEqual(RenamePreparationOutcome.NotRenameable, result.Outcome);
 		Assert.AreEqual("You cannot rename this element", result.Message);

@@ -4,8 +4,9 @@ namespace Nickelony.Toolkit.Windowing;
 
 /// <summary>Marks a window as one that wants attention through the native calls of Windows, macOS and X11.</summary>
 /// <remarks>
-/// A call that the platform lacks, because its library or entry point is missing, answers <see langword="null"/>, so a host on a platform
-/// without the call goes on. Each call answers the action that takes the request back, which runs at most once.
+/// A call that the platform lacks, because its library or entry point is missing, answers <see langword="null"/>,
+/// so a host on a platform without the call goes on. Each call answers the action that takes
+/// the request back, which runs at most once.
 /// </remarks>
 internal static class AttentionInterop
 {

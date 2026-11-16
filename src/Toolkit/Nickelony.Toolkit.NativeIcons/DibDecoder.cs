@@ -2,11 +2,14 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons;
 
-/// <summary>Decodes the device-independent bitmap that an ICO file or a group icon resource stores for one image.</summary>
+/// <summary>
+/// Decodes the device-independent bitmap that an ICO file or a group icon resource stores for one image.
+/// </summary>
 /// <remarks>
-/// The bitmap is a <c>BITMAPINFOHEADER</c> or a later header, followed by the palette when the depth is 8 bits or less, the color rows,
-/// and the one-bit AND mask. The depths 1, 4, 8, 16, 24 and 32 are read, with or without the bit field masks. The height field counts the color rows
-/// and the mask rows together. Transparency comes from the alpha channel of a 32-bit bitmap that has one, and from the mask otherwise.
+/// The bitmap is a <c>BITMAPINFOHEADER</c> or a later header, followed by the palette when the depth
+/// is 8 bits or less, the color rows, and the one-bit AND mask. The depths 1, 4, 8, 16, 24 and 32 are read,
+/// with or without the bit field masks. The height field counts the color rows and the mask rows together.
+/// Transparency comes from the alpha channel of a 32-bit bitmap that has one, and from the mask otherwise.
 /// </remarks>
 internal static class DibDecoder
 {
@@ -17,7 +20,9 @@ internal static class DibDecoder
 	/// <param name="data">The bitmap, starting at its header.</param>
 	/// <param name="expectedWidth">The width the directory of the icon states.</param>
 	/// <param name="expectedHeight">The height the directory of the icon states.</param>
-	/// <exception cref="InvalidDataException">The bitmap is truncated, compressed, or states another size than the directory.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The bitmap is truncated, compressed, or states another size than the directory.
+	/// </exception>
 	internal static RasterImage Decode(ReadOnlySpan<byte> data, int expectedWidth, int expectedHeight)
 	{
 		if (data.Length < InfoHeaderLength)
@@ -39,7 +44,11 @@ internal static class DibDecoder
 			throw new InvalidDataException("The bitmap of the icon image has a header that this decoder does not read.");
 
 		if (depth is not (1 or 4 or 8 or 16 or 24 or 32) || compression is not (Rgb or BitFields))
-			throw new InvalidDataException($"The bitmap of the icon image has {depth} bits per pixel and compression {compression}, which this decoder does not read.");
+		{
+			throw new InvalidDataException(
+				$"The bitmap of the icon image has {depth} bits per pixel and compression {compression}, which this decoder does not read."
+			);
+		}
 
 		if (width != expectedWidth)
 			throw new InvalidDataException("The bitmap of the icon image is not as wide as its directory entry says.");
@@ -67,17 +76,18 @@ internal static class DibDecoder
 			offset += (int)entries * 4;
 		}
 
-		int stride = ((((width * depth) + 31) / 32)) * 4;
-		int maskStride = ((width + 31) / 32) * 4;
+		int stride = ((width * depth) + 31) / 32 * 4;
+		int maskStride = (width + 31) / 32 * 4;
 
 		if (data.Length < offset + ((long)stride * expectedHeight))
 			throw new InvalidDataException("The color rows of the bitmap of the icon image are truncated.");
 
 		ReadOnlySpan<byte> colorRows = data.Slice(offset, stride * expectedHeight);
 
-		ReadOnlySpan<byte> maskRows = hasMask && data.Length >= offset + (stride * expectedHeight) + (maskStride * expectedHeight)
-			? data.Slice(offset + (stride * expectedHeight), maskStride * expectedHeight)
-			: [];
+		ReadOnlySpan<byte> maskRows =
+			hasMask && data.Length >= offset + (stride * expectedHeight) + (maskStride * expectedHeight)
+				? data.Slice(offset + (stride * expectedHeight), maskStride * expectedHeight)
+				: [];
 
 		byte[] pixels = new byte[width * expectedHeight * 4];
 		bool anyAlpha = false;
@@ -96,7 +106,9 @@ internal static class DibDecoder
 		return new RasterImage(width, expectedHeight, pixels);
 	}
 
-	/// <summary>Makes every pixel opaque except the ones the AND mask marks, whose set bits are the pixels the icon leaves out.</summary>
+	/// <summary>
+	/// Makes every pixel opaque except the ones the AND mask marks, whose set bits are the pixels the icon leaves out.
+	/// </summary>
 	private static void ApplyMask(Span<byte> pixels, ReadOnlySpan<byte> maskRows, int width, int height, int maskStride, bool topDown)
 	{
 		for (int y = 0; y < height; y++)
@@ -112,7 +124,8 @@ internal static class DibDecoder
 	}
 
 	/// <summary>
-	/// Reads the three color masks of a 16-bit or 32-bit bitmap, or their defaults, and moves past masks that follow a short header.
+	/// Reads the three color masks of a 16-bit or 32-bit bitmap, or their defaults, and moves past masks that follow
+	/// a short header.
 	/// </summary>
 	private static uint[] ReadMasks(ReadOnlySpan<byte> data, int headerLength, int depth, int compression, ref int offset)
 	{
@@ -146,32 +159,32 @@ internal static class DibDecoder
 		switch (depth)
 		{
 			case 1 or 4 or 8:
-				{
-					int bit = x * depth;
-					int index = (row[bit >> 3] >> (8 - depth - (bit & 7))) & ((1 << depth) - 1);
+			{
+				int bit = x * depth;
+				int index = (row[bit >> 3] >> (8 - depth - (bit & 7))) & ((1 << depth) - 1);
 
-					if (palette is null || (index * 4) + 3 >= palette.Length)
-						throw new InvalidDataException("A pixel of the bitmap of the icon image names a color that the palette lacks.");
+				if (palette is null || (index * 4) + 3 >= palette.Length)
+					throw new InvalidDataException("A pixel of the bitmap of the icon image names a color that the palette lacks.");
 
-					destination[0] = palette[(index * 4) + 2];
-					destination[1] = palette[(index * 4) + 1];
-					destination[2] = palette[index * 4];
-					destination[3] = 255;
+				destination[0] = palette[(index * 4) + 2];
+				destination[1] = palette[(index * 4) + 1];
+				destination[2] = palette[index * 4];
+				destination[3] = 255;
 
-					return false;
-				}
+				return false;
+			}
 
 			case 16:
-				{
-					uint value = BinaryPrimitives.ReadUInt16LittleEndian(row[(x * 2)..]);
+			{
+				uint value = BinaryPrimitives.ReadUInt16LittleEndian(row[(x * 2)..]);
 
-					destination[0] = Channel(value, masks[0]);
-					destination[1] = Channel(value, masks[1]);
-					destination[2] = Channel(value, masks[2]);
-					destination[3] = masks[3] != 0 ? Channel(value, masks[3]) : (byte)255;
+				destination[0] = Channel(value, masks[0]);
+				destination[1] = Channel(value, masks[1]);
+				destination[2] = Channel(value, masks[2]);
+				destination[3] = masks[3] != 0 ? Channel(value, masks[3]) : (byte)255;
 
-					return masks[3] != 0;
-				}
+				return masks[3] != 0;
+			}
 
 			case 24:
 				destination[0] = row[(x * 3) + 2];
@@ -182,17 +195,17 @@ internal static class DibDecoder
 				return false;
 
 			default:
-				{
-					uint value = BinaryPrimitives.ReadUInt32LittleEndian(row[(x * 4)..]);
-					bool hasAlphaMask = masks[3] != 0;
+			{
+				uint value = BinaryPrimitives.ReadUInt32LittleEndian(row[(x * 4)..]);
+				bool hasAlphaMask = masks[3] != 0;
 
-					destination[0] = Channel(value, masks[0]);
-					destination[1] = Channel(value, masks[1]);
-					destination[2] = Channel(value, masks[2]);
-					destination[3] = hasAlphaMask ? Channel(value, masks[3]) : (byte)255;
+				destination[0] = Channel(value, masks[0]);
+				destination[1] = Channel(value, masks[1]);
+				destination[2] = Channel(value, masks[2]);
+				destination[3] = hasAlphaMask ? Channel(value, masks[3]) : (byte)255;
 
-					return hasAlphaMask && destination[3] != 0;
-				}
+				return hasAlphaMask && destination[3] != 0;
+			}
 		}
 	}
 

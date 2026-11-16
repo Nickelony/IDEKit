@@ -5,7 +5,8 @@ public sealed class ErrorReportedEventArgs : EventArgs
 {
 	/// <param name="entry">The error as the tracker lists it after the report.</param>
 	/// <param name="isListed">
-	/// Whether the tracker lists the error, which is <see langword="false"/> for an error that came once the list was full.
+	/// Whether the tracker lists the error, which is <see langword="false"/> for an error that came once the list
+	/// was full.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
 	public ErrorReportedEventArgs(ErrorEntry entry, bool isListed)

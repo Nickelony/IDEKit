@@ -5,12 +5,13 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.Editor.Formatting;
 
 /// <summary>
-/// Applies formatted document changes to a <see cref="CodeEditor"/> as minimal edits; the built-in target applies them as one undo step.
+/// Applies formatted document changes to a <see cref="CodeEditor"/> as minimal edits; the built-in target applies
+/// them as one undo step.
 /// </summary>
 /// <remarks>
 /// The replacement is computed from the common prefix and suffix of the formatting result,
-/// so content outside the exchanged range is not rewritten. A supplied edit target is the apply route for the batch, not a second content source;
-/// see <see cref="IDocumentFormatterService.FormatDocument"/> for the full contract.
+/// so content outside the exchanged range is not rewritten. A supplied edit target is the apply route for the batch,
+/// not a second content source; see <see cref="IDocumentFormatterService.FormatDocument"/> for the full contract.
 /// </remarks>
 public sealed class DocumentFormatterService : IDocumentFormatterService
 {

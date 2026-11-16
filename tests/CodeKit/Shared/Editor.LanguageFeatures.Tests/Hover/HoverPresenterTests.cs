@@ -36,8 +36,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the hover popup over a shown editor: where it anchors, the closes it owns, the refusal while its window is inactive, and the chrome
-/// its toolkit needs.
+/// Covers the hover popup over a shown editor: where it anchors, the closes it owns,
+/// the refusal while its window is inactive, and the chrome its toolkit needs.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -570,10 +570,16 @@ public sealed class HoverPresenterTests
 			);
 		}
 
-		/// <summary>Raises the pointer-enter event of the frame of the popup, the way the engine does when the pointer reaches the popup.</summary>
+		/// <summary>
+		/// Raises the pointer-enter event of the frame of the popup, the way the engine does when the pointer reaches
+		/// the popup.
+		/// </summary>
 		public void RaisePopupEntered() => TestHoverPointerEvents.RaiseEntered(Presenter.Popup.Popup.Child!);
 
-		/// <summary>Raises the pointer-leave event of the frame of the popup, the way the engine does when the pointer leaves the popup.</summary>
+		/// <summary>
+		/// Raises the pointer-leave event of the frame of the popup, the way the engine does when the pointer leaves
+		/// the popup.
+		/// </summary>
 		public void RaisePopupLeft() => TestHoverPointerEvents.RaiseLeft(Presenter.Popup.Popup.Child!);
 
 		public TextEditor Editor => _host.Editor;

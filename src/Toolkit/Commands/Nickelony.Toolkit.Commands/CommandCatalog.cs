@@ -13,7 +13,8 @@ public sealed class CommandCatalog : ICommandCatalog
 	/// <param name="descriptors">The commands to include. The catalog copies the list.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptors"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The list contains a <see langword="null"/> entry, two commands share an id, or a former id of a command is the id or a former id of another.
+	/// The list contains a <see langword="null"/> entry, two commands share an id, or a former id of a command
+	/// is the id or a former id of another.
 	/// </exception>
 	public CommandCatalog(IReadOnlyList<CommandDescriptor> descriptors)
 	{

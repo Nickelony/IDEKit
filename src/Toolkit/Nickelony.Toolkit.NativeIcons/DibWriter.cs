@@ -4,8 +4,9 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>Writes pixels as the 32-bit device-independent bitmap that an ICO file stores for one image.</summary>
 /// <remarks>
-/// The bitmap holds a <c>BITMAPINFOHEADER</c> whose height counts the color rows and the mask rows together, the bottom-up BGRA color rows
-/// with straight alpha, and the one-bit AND mask whose set bits mark the transparent pixels.
+/// The bitmap holds a <c>BITMAPINFOHEADER</c> whose height counts the color rows and the mask rows together,
+/// the bottom-up BGRA color rows with straight alpha, and the one-bit AND mask whose set bits mark
+/// the transparent pixels.
 /// </remarks>
 internal static class DibWriter
 {
@@ -17,7 +18,7 @@ internal static class DibWriter
 
 		int width = image.Width;
 		int height = image.Height;
-		int maskStride = ((width + 31) / 32) * 4;
+		int maskStride = (width + 31) / 32 * 4;
 
 		byte[] bitmap = new byte[HeaderLength + (width * height * 4) + (maskStride * height)];
 		Span<byte> bytes = bitmap;

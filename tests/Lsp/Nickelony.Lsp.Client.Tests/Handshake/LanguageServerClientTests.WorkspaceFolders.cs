@@ -108,9 +108,17 @@ public sealed partial class LanguageServerClientTests
 	{
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root]).ConfigureAwait(false);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => scripted.Client.AddWorkspaceFolderAsync(" ", CancellationToken.None)).ConfigureAwait(false);
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => scripted.Client.AddWorkspaceFolderAsync("relative/folder", CancellationToken.None)).ConfigureAwait(false);
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => scripted.Client.RemoveWorkspaceFolderAsync(null!, CancellationToken.None)).ConfigureAwait(false);
+		await Assert
+			.ThrowsExactlyAsync<ArgumentException>(() => scripted.Client.AddWorkspaceFolderAsync(" ", CancellationToken.None))
+			.ConfigureAwait(false);
+
+		await Assert
+			.ThrowsExactlyAsync<ArgumentException>(() => scripted.Client.AddWorkspaceFolderAsync("relative/folder", CancellationToken.None))
+			.ConfigureAwait(false);
+
+		await Assert
+			.ThrowsExactlyAsync<ArgumentNullException>(() => scripted.Client.RemoveWorkspaceFolderAsync(null!, CancellationToken.None))
+			.ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -140,7 +148,10 @@ public sealed partial class LanguageServerClientTests
 
 		WorkspaceFolder[] answered = scripted.Session.RpcTarget!.WorkspaceFolders()!;
 
-		Assert.AreSequenceEqual([FileUriConversion.FromPath(TestPaths.Root), FileUriConversion.FromPath(FolderPath("second"))], [.. answered.Select(static folder => folder.Uri)]);
+		Assert.AreSequenceEqual(
+			[FileUriConversion.FromPath(TestPaths.Root), FileUriConversion.FromPath(FolderPath("second"))],
+			[.. answered.Select(static folder => folder.Uri)]
+		);
 	}
 
 	[TestMethod]
@@ -154,7 +165,11 @@ public sealed partial class LanguageServerClientTests
 
 		JsonElement initializeParameters = ReadWrittenParameters(scripted.Server.Recording, "initialize");
 
-		Assert.AreSequenceEqual([FileUriConversion.FromPath(FolderPath("second"))], WorkspaceFolderUris(initializeParameters.GetProperty("workspaceFolders")));
+		Assert.AreSequenceEqual(
+			[FileUriConversion.FromPath(FolderPath("second"))],
+			WorkspaceFolderUris(initializeParameters.GetProperty("workspaceFolders"))
+		);
+
 		Assert.AreEqual(FileUriConversion.FromPath(FolderPath("second")), initializeParameters.GetProperty("rootUri").GetString());
 	}
 
@@ -199,7 +214,9 @@ public sealed partial class LanguageServerClientTests
 		{
 			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
-			await TestPolling.UntilAsync(() => attempts.Count > 0, TimeSpan.FromSeconds(5), "The scripted startup attempt should begin.").ConfigureAwait(false);
+			await TestPolling
+				.UntilAsync(() => attempts.Count > 0, TimeSpan.FromSeconds(5), "The scripted startup attempt should begin.")
+				.ConfigureAwait(false);
 
 			ScriptedStartupAttempt attempt = attempts[0];
 			int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
@@ -223,7 +240,14 @@ public sealed partial class LanguageServerClientTests
 			JsonElement change = ReadWrittenParameters(attempt.Recording, "workspace/didChangeWorkspaceFolders").GetProperty("event");
 
 			Assert.AreSequenceEqual([FileUriConversion.FromPath(FolderPath("late"))], WorkspaceFolderUris(change.GetProperty("added")));
-			Assert.AreEqual(1, JsonRpcFrameTestHelpers.ExtractWrittenMessages(attempt.Recording.GetWrittenText()).Count(message => message.Method == "workspace/didChangeWorkspaceFolders"));
+
+			Assert.AreEqual(
+				1,
+
+				JsonRpcFrameTestHelpers
+					.ExtractWrittenMessages(attempt.Recording.GetWrittenText())
+					.Count(message => message.Method == "workspace/didChangeWorkspaceFolders")
+			);
 		}
 		finally
 		{

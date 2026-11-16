@@ -28,7 +28,7 @@ public sealed class FileTreeSourceFilterTests
 		TreeListFilterMatch<string> match = matches.Single();
 
 		Assert.AreEqual(_tree.PathOf("a/b/c/target.txt"), match.Key);
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("a"), _tree.PathOf("a/b"), _tree.PathOf("a/b/c") }, match.AncestorKeys.ToArray());
+		Assert.AreSequenceEqual([_tree.PathOf("a"), _tree.PathOf("a/b"), _tree.PathOf("a/b/c")], [.. match.AncestorKeys]);
 	}
 
 	[TestMethod]
@@ -48,9 +48,9 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource(s_flat with { ShowRoot = true });
 
-		CollectionAssert.AreEqual(
-			new[] { source.RootFolderPath, _tree.PathOf("a") },
-			(await source.FindMatchesAsync(Substring("target"), CancellationToken.None)).Single().AncestorKeys.ToArray()
+		Assert.AreSequenceEqual(
+			[source.RootFolderPath, _tree.PathOf("a")],
+			[.. (await source.FindMatchesAsync(Substring("target"), CancellationToken.None)).Single().AncestorKeys]
 		);
 	}
 
@@ -60,11 +60,16 @@ public sealed class FileTreeSourceFilterTests
 		_ = _tree.AddFile(".git/target.txt");
 		_ = _tree.AddFile("src/target.txt");
 
-		using FileTreeSource source = CreateSource(s_flat with { PathFilter = new PathGlobFilter([".*"], LocalPathComparisonPolicy.CaseInsensitive) });
+		using FileTreeSource source = CreateSource(
+			s_flat with
+			{
+				PathFilter = new PathGlobFilter([".*"], LocalPathComparisonPolicy.CaseInsensitive),
+			}
+		);
 
-		CollectionAssert.AreEqual(
-			new[] { "src/target.txt" },
-			(await source.FindMatchesAsync(Substring("target"), CancellationToken.None)).Select(match => Relative(match.Key)).ToArray()
+		Assert.AreSequenceEqual(
+			["src/target.txt"],
+			[.. (await source.FindMatchesAsync(Substring("target"), CancellationToken.None)).Select(match => Relative(match.Key))]
 		);
 	}
 
@@ -77,9 +82,9 @@ public sealed class FileTreeSourceFilterTests
 
 		using FileTreeSource source = CreateSource(s_flat with { MaxFilterMatches = 2 });
 
-		CollectionAssert.AreEqual(
-			new[] { "x1.txt", "x2.txt" },
-			(await source.FindMatchesAsync(Substring("x"), CancellationToken.None)).Select(match => Relative(match.Key)).ToArray()
+		Assert.AreSequenceEqual(
+			["x1.txt", "x2.txt"],
+			[.. (await source.FindMatchesAsync(Substring("x"), CancellationToken.None)).Select(match => Relative(match.Key))]
 		);
 	}
 
@@ -199,7 +204,7 @@ public sealed class FileTreeSourceFilterTests
 
 		TreeListFilterMatch<string> match = (await source.FindMatchesAsync(Substring("razor.cs"), CancellationToken.None)).Single();
 
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("pages"), _tree.PathOf("pages/Counter.razor") }, match.AncestorKeys.ToArray());
+		Assert.AreSequenceEqual([_tree.PathOf("pages"), _tree.PathOf("pages/Counter.razor")], [.. match.AncestorKeys]);
 	}
 
 	[TestMethod]
@@ -314,7 +319,12 @@ public sealed class FileTreeSourceFilterTests
 
 		await TestPolling.UntilAsync(() => host.Tree.ReadCount > 0, TestPolling.DefaultTimeout);
 
-		FileOperationResult result = await host.Service.CreateAsync(parentFolder: host.Tree.Root, rawInput: "src/deep/fresh.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		FileOperationResult result = await host.Service.CreateAsync(
+			parentFolder: host.Tree.Root,
+			rawInput: "src/deep/fresh.txt",
+			isFolder: false,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.IsTrue(result.Succeeded);
 

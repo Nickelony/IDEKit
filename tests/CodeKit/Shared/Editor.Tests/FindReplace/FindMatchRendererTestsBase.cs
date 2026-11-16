@@ -17,7 +17,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The shared <see cref="FindMatchRenderer"/> scenarios that run identically across the editor bindings.</summary>
+/// <summary>
+/// The shared <see cref="FindMatchRenderer"/> scenarios that run identically across the editor bindings.
+/// </summary>
 /// <remarks>
 /// A binding supplies the draw capture, because the engines record a draw pass differently.
 /// </remarks>

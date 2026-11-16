@@ -26,7 +26,10 @@ internal sealed class RecordingStream : Stream
 		}
 	}
 
-	/// <summary>The callback invoked, outside the stream's lock, after each write has been recorded, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The callback invoked, outside the stream's lock, after each write has been recorded,
+	/// or <see langword="null"/> for none.
+	/// </summary>
 	public Action? Written { get; set; }
 
 	public byte[] GetWrittenBytes()

@@ -3,10 +3,15 @@ using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.CodeKit.Editor.Commands;
 
-/// <summary>Applies the edits of a proposal to the text of one document, each finding the text it replaces by content and not by offset.</summary>
+/// <summary>
+/// Applies the edits of a proposal to the text of one document, each finding the text it replaces by content
+/// and not by offset.
+/// </summary>
 internal static class ProposedTextBuilder
 {
-	/// <summary>Builds the text a document would have if every edit applied, each to the result of the ones before it.</summary>
+	/// <summary>
+	/// Builds the text a document would have if every edit applied, each to the result of the ones before it.
+	/// </summary>
 	/// <param name="text">The current text of the document.</param>
 	/// <param name="edits">The edits of the document, in order.</param>
 	/// <param name="name">What a message calls the document.</param>
@@ -16,9 +21,9 @@ internal static class ProposedTextBuilder
 	/// An old text occurs no time or more than once, so the edit would land nowhere or anywhere.
 	/// </exception>
 	/// <remarks>
-	/// Text with CRLF terminators is edited as LF text and goes back to CRLF, and text with LF terminators or none takes the old and new
-	/// text as LF text, so the edit matches whichever style the caller wrote. Any other text is edited as it is, because a caller cannot guess
-	/// the terminator of a line there.
+	/// Text with CRLF terminators is edited as LF text and goes back to CRLF, and text with LF
+	/// terminators or none takes the old and new text as LF text, so the edit matches whichever style the caller wrote.
+	/// Any other text is edited as it is, because a caller cannot guess the terminator of a line there.
 	/// </remarks>
 	internal static string Build(string text, IEnumerable<ProposedEdit> edits, string name)
 	{
@@ -35,7 +40,11 @@ internal static class ProposedTextBuilder
 			string newText = normalizesEdits ? LineTerminatorNormalizer.NormalizeToLineFeeds(edit.NewText) : edit.NewText;
 
 			if (oldText.Length == 0)
-				throw new CommandInvalidArgumentsException("The text to replace must not be empty. Pass the text to find, with enough of its surroundings to occur once.");
+			{
+				throw new CommandInvalidArgumentsException(
+					"The text to replace must not be empty. Pass the text to find, with enough of its surroundings to occur once."
+				);
+			}
 
 			int offset = current.IndexOf(oldText, StringComparison.Ordinal);
 

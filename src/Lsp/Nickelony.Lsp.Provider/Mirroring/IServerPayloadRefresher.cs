@@ -1,19 +1,23 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Refreshes one kind of server-published payload in reaction to what happened to a tracked document.</summary>
+/// <summary>
+/// Refreshes one kind of server-published payload in reaction to what happened to a tracked document.
+/// </summary>
 /// <remarks>
-/// The composition drives every refresher through this contract in the order it chooses for each signal, so the refreshers know
-/// nothing of each other.
+/// The composition drives every refresher through this contract in the order it chooses for each signal,
+/// so the refreshers know nothing of each other.
 /// </remarks>
 internal interface IServerPayloadRefresher
 {
 	/// <summary>Starts a refresh of the payload for a document the server now holds in its current state.</summary>
 	/// <remarks>
-	/// The refresh runs detached from the document-sync pipeline: a stalled round trip must not delay the next change notification or the replay
-	/// of the remaining documents after a restart. It starts through <see cref="DocumentOperationScheduler.RunDetachedFromActiveContext"/>
+	/// The refresh runs detached from the document-sync pipeline:
+	/// a stalled round trip must not delay the next change notification or the replay of the remaining documents
+	/// after a restart. It starts through <see cref="DocumentOperationScheduler.RunDetachedFromActiveContext"/>
 	/// so it does not inherit the enclosing lane's re-entrancy scope: a refresh that fails over to the connection-start
-	/// path legitimately queues per-document operations, which the operation-scoped guard would otherwise reject and count as a startup failure.
-	/// The per-document request coordinator that the refresher runs its requests through arbitrates per-document supersession.
+	/// path legitimately queues per-document operations, which the operation-scoped guard would otherwise reject
+	/// and count as a startup failure. The per-document request coordinator that the refresher runs its requests
+	/// through arbitrates per-document supersession.
 	/// </remarks>
 	void Trigger(MirroredDocumentSnapshot document);
 

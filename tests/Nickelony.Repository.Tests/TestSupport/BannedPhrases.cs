@@ -4,10 +4,14 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>The phrases that the documentation rules of AGENTS.md ban, as patterns that one guard applies to the pages and to the comments.</summary>
+/// <summary>
+/// The phrases that the documentation rules of AGENTS.md ban, as patterns that one guard applies to the pages
+/// and to the comments.
+/// </summary>
 /// <remarks>
-/// A pattern bans the sense that a rule names and lets the honest sense through: the participle after "previously" names runtime state, and
-/// "just before" is a timing. <c>DocumentationPatternTests</c> pins one bad case and one honest case for each narrowed pattern.
+/// A pattern bans the sense that a rule names and lets the honest sense through: the participle after "previously"
+/// names runtime state, and "just before" is a timing. <c>DocumentationPatternTests</c> pins one bad case
+/// and one honest case for each narrowed pattern.
 /// </remarks>
 internal static partial class BannedPhrases
 {
@@ -15,11 +19,15 @@ internal static partial class BannedPhrases
 
 	private const RegexOptions Options = RegexOptions.CultureInvariant | RegexOptions.IgnoreCase;
 
-	/// <summary>A participle after the word names runtime state ("the previously focused tab"); anything else is history.</summary>
+	/// <summary>
+	/// A participle after the word names runtime state ("the previously focused tab"); anything else is history.
+	/// </summary>
 	[GeneratedRegex(@"\bpreviously\b(?!\s+\w+ed\b)", Options)]
 	private static partial Regex Previously();
 
-	/// <summary>Bans the word before a change verb; a document that is no longer open describes runtime state.</summary>
+	/// <summary>
+	/// Bans the word before a change verb; a document that is no longer open describes runtime state.
+	/// </summary>
 	[GeneratedRegex(@"\bno longer\s+(?:supported|needed|required|used\s+by|exists?)\b", Options)]
 	private static partial Regex NoLonger();
 
@@ -65,7 +73,10 @@ internal static partial class BannedPhrases
 	[GeneratedRegex(@"\bin other words\b", Options)]
 	private static partial Regex InOtherWords();
 
-	/// <summary>A claim that the rules of the repository are complete, which ages on the next rule. A TextMate or ignore rule is not one.</summary>
+	/// <summary>
+	/// A claim that the rules of the repository are complete, which ages on the next rule. A TextMate or ignore rule
+	/// is not one.
+	/// </summary>
 	[GeneratedRegex(@"\bevery rule\b", Options)]
 	private static partial Regex EveryRule();
 
@@ -75,21 +86,28 @@ internal static partial class BannedPhrases
 	[GeneratedRegex(@"\bthe following rules\b", Options)]
 	private static partial Regex TheFollowingRules();
 
-	/// <summary>A census of a family that grows, where the noun names the family; "all three" of a type's fixed members passes.</summary>
+	/// <summary>
+	/// A census of a family that grows, where the noun names the family; "all three" of a type's fixed members passes.
+	/// </summary>
 	[GeneratedRegex(
 		@"\ball (?:two|three|four|five) (?:readmes?|packages?|products?|providers?|projects?|bindings?|engines?|adapters?|heads?|engine halves|families)\b",
 		Options
 	)]
 	private static partial Regex AllFamily();
 
-	/// <summary>A census of a family that grows, where the noun names the family; "both keys" of a type's fixed pair passes.</summary>
+	/// <summary>
+	/// A census of a family that grows, where the noun names the family; "both keys" of a type's fixed pair passes.
+	/// </summary>
 	[GeneratedRegex(
 		@"\bboth (?:readmes?|packages?|products?|providers?|projects?|bindings?|engines?|adapters?|heads?|engine halves|families)\b",
 		Options
 	)]
 	private static partial Regex BothFamily();
 
-	/// <summary>A census of a family that grows, where the noun names the family; "the two keys" or "the three options" of a type pass.</summary>
+	/// <summary>
+	/// A census of a family that grows, where the noun names the family; "the two keys" or "the three options"
+	/// of a type pass.
+	/// </summary>
 	[GeneratedRegex(
 		@"\bthe (?:two|three|four|five) (?:rules?|packages?|products?|providers?|projects?|tiers?|bindings?|engines?|adapters?|heads?|engine halves|families)\b",
 		Options
@@ -102,7 +120,9 @@ internal static partial class BannedPhrases
 	[GeneratedRegex(@"\bbasically\b", Options)]
 	private static partial Regex Basically();
 
-	/// <summary>Filler before a verb; a timing or a measure ("just before", "just enough") and the contrast "not just" pass.</summary>
+	/// <summary>
+	/// Filler before a verb; a timing or a measure ("just before", "just enough") and the contrast "not just" pass.
+	/// </summary>
 	[GeneratedRegex(@"(?<!\bnot\s)\bjust\b(?!\s+(?:before|after|as|once|enough|right)\b)", Options)]
 	private static partial Regex Just();
 
@@ -178,23 +198,22 @@ internal static partial class BannedPhrases
 	}
 
 	/// <summary>
-	/// The phrases of a page only: a census of the rules of this repository ages a page, while a comment about a TextMate rule or an ignore
-	/// rule states a fact of the grammar or the file.
+	/// The phrases of a page only: a census of the rules of this repository ages a page, while a comment
+	/// about a TextMate rule or an ignore rule states a fact of the grammar or the file.
 	/// </summary>
-	internal static (string Name, Regex Pattern)[] PagesOnly()
-	{
-		return
-		[
-			("every rule", EveryRule()),
-			("all rules", AllRules()),
-			("the following rules", TheFollowingRules()),
-		];
-	}
+	internal static (string Name, Regex Pattern)[] PagesOnly() =>
+		[("every rule", EveryRule()), ("all rules", AllRules()), ("the following rules", TheFollowingRules())];
 
-	/// <summary>The phrases of a comment only: a comment never addresses its reader, and a page may say "you" where the imperative does not fit.</summary>
+	/// <summary>
+	/// The phrases of a comment only: a comment never addresses its reader, and a page may say
+	/// "you" where the imperative does not fit.
+	/// </summary>
 	internal static (string Name, Regex Pattern)[] CommentsOnly() => [(SecondPersonName, SecondPerson())];
 
-	/// <summary>The terms that the vocabulary of a doc replaces, which a report lists until the doc pass has replaced each of them.</summary>
+	/// <summary>
+	/// The terms that the vocabulary of a doc replaces, which a report lists until the doc pass has replaced
+	/// each of them.
+	/// </summary>
 	internal static (string Name, Regex Pattern)[] Terms() => [("a person", APerson())];
 
 	/// <summary>The phrases that a page may not use.</summary>

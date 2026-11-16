@@ -10,7 +10,10 @@ public sealed class AutoClosingScopeProbeTests
 		StringLiteralStyles.DoubleQuoted | StringLiteralStyles.VerbatimDoubleQuoted
 	);
 
-	/// <summary>Classifies every insertion point of the text as <c>.</c> for code, <c>s</c> for a string or <c>c</c> for a comment.</summary>
+	/// <summary>
+	/// Classifies every insertion point of the text as <c>.</c> for code, <c>s</c> for a string or <c>c</c>
+	/// for a comment.
+	/// </summary>
 	private static string Classify(string text, CommentSyntax? syntax = null)
 	{
 		var probe = new AutoClosingScopeProbe(new StringTextSnapshot(text), syntax ?? s_syntax);
@@ -85,7 +88,7 @@ public sealed class AutoClosingScopeProbeTests
 		string ascending = Classify(Text);
 
 		var probe = new AutoClosingScopeProbe(new StringTextSnapshot(Text), s_syntax);
-		var descending = new char[Text.Length + 1];
+		char[] descending = new char[Text.Length + 1];
 
 		for (int offset = Text.Length; offset >= 0; offset--)
 		{

@@ -40,8 +40,8 @@ public sealed class FileWatcherOptionsTests
 
 	[TestMethod]
 	[DataRow(0)]
-	[DataRow(4 * 1024 - 1)]
-	[DataRow(64 * 1024 + 4 * 1024)]
+	[DataRow((4 * 1024) - 1)]
+	[DataRow((64 * 1024) + (4 * 1024))]
 	public void BufferSize_RejectsASizeOutsideTheRangeTheSystemAccepts(int size) =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FileWatcherOptions { BufferSize = size });
 
@@ -52,7 +52,13 @@ public sealed class FileWatcherOptionsTests
 	[TestMethod]
 	public void Constructor_WithoutOptions_UsesTheDefaults()
 	{
-		using var watcher = new FileWatcher(rootFolderPath: Path.GetTempPath(), dispatchAsync: static (_, _) => Task.CompletedTask, watchSpecifications: s_specifications, options: null);
+		using var watcher = new FileWatcher(
+			rootFolderPath: Path.GetTempPath(),
+			dispatchAsync: static (_, _) => Task.CompletedTask,
+			watchSpecifications: s_specifications,
+			options: null
+		);
+
 		Assert.IsFalse(watcher.IsDisposed);
 	}
 

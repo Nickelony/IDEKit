@@ -3,11 +3,14 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Keeps only the newest diagnostics payload per document key for one subscriber and drains them in enqueue order.</summary>
+/// <summary>
+/// Keeps only the newest diagnostics payload per document key for one subscriber and drains them in enqueue order.
+/// </summary>
 /// <typeparam name="THandler">The subscriber delegate type this subscription delivers to.</typeparam>
 /// <remarks>
-/// The per-subscriber payload snapshot and the enqueue-order sort are deliberate delivery-contract choices, not allocations to optimize away:
-/// each subscriber owns its payload instance, and a newer update must never be drained before an older one.
+/// The per-subscriber payload snapshot and the enqueue-order sort are deliberate delivery-contract choices,
+/// not allocations to optimize away: each subscriber owns its payload instance, and a newer update
+/// must never be drained before an older one.
 /// </remarks>
 internal sealed class SequentialDiagnosticsSubscription<THandler> : SequentialSubscription<THandler>
 	where THandler : Delegate
@@ -27,8 +30,12 @@ internal sealed class SequentialDiagnosticsSubscription<THandler> : SequentialSu
 	/// <param name="handler">The subscriber this subscription delivers to.</param>
 	/// <param name="invokeHandler">Invokes the subscribed handler with one diagnostics payload.</param>
 	/// <param name="logHandlerFailure">Logs one handler exception without interrupting later subscribers.</param>
-	/// <param name="documentKeyComparer">The identity under which a newer payload replaces a pending one for the same document.</param>
-	/// <param name="testHooks">The hooks seam threaded to the subscription, or <see langword="null"/> for production.</param>
+	/// <param name="documentKeyComparer">
+	/// The identity under which a newer payload replaces a pending one for the same document.
+	/// </param>
+	/// <param name="testHooks">
+	/// The hooks seam threaded to the subscription, or <see langword="null"/> for production.
+	/// </param>
 	internal SequentialDiagnosticsSubscription(
 		THandler handler,
 		Action<THandler, PublishDiagnosticsParams> invokeHandler,
@@ -46,7 +53,9 @@ internal sealed class SequentialDiagnosticsSubscription<THandler> : SequentialSu
 
 	internal override bool HasPendingWork => !_pendingEntries.IsEmpty;
 
-	/// <summary>Queues one diagnostics payload for this subscriber, keeping only the newest payload per document key.</summary>
+	/// <summary>
+	/// Queues one diagnostics payload for this subscriber, keeping only the newest payload per document key.
+	/// </summary>
 	/// <param name="documentKey">The document key that coalesces repeated payloads.</param>
 	/// <param name="parameters">The diagnostics payload to dispatch.</param>
 	internal void Enqueue(DiagnosticsDocumentKey documentKey, PublishDiagnosticsParams parameters)

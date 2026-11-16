@@ -19,7 +19,8 @@ public enum FileMoveOutcome
 	MoveFailed = 4,
 
 	/// <summary>
-	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move also failed.
+	/// The move failed and its final state could not be established; for example, a case-only move whose rollback move
+	/// also failed.
 	/// </summary>
 	MoveStateUnknown = 5,
 
@@ -29,7 +30,8 @@ public enum FileMoveOutcome
 /// <summary>Contains the outcome of moving a file or directory.</summary>
 /// <param name="Outcome">The move outcome.</param>
 /// <param name="ObservedOnDiskStamp">
-/// The source stamp observed when a conflict was detected, or the resulting destination stamp after a successful move, when available.
+/// The source stamp observed when a conflict was detected, or the resulting destination stamp after a successful move,
+/// when available.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record FileMoveResult(FileMoveOutcome Outcome, FileStamp? ObservedOnDiskStamp = null, DocumentOperationFailure? Failure = null);

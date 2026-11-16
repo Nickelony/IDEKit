@@ -5,14 +5,18 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Testing;
 
-/// <summary>An editor over lines of given lengths that keeps a caret and a log of the navigation calls a feature made.</summary>
+/// <summary>
+/// An editor over lines of given lengths that keeps a caret and a log of the navigation calls a feature made.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The text is each line as a run of <c>x</c> characters, and the lines are separated by <c>\n</c>. A move puts the caret where it is told,
-/// and saving and restoring the view keep the caret of the moment of the save, so a test reads where the caret is and whether the feature restored it.
+/// The text is each line as a run of <c>x</c> characters, and the lines are separated by <c>\n</c>. A move puts
+/// the caret where it is told, and saving and restoring the view keep the caret of the moment of the save, so a test
+/// reads where the caret is and whether the feature restored it.
 /// </para>
 /// <para>
-/// The members that no navigation test reads are inert: the text never changes, no event is raised, and the edit target and the snapshot throw.
+/// The members that no navigation test reads are inert: the text never changes, no event is raised, and the edit target
+/// and the snapshot throw.
 /// </para>
 /// </remarks>
 internal sealed class FakeCodeEditor(params int[] lineLengths) : CodeEditor
@@ -23,12 +27,14 @@ internal sealed class FakeCodeEditor(params int[] lineLengths) : CodeEditor
 	private int _column = 1;
 
 	/// <summary>
-	/// The calls in order: <c>move:</c> with the line and the column, <c>select:</c> with the range, <c>reveal:</c> with the line, <c>save</c>
-	/// or <c>restore</c>.
+	/// The calls in order: <c>move:</c> with the line and the column, <c>select:</c> with the range,
+	/// <c>reveal:</c> with the line, <c>save</c> or <c>restore</c>.
 	/// </summary>
 	public List<string> Log { get; } = [];
 
-	/// <summary>The dispatcher the editor reports; it is <see langword="null"/> until a test that reads it assigns one.</summary>
+	/// <summary>
+	/// The dispatcher the editor reports; it is <see langword="null"/> until a test that reads it assigns one.
+	/// </summary>
 	public IUiDispatcher? DispatcherToUse { get; set; }
 
 	public override IUiDispatcher Dispatcher =>

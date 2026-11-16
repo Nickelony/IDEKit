@@ -3,7 +3,9 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <summary>What the read of a login shell needs to know about the host and its platform.</summary>
 /// <param name="IsUnixLike">Whether the platform has login shells: macOS, Linux and FreeBSD.</param>
 /// <param name="IsMacOS">Whether the host runs on macOS.</param>
-/// <param name="GetVariable">Reads a variable of the environment of the process, or answers <see langword="null"/> for one that is not set.</param>
+/// <param name="GetVariable">
+/// Reads a variable of the environment of the process, or answers <see langword="null"/> for one that is not set.
+/// </param>
 /// <param name="FileExists">Tells whether a file exists at a path.</param>
 internal sealed record LoginShellProfile(bool IsUnixLike, bool IsMacOS, Func<string, string?> GetVariable, Func<string, bool> FileExists)
 {

@@ -14,7 +14,9 @@ using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
-/// <summary>Pins the numeric value of every member of the enums of the package, because a host can persist or log them.</summary>
+/// <summary>
+/// Pins the numeric value of every member of the enums of the package, because a host can persist or log them.
+/// </summary>
 [TestClass]
 public sealed class EnumValueStabilityTests
 {
@@ -31,8 +33,7 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((CompletionInsertTextMode.AsIs, 1), (CompletionInsertTextMode.AdjustIndentation, 2));
 
 	[TestMethod]
-	public void CompletionItemTagValues_AreStable() =>
-		AssertPinnedValues((CompletionItemTag.Deprecated, 1));
+	public void CompletionItemTagValues_AreStable() => AssertPinnedValues((CompletionItemTag.Deprecated, 1));
 
 	[TestMethod]
 	public void DocumentHighlightKindValues_AreStable() =>
@@ -75,8 +76,7 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((InlineValueKind.Text, 0), (InlineValueKind.VariableLookup, 1), (InlineValueKind.EvaluatableExpression, 2));
 
 	[TestMethod]
-	public void MarkupKindValues_AreStable() =>
-		AssertPinnedValues((MarkupKind.PlainText, 0), (MarkupKind.Markdown, 1));
+	public void MarkupKindValues_AreStable() => AssertPinnedValues((MarkupKind.PlainText, 0), (MarkupKind.Markdown, 1));
 
 	[TestMethod]
 	public void FeatureRefreshKindsValues_AreStable()
@@ -113,8 +113,8 @@ public sealed class EnumValueStabilityTests
 	}
 
 	/// <summary>
-	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or (for non-flags enums)
-	/// a duplicated numeric value all fail the test.
+	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
+	/// or (for non-flags enums) a duplicated numeric value all fail the test.
 	/// </summary>
 	private static void AssertPinnedValues<TEnum>(params (TEnum Member, int Value)[] pinned)
 		where TEnum : struct, Enum

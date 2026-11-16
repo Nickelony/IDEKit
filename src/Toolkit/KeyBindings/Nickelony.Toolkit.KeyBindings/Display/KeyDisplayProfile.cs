@@ -2,29 +2,36 @@ using System.Collections.Frozen;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Describes what varies by desktop platform in the text of a key stroke: the modifier labels, their order and the key text.</summary>
+/// <summary>
+/// Describes what varies by desktop platform in the text of a key stroke: the modifier labels,
+/// their order and the key text.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A host picks one preset - <see cref="Windows"/>, <see cref="Linux"/> or <see cref="MacOS"/> - and passes it to a desktop display formatter.
-/// The presets carry no operating-system check, so the host decides which platform it targets; <see cref="ForCurrentPlatform"/> picks the preset
-/// of the running system.
+/// A host picks one preset - <see cref="Windows"/>, <see cref="Linux"/> or <see cref="MacOS"/> -
+/// and passes it to a desktop display formatter. The presets carry no operating-system check, so the host decides
+/// which platform it targets; <see cref="ForCurrentPlatform"/> picks the preset of the running system.
 /// </para>
 /// <para>
-/// A default instance carries the canonical neutral labels (<c>Control</c>, <c>Meta</c>, <c>NumPad </c>), and a preset is adjusted
-/// with the <c>with</c>-configuration idiom, for example <c>KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }</c>. Equality compares every member,
-/// including the <see cref="ModifierOrder"/> sequence and the <see cref="KeyTextOverrides"/> entries; the label delegates compare by reference.
+/// A default instance carries the canonical neutral labels (<c>Control</c>, <c>Meta</c>, <c>NumPad </c>),
+/// and a preset is adjusted with the <c>with</c>-configuration idiom,
+/// for example <c>KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }</c>. Equality compares every member,
+/// including the <see cref="ModifierOrder"/> sequence and the <see cref="KeyTextOverrides"/> entries;
+/// the label delegates compare by reference.
 /// </para>
 /// <para>
-/// A label, a separator and the numeric keypad prefix are never <see langword="null"/>, and an empty string is accepted for each. A text override
-/// is never <see langword="null"/> either.
+/// A label, a separator and the numeric keypad prefix are never <see langword="null"/>, and an empty string
+/// is accepted for each. A text override is never <see langword="null"/> either.
 /// </para>
 /// </remarks>
 public sealed record KeyDisplayProfile
 {
-	/// <summary>The text overrides shared by the Windows and Linux presets: the US-layout punctuation glyphs and <c>Esc</c>.</summary>
+	/// <summary>
+	/// The text overrides shared by the Windows and Linux presets: the US-layout punctuation glyphs and <c>Esc</c>.
+	/// </summary>
 	/// <remarks>
-	/// A key that is not listed renders as its canonical <see cref="KeyCode"/> member name; the numeric keypad's digit and operator keys render
-	/// with <see cref="NumPadPrefix"/>.
+	/// A key that is not listed renders as its canonical <see cref="KeyCode"/> member name; the numeric keypad's digit
+	/// and operator keys render with <see cref="NumPadPrefix"/>.
 	/// </remarks>
 	private static readonly FrozenDictionary<KeyCode, string> s_desktopKeyText = new Dictionary<KeyCode, string>
 	{
@@ -49,7 +56,8 @@ public sealed record KeyDisplayProfile
 	}.ToFrozenDictionary();
 
 	/// <summary>
-	/// The text of the Windows preset: the desktop overrides plus the double taps, which name the modifier as the preset labels it.
+	/// The text of the Windows preset: the desktop overrides plus the double taps, which name the modifier
+	/// as the preset labels it.
 	/// </summary>
 	private static readonly FrozenDictionary<KeyCode, string> s_windowsKeyText = new Dictionary<KeyCode, string>(s_desktopKeyText)
 	{
@@ -59,13 +67,18 @@ public sealed record KeyDisplayProfile
 		[KeyCode.MetaDoubleTap] = "Double Win",
 	}.ToFrozenDictionary();
 
-	/// <summary>The text of the Linux preset: the Windows text with the operating-system key named as the preset labels it.</summary>
+	/// <summary>
+	/// The text of the Linux preset: the Windows text with the operating-system key named as the preset labels it.
+	/// </summary>
 	private static readonly FrozenDictionary<KeyCode, string> s_linuxKeyText = new Dictionary<KeyCode, string>(s_windowsKeyText)
 	{
 		[KeyCode.MetaDoubleTap] = "Double Super",
 	}.ToFrozenDictionary();
 
-	/// <summary>The text overrides of the macOS preset: the desktop overrides plus the macOS keyboard words and the arrow glyphs.</summary>
+	/// <summary>
+	/// The text overrides of the macOS preset: the desktop overrides plus the macOS keyboard words
+	/// and the arrow glyphs.
+	/// </summary>
 	private static readonly FrozenDictionary<KeyCode, string> s_macOSKeyText = new Dictionary<KeyCode, string>(s_desktopKeyText)
 	{
 		[KeyCode.Enter] = "Return",
@@ -100,7 +113,8 @@ public sealed record KeyDisplayProfile
 	public static KeyDisplayProfile Default { get; } = new();
 
 	/// <summary>
-	/// The preset of the operating system the process runs on: <see cref="MacOS"/>, <see cref="Windows"/>, or <see cref="Linux"/> for any other.
+	/// The preset of the operating system the process runs on: <see cref="MacOS"/>, <see cref="Windows"/>,
+	/// or <see cref="Linux"/> for any other.
 	/// </summary>
 	public static KeyDisplayProfile ForCurrentPlatform =>
 		OperatingSystem.IsMacOS() ? MacOS
@@ -128,12 +142,13 @@ public sealed record KeyDisplayProfile
 		};
 
 	/// <summary>
-	/// The macOS preset: the glyph modifiers are Control <c>⌃</c>, Option <c>⌥</c> (the Alt key), Shift <c>⇧</c> and Command <c>⌘</c> (the Meta key),
-	/// rendered in the Control, Option, Shift, Command order with no separator between them.
+	/// The macOS preset: the glyph modifiers are Control <c>⌃</c>, Option <c>⌥</c> (the Alt key),
+	/// Shift <c>⇧</c> and Command <c>⌘</c> (the Meta key), rendered in the Control, Option, Shift,
+	/// Command order with no separator between them.
 	/// </summary>
 	/// <remarks>
-	/// The macOS keyboard labels its Backspace key <c>Delete</c>, so <see cref="KeyCode.Backspace"/> renders as <c>Delete</c>
-	/// and <see cref="KeyCode.Delete"/> as <c>Forward Delete</c>.
+	/// The macOS keyboard labels its Backspace key <c>Delete</c>, so <see cref="KeyCode.Backspace"/> renders
+	/// as <c>Delete</c> and <see cref="KeyCode.Delete"/> as <c>Forward Delete</c>.
 	/// </remarks>
 	public static KeyDisplayProfile MacOS { get; } =
 		new()
@@ -200,10 +215,12 @@ public sealed record KeyDisplayProfile
 	/// <summary>The order the modifiers render in.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The assigned value holds an entry that is not exactly one defined modifier, repeats a modifier, or leaves a defined modifier out.
+	/// The assigned value holds an entry that is not exactly one defined modifier, repeats a modifier,
+	/// or leaves a defined modifier out.
 	/// </exception>
 	/// <remarks>
-	/// The sequence is copied on assignment, and it names every modifier once, so the formatter renders each pressed modifier once.
+	/// The sequence is copied on assignment, and it names every modifier once, so the formatter renders each pressed
+	/// modifier once.
 	/// </remarks>
 	public IReadOnlyList<KeyModifiers> ModifierOrder
 	{
@@ -256,8 +273,8 @@ public sealed record KeyDisplayProfile
 	/// <exception cref="ArgumentException">The assigned value holds a <see langword="null"/> text.</exception>
 	/// <remarks>
 	/// <para>
-	/// A key that is not listed renders as its canonical <see cref="KeyCode"/> member name, except for the numeric keypad's digit and operator keys,
-	/// which a desktop display formatter renders with <see cref="NumPadPrefix"/>.
+	/// A key that is not listed renders as its canonical <see cref="KeyCode"/> member name, except for the numeric
+	/// keypad's digit and operator keys, which a desktop display formatter renders with <see cref="NumPadPrefix"/>.
 	/// </para>
 	/// <para>
 	/// The entries are copied on assignment, so a later change of the assigned dictionary does not change the profile.
@@ -280,24 +297,32 @@ public sealed record KeyDisplayProfile
 		}
 	}
 
-	/// <summary>Returns the text of a key, for a host that localizes the key names, or <see langword="null"/> to keep the built-in text.</summary>
+	/// <summary>
+	/// Returns the text of a key, for a host that localizes the key names, or <see langword="null"/> to keep
+	/// the built-in text.
+	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The formatter asks the delegate each time it renders a key, before <see cref="KeyTextOverrides"/>,
-	/// so a delegate that reads the current language follows a language switch without a new profile. A <see langword="null"/> answer leaves the key
-	/// to the override map and then to its built-in text, and an empty string renders as an empty label. The default is <see langword="null"/>,
-	/// which keeps the US-layout text.
+	/// The formatter asks the delegate each time it renders a key, before <see cref="KeyTextOverrides"/>, so a delegate
+	/// that reads the current language follows a language switch without a new profile. A <see langword="null"/> answer
+	/// leaves the key to the override map and then to its built-in text, and an empty string renders as an empty label.
+	/// The default is <see langword="null"/>, which keeps the US-layout text.
 	/// </para>
 	/// <para>
-	/// The binding service formats its display text when it publishes the bindings, so a language switch shows after the next publish,
-	/// such as <c>IKeyBindingService.ReloadAsync</c>. A <see cref="KeyTextParser"/> reads the labels when it is created.
+	/// The binding service formats its display text when it publishes the bindings, so a language switch
+	/// shows after the next publish, such as <c>IKeyBindingService.ReloadAsync</c>. A <see cref="KeyTextParser"/> reads
+	/// the labels when it is created.
 	/// </para>
 	/// </remarks>
 	public Func<KeyCode, string?>? KeyLabelOverride { get; init; }
 
-	/// <summary>Returns the text of a modifier, for a host that localizes the modifier names, or <see langword="null"/> to keep the label.</summary>
+	/// <summary>
+	/// Returns the text of a modifier, for a host that localizes the modifier names, or <see langword="null"/> to keep
+	/// the label.
+	/// </summary>
 	/// <remarks>
-	/// The formatter asks the delegate each time it renders a modifier, before <see cref="ControlLabel"/>, <see cref="ShiftLabel"/>,
+	/// The formatter
+	/// asks the delegate each time it renders a modifier, before <see cref="ControlLabel"/>, <see cref="ShiftLabel"/>,
 	/// <see cref="AltLabel"/> and <see cref="MetaLabel"/>, so it follows a language switch
 	/// like <see cref="KeyLabelOverride"/> does. The default is <see langword="null"/>.
 	/// </remarks>
@@ -306,8 +331,8 @@ public sealed record KeyDisplayProfile
 	/// <summary>Returns the text a single modifier renders as in this profile.</summary>
 	/// <param name="modifier">The modifier to render; exactly one defined flag.</param>
 	/// <returns>
-	/// The answer of <see cref="ModifierLabelOverride"/> when it has one, otherwise the label of the modifier, or an empty string for a value
-	/// that is no single defined modifier.
+	/// The answer of <see cref="ModifierLabelOverride"/> when it has one, otherwise the label of the modifier,
+	/// or an empty string for a value that is no single defined modifier.
 	/// </returns>
 	public string GetModifierLabel(KeyModifiers modifier)
 	{
@@ -327,11 +352,13 @@ public sealed record KeyDisplayProfile
 	/// <summary>Creates the parser of the text this profile renders, together with the canonical names.</summary>
 	/// <returns>The parser; every stroke the profile renders reads back as the same stroke.</returns>
 	/// <exception cref="InvalidOperationException">
-	/// Two keys, or two modifiers, render the same text without regard to case, so the text could not read back as both.
+	/// Two keys, or two modifiers, render the same text without regard to case, so the text could not read
+	/// back as both.
 	/// </exception>
 	/// <remarks>
-	/// The parser reads the labels when it is created, so a profile whose labels follow a language needs a new parser after the language changes.
-	/// A label of the profile wins over a canonical name of another key, such as the macOS <c>Delete</c> for the Backspace key.
+	/// The parser reads the labels when it is created, so a profile whose labels follow a language needs a new parser
+	/// after the language changes. A label of the profile wins over a canonical name of another key, such as the macOS
+	/// <c>Delete</c> for the Backspace key.
 	/// </remarks>
 	public KeyTextParser CreateParser()
 	{
@@ -349,8 +376,14 @@ public sealed record KeyDisplayProfile
 
 		foreach (KeyCode key in Enum.GetValues<KeyCode>())
 		{
-			if (formatter.GetDisplayText(new KeyStroke(key, KeyModifiers.None)) is { Length: > 0 } label && !keyLabels.TryAdd(label, key) && keyLabels[label] != key)
+			if (
+				formatter.GetDisplayText(new KeyStroke(key, KeyModifiers.None)) is { Length: > 0 } label
+				&& !keyLabels.TryAdd(label, key)
+				&& keyLabels[label] != key
+			)
+			{
 				throw CreateRepeatedLabelException(label, keyLabels[label], key);
+			}
 		}
 
 		return KeyTextParser.Canonical.WithLabels(modifierLabels, keyLabels, ModifierSeparator, StrokeSeparator);

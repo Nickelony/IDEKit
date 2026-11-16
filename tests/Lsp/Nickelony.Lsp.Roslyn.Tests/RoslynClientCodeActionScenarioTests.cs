@@ -7,8 +7,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// Covers the code actions that the Roslyn language server leaves to the client, end to end through a scripted client: the provider offers
-/// them only when the options ask, and choosing one resolves it into an edit of the document.
+/// Covers the code actions that the Roslyn language server leaves to the client, end to end through a scripted client:
+/// the provider offers them only when the options ask, and choosing one resolves it into an edit of the document.
 /// </summary>
 [TestClass]
 public sealed class RoslynClientCodeActionScenarioTests
@@ -29,8 +29,8 @@ public sealed class RoslynClientCodeActionScenarioTests
 	[TestMethod]
 	public async Task GetCodeActionsAsync_WithTheOptionSet_OffersTheFixAllActionAndTheNestedMenuBesideTheQuickFix()
 	{
-		using var client = CreateClient(out _);
-		using var provider = CreateProvider(client, offer: true);
+		using FakeLanguageServerClient client = CreateClient(out _);
+		using LanguageServerFeatureProvider provider = CreateProvider(client, offer: true);
 
 		IReadOnlyList<CodeAction> actions = await GetActionsAsync(provider);
 
@@ -54,8 +54,8 @@ public sealed class RoslynClientCodeActionScenarioTests
 	[TestMethod]
 	public async Task GetCodeActionsAsync_WithoutTheOption_OmitsTheActionsThatTheServerLeavesToTheClient()
 	{
-		using var client = CreateClient(out _);
-		using var provider = CreateProvider(client, offer: false);
+		using FakeLanguageServerClient client = CreateClient(out _);
+		using LanguageServerFeatureProvider provider = CreateProvider(client, offer: false);
 
 		IReadOnlyList<CodeAction> actions = await GetActionsAsync(provider);
 
@@ -65,8 +65,8 @@ public sealed class RoslynClientCodeActionScenarioTests
 	[TestMethod]
 	public async Task ResolveAsync_ForAnActionOfTheNestedMenu_AsksTheServerForItsEditAndChangesTheDocument()
 	{
-		using var client = CreateClient(out List<(string Method, JsonElement Parameters)> sent);
-		using var provider = CreateProvider(client, offer: true);
+		using FakeLanguageServerClient client = CreateClient(out List<(string Method, JsonElement Parameters)> sent);
+		using LanguageServerFeatureProvider provider = CreateProvider(client, offer: true);
 
 		CodeAction inSource = (await GetActionsAsync(provider))[2].Children[0].Children[0];
 
@@ -83,14 +83,18 @@ public sealed class RoslynClientCodeActionScenarioTests
 		);
 
 		Assert.IsNotNull(resolved.Edit);
-		StringAssert.Contains(RoslynCodeActionTestHelpers.Apply(resolved.Edit, RoslynCodeActionTestHelpers.Source), "#pragma warning disable CS0168\r\n        int unused;");
+
+		Assert.Contains(
+			"#pragma warning disable CS0168\r\n        int unused;",
+			RoslynCodeActionTestHelpers.Apply(resolved.Edit, RoslynCodeActionTestHelpers.Source)
+		);
 	}
 
 	[TestMethod]
 	public async Task ResolveAsync_ForAScopeOfAFixAllAction_SendsTheScopeToResolveFixAllAndChangesTheDocument()
 	{
-		using var client = CreateClient(out List<(string Method, JsonElement Parameters)> sent);
-		using var provider = CreateProvider(client, offer: true);
+		using FakeLanguageServerClient client = CreateClient(out List<(string Method, JsonElement Parameters)> sent);
+		using LanguageServerFeatureProvider provider = CreateProvider(client, offer: true);
 
 		CodeAction project = (await GetActionsAsync(provider))[1].Children[1];
 
@@ -103,14 +107,17 @@ public sealed class RoslynClientCodeActionScenarioTests
 		Assert.AreEqual("Fix All: Remove unused variable", sent[^1].Parameters.GetProperty("title").GetString());
 
 		Assert.IsNotNull(resolved.Edit);
-		Assert.IsFalse(RoslynCodeActionTestHelpers.Apply(resolved.Edit, RoslynCodeActionTestHelpers.Source).Contains("int unused;", StringComparison.Ordinal));
+
+		Assert.IsFalse(
+			RoslynCodeActionTestHelpers.Apply(resolved.Edit, RoslynCodeActionTestHelpers.Source).Contains("int unused;", StringComparison.Ordinal)
+		);
 	}
 
 	[TestMethod]
 	public async Task ResolveAsync_ForAnActionThatTheServerAnswersWithNoEdit_ReturnsTheActionUnchanged()
 	{
-		using var client = CreateClient(out _);
-		using var provider = CreateProvider(client, offer: true);
+		using FakeLanguageServerClient client = CreateClient(out _);
+		using LanguageServerFeatureProvider provider = CreateProvider(client, offer: true);
 
 		CodeAction error = (await GetActionsAsync(provider))[2].Children[1].Children[1];
 
@@ -154,7 +161,10 @@ public sealed class RoslynClientCodeActionScenarioTests
 
 		return (method, last) switch
 		{
-			(ResolveMethod, "in Source") => Resolved("in Source", """{"range":{"start":{"line":4,"character":0},"end":{"line":4,"character":0}},"newText":"#pragma warning disable CS0168\r\n"}"""),
+			(ResolveMethod, "in Source") => Resolved(
+				"in Source",
+				"""{"range":{"start":{"line":4,"character":0},"end":{"line":4,"character":0}},"newText":"#pragma warning disable CS0168\r\n"}"""
+			),
 
 			(ResolveFixAllMethod, "Remove unused variable") => Resolved(
 				"Fix All: Remove unused variable",
@@ -190,7 +200,12 @@ public sealed class RoslynClientCodeActionScenarioTests
 	private static LanguageServerFeatureProvider CreateProvider(FakeLanguageServerClient client, bool offer)
 	{
 		var options = new RoslynLanguageServerOptions { OfferNestedAndFixAllCodeActions = offer };
-		var provider = LanguageServerFeatureProvider.Create(RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, options), [s_workspaceRoot], client);
+
+		var provider = LanguageServerFeatureProvider.Create(
+			RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, options),
+			[s_workspaceRoot],
+			client
+		);
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), RoslynCodeActionTestHelpers.Source);
 

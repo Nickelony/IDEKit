@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Subprocess.Tests;
 
-/// <summary>Verifies that a run feeds or closes the standard input of a real child process, and that a run without either is unchanged.</summary>
+/// <summary>
+/// Verifies that a run feeds or closes the standard input of a real child process, and that a run
+/// without either is unchanged.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
 public sealed class ProcessRunnerStandardInputTests

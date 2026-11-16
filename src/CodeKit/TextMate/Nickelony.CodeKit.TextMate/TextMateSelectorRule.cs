@@ -2,7 +2,9 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.TextMate;
 
-/// <summary>One parsed and validated selector of a token theme, ranked against the other selector rules of the same theme.</summary>
+/// <summary>
+/// One parsed and validated selector of a token theme, ranked against the other selector rules of the same theme.
+/// </summary>
 internal sealed class TextMateSelectorRule
 {
 	internal TextMateSelectorRule(string[] selectorParts, string[] parentScopes, int sequenceIndex, ArgbColor? foreground, TextMateFontTraits traits)
@@ -18,19 +20,29 @@ internal sealed class TextMateSelectorRule
 		ScopeDepth = selectorParts[^1].Split('.').Length;
 	}
 
-	/// <summary>The parent selector parts in the order the ranking compares them: index 0 is the deepest parent.</summary>
+	/// <summary>
+	/// The parent selector parts in the order the ranking compares them: index 0 is the deepest parent.
+	/// </summary>
 	internal string[] ParentScopes { get; }
 
-	/// <summary>The selector parts in source order: index 0 is the outermost parent and the last element is the anchored scope.</summary>
+	/// <summary>
+	/// The selector parts in source order: index 0 is the outermost parent and the last element is the anchored scope.
+	/// </summary>
 	internal string[] SelectorParts { get; }
 
 	/// <summary>Indicates whether the selector anchors a parent chain.</summary>
 	internal bool HasParentScopes => ParentScopes.Length > 0;
 
-	/// <summary>The number of dot-separated segments in the rightmost selector part, the specificity component the ranking compares.</summary>
+	/// <summary>
+	/// The number of dot-separated segments in the rightmost selector part, the specificity component
+	/// the ranking compares.
+	/// </summary>
 	internal int ScopeDepth { get; }
 
-	/// <summary>The position of the parsed rule in the resolver's rule list; it breaks specificity ties towards the earlier rule.</summary>
+	/// <summary>
+	/// The position of the parsed rule in the resolver's rule list; it breaks specificity ties
+	/// towards the earlier rule.
+	/// </summary>
 	internal int SequenceIndex { get; }
 
 	/// <summary>The foreground of the rule, or <see langword="null"/> when the rule sets none.</summary>
@@ -44,7 +56,10 @@ internal sealed class TextMateSelectorRule
 	/// <returns>The copied rule.</returns>
 	internal TextMateSelectorRule WithSequenceIndex(int sequenceIndex) => new(SelectorParts, ParentScopes, sequenceIndex, Foreground, Traits);
 
-	/// <summary>Determines whether the selector matches the token's scope sequence with its rightmost part anchored at the given scope.</summary>
+	/// <summary>
+	/// Determines whether the selector matches the token's scope sequence with its rightmost part anchored
+	/// at the given scope.
+	/// </summary>
 	internal bool MatchesAnchor(IReadOnlyList<string> scopes, int anchorIndex)
 	{
 		if (!MatchesScope(SelectorParts[^1], scopes[anchorIndex]))
@@ -54,7 +69,8 @@ internal sealed class TextMateSelectorRule
 	}
 
 	/// <summary>
-	/// Matches the parent selector parts against the scopes enclosing the anchored scope, mirroring vscode-textmate's parent-scope matching.
+	/// Matches the parent selector parts against the scopes enclosing the anchored scope,
+	/// mirroring vscode-textmate's parent-scope matching.
 	/// </summary>
 	/// <param name="parts">The selector parts, ordered from the outermost part to the anchored part.</param>
 	/// <param name="scopes">The token scopes, ordered from the root scope to the innermost scope.</param>
@@ -100,8 +116,8 @@ internal sealed class TextMateSelectorRule
 	}
 
 	/// <summary>
-	/// Determines whether a token scope matches a selector part, following TextMate scope matching: the scope equals the part or extends
-	/// it with a dot-separated suffix.
+	/// Determines whether a token scope matches a selector part, following TextMate scope matching: the scope equals
+	/// the part or extends it with a dot-separated suffix.
 	/// </summary>
 	/// <param name="selector">The selector part to match.</param>
 	/// <param name="scope">The token scope to test.</param>
@@ -154,10 +170,12 @@ internal sealed class TextMateSelectorRule
 		return right.ParentScopes.Length.CompareTo(left.ParentScopes.Length);
 	}
 
-	/// <summary>Orders two matching rules of one scope push by specificity, keeping the selector order when distinct rules tie.</summary>
+	/// <summary>
+	/// Orders two matching rules of one scope push by specificity, keeping the selector order when distinct rules tie.
+	/// </summary>
 	/// <returns>
-	/// A negative value when <paramref name="left"/> sorts first, a positive value when <paramref name="right"/> sorts first,
-	/// and zero when both are the same rule.
+	/// A negative value when <paramref name="left"/> sorts first, a positive value
+	/// when <paramref name="right"/> sorts first, and zero when both are the same rule.
 	/// </returns>
 	internal static int CompareByMatchPrecedence(TextMateSelectorRule left, TextMateSelectorRule right)
 	{
@@ -167,12 +185,13 @@ internal sealed class TextMateSelectorRule
 
 	/// <summary>Orders two parsed rules the way VS Code's theme parser sorts them before ranking.</summary>
 	/// <returns>
-	/// A negative value when <paramref name="left"/> sorts first, a positive value when <paramref name="right"/> sorts first,
-	/// and zero when both are equal.
+	/// A negative value when <paramref name="left"/> sorts first, a positive value
+	/// when <paramref name="right"/> sorts first, and zero when both are equal.
 	/// </returns>
 	/// <remarks>
-	/// The order is the anchored scope, then the parent scopes the way VS Code's <c>strArrCmp</c> does (array length first, then element by element
-	/// from the deepest parent towards the root), then the position in the theme.
+	/// The order is the anchored scope, then the parent scopes the way VS Code's <c>strArrCmp</c>
+	/// does (array length first, then element by element from the deepest parent towards the root), then the position
+	/// in the theme.
 	/// </remarks>
 	internal static int CompareByParseOrder(TextMateSelectorRule left, TextMateSelectorRule right)
 	{

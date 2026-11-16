@@ -5,7 +5,8 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies how the tabstops of an inserted snippet follow edits, mirror each other and are visited, over a string that stands for the document.
+/// Verifies how the tabstops of an inserted snippet follow edits, mirror each other and are visited, over a string
+/// that stands for the document.
 /// </summary>
 [TestClass]
 public sealed class SnippetSessionTests
@@ -46,7 +47,12 @@ public sealed class SnippetSessionTests
 
 		Assert.AreEqual("xxf(a, b)", text);
 		Assert.AreEqual(new TextRange(2, 7), session.Span);
-		Assert.AreSequenceEqual([new TextRange(4, 1), new TextRange(7, 1)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(4, 1), new TextRange(7, 1)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
+
 		Assert.AreEqual(new TextRange(9, 0), session.FinalRange);
 	}
 
@@ -72,7 +78,11 @@ public sealed class SnippetSessionTests
 		SnippetSession session = Open("${1:x} = $1", "", out string text);
 
 		Assert.AreEqual("x = x", text);
-		Assert.AreSequenceEqual([new TextRange(0, 1), new TextRange(4, 1)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(0, 1), new TextRange(4, 1)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 	}
 
 	[TestMethod]
@@ -195,7 +205,11 @@ public sealed class SnippetSessionTests
 		Replace(session, ref text, offset: 6, removed: 1, inserted: "ab");
 
 		Assert.AreEqual("local ab = ab", text);
-		Assert.AreSequenceEqual([new TextRange(6, 2), new TextRange(11, 2)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(6, 2), new TextRange(11, 2)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 	}
 
 	[TestMethod]
@@ -251,7 +265,10 @@ public sealed class SnippetSessionTests
 
 		Replace(session, ref text, offset: 3, removed: 0, inserted: "x");
 
-		Assert.AreSequenceEqual([new TextRange(2, 2), new TextRange(6, 1)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+		Assert.AreSequenceEqual(
+			[new TextRange(2, 2), new TextRange(6, 1)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 	}
 
 	[TestMethod]
@@ -264,14 +281,22 @@ public sealed class SnippetSessionTests
 		Replace(session, ref text, offset: 0, removed: 4, inserted: "x");
 
 		Assert.AreEqual("xargs", text);
-		Assert.AreSequenceEqual([new TextRange(0, 1), new TextRange(1, 4)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(0, 1), new TextRange(1, 4)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 
 		_ = session.MoveNext();
 
 		Replace(session, ref text, offset: 1, removed: 4, inserted: "yz");
 
 		Assert.AreEqual("xyz", text);
-		Assert.AreSequenceEqual([new TextRange(0, 1), new TextRange(1, 2)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(0, 1), new TextRange(1, 2)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 	}
 
 	[TestMethod]
@@ -283,13 +308,19 @@ public sealed class SnippetSessionTests
 
 		Replace(session, ref text, offset: 2, removed: 0, inserted: "a");
 
-		Assert.AreSequenceEqual([new TextRange(2, 1), new TextRange(3, 0)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+		Assert.AreSequenceEqual(
+			[new TextRange(2, 1), new TextRange(3, 0)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 
 		_ = session.MoveNext();
 
 		Replace(session, ref text, offset: 3, removed: 0, inserted: "b");
 
-		Assert.AreSequenceEqual([new TextRange(2, 1), new TextRange(3, 1)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+		Assert.AreSequenceEqual(
+			[new TextRange(2, 1), new TextRange(3, 1)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 	}
 
 	[TestMethod]
@@ -374,7 +405,11 @@ public sealed class SnippetSessionTests
 
 		Assert.AreEqual("f(a,__ b)", text);
 		Assert.AreEqual(new TextRange(0, 9), session.Span);
-		Assert.AreSequenceEqual([new TextRange(2, 1), new TextRange(7, 1)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(2, 1), new TextRange(7, 1)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 	}
 
 	[TestMethod]
@@ -448,7 +483,7 @@ public sealed class SnippetSessionTests
 
 		session.End();
 
-		Assert.IsEmpty(session.Track([TextChange.FromInsertedText(0, 1, "ab")], new StringTextSnapshot(text.Remove(0, 1).Insert(0, "ab"))));
+		Assert.IsEmpty(session.Track([TextChange.FromInsertedText(0, 1, "ab")], new StringTextSnapshot(text[1..].Insert(0, "ab"))));
 	}
 
 	[TestMethod]
@@ -473,7 +508,11 @@ public sealed class SnippetSessionTests
 		_ = session.Track([TextChange.FromInsertedText(6, 0, "__"), TextChange.FromInsertedText(2, 0, "--")], new StringTextSnapshot(edited));
 
 		Assert.AreEqual("f(--x a,__ b)", edited);
-		Assert.AreSequenceEqual([new TextRange(6, 1), new TextRange(11, 1)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
+
+		Assert.AreSequenceEqual(
+			[new TextRange(6, 1), new TextRange(11, 1)],
+			[.. session.Placeholders.Select(static placeholder => placeholder.Range)]
+		);
 	}
 
 	[TestMethod]
@@ -539,7 +578,7 @@ public sealed class SnippetSessionTests
 	{
 		SnippetSession session = Open("${1:x} $1 $1", "", out string text);
 
-		string edited = text.Remove(0, 1).Insert(0, "abc");
+		string edited = text[1..].Insert(0, "abc");
 
 		IReadOnlyList<TextIncrementalEdit> edits = session.Track([TextChange.FromInsertedText(0, 1, "abc")], new StringTextSnapshot(edited));
 

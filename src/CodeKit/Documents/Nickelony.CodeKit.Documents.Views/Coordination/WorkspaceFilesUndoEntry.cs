@@ -6,18 +6,21 @@ using Nickelony.Toolkit.Undo;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// The entry of the changes that a workspace edit made to files that no recording view carries: text, created files and renamed or deleted ones.
+/// The entry of the changes that a workspace edit made to files that no recording view carries: text,
+/// created files and renamed or deleted ones.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The check of a group runs before any child does, so one entry checks all these changes together and follows each path through the renames
-/// that came after the change. An undo answers blocked when a file is not as the edit left it, and it runs the changes newest first. A redo checks
-/// that the files are as they were before the edit and runs the changes in the order they were made.
+/// The check of a group runs before any child does, so one entry checks
+/// all these changes together and follows each path through the renames that came after the change. An undo answers
+/// blocked when a file is not as the edit left it, and it runs the changes newest first. A redo checks that the files
+/// are as they were before the edit and runs the changes in the order they were made.
 /// </para>
 /// <para>
-/// The entry reads and changes files through the store, and it releases the documents its run opened when it left them clean and shown by no view,
-/// so no result carries a list of opened documents. A failure after the first change sets a barrier, because the files are then in no state
-/// that an entry describes, and a cancellation counts only before the first change for the same reason.
+/// The entry reads and changes files through the store, and it releases the documents its run opened when it left
+/// them clean and shown by no view, so no result carries a list of opened documents. A failure after the first
+/// change sets a barrier, because the files are then in no state that an entry describes, and a cancellation counts
+/// only before the first change for the same reason.
 /// </para>
 /// </remarks>
 internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
@@ -59,7 +62,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		try
 		{
-			return await FindUndoRefusalAsync(opened, cancellationToken).ConfigureAwait(false) is { } reason ? UndoReadiness.Blocked(reason) : UndoReadiness.Ready;
+			return await FindUndoRefusalAsync(opened, cancellationToken).ConfigureAwait(false) is { } reason
+				? UndoReadiness.Blocked(reason)
+				: UndoReadiness.Ready;
 		}
 		finally
 		{
@@ -73,7 +78,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		try
 		{
-			return await FindRedoRefusalAsync(opened, cancellationToken).ConfigureAwait(false) is { } reason ? UndoReadiness.Blocked(reason) : UndoReadiness.Ready;
+			return await FindRedoRefusalAsync(opened, cancellationToken).ConfigureAwait(false) is { } reason
+				? UndoReadiness.Blocked(reason)
+				: UndoReadiness.Ready;
 		}
 		finally
 		{
@@ -94,10 +101,36 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			{
 				DocumentOperationFailure? failure = _actions[index] switch
 				{
-					TextChangeAction text => await WriteTextAsync(path: text.FilePath, content: text.BeforeContent, format: text.BeforeFormat, commit: text.WasCommitted, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
+					TextChangeAction text => await WriteTextAsync(
+							path: text.FilePath,
+							content: text.BeforeContent,
+							format: text.BeforeFormat,
+							commit: text.WasCommitted,
+							opened,
+							cancellationToken: CancellationToken.None
+						)
+						.ConfigureAwait(false),
+
 					FileCreationAction created => await DeleteFileAsync(created.FilePath, opened, CancellationToken.None).ConfigureAwait(false),
-					FileRenameAction renamed => await RenameAsync(from: renamed.NewPath, to: renamed.OldPath, isFolder: renamed.IsFolder, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
-					FileDeletionAction deleted => await CreateFileAsync(path: deleted.FilePath, content: deleted.Content, format: deleted.Format, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
+
+					FileRenameAction renamed => await RenameAsync(
+							from: renamed.NewPath,
+							to: renamed.OldPath,
+							isFolder: renamed.IsFolder,
+							opened,
+							cancellationToken: CancellationToken.None
+						)
+						.ConfigureAwait(false),
+
+					FileDeletionAction deleted => await CreateFileAsync(
+							path: deleted.FilePath,
+							content: deleted.Content,
+							format: deleted.Format,
+							opened,
+							cancellationToken: CancellationToken.None
+						)
+						.ConfigureAwait(false),
+
 					_ => null,
 				};
 
@@ -123,9 +156,34 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			{
 				DocumentOperationFailure? failure = action switch
 				{
-					TextChangeAction text => await WriteTextAsync(path: text.FilePath, content: text.AfterContent, format: null, commit: text.WasCommitted, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
-					FileCreationAction created => await CreateFileAsync(path: created.FilePath, content: string.Empty, format: null, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
-					FileRenameAction renamed => await RenameAsync(from: renamed.OldPath, to: renamed.NewPath, isFolder: renamed.IsFolder, opened, cancellationToken: CancellationToken.None).ConfigureAwait(false),
+					TextChangeAction text => await WriteTextAsync(
+							path: text.FilePath,
+							content: text.AfterContent,
+							format: null,
+							commit: text.WasCommitted,
+							opened,
+							cancellationToken: CancellationToken.None
+						)
+						.ConfigureAwait(false),
+
+					FileCreationAction created => await CreateFileAsync(
+							path: created.FilePath,
+							content: string.Empty,
+							format: null,
+							opened,
+							cancellationToken: CancellationToken.None
+						)
+						.ConfigureAwait(false),
+
+					FileRenameAction renamed => await RenameAsync(
+							from: renamed.OldPath,
+							to: renamed.NewPath,
+							isFolder: renamed.IsFolder,
+							opened,
+							cancellationToken: CancellationToken.None
+						)
+						.ConfigureAwait(false),
+
 					FileDeletionAction deleted => await DeleteFileAsync(deleted.FilePath, opened, CancellationToken.None).ConfigureAwait(false),
 					_ => null,
 				};
@@ -219,8 +277,14 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 					if (!Exists(text.FilePath))
 						return $"'{Path.GetFileName(text.FilePath)}' was renamed or deleted since the undo.";
 
-					if (!made.Contains(text.FilePath) && await ReadCurrentAsync(text.FilePath, opened, cancellationToken).ConfigureAwait(false) is { } current && current.Content != text.BeforeContent)
+					if (
+						!made.Contains(text.FilePath)
+						&& await ReadCurrentAsync(text.FilePath, opened, cancellationToken).ConfigureAwait(false) is { } current
+						&& current.Content != text.BeforeContent
+					)
+					{
 						return $"'{Path.GetFileName(text.FilePath)}' changed since the undo.";
+					}
 
 					break;
 
@@ -284,7 +348,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		_textWritten?.Invoke(written.DocumentUri, written.Content);
 
-		return commit && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0 ? await CommitAsync(written, cancellationToken).ConfigureAwait(false) : null;
+		return commit && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0
+			? await CommitAsync(written, cancellationToken).ConfigureAwait(false)
+			: null;
 	}
 
 	private async Task<DocumentOperationFailure?> CommitAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken)
@@ -298,7 +364,13 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			: committed.StoreResult?.Failure ?? Failure($"'{snapshot.DisplayName}' changed its text but could not write it.");
 	}
 
-	private async Task<DocumentOperationFailure?> CreateFileAsync(string path, string content, TextFileFormat? format, List<DocumentUri> opened, CancellationToken cancellationToken)
+	private async Task<DocumentOperationFailure?> CreateFileAsync(
+		string path,
+		string content,
+		TextFileFormat? format,
+		List<DocumentUri> opened,
+		CancellationToken cancellationToken
+	)
 	{
 		DocumentViewCoordinatorOpenResult created = await _coordinator.OpenAsync(path, _creating, cancellationToken).ConfigureAwait(false);
 
@@ -337,7 +409,13 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			: deleted.StoreResult?.Failure ?? Failure($"'{current.DisplayName}' could not be deleted.");
 	}
 
-	private async Task<DocumentOperationFailure?> RenameAsync(string from, string to, bool isFolder, List<DocumentUri> opened, CancellationToken cancellationToken)
+	private async Task<DocumentOperationFailure?> RenameAsync(
+		string from,
+		string to,
+		bool isFolder,
+		List<DocumentUri> opened,
+		CancellationToken cancellationToken
+	)
 	{
 		if (isFolder)
 		{
@@ -367,7 +445,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	// The snapshot of a file as it is now: the tracked document after its views published, or the file opened from disk. A file that is gone gives null.
 	private async Task<DocumentSnapshot?> ReadCurrentAsync(string path, List<DocumentUri> opened, CancellationToken cancellationToken)
 	{
-		DocumentUri documentUri = DocumentUri.FromLocalPath(path);
+		var documentUri = DocumentUri.FromLocalPath(path);
 
 		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? tracked))
 		{
@@ -394,8 +472,14 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	{
 		foreach (DocumentUri documentUri in opened)
 		{
-			if (_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? current) && !current.IsDirty && _coordinator.GetAttachedViews(documentUri).Count == 0)
+			if (
+				_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? current)
+				&& !current.IsDirty
+				&& _coordinator.GetAttachedViews(documentUri).Count == 0
+			)
+			{
 				_ = await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity)).ConfigureAwait(false);
+			}
 		}
 	}
 
@@ -412,7 +496,14 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			if (renamed.IsFolder)
 			{
 				if (LocalPath.IsDirectoryOrDescendant(path, renamed.OldPath, _comparison))
-					path = LocalPath.Rebase(normalizedPath: path, normalizedSourceDirectory: renamed.OldPath, destinationDirectory: renamed.NewPath, comparison: _comparison);
+				{
+					path = LocalPath.Rebase(
+						normalizedPath: path,
+						normalizedSourceDirectory: renamed.OldPath,
+						destinationDirectory: renamed.NewPath,
+						comparison: _comparison
+					);
+				}
 			}
 			else if (_comparison.Comparer.Equals(path, renamed.OldPath))
 			{

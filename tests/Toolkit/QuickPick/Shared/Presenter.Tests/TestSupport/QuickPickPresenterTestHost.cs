@@ -11,16 +11,18 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Shows a host element and a second focusable control in a window, and builds a quick-pick controller and presenter over a stub provider,
-/// so the presenter tests share one setup.
+/// Shows a host element and a second focusable control in a window, and builds a quick-pick controller and presenter
+/// over a stub provider, so the presenter tests share one setup.
 /// </summary>
 /// <remarks>
-/// The window is active, because the presenter closes its window when the host window is inactive. The controller waits a millisecond
-/// before it queries typed text, so a test that types pumps the dispatcher until the rows arrive.
+/// The window is active, because the presenter closes its window when the host window is inactive. The controller waits
+/// a millisecond before it queries typed text, so a test that types pumps the dispatcher until the rows arrive.
 /// </remarks>
 internal sealed class QuickPickPresenterTestHost : IDisposable
 {
-	/// <summary>The options of most tests: the defaults with a one-millisecond query delay and a short busy delay.</summary>
+	/// <summary>
+	/// The options of most tests: the defaults with a one-millisecond query delay and a short busy delay.
+	/// </summary>
 	internal static readonly QuickPickControllerOptions s_fastOptions = QuickPickControllerOptions.Default with
 	{
 		QueryDebounceDelay = TimeSpan.FromMilliseconds(1.0),
@@ -28,9 +30,15 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 	};
 
 	/// <param name="provider">The provider of the only mode.</param>
-	/// <param name="configure">Sets the properties of the box before the session opens, or <see langword="null"/> to keep the theme defaults.</param>
+	/// <param name="configure">
+	/// Sets the properties of the box before the session opens, or <see langword="null"/> to keep the theme defaults.
+	/// </param>
 	/// <param name="hooks">The hooks of the presenter, or <see langword="null"/> for none.</param>
-	internal QuickPickPresenterTestHost(ScriptedQuickPickProvider provider, Action<QuickPickBox>? configure = null, QuickPickPresenterHooks? hooks = null)
+	internal QuickPickPresenterTestHost(
+		ScriptedQuickPickProvider provider,
+		Action<QuickPickBox>? configure = null,
+		QuickPickPresenterHooks? hooks = null
+	)
 	{
 		Provider = provider;
 		Host = new Border { Height = 300.0 };
@@ -61,7 +69,9 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 
 	internal QuickPickPresenter Presenter { get; }
 
-	/// <summary>Opens a session and runs the dispatcher work that follows, such as the request for the keyboard focus.</summary>
+	/// <summary>
+	/// Opens a session and runs the dispatcher work that follows, such as the request for the keyboard focus.
+	/// </summary>
 	/// <param name="text">The text of the input.</param>
 	internal void Open(string text = "")
 	{
@@ -79,7 +89,9 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 		DispatcherTestHelpers.PumpUntilIdle();
 	}
 
-	/// <summary>Gives the labels of the rows the controller published, a separator shown as its text between dashes.</summary>
+	/// <summary>
+	/// Gives the labels of the rows the controller published, a separator shown as its text between dashes.
+	/// </summary>
 	internal IReadOnlyList<string> RowTexts =>
 		[.. Controller.State.Rows.Select(row => row.Item is null ? $"--{row.SeparatorLabel}--" : row.Item.Label)];
 

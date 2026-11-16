@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
@@ -24,18 +23,21 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// A lookless slider that edits one <see cref="ColorChannel"/> of an <see cref="HsvColor"/> and paints its track as the gradient of that channel.
+/// A lookless slider that edits one <see cref="ColorChannel"/> of an <see cref="HsvColor"/> and paints its track
+/// as the gradient of that channel.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The default template names these parts: <c>PART_Track</c> (a panel) and <c>PART_Thumb</c> (an element that the control moves with its margin
-/// and aligns to the left of its parent). The control paints the background of the track from the color and the channel, so the gradient follows
-/// the other channels. A template that lacks the track logs one warning for the type, and a template that lacks the thumb loses the thumb.
+/// The default template names these parts: <c>PART_Track</c> (a panel)
+/// and <c>PART_Thumb</c> (an element that the control moves with its margin and aligns to the left
+/// of its parent). The control paints the background of the track from the color and the channel, so the gradient
+/// follows the other channels. A template that lacks the track logs one warning for the type, and a template that lacks
+/// the thumb loses the thumb.
 /// </para>
 /// <para>
-/// A press or a drag on the track sets the channel from the horizontal position. With the focus, the arrow keys change the channel by 1 percent,
-/// 10 percent with Shift, the page keys by 10 percent, and Home and End set it to its ends. <see cref="IsDragging"/> is the state a template reads:
-/// WPF triggers on it and Avalonia selects <c>:dragging</c>.
+/// A press or a drag on the track sets the channel from the horizontal position. With the focus, the arrow keys change
+/// the channel by 1 percent, 10 percent with Shift, the page keys by 10 percent, and Home and End set it to its ends.
+/// <see cref="IsDragging"/> is the state a template reads: WPF triggers on it and Avalonia selects <c>:dragging</c>.
 /// </para>
 /// </remarks>
 public sealed partial class ColorSlider
@@ -46,8 +48,6 @@ public sealed partial class ColorSlider
 	private const double SmallStep = 0.01;
 	private const double LargeStep = 0.1;
 
-	private Panel? _track;
-	private Element? _thumb;
 	private CheckerboardSource? _checkerboard;
 
 	private IDisposable? _pointerTracking;
@@ -60,15 +60,16 @@ public sealed partial class ColorSlider
 	internal string AutomationName => Channel.ToString();
 
 	/// <summary>
-	/// The largest value of the channel on the scale that UI Automation reports: degrees for the hue, percent for the saturation and the value,
-	/// and 0 to 255 for the others.
+	/// The largest value of the channel on the scale that UI Automation reports: degrees for the hue,
+	/// percent for the saturation and the value, and 0 to 255 for the others.
 	/// </summary>
-	internal double AutomationScaleEnd => Channel switch
-	{
-		ColorChannel.Hue => 360.0,
-		ColorChannel.Saturation or ColorChannel.Value => 100.0,
-		_ => 255.0,
-	};
+	internal double AutomationScaleEnd =>
+		Channel switch
+		{
+			ColorChannel.Hue => 360.0,
+			ColorChannel.Saturation or ColorChannel.Value => 100.0,
+			_ => 255.0,
+		};
 
 	/// <summary>The channel on the scale of <see cref="AutomationScaleEnd"/>.</summary>
 	internal double AutomationValue => Color.GetChannel(Channel) * AutomationScaleEnd;
@@ -79,11 +80,14 @@ public sealed partial class ColorSlider
 	/// <summary>The change that a page key makes on the scale of <see cref="AutomationScaleEnd"/>.</summary>
 	internal double AutomationLargeChange => LargeStep * AutomationScaleEnd;
 
-	/// <summary>The track that the gradient paints and that takes the pointer, or <see langword="null"/> while the template lacks it.</summary>
-	internal Panel? TrackPart => _track;
+	/// <summary>
+	/// The track that the gradient paints and that takes the pointer, or <see langword="null"/> while the template
+	/// lacks it.
+	/// </summary>
+	internal Panel? TrackPart { get; private set; }
 
 	/// <summary>The thumb, or <see langword="null"/> while the template lacks it.</summary>
-	internal Element? ThumbPart => _thumb;
+	internal Element? ThumbPart { get; private set; }
 
 	private void AttachParts(Panel? track, Element? thumb)
 	{
@@ -93,8 +97,8 @@ public sealed partial class ColorSlider
 		_pointerTracking = null;
 		_sizeTracking = null;
 
-		_track = track;
-		_thumb = thumb;
+		TrackPart = track;
+		ThumbPart = thumb;
 
 		if (track is null)
 			MissingTemplateReporter.ReportMissingPart(this, TrackPartName);
@@ -142,13 +146,14 @@ public sealed partial class ColorSlider
 	// the others stay as they are. The alpha gradient runs from transparent, so it is drawn over the checkerboard of the theme.
 	private void UpdateTrack()
 	{
-		if (_track is null)
+		if (TrackPart is null)
 			return;
 
 		Brush gradient = ColorPickerSeam.CreateGradient(GradientStops());
-		(double width, double height) = ColorPickerSeam.GetSize(_track);
+		(double width, double height) = ColorPickerSeam.GetSize(TrackPart);
 
-		_track.Background = Channel == ColorChannel.Alpha && width > 0.0 && height > 0.0 ? GetCheckerboard().PaintOver(gradient, width, height) : gradient;
+		TrackPart.Background =
+			Channel == ColorChannel.Alpha && width > 0.0 && height > 0.0 ? GetCheckerboard().PaintOver(gradient, width, height) : gradient;
 	}
 
 	private CheckerboardSource GetCheckerboard()
@@ -187,16 +192,16 @@ public sealed partial class ColorSlider
 
 	private void UpdateThumb()
 	{
-		if (_track is null || _thumb is null)
+		if (TrackPart is null || ThumbPart is null)
 			return;
 
-		(double width, _) = ColorPickerSeam.GetSize(_track);
-		(double thumbWidth, _) = ColorPickerSeam.GetSize(_thumb);
+		(double width, _) = ColorPickerSeam.GetSize(TrackPart);
+		(double thumbWidth, _) = ColorPickerSeam.GetSize(ThumbPart);
 
 		if (width <= 0.0)
 			return;
 
-		_thumb.Margin = new Thickness(left: (Color.GetChannel(Channel) * width) - (thumbWidth / 2.0), top: 0.0, right: 0.0, bottom: 0.0);
+		ThumbPart.Margin = new Thickness(left: (Color.GetChannel(Channel) * width) - (thumbWidth / 2.0), top: 0.0, right: 0.0, bottom: 0.0);
 	}
 
 	internal void BeginDrag(double x, double y)
@@ -212,10 +217,10 @@ public sealed partial class ColorSlider
 
 	private void SetFromPoint(double x)
 	{
-		if (_track is null)
+		if (TrackPart is null)
 			return;
 
-		(double width, _) = ColorPickerSeam.GetSize(_track);
+		(double width, _) = ColorPickerSeam.GetSize(TrackPart);
 
 		if (width > 0.0)
 			Color = Color.WithChannel(Channel, x / width);
@@ -223,7 +228,9 @@ public sealed partial class ColorSlider
 
 	/// <summary>Sets the channel from a value on the scale of <see cref="AutomationScaleEnd"/>.</summary>
 	/// <param name="value">The value, from 0 to <see cref="AutomationScaleEnd"/>.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a number or is outside the scale.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="value"/> is not a number or is outside the scale.
+	/// </exception>
 	internal void SetAutomationValue(double value)
 	{
 		double maximum = AutomationScaleEnd;

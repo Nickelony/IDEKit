@@ -7,9 +7,13 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 
-/// <summary>Gives the tooltip presenter of the character marks its WPF calls: the pointer subscription on a text view and the tooltip.</summary>
+/// <summary>
+/// Gives the tooltip presenter of the character marks its WPF calls: the pointer subscription on a text view
+/// and the tooltip.
+/// </summary>
 /// <remarks>
-/// The tooltip is a <see cref="ToolTip"/> that opens at the pointer, which the platform styles, so a host's tooltip look applies.
+/// The tooltip is a <see cref="ToolTip"/> that opens at the pointer, which the platform styles, so a host's tooltip
+/// look applies.
 /// </remarks>
 internal static class CharacterMarkSeam
 {

@@ -7,9 +7,9 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the built-in handler on a tree view: a drop before, after and inside a node lands in the list of the right parent,
-/// the hover expands a node, the indicator takes the depth of the drop, a drop into the subtree of a dragged node is refused, and nodes move
-/// between a tree and a list.
+/// Covers the built-in handler on a tree view: a drop before, after and inside a node lands in the list
+/// of the right parent, the hover expands a node, the indicator takes the depth of the drop, a drop into the subtree
+/// of a dragged node is refused, and nodes move between a tree and a list.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -132,7 +132,7 @@ public sealed class TreeViewBehaviorTests
 		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(600.0));
 
 		Assert.IsTrue(host.IsExpanded("b"), "The pointer rested inside the group for longer than the delay.");
-		CollectionAssert.AreEqual(new[] { "a", "a1", "a2", "b", "b1", "c", "d" }, host.RowNames().ToArray());
+		Assert.AreSequenceEqual(["a", "a1", "a2", "b", "b1", "c", "d"], [.. host.RowNames()]);
 
 		host.EndDrag(TransferEffects.None);
 	}
@@ -177,7 +177,10 @@ public sealed class TreeViewBehaviorTests
 		(double x, double y) = host.ListPoint(0);
 
 		_ = host.ListAttacher.HandlePress(new SourceInput(x, y, Modifiers: InputModifiers.None, IsPrimaryDown: true, Source: null, Event: null));
-		host.ListAttacher.HandleMove(new SourceInput(X: x + 24.0, Y: y + 24.0, Modifiers: InputModifiers.None, IsPrimaryDown: true, Source: null, Event: null));
+
+		host.ListAttacher.HandleMove(
+			new SourceInput(X: x + 24.0, Y: y + 24.0, Modifiers: InputModifiers.None, IsPrimaryDown: true, Source: null, Event: null)
+		);
 
 		Assert.AreEqual(TransferEffects.Move, host.TreeAttacher.HandleDragOver(host.Over("d", Middle)));
 

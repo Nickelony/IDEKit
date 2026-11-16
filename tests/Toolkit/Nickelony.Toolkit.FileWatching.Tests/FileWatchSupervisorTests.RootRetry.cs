@@ -233,7 +233,11 @@ public sealed partial class FileWatchSupervisorTests
 		Task completed = await Task.WhenAny(reported.Task, Task.Delay(TimeSpan.FromSeconds(10), TestContext.CancellationToken)).ConfigureAwait(false);
 
 		if (!ReferenceEquals(completed, reported.Task))
-			Assert.Inconclusive("Deleting the watched root raised no watcher error on this platform, so the supervisor still reports an active watcher.");
+		{
+			Assert.Inconclusive(
+				"Deleting the watched root raised no watcher error on this platform, so the supervisor still reports an active watcher."
+			);
+		}
 
 		FileWatchFailure failure;
 

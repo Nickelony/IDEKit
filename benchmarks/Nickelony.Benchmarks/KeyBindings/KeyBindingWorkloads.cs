@@ -5,9 +5,10 @@ namespace Nickelony.Benchmarks;
 
 /// <summary>Builds the key binding catalogs the benchmarks run over.</summary>
 /// <remarks>
-/// Every tenth command has a two-stroke chord, so a catalog of any size from ten commands up holds one. The other commands have one
-/// stroke while single-stroke chords last, and then two strokes. The first strokes of the two-stroke chords are bound by no command
-/// alone, so the catalog holds no prefix conflict however large it grows.
+/// Every tenth command has a two-stroke chord, so a catalog of any size from ten
+/// commands up holds one. The other commands have one stroke while single-stroke chords last, and then two strokes.
+/// The first strokes of the two-stroke chords are bound by no command alone, so the catalog holds no prefix conflict
+/// however large it grows.
 /// </remarks>
 internal static partial class KeyBindingWorkloads
 {
@@ -26,13 +27,19 @@ internal static partial class KeyBindingWorkloads
 		.. Enum.GetValues<KeyCode>().Where(key => LetterDigitOrFunctionKey().IsMatch(key.ToString())).OrderBy(key => (int)key),
 	];
 
-	/// <summary>The index of a command whose default chord has two strokes, in a catalog of at least <see cref="TwoStrokeInterval"/> commands.</summary>
+	/// <summary>
+	/// The index of a command whose default chord has two strokes, in a catalog
+	/// of at least <see cref="TwoStrokeInterval"/> commands.
+	/// </summary>
 	internal static int TwoStrokeCommandIndex => TwoStrokeInterval - 1;
 
 	/// <summary>The id of the command at <paramref name="index"/>.</summary>
 	internal static string CommandId(int index) => $"command.{index}";
 
-	/// <summary>The default chord of the command at <paramref name="index"/>; the catalog constructor rejects two commands that share a chord.</summary>
+	/// <summary>
+	/// The default chord of the command at <paramref name="index"/>; the catalog constructor rejects two commands
+	/// that share a chord.
+	/// </summary>
 	internal static KeyChord DefaultChord(int index)
 	{
 		int singleStrokeCount = s_keys.Length * s_singleStrokeModifiers.Length;
@@ -51,7 +58,9 @@ internal static partial class KeyBindingWorkloads
 		);
 	}
 
-	/// <summary>A chord that no command of any catalog from <see cref="CreateCatalog"/> binds, and that is a prefix of none.</summary>
+	/// <summary>
+	/// A chord that no command of any catalog from <see cref="CreateCatalog"/> binds, and that is a prefix of none.
+	/// </summary>
 	internal static KeyChord UnboundChord(int variant) =>
 		new(new KeyStroke(s_keys[variant % s_keys.Length], KeyModifiers.Control | KeyModifiers.Meta));
 

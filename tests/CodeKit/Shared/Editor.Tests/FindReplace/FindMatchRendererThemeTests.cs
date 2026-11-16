@@ -20,7 +20,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers where the match renderer gets its fills: the keys of the text view it draws on, and the brush a host assigns.</summary>
+/// <summary>
+/// Covers where the match renderer gets its fills: the keys of the text view it draws on, and the brush a host assigns.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]

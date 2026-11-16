@@ -24,12 +24,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The shared <see cref="BookmarkMargin"/> scenarios that run identically across the editor bindings.</summary>
+/// <summary>
+/// The shared <see cref="BookmarkMargin"/> scenarios that run identically across the editor bindings.
+/// </summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: reading the margin's arranged width and capturing
-/// the bounds of a marker drawn into a throwaway drawing. The property-registration scenarios (the default width and the brush and geometry defaults)
-/// and the whole-surface hit-test scenario stay in each binding's own suite, because the engines expose their metadata and hit-test APIs
-/// in different shapes.
+/// A binding supplies the engine-specific operations through the hooks below: reading the margin's arranged
+/// width and capturing the bounds of a marker drawn into a throwaway drawing. The property-registration scenarios
+/// (the default width and the brush and geometry defaults) and the whole-surface hit-test scenario stay
+/// in each binding's own suite, because the engines expose their metadata and hit-test APIs in different shapes.
 /// </remarks>
 public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBase
 {
@@ -444,7 +446,8 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	}
 
 	/// <summary>
-	/// A bookmark margin whose toggle hook records the requested line offset and can veto the toggle without calling the default implementation.
+	/// A bookmark margin whose toggle hook records the requested line offset and can veto the toggle without calling
+	/// the default implementation.
 	/// </summary>
 	private sealed class HookMargin : BookmarkMargin
 	{

@@ -4,7 +4,10 @@ using static Nickelony.Toolkit.SpacedPanels.Wpf.Tests.SpacedPanelTestHelpers;
 
 namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 
-/// <summary>Verifies the stack panel against the numbers of the Avalonia 12.1.3 stack panel with the same children, which a probe measured.</summary>
+/// <summary>
+/// Verifies the stack panel against the numbers of the Avalonia 12.1.3 stack panel with the same children,
+/// which a probe measured.
+/// </summary>
 [STATestClass]
 public sealed class SpacedStackPanelTests
 {
@@ -53,7 +56,13 @@ public sealed class SpacedStackPanelTests
 	public void ARightAlignedFooterKeepsItsEdgeWhenTheLastButtonIsCollapsed()
 	{
 		Grid host = new();
-		SpacedStackPanel stack = new() { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+
+		SpacedStackPanel stack = new()
+		{
+			Orientation = Orientation.Horizontal,
+			Spacing = 8,
+			HorizontalAlignment = HorizontalAlignment.Right,
+		};
 
 		StubElement ok = new(80, 20);
 		StubElement cancel = new(80, 20) { Visibility = Visibility.Collapsed };
@@ -114,7 +123,14 @@ public sealed class SpacedStackPanelTests
 	public void AHorizontalStackInARightToLeftFlowStartsAtTheRightEdge()
 	{
 		Grid host = new() { Width = 200 };
-		SpacedStackPanel stack = new() { Orientation = Orientation.Horizontal, Spacing = 10, FlowDirection = FlowDirection.RightToLeft };
+
+		SpacedStackPanel stack = new()
+		{
+			Orientation = Orientation.Horizontal,
+			Spacing = 10,
+			FlowDirection = FlowDirection.RightToLeft,
+		};
+
 		StubElement first = new(50, 20);
 
 		stack.HorizontalAlignment = HorizontalAlignment.Left;

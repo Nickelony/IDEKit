@@ -28,20 +28,29 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.StickyScroll;
 
 #endif // AVALONIA
 
-/// <summary>Creates a <see cref="StickyScrollController"/> that pins header lines over the top of a text area's view.</summary>
+/// <summary>
+/// Creates a <see cref="StickyScrollController"/> that pins header lines over the top of a text area's view.
+/// </summary>
 /// <remarks>
-/// The controller must be created on the thread that owns the text area. The library pins nothing until a host calls <see cref="Create"/>,
-/// so sticky scroll is off unless the host turns it on.
+/// The controller must be created on the thread that owns the text area. The library pins
+/// nothing until a host calls <see cref="Create"/>, so sticky scroll is off unless the host turns it on.
 /// </remarks>
 public static class StickyScrollControllerFactory
 {
 	// A caret line whose top lies this close to the bottom of the rows counts as below them.
 	private const double CoverTolerance = 0.5;
 
-	/// <summary>Draws the pinned headers of the symbols of <paramref name="symbols"/> in <paramref name="strip"/>, over the text view.</summary>
+	/// <summary>
+	/// Draws the pinned headers of the symbols of <paramref name="symbols"/> in <paramref name="strip"/>,
+	/// over the text view.
+	/// </summary>
 	/// <param name="textArea">The text area whose view the strip covers and whose scrolling the headers follow.</param>
-	/// <param name="symbols">The controller that keeps the symbols of the text area's document; the caller keeps it and disposes it.</param>
-	/// <param name="strip">The strip that shows the headers; the factory adds it to the text view as a layer above the text.</param>
+	/// <param name="symbols">
+	/// The controller that keeps the symbols of the text area's document; the caller keeps it and disposes it.
+	/// </param>
+	/// <param name="strip">
+	/// The strip that shows the headers; the factory adds it to the text view as a layer above the text.
+	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the strip from the text view.</returns>
@@ -50,14 +59,16 @@ public static class StickyScrollControllerFactory
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A click on a header scrolls the view so that the header sits right below the headers of the scopes around it. The factory gives the strip
-	/// the line height of the text view and the font of the editor that owns the text area, and it gives the strip the new values when the line
-	/// height or the font of the editor change. The colors of the strip are the keys of its theme, so a host whose editor draws with colors
-	/// of its own sets the same colors on the strip.
+	/// A click on a header scrolls the view so that the header sits right below the headers
+	/// of the scopes around it. The factory gives the strip the line height of the text view and the font
+	/// of the editor that owns the text area, and it gives the strip the new values when the line height or the font
+	/// of the editor change. The colors of the strip are the keys of its theme, so a host whose editor draws
+	/// with colors of its own sets the same colors on the strip.
 	/// </para>
 	/// <para>
-	/// A caret that moves onto a line under the headers scrolls the view up until the caret line is the first line below them, so the text the user
-	/// types is never hidden. A caret above the view stays where it is, because the user scrolled away from it.
+	/// A caret that moves onto a line under the headers scrolls the view up until the caret
+	/// line is the first line below them, so the text the user types is never hidden. A caret above the view stays
+	/// where it is, because the user scrolled away from it.
 	/// </para>
 	/// </remarks>
 	public static StickyScrollController Create(
@@ -77,7 +88,9 @@ public static class StickyScrollControllerFactory
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
 
 		StickyScrollController? controller = null;
-		TextEditor? editor = textArea.GetService(typeof(TextEditor)) as TextEditor;
+
+		var editor = textArea.GetService(typeof(TextEditor)) as TextEditor;
+
 		bool isDetached = false;
 		int revealCount = 0;
 
@@ -248,7 +261,12 @@ public static class StickyScrollControllerFactory
 
 		try
 		{
-			controller = new StickyScrollController(symbols, hooks: new StickyScrollControllerHooks(ShowHeaders, ScrollToLine, Detach), options, logger);
+			controller = new StickyScrollController(
+				symbols,
+				hooks: new StickyScrollControllerHooks(ShowHeaders, ScrollToLine, Detach),
+				options,
+				logger
+			);
 		}
 		catch
 		{

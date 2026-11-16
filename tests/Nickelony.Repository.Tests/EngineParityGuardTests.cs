@@ -29,7 +29,12 @@ public sealed class EngineParityGuardTests
 		.. CodeKitFamilies(),
 		("QuickPick", "src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/", "src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/"),
 		("TreeList", "src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Wpf/", "src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Avalonia/"),
-		("DragAndDrop", "src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Wpf/", "src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Avalonia/"),
+
+		(
+			"DragAndDrop",
+			"src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Wpf/",
+			"src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop.Avalonia/"
+		),
 	];
 
 	// A member only one half declares, keyed "{pair}: {half} only: {member}", where the pair is the type name and the half is Wpf or Avalonia.
@@ -142,7 +147,10 @@ public sealed class EngineParityGuardTests
 			violations.Add(s_differences.Rejection($"{type}: {half} only: {name}.", Guard));
 	}
 
-	/// <summary>The path of a seam below its engine root, with the engine word that ends the project folder replaced by a neutral word.</summary>
+	/// <summary>
+	/// The path of a seam below its engine root, with the engine word that ends the project folder replaced
+	/// by a neutral word.
+	/// </summary>
 	private static string SeamKey(string path, string root, string engine)
 	{
 		string below = path[root.Length..];
@@ -153,7 +161,10 @@ public sealed class EngineParityGuardTests
 			: below;
 	}
 
-	/// <summary>The names of the members of a type in a file that code outside the type can reach: every one not declared private.</summary>
+	/// <summary>
+	/// The names of the members of a type in a file that code outside the type can reach:
+	/// every one not declared private.
+	/// </summary>
 	private static HashSet<string> MemberNames(string path, string type, string[] symbols)
 	{
 		HashSet<string> names = new(StringComparer.Ordinal);

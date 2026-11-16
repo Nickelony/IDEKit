@@ -1,9 +1,10 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
 /// <summary>
-/// Records a session through <see cref="CommandRunner.Ran"/>, prints each request to its text form, parses it back and runs
-/// it against a fresh catalog. The replayed run has the same outcome, value and message. The exception of a failed run and the attachments of a run
-/// have no text form, so a replay builds its own: the test compares the type of the exception and the name and media type of each attachment,
+/// Records a session through <see cref="CommandRunner.Ran"/>, prints each request
+/// to its text form, parses it back and runs it against a fresh catalog. The replayed run has the same outcome,
+/// value and message. The exception of a failed run and the attachments of a run have no text form, so a replay
+/// builds its own: the test compares the type of the exception and the name and media type of each attachment,
 /// and not their identity or their bytes.
 /// </summary>
 [TestClass]

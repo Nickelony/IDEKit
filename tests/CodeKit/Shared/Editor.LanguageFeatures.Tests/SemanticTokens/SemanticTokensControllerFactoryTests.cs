@@ -137,19 +137,43 @@ public sealed class SemanticTokensControllerFactoryTests
 		var resolver = new StubSemanticTokenStyleResolver();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SemanticTokensControllerFactory.Create(textArea: null!, documentUri: s_documentUri, identity: new DocumentIdentityPolicy(), source, styleResolver: resolver)
+			SemanticTokensControllerFactory.Create(
+				textArea: null!,
+				documentUri: s_documentUri,
+				identity: new DocumentIdentityPolicy(),
+				source,
+				styleResolver: resolver
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SemanticTokensControllerFactory.Create(textArea: editor.TextArea, documentUri: null!, identity: new DocumentIdentityPolicy(), source, styleResolver: resolver)
+			SemanticTokensControllerFactory.Create(
+				textArea: editor.TextArea,
+				documentUri: null!,
+				identity: new DocumentIdentityPolicy(),
+				source,
+				styleResolver: resolver
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SemanticTokensControllerFactory.Create(textArea: editor.TextArea, documentUri: s_documentUri, identity: new DocumentIdentityPolicy(), source: null!, styleResolver: resolver)
+			SemanticTokensControllerFactory.Create(
+				textArea: editor.TextArea,
+				documentUri: s_documentUri,
+				identity: new DocumentIdentityPolicy(),
+				source: null!,
+				styleResolver: resolver
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SemanticTokensControllerFactory.Create(textArea: editor.TextArea, documentUri: s_documentUri, identity: new DocumentIdentityPolicy(), source, styleResolver: null!)
+			SemanticTokensControllerFactory.Create(
+				textArea: editor.TextArea,
+				documentUri: s_documentUri,
+				identity: new DocumentIdentityPolicy(),
+				source,
+				styleResolver: null!
+			)
 		);
 	}
 

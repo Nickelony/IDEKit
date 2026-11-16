@@ -2,10 +2,11 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>An <see cref="ITextSnapshot"/> backed by an immutable string.</summary>
 /// <remarks>
-/// Line metadata is materialized on first access, so a snapshot that reads only text or characters never builds it. It holds one entry per line
-/// and recognizes LF, CRLF, and lone CR as line terminators. Each entry is one object, because <see cref="Lines"/> and <see cref="GetLineByOffset"/>
-/// return <see cref="ITextLine"/> instances; a packed offset table would need another <see cref="ITextLine"/> shape, and the published contract keeps
-/// this one.
+/// Line metadata is materialized on first access, so a snapshot
+/// that reads only text or characters never builds it. It holds one entry per line and recognizes LF, CRLF, and lone CR
+/// as line terminators. Each entry is one object, because <see cref="Lines"/> and <see cref="GetLineByOffset"/>
+/// return <see cref="ITextLine"/> instances; a packed offset table would need another <see cref="ITextLine"/> shape,
+/// and the published contract keeps this one.
 /// </remarks>
 public sealed class StringTextSnapshot : ITextSnapshot
 {

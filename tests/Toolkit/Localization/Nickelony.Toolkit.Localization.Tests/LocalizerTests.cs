@@ -2,7 +2,9 @@ using System.ComponentModel;
 
 namespace Nickelony.Toolkit.Localization.Tests;
 
-/// <summary>Covers the lookup, the fallback chain, the language switch and the reports of a <see cref="Localizer"/>.</summary>
+/// <summary>
+/// Covers the lookup, the fallback chain, the language switch and the reports of a <see cref="Localizer"/>.
+/// </summary>
 [TestClass]
 public sealed class LocalizerTests
 {
@@ -42,7 +44,7 @@ public sealed class LocalizerTests
 	public void Indexer_AMissingKey_ReturnsTheLastSegmentAndReportsItOnce()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		var problems = Collect(localizer);
+		List<LocalizationProblem> problems = Collect(localizer);
 
 		Assert.AreEqual("Nope", localizer["Editor.MainWindow.Nope"]);
 		Assert.AreEqual("Nope", localizer["Editor.MainWindow.Nope"]);
@@ -57,7 +59,7 @@ public sealed class LocalizerTests
 	public void Indexer_AKeyWhoseFileExistsInNoLanguage_ReportsAMissingFile()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		var problems = Collect(localizer);
+		List<LocalizationProblem> problems = Collect(localizer);
 
 		Assert.AreEqual("Browse", localizer["Generic.Browse"]);
 
@@ -68,7 +70,7 @@ public sealed class LocalizerTests
 	public void Indexer_AKeyWithoutAFileSegment_ReportsAMissingKey()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		var problems = Collect(localizer);
+		List<LocalizationProblem> problems = Collect(localizer);
 
 		Assert.AreEqual("Title", localizer["Title"]);
 		Assert.AreEqual("", localizer[""]);
@@ -119,7 +121,7 @@ public sealed class LocalizerTests
 	public void LoadLanguage_ALanguageTheSourceLacks_ReturnsFalseReportsItAndKeepsTheLoadedLanguage()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		var problems = Collect(localizer);
+		List<LocalizationProblem> problems = Collect(localizer);
 
 		Assert.IsFalse(localizer.LoadLanguage("de"));
 
@@ -185,7 +187,7 @@ public sealed class LocalizerTests
 		FakeLocalizationFileSource source = Source().With("en", "Broken", "{ not json").WithUnreadable("en", "Locked");
 		Localizer localizer = LoadedLocalizer(source);
 
-		var problems = Collect(localizer);
+		List<LocalizationProblem> problems = Collect(localizer);
 
 		Assert.AreEqual("A", localizer["Broken.A"]);
 		Assert.AreEqual("A", localizer["Broken.A"]);
@@ -200,7 +202,7 @@ public sealed class LocalizerTests
 	public void Indexer_AFileWhoseRootIsNotAnObject_IsReportedAsBroken()
 	{
 		Localizer localizer = LoadedLocalizer(Source().With("en", "List", "[1, 2]"));
-		var problems = Collect(localizer);
+		List<LocalizationProblem> problems = Collect(localizer);
 
 		Assert.AreEqual("Item", localizer["List.Item"]);
 		Assert.AreEqual(LocalizationProblemKind.BrokenFile, problems[0].Kind);
@@ -221,7 +223,7 @@ public sealed class LocalizerTests
 	public void TryGetValue_AMissingKey_ReportsNothing()
 	{
 		Localizer localizer = LoadedLocalizer(Source());
-		var problems = Collect(localizer);
+		List<LocalizationProblem> problems = Collect(localizer);
 
 		Assert.IsFalse(localizer.TryGetValue("Editor.Nope", out _));
 		Assert.IsTrue(localizer.TryGetValue("~Editor.MainWindow.Title", out string? value));
@@ -272,7 +274,7 @@ public sealed class LocalizerTests
 	{
 		var problems = new List<LocalizationProblem>();
 
-		localizer.ProblemReported += (object? _, ProblemReportedEventArgs e) => problems.Add(e.Problem);
+		localizer.ProblemReported += (_, e) => problems.Add(e.Problem);
 
 		return problems;
 	}

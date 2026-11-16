@@ -3,7 +3,10 @@ using System.Media;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
-/// <summary>Verifies which sound a WPF box plays when it opens: the sound of its icon, an override, or none. The Avalonia box plays none.</summary>
+/// <summary>
+/// Verifies which sound a WPF box plays when it opens: the sound of its icon, an override, or none. The Avalonia box
+/// plays none.
+/// </summary>
 [STATestClass]
 public sealed class MessageBoxWindowSoundTests
 {

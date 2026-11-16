@@ -10,7 +10,9 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
-/// <summary>Routes mouse-wheel events between a rendered document's scroll viewers and a nested scrollable code block.</summary>
+/// <summary>
+/// Routes mouse-wheel events between a rendered document's scroll viewers and a nested scrollable code block.
+/// </summary>
 /// <remarks>
 /// <para>
 /// WPF consumes a wheel event at the innermost scroll viewer and never chains the scroll to an enclosing viewer. The outer preview handler
@@ -118,17 +120,19 @@ internal static class MarkdownScrollChaining
 	}
 
 	/// <summary>
-	/// Re-raises a wheel event on the sender's parent as a bubbling <see cref="UIElement.MouseWheelEvent"/> so an enclosing host scroller can consume
-	/// a wheel the viewer did not.
+	/// Re-raises a wheel event on the sender's parent as a bubbling <see cref="UIElement.MouseWheelEvent"/>
+	/// so an enclosing host scroller can consume a wheel the viewer did not.
 	/// </summary>
 	/// <param name="senderObject">The element the preview handler is attached to.</param>
 	/// <param name="e">The wheel event to forward.</param>
 	/// <remarks>
-	/// Only the bubbling event is re-raised. Ancestors that listen on <see cref="UIElement.PreviewMouseWheelEvent"/> already receive the original
-	/// tunneling event before the viewer's handler runs, because the viewer sits below them on the route, so they are not notified a second time.
-	/// Re-raising a preview event would tunnel from the root through every ancestor again, so one wheel action would reach such a listener twice.
-	/// The forwarded event is a fresh bubbling event raised on the parent, so a listener that inspects the event's source sees the parent
-	/// rather than the element originally under the pointer; only the scroll intent is carried across.
+	/// Only the bubbling event is re-raised. Ancestors that listen on <see cref="UIElement.PreviewMouseWheelEvent"/>
+	/// already receive the original tunneling event before the viewer's handler runs, because the viewer
+	/// sits below them on the route, so they are not notified a second time. Re-raising a preview event
+	/// would tunnel from the root through every ancestor again, so one wheel action would reach such a listener twice.
+	/// The forwarded event is a fresh bubbling event raised on the parent, so a listener that inspects
+	/// the event's source sees the parent rather than the element originally under the pointer; only the scroll intent
+	/// is carried across.
 	/// </remarks>
 	private static void ForwardWheelToParent(DependencyObject senderObject, MouseWheelEventArgs e)
 	{
@@ -150,12 +154,14 @@ internal static class MarkdownScrollChaining
 	private static bool ScrollEditorByWheel(EditorControl editor, int delta) => ScrollEditorByWheel(editor, delta, GetWheelStep(delta));
 
 	/// <summary>
-	/// Scrolls a code-block editor by the wheel step of the event: the operating system's lines-per-notch setting in text lines (three by default),
-	/// or one page, for each notch, and a part of that for a part of a notch.
+	/// Scrolls a code-block editor by the wheel step of the event: the operating system's lines-per-notch setting
+	/// in text lines (three by default), or one page, for each notch, and a part of that for a part of a notch.
 	/// </summary>
 	/// <param name="editor">The editor to scroll.</param>
 	/// <param name="delta">The wheel delta of the event.</param>
-	/// <param name="step">The wheel step of the event, which the caller derives from the operating system's wheel configuration.</param>
+	/// <param name="step">
+	/// The wheel step of the event, which the caller derives from the operating system's wheel configuration.
+	/// </param>
 	/// <returns><see langword="true"/> when the editor scrolled; otherwise, <see langword="false"/>.</returns>
 	internal static bool ScrollEditorByWheel(EditorControl editor, int delta, WheelStep step)
 	{
@@ -197,18 +203,23 @@ internal static class MarkdownScrollChaining
 
 	private static bool ScrollByWheel(ScrollViewer scrollViewer, int delta) => ScrollByWheel(scrollViewer, delta, GetWheelStep(delta));
 
-	/// <summary>Scrolls the viewer by the wheel step of the event, following the operating system's lines-per-notch setting.</summary>
+	/// <summary>
+	/// Scrolls the viewer by the wheel step of the event, following the operating system's lines-per-notch setting.
+	/// </summary>
 	/// <param name="scrollViewer">The viewer to scroll.</param>
 	/// <param name="delta">The wheel delta of the event.</param>
-	/// <param name="step">The wheel step of the event, which the caller derives from the operating system's wheel configuration.</param>
+	/// <param name="step">
+	/// The wheel step of the event, which the caller derives from the operating system's wheel configuration.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the wheel step was applied; <see langword="false"/> when the operating system disabled wheel scrolling,
-	/// so the caller must forward the wheel instead of consuming it.
+	/// <see langword="true"/> when the wheel step was applied; <see langword="false"/> when the operating system
+	/// disabled wheel scrolling, so the caller must forward the wheel instead of consuming it.
 	/// </returns>
 	/// <remarks>
-	/// Each line moves the viewer by its fixed 16-DIP line unit, the step that WPF's <c>ScrollViewer.LineUp</c> and <c>LineDown</c> commands use.
-	/// One page moves per notch when the operating system is configured to page-scroll with the wheel, and a part of a notch moves
-	/// a part of that. At the default setting the step matches WPF's native 48-DIP wheel step.
+	/// Each line moves the viewer by its fixed 16-DIP line unit, the step that WPF's <c>ScrollViewer.LineUp</c>
+	/// and <c>LineDown</c> commands use. One page moves per notch when the operating system is configured
+	/// to page-scroll with the wheel, and a part of a notch moves a part of that. At the default setting the step
+	/// matches WPF's native 48-DIP wheel step.
 	/// </remarks>
 	internal static bool ScrollByWheel(ScrollViewer scrollViewer, int delta, WheelStep step)
 	{
@@ -230,17 +241,22 @@ internal static class MarkdownScrollChaining
 
 	/// <summary>Describes one wheel event's native step.</summary>
 	/// <param name="Notches">
-	/// The number of wheel notches in the event, fractional for a precision touchpad, whose delta can be part of a notch.
+	/// The number of wheel notches in the event, fractional for a precision touchpad, whose delta can be part
+	/// of a notch.
 	/// </param>
 	/// <param name="LinesPerNotch">
-	/// The operating system's lines-per-notch setting; zero disables wheel scrolling and a negative value means one page per notch.
+	/// The operating system's lines-per-notch setting; zero disables wheel scrolling and a negative value means
+	/// one page per notch.
 	/// </param>
 	internal readonly record struct WheelStep(double Notches, int LinesPerNotch)
 	{
-		/// <summary>Creates the step for a wheel event from its delta and the operating system's lines-per-notch setting.</summary>
+		/// <summary>
+		/// Creates the step for a wheel event from its delta and the operating system's lines-per-notch setting.
+		/// </summary>
 		/// <param name="delta">The wheel delta of the event.</param>
 		/// <param name="linesPerNotch">
-		/// The operating system's lines-per-notch setting; zero disables wheel scrolling and a negative value means one page per notch.
+		/// The operating system's lines-per-notch setting; zero disables wheel scrolling and a negative value means
+		/// one page per notch.
 		/// </param>
 		/// <returns>The wheel step to apply.</returns>
 		internal static WheelStep FromDelta(int delta, int linesPerNotch)
@@ -261,8 +277,8 @@ internal static class MarkdownScrollChaining
 	}
 
 	/// <summary>
-	/// Finds the code-block editor under a wheel event's original source: either the editor itself or the bordered element
-	/// that hosts it, whose padding and border area the viewer routes to the hosted editor.
+	/// Finds the code-block editor under a wheel event's original source: either the editor itself or the bordered
+	/// element that hosts it, whose padding and border area the viewer routes to the hosted editor.
 	/// </summary>
 	/// <param name="originalSource">The event's original source.</param>
 	/// <param name="sender">The element the preview handler is attached to.</param>

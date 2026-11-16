@@ -4,7 +4,10 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the service over a store that answers later: the awaited load, the serialized mutations and the canceled token.</summary>
+/// <summary>
+/// Covers the service over a store that answers later: the awaited load, the serialized mutations
+/// and the canceled token.
+/// </summary>
 public partial class KeyBindingServiceTests
 {
 	[TestMethod]
@@ -127,7 +130,12 @@ public partial class KeyBindingServiceTests
 		Task<KeyBindingOutcome> first = service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]);
 
 		using var cancellation = new CancellationTokenSource();
-		Task<KeyBindingOutcome> waiting = service.ApplyAsync(TestCommand.Undo, [new KeyStroke(KeyCode.F6, KeyModifiers.None)], cancellationToken: cancellation.Token);
+
+		Task<KeyBindingOutcome> waiting = service.ApplyAsync(
+			TestCommand.Undo,
+			[new KeyStroke(KeyCode.F6, KeyModifiers.None)],
+			cancellationToken: cancellation.Token
+		);
 
 		await cancellation.CancelAsync();
 
@@ -153,7 +161,12 @@ public partial class KeyBindingServiceTests
 		store.HoldSaves();
 
 		using var cancellation = new CancellationTokenSource();
-		Task<KeyBindingOutcome> apply = service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)], cancellationToken: cancellation.Token);
+
+		Task<KeyBindingOutcome> apply = service.ApplyAsync(
+			TestCommand.Save,
+			[new KeyStroke(KeyCode.F5, KeyModifiers.None)],
+			cancellationToken: cancellation.Token
+		);
 
 		Assert.AreEqual(cancellation.Token, store.LastSaveToken);
 
@@ -180,7 +193,9 @@ public partial class KeyBindingServiceTests
 		var store = new GatedOverrideStore(new KeyBindingOverrides()) { ThrowOnNextSave = true };
 		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store);
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+			service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)])
+		);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 	}

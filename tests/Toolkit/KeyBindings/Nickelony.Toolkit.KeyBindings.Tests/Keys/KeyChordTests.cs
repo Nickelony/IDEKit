@@ -308,8 +308,8 @@ public sealed class KeyChordTests
 	}
 
 	/// <summary>
-	/// Pins the round-trip the typed-text grammar exists for: the default formatter's own output is accepted and yields the stroke
-	/// it was rendered from, for every key and every modifier combination.
+	/// Pins the round-trip the typed-text grammar exists for: the default formatter's own output is accepted and yields
+	/// the stroke it was rendered from, for every key and every modifier combination.
 	/// </summary>
 	[TestMethod]
 	public void TryParse_DefaultDisplayText_RoundTripsEveryStroke()

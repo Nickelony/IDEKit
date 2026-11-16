@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.LinkedEditing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -34,7 +35,7 @@ public sealed class LinkedEditingTests
 	[TestMethod]
 	public void Request_RejectsAMissingArgumentAndACaretBeyondTheText()
 	{
-		var documentUri = TestDocumentUris.Of("scripts/main.xml");
+		DocumentUri documentUri = TestDocumentUris.Of("scripts/main.xml");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LinkedEditingRangeRequest(null!, "text", 0));
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LinkedEditingRangeRequest(documentUri, null!, 0));

@@ -8,8 +8,7 @@ public sealed class NavigationHistoryRetargetingTests
 {
 	private static readonly DocumentIdentityPolicy s_caseSensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
 
-	private static DocumentUri FileUri(params string[] parts) =>
-		DocumentUri.FromLocalPath(Path.Combine([Folder, .. parts]));
+	private static DocumentUri FileUri(params string[] parts) => DocumentUri.FromLocalPath(Path.Combine([Folder, .. parts]));
 
 	[TestMethod]
 	public void HandleDocumentRenamed_RetargetsTheBackAndForwardPlaces()
@@ -169,7 +168,7 @@ public sealed class NavigationHistoryRetargetingTests
 
 		List<NavigationLocation> places = host.GoBackToTheEnd(At(d, 5));
 
-		CollectionAssert.AreEqual(new[] { At(c, 5), At(a, 5) }, places);
+		Assert.AreSequenceEqual([At(c, 5), At(a, 5)], places);
 	}
 
 	[TestMethod]
@@ -211,7 +210,7 @@ public sealed class NavigationHistoryRetargetingTests
 		host.History.HandleDocumentDeleted(b);
 
 		// The step stood on the newest edit; the older place of a is the only one left below it.
-		Assert.AreEqual(AtOffset(a, 30 * LineWidth + 1), host.GoToLastEdit(At(a, 190)));
+		Assert.AreEqual(AtOffset(a, (30 * LineWidth) + 1), host.GoToLastEdit(At(a, 190)));
 		Assert.IsNull(host.GoToLastEdit(At(a, 190)));
 		Assert.IsTrue(host.History.CanGoToNextEdit);
 	}
@@ -234,7 +233,7 @@ public sealed class NavigationHistoryRetargetingTests
 		// The caret was in the deleted document, so the move out of it leaves no place of that document behind.
 		List<NavigationLocation> places = host.GoBackToTheEnd(At(a, 120));
 
-		CollectionAssert.AreEqual(new[] { At(a, 60), At(a, 5) }, places);
+		Assert.AreSequenceEqual([At(a, 60), At(a, 5)], places);
 	}
 
 	[TestMethod]
@@ -298,7 +297,7 @@ public sealed class NavigationHistoryRetargetingTests
 
 		List<NavigationLocation> places = host.GoBackToTheEnd(At(z, 5));
 
-		CollectionAssert.AreEqual(new[] { At(sibling, 5) }, places);
+		Assert.AreSequenceEqual([At(sibling, 5)], places);
 	}
 
 	[TestMethod]

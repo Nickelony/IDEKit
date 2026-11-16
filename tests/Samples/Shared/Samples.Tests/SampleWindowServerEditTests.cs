@@ -12,7 +12,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Drives an edit that a language server asks for through the real window, as the server does while it runs the command of a quick fix.
+/// Drives an edit that a language server asks for through the real window, as the server does while it runs the command
+/// of a quick fix.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -38,7 +39,9 @@ public sealed class SampleWindowServerEditTests
 				string before = pane.Editor.Text;
 
 				// The language server asks on a thread of its own, and the documents belong to the UI thread.
-				bool applied = await Task.Run(() => workbench.Servers.ApplyServerEditAsync(Insert(TestDocumentUris.Of(pane.FilePath), 0, "-- from the server\n")));
+				bool applied = await Task.Run(() =>
+					workbench.Servers.ApplyServerEditAsync(Insert(TestDocumentUris.Of(pane.FilePath), 0, "-- from the server\n"))
+				);
 
 				Assert.IsTrue(applied);
 				Assert.AreEqual("-- from the server\n" + before, pane.Editor.Text);
@@ -99,7 +102,9 @@ public sealed class SampleWindowServerEditTests
 
 				workbench.StatusBar.StatusChanged += (_, e) => reports.Add(e.Message);
 
-				bool applied = await Task.Run(() => workbench.Servers.ApplyServerEditAsync(Insert(TestDocumentUris.Of(outsideFile), 0, "-- written by a server\n")));
+				bool applied = await Task.Run(() =>
+					workbench.Servers.ApplyServerEditAsync(Insert(TestDocumentUris.Of(outsideFile), 0, "-- written by a server\n"))
+				);
 
 				// The edit reaches no file of the sample, and the status line says why.
 				Assert.IsFalse(applied);

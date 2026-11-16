@@ -3,7 +3,9 @@ using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the reloader directly: what a reload adopts from the disk, and when it reports a conflict instead.</summary>
+/// <summary>
+/// Covers the reloader directly: what a reload adopts from the disk, and when it reports a conflict instead.
+/// </summary>
 [TestClass]
 public sealed class DocumentReloaderTests
 {

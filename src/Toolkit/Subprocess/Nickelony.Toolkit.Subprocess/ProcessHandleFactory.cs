@@ -5,7 +5,9 @@ using Nickelony.Toolkit.Subprocess.Windows;
 
 namespace Nickelony.Toolkit.Subprocess;
 
-/// <summary>Builds a <see cref="ProcessStartInfo"/> from a <see cref="ProcessRunRequest"/> and starts the process.</summary>
+/// <summary>
+/// Builds a <see cref="ProcessStartInfo"/> from a <see cref="ProcessRunRequest"/> and starts the process.
+/// </summary>
 internal sealed class ProcessHandleFactory : IProcessHandleFactory
 {
 	private static readonly UTF8Encoding s_standardInputEncoding = new(encoderShouldEmitUTF8Identifier: false);

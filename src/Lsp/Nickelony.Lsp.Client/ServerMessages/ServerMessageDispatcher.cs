@@ -4,13 +4,16 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Delivers the coalesced refresh requests, capability-change notices and diagnostics payloads to the subscriber sets, one round at a time.
+/// Delivers the coalesced refresh requests, capability-change notices and diagnostics payloads to the subscriber sets,
+/// one round at a time.
 /// </summary>
 /// <remarks>
-/// A round delivers the pending refreshes of the features in the order of <see cref="ServerRefreshKind"/>, then the pending capability-change notice,
-/// then the pending diagnostics of every document, and the dispatcher runs rounds until nothing is pending. Repeated refresh requests of one feature
-/// and repeated notices collapse into one flag each, and a newer diagnostics payload for a document replaces the queued one. A round snapshots
-/// the whole pending set, which keeps it race-free against concurrent queue calls and stays cheap at the routing scale of one workspace.
+/// A round delivers the pending refreshes of the features in the order of <see cref="ServerRefreshKind"/>,
+/// then the pending capability-change notice, then the pending diagnostics of every document, and the dispatcher
+/// runs rounds until nothing is pending. Repeated refresh requests of one feature and repeated notices collapse
+/// into one flag each, and a newer diagnostics payload for a document replaces the queued one. A round snapshots
+/// the whole pending set, which keeps it race-free against concurrent queue calls and stays cheap at the routing scale
+/// of one workspace.
 /// </remarks>
 internal sealed class ServerMessageDispatcher
 {
@@ -29,11 +32,19 @@ internal sealed class ServerMessageDispatcher
 	private int _pendingServerRefresh;
 	private int _pendingNegotiatedCapabilitiesChange;
 
-	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
-	/// <param name="invokeServerRefreshRequested">Delivers the refresh request of one named feature to the subscribers.</param>
-	/// <param name="invokeNegotiatedCapabilitiesChanged">Delivers one notice of a changed capability set to the subscribers.</param>
+	/// <param name="canAcceptServerMessagesForGeneration">
+	/// Reports whether a connection generation still accepts server messages.
+	/// </param>
+	/// <param name="invokeServerRefreshRequested">
+	/// Delivers the refresh request of one named feature to the subscribers.
+	/// </param>
+	/// <param name="invokeNegotiatedCapabilitiesChanged">
+	/// Delivers one notice of a changed capability set to the subscribers.
+	/// </param>
 	/// <param name="invokeDiagnosticsPublished">Delivers one diagnostics payload to the subscribers.</param>
-	/// <param name="documentKeyComparer">The identity under which a newer payload replaces a queued one for the same document.</param>
+	/// <param name="documentKeyComparer">
+	/// The identity under which a newer payload replaces a queued one for the same document.
+	/// </param>
 	/// <param name="lifetimeToken">Signals client disposal to the dispatcher.</param>
 	internal ServerMessageDispatcher(
 		Func<long, bool> canAcceptServerMessagesForGeneration,
@@ -54,7 +65,8 @@ internal sealed class ServerMessageDispatcher
 	}
 
 	/// <summary>
-	/// Whether no server message is waiting and no round is in flight; tests read it through <see cref="ServerMessageRouter.IsDrained"/>.
+	/// Whether no server message is waiting and no round is in flight;
+	/// tests read it through <see cref="ServerMessageRouter.IsDrained"/>.
 	/// </summary>
 	internal bool IsIdle =>
 		_pendingDiagnostics.IsEmpty
@@ -76,7 +88,9 @@ internal sealed class ServerMessageDispatcher
 			Interlocked.Exchange(ref _pendingServerRefresh, 0);
 	}
 
-	/// <summary>Queues the notice that a dynamic registration or unregistration changed the negotiated capabilities.</summary>
+	/// <summary>
+	/// Queues the notice that a dynamic registration or unregistration changed the negotiated capabilities.
+	/// </summary>
 	internal void QueueNegotiatedCapabilitiesChanged()
 	{
 		// A notice queued after the signal channel completed has no dispatcher left to drain it, so it is dropped like a refresh request.
@@ -92,7 +106,8 @@ internal sealed class ServerMessageDispatcher
 	/// <summary>Queues a diagnostics payload for background subscriber dispatch.</summary>
 	/// <param name="documentKey">The document identity that coalesces the payload.</param>
 	/// <param name="parameters">
-	/// The queued payload, including the connection generation that must still accept server messages when it is delivered.
+	/// The queued payload, including the connection generation that must still accept server messages
+	/// when it is delivered.
 	/// </param>
 	internal void QueueDiagnostics(DiagnosticsDocumentKey documentKey, QueuedDiagnostics parameters)
 	{
@@ -109,10 +124,14 @@ internal sealed class ServerMessageDispatcher
 		}
 	}
 
-	/// <summary>Delivers queued server messages in rounds until the wake signal completes or the lifetime is canceled.</summary>
+	/// <summary>
+	/// Delivers queued server messages in rounds until the wake signal completes or the lifetime is canceled.
+	/// </summary>
 	internal Task RunAsync() => _worker.RunAsync();
 
-	/// <summary>Completes the wake signal so the dispatcher finishes during disposal, and drops whatever is still queued.</summary>
+	/// <summary>
+	/// Completes the wake signal so the dispatcher finishes during disposal, and drops whatever is still queued.
+	/// </summary>
 	internal void Complete()
 	{
 		// Mark completion first so a concurrent raise becomes a no-op instead of queueing a server message that this
@@ -125,7 +144,9 @@ internal sealed class ServerMessageDispatcher
 		_pendingDiagnostics.Clear();
 	}
 
-	/// <summary>Delivers rounds of the pending server messages until a round finds nothing to deliver and nothing is pending.</summary>
+	/// <summary>
+	/// Delivers rounds of the pending server messages until a round finds nothing to deliver and nothing is pending.
+	/// </summary>
 	private void DeliverRounds()
 	{
 		while (true)

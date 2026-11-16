@@ -4,7 +4,8 @@ using System.Windows.Controls;
 namespace Nickelony.Samples.Wpf;
 
 /// <summary>
-/// A prompt for one name, such as the new name of a symbol or of a file, which closes with a dialog result of <see langword="true"/> when accepted.
+/// A prompt for one name, such as the new name of a symbol or of a file, which closes with a dialog result
+/// of <see langword="true"/> when accepted.
 /// </summary>
 internal sealed class SampleInputWindow : Window
 {

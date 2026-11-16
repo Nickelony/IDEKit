@@ -3,19 +3,21 @@ using System.Runtime.InteropServices;
 namespace Nickelony.Testing;
 
 /// <summary>
-/// Switches the test process to the expose mode of the placeholder compatibility setting and offers the synced folder that the tests read,
-/// until it is disposed.
+/// Switches the test process to the expose mode of the placeholder compatibility setting and offers the synced folder
+/// that the tests read, until it is disposed.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A cloud-sync provider such as OneDrive keeps the files of a folder on demand. A process in the default mode sees each placeholder
-/// as an ordinary file, and a process in the expose mode, as Windows PowerShell runs, sees every file and folder of the synced folder
-/// with the reparse-point attribute. The environment variable <see cref="FolderVariable"/> names the folder, and a test is inconclusive without it.
+/// A cloud-sync provider such as OneDrive keeps the files of a folder on demand. A process in the default
+/// mode sees each placeholder as an ordinary file, and a process in the expose mode, as Windows PowerShell runs,
+/// sees every file and folder of the synced folder with the reparse-point attribute. The environment variable
+/// <see cref="FolderVariable"/> names the folder, and a test is inconclusive without it.
 /// </para>
 /// <para>
-/// The host reads metadata only: it enumerates entries and their attributes, and offers no way to open a file, because opening a file
-/// that the provider keeps online only downloads it. A test that reads the folder through a library of the repository chooses a folder whose files
-/// that library never opens, as <see cref="FindOnlineOnlyFolder"/> does for the content of a file.
+/// The host reads metadata only: it enumerates entries and their attributes, and offers no way
+/// to open a file, because opening a file that the provider keeps online only downloads it. A test that reads
+/// the folder through a library of the repository chooses a folder whose files that library never opens,
+/// as <see cref="FindOnlineOnlyFolder"/> does for the content of a file.
 /// </para>
 /// </remarks>
 internal sealed class SyncedFolderTestHost : IDisposable
@@ -48,7 +50,10 @@ internal sealed class SyncedFolderTestHost : IDisposable
 	/// <summary>The full path of the synced folder.</summary>
 	public string Root { get; }
 
-	/// <summary>Switches the process to the expose mode and opens the synced folder, or ends the test as inconclusive when it cannot.</summary>
+	/// <summary>
+	/// Switches the process to the expose mode and opens the synced folder, or ends the test as inconclusive
+	/// when it cannot.
+	/// </summary>
 	/// <returns>The host, whose disposal restores the mode that the process had.</returns>
 	public static SyncedFolderTestHost Enter()
 	{
@@ -86,7 +91,10 @@ internal sealed class SyncedFolderTestHost : IDisposable
 		if (!host.ListEntries(host.Root).Any(entry => entry.Attributes.HasFlag(FileAttributes.ReparsePoint)))
 		{
 			host.Dispose();
-			Assert.Inconclusive($"No entry of the folder that {FolderVariable} names carries the reparse-point attribute, so it is no synced folder.");
+
+			Assert.Inconclusive(
+				$"No entry of the folder that {FolderVariable} names carries the reparse-point attribute, so it is no synced folder."
+			);
 		}
 
 		return host;
@@ -94,7 +102,9 @@ internal sealed class SyncedFolderTestHost : IDisposable
 
 	/// <summary>Tells whether the attributes of a file mark it as online only.</summary>
 	/// <param name="attributes">The attributes of the file.</param>
-	/// <returns><see langword="true"/> when opening the file would download it; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when opening the file would download it; otherwise, <see langword="false"/>.
+	/// </returns>
 	public static bool IsOnlineOnly(FileAttributes attributes) => (attributes & OnlineOnlyAttributes) != 0;
 
 	/// <summary>Lists every entry below a folder with its attributes, from the directory metadata alone.</summary>
@@ -110,9 +120,13 @@ internal sealed class SyncedFolderTestHost : IDisposable
 		[.. ListEntries(folder).Where(entry => !entry.Attributes.HasFlag(FileAttributes.Directory)).Select(entry => entry.Path)];
 
 	/// <summary>
-	/// Finds the shallowest folder below the root whose files are all online only, so a reader of its files that opens them downloads them.
+	/// Finds the shallowest folder below the root whose files are all online only, so a reader of its files that opens
+	/// them downloads them.
 	/// </summary>
-	/// <returns>The full path of the folder, or <see langword="null"/> when no folder below the root holds files and only online-only ones.</returns>
+	/// <returns>
+	/// The full path of the folder, or <see langword="null"/> when no folder below the root holds files
+	/// and only online-only ones.
+	/// </returns>
 	public string? FindOnlineOnlyFolder()
 	{
 		IEnumerable<string> folders = ListEntries(Root)
@@ -122,7 +136,10 @@ internal sealed class SyncedFolderTestHost : IDisposable
 
 		foreach (string folder in folders)
 		{
-			IReadOnlyList<(string Path, FileAttributes Attributes)> files = [.. ListEntries(folder).Where(entry => !entry.Attributes.HasFlag(FileAttributes.Directory))];
+			IReadOnlyList<(string Path, FileAttributes Attributes)> files =
+			[
+				.. ListEntries(folder).Where(entry => !entry.Attributes.HasFlag(FileAttributes.Directory)),
+			];
 
 			if (files.Count > 0 && files.All(entry => IsOnlineOnly(entry.Attributes)))
 				return folder;

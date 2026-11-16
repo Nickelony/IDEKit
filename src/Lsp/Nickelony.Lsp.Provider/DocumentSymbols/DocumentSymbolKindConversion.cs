@@ -4,14 +4,18 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Maps the protocol symbol kind onto the shared <see cref="DocumentSymbolKind"/> vocabulary.</summary>
 /// <remarks>
-/// The mapping is explicit instead of a cast, so a value that a newer server sends and the protocol version of this package does not define
-/// reads as <see cref="DocumentSymbolKind.Generic"/>, the presentation fallback, instead of failing or posing as another kind.
+/// The mapping is explicit instead of a cast, so a value that a newer server sends and the protocol version
+/// of this package does not define reads as <see cref="DocumentSymbolKind.Generic"/>, the presentation fallback,
+/// instead of failing or posing as another kind.
 /// </remarks>
 internal static class DocumentSymbolKindConversion
 {
 	/// <summary>Resolves a protocol symbol kind to the corresponding well-known member.</summary>
 	/// <param name="kind">The protocol symbol kind.</param>
-	/// <returns>The matching well-known member, or <see cref="DocumentSymbolKind.Generic"/> for a value the protocol does not define.</returns>
+	/// <returns>
+	/// The matching well-known member, or <see cref="DocumentSymbolKind.Generic"/> for a value the protocol
+	/// does not define.
+	/// </returns>
 	internal static DocumentSymbolKind FromProtocol(Protocol.SymbolKind kind)
 	{
 		return kind switch

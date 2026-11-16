@@ -19,23 +19,27 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
 #endif // AVALONIA
 
-/// <summary>Gives the line breaks that an editor inserts into a text with no line terminator the style a host chose.</summary>
+/// <summary>
+/// Gives the line breaks that an editor inserts into a text with no line terminator the style a host chose.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The engine inserts the platform's terminator for the first line break of such a text, whether the user presses Enter or pastes a line break.
-/// The subscription watches the text input and the paste of one text area, remembers where a text with no terminator is about to change,
-/// and once the input ends replaces every terminator that the input inserted with the chosen one. It does so inside the undo step of the input,
-/// so one undo removes the input together with the replacement.
+/// The engine inserts the platform's terminator for the first line break of such a text, whether the user
+/// presses Enter or pastes a line break. The subscription watches the text input and the paste of one text area,
+/// remembers where a text with no terminator is about to change, and once the input ends replaces every terminator
+/// that the input inserted with the chosen one. It does so inside the undo step of the input, so one undo removes
+/// the input together with the replacement.
 /// </para>
 /// <para>
-/// A text that already has a terminator is left alone, because the engine then inserts the terminator of the caret's line. One subscription lives
-/// for each editor, and a new one replaces the old.
+/// A text that already has a terminator is left alone, because the engine then inserts the terminator
+/// of the caret's line. One subscription lives for each editor, and a new one replaces the old.
 /// </para>
 /// <para>
-/// The engines raise no text-input event for a paste. AvalonEdit raises <c>DataObject.Pasting</c> before the paste, so the subscription
-/// records the state then and converts when the dispatcher runs next, which is right after the paste command. AvaloniaEdit raises <c>TextPasted</c>
-/// after the paste, so the subscription judges the document the paste left: a paste whose text holds every line break of the document counts
-/// as a paste into a text with none, even when it replaced a selection that held the old terminators.
+/// The engines raise no text-input event for a paste. AvalonEdit raises <c>DataObject.Pasting</c>
+/// before the paste, so the subscription records the state then and converts when the dispatcher runs next,
+/// which is right after the paste command. AvaloniaEdit raises <c>TextPasted</c> after the paste, so the subscription
+/// judges the document the paste left: a paste whose text holds every line break of the document counts as a paste
+/// into a text with none, even when it replaced a selection that held the old terminators.
 /// </para>
 /// </remarks>
 internal sealed class LineTerminatorSubscription : IDisposable
@@ -141,7 +145,6 @@ internal sealed class LineTerminatorSubscription : IDisposable
 
 		ConvertInsertedText(document, start, e.Text.Length);
 	}
-
 #else
 
 	private void HandlePasting(object sender, DataObjectPastingEventArgs e)
@@ -151,7 +154,6 @@ internal sealed class LineTerminatorSubscription : IDisposable
 		// The engine pastes right after this event, so the next turn of the dispatcher runs after the paste, and the input has then ended.
 		_ = _editor.Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => HandleTextEntered(sender: null, EventArgs.Empty)));
 	}
-
 #endif // AVALONIA
 
 	private void BeginWatching()

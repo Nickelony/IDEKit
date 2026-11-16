@@ -8,7 +8,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the tool that the tasks of the sample run: what it finds in a folder and the two forms in which it prints it.</summary>
+/// <summary>
+/// Covers the tool that the tasks of the sample run: what it finds in a folder and the two forms in which it prints it.
+/// </summary>
 [TestClass]
 public sealed class FakeCompilerTests
 {
@@ -127,7 +129,10 @@ public sealed class FakeCompilerTests
 		using var stop = new CancellationTokenSource();
 		var output = new SignalingWriter(line => line.StartsWith("[watch] Found", StringComparison.Ordinal));
 
-		Task<int> run = Task.Run(() => FakeCompiler.Run(args: [FakeCompiler.WatchMode, "."], output, workingFolder: directory.Path, cancellationToken: stop.Token), TestContext.CancellationToken);
+		Task<int> run = Task.Run(
+			() => FakeCompiler.Run(args: [FakeCompiler.WatchMode, "."], output, workingFolder: directory.Path, cancellationToken: stop.Token),
+			TestContext.CancellationToken
+		);
 
 		Assert.IsTrue(output.WaitForEnds(1, TimeSpan.FromSeconds(20)), "The first pass did not end.");
 

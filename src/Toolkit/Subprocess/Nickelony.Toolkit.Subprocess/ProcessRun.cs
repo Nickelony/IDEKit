@@ -7,17 +7,19 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <summary>Describes an external process to launch.</summary>
 /// <remarks>
 /// <para>
-/// The record is immutable: <see cref="ArgumentList"/> and <see cref="EnvironmentVariables"/> are copied from the caller's collections
-/// when the request is constructed, and a <see langword="null"/> collection is treated as empty.
+/// The record is immutable: <see cref="ArgumentList"/> and <see cref="EnvironmentVariables"/> are copied
+/// from the caller's collections when the request is constructed, and a <see langword="null"/> collection is treated
+/// as empty.
 /// </para>
 /// <para>
-/// Equality compares the properties, including the copied collections: argument lists compare by sequence and environment
-/// variables compare as a dictionary, so insertion order does not matter. The output encodings compare by their code page and decoder fallback
-/// rather than by instance identity, because only their decoding behavior affects the captured text. The line callbacks compare by delegate equality.
+/// Equality compares the properties, including the copied collections: argument lists compare by sequence
+/// and environment variables compare as a dictionary, so insertion order does not matter. The output encodings compare
+/// by their code page and decoder fallback rather than by instance identity, because only their decoding behavior
+/// affects the captured text. The line callbacks compare by delegate equality.
 /// </para>
 /// <para>
-/// The record validates the constraints of a single property as it is set; the runner validates combinations of properties
-/// before it launches anything, because a combination check depends on the final property values.
+/// The record validates the constraints of a single property as it is set; the runner validates combinations
+/// of properties before it launches anything, because a combination check depends on the final property values.
 /// </para>
 /// </remarks>
 public sealed record ProcessRunRequest
@@ -31,10 +33,12 @@ public sealed record ProcessRunRequest
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is blank.</exception>
 	/// <remarks>
-	/// When <see cref="UseShellExecute"/> is <see langword="true"/>, the operating system resolves the target (an executable, a file,
-	/// or a URL); otherwise, the value names the executable. A name without a directory, such as <c>dotnet</c>, is searched in the directory
-	/// of the host's executable, the host's current directory, on Windows the system directories, and then the host's <c>PATH</c>, never one set
-	/// in <see cref="EnvironmentVariables"/> or the <see cref="WorkingDirectory"/>. Windows appends <c>.exe</c> to a name without an extension.
+	/// When <see cref="UseShellExecute"/> is <see langword="true"/>, the operating system
+	/// resolves the target (an executable, a file, or a URL); otherwise, the value names the executable.
+	/// A name without a directory, such as <c>dotnet</c>, is searched in the directory of the host's executable,
+	/// the host's current directory, on Windows the system directories, and then the host's <c>PATH</c>, never one set
+	/// in <see cref="EnvironmentVariables"/> or the <see cref="WorkingDirectory"/>. Windows appends <c>.exe</c>
+	/// to a name without an extension.
 	/// </remarks>
 	public required string FileName
 	{
@@ -48,11 +52,13 @@ public sealed record ProcessRunRequest
 
 	private readonly string _rawArguments = string.Empty;
 
-	/// <summary>The command line as one raw, pre-escaped string, or an empty string when no arguments are set.</summary>
+	/// <summary>
+	/// The command line as one raw, pre-escaped string, or an empty string when no arguments are set.
+	/// </summary>
 	/// <remarks>
-	/// The value is passed to the operating system as-is, so the caller escapes it. A <see langword="null"/> value is treated as an empty string.
-	/// Prefer <see cref="ArgumentList"/> when the arguments need escaping; the runner rejects a request that sets both <see cref="RawArguments"/>
-	/// and <see cref="ArgumentList"/>.
+	/// The value is passed to the operating system as-is, so the caller escapes it. A <see langword="null"/> value
+	/// is treated as an empty string. Prefer <see cref="ArgumentList"/> when the arguments need escaping;
+	/// the runner rejects a request that sets both <see cref="RawArguments"/> and <see cref="ArgumentList"/>.
 	/// </remarks>
 	public string RawArguments
 	{
@@ -65,8 +71,9 @@ public sealed record ProcessRunRequest
 	/// <summary>The individual command-line arguments, or an empty collection when none are set.</summary>
 	/// <exception cref="ArgumentException">The collection contains a <see langword="null"/> entry.</exception>
 	/// <remarks>
-	/// The runtime escapes each entry for the platform, so prefer this property over <see cref="RawArguments"/>. The collection is copied
-	/// when the request is constructed, and a <see langword="null"/> collection is treated as empty.
+	/// The runtime escapes each entry for the platform, so prefer this property over <see cref="RawArguments"/>.
+	/// The collection is copied when the request is constructed, and a <see langword="null"/> collection is treated
+	/// as empty.
 	/// </remarks>
 	public IReadOnlyList<string> ArgumentList
 	{
@@ -91,26 +98,32 @@ public sealed record ProcessRunRequest
 		}
 	}
 
-	/// <summary>The working directory for the process, or <see langword="null"/> to inherit the caller's directory.</summary>
+	/// <summary>
+	/// The working directory for the process, or <see langword="null"/> to inherit the caller's directory.
+	/// </summary>
 	/// <remarks>
-	/// On Windows, a shell-launched request uses the directory
-	/// to locate the target, matching <see cref="System.Diagnostics.ProcessStartInfo.WorkingDirectory"/>; on other systems the operating system
-	/// resolves a shell target itself. A directly launched process starts in this directory when it is set.
+	/// On Windows, a shell-launched request uses
+	/// the directory to locate the target, matching <see cref="System.Diagnostics.ProcessStartInfo.WorkingDirectory"/>;
+	/// on other systems the operating system resolves a shell target itself. A directly launched process starts
+	/// in this directory when it is set.
 	/// </remarks>
 	public string? WorkingDirectory { get; init; }
 
 	private readonly IReadOnlyDictionary<string, string> _environmentVariables = s_emptyEnvironment;
 
-	/// <summary>The environment variables to add or replace for the process, or an empty collection when none are requested.</summary>
+	/// <summary>
+	/// The environment variables to add or replace for the process, or an empty collection when none are requested.
+	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The collection is copied into a case-sensitive snapshot when the request is constructed, and a <see langword="null"/> collection
-	/// is treated as empty. The launcher copies these entries to the process start information; variables not listed here keep the environment
-	/// inherited from the caller.
+	/// The collection is copied into a case-sensitive snapshot when the request is constructed,
+	/// and a <see langword="null"/> collection is treated as empty. The launcher copies these entries
+	/// to the process start information; variables not listed here keep the environment inherited from the caller.
 	/// </para>
 	/// <para>
-	/// An entry replaces an inherited variable case-insensitively on Windows and case-sensitively on other systems, where a differently cased name
-	/// adds a second variable. Environment overrides cannot be combined with shell execution.
+	/// An entry replaces an inherited variable case-insensitively on Windows and case-sensitively on other systems,
+	/// where a differently cased name adds a second variable. Environment overrides cannot be combined
+	/// with shell execution.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyDictionary<string, string> EnvironmentVariables
@@ -119,106 +132,146 @@ public sealed record ProcessRunRequest
 		init => _environmentVariables = value is null || value.Count == 0 ? s_emptyEnvironment : value.ToFrozenDictionary();
 	}
 
-	/// <summary>Indicates whether the executable, file, or shell target is launched through the operating system shell.</summary>
+	/// <summary>
+	/// Indicates whether the executable, file, or shell target is launched through the operating system shell.
+	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The "shell" is the operating system's shell launcher (file associations on Windows, the platform opener on other systems),
-	/// not a command interpreter. Use it when the operating system must resolve the target, such as a batch file or a document, or when the launch
-	/// must honor the target's own shell behavior. A shell launch can raise the elevation prompt of a target that requests it, which a direct
-	/// launch cannot.
+	/// The "shell" is the operating system's shell launcher (file associations on Windows, the platform opener
+	/// on other systems), not a command interpreter. Use it when the operating system must resolve the target,
+	/// such as a batch file or a document, or when the launch must honor the target's own shell behavior.
+	/// A shell launch can raise the elevation prompt of a target that requests it, which a direct launch cannot.
 	/// </para>
 	/// <para>
-	/// A shell-launched request cannot redirect standard output or error and cannot override environment variables, and it resolves
-	/// <see cref="WorkingDirectory"/> as described on that property; the runner rejects those combinations. A shell launch can complete
-	/// without returning a process handle, in which case the run reports <see cref="ProcessRunOutcome.NoProcessHandle"/> and cannot observe an exit.
-	/// Because a shell launch cannot produce the handle <see cref="IProcessLauncher.Start"/> requires, that member rejects a shell request outright;
+	/// A shell-launched request cannot redirect standard output
+	/// or error and cannot override environment variables, and it resolves <see cref="WorkingDirectory"/> as described
+	/// on that property; the runner rejects those combinations. A shell launch can complete without returning
+	/// a process handle, in which case the run reports <see cref="ProcessRunOutcome.NoProcessHandle"/>
+	/// and cannot observe an exit. Because a shell launch cannot produce
+	/// the handle <see cref="IProcessLauncher.Start"/> requires, that member rejects a shell request outright;
 	/// only <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/> accept one.
 	/// </para>
 	/// </remarks>
 	public bool UseShellExecute { get; init; }
 
-	/// <summary>Indicates whether the process is started without a console window when it is a console application.</summary>
+	/// <summary>
+	/// Indicates whether the process is started without a console window when it is a console application.
+	/// </summary>
 	/// <remarks>
-	/// The setting has no effect when <see cref="UseShellExecute"/> is <see langword="true"/>, and it is ignored on platforms that do not create
-	/// console windows.
+	/// The setting has no effect when <see cref="UseShellExecute"/> is <see langword="true"/>, and it is ignored
+	/// on platforms that do not create console windows.
 	/// </remarks>
 	public bool CreateNoWindow { get; init; }
 
-	/// <summary>Whether standard output is redirected so it can be read from the process handle or included in a run result.</summary>
+	/// <summary>
+	/// Whether standard output is redirected so it can be read from the process handle or included in a run result.
+	/// </summary>
 	public bool RedirectStandardOutput { get; init; }
 
-	/// <summary>Whether standard error is redirected so it can be read from the process handle or included in a run result.</summary>
+	/// <summary>
+	/// Whether standard error is redirected so it can be read from the process handle or included in a run result.
+	/// </summary>
 	public bool RedirectStandardError { get; init; }
 
-	/// <summary>The encoding that decodes captured standard output, or <see langword="null"/> for the runtime default.</summary>
+	/// <summary>
+	/// The encoding that decodes captured standard output, or <see langword="null"/> for the runtime default.
+	/// </summary>
 	/// <remarks>
 	/// The property requires <see cref="RedirectStandardOutput"/>; the runner rejects a request that sets the encoding
-	/// without the redirection. When <see langword="null"/>, the runtime's default for redirected output applies (the console output code
-	/// page on Windows, UTF-8 on other systems), so set the encoding explicitly when a tool emits text in another encoding.
+	/// without the redirection. When <see langword="null"/>, the runtime's default for redirected output applies
+	/// (the console output code page on Windows, UTF-8 on other systems), so set the encoding explicitly when a tool
+	/// emits text in another encoding.
 	/// </remarks>
 	public Encoding? StandardOutputEncoding { get; init; }
 
-	/// <summary>The encoding that decodes captured standard error, or <see langword="null"/> for the runtime default.</summary>
+	/// <summary>
+	/// The encoding that decodes captured standard error, or <see langword="null"/> for the runtime default.
+	/// </summary>
 	/// <remarks>
 	/// The property requires <see cref="RedirectStandardError"/>; the runner rejects a request that sets the encoding
-	/// without the redirection. When <see langword="null"/>, the runtime's default for redirected output applies (the console output code
-	/// page on Windows, UTF-8 on other systems), so set the encoding explicitly when a tool emits text in another encoding.
+	/// without the redirection. When <see langword="null"/>, the runtime's default for redirected output applies
+	/// (the console output code page on Windows, UTF-8 on other systems), so set the encoding explicitly when a tool
+	/// emits text in another encoding.
 	/// </remarks>
 	public Encoding? StandardErrorEncoding { get; init; }
 
 	/// <summary>Whether the standard input of the process is closed when the process starts.</summary>
 	/// <remarks>
 	/// <para>
-	/// A process that does not redirect its input inherits the input of the host, so a child that reads its input waits for the user, and a run
-	/// without a timeout never ends unless its token is canceled. With this option the child reads the end of its input at once. A request that sets
-	/// neither this option nor <see cref="StandardInput"/> inherits the input as before.
+	/// A process that does not redirect its input inherits the input of the host, so a child that reads its input waits
+	/// for the user, and a run without a timeout never ends unless its token is canceled. With this option the child
+	/// reads the end of its input at once. A request that sets neither this option nor <see cref="StandardInput"/>
+	/// inherits the input as before.
 	/// </para>
 	/// <para>
-	/// The runner rejects the option together with <see cref="UseShellExecute"/>, because a shell launch cannot redirect the input.
+	/// The runner rejects the option together with <see cref="UseShellExecute"/>, because a shell launch
+	/// cannot redirect the input.
 	/// </para>
 	/// </remarks>
 	public bool CloseStandardInput { get; init; }
 
-	/// <summary>The text written to the standard input of the process when it starts, or <see langword="null"/> to leave the input alone.</summary>
+	/// <summary>
+	/// The text written to the standard input of the process when it starts, or <see langword="null"/> to leave
+	/// the input alone.
+	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The text is sent as UTF-8 without a byte-order mark, and the input is closed after it, so a child that reads its input to the end sees the end
-	/// after the text. A child that exits before it reads the text does not fail the run.
+	/// The text is sent as UTF-8 without a byte-order mark, and the input is closed after it, so a child that reads
+	/// its input to the end sees the end after the text. A child that exits before it reads the text does not fail
+	/// the run.
 	/// </para>
 	/// <para>
-	/// The runner rejects the member together with <see cref="UseShellExecute"/>, because a shell launch cannot redirect the input.
+	/// The runner rejects the member together with <see cref="UseShellExecute"/>, because a shell launch
+	/// cannot redirect the input.
 	/// </para>
 	/// </remarks>
 	public string? StandardInput { get; init; }
 
-	/// <summary>Receives each line the process writes to standard output while the process runs, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// Receives each line the process writes to standard output while the process runs,
+	/// or <see langword="null"/> for none.
+	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The callback runs on a thread-pool thread, one line at a time and in order, without the line terminator. A line longer than 65,536 characters
-	/// arrives in pieces, and the text after the last terminator arrives when the stream closes. The callback returns promptly, because the pipe
-	/// is drained on the thread that calls it. An exception that the callback throws ends the callbacks for this stream and does not stop the run.
+	/// The callback runs on a thread-pool thread, one line at a time and in order, without the line terminator.
+	/// A line longer than 65,536 characters arrives in pieces, and the text after the last terminator
+	/// arrives when the stream closes. The callback returns promptly, because the pipe is drained on the thread
+	/// that calls it. An exception that the callback throws ends the callbacks for this stream and does not stop
+	/// the run.
 	/// </para>
 	/// <para>
-	/// The member requires <see cref="RedirectStandardOutput"/>, and the capture of the run is unchanged: the result still holds the output
-	/// up to the bound of <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/>, while the callback sees every line.
+	/// The member requires <see cref="RedirectStandardOutput"/>,
+	/// and the capture of the run is unchanged: the result still holds the output
+	/// up to the bound of <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/>, while the callback sees
+	/// every line.
 	/// </para>
 	/// </remarks>
 	public Action<string>? StandardOutputLineReceived { get; init; }
 
-	/// <summary>Receives each line the process writes to standard error while the process runs, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// Receives each line the process writes to standard error while the process runs,
+	/// or <see langword="null"/> for none.
+	/// </summary>
 	/// <remarks>
-	/// The member behaves as <see cref="StandardOutputLineReceived"/> does for standard error, and it requires <see cref="RedirectStandardError"/>.
+	/// The member behaves as <see cref="StandardOutputLineReceived"/> does for standard error,
+	/// and it requires <see cref="RedirectStandardError"/>.
 	/// </remarks>
 	public Action<string>? StandardErrorLineReceived { get; init; }
 
 	private readonly TimeSpan? _terminationGracePeriod;
 
-	/// <summary>The time to wait for a terminated process to exit for this run, or <see langword="null"/> for the runner's setting.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.</exception>
+	/// <summary>
+	/// The time to wait for a terminated process to exit for this run,
+	/// or <see langword="null"/> for the runner's setting.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.
+	/// </exception>
 	/// <remarks>
 	/// The member overrides <see cref="ProcessRunnerOptions.TerminationGracePeriod"/>
-	/// for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>, so one runner serves a fast linter and a slow compiler.
-	/// A handle from <see cref="IProcessLauncher.Start"/> is driven by the caller, so the member has no effect there.
+	/// for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>, so one runner serves
+	/// a fast linter and a slow compiler. A handle from <see cref="IProcessLauncher.Start"/> is driven by the caller,
+	/// so the member has no effect there.
 	/// </remarks>
 	public TimeSpan? TerminationGracePeriod
 	{
@@ -229,12 +282,17 @@ public sealed record ProcessRunRequest
 
 	private readonly TimeSpan? _outputDrainGracePeriod;
 
-	/// <summary>The time to wait for the redirected pipes to close for this run, or <see langword="null"/> for the runner's setting.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.</exception>
+	/// <summary>
+	/// The time to wait for the redirected pipes to close for this run,
+	/// or <see langword="null"/> for the runner's setting.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.
+	/// </exception>
 	/// <remarks>
 	/// The member overrides <see cref="ProcessRunnerOptions.OutputDrainGracePeriod"/>
-	/// for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>. A handle from <see cref="IProcessLauncher.Start"/> is driven
-	/// by the caller, so the member has no effect there.
+	/// for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>.
+	/// A handle from <see cref="IProcessLauncher.Start"/> is driven by the caller, so the member has no effect there.
 	/// </remarks>
 	public TimeSpan? OutputDrainGracePeriod
 	{
@@ -246,22 +304,25 @@ public sealed record ProcessRunRequest
 	private readonly TimeSpan? _timeout;
 
 	/// <summary>
-	/// The maximum time <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/> wait for the process
-	/// before termination is attempted, or <see langword="null"/> to wait indefinitely. <see cref="Timeout.InfiniteTimeSpan"/> is also accepted
-	/// and means the same as <see langword="null"/>.
+	/// The maximum time <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>
+	/// wait for the process before termination is attempted, or <see langword="null"/> to wait indefinitely.
+	/// <see cref="Timeout.InfiniteTimeSpan"/> is also accepted and means the same as <see langword="null"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The value is negative and not <see cref="Timeout.InfiniteTimeSpan"/>, or it is longer than <see cref="int.MaxValue"/> milliseconds.
+	/// The value is negative and not <see cref="Timeout.InfiniteTimeSpan"/>, or it is longer
+	/// than <see cref="int.MaxValue"/> milliseconds.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The timeout applies to <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>; a handle obtained
-	/// from <see cref="IProcessLauncher.Start"/> is driven by the caller. Termination confirmation and output capture can add the configured grace
-	/// periods after the timeout elapsed; see <see cref="ProcessRunnerOptions"/>.
+	/// The timeout applies to <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>;
+	/// a handle obtained from <see cref="IProcessLauncher.Start"/> is driven by the caller.
+	/// Termination confirmation and output capture can add the configured grace periods after the timeout elapsed;
+	/// see <see cref="ProcessRunnerOptions"/>.
 	/// </para>
 	/// <para>
-	/// A timeout shorter than one millisecond, including <see cref="TimeSpan.Zero"/>, is observed with a single non-blocking check:
-	/// an already-exited process completes the run, and a running process is terminated instead of waited for.
+	/// A timeout shorter than one millisecond, including <see cref="TimeSpan.Zero"/>,
+	/// is observed with a single non-blocking check: an already-exited process completes the run, and a running process
+	/// is terminated instead of waited for.
 	/// </para>
 	/// </remarks>
 	public TimeSpan? Timeout
@@ -390,38 +451,46 @@ public sealed record ProcessRunRequest
 /// <summary>Immutable outcome of a process run.</summary>
 /// <remarks>
 /// <para>
-/// <see cref="Outcome"/> reports how the run ended as one value. <see cref="ExitCode"/> is set when the process exited and the exit was observed;
-/// the captured output is set when the corresponding stream was redirected and its capture completed within the output-drain grace period.
+/// <see cref="Outcome"/> reports how the run ended as one value. <see cref="ExitCode"/> is set when the process exited
+/// and the exit was observed; the captured output is set when the corresponding stream was redirected and its capture
+/// completed within the output-drain grace period.
 /// </para>
 /// <para>
-/// Exit observation is bounded: when a termination attempt cannot be confirmed, <see cref="ExitCode"/> and the captured output
-/// are <see langword="null"/> and the process may still be running. <see cref="ProcessId"/> is reported whenever a process handle was produced,
-/// so a host can still act on a process whose exit was not observed.
+/// Exit observation is bounded: when a termination attempt cannot be confirmed, <see cref="ExitCode"/> and the captured
+/// output are <see langword="null"/> and the process may still be running. <see cref="ProcessId"/> is reported
+/// whenever a process handle was produced, so a host can still act on a process whose exit was not observed.
 /// </para>
 /// </remarks>
 public sealed record ProcessRunResult
 {
-	/// <summary>How the run ended. <see cref="ExitCode"/> is <see langword="null"/> whenever the exit was not observed.</summary>
+	/// <summary>
+	/// How the run ended. <see cref="ExitCode"/> is <see langword="null"/> whenever the exit was not observed.
+	/// </summary>
 	public required ProcessRunOutcome Outcome { get; init; }
 
 	/// <summary>
-	/// The process exit code when the process exited and the exit was observed, or <see langword="null"/> when the exit could not be observed
-	/// after termination was attempted.
+	/// The process exit code when the process exited and the exit was observed, or <see langword="null"/> when the exit
+	/// could not be observed after termination was attempted.
 	/// </summary>
 	/// <remarks>
-	/// A confirmed termination after a timeout or cancellation reports the platform-specific termination code, not the process's own result.
+	/// A confirmed termination after a timeout or cancellation reports the platform-specific termination code,
+	/// not the process's own result.
 	/// </remarks>
 	public int? ExitCode { get; init; }
 
 	/// <summary>
-	/// The operating-system process identifier of the launched process, or <see langword="null"/> when no process handle was produced.
+	/// The operating-system process identifier of the launched process, or <see langword="null"/> when no process
+	/// handle was produced.
 	/// </summary>
 	/// <remarks>
-	/// The identifier is reported even when the exit could not be observed, so a host can log or act on a process that may still be running.
+	/// The identifier is reported even when the exit could not be observed, so a host can log or act on a process
+	/// that may still be running.
 	/// </remarks>
 	public int? ProcessId { get; init; }
 
-	/// <summary>The exception that stopped the process from starting, or <see langword="null"/> when the process started.</summary>
+	/// <summary>
+	/// The exception that stopped the process from starting, or <see langword="null"/> when the process started.
+	/// </summary>
 	/// <remarks>
 	/// The value is set when <see cref="Outcome"/> is <see cref="ProcessRunOutcome.StartFailed"/>.
 	/// </remarks>
@@ -429,33 +498,36 @@ public sealed record ProcessRunResult
 
 	/// <summary>Indicates whether the process ran to completion and reported a zero exit code.</summary>
 	/// <remarks>
-	/// The convenience is equivalent to <c>Outcome == ProcessRunOutcome.Exited &amp;&amp; ExitCode == 0</c>; it is <see langword="false"/>
-	/// for every other outcome, including an exit whose code could not be observed.
+	/// The convenience is equivalent to <c>Outcome == ProcessRunOutcome.Exited &amp;&amp; ExitCode == 0</c>;
+	/// it is <see langword="false"/> for every other outcome, including an exit whose code could not be observed.
 	/// </remarks>
 	public bool Succeeded => Outcome == ProcessRunOutcome.Exited && ExitCode == 0;
 
 	/// <summary>The captured standard output, or <see langword="null"/> when the output is unavailable.</summary>
 	/// <remarks>
 	/// The output is unavailable when standard output was not redirected, when the exit
-	/// could not be observed, or when a descendant kept the redirected pipe open beyond the output-drain grace period. It is also unavailable
-	/// when its capture failed, for example because the pipe failed while it was read or the configured encoding rejected a captured byte sequence.
-	/// The text holds at most <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> characters unless the bound is removed,
-	/// and <see cref="StandardOutputTruncated"/> reports whether output beyond the bound was discarded.
+	/// could not be observed, or when a descendant kept the redirected pipe open beyond the output-drain grace period.
+	/// It is also unavailable when its capture failed, for example because the pipe
+	/// failed while it was read or the configured encoding rejected a captured byte sequence.
+	/// The text holds at most <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> characters
+	/// unless the bound is removed, and <see cref="StandardOutputTruncated"/> reports whether output beyond the bound
+	/// was discarded.
 	/// </remarks>
 	public string? StandardOutput { get; init; }
 
 	/// <summary>Indicates whether the captured standard output was truncated at the capture bound.</summary>
 	/// <remarks>
 	/// The flag is <see langword="true"/> only when <see cref="StandardOutput"/> is reported and output
-	/// beyond <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> was discarded; the reported text then holds at most the bound,
-	/// and output of exactly the bound length is not truncated.
+	/// beyond <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> was discarded; the reported text
+	/// then holds at most the bound, and output of exactly the bound length is not truncated.
 	/// </remarks>
 	public bool StandardOutputTruncated { get; init; }
 
 	/// <summary>The captured standard error, or <see langword="null"/> when the error output is unavailable.</summary>
 	/// <remarks>
-	/// The error output is unavailable under the conditions listed for <see cref="StandardOutput"/>, with standard error in place of standard output.
-	/// The bound on the text is the same, and <see cref="StandardErrorTruncated"/> reports whether output beyond it was discarded.
+	/// The error output is unavailable under the conditions
+	/// listed for <see cref="StandardOutput"/>, with standard error in place of standard output. The bound on the text
+	/// is the same, and <see cref="StandardErrorTruncated"/> reports whether output beyond it was discarded.
 	/// </remarks>
 	public string? StandardError { get; init; }
 
@@ -468,8 +540,8 @@ public sealed record ProcessRunResult
 	/// <summary>Returns a compact summary of the outcome without materializing the captured output.</summary>
 	/// <returns>The summary text.</returns>
 	/// <remarks>
-	/// The captured streams are described by their length instead of their content, so a result that holds a large output can be logged or inspected
-	/// without copying the text.
+	/// The captured streams are described by their length instead of their content, so a result that holds a large
+	/// output can be logged or inspected without copying the text.
 	/// </remarks>
 	public override string ToString() =>
 		$"ProcessRunResult {{ Outcome = {Outcome}, ExitCode = {DescribeNullableInt(ExitCode)}, ProcessId = {DescribeNullableInt(ProcessId)}, StandardOutput = {DescribeCapture(StandardOutput, StandardOutputTruncated)}, StandardError = {DescribeCapture(StandardError, StandardErrorTruncated)}, Exception = {DescribeException(Exception)} }}";
@@ -484,8 +556,8 @@ public sealed record ProcessRunResult
 
 /// <summary>Describes how a process run ended.</summary>
 /// <remarks>
-/// The values are mutually exclusive; <see cref="ProcessRunResult"/> carries the outcome as one value instead of correlated flags, so an impossible
-/// combination cannot be observed or constructed.
+/// The values are mutually exclusive; <see cref="ProcessRunResult"/> carries the outcome as one value
+/// instead of correlated flags, so an impossible combination cannot be observed or constructed.
 /// </remarks>
 public enum ProcessRunOutcome
 {
@@ -493,35 +565,39 @@ public enum ProcessRunOutcome
 	Unknown = 0,
 
 	/// <summary>
-	/// No process handle was produced, so there was nothing to wait for. Shell execution can launch the target through the operating system
-	/// without returning a process; the target may still have started.
+	/// No process handle was produced, so there was nothing to wait for. Shell execution can launch the target
+	/// through the operating system without returning a process; the target may still have started.
 	/// </summary>
 	NoProcessHandle = 1,
 
 	/// <summary>
-	/// The token was canceled before the run produced a process handle: it was already canceled when the run was requested, so nothing was launched,
-	/// or it was canceled by the time a launch that returned no handle completed, so the target may still have started.
+	/// The token was canceled before the run produced a process handle: it was already canceled
+	/// when the run was requested, so nothing was launched, or it was canceled by the time a launch that returned
+	/// no handle completed, so the target may still have started.
 	/// </summary>
 	CanceledBeforeStart = 2,
 
-	/// <summary>The process exited and the exit was observed; <see cref="ProcessRunResult.ExitCode"/> reports the exit code.</summary>
+	/// <summary>
+	/// The process exited and the exit was observed; <see cref="ProcessRunResult.ExitCode"/> reports the exit code.
+	/// </summary>
 	Exited = 3,
 
 	/// <summary>
-	/// The timeout ended the wait and termination was attempted; <see cref="ProcessRunResult.ExitCode"/> is <see langword="null"/>
-	/// when the termination could not be confirmed.
+	/// The timeout ended the wait and termination was attempted;
+	/// <see cref="ProcessRunResult.ExitCode"/> is <see langword="null"/> when the termination could not be confirmed.
 	/// </summary>
 	TimedOut = 4,
 
 	/// <summary>
-	/// Cancellation ended the wait and termination was attempted; <see cref="ProcessRunResult.ExitCode"/> is <see langword="null"/>
-	/// when the termination could not be confirmed.
+	/// Cancellation ended the wait and termination was attempted;
+	/// <see cref="ProcessRunResult.ExitCode"/> is <see langword="null"/> when the termination could not be confirmed.
 	/// </summary>
 	Canceled = 5,
 
 	/// <summary>
-	/// The operating system refused to start the process, such as when the executable or the working directory does not exist or access is denied.
-	/// Nothing was launched, and <see cref="ProcessRunResult.Exception"/> holds the <see cref="System.ComponentModel.Win32Exception"/>.
+	/// The operating system refused to start the process, such as when the executable or the working directory
+	/// does not exist or access is denied. Nothing was launched, and <see cref="ProcessRunResult.Exception"/> holds
+	/// the <see cref="System.ComponentModel.Win32Exception"/>.
 	/// </summary>
 	StartFailed = 6,
 }

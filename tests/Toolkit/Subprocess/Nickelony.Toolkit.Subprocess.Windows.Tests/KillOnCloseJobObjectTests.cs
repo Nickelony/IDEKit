@@ -3,7 +3,10 @@ using System.Runtime.Versioning;
 
 namespace Nickelony.Toolkit.Subprocess.Windows.Tests;
 
-/// <summary>Exercises the job object directly; each test creates its own job, so closing one never ends a process that another job holds.</summary>
+/// <summary>
+/// Exercises the job object directly; each test creates its own job, so closing one never ends a process
+/// that another job holds.
+/// </summary>
 [TestClass]
 [SupportedOSPlatform("windows")]
 public sealed class KillOnCloseJobObjectTests
@@ -27,7 +30,11 @@ public sealed class KillOnCloseJobObjectTests
 		try
 		{
 			if (!job.TryAssign(child, out JobObjectFailure? failure))
-				Assert.Inconclusive($"The host refused the job-object assignment, so the kill-on-close guarantee cannot be observed here: {failure?.FailureReason}");
+			{
+				Assert.Inconclusive(
+					$"The host refused the job-object assignment, so the kill-on-close guarantee cannot be observed here: {failure?.FailureReason}"
+				);
+			}
 
 			Assert.IsNull(failure);
 
@@ -54,8 +61,16 @@ public sealed class KillOnCloseJobObjectTests
 
 		bool assigned = job.TryAssign(exited, out JobObjectFailure? failure);
 
-		if (failure is { FailureReason: var reason } && (reason.StartsWith("CreateJobObject", StringComparison.Ordinal) || reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)))
+		if (
+			failure is { FailureReason: var reason }
+			&& (
+				reason.StartsWith("CreateJobObject", StringComparison.Ordinal)
+				|| reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)
+			)
+		)
+		{
 			Assert.Inconclusive("The host could not create the kill-on-close job object, so the assignment is never attempted.");
+		}
 
 		Assert.IsFalse(assigned);
 		Assert.IsNotNull(failure);
@@ -72,8 +87,16 @@ public sealed class KillOnCloseJobObjectTests
 
 		bool assigned = job.TryAssign(unassociated, out JobObjectFailure? failure);
 
-		if (failure is { FailureReason: var reason } && (reason.StartsWith("CreateJobObject", StringComparison.Ordinal) || reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)))
+		if (
+			failure is { FailureReason: var reason }
+			&& (
+				reason.StartsWith("CreateJobObject", StringComparison.Ordinal)
+				|| reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)
+			)
+		)
+		{
 			Assert.Inconclusive("The host could not create the kill-on-close job object, so the process handle is never read.");
+		}
 
 		Assert.IsFalse(assigned);
 		Assert.IsNotNull(failure);
@@ -110,7 +133,7 @@ public sealed class KillOnCloseJobObjectTests
 			var job = new KillOnCloseJobObject();
 			int spin = round % 64 * 40;
 
-			Task disposing = Task.Run(() =>
+			var disposing = Task.Run(() =>
 			{
 				Thread.SpinWait(spin);
 				job.Dispose();

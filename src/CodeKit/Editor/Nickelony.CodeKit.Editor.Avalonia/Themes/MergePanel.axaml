@@ -39,6 +39,7 @@
 
 	<ControlTheme x:Key="{x:Type local:MergePanel}" TargetType="local:MergePanel">
 		<Setter Property="Background" Value="{DynamicResource MergePanelBackground}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Grid Background="{TemplateBinding Background}" RowDefinitions="*,Auto,*">
@@ -71,7 +72,13 @@
 							<ContentPresenter Name="PART_CurrentEditorHost" Grid.Row="1" />
 						</Grid>
 
-						<GridSplitter Name="BaseSplitter" Grid.Column="3" Width="5" Background="{DynamicResource MergePanelSplitterBackground}" IsVisible="False" />
+						<GridSplitter
+							Name="BaseSplitter"
+							Grid.Column="3"
+							Width="5"
+							Background="{DynamicResource MergePanelSplitterBackground}"
+							IsVisible="False"
+						/>
 
 						<Grid Name="BasePane" Grid.Column="4" RowDefinitions="Auto,*" IsVisible="False">
 							<TextBlock Grid.Row="0" Classes="title" Text="{TemplateBinding BaseTitle}" />
@@ -92,6 +99,7 @@
 		<Style Selector="^:show-base /template/ GridSplitter#BaseSplitter">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
+
 		<Style Selector="^:show-base /template/ Grid#BasePane">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>

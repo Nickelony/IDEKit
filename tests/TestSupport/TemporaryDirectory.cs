@@ -5,25 +5,26 @@ using System.IO;
 namespace Nickelony.Testing;
 
 /// <summary>
-/// Creates one unique directory under the system temporary path and deletes it recursively on <see cref="Dispose"/>, so every file-based test shares
-/// one fixture policy instead of hand-rolling it.
+/// Creates one unique directory under the system temporary path and deletes it recursively on <see cref="Dispose"/>,
+/// so every file-based test shares one fixture policy instead of hand-rolling it.
 /// </summary>
 /// <param name="prefix">The directory name prefix, which keeps related fixtures grouped.</param>
 /// <remarks>
-/// This is the single temporary-directory fixture shared by the package families; each test project that needs one links this file
-/// instead of declaring its own copy.
+/// This is the single temporary-directory fixture shared by the package families; each test project that needs
+/// one links this file instead of declaring its own copy.
 /// </remarks>
 internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 {
 	public string Path { get; } = CreateDirectory(prefix);
 
 	/// <summary>
-	/// Creates a directory in which two names that differ only in case are two entries, or ends the test as inconclusive when the file system
-	/// cannot hold them apart.
+	/// Creates a directory in which two names that differ only in case are two entries, or ends the test
+	/// as inconclusive when the file system cannot hold them apart.
 	/// </summary>
 	/// <param name="prefix">The directory name prefix, which keeps related fixtures grouped.</param>
 	/// <remarks>
-	/// On Windows, <c>fsutil</c> marks the empty directory case-sensitive and the folders created below it inherit the mark.
+	/// On Windows, <c>fsutil</c> marks the empty directory case-sensitive and the folders created below it inherit
+	/// the mark.
 	/// </remarks>
 	public static TemporaryDirectory CreateCaseSensitive(string prefix = "test-")
 	{
@@ -54,12 +55,12 @@ internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 	public void Dispose() => DeleteBestEffort(Path);
 
 	/// <summary>
-	/// Deletes <paramref name="directoryPath"/> recursively when it exists, swallowing the file-system exceptions a best-effort teardown
-	/// should not surface.
+	/// Deletes <paramref name="directoryPath"/> recursively when it exists, swallowing the file-system exceptions
+	/// a best-effort teardown should not surface.
 	/// </summary>
 	/// <remarks>
-	/// A lingering file handle, a locked directory, or an antivirus scan can briefly block the recursive delete; cleanup must not fail a test
-	/// that already ran. The operating system reaps the leftover.
+	/// A lingering file handle, a locked directory, or an antivirus scan can briefly block the recursive delete;
+	/// cleanup must not fail a test that already ran. The operating system reaps the leftover.
 	/// </remarks>
 	public static void DeleteBestEffort(string directoryPath)
 	{

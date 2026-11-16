@@ -478,7 +478,7 @@ public sealed class CommandMcpServerLifetimeTests
 
 		string name = McpTestHost.UniqueName();
 
-		CommandMcpServer server = CommandMcpServer.Start(
+		var server = CommandMcpServer.Start(
 			name,
 			runner: new CommandRunner(new CommandCatalog(commands.All())),
 			isExposed: _ => true,
@@ -539,7 +539,7 @@ public sealed class CommandMcpServerLifetimeTests
 
 		string name = McpTestHost.UniqueName();
 
-		CommandMcpServer server = CommandMcpServer.Start(
+		var server = CommandMcpServer.Start(
 			name,
 			runner: new CommandRunner(new CommandCatalog(commands.All())),
 			isExposed: _ => true,
@@ -580,7 +580,10 @@ public sealed class CommandMcpServerLifetimeTests
 		Assert.IsTrue(logger.Messages.Any(message => message.Contains("An agent connected", StringComparison.Ordinal)));
 	}
 
-	/// <summary>Holds the log call that reports a disconnect until the test releases it, as a session thread that the scheduler pauses at that point.</summary>
+	/// <summary>
+	/// Holds the log call that reports a disconnect until the test releases it, as a session thread that the scheduler
+	/// pauses at that point.
+	/// </summary>
 	private sealed class GatedDisconnectLogger : ILogger
 	{
 		private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);

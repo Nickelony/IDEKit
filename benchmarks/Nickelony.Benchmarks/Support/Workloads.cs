@@ -17,7 +17,10 @@ internal static class Workloads
 			StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted | StringLiteralStyles.VerbatimDoubleQuoted
 		);
 
-	/// <summary>A document of <paramref name="lineCount"/> lines separated by <paramref name="terminator"/>, without a trailing terminator.</summary>
+	/// <summary>
+	/// A document of <paramref name="lineCount"/> lines separated by <paramref name="terminator"/>,
+	/// without a trailing terminator.
+	/// </summary>
 	internal static string Plain(int lineCount, string terminator = "\n")
 	{
 		var builder = new StringBuilder(lineCount * (PlainLine.Length + terminator.Length));
@@ -33,7 +36,10 @@ internal static class Workloads
 		return builder.ToString();
 	}
 
-	/// <summary>Source-like text whose lines carry a nested leading indentation, a comment now and then, and trailing blanks on some lines.</summary>
+	/// <summary>
+	/// Source-like text whose lines carry a nested leading indentation, a comment now and then, and trailing blanks
+	/// on some lines.
+	/// </summary>
 	internal static string Indented(int lineCount, string indentUnit)
 	{
 		var builder = new StringBuilder(lineCount * 48);

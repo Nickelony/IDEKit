@@ -249,7 +249,9 @@ public sealed partial class SemanticTokensColorizerTests
 				TextDecorations: null
 			));
 
-			Assert.IsTrue(colorizer.ApplyTokens([CreateSpan(0, 3), CreateSpan(8, 5), CreateSpan(19, 4, SemanticTokenTypes.Function), CreateSpan(28, 5)]));
+			Assert.IsTrue(
+				colorizer.ApplyTokens([CreateSpan(0, 3), CreateSpan(8, 5), CreateSpan(19, 4, SemanticTokenTypes.Function), CreateSpan(28, 5)])
+			);
 
 			VisualLine[] after = GetVisualLines(editor, 4);
 
@@ -360,10 +362,14 @@ public sealed partial class SemanticTokensColorizerTests
 	{
 		editor.TextArea.TextView.EnsureVisualLines();
 
-		VisualLine[] lines = new VisualLine[count];
+		var lines = new VisualLine[count];
 
 		for (int index = 0; index < count; index++)
-			lines[index] = editor.TextArea.TextView.GetVisualLine(index + 1) ?? throw new InvalidOperationException($"Visual line {index + 1} is not available.");
+		{
+			lines[index] =
+				editor.TextArea.TextView.GetVisualLine(index + 1)
+				?? throw new InvalidOperationException($"Visual line {index + 1} is not available.");
+		}
 
 		return lines;
 	}

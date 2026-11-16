@@ -4,27 +4,33 @@ using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.CodeKit.Documents.Views.Review;
 
-/// <summary>Lets a person accept or reject the hunks of a change to one or more tracked documents, and applies the decisions.</summary>
+/// <summary>
+/// Lets a person accept or reject the hunks of a change to one or more tracked documents, and applies the decisions.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A change runs from a before text to an after text, and the hunks
-/// between them are the pending hunks. A proposal is a change the document does not hold yet: accepting a hunk replaces the document with its text
-/// plus that hunk through <see cref="IDocumentViewCoordinator.ReplaceAsync"/>, so every view follows and an editor records one undo step,
-/// and rejecting a hunk takes it out of the proposal and leaves the document alone. An applied change, such as a write of another program to the file
-/// of an open document, is a change the document holds already: accepting a hunk leaves the document alone, and rejecting one replaces the document
+/// A change runs from a before text to an after text, and the hunks between them are the pending hunks.
+/// A proposal is a change the document does not hold yet: accepting a hunk replaces the document with its text
+/// plus that hunk through <see cref="IDocumentViewCoordinator.ReplaceAsync"/>, so every view follows and an editor
+/// records one undo step, and rejecting a hunk takes it out of the proposal and leaves the document alone.
+/// An applied change, such as a write of another program to the file of an open document, is a change
+/// the document holds already: accepting a hunk leaves the document alone, and rejecting one replaces the document
 /// with the earlier lines of that hunk in one undo step.
 /// </para>
 /// <para>
-/// Every action first has the views
-/// publish their edits and compares the store's text with the text the review last saw. A document that changed since then, because the person typed
-/// or undid a decision, is diffed again and the action does nothing and reports <see cref="ChangeReviewOutcome.Rebased"/>, so a hunk never lands
-/// on text it was not computed for. The typed text carries into the other side of the change, so a hunk never removes a line the person typed;
-/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reviewing-a-change">document views guide</see> says
-/// what a hunk shows where the typing and the change touch the same lines. The actions run one at a time, and they are safe to call from any thread.
+/// Every action first has the views publish their edits and compares the store's text
+/// with the text the review last saw. A document that changed since then, because the person typed or undid a decision,
+/// is diffed again and the action does nothing and reports <see cref="ChangeReviewOutcome.Rebased"/>,
+/// so a hunk never lands on text it was not computed for. The typed text
+/// carries into the other side of the change, so a hunk never removes a line the person typed; the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reviewing-a-change">document views guide</see>
+/// says what a hunk shows where the typing and the change touch the same lines. The actions run one at a time,
+/// and they are safe to call from any thread.
 /// </para>
 /// <para>
-/// A document that took another URI keeps its place in the review under the new one. A document that closed leaves the review, and the action
-/// that notices it reports <see cref="ChangeReviewOutcome.DocumentClosed"/> after the other documents took the action.
+/// A document that took another URI keeps its place in the review under the new one. A document that closed
+/// leaves the review, and the action that notices it reports <see cref="ChangeReviewOutcome.DocumentClosed"/>
+/// after the other documents took the action.
 /// </para>
 /// </remarks>
 public sealed class ChangeReviewSession : IDisposable
@@ -52,14 +58,15 @@ public sealed class ChangeReviewSession : IDisposable
 	}
 
 	/// <summary>
-	/// Raised, on the thread of the coordinator's dispatcher, after the text of a reviewed document changed without an action of this session
-	/// or the document took another URI or closed, so a host that shows the review calls <see cref="RefreshAsync"/>.
+	/// Raised, on the thread of the coordinator's dispatcher, after the text of a reviewed document changed
+	/// without an action of this session or the document took another URI or closed, so a host that shows the review
+	/// calls <see cref="RefreshAsync"/>.
 	/// </summary>
 	public event EventHandler<ReviewedDocumentChangedEventArgs>? ReviewedDocumentChanged;
 
 	/// <summary>
-	/// Raised, on the thread that ran the action, after an action changed what <see cref="Documents"/> reports, so every host that shows the review
-	/// shows the new hunks.
+	/// Raised, on the thread that ran the action, after an action changed what <see cref="Documents"/> reports,
+	/// so every host that shows the review shows the new hunks.
 	/// </summary>
 	/// <remarks>
 	/// The thread is any thread, so a handler that touches a control marshals itself.
@@ -75,7 +82,9 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <summary>Finds the state of one reviewed document.</summary>
 	/// <param name="documentUri">The document to find, compared by the identity policy of the store.</param>
 	/// <param name="document">The state of the document, as it stands after the latest action.</param>
-	/// <returns><see langword="true"/> when the review holds the document; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the review holds the document; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	public bool TryGetDocument(DocumentUri documentUri, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ChangeReviewDocument? document)
 	{
@@ -85,10 +94,14 @@ public sealed class ChangeReviewSession : IDisposable
 		return document is not null;
 	}
 
-	/// <summary>Finds a document of the review again from an earlier state of it, by the key that a rename keeps.</summary>
+	/// <summary>
+	/// Finds a document of the review again from an earlier state of it, by the key that a rename keeps.
+	/// </summary>
 	/// <param name="earlier">A state of the document that <see cref="Documents"/> listed earlier.</param>
 	/// <param name="current">The state of the document now, which names it by its current URI.</param>
-	/// <returns><see langword="true"/> when the review still holds the document; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the review still holds the document; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="earlier"/> is <see langword="null"/>.</exception>
 	public bool TryGetCurrent(ChangeReviewDocument earlier, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ChangeReviewDocument? current)
 	{
@@ -99,18 +112,26 @@ public sealed class ChangeReviewSession : IDisposable
 	}
 
 	/// <summary>Starts a review of the proposals against the text the documents hold now.</summary>
-	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow an accepted hunk.</param>
+	/// <param name="coordinator">
+	/// The coordinator whose store holds the documents and whose views follow an accepted hunk.
+	/// </param>
 	/// <param name="proposals">The proposed text of each document; each document appears once.</param>
 	/// <param name="cancellationToken">A token that can cancel the start.</param>
 	/// <returns>The review, with the hunks between the text of each document and its proposal.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> or <paramref name="proposals"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="proposals"/> is empty, names a document twice, or names a document the store does not track or that no view shows.
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="coordinator"/> or <paramref name="proposals"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">A view of a document holds edits it cannot publish, or a conflict.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="proposals"/> is empty, names a document twice, or names a document the store does not track
+	/// or that no view shows.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// A view of a document holds edits it cannot publish, or a conflict.
+	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
-	/// The documents must be open, because a document that no view shows would take an accepted hunk where nobody sees it.
+	/// The documents must be open, because a document that no view shows would take an accepted hunk
+	/// where nobody sees it.
 	/// </remarks>
 	public static Task<ChangeReviewSession> StartAsync(
 		IDocumentViewCoordinator coordinator,
@@ -131,24 +152,35 @@ public sealed class ChangeReviewSession : IDisposable
 	}
 
 	/// <summary>Starts a review of changes the documents hold already, against the text they held before.</summary>
-	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow a rejected hunk.</param>
+	/// <param name="coordinator">
+	/// The coordinator whose store holds the documents and whose views follow a rejected hunk.
+	/// </param>
 	/// <param name="changes">The text before the change of each document; each document appears once.</param>
 	/// <param name="cancellationToken">A token that can cancel the start.</param>
-	/// <returns>The review, with the hunks between the text each document held before and the text it holds now.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> or <paramref name="changes"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="changes"/> is empty, names a document twice, or names a document the store does not track or that no view shows.
+	/// <returns>
+	/// The review, with the hunks between the text each document held before and the text it holds now.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="coordinator"/> or <paramref name="changes"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">A view of a document holds edits it cannot publish, or a conflict.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="changes"/> is empty, names a document twice, or names a document the store does not track
+	/// or that no view shows.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// A view of a document holds edits it cannot publish, or a conflict.
+	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
 	/// <para>
-	/// The review takes the text the store holds when it starts as the after text, so a host starts it right after the change,
-	/// such as from the reload hook of <see cref="DocumentViewReloadHooksFactory"/>. Accepting a hunk keeps it, and rejecting one gives the document
-	/// the lines it held before, in one undo step that leaves the document with unsaved changes.
+	/// The review takes the text the store holds when it starts as the after text, so a host
+	/// starts it right after the change, such as from the reload hook of <see cref="DocumentViewReloadHooksFactory"/>.
+	/// Accepting a hunk keeps it, and rejecting one gives the document the lines it held before, in one undo step
+	/// that leaves the document with unsaved changes.
 	/// </para>
 	/// <para>
-	/// The documents must be open, because a document that no view shows would take a rejected hunk where nobody sees it.
+	/// The documents must be open, because a document that no view shows would take a rejected hunk
+	/// where nobody sees it.
 	/// </para>
 	/// </remarks>
 	public static Task<ChangeReviewSession> StartAppliedAsync(
@@ -174,7 +206,9 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <param name="hunk">A pending hunk of <see cref="ChangeReviewDocument.Diff"/>, found by its line runs.</param>
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the document.</param>
 	/// <returns>How the action ended.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="hunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="hunk"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	/// <remarks>
 	/// A proposal replaces the document in one undo step, and an applied change leaves the document alone.
@@ -213,10 +247,13 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <param name="hunk">A pending hunk of <see cref="ChangeReviewDocument.Diff"/>, found by its line runs.</param>
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the document.</param>
 	/// <returns>How the action ended.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="hunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="hunk"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	/// <remarks>
-	/// A proposal drops the hunk and leaves the document alone, and an applied change replaces the document in one undo step.
+	/// A proposal drops the hunk and leaves the document alone, and an applied change replaces the document
+	/// in one undo step.
 	/// </remarks>
 	public Task<ChangeReviewResult> RejectHunkAsync(DocumentUri documentUri, DiffHunk hunk, CancellationToken cancellationToken = default)
 	{
@@ -250,20 +287,30 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <summary>Accepts every pending hunk of the documents, each document in one undo step at most.</summary>
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
 	/// <returns>
-	/// How the action ended. A document that stopped it keeps its pending hunks, and the documents before it keep the change they took.
-	/// A document that closed is skipped, and the action reports <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
+	/// How the action ended. A document that stopped it keeps its pending hunks,
+	/// and the documents before it keep the change they took. A document that closed is skipped, and the action reports
+	/// <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	public Task<ChangeReviewResult> AcceptAllAsync(CancellationToken cancellationToken = default)
 	{
 		return RunAsync(
-			() => ForEachDocumentAsync(
-				(state, token) => state.Diff.HasChanges
-					? DecideAsync(state, before: state.After, after: state.After, accepted: state.Diff.Hunks.Count, rejected: 0, cancellationToken: token)
-					: Task.FromResult(Complete()),
+			() =>
+				ForEachDocumentAsync(
+					(state, token) =>
+						state.Diff.HasChanges
+							? DecideAsync(
+								state,
+								before: state.After,
+								after: state.After,
+								accepted: state.Diff.Hunks.Count,
+								rejected: 0,
+								cancellationToken: token
+							)
+							: Task.FromResult(Complete()),
 
-				cancellationToken
-			),
+					cancellationToken
+				),
 
 			cancellationToken
 		);
@@ -272,51 +319,60 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <summary>Rejects every pending hunk of the documents, each document in one undo step at most.</summary>
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
 	/// <returns>
-	/// How the action ended. A document that stopped it keeps its pending hunks, and the documents before it keep the change they took.
-	/// A document that closed is skipped, and the action reports <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
+	/// How the action ended. A document that stopped it keeps its pending hunks,
+	/// and the documents before it keep the change they took. A document that closed is skipped, and the action reports
+	/// <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	public Task<ChangeReviewResult> RejectAllAsync(CancellationToken cancellationToken = default)
 	{
 		return RunAsync(
-			() => ForEachDocumentAsync(
-				(state, token) => state.Diff.HasChanges
-					? DecideAsync(state, before: state.Before, after: state.Before, accepted: 0, rejected: state.Diff.Hunks.Count, cancellationToken: token)
-					: Task.FromResult(Complete()),
+			() =>
+				ForEachDocumentAsync(
+					(state, token) =>
+						state.Diff.HasChanges
+							? DecideAsync(
+								state,
+								before: state.Before,
+								after: state.Before,
+								accepted: 0,
+								rejected: state.Diff.Hunks.Count,
+								cancellationToken: token
+							)
+							: Task.FromResult(Complete()),
 
-				cancellationToken
-			),
+					cancellationToken
+				),
 
 			cancellationToken
 		);
 	}
 
 	/// <summary>
-	/// Gives every document the text it held when the review started or last diffed it again, so the decisions that changed it are pending again.
+	/// Gives every document the text it held when the review started or last diffed it again, so the decisions
+	/// that changed it are pending again.
 	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
 	/// <returns>
-	/// How the action ended. A document that changed meanwhile is diffed again and keeps its text, so no change of the person is overwritten.
-	/// A document that closed is skipped, and the action reports <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
+	/// How the action ended. A document that changed meanwhile is diffed again and keeps its text,
+	/// so no change of the person is overwritten. A document that closed is skipped, and the action reports
+	/// <see cref="ChangeReviewOutcome.DocumentClosed"/> after the others took it.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
 	/// <remarks>
-	/// The decisions that left the document alone stay, so a rejected hunk of a proposal stays rejected and an accepted hunk of an applied
-	/// change stays accepted. Each document is restored in one undo step.
+	/// The decisions that left the document alone stay, so a rejected hunk of a proposal stays rejected and an accepted
+	/// hunk of an applied change stays accepted. Each document is restored in one undo step.
 	/// </remarks>
-	public Task<ChangeReviewResult> RestoreAsync(CancellationToken cancellationToken = default)
-	{
-		return RunAsync(
-			() => ForEachDocumentAsync(RestoreDocumentAsync, cancellationToken),
-			cancellationToken
-		);
-	}
+	public Task<ChangeReviewResult> RestoreAsync(CancellationToken cancellationToken = default) =>
+		RunAsync(() => ForEachDocumentAsync(RestoreDocumentAsync, cancellationToken), cancellationToken);
 
-	/// <summary>Compares each document with the text the review addressed and diffs the ones that changed again.</summary>
+	/// <summary>
+	/// Compares each document with the text the review addressed and diffs the ones that changed again.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the action.</param>
 	/// <returns>
-	/// <see cref="ChangeReviewOutcome.DocumentClosed"/> when a document
-	/// closed since the last action, otherwise <see cref="ChangeReviewOutcome.Rebased"/> when at least one document changed,
+	/// <see cref="ChangeReviewOutcome.DocumentClosed"/> when a document closed
+	/// since the last action, otherwise <see cref="ChangeReviewOutcome.Rebased"/> when at least one document changed,
 	/// and <see cref="ChangeReviewOutcome.Completed"/> when none did.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The session was disposed.</exception>
@@ -448,7 +504,7 @@ public sealed class ChangeReviewSession : IDisposable
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
 		// A disposal ends the wait for the gate, so an action that queued behind another one does not wait for good.
-		using CancellationTokenSource waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
+		using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token);
 
 		try
 		{
@@ -492,7 +548,8 @@ public sealed class ChangeReviewSession : IDisposable
 
 		foreach (ReviewedState state in _states.Where(state => !state.IsEnded))
 		{
-			ChangeReviewResult result = await SyncAsync(state, cancellationToken).ConfigureAwait(false) ?? await step(state, cancellationToken).ConfigureAwait(false);
+			ChangeReviewResult result =
+				await SyncAsync(state, cancellationToken).ConfigureAwait(false) ?? await step(state, cancellationToken).ConfigureAwait(false);
 
 			if (result.Outcome == ChangeReviewOutcome.DocumentClosed)
 				closed ??= result;
@@ -606,19 +663,15 @@ public sealed class ChangeReviewSession : IDisposable
 		if (replaced.StoreResult is not { } result)
 			return new ChangeReviewResult(ChangeReviewOutcome.Blocked, state.DocumentUri);
 
-		switch (result.Outcome)
+		return result.Outcome switch
 		{
-			case DocumentMutationOutcome.StaleDocument or DocumentMutationOutcome.StaleDocumentInstance or DocumentMutationOutcome.DocumentNotFound:
-				// The document moved on, took another URI or closed between the check and the replacement, so the review looks at it again.
-				return await SyncAsync(state, cancellationToken).ConfigureAwait(false)
-					?? new ChangeReviewResult(ChangeReviewOutcome.Rebased, state.DocumentUri);
+			DocumentMutationOutcome.StaleDocument or DocumentMutationOutcome.StaleDocumentInstance or DocumentMutationOutcome.DocumentNotFound =>
+				await SyncAsync(state, cancellationToken).ConfigureAwait(false)
+					?? new ChangeReviewResult(ChangeReviewOutcome.Rebased, state.DocumentUri), // The document moved on, took another URI or closed between the check and the replacement, so the review looks at it again.
 
-			case DocumentMutationOutcome.Canceled:
-				return new ChangeReviewResult(ChangeReviewOutcome.Canceled, state.DocumentUri);
-
-			default:
-				return new ChangeReviewResult(ChangeReviewOutcome.Failed, state.DocumentUri);
-		}
+			DocumentMutationOutcome.Canceled => new ChangeReviewResult(ChangeReviewOutcome.Canceled, state.DocumentUri),
+			_ => new ChangeReviewResult(ChangeReviewOutcome.Failed, state.DocumentUri),
+		};
 	}
 
 	// The session changes a state only while it holds its gate, so the handler reports and leaves the follow-up to the host's refresh.

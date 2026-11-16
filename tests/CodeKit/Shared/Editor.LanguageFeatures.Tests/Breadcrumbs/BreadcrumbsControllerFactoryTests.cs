@@ -26,8 +26,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory connects the caret of a real text area and the symbols of a document-symbol controller to a breadcrumb bar.
-/// The ordering of the path is covered by the controller tests, which run without an editor.
+/// Verifies that the factory connects the caret of a real text area and the symbols of a document-symbol controller
+/// to a breadcrumb bar. The ordering of the path is covered by the controller tests, which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -204,7 +204,12 @@ public sealed class BreadcrumbsControllerFactoryTests
 
 	private sealed class FixedSymbolProvider(IReadOnlyList<DocumentSymbol> symbols) : IDocumentSymbolProvider
 	{
-		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult(symbols);
+		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+			DocumentSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			return Task.FromResult(symbols);
+		}
 	}
 }

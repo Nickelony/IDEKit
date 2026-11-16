@@ -19,12 +19,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 
 #endif // AVALONIA
 
-/// <summary>Asks an on-type formatting provider for edits whenever one of its trigger characters is typed, from attachment until disposal.</summary>
+/// <summary>
+/// Asks an on-type formatting provider for edits whenever one of its trigger characters is typed,
+/// from attachment until disposal.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A typed character reaches the session after its input applied, so the request carries the text with the character in it. One request is in flight
-/// at a time: a later trigger cancels the earlier one, and disposal cancels the one in flight. An answer to a request whose text the document left
-/// behind is dropped by <see cref="FormattingService.FormatOnTypeAsync"/>, and the answer that applies lands as one undo step.
+/// A typed character reaches the session after its input applied,
+/// so the request carries the text with the character in it. One request is in flight at a time: a later trigger
+/// cancels the earlier one, and disposal cancels the one in flight. An answer to a request whose text the document
+/// left behind is dropped by <see cref="FormattingService.FormatOnTypeAsync"/>, and the answer that applies lands
+/// as one undo step.
 /// </para>
 /// <para>
 /// The session follows the document the text area showed when it was created, and a typed character after a replacement
@@ -48,7 +53,9 @@ internal sealed class OnTypeFormattingSession : IDisposable
 
 	/// <param name="service">The service that asks the provider and applies the answer.</param>
 	/// <param name="editor">The editor whose typed characters trigger the formatting.</param>
-	/// <param name="provider">The provider that answers the requests and, when it implements the interface, names the trigger characters.</param>
+	/// <param name="provider">
+	/// The provider that answers the requests and, when it implements the interface, names the trigger characters.
+	/// </param>
 	/// <param name="documentUri">The URI of the document that the provider's edits address.</param>
 	/// <param name="optionsFactory">Reads the formatting options each time a request is made.</param>
 	/// <param name="reportFault">Receives a fault the session contains, or <see langword="null"/> to drop it.</param>
@@ -106,7 +113,14 @@ internal sealed class OnTypeFormattingSession : IDisposable
 		try
 		{
 			await _service
-				.FormatOnTypeAsync(editor: _editor.GetCodeEditor(), provider: _provider, documentUri: _documentUri, triggerCharacter, options: _optionsFactory(), cancellationToken: source.Token)
+				.FormatOnTypeAsync(
+					editor: _editor.GetCodeEditor(),
+					provider: _provider,
+					documentUri: _documentUri,
+					triggerCharacter,
+					options: _optionsFactory(),
+					cancellationToken: source.Token
+				)
 				.ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (source.IsCancellationRequested)

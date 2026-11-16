@@ -23,8 +23,7 @@ public sealed class DiagnosticsSnapshotTests
 	public void Constructor_WithoutAVersion_StatesNone() => Assert.IsNull(new DiagnosticsSnapshot([], version: null).Version);
 
 	[TestMethod]
-	public void Constructor_NullDiagnostics_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsSnapshot(null!, version: 1));
+	public void Constructor_NullDiagnostics_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsSnapshot(null!, version: 1));
 
 	[TestMethod]
 	public void Constructor_NegativeVersion_Throws() =>

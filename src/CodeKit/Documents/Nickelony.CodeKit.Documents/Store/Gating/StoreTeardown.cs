@@ -3,12 +3,13 @@ using Nickelony.Toolkit.AsyncCoordination.Teardown;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>
-/// Runs the ordered shutdown of a store: it stops admitting work, cancels what is in flight, waits for it and releases the tracked state.
+/// Runs the ordered shutdown of a store: it stops admitting work, cancels what is in flight, waits for it and releases
+/// the tracked state.
 /// </summary>
 /// <remarks>
-/// The first call marks the store stopping and captures the open reservations and the registered operations under the store lock,
-/// cancels the lifetime after the lock is released, waits for the captured work, and then drops the tracked state and disposes the lifetime.
-/// A later call observes the same task.
+/// The first call marks the store stopping and captures the open reservations and the registered operations
+/// under the store lock, cancels the lifetime after the lock is released, waits for the captured work, and then drops
+/// the tracked state and disposes the lifetime. A later call observes the same task.
 /// </remarks>
 internal sealed class StoreTeardown
 {
@@ -18,7 +19,9 @@ internal sealed class StoreTeardown
 	private readonly StoreLifetime _lifetime;
 
 	/// <param name="syncRoot">The store's lock, which orders the stop gate and the tracked state.</param>
-	/// <param name="tracker">The tracker whose open reservations the teardown waits for and whose state it clears.</param>
+	/// <param name="tracker">
+	/// The tracker whose open reservations the teardown waits for and whose state it clears.
+	/// </param>
 	/// <param name="stopGate">The store's stop gate, which tracks the registered operations.</param>
 	/// <param name="lifetime">The store lifetime, which the teardown cancels and then disposes.</param>
 	internal StoreTeardown(object syncRoot, DocumentTracker tracker, StopGate<OperationLease> stopGate, StoreLifetime lifetime)
@@ -31,7 +34,9 @@ internal sealed class StoreTeardown
 
 	/// <summary>Begins the shutdown, or joins the one that is running.</summary>
 	/// <returns>A task that completes when the shutdown has finished.</returns>
-	/// <exception cref="InvalidOperationException">The call runs inside an operation, such as a file-system callback of one.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The call runs inside an operation, such as a file-system callback of one.
+	/// </exception>
 	internal ValueTask StopAsync()
 	{
 		Task stopTask;

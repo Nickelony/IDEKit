@@ -2,7 +2,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.CodeKit.Markdown;
 
-/// <summary>Reports a caught Markdown render failure through the rendering options' logger, so a plain-text fallback stays observable.</summary>
+/// <summary>
+/// Reports a caught Markdown render failure through the rendering options' logger, so a plain-text fallback
+/// stays observable.
+/// </summary>
 internal static partial class MarkdownRenderFailureReporter
 {
 	[LoggerMessage(

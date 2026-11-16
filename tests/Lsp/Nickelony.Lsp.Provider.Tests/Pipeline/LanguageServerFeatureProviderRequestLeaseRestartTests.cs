@@ -6,9 +6,10 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers a request whose document only the request's temporary lease holds when the connection changes under it: the restart reopens the document
-/// on the new connection before the request retries, and the lease release still closes it exactly once. A host open that lands while the replay
-/// is pending is retried through the lifecycle and refreshes the replayed document without a second open.
+/// Covers a request whose document only the request's temporary lease holds when the connection
+/// changes under it: the restart reopens the document on the new connection before the request retries,
+/// and the lease release still closes it exactly once. A host open that lands while the replay is pending is retried
+/// through the lifecycle and refreshes the replayed document without a second open.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
@@ -299,8 +300,8 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 	public required TestContext TestContext { get; set; }
 
 	/// <summary>
-	/// Holds the first folding requests at the server, cuts the connection when the test says so, and fails the held requests with the loss,
-	/// so each one takes its single retry on the next connection, where the server answers.
+	/// Holds the first folding requests at the server, cuts the connection when the test says so, and fails the held
+	/// requests with the loss, so each one takes its single retry on the next connection, where the server answers.
 	/// </summary>
 	private sealed class ScriptedConnectionLoss
 	{
@@ -330,7 +331,9 @@ public sealed class LanguageServerFeatureProviderRequestLeaseRestartTests
 			FailTheHeldRequests();
 		}
 
-		/// <summary>Drops the connection the way the client does and leaves the held requests waiting for an answer.</summary>
+		/// <summary>
+		/// Drops the connection the way the client does and leaves the held requests waiting for an answer.
+		/// </summary>
 		internal void DropTheConnection() => _client.TryMarkConnectionUnhealthy(_client.ConnectionGeneration);
 
 		/// <summary>Fails every held request with the loss, so each takes its single retry.</summary>

@@ -10,7 +10,9 @@ internal sealed class SampleProcessRunner
 	/// <param name="runner">The runner that starts the process.</param>
 	internal SampleProcessRunner(IProcessRunner runner) => _runner = runner;
 
-	/// <summary>Runs the command line in the working directory with a timeout and describes how the run ended.</summary>
+	/// <summary>
+	/// Runs the command line in the working directory with a timeout and describes how the run ended.
+	/// </summary>
 	internal async Task<string> RunAsync(string commandLine, string workingDirectory, CancellationToken cancellationToken = default)
 	{
 		string[] parts = commandLine.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

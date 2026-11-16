@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
-/// <summary>Pins the contract of the runner: what each outcome means and what every run guarantees, one aspect per partial.</summary>
+/// <summary>
+/// Pins the contract of the runner: what each outcome means and what every run guarantees, one aspect per partial.
+/// </summary>
 [TestClass]
 public sealed partial class CommandRunnerTests
 {

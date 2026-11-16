@@ -1,37 +1,48 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>The files and folders below a root folder as the source of a tree list, listed on demand and kept current by a file watcher.</summary>
+/// <summary>
+/// The files and folders below a root folder as the source of a tree list, listed on demand and kept current
+/// by a file watcher.
+/// </summary>
 /// <remarks>
 /// <para>
 /// Folders come before files and both are ordered by name. The key of an item is its path,
-/// compared by the rules of <see cref="FileTreeSourceOptions.PathComparison"/>. A folder is read on a pool thread when it expands, so a large or slow
-/// folder shows a loading row and not a frozen window.
+/// compared by the rules of <see cref="FileTreeSourceOptions.PathComparison"/>. A folder is read on a pool thread
+/// when it expands, so a large or slow folder shows a loading row and not a frozen window.
 /// </para>
 /// <para>
 /// The source reports a change to its tree in two ways. <see cref="NotifyFoldersChanged"/> tells it about the work
-/// of the tree itself, which it remembers for a moment so the watcher's echo of the same change, heard once, reloads nothing. The watcher started
-/// by <see cref="StartWatching"/> reports every other change, and the source reloads the folders that changed; a reload keeps the expand state,
-/// the selection and the focus of the items that survive. With compact folders on, a change also reloads the folder above the compact chain
-/// that holds it, because a new sibling splits a compact row.
+/// of the tree itself, which it remembers for a moment so the watcher's
+/// echo of the same change, heard once, reloads nothing. The watcher started by <see cref="StartWatching"/>
+/// reports every other change, and the source reloads the folders that changed; a reload keeps the expand state,
+/// the selection and the focus of the items that survive. With compact folders on, a change also reloads the folder
+/// above the compact chain that holds it, because a new sibling splits a compact row.
 /// </para>
 /// <para>
-/// The filter of a controller over this source finds a name in any folder below the root, not only in the folders that the user opened:
-/// the first search reads the whole root folder into an index, which the reloads of folders keep current. See <see cref="FindMatchesAsync"/>.
+/// The filter of a controller over this source finds a name in any folder below the root, not only in the folders
+/// that the user opened: the first search reads the whole root folder into an index, which the reloads
+/// of folders keep current. See <see cref="FindMatchesAsync"/>.
 /// </para>
 /// <para>
-/// With <see cref="FileTreeSourceOptions.EntryFilter"/> set, the source judges each entry after the globs and the ignore rules,
-/// and a call of <see cref="FileTreeEntryFilter.Invalidate"/> reloads the folders that were listed: the controller keeps the expand state,
-/// the selection and the focus of the items that stay, and a dimmed entry is a row that the controller draws muted.
+/// With <see cref="FileTreeSourceOptions.EntryFilter"/> set, the source judges each entry
+/// after the globs and the ignore rules, and a call of <see cref="FileTreeEntryFilter.Invalidate"/> reloads the folders
+/// that were listed: the controller keeps the expand state, the selection and the focus of the items that stay,
+/// and a dimmed entry is a row that the controller draws muted.
 /// </para>
 /// <para>
-/// With <see cref="FileTreeSourceOptions.Nesting"/> set, a file that the rules nest under another file of its folder is the child row of that file
-/// and not a row of the folder. The listing of the folder carries the nested files, so the child rows need no read of their own.
+/// With <see cref="FileTreeSourceOptions.Nesting"/> set, a file that the rules nest under another file of its folder
+/// is the child row of that file and not a row of the folder. The listing of the folder carries the nested files,
+/// so the child rows need no read of their own.
 /// </para>
 /// <para>
 /// The event may be raised on any thread; give the controller a dispatcher so it applies the change on the UI thread.
 /// </para>
 /// </remarks>
-public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITreeListAncestorSource<string>, ITreeListFilterSource<string>, IDisposable
+public sealed class FileTreeSource
+	: ITreeListSource<FileTreeItem, string>,
+		ITreeListAncestorSource<string>,
+		ITreeListFilterSource<string>,
+		IDisposable
 {
 	private static readonly TimeSpan s_watcherRestartDelay = TimeSpan.FromSeconds(1);
 	private static readonly Dictionary<string, string> s_noParents = [];
@@ -61,7 +72,12 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="rootFolderPath"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
 	/// </exception>
-	public FileTreeSource(string rootFolderPath, IFileTreeFileSystem fileSystem, FileTreeSourceOptions? options = null, TimeProvider? timeProvider = null)
+	public FileTreeSource(
+		string rootFolderPath,
+		IFileTreeFileSystem fileSystem,
+		FileTreeSourceOptions? options = null,
+		TimeProvider? timeProvider = null
+	)
 		: this(
 			rootFolderPath: rootFolderPath ?? throw new ArgumentNullException(nameof(rootFolderPath)),
 			fileSystem: fileSystem ?? throw new ArgumentNullException(nameof(fileSystem)),
@@ -102,18 +118,22 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	public event EventHandler<ItemsChangedEventArgs<string>>? ItemsChanged;
 
 	/// <summary>
-	/// Raised after the watcher failed while it was running, once the source reloaded everything and tried to start a new watcher; the changes made
-	/// while no watcher ran are not reported, so the reload is what brings them in.
+	/// Raised after the watcher failed while it was running, once the source reloaded everything and tried to start
+	/// a new watcher; the changes made while no watcher ran are not reported, so the reload is what brings them in.
 	/// </summary>
 	/// <remarks>
-	/// The event may be raised on any thread. A host that finds the tree without live updates afterwards calls <see cref="StartWatching"/> again.
+	/// The event may be raised on any thread. A host that finds the tree without live updates afterwards calls
+	/// <see cref="StartWatching"/> again.
 	/// </remarks>
 	public event EventHandler<WatcherFailedEventArgs>? WatcherFailed;
 
 	/// <summary>The normalized path of the root folder.</summary>
 	public string RootFolderPath { get; }
 
-	/// <summary>The item of the root folder, which is the one top-level item when <see cref="FileTreeSourceOptions.ShowRoot"/> is set.</summary>
+	/// <summary>
+	/// The item of the root folder, which is the one top-level item when <see cref="FileTreeSourceOptions.ShowRoot"/>
+	/// is set.
+	/// </summary>
 	public FileTreeItem RootItem { get; }
 
 	/// <inheritdoc/>
@@ -128,8 +148,9 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The first call lists the root folder. Every later call answers from the listing that the last change of the root folder read, on the thread
-	/// of that change, so the controller that reacts to the change on the UI thread reads no disk.
+	/// The first call lists the root folder. Every later call answers from the listing that the last change
+	/// of the root folder read, on the thread of that change, so the controller that reacts to the change on the UI
+	/// thread reads no disk.
 	/// </remarks>
 	public IReadOnlyList<FileTreeItem> GetRoots()
 	{
@@ -186,8 +207,8 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// With <see cref="FileTreeSourceOptions.Nesting"/> set, the file that a nested file goes under is its last ancestor, which takes a read
-	/// of its folder.
+	/// With <see cref="FileTreeSourceOptions.Nesting"/> set, the file that a nested file goes
+	/// under is its last ancestor, which takes a read of its folder.
 	/// </remarks>
 	public IReadOnlyList<string> GetAncestorKeys(string key)
 	{
@@ -202,23 +223,29 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		return ancestors;
 	}
 
-	/// <summary>Finds the files and folders whose name matches a query anywhere below the root folder, from an index of the whole folder.</summary>
+	/// <summary>
+	/// Finds the files and folders whose name matches a query anywhere below the root folder, from an index
+	/// of the whole folder.
+	/// </summary>
 	/// <param name="query">The text and how a name matches it.</param>
 	/// <param name="cancellationToken">A token that can cancel the search.</param>
 	/// <returns>
 	/// The matches with the folders above them, the best first,
-	/// at most <see cref="FileTreeSourceOptions.MaxFilterMatches"/> of them: in the substring mode the names that start with the text come first,
-	/// and in the fuzzy mode the names that score highest do, with equal ranks in the order of the tree. An entry that the path filter or the ignore
-	/// rules leave out is not found.
+	/// at most <see cref="FileTreeSourceOptions.MaxFilterMatches"/> of them: in the substring mode the names that start
+	/// with the text come first, and in the fuzzy mode the names that score highest do, with equal ranks in the order
+	/// of the tree. An entry that the path filter or the ignore rules leave out is not found.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The source was disposed.</exception>
 	/// <remarks>
-	/// The first call reads every folder below the root on a pool thread, which takes as long as a walk of the folder; later calls search
-	/// the index in memory. The reloads of folders keep the index current, and <see cref="Refresh"/> of the whole tree drops it. A search that finds
-	/// nothing returns an empty list.
+	/// The first call reads every folder below the root on a pool thread, which takes as long
+	/// as a walk of the folder; later calls search the index in memory. The reloads of folders keep the index current,
+	/// and <see cref="Refresh"/> of the whole tree drops it. A search that finds nothing returns an empty list.
 	/// </remarks>
-	public async ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(TreeListFilterQuery query, CancellationToken cancellationToken)
+	public async ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(
+		TreeListFilterQuery query,
+		CancellationToken cancellationToken
+	)
 	{
 		ArgumentNullException.ThrowIfNull(query);
 
@@ -260,7 +287,14 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		lock (_syncRoot)
 		{
 			ObjectDisposedException.ThrowIf(_isDisposed, this);
-			return _index ??= new FileTreeIndex(RootFolderPath, readFolder: ReadVisibleForIndex, comparison: _options.PathComparison, nesting: _options.Nesting, cancellationToken: _lifetime.Token);
+
+			return _index ??= new FileTreeIndex(
+				RootFolderPath,
+				readFolder: ReadVisibleForIndex,
+				comparison: _options.PathComparison,
+				nesting: _options.Nesting,
+				cancellationToken: _lifetime.Token
+			);
 		}
 	}
 
@@ -383,13 +417,15 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 	}
 
 	/// <summary>
-	/// Tells the source that the tree's own operation changed folders, so it reloads them and expects the echo of the change from the watcher.
+	/// Tells the source that the tree's own operation changed folders, so it reloads them and expects the echo
+	/// of the change from the watcher.
 	/// </summary>
 	/// <param name="folderPaths">The folders whose content changed.</param>
 	/// <param name="createdPaths">The items that appeared, of which the watcher reports one creation each.</param>
 	/// <param name="deletedPaths">The items that disappeared, of which the watcher reports one deletion each.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/> or <paramref name="deletedPaths"/> is <see langword="null"/>.
+	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/> or <paramref name="deletedPaths"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public void NotifyFoldersChanged(IEnumerable<string> folderPaths, IEnumerable<string> createdPaths, IEnumerable<string> deletedPaths)
 	{
@@ -552,7 +588,9 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 			if (!LocalPath.IsDirectoryOrDescendant(key, oldPath, _options.PathComparison))
 				return key;
 
-			return LocalPath.Normalize(Path.Combine(newPath, key[oldPath.Length..].TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)));
+			return LocalPath.Normalize(
+				Path.Combine(newPath, key[oldPath.Length..].TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+			);
 		}
 
 		ItemsChanged?.Invoke(this, new ItemsChangedEventArgs<string>(oldPath, newPath, Map));
@@ -615,8 +653,11 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 		return null;
 	}
 
-	private bool HoldsOnly(string folderPath, string childFolderPath) =>
-		ReadVisibleOrNothing(folderPath, isDimmed: false) is [{ Entry.IsDirectory: true } only] && KeyComparer.Equals(only.Entry.Path, childFolderPath);
+	private bool HoldsOnly(string folderPath, string childFolderPath)
+	{
+		return ReadVisibleOrNothing(folderPath, isDimmed: false) is [{ Entry.IsDirectory: true } only]
+			&& KeyComparer.Equals(only.Entry.Path, childFolderPath);
+	}
 
 	private bool IsInRoot(string path) => LocalPath.IsDirectoryOrDescendant(path, RootFolderPath, _options.PathComparison);
 
@@ -726,7 +767,11 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 			}
 			else
 			{
-				items.Add(entry.IsDirectory && _options.CompactFolders ? CompactFolder(listed) : new FileTreeItem(entry.Path, entry.Name, entry.IsDirectory) { IsDimmed = listed.IsDimmed });
+				items.Add(
+					entry.IsDirectory && _options.CompactFolders
+						? CompactFolder(listed)
+						: new FileTreeItem(entry.Path, entry.Name, entry.IsDirectory) { IsDimmed = listed.IsDimmed }
+				);
 			}
 		}
 
@@ -771,7 +816,12 @@ public sealed class FileTreeSource : ITreeListSource<FileTreeItem, string>, ITre
 
 		return names.Count == 1
 			? new FileTreeItem(start.Entry.Path, start.Entry.Name, IsDirectory: true) { IsDimmed = start.IsDimmed }
-			: new FileTreeItem(current.Entry.Path, current.Entry.Name, IsDirectory: true) { SegmentNames = names, SegmentPaths = paths, IsDimmed = current.IsDimmed };
+			: new FileTreeItem(current.Entry.Path, current.Entry.Name, IsDirectory: true)
+			{
+				SegmentNames = names,
+				SegmentPaths = paths,
+				IsDimmed = current.IsDimmed,
+			};
 	}
 
 	private readonly record struct ListedEntry(FileTreeEntry Entry, bool IsDimmed);

@@ -31,8 +31,7 @@ public sealed class LineEditPlannerTranspositionTests
 	public void SwapCharacters_OfTwoEqualCharacters_ChangesNothing() => Assert.AreEqual(Unchanged, Run("a|a", LineEditKind.SwapCharacters));
 
 	[TestMethod]
-	public void SwapCharacters_WithASurrogatePair_MovesThePairWhole() =>
-		Assert.AreEqual("😀a|b", Run("a|😀b", LineEditKind.SwapCharacters));
+	public void SwapCharacters_WithASurrogatePair_MovesThePairWhole() => Assert.AreEqual("😀a|b", Run("a|😀b", LineEditKind.SwapCharacters));
 
 	[TestMethod]
 	public void SwapCharacters_WithASurrogatePairBeforeTheCaret_MovesThePairWhole() =>

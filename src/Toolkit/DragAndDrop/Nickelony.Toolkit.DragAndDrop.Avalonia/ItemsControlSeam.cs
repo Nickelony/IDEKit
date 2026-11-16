@@ -13,12 +13,14 @@ using Element = Avalonia.Controls.Control;
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 
 /// <summary>
-/// Gives the shared items-control handler its Avalonia calls: the pointer events, the containers of an items control, its selection and scroll.
+/// Gives the shared items-control handler its Avalonia calls: the pointer events, the containers of an items control,
+/// its selection and scroll.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The engine packages declare the same members, so the shared source reads one set of names. Avalonia numbers the containers of a control
-/// by the items it shows, and a recycled container that a virtualizing panel keeps is hidden and has no index.
+/// The engine packages declare the same members, so the shared source reads one set of names.
+/// Avalonia numbers the containers of a control by the items it shows, and a recycled container that a virtualizing
+/// panel keeps is hidden and has no index.
 /// </para>
 /// <para>
 /// This file never names the Avalonia <c>DragDrop</c> class, which <c>DragDropSeam</c> owns.
@@ -65,8 +67,21 @@ internal static class ItemsControlSeam
 		}
 
 		element.AddHandler(InputElement.PointerPressedEvent, HandlePressed, RoutingStrategies.Tunnel);
-		element.AddHandler(routedEvent: InputElement.PointerMovedEvent, handler: HandleMoved, routes: RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
-		element.AddHandler(routedEvent: InputElement.PointerReleasedEvent, handler: HandleReleased, routes: RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
+
+		element.AddHandler(
+			routedEvent: InputElement.PointerMovedEvent,
+			handler: HandleMoved,
+			routes: RoutingStrategies.Tunnel | RoutingStrategies.Bubble,
+			handledEventsToo: true
+		);
+
+		element.AddHandler(
+			routedEvent: InputElement.PointerReleasedEvent,
+			handler: HandleReleased,
+			routes: RoutingStrategies.Tunnel | RoutingStrategies.Bubble,
+			handledEventsToo: true
+		);
+
 		element.AddHandler(InputElement.KeyDownEvent, HandleKeyDown, RoutingStrategies.Tunnel);
 
 		return new Subscription(() =>
@@ -94,13 +109,13 @@ internal static class ItemsControlSeam
 	internal static bool IsHorizontal(Element element)
 	{
 		return element is ItemsControl { ItemsPanelRoot: { } host }
-		&& host switch
-		{
-			StackPanel panel => panel.Orientation == Orientation.Horizontal,
-			VirtualizingStackPanel panel => panel.Orientation == Orientation.Horizontal,
-			WrapPanel panel => panel.Orientation == Orientation.Horizontal,
-			_ => false,
-		};
+			&& host switch
+			{
+				StackPanel panel => panel.Orientation == Orientation.Horizontal,
+				VirtualizingStackPanel panel => panel.Orientation == Orientation.Horizontal,
+				WrapPanel panel => panel.Orientation == Orientation.Horizontal,
+				_ => false,
+			};
 	}
 
 	internal static bool IsRightToLeft(Element element) => element.FlowDirection == FlowDirection.RightToLeft;
@@ -139,7 +154,10 @@ internal static class ItemsControlSeam
 		if (element is not SelectingItemsControl selecting)
 			return [];
 
-		IEnumerable<int> indexes = selecting is ListBox listBox ? listBox.Selection.SelectedIndexes : selecting.SelectedIndex >= 0 ? [selecting.SelectedIndex] : [];
+		IEnumerable<int> indexes =
+			selecting is ListBox listBox ? listBox.Selection.SelectedIndexes
+			: selecting.SelectedIndex >= 0 ? [selecting.SelectedIndex]
+			: [];
 
 		// The selection model lists the indexes in ascending order, which is the order the control shows.
 		List<object> items = [];
@@ -284,16 +302,29 @@ internal static class ItemsControlSeam
 
 			// A node that a template built takes drops inside only when the template gave it a list of children, and a node that is a container
 			// holds its own items.
-			IList? children = container.ItemsSource as IList ?? (container.ItemsSource is null && ReferenceEquals(item, container) ? container.Items : null);
+			IList? children =
+				container.ItemsSource as IList ?? (container.ItemsSource is null && ReferenceEquals(item, container) ? container.Items : null);
 
-			Control header = container.GetVisualDescendants().OfType<Control>().FirstOrDefault(candidate => candidate.Name == "PART_Header") ?? container;
+			Control header =
+				container.GetVisualDescendants().OfType<Control>().FirstOrDefault(candidate => candidate.Name == "PART_Header") ?? container;
 
 			if (header.TranslatePoint(new Point(0.0, 0.0), element) is not { } origin)
 				continue;
 
 			int row = rows.Count;
 
-			rows.Add(new TreeRowInfo(item, container, depth, parentRow, ChildList: children, SiblingList: siblings, IsExpanded: container.IsExpanded, Bounds: new ItemBounds(Index: row, Left: origin.X, Top: origin.Y, Width: header.Bounds.Width, Height: header.Bounds.Height)));
+			rows.Add(
+				new TreeRowInfo(
+					item,
+					container,
+					depth,
+					parentRow,
+					ChildList: children,
+					SiblingList: siblings,
+					IsExpanded: container.IsExpanded,
+					Bounds: new ItemBounds(Index: row, Left: origin.X, Top: origin.Y, Width: header.Bounds.Width, Height: header.Bounds.Height)
+				)
+			);
 
 			if (container.IsExpanded)
 				AddTreeRows(parent: container, siblings: children, depth: depth + 1, parentRow: row, element, rows);
@@ -328,7 +359,7 @@ internal static class ItemsControlSeam
 	// A press on a control that handles the pointer itself belongs to that control.
 	internal static bool IsInteractive(object? source, Element boundary)
 	{
-		for (Visual? node = source as Visual; node is not null && !ReferenceEquals(node, boundary); node = node.GetVisualParent())
+		for (var node = source as Visual; node is not null && !ReferenceEquals(node, boundary); node = node.GetVisualParent())
 		{
 			if (node is ScrollBar or Thumb or TextBox or Slider or ComboBox or Button or ToggleButton or MenuItem or NumericUpDown)
 				return true;
@@ -340,7 +371,7 @@ internal static class ItemsControlSeam
 	// The nearest source takes the press.
 	internal static bool HasNearerSource(object? source, Element boundary)
 	{
-		for (Visual? node = source as Visual; node is not null && !ReferenceEquals(node, boundary); node = node.GetVisualParent())
+		for (var node = source as Visual; node is not null && !ReferenceEquals(node, boundary); node = node.GetVisualParent())
 		{
 			if (node is Control control && DragDropBehavior.GetIsDragSource(control))
 				return true;
@@ -401,7 +432,10 @@ internal static class ItemsControlSeam
 	private static ItemBounds? Measure(Control container, int index, Element element)
 	{
 		Point? origin = container.TranslatePoint(new Point(0.0, 0.0), element);
-		return origin is { } point ? new ItemBounds(index, Left: point.X, Top: point.Y, Width: container.Bounds.Width, Height: container.Bounds.Height) : null;
+
+		return origin is { } point
+			? new ItemBounds(index, Left: point.X, Top: point.Y, Width: container.Bounds.Width, Height: container.Bounds.Height)
+			: null;
 	}
 
 	private static ScrollViewer? FindScrollViewer(Element element) => element.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();

@@ -7,11 +7,13 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Parses the items and the calls of the hierarchy requests into the shared model.</summary>
 /// <remarks>
-/// An entry without a name, a usable URI or usable ranges is dropped individually, so a malformed entry under-reports
-/// the list instead of failing it. A kind that the protocol does not define reads as <see cref="DocumentSymbolKind.Generic"/>, and the entry stays.
-/// An item in a document that is no file keeps its URI, whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>. A range of a call
-/// that cannot be converted is left out of its call, and the call stays. When <c>positions</c> is set, each range is converted to the host's line
-/// numbering over the document it lies in, and a range in a document without a known text keeps the server's positions.
+/// An entry without a name, a usable URI or usable ranges is dropped individually,
+/// so a malformed entry under-reports the list instead of failing it. A kind that the protocol does not define
+/// reads as <see cref="DocumentSymbolKind.Generic"/>, and the entry stays. An item in a document that is no file
+/// keeps its URI, whose <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>. A range of a call
+/// that cannot be converted is left out of its call, and the call stays. When <c>positions</c> is set,
+/// each range is converted to the host's line numbering over the document it lies in, and a range in a document
+/// without a known text keeps the server's positions.
 /// </remarks>
 internal sealed class HierarchyResponseParser(
 	object owner,
@@ -45,7 +47,9 @@ internal sealed class HierarchyResponseParser(
 
 	/// <summary>Parses the callees that <c>callHierarchy/outgoingCalls</c> answered.</summary>
 	/// <param name="response">The callees the server listed, or <see langword="null"/> for none.</param>
-	/// <param name="callerDocumentUri">The document of the item whose callees were requested, in which the ranges of every call lie.</param>
+	/// <param name="callerDocumentUri">
+	/// The document of the item whose callees were requested, in which the ranges of every call lie.
+	/// </param>
 	internal IReadOnlyList<HierarchyCall> ParseOutgoing(IReadOnlyList<CallHierarchyOutgoingCallPayload>? response, DocumentUri callerDocumentUri)
 	{
 		if (response is not { Count: > 0 })

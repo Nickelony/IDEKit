@@ -26,9 +26,9 @@ public sealed class SystemDragTests
 	{
 		List<DragDropEffects> effects = [];
 
-		window.AddHandler(AvaloniaDragDrop.DragEnterEvent, (object? _, DragEventArgs e) => effects.Add(e.DragEffects), handledEventsToo: true);
-		window.AddHandler(AvaloniaDragDrop.DragOverEvent, (object? _, DragEventArgs e) => effects.Add(e.DragEffects), handledEventsToo: true);
-		window.AddHandler(AvaloniaDragDrop.DropEvent, (object? _, DragEventArgs e) => effects.Add(e.DragEffects), handledEventsToo: true);
+		window.AddHandler(AvaloniaDragDrop.DragEnterEvent, (_, e) => effects.Add(e.DragEffects), handledEventsToo: true);
+		window.AddHandler(AvaloniaDragDrop.DragOverEvent, (_, e) => effects.Add(e.DragEffects), handledEventsToo: true);
+		window.AddHandler(AvaloniaDragDrop.DropEvent, (_, e) => effects.Add(e.DragEffects), handledEventsToo: true);
 
 		return effects;
 	}
@@ -61,17 +61,35 @@ public sealed class SystemDragTests
 			}
 		);
 
-		using HostWindow window = new() { Width = 200.0, Height = 100.0, Content = target };
+		using HostWindow window = new()
+		{
+			Width = 200.0,
+			Height = 100.0,
+			Content = target,
+		};
 
 		window.Show();
 
 		List<DragDropEffects> effects = RecordEffects(window);
 		DragDropEffects allowed = DragDropEffects.Move | DragDropEffects.Copy;
 
-		window.DragDrop(point: new Point(20.0, 10.0), type: RawDragEventType.DragEnter, data: CreateData("descriptor"), effects: allowed, modifiers: RawInputModifiers.Control);
-		window.DragDrop(point: new Point(30.0, 12.0), type: RawDragEventType.DragOver, data: CreateData("descriptor"), effects: allowed, modifiers: RawInputModifiers.Control);
+		window.DragDrop(
+			point: new Point(20.0, 10.0),
+			type: RawDragEventType.DragEnter,
+			data: CreateData("descriptor"),
+			effects: allowed,
+			modifiers: RawInputModifiers.Control
+		);
 
-		CollectionAssert.AreEqual(new[] { DragDropEffects.Copy, DragDropEffects.Copy }, effects);
+		window.DragDrop(
+			point: new Point(30.0, 12.0),
+			type: RawDragEventType.DragOver,
+			data: CreateData("descriptor"),
+			effects: allowed,
+			modifiers: RawInputModifiers.Control
+		);
+
+		Assert.AreSequenceEqual([DragDropEffects.Copy, DragDropEffects.Copy], effects);
 		Assert.HasCount(2, over);
 
 		Assert.AreEqual("descriptor", over[1].DescriptorText);
@@ -82,7 +100,13 @@ public sealed class SystemDragTests
 		Assert.AreEqual(InputModifiers.Control, over[1].Modifiers);
 		Assert.AreEqual(TransferEffects.Move | TransferEffects.Copy, over[1].AllowedEffects);
 
-		window.DragDrop(point: new Point(30.0, 12.0), type: RawDragEventType.Drop, data: CreateData("descriptor"), effects: allowed, modifiers: RawInputModifiers.None);
+		window.DragDrop(
+			point: new Point(30.0, 12.0),
+			type: RawDragEventType.Drop,
+			data: CreateData("descriptor"),
+			effects: allowed,
+			modifiers: RawInputModifiers.None
+		);
 
 		Assert.AreEqual(DragDropEffects.Move, effects[^1]);
 		Assert.HasCount(1, dropped);
@@ -97,12 +121,30 @@ public sealed class SystemDragTests
 
 		_ = SystemDrag.AttachTarget(target, over: _ => TransferEffects.Move, leave: () => left++, drop: _ => TransferEffects.Move);
 
-		using HostWindow window = new() { Width = 200.0, Height = 100.0, Content = target };
+		using HostWindow window = new()
+		{
+			Width = 200.0,
+			Height = 100.0,
+			Content = target,
+		};
 
 		window.Show();
 
-		window.DragDrop(point: new Point(20.0, 10.0), type: RawDragEventType.DragEnter, data: CreateData("d"), effects: DragDropEffects.Move, modifiers: RawInputModifiers.None);
-		window.DragDrop(point: new Point(20.0, 10.0), type: RawDragEventType.DragLeave, data: CreateData("d"), effects: DragDropEffects.Move, modifiers: RawInputModifiers.None);
+		window.DragDrop(
+			point: new Point(20.0, 10.0),
+			type: RawDragEventType.DragEnter,
+			data: CreateData("d"),
+			effects: DragDropEffects.Move,
+			modifiers: RawInputModifiers.None
+		);
+
+		window.DragDrop(
+			point: new Point(20.0, 10.0),
+			type: RawDragEventType.DragLeave,
+			data: CreateData("d"),
+			effects: DragDropEffects.Move,
+			modifiers: RawInputModifiers.None
+		);
 
 		Assert.AreEqual(1, left);
 	}
@@ -114,15 +156,26 @@ public sealed class SystemDragTests
 
 		_ = SystemDrag.AttachTarget(target, over: _ => TransferEffects.Link, leave: () => { }, drop: _ => TransferEffects.None);
 
-		using HostWindow window = new() { Width = 200.0, Height = 100.0, Content = target };
+		using HostWindow window = new()
+		{
+			Width = 200.0,
+			Height = 100.0,
+			Content = target,
+		};
 
 		window.Show();
 
 		List<DragDropEffects> effects = RecordEffects(window);
 
-		window.DragDrop(point: new Point(20.0, 10.0), type: RawDragEventType.DragEnter, data: CreateData("d"), effects: DragDropEffects.Move | DragDropEffects.Copy | DragDropEffects.Link, modifiers: RawInputModifiers.None);
+		window.DragDrop(
+			point: new Point(20.0, 10.0),
+			type: RawDragEventType.DragEnter,
+			data: CreateData("d"),
+			effects: DragDropEffects.Move | DragDropEffects.Copy | DragDropEffects.Link,
+			modifiers: RawInputModifiers.None
+		);
 
-		CollectionAssert.AreEqual(new[] { DragDropEffects.Link }, effects);
+		Assert.AreSequenceEqual([DragDropEffects.Link], effects);
 	}
 
 	[TestMethod]
@@ -142,10 +195,22 @@ public sealed class SystemDragTests
 	[TestMethod]
 	public void SystemDrag_RejectsMissingArguments()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => SystemDrag.AttachTarget(target: null!, over: _ => TransferEffects.None, leave: () => { }, drop: _ => TransferEffects.None));
-		Assert.ThrowsExactly<ArgumentNullException>(() => SystemDrag.AttachTarget(target: new Border(), over: null!, leave: () => { }, drop: _ => TransferEffects.None));
-		Assert.ThrowsExactly<ArgumentNullException>(() => SystemDrag.AttachTarget(target: new Border(), over: _ => TransferEffects.None, leave: null!, drop: _ => TransferEffects.None));
-		Assert.ThrowsExactly<ArgumentNullException>(() => SystemDrag.AttachTarget(target: new Border(), over: _ => TransferEffects.None, leave: () => { }, drop: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			SystemDrag.AttachTarget(target: null!, over: _ => TransferEffects.None, leave: () => { }, drop: _ => TransferEffects.None)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			SystemDrag.AttachTarget(target: new Border(), over: null!, leave: () => { }, drop: _ => TransferEffects.None)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			SystemDrag.AttachTarget(target: new Border(), over: _ => TransferEffects.None, leave: null!, drop: _ => TransferEffects.None)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			SystemDrag.AttachTarget(target: new Border(), over: _ => TransferEffects.None, leave: () => { }, drop: null!)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = SystemDrag.StartAsync(null!, pressSource: null, null!));
 	}
 

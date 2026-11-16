@@ -11,7 +11,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineValues;
 
 /// <summary>
-/// Keeps the inline values of one editor current while a debugger is stopped, from a provider it asks for the lines the editor shows.
+/// Keeps the inline values of one editor current while a debugger is stopped, from a provider it asks for the lines
+/// the editor shows.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -36,10 +37,20 @@ public sealed partial class InlineValueController : IDisposable
 	[LoggerMessage(EventId = 1160, EventName = "InlineValueRequestFailed", Level = LogLevel.Warning, Message = "The inline value request failed.")]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1161, EventName = "InlineValueHostCallbackFailed", Level = LogLevel.Warning, Message = "An inline value host callback failed.")]
+	[LoggerMessage(
+		EventId = 1161,
+		EventName = "InlineValueHostCallbackFailed",
+		Level = LogLevel.Warning,
+		Message = "An inline value host callback failed."
+	)]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1162, EventName = "InlineValueEvaluationFailed", Level = LogLevel.Warning, Message = "The evaluation of an inline value failed.")]
+	[LoggerMessage(
+		EventId = 1162,
+		EventName = "InlineValueEvaluationFailed",
+		Level = LogLevel.Warning,
+		Message = "The evaluation of an inline value failed."
+	)]
 	private static partial void LogEvaluationFailed(ILogger logger, Exception? exception);
 
 	private readonly DocumentUri _documentUri;
@@ -67,12 +78,15 @@ public sealed partial class InlineValueController : IDisposable
 	private (TextRange Range, int TextVersion)? _pending;
 
 	/// <param name="documentUri">
-	/// The document whose values the controller shows: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document
+	/// whose values the controller shows: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also makes the controller ask again when it implements <see cref="IFeatureRefreshSource"/>.
+	/// The provider the controller asks, which also makes the controller ask
+	/// again when it implements <see cref="IFeatureRefreshSource"/>.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
 	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
@@ -80,9 +94,12 @@ public sealed partial class InlineValueController : IDisposable
 	/// <param name="logger">An optional logger for request, evaluation and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public InlineValueController(
 		DocumentUri documentUri,
 		IInlineValueProvider provider,
@@ -122,13 +139,15 @@ public sealed partial class InlineValueController : IDisposable
 	}
 
 	/// <summary>
-	/// The stopped debugger the values describe, or <see langword="null"/> when no debugger is stopped; defaults to <see langword="null"/>.
+	/// The stopped debugger the values describe, or <see langword="null"/> when no debugger is stopped;
+	/// defaults to <see langword="null"/>.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// Setting a context cancels the request in flight and asks at once, and setting <see langword="null"/>
-	/// cancels it and removes the shown values. A stopped location that reaches past the end of the text is clipped to it. Assigning the context
-	/// that is set does nothing, and assigning after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// cancels it and removes the shown values. A stopped location that reaches past the end
+	/// of the text is clipped to it. Assigning the context that is set does nothing, and assigning after disposal
+	/// or after <see cref="HandleDocumentReplaced"/> does nothing.
 	/// </remarks>
 	public InlineValueContext? Context
 	{
@@ -153,7 +172,9 @@ public sealed partial class InlineValueController : IDisposable
 		}
 	}
 
-	/// <summary>Reports an edit of the document, which drops the answer in flight and restarts the settle delay.</summary>
+	/// <summary>
+	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -179,7 +200,8 @@ public sealed partial class InlineValueController : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The request in flight keeps running when it asks about the lines now on show of the same text;
-	/// a request for other lines supersedes it. A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// a request for other lines supersedes it. A call after disposal or after <see cref="HandleDocumentReplaced"/>
+	/// does nothing.
 	/// </remarks>
 	public void HandleViewportChanged()
 	{
@@ -191,7 +213,9 @@ public sealed partial class InlineValueController : IDisposable
 		_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller removes the shown values, cancels the request in flight
@@ -211,9 +235,12 @@ public sealed partial class InlineValueController : IDisposable
 		ShowNothing();
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="InlineValueControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight and the scheduled one, and calls <see cref="InlineValueControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="InlineValueControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="InlineValueControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -354,8 +381,14 @@ public sealed partial class InlineValueController : IDisposable
 			cancellationToken.ThrowIfCancellationRequested();
 
 			// A value that starts outside the requested range belongs to lines the answer does not own, and one that ends outside the text has no source.
-			if (value.Range.Offset < request.Range.Offset || value.Range.Offset > request.Range.EndOffset || !value.Range.FitsWithin(request.DocumentText.Length))
+			if (
+				value.Range.Offset < request.Range.Offset
+				|| value.Range.Offset > request.Range.EndOffset
+				|| !value.Range.FitsWithin(request.DocumentText.Length)
+			)
+			{
 				continue;
+			}
 
 			if (value.Kind == InlineValueKind.Text)
 				resolved.Add(new ResolvedInlineValue(value.Range, value.Text));
@@ -414,11 +447,21 @@ public sealed partial class InlineValueController : IDisposable
 	}
 
 	// An answer for the current text and context covers every request inside its range.
-	private bool IsCovered(TextRange range) =>
-		_covered is { } covered && covered.TextVersion == _textVersion && covered.Range.Offset <= range.Offset && range.EndOffset <= covered.Range.EndOffset;
+	private bool IsCovered(TextRange range)
+	{
+		return _covered is { } covered
+			&& covered.TextVersion == _textVersion
+			&& covered.Range.Offset <= range.Offset
+			&& range.EndOffset <= covered.Range.EndOffset;
+	}
 
-	private bool IsPending(TextRange range) =>
-		_pending is { } pending && pending.TextVersion == _textVersion && pending.Range.Offset <= range.Offset && range.EndOffset <= pending.Range.EndOffset;
+	private bool IsPending(TextRange range)
+	{
+		return _pending is { } pending
+			&& pending.TextVersion == _textVersion
+			&& pending.Range.Offset <= range.Offset
+			&& range.EndOffset <= pending.Range.EndOffset;
+	}
 
 	private void ShowNothing()
 	{

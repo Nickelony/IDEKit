@@ -1,6 +1,5 @@
 using System.Globalization;
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -23,9 +22,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless picker: the default template finds every part and shows the compact or the expanded layout, a part changes
-/// only the live color, a commit and a cancel end the edit, the fields apply on Enter, the recent colors and the palettes follow the gestures,
-/// and the theme gives the values.
+/// Verifies the lookless picker: the default template finds every part and shows the compact or the expanded layout,
+/// a part changes only the live color, a commit and a cancel end the edit, the fields apply on Enter, the recent colors
+/// and the palettes follow the gestures, and the theme gives the values.
 /// </summary>
 [STATestClass]
 public sealed class ColorPickerTests
@@ -88,7 +87,11 @@ public sealed class ColorPickerTests
 
 		Assert.AreEqual(ArgbColor.FromRgb(0x25, 0x25, 0x26), ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorPickerBackground));
 		Assert.AreEqual(ArgbColor.FromRgb(0xD4, 0xD4, 0xD4), ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorPickerForeground));
-		Assert.AreEqual(ArgbColor.FromRgb(0xF4, 0x87, 0x71), ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorPickerFieldBorderBrushError));
+
+		Assert.AreEqual(
+			ArgbColor.FromRgb(0xF4, 0x87, 0x71),
+			ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorPickerFieldBorderBrushError)
+		);
 	}
 
 	[TestMethod]
@@ -249,7 +252,7 @@ public sealed class ColorPickerTests
 
 		Assert.AreEqual(s_blue, picker.LiveColor);
 		Assert.AreEqual(s_blue, picker.Color);
-		Assert.AreSequenceEqual(new[] { "live #FF0000", "live #0000FF", "canceled #0000FF" }, events);
+		Assert.AreSequenceEqual(["live #FF0000", "live #0000FF", "canceled #0000FF"], events);
 	}
 
 	[TestMethod]
@@ -295,7 +298,12 @@ public sealed class ColorPickerTests
 
 		picker.Color = ArgbColor.FromRgb(128, 128, 128);
 
-		Assert.AreEqual(expected: 240.0, actual: picker.HueSliderPart.Color.Hue, delta: 1e-9, message: "A gray has no hue, so the editor keeps the one it had.");
+		Assert.AreEqual(
+			expected: 240.0,
+			actual: picker.HueSliderPart.Color.Hue,
+			delta: 1e-9,
+			message: "A gray has no hue, so the editor keeps the one it had."
+		);
 
 		picker.Color = ArgbColor.Black;
 
@@ -551,16 +559,22 @@ public sealed class ColorPickerTests
 	{
 		var picker = new ColorPicker { MaxRecentColors = 3 };
 
-		foreach (ArgbColor color in new[] { ArgbColor.FromRgb(1, 0, 0), ArgbColor.FromRgb(2, 0, 0), ArgbColor.FromRgb(3, 0, 0), ArgbColor.FromRgb(2, 0, 0), ArgbColor.FromRgb(4, 0, 0) })
+		foreach (
+			ArgbColor color in new[]
+			{
+				ArgbColor.FromRgb(1, 0, 0),
+				ArgbColor.FromRgb(2, 0, 0),
+				ArgbColor.FromRgb(3, 0, 0),
+				ArgbColor.FromRgb(2, 0, 0),
+				ArgbColor.FromRgb(4, 0, 0),
+			}
+		)
 		{
 			picker.Color = color;
 			picker.Commit();
 		}
 
-		Assert.AreSequenceEqual(
-			new ArgbColor?[] { ArgbColor.FromRgb(4, 0, 0), ArgbColor.FromRgb(2, 0, 0), ArgbColor.FromRgb(3, 0, 0) },
-			picker.Recent.Slots
-		);
+		Assert.AreSequenceEqual([ArgbColor.FromRgb(4, 0, 0), ArgbColor.FromRgb(2, 0, 0), ArgbColor.FromRgb(3, 0, 0)], picker.Recent.Slots);
 	}
 
 	[TestMethod]
@@ -617,7 +631,7 @@ public sealed class ColorPickerTests
 		picker.HandleSwatchInvoked(Gesture(picker, palette: fixedPalette, index: 1, action: ColorSwatchActionKind.Assign));
 		picker.HandleSwatchInvoked(Gesture(picker, palette: fixedPalette, index: 1, action: ColorSwatchActionKind.Clear));
 
-		Assert.AreSequenceEqual(new ArgbColor?[] { null, s_orange }, fixedPalette.Slots);
+		Assert.AreSequenceEqual([null, s_orange], fixedPalette.Slots);
 	}
 
 	[TestMethod]

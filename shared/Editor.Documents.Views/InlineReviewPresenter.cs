@@ -24,24 +24,30 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Shows the pending hunks of one document of a <see cref="ChangeReviewSession"/> inside the open editor of that document.</summary>
+/// <summary>
+/// Shows the pending hunks of one document of a <see cref="ChangeReviewSession"/> inside the open editor
+/// of that document.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The editor keeps its text, its caret and its undo history. The lines of a hunk that the editor holds are tinted, the lines that it does not hold
-/// stand above them as a read-only block, and a gutter shows an accept icon and a reject icon at the first line of each hunk. For an applied change,
-/// such as a write of another program, the editor holds the lines the change added, and the block shows the lines it removed. For a proposal,
+/// The editor keeps its text, its caret and its undo history. The lines of a hunk that the editor holds are tinted,
+/// the lines that it does not hold stand above them as a read-only block, and a gutter shows an accept
+/// icon and a reject icon at the first line of each hunk. For an applied change, such as a write of another program,
+/// the editor holds the lines the change added, and the block shows the lines it removed. For a proposal,
 /// the editor holds the lines the change would replace, and the block shows the lines it would add after them.
 /// </para>
 /// <para>
-/// Accepting or rejecting a hunk runs through the session, so the document changes in one undo step of every view
-/// and the presenter shows the hunks that remain. A typed or undone edit hides the marks, and the presenter asks the session to diff the new
-/// text once typing pauses, which publishes the edit of a view that publishes only on request. The presenter finds its document again by the identity
-/// that a rename keeps, so the marks stay when the document is renamed. A second presenter over another editor of the same document follows
-/// the session too. The presenter belongs to the thread that owns the editor. The host disposes the presenter before the editor and the session.
+/// Accepting or rejecting a hunk runs through the session, so the document changes in one undo
+/// step of every view and the presenter shows the hunks that remain. A typed or undone edit hides the marks,
+/// and the presenter asks the session to diff the new text once typing pauses, which publishes the edit of a view
+/// that publishes only on request. The presenter finds its document again by the identity that a rename keeps,
+/// so the marks stay when the document is renamed. A second presenter over another editor of the same document
+/// follows the session too. The presenter belongs to the thread that owns the editor. The host disposes the presenter
+/// before the editor and the session.
 /// </para>
 /// <para>
-/// The tints and the icons take the keys of <see cref="EditorResourceKeys"/> that start with <c>DiffPanel</c>, the keys of the diff panel,
-/// so a switch of the theme variant restyles the marks of an open review.
+/// The tints and the icons take the keys of <see cref="EditorResourceKeys"/> that start with <c>DiffPanel</c>,
+/// the keys of the diff panel, so a switch of the theme variant restyles the marks of an open review.
 /// </para>
 /// </remarks>
 public sealed class InlineReviewPresenter : IDisposable
@@ -72,7 +78,9 @@ public sealed class InlineReviewPresenter : IDisposable
 	private bool _isDisposed;
 
 	/// <summary>Shows a document of a review in its editor.</summary>
-	/// <param name="editor">The editor that holds the text of the document, which the document view keeps in step with the store.</param>
+	/// <param name="editor">
+	/// The editor that holds the text of the document, which the document view keeps in step with the store.
+	/// </param>
 	/// <param name="session">The review.</param>
 	/// <param name="documentUri">The document of the review that <paramref name="editor"/> shows.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>

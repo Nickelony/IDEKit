@@ -23,7 +23,15 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 			resultId,
 
 			items = kind == "full"
-				? messages.Select(message => new { range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 3 } }, severity = 2, message, source = "test" }).ToArray()
+				? messages
+					.Select(message => new
+					{
+						range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 3 } },
+						severity = 2,
+						message,
+						source = "test",
+					})
+					.ToArray()
 				: null,
 		};
 	}
@@ -80,7 +88,11 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
 				[TestPaths.Root],
 				client,
-				LanguageServerFeatureProviderOptions.Default with { ReportWorkspaceDiagnostics = reports }
+
+				LanguageServerFeatureProviderOptions.Default with
+				{
+					ReportWorkspaceDiagnostics = reports,
+				}
 			);
 
 			await StartAsync(provider, client);
@@ -94,7 +106,9 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 	public async Task Pull_LeavesAReportOfATrackedDocumentToItsOwnPull()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
-		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(Report(Item("opened.test", "full", "r1", "Tracked."), Item("other.test", "full", "r2", "Unopened.")));
+
+		client.CustomRequestHandlers[Method] = (_, _) =>
+			Task.FromResult(Report(Item("opened.test", "full", "r1", "Tracked."), Item("other.test", "full", "r2", "Unopened.")));
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 
@@ -113,7 +127,11 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 		int requests = 0;
 
 		client.CustomRequestHandlers[Method] = (_, _) =>
-			Task.FromResult(Interlocked.Increment(ref requests) == 1 ? Report(Item("other.test", "full", "r1", "Unopened.")) : Report(Item("other.test", "unchanged", "r1")));
+			Task.FromResult(
+				Interlocked.Increment(ref requests) == 1
+					? Report(Item("other.test", "full", "r1", "Unopened."))
+					: Report(Item("other.test", "unchanged", "r1"))
+			);
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 
@@ -128,7 +146,9 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 2, TestPolling.DefaultTimeout));
 
-		JsonElement previous = Assert.ContainsSingle(client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray());
+		JsonElement previous = Assert.ContainsSingle(
+			client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray()
+		);
 
 		Assert.AreEqual(UriOf("other.test"), previous.GetProperty("uri").GetString());
 		Assert.AreEqual("r1", previous.GetProperty("value").GetString());
@@ -208,7 +228,12 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 			return Task.FromResult(Report(Item("other.test", "full", $"r{number}", number == 1 ? "First." : "Second.")));
 		};
 
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options: s_reporting, timeProvider: time);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options: s_reporting,
+			timeProvider: time
+		);
 
 		await StartAsync(provider, client);
 
@@ -223,10 +248,18 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 		time.Advance(TimeSpan.FromSeconds(0.5));
 		Assert.IsTrue(await client.WaitForMethodCountAsync(Method, 2, TestPolling.DefaultTimeout));
 
-		JsonElement previous = Assert.ContainsSingle(client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray());
+		JsonElement previous = Assert.ContainsSingle(
+			client.GetLastRequestParameters(Method).GetProperty("previousResultIds").EnumerateArray().ToArray()
+		);
 
 		Assert.AreEqual("r1", previous.GetProperty("value").GetString());
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Values.Single()[0].Message == "Second.", TestPolling.DefaultTimeout));
+
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(
+				() => provider.GetWorkspaceDiagnostics().Values.Single()[0].Message == "Second.",
+				TestPolling.DefaultTimeout
+			)
+		);
 	}
 
 	[TestMethod]
@@ -237,7 +270,12 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 
 		client.CustomRequestHandlers[Method] = (_, _) => throw new LanguageServerRequestRejectedException(-32603, "The server failed.", null);
 
-		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options: s_reporting, timeProvider: time);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options: s_reporting,
+			timeProvider: time
+		);
 
 		await StartAsync(provider, client);
 
@@ -273,7 +311,12 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 
 		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(Report());
 
-		LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options: s_reporting, timeProvider: time);
+		LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options: s_reporting,
+			timeProvider: time
+		);
 
 		await StartAsync(provider, client);
 
@@ -297,7 +340,9 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 
 		// The restarted server reports nothing for the file.
 		client.CustomRequestHandlers[Method] = (_, _) =>
-			Task.FromResult(Interlocked.Increment(ref requests) == 1 ? Report(Item("other.test", "full", "r1", "From the ended connection.")) : Report());
+			Task.FromResult(
+				Interlocked.Increment(ref requests) == 1 ? Report(Item("other.test", "full", "r1", "From the ended connection.")) : Report()
+			);
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 

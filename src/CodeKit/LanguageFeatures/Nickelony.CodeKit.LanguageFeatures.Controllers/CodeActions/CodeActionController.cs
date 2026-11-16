@@ -11,8 +11,8 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 /// <summary>
-/// Coordinates code-action requests for an editor: it watches the context its selection source reports, debounces refresh requests,
-/// and publishes the available actions together with the line the indicator belongs to.
+/// Coordinates code-action requests for an editor: it watches the context its selection source reports,
+/// debounces refresh requests, and publishes the available actions together with the line the indicator belongs to.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -96,19 +96,23 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	private CodeActionSelection? _publishedSelection;
 
 	/// <param name="selectionSource">
-	/// The source of the editor context, which the controller owns once this constructor returns and disposes in <see cref="Dispose"/>;
-	/// when the constructor throws, the caller still owns it.
+	/// The source of the editor context, which the controller owns once this constructor returns
+	/// and disposes in <see cref="Dispose"/>; when the constructor throws, the caller still owns it.
 	/// </param>
 	/// <param name="provider">The provider that supplies the code actions for a request.</param>
 	/// <param name="hooks">The host callbacks.</param>
-	/// <param name="dispatcher">The dispatcher the debounce timer, the reads of the source, and the publication steps run on.</param>
+	/// <param name="dispatcher">
+	/// The dispatcher the debounce timer, the reads of the source, and the publication steps run on.
+	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="selectionSource"/>, <paramref name="provider"/>, or <paramref name="dispatcher"/> is <see langword="null"/>, or a required
-	/// hook is <see langword="null"/>.
+	/// <paramref name="selectionSource"/>, <paramref name="provider"/>,
+	/// or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public CodeActionController(
 		ICodeActionSelectionSource selectionSource,
 		ICodeActionProvider provider,
@@ -143,10 +147,13 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		selectionSource.DocumentReplaced += HandleDocumentReplaced;
 	}
 
-	/// <summary>The actions published for the current context, in provider order, or an empty list when none are available.</summary>
+	/// <summary>
+	/// The actions published for the current context, in provider order, or an empty list when none are available.
+	/// </summary>
 	/// <remarks>
-	/// The returned list is the controller's read-only snapshot. It is replaced wholesale whenever a request publishes a new result, so a caller
-	/// reads it after <see cref="Changed"/> (or immediately before opening a menu) instead of caching it across context changes.
+	/// The returned list is the controller's read-only snapshot. It is replaced wholesale whenever a request
+	/// publishes a new result, so a caller reads it after <see cref="Changed"/> (or immediately before opening a menu)
+	/// instead of caching it across context changes.
 	/// </remarks>
 	public IReadOnlyList<CodeAction> Actions { get; private set; } = [];
 
@@ -155,23 +162,30 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <inheritdoc/>
 	public event EventHandler? Changed;
 
-	/// <summary>Requests code actions for the current context immediately, superseding any scheduled or outstanding request.</summary>
+	/// <summary>
+	/// Requests code actions for the current context immediately, superseding any scheduled or outstanding request.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// A task that completes after the request concluded. Failures are contained: they are logged and clear the published actions instead of faulting
-	/// the task.
+	/// A task that completes after the request concluded. Failures are contained: they are logged and clear
+	/// the published actions instead of faulting the task.
 	/// </returns>
-	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the returned task faults.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the controller's dispatcher thread; the returned task faults.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The request discards a result that was still in flight when it started, even when the request itself concludes without admitting a replacement
-	/// (a vetoed context or a failing request builder), so a superseded request can never publish after this call.
+	/// The request discards a result that was still in flight when it started, even when the request itself concludes
+	/// without admitting a replacement (a vetoed context or a failing request builder), so a superseded request
+	/// can never publish after this call.
 	/// </para>
 	/// <para>
-	/// The request states <see cref="CodeActionTriggerKind.Invoked"/> unless the request builder of the host states another kind.
+	/// The request states <see cref="CodeActionTriggerKind.Invoked"/> unless the request builder of the host states
+	/// another kind.
 	/// </para>
 	/// <para>
-	/// A request that the controller schedules after the context settles states <see cref="CodeActionTriggerKind.Automatic"/> in the same way.
+	/// A request that the controller schedules after the context settles states
+	/// <see cref="CodeActionTriggerKind.Automatic"/> in the same way.
 	/// </para>
 	/// </remarks>
 	public async Task RequestAsync(CancellationToken cancellationToken = default)
@@ -186,30 +200,38 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	}
 
 	/// <summary>
-	/// Runs an action: the provider resolves it when it has no edit, the host's execute hook applies it, and the provider then runs its command.
+	/// Runs an action: the provider resolves it when it has no edit, the host's execute
+	/// hook applies it, and the provider then runs its command.
 	/// </summary>
 	/// <param name="action">
-	/// The action to run, normally one of <see cref="Actions"/> or a descendant of one, without children: a submenu has nothing to run and ends
-	/// with <see cref="CodeActionExecutionOutcome.NotResolved"/>.
+	/// The action to run, normally one of <see cref="Actions"/> or a descendant of one, without children:
+	/// a submenu has nothing to run and ends with <see cref="CodeActionExecutionOutcome.NotResolved"/>.
 	/// </param>
 	/// <returns>
-	/// A task that completes with the outcome after the action ran or was refused. A failure of the hook, the resolution or the command is contained
-	/// and logged instead of faulting the task, and the command does not run after a failed hook.
+	/// A task that completes with the outcome after the action ran or was refused. A failure of the hook,
+	/// the resolution or the command is contained and logged instead of faulting the task, and the command does not run
+	/// after a failed hook.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="action"/> is <see langword="null"/>; the returned task faults.</exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the returned task faults.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="action"/> is <see langword="null"/>; the returned task faults.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the controller's dispatcher thread; the returned task faults.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// An action without an edit that carries provider data is resolved through <see cref="ICodeActionResolver"/> first,
-	/// once and only for this action; the hook receives the resolved action. A provider that implements <see cref="ICodeActionCommandRunner"/> runs
-	/// the action's command after the hook returned, so the command sees the edit applied.
+	/// An action without an edit that carries provider data
+	/// is resolved through <see cref="ICodeActionResolver"/> first, once and only for this action; the hook receives
+	/// the resolved action. A provider that implements <see cref="ICodeActionCommandRunner"/> runs the action's command
+	/// after the hook returned, so the command sees the edit applied.
 	/// </para>
 	/// <para>
-	/// The controller refuses an action when the editor's text differs from the text its request
-	/// was built from, and one that a newer publication replaced, before it resolves or applies anything and again after a resolution returned,
-	/// because the user can type while the provider computes the edit. A second call for an action whose first
-	/// call is still running returns <see cref="CodeActionExecutionOutcome.AlreadyRunning"/>. The host's edit pipeline stays the last guard for text
-	/// that changes between the hook's start and its edit.
+	/// The controller refuses an action when the editor's
+	/// text differs from the text its request was built from, and one that a newer publication replaced,
+	/// before it resolves or applies anything and again after a resolution returned,
+	/// because the user can type while the provider computes the edit. A second call for an action whose first call
+	/// is still running returns <see cref="CodeActionExecutionOutcome.AlreadyRunning"/>. The host's edit pipeline stays
+	/// the last guard for text that changes between the hook's start and its edit.
 	/// </para>
 	/// </remarks>
 	public async Task<CodeActionExecutionOutcome> ExecuteActionAsync(CodeAction action)
@@ -244,8 +266,9 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	}
 
 	/// <summary>
-	/// Cancels the in-flight request, if any, so a cooperative host can stop early; the canceled request's result is rejected
-	/// because its cancellation token is canceled, and a result that a newer request replaced is rejected as well.
+	/// Cancels the in-flight request, if any, so a cooperative host can stop early; the canceled request's result
+	/// is rejected because its cancellation token is canceled, and a result that a newer request replaced is rejected
+	/// as well.
 	/// </summary>
 	public void CancelInFlightRequest()
 	{
@@ -253,7 +276,9 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		_lifetime.AdvanceGeneration();
 	}
 
-	/// <summary>Marks outstanding requests as stale so their completed results are discarded without canceling the work.</summary>
+	/// <summary>
+	/// Marks outstanding requests as stale so their completed results are discarded without canceling the work.
+	/// </summary>
 	public void InvalidateRequests()
 	{
 		_lifetime.InvalidateRequests();
@@ -293,10 +318,12 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	}
 
 	/// <summary>
-	/// Returns the one-based document lines an indicator must mark: the line the caret was on when the actions were published,
-	/// while actions are available, otherwise nothing.
+	/// Returns the one-based document lines an indicator must mark: the line the caret
+	/// was on when the actions were published, while actions are available, otherwise nothing.
 	/// </summary>
-	/// <returns>The cached indicator lines; the returned list is a read-only view of the controller's own state.</returns>
+	/// <returns>
+	/// The cached indicator lines; the returned list is a read-only view of the controller's own state.
+	/// </returns>
 	public IReadOnlyList<int> GetMarkedLineNumbers() => _markedLinesView;
 
 	private void HandleContextChanged(object? sender, EventArgs e) => HandleContextChanged();

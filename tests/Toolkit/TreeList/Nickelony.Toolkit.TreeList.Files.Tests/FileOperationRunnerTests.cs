@@ -17,13 +17,13 @@ public sealed class FileOperationRunnerTests
 		FileOperationResult result = await executor.RunAsync(PlanCreate("a/b/c.txt"), CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "create-folder a", "create-folder a/b", "create-file a/b/c.txt" }, _tree.Log);
+		Assert.AreSequenceEqual(["create-folder a", "create-folder a/b", "create-file a/b/c.txt"], _tree.Log);
 
 		Assert.HasCount(3, result.CompletedSteps);
 		Assert.IsTrue(result.ChangedFolders.Contains(_tree.Root, LocalPathComparisonPolicy.CaseInsensitive.Comparer));
 		Assert.IsTrue(result.ChangedFolders.Contains(_tree.PathOf("a/b"), LocalPathComparisonPolicy.CaseInsensitive.Comparer));
 
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("a/b/c.txt") }, result.ResultPaths.ToArray());
+		Assert.AreSequenceEqual([_tree.PathOf("a/b/c.txt")], [.. result.ResultPaths]);
 	}
 
 	[TestMethod]
@@ -48,7 +48,7 @@ public sealed class FileOperationRunnerTests
 		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
 		Assert.HasCount(2, result.CompletedSteps);
 
-		StringAssert.Contains(result.Message, "create-file failed");
+		Assert.Contains("create-file failed", result.Message);
 		Assert.IsEmpty(result.ResultPaths);
 	}
 
@@ -71,9 +71,8 @@ public sealed class FileOperationRunnerTests
 
 		_ = await new FileOperationRunner(_tree, [first, second]).RunAsync(PlanCreate("a/b.txt"), CancellationToken.None);
 
-		CollectionAssert.AreEqual(
-			new[]
-			{
+		Assert.AreSequenceEqual(
+			[
 				"first prepare CreateFolder a",
 				"second prepare CreateFolder a",
 				"first complete CreateFolder a",
@@ -82,7 +81,7 @@ public sealed class FileOperationRunnerTests
 				"second prepare CreateFile b.txt",
 				"first complete CreateFile b.txt",
 				"second complete CreateFile b.txt",
-			},
+			],
 
 			_journal
 		);
@@ -108,7 +107,7 @@ public sealed class FileOperationRunnerTests
 		FileOperationResult result = await new FileOperationRunner(_tree, [guard]).RunAsync(PlanCreate("a/b.txt"), CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "create-folder a" }, _tree.Log);
+		Assert.AreSequenceEqual(["create-folder a"], _tree.Log);
 	}
 
 	[TestMethod]
@@ -119,7 +118,7 @@ public sealed class FileOperationRunnerTests
 
 		_ = await new FileOperationRunner(_tree, [spy]).RunAsync(PlanCreate("a.txt"), CancellationToken.None);
 
-		CollectionAssert.AreEqual(new[] { "spy prepare CreateFile a.txt", "spy failed CreateFile a.txt" }, _journal);
+		Assert.AreSequenceEqual(["spy prepare CreateFile a.txt", "spy failed CreateFile a.txt"], _journal);
 	}
 
 	[TestMethod]
@@ -133,7 +132,7 @@ public sealed class FileOperationRunnerTests
 		Assert.AreEqual(FileOperationOutcome.Refused, result.Outcome);
 		Assert.AreEqual("Vetoed.", result.Message);
 
-		CollectionAssert.AreEqual(new[] { "first prepare CreateFile a.txt", "second prepare CreateFile a.txt", "first failed CreateFile a.txt" }, _journal);
+		Assert.AreSequenceEqual(["first prepare CreateFile a.txt", "second prepare CreateFile a.txt", "first failed CreateFile a.txt"], _journal);
 	}
 
 	[TestMethod]
@@ -148,7 +147,7 @@ public sealed class FileOperationRunnerTests
 		Assert.AreEqual("store is closed", result.Message);
 		Assert.HasCount(1, result.CompletedSteps);
 
-		CollectionAssert.AreEqual(new[] { "create-folder a" }, _tree.Log);
+		Assert.AreSequenceEqual(["create-folder a"], _tree.Log);
 
 		Assert.Contains("other complete CreateFolder a", _journal);
 	}
@@ -258,7 +257,7 @@ public sealed class FileOperationRunnerTests
 		FileOperationResult result = await new FileOperationRunner(_tree).RunAsync(plan, CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "a.txt", "target", "target/a.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt", "target", "target/a.txt"], [.. _tree.Paths()]);
 	}
 
 	private sealed class CancelingParticipant(CancellationTokenSource source) : IFileOperationParticipant

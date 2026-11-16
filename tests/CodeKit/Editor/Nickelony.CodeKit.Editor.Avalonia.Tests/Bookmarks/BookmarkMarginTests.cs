@@ -12,12 +12,13 @@ using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="BookmarkMarginTestsBase"/> bookmark-margin scenarios; it supplies the binding's arranged-width
-/// and marker-bounds hooks and adds the styled-property registration scenario.
+/// The AvaloniaEdit binding of the shared <see cref="BookmarkMarginTestsBase"/> bookmark-margin scenarios;
+/// it supplies the binding's arranged-width and marker-bounds hooks and adds the styled-property registration scenario.
 /// </summary>
 /// <remarks>
-/// The whole-surface hit-target contract is pinned here: the margin paints a transparent fill over its bounds so Avalonia's hit
-/// test resolves it on any row, verified by <see cref="InputHitTest_InsideMargin_ReturnsTheMarginAsTheHitTarget"/>. The routed press path is covered
+/// The whole-surface hit-target contract
+/// is pinned here: the margin paints a transparent fill over its bounds so Avalonia's hit test resolves it on any row,
+/// verified by <see cref="InputHitTest_InsideMargin_ReturnsTheMarginAsTheHitTarget"/>. The routed press path is covered
 /// by <see cref="PointerPressed_MouseButtonKind_ControlsIconActivation"/>.
 /// </remarks>
 [AvaloniaTestClass]

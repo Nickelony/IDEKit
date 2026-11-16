@@ -33,7 +33,8 @@ public sealed partial class ColorSquare : TemplatedControl
 	}
 
 	/// <summary>
-	/// The color that the square edits: a press or a key changes its saturation and its value and keeps the hue, which tints the surface.
+	/// The color that the square edits: a press or a key changes its saturation and its value and keeps the hue,
+	/// which tints the surface.
 	/// </summary>
 	public HsvColor Color
 	{

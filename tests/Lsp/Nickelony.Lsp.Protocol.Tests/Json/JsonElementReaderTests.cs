@@ -3,8 +3,9 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 /// <summary>
-/// Pins the tolerant lookup contract of <see cref="JsonElementReader.TryGetProperty"/>: an exact name match wins over a differently-cased sibling,
-/// a differently-cased name resolves through the fallback, and an absent property reports failure with a default value.
+/// Pins the tolerant lookup contract of <see cref="JsonElementReader.TryGetProperty"/>: an exact name match wins
+/// over a differently-cased sibling, a differently-cased name resolves through the fallback, and an absent property
+/// reports failure with a default value.
 /// </summary>
 [TestClass]
 public sealed class JsonElementReaderTests

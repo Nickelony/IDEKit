@@ -13,16 +13,19 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 
 #endif
 
-/// <summary>Reads the TextMate grammar of a language from its file, so a host adds a language by dropping in a grammar.</summary>
+/// <summary>
+/// Reads the TextMate grammar of a language from its file, so a host adds a language by dropping in a grammar.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The grammar comes from a <c>.tmLanguage.json</c> file, such as the one that a Visual Studio Code extension ships,
-/// and a <see cref="TextMateSharp.Grammars.IGrammar"/> tokenizes with it. A grammar is immutable, so a host reads one once and shares
-/// it between the editors of the language.
+/// and a <see cref="TextMateSharp.Grammars.IGrammar"/> tokenizes with it. A grammar is immutable, so a host reads
+/// one once and shares it between the editors of the language.
 /// </para>
 /// <para>
-/// The reader resolves no scope that the grammar includes from another file, so a grammar that embeds other languages colors only its own scopes.
-/// The grammar carries no theme, because <see cref="TextMateHighlightingSession"/> colors the tokens by its own theme.
+/// The reader resolves no scope that the grammar includes from another file, so a grammar that embeds other languages
+/// colors only its own scopes. The grammar carries no theme, because <see cref="TextMateHighlightingSession"/> colors
+/// the tokens by its own theme.
 /// </para>
 /// </remarks>
 public static class TextMateGrammarReader

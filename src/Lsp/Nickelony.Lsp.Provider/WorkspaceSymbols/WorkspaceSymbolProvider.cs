@@ -4,16 +4,17 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Answers workspace-symbol requests with the language server's <c>workspace/symbol</c> response, and resolves the range of a listed symbol
-/// through <c>workspaceSymbol/resolve</c>.
+/// Answers workspace-symbol requests with the language server's <c>workspace/symbol</c> response,
+/// and resolves the range of a listed symbol through <c>workspaceSymbol/resolve</c>.
 /// </summary>
 /// <remarks>
-/// A search starts a stopped server, as a request for a document does, and answers once the server has initialized. The start does not take the token
-/// of the search, because the next keystroke cancels that token and a server that needs seconds to start would never finish; the searches that arrive
-/// meanwhile share the one start. The wait is bounded by the request timeout, and a search that ends on the bound answers an empty
-/// list while the start goes on. A search that reports its batches sends a partial-result token, so a server that streams answers the symbols
-/// in <c>$/progress</c> notifications and the request with an empty list, while a search that does not report sends no token, so the server answers
-/// the whole list in its response.
+/// A search starts a stopped server, as a request for a document does, and answers once the server has initialized.
+/// The start does not take the token of the search, because the next keystroke cancels
+/// that token and a server that needs seconds to start would never finish; the searches that arrive meanwhile share
+/// the one start. The wait is bounded by the request timeout, and a search that ends on the bound answers an empty list
+/// while the start goes on. A search that reports its batches sends a partial-result token, so a server that streams
+/// answers the symbols in <c>$/progress</c> notifications and the request with an empty list, while a search
+/// that does not report sends no token, so the server answers the whole list in its response.
 /// </remarks>
 internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRunner requestRunner, ProviderLifecycleCoordinator lifecycle)
 	: IWorkspaceSymbolStreamingProvider,
@@ -110,7 +111,13 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 		return await ResolveRunner
 			.RunAsync<WorkspaceSymbolPayload, WorkspaceSymbol>(
 				requestRunner,
-				request: ServerRequest.Create(LspMethodNames.WorkspaceSymbolResolve, offer.Payload, LanguageServerClientExtensions.ResolveWorkspaceSymbolAsync),
+
+				request: ServerRequest.Create(
+					LspMethodNames.WorkspaceSymbolResolve,
+					offer.Payload,
+					LanguageServerClientExtensions.ResolveWorkspaceSymbolAsync
+				),
+
 				unresolvedItem: symbol,
 				isListingConnectionActive: () => offer.ConnectionGeneration == client.ConnectionGeneration,
 

@@ -7,9 +7,10 @@ internal static class LineIndexSearch
 	/// <exception cref="ArgumentException"><paramref name="lineStartOffsets"/> is empty.</exception>
 	/// <remarks>
 	/// The line start offsets must be strictly ascending. The last line whose start offset
-	/// is at or before <paramref name="offset"/> owns it, so an offset on a line terminator belongs to the preceding line and an end-of-text offset
-	/// belongs to the final line. A negative offset belongs to the first line. Callers still validate untrusted coordinates first, because an offset
-	/// past the end of the text also maps to the final line.
+	/// is at or before <paramref name="offset"/> owns it, so an offset on a line terminator belongs to the preceding
+	/// line and an end-of-text offset belongs to the final line. A negative offset belongs to the first line.
+	/// Callers still validate untrusted coordinates first, because an offset past the end of the text also maps
+	/// to the final line.
 	/// </remarks>
 	internal static int FindLineIndex(ReadOnlySpan<int> lineStartOffsets, int offset)
 	{
@@ -27,8 +28,8 @@ internal static class LineIndexSearch
 	/// <summary>Finds the index of the line containing the supplied offset in a span of ascending lines.</summary>
 	/// <exception cref="ArgumentException"><paramref name="lines"/> is empty.</exception>
 	/// <remarks>
-	/// The same ownership rule as <see cref="FindLineIndex(ReadOnlySpan{int}, int)"/> applies, so a line collection that already carries its start
-	/// offsets is searched directly without a second offset array.
+	/// The same ownership rule as <see cref="FindLineIndex(ReadOnlySpan{int}, int)"/> applies, so a line collection
+	/// that already carries its start offsets is searched directly without a second offset array.
 	/// </remarks>
 	internal static int FindLineIndex<TLine>(ReadOnlySpan<TLine> lines, int offset)
 		where TLine : ITextLine

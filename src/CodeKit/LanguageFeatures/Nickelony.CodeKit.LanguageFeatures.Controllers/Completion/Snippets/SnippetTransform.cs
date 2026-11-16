@@ -8,10 +8,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// <summary>A snippet transform, <c>/regex/format/options</c>, that rewrites the value of a variable.</summary>
 /// <remarks>
 /// The format reads the groups of the match: <c>$n</c> and <c>${n}</c> insert a group,
-/// <c>${n:/upcase}</c> changes
-/// its case (<c>upcase</c>, <c>downcase</c>, <c>capitalize</c>, <c>pascalcase</c>, <c>camelcase</c>), and <c>${n:+text}</c>, <c>${n:-text}</c>,
-/// <c>${n:text}</c> and <c>${n:?text:other}</c> insert text depending on whether the group matched. The options are <c>g</c>
-/// (replace every match), <c>i</c>, <c>m</c> and <c>s</c>; any other option is ignored. A transform whose regular expression does not compile,
+/// <c>${n:/upcase}</c> changes its case (<c>upcase</c>, <c>downcase</c>, <c>capitalize</c>, <c>pascalcase</c>,
+/// <c>camelcase</c>), and <c>${n:+text}</c>, <c>${n:-text}</c>, <c>${n:text}</c> and <c>${n:?text:other}</c>
+/// insert text depending on whether the group matched. The options are <c>g</c> (replace every match), <c>i</c>,
+/// <c>m</c> and <c>s</c>; any other option is ignored. A transform whose regular expression does not compile,
 /// or whose match runs past the time bound, is not applied.
 /// </remarks>
 internal sealed class SnippetTransform
@@ -29,12 +29,17 @@ internal sealed class SnippetTransform
 		_isGlobal = isGlobal;
 	}
 
-	/// <summary>Reads the transform that spans a range of the snippet, starting after the <c>/</c> that follows the variable name.</summary>
+	/// <summary>
+	/// Reads the transform that spans a range of the snippet, starting after the <c>/</c> that follows
+	/// the variable name.
+	/// </summary>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="startIndex">The index of the first regular-expression character.</param>
 	/// <param name="endIndex">The exclusive end of the construct, which is its close brace.</param>
 	/// <param name="transform">Receives the transform when the method returns <see langword="true"/>.</param>
-	/// <returns><see langword="true"/> when the range holds a regular expression, a format and options that compile.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the range holds a regular expression, a format and options that compile.
+	/// </returns>
 	internal static bool TryParse(string snippet, int startIndex, int endIndex, [NotNullWhen(true)] out SnippetTransform? transform)
 	{
 		transform = null;
@@ -84,7 +89,9 @@ internal sealed class SnippetTransform
 	/// <summary>Rewrites a value.</summary>
 	/// <param name="input">The value to rewrite.</param>
 	/// <param name="result">Receives the rewritten value when the method returns <see langword="true"/>.</param>
-	/// <returns><see langword="false"/> when the match ran past the time bound, so the value is not rewritten.</returns>
+	/// <returns>
+	/// <see langword="false"/> when the match ran past the time bound, so the value is not rewritten.
+	/// </returns>
 	internal bool TryApply(string input, out string result)
 	{
 		try
@@ -192,7 +199,13 @@ internal sealed class SnippetTransform
 	}
 
 	// Reads $n, ${n} or ${n:...} at the index; anything else after the dollar sign is plain text.
-	private static bool TryParseGroupReference(string snippet, int index, int endIndex, [NotNullWhen(true)] out Action<StringBuilder, Match>? part, out int next)
+	private static bool TryParseGroupReference(
+		string snippet,
+		int index,
+		int endIndex,
+		[NotNullWhen(true)] out Action<StringBuilder, Match>? part,
+		out int next
+	)
 	{
 		part = null;
 		next = index;
@@ -327,26 +340,15 @@ internal sealed class SnippetTransform
 
 	private static string ChangeCase(string value, string modifier)
 	{
-		switch (modifier)
+		return modifier switch
 		{
-			case "upcase":
-				return value.ToUpperInvariant();
-
-			case "downcase":
-				return value.ToLowerInvariant();
-
-			case "capitalize":
-				return value.Length == 0 ? value : char.ToUpperInvariant(value[0]) + value[1..];
-
-			case "pascalcase":
-				return JoinWords(value, capitalizeFirst: true);
-
-			case "camelcase":
-				return JoinWords(value, capitalizeFirst: false);
-
-			default:
-				return value;
-		}
+			"upcase" => value.ToUpperInvariant(),
+			"downcase" => value.ToLowerInvariant(),
+			"capitalize" => value.Length == 0 ? value : char.ToUpperInvariant(value[0]) + value[1..],
+			"pascalcase" => JoinWords(value, capitalizeFirst: true),
+			"camelcase" => JoinWords(value, capitalizeFirst: false),
+			_ => value,
+		};
 	}
 
 	// Splits the value at every character that is not a letter or a digit and joins the words with the first letter of each in upper case.

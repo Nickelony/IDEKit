@@ -3,11 +3,16 @@ namespace Nickelony.CodeKit.Text;
 /// <summary>Matches expected text against a character source one character at a time.</summary>
 public static class TextMatchProbe
 {
-	/// <summary>Determines whether <paramref name="expectedText"/> occurs at <paramref name="offset"/> in the supplied source.</summary>
-	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="expectedText"/> is <see langword="null"/>.</exception>
+	/// <summary>
+	/// Determines whether <paramref name="expectedText"/> occurs at <paramref name="offset"/> in the supplied source.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="source"/> or <paramref name="expectedText"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// An empty text or a range outside the source matches nothing. The source is passed by its generic type so a struct adapter
-	/// is matched without boxing; the comparison reads characters one at a time and never materializes a substring.
+	/// An empty text or a range outside the source matches nothing. The source is passed
+	/// by its generic type so a struct adapter is matched without boxing; the comparison reads characters one at a time
+	/// and never materializes a substring.
 	/// </remarks>
 	public static bool MatchesAt<TCharSource>(TCharSource source, int offset, string expectedText)
 		where TCharSource : ITextCharSource

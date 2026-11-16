@@ -8,7 +8,9 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>The namespaces of one package depend on each other in one direction, so a package can be read from the bottom up.</summary>
+/// <summary>
+/// The namespaces of one package depend on each other in one direction, so a package can be read from the bottom up.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class NamespaceCycleGuardTests
@@ -78,8 +80,9 @@ public sealed class NamespaceCycleGuardTests
 	}
 
 	/// <summary>
-	/// The namespace graph of one package. An edge runs from a namespace to each namespace of the package it imports, and to each ancestor namespace
-	/// whose types it names, because a nested namespace sees its ancestors without an import.
+	/// The namespace graph of one package. An edge runs from a namespace to each namespace of the package it imports,
+	/// and to each ancestor namespace whose types it names, because a nested namespace sees its ancestors
+	/// without an import.
 	/// </summary>
 	private static class NamespaceGraph
 	{

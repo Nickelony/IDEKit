@@ -2,10 +2,14 @@ using System.Runtime.InteropServices;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Copies a system executable whose icon the Windows shell reads from the file, so a test sees what the shell shows for a rewritten icon.</summary>
+/// <summary>
+/// Copies a system executable whose icon the Windows shell reads from the file, so a test sees what the shell shows
+/// for a rewritten icon.
+/// </summary>
 /// <remarks>
-/// The shell ignores an icon group that a localized system executable keeps in its language resources, so a test cannot take any system file:
-/// the helper tries a few candidates and keeps the first copy for which <c>ExtractIconEx</c> finds an icon after the rewrite.
+/// The shell ignores an icon group that a localized system executable keeps in its language resources,
+/// so a test cannot take any system file: the helper tries a few candidates and keeps the first copy
+/// for which <c>ExtractIconEx</c> finds an icon after the rewrite.
 /// </remarks>
 internal static class ShellExecutableTestHelpers
 {
@@ -66,7 +70,7 @@ internal static class ShellExecutableTestHelpers
 	/// <summary>Reads the center pixel of an image.</summary>
 	internal static (byte Red, byte Green, byte Blue, byte Alpha) Center(RasterImage image)
 	{
-		int at = (((image.Height / 2 * image.Width) + (image.Width / 2)) * 4);
+		int at = ((image.Height / 2 * image.Width) + (image.Width / 2)) * 4;
 		ReadOnlySpan<byte> pixels = image.Pixels.Span;
 
 		return (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]);

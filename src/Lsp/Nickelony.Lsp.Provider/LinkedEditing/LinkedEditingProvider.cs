@@ -4,11 +4,13 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Answers linked editing requests with the language server's <c>textDocument/linkedEditingRange</c> response.</summary>
+/// <summary>
+/// Answers linked editing requests with the language server's <c>textDocument/linkedEditingRange</c> response.
+/// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <remarks>
-/// An answer that holds a range without a usable position, or fewer than two ranges, links nothing, so the provider answers
-/// <see langword="null"/> for it. A word pattern that is blank counts as none.
+/// An answer that holds a range without a usable position, or fewer than two ranges, links nothing, so the provider
+/// answers <see langword="null"/> for it. A word pattern that is blank counts as none.
 /// </remarks>
 internal sealed class LinkedEditingProvider(IDocumentRequestPipeline pipeline) : ILinkedEditingRangeProvider
 {

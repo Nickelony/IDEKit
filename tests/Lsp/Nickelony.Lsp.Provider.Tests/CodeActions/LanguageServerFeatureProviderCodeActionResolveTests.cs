@@ -4,8 +4,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers the code actions that a server offers without an edit: the data-only action that <c>codeAction/resolve</c> resolves, and the command action
-/// that <c>workspace/executeCommand</c> runs.
+/// Covers the code actions that a server offers without an edit: the data-only action
+/// that <c>codeAction/resolve</c> resolves, and the command action that <c>workspace/executeCommand</c> runs.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderCodeActionResolveTests
@@ -74,7 +74,12 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 			CodeActionResponse = JsonSerializer.SerializeToElement(serverActions),
 		};
 
-		LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootDirectoryPaths: [TestPaths.Root], client, options, profile: profile);
+		LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			client,
+			options,
+			profile: profile
+		);
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
@@ -252,15 +257,15 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 				IsConfigurationPath = static path => Path.GetFileName(path).StartsWith(".test", StringComparison.Ordinal),
 
 				ClientCodeActionsFactory = _ =>
-				[
-					new ClientCodeAction
-					{
-						Title = "Fix all",
-						Kind = "source.fixAll",
-						ResolveMethod = "codeAction/resolveFixAll",
-						ResolveParameters = resolveParameters,
-					},
-				],
+					[
+						new ClientCodeAction
+						{
+							Title = "Fix all",
+							Kind = "source.fixAll",
+							ResolveMethod = "codeAction/resolveFixAll",
+							ResolveParameters = resolveParameters,
+						},
+					],
 			},
 		};
 	}
@@ -271,7 +276,20 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 		JsonElement resolveParameters = JsonSerializer.SerializeToElement(new { scope = "document", fixes = new[] { "using" } });
 
 		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider, IReadOnlyList<CodeAction> actions) = await OfferAsync(
-			[new { title = "Fix all", command = new { title = "Fix all", command = "roslyn.client.fixAllCodeAction", arguments = new object[] { new { id = 1 } } } }],
+			[
+				new
+				{
+					title = "Fix all",
+
+					command = new
+					{
+						title = "Fix all",
+						command = "roslyn.client.fixAllCodeAction",
+						arguments = new object[] { new { id = 1 } },
+					},
+				},
+			],
+
 			profile: ProfileWithClientAction(resolveParameters)
 		);
 

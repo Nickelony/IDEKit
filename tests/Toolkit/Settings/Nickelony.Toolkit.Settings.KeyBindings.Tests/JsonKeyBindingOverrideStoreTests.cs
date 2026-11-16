@@ -3,7 +3,10 @@ using Nickelony.Toolkit.KeyBindings;
 
 namespace Nickelony.Toolkit.Settings.KeyBindings.Tests;
 
-/// <summary>Covers the key-binding override store over a settings file: a service that persists through it, and the rejected-file rule.</summary>
+/// <summary>
+/// Covers the key-binding override store over a settings file:
+/// a service that persists through it, and the rejected-file rule.
+/// </summary>
 [TestClass]
 public sealed class JsonKeyBindingOverrideStoreTests
 {
@@ -32,13 +35,22 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		string path = temp.GetFilePath("keybindings.json");
 		KeyStroke f6 = new(KeyCode.F6, KeyModifiers.None);
 
-		KeyBindingService first = await KeyBindingService.CreateAsync(CreateCatalog(), JsonKeyBindingOverrideStore.Create(path), cancellationToken: Token);
+		KeyBindingService first = await KeyBindingService.CreateAsync(
+			CreateCatalog(),
+			JsonKeyBindingOverrideStore.Create(path),
+			cancellationToken: Token
+		);
+
 		KeyBindingOutcome outcome = await first.ApplyAsync(Save, [f6], cancellationToken: Token);
 
-		KeyBindingService second = await KeyBindingService.CreateAsync(CreateCatalog(), JsonKeyBindingOverrideStore.Create(path), cancellationToken: Token);
+		KeyBindingService second = await KeyBindingService.CreateAsync(
+			CreateCatalog(),
+			JsonKeyBindingOverrideStore.Create(path),
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
-		StringAssert.Contains(await File.ReadAllTextAsync(path, Token), "\"commands\"");
+		Assert.Contains("\"commands\"", await File.ReadAllTextAsync(path, Token));
 		Assert.AreEqual(f6, second.GetBindings(Save)[0]);
 	}
 
@@ -48,10 +60,10 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		using var temp = new TemporaryDirectory();
 		string path = temp.GetFilePath("keybindings.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
-		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(path);
+		var store = JsonKeyBindingOverrideStore.Create(path);
 
-		InvalidDataException refusal = await Assert.ThrowsExactlyAsync<InvalidDataException>(
-			() => KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token)
+		InvalidDataException refusal = await Assert.ThrowsExactlyAsync<InvalidDataException>(() =>
+			KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token)
 		);
 
 		store.Reject(refusal.Message);
@@ -71,13 +83,13 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		using var temp = new TemporaryDirectory();
 		string path = temp.GetFilePath("keybindings.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
-		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(path);
+		var store = JsonKeyBindingOverrideStore.Create(path);
 
 		InvalidDataException refusal = await Assert.ThrowsExactlyAsync<InvalidDataException>(() => store.LoadAsync(Token));
 
 		store.Reject(refusal.Message);
 
-		KeyBindingService service = KeyBindingService.Create(CreateCatalog(), store, new KeyBindingOverrides());
+		var service = KeyBindingService.Create(CreateCatalog(), store, new KeyBindingOverrides());
 		KeyBindingOutcome outcome = await service.ApplyAsync(Save, [new KeyStroke(KeyCode.F6, KeyModifiers.None)], cancellationToken: Token);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(Save)[0]);
@@ -108,7 +120,12 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		KeyCode[] keys = [KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F4, KeyCode.F5];
 
 		foreach (KeyCode key in keys)
-			Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(Save, [new KeyStroke(key, KeyModifiers.None)], cancellationToken: Token));
+		{
+			Assert.AreEqual(
+				KeyBindingOutcome.Succeeded,
+				await service.ApplyAsync(Save, [new KeyStroke(key, KeyModifiers.None)], cancellationToken: Token)
+			);
+		}
 
 		await dispatcher.InvokeAsync(static () => { });
 
@@ -125,7 +142,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		KeyStroke f6 = new(KeyCode.F6, KeyModifiers.None);
 		KeyStroke f7 = new(KeyCode.F7, KeyModifiers.None);
 
-		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(path);
+		var store = JsonKeyBindingOverrideStore.Create(path);
 
 		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token);
 		await service.ApplyAsync(Save, [f6], cancellationToken: Token);
@@ -152,7 +169,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		using var temp = new TemporaryDirectory();
 
 		string path = temp.GetFilePath("keybindings.json");
-		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(path);
+		var store = JsonKeyBindingOverrideStore.Create(path);
 
 		await File.WriteAllTextAsync(path, """{"version": 99, "commands": []}""", Token);
 		store.Reject("The service refused version 99.");
@@ -174,10 +191,10 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		string unsupported = """{"version": 99, "commands": []}""";
 
 		await File.WriteAllTextAsync(path, unsupported, Token);
-		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(path);
+		var store = JsonKeyBindingOverrideStore.Create(path);
 
-		Exception refusal = await Assert.ThrowsAsync<NotSupportedException>(
-			() => KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token)
+		Exception refusal = await Assert.ThrowsAsync<NotSupportedException>(() =>
+			KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token)
 		);
 
 		store.Reject(refusal.Message);
@@ -207,7 +224,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		using var canceled = new CancellationTokenSource();
 
 		await canceled.CancelAsync();
-		JsonKeyBindingOverrideStore store = JsonKeyBindingOverrideStore.Create(temp.GetFilePath("keybindings.json"));
+		var store = JsonKeyBindingOverrideStore.Create(temp.GetFilePath("keybindings.json"));
 
 		await Assert.ThrowsAsync<OperationCanceledException>(() => store.LoadAsync(canceled.Token));
 	}

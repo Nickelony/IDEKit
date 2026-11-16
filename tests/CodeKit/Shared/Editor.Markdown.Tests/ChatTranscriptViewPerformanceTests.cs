@@ -13,8 +13,9 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Measures the stream of an answer into a transcript view: every chunk updates the children of the message in view and no chunk applies
-/// a template again, so the number of applied templates follows the elements in view and the time follows the text that arrived.
+/// Measures the stream of an answer into a transcript view: every chunk updates the children of the message in view
+/// and no chunk applies a template again, so the number of applied templates follows the elements in view and the time
+/// follows the text that arrived.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -41,7 +42,12 @@ public sealed class ChatTranscriptViewPerformanceTests
 
 		ChatMessage answer = transcript.BeginAnswer();
 
-		var view = new ChatTranscriptView { Width = 640.0, Height = 480.0, Transcript = transcript };
+		var view = new ChatTranscriptView
+		{
+			Width = 640.0,
+			Height = 480.0,
+			Transcript = transcript,
+		};
 
 		using HostWindow window = TestHost.ShowInHostWindow(view);
 
@@ -69,7 +75,9 @@ public sealed class ChatTranscriptViewPerformanceTests
 		int elements = view.RealizedElements.Count;
 		int templates = view.RealizedElements.Values.Sum(element => element.TemplateApplyCount);
 
-		TestContext.WriteLine($"{ChunkCount} chunks over {HistoryMessageCount} messages: {elapsed.TotalMilliseconds:F0} ms, {elements} elements in view, {templates} templates applied.");
+		TestContext.WriteLine(
+			$"{ChunkCount} chunks over {HistoryMessageCount} messages: {elapsed.TotalMilliseconds:F0} ms, {elements} elements in view, {templates} templates applied."
+		);
 
 		Assert.IsLessThan(HistoryMessageCount, elements, "The list realizes the messages in view and not the whole transcript.");
 		Assert.AreEqual(elements, templates, "Each element in view applied its template once, whatever the number of chunks.");

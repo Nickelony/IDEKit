@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.SingleInstance.Tests;
 
-/// <summary>Covers the request to close with two executables of one install, which a host asks before it replaces the files they run from.</summary>
+/// <summary>
+/// Covers the request to close with two executables of one install, which a host asks before it replaces the files
+/// they run from.
+/// </summary>
 [TestClass]
 public sealed class SingleInstanceCloserTests
 {
@@ -31,7 +34,11 @@ public sealed class SingleInstanceCloserTests
 		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(editor, ide), Token);
 
 		Assert.IsTrue(result.CanProceed, string.Join(", ", result.Answers));
-		CollectionAssert.AreEqual(new[] { SingleInstanceCloseOutcome.Closed, SingleInstanceCloseOutcome.Closed }, result.Answers.Select(answer => answer.Outcome).ToArray());
+
+		Assert.AreSequenceEqual(
+			[SingleInstanceCloseOutcome.Closed, SingleInstanceCloseOutcome.Closed],
+			[.. result.Answers.Select(answer => answer.Outcome)]
+		);
 
 		Assert.IsTrue(editorProcess.WaitForExit(TimeSpan.FromSeconds(20)));
 		Assert.IsTrue(ideProcess.WaitForExit(TimeSpan.FromSeconds(20)));
@@ -53,10 +60,16 @@ public sealed class SingleInstanceCloserTests
 
 		Assert.AreEqual(editor, refusal.AppName);
 		Assert.AreEqual("level.prj2 has unsaved work", refusal.Reason);
-		Assert.AreEqual(SingleInstanceCloseOutcome.Closed, result.Answers.Single(answer => answer.AppName == ide).Outcome, "The other executable still closes.");
+
+		Assert.AreEqual(
+			SingleInstanceCloseOutcome.Closed,
+			result.Answers.Single(answer => answer.AppName == ide).Outcome,
+			"The other executable still closes."
+		);
+
 		Assert.IsTrue(editorProcess.IsRunning, "The refusing application keeps running with its work.");
 
-		CollectionAssert.AreEqual(new[] { editor }, result.StillOpen.Select(answer => answer.AppName).ToArray());
+		Assert.AreSequenceEqual([editor], [.. result.StillOpen.Select(answer => answer.AppName)]);
 	}
 
 	[TestMethod]
@@ -98,7 +111,14 @@ public sealed class SingleInstanceCloserTests
 		string name = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--stay");
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name) with { ExitTimeout = TimeSpan.FromMilliseconds(500) }, Token);
+		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(
+			Request(name) with
+			{
+				ExitTimeout = TimeSpan.FromMilliseconds(500),
+			},
+
+			Token
+		);
 
 		Assert.IsFalse(result.CanProceed);
 		Assert.AreEqual(SingleInstanceCloseOutcome.StillRunning, result.Answers.Single().Outcome);
@@ -110,7 +130,14 @@ public sealed class SingleInstanceCloserTests
 		string name = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--hang");
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name) with { AnswerTimeout = TimeSpan.FromMilliseconds(500) }, Token);
+		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(
+			Request(name) with
+			{
+				AnswerTimeout = TimeSpan.FromMilliseconds(500),
+			},
+
+			Token
+		);
 
 		Assert.AreEqual(SingleInstanceCloseOutcome.Unanswered, result.Answers.Single().Outcome);
 		Assert.IsTrue(process.IsRunning);

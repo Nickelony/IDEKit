@@ -14,16 +14,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 
-/// <summary>Tells code from comments and strings before an offset of one document, scanning only the line of the offset.</summary>
+/// <summary>
+/// Tells code from comments and strings before an offset of one document, scanning only the line of the offset.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A host passes <see cref="ScopeAt"/> as <see cref="CompletionControllerHooks.ScopeAt"/>, so a typing trigger stays out of comments and strings.
-/// Each line start keeps the text of the comment or string still open there, from its opening delimiter to the end of the line
-/// it opened on, so a block comment or a long string that opened on an earlier line is known without a scan from the document start.
+/// A host passes <see cref="ScopeAt"/> as <see cref="CompletionControllerHooks.ScopeAt"/>,
+/// so a typing trigger stays out of comments and strings. Each line start keeps the text of the comment or string
+/// still open there, from its opening delimiter to the end of the line it opened on, so a block comment or a long
+/// string that opened on an earlier line is known without a scan from the document start.
 /// </para>
 /// <para>
-/// A long open comment carries one line. A block comment that nests another one across lines is approximated: the line that closes the inner one ends
-/// the outer one. The tracker follows the document's changes until it is disposed, and it belongs to the thread that owns the document.
+/// A long open comment carries one line. A block comment that nests another one across lines is approximated:
+/// the line that closes the inner one ends the outer one. The tracker follows the document's changes
+/// until it is disposed, and it belongs to the thread that owns the document.
 /// </para>
 /// </remarks>
 public sealed class CompletionScopeTracker : IDisposable
@@ -47,7 +51,8 @@ public sealed class CompletionScopeTracker : IDisposable
 	/// <summary>Tells the scope of the text that ends at an offset.</summary>
 	/// <param name="offset">The document offset, which is the caret of a completion request.</param>
 	/// <returns>
-	/// <see cref="CompletionScopes.Code"/> when no comment or string is open at the offset, <see cref="CompletionScopes.Comment"/> inside a comment,
+	/// <see cref="CompletionScopes.Code"/> when no comment
+	/// or string is open at the offset, <see cref="CompletionScopes.Comment"/> inside a comment,
 	/// and <see cref="CompletionScopes.StringLiteral"/> inside a string.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is outside the document.</exception>

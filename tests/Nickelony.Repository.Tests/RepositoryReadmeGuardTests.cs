@@ -7,7 +7,10 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>The readme of this project names each guard and report class of the project, so a reader finds what the project checks.</summary>
+/// <summary>
+/// The readme of this project names each guard and report class of the project, so a reader finds
+/// what the project checks.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed partial class RepositoryReadmeGuardTests

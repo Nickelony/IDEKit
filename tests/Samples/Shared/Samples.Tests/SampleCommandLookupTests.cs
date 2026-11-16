@@ -10,8 +10,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Verifies how the sample uses the details of a command: a former id, a search alias, a title that follows the caret, a single run and
-/// the context menu of an editor.
+/// Verifies how the sample uses the details of a command: a former id, a search alias, a title that follows the caret,
+/// a single run and the context menu of an editor.
 /// </summary>
 [STATestClass]
 public sealed class SampleCommandLookupTests
@@ -29,7 +29,9 @@ public sealed class SampleCommandLookupTests
 				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.FormerGoToDefinition, out CommandDescriptor? found));
 				Assert.AreEqual(SampleCommandIds.GoToDefinition, found.Id);
 
-				KeyBindingDescriptor descriptor = workbench.Commands.KeyBindings.Descriptors.Single(entry => entry.CommandId == SampleCommandIds.GoToDefinition);
+				KeyBindingDescriptor descriptor = workbench.Commands.KeyBindings.Descriptors.Single(entry =>
+					entry.CommandId == SampleCommandIds.GoToDefinition
+				);
 
 				Assert.AreSequenceEqual([SampleCommandIds.FormerGoToDefinition], descriptor.FormerCommandIds);
 
@@ -50,7 +52,9 @@ public sealed class SampleCommandLookupTests
 			{
 				workbench.Tabs.ActivePane = workbench.LuaPane();
 
-				CommandDescriptor bookmark = workbench.Commands.Catalog.Descriptors.Single(descriptor => descriptor.Id == SampleCommandIds.ToggleBookmark);
+				CommandDescriptor bookmark = workbench.Commands.Catalog.Descriptors.Single(descriptor =>
+					descriptor.Id == SampleCommandIds.ToggleBookmark
+				);
 
 				Assert.AreEqual("Add bookmark", bookmark.GetContextTitle());
 
@@ -58,8 +62,8 @@ public sealed class SampleCommandLookupTests
 
 				Assert.AreEqual("Remove bookmark", bookmark.GetContextTitle());
 
-				SurfaceCommand item = workbench.Commands.Surface.Menus
-					.SelectMany(menu => menu.Entries.OfType<SurfaceCommand>())
+				SurfaceCommand item = workbench
+					.Commands.Surface.Menus.SelectMany(menu => menu.Entries.OfType<SurfaceCommand>())
 					.Single(command => command.CommandId == SampleCommandIds.ToggleBookmark);
 
 				workbench.Commands.Surface.Refresh();
@@ -136,9 +140,15 @@ public sealed class SampleCommandLookupTests
 
 				Assert.AreSequenceEqual([SampleCommandIds.CommandPalette], ran);
 
-				KeyBindingDescriptor definition = workbench.Commands.KeyBindings.Descriptors.Single(entry => entry.CommandId == SampleCommandIds.GoToDefinition);
+				KeyBindingDescriptor definition = workbench.Commands.KeyBindings.Descriptors.Single(entry =>
+					entry.CommandId == SampleCommandIds.GoToDefinition
+				);
 
-				Assert.Contains(new KeyStroke(KeyCode.MouseMiddle, KeyModifiers.None), definition.DefaultBindings.Select(chord => chord.Strokes[0]).ToArray());
+				Assert.Contains(
+					new KeyStroke(KeyCode.MouseMiddle, KeyModifiers.None),
+					[.. definition.DefaultBindings.Select(chord => chord.Strokes[0])]
+				);
+
 				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.CommandPalette), "The palette shows its shortcut.");
 
 				return Task.CompletedTask;

@@ -11,16 +11,20 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Wires one element to the drag and drop of the core: it starts a drag from a press and takes the drags and drops that reach it.</summary>
+/// <summary>
+/// Wires one element to the drag and drop of the core: it starts a drag from a press and takes the drags and drops
+/// that reach it.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The attacher is the built-in handler of <see cref="DragDropBehavior"/>. It reads the pointer, finds the item under it, hands the meaning
-/// to a <see cref="DragSourceCoordinator"/> and a <see cref="DropTargetCoordinator"/>, and draws the indicator from the state of the second.
-/// A policy decides what is dragged and what is accepted, and the attacher never changes a list itself.
+/// The attacher is the built-in handler of <see cref="DragDropBehavior"/>.
+/// It reads the pointer, finds the item under it, hands the meaning to a <see cref="DragSourceCoordinator"/>
+/// and a <see cref="DropTargetCoordinator"/>, and draws the indicator from the state of the second. A policy decides
+/// what is dragged and what is accepted, and the attacher never changes a list itself.
 /// </para>
 /// <para>
-/// The members belong to the UI thread. The pointer, drag and drop handlers are internal so a test can feed them inputs, because the system drag
-/// of WPF is a modal loop that a test cannot enter.
+/// The members belong to the UI thread. The pointer, drag and drop handlers are internal so a test
+/// can feed them inputs, because the system drag of WPF is a modal loop that a test cannot enter.
 /// </para>
 /// </remarks>
 internal sealed class DragDropAttacher : IDisposable
@@ -69,7 +73,9 @@ internal sealed class DragDropAttacher : IDisposable
 		_indicator = new DropIndicatorPresenter(element, _layout);
 	}
 
-	/// <summary>The adorner that shows the indicator of the drag in progress, or <see langword="null"/> while none is shown.</summary>
+	/// <summary>
+	/// The adorner that shows the indicator of the drag in progress, or <see langword="null"/> while none is shown.
+	/// </summary>
 	internal DropAdorner? Adorner => _indicator.Adorner;
 
 	/// <summary>The state of the drag over the element, which the indicator shows.</summary>
@@ -82,9 +88,19 @@ internal sealed class DragDropAttacher : IDisposable
 		bool isTarget = DragDropBehavior.GetIsDropTarget(_element);
 
 		if (isSource || isTarget)
-			_sourceSubscription ??= ItemsControlSeam.AttachSource(element: _element, pressed: HandlePress, moved: HandleMove, released: HandleRelease, reordered: HandleKey);
+		{
+			_sourceSubscription ??= ItemsControlSeam.AttachSource(
+				element: _element,
+				pressed: HandlePress,
+				moved: HandleMove,
+				released: HandleRelease,
+				reordered: HandleKey
+			);
+		}
 		else
+		{
 			DisposeSubscription(ref _sourceSubscription);
+		}
 
 		if (isTarget)
 		{
@@ -118,9 +134,15 @@ internal sealed class DragDropAttacher : IDisposable
 		_target = null;
 	}
 
-	/// <summary>Takes the press of the primary button on the element, which may start a drag once the pointer moves past the threshold.</summary>
+	/// <summary>
+	/// Takes the press of the primary button on the element, which may start a drag once the pointer moves
+	/// past the threshold.
+	/// </summary>
 	/// <param name="input">Where the press happened.</param>
-	/// <returns><see langword="true"/> when the press must not reach the control, because the control would change the selection on it.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the press must not reach the control, because the control would change the selection
+	/// on it.
+	/// </returns>
 	internal bool HandlePress(SourceInput input)
 	{
 		if (!DragDropBehavior.GetIsDragSource(_element) || _isDragging)
@@ -128,8 +150,14 @@ internal sealed class DragDropAttacher : IDisposable
 
 		_press = null;
 
-		if (!input.IsPrimaryDown || ItemsControlSeam.IsInteractive(input.Source, _element) || ItemsControlSeam.HasNearerSource(input.Source, _element))
+		if (
+			!input.IsPrimaryDown
+			|| ItemsControlSeam.IsInteractive(input.Source, _element)
+			|| ItemsControlSeam.HasNearerSource(input.Source, _element)
+		)
+		{
 			return false;
+		}
 
 		int index = -1;
 		bool isDeferred = false;
@@ -150,7 +178,9 @@ internal sealed class DragDropAttacher : IDisposable
 		return isDeferred;
 	}
 
-	/// <summary>Takes a move of the pointer, which starts the drag once a pressed pointer passed the threshold.</summary>
+	/// <summary>
+	/// Takes a move of the pointer, which starts the drag once a pressed pointer passed the threshold.
+	/// </summary>
 	/// <param name="input">Where the pointer is.</param>
 	internal void HandleMove(SourceInput input)
 	{
@@ -195,8 +225,15 @@ internal sealed class DragDropAttacher : IDisposable
 	/// <returns><see langword="true"/> when the key was taken.</returns>
 	internal bool HandleKey(int offset)
 	{
-		if (!DragDropBehavior.GetIsDropTarget(_element) || !DragDropBehavior.GetReordersWithKeys(_element) || !_layout.IsItemsControl || _layout.HasOrderedView)
+		if (
+			!DragDropBehavior.GetIsDropTarget(_element)
+			|| !DragDropBehavior.GetReordersWithKeys(_element)
+			|| !_layout.IsItemsControl
+			|| _layout.HasOrderedView
+		)
+		{
 			return false;
+		}
 
 		// The selected items move among their siblings, so they are the ones that the list of the first of them holds.
 		if (_layout.GetSelectedItems() is not { Count: > 0 } selected || _layout.GetListOf(selected[0]) is not { } list)
@@ -288,13 +325,25 @@ internal sealed class DragDropAttacher : IDisposable
 			if (!_hasReportedMismatch)
 			{
 				_hasReportedMismatch = true;
-				ReportFault(new InvalidOperationException("The source of the drag belongs to another DragHub. Set DragDropBehavior.Hub on an ancestor of both controls."));
+
+				ReportFault(
+					new InvalidOperationException(
+						"The source of the drag belongs to another DragHub. Set DragDropBehavior.Hub on an ancestor of both controls."
+					)
+				);
 			}
 
 			return false;
 		}
 
-		ItemPlacement place = _layout.IsItemsControl ? _layout.Locate(input.X, input.Y) : new ItemPlacement(Position: new DropPosition(TargetKey: null, DropPlacementKind.Inside, Level: 0), Item: null, List: null, InsertIndex: -1);
+		ItemPlacement place = _layout.IsItemsControl
+			? _layout.Locate(input.X, input.Y)
+			: new ItemPlacement(
+				Position: new DropPosition(TargetKey: null, DropPlacementKind.Inside, Level: 0),
+				Item: null,
+				List: null,
+				InsertIndex: -1
+			);
 
 		// A sorted or grouped view shows the items in an order that the list does not keep, so a drop beside an item would land elsewhere.
 		if (_layout.IsItemsControl && _layout.HasOrderedView && payload.Session?.Origin is IList origin && ReferenceEquals(origin, place.List))
@@ -408,7 +457,14 @@ internal sealed class DragDropAttacher : IDisposable
 		if (items.Count == 0 || GetSource() is not { } source)
 			return;
 
-		SystemDragRequest? request = source.Begin(source: _element, items, itemType: items[0].GetType(), firstItemLabel: items[0].ToString() ?? string.Empty, keys: null, origin);
+		SystemDragRequest? request = source.Begin(
+			source: _element,
+			items,
+			itemType: items[0].GetType(),
+			firstItemLabel: items[0].ToString() ?? string.Empty,
+			keys: null,
+			origin
+		);
 
 		if (request is not null)
 			_ = RunDragAsync(source, request, press.Input.Event);
@@ -573,7 +629,9 @@ internal sealed class DragDropAttacher : IDisposable
 
 	/// <summary>A press that may become a drag.</summary>
 	/// <param name="Input">Where the press happened.</param>
-	/// <param name="Index">The index of the item under the pointer, or -1 for an element that is no items control.</param>
+	/// <param name="Index">
+	/// The index of the item under the pointer, or -1 for an element that is no items control.
+	/// </param>
 	/// <param name="IsDeferred">Whether the control did not see the press, so the release applies it.</param>
 	private sealed record PendingInput(SourceInput Input, int Index, bool IsDeferred);
 }

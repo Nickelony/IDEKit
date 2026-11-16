@@ -13,8 +13,9 @@ using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// A provider that answers each call from a table of the test and records the call,
-/// over every contract that the composite reads. A call without a handler answers what an idle provider does: an empty list, <see langword="null"/>,
+/// A provider
+/// that answers each call from a table of the test and records the call, over every contract that the composite reads.
+/// A call without a handler answers what an idle provider does: an empty list, <see langword="null"/>,
 /// <see langword="false"/> or the empty capabilities.
 /// </summary>
 internal sealed class StubFeatureProvider
@@ -44,7 +45,9 @@ internal sealed class StubFeatureProvider
 
 	public int DisposeCount { get; private set; }
 
-	/// <summary>An exception that disposal throws after it counts, or <see langword="null"/> for a disposal that succeeds.</summary>
+	/// <summary>
+	/// An exception that disposal throws after it counts, or <see langword="null"/> for a disposal that succeeds.
+	/// </summary>
 	public Exception? DisposeFailure { get; set; }
 
 	/// <summary>Indicates whether any event of the provider has a subscriber.</summary>
@@ -137,8 +140,10 @@ internal sealed class StubFeatureProvider
 	public Task<DefinitionLocation?> GetDeclarationAsync(DefinitionRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetDeclarationAsync), [request, cancellationToken], Task.FromResult<DefinitionLocation?>(null));
 
-	public Task<IReadOnlyList<DefinitionLocation>> GetImplementationsAsync(DefinitionRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetImplementationsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DefinitionLocation>>([]));
+	public Task<IReadOnlyList<DefinitionLocation>> GetImplementationsAsync(DefinitionRequest request, CancellationToken cancellationToken = default)
+	{
+		return Run(nameof(GetImplementationsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DefinitionLocation>>([]));
+	}
 
 	public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetSignatureHelpAsync), [request, cancellationToken], Task.FromResult<SignatureHelpInformation?>(null));
@@ -146,17 +151,29 @@ internal sealed class StubFeatureProvider
 	public Task<IReadOnlyList<CodeAction>> GetCodeActionsAsync(CodeActionRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetCodeActionsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<CodeAction>>([]));
 
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetDocumentSymbolsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentSymbol>>([]));
+	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	{
+		return Run(nameof(GetDocumentSymbolsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentSymbol>>([]));
+	}
 
-	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(WorkspaceSymbolRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetWorkspaceSymbolsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<WorkspaceSymbol>>([]));
+	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
+		WorkspaceSymbolRequest request,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Run(nameof(GetWorkspaceSymbolsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<WorkspaceSymbol>>([]));
+	}
 
 	public Task<IReadOnlyList<ReferenceLocation>> GetReferencesAsync(ReferenceRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetReferencesAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<ReferenceLocation>>([]));
 
-	public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(DocumentHighlightRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetDocumentHighlightsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentHighlight>>([]));
+	public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(
+		DocumentHighlightRequest request,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Run(nameof(GetDocumentHighlightsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentHighlight>>([]));
+	}
 
 	public Task<IReadOnlyList<TextRange>> GetSelectionRangesAsync(SelectionRangeRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetSelectionRangesAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<TextRange>>([]));
@@ -182,14 +199,20 @@ internal sealed class StubFeatureProvider
 	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetFoldingRangesAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<FoldingRange>?>(null));
 
-	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri) =>
-		Run(nameof(GetDiagnostics), [documentUri], DiagnosticsSnapshot.Empty);
+	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri) => Run(nameof(GetDiagnostics), [documentUri], DiagnosticsSnapshot.Empty);
 
 	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri) =>
 		Run(nameof(GetSemanticTokens), [documentUri], SemanticTokensSnapshot.Empty);
 
-	public Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, int startOffset, int endOffset, CancellationToken cancellationToken = default) =>
-		Run(nameof(RequestSemanticTokensForRangeAsync), [documentUri, startOffset, endOffset, cancellationToken], Task.CompletedTask);
+	public Task RequestSemanticTokensForRangeAsync(
+		DocumentUri documentUri,
+		int startOffset,
+		int endOffset,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Run(nameof(RequestSemanticTokensForRangeAsync), [documentUri, startOffset, endOffset, cancellationToken], Task.CompletedTask);
+	}
 
 	public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null) =>
 		Run<object?>(nameof(OpenDocument), [documentUri, documentText, documentVersion], null);
@@ -210,14 +233,33 @@ internal sealed class StubFeatureProvider
 	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default) =>
 		Run(nameof(RemoveWorkspaceFolderAsync), [directoryPath, cancellationToken], Task.FromResult(false));
 
-	public Task<WorkspaceEdit?> WillSaveDocumentAsync(DocumentUri documentUri, string documentText, DocumentSaveKind kind, CancellationToken cancellationToken = default) =>
-		Run(nameof(WillSaveDocumentAsync), [documentUri, documentText, kind, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<WorkspaceEdit?> WillSaveDocumentAsync(
+		DocumentUri documentUri,
+		string documentText,
+		DocumentSaveKind kind,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Run(nameof(WillSaveDocumentAsync), [documentUri, documentText, kind, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	}
 
-	public Task<WorkspaceEdit?> WillRunFileOperationAsync(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files, CancellationToken cancellationToken = default) =>
-		Run(nameof(WillRunFileOperationAsync), [kind, files, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<WorkspaceEdit?> WillRunFileOperationAsync(
+		FileOperationKind kind,
+		IReadOnlyList<FileOperationDescriptor> files,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Run(nameof(WillRunFileOperationAsync), [kind, files, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	}
 
-	public Task DidRunFileOperationAsync(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files, CancellationToken cancellationToken = default) =>
-		Run(nameof(DidRunFileOperationAsync), [kind, files, cancellationToken], Task.CompletedTask);
+	public Task DidRunFileOperationAsync(
+		FileOperationKind kind,
+		IReadOnlyList<FileOperationDescriptor> files,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return Run(nameof(DidRunFileOperationAsync), [kind, files, cancellationToken], Task.CompletedTask);
+	}
 
 	public Task<CodeAction> ResolveAsync(CodeAction action, CancellationToken cancellationToken = default) =>
 		Run(nameof(ResolveAsync), [action, cancellationToken], Task.FromResult(action));

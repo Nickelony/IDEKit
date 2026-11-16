@@ -13,27 +13,30 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// The layer that shows a message box inside the window of its owner: it dims the window behind the box, draws the caption and the frame
-/// that a window gets from the platform, and keeps the keyboard focus inside the box.
+/// The layer that shows a message box inside the window of its owner: it dims the window behind the box,
+/// draws the caption and the frame that a window gets from the platform, and keeps the keyboard focus inside the box.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The default template names no part. The caption and the content are template-bound properties, so a template that omits either one shows the box
-/// without it.
+/// The default template names no part. The caption and the content are template-bound properties, so a template
+/// that omits either one shows the box without it.
 /// </para>
 /// <para>
-/// The overlay swallows the pointer over the owner, cycles Tab within the box, answers Escape as the cancel button does and Enter
-/// as the focused button, or the default one, does, and reports itself to automation as a dialog named by <see cref="Caption"/>.
+/// The overlay swallows the pointer over the owner, cycles Tab within the box, answers Escape as the cancel button
+/// does and Enter as the focused button, or the default one, does, and reports itself to automation as a dialog named
+/// by <see cref="Caption"/>.
 /// </para>
 /// <para>
-/// A key that no element of the box used stays in the box, except the keys that type text and move the focus: an engine turns an unhandled key
-/// into text input and into navigation after the key event, so a handled key would stop a text field and Tab.
+/// A key that no element of the box used stays in the box, except the keys that type text and move the focus:
+/// an engine turns an unhandled key into text input and into navigation after the key event, so a handled key
+/// would stop a text field and Tab.
 /// </para>
 /// </remarks>
 public sealed partial class MessageBoxOverlay
 {
 	/// <summary>
-	/// Moves the keyboard focus to the input of the box, or else to its default button, or to its first button when none is the default.
+	/// Moves the keyboard focus to the input of the box, or else to its default button, or to its first button
+	/// when none is the default.
 	/// </summary>
 	internal void FocusContent()
 	{
@@ -44,10 +47,13 @@ public sealed partial class MessageBoxOverlay
 	}
 
 	/// <summary>
-	/// Reports whether a key that no element of the box used takes its normal course, which the keys that type text and move the focus do.
+	/// Reports whether a key that no element of the box used takes its normal course, which the keys that type text
+	/// and move the focus do.
 	/// </summary>
 	/// <param name="key">The key that was pressed.</param>
-	/// <param name="isChord">Whether Control, Alt or the Windows key is down, which makes the key a shortcut and no text.</param>
+	/// <param name="isChord">
+	/// Whether Control, Alt or the Windows key is down, which makes the key a shortcut and no text.
+	/// </param>
 	private static bool LetsThrough(Key key, bool isChord)
 	{
 		if (isChord)
@@ -92,9 +98,9 @@ public sealed partial class MessageBoxOverlay
 	/// <param name="key">The key that was pressed.</param>
 	/// <param name="focused">The element that has the keyboard focus.</param>
 	/// <remarks>
-	/// Escape answers by the cancel role, and Enter clicks the focused button, or the default one while it is enabled, and a text box
-	/// that accepts Return keeps its Enter. Any other key is left to the focused element before the overlay reaches it, so a key never leaves the box
-	/// for the owner window.
+	/// Escape answers by the cancel role, and Enter clicks the focused button, or the default one while it is enabled,
+	/// and a text box that accepts Return keeps its Enter. Any other key is left to the focused element
+	/// before the overlay reaches it, so a key never leaves the box for the owner window.
 	/// </remarks>
 	private bool HandleKey(Key key, object? focused)
 	{

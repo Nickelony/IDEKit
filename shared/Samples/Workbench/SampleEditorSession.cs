@@ -17,7 +17,9 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.Samples;
 
-/// <summary>Wires the editor features of the Nickelony packages to one editor control that shows one document.</summary>
+/// <summary>
+/// Wires the editor features of the Nickelony packages to one editor control that shows one document.
+/// </summary>
 internal sealed class SampleEditorSession : IDisposable
 {
 	private readonly Func<WorkspaceEdit, Task> _applyEditAsync;
@@ -39,7 +41,9 @@ internal sealed class SampleEditorSession : IDisposable
 	private bool _inlineValuesEnabled;
 
 	/// <param name="editor">The editor control the session serves.</param>
-	/// <param name="documentId">The identity of the document: its local file path, whose extension selects the highlighting.</param>
+	/// <param name="documentId">
+	/// The identity of the document: its local file path, whose extension selects the highlighting.
+	/// </param>
 	/// <param name="theme">The look of the editor.</param>
 	/// <param name="bookmarkStore">Persists the bookmarks of the editor.</param>
 	/// <param name="features">The language features that answer the editor's requests.</param>
@@ -48,7 +52,9 @@ internal sealed class SampleEditorSession : IDisposable
 	/// <param name="navigateToDocumentAsync">
 	/// Shows a definition in another document, or <see langword="null"/> to report such a definition as not navigated.
 	/// </param>
-	/// <param name="logger">Receives the contained failures of the controllers, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives the contained failures of the controllers, or <see langword="null"/> to log nothing.
+	/// </param>
 	/// <param name="openLinkAsync">
 	/// Opens the target of a document link, or <see langword="null"/> to report such a target as not opened.
 	/// </param>
@@ -114,7 +120,9 @@ internal sealed class SampleEditorSession : IDisposable
 		}
 	}
 
-	/// <summary>Whether the inline completions are asked for and drawn, which the next language session of the editor keeps.</summary>
+	/// <summary>
+	/// Whether the inline completions are asked for and drawn, which the next language session of the editor keeps.
+	/// </summary>
 	internal bool InlineCompletionsEnabled
 	{
 		get => _inlineCompletionsEnabled;
@@ -127,7 +135,9 @@ internal sealed class SampleEditorSession : IDisposable
 		}
 	}
 
-	/// <summary>Whether the swatches in front of the colors are drawn, which the next language session of the editor keeps.</summary>
+	/// <summary>
+	/// Whether the swatches in front of the colors are drawn, which the next language session of the editor keeps.
+	/// </summary>
 	internal bool DocumentColorsEnabled
 	{
 		get => _documentColorsEnabled;
@@ -140,7 +150,9 @@ internal sealed class SampleEditorSession : IDisposable
 		}
 	}
 
-	/// <summary>Whether an edit of a name goes into its linked occurrences, which the next language session of the editor keeps.</summary>
+	/// <summary>
+	/// Whether an edit of a name goes into its linked occurrences, which the next language session of the editor keeps.
+	/// </summary>
 	internal bool LinkedEditingEnabled
 	{
 		get => _linkedEditingEnabled;
@@ -153,7 +165,10 @@ internal sealed class SampleEditorSession : IDisposable
 		}
 	}
 
-	/// <summary>Whether the values of a stopped debugger are drawn at the end of the lines, which the next language session of the editor keeps.</summary>
+	/// <summary>
+	/// Whether the values of a stopped debugger are drawn at the end of the lines, which the next language session
+	/// of the editor keeps.
+	/// </summary>
 	internal bool InlineValuesEnabled
 	{
 		get => _inlineValuesEnabled;
@@ -192,15 +207,22 @@ internal sealed class SampleEditorSession : IDisposable
 	/// <summary>The modern look of the editor, which a command of the window turns on and off.</summary>
 	internal SampleEditorLook Look { get; }
 
-	/// <summary>The bar of the symbol path, which the window puts above the editor and the language session fills.</summary>
+	/// <summary>
+	/// The bar of the symbol path, which the window puts above the editor and the language session fills.
+	/// </summary>
 	internal BreadcrumbBar Breadcrumbs { get; }
 
 	internal SampleLanguageSession Language { get; private set; }
 
-	/// <summary>The features the language session was built from, which a server swap or a settings change builds the next one from.</summary>
+	/// <summary>
+	/// The features the language session was built from, which a server swap or a settings change builds the next
+	/// one from.
+	/// </summary>
 	internal SampleLanguageFeatures Features { get; private set; } = SampleLanguageFeatures.None;
 
-	/// <summary>Gives the editor other language features, for example a language server in place of the in-process providers.</summary>
+	/// <summary>
+	/// Gives the editor other language features, for example a language server in place of the in-process providers.
+	/// </summary>
 	internal void ReplaceLanguage(SampleLanguageFeatures features)
 	{
 		Language.Dispose();
@@ -211,10 +233,12 @@ internal sealed class SampleEditorSession : IDisposable
 		LanguageReplaced?.Invoke(this, EventArgs.Empty);
 	}
 
-	/// <summary>Follows the document to the path a rename gave it, and the editor keeps its text, undo, scroll and folds.</summary>
+	/// <summary>
+	/// Follows the document to the path a rename gave it, and the editor keeps its text, undo, scroll and folds.
+	/// </summary>
 	/// <remarks>
-	/// The controllers of a language session serve one document URI, so the session is rebuilt for the new path; a new extension also takes
-	/// its own highlighting and editing rules.
+	/// The controllers of a language session serve one document URI, so the session is rebuilt for the new path;
+	/// a new extension also takes its own highlighting and editing rules.
 	/// </remarks>
 	internal void FollowRename(string documentId, SampleLanguageFeatures features)
 	{
@@ -237,7 +261,9 @@ internal sealed class SampleEditorSession : IDisposable
 		BracketPairs.MoveToEnd();
 	}
 
-	/// <summary>Applies a new hover delay to the hover alone, so the other features of the session keep running.</summary>
+	/// <summary>
+	/// Applies a new hover delay to the hover alone, so the other features of the session keep running.
+	/// </summary>
 	internal void ApplyHoverDelay(TimeSpan hoverDelay)
 	{
 		if (hoverDelay == _hoverDelay)
@@ -274,7 +300,10 @@ internal sealed class SampleEditorSession : IDisposable
 		return kind switch
 		{
 			// The grammar of Lua is the file of the Languages folder; the grammars of the other languages come with TextMateSharp.
-			SampleDocumentKind.Lua => SampleLanguages.Shared.GrammarOf(SampleLanguages.LuaId) is { } lua ? new TextMateHighlighter(editor, lua, theme) : null,
+			SampleDocumentKind.Lua => SampleLanguages.Shared.GrammarOf(SampleLanguages.LuaId) is { } lua
+				? new TextMateHighlighter(editor, lua, theme)
+				: null,
+
 			SampleDocumentKind.CSharp => new TextMateHighlighter(editor, "csharp", theme),
 			SampleDocumentKind.VisualBasic => new TextMateHighlighter(editor, "vb", theme),
 			SampleDocumentKind.Markdown => new TextMateHighlighter(editor, "markdown", theme),

@@ -5,8 +5,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Media;
 
 /// <summary>Gives the shared drawing code its WPF stream-geometry calls.</summary>
 /// <remarks>
-/// The shared drawing code is binding source, and the stream-geometry context is the spot where the engines disagree on shape: WPF takes the closed
-/// and smooth-join flags on the figure and line calls, completes the figure when the context is disposed, and freezes a finished geometry.
+/// The shared drawing code is binding source, and the stream-geometry context is the spot where the engines
+/// disagree on shape: WPF takes the closed and smooth-join flags on the figure and line calls, completes the figure
+/// when the context is disposed, and freezes a finished geometry.
 /// </remarks>
 internal static class StreamGeometrySeam
 {

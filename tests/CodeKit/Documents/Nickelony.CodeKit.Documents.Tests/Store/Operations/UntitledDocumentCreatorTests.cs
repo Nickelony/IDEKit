@@ -6,7 +6,9 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the creator of untitled documents directly: the name it picks, the document it tracks and the stop.</summary>
+/// <summary>
+/// Covers the creator of untitled documents directly: the name it picks, the document it tracks and the stop.
+/// </summary>
 [TestClass]
 public sealed class UntitledDocumentCreatorTests
 {
@@ -36,7 +38,8 @@ public sealed class UntitledDocumentCreatorTests
 		Assert.AreEqual(FileStamp.Missing, snapshot.OnDiskStamp);
 		Assert.IsFalse(snapshot.IsDirty);
 
-		LogicalDocument tracked = host.Locked(tracker => tracker.TryGetDocument(snapshot.DocumentUri, out LogicalDocument? document) ? document : null)
+		LogicalDocument tracked =
+			host.Locked(tracker => tracker.TryGetDocument(snapshot.DocumentUri, out LogicalDocument? document) ? document : null)
 			?? throw new AssertFailedException("The document was not tracked.");
 
 		Assert.AreEqual(snapshot.DocumentKey, tracked.DocumentKey);

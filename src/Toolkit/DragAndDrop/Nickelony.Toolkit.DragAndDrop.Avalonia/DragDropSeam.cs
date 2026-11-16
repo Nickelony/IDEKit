@@ -10,15 +10,18 @@ using Element = Avalonia.Controls.Control;
 
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 
-/// <summary>Gives the shared drag and drop source its Avalonia calls: the drag of the operating system, the drop events and the preview.</summary>
+/// <summary>
+/// Gives the shared drag and drop source its Avalonia calls: the drag of the operating system, the drop events
+/// and the preview.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The Avalonia drag starts from the pressed event of the pointer and is awaited, and a drop carries typed data formats instead of names.
-/// The engine packages declare the same members, so the shared source reads one set of names.
+/// The Avalonia drag starts from the pressed event of the pointer and is awaited, and a drop carries typed data formats
+/// instead of names. The engine packages declare the same members, so the shared source reads one set of names.
 /// </para>
 /// <para>
-/// This file is the one place of the package that names the Avalonia <c>DragDrop</c> class, whose drag events, <c>AllowDrop</c> and drag call
-/// are members of it.
+/// This file is the one place of the package that names the Avalonia <c>DragDrop</c> class, whose drag events,
+/// <c>AllowDrop</c> and drag call are members of it.
 /// </para>
 /// </remarks>
 internal static class DragDropSeam
@@ -41,7 +44,9 @@ internal static class DragDropSeam
 		{
 			foreach (string path in request.FilePaths)
 			{
-				IStorageItem? item = Directory.Exists(path) ? await storage.TryGetFolderFromPathAsync(path).ConfigureAwait(true) : await storage.TryGetFileFromPathAsync(new Uri(path)).ConfigureAwait(true);
+				IStorageItem? item = Directory.Exists(path)
+					? await storage.TryGetFolderFromPathAsync(path).ConfigureAwait(true)
+					: await storage.TryGetFileFromPathAsync(new Uri(path)).ConfigureAwait(true);
 
 				if (item is not null)
 					data.Add(DataTransferItem.CreateFile(item));
@@ -52,7 +57,12 @@ internal static class DragDropSeam
 		return ToTransferEffects(result);
 	}
 
-	internal static IDisposable AttachDropTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
+	internal static IDisposable AttachDropTarget(
+		Element target,
+		Func<DropInput, TransferEffects> over,
+		Action leave,
+		Func<DropInput, TransferEffects> drop
+	)
 	{
 		bool allowedBefore = DragDrop.GetAllowDrop(target);
 
@@ -154,7 +164,7 @@ internal static class DragDropSeam
 			return;
 		}
 
-		Window window = (Window)handle;
+		var window = (Window)handle;
 
 		window.Position = new PixelPoint((int)(screenX + PreviewOffset), (int)(screenY + PreviewOffset));
 
@@ -222,7 +232,15 @@ internal static class DragDropSeam
 			}
 		}
 
-		return new DropInput(DescriptorText: descriptor, files, text, X: position.X, Y: position.Y, Modifiers: ReadModifiers(e.KeyModifiers), AllowedEffects: ToTransferEffects(e.DragEffects));
+		return new DropInput(
+			DescriptorText: descriptor,
+			files,
+			text,
+			X: position.X,
+			Y: position.Y,
+			Modifiers: ReadModifiers(e.KeyModifiers),
+			AllowedEffects: ToTransferEffects(e.DragEffects)
+		);
 	}
 
 	private static InputModifiers ReadModifiers(KeyModifiers keys)

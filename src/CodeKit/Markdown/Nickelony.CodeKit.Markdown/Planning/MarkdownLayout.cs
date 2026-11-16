@@ -1,9 +1,11 @@
 namespace Nickelony.CodeKit.Markdown.Planning;
 
-/// <summary>The block-layout measurements and sizing rules the render planner applies, expressed in device-independent pixels.</summary>
+/// <summary>
+/// The block-layout measurements and sizing rules the render planner applies, expressed in device-independent pixels.
+/// </summary>
 /// <remarks>
-/// The measurements are internal to the package rather than public API, because a published constant would become a contract
-/// that a visual tweak breaks. The plan carries the values an emitter needs.
+/// The measurements are internal to the package rather than public API, because a published constant would become
+/// a contract that a visual tweak breaks. The plan carries the values an emitter needs.
 /// </remarks>
 internal static class MarkdownLayout
 {
@@ -21,24 +23,26 @@ internal static class MarkdownLayout
 	internal const double CodeBlockVerticalPadding = 6.0;
 
 	/// <summary>
-	/// Returns the width available to the content inside a code surface, never reporting less than one device-independent pixel so a degenerate
-	/// surface width cannot collapse the child to zero.
+	/// Returns the width available to the content inside a code surface,
+	/// never reporting less than one device-independent pixel so a degenerate surface width cannot collapse the child
+	/// to zero.
 	/// </summary>
 	/// <remarks>
-	/// A block code surface and an inline code border both size their content with this method, so the padding-and-border arithmetic is defined
-	/// once for both surfaces.
+	/// A block code surface and an inline code border both size their content with this method,
+	/// so the padding-and-border arithmetic is defined once for both surfaces.
 	/// </remarks>
 	internal static double GetInnerContentWidth(double maximumWidth, double horizontalPadding, double borderThickness) =>
 		Math.Max(1.0, maximumWidth - (2.0 * (horizontalPadding + borderThickness)));
 
 	/// <summary>Returns the font size for a heading level from the theme's heading-scale list.</summary>
 	/// <returns>
-	/// The heading font size, capped at <paramref name="upperBound"/> so a heading stays within what the binding's toolkit accepts.
+	/// The heading font size, capped at <paramref name="upperBound"/> so a heading stays within what the binding's
+	/// toolkit accepts.
 	/// </returns>
 	/// <remarks>
-	/// The scales are the theme's heading font-size multipliers, one per heading level starting at level one, and an empty
-	/// list uses the body font size. The scale lookup and the rule that the last scale serves every deeper level are engine-neutral and defined
-	/// once for every editor binding.
+	/// The scales are the theme's heading font-size multipliers, one per heading level starting
+	/// at level one, and an empty list uses the body font size. The scale lookup and the rule that the last scale
+	/// serves every deeper level are engine-neutral and defined once for every editor binding.
 	/// </remarks>
 	internal static double GetHeadingFontSize(double bodyFontSize, IReadOnlyList<double> scales, int level, double upperBound)
 	{

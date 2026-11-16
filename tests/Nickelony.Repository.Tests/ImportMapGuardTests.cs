@@ -8,8 +8,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The import map of <c>docs/ConsumerIntegration.md</c> names real packages and namespaces, lists the packages that NuGet brings
-/// with each host package, and covers every namespace that holds a public type.
+/// The import map of <c>docs/ConsumerIntegration.md</c> names real packages and namespaces, lists the packages
+/// that NuGet brings with each host package, and covers every namespace that holds a public type.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -154,7 +154,9 @@ public sealed partial class ImportMapGuardTests
 		Assert.IsEmpty(violations, "Namespaces missing from the import map:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	/// <summary>The text of <c>docs/ConsumerIntegration.md</c> from the heading of the import map to the end of the file.</summary>
+	/// <summary>
+	/// The text of <c>docs/ConsumerIntegration.md</c> from the heading of the import map to the end of the file.
+	/// </summary>
 	private static string ReadImportMap()
 	{
 		string text = File.ReadAllText(RepositoryPaths.Below("docs", "ConsumerIntegration.md")).ReplaceLineEndings("\n");

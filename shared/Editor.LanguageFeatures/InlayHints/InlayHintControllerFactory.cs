@@ -21,42 +21,55 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
 
 #endif // AVALONIA
 
-/// <summary>Creates an <see cref="InlayHintController"/> that draws the inlay hints of the lines a text area shows.</summary>
+/// <summary>
+/// Creates an <see cref="InlayHintController"/> that draws the inlay hints of the lines a text area shows.
+/// </summary>
 /// <remarks>
-/// The controller reads the text and the lines of the text area and runs on the text area's dispatcher, so it must be created on the text
-/// area's thread.
+/// The controller reads the text and the lines of the text area and runs on the text area's dispatcher,
+/// so it must be created on the text area's thread.
 /// </remarks>
 public static class InlayHintControllerFactory
 {
-	/// <summary>The number of lines above and below the shown lines that a request covers, so a short scroll finds its hints already drawn.</summary>
+	/// <summary>
+	/// The number of lines above and below the shown lines that a request covers, so a short scroll finds its hints
+	/// already drawn.
+	/// </summary>
 	public static int DefaultMarginLines { get; } = 30;
 
 	/// <summary>
-	/// Creates a controller that asks <paramref name="provider"/> for the hints of the lines <paramref name="textArea"/> shows, and draws the answer
-	/// between the characters of the text.
+	/// Creates a controller that asks <paramref name="provider"/> for the hints
+	/// of the lines <paramref name="textArea"/> shows, and draws the answer between the characters of the text.
 	/// </summary>
-	/// <param name="textArea">The text area whose text and lines the controller asks about and whose text view draws the hints.</param>
-	/// <param name="documentUri">The document whose hints the controller shows: the URI that each request carries.</param>
+	/// <param name="textArea">
+	/// The text area whose text and lines the controller asks about and whose text view draws the hints.
+	/// </param>
+	/// <param name="documentUri">
+	/// The document whose hints the controller shows: the URI that each request carries.
+	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also resolves a hint when it implements <see cref="IInlayHintResolver"/> and asks
-	/// again when it implements <c>IFeatureRefreshSource</c>.
+	/// The provider the controller asks, which also resolves a hint when it implements <see cref="IInlayHintResolver"/>
+	/// and asks again when it implements <c>IFeatureRefreshSource</c>.
 	/// </param>
 	/// <param name="configureGenerator">
-	/// Configures the generator, for example its style, before the controller
-	/// asks for the first hints, or <see langword="null"/> to keep its defaults. A host keeps the generator to read the hints on show
+	/// Configures the generator, for example its style, before the controller asks for the first hints,
+	/// or <see langword="null"/> to keep its defaults. A host keeps the generator to read the hints on show
 	/// with <see cref="InlayHintGenerator.Hints"/>.
 	/// </param>
 	/// <param name="marginLines">
-	/// The number of lines above and below the shown lines that a request covers, or <see langword="null"/> for <see cref="DefaultMarginLines"/>.
+	/// The number of lines above and below the shown lines that a request covers,
+	/// or <see langword="null"/> for <see cref="DefaultMarginLines"/>.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="marginLines"/> is negative.</exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	/// <remarks>
 	/// When the text area replaces its document, the controller removes the hints and asks
 	/// and shows nothing more, so a host recreates it, as <see cref="InlayHintController.HandleDocumentReplaced"/> says.

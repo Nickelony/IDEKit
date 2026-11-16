@@ -1,10 +1,13 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Tracks the units of work that a language server reports with <c>$/progress</c> and has not ended yet.</summary>
+/// <summary>
+/// Tracks the units of work that a language server reports with <c>$/progress</c> and has not ended yet.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A report that begins a unit of work opens its token, and a report that ends the unit closes it. The tracker is working while a token is open,
-/// and waiters complete when the last token closes or <see cref="Reset"/> runs, which a lost connection calls because its tokens never end.
+/// A report that begins a unit of work opens its token, and a report that ends
+/// the unit closes it. The tracker is working while a token is open, and waiters complete when the last token closes
+/// or <see cref="Reset"/> runs, which a lost connection calls because its tokens never end.
 /// </para>
 /// <para>
 /// The members are safe to call from any thread, and waiters complete on a thread of the pool.

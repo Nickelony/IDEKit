@@ -3,7 +3,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the aggregate classifies the end of a <c>textDocument/prepareRename</c> request, through the real request pipeline.</summary>
+/// <summary>
+/// Covers how the aggregate classifies the end of a <c>textDocument/prepareRename</c> request, through the real
+/// request pipeline.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderPrepareRenameTests
 {
@@ -23,19 +26,30 @@ public sealed class LanguageServerFeatureProviderPrepareRenameTests
 		};
 	}
 
-	private static async Task<RenamePreparationResult> PrepareAsync(FakeLanguageServerClient client, CancellationToken cancellationToken, DocumentUri? documentUri = null)
+	private static async Task<RenamePreparationResult> PrepareAsync(
+		FakeLanguageServerClient client,
+		CancellationToken cancellationToken,
+		DocumentUri? documentUri = null
+	)
 	{
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		return await provider
-			.PrepareRenameAsync(new RenamePreparationRequest(documentUri ?? TestDocumentUris.Of(s_filePath), Content, symbolOffset: 6), cancellationToken)
+			.PrepareRenameAsync(
+				new RenamePreparationRequest(documentUri ?? TestDocumentUris.Of(s_filePath), Content, symbolOffset: 6),
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 	}
 
 	[TestMethod]
 	public async Task AServerRange_IsRenameableAndCarriesThePlaceholder()
 	{
-		var response = new PrepareRenameResponse { Range = new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 7)), Placeholder = "variable a" };
+		var response = new PrepareRenameResponse
+		{
+			Range = new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 7)),
+			Placeholder = "variable a",
+		};
 
 		using FakeLanguageServerClient client = CreateClient((_, _, _) => Task.FromResult<object?>(response));
 
@@ -60,7 +74,8 @@ public sealed class LanguageServerFeatureProviderPrepareRenameTests
 	public async Task ARejection_IsNotRenameableAndCarriesTheMessageOfTheServer()
 	{
 		using FakeLanguageServerClient client = CreateClient(
-			(_, _, _) => throw new LanguageServerRequestRejectedException(errorCode: -32803, message: "You cannot rename this element", innerException: null)
+			(_, _, _) =>
+				throw new LanguageServerRequestRejectedException(errorCode: -32803, message: "You cannot rename this element", innerException: null)
 		);
 
 		RenamePreparationResult result = await PrepareAsync(client, TestContext.CancellationToken);

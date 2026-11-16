@@ -27,18 +27,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 
-/// <summary>Shows the completion list in a popup under the line that holds the start of the text the chosen item replaces.</summary>
+/// <summary>
+/// Shows the completion list in a popup under the line that holds the start of the text the chosen item replaces.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The popup never takes the keyboard focus: the text area keeps it, so typing goes on while the list is open. A host styles the list
-/// through <see cref="CompletionList"/> from the <see cref="CompletionPresenterHooks.ConfigureWindow"/> hook. The popup closes once, and a closed
-/// popup is not shown again.
+/// The popup never takes the keyboard focus: the text area keeps it, so typing goes
+/// on while the list is open. A host styles the list through <see cref="CompletionList"/>
+/// from the <see cref="CompletionPresenterHooks.ConfigureWindow"/> hook. The popup closes once, and a closed popup
+/// is not shown again.
 /// </para>
 /// <para>
-/// The list lays each item out across its full width, so the description of a label-details item sits at the right edge.
+/// The list lays each item out across its full width, so the description of a label-details item sits
+/// at the right edge.
 /// </para>
 /// <para>
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup">language-features guide</see>
+/// The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#the-completion-popup">language-features guide</see>
 /// lists the keys the popup consumes and the rules that close it.
 /// </para>
 /// </remarks>
@@ -67,7 +72,9 @@ public sealed partial class CompletionPopup
 	/// </remarks>
 	public int StartOffset { get; internal set; }
 
-	/// <summary>The offset where the text that the chosen item replaces ends; typing at the offset moves it past the typed text.</summary>
+	/// <summary>
+	/// The offset where the text that the chosen item replaces ends; typing at the offset moves it past the typed text.
+	/// </summary>
 	public int EndOffset { get; internal set; }
 
 	/// <summary>Whether the popup is shown.</summary>
@@ -75,15 +82,17 @@ public sealed partial class CompletionPopup
 
 	/// <summary>The tooltip that shows the documentation of the selected item, to the right of the list.</summary>
 	/// <remarks>
-	/// The presenter writes the content, so a host styles the tooltip through <see cref="CompletionPresenterHooks.ConfigureTooltip"/> and reads
-	/// it here.
+	/// The presenter writes the content, so a host styles the tooltip
+	/// through <see cref="CompletionPresenterHooks.ConfigureTooltip"/> and reads it here.
 	/// </remarks>
 	public ToolTip Tooltip { get; }
 
 	/// <summary>The popup that the toolkit shows, which a test reads for its placement.</summary>
 	internal Popup Popup { get; }
 
-	/// <summary>Shows the popup under the line of <see cref="StartOffset"/> and starts following the text area.</summary>
+	/// <summary>
+	/// Shows the popup under the line of <see cref="StartOffset"/> and starts following the text area.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The popup was closed.</exception>
 	internal void Show()
 	{
@@ -109,7 +118,9 @@ public sealed partial class CompletionPopup
 		}
 	}
 
-	/// <summary>Closes the popup and its tooltip, and stops following the text area; a call on a closed popup does nothing.</summary>
+	/// <summary>
+	/// Closes the popup and its tooltip, and stops following the text area; a call on a closed popup does nothing.
+	/// </summary>
 	public void Close()
 	{
 		if (_isClosed)
@@ -125,7 +136,9 @@ public sealed partial class CompletionPopup
 		Closed?.Invoke(this, EventArgs.Empty);
 	}
 
-	/// <summary>Moves the popup to the line of <see cref="StartOffset"/>, or closes it when the line scrolled out of view.</summary>
+	/// <summary>
+	/// Moves the popup to the line of <see cref="StartOffset"/>, or closes it when the line scrolled out of view.
+	/// </summary>
 	internal void FollowStart()
 	{
 		if (_isClosed || !TryGetStartLine(out Point lineTop, out Point lineBottom))
@@ -147,7 +160,9 @@ public sealed partial class CompletionPopup
 	/// <param name="lineBottom">The bottom of the line in the same coordinates.</param>
 	private partial void Anchor(Point lineTop, Point lineBottom);
 
-	/// <summary>Gets the area of the document that the text view shows, in the visual coordinates of the document.</summary>
+	/// <summary>
+	/// Gets the area of the document that the text view shows, in the visual coordinates of the document.
+	/// </summary>
 	private partial Rect GetVisibleArea();
 
 	/// <summary>Makes an open tooltip follow the list, which moved with its line.</summary>

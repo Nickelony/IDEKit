@@ -3,16 +3,20 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Formatting;
 
-/// <summary>Plans the one pass before a save: the final newline, the trailing whitespace and the line terminators, as one batch of edits.</summary>
+/// <summary>
+/// Plans the one pass before a save: the final newline, the trailing whitespace and the line terminators, as one batch
+/// of edits.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The planner is stateless and engine-free: a binding captures its document into a snapshot, calls <see cref="Plan"/> and applies the edits
-/// as one undo step. The three changes share one walk over the lines, and a line that needs more than one of them gets one edit, so the edits
-/// never overlap and the pass is one planned edit.
+/// The planner is stateless and engine-free: a binding captures its document
+/// into a snapshot, calls <see cref="Plan"/> and applies the edits as one undo step. The three changes share one walk
+/// over the lines, and a line that needs more than one of them gets one edit, so the edits never overlap and the pass
+/// is one planned edit.
 /// </para>
 /// <para>
-/// Only spaces and tabs count as trailing whitespace, as for <see cref="TrimTrailingWhitespaceFormatter"/>. A text that is empty stays empty,
-/// and a text whose last line is blank ends with the terminator before it.
+/// Only spaces and tabs count as trailing whitespace, as for <see cref="TrimTrailingWhitespaceFormatter"/>.
+/// A text that is empty stays empty, and a text whose last line is blank ends with the terminator before it.
 /// </para>
 /// </remarks>
 public static class SavePassPlanner
@@ -24,11 +28,13 @@ public static class SavePassPlanner
 	/// <see cref="SavePassRequest.Snapshot"/> or <see cref="SavePassRequest.Options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <see cref="SavePassOptions.LineTerminator"/> is <see cref="LineTerminatorStyle.Mixed"/> or <see cref="LineTerminatorStyle.None"/>.
+	/// <see cref="SavePassOptions.LineTerminator"/> is <see cref="LineTerminatorStyle.Mixed"/>
+	/// or <see cref="LineTerminatorStyle.None"/>.
 	/// </exception>
 	/// <remarks>
-	/// The final newline takes <see cref="SavePassOptions.LineTerminator"/>, otherwise the last terminator
-	/// of the text, otherwise <see cref="SavePassRequest.FallbackTerminator"/>, otherwise <see cref="Environment.NewLine"/>.
+	/// The final newline takes <see cref="SavePassOptions.LineTerminator"/>,
+	/// otherwise the last terminator of the text, otherwise <see cref="SavePassRequest.FallbackTerminator"/>,
+	/// otherwise <see cref="Environment.NewLine"/>.
 	/// </remarks>
 	public static IReadOnlyList<TextIncrementalEdit> Plan(in SavePassRequest request)
 	{
@@ -63,7 +69,12 @@ public static class SavePassPlanner
 			}
 
 			bool trims = keptEnd < contentEnd;
-			string? conversion = target is not null && terminatorLength > 0 && !Matches(snapshot, offset: contentEnd, length: terminatorLength, terminator: target) ? target : null;
+
+			string? conversion =
+				target is not null && terminatorLength > 0 && !Matches(snapshot, offset: contentEnd, length: terminatorLength, terminator: target)
+					? target
+					: null;
+
 			bool endsWithoutTerminator = terminatorLength == 0 && options.InsertFinalNewline && keptEnd > line.Offset;
 
 			if (!trims && conversion is null && !endsWithoutTerminator)

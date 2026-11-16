@@ -8,7 +8,8 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 
 /// <summary>
-/// Shows the symbol path of the caret, from the symbols that a <see cref="DocumentSymbolController"/> keeps, and moves the caret to a picked symbol.
+/// Shows the symbol path of the caret, from the symbols that a <see cref="DocumentSymbolController"/> keeps,
+/// and moves the caret to a picked symbol.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -45,10 +46,14 @@ public sealed partial class BreadcrumbsController : IDisposable
 	private int _caretOffset;
 	private bool _isDisposed;
 
-	/// <param name="symbols">The controller whose symbols the path is found in; the caller keeps it and disposes it.</param>
+	/// <param name="symbols">
+	/// The controller whose symbols the path is found in; the caller keeps it and disposes it.
+	/// </param>
 	/// <param name="hooks">The host callbacks; the hook group documents which members are required.</param>
 	/// <param name="logger">An optional logger for hook failures.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="symbols"/> or a required hook is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="symbols"/> or a required hook is <see langword="null"/>.
+	/// </exception>
 	public BreadcrumbsController(DocumentSymbolController symbols, BreadcrumbsControllerHooks hooks, ILogger? logger = null)
 	{
 		ArgumentNullException.ThrowIfNull(symbols);
@@ -87,13 +92,13 @@ public sealed partial class BreadcrumbsController : IDisposable
 	/// <summary>Asks the host to move the caret to a symbol that a segment offered.</summary>
 	/// <param name="symbol">The symbol to move to, such as a sibling of a segment.</param>
 	/// <returns>
-	/// <see langword="true"/> when the symbol has a range, the symbols are not older than the text, and the hook was called;
-	/// <see langword="false"/> otherwise.
+	/// <see langword="true"/> when the symbol has a range, the symbols are not older than the text,
+	/// and the hook was called; <see langword="false"/> otherwise.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="symbol"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A call between an edit and the answer to it returns <see langword="false"/>, because the offsets of the symbols address text that is gone.
-	/// A call after disposal returns <see langword="false"/>.
+	/// A call between an edit and the answer to it returns <see langword="false"/>, because the offsets of the symbols
+	/// address text that is gone. A call after disposal returns <see langword="false"/>.
 	/// </remarks>
 	public bool Pick(DocumentSymbol symbol)
 	{
@@ -107,7 +112,9 @@ public sealed partial class BreadcrumbsController : IDisposable
 		return true;
 	}
 
-	/// <summary>Stops following the symbols and calls <see cref="BreadcrumbsControllerHooks.Detach"/>; the method is idempotent.</summary>
+	/// <summary>
+	/// Stops following the symbols and calls <see cref="BreadcrumbsControllerHooks.Detach"/>; the method is idempotent.
+	/// </summary>
 	public void Dispose()
 	{
 		if (_isDisposed)

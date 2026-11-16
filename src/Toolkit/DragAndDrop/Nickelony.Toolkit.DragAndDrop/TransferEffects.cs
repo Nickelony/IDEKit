@@ -1,8 +1,11 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
-/// <summary>What a drop does with the dragged items; a decision holds exactly one flag, an allowed set holds any.</summary>
+/// <summary>
+/// What a drop does with the dragged items; a decision holds exactly one flag, an allowed set holds any.
+/// </summary>
 /// <remarks>
-/// The adapters hand exactly one flag back to the operating system, because the system applies its own modifier rules to a set of several.
+/// The adapters hand exactly one flag back to the operating system, because the system applies its own modifier rules
+/// to a set of several.
 /// </remarks>
 [Flags]
 public enum TransferEffects

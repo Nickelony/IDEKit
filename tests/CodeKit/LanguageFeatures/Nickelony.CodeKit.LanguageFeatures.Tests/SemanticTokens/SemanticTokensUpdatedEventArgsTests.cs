@@ -12,7 +12,9 @@ public sealed class SemanticTokensUpdatedEventArgsTests
 	public void Constructor_NullElement_ThrowsArgumentException() =>
 		Assert.ThrowsExactly<ArgumentException>(() => new SemanticTokensUpdatedEventArgs(TestDocumentUris.Of("a.lua"), [null!], version: 1));
 
-	private static readonly DocumentUri s_documentUri = TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "ls-language-features-semantic-tokens", "test.test"));
+	private static readonly DocumentUri s_documentUri = TestDocumentUris.Of(
+		Path.Combine(Path.GetTempPath(), "ls-language-features-semantic-tokens", "test.test")
+	);
 
 	[TestMethod]
 	public void Constructor_CopiesTheSuppliedTokenList()

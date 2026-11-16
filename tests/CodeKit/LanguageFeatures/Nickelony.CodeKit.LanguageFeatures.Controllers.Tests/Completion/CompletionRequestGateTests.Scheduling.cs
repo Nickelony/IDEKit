@@ -4,8 +4,9 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers the debounced scheduled request of the completion request gate: the delay, the restart on a second schedule, the scheduled-request flag,
-/// and how a failing, canceled, or abandoned callback is reported. The virtual clock moves only when a test advances it.
+/// Covers the debounced scheduled request of the completion request gate: the delay, the restart on a second schedule,
+/// the scheduled-request flag, and how a failing, canceled, or abandoned callback is reported. The virtual clock moves
+/// only when a test advances it.
 /// </summary>
 public sealed partial class CompletionRequestGateTests
 {

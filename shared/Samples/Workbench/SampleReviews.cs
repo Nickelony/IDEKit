@@ -9,13 +9,14 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Lets the person review a change to documents: a proposal that an agent or the person's choice of a file puts forward, and a write
-/// of another program to the file of an open document.
+/// Lets the person review a change to documents: a proposal that an agent or the person's choice
+/// of a file puts forward, and a write of another program to the file of an open document.
 /// </summary>
 /// <remarks>
-/// A change becomes a <see cref="ChangeReviewSession"/> over the open documents. A proposal appears in a window, and the command
-/// that proposed it waits for the person to close the window, so an agent learns what was kept. A write of another program appears inline in the tabs
-/// of the document, where the editor shows the new text already and the person undoes a hunk. A document that changes during the review is diffed
+/// A change becomes a <see cref="ChangeReviewSession"/> over the open documents. A proposal appears
+/// in a window, and the command that proposed it waits for the person to close the window, so an agent
+/// learns what was kept. A write of another program appears inline in the tabs of the document, where the editor
+/// shows the new text already and the person undoes a hunk. A document that changes during the review is diffed
 /// again and never overwritten blindly.
 /// </remarks>
 internal sealed class SampleReviews : IDisposable
@@ -66,8 +67,8 @@ internal sealed class SampleReviews : IDisposable
 
 	/// <summary>The review of an outside write to a file, or <see langword="null"/> when none is under way.</summary>
 	/// <remarks>
-	/// A review is kept under the URI the document had when the write came, and a rename gives the document another one, so the lookup asks
-	/// each review whether it holds the document now.
+	/// A review is kept under the URI the document had when the write came, and a rename gives
+	/// the document another one, so the lookup asks each review whether it holds the document now.
 	/// </remarks>
 	internal SampleOutsideReview? FindOutsideReview(string path)
 	{
@@ -98,7 +99,9 @@ internal sealed class SampleReviews : IDisposable
 		);
 	}
 
-	/// <summary>Reviews the text of the active document with a code block inserted at its caret, hunk by hunk.</summary>
+	/// <summary>
+	/// Reviews the text of the active document with a code block inserted at its caret, hunk by hunk.
+	/// </summary>
 	/// <param name="code">The code to insert.</param>
 	/// <exception cref="CommandUnavailableException">No document is active, or the review cannot start.</exception>
 	internal async Task ProposeInsertionAsync(string code)
@@ -114,11 +117,16 @@ internal sealed class SampleReviews : IDisposable
 		await ReviewAsync([(pane.FilePath, proposed)], title: $"Review the code block inserted into {pane.Title}", CancellationToken.None);
 	}
 
-	/// <summary>Shows the change that an agent proposes through the editor commands and waits for the person to close the review.</summary>
+	/// <summary>
+	/// Shows the change that an agent proposes through the editor commands and waits for the person to close
+	/// the review.
+	/// </summary>
 	/// <param name="request">The documents the change alters, with the text each would have.</param>
 	/// <param name="cancellationToken">A token that can cancel the wait for the person.</param>
 	/// <returns>What the person decided for each document.</returns>
-	/// <exception cref="CommandUnavailableException">No window is open to show the review, or the review cannot start.</exception>
+	/// <exception cref="CommandUnavailableException">
+	/// No window is open to show the review, or the review cannot start.
+	/// </exception>
 	internal async Task<IReadOnlyList<DocumentReviewDecision>> ReviewChangeAsync(ChangeReviewRequest request, CancellationToken cancellationToken)
 	{
 		List<(string Path, string Text)> proposals = [];
@@ -203,7 +211,9 @@ internal sealed class SampleReviews : IDisposable
 			return;
 		}
 
-		_statusBar.Report($"{name}: {document.AcceptedHunkCount} change(s) kept, {document.RejectedHunkCount} undone, {document.Diff.Hunks.Count} left as the file has them");
+		_statusBar.Report(
+			$"{name}: {document.AcceptedHunkCount} change(s) kept, {document.RejectedHunkCount} undone, {document.Diff.Hunks.Count} left as the file has them"
+		);
 	}
 
 	private async Task DecideOutsideAsync(bool accept)

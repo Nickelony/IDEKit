@@ -5,19 +5,20 @@ public sealed class TreeListDragCoordinatorLevelTests
 {
 	private const TransferEffects Both = TransferEffects.Move | TransferEffects.Copy;
 
-	private static readonly TreeListDragCoordinatorOptions s_reorderable = TreeListDragCoordinatorOptions.Default with { ZonePolicy = DropZonePolicy.Reorderable };
+	private static readonly TreeListDragCoordinatorOptions s_reorderable = TreeListDragCoordinatorOptions.Default with
+	{
+		ZonePolicy = DropZonePolicy.Reorderable,
+	};
 
 	private readonly ScriptedDragPolicy _policy = new();
 
 	// Rows: top(0), mid(1), leaf(2), other(3). The leaf is the last child of mid, and mid is the last child of top.
 	private static async Task<TreeListTestHost> CreateHostAsync()
 	{
-		TreeListTestHost host = new(
-			[
-				TreeListTestHost.Folder("top", TreeListTestHost.Folder("mid", TreeListTestHost.File("leaf"))),
-				TreeListTestHost.File("other"),
-			]
-		);
+		TreeListTestHost host = new([
+			TreeListTestHost.Folder("top", TreeListTestHost.Folder("mid", TreeListTestHost.File("leaf"))),
+			TreeListTestHost.File("other"),
+		]);
 
 		await host.Controller.ExpandSubtreeAsync("top");
 		return host;
@@ -31,13 +32,13 @@ public sealed class TreeListDragCoordinatorLevelTests
 	private static TransferEffects Over(TreeListDragCoordinator<FakeNode, string> coordinator, int row, double y, int level)
 	{
 		return coordinator.HandleDragOver(
-		payload: ExternalFiles(),
-		hit: new DropHit(ItemIndex: row, Fraction: y, Offset: level * 16.0, SegmentIndex: -1, PointerLevel: level),
-		modifiers: InputModifiers.None,
-		allowedEffects: Both,
-		pointerY: 100.0,
-		viewportHeight: 400.0
-	);
+			payload: ExternalFiles(),
+			hit: new DropHit(ItemIndex: row, Fraction: y, Offset: level * 16.0, SegmentIndex: -1, PointerLevel: level),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 	}
 
 	[TestMethod]
@@ -137,8 +138,8 @@ public sealed class TreeListDragCoordinatorLevelTests
 	{
 		using TreeListTestHost host = await CreateHostAsync();
 
-		CollectionAssert.AreEqual(new[] { "mid", "top" }, host.Controller.GetClosedAncestors(2).Select(ancestor => (string)ancestor.Key).ToArray());
-		CollectionAssert.AreEqual(new[] { 1, 0 }, host.Controller.GetClosedAncestors(2).Select(ancestor => ancestor.Depth).ToArray());
+		Assert.AreSequenceEqual(["mid", "top"], [.. host.Controller.GetClosedAncestors(2).Select(ancestor => (string)ancestor.Key)]);
+		Assert.AreSequenceEqual([1, 0], [.. host.Controller.GetClosedAncestors(2).Select(ancestor => ancestor.Depth)]);
 
 		// The folder with children, and the file below the folder, end no subtree of an ancestor.
 		Assert.IsEmpty(host.Controller.GetClosedAncestors(0));
@@ -149,16 +150,14 @@ public sealed class TreeListDragCoordinatorLevelTests
 	[TestMethod]
 	public async Task TheClosedAncestorsOfARowThatIsNotLast_StopAtTheFolderThatContinues()
 	{
-		using TreeListTestHost host = new(
-			[
-				TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c")), TreeListTestHost.File("d")),
-			]
-		);
+		using TreeListTestHost host = new([
+			TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c")), TreeListTestHost.File("d")),
+		]);
 
 		await host.Controller.ExpandSubtreeAsync("a");
 
 		// Rows: a(0), b(1), c(2), d(3). Row c ends b but not a, because d follows in a.
-		CollectionAssert.AreEqual(new[] { "b" }, host.Controller.GetClosedAncestors(2).Select(ancestor => (string)ancestor.Key).ToArray());
-		CollectionAssert.AreEqual(new[] { "a" }, host.Controller.GetClosedAncestors(3).Select(ancestor => (string)ancestor.Key).ToArray());
+		Assert.AreSequenceEqual(["b"], [.. host.Controller.GetClosedAncestors(2).Select(ancestor => (string)ancestor.Key)]);
+		Assert.AreSequenceEqual(["a"], [.. host.Controller.GetClosedAncestors(3).Select(ancestor => (string)ancestor.Key)]);
 	}
 }

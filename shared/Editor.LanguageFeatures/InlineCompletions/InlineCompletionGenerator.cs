@@ -22,20 +22,27 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 
 #endif // AVALONIA
 
-/// <summary>Draws the suggestion of an inline completion as faded text after the caret, without changing the text the document holds.</summary>
+/// <summary>
+/// Draws the suggestion of an inline completion as faded text after the caret, without changing the text
+/// the document holds.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The ghost text takes horizontal space at the caret offset and owns no offset of its own, so the caret, the selection and the text of the document
-/// never see it. The caret stays in front of it, and a key press that moves the caret forward from there crosses it. Only the first line
-/// of the suggestion is drawn; a suggestion of several lines ends in a marker that says more text follows.
+/// The ghost text takes horizontal space at the caret offset and owns no offset of its own, so the caret,
+/// the selection and the text of the document never see it. The caret stays in front of it, and a key press that moves
+/// the caret forward from there crosses it. Only the first line of the suggestion is drawn; a suggestion of several
+/// lines ends in a marker that says more text follows.
 /// </para>
 /// <para>
-/// The host removes the generator from the text view before the view is torn down, and the generator is single-threaded: call its members
-/// from the thread that owns the view. The controller of <see cref="InlineCompletionControllerFactory"/> sets the ghost.
+/// The host removes the generator from the text view before the view
+/// is torn down, and the generator is single-threaded: call its members from the thread that owns the view.
+/// The controller of <see cref="InlineCompletionControllerFactory"/> sets the ghost.
 /// </para>
 /// <para>
-/// The ghost text takes the color of the key <see cref="LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground"/>,
-/// which the text view resolves, so a switch of the theme variant redraws it. A <see cref="Style"/> that the host assigns outranks the key.
+/// The ghost
+/// text takes the color of the key <see cref="LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground"/>,
+/// which the text view resolves, so a switch of the theme variant redraws it. A <see cref="Style"/> that the host
+/// assigns outranks the key.
 /// </para>
 /// </remarks>
 public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVisualLineTransformer
@@ -50,7 +57,6 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 	// The style that the host assigned, which outranks the style of the key.
 	private TextRunStyle? _style;
 	private TextDocument? _document;
-	private InlineCompletionGhost? _ghost;
 
 	/// <param name="textView">The text view that is redrawn when the ghost text changes.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
@@ -60,11 +66,19 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 
 		_textView = textView;
 
-		_themedStyle = new ThemedTextRunStyle(owner: textView, foregroundKey: LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground, fallbackForeground: s_fallbackForeground, isItalic: false);
+		_themedStyle = new ThemedTextRunStyle(
+			owner: textView,
+			foregroundKey: LanguageFeaturesResourceKeys.InlineCompletionGeneratorForeground,
+			fallbackForeground: s_fallbackForeground,
+			isItalic: false
+		);
+
 		_themedStyle.Changed += (_, _) => _textView.Redraw();
 	}
 
-	/// <summary>How the ghost text is drawn, or <see langword="null"/> for the text of the key of the generator.</summary>
+	/// <summary>
+	/// How the ghost text is drawn, or <see langword="null"/> for the text of the key of the generator.
+	/// </summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
@@ -82,10 +96,11 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 	internal TextRunStyle EffectiveStyle => _style ?? _themedStyle.Value;
 
 	/// <summary>The suggestion on show, or <see langword="null"/> when none is.</summary>
-	public InlineCompletionGhost? Ghost => _ghost;
+	public InlineCompletionGhost? Ghost { get; private set; }
 
 	/// <summary>
-	/// Shows a suggestion after the caret, or removes the one on show when the argument is <see langword="null"/>, and redraws the view.
+	/// Shows a suggestion after the caret, or removes the one on show when the argument is <see langword="null"/>,
+	/// and redraws the view.
 	/// </summary>
 	/// <param name="ghost">The suggestion, whose offset is the caret offset in the text the view shows.</param>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
@@ -96,7 +111,7 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 	{
 		_textView.Dispatcher.VerifyAccess();
 
-		_ghost = ghost;
+		Ghost = ghost;
 		_document = _textView.Document;
 
 		_textView.Redraw();
@@ -105,8 +120,15 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 	/// <inheritdoc/>
 	public override int GetFirstInterestedOffset(int startOffset)
 	{
-		if (_ghost is not { } ghost || !ReferenceEquals(CurrentContext.Document, _document) || ghost.Offset < startOffset || ghost.Offset > CurrentContext.Document.TextLength)
+		if (
+			Ghost is not { } ghost
+			|| !ReferenceEquals(CurrentContext.Document, _document)
+			|| ghost.Offset < startOffset
+			|| ghost.Offset > CurrentContext.Document.TextLength
+		)
+		{
 			return -1;
+		}
 
 		return ghost.Offset <= CurrentContext.VisualLine.LastDocumentLine.EndOffset ? ghost.Offset : -1;
 	}
@@ -114,7 +136,7 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 	/// <inheritdoc/>
 	public override VisualLineElement? ConstructElement(int offset)
 	{
-		if (_ghost is not { } ghost || ghost.Offset != offset)
+		if (Ghost is not { } ghost || ghost.Offset != offset)
 			return null;
 
 		string text = ToDrawnText(ghost.Text);
@@ -129,7 +151,7 @@ public sealed class InlineCompletionGenerator : VisualLineElementGenerator, IVis
 		ArgumentNullException.ThrowIfNull(elements);
 
 		// The common case of a view without a suggestion must not pay a pass over the elements of each rendered line.
-		if (_ghost is null)
+		if (Ghost is null)
 			return;
 
 		foreach (VisualLineElement element in elements)

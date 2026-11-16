@@ -10,7 +10,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers what the explorer shows of the sample folder: the entries the sample owns, the rest hidden or dimmed, and the fuzzy filter.</summary>
+/// <summary>
+/// Covers what the explorer shows of the sample folder: the entries the sample owns, the rest hidden or dimmed,
+/// and the fuzzy filter.
+/// </summary>
 [STATestClass]
 public sealed class SampleExplorerVisibilityTests
 {
@@ -41,7 +44,10 @@ public sealed class SampleExplorerVisibilityTests
 
 				workbench.Commands.RunCommand(SampleCommandIds.ToggleShowAllFiles);
 
-				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(log) >= 0, "The explorer did not show the file that the sample does not own.");
+				await SampleTestHost.WaitUntilAsync(
+					() => explorer.Controller.FindRowIndex(log) >= 0,
+					"The explorer did not show the file that the sample does not own."
+				);
 
 				TreeListRow[] rows = [.. explorer.Controller.GetRows(0, explorer.Controller.RowCount)];
 
@@ -88,7 +94,7 @@ public sealed class SampleExplorerVisibilityTests
 				);
 
 				Assert.IsTrue(explorer.Controller.GetRowSnapshot(explorer.Controller.FindRowIndex(lib))!.IsExpanded);
-				CollectionAssert.AreEqual(new[] { util }, explorer.Controller.SelectedKeys.ToArray());
+				Assert.AreSequenceEqual([util], [.. explorer.Controller.SelectedKeys]);
 			}
 		);
 	}

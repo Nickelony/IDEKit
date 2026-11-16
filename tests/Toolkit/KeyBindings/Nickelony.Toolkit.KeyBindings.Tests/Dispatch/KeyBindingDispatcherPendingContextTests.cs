@@ -3,7 +3,9 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the context a buffered chord was started under, which a host with its own routing policy reads.</summary>
+/// <summary>
+/// Covers the context a buffered chord was started under, which a host with its own routing policy reads.
+/// </summary>
 [TestClass]
 public sealed class KeyBindingDispatcherPendingContextTests
 {

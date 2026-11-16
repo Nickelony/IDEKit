@@ -5,20 +5,24 @@ using System.Security.AccessControl;
 namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>
-/// Replaces a local file through a staged temporary file, so a reader never sees a partial file and a failed write keeps the original.
+/// Replaces a local file through a staged temporary file, so a reader never sees a partial file and a failed write
+/// keeps the original.
 /// </summary>
 /// <remarks>
-/// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, so after a crash
-/// or a power loss the destination holds either the old content or the complete new content. The staged file is removed on every path,
-/// except when it holds the only copy of the new content or another process keeps it open past the cleanup's retries. A Windows replace
-/// sets the old file aside beside the staged file while it runs, and the writer removes it when the write ends, or puts it back when the new
-/// content could not be moved into place. On a Unix-like system the staged file is created with the permission bits of the file it replaces,
-/// so the new content is never readable by more users than the old content was, and the bits are preserved on a best-effort basis:
-/// the process's umask can narrow the created file, and the writer re-applies the bits after the publish and ignores a failure. On Windows the staged
-/// file is created with the access control list of the file it replaces, so no entry that the old list lacks reaches the staged content, and a list
-/// that cannot be read or applied leaves the staged file with the entries of its directory. The destination's directory must exist, and the writer
-/// does not create it. A destination that is a symbolic link is written through to the file it points at, and the link stays. Nothing coordinates two
-/// writers of one destination: the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened
+/// The bytes are staged beside the destination and flushed to the physical device
+/// before the destination is touched, so after a crash or a power loss the destination holds either the old content
+/// or the complete new content. The staged file is removed on every path, except when it holds the only copy of the new
+/// content or another process keeps it open past the cleanup's retries. A Windows replace sets the old file aside
+/// beside the staged file while it runs, and the writer removes it when the write ends, or puts it back when the new
+/// content could not be moved into place. On a Unix-like system the staged file is created with the permission bits
+/// of the file it replaces, so the new content is never readable by more users than the old content was, and the bits
+/// are preserved on a best-effort basis: the process's umask can narrow the created file, and the writer
+/// re-applies the bits after the publish and ignores a failure. On Windows the staged file is created with the access
+/// control list of the file it replaces, so no entry that the old list lacks reaches the staged content,
+/// and a list that cannot be read or applied leaves the staged file with the entries of its directory.
+/// The destination's directory must exist, and the writer does not create it. A destination that is a symbolic link
+/// is written through to the file it points at, and the link stays. Nothing coordinates two writers of one destination:
+/// the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened
 /// before the publish.
 /// </remarks>
 public sealed class AtomicFileWriter
@@ -55,17 +59,22 @@ public sealed class AtomicFileWriter
 	/// <summary>Writes the content to the destination so that the destination is never left partial.</summary>
 	/// <param name="destinationPath">The path of the file to write.</param>
 	/// <param name="content">The complete new content of the file.</param>
-	/// <param name="options">What to expect at the destination, or <see langword="null"/> for <see cref="AtomicWriteOptions.Default"/>.</param>
+	/// <param name="options">
+	/// What to expect at the destination, or <see langword="null"/> for <see cref="AtomicWriteOptions.Default"/>.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
-	/// <returns>The outcome of the write; an I/O or authorization error is reported through it and not thrown.</returns>
+	/// <returns>
+	/// The outcome of the write; an I/O or authorization error is reported through it and not thrown.
+	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="destinationPath"/> is blank.</exception>
 	/// <exception cref="OperationCanceledException">
 	/// The precondition throws one while <paramref name="cancellationToken"/> is not canceled.
 	/// </exception>
 	/// <remarks>
-	/// A token that is canceled before the publish starts ends the write as <see cref="AtomicWriteOutcome.Canceled"/> and leaves the destination
-	/// as it was. The publish itself is not interrupted, so a token canceled after it started does not undo it. A cancellation that the caller's
-	/// token does not account for propagates, and the staged file is removed.
+	/// A token that is canceled before the publish starts ends the write as <see cref="AtomicWriteOutcome.Canceled"/>
+	/// and leaves the destination as it was. The publish itself is not interrupted, so a token canceled
+	/// after it started does not undo it. A cancellation that the caller's token does not account for propagates,
+	/// and the staged file is removed.
 	/// </remarks>
 	public async Task<AtomicWriteResult> WriteAsync(
 		string destinationPath,
@@ -126,7 +135,10 @@ public sealed class AtomicFileWriter
 			UnixFileMode? destinationMode = CaptureUnixFileMode(publishPath, destinationExists: options.Mode != AtomicWriteMode.CreateNew);
 
 			// On Windows the staged file takes the access control list of the destination in the same way, from its first byte on.
-			FileSecurity? destinationSecurity = CaptureWindowsAccessControl(publishPath, destinationExists: options.Mode != AtomicWriteMode.CreateNew);
+			FileSecurity? destinationSecurity = CaptureWindowsAccessControl(
+				publishPath,
+				destinationExists: options.Mode != AtomicWriteMode.CreateNew
+			);
 
 			await StageAsync(stagedPath, content, destinationMode, destinationSecurity, cancellationToken).ConfigureAwait(false);
 
@@ -405,7 +417,7 @@ public sealed class AtomicFileWriter
 	// An already-exists error proves that the destination is occupied by a complete file. Any other failure leaves the question to a probe,
 	// which runs after the retries.
 	private bool IsDestinationTaken(Exception moveException, string destinationPath) =>
-		moveException is IOException io && IsAlreadyExists(io) || _primitives.FileExists(destinationPath);
+		(moveException is IOException io && IsAlreadyExists(io)) || _primitives.FileExists(destinationPath);
 
 	// A failure of the move that another attempt can cure while nothing occupies the destination: a lock, or a name that a delete holds pending
 	// and that answers access denied. Any other failure, an occupied destination included, is final.
@@ -498,7 +510,8 @@ public sealed class AtomicFileWriter
 
 			return security;
 		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException or InvalidOperationException)
+		catch (Exception exception)
+			when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException or InvalidOperationException)
 		{
 			return null;
 		}

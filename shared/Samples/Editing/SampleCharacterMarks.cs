@@ -8,7 +8,10 @@ using Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 
 namespace Nickelony.Samples;
 
-/// <summary>Draws the invisible characters, the bidirectional controls and the no-break spaces of one editor as boxes that a hover names.</summary>
+/// <summary>
+/// Draws the invisible characters, the bidirectional controls and the no-break spaces of one editor as boxes
+/// that a hover names.
+/// </summary>
 internal sealed class SampleCharacterMarks : IDisposable
 {
 	private readonly CharacterMarkRenderer _renderer;

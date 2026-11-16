@@ -2,12 +2,17 @@ using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 
 namespace Nickelony.CodeKit.Testing;
 
-/// <summary>Answers every query with one list of workspace symbols and resolves a symbol with a configured answer, and records both calls.</summary>
+/// <summary>
+/// Answers every query with one list of workspace symbols and resolves a symbol with a configured answer,
+/// and records both calls.
+/// </summary>
 /// <param name="symbols">The symbols to answer every query with.</param>
 /// <remarks>
-/// A test that assigns <see cref="Gate"/> holds every answer until it releases the gate or the request token is canceled. A test that assigns
-/// <see cref="Failure"/> or <see cref="ResolveFailure"/> makes the matching call throw. A query through the streaming method keeps its progress in
-/// <see cref="Progress"/> and then answers like any other query, so a test that holds the answer at <see cref="Gate"/> reports batches meanwhile.
+/// A test that assigns <see cref="Gate"/> holds every answer until it releases
+/// the gate or the request token is canceled. A test that assigns <see cref="Failure"/> or <see cref="ResolveFailure"/>
+/// makes the matching call throw. A query through the streaming method keeps its progress in <see cref="Progress"/>
+/// and then answers like any other query, so a test that holds the answer at <see cref="Gate"/> reports
+/// batches meanwhile.
 /// </remarks>
 internal sealed class RecordingWorkspaceSymbolProvider(params WorkspaceSymbol[] symbols) : IWorkspaceSymbolStreamingProvider, IWorkspaceSymbolResolver
 {
@@ -28,11 +33,14 @@ internal sealed class RecordingWorkspaceSymbolProvider(params WorkspaceSymbol[] 
 	public Exception? Failure { get; set; }
 
 	/// <summary>
-	/// When set, the query and the resolution answer after this delay, on a pool thread, as a provider that waits for a server does.
+	/// When set, the query and the resolution answer after this delay, on a pool thread, as a provider that waits
+	/// for a server does.
 	/// </summary>
 	public TimeSpan? Delay { get; set; }
 
-	/// <summary>The symbol <see cref="ResolveAsync"/> answers with, or <see langword="null"/> to answer the symbol it received.</summary>
+	/// <summary>
+	/// The symbol <see cref="ResolveAsync"/> answers with, or <see langword="null"/> to answer the symbol it received.
+	/// </summary>
 	public WorkspaceSymbol? ResolvedSymbol { get; set; }
 
 	/// <summary>When set, every resolution throws it.</summary>
@@ -68,7 +76,10 @@ internal sealed class RecordingWorkspaceSymbolProvider(params WorkspaceSymbol[] 
 		}
 	}
 
-	/// <summary>The progress of the newest streaming query, which a test reports batches to while the query waits at <see cref="Gate"/>.</summary>
+	/// <summary>
+	/// The progress of the newest streaming query, which a test reports batches to while the query waits
+	/// at <see cref="Gate"/>.
+	/// </summary>
 	public IProgress<IReadOnlyList<WorkspaceSymbol>>? Progress
 	{
 		get

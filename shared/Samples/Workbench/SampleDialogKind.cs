@@ -6,7 +6,9 @@ internal enum SampleDialogKind
 	/// <summary>The prompt for the new name of the symbol at the caret.</summary>
 	Rename,
 
-	/// <summary>The list of the commands and their shortcuts, where a shortcut is recorded, applied and reset.</summary>
+	/// <summary>
+	/// The list of the commands and their shortcuts, where a shortcut is recorded, applied and reset.
+	/// </summary>
 	KeyBindings,
 
 	/// <summary>The file picker for a Lua language server executable or a LuaLS archive.</summary>
@@ -30,7 +32,10 @@ internal enum SampleDialogKind
 	/// <summary>The question whether to move the file or folder the event names into the trash.</summary>
 	DeleteEntry,
 
-	/// <summary>A window that shows the color picker as a button with a popup, as a popup anchored to a rectangle and as an inline panel.</summary>
+	/// <summary>
+	/// A window that shows the color picker as a button with a popup, as a popup anchored to a rectangle
+	/// and as an inline panel.
+	/// </summary>
 	ColorPicker,
 
 	/// <summary>A message box that shows in a window of its own.</summary>
@@ -42,6 +47,9 @@ internal enum SampleDialogKind
 	/// <summary>A message box that asks for the name of a file, and refuses a name that no file can have.</summary>
 	MessageBoxWithPrompt,
 
-	/// <summary>A message box that holds a form of two fields of the host as an overlay, and accepts it once both fields are filled.</summary>
+	/// <summary>
+	/// A message box that holds a form of two fields of the host as an overlay, and accepts it once both fields
+	/// are filled.
+	/// </summary>
 	MessageBoxWithForm,
 }

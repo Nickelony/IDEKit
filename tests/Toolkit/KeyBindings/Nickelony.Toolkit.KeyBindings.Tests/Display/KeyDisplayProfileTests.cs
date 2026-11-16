@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Pins <see cref="KeyDisplayProfile"/>: the neutral default carries the canonical labels, and every member, including the modifier order
-/// and the key text overrides, participates in equality.
+/// Pins <see cref="KeyDisplayProfile"/>: the neutral default carries the canonical labels, and every member,
+/// including the modifier order and the key text overrides, participates in equality.
 /// </summary>
 [TestClass]
 public sealed class KeyDisplayProfileTests
@@ -229,8 +229,8 @@ public sealed class KeyDisplayProfileTests
 	}
 
 	/// <summary>
-	/// Pins <c>Equals(object)</c> and the <see langword="null"/> case: a record compares only with another profile, so a <see langword="null"/>
-	/// or a value of another type is never equal.
+	/// Pins <c>Equals(object)</c> and the <see langword="null"/> case: a record compares only with another profile,
+	/// so a <see langword="null"/> or a value of another type is never equal.
 	/// </summary>
 	[TestMethod]
 	public void Equals_NullOrOtherType_IsFalse()
@@ -242,7 +242,9 @@ public sealed class KeyDisplayProfileTests
 		Assert.IsTrue(((object)windows).Equals(KeyDisplayProfile.Windows with { }));
 	}
 
-	/// <summary>Pins that every remaining member participates in equality, not only the labels and the modifier order.</summary>
+	/// <summary>
+	/// Pins that every remaining member participates in equality, not only the labels and the modifier order.
+	/// </summary>
 	[TestMethod]
 	public void Equals_MemberDifferences_AreNotEqual()
 	{
@@ -260,8 +262,8 @@ public sealed class KeyDisplayProfileTests
 	}
 
 	/// <summary>
-	/// Pins the dictionary comparison: an override set with the same count but a different key is not equal, so a count-only check would silently
-	/// accept it.
+	/// Pins the dictionary comparison: an override set with the same count but a different key is not equal,
+	/// so a count-only check would silently accept it.
 	/// </summary>
 	[TestMethod]
 	public void Equals_EqualCountWithADifferentKey_IsNotEqual()
@@ -275,8 +277,8 @@ public sealed class KeyDisplayProfileTests
 	}
 
 	/// <summary>
-	/// Pins the short <see cref="object.ToString"/> form: it names the labels and prints only the override count, so a host that logs its options
-	/// does not flood the log with every key entry.
+	/// Pins the short <see cref="object.ToString"/> form: it names the labels and prints only the override count,
+	/// so a host that logs its options does not flood the log with every key entry.
 	/// </summary>
 	[TestMethod]
 	public void ToString_SummarizesWithoutEveryOverride()

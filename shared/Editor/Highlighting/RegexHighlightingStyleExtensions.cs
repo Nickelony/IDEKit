@@ -21,7 +21,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 
 #endif // AVALONIA
 
-/// <summary>Converts the neutral <see cref="RegexHighlightingStyle"/> model to the editor's <see cref="HighlightingColor"/>.</summary>
+/// <summary>
+/// Converts the neutral <see cref="RegexHighlightingStyle"/> model to the editor's <see cref="HighlightingColor"/>.
+/// </summary>
 internal static class RegexHighlightingStyleExtensions
 {
 	/// <summary>Converts a style to a <see cref="HighlightingColor"/>.</summary>

@@ -18,8 +18,8 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Pins the engine-neutral code-block editor scenarios: the scrolling policy a standalone editor follows, the line-ending normalization,
-/// and the alias resolution against the engine's highlighting manager.
+/// Pins the engine-neutral code-block editor scenarios: the scrolling policy a standalone editor follows,
+/// the line-ending normalization, and the alias resolution against the engine's highlighting manager.
 /// </summary>
 [STATestClass]
 public sealed class MarkdownCodeBlockEditorTests

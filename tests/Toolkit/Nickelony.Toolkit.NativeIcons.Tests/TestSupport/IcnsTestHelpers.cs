@@ -3,7 +3,9 @@ using System.Text;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Builds and parses ICNS files byte by byte, so the codec is checked against the layout and not against itself.</summary>
+/// <summary>
+/// Builds and parses ICNS files byte by byte, so the codec is checked against the layout and not against itself.
+/// </summary>
 internal static class IcnsTestHelpers
 {
 	/// <summary>Builds a file from entries of a four-letter type and their data.</summary>
@@ -36,7 +38,7 @@ internal static class IcnsTestHelpers
 
 		List<(string Type, byte[] Data)> entries = [];
 
-		for (int offset = 8; offset < file.Length;)
+		for (int offset = 8; offset < file.Length; )
 		{
 			int length = (int)BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(offset + 4));
 			entries.Add((Encoding.ASCII.GetString(file, offset, 4), file[(offset + 8)..(offset + length)]));
@@ -51,7 +53,7 @@ internal static class IcnsTestHelpers
 	{
 		List<byte> coded = [];
 
-		for (int i = 0; i < plane.Length;)
+		for (int i = 0; i < plane.Length; )
 		{
 			int run = 1;
 

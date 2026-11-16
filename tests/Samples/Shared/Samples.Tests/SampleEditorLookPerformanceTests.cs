@@ -16,15 +16,20 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Measures the frames of an editor that scrolls forty lines at a time, with and without the modern look, in a window of the sample.</summary>
+/// <summary>
+/// Measures the frames of an editor that scrolls forty lines at a time, with and without the modern look, in a window
+/// of the sample.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A frame sets the scroll position and lays the visible lines out. The test judges the modern look against the classic look, which it measures in
-/// the same run, one sample of each in turn, so the load of the machine slows both and cancels out of the ratio. The look fails the test only when
-/// a frame costs a multiple of the classic frame.
+/// A frame sets the scroll position and lays the visible lines out. The test judges
+/// the modern look against the classic look, which it measures in the same run, one sample of each in turn, so the load
+/// of the machine slows both and cancels out of the ratio. The look fails the test only when a frame costs a multiple
+/// of the classic frame.
 /// </para>
 /// <para>
-/// A second, absolute ceiling is far above the frame time of a loaded machine and catches an editor whose frames cost a multiple of any look.
+/// A second, absolute ceiling is far above the frame time of a loaded machine and catches an editor whose frames cost
+/// a multiple of any look.
 /// </para>
 /// </remarks>
 [STATestClass]
@@ -50,7 +55,10 @@ public sealed class SampleEditorLookPerformanceTests
 		using var directory = new TemporaryDirectory("sample-");
 		string path = Path.Combine(directory.Path, "long.lua");
 
-		File.WriteAllLines(path, Enumerable.Range(0, 20_000).Select(index => $"local value_{index} = compute(\"item {index}\", {index} * 2) -- the line {index}"));
+		File.WriteAllLines(
+			path,
+			Enumerable.Range(0, 20_000).Select(index => $"local value_{index} = compute(\"item {index}\", {index} * 2) -- the line {index}")
+		);
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
@@ -75,11 +83,18 @@ public sealed class SampleEditorLookPerformanceTests
 					modern = Math.Min(modern, modernFrame);
 				}
 
-				Console.WriteLine($"scroll frame of {ScrolledLines} lines: classic {classic:F3} ms, modern {modern:F3} ms, ratio {modern / classic:F2}");
+				Console.WriteLine(
+					$"scroll frame of {ScrolledLines} lines: classic {classic:F3} ms, modern {modern:F3} ms, ratio {modern / classic:F2}"
+				);
 
 				Assert.IsLessThan(FrameCeilingMilliseconds, classic, $"A classic scroll frame took {classic:F3} ms.");
 				Assert.IsLessThan(FrameCeilingMilliseconds, modern, $"A modern scroll frame took {modern:F3} ms.");
-				Assert.IsLessThan(MaximumModernToClassicRatio, modern / classic, $"A modern scroll frame took {modern:F3} ms against {classic:F3} ms for a classic one.");
+
+				Assert.IsLessThan(
+					MaximumModernToClassicRatio,
+					modern / classic,
+					$"A modern scroll frame took {modern:F3} ms against {classic:F3} ms for a classic one."
+				);
 			}
 		);
 	}
@@ -100,7 +115,7 @@ public sealed class SampleEditorLookPerformanceTests
 
 		for (int frame = 0; frame < FramesPerSample; frame++)
 		{
-			ScrollTo(pane, start + ((frame % 2) * step));
+			ScrollTo(pane, start + (frame % 2 * step));
 			Flush(window);
 		}
 

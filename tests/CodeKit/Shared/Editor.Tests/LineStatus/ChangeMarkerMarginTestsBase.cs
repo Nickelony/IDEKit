@@ -26,12 +26,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The shared <see cref="ChangeMarkerMargin"/> scenarios that run identically across the editor bindings.</summary>
+/// <summary>
+/// The shared <see cref="ChangeMarkerMargin"/> scenarios that run identically across the editor bindings.
+/// </summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: reading the margin's arranged width, and capturing the bounds
-/// of a marker drawn into a throwaway drawing. The property-registration scenarios (the effective default width and the brush
-/// default and affects flags) stay in each binding's own suite, because one engine reads <c>FrameworkPropertyMetadata</c> flags and the other pins
-/// the same contract behaviorally.
+/// A binding supplies the engine-specific operations through the hooks below: reading the margin's arranged width,
+/// and capturing the bounds of a marker drawn into a throwaway drawing. The property-registration scenarios
+/// (the effective default width and the brush default and affects flags) stay in each binding's own suite,
+/// because one engine reads <c>FrameworkPropertyMetadata</c> flags and the other pins the same contract behaviorally.
 /// </remarks>
 public abstract class ChangeMarkerMarginTestsBase : LineStatusMarginContractTestsBase
 {

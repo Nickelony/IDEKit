@@ -2,18 +2,25 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>Decodes the run-length coded image entries of an ICNS file that predate the PNG entries.</summary>
 /// <remarks>
-/// A plane holds one channel of a square image. A control byte below 128 is followed by that many plus one literal bytes, and a control byte from 128
-/// is followed by one byte that repeats that many minus 125 times.
+/// A plane holds one channel of a square image. A control byte below 128
+/// is followed by that many plus one literal bytes, and a control byte from 128 is followed by one byte that repeats
+/// that many minus 125 times.
 /// </remarks>
 internal static class IcnsRunLengthDecoder
 {
 	private const int RgbHeaderLength = 4;
 
-	/// <summary>Decodes the red, green and blue planes of an <c>is32</c>, <c>il32</c>, <c>ih32</c> or <c>it32</c> entry.</summary>
+	/// <summary>
+	/// Decodes the red, green and blue planes of an <c>is32</c>, <c>il32</c>, <c>ih32</c> or <c>it32</c> entry.
+	/// </summary>
 	/// <param name="data">The entry data; the <c>it32</c> entry starts with four extra bytes.</param>
 	/// <param name="size">The edge of the image in pixels.</param>
-	/// <param name="mask">The 8-bit alpha plane of the matching mask entry, or an empty span for an opaque image.</param>
-	/// <exception cref="InvalidDataException">A plane is truncated, overruns its size, or the mask has another size.</exception>
+	/// <param name="mask">
+	/// The 8-bit alpha plane of the matching mask entry, or an empty span for an opaque image.
+	/// </param>
+	/// <exception cref="InvalidDataException">
+	/// A plane is truncated, overruns its size, or the mask has another size.
+	/// </exception>
 	internal static RasterImage DecodeRgb(ReadOnlySpan<byte> data, int size, ReadOnlySpan<byte> mask)
 	{
 		int count = size * size;
@@ -41,7 +48,9 @@ internal static class IcnsRunLengthDecoder
 	}
 
 	/// <summary>Decodes the alpha, red, green and blue planes of an <c>ic04</c> or <c>ic05</c> entry.</summary>
-	/// <exception cref="InvalidDataException">The entry lacks its <c>ARGB</c> marker, or a plane is truncated or overruns its size.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The entry lacks its <c>ARGB</c> marker, or a plane is truncated or overruns its size.
+	/// </exception>
 	internal static RasterImage DecodeArgb(ReadOnlySpan<byte> data, int size)
 	{
 		if (!data.StartsWith("ARGB"u8))

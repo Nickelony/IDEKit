@@ -1,15 +1,19 @@
 namespace Nickelony.Toolkit.NativeIcons;
 
-/// <summary>Writes the icon of an application for every platform a build targets, from one set of source images, on any host.</summary>
+/// <summary>
+/// Writes the icon of an application for every platform a build targets, from one set of source images, on any host.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The writer works through the targets that the request names, in the order executable, <c>.ico</c> file, bundle, <c>.icns</c> file and Linux tree,
-/// and returns one <see cref="IconTargetResult"/> for each. A target that cannot take the icon, such as a binary property list or an executable
-/// with no resource section, is an outcome and stops no other target.
+/// The writer works through the targets
+/// that the request names, in the order executable, <c>.ico</c> file, bundle, <c>.icns</c> file and Linux tree,
+/// and returns one <see cref="IconTargetResult"/> for each. A target that cannot take the icon, such as a binary
+/// property list or an executable with no resource section, is an outcome and stops no other target.
 /// </para>
 /// <para>
-/// A size the source cannot give is reported in <see cref="IconTargetResult.MissingSizes"/> and not invented, unless the request allows upscaling.
-/// Every file is written atomically, and a rewritten executable or bundle needs signing afterwards.
+/// A size the source cannot give is reported in <see cref="IconTargetResult.MissingSizes"/> and not invented,
+/// unless the request allows upscaling. Every file is written atomically, and a rewritten executable or bundle needs
+/// signing afterwards.
 /// </para>
 /// </remarks>
 public static class ApplicationIconWriter
@@ -17,13 +21,16 @@ public static class ApplicationIconWriter
 	/// <summary>Writes the icon to each target the request names.</summary>
 	/// <param name="request">The source images and the targets.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel the write; the targets after the cancellation report <see cref="IconTargetOutcome.Canceled"/>.
+	/// A token that can cancel the write; the targets after the cancellation
+	/// report <see cref="IconTargetOutcome.Canceled"/>.
 	/// </param>
 	/// <returns>One result for each target, in the order the remarks give.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> or its <c>Source</c> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or its <c>Source</c> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// The request names no target, a path of the request is blank, or <c>ThemeRootPath</c> has no <c>ThemeIconName</c> or one that is no icon name.
-	/// No target is written in any of these cases.
+	/// The request names no target, a path of the request is blank, or <c>ThemeRootPath</c> has no <c>ThemeIconName</c>
+	/// or one that is no icon name. No target is written in any of these cases.
 	/// </exception>
 	public static async Task<ApplicationIconResult> WriteAsync(ApplicationIconRequest request, CancellationToken cancellationToken = default)
 	{
@@ -41,13 +48,32 @@ public static class ApplicationIconWriter
 			targets.Add(token => WriteIcoAsync(request, ico, token));
 
 		if (request.BundlePath is { } bundle)
-			targets.Add(token => AppBundleIconWriter.WriteAsync(bundlePath: bundle, source: request.Source, options: BundleOptionsOf(request), cancellationToken: token));
+		{
+			targets.Add(token =>
+				AppBundleIconWriter.WriteAsync(
+					bundlePath: bundle,
+					source: request.Source,
+					options: BundleOptionsOf(request),
+					cancellationToken: token
+				)
+			);
+		}
 
 		if (request.IcnsFilePath is { } icns)
 			targets.Add(token => WriteIcnsAsync(request, icns, token));
 
 		if (request.ThemeRootPath is { } root && request.ThemeIconName is { } name)
-			targets.Add(token => IconThemeWriter.WriteAsync(rootPath: root, iconName: name, source: request.Source, options: ThemeOptionsOf(request), cancellationToken: token));
+		{
+			targets.Add(token =>
+				IconThemeWriter.WriteAsync(
+					rootPath: root,
+					iconName: name,
+					source: request.Source,
+					options: ThemeOptionsOf(request),
+					cancellationToken: token
+				)
+			);
+		}
 
 		List<IconTargetResult> results = [];
 
@@ -57,7 +83,10 @@ public static class ApplicationIconWriter
 		return new ApplicationIconResult { Targets = results };
 	}
 
-	/// <summary>Checks the arguments of every target before the first write, so a bad one cannot leave the targets before it changed.</summary>
+	/// <summary>
+	/// Checks the arguments of every target before the first write, so a bad one cannot leave the targets
+	/// before it changed.
+	/// </summary>
 	private static void Validate(ApplicationIconRequest request)
 	{
 		(string? Path, string Name)[] paths =
@@ -133,7 +162,14 @@ public static class ApplicationIconWriter
 			IconResizeResult sized = request.Source.ResizeTo(options.Sizes, options.AllowUpscaling);
 
 			if (sized.Icon is null)
-				return IconTargetResult.Refused(kind: IconTargetKind.MacOSIconFile, outcome: IconTargetOutcome.NoImages, detail: "The source has no square image for any size of the icon.", missingSizes: sized.MissingSizes);
+			{
+				return IconTargetResult.Refused(
+					kind: IconTargetKind.MacOSIconFile,
+					outcome: IconTargetOutcome.NoImages,
+					detail: "The source has no square image for any size of the icon.",
+					missingSizes: sized.MissingSizes
+				);
+			}
 
 			await TargetFileWriter.WriteAsync(path, IcnsCodec.Encode(sized.Icon), cancellationToken).ConfigureAwait(false);
 
@@ -149,7 +185,10 @@ public static class ApplicationIconWriter
 		}
 	}
 
-	/// <summary>Scales the source to the Windows sizes, stores the images the way Windows reads them, and runs the write of one target.</summary>
+	/// <summary>
+	/// Scales the source to the Windows sizes, stores the images the way Windows reads them, and runs the write
+	/// of one target.
+	/// </summary>
 	private static async Task<IconTargetResult> WriteWindowsAsync(
 		ApplicationIconRequest request,
 		IconTargetKind kind,
@@ -172,7 +211,14 @@ public static class ApplicationIconWriter
 		}
 
 		if (prepared is null)
-			return IconTargetResult.Refused(kind, outcome: IconTargetOutcome.NoImages, detail: "The source has no square image for any size of the icon.", missingSizes: sized.MissingSizes);
+		{
+			return IconTargetResult.Refused(
+				kind,
+				outcome: IconTargetOutcome.NoImages,
+				detail: "The source has no square image for any size of the icon.",
+				missingSizes: sized.MissingSizes
+			);
+		}
 
 		try
 		{

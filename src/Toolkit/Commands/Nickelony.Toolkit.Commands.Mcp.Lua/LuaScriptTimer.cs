@@ -2,10 +2,13 @@ using System.Diagnostics;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
-/// <summary>Cancels a script when its time is used up, and stops counting while the script waits for the person.</summary>
+/// <summary>
+/// Cancels a script when its time is used up, and stops counting while the script waits for the person.
+/// </summary>
 /// <remarks>
-/// A script that calls a command the person has not approved waits for the answer, which can take longer than the time of the whole script.
-/// That wait is the person's time and not the script's, so the script pauses the timer around it and the timer resumes with the time it had left.
+/// A script that calls a command the person has not approved waits for the answer, which can take longer than the time
+/// of the whole script. That wait is the person's time and not the script's, so the script pauses the timer
+/// around it and the timer resumes with the time it had left.
 /// </remarks>
 internal sealed class LuaScriptTimer : IDisposable
 {
@@ -27,7 +30,10 @@ internal sealed class LuaScriptTimer : IDisposable
 		_timer = new Timer(callback: _ => Expire(), state: null, dueTime: allowed, period: Timeout.InfiniteTimeSpan);
 	}
 
-	/// <summary>Stops counting until the matching <see cref="Resume"/>; pauses nest, and the timer counts again when the last one ends.</summary>
+	/// <summary>
+	/// Stops counting until the matching <see cref="Resume"/>; pauses nest, and the timer counts again when the last
+	/// one ends.
+	/// </summary>
 	internal void Pause()
 	{
 		lock (_sync)

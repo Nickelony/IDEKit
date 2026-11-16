@@ -2,7 +2,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Describes how the confirmation of an annotated language-server edit ended.</summary>
 /// <remarks>
-/// The set can grow as the applier learns another way to end a confirmation, so a <see langword="switch"/> over it keeps a default branch.
+/// The set can grow as the applier learns another way to end a confirmation, so a <see langword="switch"/>
+/// over it keeps a default branch.
 /// </remarks>
 public enum WorkspaceEditConfirmationOutcome
 {
@@ -19,11 +20,14 @@ public enum WorkspaceEditConfirmationOutcome
 	Declined = 3,
 
 	/// <summary>
-	/// An annotation of the edit asks for confirmation and the applier has no <see cref="WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync"/>
-	/// hook to ask, so the apply refused the edit and changed no document and no file.
+	/// An annotation of the edit asks for confirmation and the applier
+	/// has no <see cref="WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync"/> hook to ask, so the apply refused
+	/// the edit and changed no document and no file.
 	/// </summary>
 	NoHook = 4,
 
-	/// <summary>The token was canceled before the host answered, so the apply changed no document and no file.</summary>
+	/// <summary>
+	/// The token was canceled before the host answered, so the apply changed no document and no file.
+	/// </summary>
 	Canceled = 5,
 }

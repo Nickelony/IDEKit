@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
-/// <summary>Covers the tolerant code-action response converter across both workspace-edit shapes and malformed entries.</summary>
+/// <summary>
+/// Covers the tolerant code-action response converter across both workspace-edit shapes and malformed entries.
+/// </summary>
 [TestClass]
 public sealed class CodeActionResponseTests
 {

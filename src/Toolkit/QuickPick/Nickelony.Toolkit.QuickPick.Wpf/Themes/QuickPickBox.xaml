@@ -71,7 +71,11 @@
 						<Setter TargetName="Label" Property="TextDecorations" Value="Strikethrough" />
 					</DataTrigger>
 					<DataTrigger Binding="{Binding IsDisabled, Mode=OneTime}" Value="True">
-						<Setter TargetName="Row" Property="Opacity" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDisabled}}" />
+						<Setter
+							TargetName="Row"
+							Property="Opacity"
+							Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowOpacityDisabled}}"
+						/>
 					</DataTrigger>
 				</DataTemplate.Triggers>
 			</DataTemplate>
@@ -110,11 +114,13 @@
 		<Setter Property="Margin" Value="8" />
 		<Setter Property="Focusable" Value="False" />
 		<Setter Property="IsTabStop" Value="False" />
+
 		<Setter Property="Effect">
 			<Setter.Value>
 				<DropShadowEffect BlurRadius="8" Opacity="0.3" ShadowDepth="2" />
 			</Setter.Value>
 		</Setter>
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:QuickPickBox}">
@@ -180,8 +186,15 @@
 													</Border>
 													<ControlTemplate.Triggers>
 														<Trigger Property="IsSelected" Value="True">
-															<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected}}" />
-															<Setter Property="TextElement.Foreground" Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowForegroundSelected}}" />
+															<Setter
+																TargetName="Chrome"
+																Property="Background"
+																Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected}}"
+															/>
+															<Setter
+																Property="TextElement.Foreground"
+																Value="{DynamicResource {x:Static local:QuickPickResourceKeys.QuickPickBoxRowForegroundSelected}}"
+															/>
 														</Trigger>
 													</ControlTemplate.Triggers>
 												</ControlTemplate>

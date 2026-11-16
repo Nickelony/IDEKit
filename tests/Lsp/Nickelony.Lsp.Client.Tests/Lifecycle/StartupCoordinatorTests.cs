@@ -20,8 +20,8 @@ public sealed class StartupCoordinatorTests
 		new(static (_, _) => Task.FromResult<ILanguageServerConnection>(null!));
 
 	/// <summary>
-	/// A coordinator whose gate another attempt holds and whose state has an active session that is not ready, so a caller that waits at the gate
-	/// can show what it leaves alone.
+	/// A coordinator whose gate another attempt holds and whose state has an active session that is not ready,
+	/// so a caller that waits at the gate can show what it leaves alone.
 	/// </summary>
 	private sealed class WaitingCallerScenario
 	{

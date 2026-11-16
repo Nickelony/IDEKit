@@ -31,12 +31,30 @@ public sealed class TaskDefinitionTests
 	}
 
 	[TestMethod]
-	public void ArgumentList_ANullEntry_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => _ = new TaskDefinition { Name = "check", Command = "tool", ArgumentList = ["a", null!] });
+	public void ArgumentList_ANullEntry_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			_ = new TaskDefinition
+			{
+				Name = "check",
+				Command = "tool",
+				ArgumentList = ["a", null!],
+			}
+		);
+	}
 
 	[TestMethod]
-	public void Matchers_ANullEntry_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => _ = new TaskDefinition { Name = "check", Command = "tool", Matchers = [null!] });
+	public void Matchers_ANullEntry_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			_ = new TaskDefinition
+			{
+				Name = "check",
+				Command = "tool",
+				Matchers = [null!],
+			}
+		);
+	}
 
 	[TestMethod]
 	public void Collections_OfTheCaller_AreCopied()

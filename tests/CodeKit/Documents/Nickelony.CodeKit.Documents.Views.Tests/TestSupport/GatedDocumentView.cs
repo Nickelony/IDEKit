@@ -3,13 +3,14 @@ using Nickelony.CodeKit.Documents;
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>
-/// A view whose calls complete on a later turn: a member that <see cref="GateOn"/> names starts, records the start, and finishes only when the test
-/// calls <see cref="Resume"/> or <see cref="Fault"/>, so a test holds the coordinator inside a call and races another operation into that window.
+/// A view whose calls complete on a later turn: a member that <see cref="GateOn"/> names starts, records the start,
+/// and finishes only when the test calls <see cref="Resume"/> or <see cref="Fault"/>, so a test holds the coordinator
+/// inside a call and races another operation into that window.
 /// </summary>
 /// <remarks>
-/// The state of the view changes when a call finishes, as the state of an editor that applies
-/// a snapshot asynchronously does. Like <see cref="DocumentTextViewBase"/>, it ignores a snapshot older than the one it holds, keeps typed text
-/// a refresh meets, and refuses typing while a delete lease holds it.
+/// The state of the view changes when a call finishes, as the state of an editor
+/// that applies a snapshot asynchronously does. Like <see cref="DocumentTextViewBase"/>, it ignores a snapshot older
+/// than the one it holds, keeps typed text a refresh meets, and refuses typing while a delete lease holds it.
 /// </remarks>
 internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishingView, IDocumentDeleteLeaseView
 {
@@ -34,11 +35,17 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 
 	private bool _rejectsLease;
 
-	/// <summary>Whether a call that waits at its gate ends with a cancellation when the token it received is canceled.</summary>
-	/// <remarks>It is off by default, so a call stays pending until the test resumes it, as a view that ignores its token does.</remarks>
+	/// <summary>
+	/// Whether a call that waits at its gate ends with a cancellation when the token it received is canceled.
+	/// </summary>
+	/// <remarks>
+	/// It is off by default, so a call stays pending until the test resumes it, as a view that ignores its token does.
+	/// </remarks>
 	internal bool HonorsCancellation { get; set; }
 
-	/// <summary>Returns the token the latest call of a member received, or the default token when the member was not called.</summary>
+	/// <summary>
+	/// Returns the token the latest call of a member received, or the default token when the member was not called.
+	/// </summary>
 	/// <param name="member">The member, as <c>nameof</c> names it.</param>
 	internal CancellationToken TokenOf(string member)
 	{
@@ -127,7 +134,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		}
 	}
 
-	/// <summary>The calls the view started and finished, as <c>Member:start</c> and <c>Member:end</c>, in order.</summary>
+	/// <summary>
+	/// The calls the view started and finished, as <c>Member:start</c> and <c>Member:end</c>, in order.
+	/// </summary>
 	public string[] Calls
 	{
 		get
@@ -147,7 +156,9 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		}
 	}
 
-	/// <summary>Makes the named members wait for <see cref="Resume"/> or <see cref="Fault"/> before they finish.</summary>
+	/// <summary>
+	/// Makes the named members wait for <see cref="Resume"/> or <see cref="Fault"/> before they finish.
+	/// </summary>
 	public GatedDocumentView GateOn(params string[] members)
 	{
 		lock (_lock)
@@ -190,13 +201,20 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		}
 	}
 
-	/// <summary>Finishes the oldest waiting call of <paramref name="member"/>, or the newest one when <paramref name="newest"/> is set.</summary>
+	/// <summary>
+	/// Finishes the oldest waiting call of <paramref name="member"/>, or the newest one when <paramref name="newest"/>
+	/// is set.
+	/// </summary>
 	public void Resume(string member, bool newest = false) => TakeWaiting(member, newest).SetResult();
 
-	/// <summary>Finishes the oldest waiting call of <paramref name="member"/> with <paramref name="exception"/>.</summary>
+	/// <summary>
+	/// Finishes the oldest waiting call of <paramref name="member"/> with <paramref name="exception"/>.
+	/// </summary>
 	public void Fault(string member, Exception exception) => TakeWaiting(member, newest: false).SetException(exception);
 
-	/// <summary>Types text; the editor refuses it, and returns <see langword="false"/>, while a delete lease holds the view.</summary>
+	/// <summary>
+	/// Types text; the editor refuses it, and returns <see langword="false"/>, while a delete lease holds the view.
+	/// </summary>
 	public bool Type(string text)
 	{
 		if (LeaseDepth > 0)
@@ -240,7 +258,10 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return new DocumentViewRefreshResult(outcome);
 	}
 
-	public async ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
+	public async ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
+		DocumentViewIdentityChange change,
+		CancellationToken cancellationToken = default
+	)
 	{
 		await PauseAsync(nameof(AcknowledgeIdentityAsync), cancellationToken).ConfigureAwait(false);
 
@@ -251,7 +272,10 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
 	}
 
-	public async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default)
+	public async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(
+		DocumentMutationResult result,
+		CancellationToken cancellationToken = default
+	)
 	{
 		await PauseAsync(nameof(AcknowledgeApplyAsync), cancellationToken).ConfigureAwait(false);
 

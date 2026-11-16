@@ -195,11 +195,9 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			DocumentLine line = editor.Document.GetLineByNumber(2);
 
 			Assert.IsTrue(
-				await editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
-					DocumentUri,
-					(request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
-					"bravo"
-				)
+				await editor
+					.GetCodeEditor()
+					.GoToDefinitionBySymbolAsync(DocumentUri, (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location), "bravo")
 			);
 
 			// The target is placed at the start of its selection range, not at the start of the target range.
@@ -220,17 +218,19 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsFalse(
-				await editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
-					DocumentUri,
-					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
-					symbolName: "source",
+				await editor
+					.GetCodeEditor()
+					.GoToDefinitionBySymbolAsync(
+						DocumentUri,
+						definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
+						symbolName: "source",
 
-					tryNavigateCrossFileDefinitionAsync: (target, cancellationToken) =>
-					{
-						delegatedLocation = target;
-						return Task.FromResult(callbackResult);
-					}
-				)
+						tryNavigateCrossFileDefinitionAsync: (target, cancellationToken) =>
+						{
+							delegatedLocation = target;
+							return Task.FromResult(callbackResult);
+						}
+					)
 			);
 
 			Assert.AreSame(location, delegatedLocation);
@@ -242,12 +242,14 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			editor.CaretOffset = 3;
 
 			Assert.IsTrue(
-				await editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
-					DocumentUri,
-					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
-					symbolName: "source",
-					tryNavigateCrossFileDefinitionAsync: (target, cancellationToken) => Task.FromResult(callbackResult)
-				)
+				await editor
+					.GetCodeEditor()
+					.GoToDefinitionBySymbolAsync(
+						DocumentUri,
+						definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
+						symbolName: "source",
+						tryNavigateCrossFileDefinitionAsync: (target, cancellationToken) => Task.FromResult(callbackResult)
+					)
 			);
 
 			Assert.AreSame(location, delegatedLocation);
@@ -263,17 +265,19 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		using (hostWindow)
 		{
-			Task<bool> navigation = editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
-				DocumentUri,
+			Task<bool> navigation = editor
+				.GetCodeEditor()
+				.GoToDefinitionBySymbolAsync(
+					DocumentUri,
 
-				async (_, _) =>
-				{
-					await resolverGate.Task.ConfigureAwait(true);
-					return LocationAt(2, 8);
-				},
+					async (_, _) =>
+					{
+						await resolverGate.Task.ConfigureAwait(true);
+						return LocationAt(2, 8);
+					},
 
-				"bravo"
-			);
+					"bravo"
+				);
 
 			// The document changes while the resolver is suspended; the location was resolved from the
 			// previous snapshot, so it must not be applied to the edited text.
@@ -296,17 +300,19 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsFalse(
-				await editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
-					DocumentUri,
+				await editor
+					.GetCodeEditor()
+					.GoToDefinitionBySymbolAsync(
+						DocumentUri,
 
-					(request, cancellationToken) =>
-					{
-						requested = true;
-						return Task.FromResult<DefinitionLocation?>(LocationAt(1));
-					},
+						(request, cancellationToken) =>
+						{
+							requested = true;
+							return Task.FromResult<DefinitionLocation?>(LocationAt(1));
+						},
 
-					"  "
-				)
+						"  "
+					)
 			);
 
 			Assert.IsFalse(requested);
@@ -324,12 +330,14 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			cancellationTokenSource.Cancel();
 
 			await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-				editor.GetCodeEditor().GoToDefinitionBySymbolAsync(
-					DocumentUri,
-					definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
-					symbolName: "alpha",
-					cancellationToken: cancellationTokenSource.Token
-				)
+				editor
+					.GetCodeEditor()
+					.GoToDefinitionBySymbolAsync(
+						DocumentUri,
+						definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
+						symbolName: "alpha",
+						cancellationToken: cancellationTokenSource.Token
+					)
 			);
 		}
 	}
@@ -340,7 +348,11 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
 
 		using (hostWindow)
-			await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => editor.GetCodeEditor().GoToDefinitionBySymbolAsync(DocumentUri, null!, "alpha"));
+		{
+			await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+				editor.GetCodeEditor().GoToDefinitionBySymbolAsync(DocumentUri, null!, "alpha")
+			);
+		}
 	}
 
 	[TestMethod]
@@ -355,7 +367,8 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			// affinity check runs.
 			Exception? captured = TestThreads.CaptureFailure(() =>
 				editor
-					.GetCodeEditor().GoToDefinitionBySymbolAsync(DocumentUri, (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)), "bravo")
+					.GetCodeEditor()
+					.GoToDefinitionBySymbolAsync(DocumentUri, (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)), "bravo")
 					.GetAwaiter()
 					.GetResult()
 			);

@@ -2,10 +2,12 @@ using System.Text;
 
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
-/// <summary>One message of a chat transcript: the text of a person, a system notice, or an answer that may still stream.</summary>
+/// <summary>
+/// One message of a chat transcript: the text of a person, a system notice, or an answer that may still stream.
+/// </summary>
 /// <remarks>
-/// The transcript changes a message, so a view reads it and listens to the transcript for the change. The text of an assistant message is Markdown,
-/// which <see cref="Markdown"/> splits into blocks as the chunks arrive.
+/// The transcript changes a message, so a view reads it and listens to the transcript for the change.
+/// The text of an assistant message is Markdown, which <see cref="Markdown"/> splits into blocks as the chunks arrive.
 /// </remarks>
 public sealed class ChatMessage
 {
@@ -46,7 +48,9 @@ public sealed class ChatMessage
 		Markdown.Append(chunk);
 	}
 
-	/// <summary>The transcript that holds the message, or <see langword="null"/> before it joined one and after it was cleared.</summary>
+	/// <summary>
+	/// The transcript that holds the message, or <see langword="null"/> before it joined one and after it was cleared.
+	/// </summary>
 	internal ChatTranscript? Owner { get; set; }
 
 	internal void AddToolCall(ChatToolCall toolCall)

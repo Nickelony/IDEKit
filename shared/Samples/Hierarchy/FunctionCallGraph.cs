@@ -6,16 +6,20 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
-/// <summary>The functions one text declares and the calls between them, which the in-process call hierarchy answers from.</summary>
+/// <summary>
+/// The functions one text declares and the calls between them, which the in-process call hierarchy answers from.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A scope is a declared function or the top-level code of the text, which stands for the main chunk. A call is an occurrence of the name of a
-/// declared function that a parenthesis follows, outside comments and strings, and it belongs to the innermost scope that contains it. A call to
-/// a function the text does not declare, such as a library function, is not in the graph.
+/// A scope is a declared function or the top-level code of the text, which stands for the main chunk.
+/// A call is an occurrence of the name of a declared function that a parenthesis follows, outside comments and strings,
+/// and it belongs to the innermost scope that contains it. A call to a function the text does not declare,
+/// such as a library function, is not in the graph.
 /// </para>
 /// <para>
-/// The graph is a snapshot of the text it was built from. Every item it makes carries the graph in <see cref="HierarchyItem.Data"/>, so the
-/// provider answers an expansion without the text of the document.
+/// The graph is a snapshot of the text it was built from. Every item it makes
+/// carries the graph in <see cref="HierarchyItem.Data"/>, so the provider answers an expansion without the text
+/// of the document.
 /// </para>
 /// </remarks>
 internal sealed partial class FunctionCallGraph
@@ -47,7 +51,17 @@ internal sealed partial class FunctionCallGraph
 		string code = DeclarationScanner.StripCommentsAndStrings(text);
 		IReadOnlyList<FunctionDeclaration> functions = DeclarationScanner.FindFunctions(text);
 
-		List<CallScope> scopes = [new CallScope(Index: 0, Name: ChunkName, Chunk: true, Range: new TextRange(0, text.Length), NameRange: new TextRange(0, 0), Detail: "top-level code")];
+		List<CallScope> scopes =
+		[
+			new CallScope(
+				Index: 0,
+				Name: ChunkName,
+				Chunk: true,
+				Range: new TextRange(0, text.Length),
+				NameRange: new TextRange(0, 0),
+				Detail: "top-level code"
+			),
+		];
 
 		foreach (FunctionDeclaration function in functions)
 		{
@@ -84,7 +98,10 @@ internal sealed partial class FunctionCallGraph
 		return new FunctionCallGraph(documentUri, lineMap: TextLineMap.Build(text), scopes, calls: [.. calls.OrderBy(call => call.Site.Offset)]);
 	}
 
-	/// <summary>Finds the function the offset names or lies in: the declared function whose name holds it, otherwise the innermost one around it.</summary>
+	/// <summary>
+	/// Finds the function the offset names or lies in: the declared function
+	/// whose name holds it, otherwise the innermost one around it.
+	/// </summary>
 	internal CallScope? FindFunctionAt(string text, int offset)
 	{
 		if (IdentifierScanner.FindName(text, offset) is { } token)
@@ -152,4 +169,3 @@ internal sealed partial class FunctionCallGraph
 	[GeneratedRegex(@"\b(?:function|if|do|repeat|end|until)\b", RegexOptions.CultureInvariant)]
 	private static partial Regex BlockKeywordPattern();
 }
-

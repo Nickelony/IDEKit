@@ -3,37 +3,44 @@ using Nickelony.Toolkit.AsyncCoordination.Requests;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Coordinates the background requests of a push-model feature per document: a newer request for a document supersedes the previous one.
+/// Coordinates the background requests of a push-model feature per document: a newer request for a document supersedes
+/// the previous one.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A refresh of every open document runs the per-document requests concurrently up to a fixed bound, so a session with many open documents sends
-/// no unbounded burst and no round trip waits behind another one. Each fan-out call creates its own concurrency bound.
+/// A refresh of every open document runs the per-document requests concurrently up to a fixed bound, so a session
+/// with many open documents sends no unbounded burst and no round trip waits behind another one. Each fan-out call
+/// creates its own concurrency bound.
 /// </para>
 /// <para>
 /// A request that fails keeps the feature's cached payload: the last known result is a better fallback
-/// than clearing the document until the next success. <see cref="BackgroundFailurePolicy"/> classifies the failure against the owner's disposal,
-/// which closes the coordinator through <see cref="CancelAll"/>; that call cancels every request without waiting for it and rejects later ones.
+/// than clearing the document until the next success. <see cref="BackgroundFailurePolicy"/> classifies the failure
+/// against the owner's disposal, which closes the coordinator through <see cref="CancelAll"/>; that call cancels
+/// every request without waiting for it and rejects later ones.
 /// </para>
 /// <para>
-/// A request that ends without settling its document runs again after a short wait while the document keeps the version
-/// it was requested for, once for each wait in <see cref="RetryDelays"/>. The request ends this way when the server rejected it (a server cancels
-/// a pending request with <c>ContentModified</c> when any workspace file changes), answered nothing, or timed out. Without the retry,
-/// nothing would ask again until the document changes, and the cached payload would keep describing older text.
+/// A request that ends without settling its document runs again after a short wait while the document
+/// keeps the version it was requested for, once for each wait in <see cref="RetryDelays"/>. The request ends
+/// this way when the server rejected it (a server cancels a pending request with <c>ContentModified</c>
+/// when any workspace file changes), answered nothing, or timed out. Without the retry, nothing would ask
+/// again until the document changes, and the cached payload would keep describing older text.
 /// </para>
 /// </remarks>
 internal sealed class PerDocumentRequestCoordinator
 {
-	/// <summary>The number of per-document requests that run at once in one fan-out unless the owner picks another bound.</summary>
+	/// <summary>
+	/// The number of per-document requests that run at once in one fan-out unless the owner picks another bound.
+	/// </summary>
 	/// <remarks>
-	/// A session with many open documents must not send its whole burst on every refresh request. The bound stays internal:
-	/// the framework's own refresh triggers drive the fan-out, and no option exposes it.
+	/// A session with many open documents must not send its whole burst on every refresh request.
+	/// The bound stays internal: the framework's own refresh triggers drive the fan-out, and no option exposes it.
 	/// </remarks>
 	internal const int DefaultMaxConcurrentRequests = 4;
 
 	/// <summary>The waits before each retry of a request that ended without settling its document.</summary>
 	/// <remarks>
-	/// The waits grow, so a server that keeps rejecting the request while another document changes is asked a few times only.
+	/// The waits grow, so a server that keeps rejecting the request while another document changes is asked
+	/// a few times only.
 	/// </remarks>
 	internal static IReadOnlyList<TimeSpan> RetryDelays { get; } =
 	[TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(900)];
@@ -78,12 +85,17 @@ internal sealed class PerDocumentRequestCoordinator
 		_logger = logger;
 	}
 
-	/// <summary>Runs the request for every open document, concurrently up to the bound, and completes when every request has settled.</summary>
-	/// <param name="requestAsync">Runs one document's request with the token that supersession and disposal cancel.</param>
+	/// <summary>
+	/// Runs the request for every open document, concurrently up to the bound, and completes when every request
+	/// has settled.
+	/// </summary>
+	/// <param name="requestAsync">
+	/// Runs one document's request with the token that supersession and disposal cancel.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the fan-out.</param>
 	/// <remarks>
-	/// A document that closed while its request waited for the bound is skipped, so no request runs and no result is stored for a path
-	/// that is not tracked.
+	/// A document that closed while its request waited for the bound is skipped, so no request runs and no result
+	/// is stored for a path that is not tracked.
 	/// </remarks>
 	internal async Task RunForOpenDocumentsAsync(
 		Func<MirroredDocumentSnapshot, CancellationToken, Task> requestAsync,
@@ -104,10 +116,11 @@ internal sealed class PerDocumentRequestCoordinator
 	/// <summary>Runs one document's request, superseding the previous request for the same document.</summary>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <remarks>
-	/// The <paramref name="requestAsync"/> delegate sends the request and applies its result, observing the token
-	/// that supersession and disposal cancel. It returns <see langword="false"/> when the request ended without a result to apply,
-	/// so the request runs again. A newer request, a closed document and disposal cancel a request without the caller's token, and the request
-	/// then returns quietly. Any other failure is logged and leaves the cached payload in place.
+	/// The <paramref name="requestAsync"/> delegate sends the request and applies its result,
+	/// observing the token that supersession and disposal cancel. It returns <see langword="false"/> when the request
+	/// ended without a result to apply, so the request runs again. A newer request, a closed document and disposal
+	/// cancel a request without the caller's token, and the request then returns quietly. Any other failure is logged
+	/// and leaves the cached payload in place.
 	/// </remarks>
 	internal async Task RunAsync(
 		MirroredDocumentSnapshot document,
@@ -177,12 +190,14 @@ internal sealed class PerDocumentRequestCoordinator
 		}
 	}
 
-	/// <summary>Logs a failed request round trip at the level that <see cref="BackgroundFailurePolicy"/> gives it.</summary>
+	/// <summary>
+	/// Logs a failed request round trip at the level that <see cref="BackgroundFailurePolicy"/> gives it.
+	/// </summary>
 	/// <remarks>
 	/// Caller-owned cancellation and provider-owned cancellation are classified before this method runs.
-	/// <see cref="RequestRunner"/> turns a connection failure, a server rejection, a timeout and an unprocessable response into its fallback value,
-	/// and it absorbs a torn-down client only while the provider is disposing, so a client disposed under a live provider is among the failures
-	/// that arrive here.
+	/// <see cref="RequestRunner"/> turns a connection failure, a server rejection, a timeout and an unprocessable
+	/// response into its fallback value, and it absorbs a torn-down client only while the provider is disposing,
+	/// so a client disposed under a live provider is among the failures that arrive here.
 	/// </remarks>
 	private void LogRoundTripFailure(Exception exception, DocumentUri documentUri)
 	{

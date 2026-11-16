@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>Reads the application icon of a Windows executable from its resources, on any platform.</summary>
 /// <remarks>
-/// The application icon is the first group icon of the file, which is the one the shell shows. The reader parses the PE image itself and calls
-/// no Windows API, so it also reads an executable that was copied to Linux or macOS.
+/// The application icon is the first group icon of the file, which is the one the shell shows. The reader parses the PE
+/// image itself and calls no Windows API, so it also reads an executable that was copied to Linux or macOS.
 /// </remarks>
 public static class ExecutableIconReader
 {

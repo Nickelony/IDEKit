@@ -6,9 +6,12 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Merges the answers of several members of a composite provider that do not merge as a plain list.</summary>
 internal static class AnswerMerger
 {
-	/// <summary>Joins the contents of the hovers, in member order, and keeps the symbol and the range of the first.</summary>
+	/// <summary>
+	/// Joins the contents of the hovers, in member order, and keeps the symbol and the range of the first.
+	/// </summary>
 	/// <remarks>
-	/// The result is Markdown when a hover is Markdown. A single hover comes back unchanged, and no hover gives <see langword="null"/>.
+	/// The result is Markdown when a hover is Markdown. A single hover comes back unchanged, and no hover
+	/// gives <see langword="null"/>.
 	/// </remarks>
 	internal static HoverInformation? MergeHovers(IReadOnlyList<HoverInformation> hovers)
 	{
@@ -18,7 +21,10 @@ internal static class AnswerMerger
 		bool isMarkdown = hovers.Any(static hover => hover.Content.Kind == MarkupKind.Markdown);
 		string separator = isMarkdown ? "\n\n---\n\n" : "\n\n";
 
-		var content = new MarkupContent(string.Join(separator, hovers.Select(static hover => hover.Content.Value)), isMarkdown ? MarkupKind.Markdown : MarkupKind.PlainText);
+		var content = new MarkupContent(
+			string.Join(separator, hovers.Select(static hover => hover.Content.Value)),
+			isMarkdown ? MarkupKind.Markdown : MarkupKind.PlainText
+		);
 
 		return new HoverInformation(content)
 		{
@@ -30,8 +36,9 @@ internal static class AnswerMerger
 
 	/// <summary>Lists the steps of the edits in member order as one edit.</summary>
 	/// <remarks>
-	/// The members computed their edits against the same text, and the host that applies the result checks the edits of one document together,
-	/// so edits that overlap fail there and never apply half. A single edit comes back unchanged, and no edit gives <see langword="null"/>.
+	/// The members computed their edits against the same text, and the host that applies the result
+	/// checks the edits of one document together, so edits that overlap fail there and never apply half. A single edit
+	/// comes back unchanged, and no edit gives <see langword="null"/>.
 	/// </remarks>
 	internal static WorkspaceEdit? MergeEdits(IEnumerable<WorkspaceEdit?> edits)
 	{

@@ -4,9 +4,12 @@ using Avalonia.Styling;
 
 namespace Nickelony.CodeKit.Documents.Views.Avalonia.Tests;
 
-/// <summary>Verifies that a change review panel whose theme the host never included logs one warning that names the theme to include.</summary>
+/// <summary>
+/// Verifies that a change review panel whose theme the host never included logs one warning that names the theme
+/// to include.
+/// </summary>
 [STATestClass]
-public sealed class ChangeReviewPanelMissingThemeTests
+public sealed partial class ChangeReviewPanelMissingThemeTests
 {
 	[TestMethod]
 	public void APanelWithoutATemplate_LogsOneWarningForItsType_AndNamesTheThemeToInclude()
@@ -23,8 +26,8 @@ public sealed class ChangeReviewPanelMissingThemeTests
 			Assert.IsNull(first.Template);
 			Assert.HasCount(1, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(ChangeReviewPanel));
-			StringAssert.Contains(sink.Warnings[0], DocumentViewsResourceKeys.ThemeUri.ToString());
+			Assert.Contains(nameof(ChangeReviewPanel), sink.Warnings[0]);
+			Assert.Contains(DocumentViewsResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
 		}
 	}
 
@@ -37,8 +40,10 @@ public sealed class ChangeReviewPanelMissingThemeTests
 			Assert.IsEmpty(sink.Warnings);
 	}
 
-	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
-	private sealed class RecordingLogSink : ILogSink, IDisposable
+	/// <summary>
+	/// Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.
+	/// </summary>
+	private sealed partial class RecordingLogSink : ILogSink, IDisposable
 	{
 		private readonly ILogSink? _previous = Logger.Sink;
 
@@ -61,9 +66,12 @@ public sealed class ChangeReviewPanelMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
+
+		[GeneratedRegex(@"\{[^}]+\}")]
+		private static partial Regex MyRegex();
 	}
 }

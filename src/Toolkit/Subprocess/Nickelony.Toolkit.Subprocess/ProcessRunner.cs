@@ -5,7 +5,8 @@ using System.Text;
 namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>
-/// Runs external processes from <see cref="ProcessRunRequest"/> values, handling timeouts, cancellation, output capture,
+/// Runs external
+/// processes from <see cref="ProcessRunRequest"/> values, handling timeouts, cancellation, output capture,
 /// and process-tree termination.
 /// </summary>
 /// <remarks>
@@ -19,7 +20,9 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	// The options of a handle that the caller drives: a descendant scope would end the process when the caller disposes the handle.
 	private readonly ProcessRunnerOptions _startOptions;
 
-	/// <param name="options">The run options; <see langword="null"/> takes <see cref="ProcessRunnerOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The run options; <see langword="null"/> takes <see cref="ProcessRunnerOptions.Default"/>.
+	/// </param>
 	public ProcessRunner(ProcessRunnerOptions? options = null)
 		: this(new ProcessHandleFactory(), options) { }
 

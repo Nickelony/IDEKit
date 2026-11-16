@@ -12,8 +12,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the navigation history of the workbench through the commands: the places a jump leaves, Back and Forward across documents,
-/// the places that follow a rename, a move, a delete and an edit above them, and the availability the menus read.
+/// Covers the navigation history of the workbench through the commands:
+/// the places a jump leaves, Back and Forward across documents, the places that follow a rename, a move,
+/// a delete and an edit above them, and the availability the menus read.
 /// </summary>
 [STATestClass]
 public sealed class SampleNavigationHistoryTests
@@ -424,7 +425,9 @@ public sealed class SampleNavigationHistoryTests
 				workbench.Tabs.ActivePane = workbench.LuaPane();
 
 				Assert.IsFalse(
-					await workbench.Tabs.NavigateToAsync(new SampleLocation(string.Empty, Path.Combine(directory.Path, "missing.lua"), new TextRange(0, 0)))
+					await workbench.Tabs.NavigateToAsync(
+						new SampleLocation(string.Empty, Path.Combine(directory.Path, "missing.lua"), new TextRange(0, 0))
+					)
 				);
 
 				Assert.IsFalse(workbench.Tabs.History.CanGoBack);

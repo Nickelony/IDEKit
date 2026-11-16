@@ -16,9 +16,14 @@ public sealed class MessageBoxPromptOptionsTests
 	[TestMethod]
 	public void AWithExpression_ChangesOneOptionAndKeepsTheDefault()
 	{
-		Func<string, string?> check = text => text.Length == 0 ? "Enter a name." : null;
+		static string? check(string text) => text.Length == 0 ? "Enter a name." : null;
 
-		MessageBoxPromptOptions options = MessageBoxPromptOptions.Default with { InitialValue = "Notes", Placeholder = "File name", Validate = check };
+		MessageBoxPromptOptions options = MessageBoxPromptOptions.Default with
+		{
+			InitialValue = "Notes",
+			Placeholder = "File name",
+			Validate = check,
+		};
 
 		Assert.AreEqual("Notes", options.InitialValue);
 		Assert.AreEqual("File name", options.Placeholder);

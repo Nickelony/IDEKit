@@ -1,12 +1,16 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Builds the requests of the auto-closing planner tests and runs them through <see cref="AutoClosingPlanner"/>.</summary>
+/// <summary>
+/// Builds the requests of the auto-closing planner tests and runs them through <see cref="AutoClosingPlanner"/>.
+/// </summary>
 internal static class AutoClosingPlannerTestHelpers
 {
 	/// <summary>The default options, which apply the skip and the pair deletion to tracked closing text only.</summary>
 	internal static AutoClosingOptions DefaultOptions { get; } = AutoClosingOptions.Default;
 
-	/// <summary>The default options with the skip and the pair deletion applied whenever the text matches the pair.</summary>
+	/// <summary>
+	/// The default options with the skip and the pair deletion applied whenever the text matches the pair.
+	/// </summary>
 	internal static AutoClosingOptions AlwaysTrackedOptions { get; } =
 		AutoClosingOptions.Default with
 		{

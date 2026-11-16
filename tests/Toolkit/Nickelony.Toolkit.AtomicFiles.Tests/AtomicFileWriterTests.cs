@@ -6,8 +6,8 @@ using System.Text;
 namespace Nickelony.Toolkit.AtomicFiles.Tests;
 
 /// <summary>
-/// Covers the atomic writer: that the destination never holds a partial file, that a write which fails before the publish leaves the old file whole,
-/// and that the new content is never lost.
+/// Covers the atomic writer: that the destination never holds a partial file, that a write which fails
+/// before the publish leaves the old file whole, and that the new content is never lost.
 /// </summary>
 [TestClass]
 public sealed class AtomicFileWriterTests
@@ -1434,7 +1434,7 @@ public sealed class AtomicFileWriterTests
 
 		// The destination gets one entry for the current user and no inherited entry, which the directory of a test grants to other accounts.
 		SecurityIdentifier user = WindowsIdentity.GetCurrent().User!;
-		var security = new FileInfo(destination).GetAccessControl(AccessControlSections.Access);
+		FileSecurity security = new FileInfo(destination).GetAccessControl(AccessControlSections.Access);
 
 		security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
 		security.AddAccessRule(new FileSystemAccessRule(user, FileSystemRights.FullControl, AccessControlType.Allow));
@@ -1454,7 +1454,12 @@ public sealed class AtomicFileWriterTests
 			},
 		};
 
-		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destinationPath: destination, content: "replacement"u8.ToArray(), options, cancellationToken: Token);
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
 		Assert.AreSequenceEqual(destinationRules, stagedRules, "The staged file must be created with the access control of the destination.");
@@ -1463,15 +1468,18 @@ public sealed class AtomicFileWriterTests
 	}
 
 	[SupportedOSPlatform("windows")]
-	private static string[] AccessRulesOf(string path) =>
-	[
-		.. new FileInfo(path)
-			.GetAccessControl(AccessControlSections.Access)
-			.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
-			.Cast<FileSystemAccessRule>()
-			.Select(rule => $"{rule.IdentityReference.Value}|{rule.FileSystemRights}|{rule.AccessControlType}")
-			.Order(StringComparer.Ordinal),
-	];
+	private static string[] AccessRulesOf(string path)
+	{
+		return
+		[
+			.. new FileInfo(path)
+				.GetAccessControl(AccessControlSections.Access)
+				.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+				.Cast<FileSystemAccessRule>()
+				.Select(rule => $"{rule.IdentityReference.Value}|{rule.FileSystemRights}|{rule.AccessControlType}")
+				.Order(StringComparer.Ordinal),
+		];
+	}
 
 	// The precondition runs after the staging and before the publish, so it sees the staged file with the mode it was created with.
 	[UnsupportedOSPlatform("windows")]
@@ -1491,7 +1499,12 @@ public sealed class AtomicFileWriterTests
 			},
 		};
 
-		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destinationPath: destination, content: "replacement"u8.ToArray(), options, cancellationToken: Token);
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
 

@@ -2,7 +2,10 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.Settings.QuickPick.Tests;
 
-/// <summary>Covers the recent-items store over a settings file: a controller that persists through it, and the rejected-file rule.</summary>
+/// <summary>
+/// Covers the recent-items store over a settings file:
+/// a controller that persists through it, and the rejected-file rule.
+/// </summary>
 [TestClass]
 public sealed class JsonQuickPickRecentStoreTests
 {
@@ -58,7 +61,7 @@ public sealed class JsonQuickPickRecentStoreTests
 		using var temp = new TemporaryDirectory();
 		string path = temp.GetFilePath("recents.json");
 		await File.WriteAllTextAsync(path, "{ not json", Token);
-		JsonQuickPickRecentStore store = JsonQuickPickRecentStore.Create(path);
+		var store = JsonQuickPickRecentStore.Create(path);
 
 		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => store.LoadAsync(Token));
 
@@ -74,7 +77,9 @@ public sealed class JsonQuickPickRecentStoreTests
 	{
 		using var temp = new TemporaryDirectory();
 
-		IReadOnlyDictionary<string, IReadOnlyList<string>> loaded = await JsonQuickPickRecentStore.Create(temp.GetFilePath("recents.json")).LoadAsync(Token);
+		IReadOnlyDictionary<string, IReadOnlyList<string>> loaded = await JsonQuickPickRecentStore
+			.Create(temp.GetFilePath("recents.json"))
+			.LoadAsync(Token);
 
 		Assert.IsEmpty(loaded);
 	}
@@ -82,7 +87,9 @@ public sealed class JsonQuickPickRecentStoreTests
 	[TestMethod]
 	public void Constructor_WithoutAStore_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new JsonQuickPickRecentStore(null!));
 
-	/// <summary>Forwards to a store and notes the keys of the mode ">" of the last snapshot whose save returned.</summary>
+	/// <summary>
+	/// Forwards to a store and notes the keys of the mode ">" of the last snapshot whose save returned.
+	/// </summary>
 	private sealed class SavedRecentStore(IQuickPickRecentStore inner) : IQuickPickRecentStore
 	{
 		private volatile string? _lastSavedPrefixKeys;

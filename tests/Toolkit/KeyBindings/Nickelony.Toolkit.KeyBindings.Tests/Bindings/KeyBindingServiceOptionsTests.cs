@@ -5,8 +5,9 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Pins the <see cref="KeyBindingServiceOptions.DisplayTextFormatter"/> seam: the default carries the canonical formatter, a <c>with</c> expression
-/// replaces it on the options, and a <see langword="null"/> assignment is rejected.
+/// Pins the <see cref="KeyBindingServiceOptions.DisplayTextFormatter"/> seam: the default carries
+/// the canonical formatter, a <c>with</c> expression replaces it on the options, and a <see langword="null"/>
+/// assignment is rejected.
 /// </summary>
 [TestClass]
 public sealed class KeyBindingServiceOptionsTests
@@ -31,8 +32,9 @@ public sealed class KeyBindingServiceOptionsTests
 	}
 
 	/// <summary>
-	/// Pins the no-options path: a service constructed without options or a logger uses the canonical formatter, and the diagnostic
-	/// for an uncataloged command is discarded, so such a host still renders canonical text and never throws on a reportable override.
+	/// Pins the no-options path: a service constructed without options or a logger uses the canonical formatter,
+	/// and the diagnostic for an uncataloged command is discarded, so such a host still renders canonical text
+	/// and never throws on a reportable override.
 	/// </summary>
 	[TestMethod]
 	public void ServiceWithoutOptions_UsesTheCanonicalFormatterAndDiscardsDiagnostics()
@@ -47,7 +49,7 @@ public sealed class KeyBindingServiceOptionsTests
 			}
 		);
 
-		var service = KeyBindingTestHelpers.CreateService(overrides);
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(overrides);
 
 		Assert.AreEqual("Control+S", service.GetDisplayText(TestCommand.Save));
 	}

@@ -7,7 +7,10 @@ namespace Nickelony.Toolkit.Undo.Commands.Tests;
 [TestClass]
 public sealed class UndoCommandSetTests
 {
-	private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } };
+	private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web)
+	{
+		Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+	};
 
 	public required TestContext TestContext { get; set; }
 
@@ -76,13 +79,13 @@ public sealed class UndoCommandSetTests
 		Assert.AreEqual(UndoOutcome.Applied, answer?.Outcome);
 		Assert.AreEqual("Mute", answer?.Description);
 
-		CollectionAssert.AreEqual(new[] { "undo Mute" }, log);
+		Assert.AreSequenceEqual(["undo Mute"], log);
 		Assert.AreEqual("Redo Mute", undoCommands.Commands[1].GetContextTitle());
 
 		CommandRunResult redone = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.RedoCommandId), TestContext.CancellationToken);
 
 		Assert.AreEqual(CommandRunOutcome.Completed, redone.Outcome, redone.Message);
-		CollectionAssert.AreEqual(new[] { "undo Mute", "redo Mute" }, log);
+		Assert.AreSequenceEqual(["undo Mute", "redo Mute"], log);
 	}
 
 	[TestMethod]
@@ -112,8 +115,8 @@ public sealed class UndoCommandSetTests
 
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
 
-		StringAssert.Contains(result.Value?.GetRawText(), "refused");
-		StringAssert.Contains(result.Value?.GetRawText(), "Typing");
+		Assert.Contains("refused", result.Value?.GetRawText());
+		Assert.Contains("Typing", result.Value?.GetRawText());
 
 		Assert.IsTrue(first.CanUndo);
 	}
@@ -134,7 +137,7 @@ public sealed class UndoCommandSetTests
 		CommandRunResult result = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
 
 		Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
-		StringAssert.Contains(result.Message, "disk gone");
+		Assert.Contains("disk gone", result.Message);
 	}
 
 	[TestMethod]
@@ -192,14 +195,14 @@ public sealed class UndoCommandSetTests
 
 		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
 
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, first.UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, second.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Rename symbol"], [.. first.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. second.UndoDescriptions]);
 
 		tracker.ActiveHistory = first;
 
 		_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
 
-		CollectionAssert.AreEqual(new[] { "undo there", "undo here" }, log);
+		Assert.AreSequenceEqual(["undo there", "undo here"], log);
 	}
 
 	[TestMethod]
@@ -218,7 +221,7 @@ public sealed class UndoCommandSetTests
 		_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
 
 		Assert.IsFalse(history.CanUndo);
-		CollectionAssert.AreEqual(new[] { "Mute" }, history.RedoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Mute"], [.. history.RedoDescriptions]);
 
 		Assert.IsNull(undoCommands.CreateGroup(undoCommands.Commands[0]));
 		Assert.IsNull(undoCommands.CreateGroup(undoCommands.Commands[1]));
@@ -236,7 +239,7 @@ public sealed class UndoCommandSetTests
 			.CreateWithoutResult("edit.rename", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask)
 			.WithTitle("Rename symbol...");
 
-		CommandDescriptor untitled = CommandDescriptor.CreateWithoutResult("edit.untitled", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask);
+		var untitled = CommandDescriptor.CreateWithoutResult("edit.untitled", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask);
 
 		using (undoCommands.CreateGroup(rename))
 			history.Record(Entry("child", []));
@@ -244,7 +247,7 @@ public sealed class UndoCommandSetTests
 		using (undoCommands.CreateGroup(untitled))
 			history.Record(Entry("child", []));
 
-		CollectionAssert.AreEqual(new[] { "edit.untitled", "Rename symbol" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["edit.untitled", "Rename symbol"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -302,7 +305,7 @@ public sealed class UndoCommandSetTests
 
 		_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
 
-		CollectionAssert.AreEqual(new[] { "prepare", "undo Mute" }, log);
+		Assert.AreSequenceEqual(["prepare", "undo Mute"], log);
 	}
 
 	[TestMethod]
@@ -327,8 +330,8 @@ public sealed class UndoCommandSetTests
 		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest("audio.mute"), TestContext.CancellationToken);
 
 		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
-		StringAssert.Contains(ran.Value?.GetRawText(), "muted");
-		CollectionAssert.AreEqual(new[] { "Mute" }, history.UndoDescriptions.ToArray());
+		Assert.Contains("muted", ran.Value?.GetRawText());
+		Assert.AreSequenceEqual(["Mute"], [.. history.UndoDescriptions]);
 	}
 
 	public sealed record MuteArguments;

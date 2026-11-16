@@ -11,7 +11,10 @@ namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the files clipboard of the toolkit against the clipboard of the operating system or, headless, the one of the test platform.</summary>
+/// <summary>
+/// Covers the files clipboard of the toolkit against the clipboard of the operating system or, headless,
+/// the one of the test platform.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -51,12 +54,12 @@ public sealed class TreeListFileClipboardTests
 		Assert.IsNotNull(cut);
 		Assert.IsTrue(cut.IsCut);
 
-		CollectionAssert.AreEquivalent(new[] { file, folder }, cut.Paths.ToArray());
+		Assert.AreSequenceEqual([file, folder], [.. cut.Paths], Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
 		Assert.IsNotNull(copy);
 		Assert.IsFalse(copy.IsCut);
 
-		CollectionAssert.AreEqual(new[] { file }, copy.Paths.ToArray());
+		Assert.AreSequenceEqual([file], [.. copy.Paths]);
 
 		Assert.IsNull(cleared);
 	}
@@ -64,7 +67,12 @@ public sealed class TreeListFileClipboardTests
 	private sealed class ClipboardHost : IDisposable
 	{
 #if AVALONIA
-		private readonly HostWindow _window = new() { Width = 200.0, Height = 100.0, Content = new Border() };
+		private readonly HostWindow _window = new()
+		{
+			Width = 200.0,
+			Height = 100.0,
+			Content = new Border(),
+		};
 
 		public ClipboardHost()
 		{

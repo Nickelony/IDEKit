@@ -24,11 +24,15 @@ internal sealed record ServerCapabilities
 	[JsonPropertyName("selectionRangeProvider")]
 	public SupportedCapability? SelectionRangeProvider { get; init; }
 
-	/// <summary>The document-link provider capability, including whether the server supports <c>documentLink/resolve</c>.</summary>
+	/// <summary>
+	/// The document-link provider capability, including whether the server supports <c>documentLink/resolve</c>.
+	/// </summary>
 	[JsonPropertyName("documentLinkProvider")]
 	public DocumentLinkProviderCapability? DocumentLinkProvider { get; init; }
 
-	/// <summary>The inlay-hint provider capability, including whether the server supports <c>inlayHint/resolve</c>.</summary>
+	/// <summary>
+	/// The inlay-hint provider capability, including whether the server supports <c>inlayHint/resolve</c>.
+	/// </summary>
 	[JsonPropertyName("inlayHintProvider")]
 	public InlayHintProviderCapability? InlayHintProvider { get; init; }
 
@@ -36,19 +40,29 @@ internal sealed record ServerCapabilities
 	[JsonPropertyName("inlineCompletionProvider")]
 	public SupportedCapability? InlineCompletionProvider { get; init; }
 
-	/// <summary>The code-lens provider capability, including whether the server supports <c>codeLens/resolve</c>.</summary>
+	/// <summary>
+	/// The code-lens provider capability, including whether the server supports <c>codeLens/resolve</c>.
+	/// </summary>
 	[JsonPropertyName("codeLensProvider")]
 	public CodeLensProviderCapability? CodeLensProvider { get; init; }
 
-	/// <summary>Whether the server supports <c>textDocument/prepareCallHierarchy</c> and the requests that expand an item of the hierarchy.</summary>
+	/// <summary>
+	/// Whether the server supports <c>textDocument/prepareCallHierarchy</c> and the requests that expand an item
+	/// of the hierarchy.
+	/// </summary>
 	[JsonPropertyName("callHierarchyProvider")]
 	public SupportedCapability? CallHierarchyProvider { get; init; }
 
-	/// <summary>Whether the server supports <c>textDocument/prepareTypeHierarchy</c> and the requests that expand an item of the hierarchy.</summary>
+	/// <summary>
+	/// Whether the server supports <c>textDocument/prepareTypeHierarchy</c> and the requests that expand an item
+	/// of the hierarchy.
+	/// </summary>
 	[JsonPropertyName("typeHierarchyProvider")]
 	public SupportedCapability? TypeHierarchyProvider { get; init; }
 
-	/// <summary>Whether the server supports <c>textDocument/documentColor</c> and <c>textDocument/colorPresentation</c>.</summary>
+	/// <summary>
+	/// Whether the server supports <c>textDocument/documentColor</c> and <c>textDocument/colorPresentation</c>.
+	/// </summary>
 	[JsonPropertyName("colorProvider")]
 	public SupportedCapability? ColorProvider { get; init; }
 
@@ -72,11 +86,15 @@ internal sealed record ServerCapabilities
 	[JsonPropertyName("documentSymbolProvider")]
 	public SupportedCapability? DocumentSymbolProvider { get; init; }
 
-	/// <summary>The workspace-symbol provider capability, including whether the server supports <c>workspaceSymbol/resolve</c>.</summary>
+	/// <summary>
+	/// The workspace-symbol provider capability, including whether the server supports <c>workspaceSymbol/resolve</c>.
+	/// </summary>
 	[JsonPropertyName("workspaceSymbolProvider")]
 	public WorkspaceSymbolProviderCapability? WorkspaceSymbolProvider { get; init; }
 
-	/// <summary>The code-action provider capability, including whether the server supports <c>codeAction/resolve</c>.</summary>
+	/// <summary>
+	/// The code-action provider capability, including whether the server supports <c>codeAction/resolve</c>.
+	/// </summary>
 	[JsonPropertyName("codeActionProvider")]
 	public CodeActionProviderCapability? CodeActionProvider { get; init; }
 

@@ -39,7 +39,10 @@ public sealed partial class MessageBoxOverlay : TemplatedControl
 		AddHandler(KeyDownEvent, HandleKeyDown, RoutingStrategies.Bubble);
 	}
 
-	/// <summary>The caption that the frame shows, and the name that automation reports for the dialog; defaults to <see langword="null"/>.</summary>
+	/// <summary>
+	/// The caption that the frame shows, and the name that automation reports for the dialog;
+	/// defaults to <see langword="null"/>.
+	/// </summary>
 	public string? Caption
 	{
 		get => GetValue(CaptionProperty);

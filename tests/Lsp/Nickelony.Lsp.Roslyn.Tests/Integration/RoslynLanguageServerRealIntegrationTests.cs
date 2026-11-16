@@ -1,23 +1,25 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
-using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Toolkit.LocalPaths;
 using EditorDiagnosticSeverity = Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>Live tests against a developer-supplied Roslyn language server.</summary>
 /// <remarks>
-/// The server is supplied by the developer, so the tests are inconclusive when <c>NICKELONY_ROSLYN_LANGUAGE_SERVER</c> is unset or names no file,
-/// and when no <c>dotnet</c> SDK answers <c>dotnet --version</c>, because the scratch project targets the SDK's own framework.
+/// The server is supplied by the developer, so the tests are inconclusive when <c>NICKELONY_ROSLYN_LANGUAGE_SERVER</c>
+/// is unset or names no file, and when no <c>dotnet</c> SDK answers <c>dotnet --version</c>, because the scratch
+/// project targets the SDK's own framework.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Integration)]
@@ -121,7 +123,11 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		IReadOnlyList<Diagnostic> diagnostics = await TestPolling.WaitForAsync(
 			action: () => Task.FromResult(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics),
-			isSatisfied: reported => reported.Any(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Unnecessary)) && reported.Any(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Deprecated)),
+
+			isSatisfied: reported =>
+				reported.Any(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Unnecessary))
+				&& reported.Any(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Deprecated)),
+
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the project to load and the server to tag the unused using as unnecessary and the obsolete call as deprecated.",
 			describeLastResult: reported => Describe(reported, logger)
@@ -130,7 +136,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		Diagnostic unused = diagnostics.First(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Unnecessary));
 		Diagnostic obsolete = diagnostics.First(diagnostic => diagnostic.Tags.HasFlag(DiagnosticTags.Deprecated));
 
-		StringAssert.Contains(unused.Range.GetText(source), "System.Linq");
+		Assert.Contains("System.Linq", unused.Range.GetText(source));
 		Assert.AreEqual("Old()", obsolete.Range.GetText(source));
 
 		// The compiler diagnostics carry a documentation link for their code.
@@ -188,7 +194,14 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
 
-		CompletionItem resolved = await ResolveCompletionAsync(provider, filePath, source, caret: RoslynCompletionTestHelpers.OverrideCaret, label: "Describe()", logger);
+		CompletionItem resolved = await ResolveCompletionAsync(
+			provider,
+			filePath,
+			source,
+			caret: RoslynCompletionTestHelpers.OverrideCaret,
+			label: "Describe()",
+			logger
+		);
 
 		// The server answers the override with an edit that starts at the keyword and carries the body, so the item commits in full.
 		Assert.IsNull(resolved.Command);
@@ -196,8 +209,8 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		CompletionTextEdit edit = resolved.TextEdit ?? throw new InvalidOperationException("The resolved item has no edit.");
 		string completed = string.Concat(source.AsSpan(0, edit.InsertRange.Offset), edit.NewText, source.AsSpan(edit.InsertRange.EndOffset));
 
-		StringAssert.Contains(completed, "public override ");
-		StringAssert.Contains(completed, "return base.Describe();");
+		Assert.Contains("public override ", completed);
+		Assert.Contains("return base.Describe();", completed);
 
 		Assert.IsLessThan(RoslynCompletionTestHelpers.OverrideCaret, edit.InsertRange.Offset);
 
@@ -232,7 +245,14 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		WorkspaceEdit? edit = await TestPolling.WaitForAsync(
 			action: () =>
 				roslyn.GetOnTypeFormattingEditsAsync(
-					new OnTypeFormattingRequest(documentUri: TestDocumentUris.Of(filePath), documentText: source, caretOffset: caret, triggerCharacter: "/", options: new FormattingOptions()),
+					new OnTypeFormattingRequest(
+						documentUri: TestDocumentUris.Of(filePath),
+						documentText: source,
+						caretOffset: caret,
+						triggerCharacter: "/",
+						options: new FormattingOptions()
+					),
+
 					TestContext.CancellationToken
 				),
 
@@ -245,11 +265,11 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		TextEdit textEdit = Assert.ContainsSingle(Assert.IsInstanceOfType<TextDocumentEdit>(Assert.ContainsSingle(edit!.Changes)).TextEdits);
 		string completed = source.Insert(caret, textEdit.NewText);
 
-		StringAssert.Contains(completed, "/// <summary>");
-		StringAssert.Contains(completed, "/// </summary>");
-		StringAssert.Contains(completed, "<param name=\"left\"></param>");
-		StringAssert.Contains(completed, "<param name=\"right\"></param>");
-		StringAssert.Contains(completed, "/// <returns></returns>");
+		Assert.Contains("/// <summary>", completed);
+		Assert.Contains("/// </summary>", completed);
+		Assert.Contains("<param name=\"left\"></param>", completed);
+		Assert.Contains("<param name=\"right\"></param>", completed);
+		Assert.Contains("/// <returns></returns>", completed);
 
 		Assert.DoesNotContain("$0", completed);
 	}
@@ -261,7 +281,11 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		string[] listed = await ReadAutoInsertTriggerCharactersAsync(session.ExecutablePath, TestContext.CancellationToken);
 
-		CollectionAssert.AreEquivalent(RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters.ToArray(), listed);
+		Assert.AreSequenceEqual(
+			[.. RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters],
+			listed,
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -282,15 +306,22 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), source);
 
-		CompletionItem resolved = await ResolveCompletionAsync(provider, filePath, source, caret: RoslynCompletionTestHelpers.AwaitCaret, label: "await", logger);
+		CompletionItem resolved = await ResolveCompletionAsync(
+			provider,
+			filePath,
+			source,
+			caret: RoslynCompletionTestHelpers.AwaitCaret,
+			label: "await",
+			logger
+		);
 
 		Assert.IsNull(resolved.Command);
 
 		CompletionTextEdit edit = resolved.TextEdit ?? throw new InvalidOperationException("The resolved item has no edit.");
 		string completed = string.Concat(source.AsSpan(0, edit.InsertRange.Offset), edit.NewText, source.AsSpan(edit.InsertRange.EndOffset));
 
-		StringAssert.Contains(completed, "async Task M()");
-		StringAssert.Contains(completed, "var x = await");
+		Assert.Contains("async Task M()", completed);
+		Assert.Contains("var x = await", completed);
 	}
 
 	[TestMethod]
@@ -303,7 +334,11 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		string filePath = session.WriteSource(source);
 
 		using var provider = new LanguageServerFeatureProvider(
-			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, new RoslynLanguageServerOptions { OfferNestedAndFixAllCodeActions = true }),
+			profile: RoslynLanguageServerProfileFactory.Create(
+				RoslynLanguage.CSharp,
+				new RoslynLanguageServerOptions { OfferNestedAndFixAllCodeActions = true }
+			),
+
 			workspaceRootDirectoryPaths: [session.WorkspaceRoot],
 			serverExecutablePath: session.ExecutablePath,
 			logger: logger
@@ -320,14 +355,24 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 			describeLastResult: reported => Describe(reported, logger)
 		);
 
-		var request = new CodeActionRequest(TestDocumentUris.Of(filePath), source, new TextRange(source.IndexOf("unused", StringComparison.Ordinal), 6));
+		var request = new CodeActionRequest(
+			TestDocumentUris.Of(filePath),
+			source,
+			new TextRange(source.IndexOf("unused", StringComparison.Ordinal), 6)
+		);
 
 		IReadOnlyList<CodeAction> actions = await TestPolling.WaitForAsync(
 			action: () => provider.GetCodeActionsAsync(request),
-			isSatisfied: listed => listed.Any(action => action.Title == RoslynCodeActionTestHelpers.NestedMenuTitle) && listed.Any(action => action.Title == RoslynCodeActionTestHelpers.FixAllTitle),
+
+			isSatisfied: listed =>
+				listed.Any(action => action.Title == RoslynCodeActionTestHelpers.NestedMenuTitle)
+				&& listed.Any(action => action.Title == RoslynCodeActionTestHelpers.FixAllTitle),
+
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the server to offer the nested menu and the fix-all action of the unused variable.",
-			describeLastResult: listed => string.Join(", ", listed.Select(action => action.Title)) + Environment.NewLine + string.Join(Environment.NewLine, logger.Logs)
+
+			describeLastResult: listed =>
+				string.Join(", ", listed.Select(action => action.Title)) + Environment.NewLine + string.Join(Environment.NewLine, logger.Logs)
 		);
 
 		var resolver = (ICodeActionResolver)provider;
@@ -339,7 +384,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		CodeAction suppressed = await resolver.ResolveAsync(inSource);
 
 		Assert.IsNotNull(suppressed.Edit);
-		StringAssert.Contains(RoslynCodeActionTestHelpers.Apply(suppressed.Edit, source), "#pragma warning disable CS0168");
+		Assert.Contains("#pragma warning disable CS0168", RoslynCodeActionTestHelpers.Apply(suppressed.Edit, source));
 
 		CodeAction fixAll = actions.First(action => action.Title == RoslynCodeActionTestHelpers.FixAllTitle);
 		CodeAction document = fixAll.Children.First(scope => scope.Title == "Document");
@@ -394,7 +439,10 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		const int ClassCount = 600;
 
-		string source = string.Concat(Enumerable.Range(0, ClassCount).Select(index => $"class Widget{index:D4}\r\n{{\r\n    int Value{index:D4};\r\n}}\r\n"));
+		string source = string.Concat(
+			Enumerable.Range(0, ClassCount).Select(index => $"class Widget{index:D4}\r\n{{\r\n    int Value{index:D4};\r\n}}\r\n")
+		);
+
 		string filePath = session.WriteSource(source);
 
 		using var provider = new LanguageServerFeatureProvider(
@@ -423,7 +471,11 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 			isSatisfied: listed => listed.Count >= ClassCount,
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the project to load and the server to list the classes of the project.",
-			describeLastResult: listed => $"Listed {listed.Count} symbols in batches of [{string.Join(", ", reports)}]." + Environment.NewLine + string.Join(Environment.NewLine, logger.Logs)
+
+			describeLastResult: listed =>
+				$"Listed {listed.Count} symbols in batches of [{string.Join(", ", reports)}]."
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, logger.Logs)
 		);
 
 		// Roslyn streams the symbols under the token and answers the request with an empty list, so the symbols it reported are the symbols returned.
@@ -477,7 +529,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		const string Source = "class Probe\r\n{\r\n    public void Run() { Helper(); }\r\n\r\n    void Helper() { }\r\n}\r\n";
 
 		string filePath = session.WriteSource(Source);
-		var documentUri = TestDocumentUris.Of(filePath);
+		DocumentUri documentUri = TestDocumentUris.Of(filePath);
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
@@ -510,7 +562,11 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		Assert.IsTrue(RoslynClientCommandReader.TryReadPeekReferences(command, out _, out TextPosition position));
 		Assert.AreEqual(new TextPosition(Line: 4, Character: 9), position, "The position is the name of the declaration.");
-		Assert.IsFalse(await ((ICodeActionCommandRunner)provider).TryRunAsync(command, TestContext.CancellationToken), "The provider runs only what the server executes.");
+
+		Assert.IsFalse(
+			await ((ICodeActionCommandRunner)provider).TryRunAsync(command, TestContext.CancellationToken),
+			"The provider runs only what the server executes."
+		);
 	}
 
 	private async Task<CompletionItem> ResolveCompletionAsync(
@@ -524,7 +580,14 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 	{
 		// The server lists the completions of a document once its project loaded, so the request repeats until the item is there.
 		CompletionItem? listed = await TestPolling.WaitForAsync(
-			action: async () => (await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.Of(filePath), source, caret), TestContext.CancellationToken)).FirstOrDefault(item => item.Label == label),
+			action: async () =>
+				(
+					await provider.GetCompletionItemsAsync(
+						new CompletionRequest(TestDocumentUris.Of(filePath), source, caret),
+						TestContext.CancellationToken
+					)
+				).FirstOrDefault(item => item.Label == label),
+
 			isSatisfied: item => item is not null,
 			timeout: s_diagnosticsTimeout,
 			failureMessage: $"Expected the project to load and the server to list the completion '{label}'.",
@@ -556,7 +619,11 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 			string request = """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":null,"capabilities":{}}}""";
 			byte[] body = System.Text.Encoding.UTF8.GetBytes(request);
 
-			await process.StandardInput.BaseStream.WriteAsync(System.Text.Encoding.ASCII.GetBytes($"Content-Length: {body.Length}\r\n\r\n"), cancellationToken);
+			await process.StandardInput.BaseStream.WriteAsync(
+				System.Text.Encoding.ASCII.GetBytes($"Content-Length: {body.Length}\r\n\r\n"),
+				cancellationToken
+			);
+
 			await process.StandardInput.BaseStream.WriteAsync(body, cancellationToken);
 			await process.StandardInput.BaseStream.FlushAsync(cancellationToken);
 
@@ -577,10 +644,16 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 				await output.ReadExactlyAsync(message, cancellationToken);
 
-				using JsonDocument document = JsonDocument.Parse(message);
+				using var document = JsonDocument.Parse(message);
 
-				if (!document.RootElement.TryGetProperty("id", out JsonElement id) || id.ValueKind != JsonValueKind.Number || document.RootElement.TryGetProperty("method", out _))
+				if (
+					!document.RootElement.TryGetProperty("id", out JsonElement id)
+					|| id.ValueKind != JsonValueKind.Number
+					|| document.RootElement.TryGetProperty("method", out _)
+				)
+				{
 					continue;
+				}
 
 				JsonElement capabilities = document.RootElement.GetProperty("result").GetProperty("capabilities");
 
@@ -619,7 +692,10 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 	private static string Describe(IReadOnlyList<Diagnostic> diagnostics, RecordingLogger logger)
 	{
 		return "Last diagnostic codes: "
-			+ string.Join(", ", diagnostics.Select(diagnostic => diagnostic.Tags == DiagnosticTags.None ? diagnostic.Code : $"{diagnostic.Code} [{diagnostic.Tags}]"))
+			+ string.Join(
+				", ",
+				diagnostics.Select(diagnostic => diagnostic.Tags == DiagnosticTags.None ? diagnostic.Code : $"{diagnostic.Code} [{diagnostic.Tags}]")
+			)
 			+ Environment.NewLine
 			+ "Provider log:"
 			+ Environment.NewLine
@@ -676,7 +752,9 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		/// <summary>Writes <paramref name="source"/> into the scratch project and returns the file's path.</summary>
 		public string WriteSource(string source) => WriteFile("Probe.cs", source);
 
-		/// <summary>Writes <paramref name="content"/> into a file of the scratch workspace and returns the file's path.</summary>
+		/// <summary>
+		/// Writes <paramref name="content"/> into a file of the scratch workspace and returns the file's path.
+		/// </summary>
 		public string WriteFile(string name, string content)
 		{
 			string filePath = _workspace.GetFilePath(name);
@@ -687,9 +765,12 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		public void Dispose() => _workspace.Dispose();
 
-		/// <summary>Returns the target framework of the SDK that <c>dotnet</c> selects for <paramref name="workingDirectory"/>.</summary>
+		/// <summary>
+		/// Returns the target framework of the SDK that <c>dotnet</c> selects for <paramref name="workingDirectory"/>.
+		/// </summary>
 		/// <remarks>
-		/// The server's build host uses the same SDK, and its targeting pack is the one that restores without a network.
+		/// The server's build host uses the same SDK, and its targeting pack is the one that restores
+		/// without a network.
 		/// </remarks>
 		private static string FindSdkTargetFramework(string workingDirectory)
 		{

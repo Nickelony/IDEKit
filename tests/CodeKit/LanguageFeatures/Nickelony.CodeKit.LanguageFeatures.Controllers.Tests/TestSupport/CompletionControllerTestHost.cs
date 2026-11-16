@@ -8,27 +8,35 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Builds a completion request controller over a manual dispatcher, a scripted editor and a recording presenter, so controller tests share one host
-/// instead of repeating the delegates. The host owns the dispatcher the controller runs on.
+/// Builds a completion request controller over a manual dispatcher, a scripted editor and a recording presenter,
+/// so controller tests share one host instead of repeating the delegates. The host owns the dispatcher the controller
+/// runs on.
 /// </summary>
 /// <remarks>
-/// The editor is the <see cref="Text"/> and the <see cref="CaretOffset"/> of the host: a test types by changing them before it lets
-/// an answer arrive. The delegate properties are mutable on purpose: a test starts from the defaults and swaps in the behavior it needs
-/// before it creates the controller. The host disposes its dispatcher, which restores the thread's synchronization context.
+/// The editor is the <see cref="Text"/> and the <see cref="CaretOffset"/> of the host:
+/// a test types by changing them before it lets an answer arrive. The delegate properties are mutable on purpose:
+/// a test starts from the defaults and swaps in the behavior it needs before it creates the controller.
+/// The host disposes its dispatcher, which restores the thread's synchronization context.
 /// </remarks>
 internal sealed class CompletionControllerTestHost : IDisposable
 {
-	/// <summary>The debounce delay of the controller under test; a test advances the virtual clock to or past it, or stops short of it.</summary>
+	/// <summary>
+	/// The debounce delay of the controller under test; a test advances the virtual clock to or past it, or stops short
+	/// of it.
+	/// </summary>
 	internal static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(10.0);
 
 	/// <summary>The document identifier that the controller of the tests sends with each request.</summary>
 	internal static readonly DocumentUri DocumentUri = TestDocumentUris.Of("file:///test.lua");
 
 	/// <param name="text">The text of the scripted editor.</param>
-	/// <param name="caretOffset">The caret of the scripted editor, or <see langword="null"/> for the end of the text.</param>
+	/// <param name="caretOffset">
+	/// The caret of the scripted editor, or <see langword="null"/> for the end of the text.
+	/// </param>
 	/// <param name="installSynchronizationContext">
-	/// Whether the dispatcher is the synchronization context of the test thread, as the dispatcher of a running editor is. A test that needs
-	/// a continuation to resume on the thread pool passes <see langword="false"/>.
+	/// Whether the dispatcher is the synchronization context of the test thread,
+	/// as the dispatcher of a running editor is. A test that needs a continuation to resume on the thread pool
+	/// passes <see langword="false"/>.
 	/// </param>
 	internal CompletionControllerTestHost(string text = "", int? caretOffset = null, bool installSynchronizationContext = true)
 	{
@@ -58,15 +66,20 @@ internal sealed class CompletionControllerTestHost : IDisposable
 	/// <summary>Whether the scripted editor shows a document; an editor without one captures no context.</summary>
 	internal bool HasDocument { get; set; } = true;
 
-	/// <summary>Holds the scope hook the controller is created with, or <see langword="null"/> to treat every offset as code.</summary>
+	/// <summary>
+	/// Holds the scope hook the controller is created with, or <see langword="null"/> to treat every offset as code.
+	/// </summary>
 	internal Func<int, CompletionScopes>? ScopeAt { get; set; }
 
 	/// <summary>
-	/// Holds the context-version provider the controller is created with, or <see langword="null"/> for a version that never changes.
+	/// Holds the context-version provider the controller is created with, or <see langword="null"/> for a version
+	/// that never changes.
 	/// </summary>
 	internal Func<int>? ContextVersionProvider { get; set; }
 
-	/// <summary>Holds the options the controller is created with; the default only shortens the debounce delay.</summary>
+	/// <summary>
+	/// Holds the options the controller is created with; the default only shortens the debounce delay.
+	/// </summary>
 	internal CompletionControllerOptions Options { get; set; } = CompletionControllerOptions.Default with { RequestDebounceDelay = s_debounceDelay };
 
 	/// <summary>Creates a controller wired to this host.</summary>
@@ -86,7 +99,9 @@ internal sealed class CompletionControllerTestHost : IDisposable
 		);
 	}
 
-	/// <summary>Inserts text at the caret of the scripted editor and moves the caret behind it, as typing does.</summary>
+	/// <summary>
+	/// Inserts text at the caret of the scripted editor and moves the caret behind it, as typing does.
+	/// </summary>
 	/// <param name="typed">The inserted text.</param>
 	internal void Type(string typed)
 	{

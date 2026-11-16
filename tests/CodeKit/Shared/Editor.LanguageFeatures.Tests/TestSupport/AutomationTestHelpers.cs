@@ -15,7 +15,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Reads the name, the role and the children of an element through the automation API of the engine, as a screen reader does.</summary>
+/// <summary>
+/// Reads the name, the role and the children of an element through the automation API of the engine, as a screen
+/// reader does.
+/// </summary>
 internal static class AutomationTestHelpers
 {
 	/// <summary>Creates the automation peer of an element.</summary>
@@ -29,7 +32,9 @@ internal static class AutomationTestHelpers
 	/// <summary>Reads the name that a screen reader announces for an element.</summary>
 	internal static string NameOf(Element element) => PeerOf(element).GetName();
 
-	/// <summary>Reads the role that a screen reader announces for an element, as the name of its control type.</summary>
+	/// <summary>
+	/// Reads the role that a screen reader announces for an element, as the name of its control type.
+	/// </summary>
 	internal static string RoleOf(Element element) => PeerOf(element).GetAutomationControlType().ToString();
 
 	/// <summary>Reads the names of the descendants of a peer that have a role, in tree order.</summary>

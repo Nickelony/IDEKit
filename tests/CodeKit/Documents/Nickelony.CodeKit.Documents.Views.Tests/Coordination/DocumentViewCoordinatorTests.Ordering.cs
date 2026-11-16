@@ -261,7 +261,10 @@ public sealed partial class DocumentViewCoordinatorTests
 			return Task.CompletedTask;
 		}
 
-		/// <summary>Runs the parked action and completes the dispatch that waits on it; it does nothing when no action is parked.</summary>
+		/// <summary>
+		/// Runs the parked action and completes the dispatch that waits on it; it does nothing when no action
+		/// is parked.
+		/// </summary>
 		public void ReleaseParked()
 		{
 			if (_parked is not { } action)

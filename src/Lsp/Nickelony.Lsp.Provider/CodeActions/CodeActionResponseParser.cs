@@ -9,16 +9,19 @@ internal static class CodeActionResponseParser
 	/// <returns>The parsed actions in response order, or an empty list when no usable action is present.</returns>
 	/// <remarks>
 	/// <para>
-	/// One action's edit is independent of the other actions, so an edit that cannot be represented (a resource operation the host did not opt
-	/// in to or an unresolvable target URI) drops that action only instead of failing the whole response. An action is kept when it carries an edit,
-	/// a command that the server executes, or resolve data for a server that resolves actions; otherwise, it does nothing and is skipped.
-	/// An action whose command the server does not execute, such as a command that the client is to interpret, is skipped whole
+	/// One action's
+	/// edit is independent of the other actions, so an edit that cannot be represented (a resource operation the host
+	/// did not opt in to or an unresolvable target URI) drops that action only instead of failing the whole response.
+	/// An action is kept when it carries an edit, a command that the server executes, or resolve data
+	/// for a server that resolves actions; otherwise, it does nothing and is skipped. An action whose command
+	/// the server does not execute, such as a command that the client is to interpret, is skipped whole
 	/// unless <paramref name="clientCodeActions"/> builds the actions to offer in its place.
 	/// </para>
 	/// <para>
-	/// The shared action model carries no disabled state or per-action diagnostics, so a disabled action is surfaced as enabled
-	/// without its explanation. Edit versions map through <see cref="EditTargetPolicy.HostVersionOf"/>, and a target that is no file is a target
-	/// only through <see cref="EditTargetPolicy.IsTracked"/>, as <see cref="WorkspaceEditParser"/> describes.
+	/// The shared action model carries no disabled state or per-action diagnostics, so a disabled action is surfaced
+	/// as enabled without its explanation. Edit versions map through <see cref="EditTargetPolicy.HostVersionOf"/>,
+	/// and a target that is no file is a target only through <see cref="EditTargetPolicy.IsTracked"/>,
+	/// as <see cref="WorkspaceEditParser"/> describes.
 	/// </para>
 	/// </remarks>
 	internal static IReadOnlyList<CodeAction> Parse(
@@ -56,12 +59,8 @@ internal static class CodeActionResponseParser
 				continue;
 			}
 
-			if (
-				ParseAction(payload, offer, capabilities, documentIdentity, logger, authority, maxLoggedTextCharacters, targets) is not { } action
-			)
-			{
+			if (ParseAction(payload, offer, capabilities, documentIdentity, logger, authority, maxLoggedTextCharacters, targets) is not { } action)
 				continue;
-			}
 
 			bool canBeResolved = payload.Data is not null && capabilities.SupportsCodeActionResolve;
 
@@ -74,10 +73,12 @@ internal static class CodeActionResponseParser
 
 	/// <summary>Parses the answer to a <c>codeAction/resolve</c> request into the shared action model.</summary>
 	/// <returns>
-	/// The resolved action, or <see langword="null"/> when the answer carries neither an edit nor a command that the server executes.
+	/// The resolved action, or <see langword="null"/> when the answer carries neither an edit nor a command
+	/// that the server executes.
 	/// </returns>
 	/// <remarks>
-	/// The server answers with the action it was asked about, so a title, a kind or a preferred flag that the answer omits is the offered one.
+	/// The server answers with the action it was asked about, so a title, a kind or a preferred flag that the answer
+	/// omits is the offered one.
 	/// </remarks>
 	internal static CodeAction? ParseResolved(
 		CodeActionPayload resolved,
@@ -105,8 +106,8 @@ internal static class CodeActionResponseParser
 	private static bool IsClientCommand(CodeActionPayload payload, NegotiatedServerCapabilities capabilities)
 	{
 		return !string.IsNullOrWhiteSpace(payload.Title)
-		&& payload.Command is { Command: { } name }
-		&& !capabilities.ExecuteCommands.Contains(name, StringComparer.Ordinal);
+			&& payload.Command is { Command: { } name }
+			&& !capabilities.ExecuteCommands.Contains(name, StringComparer.Ordinal);
 	}
 
 	private static List<CodeAction>? Expand(
@@ -123,7 +124,15 @@ internal static class CodeActionResponseParser
 		{
 			// The caller has checked that the title is not blank and that the payload has a command.
 			CommandPayload command = payload.Command.GetValueOrDefault();
-			entries = clientCodeActions(new ClientCodeCommand(Title: payload.Title ?? string.Empty, Kind: payload.Kind, Name: command.Command ?? string.Empty, Arguments: command.Arguments ?? []));
+
+			entries = clientCodeActions(
+				new ClientCodeCommand(
+					Title: payload.Title ?? string.Empty,
+					Kind: payload.Kind,
+					Name: command.Command ?? string.Empty,
+					Arguments: command.Arguments ?? []
+				)
+			);
 		}
 		catch (Exception exception)
 		{

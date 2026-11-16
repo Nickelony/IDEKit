@@ -4,7 +4,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 /// <summary>
-/// Covers the tolerant workspace-symbol response converter across both protocol result shapes, malformed entries and the round trip of an entry.
+/// Covers the tolerant workspace-symbol response converter across both protocol result shapes,
+/// malformed entries and the round trip of an entry.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceSymbolResponseTests

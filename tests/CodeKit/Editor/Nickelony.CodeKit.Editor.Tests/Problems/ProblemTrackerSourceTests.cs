@@ -6,7 +6,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Covers the problems that a tool reports by its source: the replacement as a whole, and how they live beside the problems of a document.
+/// Covers the problems that a tool reports by its source: the replacement as a whole, and how they live
+/// beside the problems of a document.
 /// </summary>
 [TestClass]
 public sealed class ProblemTrackerSourceTests
@@ -14,7 +15,13 @@ public sealed class ProblemTrackerSourceTests
 	private static readonly DocumentUri s_first = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "first.lua"));
 	private static readonly DocumentUri s_second = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "second.lua"));
 
-	private static ProblemEntry Entry(DocumentUri documentUri, string message, DiagnosticSeverity severity = DiagnosticSeverity.Error, int start = 0, int end = 1)
+	private static ProblemEntry Entry(
+		DocumentUri documentUri,
+		string message,
+		DiagnosticSeverity severity = DiagnosticSeverity.Error,
+		int start = 0,
+		int end = 1
+	)
 	{
 		return new ProblemEntry(documentUri, severity, message, Range: new TextPositionRange(new TextPosition(0, start), new TextPosition(0, end)));
 	}
@@ -118,8 +125,8 @@ public sealed class ProblemTrackerSourceTests
 
 		var tracker = new ProblemTracker(options);
 
-		DocumentUri lower = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "case.lua"));
-		DocumentUri upper = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "CASE.lua"));
+		var lower = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "case.lua"));
+		var upper = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "CASE.lua"));
 
 		tracker.SetDocumentProblems(lower, [Entry(lower, "from the server")]);
 		tracker.SetSourceProblems("build", [Entry(upper, "from the build")]);
@@ -157,7 +164,10 @@ public sealed class ProblemTrackerSourceTests
 	{
 		ProblemTracker tracker = SourceTracker();
 
-		tracker.SetSourceProblems("build", [Entry(documentUri: s_first, message: "a", start: 2, end: 3), Entry(documentUri: s_second, message: "b", start: 2, end: 3)]);
+		tracker.SetSourceProblems(
+			"build",
+			[Entry(documentUri: s_first, message: "a", start: 2, end: 3), Entry(documentUri: s_second, message: "b", start: 2, end: 3)]
+		);
 
 		tracker.HandleTextChanged(documentUri: s_first, textBefore: "abcd", changes: [TextChange.FromInsertedText(0, 0, "xx")], textAfter: "xxabcd");
 
@@ -177,7 +187,9 @@ public sealed class ProblemTrackerSourceTests
 
 		tracker.HandleTextChanged(documentUri: s_first, textBefore: "abcd", changes: [TextChange.FromInsertedText(0, 0, "x")], textAfter: "xabcd");
 
-		Assert.IsTrue(tracker.Groups.SelectMany(source => source.Children).SelectMany(file => file.Entries).All(entry => entry.Range.Start.Character == 3));
+		Assert.IsTrue(
+			tracker.Groups.SelectMany(source => source.Children).SelectMany(file => file.Entries).All(entry => entry.Range.Start.Character == 3)
+		);
 	}
 
 	[TestMethod]

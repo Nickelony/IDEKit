@@ -20,7 +20,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers how a <see cref="BookmarkTracker"/> built over a text area reacts to the area showing another document.</summary>
+/// <summary>
+/// Covers how a <see cref="BookmarkTracker"/> built over a text area reacts to the area showing another document.
+/// </summary>
 [STATestClass]
 public sealed class BookmarkTrackerDocumentSwapTests
 {

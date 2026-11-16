@@ -1,18 +1,19 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// The name rules that decide which files of one folder nest under another file of it, such as <c>Counter.razor.cs</c> under <c>Counter.razor</c>.
+/// The name rules that decide which files of one folder nest under another file of it, such as <c>Counter.razor.cs</c>
+/// under <c>Counter.razor</c>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Nesting is one level deep. A file that two rules put under different parents goes under the parent of the earlier rule, a file whose parent
-/// is nested itself goes under that parent's parent, and files whose parents go round in a circle nest under none. A name compares
-/// by the <see cref="Comparison"/> of the policy.
+/// Nesting is one level deep. A file that two rules put under different parents goes under the parent
+/// of the earlier rule, a file whose parent is nested itself goes under that parent's parent, and files whose parents
+/// go round in a circle nest under none. A name compares by the <see cref="Comparison"/> of the policy.
 /// </para>
 /// <para>
-/// <see cref="Default"/> covers the files that .NET user interface markup, designers and T4 templates generate, the outputs of TypeScript,
-/// JavaScript and the CSS preprocessors, the environment files of <c>appsettings.json</c>, and the lock files of <c>package.json</c>. A host adds
-/// its own rules to <see cref="DefaultRules"/>.
+/// <see cref="Default"/> covers the files that .NET user interface markup, designers and T4 templates generate,
+/// the outputs of TypeScript, JavaScript and the CSS preprocessors, the environment files of <c>appsettings.json</c>,
+/// and the lock files of <c>package.json</c>. A host adds its own rules to <see cref="DefaultRules"/>.
 /// </para>
 /// </remarks>
 public sealed class FileNestingPolicy
@@ -23,11 +24,16 @@ public sealed class FileNestingPolicy
 
 	/// <summary>Creates a policy.</summary>
 	/// <param name="rules">The rules, in the order that decides between two parents of one file.</param>
-	/// <param name="comparison">How names compare, or <see langword="null"/> for the assumption for the current platform.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="rules"/> or a rule, its parent or its children is <see langword="null"/>.</exception>
+	/// <param name="comparison">
+	/// How names compare, or <see langword="null"/> for the assumption for the current platform.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="rules"/> or a rule, its parent or its children is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// A rule has no children, a pattern is empty, a parent holds more than one <c>*</c>, a child holds <c>${capture}</c>
-	/// more than once, a parent with a <c>*</c> has a child without <c>${capture}</c>, or a parent without a <c>*</c> has a child with it.
+	/// A rule has no children, a pattern is empty, a parent holds more than one <c>*</c>, a child holds
+	/// <c>${capture}</c> more than once, a parent with a <c>*</c> has a child without <c>${capture}</c>, or a parent
+	/// without a <c>*</c> has a child with it.
 	/// </exception>
 	public FileNestingPolicy(IEnumerable<FileNestingRule> rules, LocalPathComparisonPolicy? comparison = null)
 	{
@@ -56,7 +62,9 @@ public sealed class FileNestingPolicy
 		Rules = list;
 	}
 
-	/// <summary>The rules for the files that .NET and web tools generate from another file, which <see cref="Default"/> uses.</summary>
+	/// <summary>
+	/// The rules for the files that .NET and web tools generate from another file, which <see cref="Default"/> uses.
+	/// </summary>
 	public static IReadOnlyList<FileNestingRule> DefaultRules { get; } =
 	[
 		new("*.razor", ["${capture}.razor.cs", "${capture}.razor.css", "${capture}.razor.scss", "${capture}.razor.js"]),
@@ -103,7 +111,8 @@ public sealed class FileNestingPolicy
 	/// <summary>Finds the file each nested file of a folder goes under.</summary>
 	/// <param name="names">The file names of one folder.</param>
 	/// <returns>
-	/// The name of the parent for each nested name, spelled as in <paramref name="names"/>; a name that nests under no file is absent.
+	/// The name of the parent for each nested name, spelled as in <paramref name="names"/>; a name that nests
+	/// under no file is absent.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
 	public IReadOnlyDictionary<string, string> GetParents(IReadOnlyCollection<string> names)
@@ -169,13 +178,15 @@ public sealed class FileNestingPolicy
 	/// <param name="parentName">The name the parent has.</param>
 	/// <param name="newParentName">The name the parent gets.</param>
 	/// <returns>
-	/// The new name of each file that a rule names from the capture of the parent's name, such as <c>Clicker.razor.cs</c> for <c>Counter.razor.cs</c>
-	/// when <c>Counter.razor</c> becomes <c>Clicker.razor</c>, spelled as in <paramref name="names"/> and followed down a chain of parents.
-	/// A file is absent when the new parent name does not match the rule of that file or the rule names the file without the capture,
-	/// as <c>package-lock.json</c> is named.
+	/// The new name of each file that a rule
+	/// names from the capture of the parent's name, such as <c>Clicker.razor.cs</c> for <c>Counter.razor.cs</c>
+	/// when <c>Counter.razor</c> becomes <c>Clicker.razor</c>, spelled as in <paramref name="names"/> and followed
+	/// down a chain of parents. A file is absent when the new parent name does not match the rule of that file
+	/// or the rule names the file without the capture, as <c>package-lock.json</c> is named.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="names"/>, <paramref name="parentName"/> or <paramref name="newParentName"/> is <see langword="null"/>.
+	/// <paramref name="names"/>, <paramref name="parentName"/> or <paramref name="newParentName"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public IReadOnlyDictionary<string, string> GetFollowingNames(IReadOnlyCollection<string> names, string parentName, string newParentName)
 	{
@@ -198,8 +209,14 @@ public sealed class FileNestingPolicy
 		{
 			foreach ((string old, string renamed) in GetFollowingPairs(current.Name, current.NewName))
 			{
-				if (!present.TryGetValue(old, out string? spelled) || !visited.Add(spelled) || string.Equals(spelled, renamed, StringComparison.Ordinal))
+				if (
+					!present.TryGetValue(old, out string? spelled)
+					|| !visited.Add(spelled)
+					|| string.Equals(spelled, renamed, StringComparison.Ordinal)
+				)
+				{
 					continue;
+				}
 
 				following[spelled] = renamed;
 				pending.Enqueue((spelled, renamed));
@@ -214,12 +231,12 @@ public sealed class FileNestingPolicy
 		if (rule.Children.Count == 0)
 			throw new ArgumentException($"The rule for \"{rule.Parent}\" has no children.", nameof(rule));
 
-		NameMatcher parent = NameMatcher.ParseParent(rule.Parent);
+		var parent = NameMatcher.ParseParent(rule.Parent);
 		List<NameMatcher> children = [];
 
 		foreach (string text in rule.Children)
 		{
-			NameMatcher child = NameMatcher.ParseChild(text);
+			var child = NameMatcher.ParseChild(text);
 
 			if (parent.HasCapture != child.HasCapture)
 			{
@@ -243,8 +260,14 @@ public sealed class FileNestingPolicy
 	{
 		foreach (CompiledRule rule in _rules)
 		{
-			if (!rule.Parent.HasCapture || !rule.Parent.TryMatch(parentName, _comparison, out string? capture) || !rule.Parent.TryMatch(newParentName, _comparison, out string? newCapture))
+			if (
+				!rule.Parent.HasCapture
+				|| !rule.Parent.TryMatch(parentName, _comparison, out string? capture)
+				|| !rule.Parent.TryMatch(newParentName, _comparison, out string? newCapture)
+			)
+			{
 				continue;
+			}
 
 			foreach (NameMatcher child in rule.Children)
 			{

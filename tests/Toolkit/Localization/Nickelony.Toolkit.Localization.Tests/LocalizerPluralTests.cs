@@ -23,7 +23,7 @@ public sealed class LocalizerPluralTests
 
 	private static Localizer Load(string language)
 	{
-		var source = new FakeLocalizationFileSource().With("en", "App", English).With("pl", "App", Polish);
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource().With("en", "App", English).With("pl", "App", Polish);
 		var localizer = new Localizer(source);
 
 		Assert.IsTrue(localizer.LoadLanguage(language));
@@ -104,7 +104,10 @@ public sealed class LocalizerPluralTests
 	[TestMethod]
 	public void Format_APositionalArgument_IsFormattedWithTheCultureOfTheLanguage()
 	{
-		var source = new FakeLocalizationFileSource().With("en", "App", """{ "Size": "{0:N1} MB" }""").With("pl", "App", """{ "Size": "{0:N1} MB" }""");
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
+			.With("en", "App", """{ "Size": "{0:N1} MB" }""")
+			.With("pl", "App", """{ "Size": "{0:N1} MB" }""");
+
 		var localizer = new Localizer(source);
 
 		localizer.LoadLanguage("pl");

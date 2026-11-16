@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.SingleInstance.Tests;
 
-/// <summary>Covers how a gate answers a request to close, in one process, and the shape of the request and its decision.</summary>
+/// <summary>
+/// Covers how a gate answers a request to close, in one process, and the shape of the request and its decision.
+/// </summary>
 [TestClass]
 public sealed class SingleInstanceGateCloseRequestTests
 {
@@ -154,10 +156,23 @@ public sealed class SingleInstanceGateCloseRequestTests
 
 		using (gate)
 		{
-			SingleInstanceCloseResult answered = await SingleInstanceCloser.RequestAsync(Request(name) with { ExitTimeout = TimeSpan.FromMilliseconds(300) }, Token);
+			SingleInstanceCloseResult answered = await SingleInstanceCloser.RequestAsync(
+				Request(name) with
+				{
+					ExitTimeout = TimeSpan.FromMilliseconds(300),
+				},
+
+				Token
+			);
+
 			await exited.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
 
-			Assert.AreEqual(SingleInstanceCloseOutcome.StillRunning, answered.Answers.Single().Outcome, "The gate stays open until the exit action disposes it.");
+			Assert.AreEqual(
+				SingleInstanceCloseOutcome.StillRunning,
+				answered.Answers.Single().Outcome,
+				"The gate stays open until the exit action disposes it."
+			);
+
 			Assert.IsTrue(dispatcher.PostCount >= 2, "The handler and the exit action both ran through the dispatcher.");
 		}
 	}
@@ -187,7 +202,15 @@ public sealed class SingleInstanceGateCloseRequestTests
 			)
 		);
 
-		Task<SingleInstanceCloseResult> pending = SingleInstanceCloser.RequestAsync(Request(name) with { AnswerTimeout = TimeSpan.FromSeconds(5) }, Token);
+		Task<SingleInstanceCloseResult> pending = SingleInstanceCloser.RequestAsync(
+			Request(name) with
+			{
+				AnswerTimeout = TimeSpan.FromSeconds(5),
+			},
+
+			Token
+		);
+
 		await handlerStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
 
 		gate!.Dispose();
@@ -214,7 +237,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		using (gate)
 		{
 			Assert.AreEqual(SingleInstanceSendOutcome.Delivered, await SingleInstanceGate.SendAsync(name, ["a.prj2"], Token));
-			CollectionAssert.AreEqual(new[] { "a.prj2" }, (await received.Task).ToArray());
+			Assert.AreSequenceEqual(["a.prj2"], [.. await received.Task]);
 		}
 	}
 
@@ -246,15 +269,26 @@ public sealed class SingleInstanceGateCloseRequestTests
 	public async Task RequestAsync_WithoutANameOrWithABadOne_Throws()
 	{
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SingleInstanceCloser.RequestAsync(null!, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => SingleInstanceCloser.RequestAsync(new SingleInstanceCloseRequest { AppNames = [] }, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => SingleInstanceCloser.RequestAsync(new SingleInstanceCloseRequest { AppNames = ["bad name!"] }, Token));
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			SingleInstanceCloser.RequestAsync(new SingleInstanceCloseRequest { AppNames = [] }, Token)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			SingleInstanceCloser.RequestAsync(new SingleInstanceCloseRequest { AppNames = ["bad name!"] }, Token)
+		);
 	}
 
 	[TestMethod]
 	public void Request_WithATimeoutThatIsNotPositive_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new SingleInstanceCloseRequest { AppNames = ["a"], AnswerTimeout = TimeSpan.Zero });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new SingleInstanceCloseRequest { AppNames = ["a"], ExitTimeout = TimeSpan.FromSeconds(-1) });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new SingleInstanceCloseRequest { AppNames = ["a"], AnswerTimeout = TimeSpan.Zero }
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new SingleInstanceCloseRequest { AppNames = ["a"], ExitTimeout = TimeSpan.FromSeconds(-1) }
+		);
 	}
 
 	[TestMethod]
@@ -273,12 +307,10 @@ public sealed class SingleInstanceGateCloseRequestTests
 	[TestMethod]
 	public void Result_ThatHoldsOnlyClosedAndNotRunning_CanProceed()
 	{
-		var result = new SingleInstanceCloseResult(
-			[
-				new SingleInstanceCloseAnswer("a", SingleInstanceCloseOutcome.Closed),
-				new SingleInstanceCloseAnswer("b", SingleInstanceCloseOutcome.NotRunning),
-			]
-		);
+		var result = new SingleInstanceCloseResult([
+			new SingleInstanceCloseAnswer("a", SingleInstanceCloseOutcome.Closed),
+			new SingleInstanceCloseAnswer("b", SingleInstanceCloseOutcome.NotRunning),
+		]);
 
 		Assert.IsTrue(result.CanProceed);
 		Assert.IsEmpty(result.StillOpen);

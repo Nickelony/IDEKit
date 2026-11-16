@@ -15,11 +15,13 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the adapter that maps the neutral dispatcher interface and its priorities onto the dispatcher of the UI toolkit: the argument guards,
-/// the thread rules, the priority mapping, the scheduled callbacks, and posting from another thread.
+/// Verifies the adapter that maps the neutral dispatcher interface and its priorities onto the dispatcher
+/// of the UI toolkit: the argument guards, the thread rules, the priority mapping, the scheduled callbacks,
+/// and posting from another thread.
 /// </summary>
 /// <remarks>
-/// The callbacks that must bind to the void overloads are block-bodied, because an expression-bodied assignment binds to the generic overload.
+/// The callbacks that must bind to the void overloads are block-bodied, because an expression-bodied assignment binds
+/// to the generic overload.
 /// </remarks>
 [STATestClass]
 public sealed class UiDispatcherTests

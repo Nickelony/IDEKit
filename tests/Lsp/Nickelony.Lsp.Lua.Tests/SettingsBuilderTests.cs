@@ -5,8 +5,8 @@ namespace Nickelony.Lsp.Lua.Tests;
 
 /// <summary>Pins the LuaLS settings document.</summary>
 /// <remarks>
-/// Settings are serialized through the client's message options so the assertions cover the actual wire shape, including the PascalCase
-/// <c>Lua</c> root key, which the document spells exactly.
+/// Settings are serialized through the client's message options so the assertions cover the actual wire shape,
+/// including the PascalCase <c>Lua</c> root key, which the document spells exactly.
 /// </remarks>
 [TestClass]
 public sealed class SettingsBuilderTests

@@ -2,17 +2,20 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Sends the open, change, close, or save notification that a document-synchronization directive stands for.</summary>
+/// <summary>
+/// Sends the open, change, close, or save notification that a document-synchronization directive stands for.
+/// </summary>
 /// <remarks>
 /// <para>
 /// Which notifications a server receives follows the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#4-document-synchronization">document synchronization rules</see>:
-/// the open and the close follow the <c>openClose</c> option alone, the change follows the synchronization mode alone, and a save reaches
-/// only a server that asked for it.
+/// the open and the close follow the <c>openClose</c> option alone, the change follows the synchronization mode alone,
+/// and a save reaches only a server that asked for it.
 /// </para>
 /// <para>
-/// A change that the synchronization mode cannot express is skipped. The first skipped change of a connection generation is logged at warning level
-/// and the later ones at debug level, so a session without a mode does not emit one warning per keystroke.
+/// A change that the synchronization mode cannot express is skipped. The first skipped change of a connection
+/// generation is logged at warning level and the later ones at debug level, so a session without a mode does not emit
+/// one warning per keystroke.
 /// </para>
 /// </remarks>
 internal sealed class DocumentNotificationSender
@@ -25,8 +28,12 @@ internal sealed class DocumentNotificationSender
 	// skips on the same generation drop to debug so a per-keystroke warning is not emitted.
 	private long _changeSkipWarningConnectionGeneration = long.MinValue;
 
-	/// <param name="context">The client, the logger and the display name the notifications and their log text use.</param>
-	/// <param name="languageId">Returns the language identifier sent as the <c>languageId</c> of an opened document.</param>
+	/// <param name="context">
+	/// The client, the logger and the display name the notifications and their log text use.
+	/// </param>
+	/// <param name="languageId">
+	/// Returns the language identifier sent as the <c>languageId</c> of an opened document.
+	/// </param>
 	internal DocumentNotificationSender(ProviderContext context, Func<DocumentUri, string> languageId)
 	{
 		_context = context;
@@ -34,16 +41,19 @@ internal sealed class DocumentNotificationSender
 		_languageId = languageId;
 	}
 
-	/// <summary>Indicates whether the server receives the open and the close notifications: it does unless it asked for neither.</summary>
+	/// <summary>
+	/// Indicates whether the server receives the open and the close notifications: it does unless it asked for neither.
+	/// </summary>
 	internal bool SendsOpenAndClose => _client is null || _client.NegotiatedCapabilities.SupportsDidOpenClose != false;
 
 	/// <summary>
-	/// Sends the notification for one synchronization directive; a change for a session without a negotiated synchronization mode is skipped
-	/// and logged.
+	/// Sends the notification for one synchronization directive; a change for a session without a negotiated
+	/// synchronization mode is skipped and logged.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when a notification was delivered; otherwise, <see langword="false"/> (no client is configured,
-	/// a change cannot be expressed by the negotiated synchronization mode, or the server asked for no save or for no open and close).
+	/// <see langword="true"/> when a notification was delivered; otherwise, <see langword="false"/>
+	/// (no client is configured, a change cannot be expressed by the negotiated synchronization mode, or the server
+	/// asked for no save or for no open and close).
 	/// </returns>
 	internal async Task<bool> SendAsync(DocumentSynchronizationDirective request, CancellationToken cancellationToken)
 	{
@@ -164,7 +174,12 @@ internal sealed class DocumentNotificationSender
 		await _client
 			.SendNotificationAsync(
 				LspMethodNames.DidChange,
-				new DidChangeTextDocumentParams(new VersionedTextDocumentIdentifier(request.Document.DocumentUri.ToString(), request.Document.Version), [contentChange]),
+
+				new DidChangeTextDocumentParams(
+					new VersionedTextDocumentIdentifier(request.Document.DocumentUri.ToString(), request.Document.Version),
+					[contentChange]
+				),
+
 				cancellationToken
 			)
 			.ConfigureAwait(false);

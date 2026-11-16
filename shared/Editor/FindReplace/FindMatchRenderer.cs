@@ -26,14 +26,18 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 #endif // AVALONIA
 
-/// <summary>Highlights the matches of a <see cref="FindController"/> in a text view and marks its current match.</summary>
+/// <summary>
+/// Highlights the matches of a <see cref="FindController"/> in a text view and marks its current match.
+/// </summary>
 /// <remarks>
-/// The renderer reads the match list on every pass and paints
-/// only the matches in the visible lines, so the cost follows the screen and not the document. It draws below the selection, so the selected
-/// current match shows through the selection brush. The matches are offsets of the text the controller holds, and a pass clamps them to the document,
-/// so a match list that lags behind an edit paints at most a stale highlight until the controller evaluates again. Both fills come from the keys
-/// <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/> and <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>,
-/// which the text view resolves, so a switch of the theme variant repaints the view. A brush that the host assigns outranks its key.
+/// The renderer
+/// reads the match list on every pass and paints only the matches in the visible lines, so the cost follows the screen
+/// and not the document. It draws below the selection, so the selected current match shows through the selection brush.
+/// The matches are offsets of the text the controller holds, and a pass clamps them to the document, so a match
+/// list that lags behind an edit paints at most a stale highlight until the controller evaluates again. Both fills come
+/// from the keys <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/>
+/// and <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>, which the text view resolves,
+/// so a switch of the theme variant repaints the view. A brush that the host assigns outranks its key.
 /// The renderer is single-threaded, so call its members from the thread that owns the view.
 /// </remarks>
 public sealed class FindMatchRenderer : IBackgroundRenderer
@@ -53,10 +57,13 @@ public sealed class FindMatchRenderer : IBackgroundRenderer
 
 	/// <param name="controller">The controller whose matches the renderer paints.</param>
 	/// <param name="textView">The text view the renderer redraws when the controller changes.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="controller"/> or <paramref name="textView"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="controller"/> or <paramref name="textView"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The constructor subscribes to <see cref="FindController.Changed"/> and does not add the renderer to the view, so the host adds
-	/// it to <c>BackgroundRenderers</c> once. A host that drops the renderer also drops the controller, which releases the subscription.
+	/// The constructor subscribes to <see cref="FindController.Changed"/> and does not add
+	/// the renderer to the view, so the host adds it to <c>BackgroundRenderers</c> once. A host that drops the renderer
+	/// also drops the controller, which releases the subscription.
 	/// </remarks>
 	public FindMatchRenderer(FindController controller, TextView textView)
 	{
@@ -67,7 +74,12 @@ public sealed class FindMatchRenderer : IBackgroundRenderer
 		_textView = textView;
 
 		_matchSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.FindMatchRendererMatchBrush, s_fallbackMatchBrush);
-		_currentMatchSource = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.FindMatchRendererMatchBrushCurrent, s_fallbackCurrentMatchBrush);
+
+		_currentMatchSource = new ThemeResourceSource<Brush>(
+			textView,
+			EditorResourceKeys.FindMatchRendererMatchBrushCurrent,
+			s_fallbackCurrentMatchBrush
+		);
 
 		controller.Changed += (_, _) => _textView.InvalidateLayer(Layer);
 		_matchSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
@@ -76,7 +88,8 @@ public sealed class FindMatchRenderer : IBackgroundRenderer
 
 	/// <summary>The brush that fills every match.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/>.
+	/// The getter returns
+	/// the brush the host assigned, or the brush of <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key. Changing the brush does not redraw the view by itself.
 	/// </remarks>
 	[AllowNull]
@@ -88,7 +101,8 @@ public sealed class FindMatchRenderer : IBackgroundRenderer
 
 	/// <summary>The brush that fills the current match instead of <see cref="MatchBrush"/>.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>.
+	/// The getter returns the brush
+	/// the host assigned, or the brush of <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]

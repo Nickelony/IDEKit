@@ -1,9 +1,10 @@
 namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
 /// <summary>
-/// Compares the approximate match with a full-table reference of the same costs, so the distance and the end
-/// of the occurrence cannot drift from them, and with an independent search of every start for the start of the range. The case folding is compared
-/// with <see cref="string.Equals(string, string, StringComparison)"/> over every UTF-16 unit.
+/// Compares the approximate match with a full-table reference of the same costs, so the distance
+/// and the end of the occurrence cannot drift from them, and with an independent search of every start for the start
+/// of the range. The case folding is compared with <see cref="string.Equals(string, string, StringComparison)"/>
+/// over every UTF-16 unit.
 /// </summary>
 [TestClass]
 public sealed class ApproximateMatcherParityTests

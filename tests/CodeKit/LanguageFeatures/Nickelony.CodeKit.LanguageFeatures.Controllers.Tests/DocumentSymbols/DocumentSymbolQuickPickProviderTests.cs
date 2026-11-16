@@ -647,7 +647,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public void GroupByKind_ListsGenericAndACustomKindUnderTheirOwnSeparators()
 	{
-		DocumentSymbolKind chapter = DocumentSymbolKind.CreateCustom("vendor.chapter");
+		var chapter = DocumentSymbolKind.CreateCustom("vendor.chapter");
 
 		DocumentSymbol[] outline =
 		[

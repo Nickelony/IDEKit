@@ -30,7 +30,12 @@ public sealed class DocumentRequestPipelineTests
 		CancellationToken cancellationToken = default
 	)
 	{
-		return provider.Composition.RequestPipeline.SendAsync(documentUri: TestDocumentUris.Of(filePath), documentText: Content, request, cancellationToken);
+		return provider.Composition.RequestPipeline.SendAsync(
+			documentUri: TestDocumentUris.Of(filePath),
+			documentText: Content,
+			request,
+			cancellationToken
+		);
 	}
 
 	[TestMethod]

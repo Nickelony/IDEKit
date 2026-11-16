@@ -3,15 +3,19 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.Toolkit.Tasks;
 
-/// <summary>Reads the lines of one run of a tool, in order, and returns the problems that a matcher finds in them.</summary>
+/// <summary>
+/// Reads the lines of one run of a tool, in order, and returns the problems that a matcher finds in them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A session holds the state of the patterns of one matcher between two lines, such as the file name that a multi-line sequence has read,
-/// so one session serves one run and one stream of lines. The session is not safe for several threads.
+/// A session holds the state of the patterns of one matcher between two lines, such as the file name
+/// that a multi-line sequence has read, so one session serves one run and one stream of lines. The session is not safe
+/// for several threads.
 /// </para>
 /// <para>
-/// A sequence of patterns matches on consecutive lines. A line that does not match the pattern that the sequence expects ends the sequence,
-/// and the same line is then tried against the first pattern, so a failed sequence never hides the line that starts the next one.
+/// A sequence of patterns matches on consecutive lines. A line that does not match the pattern that the sequence
+/// expects ends the sequence, and the same line is then tried against the first pattern, so a failed sequence
+/// never hides the line that starts the next one.
 /// </para>
 /// </remarks>
 public sealed class ProblemMatchSession
@@ -35,8 +39,8 @@ public sealed class ProblemMatchSession
 	/// <returns>The problem that this line completes, or <see langword="null"/> when it completes none.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="line"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A line completes at most one problem. The last pattern of a sequence completes one, and a pattern that loops completes
-	/// one for each line it matches, with the fields of the earlier patterns of the sequence.
+	/// A line completes at most one problem. The last pattern of a sequence completes one, and a pattern that loops
+	/// completes one for each line it matches, with the fields of the earlier patterns of the sequence.
 	/// </remarks>
 	public ProblemMatch? HandleLine(string line)
 	{
@@ -92,7 +96,10 @@ public sealed class ProblemMatchSession
 			return null;
 
 		ProblemSeverity severity = ParseSeverity(fields[ResolvedProblemPattern.SeverityField]) ?? _matcher.DefaultSeverity;
-		string? filePath = fields[ResolvedProblemPattern.FileField] is { } file ? ProblemFileLocator.Find(file, _matcher.FileLocation, _rootPath) : null;
+
+		string? filePath = fields[ResolvedProblemPattern.FileField] is { } file
+			? ProblemFileLocator.Find(file, _matcher.FileLocation, _rootPath)
+			: null;
 
 		return new ProblemMatch(severity, message)
 		{

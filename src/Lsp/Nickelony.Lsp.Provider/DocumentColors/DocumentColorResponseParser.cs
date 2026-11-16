@@ -9,8 +9,8 @@ internal static class DocumentColorResponseParser
 {
 	/// <summary>Parses the colors of a <c>textDocument/documentColor</c> response into the shared model.</summary>
 	/// <remarks>
-	/// An entry without a usable range, or with a color that lacks a channel, is dropped individually. A channel beyond the range from 0 to 1
-	/// is clamped into it.
+	/// An entry without a usable range, or with a color that lacks a channel, is dropped individually.
+	/// A channel beyond the range from 0 to 1 is clamped into it.
 	/// </remarks>
 	internal static IReadOnlyList<DocumentColor> ParseColors(IReadOnlyList<ColorInformationPayload>? response, RequestedDocument document)
 	{
@@ -34,13 +34,17 @@ internal static class DocumentColorResponseParser
 		return colors;
 	}
 
-	/// <summary>Parses the presentations of a <c>textDocument/colorPresentation</c> response into the shared model.</summary>
+	/// <summary>
+	/// Parses the presentations of a <c>textDocument/colorPresentation</c> response into the shared model.
+	/// </summary>
 	/// <param name="response">The presentations the server answered.</param>
 	/// <param name="document">The document the request addressed.</param>
-	/// <param name="colorRange">The range of the text that stood for the color, which a presentation without an edit replaces.</param>
+	/// <param name="colorRange">
+	/// The range of the text that stood for the color, which a presentation without an edit replaces.
+	/// </param>
 	/// <remarks>
-	/// A presentation without a label, or with an edit that has no usable range or text, is dropped individually, because a half-applied presentation
-	/// would leave the document in a state the server did not mean.
+	/// A presentation without a label, or with an edit that has no usable range or text, is dropped individually,
+	/// because a half-applied presentation would leave the document in a state the server did not mean.
 	/// </remarks>
 	internal static IReadOnlyList<ColorPresentation> ParsePresentations(
 		IReadOnlyList<ColorPresentationPayload>? response,
@@ -113,7 +117,11 @@ internal static class DocumentColorResponseParser
 		return false;
 	}
 
-	private static bool TryGetEdits(IReadOnlyList<TextEditPayload>? payloads, RequestedDocument document, out IReadOnlyList<TextIncrementalEdit> edits)
+	private static bool TryGetEdits(
+		IReadOnlyList<TextEditPayload>? payloads,
+		RequestedDocument document,
+		out IReadOnlyList<TextIncrementalEdit> edits
+	)
 	{
 		if (payloads is null or { Count: 0 })
 		{

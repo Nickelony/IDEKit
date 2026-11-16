@@ -173,7 +173,11 @@ public sealed class LanguageServerClientRealProcessTests
 				new LanguageServerLaunchOptions { ServerArguments = [GetFakeServerAssemblyPath(), "--capabilities", """{"textDocumentSync":2}"""] }
 			),
 
-			options: LanguageServerClientOptions.Default with { InitializeRequestTimeout = TimeSpan.FromSeconds(30), ShutdownRequestTimeout = TimeSpan.FromSeconds(10) }
+			options: LanguageServerClientOptions.Default with
+			{
+				InitializeRequestTimeout = TimeSpan.FromSeconds(30),
+				ShutdownRequestTimeout = TimeSpan.FromSeconds(10),
+			}
 		);
 
 		try
@@ -295,7 +299,9 @@ public sealed class LanguageServerClientRealProcessTests
 
 	/// <summary>The path of the compiled fake server assembly, injected at build time.</summary>
 	/// <returns>The fake server assembly path.</returns>
-	/// <exception cref="AssertFailedException">The build output was not found, which means the test project build is broken.</exception>
+	/// <exception cref="AssertFailedException">
+	/// The build output was not found, which means the test project build is broken.
+	/// </exception>
 	internal static string GetFakeServerAssemblyPath()
 	{
 		string? assemblyPath = typeof(LanguageServerClientRealProcessTests)

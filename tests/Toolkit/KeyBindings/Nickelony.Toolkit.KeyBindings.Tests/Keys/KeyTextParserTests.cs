@@ -1,29 +1,34 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Verifies the parser of typed and rendered key text: that every stroke a preset renders reads back through that preset, that the canonical grammar
-/// stays the one <see cref="KeyStroke.TryParse"/> reads, and that a host's aliases and localized labels are read.
+/// Verifies the parser of typed and rendered key text: that every stroke a preset renders
+/// reads back through that preset, that the canonical grammar stays the one <see cref="KeyStroke.TryParse"/> reads,
+/// and that a host's aliases and localized labels are read.
 /// </summary>
 [TestClass]
 public sealed class KeyTextParserTests
 {
 	private static readonly KeyModifiers[] s_modifierSets =
 	[
-		.. Enumerable.Range(0, 16).Select(bits => (KeyModifiers)(
-			((bits & 1) != 0 ? KeyModifiers.Control : KeyModifiers.None)
-			| ((bits & 2) != 0 ? KeyModifiers.Shift : KeyModifiers.None)
-			| ((bits & 4) != 0 ? KeyModifiers.Alt : KeyModifiers.None)
-			| ((bits & 8) != 0 ? KeyModifiers.Meta : KeyModifiers.None)
-		)),
+		.. Enumerable
+			.Range(0, 16)
+			.Select(bits =>
+				(KeyModifiers)(
+					((bits & 1) != 0 ? KeyModifiers.Control : KeyModifiers.None)
+					| ((bits & 2) != 0 ? KeyModifiers.Shift : KeyModifiers.None)
+					| ((bits & 4) != 0 ? KeyModifiers.Alt : KeyModifiers.None)
+					| ((bits & 8) != 0 ? KeyModifiers.Meta : KeyModifiers.None)
+				)
+			),
 	];
 
 	public static IEnumerable<object[]> Presets =>
-	[
-		["Default", KeyDisplayProfile.Default],
-		["Windows", KeyDisplayProfile.Windows],
-		["Linux", KeyDisplayProfile.Linux],
-		["MacOS", KeyDisplayProfile.MacOS],
-	];
+		[
+			["Default", KeyDisplayProfile.Default],
+			["Windows", KeyDisplayProfile.Windows],
+			["Linux", KeyDisplayProfile.Linux],
+			["MacOS", KeyDisplayProfile.MacOS],
+		];
 
 	[TestMethod]
 	[DynamicData(nameof(Presets))]
@@ -55,7 +60,17 @@ public sealed class KeyTextParserTests
 		KeyTextParser parser = profile.CreateParser();
 
 		// The keys whose labels hold a space, a separator or a glyph are the ones a chord could mis-split.
-		KeyCode[] tricky = [KeyCode.NumPad0, KeyCode.Add, KeyCode.PageUp, KeyCode.Delete, KeyCode.Backspace, KeyCode.Left, KeyCode.Comma, KeyCode.Escape];
+		KeyCode[] tricky =
+		[
+			KeyCode.NumPad0,
+			KeyCode.Add,
+			KeyCode.PageUp,
+			KeyCode.Delete,
+			KeyCode.Backspace,
+			KeyCode.Left,
+			KeyCode.Comma,
+			KeyCode.Escape,
+		];
 
 		// A gesture is a chord of one stroke, so only the keys are paired.
 		KeyCode[] keys = [.. Enum.GetValues<KeyCode>().Where(key => !new KeyStroke(key, KeyModifiers.None).IsGesture)];
@@ -63,17 +78,39 @@ public sealed class KeyTextParserTests
 		foreach (KeyCode first in keys)
 		{
 			foreach (KeyCode second in tricky)
-				AssertChordReadsBack(name, formatter, parser, first: new KeyStroke(first, KeyModifiers.Control), second: new KeyStroke(second, KeyModifiers.None));
+			{
+				AssertChordReadsBack(
+					name,
+					formatter,
+					parser,
+					first: new KeyStroke(first, KeyModifiers.Control),
+					second: new KeyStroke(second, KeyModifiers.None)
+				);
+			}
 		}
 
 		foreach (KeyCode first in tricky)
 		{
 			foreach (KeyCode second in keys)
-				AssertChordReadsBack(name, formatter, parser, first: new KeyStroke(first, KeyModifiers.Shift | KeyModifiers.Meta), second: new KeyStroke(second, KeyModifiers.Alt));
+			{
+				AssertChordReadsBack(
+					name,
+					formatter,
+					parser,
+					first: new KeyStroke(first, KeyModifiers.Shift | KeyModifiers.Meta),
+					second: new KeyStroke(second, KeyModifiers.Alt)
+				);
+			}
 		}
 	}
 
-	private static void AssertChordReadsBack(string name, DesktopKeyDisplayTextFormatter formatter, KeyTextParser parser, KeyStroke first, KeyStroke second)
+	private static void AssertChordReadsBack(
+		string name,
+		DesktopKeyDisplayTextFormatter formatter,
+		KeyTextParser parser,
+		KeyStroke first,
+		KeyStroke second
+	)
 	{
 		var chord = new KeyChord(first, second);
 		string text = formatter.GetDisplayText(chord);
@@ -161,7 +198,11 @@ public sealed class KeyTextParserTests
 		Assert.AreEqual(4, chord.StrokeCount);
 
 		Assert.IsTrue(KeyTextParser.Canonical.TryParseChord(string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount)), out _));
-		Assert.IsFalse(KeyTextParser.Canonical.TryParseChord(string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount + 1)), out KeyChord tooLong));
+
+		Assert.IsFalse(
+			KeyTextParser.Canonical.TryParseChord(string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount + 1)), out KeyChord tooLong)
+		);
+
 		Assert.IsFalse(tooLong.IsInitialized);
 	}
 
@@ -236,9 +277,17 @@ public sealed class KeyTextParserTests
 
 		Assert.AreEqual("Strg+Leertaste", formatter.GetDisplayText(new KeyStroke(KeyCode.Space, KeyModifiers.Control)));
 		Assert.AreEqual("Shift+Esc.", formatter.GetDisplayText(new KeyStroke(KeyCode.Escape, KeyModifiers.Shift)));
-		Assert.AreEqual("Alt+Enter", formatter.GetDisplayText(new KeyStroke(KeyCode.Enter, KeyModifiers.Alt)), "A key the delegate skips keeps its label.");
 
-		Assert.AreEqual("Ctrl+Esc", new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows).GetDisplayText(new KeyStroke(KeyCode.Escape, KeyModifiers.Control)));
+		Assert.AreEqual(
+			"Alt+Enter",
+			formatter.GetDisplayText(new KeyStroke(KeyCode.Enter, KeyModifiers.Alt)),
+			"A key the delegate skips keeps its label."
+		);
+
+		Assert.AreEqual(
+			"Ctrl+Esc",
+			new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows).GetDisplayText(new KeyStroke(KeyCode.Escape, KeyModifiers.Control))
+		);
 
 		KeyTextParser parser = german.CreateParser();
 
@@ -271,7 +320,7 @@ public sealed class KeyTextParserTests
 	[TestMethod]
 	public void TheLabelDelegates_TakePartInEqualityByReference()
 	{
-		Func<KeyCode, string?> same = _ => null;
+		static string? same(KeyCode _) => null;
 
 		Assert.AreEqual(KeyDisplayProfile.Windows with { KeyLabelOverride = same }, KeyDisplayProfile.Windows with { KeyLabelOverride = same });
 		Assert.AreNotEqual(KeyDisplayProfile.Windows, KeyDisplayProfile.Windows with { KeyLabelOverride = same });
@@ -286,9 +335,9 @@ public sealed class KeyTextParserTests
 
 		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(profile.CreateParser);
 
-		StringAssert.Contains(exception.Message, "'0'");
-		StringAssert.Contains(exception.Message, nameof(KeyCode.D0));
-		StringAssert.Contains(exception.Message, nameof(KeyCode.NumPad0));
+		Assert.Contains("'0'", exception.Message);
+		Assert.Contains(nameof(KeyCode.D0), exception.Message);
+		Assert.Contains(nameof(KeyCode.NumPad0), exception.Message);
 	}
 
 	[TestMethod]
@@ -296,18 +345,19 @@ public sealed class KeyTextParserTests
 	{
 		KeyDisplayProfile profile = KeyDisplayProfile.Windows with
 		{
-			KeyLabelOverride = key => key switch
-			{
-				KeyCode.PageUp => "Seite",
-				KeyCode.PageDown => "seite",
-				_ => null,
-			},
+			KeyLabelOverride = key =>
+				key switch
+				{
+					KeyCode.PageUp => "Seite",
+					KeyCode.PageDown => "seite",
+					_ => null,
+				},
 		};
 
 		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(profile.CreateParser);
 
-		StringAssert.Contains(exception.Message, nameof(KeyCode.PageUp));
-		StringAssert.Contains(exception.Message, nameof(KeyCode.PageDown));
+		Assert.Contains(nameof(KeyCode.PageUp), exception.Message);
+		Assert.Contains(nameof(KeyCode.PageDown), exception.Message);
 	}
 
 	[TestMethod]
@@ -317,7 +367,7 @@ public sealed class KeyTextParserTests
 
 		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(profile.CreateParser);
 
-		StringAssert.Contains(exception.Message, nameof(KeyModifiers.Control));
-		StringAssert.Contains(exception.Message, nameof(KeyModifiers.Meta));
+		Assert.Contains(nameof(KeyModifiers.Control), exception.Message);
+		Assert.Contains(nameof(KeyModifiers.Meta), exception.Message);
 	}
 }

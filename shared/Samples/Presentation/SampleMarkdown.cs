@@ -14,14 +14,17 @@ using PopupContent = System.Windows.FrameworkElement;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Renders Markdown with the theme, and colors its fenced Lua, C# and Visual Basic blocks with the TextMate grammar the editors use.
+/// Renders Markdown with the theme, and colors its fenced Lua, C# and Visual Basic blocks with the TextMate grammar
+/// the editors use.
 /// </summary>
 internal static class SampleMarkdown
 {
 	/// <summary>Renders Markdown, such as the content of a hover, into a control the popup shows.</summary>
 	/// <param name="markdown">The Markdown to render.</param>
 	/// <param name="theme">The look of the content.</param>
-	/// <param name="options">How links are opened, or <see langword="null"/> to leave the links of the content inert.</param>
+	/// <param name="options">
+	/// How links are opened, or <see langword="null"/> to leave the links of the content inert.
+	/// </param>
 	internal static PopupContent Render(string markdown, SampleTheme theme, MarkdownRenderOptions? options = null)
 	{
 		return MarkdownRenderer.CreateContent(
@@ -32,7 +35,10 @@ internal static class SampleMarkdown
 		);
 	}
 
-	/// <summary>Renders a whole Markdown document, such as the preview of a file, as tall and as wide as the place that shows it.</summary>
+	/// <summary>
+	/// Renders a whole Markdown document, such as the preview of a file, as tall and as wide as the place
+	/// that shows it.
+	/// </summary>
 	/// <remarks>
 	/// The preview keeps links and text selectable, which a popup that closes when the pointer leaves has no use for.
 	/// </remarks>
@@ -53,7 +59,10 @@ internal static class SampleMarkdown
 		);
 	}
 
-	/// <summary>Returns the fence language of a document's code, such as <c>lua</c>, from the extension of its path, or an empty string for a document that is no file.</summary>
+	/// <summary>
+	/// Returns the fence language of a document's code, such as <c>lua</c>, from the extension of its path, or an empty
+	/// string for a document that is no file.
+	/// </summary>
 	internal static string FenceLanguageOf(DocumentUri documentUri)
 	{
 		return Path.GetExtension(documentUri.LocalPath ?? string.Empty).ToLowerInvariant() switch

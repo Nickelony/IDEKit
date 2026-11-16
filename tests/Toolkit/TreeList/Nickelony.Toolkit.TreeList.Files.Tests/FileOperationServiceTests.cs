@@ -19,10 +19,15 @@ public sealed class FileOperationServiceTests
 	{
 		FileOperationService service = CreateService();
 
-		FileOperationResult result = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a/b/c.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		FileOperationResult result = await service.CreateAsync(
+			parentFolder: _tree.Root,
+			rawInput: "a/b/c.txt",
+			isFolder: false,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { "a", "a/b", "a/b/c.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a", "a/b", "a/b/c.txt"], [.. _tree.Paths()]);
 
 		Assert.HasCount(1, _changes);
 		Assert.IsTrue(_changes[0].CreatedPaths.Contains(_tree.PathOf("a/b/c.txt")));
@@ -43,7 +48,7 @@ public sealed class FileOperationServiceTests
 		UndoResult redo = await service.History.RedoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome);
-		CollectionAssert.AreEqual(new[] { "a", "a/b", "a/b/c.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a", "a/b", "a/b/c.txt"], [.. _tree.Paths()]);
 		Assert.HasCount(3, _changes);
 	}
 
@@ -59,7 +64,7 @@ public sealed class FileOperationServiceTests
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
 		Assert.IsTrue(service.History.CanUndo);
 
-		CollectionAssert.AreEqual(new[] { "note.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["note.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -74,7 +79,7 @@ public sealed class FileOperationServiceTests
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
 
-		CollectionAssert.AreEqual(new[] { "a.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -86,7 +91,7 @@ public sealed class FileOperationServiceTests
 		FileOperationResult result = await service.RenameAsync(file, "A.txt", CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { "A.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["A.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -102,12 +107,12 @@ public sealed class FileOperationServiceTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
-		CollectionAssert.AreEqual(new[] { "a.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt"], [.. _tree.Paths()]);
 
 		UndoResult redo = await service.History.RedoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome);
-		CollectionAssert.AreEqual(new[] { "A.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["A.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -150,12 +155,18 @@ public sealed class FileOperationServiceTests
 		string file = _tree.AddFile("a.txt");
 		string target = _tree.AddFolder("target");
 
-		FileOperationResult result = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
-		CollectionAssert.AreEqual(new[] { "target", "target/a.txt" }, _tree.Paths().ToArray());
+		FileOperationResult result = await service.TransferAsync(
+			sourcePaths: [file],
+			targetFolder: target,
+			effect: TransferEffects.Move,
+			cancellationToken: CancellationToken.None
+		);
+
+		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. _tree.Paths()]);
 		_ = await service.History.UndoAsync();
 
 		Assert.IsTrue(result.Succeeded);
-		CollectionAssert.AreEqual(new[] { "a.txt", "target" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt", "target"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -166,11 +177,17 @@ public sealed class FileOperationServiceTests
 		string file = _tree.AddFile("a.txt");
 		string target = _tree.AddFolder("target");
 
-		_ = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
-		CollectionAssert.AreEqual(new[] { "a.txt", "target", "target/a.txt" }, _tree.Paths().ToArray());
+		_ = await service.TransferAsync(
+			sourcePaths: [file],
+			targetFolder: target,
+			effect: TransferEffects.Copy,
+			cancellationToken: CancellationToken.None
+		);
+
+		Assert.AreSequenceEqual(["a.txt", "target", "target/a.txt"], [.. _tree.Paths()]);
 		_ = await service.History.UndoAsync();
 
-		CollectionAssert.AreEqual(new[] { "a.txt", "target" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt", "target"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -184,11 +201,17 @@ public sealed class FileOperationServiceTests
 
 		string target = _tree.AddFolder("T");
 
-		_ = await service.TransferAsync(sourcePaths: [folder], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		_ = await service.TransferAsync(
+			sourcePaths: [folder],
+			targetFolder: target,
+			effect: TransferEffects.Copy,
+			cancellationToken: CancellationToken.None
+		);
+
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
-		CollectionAssert.AreEqual(new[] { "T", "X", "X/a.txt", "X/inner", "X/inner/b.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["T", "X", "X/a.txt", "X/inner", "X/inner/b.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -201,7 +224,13 @@ public sealed class FileOperationServiceTests
 
 		string target = _tree.AddFolder("T");
 
-		_ = await service.TransferAsync(sourcePaths: [folder], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		_ = await service.TransferAsync(
+			sourcePaths: [folder],
+			targetFolder: target,
+			effect: TransferEffects.Copy,
+			cancellationToken: CancellationToken.None
+		);
+
 		_ = _tree.AddFile("T/X/my-work.txt", length: 40);
 
 		UndoResult undo = await service.History.UndoAsync();
@@ -219,7 +248,13 @@ public sealed class FileOperationServiceTests
 		string file = _tree.AddFile("a.txt", length: 5);
 		string target = _tree.AddFolder("T");
 
-		_ = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		_ = await service.TransferAsync(
+			sourcePaths: [file],
+			targetFolder: target,
+			effect: TransferEffects.Copy,
+			cancellationToken: CancellationToken.None
+		);
+
 		_tree.Touch("T/a.txt");
 
 		UndoResult undo = await service.History.UndoAsync();
@@ -236,7 +271,12 @@ public sealed class FileOperationServiceTests
 		string file = _tree.AddFile("a.txt", length: 5);
 		string target = _tree.AddFolder("T");
 
-		_ = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		_ = await service.TransferAsync(
+			sourcePaths: [file],
+			targetFolder: target,
+			effect: TransferEffects.Copy,
+			cancellationToken: CancellationToken.None
+		);
 
 		_ = await service.History.UndoAsync();
 		_ = await service.History.RedoAsync();
@@ -262,12 +302,21 @@ public sealed class FileOperationServiceTests
 		_ = _tree.AddFile("target/a.txt");
 		_ = _tree.AddFile("target/b.txt");
 
-		FileOperationResult result = await service.TransferAsync(sourcePaths: [a, b], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+		FileOperationResult result = await service.TransferAsync(
+			sourcePaths: [a, b],
+			targetFolder: target,
+			effect: TransferEffects.Move,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.HasCount(1, resolver.Asked);
 		Assert.HasCount(2, resolver.Asked[0]);
 		Assert.IsEmpty(result.CompletedSteps);
-		Assert.AreEqual(2, _tree.Paths().Count(path => path.EndsWith(".txt", StringComparison.Ordinal) && !path.StartsWith("target", StringComparison.Ordinal)));
+
+		Assert.AreEqual(
+			2,
+			_tree.Paths().Count(path => path.EndsWith(".txt", StringComparison.Ordinal) && !path.StartsWith("target", StringComparison.Ordinal))
+		);
 	}
 
 	[TestMethod]
@@ -280,7 +329,12 @@ public sealed class FileOperationServiceTests
 
 		_ = _tree.AddFile("target/a.txt");
 
-		FileOperationResult result = await service.TransferAsync(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+		FileOperationResult result = await service.TransferAsync(
+			sourcePaths: [a],
+			targetFolder: target,
+			effect: TransferEffects.Move,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
 		Assert.IsEmpty(_tree.Log);
@@ -297,7 +351,12 @@ public sealed class FileOperationServiceTests
 
 		_ = _tree.AddFile("target/a.txt", length: 9);
 
-		FileOperationResult result = await service.TransferAsync(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+		FileOperationResult result = await service.TransferAsync(
+			sourcePaths: [a],
+			targetFolder: target,
+			effect: TransferEffects.Move,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
@@ -315,12 +374,17 @@ public sealed class FileOperationServiceTests
 
 		_ = _tree.AddFile("t/a.txt", length: 3);
 
-		FileOperationResult result = await service.TransferAsync(sourcePaths: [first, second], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+		FileOperationResult result = await service.TransferAsync(
+			sourcePaths: [first, second],
+			targetFolder: target,
+			effect: TransferEffects.Move,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.HasCount(2, resolver.Asked[0]);
 
-		CollectionAssert.AreEqual(new[] { "t", "t/a copy.txt", "t/a.txt", "x", "y" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["t", "t/a copy.txt", "t/a.txt", "x", "y"], [.. _tree.Paths()]);
 
 		Assert.AreEqual(1, _tree.GetFileLength(_tree.PathOf("t/a.txt")));
 		Assert.AreEqual(2, _tree.GetFileLength(_tree.PathOf("t/a copy.txt")));
@@ -347,7 +411,12 @@ public sealed class FileOperationServiceTests
 		FileOperationService service = CreateService();
 		_tree.FailWhen = (verb, path) => true;
 
-		FileOperationResult result = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		FileOperationResult result = await service.CreateAsync(
+			parentFolder: _tree.Root,
+			rawInput: "a.txt",
+			isFolder: false,
+			cancellationToken: CancellationToken.None
+		);
 
 		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
 		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
@@ -360,7 +429,13 @@ public sealed class FileOperationServiceTests
 		FileOperationService service = CreateService();
 		_tree.FailWhen = (verb, path) => verb == "create-file";
 
-		FileOperationResult result = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a/b.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		FileOperationResult result = await service.CreateAsync(
+			parentFolder: _tree.Root,
+			rawInput: "a/b.txt",
+			isFolder: false,
+			cancellationToken: CancellationToken.None
+		);
+
 		_tree.FailWhen = null;
 		UndoResult undo = await service.History.UndoAsync();
 
@@ -377,7 +452,7 @@ public sealed class FileOperationServiceTests
 
 		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
-		CollectionAssert.AreEqual(new[] { "doc prepare CreateFile a.txt", "doc complete CreateFile a.txt" }, journal);
+		Assert.AreSequenceEqual(["doc prepare CreateFile a.txt", "doc complete CreateFile a.txt"], journal);
 	}
 
 	[TestMethod]
@@ -395,7 +470,7 @@ public sealed class FileOperationServiceTests
 		Assert.AreEqual(1, service.History.UndoDescriptions.Count);
 		Assert.HasCount(1, _changes);
 
-		CollectionAssert.AreEqual(new[] { "b.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["b.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -409,7 +484,12 @@ public sealed class FileOperationServiceTests
 
 		_ = _tree.AddFile("target/a.txt");
 
-		FileOperationResult result = await service.TransferAsync(sourcePaths: [a], targetFolder: target, effect: TransferEffects.Move, cancellationToken: source.Token);
+		FileOperationResult result = await service.TransferAsync(
+			sourcePaths: [a],
+			targetFolder: target,
+			effect: TransferEffects.Move,
+			cancellationToken: source.Token
+		);
 
 		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
 		Assert.IsEmpty(_tree.Log);
@@ -424,12 +504,18 @@ public sealed class FileOperationServiceTests
 		string file = _tree.AddFile("a.txt");
 		string target = _tree.AddFolder("target");
 
-		_ = await service.TransferAsync(sourcePaths: [file], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
+		_ = await service.TransferAsync(
+			sourcePaths: [file],
+			targetFolder: target,
+			effect: TransferEffects.Move,
+			cancellationToken: CancellationToken.None
+		);
+
 		journal.Clear();
 
 		_ = await service.History.UndoAsync();
 
-		CollectionAssert.AreEqual(new[] { "doc prepare Move a.txt", "doc complete Move a.txt" }, journal);
+		Assert.AreSequenceEqual(["doc prepare Move a.txt", "doc complete Move a.txt"], journal);
 	}
 
 	private sealed class CancelingResolver(CancellationTokenSource source) : IFileConflictResolver

@@ -5,7 +5,9 @@ using static Nickelony.Lsp.Provider.Tests.DiagnosticsTestHelpers;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the diagnostics payloads the client publishes: version fencing, the cache and the update event.</summary>
+/// <summary>
+/// Covers the diagnostics payloads the client publishes: version fencing, the cache and the update event.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 {
@@ -118,7 +120,9 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		provider.OpenDocument(documentUri, "local value = 1", documentVersion: 40);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
-		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Warning for the first text."));
+		client.PublishDiagnostics(
+			CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Warning for the first text.")
+		);
 
 		Assert.AreEqual(40L, Assert.ContainsSingle(announced));
 
@@ -133,9 +137,11 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		Assert.AreEqual(40L, provider.GetDiagnostics(documentUri).Version);
 
-		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 2, startCharacter: 6, endCharacter: 11, message: "Warning for the second text."));
+		client.PublishDiagnostics(
+			CreateDiagnostics(filePath, version: 2, startCharacter: 6, endCharacter: 11, message: "Warning for the second text.")
+		);
 
-		Assert.AreSequenceEqual(new long?[] { 40, 41 }, [.. announced]);
+		Assert.AreSequenceEqual([40, 41], [.. announced]);
 		Assert.AreEqual(41L, provider.GetDiagnostics(documentUri).Version);
 	}
 

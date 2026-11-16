@@ -572,7 +572,10 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.AreEqual(LocalPath.Normalize(s_filePath), updates[0].FilePath);
 		Assert.AreEqual(3, updates[0].DiagnosticCount);
 
-		Assert.AreSequenceEqual(["two", "one", "three"], [.. provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Select(static diagnostic => diagnostic.Message)]);
+		Assert.AreSequenceEqual(
+			["two", "one", "three"],
+			[.. provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics.Select(static diagnostic => diagnostic.Message)]
+		);
 
 		client.PublishDiagnostics(new PublishDiagnosticsParams(new Uri(untrackedFilePath).AbsoluteUri, null, []));
 

@@ -28,8 +28,8 @@ public sealed class DocumentRequestTests
 	[TestMethod]
 	public void Constructor_KeepsTheValuesItWasGivenAndDefaultsTheOptionalOnesToNone()
 	{
-		Func<RequestedDocument, TextPosition, object> build = static (_, _) => new { };
-		Func<JsonElement, RequestedDocument, int> parse = static (_, _) => 1;
+		static object build(RequestedDocument _1, TextPosition _2) => new { };
+		static int parse(JsonElement _1, RequestedDocument _2) => 1;
 
 		DocumentRequest<int> request = Create(buildParameters: build, parseResponse: parse);
 
@@ -46,11 +46,41 @@ public sealed class DocumentRequestTests
 	[TestMethod]
 	public void Constructor_RejectsANullArgument()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentRequest<int>(documentUri: null!, documentText: "text", method: "m", buildParameters: static (_, _) => new { }, parseResponse: static (_, _) => 1, fallbackValue: 0));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentRequest<int>(
+				documentUri: null!,
+				documentText: "text",
+				method: "m",
+				buildParameters: static (_, _) => new { },
+				parseResponse: static (_, _) => 1,
+				fallbackValue: 0
+			)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => Create(documentText: null));
 		Assert.ThrowsExactly<ArgumentNullException>(() => Create(method: null));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentRequest<int>(documentUri: s_documentUri, documentText: "text", method: "m", buildParameters: null!, parseResponse: static (_, _) => 1, fallbackValue: 0));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentRequest<int>(documentUri: s_documentUri, documentText: "text", method: "m", buildParameters: static (_, _) => new { }, parseResponse: null!, fallbackValue: 0));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentRequest<int>(
+				documentUri: s_documentUri,
+				documentText: "text",
+				method: "m",
+				buildParameters: null!,
+				parseResponse: static (_, _) => 1,
+				fallbackValue: 0
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new DocumentRequest<int>(
+				documentUri: s_documentUri,
+				documentText: "text",
+				method: "m",
+				buildParameters: static (_, _) => new { },
+				parseResponse: null!,
+				fallbackValue: 0
+			)
+		);
 	}
 
 	[TestMethod]

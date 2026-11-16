@@ -3,16 +3,19 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Deserializes hover responses tolerantly so one malformed optional member cannot fail the whole response.</summary>
+/// <summary>
+/// Deserializes hover responses tolerantly so one malformed optional member cannot fail the whole response.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A <c>range</c> that is not an object or that carries no usable start position is dropped with a warning instead of failing the response,
-/// so the hover contents stay usable. The <c>contents</c> value is read as <c>MarkupContent</c>, <c>MarkedString</c> or <c>MarkedString[]</c>;
+/// A <c>range</c> that is not an object or that carries no usable
+/// start position is dropped with a warning instead of failing the response, so the hover contents stay usable.
+/// The <c>contents</c> value is read as <c>MarkupContent</c>, <c>MarkedString</c> or <c>MarkedString[]</c>;
 /// an element that is none of them is skipped with a warning.
 /// </para>
 /// <para>
-/// Writing emits a member only when the response carries it, so a payload without <c>contents</c> or a <c>range</c> member round-trips
-/// without an explicit JSON <see langword="null"/>.
+/// Writing emits a member only when the response carries it, so a payload without <c>contents</c> or a <c>range</c>
+/// member round-trips without an explicit JSON <see langword="null"/>.
 /// </para>
 /// </remarks>
 internal sealed class HoverResponseJsonConverter : TolerantPayloadJsonConverter<HoverResponse>
@@ -77,10 +80,13 @@ internal sealed class HoverResponseJsonConverter : TolerantPayloadJsonConverter<
 
 	/// <summary>Reads the <c>contents</c> value into one entry per fragment.</summary>
 	/// <param name="contentsElement">The <c>contents</c> value.</param>
-	/// <returns>The fragments, or an empty list when the value is JSON <see langword="null"/> or has none usable.</returns>
+	/// <returns>
+	/// The fragments, or an empty list when the value is JSON <see langword="null"/> or has none usable.
+	/// </returns>
 	/// <remarks>
-	/// The CR and LF characters around each array element are removed, because the elements are separate blocks that a consumer joins;
-	/// a single value keeps them, since its leading and trailing line breaks can be part of the Markdown the server sent.
+	/// The CR and LF characters around each array element are removed, because the elements are separate
+	/// blocks that a consumer joins; a single value keeps them, since its leading and trailing line breaks can be part
+	/// of the Markdown the server sent.
 	/// </remarks>
 	private List<MarkupContentPayload> ReadContents(JsonElement contentsElement)
 	{
@@ -124,8 +130,8 @@ internal sealed class HoverResponseJsonConverter : TolerantPayloadJsonConverter<
 	/// <summary>Reads the optional hover range tolerantly, accepting negative or inverted coordinates.</summary>
 	/// <param name="root">The hover payload object.</param>
 	/// <returns>
-	/// The parsed range, or <see langword="null"/> when the payload carries none. A malformed range is dropped with a warning instead of failing
-	/// the response.
+	/// The parsed range, or <see langword="null"/> when the payload carries none. A malformed range is dropped
+	/// with a warning instead of failing the response.
 	/// </returns>
 	private RangePayload? ReadRange(JsonElement root)
 	{

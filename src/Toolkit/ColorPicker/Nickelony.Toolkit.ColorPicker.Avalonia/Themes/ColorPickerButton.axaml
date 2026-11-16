@@ -45,6 +45,7 @@
 		<Setter Property="MinWidth" Value="36" />
 		<Setter Property="MinHeight" Value="24" />
 		<Setter Property="FocusAdorner" Value="{x:Null}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border
@@ -61,12 +62,15 @@
 		<Style Selector="^:pointerover">
 			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushHover}" />
 		</Style>
+
 		<Style Selector="^:focus-visible">
 			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushActive}" />
 		</Style>
+
 		<Style Selector="^:pressed">
 			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushPressed}" />
 		</Style>
+
 		<Style Selector="^:disabled">
 			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushDisabled}" />
 		</Style>

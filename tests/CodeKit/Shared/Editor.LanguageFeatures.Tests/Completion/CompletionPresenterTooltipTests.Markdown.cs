@@ -23,7 +23,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies how the completion tooltip shows Markdown documentation through the host's Markdown builder.</summary>
+/// <summary>
+/// Verifies how the completion tooltip shows Markdown documentation through the host's Markdown builder.
+/// </summary>
 public sealed partial class CompletionPresenterTooltipTests
 {
 	private const string FormatMarkdown = "```lua\nstring.format(f, ...)\n```\n\n**Formats** its arguments:\n\n- `%d`\n- `%s`";

@@ -7,7 +7,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Holds what both sample heads share of the test host: the workbench, the window and the wait, which run on the dispatcher that each head starts.
+/// Holds what both sample heads share of the test host: the workbench, the window and the wait,
+/// which run on the dispatcher that each head starts.
 /// </summary>
 internal static partial class SampleTestHost
 {
@@ -23,12 +24,15 @@ internal static partial class SampleTestHost
 		return window;
 	}
 
-	/// <summary>Lets the window finish the work its engine queues after the first layout, so the controls a test reads exist.</summary>
+	/// <summary>
+	/// Lets the window finish the work its engine queues after the first layout, so the controls a test reads exist.
+	/// </summary>
 	/// <param name="window">The window that was shown.</param>
 	static partial void Settle(SampleWindow window);
 
 	/// <summary>
-	/// Runs the test body on a workbench over fresh sample files in the directory and disposes the workbench afterwards, even when the body fails.
+	/// Runs the test body on a workbench over fresh sample files in the directory and disposes
+	/// the workbench afterwards, even when the body fails.
 	/// </summary>
 	internal static Task RunWorkbenchAsync(TemporaryDirectory directory, Func<SampleWorkbench, Task> body)
 	{
@@ -47,7 +51,9 @@ internal static partial class SampleTestHost
 		});
 	}
 
-	/// <summary>Opens the main window, runs the test body on it and closes the window afterwards, even when the body fails.</summary>
+	/// <summary>
+	/// Opens the main window, runs the test body on it and closes the window afterwards, even when the body fails.
+	/// </summary>
 	internal static Task RunWindowAsync(TemporaryDirectory directory, Func<SampleWindow, Task> body, SampleServerOptions? options = null)
 	{
 		return RunAsync(async () =>
@@ -65,7 +71,9 @@ internal static partial class SampleTestHost
 		});
 	}
 
-	/// <summary>Waits until the condition holds, letting the UI thread run in between, or fails after the timeout.</summary>
+	/// <summary>
+	/// Waits until the condition holds, letting the UI thread run in between, or fails after the timeout.
+	/// </summary>
 	internal static async Task WaitUntilAsync(Func<bool> condition, string because, int timeoutMilliseconds = 10_000)
 	{
 		DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMilliseconds);

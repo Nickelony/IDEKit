@@ -2,11 +2,14 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Creates the serializer options for the two JSON formats that a Language Server Protocol peer reads and writes.</summary>
+/// <summary>
+/// Creates the serializer options for the two JSON formats that a Language Server Protocol peer reads and writes.
+/// </summary>
 /// <remarks>
-/// The message options register the tolerant converters of every server message. Each converter reports the payload problems it recovers
-/// from to the logger it receives, so those options are built per caller instead of being shared statically. The payload options serialize
-/// the payloads that a caller builds itself, with lower-camel member names.
+/// The message options register the tolerant converters
+/// of every server message. Each converter reports the payload problems it recovers from to the logger it receives,
+/// so those options are built per caller instead of being shared statically. The payload options serialize the payloads
+/// that a caller builds itself, with lower-camel member names.
 /// </remarks>
 public static class LspSerialization
 {
@@ -20,7 +23,8 @@ public static class LspSerialization
 
 	/// <summary>Returns the shared, read-only options for the payloads that a peer serializes itself.</summary>
 	/// <remarks>
-	/// The instance is shared, so a caller that needs other settings copies it with <c>new JsonSerializerOptions(options)</c> first.
+	/// The instance is shared, so a caller that needs other settings copies
+	/// it with <c>new JsonSerializerOptions(options)</c> first.
 	/// </remarks>
 	public static JsonSerializerOptions ForPayloads() => s_payloads;
 

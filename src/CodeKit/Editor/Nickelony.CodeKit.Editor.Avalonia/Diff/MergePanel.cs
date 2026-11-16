@@ -13,30 +13,49 @@ public sealed partial class MergePanel : TemplatedControl
 	public static readonly StyledProperty<bool> ShowBaseProperty = AvaloniaProperty.Register<MergePanel, bool>(nameof(ShowBase));
 
 	/// <summary>Identifies the <see cref="IncomingTitle"/> styled property.</summary>
-	public static readonly StyledProperty<string> IncomingTitleProperty = AvaloniaProperty.Register<MergePanel, string>(nameof(IncomingTitle), "Incoming", validate: static value => value is not null);
+	public static readonly StyledProperty<string> IncomingTitleProperty = AvaloniaProperty.Register<MergePanel, string>(
+		nameof(IncomingTitle),
+		"Incoming",
+		validate: static value => value is not null
+	);
 
 	/// <summary>Identifies the <see cref="CurrentTitle"/> styled property.</summary>
-	public static readonly StyledProperty<string> CurrentTitleProperty = AvaloniaProperty.Register<MergePanel, string>(nameof(CurrentTitle), "Current", validate: static value => value is not null);
+	public static readonly StyledProperty<string> CurrentTitleProperty = AvaloniaProperty.Register<MergePanel, string>(
+		nameof(CurrentTitle),
+		"Current",
+		validate: static value => value is not null
+	);
 
 	/// <summary>Identifies the <see cref="BaseTitle"/> styled property.</summary>
-	public static readonly StyledProperty<string> BaseTitleProperty = AvaloniaProperty.Register<MergePanel, string>(nameof(BaseTitle), "Base", validate: static value => value is not null);
+	public static readonly StyledProperty<string> BaseTitleProperty = AvaloniaProperty.Register<MergePanel, string>(
+		nameof(BaseTitle),
+		"Base",
+		validate: static value => value is not null
+	);
 
 	/// <summary>Identifies the <see cref="ResultTitle"/> styled property.</summary>
-	public static readonly StyledProperty<string> ResultTitleProperty = AvaloniaProperty.Register<MergePanel, string>(nameof(ResultTitle), "Result", validate: static value => value is not null);
+	public static readonly StyledProperty<string> ResultTitleProperty = AvaloniaProperty.Register<MergePanel, string>(
+		nameof(ResultTitle),
+		"Result",
+		validate: static value => value is not null
+	);
 
 	static MergePanel()
 	{
 		FocusableProperty.OverrideDefaultValue<MergePanel>(false);
 
-		ShowBaseProperty.Changed.AddClassHandler<MergePanel>(static (panel, e) =>
-		{
-			panel.PseudoClasses.Set(":show-base", e.NewValue is true);
-			panel.UpdateBaseColumn();
-		});
+		ShowBaseProperty.Changed.AddClassHandler<MergePanel>(
+			static (panel, e) =>
+			{
+				panel.PseudoClasses.Set(":show-base", e.NewValue is true);
+				panel.UpdateBaseColumn();
+			}
+		);
 	}
 
 	/// <summary>
-	/// Whether the base shows as a third editor beside the two sides; a theme selects <c>:show-base</c>. The default is <see langword="false"/>.
+	/// Whether the base shows as a third editor beside the two sides; a theme selects <c>:show-base</c>.
+	/// The default is <see langword="false"/>.
 	/// </summary>
 	public bool ShowBase
 	{

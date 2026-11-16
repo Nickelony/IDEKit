@@ -5,17 +5,20 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Carries out the file operations of a language-server edit through a view coordinator, so the store and its views follow each one.
+/// Carries out the file operations of a language-server edit through a view coordinator, so the store and its views
+/// follow each one.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The store changes files only through documents, so an operation opens its file first: a create writes the new document, a rename moves
-/// the document and rebases the identity its views hold, and a delete removes the document and closes its views. A file the store cannot load
-/// as text therefore fails its operation. A folder is told from a file by the failed open, and a folder rename or delete moves every tracked document
+/// The store changes files only through documents, so an operation opens its file first:
+/// a create writes the new document, a rename moves the document and rebases the identity its views hold, and a delete
+/// removes the document and closes its views. A file the store cannot load as text therefore fails its operation.
+/// A folder is told from a file by the failed open, and a folder rename or delete moves every tracked document
 /// below it with it.
 /// </para>
 /// <para>
-/// Each operation reports how it ended and never throws for a refusal; a canceled token ends the operation as a failure with the canceled code.
+/// Each operation reports how it ended and never throws for a refusal; a canceled token ends the operation as a failure
+/// with the canceled code.
 /// </para>
 /// </remarks>
 internal sealed class ResourceOperationRunner
@@ -27,7 +30,8 @@ internal sealed class ResourceOperationRunner
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow them.</param>
 	/// <param name="openOptions">
-	/// The encoding and new-file format defaults for the files the runner opens, or <see langword="null"/> for the defaults.
+	/// The encoding and new-file format defaults for the files the runner opens,
+	/// or <see langword="null"/> for the defaults.
 	/// </param>
 	internal ResourceOperationRunner(IDocumentViewCoordinator coordinator, DocumentOpenOptions? openOptions)
 	{
@@ -90,7 +94,9 @@ internal sealed class ResourceOperationRunner
 
 		DocumentViewCoordinatorOpenResult opened = await _coordinator.OpenAsync(path, _creating, cancellationToken).ConfigureAwait(false);
 
-		return opened.Snapshot is { } created && opened.Outcome is DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen
+		return
+			opened.Snapshot is { } created
+			&& opened.Outcome is DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen
 			? await WriteEmptyAsync(create, created, cancellationToken).ConfigureAwait(false)
 			: Failed(create, opened.Failure ?? new DocumentOperationFailure(opened.Outcome.ToString(), $"'{path}' could not be created."));
 	}
@@ -118,10 +124,13 @@ internal sealed class ResourceOperationRunner
 			.ConfigureAwait(false);
 
 		return committed.StoreResult is { Outcome: DocumentCommitOutcome.Committed } && committed.StoreResult.Snapshot is { ExistsOnDisk: true }
-			? new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = snapshot }
+				? new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = snapshot }
 			: committed.StoreResult is { } rejected
-				? Failed(create, rejected.Failure ?? new DocumentOperationFailure(rejected.Outcome.ToString(), $"'{current.DisplayName}' was not written."))
-				: Refused(create, committed, "written");
+				? Failed(
+					create,
+					rejected.Failure ?? new DocumentOperationFailure(rejected.Outcome.ToString(), $"'{current.DisplayName}' was not written.")
+				)
+			: Refused(create, committed, "written");
 	}
 
 	private async Task<ResourceOperationResult> RenameAsync(RenameFile rename, CancellationToken cancellationToken)
@@ -147,7 +156,8 @@ internal sealed class ResourceOperationRunner
 		if (EnsureFolderAbove(destinationPath) is { } notCreated)
 			return Failed(rename, notCreated);
 
-		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> moved = await MoveAsync(snapshot, destinationPath, cancellationToken).ConfigureAwait(false);
+		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> moved = await MoveAsync(snapshot, destinationPath, cancellationToken)
+			.ConfigureAwait(false);
 
 		if (moved.StoreResult.Outcome is DocumentRenameOutcome.DestinationExists or DocumentRenameOutcome.DestinationInUse)
 		{
@@ -181,7 +191,11 @@ internal sealed class ResourceOperationRunner
 	}
 
 	// A rename that overwrites replaces a file and never a folder. The destination is opened to delete it, so the delete reaches its views too.
-	private async Task<ResourceOperationResult?> DeleteDestinationAsync(RenameFile rename, string destinationPath, CancellationToken cancellationToken)
+	private async Task<ResourceOperationResult?> DeleteDestinationAsync(
+		RenameFile rename,
+		string destinationPath,
+		CancellationToken cancellationToken
+	)
 	{
 		Probe destination = await ProbeAsync(destinationPath, cancellationToken).ConfigureAwait(false);
 
@@ -190,7 +204,13 @@ internal sealed class ResourceOperationRunner
 			return destination.Kind switch
 			{
 				ProbeKind.Missing => null,
-				ProbeKind.Folder => Failed(rename, DocumentViewOperationFailureCodes.ResourceIsFolder, $"'{destinationPath}' is a folder, which a rename does not overwrite."),
+
+				ProbeKind.Folder => Failed(
+					rename,
+					DocumentViewOperationFailureCodes.ResourceIsFolder,
+					$"'{destinationPath}' is a folder, which a rename does not overwrite."
+				),
+
 				_ => Failed(rename, destination.FailureOrUnknown(destinationPath)),
 			};
 		}
@@ -199,11 +219,10 @@ internal sealed class ResourceOperationRunner
 			.DeleteAsync(new DocumentDeleteRequest(existing.Identity, existing.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
-		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted }
-			? null
+		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted } ? null
 			: deleted.StoreResult is { } failed
 				? Failed(rename, failed.Failure ?? new DocumentOperationFailure(failed.Outcome.ToString(), $"'{destinationPath}' was not replaced."))
-				: Refused(rename, deleted, "replaced");
+			: Refused(rename, deleted, "replaced");
 	}
 
 	private async Task<ResourceOperationResult> RenameFolderAsync(
@@ -223,20 +242,27 @@ internal sealed class ResourceOperationRunner
 		if (moved.StoreResult is not { } result)
 			return Failed(rename, DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, $"A view below '{sourcePath}' blocked the rename.");
 
-		switch (result.Outcome)
+		return result.Outcome switch
 		{
-			case DocumentDirectoryRenameOutcome.Renamed or DocumentDirectoryRenameOutcome.NoChange:
-				return new ResourceOperationResult(rename, ResourceOperationOutcome.Applied);
+			DocumentDirectoryRenameOutcome.Renamed or DocumentDirectoryRenameOutcome.NoChange => new ResourceOperationResult(
+				rename,
+				ResourceOperationOutcome.Applied
+			),
 
-			case DocumentDirectoryRenameOutcome.DestinationExists or DocumentDirectoryRenameOutcome.DestinationInUse when rename.IgnoreIfExists && !rename.Overwrite:
-				return new ResourceOperationResult(rename, ResourceOperationOutcome.Ignored);
+			DocumentDirectoryRenameOutcome.DestinationExists
+			or DocumentDirectoryRenameOutcome.DestinationInUse when rename.IgnoreIfExists && !rename.Overwrite => new ResourceOperationResult(
+				rename,
+				ResourceOperationOutcome.Ignored
+			),
 
-			case DocumentDirectoryRenameOutcome.DestinationExists or DocumentDirectoryRenameOutcome.DestinationInUse:
-				return Failed(rename, DocumentViewOperationFailureCodes.ResourceExists, $"'{destinationPath}' exists, and a folder rename does not overwrite.");
+			DocumentDirectoryRenameOutcome.DestinationExists or DocumentDirectoryRenameOutcome.DestinationInUse => Failed(
+				rename,
+				DocumentViewOperationFailureCodes.ResourceExists,
+				$"'{destinationPath}' exists, and a folder rename does not overwrite."
+			),
 
-			default:
-				return Failed(rename, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{sourcePath}' was not renamed."));
-		}
+			_ => Failed(rename, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{sourcePath}' was not renamed.")),
+		};
 	}
 
 	private async Task<ResourceOperationResult> DeleteAsync(DeleteFile delete, CancellationToken cancellationToken)
@@ -264,10 +290,10 @@ internal sealed class ResourceOperationRunner
 			.ConfigureAwait(false);
 
 		return deleted.StoreResult is { Outcome: DocumentDeleteOutcome.Deleted }
-			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied) { Previous = snapshot }
+				? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied) { Previous = snapshot }
 			: deleted.StoreResult is { } failed
 				? Failed(delete, failed.Failure ?? new DocumentOperationFailure(failed.Outcome.ToString(), $"'{path}' was not deleted."))
-				: Refused(delete, deleted, "deleted");
+			: Refused(delete, deleted, "deleted");
 	}
 
 	private async Task<ResourceOperationResult> DeleteFolderAsync(DeleteFile delete, string path, CancellationToken cancellationToken)
@@ -293,11 +319,8 @@ internal sealed class ResourceOperationRunner
 
 		return open switch
 		{
-			{ Outcome: DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen, Snapshot: { } snapshot } => new Probe(
-				ProbeKind.File,
-				snapshot,
-				Failure: null
-			),
+			{ Outcome: DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen, Snapshot: { } snapshot } =>
+				new Probe(ProbeKind.File, snapshot, Failure: null),
 
 			{ Outcome: DocumentViewCoordinatorOpenOutcome.NotFound } => new Probe(ProbeKind.Missing, Snapshot: null, Failure: null),
 			{ Outcome: DocumentViewCoordinatorOpenOutcome.IsDirectory } => new Probe(ProbeKind.Folder, Snapshot: null, Failure: null),
@@ -335,7 +358,12 @@ internal sealed class ResourceOperationRunner
 		where T : class
 	{
 		string viewIds = string.Join(", ", blocked.ViewSynchronization.Issues.Select(static issue => issue.ViewId));
-		return Failed(operation, DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, $"The views {viewIds} hold edits the store does not have, so the file was not {verb}.");
+
+		return Failed(
+			operation,
+			DocumentViewOperationFailureCodes.ViewHoldsPendingEdits,
+			$"The views {viewIds} hold edits the store does not have, so the file was not {verb}."
+		);
 	}
 
 	private static ResourceOperationResult Failed(ResourceOperation operation, string code, string message) =>

@@ -8,7 +8,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the shortcuts of the sample that name the place of a key, and how the key bindings window picks the stroke of a recorded press.</summary>
+/// <summary>
+/// Covers the shortcuts of the sample that name the place of a key, and how the key bindings window picks the stroke
+/// of a recorded press.
+/// </summary>
 [STATestClass]
 public sealed class SampleKeyPositionTests
 {
@@ -55,7 +58,12 @@ public sealed class SampleKeyPositionTests
 
 				string answer = await keys.RebindAsync(SampleCommandIds.FindNext, "Control+Shift+[G]");
 
-				Assert.AreSequenceEqual([PositionChord(KeyCode.G, KeyModifiers.Control | KeyModifiers.Shift)], keys.GetBindings(SampleCommandIds.FindNext), answer);
+				Assert.AreSequenceEqual(
+					[PositionChord(KeyCode.G, KeyModifiers.Control | KeyModifiers.Shift)],
+					keys.GetBindings(SampleCommandIds.FindNext),
+					answer
+				);
+
 				Assert.IsTrue(keys.IsBoundByPosition(SampleCommandIds.FindNext));
 				Assert.Contains("\"[G]\"", File.ReadAllText(Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName)));
 			}

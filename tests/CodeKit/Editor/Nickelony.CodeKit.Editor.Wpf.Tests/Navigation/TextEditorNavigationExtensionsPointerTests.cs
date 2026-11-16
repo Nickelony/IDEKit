@@ -5,11 +5,14 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-/// <summary>Verifies the ambient-pointer caret move of the WPF editor navigation operations and the resolver overload it builds on.</summary>
+/// <summary>
+/// Verifies the ambient-pointer caret move of the WPF editor navigation operations and the resolver overload
+/// it builds on.
+/// </summary>
 /// <remarks>
 /// The AvaloniaEdit binding takes the position from a pointer event instead, and its own suite covers that member.
-/// The wrapper reads the real mouse state; an editor that was never hosted cannot be under the mouse, so the first scenario exercises the real
-/// not-over-the-editor branch.
+/// The wrapper reads the real mouse state; an editor that was never hosted cannot be under the mouse, so the first
+/// scenario exercises the real not-over-the-editor branch.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

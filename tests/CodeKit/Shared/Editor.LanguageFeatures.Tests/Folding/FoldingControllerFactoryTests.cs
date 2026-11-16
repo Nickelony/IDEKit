@@ -25,8 +25,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory wires a folding controller to a real text area: the folding manager and its margin, the edit notifications,
-/// and the state of the folds across answers. The request ordering is covered by the controller tests, which run without an editor.
+/// Verifies that the factory wires a folding controller to a real text area: the folding manager
+/// and its margin, the edit notifications, and the state of the folds across answers. The request ordering is covered
+/// by the controller tests, which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -293,12 +294,17 @@ public sealed class FoldingControllerFactoryTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => FoldingControllerFactory.Create(textArea: null!, DocumentUri, provider));
 		Assert.ThrowsExactly<ArgumentNullException>(() => FoldingControllerFactory.Create(editor.TextArea, DocumentUri, provider: null!));
-		Assert.ThrowsExactly<ArgumentException>(() => FoldingControllerFactory.Create(editor.TextArea, documentUri: TestDocumentUris.Of(" "), provider));
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			FoldingControllerFactory.Create(editor.TextArea, documentUri: TestDocumentUris.Of(" "), provider)
+		);
 
 		Assert.IsNull(ManagerOf(editor));
 	}
 
-	/// <summary>Folds each function of the text it is asked about, from its first line to its <c>end</c> line.</summary>
+	/// <summary>
+	/// Folds each function of the text it is asked about, from its first line to its <c>end</c> line.
+	/// </summary>
 	private sealed class FunctionBlockProvider : IFoldingRangeProvider
 	{
 		internal List<FoldingRangeRequest> Requests { get; } = [];

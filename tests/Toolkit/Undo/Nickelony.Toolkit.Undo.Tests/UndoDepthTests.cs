@@ -12,8 +12,8 @@ public sealed class UndoDepthTests
 		foreach (RecordingUndoEntry entry in entries)
 			history.Record(entry);
 
-		CollectionAssert.AreEqual(new[] { "e4", "e3", "e2" }, history.UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { 1, 1, 0, 0, 0 }, entries.Select(entry => entry.DisposeCount).ToArray());
+		Assert.AreSequenceEqual(["e4", "e3", "e2"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual([1, 1, 0, 0, 0], [.. entries.Select(entry => entry.DisposeCount)]);
 	}
 
 	[TestMethod]
@@ -31,7 +31,7 @@ public sealed class UndoDepthTests
 			history.Record(new RecordingUndoEntry("child 3"));
 		}
 
-		CollectionAssert.AreEqual(new[] { "Group", "older" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Group", "older"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -68,7 +68,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual(1, droppedChild.DisposeCount);
 		Assert.IsFalse(off.CanUndo);
 
-		CollectionAssert.AreEqual(new[] { "Step" }, on.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Step"], [.. on.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -80,8 +80,8 @@ public sealed class UndoDepthTests
 		foreach (RecordingUndoEntry entry in entries)
 			history.Record(entry);
 
-		CollectionAssert.AreEqual(new[] { "e3", "e2" }, history.UndoDescriptions.ToArray(), "Two entries of 40 bytes fit the budget of 100.");
-		CollectionAssert.AreEqual(new[] { 1, 1, 0, 0 }, entries.Select(entry => entry.DisposeCount).ToArray());
+		Assert.AreSequenceEqual(["e3", "e2"], [.. history.UndoDescriptions], "Two entries of 40 bytes fit the budget of 100.");
+		Assert.AreSequenceEqual([1, 1, 0, 0], [.. entries.Select(entry => entry.DisposeCount)]);
 	}
 
 	[TestMethod]
@@ -92,7 +92,7 @@ public sealed class UndoDepthTests
 		history.Record(new RecordingUndoEntry("small") { EstimatedBytes = 10 });
 		history.Record(new RecordingUndoEntry("huge") { EstimatedBytes = 5_000 });
 
-		CollectionAssert.AreEqual(new[] { "huge" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["huge"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]

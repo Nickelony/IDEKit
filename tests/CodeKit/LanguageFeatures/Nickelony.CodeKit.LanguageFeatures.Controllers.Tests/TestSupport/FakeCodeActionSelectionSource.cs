@@ -5,19 +5,25 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>A selection source over a document text and a caret the test sets, which raises the change notifications a real editor would.</summary>
+/// <summary>
+/// A selection source over a document text and a caret the test sets, which raises the change notifications a real
+/// editor would.
+/// </summary>
 /// <remarks>
 /// The source mimics an editor without one: a caret move, a selection, and a document edit raise <see cref="Changed"/>
-/// like the editor's events do, and <see cref="ReplaceDocument"/> raises <see cref="DocumentReplaced"/> after it installed the new text.
-/// It counts its captures, its disposals, and the handlers attached to its events, so a test sees what the controller does with it. Like a real
-/// editor it accepts a read only on the thread of its dispatcher, so a controller that reads it elsewhere fails the test.
+/// like the editor's events do, and <see cref="ReplaceDocument"/> raises <see cref="DocumentReplaced"/>
+/// after it installed the new text. It counts its captures, its disposals, and the handlers attached to its events,
+/// so a test sees what the controller does with it. Like a real editor it accepts a read only on the thread
+/// of its dispatcher, so a controller that reads it elsewhere fails the test.
 /// </remarks>
 internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : ICodeActionSelectionSource
 {
 	private EventHandler? _changed;
 	private EventHandler? _documentReplaced;
 
-	/// <summary>The document text the source reports; <see langword="null"/> means the editor has no document.</summary>
+	/// <summary>
+	/// The document text the source reports; <see langword="null"/> means the editor has no document.
+	/// </summary>
 	public string? DocumentText { get; private set; } = "one\ntwo\nthree";
 
 	/// <summary>The caret offset the source reports.</summary>
@@ -38,10 +44,15 @@ internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : 
 	/// <summary>The number of handlers currently attached to <see cref="DocumentReplaced"/>.</summary>
 	public int DocumentReplacedSubscriberCount => _documentReplaced?.GetInvocationList().Length ?? 0;
 
-	/// <summary>Holds an optional replacement of the capture, for example to throw the way an editor in an invalid state does.</summary>
+	/// <summary>
+	/// Holds an optional replacement of the capture, for example to throw the way an editor in an invalid state does.
+	/// </summary>
 	public Func<CodeActionSelection?>? CaptureOverride { get; set; }
 
-	/// <summary>Holds an optional action that runs when the source is disposed, for example to throw the way a faulty host source does.</summary>
+	/// <summary>
+	/// Holds an optional action that runs when the source is disposed, for example to throw the way a faulty host
+	/// source does.
+	/// </summary>
 	public Action? DisposeOverride { get; set; }
 
 	/// <inheritdoc/>
@@ -93,7 +104,10 @@ internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : 
 		DisposeOverride?.Invoke();
 	}
 
-	/// <summary>Moves the caret and collapses the selection, the way a caret move in the editor does, and raises <see cref="Changed"/>.</summary>
+	/// <summary>
+	/// Moves the caret and collapses the selection, the way a caret move
+	/// in the editor does, and raises <see cref="Changed"/>.
+	/// </summary>
 	/// <param name="offset">The new caret offset.</param>
 	public void MoveCaret(int offset)
 	{
@@ -114,7 +128,9 @@ internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : 
 		_changed?.Invoke(this, EventArgs.Empty);
 	}
 
-	/// <summary>Replaces the text of the shown document and raises <see cref="Changed"/>, the way an edit does.</summary>
+	/// <summary>
+	/// Replaces the text of the shown document and raises <see cref="Changed"/>, the way an edit does.
+	/// </summary>
 	/// <param name="text">The new text.</param>
 	public void EditDocument(string text)
 	{
@@ -125,8 +141,12 @@ internal sealed class FakeCodeActionSelectionSource(IUiDispatcher dispatcher) : 
 		_changed?.Invoke(this, EventArgs.Empty);
 	}
 
-	/// <summary>Shows another document (or none) and raises <see cref="DocumentReplaced"/> after the new document is in place.</summary>
-	/// <param name="text">The text of the new document, or <see langword="null"/> for an editor without a document.</param>
+	/// <summary>
+	/// Shows another document (or none) and raises <see cref="DocumentReplaced"/> after the new document is in place.
+	/// </summary>
+	/// <param name="text">
+	/// The text of the new document, or <see langword="null"/> for an editor without a document.
+	/// </param>
 	public void ReplaceDocument(string? text)
 	{
 		DocumentText = text;

@@ -14,12 +14,17 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the hooks that show the messages, the progress and the edits of a language server in the sample.</summary>
+/// <summary>
+/// Covers the hooks that show the messages, the progress and the edits of a language server in the sample.
+/// </summary>
 [TestClass]
 public sealed class SampleLanguageServersTests
 {
 	private static readonly WorkspaceEdit s_edit = new([
-		new TextDocumentEdit(TestDocumentUris.Of("a.cs"), [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), "using System;\n")]),
+		new TextDocumentEdit(
+			TestDocumentUris.Of("a.cs"),
+			[new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), "using System;\n")]
+		),
 	]);
 
 	[TestMethod]
@@ -122,7 +127,10 @@ public sealed class SampleLanguageServersTests
 	[TestMethod]
 	public void DescribeTrace_NamesTheServer_AndPutsTheDetailsBelowTheMessage()
 	{
-		Assert.AreEqual("Lua trace: Received request 'initialize'", SampleLanguageServers.DescribeTrace("Lua", new ServerTraceMessage("Received request 'initialize'")));
+		Assert.AreEqual(
+			"Lua trace: Received request 'initialize'",
+			SampleLanguageServers.DescribeTrace("Lua", new ServerTraceMessage("Received request 'initialize'"))
+		);
 
 		Assert.AreEqual(
 			"Lua trace: Received request 'initialize'\n{\"processId\":1}",

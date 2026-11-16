@@ -3,11 +3,12 @@ using System.Threading.Channels;
 namespace Nickelony.Toolkit.FileSearch;
 
 /// <summary>
-/// A search of a folder that runs on a thread of the pool: the files with a match as it finds them, its totals so far, and how it ended.
+/// A search of a folder that runs on a thread of the pool: the files with a match as it finds them, its totals so far,
+/// and how it ended.
 /// </summary>
 /// <remarks>
-/// <see cref="Files"/> hands each file to the code that enumerates it, so a host
-/// that enumerates on its UI thread receives the files there, in the order of the walk, and none after the enumeration ends. The enumeration ends
+/// <see cref="Files"/> hands each file to the code that enumerates it, so a host that enumerates on its UI
+/// thread receives the files there, in the order of the walk, and none after the enumeration ends. The enumeration ends
 /// when the search does, and throws the exception that ended the search.
 /// </remarks>
 public sealed class FileSearchHandle
@@ -39,8 +40,8 @@ public sealed class FileSearchHandle
 
 	/// <summary>The files with a match, in the order of the walk, as the search finishes reading them.</summary>
 	/// <remarks>
-	/// The sequence can be enumerated once. Cancel the search
-	/// with the token passed to <see cref="FileSearchOperations.StartSearch(string, FileSearchQuery, FileSearchOptions, CancellationToken)"/>;
+	/// The sequence can be enumerated once. Cancel the search with the token passed
+	/// to <see cref="FileSearchOperations.StartSearch(string, FileSearchQuery, FileSearchOptions, CancellationToken)"/>;
 	/// the token of <c>WithCancellation</c> only stops the enumeration, and the search goes on until it ends.
 	/// </remarks>
 	public IAsyncEnumerable<FileSearchFileResult> Files => _files.Reader.ReadAllAsync();
@@ -57,8 +58,8 @@ public sealed class FileSearchHandle
 
 	/// <summary>The task that completes with the totals and the truncation when the search ends.</summary>
 	/// <remarks>
-	/// The task is canceled when the token of the search is, and faulted when the search fails. Every file is in <see cref="Files"/> by the time
-	/// the task completes.
+	/// The task is canceled when the token of the search is, and faulted when the search fails.
+	/// Every file is in <see cref="Files"/> by the time the task completes.
 	/// </remarks>
 	public Task<FileSearchResult> Completion { get; }
 

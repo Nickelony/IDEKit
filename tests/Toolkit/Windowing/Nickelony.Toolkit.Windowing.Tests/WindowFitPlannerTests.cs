@@ -106,7 +106,11 @@ public sealed class WindowFitPlannerTests
 	[TestMethod]
 	public void Plan_WhenNoScreenIsMarkedPrimaryAndNoneOverlaps_FallsBackToTheFirstScreen()
 	{
-		WindowFitPlan plan = Plan(new WindowBounds(X: -9000, Y: -9000, Width: 100, Height: 100), new ScreenDescriptor(new WindowBounds(X: 0, Y: 0, Width: 800, Height: 600)), s_right);
+		WindowFitPlan plan = Plan(
+			new WindowBounds(X: -9000, Y: -9000, Width: 100, Height: 100),
+			new ScreenDescriptor(new WindowBounds(X: 0, Y: 0, Width: 800, Height: 600)),
+			s_right
+		);
 
 		Assert.AreEqual(0, plan.ScreenIndex);
 		Assert.AreEqual(new WindowBounds(X: 0, Y: 0, Width: 100, Height: 100), plan.Bounds);

@@ -7,7 +7,8 @@ using StreamJsonRpc;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// Builds the session teardown and the standard-error reader with their collaborators, and sessions over in-memory streams, without a client.
+/// Builds the session teardown and the standard-error reader with their collaborators,
+/// and sessions over in-memory streams, without a client.
 /// </summary>
 internal sealed class SessionTeardownTestHost
 {
@@ -15,9 +16,15 @@ internal sealed class SessionTeardownTestHost
 	/// <param name="shutdownRequestTimeout">
 	/// How long the teardown waits for the shutdown request and the exit notification; 1.5 seconds when omitted.
 	/// </param>
-	/// <param name="disposeWaitTimeout">How long the teardown waits for the background loops; 0.5 seconds when omitted.</param>
-	/// <param name="serverOutput">The bounds on server output the collaborators read; the defaults when omitted.</param>
-	/// <param name="responsivenessProbe">The probe that an unresponsive teardown sends first; none when omitted.</param>
+	/// <param name="disposeWaitTimeout">
+	/// How long the teardown waits for the background loops; 0.5 seconds when omitted.
+	/// </param>
+	/// <param name="serverOutput">
+	/// The bounds on server output the collaborators read; the defaults when omitted.
+	/// </param>
+	/// <param name="responsivenessProbe">
+	/// The probe that an unresponsive teardown sends first; none when omitted.
+	/// </param>
 	/// <param name="timeProvider">The clock of the teardown timers; the system clock when omitted.</param>
 	internal SessionTeardownTestHost(
 		ILogger logger,
@@ -82,12 +89,14 @@ internal sealed class SessionTeardownTestHost
 	internal void MarkClientDisposed() => _ = Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
 
 	/// <summary>
-	/// Creates a session whose JSON-RPC instance writes to <paramref name="serverInputStream"/> and reads from <paramref name="serverOutputStream"/>.
+	/// Creates a session whose JSON-RPC instance writes to <paramref name="serverInputStream"/> and reads
+	/// from <paramref name="serverOutputStream"/>.
 	/// </summary>
 	/// <remarks>
-	/// A session created without a <paramref name="connection"/> carries a <see cref="RecordingLanguageServerConnection"/>
-	/// over the same streams and process, because a session that a client creates always has a connection. The message handler
-	/// logs to <paramref name="handlerLogger"/>, or nowhere when it is omitted.
+	/// A session created without a <paramref name="connection"/>
+	/// carries a <see cref="RecordingLanguageServerConnection"/> over the same streams and process, because a session
+	/// that a client creates always has a connection. The message handler logs to <paramref name="handlerLogger"/>,
+	/// or nowhere when it is omitted.
 	/// </remarks>
 	internal static ConnectionSession CreateSession(
 		long generation,

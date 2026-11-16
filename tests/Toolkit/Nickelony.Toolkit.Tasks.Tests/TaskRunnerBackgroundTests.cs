@@ -1,10 +1,16 @@
 namespace Nickelony.Toolkit.Tasks.Tests;
 
-/// <summary>Covers a background task: its problems publish at each end line, and each cycle replaces the one before it.</summary>
+/// <summary>
+/// Covers a background task: its problems publish at each end line, and each cycle replaces the one before it.
+/// </summary>
 [TestClass]
-public sealed class TaskRunnerBackgroundTests
+public sealed partial class TaskRunnerBackgroundTests
 {
-	private async Task<(List<TaskProblemSet> Published, TaskRunResult Result)> RunAsync(string[] lines, ProblemMatcher matcher, ProcessRunOutcome outcome = ProcessRunOutcome.Canceled)
+	private async Task<(List<TaskProblemSet> Published, TaskRunResult Result)> RunAsync(
+		string[] lines,
+		ProblemMatcher matcher,
+		ProcessRunOutcome outcome = ProcessRunOutcome.Canceled
+	)
 	{
 		var runner = new ScriptedProcessRunner(
 			(request, _) =>
@@ -87,13 +93,7 @@ public sealed class TaskRunnerBackgroundTests
 	[TestMethod]
 	public async Task RunAsync_LinesBeforeTheFirstBeginLine_AreNotMatched()
 	{
-		string[] output =
-		[
-			"a.cs(1,2): error E1: before any pass",
-			"[watch] start",
-			"b.cs(3,4): error E2: in a pass",
-			"[watch] end",
-		];
+		string[] output = ["a.cs(1,2): error E1: before any pass", "[watch] start", "b.cs(3,4): error E2: in a pass", "[watch] end"];
 
 		(List<TaskProblemSet> published, _) = await RunAsync(output, TestMatchers.Watching());
 
@@ -122,14 +122,7 @@ public sealed class TaskRunnerBackgroundTests
 	[TestMethod]
 	public async Task RunAsync_ABeginLineInsideACycle_StartsItOver()
 	{
-		string[] output =
-		[
-			"[watch] start",
-			"a.cs(1,2): error E1: abandoned",
-			"[watch] start",
-			"b.cs(3,4): error E2: kept",
-			"[watch] end",
-		];
+		string[] output = ["[watch] start", "a.cs(1,2): error E1: abandoned", "[watch] start", "b.cs(3,4): error E2: kept", "[watch] end"];
 
 		(List<TaskProblemSet> published, _) = await RunAsync(output, TestMatchers.Watching());
 
@@ -146,10 +139,7 @@ public sealed class TaskRunnerBackgroundTests
 	[TestMethod]
 	public async Task RunAsync_AMarkerLine_IsNotReadAsAProblem()
 	{
-		var matcher = TestMatchers.Watching() with
-		{
-			Patterns = [new ProblemPattern { Regex = new Regex("^(?<message>.+)$", RegexOptions.CultureInvariant) }],
-		};
+		ProblemMatcher matcher = TestMatchers.Watching() with { Patterns = [new ProblemPattern { Regex = MyRegex() }] };
 
 		(List<TaskProblemSet> published, _) = await RunAsync(["[watch] start", "one line", "[watch] end"], matcher);
 
@@ -159,12 +149,12 @@ public sealed class TaskRunnerBackgroundTests
 	[TestMethod]
 	public async Task RunAsync_ACycle_StartsItsMultiLineSequencesAgain()
 	{
-		var matcher = TestMatchers.Report() with
+		ProblemMatcher matcher = TestMatchers.Report() with
 		{
 			Background = new BackgroundPatternPair
 			{
-				Begin = new Regex("^pass$", RegexOptions.CultureInvariant),
-				End = new Regex("^done$", RegexOptions.CultureInvariant),
+				Begin = MyRegex1(),
+				End = MyRegex2(),
 			},
 		};
 
@@ -192,4 +182,13 @@ public sealed class TaskRunnerBackgroundTests
 	}
 
 	public required TestContext TestContext { get; set; }
+
+	[GeneratedRegex("^(?<message>.+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex("^pass$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex("^done$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex2();
 }

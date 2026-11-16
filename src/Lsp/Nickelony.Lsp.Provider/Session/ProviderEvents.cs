@@ -3,14 +3,18 @@ using Nickelony.CodeKit.LanguageFeatures.Refresh;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Holds a provider's events, raises them with handler isolation, and drops every subscriber once the provider is disposed.</summary>
+/// <summary>
+/// Holds a provider's events, raises them with handler isolation, and drops every subscriber once the provider
+/// is disposed.
+/// </summary>
 /// <remarks>
 /// <para>
-/// One lock orders subscribing, raising and closing. A handler added after disposal began is dropped instead of kept, and a raise that already copied
-/// its subscribers stops at the next handler boundary.
+/// One lock orders subscribing, raising and closing. A handler added after disposal began is dropped instead of kept,
+/// and a raise that already copied its subscribers stops at the next handler boundary.
 /// </para>
 /// <para>
-/// The lock is a leaf: a raise copies the subscriber list under it and invokes the handlers outside it, so no subscriber code runs while it is held.
+/// The lock is a leaf: a raise copies the subscriber list under it and invokes
+/// the handlers outside it, so no subscriber code runs while it is held.
 /// </para>
 /// </remarks>
 internal sealed class ProviderEvents
@@ -174,7 +178,9 @@ internal sealed class ProviderEvents
 			callbackField = (TDelegate?)Delegate.Remove(callbackField, value);
 	}
 
-	/// <summary>Raises the subscribers of one callback field with handler isolation and an admission check before each handler.</summary>
+	/// <summary>
+	/// Raises the subscribers of one callback field with handler isolation and an admission check before each handler.
+	/// </summary>
 	/// <typeparam name="TDelegate">The callback delegate type of the raised event.</typeparam>
 	/// <param name="callbackAccessor">Returns the current callback list for the event; it runs under the lock.</param>
 	/// <param name="invoke">Invokes one handler.</param>

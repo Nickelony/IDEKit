@@ -165,7 +165,10 @@ public sealed class DiagnosticTagColorizerTests
 
 		using (window)
 		{
-			colorizer.ApplySegments([Segment(new TextRange(0, 10), DiagnosticTags.Unnecessary), Segment(new TextRange(5, 8), DiagnosticTags.Deprecated)]);
+			colorizer.ApplySegments([
+				Segment(new TextRange(0, 10), DiagnosticTags.Unnecessary),
+				Segment(new TextRange(5, 8), DiagnosticTags.Deprecated),
+			]);
 
 			Assert.AreEqual(0.5, OpacityAt(editor, 2), 1e-9);
 			Assert.IsFalse(IsStruckAt(editor, 2));

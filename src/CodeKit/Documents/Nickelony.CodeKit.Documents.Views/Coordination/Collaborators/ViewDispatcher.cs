@@ -4,24 +4,26 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Routes the actions of a coordinator operation to the dispatcher that may run them: the coordinator's own steps to the coordinator's dispatcher,
-/// and a call to a view with a dispatcher of its own to that dispatcher.
+/// Routes the actions of a coordinator operation to the dispatcher that may run them: the coordinator's own steps
+/// to the coordinator's dispatcher, and a call to a view with a dispatcher of its own to that dispatcher.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A view that implements <see cref="IDocumentDispatcherView"/> and whose dispatcher is not the thread that runs the coordinator's step is remote.
-/// Every call to a remote view starts as one action on its dispatcher, and the task it returns completes after the view's own task completed,
-/// so <see cref="ViewSection"/> treats it as a call that completes later: the step continues in a new action of the coordinator's dispatcher.
-/// A call to any other view starts inline in the coordinator's action.
+/// A view that implements <see cref="IDocumentDispatcherView"/> and whose dispatcher is not the thread that runs
+/// the coordinator's step is remote. Every call to a remote view starts as one action on its dispatcher, and the task
+/// it returns completes after the view's own task completed, so <see cref="ViewSection"/> treats it as a call
+/// that completes later: the step continues in a new action of the coordinator's dispatcher. A call to any other view
+/// starts inline in the coordinator's action.
 /// </para>
 /// <para>
-/// The coordinator's state is therefore read and changed only in actions of the coordinator's dispatcher, and a remote dispatcher runs
-/// nothing but view code.
+/// The coordinator's state is therefore read and changed only in actions of the coordinator's dispatcher, and a remote
+/// dispatcher runs nothing but view code.
 /// </para>
 /// <para>
-/// A remote dispatcher that refuses the action, as the dispatcher
-/// of a closed window does, fails that view's call and no other: the call then completes with the result that its caller built for a refusal,
-/// which carries <see cref="DocumentViewOperationFailureCodes.ViewDispatcherUnavailable"/>, instead of faulting the operation.
+/// A remote dispatcher that refuses the action, as the dispatcher of a closed window does, fails that view's
+/// call and no other: the call then completes with the result that its caller built for a refusal,
+/// which carries <see cref="DocumentViewOperationFailureCodes.ViewDispatcherUnavailable"/>, instead of faulting
+/// the operation.
 /// </para>
 /// </remarks>
 internal sealed class ViewDispatcher
@@ -32,14 +34,16 @@ internal sealed class ViewDispatcher
 
 	/// <param name="onCoordinator">The delegate that runs an action on the coordinator's dispatcher.</param>
 	/// <param name="coordinatorDispatcher">
-	/// The coordinator's dispatcher, which a view that carries the same instance is called on without asking the instance for its thread,
-	/// or <see langword="null"/> when the dispatcher is not an instance.
+	/// The coordinator's dispatcher, which a view that carries the same instance is called on without asking
+	/// the instance for its thread, or <see langword="null"/> when the dispatcher is not an instance.
 	/// </param>
 	/// <param name="carry">
-	/// Wraps an action so that it carries the stop mark of the operation that hands it to a dispatcher, or <see langword="null"/> to hand
-	/// it over as it is.
+	/// Wraps an action so that it carries the stop mark of the operation that hands it to a dispatcher,
+	/// or <see langword="null"/> to hand it over as it is.
 	/// </param>
-	/// <param name="lifetimeToken">The token that is canceled when the coordinator starts to stop, which every view call observes.</param>
+	/// <param name="lifetimeToken">
+	/// The token that is canceled when the coordinator starts to stop, which every view call observes.
+	/// </param>
 	internal ViewDispatcher(
 		ViewActionDispatcher onCoordinator,
 		IUiDispatcher? coordinatorDispatcher = null,
@@ -67,9 +71,12 @@ internal sealed class ViewDispatcher
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="call">The call, which touches only the members of <paramref name="view"/>.</param>
 	/// <param name="unavailable">
-	/// Builds the result of the call when the dispatcher of <paramref name="view"/> refuses it, from the failure that says so.
+	/// Builds the result of the call when the dispatcher of <paramref name="view"/> refuses it, from the failure
+	/// that says so.
 	/// </param>
-	/// <returns>The task of the call, which is the task of an action on the view's dispatcher when the view is remote.</returns>
+	/// <returns>
+	/// The task of the call, which is the task of an action on the view's dispatcher when the view is remote.
+	/// </returns>
 	internal ValueTask<T> StartAsync<T>(IDocumentView view, Func<ValueTask<T>> call, Func<DocumentOperationFailure, T> unavailable) =>
 		FindRemote(view) is { } remote ? new ValueTask<T>(StartRemoteAsync(remote, call, unavailable)) : call();
 
@@ -77,8 +84,9 @@ internal sealed class ViewDispatcher
 	/// <param name="view">The view the call is for.</param>
 	/// <param name="call">The call, which touches only the members of <paramref name="view"/>.</param>
 	/// <returns>
-	/// The task of the call, which is the task of an action on the view's dispatcher when the view is remote. The result is <see langword="null"/>
-	/// when the call ran, and the failure that says so when the dispatcher of <paramref name="view"/> refused it.
+	/// The task of the call, which is the task of an action on the view's dispatcher when the view is remote.
+	/// The result is <see langword="null"/> when the call ran, and the failure that says so when the dispatcher
+	/// of <paramref name="view"/> refused it.
 	/// </returns>
 	internal ValueTask<DocumentOperationFailure?> StartAsync(IDocumentView view, Func<ValueTask> call)
 	{
@@ -124,7 +132,11 @@ internal sealed class ViewDispatcher
 		return completion.Task;
 	}
 
-	private static async Task EndWithDispatcherAsync<T>(Task invoked, TaskCompletionSource<T> completion, Func<DocumentOperationFailure, T> unavailable)
+	private static async Task EndWithDispatcherAsync<T>(
+		Task invoked,
+		TaskCompletionSource<T> completion,
+		Func<DocumentOperationFailure, T> unavailable
+	)
 	{
 		try
 		{

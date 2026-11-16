@@ -4,8 +4,8 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Covers the conversion of indentation that leaves the lines of a literal alone and refuses a conversion that could change a block,
-/// so the whitespace inside a multi-line string is never rewritten.
+/// Covers the conversion of indentation that leaves the lines of a literal alone and refuses a conversion
+/// that could change a block, so the whitespace inside a multi-line string is never rewritten.
 /// </summary>
 [TestClass]
 public sealed class IndentationPlannerLiteralTests
@@ -14,7 +14,10 @@ public sealed class IndentationPlannerLiteralTests
 	private const string TabIndented = "function f()\n\tlocal s = [[\n\t\tinside\n\t]]\n\treturn s\nend\n";
 	private const string SpaceIndented = "function f()\n    local s = [[\n        inside\n    ]]\n    return s\nend\n";
 
-	private static readonly IndentationConversionOptions s_stringLines = new() { LiteralLineNumbers = new HashSet<int> { 3, 4 } };
+	private static readonly IndentationConversionOptions s_stringLines = new()
+	{
+		LiteralLineNumbers = new HashSet<int> { 3, 4 },
+	};
 
 	private static readonly IReadOnlySet<string> s_pythonBlockWords = new HashSet<string> { "if", "def", "for", "while", "class" };
 
@@ -50,7 +53,12 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanResize_LiteralLines_KeepTheirIndentationAndAreCounted()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanResize(snapshot: new StringTextSnapshot(SpaceIndented), currentSize: 4, newSize: 2, options: s_stringLines);
+		IndentationConversionPlan plan = IndentationPlanner.PlanResize(
+			snapshot: new StringTextSnapshot(SpaceIndented),
+			currentSize: 4,
+			newSize: 2,
+			options: s_stringLines
+		);
 
 		Assert.AreEqual("function f()\n  local s = [[\n        inside\n    ]]\n  return s\nend\n", Apply(SpaceIndented, plan.Edits));
 		Assert.AreEqual(2, plan.KeptLineCount);
@@ -78,9 +86,21 @@ public sealed class IndentationPlannerLiteralTests
 		const string text = "function f()\n    if x then\n\t\tprint(\"a\tb\")\n  \t  end\n\n    \n\t\nend\n   x\n";
 		var snapshot = new StringTextSnapshot(text);
 
-		Assert.AreSequenceEqual(IndentationPlanner.PlanToSpaces(snapshot, 4), IndentationPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits);
-		Assert.AreSequenceEqual(IndentationPlanner.PlanToTabs(snapshot, 4), IndentationPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).Edits);
-		Assert.AreSequenceEqual(IndentationPlanner.PlanResize(snapshot, 2, 3), IndentationPlanner.PlanResize(snapshot, currentSize: 2, newSize: 3, options: IndentationConversionOptions.Default).Edits);
+		Assert.AreSequenceEqual(
+			IndentationPlanner.PlanToSpaces(snapshot, 4),
+			IndentationPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits
+		);
+
+		Assert.AreSequenceEqual(
+			IndentationPlanner.PlanToTabs(snapshot, 4),
+			IndentationPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).Edits
+		);
+
+		Assert.AreSequenceEqual(
+			IndentationPlanner.PlanResize(snapshot, 2, 3),
+			IndentationPlanner.PlanResize(snapshot, currentSize: 2, newSize: 3, options: IndentationConversionOptions.Default).Edits
+		);
+
 		Assert.AreEqual(0, IndentationPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).KeptLineCount);
 	}
 
@@ -90,7 +110,11 @@ public sealed class IndentationPlannerLiteralTests
 		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
 			new StringTextSnapshot(TabIndented),
 			4,
-			new IndentationConversionOptions { LiteralLineNumbers = new HashSet<int> { 0, 99 } }
+
+			new IndentationConversionOptions
+			{
+				LiteralLineNumbers = new HashSet<int> { 0, 99 },
+			}
 		);
 
 		Assert.AreEqual(0, plan.KeptLineCount);
@@ -193,7 +217,12 @@ public sealed class IndentationPlannerLiteralTests
 		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
 			new StringTextSnapshot("def f():\n    \tx = 1\n"),
 			4,
-			new IndentationConversionOptions { BlockWords = s_pythonBlockWords, LiteralLineNumbers = new HashSet<int> { 2 } }
+
+			new IndentationConversionOptions
+			{
+				BlockWords = s_pythonBlockWords,
+				LiteralLineNumbers = new HashSet<int> { 2 },
+			}
 		);
 
 		Assert.IsFalse(plan.IsRefused);

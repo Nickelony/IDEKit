@@ -6,7 +6,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 
 public sealed partial class FeaturePopupChrome : ContentControl
 {
-	/// <summary>Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(FeaturePopupChrome));
 
 	static FeaturePopupChrome()
@@ -16,7 +18,8 @@ public sealed partial class FeaturePopupChrome : ContentControl
 	}
 
 	/// <summary>
-	/// The corner radius of the frame, which the default theme reads from <see cref="LanguageFeaturesResourceKeys.FeaturePopupChromeCornerRadius"/>.
+	/// The corner radius of the frame, which the default theme reads
+	/// from <see cref="LanguageFeaturesResourceKeys.FeaturePopupChromeCornerRadius"/>.
 	/// </summary>
 	public CornerRadius CornerRadius
 	{

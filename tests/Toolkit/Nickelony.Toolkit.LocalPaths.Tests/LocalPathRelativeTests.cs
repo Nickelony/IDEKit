@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.LocalPaths.Tests;
 
-/// <summary>Covers the part of a path below a directory, in its native and slash forms, and the move of a path onto another directory.</summary>
+/// <summary>
+/// Covers the part of a path below a directory, in its native and slash forms, and the move of a path
+/// onto another directory.
+/// </summary>
 [TestClass]
 public sealed class LocalPathRelativeTests
 {

@@ -13,7 +13,8 @@ public sealed record TaskRunResult
 	public required TaskRunOutcome Outcome { get; init; }
 
 	/// <summary>
-	/// The exit code of the tool when <see cref="Outcome"/> is <see cref="TaskRunOutcome.Exited"/>; otherwise, <see langword="null"/>.
+	/// The exit code of the tool
+	/// when <see cref="Outcome"/> is <see cref="TaskRunOutcome.Exited"/>; otherwise, <see langword="null"/>.
 	/// </summary>
 	public int? ExitCode { get; init; }
 
@@ -30,7 +31,9 @@ public sealed record TaskRunResult
 		init => _problems = value ?? s_noProblems;
 	}
 
-	/// <summary>The names of the variables that nothing defined, which <see cref="TaskRunOutcome.UnresolvedVariables"/> reports.</summary>
+	/// <summary>
+	/// The names of the variables that nothing defined, which <see cref="TaskRunOutcome.UnresolvedVariables"/> reports.
+	/// </summary>
 	public IReadOnlyList<string> UnresolvedVariables
 	{
 		get => _unresolvedVariables;

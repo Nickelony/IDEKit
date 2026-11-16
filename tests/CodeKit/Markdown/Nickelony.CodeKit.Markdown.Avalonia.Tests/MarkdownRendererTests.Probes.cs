@@ -173,12 +173,14 @@ public sealed partial class MarkdownRendererTests
 
 			first ??= focused;
 
-			stops.Add(focused switch
-			{
-				MarkdownLinkElement => LinkStop,
-				AvaloniaEdit.Editing.TextArea => EditorStop,
-				_ => focused.GetType().Name,
-			});
+			stops.Add(
+				focused switch
+				{
+					MarkdownLinkElement => LinkStop,
+					AvaloniaEdit.Editing.TextArea => EditorStop,
+					_ => focused.GetType().Name,
+				}
+			);
 		}
 
 		return stops;

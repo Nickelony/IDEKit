@@ -5,8 +5,9 @@ using Nickelony.Testing;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers the controller's request lifecycle: how a newer request, a cancellation, an invalidation, and a disposal supersede an outstanding request,
-/// the window between the coordinator's checks and the dispatched publication, and the execution of a chosen action.
+/// Covers the controller's request lifecycle: how a newer request, a cancellation, an invalidation, and a disposal
+/// supersede an outstanding request, the window between the coordinator's checks and the dispatched publication,
+/// and the execution of a chosen action.
 /// </summary>
 public sealed partial class CodeActionControllerTests
 {

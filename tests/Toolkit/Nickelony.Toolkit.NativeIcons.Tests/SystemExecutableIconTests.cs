@@ -2,7 +2,9 @@ using System.Diagnostics;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers real Windows executables, which carry the resource layouts of a linker and not those of a test image.</summary>
+/// <summary>
+/// Covers real Windows executables, which carry the resource layouts of a linker and not those of a test image.
+/// </summary>
 [TestClass]
 public sealed class SystemExecutableIconTests
 {
@@ -49,7 +51,11 @@ public sealed class SystemExecutableIconTests
 		IEnumerable<string> candidates = new[] { windows, Environment.SystemDirectory }
 			.Where(Directory.Exists)
 			.SelectMany(directory => Directory.EnumerateFiles(directory, "*.exe"))
-			.Concat(Directory.Exists(Path.Combine(windows, "SystemResources")) ? Directory.EnumerateFiles(Path.Combine(windows, "SystemResources"), "*.mun") : []);
+			.Concat(
+				Directory.Exists(Path.Combine(windows, "SystemResources"))
+					? Directory.EnumerateFiles(Path.Combine(windows, "SystemResources"), "*.mun")
+					: []
+			);
 
 		int files = 0;
 		int images = 0;
@@ -79,7 +85,11 @@ public sealed class SystemExecutableIconTests
 
 				Assert.AreEqual(image.Width, pixels.Width, path);
 				Assert.AreEqual(image.Height, pixels.Height, path);
-				Assert.IsTrue(pixels.Pixels.Span.ToArray().Where((value, index) => index % 4 == 3).Any(alpha => alpha > 0), $"{path}: an image of {image.Width} pixels is blank.");
+
+				Assert.IsTrue(
+					pixels.Pixels.Span.ToArray().Where((value, index) => index % 4 == 3).Any(alpha => alpha > 0),
+					$"{path}: an image of {image.Width} pixels is blank."
+				);
 
 				images++;
 				bitmaps += image.IsPng ? 0 : 1;
@@ -106,7 +116,10 @@ public sealed class SystemExecutableIconTests
 
 		try
 		{
-			var icon = new IconImageSet([new IconImage(width: 48, height: 48, bitsPerPixel: 32, data: new byte[40 + (48 * 4)]), new IconImage(width: 256, height: 256, bitsPerPixel: 32, data: new byte[0x4000])]);
+			var icon = new IconImageSet([
+				new IconImage(width: 48, height: 48, bitsPerPixel: 32, data: new byte[40 + (48 * 4)]),
+				new IconImage(width: 256, height: 256, bitsPerPixel: 32, data: new byte[0x4000]),
+			]);
 
 			try
 			{
@@ -122,7 +135,15 @@ public sealed class SystemExecutableIconTests
 			Assert.IsNotNull(read);
 			Assert.AreEqual(256, read.FindBestFit(256).Width);
 
-			using Process? process = Process.Start(new ProcessStartInfo(copy) { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true });
+			using var process = Process.Start(
+				new ProcessStartInfo(copy)
+				{
+					UseShellExecute = false,
+					RedirectStandardOutput = true,
+					CreateNoWindow = true,
+				}
+			);
+
 			Assert.IsNotNull(process);
 			await process.WaitForExitAsync(TestContext.CancellationToken);
 			Assert.AreEqual(0, process.ExitCode);

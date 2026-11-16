@@ -46,7 +46,7 @@ public sealed class EditorUndoOwnershipTests
 		Assert.AreEqual("xbeta new", b.Editor.Text);
 		Assert.AreEqual("ALPHA", a.Editor.Text);
 
-		CollectionAssert.AreEqual(new[] { "Typing" }, b.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Typing"], [.. b.History.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -62,7 +62,7 @@ public sealed class EditorUndoOwnershipTests
 		a.Editor.Document.Insert(0, "2 ");
 		a.Editor.Document.Insert(0, "3 ");
 
-		CollectionAssert.AreEqual(new[] { "Typing" }, b.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Typing"], [.. b.History.UndoDescriptions]);
 
 		UndoResult result = await rig.Histories.UndoAsync(b.History, TestContext.CancellationToken);
 
@@ -86,7 +86,7 @@ public sealed class EditorUndoOwnershipTests
 		// Typing in a clears the redo list of a, which removes the rename from the redo list of b below the typed character.
 		a.Editor.Document.Insert(0, "typed ");
 
-		CollectionAssert.AreEqual(new[] { "Typing" }, b.History.RedoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Typing"], [.. b.History.RedoDescriptions]);
 
 		UndoResult result = await rig.Histories.RedoAsync(b.History, TestContext.CancellationToken);
 
@@ -163,7 +163,7 @@ public sealed class EditorUndoOwnershipTests
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
 
-		CollectionAssert.AreEqual(new[] { "Paste" }, pane.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Paste"], [.. pane.History.UndoDescriptions]);
 
 		Assert.AreEqual("ABkeep ", pane.Editor.Text);
 		Assert.IsTrue(pane.History.HasUnsavedChanges);
@@ -188,7 +188,7 @@ public sealed class EditorUndoOwnershipTests
 		Assert.AreEqual("keep z", pane.Editor.Text);
 		Assert.IsFalse(pane.History.CanRedo, "The typing ended the redo of the paste.");
 
-		CollectionAssert.AreEqual(new[] { "Typing" }, pane.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Typing"], [.. pane.History.UndoDescriptions]);
 
 		await UndoAsync(rig, pane);
 
@@ -254,7 +254,7 @@ public sealed class EditorUndoOwnershipTests
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
 
-		CollectionAssert.AreEqual(new[] { "Edit", "Other", "Edit" }, pane.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Edit", "Other", "Edit"], [.. pane.History.UndoDescriptions]);
 
 		await UndoAsync(rig, pane);
 
@@ -278,11 +278,11 @@ public sealed class EditorUndoOwnershipTests
 		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", textBefore: "abkeep ", textAfter: "abkeep "));
 		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", textBefore: "abkeep ", textAfter: "abkeep "));
 
-		CollectionAssert.AreEqual(new[] { "Other", "Other" }, pane.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Other", "Other"], [.. pane.History.UndoDescriptions]);
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
 
-		CollectionAssert.AreEqual(new[] { "Edit", "Other" }, pane.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Edit", "Other"], [.. pane.History.UndoDescriptions]);
 		Assert.AreEqual("ABkeep ", pane.Editor.Text);
 
 		await UndoAsync(rig, pane);
@@ -310,7 +310,7 @@ public sealed class EditorUndoOwnershipTests
 		Continue(b, () => b.Editor.Document.Replace(0, 4, "BETA"));
 
 		Assert.AreEqual("BETA new", b.Editor.Text);
-		CollectionAssert.AreEqual(new[] { "Edit" }, b.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Edit"], [.. b.History.UndoDescriptions]);
 
 		await UndoAsync(rig, b);
 
@@ -370,8 +370,14 @@ public sealed class EditorUndoOwnershipTests
 		Assert.AreEqual("two", pane.Editor.Text);
 	}
 
-	private static async Task<(EditorUndoTestHost.Pane A, EditorUndoTestHost.Pane B)> OpenTwoAsync(EditorUndoTestHost rig, string first, string second) =>
-		(await rig.OpenAsync(s_noMerge, rig.NewDocument(first)), await rig.OpenAsync(s_noMerge, rig.NewDocument(second)));
+	private static async Task<(EditorUndoTestHost.Pane A, EditorUndoTestHost.Pane B)> OpenTwoAsync(
+		EditorUndoTestHost rig,
+		string first,
+		string second
+	)
+	{
+		return (await rig.OpenAsync(s_noMerge, rig.NewDocument(first)), await rig.OpenAsync(s_noMerge, rig.NewDocument(second)));
+	}
 
 	// Replaces the whole of a with a capitalized word and the three characters of b that start at the offset with "new", as one step.
 	private static void RenameAcrossBoth(EditorUndoTestHost rig, EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b, int bOffset)

@@ -12,6 +12,9 @@ public enum FindFailureKind
 	/// <summary>The search ran past <see cref="FindController.MatchTimeout"/>.</summary>
 	TimedOut = 2,
 
-	/// <summary>A replace-all would make the text longer than <see cref="FindController.MaxReplaceResultLength"/>, so it was refused.</summary>
+	/// <summary>
+	/// A replace-all would make the text longer than <see cref="FindController.MaxReplaceResultLength"/>,
+	/// so it was refused.
+	/// </summary>
 	ResultTooLarge = 3,
 }

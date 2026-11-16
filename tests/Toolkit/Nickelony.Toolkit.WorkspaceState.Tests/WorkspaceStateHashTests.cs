@@ -3,7 +3,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
 /// <summary>
-/// Pins the name that a root folder gets in the application data of the user: a fixed value for fixed input, because hosts and runs must agree on it.
+/// Pins the name that a root folder gets in the application data of the user: a fixed value for fixed input,
+/// because hosts and runs must agree on it.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceStateHashTests

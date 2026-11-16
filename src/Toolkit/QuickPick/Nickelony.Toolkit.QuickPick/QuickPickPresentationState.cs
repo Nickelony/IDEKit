@@ -1,9 +1,12 @@
 namespace Nickelony.Toolkit.QuickPick;
 
-/// <summary>Describes what a quick pick shows at one moment: the text, the rows, the active row and whether a query is slow.</summary>
+/// <summary>
+/// Describes what a quick pick shows at one moment: the text, the rows, the active row and whether a query is slow.
+/// </summary>
 /// <remarks>
 /// The controller publishes a new value on every change and never mutates one, so a presenter reads the value
-/// that <c>QuickPickController.Changed</c> announced. A host that drives the controller without the popup draws its own window from it.
+/// that <c>QuickPickController.Changed</c> announced. A host that drives the controller without the popup draws
+/// its own window from it.
 /// </remarks>
 public sealed record QuickPickPresentationState
 {
@@ -26,7 +29,9 @@ public sealed record QuickPickPresentationState
 		init => _text = value ?? throw new ArgumentNullException(nameof(Text));
 	}
 
-	/// <summary>The hint to show while <see cref="Text"/> is empty, which is the placeholder of the active mode.</summary>
+	/// <summary>
+	/// The hint to show while <see cref="Text"/> is empty, which is the placeholder of the active mode.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Placeholder
 	{
@@ -45,7 +50,9 @@ public sealed record QuickPickPresentationState
 	/// <summary>The index in <see cref="Rows"/> of the active row, or <c>-1</c> when no item can be active.</summary>
 	public int ActiveRowIndex { get; init; } = -1;
 
-	/// <summary>Whether the query has been running longer than the busy delay, which a presenter shows as a progress bar.</summary>
+	/// <summary>
+	/// Whether the query has been running longer than the busy delay, which a presenter shows as a progress bar.
+	/// </summary>
 	public bool IsBusy { get; init; }
 
 	/// <summary>The active item, or <see langword="null"/> when no item is active.</summary>

@@ -2,7 +2,10 @@ using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Creates the chords, override entries and override documents that the map builder and conflict detector suites feed their subjects.</summary>
+/// <summary>
+/// Creates the chords, override entries and override documents that the map builder and conflict detector suites feed
+/// their subjects.
+/// </summary>
 internal static class KeyChordTestHelpers
 {
 	/// <summary>Creates a one-stroke chord, which holds Control unless the modifiers say otherwise.</summary>

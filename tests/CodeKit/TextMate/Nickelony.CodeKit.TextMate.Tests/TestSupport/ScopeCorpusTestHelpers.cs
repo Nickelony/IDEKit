@@ -1,9 +1,14 @@
 namespace Nickelony.CodeKit.TextMate.Tests;
 
-/// <summary>Builds the themes and the scope stacks that compare the resolver's rule lookup with a full scan of the rules.</summary>
+/// <summary>
+/// Builds the themes and the scope stacks that compare the resolver's rule lookup with a full scan of the rules.
+/// </summary>
 internal static class ScopeCorpusTestHelpers
 {
-	/// <summary>A theme shaped like VS Code's Dark+: comma-separated scope lists, bare rules at several depths, and parent-scoped rules.</summary>
+	/// <summary>
+	/// A theme shaped like VS Code's Dark+: comma-separated scope lists, bare rules at several depths,
+	/// and parent-scoped rules.
+	/// </summary>
 	/// <returns>The theme.</returns>
 	internal static TextMateTokenTheme CreateDarkPlusLikeTheme()
 	{
@@ -122,8 +127,9 @@ internal static class ScopeCorpusTestHelpers
 	}
 
 	/// <summary>
-	/// A theme of selectors drawn at random from a small vocabulary, so many rules share a rightmost scope or differ only in their parents,
-	/// tie on specificity, merge as duplicates, use the child combinator, or set only some properties, with a defaults rule among them.
+	/// A theme of selectors drawn at random from a small vocabulary, so many rules share a rightmost
+	/// scope or differ only in their parents, tie on specificity, merge as duplicates, use the child combinator,
+	/// or set only some properties, with a defaults rule among them.
 	/// </summary>
 	/// <param name="seed">The seed that fixes the theme.</param>
 	/// <returns>The theme.</returns>
@@ -170,8 +176,8 @@ internal static class ScopeCorpusTestHelpers
 	}
 
 	/// <summary>
-	/// Builds scope stacks that exercise a theme's selectors: the parts of each selector stacked in order and extended with a suffix,
-	/// cut short inside a segment, buried among unrelated scopes, and drawn at random.
+	/// Builds scope stacks that exercise a theme's selectors: the parts of each selector stacked in order and extended
+	/// with a suffix, cut short inside a segment, buried among unrelated scopes, and drawn at random.
 	/// </summary>
 	/// <param name="theme">The theme whose selectors the stacks are built from.</param>
 	/// <param name="seed">The seed that fixes the random stacks.</param>
@@ -231,7 +237,10 @@ internal static class ScopeCorpusTestHelpers
 		return stacks;
 	}
 
-	/// <summary>The vocabulary of <see cref="CreateCollidingSelectorsTheme"/>: few names, nested and unnested, so selectors collide.</summary>
+	/// <summary>
+	/// The vocabulary of <see cref="CreateCollidingSelectorsTheme"/>: few names, nested and unnested,
+	/// so selectors collide.
+	/// </summary>
 	private static readonly string[] s_collidingVocabulary = ["a", "a.b", "a.b.c", "d", "d.e", "x.y", "x", "source.k", "source"];
 
 	private static TextMateTokenThemeRule Rule(string scope, string foreground, string? fontStyle = null)

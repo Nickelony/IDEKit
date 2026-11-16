@@ -4,7 +4,8 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>Converts an <see cref="IconImageSet"/> to and from the bytes of an ICO file.</summary>
 /// <remarks>
-/// A directory entry states a size of at most <see cref="MaxImageSize"/> pixels in one byte, so a file holds no larger image.
+/// A directory entry states a size of at most <see cref="MaxImageSize"/> pixels in one byte, so a file holds
+/// no larger image.
 /// </remarks>
 public static class IconFileCodec
 {
@@ -45,7 +46,14 @@ public static class IconFileCodec
 			if (length == 0 || offset > icoBytes.Length || length > icoBytes.Length - offset)
 				throw new InvalidDataException($"Image {i} of the icon file points outside the file.");
 
-			images.Add(IconImageFactory.Create(widthByte: entry[0], heightByte: entry[1], bitCount: BinaryPrimitives.ReadUInt16LittleEndian(entry[6..]), data: icoBytes.Slice((int)offset, (int)length).ToArray()));
+			images.Add(
+				IconImageFactory.Create(
+					widthByte: entry[0],
+					heightByte: entry[1],
+					bitCount: BinaryPrimitives.ReadUInt16LittleEndian(entry[6..]),
+					data: icoBytes.Slice((int)offset, (int)length).ToArray()
+				)
+			);
 		}
 
 		return new IconImageSet(images);
@@ -55,7 +63,9 @@ public static class IconFileCodec
 	/// <param name="images">The images to write.</param>
 	/// <returns>The complete content of the file.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="images"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">An image is wider or higher than <see cref="MaxImageSize"/> pixels.</exception>
+	/// <exception cref="ArgumentException">
+	/// An image is wider or higher than <see cref="MaxImageSize"/> pixels.
+	/// </exception>
 	public static byte[] Encode(IconImageSet images)
 	{
 		ArgumentNullException.ThrowIfNull(images);
@@ -97,14 +107,24 @@ public static class IconFileCodec
 		return bytes;
 	}
 
-	/// <summary>Refuses a set that holds an image larger than the directory of an ICO file or of a group icon resource can state.</summary>
-	/// <exception cref="ArgumentException">An image is wider or higher than <see cref="MaxImageSize"/> pixels.</exception>
+	/// <summary>
+	/// Refuses a set that holds an image larger than the directory of an ICO file or of a group icon resource
+	/// can state.
+	/// </summary>
+	/// <exception cref="ArgumentException">
+	/// An image is wider or higher than <see cref="MaxImageSize"/> pixels.
+	/// </exception>
 	internal static void EnsureFits(IconImageSet images)
 	{
 		foreach (IconImage image in images)
 		{
 			if (image.Width > MaxImageSize || image.Height > MaxImageSize)
-				throw new ArgumentException($"An icon holds images of at most {MaxImageSize} pixels, and one image is {image.Width} by {image.Height}.", nameof(images));
+			{
+				throw new ArgumentException(
+					$"An icon holds images of at most {MaxImageSize} pixels, and one image is {image.Width} by {image.Height}.",
+					nameof(images)
+				);
+			}
 		}
 	}
 }

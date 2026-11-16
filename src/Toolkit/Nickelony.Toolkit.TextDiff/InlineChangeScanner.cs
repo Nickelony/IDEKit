@@ -1,9 +1,13 @@
 namespace Nickelony.Toolkit.TextDiff;
 
-/// <summary>Finds the words or characters that differ between the text of the lines a hunk replaces and the text that replaces them.</summary>
+/// <summary>
+/// Finds the words or characters that differ between the text of the lines a hunk replaces and the text
+/// that replaces them.
+/// </summary>
 /// <remarks>
-/// Both texts are cut into tokens and matched like lines are, so a token that the two sides share stays unchanged wherever its line sits.
-/// A hunk of more tokens than <see cref="MaxTokenCount"/> on a side is not searched, because the cost grows with the size of the change.
+/// Both texts are cut into tokens and matched like lines are, so a token that the two sides share stays
+/// unchanged wherever its line sits. A hunk of more tokens than <see cref="MaxTokenCount"/> on a side is not searched,
+/// because the cost grows with the size of the change.
 /// </remarks>
 internal static class InlineChangeScanner
 {
@@ -169,9 +173,18 @@ internal static class InlineChangeScanner
 			bool singleMatch = next.FirstStart - previous.FirstEnd == 1 && next.SecondStart - previous.SecondEnd == 1;
 
 			if (singleMatch && IsInlineWhitespaceToken(original, originalTokens[previous.FirstEnd]))
-				joined[^1] = new TokenChange(FirstStart: previous.FirstStart, FirstEnd: next.FirstEnd, SecondStart: previous.SecondStart, SecondEnd: next.SecondEnd);
+			{
+				joined[^1] = new TokenChange(
+					FirstStart: previous.FirstStart,
+					FirstEnd: next.FirstEnd,
+					SecondStart: previous.SecondStart,
+					SecondEnd: next.SecondEnd
+				);
+			}
 			else
+			{
 				joined.Add(next);
+			}
 		}
 
 		return joined;

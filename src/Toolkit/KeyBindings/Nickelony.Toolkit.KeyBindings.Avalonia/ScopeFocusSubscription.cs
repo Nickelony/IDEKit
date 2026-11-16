@@ -7,12 +7,15 @@ using Avalonia.VisualTree;
 
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
-/// <summary>Calls an action when the focus leaves an element, its window is deactivated, or it leaves the visual tree.</summary>
+/// <summary>
+/// Calls an action when the focus leaves an element, its window is deactivated, or it leaves the visual tree.
+/// </summary>
 /// <remarks>
-/// Focus that moves between two elements inside the scope does not call the action, because a key pressed after such a move still belongs
-/// to the scope. A popup of the scope, such as a context menu or a flyout, counts as inside only when the caller asks for it, because a key release
-/// that goes to a popup never reaches the scope. The subscription is not thread-safe: it observes input events and must be created, used and disposed
-/// on the UI thread.
+/// Focus that moves between two elements inside the scope does not call the action,
+/// because a key pressed after such a move still belongs to the scope. A popup of the scope, such as a context
+/// menu or a flyout, counts as inside only when the caller asks for it, because a key release that goes to a popup
+/// never reaches the scope. The subscription is not thread-safe: it observes input events and must be created,
+/// used and disposed on the UI thread.
 /// </remarks>
 internal sealed class ScopeFocusSubscription : IDisposable
 {

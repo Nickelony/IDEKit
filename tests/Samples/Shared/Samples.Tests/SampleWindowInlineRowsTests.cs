@@ -11,7 +11,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the rows that a line of the sample editor reserves above its text: a code lens and the removed lines of an inline review.</summary>
+/// <summary>
+/// Covers the rows that a line of the sample editor reserves above its text: a code lens and the removed lines
+/// of an inline review.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -51,7 +54,11 @@ public sealed class SampleWindowInlineRowsTests
 				string written = pane.Editor.Text.Replace(Declaration, "local function greet(name, extra)", StringComparison.Ordinal);
 
 				await SampleTestHost.WaitUntilAsync(() => TryWrite(pane.FilePath, written), "The file could not be written.");
-				await SampleTestHost.WaitUntilAsync(() => window.Workbench.Reviews.FindOutsideReview(pane.FilePath) is not null, "The write opened no review.");
+
+				await SampleTestHost.WaitUntilAsync(
+					() => window.Workbench.Reviews.FindOutsideReview(pane.FilePath) is not null,
+					"The write opened no review."
+				);
 
 				await SampleTestHost.WaitUntilAsync(
 					() =>
@@ -63,7 +70,12 @@ public sealed class SampleWindowInlineRowsTests
 					"The block of the review did not add its row to the line of the lens."
 				);
 
-				Assert.AreEqual(expected: lineHeight * 3.0, actual: textView.GetVisualLine(line)!.Height, delta: lineHeight * 0.3, message: "A lens row, one removed line and the text stack.");
+				Assert.AreEqual(
+					expected: lineHeight * 3.0,
+					actual: textView.GetVisualLine(line)!.Height,
+					delta: lineHeight * 0.3,
+					message: "A lens row, one removed line and the text stack."
+				);
 			}
 		);
 	}

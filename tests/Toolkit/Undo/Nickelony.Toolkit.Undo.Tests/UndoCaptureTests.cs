@@ -130,7 +130,7 @@ public sealed class UndoCaptureTests
 
 		UndoResult result = await history.UndoAsync();
 
-		CollectionAssert.AreEqual(new[] { 1 }, checkedStates);
+		Assert.AreSequenceEqual([1], checkedStates);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("The range shrank.", result.Message);
@@ -201,7 +201,7 @@ public sealed class UndoCaptureTests
 			capture.Dispose();
 		}
 
-		CollectionAssert.AreEqual(new[] { "Step" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -233,7 +233,12 @@ public sealed class UndoCaptureTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => history.BeginCapture<int>(null!));
 
-		UndoCaptureRequest<int> request = new() { Description = "Move", CaptureState = null!, ApplyState = _ => { } };
+		UndoCaptureRequest<int> request = new()
+		{
+			Description = "Move",
+			CaptureState = null!,
+			ApplyState = _ => { },
+		};
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => history.BeginCapture(request));
 	}

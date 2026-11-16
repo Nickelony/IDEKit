@@ -10,7 +10,9 @@ internal readonly record struct DocumentOnTypeFormattingProviderCapability
 	[JsonPropertyName("firstTriggerCharacter")]
 	public string? FirstTriggerCharacter { get; init; }
 
-	/// <summary>The further characters that trigger formatting when typed, or <see langword="null"/> when the server named none.</summary>
+	/// <summary>
+	/// The further characters that trigger formatting when typed, or <see langword="null"/> when the server named none.
+	/// </summary>
 	/// <remarks>
 	/// A malformed entry is skipped, so one bad character does not fail the handshake.
 	/// </remarks>

@@ -3,14 +3,17 @@ using System.Globalization;
 
 namespace Nickelony.CodeKit.Text;
 
-/// <summary>Cuts text that comes from outside the host, such as a language server's, to the length that one log line carries.</summary>
+/// <summary>
+/// Cuts text that comes from outside the host, such as a language server's, to the length that one log line carries.
+/// </summary>
 public static class TextTruncator
 {
 	/// <summary>The most characters of server text that one log line of the CodeKit packages carries.</summary>
 	public static int MaxLoggedCharacters { get; } = 2048;
 
 	/// <summary>
-	/// Returns the text unchanged when it fits <paramref name="maxCharacters"/>, and its first characters followed by a note of the cut otherwise.
+	/// Returns the text unchanged when it fits <paramref name="maxCharacters"/>, and its first characters followed
+	/// by a note of the cut otherwise.
 	/// </summary>
 	/// <param name="text">The text to cut, or <see langword="null"/>.</param>
 	/// <param name="maxCharacters">The most characters to keep, or <see langword="null"/> to keep all of them.</param>

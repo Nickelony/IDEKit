@@ -2,7 +2,9 @@ using Nickelony.CodeKit.Editor.Languages;
 
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies that the manifest of a Visual Studio Code extension becomes language definitions with absolute paths.</summary>
+/// <summary>
+/// Verifies that the manifest of a Visual Studio Code extension becomes language definitions with absolute paths.
+/// </summary>
 [TestClass]
 public sealed class LanguageManifestParserTests
 {
@@ -39,7 +41,7 @@ public sealed class LanguageManifestParserTests
 		LanguageDefinition lua = LanguageManifestParser.Parse(VsCodeLua, s_folder).Single();
 
 		Assert.AreEqual("lua", lua.Id);
-		CollectionAssert.AreEqual(new[] { ".lua" }, lua.Extensions.ToArray());
+		Assert.AreSequenceEqual([".lua"], [.. lua.Extensions]);
 
 		Assert.AreEqual("source.lua", lua.GrammarScopeName);
 		Assert.AreEqual(Path.Combine(s_folder, "language-configuration.json"), lua.ConfigurationPath);
@@ -53,7 +55,7 @@ public sealed class LanguageManifestParserTests
 
 		LanguageDefinition ini = LanguageManifestParser.Parse(json, s_folder).Single();
 
-		CollectionAssert.AreEqual(new[] { "Settings" }, ini.FileNames.ToArray());
+		Assert.AreSequenceEqual(["Settings"], [.. ini.FileNames]);
 
 		Assert.IsNull(ini.GrammarPath);
 		Assert.IsNull(ini.GrammarScopeName);
@@ -90,7 +92,7 @@ public sealed class LanguageManifestParserTests
 	public void SeveralLanguages_KeepTheOrderOfTheManifest()
 	{
 		const string json = """{ "languages": [ { "id": "b" }, { "id": "a" }, { "id": "c" } ] }""";
-		CollectionAssert.AreEqual(new[] { "b", "a", "c" }, LanguageManifestParser.Parse(json, s_folder).Select(language => language.Id).ToArray());
+		Assert.AreSequenceEqual(["b", "a", "c"], [.. LanguageManifestParser.Parse(json, s_folder).Select(language => language.Id)]);
 	}
 
 	[TestMethod]

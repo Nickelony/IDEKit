@@ -361,8 +361,13 @@ public sealed class CodeEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n    b\n");
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ConvertIndentationToTabs((IndentationCaretMode)9, editTarget: null));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ConvertIndentationToSpaces((IndentationCaretMode)9, editTarget: null));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			editor.GetCodeEditor().ConvertIndentationToTabs((IndentationCaretMode)9, editTarget: null)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			editor.GetCodeEditor().ConvertIndentationToSpaces((IndentationCaretMode)9, editTarget: null)
+		);
 	}
 
 	[TestMethod]

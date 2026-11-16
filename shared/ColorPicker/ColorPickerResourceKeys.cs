@@ -13,9 +13,10 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 /// <summary>The resource keys of the color picker theme, and the addresses of the theme files.</summary>
 /// <remarks>
-/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia,
-/// and each property is named exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
-/// one without spelling it. Every key is a brush except <see cref="ColorPickerCheckerboardSize"/>, which is a <see cref="double"/>.
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property
+/// is named exactly as its key string. A theme file and the code both refer to a key through this class,
+/// so a host overrides one without spelling it. Every key is a brush except <see cref="ColorPickerCheckerboardSize"/>,
+/// which is a <see cref="double"/>.
 /// </remarks>
 public static class ColorPickerResourceKeys
 {
@@ -89,14 +90,21 @@ public static class ColorPickerResourceKeys
 	/// <summary>The border of a field whose text is no value of its channel.</summary>
 	public static ResourceKey ColorPickerFieldBorderBrushError { get; } = Create(typeof(ColorPicker), nameof(ColorPickerFieldBorderBrushError));
 
-	/// <summary>The color of the first cell of the checkerboard that every color with alpha is drawn over, at the top left of each tile.</summary>
+	/// <summary>
+	/// The color of the first cell of the checkerboard that every color with alpha is drawn over, at the top left
+	/// of each tile.
+	/// </summary>
 	public static ResourceKey ColorPickerCheckerboardBrush { get; } = Create(typeof(ColorPicker), nameof(ColorPickerCheckerboardBrush));
 
-	/// <summary>The color of the cells next to the first one in the checkerboard that every color with alpha is drawn over.</summary>
-	public static ResourceKey ColorPickerCheckerboardAlternateBrush { get; } = Create(typeof(ColorPicker), nameof(ColorPickerCheckerboardAlternateBrush));
+	/// <summary>
+	/// The color of the cells next to the first one in the checkerboard that every color with alpha is drawn over.
+	/// </summary>
+	public static ResourceKey ColorPickerCheckerboardAlternateBrush { get; } =
+		Create(typeof(ColorPicker), nameof(ColorPickerCheckerboardAlternateBrush));
 
 	/// <summary>
-	/// The edge of one cell of the checkerboard in device-independent pixels; a <see cref="double"/> that is the same in every variant.
+	/// The edge of one cell of the checkerboard in device-independent pixels;
+	/// a <see cref="double"/> that is the same in every variant.
 	/// </summary>
 	public static ResourceKey ColorPickerCheckerboardSize { get; } = Create(typeof(ColorPicker), nameof(ColorPickerCheckerboardSize));
 
@@ -107,14 +115,16 @@ public static class ColorPickerResourceKeys
 	public static ResourceKey ColorPickerButtonBorderBrush { get; } = Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrush));
 
 	/// <summary>The border of the swatch button while the pointer is over it.</summary>
-	public static ResourceKey ColorPickerButtonBorderBrushHover { get; } = Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrushHover));
+	public static ResourceKey ColorPickerButtonBorderBrushHover { get; } =
+		Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrushHover));
 
 	/// <summary>The border of the swatch button while it is pressed.</summary>
 	public static ResourceKey ColorPickerButtonBorderBrushPressed { get; } =
 		Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrushPressed));
 
 	/// <summary>The border of the swatch button while it holds the keyboard focus.</summary>
-	public static ResourceKey ColorPickerButtonBorderBrushActive { get; } = Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrushActive));
+	public static ResourceKey ColorPickerButtonBorderBrushActive { get; } =
+		Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrushActive));
 
 	/// <summary>The border of the swatch button while it is disabled.</summary>
 	public static ResourceKey ColorPickerButtonBorderBrushDisabled { get; } =
@@ -124,10 +134,16 @@ public static class ColorPickerResourceKeys
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.ColorPicker.Avalonia/Themes/Generic.axaml");
 #else
-	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	/// <summary>
+	/// The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go
+	/// back from Dark.
+	/// </summary>
 	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/Light.xaml");
 
-	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	/// <summary>
+	/// The address of the Dark theme dictionary, which a WPF host merges into its application resources
+	/// for a dark look.
+	/// </summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIA
 

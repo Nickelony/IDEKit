@@ -17,8 +17,7 @@ public sealed class ArgbColorHexTests
 		Assert.AreEqual("#FF880A", new ArgbColor(A: 0x80, R: 0xFF, G: 0x88, B: 0x0A).ToHex(includeAlpha: false));
 
 	[TestMethod]
-	public void ToHex_PadsEachChannelToTwoDigits() =>
-		Assert.AreEqual("#01020304", new ArgbColor(A: 1, R: 2, G: 3, B: 4).ToHex());
+	public void ToHex_PadsEachChannelToTwoDigits() => Assert.AreEqual("#01020304", new ArgbColor(A: 1, R: 2, G: 3, B: 4).ToHex());
 
 	[TestMethod]
 	public void ToHex_IsReadBackByTryParse()

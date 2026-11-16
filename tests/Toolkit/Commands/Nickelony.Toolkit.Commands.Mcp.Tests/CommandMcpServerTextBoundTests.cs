@@ -4,7 +4,9 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins the bound on the text of an answer, and the check of the members that an extra tool declares.</summary>
+/// <summary>
+/// Pins the bound on the text of an answer, and the check of the members that an extra tool declares.
+/// </summary>
 [TestClass]
 public sealed class CommandMcpServerTextBoundTests
 {
@@ -17,8 +19,10 @@ public sealed class CommandMcpServerTextBoundTests
 	private static CommandDescriptor Text(string id, int length) =>
 		CommandDescriptor.Create<string>(id, CommandKind.Query, (_, _) => Task.FromResult(new string('x', length)));
 
-	private static CommandMcpToolDescriptor Tool(string name, JsonElement schema, Func<CommandMcpToolRequest, Task<CommandMcpToolResult>> callAsync) =>
-		new(name, description: "An extra tool of the host.", inputSchema: schema, callAsync: (request, _) => callAsync(request));
+	private static CommandMcpToolDescriptor Tool(string name, JsonElement schema, Func<CommandMcpToolRequest, Task<CommandMcpToolResult>> callAsync)
+	{
+		return new(name, description: "An extra tool of the host.", inputSchema: schema, callAsync: (request, _) => callAsync(request));
+	}
 
 	[TestMethod]
 	public void MaxTextBytes_DefaultsToOneMebibyte_AcceptsNullAndRejectsZeroAndNegative()
@@ -34,7 +38,11 @@ public sealed class CommandMcpServerTextBoundTests
 	[TestMethod]
 	public async Task RunCommand_AnAnswerAboveTheBound_IsTooLargeAndNamesTheLimit_AfterTheCommandRan()
 	{
-		await using var host = McpTestHost.Start([Text("big", 500), Text("small", 5)], serverOptions: new CommandMcpServerOptions { MaxTextBytes = 100 });
+		await using var host = McpTestHost.Start(
+			[Text("big", 500), Text("small", 5)],
+			serverOptions: new CommandMcpServerOptions { MaxTextBytes = 100 }
+		);
+
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult large = await client.CallAsync("run_command", """{"id":"big"}""");
@@ -53,7 +61,7 @@ public sealed class CommandMcpServerTextBoundTests
 	[TestMethod]
 	public async Task RunCommand_TheBoundCountsBytesAndNotCharacters()
 	{
-		CommandDescriptor accents = CommandDescriptor.Create<string>("accents", CommandKind.Query, (_, _) => Task.FromResult(new string('é', 60)));
+		var accents = CommandDescriptor.Create<string>("accents", CommandKind.Query, (_, _) => Task.FromResult(new string('é', 60)));
 
 		await using var host = McpTestHost.Start([accents], serverOptions: new CommandMcpServerOptions { MaxTextBytes = 100 });
 		McpClient client = await host.ConnectAsync();
@@ -144,7 +152,10 @@ public sealed class CommandMcpServerTextBoundTests
 	[TestMethod]
 	public async Task CallTool_AnExtraToolWithAnOpenSchema_AcceptsAnyMember()
 	{
-		var options = new CommandMcpServerOptions { ExtraTools = [Tool("open", s_openSchema, _ => Task.FromResult(new CommandMcpToolResult("ran")))] };
+		var options = new CommandMcpServerOptions
+		{
+			ExtraTools = [Tool("open", s_openSchema, _ => Task.FromResult(new CommandMcpToolResult("ran")))],
+		};
 
 		await using var host = McpTestHost.Start([Text("big", 5)], serverOptions: options);
 		McpClient client = await host.ConnectAsync();

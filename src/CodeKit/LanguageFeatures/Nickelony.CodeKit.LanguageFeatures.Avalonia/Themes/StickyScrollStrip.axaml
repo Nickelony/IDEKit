@@ -28,6 +28,7 @@
 	<ControlTheme x:Key="{x:Type local:StickyScrollStrip}" TargetType="local:StickyScrollStrip">
 		<Setter Property="Background" Value="{DynamicResource StickyScrollStripBackground}" />
 		<Setter Property="Foreground" Value="{DynamicResource StickyScrollStripForeground}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border Background="{TemplateBinding Background}">

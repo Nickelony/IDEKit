@@ -3,12 +3,13 @@ using Nickelony.Toolkit.FuzzyMatching;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 
 /// <summary>
-/// Matches a symbol against the text typed in a symbol mode, as VS Code does: the first word names the symbol and the words after it name
-/// its container.
+/// Matches a symbol against the text typed in a symbol mode, as VS Code does: the first word names the symbol
+/// and the words after it name its container.
 /// </summary>
 /// <remarks>
-/// A symbol whose name holds the whole query matches without its container. Otherwise, the first word must match the name and the rest
-/// must match the container. A query without a word to match, such as a blank one, matches every symbol.
+/// A symbol whose name holds the whole query matches without its container. Otherwise, the first word
+/// must match the name and the rest must match the container. A query without a word to match,
+/// such as a blank one, matches every symbol.
 /// </remarks>
 internal sealed class SymbolQueryMatcher
 {
@@ -80,12 +81,16 @@ internal sealed class SymbolQueryMatcher
 		return true;
 	}
 
-	/// <summary>Checks the words after the first one, for a mode whose server has matched the first word already.</summary>
+	/// <summary>
+	/// Checks the words after the first one, for a mode whose server has matched the first word already.
+	/// </summary>
 	/// <param name="name">The name of the symbol.</param>
-	/// <param name="description">The text that describes where the symbol lives: its container and its document.</param>
+	/// <param name="description">
+	/// The text that describes where the symbol lives: its container and its document.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the query has no word after the first, when the name holds the whole query, or when the words after the first
-	/// match the description.
+	/// <see langword="true"/> when the query has no word after the first, when the name holds the whole query,
+	/// or when the words after the first match the description.
 	/// </returns>
 	internal bool MatchesContainerWords(string name, string description) =>
 		_container is null || _whole!.TryMatch(name, null, out _) || _container.TryMatch(description, null, out _);

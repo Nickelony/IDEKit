@@ -11,7 +11,10 @@
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrushActive}" Color="{x:Static SystemColors.HighlightColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbOuterBorderBrush}" Color="{x:Static SystemColors.WindowColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbInnerBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbInnerBorderBrush}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
 
 	<!-- ColorSlider -->
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
@@ -20,30 +23,66 @@
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderThumbBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
 
 	<!-- ColorSwatchGrid -->
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushSelected}" Color="{x:Static SystemColors.HighlightColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushCurrent}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBackground}" Color="{x:Static SystemColors.ControlColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBorderBrush}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrush}"
+		Color="{x:Static SystemColors.WindowFrameColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushSelected}"
+		Color="{x:Static SystemColors.HighlightColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushCurrent}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBackground}"
+		Color="{x:Static SystemColors.ControlColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBorderBrush}"
+		Color="{x:Static SystemColors.GrayTextColor}"
+	/>
 
 	<!-- ColorPicker -->
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerCaptionForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerPreviewBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerPreviewBorderBrush}"
+		Color="{x:Static SystemColors.WindowFrameColor}"
+	/>
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldForeground}" Color="{x:Static SystemColors.WindowTextColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrushError}" Color="{x:Static SystemColors.HotTrackColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrushError}"
+		Color="{x:Static SystemColors.HotTrackColor}"
+	/>
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerCheckerboardBrush}" Color="{x:Static SystemColors.WindowColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerCheckerboardAlternateBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerCheckerboardAlternateBrush}"
+		Color="{x:Static SystemColors.WindowTextColor}"
+	/>
 
 	<!-- ColorPickerButton -->
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover}" Color="{x:Static SystemColors.HotTrackColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushPressed}" Color="{x:Static SystemColors.HighlightColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushActive}" Color="{x:Static SystemColors.HighlightColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushDisabled}" Color="{x:Static SystemColors.GrayTextColor}" />
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover}"
+		Color="{x:Static SystemColors.HotTrackColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushPressed}"
+		Color="{x:Static SystemColors.HighlightColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushActive}"
+		Color="{x:Static SystemColors.HighlightColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushDisabled}"
+		Color="{x:Static SystemColors.GrayTextColor}"
+	/>
 </ResourceDictionary>

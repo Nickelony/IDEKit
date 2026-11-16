@@ -140,10 +140,7 @@ public sealed class StdioLanguageServerTransportTests
 		(string fileName, string[] arguments) = CreateLongRunningCommand();
 
 		// The bare name resolves through the search path, and it has no directory part to start in.
-		var transport = new StdioLanguageServerTransport(
-			Path.GetFileName(fileName),
-			new LanguageServerLaunchOptions { ServerArguments = arguments }
-		);
+		var transport = new StdioLanguageServerTransport(Path.GetFileName(fileName), new LanguageServerLaunchOptions { ServerArguments = arguments });
 
 		ILanguageServerConnection connection = await transport.ConnectAsync(s_request, CancellationToken.None).ConfigureAwait(false);
 
@@ -353,8 +350,8 @@ public sealed class StdioLanguageServerTransportTests
 	}
 
 	/// <summary>
-	/// Builds a command that stays alive on the current platform, so the transport tests can spawn a real child without depending
-	/// on a language-server executable.
+	/// Builds a command that stays alive on the current platform, so the transport tests can spawn a real child
+	/// without depending on a language-server executable.
 	/// </summary>
 	private static (string FileName, string[] Arguments) CreateLongRunningCommand()
 	{
@@ -363,7 +360,9 @@ public sealed class StdioLanguageServerTransportTests
 			: ("/bin/sh", ["-c", "sleep 30"]);
 	}
 
-	/// <summary>Terminates the connection's process (a raw connection disposal does not) and then releases the connection.</summary>
+	/// <summary>
+	/// Terminates the connection's process (a raw connection disposal does not) and then releases the connection.
+	/// </summary>
 	private static async Task KillAndDisposeAsync(ILanguageServerConnection connection)
 	{
 		try
@@ -379,7 +378,10 @@ public sealed class StdioLanguageServerTransportTests
 		await connection.DisposeAsync().ConfigureAwait(false);
 	}
 
-	/// <summary>Records the process a lifetime guard is asked to bind, so a test can prove the transport bound the process it spawned.</summary>
+	/// <summary>
+	/// Records the process a lifetime guard is asked to bind, so a test can prove the transport bound the process
+	/// it spawned.
+	/// </summary>
 	private sealed class RecordingChildProcessLifetimeGuard(ChildProcessBindResult? result = null) : IChildProcessLifetimeGuard
 	{
 		public Process? BoundProcess { get; private set; }
@@ -391,7 +393,9 @@ public sealed class StdioLanguageServerTransportTests
 		}
 	}
 
-	/// <summary>A lifetime guard that throws when bound, standing in for a host guard that violates the "never throws" contract.</summary>
+	/// <summary>
+	/// A lifetime guard that throws when bound, standing in for a host guard that violates the "never throws" contract.
+	/// </summary>
 	private sealed class ThrowingChildProcessLifetimeGuard : IChildProcessLifetimeGuard
 	{
 		/// <summary>The process the transport attempted to bind, captured before the failure.</summary>

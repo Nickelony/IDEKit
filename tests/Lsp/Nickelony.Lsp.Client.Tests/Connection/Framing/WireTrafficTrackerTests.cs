@@ -47,8 +47,15 @@ public sealed class WireTrafficTrackerTests
 	private static Task WaitForReportsAsync(RecordingLogger logger, int count) =>
 		TestPolling.UntilAsync(() => ReportsOf(logger).Count >= count, TestPolling.DefaultTimeout, $"The tracker should log {count} report(s).");
 
-	private static List<string> ReportsOf(RecordingLogger logger) =>
-		[.. logger.Logs.Where(static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("has waited", StringComparison.Ordinal))];
+	private static List<string> ReportsOf(RecordingLogger logger)
+	{
+		return
+		[
+			.. logger.Logs.Where(static log =>
+				log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("has waited", StringComparison.Ordinal)
+			),
+		];
+	}
 
 	[TestMethod]
 	public async Task ARequestThatWaitsPastTheBound_LogsOneReportWithTheWaitingRequestAndTheLastMessages()
@@ -148,7 +155,12 @@ public sealed class WireTrafficTrackerTests
 
 		using WireTrafficTracker tracker = CreateTracker(
 			logger,
-			HangReportOptions.Default with { RecentMessagesPerDirection = 2, RequestWaitBound = s_shortBound }
+
+			HangReportOptions.Default with
+			{
+				RecentMessagesPerDirection = 2,
+				RequestWaitBound = s_shortBound,
+			}
 		);
 
 		var formatter = new SystemTextJsonFormatter();
@@ -173,7 +185,12 @@ public sealed class WireTrafficTrackerTests
 
 		using WireTrafficTracker tracker = CreateTracker(
 			logger,
-			HangReportOptions.Default with { MaxMessageCharacters = 40, RequestWaitBound = s_shortBound }
+
+			HangReportOptions.Default with
+			{
+				MaxMessageCharacters = 40,
+				RequestWaitBound = s_shortBound,
+			}
 		);
 
 		Sent(tracker, Request("textDocument/hover", 1), new SystemTextJsonFormatter());
@@ -190,7 +207,12 @@ public sealed class WireTrafficTrackerTests
 
 		using WireTrafficTracker tracker = CreateTracker(
 			logger,
-			HangReportOptions.Default with { RequestWaitBound = s_shortBound },
+
+			HangReportOptions.Default with
+			{
+				RequestWaitBound = s_shortBound,
+			},
+
 			maxLoggedTextCharacters: 20
 		);
 
@@ -233,7 +255,11 @@ public sealed class WireTrafficTrackerTests
 		var clock = new FakeTimeProvider();
 
 		using var tracker = new WireTrafficTracker(
-			options: HangReportOptions.Default with { RequestWaitBound = s_shortBound },
+			options: HangReportOptions.Default with
+			{
+				RequestWaitBound = s_shortBound,
+			},
+
 			maxLoggedTextCharacters: null,
 			connectionGeneration: 7,
 			timeProvider: clock,
@@ -382,7 +408,10 @@ public sealed class WireTrafficTrackerTests
 		// The caller's writer receives the same bytes that the tracker saw.
 		Assert.Contains("textDocument/hover", Encoding.UTF8.GetString(written.WrittenSpan));
 
-		byte[] incoming = Encoding.UTF8.GetBytes("""{"jsonrpc":"2.0","method":"window/logMessage","params":{"type":4,"message":"from the server"}}""");
+		byte[] incoming = Encoding.UTF8.GetBytes(
+			"""{"jsonrpc":"2.0","method":"window/logMessage","params":{"type":4,"message":"from the server"}}"""
+		);
+
 		_ = ((IJsonRpcMessageFormatter)formatter).Deserialize(new ReadOnlySequence<byte>(incoming));
 
 		await WaitForReportsAsync(logger, 1);

@@ -3,10 +3,13 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Samples;
 
-/// <summary>Lists the ways to write the color that a swatch stands for, in the mode that the prefix <c>~</c> selects, and writes the one the user accepts.</summary>
+/// <summary>
+/// Lists the ways to write the color that a swatch stands for, in the mode that the prefix <c>~</c> selects,
+/// and writes the one the user accepts.
+/// </summary>
 /// <remarks>
-/// A command offers the presentations of one color with <see cref="Offer"/> and opens the mode. The mode lists them in the order the provider
-/// prefers, and accepting an item hands the presentation to the callback of the offer.
+/// A command offers the presentations of one color with <see cref="Offer"/> and opens the mode. The mode lists
+/// them in the order the provider prefers, and accepting an item hands the presentation to the callback of the offer.
 /// </remarks>
 internal sealed class ColorPresentationQuickPickProvider : IQuickPickProvider
 {
@@ -32,9 +35,9 @@ internal sealed class ColorPresentationQuickPickProvider : IQuickPickProvider
 
 	public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request, CancellationToken cancellationToken = default)
 	{
-		return Task.FromResult<IReadOnlyList<QuickPickItem>>(
-			[.. _offered.Select((presentation, index) => new QuickPickItem($"color:{index}", presentation.Label) { Tag = presentation })]
-		);
+		return Task.FromResult<IReadOnlyList<QuickPickItem>>([
+			.. _offered.Select((presentation, index) => new QuickPickItem($"color:{index}", presentation.Label) { Tag = presentation }),
+		]);
 	}
 
 	public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)

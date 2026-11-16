@@ -6,11 +6,12 @@ using DockOrientation = Dock.Model.Core.Orientation;
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 
 /// <summary>
-/// Holds the panels of an application as tool docks on three edges of the editor area, and rebuilds the frame around the area when they change.
+/// Holds the panels of an application as tool docks on three edges of the editor area, and rebuilds the frame
+/// around the area when they change.
 /// </summary>
 /// <remarks>
-/// The frame is a row of the left dock, the center and the right dock, and the center is a column of the editor area and the bottom dock.
-/// A side that holds no shown panel has no dock in the frame, so the editor area takes its room.
+/// The frame is a row of the left dock, the center and the right dock, and the center is a column of the editor area
+/// and the bottom dock. A side that holds no shown panel has no dock in the frame, so the editor area takes its room.
 /// </remarks>
 internal sealed class DockedPanelLayout
 {
@@ -184,7 +185,13 @@ internal sealed class DockedPanelLayout
 		ToolDock bottom = _docks[DockedPanelSide.Bottom];
 
 		SetChildren(_center, [_area, .. Shown(bottom)], areaShare: 1 - (Shown(bottom).Any() ? bottom.Proportion : 0));
-		SetChildren(parent: _frame, children: [.. Shown(left), _center, .. Shown(right)], areaShare: 1 - Share(left) - Share(right), centerOnly: true);
+
+		SetChildren(
+			parent: _frame,
+			children: [.. Shown(left), _center, .. Shown(right)],
+			areaShare: 1 - Share(left) - Share(right),
+			centerOnly: true
+		);
 	}
 
 	private static double ClampShare(double share, double fallback) =>

@@ -4,7 +4,10 @@ using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
-/// <summary>The AvaloniaEdit binding of the shared <see cref="FindMatchRendererTestsBase"/> scenarios; it supplies the Avalonia draw capture.</summary>
+/// <summary>
+/// The AvaloniaEdit binding of the shared <see cref="FindMatchRendererTestsBase"/> scenarios; it supplies the Avalonia
+/// draw capture.
+/// </summary>
 [STATestClass]
 public sealed class FindMatchRendererTests : FindMatchRendererTestsBase
 {

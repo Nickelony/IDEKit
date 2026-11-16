@@ -4,19 +4,15 @@ using Nickelony.CodeKit.Markdown.Transcripts;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
-/// <summary>Pins the numeric value of every member of the enums of the package, because a host can persist or log them.</summary>
+/// <summary>
+/// Pins the numeric value of every member of the enums of the package, because a host can persist or log them.
+/// </summary>
 [TestClass]
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void MarkdownCodeBlockFocusModeValues_AreStable()
-	{
-		AssertPinnedValues(
-			(MarkdownCodeBlockFocusMode.None, 0),
-			(MarkdownCodeBlockFocusMode.Focusable, 1),
-			(MarkdownCodeBlockFocusMode.TabStop, 2)
-		);
-	}
+	public void MarkdownCodeBlockFocusModeValues_AreStable() =>
+		AssertPinnedValues((MarkdownCodeBlockFocusMode.None, 0), (MarkdownCodeBlockFocusMode.Focusable, 1), (MarkdownCodeBlockFocusMode.TabStop, 2));
 
 	[TestMethod]
 	public void MarkdownFlowDirectionValues_AreStable() =>
@@ -46,8 +42,7 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void ChatRoleValues_AreStable() =>
-		AssertPinnedValues((ChatRole.User, 0), (ChatRole.Assistant, 1), (ChatRole.System, 2));
+	public void ChatRoleValues_AreStable() => AssertPinnedValues((ChatRole.User, 0), (ChatRole.Assistant, 1), (ChatRole.System, 2));
 
 	[TestMethod]
 	public void ChatToolCallStateValues_AreStable()
@@ -81,8 +76,8 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((StreamedMarkdownBlockKind.Text, 0), (StreamedMarkdownBlockKind.Code, 1));
 
 	/// <summary>
-	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or (for non-flags enums)
-	/// a duplicated numeric value all fail the test.
+	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
+	/// or (for non-flags enums) a duplicated numeric value all fail the test.
 	/// </summary>
 	private static void AssertPinnedValues<TEnum>(params (TEnum Member, int Value)[] pinned)
 		where TEnum : struct, Enum

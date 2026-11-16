@@ -6,23 +6,29 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Editor.FindReplace;
 
-/// <summary>Holds the state of a find box over a text: its matches, the current match, and the edits that replace them.</summary>
+/// <summary>
+/// Holds the state of a find box over a text: its matches, the current match, and the edits that replace them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The controller matches exactly, over the text a host assigns to <see cref="Text"/>, and reports a malformed or runaway
-/// regular expression through <see cref="FailureKind"/> instead of throwing. Every change of the query, the scope, the text or the current match
-/// raises <see cref="Changed"/> once. A host that shows a counter reads <see cref="Matches"/> and <see cref="CurrentIndex"/>.
+/// The controller matches exactly,
+/// over the text a host assigns to <see cref="Text"/>, and reports a malformed or runaway regular expression
+/// through <see cref="FailureKind"/> instead of throwing. Every change of the query, the scope, the text or the current
+/// match raises <see cref="Changed"/> once. A host that shows a counter reads <see cref="Matches"/>
+/// and <see cref="CurrentIndex"/>.
 /// </para>
 /// <para>
-/// A search that runs past <see cref="MatchBudget"/> does not hold the calling thread: with a dispatcher, it continues on a pool thread
-/// under the cap of <see cref="MatchTimeout"/>, <see cref="IsSearching"/> is <see langword="true"/> meanwhile, and <see cref="Changed"/> is raised
-/// on the dispatcher when the search ends. A change of the query, the scope or the text ends a search that is running.
+/// A search that runs past <see cref="MatchBudget"/> does not hold
+/// the calling thread: with a dispatcher, it continues on a pool thread under the cap of <see cref="MatchTimeout"/>,
+/// <see cref="IsSearching"/> is <see langword="true"/> meanwhile, and <see cref="Changed"/> is raised on the dispatcher
+/// when the search ends. A change of the query, the scope or the text ends a search that is running.
 /// </para>
 /// <para>
-/// A host keeps the controller in step with its editor: it assigns the text after an edit,
-/// reports the selection through <see cref="UpdateSelection"/>, selects what <see cref="MoveToNext"/> and <see cref="MoveToPrevious"/> return,
-/// and applies <see cref="GetReplaceCurrentEdit"/> or <see cref="GetReplaceAllEdits"/> as one batch, so a replace-all is one undo step and moves
-/// anchors per match. The class is not thread-safe: use it on the thread of its dispatcher.
+/// A host keeps the controller in step with its editor: it assigns the text
+/// after an edit, reports the selection through <see cref="UpdateSelection"/>, selects what <see cref="MoveToNext"/>
+/// and <see cref="MoveToPrevious"/> return, and applies <see cref="GetReplaceCurrentEdit"/>
+/// or <see cref="GetReplaceAllEdits"/> as one batch, so a replace-all is one undo step and moves anchors per match.
+/// The class is not thread-safe: use it on the thread of its dispatcher.
 /// </para>
 /// </remarks>
 public sealed class FindController
@@ -45,12 +51,12 @@ public sealed class FindController
 	private TimeSpan _matchTimeout = TimeSpan.FromSeconds(5);
 	private TimeSpan _matchBudget = TimeSpan.FromMilliseconds(250);
 
-	private int _currentIndex = -1;
-
 	private int _generation;
 	private CancellationTokenSource? _background;
 
-	/// <summary>Creates a controller whose every search runs on the calling thread, under the cap of <see cref="MatchTimeout"/>.</summary>
+	/// <summary>
+	/// Creates a controller whose every search runs on the calling thread, under the cap of <see cref="MatchTimeout"/>.
+	/// </summary>
 	public FindController()
 		: this(dispatcher: null) { }
 
@@ -70,7 +76,9 @@ public sealed class FindController
 	/// </remarks>
 	public static int MaxMatchCount { get; } = 20_000;
 
-	/// <summary>The most characters that the text may have after a replace-all; a replacement past it is refused.</summary>
+	/// <summary>
+	/// The most characters that the text may have after a replace-all; a replacement past it is refused.
+	/// </summary>
 	/// <remarks>
 	/// A pattern that matches often, with a long replacement, would otherwise build a text that no editor holds.
 	/// <see cref="GetReplaceAllEdits"/> reports <see cref="FindFailureKind.ResultTooLarge"/> and returns no edit.
@@ -97,7 +105,8 @@ public sealed class FindController
 	/// <summary>The text that is searched.</summary>
 	/// <exception cref="ArgumentNullException">The assigned text is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Assigning a text evaluates the query again. The current match stays when a match still starts at its offset, and is cleared otherwise.
+	/// Assigning a text evaluates the query again. The current match stays when a match still starts at its offset,
+	/// and is cleared otherwise.
 	/// </remarks>
 	public string Text
 	{
@@ -116,8 +125,8 @@ public sealed class FindController
 
 	/// <summary>The range that matches must lie inside, or <see langword="null"/> to search the whole text.</summary>
 	/// <remarks>
-	/// A range past the end of the text is clamped to it. The scope is a range of the assigned text, so a host that edits the text assigns the moved
-	/// scope before the text.
+	/// A range past the end of the text is clamped to it. The scope is a range of the assigned text, so a host
+	/// that edits the text assigns the moved scope before the text.
 	/// </remarks>
 	public TextRange? Scope
 	{
@@ -132,11 +141,14 @@ public sealed class FindController
 		}
 	}
 
-	/// <summary>The cap of a search: the longest time one match attempt may take, and about the longest the walk over the matches may take.</summary>
+	/// <summary>
+	/// The cap of a search: the longest time one match attempt may take, and about the longest the walk
+	/// over the matches may take.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned time is zero or negative.</exception>
 	/// <remarks>
-	/// A search that runs past the cap reports <see cref="FindFailureKind.TimedOut"/>. The default is five seconds, and the setting applies
-	/// from the next evaluation.
+	/// A search that runs past the cap reports <see cref="FindFailureKind.TimedOut"/>. The default is five seconds,
+	/// and the setting applies from the next evaluation.
 	/// </remarks>
 	public TimeSpan MatchTimeout
 	{
@@ -151,8 +163,9 @@ public sealed class FindController
 	/// <summary>How long a search may hold the calling thread before it continues in the background.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned time is zero or negative.</exception>
 	/// <remarks>
-	/// The default is 250 milliseconds. A controller without a dispatcher, and one whose budget is not shorter than <see cref="MatchTimeout"/>,
-	/// run the whole search on the calling thread. The setting applies from the next evaluation.
+	/// The default is 250 milliseconds. A controller without a dispatcher, and one whose budget
+	/// is not shorter than <see cref="MatchTimeout"/>, run the whole search on the calling thread. The setting applies
+	/// from the next evaluation.
 	/// </remarks>
 	public TimeSpan MatchBudget
 	{
@@ -164,7 +177,10 @@ public sealed class FindController
 		}
 	}
 
-	/// <summary>Whether a search runs in the background, so <see cref="Matches"/> is empty until <see cref="Changed"/> is raised again.</summary>
+	/// <summary>
+	/// Whether a search runs in the background, so <see cref="Matches"/> is empty until <see cref="Changed"/>
+	/// is raised again.
+	/// </summary>
 	public bool IsSearching { get; private set; }
 
 	/// <summary>The ranges of the matches in text order, at most <see cref="MaxMatchCount"/> of them.</summary>
@@ -173,11 +189,13 @@ public sealed class FindController
 	/// <summary>Whether the text holds more matches than <see cref="Matches"/> lists.</summary>
 	public bool HasMoreMatches { get; private set; }
 
-	/// <summary>The zero-based index in <see cref="Matches"/> of the current match, or <c>-1</c> when none is current.</summary>
-	public int CurrentIndex => _currentIndex;
+	/// <summary>
+	/// The zero-based index in <see cref="Matches"/> of the current match, or <c>-1</c> when none is current.
+	/// </summary>
+	public int CurrentIndex { get; private set; } = -1;
 
 	/// <summary>The current match, or <see langword="null"/> when none is current.</summary>
-	public TextRange? CurrentMatch => _currentIndex < 0 ? null : _matches[_currentIndex];
+	public TextRange? CurrentMatch => CurrentIndex < 0 ? null : _matches[CurrentIndex];
 
 	/// <summary>Why the last evaluation found nothing, or <see cref="FindFailureKind.None"/> when it ran.</summary>
 	public FindFailureKind FailureKind { get; private set; }
@@ -189,8 +207,8 @@ public sealed class FindController
 	/// <param name="selection">The selection of the editor; the search starts at its end.</param>
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
 	/// <remarks>
-	/// A selection that is the current match is left behind, so repeated calls walk through the matches. An empty selection is a caret, and a match
-	/// that starts at the caret is the next match.
+	/// A selection that is the current match is left behind, so repeated calls walk through the matches.
+	/// An empty selection is a caret, and a match that starts at the caret is the next match.
 	/// </remarks>
 	public TextRange? MoveToNext(TextRange selection)
 	{
@@ -199,13 +217,15 @@ public sealed class FindController
 
 		int index = FirstIndexAtOrAfter(selection.EndOffset);
 
-		if (index >= 0 && index == _currentIndex && _matches[index] == selection)
+		if (index >= 0 && index == CurrentIndex && _matches[index] == selection)
 			index++;
 
 		return Settle(index < 0 || index >= _matches.Count ? 0 : index);
 	}
 
-	/// <summary>Makes the match that precedes a selection current, wrapping to the last match before the first.</summary>
+	/// <summary>
+	/// Makes the match that precedes a selection current, wrapping to the last match before the first.
+	/// </summary>
 	/// <param name="selection">The selection of the editor; the search ends at its start.</param>
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
 	public TextRange? MoveToPrevious(TextRange selection)
@@ -215,14 +235,18 @@ public sealed class FindController
 
 		int index = LastIndexEndingAtOrBefore(selection.Offset);
 
-		if (index >= 0 && index == _currentIndex && _matches[index] == selection)
+		if (index >= 0 && index == CurrentIndex && _matches[index] == selection)
 			index--;
 
 		return Settle(index < 0 ? _matches.Count - 1 : index);
 	}
 
-	/// <summary>Makes the first match that starts at or after an offset current, wrapping to the first match of the text.</summary>
-	/// <param name="offset">The zero-based offset to search from, such as the start of the selection while a person types a query.</param>
+	/// <summary>
+	/// Makes the first match that starts at or after an offset current, wrapping to the first match of the text.
+	/// </summary>
+	/// <param name="offset">
+	/// The zero-based offset to search from, such as the start of the selection while a person types a query.
+	/// </param>
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
 	public TextRange? MoveToNearest(int offset)
 	{
@@ -234,24 +258,27 @@ public sealed class FindController
 		return Settle(index < 0 ? 0 : index);
 	}
 
-	/// <summary>Makes the match that the selection covers current, or clears the current match when the selection covers none.</summary>
+	/// <summary>
+	/// Makes the match that the selection covers current, or clears the current match when the selection covers none.
+	/// </summary>
 	/// <param name="selection">The selection of the editor.</param>
 	public void UpdateSelection(TextRange selection)
 	{
 		int index = FirstIndexAtOrAfter(selection.Offset);
 		int found = index >= 0 && _matches[index] == selection ? index : -1;
 
-		if (found != _currentIndex)
+		if (found != CurrentIndex)
 			Settle(found);
 	}
 
 	/// <summary>Builds the edit that replaces the current match.</summary>
 	/// <param name="replacement">
-	/// The text that replaces the match; in a regular-expression query it is a substitution pattern, so <c>$1</c> inserts a group.
+	/// The text that replaces the match; in a regular-expression query it is a substitution pattern,
+	/// so <c>$1</c> inserts a group.
 	/// </param>
 	/// <param name="preserveCase">
-	/// Whether the replacement takes the case shape of the match: upper case over an upper-case match, lower case over a lower-case match,
-	/// and a capital first letter over a match that starts with a capital.
+	/// Whether the replacement takes the case shape of the match: upper case over an upper-case match,
+	/// lower case over a lower-case match, and a capital first letter over a match that starts with a capital.
 	/// </param>
 	/// <returns>The edit, or <see langword="null"/> when no match is current or the find failed.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="replacement"/> is <see langword="null"/>.</exception>
@@ -259,10 +286,10 @@ public sealed class FindController
 	{
 		ArgumentNullException.ThrowIfNull(replacement);
 
-		if (_currentIndex < 0 || BlocksReplacement)
+		if (CurrentIndex < 0 || BlocksReplacement)
 			return null;
 
-		TextRange range = _matches[_currentIndex];
+		TextRange range = _matches[CurrentIndex];
 
 		try
 		{
@@ -280,22 +307,27 @@ public sealed class FindController
 	}
 
 	/// <summary>Builds one edit per match of the query inside the scope.</summary>
-	/// <param name="replacement">The text that replaces each match, read as <see cref="GetReplaceCurrentEdit"/> reads it.</param>
-	/// <param name="preserveCase">Whether each replacement takes the case shape of its match, as <see cref="GetReplaceCurrentEdit"/> says.</param>
+	/// <param name="replacement">
+	/// The text that replaces each match, read as <see cref="GetReplaceCurrentEdit"/> reads it.
+	/// </param>
+	/// <param name="preserveCase">
+	/// Whether each replacement takes the case shape of its match, as <see cref="GetReplaceCurrentEdit"/> says.
+	/// </param>
 	/// <returns>
-	/// The edits in text order, which do not overlap; empty when the query finds nothing, the find failed, a search is still running, or the result
-	/// would be longer than <see cref="MaxReplaceResultLength"/>.
+	/// The edits in text order, which do not overlap; empty when the query finds nothing, the find failed,
+	/// a search is still running, or the result would be longer than <see cref="MaxReplaceResultLength"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="replacement"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The edits cover every match, also those past <see cref="MaxMatchCount"/>. A host applies them as one batch, so the replacement
-	/// is one undo step.
+	/// The edits cover every match, also those past <see cref="MaxMatchCount"/>. A host applies them as one batch,
+	/// so the replacement is one undo step.
 	/// </para>
 	/// <para>
 	/// A result past <see cref="MaxReplaceResultLength"/> is refused with <see cref="FindFailureKind.ResultTooLarge"/>
-	/// and a reason in <see cref="FailureMessage"/>. The refusal leaves the matches and the current match alone, so a replacement of the current
-	/// match still works. The walk over the matches runs under the cap of <see cref="MatchTimeout"/> on the calling thread.
+	/// and a reason in <see cref="FailureMessage"/>. The refusal leaves the matches and the current match alone,
+	/// so a replacement of the current match still works. The walk over the matches runs under the cap
+	/// of <see cref="MatchTimeout"/> on the calling thread.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<TextIncrementalEdit> GetReplaceAllEdits(string replacement, bool preserveCase = false)
@@ -343,7 +375,10 @@ public sealed class FindController
 		if (!isTooLarge)
 			return edits;
 
-		Fail(FindFailureKind.ResultTooLarge, $"Replace All would make the text longer than {MaxReplaceResultLength:N0} characters, so nothing was replaced.");
+		Fail(
+			FindFailureKind.ResultTooLarge,
+			$"Replace All would make the text longer than {MaxReplaceResultLength:N0} characters, so nothing was replaced."
+		);
 
 		return s_noEdits;
 	}
@@ -358,8 +393,11 @@ public sealed class FindController
 		return new(
 			FindReplaceOperations.BuildPattern(query.Text, query.UseRegex, query.MatchWholeWord),
 			FindReplaceOperations.BuildRegexOptions(query.MatchCase),
+
 			// A regular expression takes no timeout shorter than a millisecond.
-			attemptTimeout < s_shortestAttempt ? s_shortestAttempt : attemptTimeout
+			attemptTimeout < s_shortestAttempt
+				? s_shortestAttempt
+				: attemptTimeout
 		);
 	}
 
@@ -368,7 +406,7 @@ public sealed class FindController
 	{
 		EndBackgroundSearch();
 
-		int currentOffset = _currentIndex < 0 ? -1 : _matches[_currentIndex].Offset;
+		int currentOffset = CurrentIndex < 0 ? -1 : _matches[CurrentIndex].Offset;
 
 		_matches.Clear();
 
@@ -376,14 +414,22 @@ public sealed class FindController
 		FailureKind = FindFailureKind.None;
 		FailureMessage = null;
 
-		_currentIndex = -1;
+		CurrentIndex = -1;
 
 		if (_query.Text.Length > 0)
 		{
 			bool movesOffThread = _dispatcher is not null && _matchBudget < _matchTimeout;
 			TimeSpan limit = movesOffThread ? _matchBudget : _matchTimeout;
 
-			SearchOutcome outcome = Search(text: _text, scope: _scope, query: _query, attemptTimeout: limit, budget: limit, expiresSoftly: movesOffThread, cancellationToken: CancellationToken.None);
+			SearchOutcome outcome = Search(
+				text: _text,
+				scope: _scope,
+				query: _query,
+				attemptTimeout: limit,
+				budget: limit,
+				expiresSoftly: movesOffThread,
+				cancellationToken: CancellationToken.None
+			);
 
 			if (outcome.IsOverBudget && _dispatcher is { } dispatcher)
 			{
@@ -490,7 +536,7 @@ public sealed class FindController
 		int index = FirstIndexAtOrAfter(currentOffset);
 
 		if (index >= 0 && _matches[index].Offset == currentOffset)
-			_currentIndex = index;
+			CurrentIndex = index;
 	}
 
 	// Lists the matches inside the scope, up to the limit. A search that runs past the budget, or whose match attempt runs past the timeout, either
@@ -620,7 +666,7 @@ public sealed class FindController
 
 	private TextRange? Settle(int index)
 	{
-		_currentIndex = index;
+		CurrentIndex = index;
 		Changed?.Invoke(this, EventArgs.Empty);
 
 		return CurrentMatch;

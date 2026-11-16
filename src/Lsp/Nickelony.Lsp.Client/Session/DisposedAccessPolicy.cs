@@ -7,7 +7,8 @@ internal enum DisposedAccessPolicy
 	Enforce,
 
 	/// <summary>
-	/// The operation proceeds while the client is disposing, so teardown can still reach the server with its shutdown and exit messages.
+	/// The operation proceeds while the client is disposing, so teardown can still reach the server with its shutdown
+	/// and exit messages.
 	/// </summary>
 	Allow,
 }

@@ -31,19 +31,20 @@ using PlacementTarget = System.Windows.UIElement;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Drives the quick pick of the sample: the files, the commands, the open editors, the go to line and the symbol modes, in a window near the top
-/// of the main window.
+/// Drives the quick pick of the sample: the files, the commands, the open editors, the go to line and the symbol modes,
+/// in a window near the top of the main window.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The files mode has no prefix, so it opens with Ctrl+P; the other modes are picked by typing their prefix,
-/// and <c>?</c> lists them. The icon of a command is a dot in the color of its category, and an unsaved document shows an orange dot,
-/// which shows how the window asks the host for the image of an icon key. A file name followed by a colon and a line, as in <c>sample.lua:12</c>,
-/// opens the file at that line.
+/// and <c>?</c> lists them. The icon of a command is a dot in the color of its category, and an unsaved document
+/// shows an orange dot, which shows how the window asks the host for the image of an icon key. A file name followed
+/// by a colon and a line, as in <c>sample.lua:12</c>, opens the file at that line.
 /// </para>
 /// <para>
-/// Ctrl+Shift+O opens the symbols of the active document (<c>@</c>, and <c>@:</c> grouped by kind), and Ctrl+T searches the symbols
-/// of the workspace (<c>#</c>) in the language servers that run. The icon of a symbol is a dot in the color of the group its kind belongs to.
+/// Ctrl+Shift+O opens the symbols of the active document (<c>@</c>, and <c>@:</c> grouped by kind), and Ctrl+T searches
+/// the symbols of the workspace (<c>#</c>) in the language servers that run. The icon of a symbol is a dot in the color
+/// of the group its kind belongs to.
 /// </para>
 /// </remarks>
 internal sealed partial class SampleQuickPick : IDisposable
@@ -77,15 +78,21 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	private QuickPickPresenter? _presenter;
 
-	/// <param name="files">The files of the sample, whose folder the file mode lists and whose recents file the palette keeps.</param>
+	/// <param name="files">
+	/// The files of the sample, whose folder the file mode lists and whose recents file the palette keeps.
+	/// </param>
 	/// <param name="tabs">The tabs that the modes list and activate.</param>
 	/// <param name="servers">The language servers that the workspace symbol mode searches.</param>
 	/// <param name="runner">The runner that the command mode lists and runs the picked command through.</param>
 	/// <param name="keyBindings">The key bindings whose shortcuts the command mode shows.</param>
 	/// <param name="openFileAsync">Shows a file in a tab and reports a failure in the status line.</param>
-	/// <param name="logger">Receives the contained failures of the controller and of the file list, and the diagnostics of its file watchers.</param>
+	/// <param name="logger">
+	/// Receives the contained failures of the controller and of the file list, and the diagnostics
+	/// of its file watchers.
+	/// </param>
 	/// <remarks>
-	/// The controller belongs to the creating thread, which is the UI thread, and takes the synchronization context that the thread has.
+	/// The controller belongs to the creating thread, which is the UI thread, and takes the synchronization context
+	/// that the thread has.
 	/// </remarks>
 	internal SampleQuickPick(
 		SampleFiles files,
@@ -147,9 +154,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 					)
 				),
 
-				new QuickPickMode(
-					new GoToLineQuickPickProvider(() => tabs.ActivePane is { } pane ? pane.CodeEditor : null)
-				),
+				new QuickPickMode(new GoToLineQuickPickProvider(() => tabs.ActivePane is { } pane ? pane.CodeEditor : null)),
 
 				new QuickPickMode(
 					new DocumentSymbolQuickPickProvider(

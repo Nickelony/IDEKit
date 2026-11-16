@@ -1,9 +1,12 @@
 namespace Nickelony.Toolkit.Undo.Tests;
 
-/// <summary>An entry that writes each call to a log that a test shares among entries, and answers as the test scripts it.</summary>
+/// <summary>
+/// An entry that writes each call to a log that a test shares among entries, and answers as the test scripts it.
+/// </summary>
 /// <remarks>
-/// The log lines read <c>check-undo name</c>, <c>undo name</c>, <c>check-redo name</c>, <c>redo name</c> and <c>dispose name</c>, so a test reads
-/// the order of the calls of several entries from one list. A merge absorbs the newer entry when <see cref="MergesWith"/> accepts it.
+/// The log lines read <c>check-undo name</c>, <c>undo name</c>, <c>check-redo name</c>,
+/// <c>redo name</c> and <c>dispose name</c>, so a test reads the order of the calls of several entries from one list.
+/// A merge absorbs the newer entry when <see cref="MergesWith"/> accepts it.
 /// </remarks>
 internal sealed class RecordingUndoEntry(string description, List<string>? log = null) : IUndoEntry, IDisposable
 {
@@ -36,7 +39,9 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 	/// <summary>Decides whether the entry absorbs a newer one, or <see langword="null"/> to never merge.</summary>
 	public Func<IUndoEntry, bool>? MergesWith { get; init; }
 
-	/// <summary>An action that the undo runs after it logged, such as a recorder call that belongs to the playback.</summary>
+	/// <summary>
+	/// An action that the undo runs after it logged, such as a recorder call that belongs to the playback.
+	/// </summary>
 	public Action? OnUndo { get; set; }
 
 	/// <summary>The thread that ran the last call.</summary>

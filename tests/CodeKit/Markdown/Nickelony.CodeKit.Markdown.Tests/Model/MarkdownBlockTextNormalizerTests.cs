@@ -2,7 +2,9 @@ using Nickelony.CodeKit.Markdown.Model;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
-/// <summary>Pins the block-text normalization that the model builder and <see cref="MarkdownCodeBlock.NormalizedCode"/> share.</summary>
+/// <summary>
+/// Pins the block-text normalization that the model builder and <see cref="MarkdownCodeBlock.NormalizedCode"/> share.
+/// </summary>
 [TestClass]
 public sealed class MarkdownBlockTextNormalizerTests
 {

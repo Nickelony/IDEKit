@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
-/// <summary>Covers the folding-range payload and the tolerant reading of a <c>textDocument/foldingRange</c> response.</summary>
+/// <summary>
+/// Covers the folding-range payload and the tolerant reading of a <c>textDocument/foldingRange</c> response.
+/// </summary>
 [TestClass]
 public sealed class FoldingRangePayloadTests
 {

@@ -1,9 +1,9 @@
+using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
-using System.Runtime.CompilerServices;
 #if AVALONIA
 using Avalonia.Input;
 using AvaloniaEdit.Document;
@@ -24,13 +24,16 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 
-/// <summary>Drives one inserted snippet in a text area: its keys, its mirrors, its tabstop marks, and the end of the session.</summary>
+/// <summary>
+/// Drives one inserted snippet in a text area: its keys, its mirrors, its tabstop marks, and the end of the session.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A <see cref="SnippetSession"/> decides where each tabstop is and which edits keep the repeats of a tabstop equal. This type feeds it the changes
-/// and the caret of the editor, applies the edits it returns in the undo step of the user's edit, selects the tabstop that Tab reaches,
-/// and ends the session when the model does. A stacked input handler owns Tab, Shift+Tab, Enter and Esc until the session ends, and the editor's
-/// own input handling resumes after that.
+/// A <see cref="SnippetSession"/> decides where each tabstop is and which edits keep the repeats of a tabstop equal.
+/// This type feeds it the changes and the caret of the editor, applies the edits it returns in the undo step
+/// of the user's edit, selects the tabstop that Tab reaches, and ends the session when the model does. A stacked input
+/// handler owns Tab, Shift+Tab, Enter and Esc until the session ends, and the editor's own input handling resumes
+/// after that.
 /// </para>
 /// <para>
 /// A text area has at most one session, so a snippet that is committed while one runs replaces it.
@@ -94,8 +97,8 @@ internal sealed class CompletionSnippetSession
 	/// <param name="editor">The editor contract of the control that owns <paramref name="textArea"/>.</param>
 	/// <param name="model">The session of the snippet, whose ranges address the document as the commit left it.</param>
 	/// <param name="selectsFirstTabstop">
-	/// Whether the first tabstop is selected, or the caret goes to the final tabstop, where the character that a typed commit character inserts
-	/// next lands.
+	/// Whether the first tabstop is selected, or the caret goes to the final tabstop, where the character that a typed
+	/// commit character inserts next lands.
 	/// </param>
 	internal static void Start(TextArea textArea, CodeEditor editor, SnippetSession model, bool selectsFirstTabstop)
 	{
@@ -197,7 +200,12 @@ internal sealed class CompletionSnippetSession
 
 		int? active = _model.ActiveIndex;
 
-		_renderer.SetHighlights([.. _model.Placeholders.Select(placeholder => new DocumentHighlight(placeholder.Range, placeholder.Index == active ? DocumentHighlightKind.Read : DocumentHighlightKind.Text))]);
+		_renderer.SetHighlights([
+			.. _model.Placeholders.Select(placeholder => new DocumentHighlight(
+				placeholder.Range,
+				placeholder.Index == active ? DocumentHighlightKind.Read : DocumentHighlightKind.Text
+			)),
+		]);
 	}
 
 	private void HandleTextEdited(object? sender, TextEditedEventArgs e)
@@ -303,8 +311,9 @@ internal sealed class CompletionSnippetSession
 
 	/// <summary>Takes Tab, Shift+Tab, Enter and Esc from the text area while the session runs.</summary>
 	/// <remarks>
-	/// The text area offers each preview key press to its stacked input handlers before any command binding runs, so a key that this handler uses
-	/// never reaches the editor. The text area detaches the handler when it pops the stack, which ends the session.
+	/// The text area offers each preview key press to its stacked input handlers before any command binding runs,
+	/// so a key that this handler uses never reaches the editor. The text area detaches the handler
+	/// when it pops the stack, which ends the session.
 	/// </remarks>
 	private sealed class SnippetInputHandler(CompletionSnippetSession session) : TextAreaStackedInputHandler(session._textArea)
 	{

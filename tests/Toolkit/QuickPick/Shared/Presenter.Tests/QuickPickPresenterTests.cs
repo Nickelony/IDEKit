@@ -13,9 +13,9 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the quick-pick presenter in its toolkit package: the window that opens and closes with the session, the keys, the rows it draws
-/// with their highlights, groups and hooks, and the events that end a session. The ranking and the session rules are covered by the controller tests,
-/// which run without a toolkit.
+/// Covers the quick-pick presenter in its toolkit package: the window that opens and closes with the session, the keys,
+/// the rows it draws with their highlights, groups and hooks, and the events that end a session.
+/// The ranking and the session rules are covered by the controller tests, which run without a toolkit.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -106,7 +106,10 @@ public sealed class QuickPickPresenterTests
 		host.Open();
 
 		// The provider answers on a background thread and the list realizes its containers in a layout pass, so the test waits for both.
-		DispatcherTestHelpers.PumpUntil(() => host.Presenter.List.Items.Count == rowCount && TestQuickPickInput.RealizedRowCount(host.Presenter.List) > 0);
+		DispatcherTestHelpers.PumpUntil(() =>
+			host.Presenter.List.Items.Count == rowCount && TestQuickPickInput.RealizedRowCount(host.Presenter.List) > 0
+		);
+
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.HasCount(rowCount, host.Presenter.List.Items);
@@ -152,7 +155,7 @@ public sealed class QuickPickPresenterTests
 		host.Type("al");
 		host.Type("alp");
 
-		Assert.AreSequenceEqual(parts, new object?[] { host.Presenter.Input, host.Presenter.List, host.Presenter.BusyBar, host.Presenter.Placeholder });
+		Assert.AreSequenceEqual(parts, [host.Presenter.Input, host.Presenter.List, host.Presenter.BusyBar, host.Presenter.Placeholder]);
 	}
 
 	[TestMethod]
@@ -824,7 +827,11 @@ public sealed class QuickPickPresenterTests
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), TestQuickPickInput.ColorOf(host.Presenter.Box.Background));
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), TestQuickPickInput.ColorOf(host.Presenter.Input.Foreground));
 		Assert.AreEqual(Color.FromRgb(0xA0, 0xA0, 0xA0), TestQuickPickInput.ColorOf(host.Presenter.Box.BorderBrush));
-		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), TestQuickPickInput.ActiveBackgroundOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
+
+		Assert.AreEqual(
+			Color.FromRgb(0x00, 0x78, 0xD4),
+			TestQuickPickInput.ActiveBackgroundOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0))
+		);
 	}
 
 	[TestMethod]

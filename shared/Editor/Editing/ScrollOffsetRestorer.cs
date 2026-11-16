@@ -12,7 +12,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
 #endif // AVALONIA
 
-/// <summary>Scrolls an editor to an exact offset, so code that moved the view can put it back where the user left it.</summary>
+/// <summary>
+/// Scrolls an editor to an exact offset, so code that moved the view can put it back where the user left it.
+/// </summary>
 internal static class ScrollOffsetRestorer
 {
 	/// <summary>Scrolls the editor to the offsets.</summary>

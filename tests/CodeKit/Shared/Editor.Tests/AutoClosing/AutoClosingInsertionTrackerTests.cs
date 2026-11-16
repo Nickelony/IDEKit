@@ -15,8 +15,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the per-document insertion tracker in isolation: what it records, how a recorded closing text follows edits, and when a recorded entry
-/// stops qualifying.
+/// Verifies the per-document insertion tracker in isolation: what it records, how a recorded closing
+/// text follows edits, and when a recorded entry stops qualifying.
 /// </summary>
 /// <remarks>
 /// The end-to-end tracking behavior through the service is covered by <see cref="AutoClosingServiceTests"/>.

@@ -3,41 +3,54 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 
-/// <summary>Expands LSP snippet syntax into visible text and a tabstop model that hosts can use for snippet sessions.</summary>
+/// <summary>
+/// Expands LSP snippet syntax into visible text and a tabstop model that hosts can use for snippet sessions.
+/// </summary>
 /// <remarks>
-/// The expander understands the subset of the LSP snippet grammar that completion providers actually emit; a construct outside that subset
-/// keeps its literal text and no input is ever dropped or truncated. Any escape character other than the supported ones keeps its backslash,
-/// because the expander is a tolerant consumer of real-world snippet text rather than a validating parser. Expansion never throws for text input.
+/// The expander understands the subset of the LSP snippet grammar that completion providers actually emit;
+/// a construct outside that subset keeps its literal text and no input is ever dropped or truncated.
+/// Any escape character other than the supported ones keeps its backslash, because the expander is a tolerant consumer
+/// of real-world snippet text rather than a validating parser. Expansion never throws for text input.
 /// </remarks>
 public sealed class SnippetExpander : ISnippetExpander
 {
-	/// <summary>The maximum nesting depth of default-text placeholders the expander resolves; a deeper one stays literal.</summary>
+	/// <summary>
+	/// The maximum nesting depth of default-text placeholders the expander resolves; a deeper one stays literal.
+	/// </summary>
 	private const int MaxNestingDepth = 32;
 
 	private readonly Func<string, string?>? _variables;
 
 	private SnippetExpander(Func<string, string?>? variables) => _variables = variables;
 
-	/// <summary>The expander of the LSP snippet dialect, which the commit path uses unless a host supplies another.</summary>
+	/// <summary>
+	/// The expander of the LSP snippet dialect, which the commit path uses unless a host supplies another.
+	/// </summary>
 	/// <remarks>
 	/// It resolves no variable, so <see cref="WithVariables"/> creates the expander of a host that does.
 	/// </remarks>
 	public static SnippetExpander Default { get; } = new(variables: null);
 
-	/// <summary>Creates an expander that resolves the variables of a snippet through <paramref name="variables"/>.</summary>
-	/// <param name="variables">Returns the value of a variable by name, or <see langword="null"/> for a variable the host does not know.</param>
+	/// <summary>
+	/// Creates an expander that resolves the variables of a snippet through <paramref name="variables"/>.
+	/// </summary>
+	/// <param name="variables">
+	/// Returns the value of a variable by name, or <see langword="null"/> for a variable the host does not know.
+	/// </param>
 	/// <returns>
-	/// An expander that expands as <see cref="Default"/> does and also resolves variables, so a host passes it where the commit path takes
-	/// an <see cref="ISnippetExpander"/>.
+	/// An expander that expands as <see cref="Default"/> does and also resolves variables, so a host passes
+	/// it where the commit path takes an <see cref="ISnippetExpander"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="variables"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A variable is <c>$NAME</c>, <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>.
-	/// A name is ASCII letters, digits and underscores that do not start with a digit. A value that is <see langword="null"/>
-	/// or empty takes the default text, which may hold placeholders. A variable the host does not know and that has no default keeps
-	/// its literal text. The transform rewrites the value; the format reads the match groups as <c>$1</c>, <c>${1:/upcase}</c>, <c>${1:+text}</c>,
-	/// <c>${1:-text}</c> and <c>${1:?text:other}</c>. A transform that does not apply, such as one on a tabstop, on an unknown variable,
-	/// or with a regular expression that does not compile, keeps its source text as written, and its format creates no tabstop.
+	/// A variable is <c>$NAME</c>, <c>${NAME}</c>,
+	/// <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>. A name is ASCII letters,
+	/// digits and underscores that do not start with a digit. A value that is <see langword="null"/>
+	/// or empty takes the default text, which may hold placeholders. A variable the host does not know
+	/// and that has no default keeps its literal text. The transform rewrites the value; the format reads the match
+	/// groups as <c>$1</c>, <c>${1:/upcase}</c>, <c>${1:+text}</c>, <c>${1:-text}</c> and <c>${1:?text:other}</c>.
+	/// A transform that does not apply, such as one on a tabstop, on an unknown variable, or with a regular expression
+	/// that does not compile, keeps its source text as written, and its format creates no tabstop.
 	/// </remarks>
 	public static SnippetExpander WithVariables(Func<string, string?> variables)
 	{
@@ -48,7 +61,8 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <summary>Expands <paramref name="snippet"/> into its visible text and placeholder model.</summary>
 	/// <param name="snippet">The snippet text to expand.</param>
 	/// <returns>
-	/// The expanded text together with the placeholders; plain text without <c>$</c> or <c>\</c> is returned unchanged with no placeholders.
+	/// The expanded text together with the placeholders; plain text without <c>$</c> or <c>\</c> is returned unchanged
+	/// with no placeholders.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snippet"/> is <see langword="null"/>.</exception>
 	public SnippetExpansion Expand(string snippet)
@@ -108,14 +122,16 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <summary>Appends the visible text of one snippet range and records every placeholder it contains.</summary>
 	/// <param name="builder">The builder receiving the visible text.</param>
 	/// <param name="placeholders">The list receiving the placeholders.</param>
-	/// <param name="scanner">The scanner that finds where each braced construct of <paramref name="snippet"/> closes.</param>
+	/// <param name="scanner">
+	/// The scanner that finds where each braced construct of <paramref name="snippet"/> closes.
+	/// </param>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="startIndex">The inclusive start index of the range to process.</param>
 	/// <param name="endIndex">The exclusive end index of the range to process.</param>
 	/// <param name="depth">The nesting depth the range was reached at.</param>
 	/// <param name="variables">
-	/// Returns the value of a variable by name, or <see langword="null"/> for an unknown one, and is <see langword="null"/> when the expansion
-	/// has no variables.
+	/// Returns the value of a variable by name,
+	/// or <see langword="null"/> for an unknown one, and is <see langword="null"/> when the expansion has no variables.
 	/// </param>
 	private static void AppendExpanded(
 		StringBuilder builder,
@@ -251,7 +267,10 @@ public sealed class SnippetExpander : ISnippetExpander
 				continue;
 			}
 
-			if (variables is not null && TryExpandSimpleVariable(builder, snippet, dollarIndex: index, endIndex, variables, nextIndex: out int variableEndIndex))
+			if (
+				variables is not null
+				&& TryExpandSimpleVariable(builder, snippet, dollarIndex: index, endIndex, variables, nextIndex: out int variableEndIndex)
+			)
 			{
 				index = variableEndIndex;
 				continue;
@@ -264,9 +283,10 @@ public sealed class SnippetExpander : ISnippetExpander
 	}
 
 	/// <summary>
-	/// Consumes one escape sequence at <paramref name="index"/> when the character is a backslash: the shared snippet
-	/// escapes (<c>\$</c>, <c>\}</c>, <c>\\</c>) plus, when <paramref name="choiceEscapes"/> is set, the choice-text escapes <c>\,</c> and <c>\|</c>.
-	/// Any other escape keeps its backslash and consumes only the backslash, because the expander does not validate the input.
+	/// Consumes one escape sequence at <paramref name="index"/> when the character is a backslash:
+	/// the shared snippet escapes (<c>\$</c>, <c>\}</c>, <c>\\</c>) plus, when <paramref name="choiceEscapes"/> is set,
+	/// the choice-text escapes <c>\,</c> and <c>\|</c>. Any other escape keeps its backslash and consumes
+	/// only the backslash, because the expander does not validate the input.
 	/// </summary>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="index">The current scan index; advanced past the consumed characters.</param>
@@ -274,7 +294,8 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="choiceEscapes">Whether <c>\,</c> and <c>\|</c> are escapes.</param>
 	/// <param name="target">The builder receiving the resolved character.</param>
 	/// <returns>
-	/// <see langword="true"/> when the character was a backslash and the scan index was consumed; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the character was a backslash and the scan
+	/// index was consumed; otherwise, <see langword="false"/>.
 	/// </returns>
 	private static bool TryConsumeEscape(string snippet, ref int index, int endIndex, bool choiceEscapes, StringBuilder target)
 	{
@@ -297,21 +318,26 @@ public sealed class SnippetExpander : ISnippetExpander
 		return true;
 	}
 
-	/// <summary>Expands one tabstop or default-text construct (<c>${n}</c> or <c>${n:default}</c>) whose close brace is already known.</summary>
+	/// <summary>
+	/// Expands one tabstop or default-text construct (<c>${n}</c> or <c>${n:default}</c>) whose close brace
+	/// is already known.
+	/// </summary>
 	/// <param name="builder">The builder receiving the visible text.</param>
 	/// <param name="placeholders">The list receiving the placeholders.</param>
-	/// <param name="scanner">The scanner that finds where each braced construct of <paramref name="snippet"/> closes.</param>
+	/// <param name="scanner">
+	/// The scanner that finds where each braced construct of <paramref name="snippet"/> closes.
+	/// </param>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="constructStartIndex">The index of the construct's <c>$</c> character.</param>
 	/// <param name="closeIndex">The index of the construct's close brace.</param>
 	/// <param name="depth">The nesting depth of the enclosing range.</param>
 	/// <param name="variables">
-	/// Returns the value of a variable by name, or <see langword="null"/> for an unknown one, and is <see langword="null"/> when the expansion
-	/// has no variables.
+	/// Returns the value of a variable by name,
+	/// or <see langword="null"/> for an unknown one, and is <see langword="null"/> when the expansion has no variables.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the construct was expanded; <see langword="false"/> when the body is outside the supported subset
-	/// (or too deeply nested) and must stay literal.
+	/// <see langword="true"/> when the construct was expanded; <see langword="false"/> when the body
+	/// is outside the supported subset (or too deeply nested) and must stay literal.
 	/// </returns>
 	private static bool TryExpandBracedConstruct(
 		StringBuilder builder,
@@ -336,7 +362,8 @@ public sealed class SnippetExpander : ISnippetExpander
 			)
 		)
 		{
-			return variables is not null && TryExpandVariable(builder, placeholders, scanner, snippet, constructStartIndex, closeIndex, depth, variables);
+			return variables is not null
+				&& TryExpandVariable(builder, placeholders, scanner, snippet, constructStartIndex, closeIndex, depth, variables);
 		}
 
 		if (digitEndIndex == closeIndex)
@@ -363,10 +390,15 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="dollarIndex">The index of the <c>$</c> character.</param>
 	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
-	/// <param name="variables">Returns the value of a variable by name, or <see langword="null"/> for an unknown one.</param>
-	/// <param name="nextIndex">Receives the index after the name when the method returns <see langword="true"/>.</param>
+	/// <param name="variables">
+	/// Returns the value of a variable by name, or <see langword="null"/> for an unknown one.
+	/// </param>
+	/// <param name="nextIndex">
+	/// Receives the index after the name when the method returns <see langword="true"/>.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the name is a variable the host knows; otherwise, <see langword="false"/> and the text stays literal.
+	/// <see langword="true"/> when the name is a variable
+	/// the host knows; otherwise, <see langword="false"/> and the text stays literal.
 	/// </returns>
 	private static bool TryExpandSimpleVariable(
 		StringBuilder builder,
@@ -388,16 +420,25 @@ public sealed class SnippetExpander : ISnippetExpander
 		return true;
 	}
 
-	/// <summary>Expands <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c> whose close brace is already known.</summary>
+	/// <summary>
+	/// Expands <c>${NAME}</c>, <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c> whose close brace
+	/// is already known.
+	/// </summary>
 	/// <param name="builder">The builder receiving the visible text.</param>
 	/// <param name="placeholders">The list receiving the placeholders of a default text.</param>
-	/// <param name="scanner">The scanner that finds where each braced construct of <paramref name="snippet"/> closes.</param>
+	/// <param name="scanner">
+	/// The scanner that finds where each braced construct of <paramref name="snippet"/> closes.
+	/// </param>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="constructStartIndex">The index of the construct's <c>$</c> character.</param>
 	/// <param name="closeIndex">The index of the construct's close brace.</param>
 	/// <param name="depth">The nesting depth of the enclosing range.</param>
-	/// <param name="variables">Returns the value of a variable by name, or <see langword="null"/> for an unknown one.</param>
-	/// <returns><see langword="true"/> when the construct was expanded; otherwise, <see langword="false"/> and it stays literal.</returns>
+	/// <param name="variables">
+	/// Returns the value of a variable by name, or <see langword="null"/> for an unknown one.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the construct was expanded; otherwise, <see langword="false"/> and it stays literal.
+	/// </returns>
 	private static bool TryExpandVariable(
 		StringBuilder builder,
 		List<SnippetPlaceholder> placeholders,
@@ -438,8 +479,14 @@ public sealed class SnippetExpander : ISnippetExpander
 			return true;
 		}
 
-		if (snippet[nameEnd] != '/' || value is null || !SnippetTransform.TryParse(snippet, startIndex: nameEnd + 1, endIndex: closeIndex, out SnippetTransform? transform))
+		if (
+			snippet[nameEnd] != '/'
+			|| value is null
+			|| !SnippetTransform.TryParse(snippet, startIndex: nameEnd + 1, endIndex: closeIndex, out SnippetTransform? transform)
+		)
+		{
 			return false;
+		}
 
 		if (!transform.TryApply(value, out string transformed))
 			return false;
@@ -448,7 +495,9 @@ public sealed class SnippetExpander : ISnippetExpander
 		return true;
 	}
 
-	/// <summary>Expands a choice placeholder whose text runs from the first choice to the first unescaped <c>|}</c> terminator.</summary>
+	/// <summary>
+	/// Expands a choice placeholder whose text runs from the first choice to the first unescaped <c>|}</c> terminator.
+	/// </summary>
 	/// <param name="builder">The builder receiving the visible text (the first choice).</param>
 	/// <param name="placeholders">The list receiving the placeholder.</param>
 	/// <param name="snippet">The full snippet text.</param>
@@ -456,12 +505,13 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="bodyStartIndex">The index of the first choice character.</param>
 	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
 	/// <param name="choiceEndIndex">
-	/// Receives the exclusive end of the expanded choice construct (the index after the terminating <c>|}</c>) when the method
-	/// returns <see langword="true"/>.
+	/// Receives the exclusive end of the expanded choice construct (the index after the terminating <c>|}</c>)
+	/// when the method returns <see langword="true"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the body is a well-formed choice list: at least one element, every element non-empty, terminated by <c>|}</c>.
-	/// <see langword="false"/> when the terminating <c>|}</c> is missing, an element is empty, or a <c>|</c> that is not the terminator appears;
+	/// <see langword="true"/> when the body is a well-formed choice list: at least one element,
+	/// every element non-empty, terminated by <c>|}</c>. <see langword="false"/> when the terminating
+	/// <c>|}</c> is missing, an element is empty, or a <c>|</c> that is not the terminator appears;
 	/// the construct must stay literal.
 	/// </returns>
 	private static bool TryExpandChoice(

@@ -5,11 +5,15 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 
 /// <summary>Swaps the two characters or the two words around a caret.</summary>
 /// <remarks>
-/// Both swaps stay on the caret's line and leave the caret after the swapped pair. A surrogate pair counts as one character.
+/// Both swaps stay on the caret's line and leave the caret after the swapped pair. A surrogate pair counts
+/// as one character.
 /// </remarks>
 internal static class TranspositionPlanner
 {
-	/// <summary>Swaps the characters before and after the caret, or the last two characters of the line when the caret is at its end.</summary>
+	/// <summary>
+	/// Swaps the characters before and after the caret, or the last two characters of the line when the caret
+	/// is at its end.
+	/// </summary>
 	internal static LineEditPlan? SwapCharacters(ITextSnapshot snapshot, int caret)
 	{
 		ITextLine line = snapshot.GetLineByOffset(caret);
@@ -30,7 +34,10 @@ internal static class TranspositionPlanner
 		return new LineEditPlan([new TextIncrementalEdit(TextRange.FromBounds(start, end), right + left)], LineEditPlanner.CaretAt(end));
 	}
 
-	/// <summary>Swaps the word at the caret, or the word before it, with the next word, and the last two words when no word follows.</summary>
+	/// <summary>
+	/// Swaps the word at the caret, or the word before it, with the next word, and the last two words
+	/// when no word follows.
+	/// </summary>
 	internal static LineEditPlan? SwapWords(ITextSnapshot snapshot, int caret)
 	{
 		List<TextRange> words = FindWords(snapshot, snapshot.GetLineByOffset(caret));
@@ -87,7 +94,8 @@ internal static class TranspositionPlanner
 		if (offset <= lineStart)
 			return offset;
 
-		bool pair = offset - 2 >= lineStart && char.IsLowSurrogate(snapshot.GetCharAt(offset - 1)) && char.IsHighSurrogate(snapshot.GetCharAt(offset - 2));
+		bool pair =
+			offset - 2 >= lineStart && char.IsLowSurrogate(snapshot.GetCharAt(offset - 1)) && char.IsHighSurrogate(snapshot.GetCharAt(offset - 2));
 
 		return pair ? offset - 2 : offset - 1;
 	}

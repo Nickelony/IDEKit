@@ -49,7 +49,9 @@ public sealed partial class EditorLayoutTests
 		EditorLayoutState state = source.Capture();
 
 		string json = JsonSerializer.Serialize(state);
-		EditorLayoutState read = JsonSerializer.Deserialize<EditorLayoutState>(json) ?? throw new InvalidOperationException("The state read as null.");
+
+		EditorLayoutState read =
+			JsonSerializer.Deserialize<EditorLayoutState>(json) ?? throw new InvalidOperationException("The state read as null.");
 
 		var target = new EditorLayout();
 
@@ -68,7 +70,14 @@ public sealed partial class EditorLayoutTests
 		var target = new EditorLayout();
 
 		// The floating window held "float", the right group held "right", and the active group of the state held "float".
-		target.Restore(state, (tab, _) => tab.Document == Uri("float").ToString() || tab.Document == Uri("right").ToString() ? EditorTabRestoreDecision.Drop : EditorTabRestoreDecision.Keep());
+		target.Restore(
+			state,
+
+			(tab, _) =>
+				tab.Document == Uri("float").ToString() || tab.Document == Uri("right").ToString()
+					? EditorTabRestoreDecision.Drop
+					: EditorTabRestoreDecision.Keep()
+		);
 
 		Assert.IsEmpty(target.FloatingAreas);
 		Assert.HasCount(2, target.Groups);
@@ -126,7 +135,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Restore(state, (_, _) => EditorTabRestoreDecision.Keep("new view"));
 
-		Assert.AreSequenceEqual(new[] { a, b, gone }, closed.Select(e => e.Tab).OrderBy(tab => Name(tab)));
+		Assert.AreSequenceEqual([a, b, gone], closed.Select(e => e.Tab).OrderBy(Name));
 		Assert.IsFalse(a.IsOpen);
 		Assert.IsFalse(b.IsOpen);
 		Assert.IsFalse(gone.IsOpen);
@@ -154,24 +163,52 @@ public sealed partial class EditorLayoutTests
 
 		layout.Changed += (_, _) => changed++;
 
-		EditorTabRestorer restorer = (_, _) =>
+		EditorTabRestoreDecision restorer(EditorTabState _1, string _2)
 		{
 			asked++;
 			return EditorTabRestoreDecision.Keep();
-		};
+		}
 
 		EditorArrangement arrangement = new() { Main = new EditorAreaArrangement { Root = Columns([Leaf("g1"), Leaf("g2")]) } };
 		EditorGroupState g1 = new() { Id = "g1", Tabs = [new EditorTabState { Document = Uri("a").ToString() }] };
 
 		EditorLayoutState[] unreadable =
 		[
-			new() { Version = 2, Arrangement = arrangement, Groups = [g1] },
-			new() { Version = 0, Arrangement = arrangement, Groups = [g1] },
+			new()
+			{
+				Version = 2,
+				Arrangement = arrangement,
+				Groups = [g1],
+			},
+
+			new()
+			{
+				Version = 0,
+				Arrangement = arrangement,
+				Groups = [g1],
+			},
+
 			new() { Arrangement = arrangement, Groups = [g1, new EditorGroupState { Id = "other" }] },
 			new() { Arrangement = arrangement, Groups = [g1, g1] },
-			new() { Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Root = Columns([Leaf("g1")]) } }, Groups = [g1] },
-			new() { Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Root = new EditorArrangementNode() } }, Groups = [] },
-			new() { Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Root = Columns([Leaf("g1"), Leaf("g1")]) } }, Groups = [g1] },
+
+			new()
+			{
+				Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Root = Columns([Leaf("g1")]) } },
+				Groups = [g1],
+			},
+
+			new()
+			{
+				Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Root = new EditorArrangementNode() } },
+				Groups = [],
+			},
+
+			new()
+			{
+				Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Root = Columns([Leaf("g1"), Leaf("g1")]) } },
+				Groups = [g1],
+			},
+
 			new() { Arrangement = arrangement, Groups = [null!] },
 		];
 
@@ -202,7 +239,10 @@ public sealed partial class EditorLayoutTests
 			Groups = [new EditorGroupState { Id = "g1", Tabs = [new EditorTabState { Document = Uri("x").ToString() }] }],
 		};
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => layout.Restore(state, (_, _) => throw new InvalidOperationException("The view failed.")));
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			layout.Restore(state, (_, _) => throw new InvalidOperationException("The view failed."))
+		);
+
 		Assert.ThrowsExactly<InvalidOperationException>(() => layout.Restore(state, (_, _) => null!));
 		Assert.AreEqual(before, Shape(layout));
 		Assert.IsTrue(a.IsOpen);
@@ -239,7 +279,14 @@ public sealed partial class EditorLayoutTests
 					Tabs =
 					[
 						new EditorTabState { Document = Uri("a").ToString() },
-						new EditorTabState { Document = Uri("b").ToString(), IsPinned = true, IsPreview = true },
+
+						new EditorTabState
+						{
+							Document = Uri("b").ToString(),
+							IsPinned = true,
+							IsPreview = true,
+						},
+
 						new EditorTabState { Document = "not a uri" },
 						new EditorTabState { Document = Uri("a").ToString(), IsPinned = true },
 						new EditorTabState { Document = Uri("p").ToString(), IsPreview = true },
@@ -250,7 +297,12 @@ public sealed partial class EditorLayoutTests
 					RecentDocuments = [Uri("q").ToString(), "bad", Uri("q").ToString(), Uri("a").ToString()],
 				},
 
-				new EditorGroupState { Id = "g2", Tabs = [new EditorTabState { Document = other }], ActiveDocument = other },
+				new EditorGroupState
+				{
+					Id = "g2",
+					Tabs = [new EditorTabState { Document = other }],
+					ActiveDocument = other,
+				},
 			],
 
 			ActiveGroupId = "g3",
@@ -269,7 +321,7 @@ public sealed partial class EditorLayoutTests
 		);
 
 		// g3 has no state and no tab, so it leaves, and the sizes of the rest scale to one.
-		var root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
+		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.HasCount(2, root.Children);
 		Assert.AreEqual(1.0 / 3, root.Sizes[0], 1e-9);
@@ -278,13 +330,19 @@ public sealed partial class EditorLayoutTests
 		EditorGroup g1 = layout.Groups[0];
 
 		Assert.AreEqual("g1", g1.Id);
-		Assert.AreSequenceEqual(new[] { Uri("b"), Uri("a"), Uri("p"), Uri("q") }, g1.Tabs.Select(tab => tab.DocumentUri), "The pinned tab comes first, and a repeated document is dropped.");
+
+		Assert.AreSequenceEqual(
+			[Uri("b"), Uri("a"), Uri("p"), Uri("q")],
+			g1.Tabs.Select(tab => tab.DocumentUri),
+			"The pinned tab comes first, and a repeated document is dropped."
+		);
+
 		Assert.IsTrue(g1.Tabs[0].IsPinned);
 		Assert.IsFalse(g1.Tabs[0].IsPreview, "A pinned tab is no preview.");
 		Assert.IsTrue(g1.Tabs[2].IsPreview);
 		Assert.IsFalse(g1.Tabs[3].IsPreview, "A group has one preview tab, the first.");
 		Assert.AreEqual(Uri("q"), g1.ActiveTab?.DocumentUri, "The first of the recent documents is shown when the active one is gone.");
-		Assert.AreSequenceEqual(new[] { Uri("q"), Uri("a"), Uri("b"), Uri("p") }, g1.RecentTabs.Select(tab => tab.DocumentUri));
+		Assert.AreSequenceEqual([Uri("q"), Uri("a"), Uri("b"), Uri("p")], g1.RecentTabs.Select(tab => tab.DocumentUri));
 		Assert.AreSame(layout.Groups[1], layout.Groups[1].ActiveTab?.Group);
 		Assert.AreSame(g1, layout.ActiveGroup, "The saved active group left, so the first group that holds a tab is active.");
 		Assert.IsFalse(asked.Any(entry => entry.Contains("not a uri", StringComparison.Ordinal)));

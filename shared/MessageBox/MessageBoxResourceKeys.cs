@@ -14,13 +14,14 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// <summary>The resource keys of the message box theme, and the addresses of the theme files.</summary>
 /// <remarks>
 /// <para>
-/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it.
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named
+/// exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
+/// one without spelling it.
 /// </para>
 /// <para>
 /// A WPF host defines the style of the message box buttons under <c>MessageBoxContentButtonStyle</c>
-/// and of the window under <c>MessageBoxWindowStyle</c>, and the theme leaves both undefined. An Avalonia host styles the classes
-/// <c>MessageBoxContentButtonStyleClass</c> and <c>MessageBoxWindowStyleClass</c> instead.
+/// and of the window under <c>MessageBoxWindowStyle</c>, and the theme leaves both undefined. An Avalonia host styles
+/// the classes <c>MessageBoxContentButtonStyleClass</c> and <c>MessageBoxWindowStyleClass</c> instead.
 /// </para>
 /// </remarks>
 public static class MessageBoxResourceKeys
@@ -69,16 +70,20 @@ public static class MessageBoxResourceKeys
 	public static ResourceKey MessageBoxContentInformationIconBrush { get; } =
 		Create(typeof(MessageBoxContent), nameof(MessageBoxContentInformationIconBrush));
 
-	/// <summary>The text color of the message that the check of an input shows below it, such as the message of a refused prompt text.</summary>
+	/// <summary>
+	/// The text color of the message that the check of an input shows below it, such as the message of a refused
+	/// prompt text.
+	/// </summary>
 	public static ResourceKey MessageBoxContentInputErrorForeground { get; } =
 		Create(typeof(MessageBoxContent), nameof(MessageBoxContentInputErrorForeground));
 
-	/// <summary>The brush that dims the owner window behind an overlay box; it is translucent so the owner stays readable.</summary>
+	/// <summary>
+	/// The brush that dims the owner window behind an overlay box; it is translucent so the owner stays readable.
+	/// </summary>
 	public static ResourceKey MessageBoxOverlayBackground { get; } = Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayBackground));
 
 	/// <summary>The background of the frame and the caption of an overlay box.</summary>
-	public static ResourceKey MessageBoxOverlayFrameBackground { get; } =
-		Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayFrameBackground));
+	public static ResourceKey MessageBoxOverlayFrameBackground { get; } = Create(typeof(MessageBoxOverlay), nameof(MessageBoxOverlayFrameBackground));
 
 	/// <summary>The border brush of the frame of an overlay box.</summary>
 	public static ResourceKey MessageBoxOverlayFrameBorderBrush { get; } =
@@ -90,40 +95,53 @@ public static class MessageBoxResourceKeys
 
 #if AVALONIA
 	/// <summary>
-	/// The style class that every button of a message box carries, which a host styles to look apart from its other buttons; the theme styles none.
+	/// The style class that every button of a message box carries, which a host styles to look apart
+	/// from its other buttons; the theme styles none.
 	/// </summary>
 	public static string MessageBoxContentButtonStyleClass { get; } = "nickelony-message-box-button";
 
-	/// <summary>The style class that a message box window carries, which a host styles to restyle the window; the theme styles none.</summary>
+	/// <summary>
+	/// The style class that a message box window carries, which a host styles to restyle the window;
+	/// the theme styles none.
+	/// </summary>
 	public static string MessageBoxWindowStyleClass { get; } = "nickelony-message-box-window";
 
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.MessageBox.Avalonia/Themes/Generic.axaml");
 #else
 	/// <summary>
-	/// The text color of the hint that the text field of a prompt shows while it is empty; the Avalonia text box draws its own hint.
+	/// The text color of the hint that the text field of a prompt shows while it is empty; the Avalonia text box draws
+	/// its own hint.
 	/// </summary>
 	public static ResourceKey MessageBoxContentInputPlaceholderForeground { get; } =
 		Create(typeof(MessageBoxContent), nameof(MessageBoxContentInputPlaceholderForeground));
 
 	/// <summary>
-	/// The style of every button of a message box, which a host defines to style these buttons apart from its other buttons; the theme defines none.
+	/// The style of every button of a message box, which a host defines to style these buttons apart
+	/// from its other buttons; the theme defines none.
 	/// </summary>
 	/// <remarks>
-	/// A message box looks it up as a resource key of a <c>Style</c> and keeps the style of the button type when no resource has it.
+	/// A message box looks it up as a resource key of a <c>Style</c> and keeps the style of the button type
+	/// when no resource has it.
 	/// </remarks>
 	public static ResourceKey MessageBoxContentButtonStyle { get; } = Create(typeof(MessageBoxContent), nameof(MessageBoxContentButtonStyle));
 
 	/// <summary>
-	/// The style of a message box window, which a host defines to restyle the window, because an implicit style for <c>Window</c> never reaches
-	/// a derived type; the theme defines none.
+	/// The style of a message box window, which a host defines to restyle the window, because an implicit style
+	/// for <c>Window</c> never reaches a derived type; the theme defines none.
 	/// </summary>
 	public static ResourceKey MessageBoxWindowStyle { get; } = Create(typeof(MessageBoxWindow), nameof(MessageBoxWindowStyle));
 
-	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	/// <summary>
+	/// The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go
+	/// back from Dark.
+	/// </summary>
 	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.Toolkit.MessageBox.Wpf;component/Themes/Light.xaml");
 
-	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	/// <summary>
+	/// The address of the Dark theme dictionary, which a WPF host merges into its application resources
+	/// for a dark look.
+	/// </summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.MessageBox.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIA
 

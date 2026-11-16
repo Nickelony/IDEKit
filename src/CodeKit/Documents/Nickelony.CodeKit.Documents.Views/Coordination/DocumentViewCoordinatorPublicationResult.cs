@@ -17,8 +17,8 @@ public sealed record DocumentViewCoordinatorPublicationResult(
 )
 {
 	/// <summary>
-	/// Whether a view still holds pending edits, a conflict or a failed synchronization afterwards, or a canceled publication;
-	/// never <see langword="null"/>.
+	/// Whether a view still holds pending edits, a conflict or a failed synchronization afterwards,
+	/// or a canceled publication; never <see langword="null"/>.
 	/// </summary>
 	public DocumentViewSynchronizationResult ViewSynchronization { get; init; } =
 		ViewSynchronization ?? throw new ArgumentNullException(nameof(ViewSynchronization));

@@ -1,12 +1,17 @@
 namespace Nickelony.Toolkit.QuickPick;
 
-/// <summary>Resolves the mode of a quick pick from the typed text: the list of modes, the longest registered prefix, or the default mode.</summary>
+/// <summary>
+/// Resolves the mode of a quick pick from the typed text: the list of modes, the longest registered prefix,
+/// or the default mode.
+/// </summary>
 /// <remarks>
-/// The resolver reads the prefix of each mode once, when it is created, and holds the list of modes that the reserved prefix
-/// <c>?</c> shows while the help mode is on. A text that starts with the reserved prefix selects the list of modes. Otherwise, the longest registered
-/// prefix that the text starts with wins, so a mode whose prefix extends another's still answers its own text. A text that starts with no prefix
-/// belongs to the mode with an empty prefix, or to the list of modes when there is none. With the help mode off, <c>?</c> is an ordinary character,
-/// and a mode with an empty prefix must exist.
+/// The resolver reads the prefix of each mode once, when it is created,
+/// and holds the list of modes that the reserved prefix <c>?</c> shows while the help
+/// mode is on. A text that starts with the reserved prefix selects the list of modes. Otherwise, the longest registered
+/// prefix that the text starts with wins, so a mode whose prefix extends another's still answers
+/// its own text. A text that starts with no prefix belongs to the mode with an empty prefix, or to the list of modes
+/// when there is none. With the help mode off, <c>?</c> is an ordinary character, and a mode with an empty prefix
+/// must exist.
 /// </remarks>
 internal sealed class QuickPickModeResolver
 {
@@ -16,12 +21,16 @@ internal sealed class QuickPickModeResolver
 
 	/// <param name="modes">The registered modes.</param>
 	/// <param name="options">
-	/// The options of the controller, whose help mode settings decide whether the reserved prefix lists the modes and what the list says.
+	/// The options of the controller, whose help mode settings decide whether the reserved prefix lists the modes
+	/// and what the list says.
 	/// </param>
-	/// <param name="reportFault">Reports the exception that a mode threw while the list of modes read its name or placeholder.</param>
+	/// <param name="reportFault">
+	/// Reports the exception that a mode threw while the list of modes read its name or placeholder.
+	/// </param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="modes"/> holds a <see langword="null"/> entry, a mode without a prefix, a mode with the reserved prefix while the help
-	/// mode is on, two modes with the same prefix, or one provider in two modes; or the help mode is off and no mode has the empty prefix.
+	/// <paramref name="modes"/> holds a <see langword="null"/> entry, a mode without a prefix, a mode with the reserved
+	/// prefix while the help mode is on, two modes with the same prefix, or one provider in two modes; or the help mode
+	/// is off and no mode has the empty prefix.
 	/// </exception>
 	internal QuickPickModeResolver(IReadOnlyList<QuickPickMode> modes, QuickPickControllerOptions options, Action<Exception> reportFault)
 	{
@@ -98,7 +107,9 @@ internal sealed class QuickPickModeResolver
 		return (Default, text);
 	}
 
-	/// <summary>Gives the prefix a mode was registered with, which the recent items of the mode are kept under.</summary>
+	/// <summary>
+	/// Gives the prefix a mode was registered with, which the recent items of the mode are kept under.
+	/// </summary>
 	/// <param name="provider">A registered provider or <see cref="Help"/>.</param>
 	internal string PrefixOf(IQuickPickProvider provider) => _prefixes[provider];
 }

@@ -3,15 +3,17 @@ using System.Buffers;
 namespace Nickelony.Toolkit.FuzzyMatching;
 
 /// <summary>
-/// Matches a query against the words of a text as the command palette of VS Code does: as a prefix, as word starts, or as a substring.
+/// Matches a query against the words of a text as the command palette of VS Code does: as a prefix, as word starts,
+/// or as a substring.
 /// </summary>
 /// <remarks>
-/// The query is a prefix of the text,
-/// a run of word starts or a contiguous substring, whichever holds first, all ignoring case. The search for word starts backtracks, so a step
-/// budget bounds it, and a text that exhausts the budget has no word-start match while the substring form can still match it. A query longer
-/// than 512 characters skips the word-start form, because the search recurses once per query character, so it is a prefix or a substring.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-words">fuzzy matching guide</see> describes
-/// the three forms.
+/// The query
+/// is a prefix of the text, a run of word starts or a contiguous substring, whichever holds first, all ignoring case.
+/// The search for word starts backtracks, so a step budget bounds it, and a text that exhausts the budget
+/// has no word-start match while the substring form can still match it. A query longer than 512 characters skips
+/// the word-start form, because the search recurses once per query character, so it is a prefix or a substring. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-words">fuzzy matching guide</see>
+/// describes the three forms.
 /// </remarks>
 public static class WordMatcher
 {
@@ -27,10 +29,13 @@ public static class WordMatcher
 	/// <param name="query">The text to look for, which is not empty.</param>
 	/// <param name="text">The text to look in.</param>
 	/// <param name="ranges">
-	/// The matched characters of <paramref name="text"/>, ascending, when the method returns <see langword="true"/>; otherwise, empty.
+	/// The matched characters of <paramref name="text"/>, ascending,
+	/// when the method returns <see langword="true"/>; otherwise, empty.
 	/// </param>
 	/// <returns><see langword="true"/> when the query matches the text; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="query"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="query"/> or <paramref name="text"/> is <see langword="null"/>.
+	/// </exception>
 	public static bool TryMatch(string query, string text, out IReadOnlyList<MatchRange> ranges)
 	{
 		ArgumentNullException.ThrowIfNull(query);

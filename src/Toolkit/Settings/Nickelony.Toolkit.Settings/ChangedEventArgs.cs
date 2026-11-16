@@ -13,6 +13,8 @@ public sealed class ChangedEventArgs<T> : EventArgs
 		Load = load;
 	}
 
-	/// <summary>The load that replaced the document; its outcome tells a read from a missing or rejected file.</summary>
+	/// <summary>
+	/// The load that replaced the document; its outcome tells a read from a missing or rejected file.
+	/// </summary>
 	public JsonDocumentLoadResult<T> Load { get; }
 }

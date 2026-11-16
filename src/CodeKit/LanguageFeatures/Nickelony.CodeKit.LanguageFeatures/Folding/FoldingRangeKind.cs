@@ -4,11 +4,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 
 /// <summary>Classifies what a <see cref="FoldingRange"/> hides.</summary>
 /// <remarks>
-/// The well-known members are the shared vocabulary. <see cref="Comment"/>, <see cref="Imports"/> and <see cref="Region"/> are the kinds
-/// that the Language Server Protocol names, and <see cref="None"/> is the kind of a range that names none, not a protocol kind. The type is open,
-/// so <see cref="CreateCustom(string)"/> adds a kind whose identifier keeps its exact casing, and <see cref="FromIdentifier(string)"/> resolves
-/// a well-known name to its kind. The protocol bridge in <c>Nickelony.Lsp.Provider</c> keeps a kind string that a server names beyond the protocol's
-/// as a custom kind, so this package stays protocol-free.
+/// The well-known members are the shared vocabulary. <see cref="Comment"/>,
+/// <see cref="Imports"/> and <see cref="Region"/> are the kinds that the Language
+/// Server Protocol names, and <see cref="None"/> is the kind of a range that names none, not a protocol kind.
+/// The type is open, so <see cref="CreateCustom(string)"/> adds a kind whose identifier keeps its exact casing,
+/// and <see cref="FromIdentifier(string)"/> resolves a well-known name to its kind. The protocol bridge
+/// in <c>Nickelony.Lsp.Provider</c> keeps a kind string that a server names beyond the protocol's as a custom kind,
+/// so this package stays protocol-free.
 /// </remarks>
 [JsonConverter(typeof(FoldingRangeKindJsonConverter))]
 public sealed class FoldingRangeKind : IEquatable<FoldingRangeKind>
@@ -40,9 +42,12 @@ public sealed class FoldingRangeKind : IEquatable<FoldingRangeKind>
 
 	/// <summary>Creates a custom kind.</summary>
 	/// <param name="identifier">
-	/// The custom identifier. After trimming, it must not be blank and must not match a well-known kind case-insensitively.
+	/// The custom identifier. After trimming, it must not be blank and must not match a well-known
+	/// kind case-insensitively.
 	/// </param>
-	/// <returns>An immutable custom kind; repeated calls with the same identifier produce equal (but distinct) instances.</returns>
+	/// <returns>
+	/// An immutable custom kind; repeated calls with the same identifier produce equal (but distinct) instances.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The identifier is blank or reserved for a well-known kind.</exception>
 	public static FoldingRangeKind CreateCustom(string identifier)
@@ -60,8 +65,8 @@ public sealed class FoldingRangeKind : IEquatable<FoldingRangeKind>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The identifier is blank.</exception>
 	/// <remarks>
-	/// Well-known identifiers are matched case-insensitively, so a canonical protocol name with a different casing resolves to the well-known kind;
-	/// any other identifier becomes a custom kind.
+	/// Well-known identifiers are matched case-insensitively, so a canonical protocol name with a different casing
+	/// resolves to the well-known kind; any other identifier becomes a custom kind.
 	/// </remarks>
 	public static FoldingRangeKind FromIdentifier(string identifier)
 	{
@@ -88,7 +93,8 @@ public sealed class FoldingRangeKind : IEquatable<FoldingRangeKind>
 	/// <param name="left">The left kind, or <see langword="null"/>.</param>
 	/// <param name="right">The right kind, or <see langword="null"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> when the kinds are equal, including two <see langword="null"/> values; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the kinds are equal,
+	/// including two <see langword="null"/> values; otherwise, <see langword="false"/>.
 	/// </returns>
 	public static bool operator ==(FoldingRangeKind? left, FoldingRangeKind? right) =>
 		ReferenceEquals(left, right) || (left is not null && left.Equals(right));

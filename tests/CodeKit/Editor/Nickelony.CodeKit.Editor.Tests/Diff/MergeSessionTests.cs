@@ -14,7 +14,10 @@ public sealed class MergeSessionTests
 	private const string FirstMarkers = "<<<<<<< ours\nX\n=======\nP\n>>>>>>> theirs\n";
 	private const string SecondMarkers = "<<<<<<< ours\nY\n=======\nQ\n>>>>>>> theirs\n";
 
-	/// <summary>A string that stands in for the result editor: it applies each change and reports it to the session as an editor would.</summary>
+	/// <summary>
+	/// A string that stands in for the result editor: it applies each change and reports it to the session
+	/// as an editor would.
+	/// </summary>
 	private sealed class FakeDocument
 	{
 		internal FakeDocument(MergeSession session)
@@ -30,7 +33,13 @@ public sealed class MergeSessionTests
 		internal bool Replace(int offset, int length, string newText)
 		{
 			Text = Text[..offset] + newText + Text[(offset + length)..];
-			return Session.ApplyChange(offset, removedLength: length, insertedLength: newText.Length, readText: range => Text.Substring(range.Offset, range.Length));
+
+			return Session.ApplyChange(
+				offset,
+				removedLength: length,
+				insertedLength: newText.Length,
+				readText: range => Text.Substring(range.Offset, range.Length)
+			);
 		}
 
 		internal void Resolve(int segmentIndex, MergeResolution resolution)
@@ -390,7 +399,11 @@ public sealed class MergeSessionTests
 
 		Assert.Throws<ArgumentNullException>(() => new MergeSession(null!));
 		Assert.Throws<ArgumentNullException>(() => session.ApplyChange(offset: 0, removedLength: 0, insertedLength: 0, readText: null!));
-		Assert.Throws<ArgumentOutOfRangeException>(() => session.ApplyChange(offset: -1, removedLength: 0, insertedLength: 0, readText: _ => string.Empty));
+
+		Assert.Throws<ArgumentOutOfRangeException>(() =>
+			session.ApplyChange(offset: -1, removedLength: 0, insertedLength: 0, readText: _ => string.Empty)
+		);
+
 		Assert.Throws<ArgumentOutOfRangeException>(() => session.Resolve(0, MergeResolution.AcceptCurrent));
 		Assert.Throws<ArgumentOutOfRangeException>(() => session.Resolve(session.Result.Conflicts[0].Index, (MergeResolution)99));
 		Assert.Throws<ArgumentOutOfRangeException>(() => session.Reopen(99));

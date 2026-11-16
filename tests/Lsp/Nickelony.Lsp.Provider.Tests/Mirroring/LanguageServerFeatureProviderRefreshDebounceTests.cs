@@ -3,8 +3,9 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers when the provider starts the semantic-token request and the diagnostics pull of a document, with a fake clock so no test waits
-/// for the debounce delay: a burst of changes starts one request per feature, and every other path of the document keeps its own timing.
+/// Covers when the provider starts the semantic-token request and the diagnostics pull of a document, with a fake clock
+/// so no test waits for the debounce delay: a burst of changes starts one request per feature, and every other path
+/// of the document keeps its own timing.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRefreshDebounceTests
@@ -69,7 +70,13 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 2");
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(3));
 
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Tokens.Count == 1, s_waitTimeout));
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(
+				() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Tokens.Count == 1,
+				s_waitTimeout
+			)
+		);
+
 		Assert.AreEqual(0, rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Tokens.Single().Range.Offset);
 
 		rig.Time.Advance(s_delay);
@@ -78,7 +85,10 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		// The second answer places its token at the offset of the last text. The version fence stores it only when the request carried the
 		// snapshot of the last change, so the held refresh did not keep the snapshot of an earlier change of the burst.
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Tokens.Single().Range.Offset == 6, s_waitTimeout)
+			await TestPolling.ForConditionAsync(
+				() => rig.Provider.GetSemanticTokens(TestDocumentUris.Of(s_filePath)).Tokens.Single().Range.Offset == 6,
+				s_waitTimeout
+			)
 		);
 	}
 
@@ -425,7 +435,10 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		internal Task<bool> WaitForSynchronizedAsync(int count) =>
 			TestPolling.ForConditionAsync(() => Host.SynchronizedDocumentVersions.Count >= count, s_waitTimeout);
 
-		/// <summary>Waits until the background tasks of the provider settle, then asserts that no request beyond the counts started.</summary>
+		/// <summary>
+		/// Waits until the background tasks of the provider settle, then asserts that no request
+		/// beyond the counts started.
+		/// </summary>
 		internal async Task AssertNoFurtherRequestsAsync(int tokens, int diagnostics)
 		{
 			await Provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);

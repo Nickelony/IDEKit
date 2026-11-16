@@ -4,10 +4,12 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Writes a tracked document's logical content to its file and resolves an external conflict between the two.</summary>
+/// <summary>
+/// Writes a tracked document's logical content to its file and resolves an external conflict between the two.
+/// </summary>
 /// <remarks>
-/// Every operation runs through the <see cref="AdmittedOperationRunner"/>, so a document has at most one file operation in flight. Reads and writes
-/// run outside the store lock, and the tracked document changes only under it.
+/// Every operation runs through the <see cref="AdmittedOperationRunner"/>, so a document has at most one file
+/// operation in flight. Reads and writes run outside the store lock, and the tracked document changes only under it.
 /// </remarks>
 internal sealed class DocumentPersister
 {
@@ -28,7 +30,8 @@ internal sealed class DocumentPersister
 	/// <summary>Writes a document's logical content to its file.</summary>
 	/// <param name="request">The commit request.</param>
 	/// <param name="forceWrite">
-	/// Whether to write even when the document is clean and its file exists, as a conflict resolved for the logical content does.
+	/// Whether to write even when the document is clean and its file exists, as a conflict resolved for the logical
+	/// content does.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the commit.</param>
 	/// <returns>The outcome and the snapshot of the document after the commit.</returns>
@@ -254,7 +257,8 @@ internal sealed class DocumentPersister
 		// so it is the only evidence the adoption needs. Re-capturing the stamp would double the
 		// I/O for a large file without closing the race: the file can still change before the
 		// adoption below takes the state lock.
-		DocumentReadResult read = await _io.ReadDocumentFileAsync(operation.CapturedSnapshot.DocumentUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
+		DocumentReadResult read = await _io.ReadDocumentFileAsync(operation.CapturedSnapshot.DocumentUri.GetFilePath(), cancellationToken)
+			.ConfigureAwait(false);
 
 		if (read.IsCanceled)
 		{

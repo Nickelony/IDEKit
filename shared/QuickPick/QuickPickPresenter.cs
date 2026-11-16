@@ -20,18 +20,19 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Shows the state of a <see cref="QuickPickController"/> as a window near the top of a host element: an input over a list of rows.
+/// Shows the state of a <see cref="QuickPickController"/> as a window near the top of a host element:
+/// an input over a list of rows.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The window opens when the controller's session
-/// opens and closes when it ends. Typing sets the text of the controller. The window is a <see cref="QuickPickBox"/>, whose theme and properties
-/// give it its look. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-window">guide</see> describes the keys,
-/// the click on a row and the end of the session.
+/// The window opens when the controller's session opens and closes when it ends. Typing sets the text
+/// of the controller. The window is a <see cref="QuickPickBox"/>, whose theme and properties give it its look.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-window">guide</see>
+/// describes the keys, the click on a row and the end of the session.
 /// </para>
 /// <para>
-/// Disposing the presenter closes its window and detaches it from the controller; it does not end the controller's session.
-/// The presenter must be created and used on the thread of its host element.
+/// Disposing the presenter closes its window and detaches it from the controller; it does not end
+/// the controller's session. The presenter must be created and used on the thread of its host element.
 /// </para>
 /// </remarks>
 public sealed class QuickPickPresenter : IDisposable
@@ -54,8 +55,12 @@ public sealed class QuickPickPresenter : IDisposable
 
 	/// <param name="host">The element the window is placed against, usually the content of the host window.</param>
 	/// <param name="controller">The controller whose state the window shows.</param>
-	/// <param name="hooks">The hooks that change what a row draws, or <see langword="null"/> for the default rows.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="host"/> or <paramref name="controller"/> is <see langword="null"/>.</exception>
+	/// <param name="hooks">
+	/// The hooks that change what a row draws, or <see langword="null"/> for the default rows.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="host"/> or <paramref name="controller"/> is <see langword="null"/>.
+	/// </exception>
 	public QuickPickPresenter(PlacementTarget host, QuickPickController controller, QuickPickPresenterHooks? hooks = null)
 	{
 		ArgumentNullException.ThrowIfNull(host);
@@ -78,7 +83,9 @@ public sealed class QuickPickPresenter : IDisposable
 	/// <summary>Whether the window is open.</summary>
 	public bool IsOpen { get; private set; }
 
-	/// <summary>The control that draws the window, whose properties and keys a host sets to give the window its look.</summary>
+	/// <summary>
+	/// The control that draws the window, whose properties and keys a host sets to give the window its look.
+	/// </summary>
 	public QuickPickBox Box { get; }
 
 	/// <summary>The popup that holds the window, which a test reads for its placement and its logical parent.</summary>

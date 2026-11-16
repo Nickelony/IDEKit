@@ -5,7 +5,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers how forwarded workspace changes are routed to the root that owns each path, forwarded, buffered and applied to the tracked snapshots.
+/// Covers how forwarded workspace changes are routed to the root that owns each path, forwarded, buffered and applied
+/// to the tracked snapshots.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceChangeDispatcherTests
@@ -57,7 +58,10 @@ public sealed class WorkspaceChangeDispatcherTests
 					ProviderDisplayName: "Test",
 					WatchSpecifications: hasWatchSpecifications ? [new FileWatchSpecification("*.test", IncludeSubdirectories: true)] : [],
 					FileWatcherFactory: Watchers.Factory,
-					RegisteredFileWatcherFactory: (folder, _, dispatchAsync, onWatcherFailed) => Watchers.Factory(folder, dispatchAsync, onWatcherFailed),
+
+					RegisteredFileWatcherFactory: (folder, _, dispatchAsync, onWatcherFailed) =>
+						Watchers.Factory(folder, dispatchAsync, onWatcherFailed),
+
 					FileSnapshotTrackerFactory: (root, _) => TrackerFor(root),
 					Sender: new WorkspaceChangeSender(owner, isConfigurationPath: static _ => false, providerDisplayName: "Test", Logger),
 					owner,
@@ -119,7 +123,8 @@ public sealed class WorkspaceChangeDispatcherTests
 		}
 
 		/// <summary>
-		/// Delivers a batch the way the watcher of one root does, through the dispatch delegate its supervisor handed to the factory.
+		/// Delivers a batch the way the watcher of one root does, through the dispatch delegate its supervisor handed
+		/// to the factory.
 		/// </summary>
 		internal Task DeliverAsync(string root, params FileChange[] changes)
 		{
@@ -190,7 +195,13 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Time.Advance(LanguageServerFeatureProviderOptions.Default.MissingRootRetryInterval);
 
-		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_rootA) is not null, TestPolling.DefaultTimeout, "The retry should start the watcher.").ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(
+				() => fixture.Watchers.GetActiveWatcher(s_rootA) is not null,
+				TestPolling.DefaultTimeout,
+				"The retry should start the watcher."
+			)
+			.ConfigureAwait(false);
 
 		Assert.AreSame(started, fixture.Watchers.GetActiveWatcher(s_rootA));
 		Assert.ContainsSingle(fixture.Failures, "The missing root is reported once.");
@@ -199,7 +210,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	[TestMethod]
 	public async Task EnsureWorkspaceFileWatcherStartedAsync_WithAnotherRetryInterval_RetriesOnThatInterval()
 	{
-		TimeSpan interval = TimeSpan.FromMinutes(2);
+		var interval = TimeSpan.FromMinutes(2);
 
 		using var fixture = new TestHost(options: LanguageServerFeatureProviderOptions.Default with { MissingRootRetryInterval = interval });
 
@@ -214,7 +225,13 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Time.Advance(TimeSpan.FromSeconds(1));
 
-		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_rootA) is not null, TestPolling.DefaultTimeout, "The retry should start the watcher.").ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(
+				() => fixture.Watchers.GetActiveWatcher(s_rootA) is not null,
+				TestPolling.DefaultTimeout,
+				"The retry should start the watcher."
+			)
+			.ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -250,7 +267,13 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Time.Advance(LanguageServerFeatureProviderOptions.Default.MissingRootRetryInterval);
 
-		await TestPolling.UntilAsync(() => fixture.ForwardedBatchCount == 1, TestPolling.DefaultTimeout, "The changes made while the root was missing should reach the server.").ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(
+				() => fixture.ForwardedBatchCount == 1,
+				TestPolling.DefaultTimeout,
+				"The changes made while the root was missing should reach the server."
+			)
+			.ConfigureAwait(false);
 
 		Assert.AreSequenceEqual([Uri(new FileChange(createdPath, FileChangeKind.Created))], [.. fixture.ForwardedUris()]);
 		Assert.ContainsSingle(fixture.Failures);
@@ -265,7 +288,9 @@ public sealed class WorkspaceChangeDispatcherTests
 		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		Assert.IsTrue(await fixture.Client.AddWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false));
 
-		await TestPolling.UntilAsync(() => fixture.TrackerFor(s_rootB).CaptureCount == 1, TestPolling.DefaultTimeout, "The new root should capture its baseline.").ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(() => fixture.TrackerFor(s_rootB).CaptureCount == 1, TestPolling.DefaultTimeout, "The new root should capture its baseline.")
+			.ConfigureAwait(false);
 
 		FileChange change = Change(s_rootB, "b.test");
 		await fixture.DeliverAsync(s_rootB, change).ConfigureAwait(false);
@@ -377,7 +402,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		string upperRoot = Path.Combine(volume, "Data");
 		string lowerRoot = Path.Combine(volume, "data");
 
-		var options = LanguageServerFeatureProviderOptions.Default with
+		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with
 		{
 			DocumentIdentity = new DocumentIdentityPolicy
 			{
@@ -694,7 +719,13 @@ public sealed class WorkspaceChangeDispatcherTests
 		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
 		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
 
-		await TestPolling.UntilAsync(() => fixture.TrackerFor(s_settings).CaptureCount == 1, TestPolling.DefaultTimeout, "The registered folder should capture its own baseline.").ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(
+				() => fixture.TrackerFor(s_settings).CaptureCount == 1,
+				TestPolling.DefaultTimeout,
+				"The registered folder should capture its own baseline."
+			)
+			.ConfigureAwait(false);
 
 		FileChange change = Change(s_settings, "app.cfg", FileChangeKind.Created);
 		await fixture.DeliverAsync(s_settings, change).ConfigureAwait(false);
@@ -714,7 +745,14 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
 		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
-		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_settings) is not null, TestPolling.DefaultTimeout, "The registered folder should get a watcher.").ConfigureAwait(false);
+
+		await TestPolling
+			.UntilAsync(
+				() => fixture.Watchers.GetActiveWatcher(s_settings) is not null,
+				TestPolling.DefaultTimeout,
+				"The registered folder should get a watcher."
+			)
+			.ConfigureAwait(false);
 
 		FileChange stale = Change(s_settings, "late.cfg");
 
@@ -739,7 +777,14 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
 		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
-		await TestPolling.UntilAsync(() => fixture.TrackerFor(s_settings).CaptureCount == 1, TestPolling.DefaultTimeout, "The registered folder should capture its own baseline.").ConfigureAwait(false);
+
+		await TestPolling
+			.UntilAsync(
+				() => fixture.TrackerFor(s_settings).CaptureCount == 1,
+				TestPolling.DefaultTimeout,
+				"The registered folder should capture its own baseline."
+			)
+			.ConfigureAwait(false);
 
 		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings), Registered("*.cfg", s_settings)];
 		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
@@ -784,7 +829,14 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Client.FileWatchers = [Registered("*", s_config)];
 		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
-		await TestPolling.UntilAsync(() => fixture.TrackerFor(s_config).CaptureCount == 1, TestPolling.DefaultTimeout, "The registered folder should capture its own baseline.").ConfigureAwait(false);
+
+		await TestPolling
+			.UntilAsync(
+				() => fixture.TrackerFor(s_config).CaptureCount == 1,
+				TestPolling.DefaultTimeout,
+				"The registered folder should capture its own baseline."
+			)
+			.ConfigureAwait(false);
 
 		FileChange profileFile = Change(s_config, "a.test");
 		FileChange registeredFile = Change(s_config, "b.cfg");
@@ -811,7 +863,14 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
 		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
-		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_settings) is not null, TestPolling.DefaultTimeout, "The registered folder should get a watcher.").ConfigureAwait(false);
+
+		await TestPolling
+			.UntilAsync(
+				() => fixture.Watchers.GetActiveWatcher(s_settings) is not null,
+				TestPolling.DefaultTimeout,
+				"The registered folder should get a watcher."
+			)
+			.ConfigureAwait(false);
 
 		// The restarted connection has registered nothing yet, and raises no change for it.
 		fixture.Client.FileWatchers = [];
@@ -836,7 +895,14 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Client.FileWatchers = [Registered("*.cfg", s_settings)];
 		fixture.Client.RaiseNegotiatedCapabilitiesChanged();
-		await TestPolling.UntilAsync(() => fixture.Watchers.GetActiveWatcher(s_settings) is not null, TestPolling.DefaultTimeout, "The registered folder should get a watcher.").ConfigureAwait(false);
+
+		await TestPolling
+			.UntilAsync(
+				() => fixture.Watchers.GetActiveWatcher(s_settings) is not null,
+				TestPolling.DefaultTimeout,
+				"The registered folder should get a watcher."
+			)
+			.ConfigureAwait(false);
 
 		fixture.Dispatcher.Dispose();
 

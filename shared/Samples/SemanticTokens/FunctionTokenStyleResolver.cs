@@ -16,8 +16,8 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Gives a function name the function color of the theme in bold, and leaves every other token to the TextMate grammar, until the theme
-/// is an imported one, whose semantic token styles style each token that one of their rules names.
+/// Gives a function name the function color of the theme in bold, and leaves every other token to the TextMate grammar,
+/// until the theme is an imported one, whose semantic token styles style each token that one of their rules names.
 /// </summary>
 internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 {
@@ -32,7 +32,8 @@ internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 
 	/// <summary>Takes the semantic styles or the function color of another theme.</summary>
 	/// <remarks>
-	/// The colorizer reads the new style each time the view draws a line that holds a styled token, so the host redraws the view.
+	/// The colorizer reads the new style each time the view draws a line that holds a styled token, so the host redraws
+	/// the view.
 	/// </remarks>
 	internal void ApplyTheme(SampleTheme theme)
 	{

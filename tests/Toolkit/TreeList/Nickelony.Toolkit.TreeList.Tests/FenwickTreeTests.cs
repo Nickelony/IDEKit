@@ -6,7 +6,7 @@ public sealed class FenwickTreeTests
 	[TestMethod]
 	public void Prefix_SumsTheFirstValues()
 	{
-		FenwickTree tree = FenwickTree.Build([3, 1, 4, 1, 5]);
+		var tree = FenwickTree.Build([3, 1, 4, 1, 5]);
 
 		Assert.AreEqual(0, tree.Prefix(0));
 		Assert.AreEqual(3, tree.Prefix(1));
@@ -17,7 +17,7 @@ public sealed class FenwickTreeTests
 	[TestMethod]
 	public void Find_ReturnsTheElementThatHoldsTheOffset()
 	{
-		FenwickTree tree = FenwickTree.Build([3, 1, 4]);
+		var tree = FenwickTree.Build([3, 1, 4]);
 
 		int[] expected = [0, 0, 0, 1, 2, 2, 2, 2];
 
@@ -28,7 +28,7 @@ public sealed class FenwickTreeTests
 	[TestMethod]
 	public void Find_ReportsTheSumBeforeTheElement()
 	{
-		FenwickTree tree = FenwickTree.Build([3, 1, 4]);
+		var tree = FenwickTree.Build([3, 1, 4]);
 
 		_ = tree.Find(5, out int before);
 
@@ -38,7 +38,7 @@ public sealed class FenwickTreeTests
 	[TestMethod]
 	public void Add_ChangesLaterPrefixesAndSearches()
 	{
-		FenwickTree tree = FenwickTree.Build([1, 1, 1, 1]);
+		var tree = FenwickTree.Build([1, 1, 1, 1]);
 
 		tree.Add(1, 4);
 
@@ -51,7 +51,7 @@ public sealed class FenwickTreeTests
 	[TestMethod]
 	public void Build_OfNothing_HasNoElement()
 	{
-		FenwickTree tree = FenwickTree.Build([]);
+		var tree = FenwickTree.Build([]);
 
 		Assert.AreEqual(0, tree.Count);
 		Assert.AreEqual(0, tree.Prefix(0));
@@ -62,7 +62,8 @@ public sealed class FenwickTreeTests
 	{
 		Random random = new(7);
 		int[] sizes = [.. Enumerable.Range(0, 200).Select(_ => random.Next(1, 40))];
-		FenwickTree tree = FenwickTree.Build(sizes);
+
+		var tree = FenwickTree.Build(sizes);
 
 		for (int offset = 0; offset < sizes.Sum(); offset += 13)
 		{

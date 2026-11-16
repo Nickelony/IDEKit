@@ -5,13 +5,15 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Matches a path against a glob pattern that a language server sent.</summary>
 /// <remarks>
 /// <para>
-/// The matching is the shared <see cref="PathGlobFilter"/>, after the glob expands the <c>{a,b}</c> alternatives of a pattern into separate globs.
-/// A pattern with a <c>[</c> character range, or with more alternatives than the bound, is beyond that matching, so it accepts every path:
-/// reporting a file the server did not ask for costs a notification it ignores, and withholding one it asked for leaves it stale.
+/// The matching is the shared <see cref="PathGlobFilter"/>, after the glob expands the <c>{a,b}</c>
+/// alternatives of a pattern into separate globs. A pattern with a <c>[</c> character range, or with more alternatives
+/// than the bound, is beyond that matching, so it accepts every path: reporting a file the server did not ask for costs
+/// a notification it ignores, and withholding one it asked for leaves it stale.
 /// </para>
 /// <para>
-/// A glob matches a candidate, which is a path with forward slashes and without a leading slash. <see cref="CandidatesOf"/> builds the candidates
-/// of a path: its path relative to each workspace root that holds it, and its absolute path.
+/// A glob matches a candidate, which is a path with forward slashes and without a leading slash.
+/// <see cref="CandidatesOf"/> builds the candidates of a path: its path relative to each workspace root
+/// that holds it, and its absolute path.
 /// </para>
 /// </remarks>
 internal sealed class ServerGlobMatcher
@@ -31,12 +33,18 @@ internal sealed class ServerGlobMatcher
 
 	/// <summary>Reports whether the glob accepts a candidate.</summary>
 	/// <param name="candidate">A path with forward slashes and without a leading slash.</param>
-	/// <returns><see langword="true"/> when the candidate matches or the glob accepts every path; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the candidate matches or the glob
+	/// accepts every path; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool Matches(string candidate) => _filter is null || _filter.Matches(candidate);
 
 	/// <summary>Reports whether the glob accepts any of several candidates.</summary>
 	/// <param name="candidates">The candidates of one path.</param>
-	/// <returns><see langword="true"/> when one candidate matches or the glob accepts every path; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when one candidate matches or the glob
+	/// accepts every path; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool MatchesAny(IEnumerable<string> candidates) => _filter is null || candidates.Any(_filter.Matches);
 
 	/// <summary>Builds the candidates of a path: relative to each workspace root that holds it, and absolute.</summary>
@@ -67,7 +75,9 @@ internal sealed class ServerGlobMatcher
 
 	/// <summary>Expands the <c>{a,b}</c> alternatives of a pattern into separate patterns.</summary>
 	/// <param name="pattern">The pattern, which may nest alternatives.</param>
-	/// <returns>The patterns without alternatives, or <see langword="null"/> when more than the bound would result.</returns>
+	/// <returns>
+	/// The patterns without alternatives, or <see langword="null"/> when more than the bound would result.
+	/// </returns>
 	internal static List<string>? ExpandAlternatives(string pattern)
 	{
 		var expanded = new List<string>();

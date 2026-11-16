@@ -12,8 +12,9 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Runs commands through a <see cref="CommandRunner"/> whose dispatcher is the adapter, on a thread that pumps the dispatcher of the UI toolkit,
-/// as a host with no code editor does to put the handlers of an agent on its UI thread.
+/// Runs commands through a <see cref="CommandRunner"/> whose dispatcher is the adapter, on a thread
+/// that pumps the dispatcher of the UI toolkit, as a host with no code editor does to put the handlers of an agent
+/// on its UI thread.
 /// </summary>
 [STATestClass]
 public sealed class UiDispatcherCommandRunnerTests

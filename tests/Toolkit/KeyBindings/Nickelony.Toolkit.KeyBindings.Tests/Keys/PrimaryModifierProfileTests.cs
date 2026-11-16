@@ -3,8 +3,9 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Pins <see cref="PrimaryModifierProfile"/>: the Windows and Linux presets use Control, the macOS preset uses Meta, the modifier is a single defined flag,
-/// and <see cref="PrimaryModifierProfile.Stroke"/> resolves a primary-relative stroke that a host can declare as a catalog default.
+/// Pins <see cref="PrimaryModifierProfile"/>: the Windows and Linux presets use Control, the macOS preset uses Meta,
+/// the modifier is a single defined flag, and <see cref="PrimaryModifierProfile.Stroke"/> resolves a primary-relative
+/// stroke that a host can declare as a catalog default.
 /// </summary>
 [TestClass]
 public sealed class PrimaryModifierProfileTests

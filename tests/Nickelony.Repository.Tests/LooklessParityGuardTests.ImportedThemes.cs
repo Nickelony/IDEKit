@@ -9,37 +9,36 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The color theme import maps the keys of a Visual Studio Code theme file to keys of the editor holder, and the colors that it uses for a key
-/// that a file leaves out are the Dark and Light values of the theme files, so the table of the reader, the holder, the engines and the theming
-/// guide stay one list.
+/// The color theme import maps the keys of a Visual Studio Code theme file to keys of the editor holder, and the colors
+/// that it uses for a key that a file leaves out are the Dark and Light values of the theme files, so the table
+/// of the reader, the holder, the engines and the theming guide stay one list.
 /// </summary>
 /// <remarks>
-/// The reader writes each mapping on one line of <c>EditorColorMap.cs</c> as a call of <c>Composed</c> or <c>Overlay</c>
-/// with the named arguments <c>key</c>, <c>sources</c>, <c>dark</c> and <c>light</c>. The guide lists the same mappings in the table
-/// below its heading <c>The keys that an import writes</c>.
+/// The reader writes each mapping on one line of <c>EditorColorMap.cs</c> as a call of <c>Composed</c>
+/// or <c>Overlay</c> with the named arguments <c>key</c>, <c>sources</c>, <c>dark</c> and <c>light</c>. The guide lists
+/// the same mappings in the table below its heading <c>The keys that an import writes</c>.
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
 {
-	private static readonly Regex s_importMapping = new(
-		@"(?:Composed|Overlay)\(\s*key:\s*""(?<key>\w+)"",\s*sources:\s*""(?<sources>[^""]+)"",\s*dark:\s*""(?<dark>#[0-9A-Fa-f]+)"",\s*light:\s*""(?<light>#[0-9A-Fa-f]+)""",
-		RegexOptions.Compiled
-	);
+	private static readonly Regex s_importMapping = MyRegex();
 
 	[TestMethod]
 	public void EveryKeyOfTheColorThemeImportIsAKeyOfTheEditorHolderWithTheColorsOfBothThemes()
 	{
-		List<(string Key, string Dark, string Light)> mappings = ReadImportMappings().Select(mapping => (mapping.Key, mapping.Dark, mapping.Light)).ToList();
+		var mappings = ReadImportMappings().Select(mapping => (mapping.Key, mapping.Dark, mapping.Light)).ToList();
 
 		LooklessPackage editor = Packages().Single(package => package.Name == "Nickelony.CodeKit.Editor");
 		HashSet<string> holderKeys = [.. KeysOf(editor.Holder!).Keys];
 
 		List<string> violations = [];
 
-		foreach ((string engine, Dictionary<string, uint> dark, Dictionary<string, uint> light) in new[]
-		{
-			("WPF", ThemeColorsOfWpf(editor, "Dark"), ThemeColorsOfWpf(editor, "Light")),
-			("Avalonia", ThemeColorsOfAvalonia(editor, "Dark"), ThemeColorsOfAvalonia(editor, "Light")),
-		})
+		foreach (
+			(string engine, Dictionary<string, uint> dark, Dictionary<string, uint> light) in new[]
+			{
+				("WPF", ThemeColorsOfWpf(editor, "Dark"), ThemeColorsOfWpf(editor, "Light")),
+				("Avalonia", ThemeColorsOfAvalonia(editor, "Dark"), ThemeColorsOfAvalonia(editor, "Light")),
+			}
+		)
 		{
 			foreach ((string key, string darkText, string lightText) in mappings)
 			{
@@ -49,7 +48,9 @@ public sealed partial class LooklessParityGuardTests
 					break;
 				}
 
-				foreach ((string variant, string text, Dictionary<string, uint> colors) in new[] { ("Dark", darkText, dark), ("Light", lightText, light) })
+				foreach (
+					(string variant, string text, Dictionary<string, uint> colors) in new[] { ("Dark", darkText, dark), ("Light", lightText, light) }
+				)
 				{
 					if (!colors.TryGetValue(key, out uint expected))
 						violations.Add($"{key}: the {engine} {variant} theme defines no color for the key.");
@@ -60,13 +61,15 @@ public sealed partial class LooklessParityGuardTests
 		}
 
 		Assert.IsNotEmpty(mappings, "EditorColorMap.cs holds no mapping in the form the guard reads.");
-		Assert.IsEmpty(violations.Distinct().ToList(), Report("Color theme import", violations.Distinct().ToList()));
+		Assert.IsEmpty(violations.Distinct().ToList(), Report("Color theme import", [.. violations.Distinct()]));
 	}
 
 	[TestMethod]
 	public void TheThemingGuideListsTheKeysOfTheColorThemeImportInOrder()
 	{
-		List<string> mapped = ReadImportMappings().Select(mapping => $"{string.Join(", then ", mapping.Sources.Select(source => $"`{source}`"))} -> `{mapping.Key}`").ToList();
+		var mapped = ReadImportMappings()
+			.Select(mapping => $"{string.Join(", then ", mapping.Sources.Select(source => $"`{source}`"))} -> `{mapping.Key}`")
+			.ToList();
 
 		string[] lines = File.ReadAllLines(RepositoryPaths.Below("docs", "ThemingGuide.md"));
 		int heading = Array.FindIndex(lines, line => line == "### The keys that an import writes");
@@ -83,17 +86,21 @@ public sealed partial class LooklessParityGuardTests
 				listed.Add($"{cells[1]} -> {cells[2]}");
 		}
 
-		CollectionAssert.AreEqual(mapped, listed, "The table of the theming guide differs from the mappings of EditorColorMap.cs, in the same order.");
+		Assert.AreSequenceEqual(mapped, listed, "The table of the theming guide differs from the mappings of EditorColorMap.cs, in the same order.");
 	}
 
 	private static List<(string Key, string[] Sources, string Dark, string Light)> ReadImportMappings()
 	{
 		string text = File.ReadAllText(RepositoryPaths.Below("src", "CodeKit", "Themes", "Nickelony.CodeKit.Themes", "EditorColorMap.cs"));
 
-		return s_importMapping
-			.Matches(text)
-			.Select(match => (match.Groups["key"].Value, match.Groups["sources"].Value.Split('|'), match.Groups["dark"].Value, match.Groups["light"].Value))
-			.ToList();
+		return
+		[
+			.. s_importMapping
+				.Matches(text)
+				.Select(match =>
+					(match.Groups["key"].Value, match.Groups["sources"].Value.Split('|'), match.Groups["dark"].Value, match.Groups["light"].Value)
+				),
+		];
 	}
 
 	private static Dictionary<string, uint> ThemeColorsOfWpf(LooklessPackage package, string variant)
@@ -103,7 +110,7 @@ public sealed partial class LooklessParityGuardTests
 		foreach (XElement element in XDocument.Load(Path.Combine(package.WpfThemes, variant + ".xaml")).Root!.Elements())
 		{
 			string? key = (string?)element.Attribute(s_xaml + "Key");
-			Match holderKey = Regex.Match(key ?? string.Empty, @"ResourceKeys\.(?<name>\w+)\}$");
+			Match holderKey = MyRegex1().Match(key ?? string.Empty);
 
 			if (holderKey.Success && ParseThemeColor((string?)element.Attribute("Color")) is uint color)
 				colors[holderKey.Groups["name"].Value] = color;
@@ -118,7 +125,11 @@ public sealed partial class LooklessParityGuardTests
 
 		foreach (string file in Directory.EnumerateFiles(package.AvaloniaThemes, "*.axaml").Where(file => Path.GetFileName(file) != "Generic.axaml"))
 		{
-			XElement? themeDictionaries = XDocument.Load(file).Root!.Elements().SingleOrDefault(element => element.Name.LocalName == "ResourceDictionary.ThemeDictionaries");
+			XElement? themeDictionaries = XDocument
+				.Load(file)
+				.Root!.Elements()
+				.SingleOrDefault(element => element.Name.LocalName == "ResourceDictionary.ThemeDictionaries");
+
 			XElement? dictionary = themeDictionaries?.Elements().SingleOrDefault(element => (string?)element.Attribute(s_xaml + "Key") == variant);
 
 			foreach (XElement element in dictionary?.Elements() ?? [])
@@ -130,4 +141,13 @@ public sealed partial class LooklessParityGuardTests
 
 		return colors;
 	}
+
+	[GeneratedRegex(
+		@"(?:Composed|Overlay)\(\s*key:\s*""(?<key>\w+)"",\s*sources:\s*""(?<sources>[^""]+)"",\s*dark:\s*""(?<dark>#[0-9A-Fa-f]+)"",\s*light:\s*""(?<light>#[0-9A-Fa-f]+)""",
+		RegexOptions.Compiled
+	)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"ResourceKeys\.(?<name>\w+)\}$")]
+	private static partial Regex MyRegex1();
 }

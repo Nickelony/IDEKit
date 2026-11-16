@@ -3,22 +3,25 @@ using System.Diagnostics;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Keeps the order of the host's calls on a document while they wait for the connection, until each call joins the document's lane.
+/// Keeps the order of the host's calls on a document while they wait for the connection, until each call joins
+/// the document's lane.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A call reserves its place when the host makes it, before the call waits for the connection, so the reservations of a document are the order
-/// of the host's calls. A call joins the lane only after every reservation made before it is complete, and completes its own once the lane keeps
-/// the order the call needs. An update completes when it has joined the lane, so a later update can still supersede it, and any other call completes
+/// A call reserves its place when the host makes it, before the call waits for the connection, so the reservations
+/// of a document are the order of the host's calls. A call joins the lane only after every reservation
+/// made before it is complete, and completes its own once the lane keeps the order the call needs. An update completes
+/// when it has joined the lane, so a later update can still supersede it, and any other call completes
 /// when its operation has finished.
 /// </para>
 /// <para>
-/// A reservation is complete for the calls behind it only when the reservations before it are complete too, so a call that ends early never lets
-/// a later call overtake an earlier one. A document has an entry while it holds an incomplete reservation, so an idle tracker holds nothing.
+/// A reservation is complete for the calls behind it only when the reservations before it are complete too, so a call
+/// that ends early never lets a later call overtake an earlier one. A document has an entry while it holds
+/// an incomplete reservation, so an idle tracker holds nothing.
 /// </para>
 /// <para>
-/// The members that change the table require the caller to hold the scheduler's lock, except <see cref="CallReservation.Complete"/>,
-/// which takes it itself.
+/// The members that change the table require the caller to hold
+/// the scheduler's lock, except <see cref="CallReservation.Complete"/>, which takes it itself.
 /// </para>
 /// </remarks>
 internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy identity)
@@ -90,7 +93,9 @@ internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy i
 			calls.CancelEpoch++;
 	}
 
-	/// <summary>Supersedes the updates of every document that reserved their place and have not joined the lane.</summary>
+	/// <summary>
+	/// Supersedes the updates of every document that reserved their place and have not joined the lane.
+	/// </summary>
 	/// <remarks>
 	/// The caller must hold the scheduler's lock.
 	/// </remarks>
@@ -104,9 +109,13 @@ internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy i
 
 	/// <summary>Tells whether a reservation was superseded after it was made.</summary>
 	/// <param name="reservation">The reservation of an update.</param>
-	/// <returns><see langword="true"/> when its document was superseded since the reservation; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when its document was superseded
+	/// since the reservation; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// The caller must hold the scheduler's lock, so the answer and the update's join of the lane cannot be separated by a supersede.
+	/// The caller must hold the scheduler's lock, so the answer and the update's join of the lane cannot be separated
+	/// by a supersede.
 	/// </remarks>
 	internal bool IsSuperseded(CallReservation reservation)
 	{
@@ -115,7 +124,8 @@ internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy i
 	}
 
 	/// <summary>
-	/// Removes a completed reservation from the documents it held, and removes the document once no incomplete reservation is left.
+	/// Removes a completed reservation from the documents it held, and removes the document once no incomplete
+	/// reservation is left.
 	/// </summary>
 	/// <param name="reservation">The reservation that completed.</param>
 	private void Release(CallReservation reservation)
@@ -142,7 +152,9 @@ internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy i
 		/// <summary>The number of reservations that are not complete.</summary>
 		internal int Incomplete { get; set; }
 
-		/// <summary>The count of the supersedes of this document, which an update reservation compares with the count it saw.</summary>
+		/// <summary>
+		/// The count of the supersedes of this document, which an update reservation compares with the count it saw.
+		/// </summary>
 		internal int CancelEpoch { get; set; }
 	}
 
@@ -169,11 +181,19 @@ internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy i
 		/// <summary>The supersede count of the first document when the reservation was made.</summary>
 		internal int Epoch { get; private set; }
 
-		/// <summary>A task that completes when this reservation and every reservation made before it on its documents are complete.</summary>
+		/// <summary>
+		/// A task that completes when this reservation and every reservation made before it on its documents
+		/// are complete.
+		/// </summary>
 		internal Task Done { get; private set; }
 
-		/// <summary>Fixes the reservations this one waits behind and the supersede count it saw, once every document has been read.</summary>
-		/// <param name="predecessors">The completion tasks of the reservations made before this one that are not complete.</param>
+		/// <summary>
+		/// Fixes the reservations this one waits behind and the supersede count it saw, once every document
+		/// has been read.
+		/// </summary>
+		/// <param name="predecessors">
+		/// The completion tasks of the reservations made before this one that are not complete.
+		/// </param>
 		/// <param name="epoch">The supersede count of the first document.</param>
 		internal void Begin(List<Task> predecessors, int epoch)
 		{
@@ -186,8 +206,13 @@ internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy i
 
 		/// <summary>Waits until every reservation made before this one is complete.</summary>
 		/// <param name="cancellationToken">A token that can cancel the wait.</param>
-		/// <returns>A task that completes when the call may join the lane, and that is already complete when no earlier call is pending.</returns>
-		/// <exception cref="OperationCanceledException">The wait was canceled before the earlier calls completed.</exception>
+		/// <returns>
+		/// A task that completes when the call may join the lane, and that is already complete when no earlier call
+		/// is pending.
+		/// </returns>
+		/// <exception cref="OperationCanceledException">
+		/// The wait was canceled before the earlier calls completed.
+		/// </exception>
 		internal Task WaitForTurnAsync(CancellationToken cancellationToken)
 		{
 			foreach (Task predecessor in _predecessors)
@@ -199,9 +224,13 @@ internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy i
 			return Task.CompletedTask;
 		}
 
-		/// <summary>Completes the reservation, so the calls behind it may join the lane once the calls before it are complete as well.</summary>
+		/// <summary>
+		/// Completes the reservation, so the calls behind it may join the lane once the calls before it are complete
+		/// as well.
+		/// </summary>
 		/// <remarks>
-		/// The call is idempotent and takes the scheduler's lock itself. Every call completes its reservation on every exit path.
+		/// The call is idempotent and takes the scheduler's lock itself. Every call completes its reservation
+		/// on every exit path.
 		/// </remarks>
 		internal void Complete()
 		{

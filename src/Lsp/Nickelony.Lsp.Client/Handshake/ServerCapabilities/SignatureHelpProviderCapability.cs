@@ -4,7 +4,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Represents the <c>textDocument/signatureHelp</c> provider capability, which servers advertise as an options object or a boolean.
+/// Represents the <c>textDocument/signatureHelp</c> provider capability, which servers advertise as an options object
+/// or a boolean.
 /// </summary>
 /// <param name="IsSupported">Whether the server supports <c>textDocument/signatureHelp</c>.</param>
 /// <param name="TriggerCharacters">The characters that open signature help when typed.</param>

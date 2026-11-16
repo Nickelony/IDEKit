@@ -3,7 +3,10 @@ using Nickelony.CodeKit.Editor.Languages;
 
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies that the reader of the language-configuration format of Visual Studio Code feeds the features the editor has.</summary>
+/// <summary>
+/// Verifies that the reader of the language-configuration format of Visual Studio Code feeds the features
+/// the editor has.
+/// </summary>
 [TestClass]
 public sealed class LanguageConfigurationParserTests
 {
@@ -55,8 +58,8 @@ public sealed class LanguageConfigurationParserTests
 	{
 		LanguageConfiguration configuration = LanguageConfigurationParser.Parse(VsCodeLua);
 
-		CollectionAssert.AreEqual(new[] { BracketPair.Braces, BracketPair.Brackets, BracketPair.Parentheses }, configuration.Brackets.ToArray());
-		CollectionAssert.AreEqual(new[] { "{", "[", "(", "\"", "'" }, configuration.AutoClosingPairs.Select(pair => pair.Open).ToArray());
+		Assert.AreSequenceEqual([BracketPair.Braces, BracketPair.Brackets, BracketPair.Parentheses], [.. configuration.Brackets]);
+		Assert.AreSequenceEqual(["{", "[", "(", "\"", "'"], [.. configuration.AutoClosingPairs.Select(pair => pair.Open)]);
 
 		Assert.AreEqual(AutoClosingScopeKinds.None, configuration.AutoClosingPairs[0].NotIn);
 		Assert.AreEqual(AutoClosingScopeKinds.StringLiteral, configuration.AutoClosingPairs[3].NotIn);
@@ -104,7 +107,7 @@ public sealed class LanguageConfigurationParserTests
 	{
 		LanguageConfiguration configuration = LanguageConfigurationParser.Parse("{}");
 
-		Assert.AreEqual(default(CommentSyntax), configuration.Comments);
+		Assert.AreEqual(default, configuration.Comments);
 		Assert.IsEmpty(configuration.Brackets);
 		Assert.IsEmpty(configuration.AutoClosingPairs);
 		Assert.IsEmpty(configuration.OnEnterRules);
@@ -115,18 +118,26 @@ public sealed class LanguageConfigurationParserTests
 	}
 
 	[TestMethod]
-	public void ALineCommentGivenAsAnObject_UsesItsComment() =>
-		Assert.AreEqual("//", LanguageConfigurationParser.Parse("""{ "comments": { "lineComment": { "comment": "//", "noIndent": true } } }""").Comments.LineCommentDelimiter);
+	public void ALineCommentGivenAsAnObject_UsesItsComment()
+	{
+		Assert.AreEqual(
+			"//",
+
+			LanguageConfigurationParser
+				.Parse("""{ "comments": { "lineComment": { "comment": "//", "noIndent": true } } }""")
+				.Comments.LineCommentDelimiter
+		);
+	}
 
 	[TestMethod]
 	public void AMissingAutoClosingList_FallsBackToTheBrackets()
 	{
 		LanguageConfiguration configuration = LanguageConfigurationParser.Parse("""{ "brackets": [ ["(", ")"], ["begin", "end"] ] }""");
 
-		CollectionAssert.AreEqual(new[] { "(", "begin" }, configuration.AutoClosingPairs.Select(pair => pair.Open).ToArray());
+		Assert.AreSequenceEqual(["(", "begin"], [.. configuration.AutoClosingPairs.Select(pair => pair.Open)]);
 
 		// A bracket of several characters has no place in a list of characters.
-		CollectionAssert.AreEqual(new[] { BracketPair.Parentheses }, configuration.Brackets.ToArray());
+		Assert.AreSequenceEqual([BracketPair.Parentheses], [.. configuration.Brackets]);
 	}
 
 	[TestMethod]
@@ -152,7 +163,10 @@ public sealed class LanguageConfigurationParserTests
 	[TestMethod]
 	public void ANotInThatNamesRegex_StopsNothing()
 	{
-		LanguageConfiguration configuration = LanguageConfigurationParser.Parse("""{ "autoClosingPairs": [ { "open": "/", "close": "/", "notIn": ["comment", "regex"] } ] }""");
+		LanguageConfiguration configuration = LanguageConfigurationParser.Parse(
+			"""{ "autoClosingPairs": [ { "open": "/", "close": "/", "notIn": ["comment", "regex"] } ] }"""
+		);
+
 		Assert.AreEqual(AutoClosingScopeKinds.Comment, configuration.AutoClosingPairs[0].NotIn);
 	}
 
@@ -252,8 +266,11 @@ public sealed class LanguageConfigurationParserTests
 	[TestMethod]
 	public void TheMessageOfAFormatFailure_NamesTheMember()
 	{
-		var exception = Assert.ThrowsExactly<FormatException>(() => LanguageConfigurationParser.Parse("""{ "indentationRules": { "increaseIndentPattern": "(" } }"""));
-		StringAssert.Contains(exception.Message, "indentationRules.increaseIndentPattern");
+		FormatException exception = Assert.ThrowsExactly<FormatException>(() =>
+			LanguageConfigurationParser.Parse("""{ "indentationRules": { "increaseIndentPattern": "(" } }""")
+		);
+
+		Assert.Contains("indentationRules.increaseIndentPattern", exception.Message);
 	}
 
 	[TestMethod]
@@ -262,7 +279,9 @@ public sealed class LanguageConfigurationParserTests
 	[TestMethod]
 	public void EveryPatternOfAFile_HasAMatchTimeout()
 	{
-		LanguageConfiguration configuration = LanguageConfigurationParser.Parse("""{ "wordPattern": "\\w+", "indentationRules": { "increaseIndentPattern": "x" } }""");
+		LanguageConfiguration configuration = LanguageConfigurationParser.Parse(
+			"""{ "wordPattern": "\\w+", "indentationRules": { "increaseIndentPattern": "x" } }"""
+		);
 
 		Assert.AreNotEqual(Regex.InfiniteMatchTimeout, configuration.WordPattern!.MatchTimeout);
 		Assert.AreNotEqual(Regex.InfiniteMatchTimeout, configuration.IndentationRules!.IncreaseIndentPattern!.MatchTimeout);

@@ -11,7 +11,9 @@ using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
-/// <summary>Covers the scroll bars that the editor style gives an editor: thin, with no arrows, and colored by keys.</summary>
+/// <summary>
+/// Covers the scroll bars that the editor style gives an editor: thin, with no arrows, and colored by keys.
+/// </summary>
 [AvaloniaTestClass]
 public sealed class EditorSurfaceScrollBarTests
 {
@@ -122,7 +124,12 @@ public sealed class EditorSurfaceScrollBarTests
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10));
 		using HostWindow window = hostWindow;
 
-		var outside = new ScrollViewer { Content = new Border { Height = 4000.0 }, VerticalScrollBarVisibility = ScrollBarVisibility.Visible };
+		var outside = new ScrollViewer
+		{
+			Content = new Border { Height = 4000.0 },
+			VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
+		};
+
 		var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*") };
 
 		hostWindow.Resources[EditorResourceKeys.EditorSurfaceScrollBarThickness] = 20.0;

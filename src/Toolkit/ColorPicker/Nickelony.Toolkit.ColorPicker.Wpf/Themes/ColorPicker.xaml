@@ -23,7 +23,10 @@
 				<Setter Property="Padding" Value="4,2" />
 				<Style.Triggers>
 					<Trigger Property="local:ColorPicker.IsInvalid" Value="True">
-						<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrushError}}" />
+						<Setter
+							Property="BorderBrush"
+							Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerFieldBorderBrushError}}"
+						/>
 					</Trigger>
 				</Style.Triggers>
 			</Style>
@@ -50,6 +53,7 @@
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="Padding" Value="10" />
 		<Setter Property="Width" Value="280" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:ColorPicker}">
@@ -131,7 +135,10 @@
 									</Grid.ColumnDefinitions>
 
 									<StackPanel Grid.Column="0" Margin="0,0,4,0">
-										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Red, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBlock
+											Style="{StaticResource Caption}"
+											Text="{Binding Labels.Red, RelativeSource={RelativeSource TemplatedParent}}"
+										/>
 										<TextBox
 											x:Name="PART_RedField"
 											AutomationProperties.Name="{Binding Labels.RedName, RelativeSource={RelativeSource TemplatedParent}}"
@@ -139,7 +146,10 @@
 										/>
 									</StackPanel>
 									<StackPanel Grid.Column="1" Margin="2,0,2,0">
-										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Green, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBlock
+											Style="{StaticResource Caption}"
+											Text="{Binding Labels.Green, RelativeSource={RelativeSource TemplatedParent}}"
+										/>
 										<TextBox
 											x:Name="PART_GreenField"
 											AutomationProperties.Name="{Binding Labels.GreenName, RelativeSource={RelativeSource TemplatedParent}}"
@@ -147,7 +157,10 @@
 										/>
 									</StackPanel>
 									<StackPanel Grid.Column="2" Margin="2,0,2,0">
-										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Blue, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBlock
+											Style="{StaticResource Caption}"
+											Text="{Binding Labels.Blue, RelativeSource={RelativeSource TemplatedParent}}"
+										/>
 										<TextBox
 											x:Name="PART_BlueField"
 											AutomationProperties.Name="{Binding Labels.BlueName, RelativeSource={RelativeSource TemplatedParent}}"
@@ -155,7 +168,10 @@
 										/>
 									</StackPanel>
 									<StackPanel x:Name="AlphaFieldGroup" Grid.Column="3" Margin="4,0,0,0" Visibility="Collapsed">
-										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBlock
+											Style="{StaticResource Caption}"
+											Text="{Binding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}"
+										/>
 										<TextBox
 											x:Name="PART_AlphaField"
 											AutomationProperties.Name="{Binding Labels.AlphaName, RelativeSource={RelativeSource TemplatedParent}}"
@@ -171,7 +187,10 @@
 									</Grid.ColumnDefinitions>
 
 									<StackPanel Grid.Column="0" Margin="0,0,8,0">
-										<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}" />
+										<TextBlock
+											Style="{StaticResource Caption}"
+											Text="{Binding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}"
+										/>
 										<Slider
 											x:Name="PART_IntensitySlider"
 											AutomationProperties.Name="{Binding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}"
@@ -191,7 +210,10 @@
 							</StackPanel>
 
 							<StackPanel x:Name="RecentGroup" Margin="0,8,0,0" Visibility="Collapsed">
-								<TextBlock Style="{StaticResource Caption}" Text="{Binding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}" />
+								<TextBlock
+									Style="{StaticResource Caption}"
+									Text="{Binding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}"
+								/>
 								<local:ColorSwatchGrid
 									x:Name="PART_Recent"
 									Palette="{Binding Recent, RelativeSource={RelativeSource TemplatedParent}}"

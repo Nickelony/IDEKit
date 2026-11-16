@@ -4,9 +4,10 @@ namespace Nickelony.CodeKit.Editor.Overview;
 
 /// <summary>Sets the scale and the cost bounds of a code minimap.</summary>
 /// <remarks>
-/// The minimap paints one pixel column for each character of a line, and its cost follows the lines of its window and not the document:
-/// it paints only the rows that a scroll, an edit or a recolor touched. A document with more than <see cref="MaxColoredLineCount"/> lines paints
-/// every line in <see cref="PlainColor"/>, so a very large document never asks a color source for each line.
+/// The minimap paints one pixel column for each character of a line, and its cost follows
+/// the lines of its window and not the document: it paints only the rows that a scroll, an edit or a recolor touched.
+/// A document with more than <see cref="MaxColoredLineCount"/> lines paints every line in <see cref="PlainColor"/>,
+/// so a very large document never asks a color source for each line.
 /// </remarks>
 public sealed record MinimapOptions
 {
@@ -41,7 +42,9 @@ public sealed record MinimapOptions
 		}
 	}
 
-	/// <summary>The most lines a document may have for the minimap to ask a color source for the colors of its lines.</summary>
+	/// <summary>
+	/// The most lines a document may have for the minimap to ask a color source for the colors of its lines.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is negative.</exception>
 	public int MaxColoredLineCount
 	{

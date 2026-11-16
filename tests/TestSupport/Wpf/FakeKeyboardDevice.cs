@@ -3,11 +3,12 @@ using System.Windows.Input;
 namespace Nickelony.Testing;
 
 /// <summary>
-/// A WPF keyboard device that reports a fixed set of keys as pressed, so behavior that reads <see cref="KeyEventArgs.KeyboardDevice"/> runs
-/// without real keyboard input.
+/// A WPF keyboard device that reports a fixed set of keys as pressed, so behavior that reads
+/// <see cref="KeyEventArgs.KeyboardDevice"/> runs without real keyboard input.
 /// </summary>
 /// <remarks>
-/// It lives in the WPF-only folder of the shared test support, so the UI-framework-neutral helpers beside it stay free of WPF types.
+/// It lives in the WPF-only folder of the shared test support, so the UI-framework-neutral helpers beside it stay free
+/// of WPF types.
 /// </remarks>
 internal sealed class FakeKeyboardDevice : KeyboardDevice
 {
@@ -29,7 +30,9 @@ internal sealed class FakeKeyboardDevice : KeyboardDevice
 	}
 
 	/// <summary>Creates a device that reports both sides of each given modifier as pressed.</summary>
-	/// <param name="modifiers">The modifiers to report as pressed; <see cref="ModifierKeys.None"/> reports none.</param>
+	/// <param name="modifiers">
+	/// The modifiers to report as pressed; <see cref="ModifierKeys.None"/> reports none.
+	/// </param>
 	internal static FakeKeyboardDevice ForModifiers(ModifierKeys modifiers)
 	{
 		IEnumerable<Key> pressed = s_modifierKeys

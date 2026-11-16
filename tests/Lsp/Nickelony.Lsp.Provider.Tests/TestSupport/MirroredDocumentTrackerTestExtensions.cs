@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Drives a <see cref="MirroredDocumentTracker"/> by local file paths, naming each document by the file URI the provider uses for the path.</summary>
+/// <summary>
+/// Drives a <see cref="MirroredDocumentTracker"/> by local file paths, naming each document by the file URI
+/// the provider uses for the path.
+/// </summary>
 internal static class MirroredDocumentTrackerTestExtensions
 {
 	internal static DocumentSynchronizationDirective? Synchronize(
@@ -14,7 +17,10 @@ internal static class MirroredDocumentTrackerTestExtensions
 	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-		return tracker.Synchronize(documentUri: DocumentUri.FromLocalPath(filePath), content, leases, includeChangeRange, requestLease, hostVersion).Directive;
+
+		return tracker
+			.Synchronize(documentUri: DocumentUri.FromLocalPath(filePath), content, leases, includeChangeRange, requestLease, hostVersion)
+			.Directive;
 	}
 
 	internal static MirroredDocumentSnapshot? GetDocumentSnapshot(this MirroredDocumentTracker tracker, string filePath) =>
@@ -48,7 +54,12 @@ internal static class MirroredDocumentTrackerTestExtensions
 		long? hostVersion = null
 	)
 	{
-		return tracker.Rename(oldDocumentUri: DocumentUri.FromLocalPath(oldFilePath), newDocumentUri: DocumentUri.FromLocalPath(newFilePath), content, hostVersion);
+		return tracker.Rename(
+			oldDocumentUri: DocumentUri.FromLocalPath(oldFilePath),
+			newDocumentUri: DocumentUri.FromLocalPath(newFilePath),
+			content,
+			hostVersion
+		);
 	}
 
 	internal static DocumentReopenDirective? ReopenAfterRestart(this MirroredDocumentTracker tracker, string filePath) =>

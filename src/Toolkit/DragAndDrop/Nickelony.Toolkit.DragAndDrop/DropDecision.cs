@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
-/// <summary>The answer of a policy to a request: the effect the drop would have, the reason it is refused, or an answer still to come.</summary>
+/// <summary>
+/// The answer of a policy to a request: the effect the drop would have, the reason it is refused, or an answer
+/// still to come.
+/// </summary>
 public sealed record DropDecision
 {
 	private DropDecision(TransferEffects effect, string? reason, Func<CancellationToken, Task<DropDecision>>? resolver = null)
@@ -33,7 +36,9 @@ public sealed record DropDecision
 
 	/// <summary>Creates the decision of an accepted drop.</summary>
 	/// <param name="effect">The one effect the drop has.</param>
-	/// <exception cref="ArgumentException"><paramref name="effect"/> is <see cref="TransferEffects.None"/> or holds several flags.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="effect"/> is <see cref="TransferEffects.None"/> or holds several flags.
+	/// </exception>
 	public static DropDecision Accept(TransferEffects effect)
 	{
 		if (effect is not (TransferEffects.Move or TransferEffects.Copy or TransferEffects.Link))
@@ -46,15 +51,19 @@ public sealed record DropDecision
 	/// <param name="reason">Why the drop is refused, or <see langword="null"/>.</param>
 	public static DropDecision Reject(string? reason = null) => new(TransferEffects.None, reason);
 
-	/// <summary>Creates the decision of a policy that needs time to answer, such as one that reads a file before it accepts.</summary>
+	/// <summary>
+	/// Creates the decision of a policy that needs time to answer, such as one that reads a file before it accepts.
+	/// </summary>
 	/// <param name="resolve">
-	/// Produces the final answer, which is never pending itself. The target calls it once for the position under the pointer, passes a token
-	/// that is canceled when the pointer leaves that position, and shows the answer only while the pointer is still there.
+	/// Produces the final answer, which is never pending itself. The target calls it once for the position
+	/// under the pointer, passes a token that is canceled when the pointer leaves that position, and shows the answer
+	/// only while the pointer is still there.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="resolve"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A pending decision refuses the drop and shows <see cref="Hint"/>, which a <c>with</c> expression sets. The system learns the effect
-	/// at the first pointer move after the answer arrived, and a drop before then is refused.
+	/// A pending decision refuses the drop and shows <see cref="Hint"/>, which a <c>with</c> expression sets.
+	/// The system learns the effect at the first pointer move after the answer arrived, and a drop
+	/// before then is refused.
 	/// </remarks>
 	public static DropDecision Defer(Func<CancellationToken, Task<DropDecision>> resolve)
 	{

@@ -3,7 +3,10 @@ using static Nickelony.Toolkit.KeyBindings.Tests.KeyChordTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers which strokes and chords name one key under a layout: the table of the key position design, one layout at a time.</summary>
+/// <summary>
+/// Covers which strokes and chords name one key under a layout: the table of the key position design,
+/// one layout at a time.
+/// </summary>
 [TestClass]
 public sealed class LayoutPairingRulesTests
 {
@@ -11,7 +14,10 @@ public sealed class LayoutPairingRulesTests
 
 	private static KeyStroke Character(KeyCode key, KeyModifiers modifiers = KeyModifiers.Control) => new(key, modifiers);
 
-	/// <summary>The place Z holds Z on QWERTY, W on AZERTY and Y on QWERTZ, so the proposal Control+[Z] collides with a different stroke by character on each.</summary>
+	/// <summary>
+	/// The place Z holds Z on QWERTY, W on AZERTY and Y on QWERTZ, so the proposal Control+[Z]
+	/// collides with a different stroke by character on each.
+	/// </summary>
 	[TestMethod]
 	[DataRow("Qwerty", KeyCode.Z, true)]
 	[DataRow("Qwerty", KeyCode.W, false)]
@@ -44,7 +50,10 @@ public sealed class LayoutPairingRulesTests
 		Assert.IsFalse(LayoutPairingRules.NameSameKey(Position(KeyCode.Z), Position(KeyCode.W), TestKeyLayouts.Azerty));
 	}
 
-	/// <summary>Two places can hold one key on an unusual layout, and a conflict between them would be false, because they are two places.</summary>
+	/// <summary>
+	/// Two places can hold one key on an unusual layout, and a conflict between them would be false,
+	/// because they are two places.
+	/// </summary>
 	[TestMethod]
 	public void NameSameKey_TwoPlacesThatTheLayoutMapsToOneKey_AreNotTheSameKey()
 	{
@@ -62,7 +71,9 @@ public sealed class LayoutPairingRulesTests
 		Assert.IsFalse(LayoutPairingRules.NameSameKey(Position(KeyCode.Z), Position(KeyCode.Z, KeyModifiers.Alt), TestKeyLayouts.Qwerty));
 	}
 
-	/// <summary>A place that the layout does not know stays positional, so it names the same key only as the same place.</summary>
+	/// <summary>
+	/// A place that the layout does not know stays positional, so it names the same key only as the same place.
+	/// </summary>
 	[TestMethod]
 	public void NameSameKey_APlaceTheLayoutDoesNotKnow_PairsOnlyWithTheSamePlace()
 	{

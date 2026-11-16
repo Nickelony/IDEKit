@@ -10,7 +10,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
 /// <summary>
-/// Keeps the diagnostics of one editor current, from a provider it asks after each edit settles and from a source that pushes them.
+/// Keeps the diagnostics of one editor current, from a provider it asks after each edit settles and from a source
+/// that pushes them.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -58,28 +59,36 @@ public sealed partial class DiagnosticsController : IDisposable
 	private bool _isDocumentReplaced;
 
 	/// <param name="documentUri">
-	/// The document
-	/// whose diagnostics the controller shows: the URI that each pull carries and each push must name. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document whose diagnostics the controller shows:
+	/// the URI that each pull carries and each push must name. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="identity">
-	/// The identity policy of the host, which decides whether the URI of a pushed set names <paramref name="documentUri"/>.
+	/// The identity policy of the host, which decides whether the URI of a pushed set
+	/// names <paramref name="documentUri"/>.
 	/// </param>
 	/// <param name="provider">The provider the controller asks, or <see langword="null"/> to pull nothing.</param>
-	/// <param name="source">The source whose pushes the controller shows, or <see langword="null"/> to take no pushes.</param>
+	/// <param name="source">
+	/// The source whose pushes the controller shows, or <see langword="null"/> to take no pushes.
+	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
 	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="identity"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
+	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/>
+	/// are both <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public DiagnosticsController(
 		DocumentUri documentUri,
 		DocumentIdentityPolicy identity,
@@ -124,37 +133,44 @@ public sealed partial class DiagnosticsController : IDisposable
 			dispatcher.Post(() => _ = PullAsync());
 	}
 
-	/// <summary>Raised on the dispatcher thread after <see cref="Current"/> and <see cref="CurrentVersion"/> were replaced.</summary>
+	/// <summary>
+	/// Raised on the dispatcher thread after <see cref="Current"/> and <see cref="CurrentVersion"/> were replaced.
+	/// </summary>
 	public event EventHandler? Changed;
 
 	/// <summary>
-	/// The diagnostics shown in the editor, with the ranges the producer reported; an empty list before the first delivery and after disposal.
+	/// The diagnostics shown in the editor, with the ranges the producer reported; an empty list before the first
+	/// delivery and after disposal.
 	/// </summary>
 	/// <remarks>
-	/// The ranges describe the text the producer saw, so after an edit <see cref="TryGetShownRange"/> answers where each one is shown now.
+	/// The ranges describe the text the producer saw, so after an edit <see cref="TryGetShownRange"/> answers
+	/// where each one is shown now.
 	/// </remarks>
 	public IReadOnlyList<Diagnostic> Current { get; private set; } = [];
 
 	/// <summary>
-	/// The version of the text that <see cref="Current"/> was computed for, which is the number the host gave that text,
-	/// or <see langword="null"/> when the set states none.
+	/// The version of the text that <see cref="Current"/> was computed for, which is the number the host
+	/// gave that text, or <see langword="null"/> when the set states none.
 	/// </summary>
 	/// <remarks>
 	/// A pushed set carries the version its producer states, so after an edit it can name a text older
-	/// than the one the editor shows now. The set that the answer of a pull produced states none, because the provider read the text of the request,
-	/// which has no number, and so does the empty list before the first delivery and after disposal.
+	/// than the one the editor shows now. The set that the answer of a pull produced states none, because the provider
+	/// read the text of the request, which has no number, and so does the empty list before the first delivery
+	/// and after disposal.
 	/// </remarks>
 	public long? CurrentVersion { get; private set; }
 
 	/// <summary>Finds the shown diagnostic at an offset of the document as it is now.</summary>
 	/// <param name="offset">The zero-based offset in the current document.</param>
 	/// <returns>
-	/// The diagnostic as it is shown now, or <see langword="null"/> when none covers the offset or the controller is disposed.
-	/// After an edit moved it, the answer is a copy of the <see cref="Current"/> entry whose range is the shown one.
+	/// The diagnostic as it is shown now, or <see langword="null"/> when none covers the offset
+	/// or the controller is disposed. After an edit moved it, the answer is a copy of the <see cref="Current"/> entry
+	/// whose range is the shown one.
 	/// </returns>
 	/// <remarks>
 	/// With <see cref="DiagnosticsControllerHooks.FindShownIndexAt"/>, the editor answers from the positions
-	/// its decorations moved to; otherwise, the first diagnostic of <see cref="Current"/> whose range contains the offset answers.
+	/// its decorations moved to; otherwise, the first diagnostic of <see cref="Current"/> whose range contains
+	/// the offset answers.
 	/// </remarks>
 	public Diagnostic? FindAt(int offset)
 	{
@@ -196,8 +212,9 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// the index is outside <see cref="Current"/>, or the controller is disposed.
 	/// </returns>
 	/// <remarks>
-	/// Without <see cref="DiagnosticsControllerHooks.GetShownRange"/>, the shown range is the one the producer reported. A list of problems reads
-	/// it for each row, so a row points where its text is now.
+	/// Without <see cref="DiagnosticsControllerHooks.GetShownRange"/>, the shown range
+	/// is the one the producer reported. A list of problems reads it for each row, so a row points where its text
+	/// is now.
 	/// </remarks>
 	public bool TryGetShownRange(int index, out TextRange range)
 	{
@@ -221,7 +238,9 @@ public sealed partial class DiagnosticsController : IDisposable
 		return true;
 	}
 
-	/// <summary>Reports an edit of the document, which drops the answer of the pull in flight and restarts the settle delay.</summary>
+	/// <summary>
+	/// Reports an edit of the document, which drops the answer of the pull in flight and restarts the settle delay.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -241,12 +260,14 @@ public sealed partial class DiagnosticsController : IDisposable
 			_debouncer.Arm(() => _ = PullAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The id of a controller is fixed,
-	/// so the controller clears the shown set, cancels the pull in flight and the scheduled one, and pulls and shows nothing more, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The id of a controller is fixed, so the controller
+	/// clears the shown set, cancels the pull in flight and the scheduled one, and pulls and shows nothing more, as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says. A call after disposal or a second call does nothing.
 	/// </remarks>
 	public void HandleDocumentReplaced()
@@ -266,10 +287,12 @@ public sealed partial class DiagnosticsController : IDisposable
 	}
 
 	/// <summary>
-	/// Cancels the pull in flight and the scheduled one, stops the source's deliveries, and calls <see cref="DiagnosticsControllerHooks.Detach"/>.
+	/// Cancels the pull in flight and the scheduled one, stops the source's deliveries,
+	/// and calls <see cref="DiagnosticsControllerHooks.Detach"/>.
 	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="DiagnosticsControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="DiagnosticsControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{

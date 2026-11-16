@@ -8,10 +8,13 @@ public sealed record RenameRequest
 {
 	/// <param name="documentUri">The URI of the document the text belongs to. A local provider may ignore it.</param>
 	/// <param name="documentText">The current document snapshot text.</param>
-	/// <param name="symbolOffset">The zero-based UTF-16 offset of the symbol within <paramref name="documentText"/>.</param>
+	/// <param name="symbolOffset">
+	/// The zero-based UTF-16 offset of the symbol within <paramref name="documentText"/>.
+	/// </param>
 	/// <param name="newName">The requested replacement name.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="newName"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="newName"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="symbolOffset"/> is negative or greater than the length of <paramref name="documentText"/>.

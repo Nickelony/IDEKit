@@ -6,11 +6,14 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Contains the outcome of one file operation of a workspace edit.</summary>
 /// <param name="Operation">The operation that ran.</param>
 /// <param name="Outcome">How the operation ended.</param>
-/// <param name="Failure">Explains a <see cref="ResourceOperationOutcome.Failed"/> operation; otherwise, <see langword="null"/>.</param>
+/// <param name="Failure">
+/// Explains a <see cref="ResourceOperationOutcome.Failed"/> operation; otherwise, <see langword="null"/>.
+/// </param>
 public sealed record ResourceOperationResult(ResourceOperation Operation, ResourceOperationOutcome Outcome, DocumentOperationFailure? Failure = null)
 {
 	/// <summary>
-	/// The snapshot of the file before a delete removed it or an overwriting create emptied it, which the undo of the edit writes back.
+	/// The snapshot of the file before a delete removed it or an overwriting create emptied it, which the undo
+	/// of the edit writes back.
 	/// </summary>
 	internal DocumentSnapshot? Previous { get; init; }
 }
@@ -25,8 +28,8 @@ public enum ResourceOperationOutcome
 	Applied = 1,
 
 	/// <summary>
-	/// The operation left the file system as it was because its options ask for that: an existing target with <c>IgnoreIfExists</c>, or a missing
-	/// one with <c>IgnoreIfNotExists</c>.
+	/// The operation left the file system as it was because its options
+	/// ask for that: an existing target with <c>IgnoreIfExists</c>, or a missing one with <c>IgnoreIfNotExists</c>.
 	/// </summary>
 	Ignored = 2,
 

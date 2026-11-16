@@ -117,12 +117,24 @@ public sealed class CodeActionContextConversionTests
 		CodeActionRequest named = plain with { Diagnostics = [] };
 		DiagnosticEntry entry = Entry(new TextRange(2, 2), "inside", new Protocol.RangePayload(new(9, 9), new(9, 9)));
 
-		TextLineMap lineMap = TextLineMap.Build(Text);
+		var lineMap = TextLineMap.Build(Text);
 
 		Assert.AreEqual(expected, CodeActionContextConversion.ToProtocol(request: plain, lineMap, diagnostics: [], sourceContent: Text).TriggerKind);
-		Assert.AreEqual(expected, CodeActionContextConversion.ToProtocol(request: plain, lineMap, diagnostics: [entry], sourceContent: "other text").TriggerKind);
-		Assert.AreEqual(expected, CodeActionContextConversion.ToProtocol(request: plain, lineMap, diagnostics: [entry], sourceContent: Text).TriggerKind);
-		Assert.AreEqual(expected, CodeActionContextConversion.ToProtocol(request: named, lineMap, diagnostics: [entry], sourceContent: Text).TriggerKind);
+
+		Assert.AreEqual(
+			expected,
+			CodeActionContextConversion.ToProtocol(request: plain, lineMap, diagnostics: [entry], sourceContent: "other text").TriggerKind
+		);
+
+		Assert.AreEqual(
+			expected,
+			CodeActionContextConversion.ToProtocol(request: plain, lineMap, diagnostics: [entry], sourceContent: Text).TriggerKind
+		);
+
+		Assert.AreEqual(
+			expected,
+			CodeActionContextConversion.ToProtocol(request: named, lineMap, diagnostics: [entry], sourceContent: Text).TriggerKind
+		);
 	}
 
 	[TestMethod]

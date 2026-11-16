@@ -16,12 +16,14 @@ internal static class TestCommands
 	/// <summary>Builds a command that echoes the given text to standard output.</summary>
 	public static string Echo(string text) => IsWindows ? $"/c echo {text}" : $"-c \"echo {text}\"";
 
-	/// <summary>Builds a command that writes the bytes of the given file to standard output without transcoding them.</summary>
+	/// <summary>
+	/// Builds a command that writes the bytes of the given file to standard output without transcoding them.
+	/// </summary>
 	public static string PrintFile(string filePath) => IsWindows ? $"/c type \"{filePath}\"" : $"-c \"cat {filePath}\"";
 
 	/// <summary>
-	/// Builds a command that writes the bytes of the given files to standard output and standard error in turn, so both redirected streams carry
-	/// a payload larger than the operating-system pipe buffer.
+	/// Builds a command that writes the bytes of the given files to standard output and standard error in turn,
+	/// so both redirected streams carry a payload larger than the operating-system pipe buffer.
 	/// </summary>
 	public static string PrintFilesToBothStreams(string standardOutputFilePath, string standardErrorFilePath)
 	{
@@ -36,8 +38,8 @@ internal static class TestCommands
 	public static string CopyStandardInputToStandardOutput() => IsWindows ? "/c sort" : "-c cat";
 
 	/// <summary>
-	/// Builds a command that writes one line, stays alive for a few seconds, and then writes a second line, so a caller can read the first line
-	/// while the process still runs.
+	/// Builds a command that writes one line, stays alive for a few seconds, and then writes a second line, so a caller
+	/// can read the first line while the process still runs.
 	/// </summary>
 	public static string WriteLineThenWaitThenWriteLine(string first, string second, TimeSpan wait)
 	{
@@ -55,30 +57,35 @@ internal static class TestCommands
 	public static string[] EchoSingleArgument(string value) => IsWindows ? ["/c", "echo", value] : ["-c", "echo \"$1\"", "sh", value];
 
 	/// <summary>
-	/// Builds a command that runs quietly for the given duration; it writes nothing to the redirected streams, so a redirected capture stays pending
-	/// until it is canceled.
+	/// Builds a command that runs quietly for the given duration; it writes nothing to the redirected streams,
+	/// so a redirected capture stays pending until it is canceled.
 	/// </summary>
 	public static string Sleep(TimeSpan duration) =>
 		IsWindows ? $"/c ping -n {PingCount(duration)} 127.0.0.1 > NUL" : $"-c \"sleep {Seconds(duration)}\"";
 
 	/// <summary>
-	/// Builds a command that starts a background child inheriting the redirected pipes and exits immediately itself, so the redirected pipes stay
-	/// open without the launched process being alive.
+	/// Builds a command that starts a background child inheriting the redirected pipes
+	/// and exits immediately itself, so the redirected pipes stay open without the launched process being alive.
 	/// </summary>
 	public static string StartAndDetachBackgroundChild(TimeSpan duration) =>
 		IsWindows ? $"/c start /b ping -n {PingCount(duration)} 127.0.0.1" : $"-c \"sleep {Seconds(duration)} &\"";
 
 	/// <summary>
-	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, and then starts a background child that inherits
-	/// the redirected pipes and exits immediately itself.
+	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, and then starts
+	/// a background child that inherits the redirected pipes and exits immediately itself.
 	/// </summary>
-	public static string StartAndDetachBackgroundChildAfterBinding(TimeSpan duration) =>
-		IsWindows ? $"/c ping -n 2 127.0.0.1 > NUL & start /b ping -n {PingCount(duration)} 127.0.0.1" : $"-c \"sleep 1; sleep {Seconds(duration)} &\"";
+	public static string StartAndDetachBackgroundChildAfterBinding(TimeSpan duration)
+	{
+		return IsWindows
+			? $"/c ping -n 2 127.0.0.1 > NUL & start /b ping -n {PingCount(duration)} 127.0.0.1"
+			: $"-c \"sleep 1; sleep {Seconds(duration)} &\"";
+	}
 
 	/// <summary>
-	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, then starts a background descendant
-	/// and exits at once. The descendant records its start, waits for the given work duration, and then records its completion, so a caller can prove
-	/// that the descendant never completed.
+	/// Builds a command that waits a moment, so a caller can bind the launched
+	/// shell to a job first, then starts a background descendant and exits at once. The descendant records its start,
+	/// waits for the given work duration, and then records its completion, so a caller can prove that the descendant
+	/// never completed.
 	/// </summary>
 	/// <param name="workDuration">The descendant's work delay before it records its completion.</param>
 	/// <param name="startedMarkerPath">The file the descendant creates when it starts.</param>
@@ -91,9 +98,10 @@ internal static class TestCommands
 	}
 
 	/// <summary>
-	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first, then starts a background descendant, waits
-	/// until the descendant has recorded its start, and exits. The descendant waits for the given work duration and then records its completion, so a
-	/// caller that ends the descendant with the run can prove both that it ran and that it never completed.
+	/// Builds a command that waits a moment, so a caller can bind the launched shell to a job first,
+	/// then starts a background descendant, waits until the descendant has recorded its start, and exits.
+	/// The descendant waits for the given work duration and then records its completion, so a caller that ends
+	/// the descendant with the run can prove both that it ran and that it never completed.
 	/// </summary>
 	/// <param name="workDuration">The descendant's work delay before it records its completion.</param>
 	/// <param name="startedMarkerPath">The file the descendant creates when it starts.</param>
@@ -106,9 +114,9 @@ internal static class TestCommands
 	}
 
 	/// <summary>
-	/// Builds a command that starts a background descendant process and then keeps the launched shell alive. The descendant records
-	/// its start at once, waits for the given work duration, and then records its completion, so a caller that terminates the whole process tree
-	/// can prove the descendant never completed.
+	/// Builds a command that starts a background descendant process and then keeps the launched shell alive.
+	/// The descendant records its start at once, waits for the given work duration, and then records its completion,
+	/// so a caller that terminates the whole process tree can prove the descendant never completed.
 	/// </summary>
 	/// <param name="workDuration">The descendant's work delay before it records its completion.</param>
 	/// <param name="startedMarkerPath">The file the descendant creates when it starts.</param>

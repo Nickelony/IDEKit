@@ -1,13 +1,18 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies the commands that start a line, delete to the end of a line and toggle case, over text snapshots.</summary>
+/// <summary>
+/// Verifies the commands that start a line, delete to the end of a line and toggle case, over text snapshots.
+/// </summary>
 [TestClass]
 public sealed class LineEditPlannerStartAndTransformTests
 {
 	private const string Unchanged = "<unchanged>";
 	private const string Unit = "    ";
 
-	/// <summary>Plans the command and applies its edits; the caret is marked <c>|</c> and a selection <c>[</c>...<c>]</c> in the text.</summary>
+	/// <summary>
+	/// Plans the command and applies its edits; the caret is marked <c>|</c>
+	/// and a selection <c>[</c>...<c>]</c> in the text.
+	/// </summary>
 	private static string Run(string marked, LineEditKind kind, IIndentationPolicy? policy = null, LineTerminatorStyle? fallback = null)
 	{
 		(string text, EditorSelection selection) = Parse(marked);
@@ -81,8 +86,13 @@ public sealed class LineEditPlannerStartAndTransformTests
 		Assert.AreEqual("if x then\n    |\nb", Run("if x then|\nb", LineEditKind.InsertLineBelow, new StubPolicy(EnterAction.Indent)));
 
 	[TestMethod]
-	public void InsertLineBelow_WithAPolicyThatAppendsText_StartsTheLineWithThatText() =>
-		Assert.AreEqual("-- note\n-- |\nb", Run("-- note|\nb", LineEditKind.InsertLineBelow, new StubPolicy(EnterAction.None with { AppendText = "-- " })));
+	public void InsertLineBelow_WithAPolicyThatAppendsText_StartsTheLineWithThatText()
+	{
+		Assert.AreEqual(
+			"-- note\n-- |\nb",
+			Run("-- note|\nb", LineEditKind.InsertLineBelow, new StubPolicy(EnterAction.None with { AppendText = "-- " }))
+		);
+	}
 
 	[TestMethod]
 	public void InsertLineBelow_WithAPolicyThatKeeps_CopiesTheIndentationOfTheCaretLine() =>

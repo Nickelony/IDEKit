@@ -6,7 +6,9 @@ using Nickelony.CodeKit.LanguageFeatures.Hover;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
-/// <summary>Covers each shipped language end to end: the provider it configures serves the language through the fake client.</summary>
+/// <summary>
+/// Covers each shipped language end to end: the provider it configures serves the language through the fake client.
+/// </summary>
 [TestClass]
 public sealed class RoslynLanguageScenarioTests
 {

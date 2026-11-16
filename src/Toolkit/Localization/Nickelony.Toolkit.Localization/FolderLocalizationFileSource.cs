@@ -2,8 +2,9 @@ namespace Nickelony.Toolkit.Localization;
 
 /// <summary>Reads the localization files from a folder that holds one subfolder per language.</summary>
 /// <remarks>
-/// The subfolder is named for the language tag, and a file is <c>{file name}{extension}</c> inside it. The match of the subfolder ignores casing,
-/// so a folder named <c>EN</c> serves the tag <c>en</c> on a case-sensitive file system too.
+/// The subfolder is named for the language tag, and a file
+/// is <c>{file name}{extension}</c> inside it. The match of the subfolder ignores casing, so a folder named <c>EN</c>
+/// serves the tag <c>en</c> on a case-sensitive file system too.
 /// </remarks>
 public sealed class FolderLocalizationFileSource : ILocalizationFileSource
 {

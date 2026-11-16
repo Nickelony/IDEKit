@@ -26,7 +26,9 @@ public abstract partial class LineStatusMarginBase
 
 	protected LineStatusMarginBase() => _invalidationGate = CreateInvalidationGate();
 
-	/// <summary>Creates the gate that queues invalidations, because only the engine half knows the engine's dispatcher.</summary>
+	/// <summary>
+	/// Creates the gate that queues invalidations, because only the engine half knows the engine's dispatcher.
+	/// </summary>
 	/// <returns>The gate that posts through the margin's dispatcher.</returns>
 	private partial LineStatusInvalidationGate CreateInvalidationGate();
 

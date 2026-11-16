@@ -4,7 +4,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents one part of the label of an inlay hint.</summary>
 /// <remarks>
-/// <see cref="Value"/> stays nullable although LSP marks it required, so a missing member does not fail deserialization of an entire response.
+/// <see cref="Value"/> stays nullable although LSP marks it required, so a missing member does not fail deserialization
+/// of an entire response.
 /// </remarks>
 public sealed record InlayHintLabelPartPayload
 {

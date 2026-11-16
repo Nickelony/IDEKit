@@ -3,16 +3,18 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>The normalized workspace roots of one client as a versioned set, with the workspace folders advertised for them.</summary>
+/// <summary>
+/// The normalized workspace roots of one client as a versioned set, with the workspace folders advertised for them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The client, its handshake and its RPC target read the set as it stands when they need it, so a restart starts the next session with the roots
-/// as they are then. Each change replaces the immutable snapshot under one lock and bumps its version, so a reader never sees a path list
-/// beside the folder list of another version.
+/// The client, its handshake and its RPC target read the set as it stands when they need it, so a restart
+/// starts the next session with the roots as they are then. Each change replaces the immutable snapshot under one lock
+/// and bumps its version, so a reader never sees a path list beside the folder list of another version.
 /// </para>
 /// <para>
-/// <see cref="ChangeGate"/> orders the changes against the notifications they cause, because the order in which the server learns of two changes
-/// must be the order in which they applied.
+/// <see cref="ChangeGate"/> orders the changes against the notifications they cause, because the order
+/// in which the server learns of two changes must be the order in which they applied.
 /// </para>
 /// </remarks>
 internal sealed class WorkspaceRoots
@@ -46,11 +48,18 @@ internal sealed class WorkspaceRoots
 	internal string DisplayText => string.Join(", ", Snapshot.Paths);
 
 	/// <summary>Normalizes the host's root directory paths and derives the workspace folders for them.</summary>
-	/// <param name="workspaceRootDirectoryPaths">The host's root directories, or an empty list for a folderless session.</param>
-	/// <param name="identity">The policy that decides whether two roots are duplicates, by the case rule of the volume that holds them.</param>
-	/// <param name="folderName">Names the folder of a root, or <see langword="null"/> to name it after the last segment of its path.</param>
+	/// <param name="workspaceRootDirectoryPaths">
+	/// The host's root directories, or an empty list for a folderless session.
+	/// </param>
+	/// <param name="identity">
+	/// The policy that decides whether two roots are duplicates, by the case rule of the volume that holds them.
+	/// </param>
+	/// <param name="folderName">
+	/// Names the folder of a root, or <see langword="null"/> to name it after the last segment of its path.
+	/// </param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry.
+	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative,
+	/// or duplicate entry.
 	/// </exception>
 	/// <exception cref="NotSupportedException">A root uses a path form the host cannot normalize.</exception>
 	/// <exception cref="PathTooLongException">A root exceeds the host path-length limit.</exception>
@@ -77,7 +86,9 @@ internal sealed class WorkspaceRoots
 	/// <summary>Adds a root unless the set already holds it.</summary>
 	/// <param name="directoryPath">The root directory to add.</param>
 	/// <returns>The change that was applied, or <see langword="null"/> when the set already held the root.</returns>
-	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is empty, whitespace-only or relative.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="directoryPath"/> is empty, whitespace-only or relative.
+	/// </exception>
 	/// <exception cref="NotSupportedException">The path uses a form the host cannot normalize.</exception>
 	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
 	internal WorkspaceFoldersChangedEventArgs? Add(string directoryPath)
@@ -108,7 +119,9 @@ internal sealed class WorkspaceRoots
 	/// <summary>Removes a root when the set holds it.</summary>
 	/// <param name="directoryPath">The root directory to remove.</param>
 	/// <returns>The change that was applied, or <see langword="null"/> when the set did not hold the root.</returns>
-	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is empty, whitespace-only or relative.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="directoryPath"/> is empty, whitespace-only or relative.
+	/// </exception>
 	/// <exception cref="NotSupportedException">The path uses a form the host cannot normalize.</exception>
 	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
 	internal WorkspaceFoldersChangedEventArgs? Remove(string directoryPath)
@@ -140,7 +153,10 @@ internal sealed class WorkspaceRoots
 	/// <summary>Finds the folders that joined and left between two snapshots.</summary>
 	/// <param name="before">The snapshot the server last learned.</param>
 	/// <param name="after">The snapshot to bring it to.</param>
-	/// <returns>The folders only <paramref name="after"/> holds and the folders only <paramref name="before"/> holds, compared by URI.</returns>
+	/// <returns>
+	/// The folders only <paramref name="after"/> holds and the folders only <paramref name="before"/> holds,
+	/// compared by URI.
+	/// </returns>
 	internal static (IReadOnlyList<WorkspaceFolder> Added, IReadOnlyList<WorkspaceFolder> Removed) Difference(
 		WorkspaceFoldersSnapshot before,
 		WorkspaceFoldersSnapshot after
@@ -149,7 +165,10 @@ internal sealed class WorkspaceRoots
 		HashSet<string> beforeUris = [.. before.Folders.Select(static folder => folder.Uri)];
 		HashSet<string> afterUris = [.. after.Folders.Select(static folder => folder.Uri)];
 
-		return ([.. after.Folders.Where(folder => !beforeUris.Contains(folder.Uri))], [.. before.Folders.Where(folder => !afterUris.Contains(folder.Uri))]);
+		return (
+			[.. after.Folders.Where(folder => !beforeUris.Contains(folder.Uri))],
+			[.. before.Folders.Where(folder => !afterUris.Contains(folder.Uri))]
+		);
 	}
 
 	private int IndexOf(IReadOnlyList<string> paths, string normalizedPath)
@@ -168,7 +187,11 @@ internal sealed class WorkspaceRoots
 	private static WorkspaceFolder CreateFolder(string normalizedPath, Func<string, string>? folderName)
 	{
 		string? name = folderName?.Invoke(normalizedPath);
-		return new WorkspaceFolder(FileUriConversion.FromPath(normalizedPath), string.IsNullOrWhiteSpace(name) ? GetFolderName(normalizedPath) : name);
+
+		return new WorkspaceFolder(
+			FileUriConversion.FromPath(normalizedPath),
+			string.IsNullOrWhiteSpace(name) ? GetFolderName(normalizedPath) : name
+		);
 	}
 
 	/// <summary>Derives the workspace-folder display name from the normalized workspace root path.</summary>

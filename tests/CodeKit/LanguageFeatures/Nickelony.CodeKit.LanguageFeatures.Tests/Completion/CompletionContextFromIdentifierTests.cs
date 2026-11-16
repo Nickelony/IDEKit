@@ -15,7 +15,7 @@ public sealed class CompletionContextFromIdentifierTests
 	[TestMethod]
 	public void FromIdentifier_ACustomIdentifier_ReturnsAnEqualContext()
 	{
-		CompletionContext custom = CompletionContext.CreateCustom("EmptyLine");
+		var custom = CompletionContext.CreateCustom("EmptyLine");
 		Assert.AreEqual(custom, CompletionContext.FromIdentifier(custom.Identifier));
 	}
 

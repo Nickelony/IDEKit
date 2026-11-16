@@ -19,7 +19,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>A configurable <see cref="ISemanticTokenStyleResolver"/> test double shared by the semantic-token and wiring tests.</summary>
+/// <summary>
+/// A configurable <see cref="ISemanticTokenStyleResolver"/> test double shared by the semantic-token and wiring tests.
+/// </summary>
 internal sealed class StubSemanticTokenStyleResolver : ISemanticTokenStyleResolver
 {
 	private Brush? _foreground = Brushes.Red;
@@ -56,7 +58,9 @@ internal sealed class StubSemanticTokenStyleResolver : ISemanticTokenStyleResolv
 		_styleFactory = null;
 	}
 
-	/// <summary>Configures a factory that computes the style from the token, so a test can throw or branch per token.</summary>
+	/// <summary>
+	/// Configures a factory that computes the style from the token, so a test can throw or branch per token.
+	/// </summary>
 	/// <param name="styleFactory">The factory the resolver delegates to.</param>
 	public void SetStyleFactory(Func<SemanticToken, TextRunStyle> styleFactory) => _styleFactory = styleFactory;
 

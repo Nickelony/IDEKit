@@ -7,8 +7,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The last word of a product type is a word of the vocabulary table or a concept noun that is listed with its reason, so a new role word reaches
-/// a reviewer as a decision: it joins the table with its definition, or it is a concept noun.
+/// The last word of a product type is a word of the vocabulary table or a concept noun that is listed
+/// with its reason, so a new role word reaches a reviewer as a decision: it joins the table with its definition,
+/// or it is a concept noun.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -57,10 +58,24 @@ public sealed class VocabularyGuardTests
 				"Value"
 			),
 
-			.. Nouns("The caller or the callee of an item of a call hierarchy, named as the LSP's call hierarchy names a call, and a request of the assistant of a chat to run a tool.", "Call"),
+			.. Nouns(
+				"The caller or the callee of an item of a call hierarchy, named as the LSP's call hierarchy names a call, and a request of the assistant of a chat to run a tool.",
+				"Call"
+			),
+
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
-			.. Nouns("The faded text and the proposal of an inline completion, named as editors name them, which no table word names.", "Ghost", "Suggestion"),
-			.. Nouns("What a source adds to the row of an item without changing the item, such as a dimmed look, a badge and a tooltip, named as an editor names the decorations of its explorer, which no table word names.", "Decoration"),
+
+			.. Nouns(
+				"The faded text and the proposal of an inline completion, named as editors name them, which no table word names.",
+				"Ghost",
+				"Suggestion"
+			),
+
+			.. Nouns(
+				"What a source adds to the row of an item without changing the item, such as a dimmed look, a badge and a tooltip, named as an editor names the decorations of its explorer, which no table word names.",
+				"Decoration"
+			),
+
 			.. Nouns("Whether a tree or a file list shows, dims or hides one entry, which no table word names.", "Visibility"),
 
 			.. Nouns(
@@ -73,8 +88,15 @@ public sealed class VocabularyGuardTests
 				"History"
 			),
 
-			.. Nouns("The ready-to-paste text of an agent's setup, named as the setup pages of the agents name it, which no table word names.", "Snippet"),
-			.. Nouns("The sum of the deltas of a mouse wheel that waits for a whole notch, named for what it does, which no table word names.", "Accumulator"),
+			.. Nouns(
+				"The ready-to-paste text of an agent's setup, named as the setup pages of the agents name it, which no table word names.",
+				"Snippet"
+			),
+
+			.. Nouns(
+				"The sum of the deltas of a mouse wheel that waits for a whole notch, named for what it does, which no table word names.",
+				"Accumulator"
+			),
 
 			.. Nouns(
 				"The parts of a three-way merge view, named as a merge editor names them: the side of a merge, the lines a conflict occupies and what is done to a conflict.",
@@ -90,8 +112,15 @@ public sealed class VocabularyGuardTests
 				"Leaf"
 			),
 
-			.. Nouns("A process that holds a file or a folder open, named for what a person asks when a move or a delete is refused: who holds it.", "Holder"),
-			.. Nouns("The part of an operating system that a file association is written for, which the package selects by the platform the host runs on.", "Platform"),
+			.. Nouns(
+				"A process that holds a file or a folder open, named for what a person asks when a move or a delete is refused: who holds it.",
+				"Holder"
+			),
+
+			.. Nouns(
+				"The part of an operating system that a file association is written for, which the package selects by the platform the host runs on.",
+				"Platform"
+			),
 
 			.. Nouns(
 				"The parts of a chat transcript, named as a conversation with an assistant is: the conversation, who wrote a message, and the Markdown text that streams into the answer.",
@@ -100,13 +129,12 @@ public sealed class VocabularyGuardTests
 				"Transcript"
 			),
 
-			.. Nouns("The regular expression of a problem matcher with the groups that hold the fields of a problem, named as VS Code names its problem pattern, which no table word names.", "Pattern"),
-
 			.. Nouns(
-				"The parts of an editor area, named as editors name them: a tab of a strip and the split of two groups.",
-				"Split",
-				"Tab"
+				"The regular expression of a problem matcher with the groups that hold the fields of a problem, named as VS Code names its problem pattern, which no table word names.",
+				"Pattern"
 			),
+
+			.. Nouns("The parts of an editor area, named as editors name them: a tab of a strip and the split of two groups.", "Split", "Tab"),
 
 			.. Nouns(
 				"The parts of an editor layout that a host arranges, named as docking editors name them: an area that holds groups, the arrangement that places the groups, and the orientation of a split.",
@@ -115,34 +143,110 @@ public sealed class VocabularyGuardTests
 				"Orientation"
 			),
 
-			.. Nouns("A caret and a selection in a document that a navigation history keeps, named as editors name the places a person went to, which no table word names.", "Place"),
+			.. Nouns(
+				"A caret and a selection in a document that a navigation history keeps, named as editors name the places a person went to, which no table word names.",
+				"Place"
+			),
+
 			.. Nouns("The decision that keeps the end of a scrolled list in view while it grows, which no table word names.", "Follower"),
-			.. Nouns("The eased move of a value between 0 and 1 over a duration, with which a drawn surface fades a part of itself in and out, which no table word names.", "Transition"),
-			.. Nouns("What a command that reads the editor answers, named for the act of reading the state that a caller with no screen cannot see, which no table word names.", "Reading"),
-			.. Nouns("The row of segments that shows the symbol path of a caret, named as an editor's breadcrumb bar is, which no table word names.", "Bar"),
-			.. Nouns("The pattern of an .editorconfig section and the values of an .editorconfig file, named as the format names them, which no table word names.", "Glob", "Settings"),
+
+			.. Nouns(
+				"The eased move of a value between 0 and 1 over a duration, with which a drawn surface fades a part of itself in and out, which no table word names.",
+				"Transition"
+			),
+
+			.. Nouns(
+				"What a command that reads the editor answers, named for the act of reading the state that a caller with no screen cannot see, which no table word names.",
+				"Reading"
+			),
+
+			.. Nouns(
+				"The row of segments that shows the symbol path of a caret, named as an editor's breadcrumb bar is, which no table word names.",
+				"Bar"
+			),
+
+			.. Nouns(
+				"The pattern of an .editorconfig section and the values of an .editorconfig file, named as the format names them, which no table word names.",
+				"Glob",
+				"Settings"
+			),
+
 			.. Nouns("The line that opens a scope, named as sticky scroll pins it, which no table word names.", "Header"),
 			.. Nouns("The names below a folder that a filter text searches without opening a folder, which no table word names.", "Index"),
-			.. Nouns("The strip beside an editor that shows the whole document in miniature, named as VS Code names its overview ruler, which no table word names.", "Ruler"),
-			.. Nouns("A vertical band of an overview ruler, and the marks and the lines of line-status sources that the ruler draws in bands, which no table word names.", "Band", "Mark", "Track"),
-			.. Nouns("A run of characters of one line that a code minimap paints in one color, named as a syntax highlighter names the stretches of a line, which no table word names.", "Run"),
-			.. Nouns("The marks and the geometry of the minimap that one render pass of an overview ruler draws, which no table word names.", "Frame"),
-			.. Nouns("The rows of pinned header lines that a text view shows over its first lines, named for what a person sees, which no table word names.", "Strip"),
-			.. Nouns("The border, background and padding around the host content of a popup, named as WindowChrome names the frame of a window, which no table word names.", "Chrome"),
-			.. Nouns("The lookless control that shows a quick pick, an input over a list in a frame, named as a framework names a text box, a list box and a combo box.", "Box"),
-			.. Nouns("The template that draws the rows of a quick-pick box and chooses the layout of a row by its kind, named as the frameworks name a template, which no table word names.", "Template"),
+
+			.. Nouns(
+				"The strip beside an editor that shows the whole document in miniature, named as VS Code names its overview ruler, which no table word names.",
+				"Ruler"
+			),
+
+			.. Nouns(
+				"A vertical band of an overview ruler, and the marks and the lines of line-status sources that the ruler draws in bands, which no table word names.",
+				"Band",
+				"Mark",
+				"Track"
+			),
+
+			.. Nouns(
+				"A run of characters of one line that a code minimap paints in one color, named as a syntax highlighter names the stretches of a line, which no table word names.",
+				"Run"
+			),
+
+			.. Nouns(
+				"The marks and the geometry of the minimap that one render pass of an overview ruler draws, which no table word names.",
+				"Frame"
+			),
+
+			.. Nouns(
+				"The rows of pinned header lines that a text view shows over its first lines, named for what a person sees, which no table word names.",
+				"Strip"
+			),
+
+			.. Nouns(
+				"The border, background and padding around the host content of a popup, named as WindowChrome names the frame of a window, which no table word names.",
+				"Chrome"
+			),
+
+			.. Nouns(
+				"The lookless control that shows a quick pick, an input over a list in a frame, named as a framework names a text box, a list box and a combo box.",
+				"Box"
+			),
+
+			.. Nouns(
+				"The template that draws the rows of a quick-pick box and chooses the layout of a row by its kind, named as the frameworks name a template, which no table word names.",
+				"Template"
+			),
 
 			.. Nouns(
 				"The Win32 structures that the shell lookup of a file icon fills or passes, named for the Windows structure: the file information of the shell, the icon information and the header of a bitmap.",
 				"Info"
 			),
 
-			.. Nouns("The complete new text of a document that a person reviews before any of it applies, named for what an agent or a tool puts forward, which no table word names.", "Proposal"),
+			.. Nouns(
+				"The complete new text of a document that a person reviews before any of it applies, named for what an agent or a tool puts forward, which no table word names.",
+				"Proposal"
+			),
+
 			.. Nouns("The domain's own term for the lookup of translated strings, as IStringLocalizer names it.", "Localizer"),
-			.. Nouns("What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.", "Recorder"),
-			.. Nouns("What one keyboard event reports of a key: the key that the layout gave it, the place it sits at and the modifiers held, named for the act of pressing a key, which no table word names.", "Press"),
-			.. Nouns("A group of claims that a resolver answers about and a dispatcher probes before the next group, named for the order in which the groups are asked, which no table word names.", "Tier"),
-			.. Nouns("Two bindings of two commands that the active keyboard layout makes name one key, named for what a key binding editor warns about, which no table word names.", "Collision"),
+
+			.. Nouns(
+				"What the \"define keybinding\" box of a shortcut editor does with the strokes a user presses, which no table word names.",
+				"Recorder"
+			),
+
+			.. Nouns(
+				"What one keyboard event reports of a key: the key that the layout gave it, the place it sits at and the modifiers held, named for the act of pressing a key, which no table word names.",
+				"Press"
+			),
+
+			.. Nouns(
+				"A group of claims that a resolver answers about and a dispatcher probes before the next group, named for the order in which the groups are asked, which no table word names.",
+				"Tier"
+			),
+
+			.. Nouns(
+				"Two bindings of two commands that the active keyboard layout makes name one key, named for what a key binding editor warns about, which no table word names.",
+				"Collision"
+			),
 
 			.. Nouns(
 				"The parts of a tree list that no table word names: the flags of what a drop does, the place of the pointer over the rows, the hub that holds a drag for the trees that share it, the trees of rows and of sizes that the names state, and the structure a hierarchy view binds to, which loads the levels of a call or type hierarchy one at a time.",
@@ -211,7 +315,12 @@ public sealed class VocabularyGuardTests
 				"Toolbar"
 			),
 
-			.. Nouns("A defect, a check and the report of a check, which the localization package names for what it finds.", "Check", "Problem", "Report"),
+			.. Nouns(
+				"A defect, a check and the report of a check, which the localization package names for what it finds.",
+				"Check",
+				"Problem",
+				"Report"
+			),
 
 			.. Nouns(
 				"A part of the Markdown document model or of its presentation, named for the Markdown term.",

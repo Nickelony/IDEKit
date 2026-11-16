@@ -4,12 +4,17 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Derives the negotiated server capabilities from the capabilities of the initialize response and the dynamic registrations.</summary>
+/// <summary>
+/// Derives the negotiated server capabilities from the capabilities of the initialize response
+/// and the dynamic registrations.
+/// </summary>
 /// <remarks>
-/// A registration of a method in <see cref="HonoredDynamicCapability.All"/> overlays the capability it names, so the provider reads
-/// one flag whether the server stated it statically or registered it. The registrations of one method combine, because a server may register a method
-/// once for each language: their lists unite and their flags OR, and the later registration decides the rest. The document selector of a registration
-/// is not applied, because the provider sends a request only for a document of its own language. A registration of any other method changes nothing.
+/// A registration of a method in <see cref="HonoredDynamicCapability.All"/>
+/// overlays the capability it names, so the provider reads one flag whether the server
+/// stated it statically or registered it. The registrations of one method combine, because a server may register
+/// a method once for each language: their lists unite and their flags OR, and the later registration decides the rest.
+/// The document selector of a registration is not applied, because the provider sends a request only for a document
+/// of its own language. A registration of any other method changes nothing.
 /// </remarks>
 internal sealed class DynamicCapabilityMerger
 {
@@ -35,7 +40,9 @@ internal sealed class DynamicCapabilityMerger
 		var diagnosticIdentifiers = new List<string?>();
 
 		// The registrations of one method, in the order of the first one, so the overlay of that method reads all of them.
-		var overlays = new Dictionary<string, (HonoredDynamicCapability Honored, List<DynamicCapabilityDescriptor> Registrations)>(StringComparer.Ordinal);
+		var overlays = new Dictionary<string, (HonoredDynamicCapability Honored, List<DynamicCapabilityDescriptor> Registrations)>(
+			StringComparer.Ordinal
+		);
 
 		if (server.DiagnosticProvider is { IsSupported: true } staticDiagnostics)
 			diagnosticIdentifiers.Add(staticDiagnostics.Identifier);
@@ -56,8 +63,15 @@ internal sealed class DynamicCapabilityMerger
 					break;
 
 				default:
-					if (!overlays.TryGetValue(registration.Method, out (HonoredDynamicCapability Honored, List<DynamicCapabilityDescriptor> Registrations) sameMethod))
+					if (
+						!overlays.TryGetValue(
+							registration.Method,
+							out (HonoredDynamicCapability Honored, List<DynamicCapabilityDescriptor> Registrations) sameMethod
+						)
+					)
+					{
 						overlays[registration.Method] = sameMethod = (honored, []);
+					}
 
 					sameMethod.Registrations.Add(registration);
 					break;
@@ -108,7 +122,7 @@ internal sealed class DynamicCapabilityMerger
 				combined = combined is null ? options : MergeOptions(combined, options);
 			}
 
-			using JsonDocument document = JsonDocument.Parse(combined?.ToJsonString() ?? "{}");
+			using var document = JsonDocument.Parse(combined?.ToJsonString() ?? "{}");
 			return last with { Options = document.RootElement.Clone() };
 		}
 		catch (JsonException)
@@ -150,7 +164,8 @@ internal sealed class DynamicCapabilityMerger
 
 				return currentArray;
 
-			case (JsonValue currentValue, JsonValue addedValue) when currentValue.TryGetValue(out bool currentFlag) && addedValue.TryGetValue(out bool addedFlag):
+			case (JsonValue currentValue, JsonValue addedValue)
+				when currentValue.TryGetValue(out bool currentFlag) && addedValue.TryGetValue(out bool addedFlag):
 				return JsonValue.Create(currentFlag || addedFlag);
 
 			default:
@@ -165,7 +180,9 @@ internal sealed class DynamicCapabilityMerger
 
 		try
 		{
-			DidChangeWatchedFilesRegistrationPayload parsed = options.Deserialize<DidChangeWatchedFilesRegistrationPayload>(LspSerialization.ForPayloads());
+			DidChangeWatchedFilesRegistrationPayload parsed = options.Deserialize<DidChangeWatchedFilesRegistrationPayload>(
+				LspSerialization.ForPayloads()
+			);
 
 			foreach (FileSystemWatcherPayload watcher in parsed.Watchers ?? [])
 			{

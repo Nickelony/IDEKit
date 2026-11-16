@@ -143,7 +143,13 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
 			DocumentMutationOutcome.NoChange,
 			request.Identity,
-			CreateSnapshot(content: request.Content, version: 7, documentKey: request.Identity.DocumentKey, documentId: request.Identity.DocumentUri.LocalPath!)
+
+			CreateSnapshot(
+				content: request.Content,
+				version: 7,
+				documentKey: request.Identity.DocumentKey,
+				documentId: request.Identity.DocumentUri.LocalPath!
+			)
 		));
 
 		DocumentReplacementResult result = await applier.ApplyAsync([CreateTarget("first.txt", "before", "after")], TestContext.CancellationToken);

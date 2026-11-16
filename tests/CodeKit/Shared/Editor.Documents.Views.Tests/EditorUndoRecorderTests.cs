@@ -31,7 +31,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.Replace(0, 3, "uno");
 
 		Assert.AreEqual("uno two", pane.Editor.Text);
-		CollectionAssert.AreEqual(new[] { "Edit" }, pane.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Edit"], [.. pane.History.UndoDescriptions]);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual("one two", pane.Editor.Text);
@@ -71,7 +71,7 @@ public sealed class EditorUndoRecorderTests
 		TypeCharacters(pane, "abc", rig);
 
 		Assert.AreEqual("abc", pane.Editor.Text);
-		CollectionAssert.AreEqual(new[] { "Typing" }, pane.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Typing"], [.. pane.History.UndoDescriptions]);
 
 		_ = await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
@@ -124,7 +124,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.Remove(2, 1);
 
 		Assert.AreEqual("he", pane.Editor.Text);
-		CollectionAssert.AreEqual(new[] { "Typing" }, pane.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Typing"], [.. pane.History.UndoDescriptions]);
 
 		_ = await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
@@ -295,7 +295,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.UndoStack.Undo();
 
 		Assert.IsFalse(pane.History.CanUndo);
-		StringAssert.Contains((await pane.History.UndoAsync(TestContext.CancellationToken)).Message, "undo outside the history");
+		Assert.Contains("undo outside the history", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message);
 	}
 
 	[TestMethod]
@@ -308,7 +308,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.UndoStack.ClearAll();
 
 		Assert.IsFalse(pane.History.CanUndo);
-		StringAssert.Contains((await pane.History.UndoAsync(TestContext.CancellationToken)).Message, "cleared its undo stack");
+		Assert.Contains("cleared its undo stack", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message);
 	}
 
 	[TestMethod]
@@ -400,11 +400,16 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.UndoStack = new UndoStack();
 
 		Assert.IsFalse(pane.History.CanUndo);
-		StringAssert.Contains((await pane.History.UndoAsync(TestContext.CancellationToken)).Message, "cleared its undo stack");
+		Assert.Contains("cleared its undo stack", (await pane.History.UndoAsync(TestContext.CancellationToken)).Message);
 
 		pane.Editor.Document.Replace(0, 3, "six");
 
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome, "The recorder follows the new stack.");
+		Assert.AreEqual(
+			UndoOutcome.Applied,
+			(await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome,
+			"The recorder follows the new stack."
+		);
+
 		Assert.AreEqual("two", pane.Editor.Text);
 	}
 

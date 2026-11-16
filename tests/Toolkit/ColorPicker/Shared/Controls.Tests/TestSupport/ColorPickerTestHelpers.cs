@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
@@ -33,7 +32,10 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The helpers that the tests of the color picker controls share: sizing, reading a brush, and reading a key in a variant.</summary>
+/// <summary>
+/// The helpers that the tests of the color picker controls share: sizing, reading a brush, and reading a key
+/// in a variant.
+/// </summary>
 internal static class ColorPickerTestHelpers
 {
 	/// <summary>Realizes a control at a fixed size, so the parts that lay out have a size to compute with.</summary>
@@ -59,7 +61,9 @@ internal static class ColorPickerTestHelpers
 		return scope;
 	}
 
-	/// <summary>Runs the work that the dispatcher of an element queued, such as the event that a popup raises after it closed.</summary>
+	/// <summary>
+	/// Runs the work that the dispatcher of an element queued, such as the event that a popup raises after it closed.
+	/// </summary>
 	/// <param name="element">An element of the thread.</param>
 	internal static void Pump(Element element) => TestHost.PumpDispatcher(element.Dispatcher, DispatcherPriority.Background);
 
@@ -76,7 +80,10 @@ internal static class ColorPickerTestHelpers
 		return new ArgbColor(A: color.A, R: color.R, G: color.G, B: color.B);
 	}
 
-	/// <summary>Reads the stops of a linear gradient brush as offsets and 8-bit colors, also when the gradient is drawn over a checkerboard.</summary>
+	/// <summary>
+	/// Reads the stops of a linear gradient brush as offsets and 8-bit colors, also when the gradient is drawn
+	/// over a checkerboard.
+	/// </summary>
 	/// <param name="brush">The brush.</param>
 	internal static IReadOnlyList<(double Offset, ArgbColor Color)> StopsOf(Brush? brush)
 	{
@@ -86,12 +93,18 @@ internal static class ColorPickerTestHelpers
 		var gradient = (GradientBrush)DrawnBrushesOf(brush).First(drawn => drawn is GradientBrush);
 #endif // AVALONIA
 
-		return [.. gradient.GradientStops.Select(stop => (stop.Offset, new ArgbColor(A: stop.Color.A, R: stop.Color.R, G: stop.Color.G, B: stop.Color.B)))];
+		return
+		[
+			.. gradient.GradientStops.Select(stop =>
+				(stop.Offset, new ArgbColor(A: stop.Color.A, R: stop.Color.R, G: stop.Color.G, B: stop.Color.B))
+			),
+		];
 	}
 
 	/// <summary>
-	/// Lists the brushes that a brush paints with, in the order they are drawn: the brush itself when it draws nothing, and otherwise the brushes of
-	/// each drawing of its tile, where a brush that is a tile of its own stands in place of the brushes it draws.
+	/// Lists the brushes that a brush paints with, in the order they are drawn:
+	/// the brush itself when it draws nothing, and otherwise the brushes of each drawing of its tile, where a brush
+	/// that is a tile of its own stands in place of the brushes it draws.
 	/// </summary>
 	/// <param name="brush">The brush.</param>
 	internal static IReadOnlyList<Brush> DrawnBrushesOf(Brush? brush)
@@ -133,7 +146,10 @@ internal static class ColorPickerTestHelpers
 		}
 	}
 
-	/// <summary>Lists the solid colors that a brush paints with, in the order they are drawn, so the last one is the color over the checkerboard.</summary>
+	/// <summary>
+	/// Lists the solid colors that a brush paints with, in the order they are drawn, so the last one is the color
+	/// over the checkerboard.
+	/// </summary>
 	/// <param name="brush">The brush.</param>
 	internal static IReadOnlyList<ArgbColor> DrawnColorsOf(Brush? brush)
 	{
@@ -155,7 +171,10 @@ internal static class ColorPickerTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Reads the value of a key under high contrast: the fixed palette in Avalonia and the system colors of the Classic dictionary in WPF.</summary>
+	/// <summary>
+	/// Reads the value of a key under high contrast: the fixed palette in Avalonia and the system colors of the Classic
+	/// dictionary in WPF.
+	/// </summary>
 	/// <param name="control">A control that resolves the theme.</param>
 	/// <param name="key">The key of <see cref="ColorPickerResourceKeys"/>.</param>
 	internal static object? HighContrastValueOf(Element control, object key)
@@ -164,7 +183,10 @@ internal static class ColorPickerTestHelpers
 		_ = control.TryFindResource(key, ThemeVariantResolver.HighContrast, out object? value);
 		return value;
 #else
-		var classic = new ResourceDictionary { Source = new Uri("pack://application:,,,/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/Classic.xaml") };
+		var classic = new ResourceDictionary
+		{
+			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.ColorPicker.Wpf;component/Themes/Classic.xaml"),
+		};
 
 		return classic[key];
 #endif // AVALONIA
@@ -184,7 +206,8 @@ internal static class ColorPickerTestHelpers
 	}
 
 	/// <summary>
-	/// Reads the Dark value of a key, with no application merged: Avalonia resolves the Dark variant and WPF reads the Dark dictionary.
+	/// Reads the Dark value of a key, with no application merged: Avalonia resolves the Dark variant and WPF reads
+	/// the Dark dictionary.
 	/// </summary>
 	/// <param name="key">The key of <see cref="ColorPickerResourceKeys"/>.</param>
 	internal static ArgbColor DarkValueOf(object key)
@@ -215,7 +238,10 @@ internal static class ColorPickerTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Creates an element that stands for a part of the template of a swatch, which holds the model of the swatch as its data.</summary>
+	/// <summary>
+	/// Creates an element that stands for a part of the template of a swatch, which holds the model of the swatch
+	/// as its data.
+	/// </summary>
 	/// <param name="model">The model.</param>
 	internal static Element SourceOf(ColorSwatchModel model) => new Border { DataContext = model };
 
@@ -230,7 +256,10 @@ internal static class ColorPickerTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Reads the rectangle that a popup is anchored to, or <see langword="null"/> when it is anchored to its whole target.</summary>
+	/// <summary>
+	/// Reads the rectangle that a popup is anchored to, or <see langword="null"/> when it is anchored
+	/// to its whole target.
+	/// </summary>
 	/// <param name="popup">The popup.</param>
 	internal static Rect? AnchorOf(Popup popup)
 	{
@@ -242,15 +271,18 @@ internal static class ColorPickerTestHelpers
 	}
 
 	/// <summary>
-	/// Presses the primary button on the swatch of a grid. Avalonia finds the element under the pointer, so a swatch that cannot be hit
-	/// fails the call; WPF raises the press on the element of the swatch, because a realized control has no window to hit-test.
+	/// Presses the primary button on the swatch of a grid. Avalonia finds the element under the pointer, so a swatch
+	/// that cannot be hit fails the call; WPF raises the press on the element of the swatch, because a realized control
+	/// has no window to hit-test.
 	/// </summary>
 	/// <param name="picker">The realized picker that holds the grid.</param>
 	/// <param name="grid">The grid.</param>
 	/// <param name="index">The index of the swatch.</param>
 	internal static void PressSwatch(Element picker, ColorSwatchGrid grid, int index)
 	{
-		Element swatch = TestHost.FindVisualDescendants<Border>(grid).First(border => border.DataContext is ColorSwatchModel model && model.Index == index);
+		Element swatch = TestHost
+			.FindVisualDescendants<Border>(grid)
+			.First(border => border.DataContext is ColorSwatchModel model && model.Index == index);
 
 #if AVALONIA
 		TopLevel window = TopLevel.GetTopLevel(picker)!;
@@ -260,7 +292,11 @@ internal static class ColorPickerTestHelpers
 		window.MouseUp(center, MouseButton.Left);
 #else
 		swatch.RaiseEvent(
-			new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = Mouse.MouseDownEvent, Source = swatch }
+			new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+			{
+				RoutedEvent = Mouse.MouseDownEvent,
+				Source = swatch,
+			}
 		);
 #endif // AVALONIA
 	}

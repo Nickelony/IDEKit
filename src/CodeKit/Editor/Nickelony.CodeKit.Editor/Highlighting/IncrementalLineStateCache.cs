@@ -2,13 +2,15 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Highlighting;
 
-/// <summary>Caches a per-line parser continuation state so line-oriented scans stay fast after document edits.</summary>
+/// <summary>
+/// Caches a per-line parser continuation state so line-oriented scans stay fast after document edits.
+/// </summary>
 /// <typeparam name="TState">The parser continuation state type carried across lines.</typeparam>
 /// <remarks>
-/// States are computed lazily; applying an edit preserves cached states up to and including the first
-/// affected line's start state and invalidates the remainder. All members are safe for concurrent use. The transition delegate runs while the cache
-/// lock is held, so it must be fast and pure and must not call back into the cache, whose lock is re-entrant (such a callback can recurse
-/// until the stack overflows).
+/// States are computed lazily; applying an edit preserves cached states up to and including the first affected
+/// line's start state and invalidates the remainder. All members are safe for concurrent use. The transition delegate
+/// runs while the cache lock is held, so it must be fast and pure and must not call back into the cache,
+/// whose lock is re-entrant (such a callback can recurse until the stack overflows).
 /// </remarks>
 public sealed class IncrementalLineStateCache<TState>
 {
@@ -19,8 +21,12 @@ public sealed class IncrementalLineStateCache<TState>
 	private ITextSnapshot _snapshot;
 
 	/// <param name="snapshot">The snapshot that provides line text and line mapping for the cached states.</param>
-	/// <param name="transition">Computes the state at the start of the next line from a line's text and the state at that line's start.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> or <paramref name="transition"/> is <see langword="null"/>.</exception>
+	/// <param name="transition">
+	/// Computes the state at the start of the next line from a line's text and the state at that line's start.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="snapshot"/> or <paramref name="transition"/> is <see langword="null"/>.
+	/// </exception>
 	public IncrementalLineStateCache(ITextSnapshot snapshot, Func<string, TState, TState> transition)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
@@ -30,12 +36,15 @@ public sealed class IncrementalLineStateCache<TState>
 		_transition = transition;
 	}
 
-	/// <summary>Returns the parser continuation state that applies at the start of the specified one-based line.</summary>
+	/// <summary>
+	/// Returns the parser continuation state that applies at the start of the specified one-based line.
+	/// </summary>
 	/// <returns>The cached or computed line-start parser state, or the default state for an empty snapshot.</returns>
 	/// <remarks>
-	/// Line numbers at or below 1 return the default state, and a line number past the last line clamps to the final line instead of throwing.
-	/// The default state is <c>default(TState)</c>, so a reference state type may carry <see langword="null"/>; <typeparamref name="TState"/> is left
-	/// unconstrained so hosts can use a nullable state value.
+	/// Line numbers at or below 1 return the default state, and a line number past the last line
+	/// clamps to the final line instead of throwing. The default state is <c>default(TState)</c>, so a reference state
+	/// type may carry <see langword="null"/>; <typeparamref name="TState"/> is left unconstrained so hosts can use
+	/// a nullable state value.
 	/// </remarks>
 	public TState GetLineStartState(int lineNumber)
 	{
@@ -62,9 +71,9 @@ public sealed class IncrementalLineStateCache<TState>
 	/// <paramref name="firstChangedOffset"/> is negative or beyond the new snapshot's text length.
 	/// </exception>
 	/// <remarks>
-	/// The caller must pass the earliest start offset of the applied edit (or of a coalesced burst) and leave the text before it unchanged.
-	/// The cache cannot verify that precondition - a later offset keeps states computed from changed text - but it rejects an offset
-	/// outside the new snapshot.
+	/// The caller must pass the earliest start offset of the applied edit (or of a coalesced burst) and leave the text
+	/// before it unchanged. The cache cannot verify that precondition - a later offset keeps states computed
+	/// from changed text - but it rejects an offset outside the new snapshot.
 	/// </remarks>
 	public void ApplyEdit(ITextSnapshot newSnapshot, int firstChangedOffset)
 	{

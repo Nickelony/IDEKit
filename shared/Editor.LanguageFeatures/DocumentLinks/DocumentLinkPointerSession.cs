@@ -22,24 +22,32 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 
 #endif // AVALONIA
 
-/// <summary>Opens the link under each left click that holds the opening modifiers, from attachment until disposal.</summary>
+/// <summary>
+/// Opens the link under each left click that holds the opening modifiers, from attachment until disposal.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The press is claimed in the routed handler, before anything awaits, so the editor's own press handler never sees it. A press that holds
-/// the modifiers over text that no link covers is not claimed, so another gesture of the text area, such as the definition navigation
-/// of a Ctrl+click, still takes it.
+/// The press is claimed in the routed handler, before anything awaits, so the editor's own press handler
+/// never sees it. A press that holds the modifiers over text that no link covers is not claimed, so another gesture
+/// of the text area, such as the definition navigation of a Ctrl+click, still takes it.
 /// </para>
 /// <para>
-/// A press over a link is registered as a claim of the text area, so the definition navigation leaves it whichever of the two attached first.
+/// A press over a link is registered as a claim of the text area, so the definition navigation leaves it whichever
+/// of the two attached first.
 /// </para>
 /// <para>
-/// One opening is in flight at a time: a later click on a link cancels the earlier one, and disposal cancels the one in flight. Every member runs
-/// on the text area's thread, where the presses arrive.
+/// One opening is in flight at a time: a later click on a link cancels the earlier one, and disposal cancels
+/// the one in flight. Every member runs on the text area's thread, where the presses arrive.
 /// </para>
 /// </remarks>
 internal sealed partial class DocumentLinkPointerSession : IDisposable
 {
-	[LoggerMessage(EventId = 1112, EventName = "DocumentLinkOpenFailed", Level = LogLevel.Warning, Message = "Opening the document link of a pointer click failed.")]
+	[LoggerMessage(
+		EventId = 1112,
+		EventName = "DocumentLinkOpenFailed",
+		Level = LogLevel.Warning,
+		Message = "Opening the document link of a pointer click failed."
+	)]
 	private static partial void LogOpenFailed(ILogger logger, Exception exception);
 
 	private readonly DocumentLinkColorizer _colorizer;
@@ -60,12 +68,12 @@ internal sealed partial class DocumentLinkPointerSession : IDisposable
 	/// <param name="modifiers">The modifier keys an opening click holds, and no others.</param>
 	/// <param name="textOffsetFromPoint">
 	/// Maps a point in the text area to the offset of the text under it, or to <see langword="null"/> off the text;
-	/// <see langword="null"/> selects <see cref="TextAreaExtensions.TryGetTextOffsetFromPoint"/>. A test replaces it instead of placing a real
-	/// pointer over rendered text.
+	/// <see langword="null"/> selects <see cref="TextAreaExtensions.TryGetTextOffsetFromPoint"/>. A test replaces
+	/// it instead of placing a real pointer over rendered text.
 	/// </param>
 	/// <param name="heldModifiers">
-	/// Reads the modifier keys a press holds in place of the input, or <see langword="null"/> to read them from the input.
-	/// A test replaces it, because it cannot hold a key of the real keyboard.
+	/// Reads the modifier keys a press holds in place of the input, or <see langword="null"/> to read
+	/// them from the input. A test replaces it, because it cannot hold a key of the real keyboard.
 	/// </param>
 	/// <param name="logger">The logger that receives a failed opening, or <see langword="null"/>.</param>
 	internal DocumentLinkPointerSession(

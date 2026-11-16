@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Client.Tests;
 public sealed partial class LanguageServerClientTests
 {
 	/// <summary>
-	/// Drives the real JSON-RPC round trip for the server-to-client messages this client deliberately does not service, so the acknowledgment
-	/// contract is pinned on the wire instead of only through log assertions.
+	/// Drives the real JSON-RPC round trip for the server-to-client messages this client deliberately does not service,
+	/// so the acknowledgment contract is pinned on the wire instead of only through log assertions.
 	/// </summary>
 	[TestMethod]
 	public async Task ServerMessage_ForUnservicedRequestsAndNotifications_AnswersWithNullAndNeverFaults()

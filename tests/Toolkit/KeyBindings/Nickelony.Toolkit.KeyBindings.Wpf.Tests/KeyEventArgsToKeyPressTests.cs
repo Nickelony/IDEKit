@@ -4,7 +4,10 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
-/// <summary>Covers the conversion of a WPF key event to a key press, and the dispatch of that press through <c>HandleKeyDown</c>.</summary>
+/// <summary>
+/// Covers the conversion of a WPF key event to a key press, and the dispatch of that press
+/// through <c>HandleKeyDown</c>.
+/// </summary>
 [STATestClass]
 public sealed class KeyEventArgsToKeyPressTests
 {
@@ -40,7 +43,10 @@ public sealed class KeyEventArgsToKeyPressTests
 	[TestMethod]
 	public void ReadKeyPress_AModifierAlone_IsNull() => Assert.IsNull(Read(TestKeyEvents.CreateKeyDown(Key.LeftCtrl)));
 
-	/// <summary>A key that an input method processed has no key of the model, so the press keeps the place alone, taken from the processed key.</summary>
+	/// <summary>
+	/// A key that an input method processed has no key of the model, so the press keeps the place alone,
+	/// taken from the processed key.
+	/// </summary>
 	[TestMethod]
 	public void ReadKeyPress_AnImeProcessedKey_CarriesThePlaceAlone()
 	{
@@ -110,7 +116,13 @@ public sealed class KeyEventArgsToKeyPressTests
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.Oem3);
 		WpfInternalsTestHelpers.MarkDeadCharProcessed(args);
 
-		KeyStrokeDispatchOutcome outcome = KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: args, context: null, options: null, readPress: e => Read(e));
+		KeyStrokeDispatchOutcome outcome = KeyBindingDispatcherExtensions.HandleKeyDownCore(
+			dispatcher,
+			e: args,
+			context: null,
+			options: null,
+			readPress: Read
+		);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, outcome);
 	}
@@ -123,7 +135,7 @@ public sealed class KeyEventArgsToKeyPressTests
 		// On this layout the virtual key W sits at the place of the grave key, so the press of W is a press of that place.
 		const nint movedLayout = 0x04120412;
 
-		var keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(movedLayout);
+		FakeWindowsKeyboard keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(movedLayout);
 
 		keyboard
 			.SetPlace(handle: movedLayout, position: KeyCode.Grave, virtualKey: 0x57)
@@ -143,7 +155,10 @@ public sealed class KeyEventArgsToKeyPressTests
 		Assert.AreSequenceEqual([TestCommand.Build], ran);
 	}
 
-	/// <summary>An unmodified key during a composition belongs to the input method, and a position binding must not take letters out of it.</summary>
+	/// <summary>
+	/// An unmodified key during a composition belongs to the input method, and a position binding must not take letters
+	/// out of it.
+	/// </summary>
 	[TestMethod]
 	public void HandleKeyDown_AnImeProcessedPressWithNoModifier_IsNotDispatched()
 	{
@@ -152,7 +167,11 @@ public sealed class KeyEventArgsToKeyPressTests
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.Oem3);
 		WpfInternalsTestHelpers.MarkImeProcessed(args);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: args, context: null, options: null, readPress: e => Read(e)));
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.NotHandled,
+			KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: args, context: null, options: null, readPress: Read)
+		);
+
 		Assert.IsEmpty(ran);
 	}
 
@@ -164,7 +183,11 @@ public sealed class KeyEventArgsToKeyPressTests
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.Oem3, Key.LeftCtrl);
 		WpfInternalsTestHelpers.MarkImeProcessed(args);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: args, context: null, options: null, readPress: e => Read(e)));
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Dispatched,
+			KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: args, context: null, options: null, readPress: Read)
+		);
+
 		Assert.AreSequenceEqual([TestCommand.Build], ran);
 	}
 
@@ -176,11 +199,18 @@ public sealed class KeyEventArgsToKeyPressTests
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.Oem3, Key.LeftShift);
 		WpfInternalsTestHelpers.MarkImeProcessed(args);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: args, context: null, options: null, readPress: e => Read(e)));
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.NotHandled,
+			KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: args, context: null, options: null, readPress: Read)
+		);
+
 		Assert.IsEmpty(ran);
 	}
 
-	/// <summary>The memory of the repeat compares presses by value, so the repeat of a consumed press by position reports the outcome of that press.</summary>
+	/// <summary>
+	/// The memory of the repeat compares presses by value, so the repeat of a consumed press by position reports
+	/// the outcome of that press.
+	/// </summary>
 	[TestMethod]
 	public void HandleKeyDown_TheRepeatOfAConsumedPressByPosition_ReportsTheOutcomeOfThePress()
 	{
@@ -191,8 +221,16 @@ public sealed class KeyEventArgsToKeyPressTests
 
 		WpfInternalsTestHelpers.MarkRepeat(repeat);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: first, context: null, options: null, readPress: e => Read(e)));
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: repeat, context: null, options: null, readPress: e => Read(e)));
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Dispatched,
+			KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: first, context: null, options: null, readPress: Read)
+		);
+
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Dispatched,
+			KeyBindingDispatcherExtensions.HandleKeyDownCore(dispatcher, e: repeat, context: null, options: null, readPress: Read)
+		);
+
 		Assert.AreSequenceEqual([TestCommand.Build], ran, "The repeat runs the command no second time.");
 	}
 

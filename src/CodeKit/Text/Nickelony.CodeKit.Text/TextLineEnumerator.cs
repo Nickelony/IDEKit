@@ -2,9 +2,10 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>Enumerates the lines of a text span, recognizing LF, CRLF, and lone CR line terminators.</summary>
 /// <remarks>
-/// Each line exposes its content and its line terminator separately. The final line is always yielded, with an empty
-/// terminator when the text does not end with one, so an empty text yields a single empty line. Before the first <see cref="MoveNext"/> call,
-/// <see cref="StartOffset"/> is <c>0</c> and <see cref="Content"/> and <see cref="Terminator"/> are empty spans.
+/// Each line exposes its content and its line terminator separately. The final line is always yielded,
+/// with an empty terminator when the text does not end with one, so an empty text yields a single empty line.
+/// Before the first <see cref="MoveNext"/> call, <see cref="StartOffset"/> is <c>0</c> and <see cref="Content"/>
+/// and <see cref="Terminator"/> are empty spans.
 /// </remarks>
 public ref struct TextLineEnumerator
 {

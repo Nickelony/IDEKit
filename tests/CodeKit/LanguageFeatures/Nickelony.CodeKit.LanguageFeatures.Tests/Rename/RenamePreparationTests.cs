@@ -42,7 +42,7 @@ public sealed class RenamePreparationTests
 	[DataRow(10, DisplayName = "After the word")]
 	public void FromWordAt_AnOffsetOnOrNextToAWord_DescribesThatWord(int offset)
 	{
-		RenamePreparation? preparation = RenamePreparation.FromWordAt("let  total = 1", offset);
+		var preparation = RenamePreparation.FromWordAt("let  total = 1", offset);
 
 		Assert.IsNotNull(preparation);
 		Assert.AreEqual("total", preparation.Placeholder);
@@ -52,7 +52,7 @@ public sealed class RenamePreparationTests
 	[TestMethod]
 	public void FromWordAt_AWordOnALaterLine_PlacesTheRangeOnThatLine()
 	{
-		RenamePreparation? preparation = RenamePreparation.FromWordAt("one\r\ntwo_2 three", 6);
+		var preparation = RenamePreparation.FromWordAt("one\r\ntwo_2 three", 6);
 
 		Assert.IsNotNull(preparation);
 		Assert.AreEqual("two_2", preparation.Placeholder);

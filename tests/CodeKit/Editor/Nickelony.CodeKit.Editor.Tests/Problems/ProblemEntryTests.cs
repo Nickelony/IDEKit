@@ -23,7 +23,7 @@ public sealed class ProblemEntryTests
 	[TestMethod]
 	public void TheTrackerKeepsTheDetailOfAnEntry_WhenItFilesTheEntryUnderADocument()
 	{
-		DocumentUri other = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "other.cs"));
+		var other = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "other.cs"));
 		ProblemRelatedInformation related = new(other, s_range, "declared here");
 
 		var tracker = new ProblemTracker();

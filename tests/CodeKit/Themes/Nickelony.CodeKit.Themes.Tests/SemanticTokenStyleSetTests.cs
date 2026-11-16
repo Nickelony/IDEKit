@@ -114,7 +114,10 @@ public sealed class SemanticTokenStyleSetTests
 	{
 		var logger = new RecordingLogger();
 
-		SemanticTokenStyleSet styles = Read("""{ "semanticTokenColors": { "bad selector": "#FFFFFF", "function.": "#FFFFFF", "ok": "#123456" } }""", logger);
+		SemanticTokenStyleSet styles = Read(
+			"""{ "semanticTokenColors": { "bad selector": "#FFFFFF", "function.": "#FFFFFF", "ok": "#123456" } }""",
+			logger
+		);
 
 		Assert.AreEqual(Color("#123456"), styles.Resolve("ok").Foreground);
 		Assert.HasCount(2, logger.Entries);

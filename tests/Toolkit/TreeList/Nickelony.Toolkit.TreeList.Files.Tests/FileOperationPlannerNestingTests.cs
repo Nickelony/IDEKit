@@ -9,8 +9,18 @@ public sealed class FileOperationPlannerNestingTests
 
 	private FileOperationPlanner CreatePlanner(FileNestingPolicy? nesting = null) => new(_tree, FileNamePolicy.Windows, nesting ?? s_nesting);
 
-	private (string Source, string Destination)[] Moves(FileOperationPlan plan) =>
-		[.. plan.Steps.Select(step => (Path.GetRelativePath(_tree.Root, step.SourcePath!).Replace('\\', '/'), Path.GetRelativePath(_tree.Root, step.Path).Replace('\\', '/')))];
+	private (string Source, string Destination)[] Moves(FileOperationPlan plan)
+	{
+		return
+		[
+			.. plan.Steps.Select(step =>
+				(
+					Path.GetRelativePath(_tree.Root, step.SourcePath!).Replace('\\', '/'),
+					Path.GetRelativePath(_tree.Root, step.Path).Replace('\\', '/')
+				)
+			),
+		];
+	}
 
 	[TestMethod]
 	public void PlanRename_OfAFile_RenamesTheFilesNestedUnderIt()
@@ -24,20 +34,20 @@ public sealed class FileOperationPlannerNestingTests
 
 		Assert.IsNull(plan.Issue);
 
-		CollectionAssert.AreEquivalent(
-			new[]
-			{
+		Assert.AreSequenceEqual(
+			[
 				("pages/Counter.razor", "pages/Clicker.razor"),
 				("pages/Counter.razor.cs", "pages/Clicker.razor.cs"),
 				("pages/Counter.razor.css", "pages/Clicker.razor.css"),
-			},
+			],
 
-			Moves(plan)
+			Moves(plan),
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
 		);
 
 		Assert.AreEqual(parent, plan.Steps[0].SourcePath, "The file goes first, so a failure of the file leaves the nested files alone.");
 
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("pages/Clicker.razor") }, plan.ResultPaths.ToArray());
+		Assert.AreSequenceEqual([_tree.PathOf("pages/Clicker.razor")], [.. plan.ResultPaths]);
 	}
 
 	[TestMethod]
@@ -62,7 +72,11 @@ public sealed class FileOperationPlannerNestingTests
 
 		FileOperationPlan plan = CreatePlanner().PlanRename(parent, "Clicker.razor");
 
-		CollectionAssert.AreEquivalent(new[] { ("Counter.razor", "Clicker.razor"), ("Counter.razor.cs", "Clicker.razor.cs") }, Moves(plan));
+		Assert.AreSequenceEqual(
+			[("Counter.razor", "Clicker.razor"), ("Counter.razor.cs", "Clicker.razor.cs")],
+			Moves(plan),
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -75,7 +89,11 @@ public sealed class FileOperationPlannerNestingTests
 
 		FileOperationPlan plan = CreatePlanner().PlanRename(parent, "Bar.tt");
 
-		CollectionAssert.AreEquivalent(new[] { ("Foo.tt", "Bar.tt"), ("Foo.cs", "Bar.cs"), ("Foo.designer.cs", "Bar.designer.cs") }, Moves(plan));
+		Assert.AreSequenceEqual(
+			[("Foo.tt", "Bar.tt"), ("Foo.cs", "Bar.cs"), ("Foo.designer.cs", "Bar.designer.cs")],
+			Moves(plan),
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -87,7 +105,7 @@ public sealed class FileOperationPlannerNestingTests
 
 		FileOperationPlan plan = CreatePlanner().PlanRename(nested, "CounterModel.razor.cs");
 
-		CollectionAssert.AreEqual(new[] { ("Counter.razor.cs", "CounterModel.razor.cs") }, Moves(plan));
+		Assert.AreSequenceEqual([("Counter.razor.cs", "CounterModel.razor.cs")], Moves(plan));
 	}
 
 	[TestMethod]
@@ -129,13 +147,17 @@ public sealed class FileOperationPlannerNestingTests
 
 		FileOperationPlan plan = CreatePlanner().PlanRename(parent, "Clicker.razor");
 
-		CollectionAssert.AreEquivalent(new[] { ("Counter.razor", "Clicker.razor"), ("Counter.razor.css", "Clicker.razor.css") }, Moves(plan));
+		Assert.AreSequenceEqual(
+			[("Counter.razor", "Clicker.razor"), ("Counter.razor.css", "Clicker.razor.css")],
+			Moves(plan),
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 
 		Assert.IsFalse(plan.IsRefused);
 		Assert.AreEqual(TreeListEditSeverity.Warning, plan.Issue?.Severity);
 
-		StringAssert.Contains(plan.Issue?.Message, "Counter.razor.cs");
-		StringAssert.Contains(plan.Issue?.Message, "Clicker.razor.cs");
+		Assert.Contains("Counter.razor.cs", plan.Issue?.Message);
+		Assert.Contains("Clicker.razor.cs", plan.Issue?.Message);
 	}
 
 	[TestMethod]
@@ -151,7 +173,7 @@ public sealed class FileOperationPlannerNestingTests
 		Assert.IsFalse(plan.IsRefused);
 		Assert.AreEqual(TreeListEditSeverity.Warning, plan.Issue?.Severity);
 
-		StringAssert.Contains(plan.Issue?.Message, "Counter.razor.cs");
+		Assert.Contains("Counter.razor.cs", plan.Issue?.Message);
 	}
 
 	[TestMethod]

@@ -4,10 +4,14 @@ using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Samples;
 
-/// <summary>Streams a scripted answer into a chat transcript, so the sample shows how the transcript view behaves while an answer grows.</summary>
+/// <summary>
+/// Streams a scripted answer into a chat transcript, so the sample shows how the transcript view behaves
+/// while an answer grows.
+/// </summary>
 /// <remarks>
-/// No model is called. The script is a fixed Markdown answer that arrives in small chunks with a pause between them, asks to run a tool that the
-/// person approves or denies, and goes on with the decision. Stopping the answer cancels the script and keeps the text that arrived.
+/// No model is called. The script is a fixed Markdown answer that arrives in small chunks
+/// with a pause between them, asks to run a tool that the person approves or denies, and goes on with the decision.
+/// Stopping the answer cancels the script and keeps the text that arrived.
 /// </remarks>
 internal sealed class SampleChat : IDisposable
 {
@@ -59,7 +63,9 @@ internal sealed class SampleChat : IDisposable
 	/// <summary>The conversation that the panel shows.</summary>
 	internal ChatTranscript Transcript { get; } = new();
 
-	/// <summary>The actions of a code block: it inserts at the caret of the active document and proposes itself as a change.</summary>
+	/// <summary>
+	/// The actions of a code block: it inserts at the caret of the active document and proposes itself as a change.
+	/// </summary>
 	internal ChatCodeBlockHooks Hooks { get; }
 
 	/// <summary>Whether a scripted answer streams now.</summary>
@@ -68,12 +74,7 @@ internal sealed class SampleChat : IDisposable
 	/// <summary>The Markdown theme of the sample, widened so an answer fills the panel.</summary>
 	internal static MarkdownRenderTheme ThemeFor(SampleTheme theme)
 	{
-		return theme.MarkdownTheme with
-		{
-			MaxWidth = double.PositiveInfinity,
-			MaxHeight = double.PositiveInfinity,
-			MaxVisibleCodeBlockLines = 40,
-		};
+		return theme.MarkdownTheme with { MaxWidth = double.PositiveInfinity, MaxHeight = double.PositiveInfinity, MaxVisibleCodeBlockLines = 40 };
 	}
 
 	/// <summary>Starts the scripted answer unless one streams, and returns at once.</summary>
@@ -110,7 +111,14 @@ internal sealed class SampleChat : IDisposable
 			foreach (string part in s_beforeTool)
 				await StreamAsync(answer, part, cancellationToken);
 
-			ChatToolCall call = Transcript.AddToolCall(message: answer, id: "call-1", name: "read_file", arguments: "{\"path\":\"sample.lua\"}", requiresApproval: true);
+			ChatToolCall call = Transcript.AddToolCall(
+				message: answer,
+				id: "call-1",
+				name: "read_file",
+				arguments: "{\"path\":\"sample.lua\"}",
+				requiresApproval: true
+			);
+
 			bool approved = await WaitForDecisionAsync(call, cancellationToken);
 
 			if (approved)

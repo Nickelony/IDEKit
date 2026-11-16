@@ -1,16 +1,20 @@
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
 /// <summary>
-/// Reads the sections and keys of the INI-style files of the desktop: <c>index.theme</c>, <c>settings.ini</c> and <c>kdeglobals</c>.
+/// Reads the sections and keys of the INI-style files of the desktop: <c>index.theme</c>,
+/// <c>settings.ini</c> and <c>kdeglobals</c>.
 /// </summary>
 /// <remarks>
-/// A line that starts with <c>#</c> or <c>;</c> is a comment, a line in brackets starts a section, and any other line with an equals sign is a key
-/// and its value. Both sides are trimmed, the first equals sign splits them, and a later duplicate of a key replaces the earlier value.
+/// A line that starts with <c>#</c> or <c>;</c> is a comment, a line in brackets starts a section, and any other line
+/// with an equals sign is a key and its value. Both sides are trimmed, the first equals sign splits them, and a later
+/// duplicate of a key replaces the earlier value.
 /// </remarks>
 internal static class IniReader
 {
 	/// <summary>Reads a file into sections of keys; a missing or unreadable file reads as no section.</summary>
-	/// <returns>The sections by name; the keys that precede the first section are in the section with the empty name.</returns>
+	/// <returns>
+	/// The sections by name; the keys that precede the first section are in the section with the empty name.
+	/// </returns>
 	internal static Dictionary<string, Dictionary<string, string>> Read(string path)
 	{
 		Dictionary<string, Dictionary<string, string>> sections = new(StringComparer.Ordinal);
@@ -52,6 +56,10 @@ internal static class IniReader
 	}
 
 	/// <summary>Reads one value, or <see langword="null"/> when the file, the section or the key is missing.</summary>
-	internal static string? ReadValue(string path, string section, string key) =>
-		Read(path).TryGetValue(section, out Dictionary<string, string>? keys) && keys.TryGetValue(key, out string? value) && value.Length > 0 ? value : null;
+	internal static string? ReadValue(string path, string section, string key)
+	{
+		return Read(path).TryGetValue(section, out Dictionary<string, string>? keys) && keys.TryGetValue(key, out string? value) && value.Length > 0
+			? value
+			: null;
+	}
 }

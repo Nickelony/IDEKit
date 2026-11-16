@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Tasks;
 
-/// <summary>Expands the strings of one task with one context, and keeps the names of the variables that nothing defined.</summary>
+/// <summary>
+/// Expands the strings of one task with one context, and keeps the names of the variables that nothing defined.
+/// </summary>
 internal sealed class TaskExpansion
 {
 	private readonly List<string> _unresolvedNames = [];

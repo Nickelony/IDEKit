@@ -11,11 +11,22 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the editor command that proposes a change for the person to review, with the review window replaced by a scripted decision.</summary>
+/// <summary>
+/// Covers the editor command that proposes a change for the person to review, with the review window replaced
+/// by a scripted decision.
+/// </summary>
 [STATestClass]
 public sealed class SampleReviewCommandTests
 {
-	private static object Edit(string path, string oldText, string newText) => new { path, oldText, newText };
+	private static object Edit(string path, string oldText, string newText)
+	{
+		return new
+		{
+			path,
+			oldText,
+			newText,
+		};
+	}
 
 	private static Task<CommandRunResult> ProposeAsync(SampleWorkbench workbench, params object[] edits)
 	{

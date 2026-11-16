@@ -5,8 +5,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// Covers what the project load finds in a folder that a cloud-sync provider keeps on demand, in a process that sees every placeholder
-/// as a reparse point.
+/// Covers what the project load finds in a folder that a cloud-sync provider keeps on demand, in a process that sees
+/// every placeholder as a reparse point.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.SyncedFolder)]
@@ -35,10 +35,7 @@ public sealed class ProjectLoadNotificationBuilderSyncedFolderTests
 	{
 		using var synced = SyncedFolderTestHost.Enter();
 
-		string[] solutions =
-		[
-			.. Directory.EnumerateFiles(synced.Root).Where(path => Path.GetExtension(path) is ".sln" or ".slnx"),
-		];
+		string[] solutions = [.. Directory.EnumerateFiles(synced.Root).Where(path => Path.GetExtension(path) is ".sln" or ".slnx")];
 
 		if (solutions.Length != 1)
 			Assert.Inconclusive("The synced folder needs exactly one solution file at its top level.");
@@ -57,7 +54,9 @@ public sealed class ProjectLoadNotificationBuilderSyncedFolderTests
 		string? project = synced
 			.ListFiles(synced.Root)
 			.Order(StringComparer.Ordinal)
-			.FirstOrDefault(path => Path.GetExtension(path) == ".csproj" && Directory.EnumerateFiles(Path.GetDirectoryName(path)!, "*.sln*").Any() == false);
+			.FirstOrDefault(path =>
+				Path.GetExtension(path) == ".csproj" && Directory.EnumerateFiles(Path.GetDirectoryName(path)!, "*.sln*").Any() == false
+			);
 
 		if (project is null)
 			Assert.Inconclusive("The synced folder has no project file in a folder without a solution file.");

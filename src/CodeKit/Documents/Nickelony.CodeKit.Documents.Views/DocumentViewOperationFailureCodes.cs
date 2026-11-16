@@ -2,18 +2,21 @@ using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
-/// <summary>Lists the stable failure codes produced by view-coordinator operations and by the views they reach.</summary>
+/// <summary>
+/// Lists the stable failure codes produced by view-coordinator operations and by the views they reach.
+/// </summary>
 /// <remarks>
-/// A <see cref="DocumentOperationFailure.Code"/> on a coordinator result carries one of these values
-/// for a failure the coordinator or an attached view produced, such as <see cref="DocumentTextViewBase"/>. store failures keep the codes listed
-/// by <see cref="DocumentOperationFailureCodes"/> and pass through the coordinator unchanged, so each slice owns its vocabulary and a host matches
-/// a failure against the list of the slice it called.
+/// A <see cref="DocumentOperationFailure.Code"/> on a coordinator result carries one of these values for a failure
+/// the coordinator or an attached view produced, such as <see cref="DocumentTextViewBase"/>. store failures keep
+/// the codes listed by <see cref="DocumentOperationFailureCodes"/> and pass through the coordinator unchanged,
+/// so each slice owns its vocabulary and a host matches a failure against the list of the slice it called.
 /// </remarks>
 public static class DocumentViewOperationFailureCodes
 {
 	/// <summary>
-	/// Opening a document failed: the view did not accept the attachment, a view member threw while the open path consulted it, the open raised
-	/// an unexpected exception, or the store stopped tracking the document before the view attached.
+	/// Opening a document failed: the view did not accept the attachment, a view member threw while the open
+	/// path consulted it, the open raised an unexpected exception, or the store stopped tracking the document
+	/// before the view attached.
 	/// </summary>
 	public const string OpenFailed = "OpenFailed";
 
@@ -23,7 +26,9 @@ public static class DocumentViewOperationFailureCodes
 	/// <summary>A view could not acknowledge an applied mutation.</summary>
 	public const string ViewAcknowledgeFailed = "ViewAcknowledgeFailed";
 
-	/// <summary>A replacement published through <see cref="IDocumentView.ApplyRequested"/> could not be applied to the document.</summary>
+	/// <summary>
+	/// A replacement published through <see cref="IDocumentView.ApplyRequested"/> could not be applied to the document.
+	/// </summary>
 	public const string ViewApplyFailed = "ViewApplyFailed";
 
 	/// <summary>A view threw while it was asked to publish its pending edits.</summary>
@@ -33,19 +38,23 @@ public static class DocumentViewOperationFailureCodes
 	public const string ViewCloseFailed = "ViewCloseFailed";
 
 	/// <summary>
-	/// The dispatcher of a view refused a call of the coordinator, as the dispatcher of a closed window does, so the view was not reached
-	/// and is reported as failed. The host detaches a view before its dispatcher shuts down.
+	/// The dispatcher of a view refused a call of the coordinator, as the dispatcher
+	/// of a closed window does, so the view was not reached and is reported as failed. The host detaches a view
+	/// before its dispatcher shuts down.
 	/// </summary>
 	public const string ViewDispatcherUnavailable = "ViewDispatcherUnavailable";
 
 	/// <summary>A view could not apply a document identity change.</summary>
 	public const string ViewIdentityUpdateFailed = "ViewIdentityUpdateFailed";
 
-	/// <summary>A view threw while its pending-edit and conflict state was probed to decide whether it blocks a store operation.</summary>
+	/// <summary>
+	/// A view threw while its pending-edit and conflict state was probed to decide whether it blocks a store operation.
+	/// </summary>
 	public const string ViewStateProbeFailed = "ViewStateProbeFailed";
 
 	/// <summary>
-	/// A view of the document held pending edits or a conflict when a language-server edit reached it, so the edit was not applied over them.
+	/// A view of the document held pending edits or a conflict when a language-server edit reached it, so the edit
+	/// was not applied over them.
 	/// </summary>
 	public const string ViewHoldsPendingEdits = "ViewHoldsPendingEdits";
 
@@ -53,19 +62,31 @@ public static class DocumentViewOperationFailureCodes
 	public const string DeleteLeaseFailed = "DeleteLeaseFailed";
 
 	/// <summary>
-	/// The target of a file operation of a language-server edit exists, and the operation allows neither overwriting nor skipping it.
+	/// The target of a file operation of a language-server edit exists, and the operation allows neither overwriting
+	/// nor skipping it.
 	/// </summary>
 	public const string ResourceExists = "ResourceExists";
 
-	/// <summary>The target of a file operation of a language-server edit is missing, and the operation does not allow skipping it.</summary>
+	/// <summary>
+	/// The target of a file operation of a language-server edit is missing, and the operation does not allow
+	/// skipping it.
+	/// </summary>
 	public const string ResourceNotFound = "ResourceNotFound";
 
-	/// <summary>The target of a file operation of a language-server edit is a folder, which the operation cannot act on as asked.</summary>
+	/// <summary>
+	/// The target of a file operation of a language-server edit is a folder, which the operation cannot act
+	/// on as asked.
+	/// </summary>
 	public const string ResourceIsFolder = "ResourceIsFolder";
 
-	/// <summary>The target of a file operation of a language-server edit is no local file or folder, so there is nothing on disk to change.</summary>
+	/// <summary>
+	/// The target of a file operation of a language-server edit is no local file or folder, so there is nothing on disk
+	/// to change.
+	/// </summary>
 	public const string ResourceNotLocal = "ResourceNotLocal";
 
-	/// <summary>An undo of a workspace edit could not take back one of its changes, and the message names the file.</summary>
+	/// <summary>
+	/// An undo of a workspace edit could not take back one of its changes, and the message names the file.
+	/// </summary>
 	public const string UndoFailed = "UndoFailed";
 }

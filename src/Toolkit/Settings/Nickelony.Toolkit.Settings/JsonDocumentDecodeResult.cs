@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Settings;
 
-/// <summary>A document read from parsed JSON with the properties it passed over, or the reason it could not be read.</summary>
+/// <summary>
+/// A document read from parsed JSON with the properties it passed over, or the reason it could not be read.
+/// </summary>
 /// <param name="Document">The document, or <see langword="null"/> when the JSON could not be read as one.</param>
 /// <param name="Issues">The properties that took their default.</param>
 /// <param name="RejectionReason">Why the JSON was rejected; otherwise, <see langword="null"/>.</param>

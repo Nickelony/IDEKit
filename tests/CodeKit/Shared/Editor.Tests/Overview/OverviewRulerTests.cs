@@ -30,7 +30,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the overview ruler over a hosted editor: where its marks sit with a fold in the text, and what a click or a drag scrolls to.
+/// Covers the overview ruler over a hosted editor: where its marks sit with a fold in the text, and what a click
+/// or a drag scrolls to.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -64,7 +65,7 @@ public sealed class OverviewRulerTests
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(40));
 		using HostWindow _ = hostWindow;
 
-		FoldingManager manager = FoldingManager.Install(editor.TextArea);
+		var manager = FoldingManager.Install(editor.TextArea);
 
 		// Lines 12 to 30 are folded into line 11.
 		int foldStart = editor.Document.GetLineByNumber(11).EndOffset;
@@ -75,12 +76,10 @@ public sealed class OverviewRulerTests
 
 		var ruler = new OverviewRuler(editor);
 
-		ruler.ApplyDiagnostics(
-			[
-				new DiagnosticSegment(LineRange(editor, 20), DiagnosticSeverity.Error),
-				new DiagnosticSegment(LineRange(editor, 35), DiagnosticSeverity.Error),
-			]
-		);
+		ruler.ApplyDiagnostics([
+			new DiagnosticSegment(LineRange(editor, 20), DiagnosticSeverity.Error),
+			new DiagnosticSegment(LineRange(editor, 35), DiagnosticSeverity.Error),
+		]);
 
 		TextView textView = editor.TextArea.TextView;
 		double documentHeight = textView.DocumentHeight;
@@ -225,7 +224,13 @@ public sealed class OverviewRulerTests
 
 		TextView textView = editor.TextArea.TextView;
 		var ruler = new OverviewRuler(editor);
-		double expected = OverviewRulerOperations.GetScrollOffset(rulerY: RulerHeight / 2.0, viewportHeight: ViewportHeightOf(editor), documentHeight: textView.DocumentHeight, RulerHeight);
+
+		double expected = OverviewRulerOperations.GetScrollOffset(
+			rulerY: RulerHeight / 2.0,
+			viewportHeight: ViewportHeightOf(editor),
+			documentHeight: textView.DocumentHeight,
+			RulerHeight
+		);
 
 		ruler.ScrollToPoint(x: 5.0, y: RulerHeight / 2.0, height: RulerHeight, isStart: true);
 		ruler.EndDrag();
@@ -250,7 +255,11 @@ public sealed class OverviewRulerTests
 		// The window is built first, because the point maps through the first line it shows.
 		ruler.BuildFrame(RulerHeight);
 
-		double expected = Math.Clamp(textView.GetVisualTopByDocumentLine(51) - (ViewportHeightOf(editor) / 2.0), 0.0, textView.DocumentHeight - ViewportHeightOf(editor));
+		double expected = Math.Clamp(
+			textView.GetVisualTopByDocumentLine(51) - (ViewportHeightOf(editor) / 2.0),
+			0.0,
+			textView.DocumentHeight - ViewportHeightOf(editor)
+		);
 
 		ruler.ScrollToPoint(x: 10.0, y: 50 * lineHeight, height: RulerHeight, isStart: true);
 		ruler.EndDrag();

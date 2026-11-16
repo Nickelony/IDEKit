@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.QuickPick;
 
-/// <summary>One row of the list a quick pick shows: an item, the separator above a group, or the message of an empty list.</summary>
+/// <summary>
+/// One row of the list a quick pick shows: an item, the separator above a group, or the message of an empty list.
+/// </summary>
 public sealed record QuickPickRow
 {
 	private QuickPickRow(QuickPickItem? item, string? separatorLabel, string? message)
@@ -10,14 +12,17 @@ public sealed record QuickPickRow
 		Message = message;
 	}
 
-	/// <summary>The item the row shows, or <see langword="null"/> for a separator or a message, which never become active.</summary>
+	/// <summary>
+	/// The item the row shows, or <see langword="null"/> for a separator or a message, which never become active.
+	/// </summary>
 	public QuickPickItem? Item { get; }
 
 	/// <summary>The text of the separator, or <see langword="null"/> for the row of an item or a message.</summary>
 	public string? SeparatorLabel { get; }
 
 	/// <summary>
-	/// The text of the message row that stands in for an empty list, or <see langword="null"/> for the row of an item or a separator.
+	/// The text of the message row that stands in for an empty list, or <see langword="null"/> for the row of an item
+	/// or a separator.
 	/// </summary>
 	public string? Message { get; }
 
@@ -29,8 +34,8 @@ public sealed record QuickPickRow
 
 	/// <summary>The text a screen reader announces for the row.</summary>
 	/// <remarks>
-	/// An item reads its label, its description and its trailing text, separated by commas, and skips a part that is empty. A message or a separator
-	/// reads its own text.
+	/// An item reads its label, its description and its trailing text, separated by commas, and skips a part
+	/// that is empty. A message or a separator reads its own text.
 	/// </remarks>
 	public string AccessibleName
 	{

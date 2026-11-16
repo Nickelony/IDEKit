@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Verifies that <see cref="IndentationCaretMapper"/> keeps the visual column of an offset inside a converted indentation.</summary>
+/// <summary>
+/// Verifies that <see cref="IndentationCaretMapper"/> keeps the visual column of an offset
+/// inside a converted indentation.
+/// </summary>
 [TestClass]
 public sealed class IndentationCaretMapperTests
 {
@@ -8,7 +11,9 @@ public sealed class IndentationCaretMapperTests
 	{
 		var snapshot = new StringTextSnapshot(text);
 
-		IReadOnlyList<TextIncrementalEdit> plan = toTabs ? IndentationPlanner.PlanToTabs(snapshot, size) : IndentationPlanner.PlanToSpaces(snapshot, size);
+		IReadOnlyList<TextIncrementalEdit> plan = toTabs
+			? IndentationPlanner.PlanToTabs(snapshot, size)
+			: IndentationPlanner.PlanToSpaces(snapshot, size);
 
 		return IndentationCaretMapper.MapOffset(edits: TextEditKernel.Prepare(snapshot, plan).Edits, before: snapshot, offset, indentationSize: size);
 	}
@@ -56,10 +61,22 @@ public sealed class IndentationCaretMapperTests
 		var snapshot = new StringTextSnapshot("\ta");
 		PreparedTextEdits edits = TextEditKernel.Prepare(snapshot, IndentationPlanner.PlanToSpaces(snapshot, 4)).Edits;
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationCaretMapper.MapOffset(edits: null!, before: snapshot, offset: 0, indentationSize: 4));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			IndentationCaretMapper.MapOffset(edits: null!, before: snapshot, offset: 0, indentationSize: 4)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationCaretMapper.MapOffset(edits, before: null!, offset: 0, indentationSize: 4));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationCaretMapper.MapOffset(edits, before: snapshot, offset: -1, indentationSize: 4));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationCaretMapper.MapOffset(edits, before: snapshot, offset: 3, indentationSize: 4));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationCaretMapper.MapOffset(edits, before: snapshot, offset: 0, indentationSize: 0));
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			IndentationCaretMapper.MapOffset(edits, before: snapshot, offset: -1, indentationSize: 4)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			IndentationCaretMapper.MapOffset(edits, before: snapshot, offset: 3, indentationSize: 4)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			IndentationCaretMapper.MapOffset(edits, before: snapshot, offset: 0, indentationSize: 0)
+		);
 	}
 }

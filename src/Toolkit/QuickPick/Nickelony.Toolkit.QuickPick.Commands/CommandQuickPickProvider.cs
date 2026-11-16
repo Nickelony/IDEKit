@@ -3,20 +3,25 @@ using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Toolkit.QuickPick.Commands;
 
-/// <summary>Lists the commands of the catalog of a runner as the command mode of a quick pick, and runs the one the user accepts.</summary>
+/// <summary>
+/// Lists the commands of the catalog of a runner as the command mode of a quick pick,
+/// and runs the one the user accepts.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The provider lists a command only when a person can run it from the palette: a request without arguments
-/// must bind (<see cref="CommandDescriptor.RunsWithoutArguments"/>), so a command that needs arguments stays out until a preset
-/// gives it some. Commands of kind <see cref="CommandKind.Query"/> stay out unless <see cref="CommandQuickPickOptions.IncludeQueries"/> is set.
-/// A command of kind <see cref="CommandKind.Interactive"/> is listed, because a person is present. A command whose availability check names a reason
-/// is listed dimmed, with the reason as the detail line, and cannot be accepted.
+/// The provider lists a command only when a person can run it from the palette:
+/// a request without arguments must bind (<see cref="CommandDescriptor.RunsWithoutArguments"/>), so a command
+/// that needs arguments stays out until a preset gives it some. Commands of kind <see cref="CommandKind.Query"/>
+/// stay out unless <see cref="CommandQuickPickOptions.IncludeQueries"/> is set. A command of kind
+/// <see cref="CommandKind.Interactive"/> is listed, because a person is present. A command whose availability check
+/// names a reason is listed dimmed, with the reason as the detail line, and cannot be accepted.
 /// </para>
 /// <para>
-/// The items are read again on every listing. Accepting an item starts the command through <see cref="CommandRunner.Start"/>
-/// after the palette has closed, and a command that fails or is unavailable reports it through <see cref="CommandRunner.Ran"/>.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-command-palette">guide</see> states the order
-/// and the fields of an item.
+/// The items are read again on every listing.
+/// Accepting an item starts the command through <see cref="CommandRunner.Start"/> after the palette has closed,
+/// and a command that fails or is unavailable reports it through <see cref="CommandRunner.Ran"/>.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-command-palette">guide</see>
+/// states the order and the fields of an item.
 /// </para>
 /// </remarks>
 public sealed class CommandQuickPickProvider : IQuickPickProvider
@@ -27,11 +32,17 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 	private readonly QuickPickGroup _otherGroup;
 
 	/// <param name="runner">
-	/// Runs the command the user accepts. The provider lists the <see cref="CommandRunner.Catalog"/> of the runner and reads
-	/// its <see cref="ICommandCatalog.Descriptors"/> on every listing, so it lists exactly what the runner runs.
+	/// Runs the command the user accepts. The provider lists the <see cref="CommandRunner.Catalog"/>
+	/// of the runner and reads its <see cref="ICommandCatalog.Descriptors"/> on every listing, so it lists exactly
+	/// what the runner runs.
 	/// </param>
-	/// <param name="hooks">The translations and the shortcut text of the host, or <see langword="null"/> to show the text of the descriptors.</param>
-	/// <param name="options">The choices of the provider, or <see langword="null"/> for <see cref="CommandQuickPickOptions.Default"/>.</param>
+	/// <param name="hooks">
+	/// The translations and the shortcut text of the host, or <see langword="null"/> to show the text
+	/// of the descriptors.
+	/// </param>
+	/// <param name="options">
+	/// The choices of the provider, or <see langword="null"/> for <see cref="CommandQuickPickOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="runner"/> is <see langword="null"/>.</exception>
 	public CommandQuickPickProvider(CommandRunner runner, CommandQuickPickHooks? hooks = null, CommandQuickPickOptions? options = null)
 	{
@@ -93,8 +104,9 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The task completes once the command has started and not once it has ended, because a command of kind <see cref="CommandKind.Interactive"/>
-	/// can wait for a person, and the controller accepts nothing until the task completes.
+	/// The task completes once the command has started and not once it has ended, because a command
+	/// of kind <see cref="CommandKind.Interactive"/> can wait for a person, and the controller accepts
+	/// nothing until the task completes.
 	/// </remarks>
 	public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)
 	{
@@ -122,7 +134,10 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 
 	private QuickPickItem CreateItem(CommandDescriptor descriptor)
 	{
-		string title = FirstText(_hooks.GetTitle?.Invoke(descriptor), FirstText(ReadContextTitle(descriptor), FirstText(descriptor.Title, descriptor.Id)))!;
+		string title = FirstText(
+			_hooks.GetTitle?.Invoke(descriptor),
+			FirstText(ReadContextTitle(descriptor), FirstText(descriptor.Title, descriptor.Id))
+		)!;
 
 		string? shortcut = _hooks.GetShortcutText?.Invoke(descriptor);
 

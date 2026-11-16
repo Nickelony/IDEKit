@@ -8,7 +8,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the outline of a Markdown file, which the sample builds by walking the content model of the Markdown package.</summary>
+/// <summary>
+/// Covers the outline of a Markdown file, which the sample builds by walking the content model of the Markdown package.
+/// </summary>
 [STATestClass]
 public sealed class MarkdownHeadingSymbolProviderTests
 {

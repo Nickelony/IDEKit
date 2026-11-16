@@ -204,8 +204,9 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 		CreateService(CreateOverrides(TestCommand.Save, ("Backspace", (int)KeyModifiers.None)));
 
 	/// <summary>
-	/// Builds a text box under a host element whose preview handler marks the event handled unless the dispatcher reports it not handled,
-	/// which is the handler a host puts on its window to run its commands before a focused control sees the key.
+	/// Builds a text box under a host element whose preview handler marks the event handled unless the dispatcher
+	/// reports it not handled, which is the handler a host puts on its window to run its commands before a focused
+	/// control sees the key.
 	/// </summary>
 	private static TextBox CreateHost(KeyBindingDispatcher? dispatcher)
 	{
@@ -229,7 +230,8 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 	}
 
 	/// <summary>
-	/// Raises the tunneling and then the bubbling Backspace key-down at the control, the way WPF promotes an unhandled preview event.
+	/// Raises the tunneling and then the bubbling Backspace key-down at the control, the way WPF promotes an unhandled
+	/// preview event.
 	/// </summary>
 	private static void RaiseKeyDown(TextBox target, bool isRepeat)
 	{
@@ -260,8 +262,8 @@ public sealed class KeyBindingDispatcherExtensionsRepeatTests
 	}
 
 	/// <summary>
-	/// Matches a key by the keyboard device of the event, which the tests fake, where the gesture of a text box reads the modifiers of the
-	/// real keyboard and so would not match while a person at the desktop holds a modifier key.
+	/// Matches a key by the keyboard device of the event, which the tests fake, where the gesture of a text box reads
+	/// the modifiers of the real keyboard and so would not match while a person at the desktop holds a modifier key.
 	/// </summary>
 	private sealed class UnmodifiedKeyGesture(Key key) : InputGesture
 	{

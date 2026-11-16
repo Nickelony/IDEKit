@@ -3,7 +3,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>A synchronization target that records each call as one line, such as <c>open a.lua: text</c>, with the file name of a file URI and the text of any other URI.</summary>
+/// <summary>
+/// A synchronization target that records each call as one line, such as <c>open a.lua: text</c>, with the file name
+/// of a file URI and the text of any other URI.
+/// </summary>
 internal sealed class RecordingSynchronizationTarget : IDocumentSynchronizationTarget
 {
 	public List<string> Calls { get; } = [];

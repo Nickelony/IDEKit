@@ -1,10 +1,14 @@
 namespace Nickelony.Toolkit.Commands;
 
-/// <summary>Carries a run that is about to start its handler to the subscribers of <see cref="CommandRunner.Started"/>.</summary>
+/// <summary>
+/// Carries a run that is about to start its handler to the subscribers of <see cref="CommandRunner.Started"/>.
+/// </summary>
 public sealed class StartedEventArgs : EventArgs
 {
 	/// <param name="request">The request that is about to run.</param>
-	/// <param name="operationId">The identifier of the operation that tracks the run, or <see langword="null"/> when the runner tracks none.</param>
+	/// <param name="operationId">
+	/// The identifier of the operation that tracks the run, or <see langword="null"/> when the runner tracks none.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	public StartedEventArgs(CommandRunRequest request, long? operationId)
 	{
@@ -18,8 +22,8 @@ public sealed class StartedEventArgs : EventArgs
 	public CommandRunRequest Request { get; }
 
 	/// <summary>
-	/// The <see cref="OperationSnapshot.Id"/> of the operation that tracks the run in <see cref="CommandRunnerOptions.Operations"/>,
-	/// or <see langword="null"/> when the runner tracks none.
+	/// The <see cref="OperationSnapshot.Id"/> of the operation that tracks
+	/// the run in <see cref="CommandRunnerOptions.Operations"/>, or <see langword="null"/> when the runner tracks none.
 	/// </summary>
 	public long? OperationId { get; }
 }

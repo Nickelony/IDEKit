@@ -1,10 +1,14 @@
 #if AVALONIA
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
+
 #else
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
+
 #endif
 
-/// <summary>A press, move or release of the pointer over a drag source, in the neutral form that the attacher reads.</summary>
+/// <summary>
+/// A press, move or release of the pointer over a drag source, in the neutral form that the attacher reads.
+/// </summary>
 /// <param name="X">The horizontal position relative to the source.</param>
 /// <param name="Y">The vertical position relative to the source.</param>
 /// <param name="Modifiers">The modifier keys held down.</param>

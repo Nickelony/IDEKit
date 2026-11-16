@@ -3,19 +3,20 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>
-/// Records the changes of an editor's document in a <see cref="ChangeTracker"/>, so a late answer can be carried through the typing
-/// since its request.
+/// Records the changes of an editor's document in a <see cref="ChangeTracker"/>, so a late answer can be carried
+/// through the typing since its request.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host creates one tracker for an editor, passes it to the features that map late answers, and disposes it with the editor.
-/// Each change of the document is recorded with its offset change map when it has one, so a batch applied as one replacement still moves
-/// an edit that lies between its operations. A new document in the editor resets the tracker, because the offsets of the old document mean
+/// A host creates one tracker for an editor, passes it to the features that map late answers,
+/// and disposes it with the editor. Each change of the document is recorded with its offset change
+/// map when it has one, so a batch applied as one replacement still moves an edit that lies between its operations.
+/// A new document in the editor resets the tracker, because the offsets of the old document mean
 /// nothing in the new one.
 /// </para>
 /// <para>
-/// The tracker grows with every change until <see cref="ChangeTracker.Discard"/> forgets the old ones, so a host that keeps a tracker for long
-/// discards the changes before its oldest open request.
+/// The tracker grows with every change until <see cref="ChangeTracker.Discard"/> forgets the old ones, so a host
+/// that keeps a tracker for long discards the changes before its oldest open request.
 /// </para>
 /// </remarks>
 public sealed class EditorChangeTracker : IDisposable
@@ -39,7 +40,9 @@ public sealed class EditorChangeTracker : IDisposable
 	/// <summary>The tracker of the changes, which a feature maps its edits through.</summary>
 	public ChangeTracker Tracker { get; } = new();
 
-	/// <summary>Stops recording and detaches from the editor and its document; a call on a disposed tracker does nothing.</summary>
+	/// <summary>
+	/// Stops recording and detaches from the editor and its document; a call on a disposed tracker does nothing.
+	/// </summary>
 	public void Dispose()
 	{
 		if (_isDisposed)

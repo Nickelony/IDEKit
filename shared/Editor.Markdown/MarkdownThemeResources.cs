@@ -20,23 +20,28 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>The engine resources (brushes and fonts) a Markdown theme resolves to, created once per theme instance.</summary>
+/// <summary>
+/// The engine resources (brushes and fonts) a Markdown theme resolves to, created once per theme instance.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A <see cref="MarkdownRenderTheme"/> carries neutral descriptors (colors and font family sources). This type turns
-/// them into the toolkit's own brush and font types once per theme, so the emitters do not rebuild the same brushes and families for every element.
-/// The derived brushes (code background and border) depend only on the theme's surface color and blend ratios. They are computed once per theme
-/// with the neutral blend helpers, instead of being blended again for each quote, table cell, thematic break, and inline-code container.
+/// them into the toolkit's own brush and font types once per theme, so the emitters do not rebuild the same brushes
+/// and families for every element. The derived brushes (code background and border) depend only on the theme's surface
+/// color and blend ratios. They are computed once per theme with the neutral blend helpers, instead of being blended
+/// again for each quote, table cell, thematic break, and inline-code container.
 /// </para>
 /// <para>
-/// A color the theme leaves unset is not a brush: <see cref="Apply"/> refers to the key of its kind in <see cref="MarkdownResourceKeys"/>,
-/// so the element follows the theme variant of whatever shows it and needs no render. The brush properties of an unset kind hold the default color
-/// of the kind, which the code that sets no resource reference keeps using.
+/// A color the theme leaves unset is not a brush: <see cref="Apply"/> refers to the key
+/// of its kind in <see cref="MarkdownResourceKeys"/>, so the element follows the theme variant of whatever shows
+/// it and needs no render. The brush properties of an unset kind hold the default color of the kind, which the code
+/// that sets no resource reference keeps using.
 /// </para>
 /// <para>
-/// <see cref="Resolve"/> looks the instance of a theme up in a weak table, so a render resolves its theme once, at its entry point,
-/// and hands the instance down to every emitter. The resolved fonts are created on the first thread that resolves a theme
-/// and are cached with it, so resolve themes from the thread that renders with the resources.
+/// <see cref="Resolve"/> looks the instance of a theme up in a weak table, so a render resolves
+/// its theme once, at its entry point, and hands the instance down to every emitter. The resolved fonts are created
+/// on the first thread that resolves a theme and are cached with it, so resolve themes from the thread that renders
+/// with the resources.
 /// </para>
 /// </remarks>
 internal sealed class MarkdownThemeResources
@@ -89,16 +94,20 @@ internal sealed class MarkdownThemeResources
 	internal MarkdownBrush LinkForeground { get; }
 
 	/// <summary>
-	/// The theme-derived border brush for quote bars, tables, thematic breaks, code blocks, and inline code, blended toward the contrasting pole
-	/// of the surface.
+	/// The theme-derived border brush for quote bars, tables, thematic breaks, code blocks, and inline code,
+	/// blended toward the contrasting pole of the surface.
 	/// </summary>
 	internal MarkdownBrush Border { get; }
 
-	/// <summary>The theme-derived background brush for code blocks and inline code, blended toward the contrasting pole of the surface.</summary>
+	/// <summary>
+	/// The theme-derived background brush for code blocks and inline code, blended toward the contrasting pole
+	/// of the surface.
+	/// </summary>
 	internal MarkdownBrush CodeBackground { get; }
 
 	/// <summary>
-	/// The theme-derived brush for secondary text, such as an image placeholder: quieter than the body foreground but still legible.
+	/// The theme-derived brush for secondary text, such as an image placeholder: quieter than the body foreground
+	/// but still legible.
 	/// </summary>
 	internal MarkdownBrush MutedForeground { get; }
 
@@ -114,7 +123,8 @@ internal sealed class MarkdownThemeResources
 	/// <param name="theme">The theme to resolve.</param>
 	/// <returns>The resources shared by every render that uses this theme instance.</returns>
 	/// <remarks>
-	/// The table is thread-safe, so two threads resolving the same new theme cannot race a lookup and an add into a duplicate-key failure.
+	/// The table is thread-safe, so two threads resolving the same new theme cannot race a lookup and an add
+	/// into a duplicate-key failure.
 	/// </remarks>
 	internal static MarkdownThemeResources Resolve(MarkdownRenderTheme theme)
 	{
@@ -126,12 +136,13 @@ internal sealed class MarkdownThemeResources
 	}
 
 	/// <summary>
-	/// Whether the color of a kind follows a key of the Markdown theme, because the theme sets none of the colors the kind depends on.
+	/// Whether the color of a kind follows a key of the Markdown theme, because the theme sets none of the colors
+	/// the kind depends on.
 	/// </summary>
 	/// <param name="kind">The kind of the color.</param>
 	/// <returns>
-	/// <see langword="true"/> when <see cref="Apply"/> writes a resource reference for the kind; <see langword="false"/> when it writes the brush
-	/// the theme resolves to.
+	/// <see langword="true"/> when <see cref="Apply"/> writes a resource reference for the kind;
+	/// <see langword="false"/> when it writes the brush the theme resolves to.
 	/// </returns>
 	internal bool IsThemed(MarkdownColorKind kind)
 	{
@@ -145,7 +156,10 @@ internal sealed class MarkdownThemeResources
 		};
 	}
 
-	/// <summary>Returns the brush the theme resolves to for a kind, which an unset color derives from the default color of the kind.</summary>
+	/// <summary>
+	/// Returns the brush the theme resolves to for a kind, which an unset color derives from the default color
+	/// of the kind.
+	/// </summary>
 	/// <param name="kind">The kind of the color.</param>
 	internal MarkdownBrush BrushOf(MarkdownColorKind kind)
 	{
@@ -161,7 +175,8 @@ internal sealed class MarkdownThemeResources
 	}
 
 	/// <summary>
-	/// Sets a brush property of an element to the color of a kind: a resource reference while the kind is themed, and a brush otherwise.
+	/// Sets a brush property of an element to the color of a kind: a resource reference while the kind is themed,
+	/// and a brush otherwise.
 	/// </summary>
 	/// <typeparam name="TElement">The type of the element.</typeparam>
 	/// <param name="element">The element or run to style, which a render adds to a tree.</param>

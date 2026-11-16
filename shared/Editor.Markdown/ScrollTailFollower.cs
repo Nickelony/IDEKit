@@ -8,11 +8,15 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 
 #endif
 
-/// <summary>Decides whether a scrolled list keeps its end in view while its content grows, until the person scrolls away from the end.</summary>
+/// <summary>
+/// Decides whether a scrolled list keeps its end in view while its content grows, until the person scrolls away
+/// from the end.
+/// </summary>
 /// <remarks>
-/// The list follows its end at the start. A change of the scroll position without a change of the content height comes from the person
-/// or from the follower's own scroll, and it sets the follow state to whether the end is in view. A growth of the content while following asks
-/// for a scroll to the end, and a growth while the person has scrolled up asks for nothing.
+/// The list follows its end at the start. A change of the scroll position without a change of the content height
+/// comes from the person or from the follower's own scroll, and it sets the follow state to whether the end is in view.
+/// A growth of the content while following asks for a scroll to the end, and a growth while the person has scrolled
+/// up asks for nothing.
 /// </remarks>
 internal sealed class ScrollTailFollower
 {
@@ -25,7 +29,9 @@ internal sealed class ScrollTailFollower
 	/// <param name="offset">The distance from the start of the content to the top of the view.</param>
 	/// <param name="viewport">The height of the view.</param>
 	/// <param name="extent">The height of the content.</param>
-	/// <param name="extentChange">How much the content height changed since the last state; <c>0</c> when only the position changed.</param>
+	/// <param name="extentChange">
+	/// How much the content height changed since the last state; <c>0</c> when only the position changed.
+	/// </param>
 	/// <returns><see langword="true"/> when the list is following its end and the content grew past the view.</returns>
 	internal bool Update(double offset, double viewport, double extent, double extentChange)
 	{

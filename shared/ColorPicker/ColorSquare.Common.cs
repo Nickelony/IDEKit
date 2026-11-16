@@ -1,6 +1,5 @@
 using System.Globalization;
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
@@ -23,20 +22,23 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// A lookless square that edits the saturation and the value of an <see cref="HsvColor"/> with a thumb, over a surface that its hue tints.
+/// A lookless square that edits the saturation and the value of an <see cref="HsvColor"/> with a thumb, over a surface
+/// that its hue tints.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The default template names these parts: <c>PART_Surface</c> (a panel) and <c>PART_Thumb</c> (an element that the control moves with its margin
-/// and aligns to the top left of its parent). The control paints the background of the surface with the hue, and the template holds the two fixed
-/// overlays that fade it to white and to black. A template that lacks the surface logs one warning for the type, and a template that lacks the thumb
-/// loses the thumb.
+/// The default template names these parts: <c>PART_Surface</c> (a panel)
+/// and <c>PART_Thumb</c> (an element that the control moves with its margin and aligns to the top left of its parent).
+/// The control paints the background of the surface with the hue, and the template holds the two fixed overlays
+/// that fade it to white and to black. A template that lacks the surface logs one warning for the type, and a template
+/// that lacks the thumb loses the thumb.
 /// </para>
 /// <para>
-/// A press or a drag on the surface sets the saturation from the horizontal position and the value from the vertical one, and keeps the hue.
-/// With the focus, the arrow keys change the saturation and the value by 1 percent, 10 percent with Shift, Home and End
-/// set the saturation to its ends, and the page keys change the value by 10 percent. <see cref="IsDragging"/> is the state a template reads:
-/// WPF triggers on it and Avalonia selects <c>:dragging</c>.
+/// A press or a drag on the surface sets the saturation from the horizontal position and the value
+/// from the vertical one, and keeps the hue. With the focus, the arrow keys change the saturation and the value
+/// by 1 percent, 10 percent with Shift, Home and End set the saturation to its ends, and the page keys change
+/// the value by 10 percent. <see cref="IsDragging"/> is the state a template reads: WPF triggers on it and Avalonia
+/// selects <c>:dragging</c>.
 /// </para>
 /// </remarks>
 public sealed partial class ColorSquare
@@ -47,9 +49,6 @@ public sealed partial class ColorSquare
 	private const double SmallStep = 0.01;
 	private const double LargeStep = 0.1;
 
-	private Panel? _surface;
-	private Element? _thumb;
-
 	private IDisposable? _pointerTracking;
 	private IDisposable? _sizeTracking;
 
@@ -59,15 +58,20 @@ public sealed partial class ColorSquare
 	/// <summary>The name that UI Automation announces when the host sets none.</summary>
 	internal static string AutomationName => "Saturation and value";
 
-	/// <summary>The saturation and the value in percent, in that order, as UI Automation reads them, such as <c>80%, 55%</c>.</summary>
+	/// <summary>
+	/// The saturation and the value in percent, in that order, as UI Automation reads them, such as <c>80%, 55%</c>.
+	/// </summary>
 	internal string AutomationValueText =>
 		string.Create(CultureInfo.InvariantCulture, $"{Math.Round(Color.Saturation * 100.0)}%, {Math.Round(Color.Value * 100.0)}%");
 
-	/// <summary>The surface that the hue tints and that takes the pointer, or <see langword="null"/> while the template lacks it.</summary>
-	internal Panel? SurfacePart => _surface;
+	/// <summary>
+	/// The surface that the hue tints and that takes the pointer, or <see langword="null"/> while the template
+	/// lacks it.
+	/// </summary>
+	internal Panel? SurfacePart { get; private set; }
 
 	/// <summary>The thumb, or <see langword="null"/> while the template lacks it.</summary>
-	internal Element? ThumbPart => _thumb;
+	internal Element? ThumbPart { get; private set; }
 
 	private void AttachParts(Panel? surface, Element? thumb)
 	{
@@ -77,8 +81,8 @@ public sealed partial class ColorSquare
 		_pointerTracking = null;
 		_sizeTracking = null;
 
-		_surface = surface;
-		_thumb = thumb;
+		SurfacePart = surface;
+		ThumbPart = thumb;
 
 		if (surface is null)
 			MissingTemplateReporter.ReportMissingPart(this, SurfacePartName);
@@ -110,21 +114,21 @@ public sealed partial class ColorSquare
 	// The surface shows the hue at full saturation and value, and the template fades it to white along the saturation and to black along the value.
 	private void UpdateSurface()
 	{
-		if (_surface is null)
+		if (SurfacePart is null)
 			return;
 
 		ArgbColor hue = new HsvColor(Hue: Color.Hue, Saturation: 1.0, Value: 1.0).ToRgb().ToArgb();
 
-		_surface.Background = ColorPickerSeam.CreateBrush(hue);
+		SurfacePart.Background = ColorPickerSeam.CreateBrush(hue);
 	}
 
 	private void UpdateThumb()
 	{
-		if (_surface is null || _thumb is null)
+		if (SurfacePart is null || ThumbPart is null)
 			return;
 
-		(double width, double height) = ColorPickerSeam.GetSize(_surface);
-		(double thumbWidth, double thumbHeight) = ColorPickerSeam.GetSize(_thumb);
+		(double width, double height) = ColorPickerSeam.GetSize(SurfacePart);
+		(double thumbWidth, double thumbHeight) = ColorPickerSeam.GetSize(ThumbPart);
 
 		if (width <= 0.0 || height <= 0.0)
 			return;
@@ -132,22 +136,30 @@ public sealed partial class ColorSquare
 		double left = (Color.Saturation * width) - (thumbWidth / 2.0);
 		double top = ((1.0 - Color.Value) * height) - (thumbHeight / 2.0);
 
-		_thumb.Margin = new Thickness(left, top, right: 0.0, bottom: 0.0);
+		ThumbPart.Margin = new Thickness(left, top, right: 0.0, bottom: 0.0);
 	}
 
-	/// <summary>Sets the saturation and the value from two percentages, in that order, which a space, a comma or a semicolon separates.</summary>
+	/// <summary>
+	/// Sets the saturation and the value from two percentages, in that order, which a space,
+	/// a comma or a semicolon separates.
+	/// </summary>
 	/// <param name="text">The text, such as <c>80%, 55%</c>; the percent signs are optional.</param>
 	/// <exception cref="ArgumentException"><paramref name="text"/> does not hold two numbers from 0 to 100.</exception>
 	internal void SetAutomationValueText(string text)
 	{
 		string[] parts = text.Split([',', ';', ' ', '%'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-		if (parts.Length != 2
+		if (
+			parts.Length != 2
 			|| !double.TryParse(s: parts[0], style: NumberStyles.Float, provider: CultureInfo.InvariantCulture, result: out double saturation)
 			|| !double.TryParse(s: parts[1], style: NumberStyles.Float, provider: CultureInfo.InvariantCulture, result: out double value)
-			|| !(saturation >= 0.0 && saturation <= 100.0 && value >= 0.0 && value <= 100.0))
+			|| !(saturation >= 0.0 && saturation <= 100.0 && value >= 0.0 && value <= 100.0)
+		)
 		{
-			throw new ArgumentException("The value is the saturation and the value in percent, from 0 to 100 each, such as '80%, 55%'.", nameof(text));
+			throw new ArgumentException(
+				"The value is the saturation and the value in percent, from 0 to 100 each, such as '80%, 55%'.",
+				nameof(text)
+			);
 		}
 
 		Color = Color with { Saturation = saturation / 100.0, Value = value / 100.0 };
@@ -166,10 +178,10 @@ public sealed partial class ColorSquare
 
 	private void SetFromPoint(double x, double y)
 	{
-		if (_surface is null)
+		if (SurfacePart is null)
 			return;
 
-		(double width, double height) = ColorPickerSeam.GetSize(_surface);
+		(double width, double height) = ColorPickerSeam.GetSize(SurfacePart);
 
 		if (width <= 0.0 || height <= 0.0)
 			return;

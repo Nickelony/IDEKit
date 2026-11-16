@@ -30,8 +30,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers a controller that the presenter overload of the factory wires to a shown popup: the caret that moves inside the call
-/// and out of it, the popup that closes on its own, and the answers that arrive after a dismissal.
+/// Covers a controller that the presenter overload of the factory wires to a shown popup: the caret that moves
+/// inside the call and out of it, the popup that closes on its own, and the answers that arrive after a dismissal.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -443,7 +443,9 @@ public sealed class SignatureHelpPresenterScenarioTests
 		Assert.AreEqual(0, dismissed);
 	}
 
-	/// <summary>A controller that the presenter overload created over a shown editor, with a provider that records its requests.</summary>
+	/// <summary>
+	/// A controller that the presenter overload created over a shown editor, with a provider that records its requests.
+	/// </summary>
 	private sealed class Scenario : IDisposable
 	{
 		private readonly PopupTestHost _host;
@@ -495,7 +497,12 @@ public sealed class SignatureHelpPresenterScenarioTests
 			presenter,
 
 			buildRequest: (offset, context) =>
-				new SignatureHelpRequest(documentUri: TestDocumentUris.Of("scenario.lua"), documentText: textArea.Document.Text, caretOffset: offset, context),
+				new SignatureHelpRequest(
+					documentUri: TestDocumentUris.Of("scenario.lua"),
+					documentText: textArea.Document.Text,
+					caretOffset: offset,
+					context
+				),
 
 			options: SignatureHelpControllerOptions.Default with
 			{

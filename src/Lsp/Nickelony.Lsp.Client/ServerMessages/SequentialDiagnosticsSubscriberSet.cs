@@ -2,7 +2,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Delivers diagnostics payloads to each subscriber one at a time while coalescing repeated updates by document key.</summary>
+/// <summary>
+/// Delivers diagnostics payloads to each subscriber one at a time while coalescing repeated updates by document key.
+/// </summary>
 /// <typeparam name="THandler">The subscriber delegate type.</typeparam>
 internal sealed class SequentialDiagnosticsSubscriberSet<THandler> : SequentialSubscriberSet<THandler, SequentialDiagnosticsSubscription<THandler>>
 	where THandler : Delegate
@@ -14,8 +16,12 @@ internal sealed class SequentialDiagnosticsSubscriberSet<THandler> : SequentialS
 
 	/// <param name="invokeHandler">Invokes one subscribed handler with one diagnostics payload.</param>
 	/// <param name="logHandlerFailure">Logs one handler exception without interrupting later subscribers.</param>
-	/// <param name="documentKeyComparer">The identity under which each subscription coalesces the payloads of one document.</param>
-	/// <param name="testHooks">The test-only hooks seam threaded to each subscription, or <see langword="null"/> for production.</param>
+	/// <param name="documentKeyComparer">
+	/// The identity under which each subscription coalesces the payloads of one document.
+	/// </param>
+	/// <param name="testHooks">
+	/// The test-only hooks seam threaded to each subscription, or <see langword="null"/> for production.
+	/// </param>
 	internal SequentialDiagnosticsSubscriberSet(
 		Action<THandler, PublishDiagnosticsParams> invokeHandler,
 		Action<Exception> logHandlerFailure,

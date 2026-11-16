@@ -9,19 +9,22 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Turns the text edits of a language-server <see cref="WorkspaceEdit"/> into whole-content replacements for the documents the store tracks.
+/// Turns the text edits of a language-server <see cref="WorkspaceEdit"/> into whole-content replacements
+/// for the documents the store tracks.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A language server addresses a document by line and character, and the store replaces whole content against a document version.
-/// The planner converts each document's edits against the snapshot the store holds now and records that snapshot's identity, so applying a target
-/// after the document changed reports a stale document instead of overwriting the newer text. <see cref="WorkspaceEditApplier"/> is its one caller,
-/// so the views publish before every plan.
+/// A language server addresses a document by line and character, and the store replaces whole
+/// content against a document version. The planner converts each document's edits against the snapshot the store holds
+/// now and records that snapshot's identity, so applying a target after the document changed reports a stale document
+/// instead of overwriting the newer text. <see cref="WorkspaceEditApplier"/> is its one caller, so the views publish
+/// before every plan.
 /// </para>
 /// <para>
-/// Several entries for one document are validated together, because their edits address the same text. A document whose edits
-/// change nothing yields no target. An entry that states the version of its document, as <see cref="TextDocumentEdit.Version"/> says,
-/// plans only while the store holds that version, because the language server computed the entry against that text.
+/// Several entries for one document are validated together, because their edits address the same text.
+/// A document whose edits change nothing yields no target. An entry that states the version of its document,
+/// as <see cref="TextDocumentEdit.Version"/> says, plans only while the store holds that version, because the language
+/// server computed the entry against that text.
 /// </para>
 /// </remarks>
 internal static class WorkspaceEditPlanner

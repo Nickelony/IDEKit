@@ -24,7 +24,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the strip of the pinned headers as a lookless control: its template, its keys, its host part and a switch of the theme variant.</summary>
+/// <summary>
+/// Covers the strip of the pinned headers as a lookless control: its template, its keys, its host part and a switch
+/// of the theme variant.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]

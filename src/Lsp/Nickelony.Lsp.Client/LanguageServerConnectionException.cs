@@ -1,19 +1,20 @@
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// The base exception for every failure caused by the language-server connection being unusable: no ready connection is active, the connection became
-/// unavailable while an operation was in flight, or the operation outcome was discarded because the connection was superseded.
+/// The base exception for every failure caused by the language-server connection being unusable:
+/// no ready connection is active, the connection became unavailable while an operation was in flight, or the operation
+/// outcome was discarded because the connection was superseded.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every connection-usability failure that <see cref="ILanguageServerClient"/> reports derives from this type, and this type
-/// derives from <see cref="IOException"/>, so a host can catch one type for the whole family while code that already treats a connection failure
-/// as an I/O failure keeps working.
+/// Every connection-usability failure that <see cref="ILanguageServerClient"/> reports derives from this type,
+/// and this type derives from <see cref="IOException"/>, so a host can catch one type for the whole family while code
+/// that already treats a connection failure as an I/O failure keeps working.
 /// </para>
 /// <para>
-/// The client throws the derived types
-/// (<see cref="LanguageServerConnectionUnavailableException"/> and <see cref="LanguageServerConnectionSupersededException"/>); the base is abstract
-/// and public so a host that surfaces its own connection failure through a client-shaped boundary can derive a type that reports the same family.
+/// The client throws the derived types (<see cref="LanguageServerConnectionUnavailableException"/> and
+/// <see cref="LanguageServerConnectionSupersededException"/>); the base is abstract and public so a host that surfaces
+/// its own connection failure through a client-shaped boundary can derive a type that reports the same family.
 /// </para>
 /// </remarks>
 public abstract class LanguageServerConnectionException : IOException

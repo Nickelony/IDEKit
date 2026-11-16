@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// The value a caller holds while a capture is open: <see cref="Commit"/> records the entry, and disposal without it records nothing.
+/// The value a caller holds while a capture is open: <see cref="Commit"/> records the entry,
+/// and disposal without it records nothing.
 /// </summary>
 /// <typeparam name="TState">The state that the change replaces.</typeparam>
 public sealed class UndoCaptureHandle<TState> : IDisposable
@@ -20,7 +21,9 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	}
 
 	/// <summary>Records one entry for the change that was made since the capture began.</summary>
-	/// <returns><see langword="true"/> when an entry was recorded; <see langword="false"/> when the state is unchanged.</returns>
+	/// <returns>
+	/// <see langword="true"/> when an entry was recorded; <see langword="false"/> when the state is unchanged.
+	/// </returns>
 	/// <exception cref="InvalidOperationException">The capture was committed or disposed already.</exception>
 	public bool Commit()
 	{

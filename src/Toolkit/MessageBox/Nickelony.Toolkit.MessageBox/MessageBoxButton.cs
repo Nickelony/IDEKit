@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.MessageBox;
 /// <param name="Outcome">The answer of the box when this button is chosen.</param>
 /// <param name="Roles">The keys the button answers.</param>
 /// <param name="StyleKey">
-/// The key of a theme style for this button, or <see langword="null"/> for the default look. A WPF window looks the key up as a resource,
-/// and an Avalonia window adds each space-separated name of it as a style class.
+/// The key of a theme style for this button, or <see langword="null"/> for the default look. A WPF window looks the key
+/// up as a resource, and an Avalonia window adds each space-separated name of it as a style class.
 /// </param>
 public readonly record struct MessageBoxButton<TOutcome>(
 	object Content,

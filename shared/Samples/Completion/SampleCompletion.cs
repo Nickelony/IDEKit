@@ -15,7 +15,8 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Drives the completion window of one editor: a letter typed in code schedules a request, and a trigger character of the provider asks at once.
+/// Drives the completion window of one editor: a letter typed in code schedules a request, and a trigger character
+/// of the provider asks at once.
 /// </summary>
 internal sealed class SampleCompletion : IDisposable
 {
@@ -28,10 +29,13 @@ internal sealed class SampleCompletion : IDisposable
 	/// <param name="provider">Answers the completion requests, and names its trigger characters.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="codeSyntax">
-	/// Tells code from comments and strings, where a typed letter opens no window, or <see langword="null"/> to open it after any letter.
+	/// Tells code from comments and strings, where a typed letter opens no window, or <see langword="null"/> to open
+	/// it after any letter.
 	/// </param>
 	/// <param name="theme">The look of the Markdown in the completion tooltip, which a theme switch replaces.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleCompletion(
 		TextEditor editor,
 		ICompletionProvider provider,
@@ -45,11 +49,16 @@ internal sealed class SampleCompletion : IDisposable
 		_scopes = codeSyntax is { } syntax ? new CompletionScopeTracker(editor.Document, syntax) : null;
 
 		// A language server provider runs the command that its server attached to a committed item, after the commit applied the edits.
-		CompletionItemAdapterHooks? itemHooks =
-			provider is ICodeActionCommandRunner runner ? new CompletionItemAdapterHooks { RunCommandAsync = command => runner.TryRunAsync(command) } : null;
+		CompletionItemAdapterHooks? itemHooks = provider is ICodeActionCommandRunner runner
+			? new CompletionItemAdapterHooks { RunCommandAsync = command => runner.TryRunAsync(command) }
+			: null;
 
 		// The documentation of a library function and of a server's item is Markdown, so the tooltip renders it as the hover does.
-		CompletionPresenterHooks hooks = new() { BuildMarkdownContent = markdown => SampleMarkdown.Render(markdown, _theme), ItemAdapter = itemHooks };
+		CompletionPresenterHooks hooks = new()
+		{
+			BuildMarkdownContent = markdown => SampleMarkdown.Render(markdown, _theme),
+			ItemAdapter = itemHooks,
+		};
 
 		Presenter = new CompletionPresenter(
 			textArea: editor.TextArea,
@@ -79,7 +88,10 @@ internal sealed class SampleCompletion : IDisposable
 	/// <summary>Asks the provider for items at the caret and shows the window when it answers any.</summary>
 	internal Task<bool> RequestAsync() => Controller.RequestAsync();
 
-	/// <summary>Switches the look of the Markdown that the next tooltip renders; the window and the tooltip follow the theme variant themselves.</summary>
+	/// <summary>
+	/// Switches the look of the Markdown that the next tooltip renders; the window and the tooltip follow the theme
+	/// variant themselves.
+	/// </summary>
 	internal void ApplyTheme(SampleTheme theme) => _theme = theme;
 
 	public void Dispose()

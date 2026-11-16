@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -16,18 +15,24 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>A lookless grid of the swatches of a <see cref="ColorPalette"/> that reports a click or a key on a swatch as a gesture.</summary>
+/// <summary>
+/// A lookless grid of the swatches of a <see cref="ColorPalette"/> that reports a click or a key on a swatch
+/// as a gesture.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The default template names one part, <c>PART_Items</c> (an items control), whose items are the <see cref="ColorSwatchModel"/> of each slot;
-/// the default item template draws a swatch from the model and the keys of <see cref="ColorPickerResourceKeys"/>. A template that lacks the part logs
+/// The default template names one part, <c>PART_Items</c> (an items control),
+/// whose items are the <see cref="ColorSwatchModel"/> of each slot; the default item template draws
+/// a swatch from the model and the keys of <see cref="ColorPickerResourceKeys"/>. A template that lacks the part logs
 /// one warning for the type.
 /// </para>
 /// <para>
-/// A click chooses a swatch, a double click commits it and Ctrl and a click assigns the live color to the slot.
-/// With the focus, the arrow keys, Home and End move the swatch that the keyboard is on, Space chooses it, Enter commits it, Ctrl and Enter assign
-/// to it and Delete empties it. The grid raises <see cref="SwatchInvokedEvent"/> for each gesture and changes nothing itself: a picker above it turns
-/// the gesture into a color, and the slot of a palette changes only when the palette is editable.
+/// A click chooses a swatch,
+/// a double click commits it and Ctrl and a click assigns the live color to the slot. With the focus, the arrow keys,
+/// Home and End move the swatch that the keyboard is on, Space chooses it, Enter commits it, Ctrl and Enter
+/// assign to it and Delete empties it. The grid raises <see cref="SwatchInvokedEvent"/> for each gesture
+/// and changes nothing itself: a picker above it turns the gesture into a color, and the slot of a palette changes
+/// only when the palette is editable.
 /// </para>
 /// </remarks>
 public sealed partial class ColorSwatchGrid
@@ -35,11 +40,8 @@ public sealed partial class ColorSwatchGrid
 	internal const string ItemsPartName = "PART_Items";
 
 	private CheckerboardSource? _checkerboard;
-
-	private ItemsControl? _items;
 	private ColorPalette? _observedPalette;
 	private ColorSwatchModel[] _models = [];
-	private int _cursor;
 	private bool _hasFocus;
 
 	private CheckerboardSource GetCheckerboard()
@@ -60,15 +62,17 @@ public sealed partial class ColorSwatchGrid
 			model.Repaint(GetCheckerboard());
 	}
 
-	/// <summary>The items control that shows the swatches, or <see langword="null"/> while the template lacks it.</summary>
-	internal ItemsControl? ItemsPart => _items;
+	/// <summary>
+	/// The items control that shows the swatches, or <see langword="null"/> while the template lacks it.
+	/// </summary>
+	internal ItemsControl? ItemsPart { get; private set; }
 
 	/// <summary>The index of the swatch that the keyboard is on.</summary>
-	internal int CursorIndex => _cursor;
+	internal int CursorIndex { get; private set; }
 
 	private void AttachParts(ItemsControl? items)
 	{
-		_items = items;
+		ItemsPart = items;
 
 		if (items is null)
 			MissingTemplateReporter.ReportMissingPart(this, ItemsPartName);
@@ -94,7 +98,7 @@ public sealed partial class ColorSwatchGrid
 		IReadOnlyList<ArgbColor?> slots = _observedPalette?.Slots ?? [];
 
 		_models = [.. slots.Select((color, index) => new ColorSwatchModel(index, color, GetCheckerboard()))];
-		_cursor = _models.Length == 0 ? 0 : Math.Clamp(_cursor, 0, _models.Length - 1);
+		CursorIndex = _models.Length == 0 ? 0 : Math.Clamp(CursorIndex, 0, _models.Length - 1);
 
 		UpdateStates();
 		SetSwatches(_models);
@@ -111,7 +115,7 @@ public sealed partial class ColorSwatchGrid
 		foreach (ColorSwatchModel model in _models)
 		{
 			model.IsSelected = model.Index == selected;
-			model.IsCurrent = _hasFocus && model.Index == _cursor;
+			model.IsCurrent = _hasFocus && model.Index == CursorIndex;
 		}
 	}
 
@@ -131,12 +135,18 @@ public sealed partial class ColorSwatchGrid
 		if (ColorPickerSeam.FindSwatch(source) is not { } model || _observedPalette is null)
 			return false;
 
-		_cursor = model.Index;
+		CursorIndex = model.Index;
 
 		Focus();
 		UpdateStates();
 
-		Raise(model.Index, isControlHeld ? ColorSwatchActionKind.Assign : clickCount >= 2 ? ColorSwatchActionKind.Commit : ColorSwatchActionKind.Choose);
+		Raise(
+			model.Index,
+
+			isControlHeld ? ColorSwatchActionKind.Assign
+				: clickCount >= 2 ? ColorSwatchActionKind.Commit
+				: ColorSwatchActionKind.Choose
+		);
 
 		return true;
 	}
@@ -155,19 +165,19 @@ public sealed partial class ColorSwatchGrid
 		switch (key)
 		{
 			case Key.Left:
-				MoveTo(_cursor - 1);
+				MoveTo(CursorIndex - 1);
 				return true;
 
 			case Key.Right:
-				MoveTo(_cursor + 1);
+				MoveTo(CursorIndex + 1);
 				return true;
 
 			case Key.Up:
-				MoveTo(_cursor - columns);
+				MoveTo(CursorIndex - columns);
 				return true;
 
 			case Key.Down:
-				MoveTo(_cursor + columns);
+				MoveTo(CursorIndex + columns);
 				return true;
 
 			case Key.Home:
@@ -179,15 +189,15 @@ public sealed partial class ColorSwatchGrid
 				return true;
 
 			case Key.Space:
-				Raise(_cursor, ColorSwatchActionKind.Choose);
+				Raise(CursorIndex, ColorSwatchActionKind.Choose);
 				return true;
 
 			case Key.Enter:
-				Raise(_cursor, isControlHeld ? ColorSwatchActionKind.Assign : ColorSwatchActionKind.Commit);
+				Raise(CursorIndex, isControlHeld ? ColorSwatchActionKind.Assign : ColorSwatchActionKind.Commit);
 				return true;
 
 			case Key.Delete:
-				Raise(_cursor, ColorSwatchActionKind.Clear);
+				Raise(CursorIndex, ColorSwatchActionKind.Clear);
 				return true;
 
 			default:
@@ -195,12 +205,14 @@ public sealed partial class ColorSwatchGrid
 		}
 	}
 
-	/// <summary>Raises the gesture that chooses the swatch the keyboard is on, so a picker takes the color before it commits.</summary>
-	internal void ChooseCurrent() => Raise(_cursor, ColorSwatchActionKind.Choose);
+	/// <summary>
+	/// Raises the gesture that chooses the swatch the keyboard is on, so a picker takes the color before it commits.
+	/// </summary>
+	internal void ChooseCurrent() => Raise(CursorIndex, ColorSwatchActionKind.Choose);
 
 	private void MoveTo(int index)
 	{
-		_cursor = Math.Clamp(index, 0, _models.Length - 1);
+		CursorIndex = Math.Clamp(index, 0, _models.Length - 1);
 		UpdateStates();
 	}
 

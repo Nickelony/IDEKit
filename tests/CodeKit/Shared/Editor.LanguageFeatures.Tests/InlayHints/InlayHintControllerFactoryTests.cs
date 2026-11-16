@@ -19,7 +19,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the wiring of the inlay hint controller to a text area: which lines it asks for, when, and what it draws.</summary>
+/// <summary>
+/// Verifies the wiring of the inlay hint controller to a text area: which lines it asks for, when, and what it draws.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -75,7 +77,13 @@ public sealed class InlayHintControllerFactoryTests
 		{
 			var provider = new ScriptedProvider();
 
-			using InlayHintController controller = InlayHintControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: 0, options: s_options);
+			using InlayHintController controller = InlayHintControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				marginLines: 0,
+				options: s_options
+			);
 
 			editor.TextArea.TextView.EnsureVisualLines();
 			DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count >= 1);
@@ -97,7 +105,13 @@ public sealed class InlayHintControllerFactoryTests
 		{
 			var provider = new ScriptedProvider();
 
-			using InlayHintController controller = InlayHintControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: 0, options: s_options);
+			using InlayHintController controller = InlayHintControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				marginLines: 0,
+				options: s_options
+			);
 
 			editor.TextArea.TextView.EnsureVisualLines();
 			DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count >= 1);
@@ -153,7 +167,12 @@ public sealed class InlayHintControllerFactoryTests
 		{
 			var provider = new ScriptedProvider();
 
-			using InlayHintController controller = InlayHintControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, options: s_options);
+			using InlayHintController controller = InlayHintControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				options: s_options
+			);
 
 			editor.TextArea.TextView.EnsureVisualLines();
 			DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count >= 1);
@@ -244,7 +263,10 @@ public sealed class InlayHintControllerFactoryTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => InlayHintControllerFactory.Create(textArea: null!, DocumentUri, provider));
 		Assert.ThrowsExactly<ArgumentNullException>(() => InlayHintControllerFactory.Create(editor.TextArea, documentUri: null!, provider));
 		Assert.ThrowsExactly<ArgumentNullException>(() => InlayHintControllerFactory.Create(editor.TextArea, DocumentUri, provider: null!));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => InlayHintControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: -1));
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			InlayHintControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: -1)
+		);
 	}
 
 	private sealed class ScriptedProvider : IInlayHintProvider

@@ -14,7 +14,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the conversion of an editor's indentation that leaves the lines of a multi-line string alone.</summary>
+/// <summary>
+/// Covers the conversion of an editor's indentation that leaves the lines of a multi-line string alone.
+/// </summary>
 [STATestClass]
 public sealed class CodeEditorIndentationLiteralTests
 {
@@ -22,7 +24,10 @@ public sealed class CodeEditorIndentationLiteralTests
 	private const string TabIndented = "function f()\n\tlocal s = [[\n\t\tinside\n\t]]\n\treturn s\nend\n";
 	private const string SpaceIndented = "function f()\n    local s = [[\n        inside\n    ]]\n    return s\nend\n";
 
-	private static readonly IndentationConversionOptions s_stringLines = new() { LiteralLineNumbers = new HashSet<int> { 3, 4 } };
+	private static readonly IndentationConversionOptions s_stringLines = new()
+	{
+		LiteralLineNumbers = new HashSet<int> { 3, 4 },
+	};
 
 	private static TextEditor CreateEditor(string text)
 	{
@@ -98,10 +103,9 @@ public sealed class CodeEditorIndentationLiteralTests
 		TextEditor editor = CreateEditor(text);
 		editor.Options.ConvertTabsToSpaces = true;
 
-		IndentationConversionPlan plan = editor.GetCodeEditor().ConvertIndentationToTabs(
-			new IndentationConversionOptions { BlockWords = new HashSet<string> { "if" } },
-			IndentationCaretMode.Anchored
-		);
+		IndentationConversionPlan plan = editor
+			.GetCodeEditor()
+			.ConvertIndentationToTabs(new IndentationConversionOptions { BlockWords = new HashSet<string> { "if" } }, IndentationCaretMode.Anchored);
 
 		Assert.AreEqual(2, plan.BlockAtRiskLineNumber);
 		Assert.AreEqual(text, editor.Text);
@@ -116,10 +120,12 @@ public sealed class CodeEditorIndentationLiteralTests
 		TextEditor editor = CreateEditor(text);
 		editor.Options.ConvertTabsToSpaces = false;
 
-		IndentationConversionPlan plan = editor.GetCodeEditor().ConvertIndentationToSpaces(
-			new IndentationConversionOptions { BlockWords = new HashSet<string> { "def" } },
-			IndentationCaretMode.Anchored
-		);
+		IndentationConversionPlan plan = editor
+			.GetCodeEditor()
+			.ConvertIndentationToSpaces(
+				new IndentationConversionOptions { BlockWords = new HashSet<string> { "def" } },
+				IndentationCaretMode.Anchored
+			);
 
 		Assert.IsTrue(plan.IsRefused);
 		Assert.AreEqual(text, editor.Text);

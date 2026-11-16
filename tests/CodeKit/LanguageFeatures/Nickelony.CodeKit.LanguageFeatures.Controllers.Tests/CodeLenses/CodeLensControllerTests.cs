@@ -317,7 +317,13 @@ public sealed class CodeLensControllerTests
 		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), CodeLensControllerOptions.Default.SettleDelay);
 		Assert.AreEqual(4, CodeLensControllerOptions.Default.ResolveParallelism);
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CodeLensControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			CodeLensControllerOptions.Default with
+			{
+				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+			}
+		);
+
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CodeLensControllerOptions.Default with { ResolveParallelism = 0 });
 	}
 
@@ -438,7 +444,12 @@ public sealed class CodeLensControllerTests
 				Provider,
 				hooks,
 				Dispatcher,
-				options: CodeLensControllerOptions.Default with { SettleDelay = s_settleDelay },
+
+				options: CodeLensControllerOptions.Default with
+				{
+					SettleDelay = s_settleDelay,
+				},
+
 				Logger
 			);
 		}

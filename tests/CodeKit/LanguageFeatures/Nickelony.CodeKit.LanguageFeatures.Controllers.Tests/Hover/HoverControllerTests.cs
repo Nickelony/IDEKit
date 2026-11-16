@@ -9,12 +9,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers the hover controller's display and hide decisions, constructor validation, ownership of the pointer source, and shared helpers;
-/// the diagnostic-fallback and request-lifecycle concerns live in the sibling partials.
+/// Covers the hover controller's display and hide decisions, constructor validation, ownership of the pointer source,
+/// and shared helpers; the diagnostic-fallback and request-lifecycle concerns live in the sibling partials.
 /// </summary>
 /// <remarks>
-/// The tests share <see cref="HoverTestHost"/>, which scripts the pointer source and records what the controller reported to the host.
-/// A test that awaits a pending provider pumps the dispatcher instead, because the host installs its synchronization context.
+/// The tests share <see cref="HoverTestHost"/>, which scripts the pointer source and records what the controller
+/// reported to the host. A test that awaits a pending provider pumps the dispatcher instead, because the host installs
+/// its synchronization context.
 /// </remarks>
 [TestClass]
 public sealed partial class HoverControllerTests

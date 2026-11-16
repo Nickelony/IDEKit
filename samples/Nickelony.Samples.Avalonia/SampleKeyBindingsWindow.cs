@@ -10,7 +10,8 @@ using DockSide = Avalonia.Controls.Dock;
 namespace Nickelony.Samples.Avalonia;
 
 /// <summary>
-/// The key bindings window: it lists the commands with their shortcuts, records a new shortcut from a key press and applies or resets it.
+/// The key bindings window: it lists the commands with their shortcuts, records a new shortcut from a key press
+/// and applies or resets it.
 /// </summary>
 internal sealed class SampleKeyBindingsWindow : Window
 {

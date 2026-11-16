@@ -309,7 +309,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 					TestContext.CancellationToken
 				);
 
-				Assert.AreSequenceEqual(["metadata", "local"], symbols.Select(static symbol => symbol.Name).ToArray());
+				Assert.AreSequenceEqual(["metadata", "local"], [.. symbols.Select(static symbol => symbol.Name)]);
 				Assert.IsNull(symbols[0].Location.DocumentUri.LocalPath);
 				Assert.IsNotNull(symbols[1].Location.DocumentUri.LocalPath);
 			}
@@ -576,10 +576,33 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 
 				client.PartialResults.Stream(
 					token,
-					Json(new object[] { new { name = "streamed", kind = 12, location = new { uri = UriOf("a.test"), range = RangeOf(1, 0, 3) } } })
+
+					Json(
+						new object[]
+						{
+							new
+							{
+								name = "streamed",
+								kind = 12,
+								location = new { uri = UriOf("a.test"), range = RangeOf(1, 0, 3) },
+							},
+						}
+					)
 				);
 
-				return Task.FromResult(Json(new object[] { new { name = "answered", kind = 12, location = new { uri = UriOf("b.test"), range = RangeOf(2, 0, 3) } } }));
+				return Task.FromResult(
+					Json(
+						new object[]
+						{
+							new
+							{
+								name = "answered",
+								kind = 12,
+								location = new { uri = UriOf("b.test"), range = RangeOf(2, 0, 3) },
+							},
+						}
+					)
+				);
 			};
 		});
 
@@ -769,7 +792,11 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 		{
 			using (provider)
 			{
-				var foreign = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestDocumentUris.Of(TestPaths.Script("util.test"))));
+				var foreign = new WorkspaceSymbol(
+					"Util",
+					DocumentSymbolKind.Class,
+					new WorkspaceSymbolLocation(TestDocumentUris.Of(TestPaths.Script("util.test")))
+				);
 
 				WorkspaceSymbol resolved = await ((IWorkspaceSymbolResolver)provider).ResolveAsync(foreign, TestContext.CancellationToken);
 

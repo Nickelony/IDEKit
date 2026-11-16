@@ -99,6 +99,7 @@
 		<Setter Property="Width" Value="600" />
 		<Setter Property="Focusable" Value="False" />
 		<Setter Property="IsTabStop" Value="False" />
+
 		<Setter Property="ItemTemplate">
 			<local:QuickPickRowTemplate
 				ItemRow="{StaticResource ItemRow}"
@@ -106,6 +107,7 @@
 				SeparatorRow="{StaticResource SeparatorRow}"
 			/>
 		</Setter>
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border
@@ -137,6 +139,7 @@
 								Text="{TemplateBinding Placeholder}"
 							/>
 						</Panel>
+
 						<ProgressBar
 							Name="PART_BusyBar"
 							Height="3"
@@ -146,6 +149,7 @@
 							IsIndeterminate="True"
 							IsVisible="False"
 						/>
+
 						<ListBox
 							Name="PART_List"
 							Padding="0"
@@ -181,6 +185,7 @@
 									</Style>
 								</ControlTheme>
 							</ListBox.ItemContainerTheme>
+
 							<ListBox.Styles>
 								<Style Selector="DockPanel.disabled">
 									<Setter Property="Opacity" Value="{DynamicResource QuickPickBoxRowOpacityDisabled}" />
@@ -198,9 +203,11 @@
 		<Style Selector="^:busy /template/ ProgressBar#PART_BusyBar">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
+
 		<Style Selector="^:has-rows /template/ ListBox#PART_List">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
+
 		<Style Selector="^:has-text /template/ TextBlock#PART_Placeholder">
 			<Setter Property="IsVisible" Value="False" />
 		</Style>

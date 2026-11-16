@@ -11,8 +11,8 @@ public readonly record struct FileWatchSpecification(string Filter, bool Include
 	/// <param name="specification">The specification to validate.</param>
 	/// <param name="paramName">The parameter name used in the thrown exception.</param>
 	/// <exception cref="ArgumentException">
-	/// The filter is <see langword="null"/>, empty, or whitespace-only, is <c>.</c> or <c>..</c>, is rooted, or contains a directory separator,
-	/// so it cannot address a file-name pattern under the root folder.
+	/// The filter is <see langword="null"/>, empty, or whitespace-only, is <c>.</c> or <c>..</c>, is rooted,
+	/// or contains a directory separator, so it cannot address a file-name pattern under the root folder.
 	/// </exception>
 	public static void Validate(FileWatchSpecification specification, string paramName)
 	{
@@ -32,23 +32,30 @@ public readonly record struct FileWatchSpecification(string Filter, bool Include
 		}
 	}
 
-	/// <summary>The filter as the simple wildcard grammar applies it: an empty filter and <c>*.*</c> read as <c>*</c>.</summary>
+	/// <summary>
+	/// The filter as the simple wildcard grammar applies it: an empty filter and <c>*.*</c> read as <c>*</c>.
+	/// </summary>
 	/// <remarks>
-	/// The watcher's event filter and the snapshot tracker's wildcard walk both match with it, so the two select the same files.
+	/// The watcher's event filter and the snapshot tracker's wildcard walk both match with it, so the two select
+	/// the same files.
 	/// </remarks>
 	internal string MatchFilter =>
 		// FileSystemWatcher normalizes an empty filter and "*.*" to "*" before matching, so either spelling matches
 		// every name, including names without an extension.
-		string.IsNullOrEmpty(Filter) || string.Equals(Filter, "*.*", StringComparison.Ordinal) ? "*" : Filter;
+		string.IsNullOrEmpty(Filter) || string.Equals(Filter, "*.*", StringComparison.Ordinal)
+			? "*"
+			: Filter;
 
 	/// <summary>Reports whether a file path still matches this specification's filter.</summary>
 	/// <param name="filePath">The file path to test against the filter.</param>
 	/// <param name="pathComparison">The comparison that decides whether the casing of the file name matters.</param>
-	/// <returns><see langword="true"/> when the file name matches the filter; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the file name matches the filter; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
 	/// The match applies <see cref="MatchFilter"/> with the runtime's simple wildcard grammar: <c>*</c> matches zero
-	/// or more characters while <c>?</c> matches exactly one. The watcher filters every event with it, and the snapshot tracker's literal-filter
-	/// capture calls it. Character casing follows the configured local-path comparison policy.
+	/// or more characters while <c>?</c> matches exactly one. The watcher filters every event with it, and the snapshot
+	/// tracker's literal-filter capture calls it. Character casing follows the configured local-path comparison policy.
 	/// </remarks>
 	internal bool MatchesFileName(string filePath, LocalPathComparisonPolicy pathComparison)
 	{

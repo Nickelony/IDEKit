@@ -5,7 +5,8 @@ using Nickelony.CodeKit.Text.Diagnostics;
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
 /// <summary>
-/// Pins the editor-neutral <see cref="DiagnosticSegmentConversion"/> that every editor binding composes into its diagnostic renderer.
+/// Pins the editor-neutral <see cref="DiagnosticSegmentConversion"/> that every editor binding composes
+/// into its diagnostic renderer.
 /// </summary>
 [TestClass]
 public sealed class DiagnosticSegmentConversionTests

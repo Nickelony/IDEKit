@@ -5,8 +5,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Represents one document-symbol entry returned by a language server.</summary>
 /// <remarks>
 /// The payload covers the protocol's response shapes with one type: hierarchical <c>DocumentSymbol</c> entries
-/// and flat <c>SymbolInformation</c> entries. Each element keeps whichever of <c>range</c>, <c>selectionRange</c>, and <c>location</c> it carries,
-/// so a mixed response stays readable even though the protocol expects a single shape per response.
+/// and flat <c>SymbolInformation</c> entries. Each element keeps whichever of <c>range</c>, <c>selectionRange</c>,
+/// and <c>location</c> it carries, so a mixed response stays readable even though the protocol expects a single shape
+/// per response.
 /// </remarks>
 public sealed record DocumentSymbolPayload
 {

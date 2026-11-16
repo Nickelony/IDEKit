@@ -11,7 +11,7 @@ public sealed class DragDropSeamTests
 	public void MovePreview_OpensThePreviewAtTheFirstPositionAndFollowsFromThere()
 	{
 		object handle = DragDropSeam.CreatePreview(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
-		Window preview = (Window)handle;
+		var preview = (Window)handle;
 
 		Assert.IsFalse(preview.IsVisible, "A preview with no position yet stays hidden instead of flashing at the corner of the screen.");
 
@@ -44,7 +44,7 @@ public sealed class DragDropSeamTests
 
 		preview.Show(owner: new Border(), model: new DragPreviewModel([], "2 items"), contentTemplate: null);
 
-		Window window = (Window)preview.Handle!;
+		var window = (Window)preview.Handle!;
 
 		Assert.AreEqual(new PixelPoint(516, 416), window.Position);
 
@@ -63,7 +63,12 @@ public sealed class DragDropSeamTests
 	[TestMethod]
 	public void TryReadPointer_OfAnOverlay_ReportsNoPosition_BecauseItStaysInsideTheWindow()
 	{
-		using HostWindow window = new() { Width = 300.0, Height = 200.0, Content = new Border() };
+		using HostWindow window = new()
+		{
+			Width = 300.0,
+			Height = 200.0,
+			Content = new Border(),
+		};
 
 		window.Show();
 
@@ -79,7 +84,12 @@ public sealed class DragDropSeamTests
 	[TestMethod]
 	public void TheOverlayPreview_StartsHidden_FollowsThePositionInTheWindow_AndLeavesTheLayerWhenClosed()
 	{
-		using HostWindow window = new() { Width = 300.0, Height = 200.0, Content = new Border() };
+		using HostWindow window = new()
+		{
+			Width = 300.0,
+			Height = 200.0,
+			Content = new Border(),
+		};
 
 		window.Show();
 
@@ -122,7 +132,12 @@ public sealed class DragDropSeamTests
 	[TestMethod]
 	public void TrackPointer_OfAnElementInAWindow_StopsFollowingWhenDisposed()
 	{
-		using HostWindow window = new() { Width = 200.0, Height = 100.0, Content = new Border() };
+		using HostWindow window = new()
+		{
+			Width = 200.0,
+			Height = 100.0,
+			Content = new Border(),
+		};
 
 		window.Show();
 

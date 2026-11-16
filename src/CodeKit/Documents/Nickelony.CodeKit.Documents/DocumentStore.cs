@@ -8,13 +8,15 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Serializes the file operations on the documents it tracks.</summary>
 /// <remarks>
 /// <para>
-/// A document is named by the <c>file</c> <see cref="DocumentUri"/> of its normalized full path, or by an <c>untitled</c> URI until a save-as gives
-/// it a file, and identity comparison uses the <see cref="DocumentStoreOptions.DocumentIdentity"/> of the options passed to the constructor.
+/// A document is named by the <c>file</c> <see cref="DocumentUri"/> of its normalized full path,
+/// or by an <c>untitled</c> URI until a save-as gives it a file, and identity comparison uses
+/// the <see cref="DocumentStoreOptions.DocumentIdentity"/> of the options passed to the constructor.
 /// </para>
 /// <para>
-/// Public operations are safe to call concurrently: document mutations and snapshot creation are serialized
-/// under the store state lock, and disk operations use per-document disk gates. A reload of a dirty document is registered as an active operation
-/// like the others, so disposal waits for it as described on <see cref="DisposeAsync"/>.
+/// Public operations are safe to call concurrently: document mutations and snapshot creation
+/// are serialized under the store state lock, and disk operations use per-document disk gates. A reload of a dirty
+/// document is registered as an active operation like the others, so disposal waits for it as described
+/// on <see cref="DisposeAsync"/>.
 /// </para>
 /// </remarks>
 public sealed class DocumentStore : IDocumentStore
@@ -36,9 +38,9 @@ public sealed class DocumentStore : IDocumentStore
 	/// <param name="fileSystem">The file-system implementation used for reads, writes, moves, and deletes.</param>
 	/// <param name="options">
 	/// The options shared with the file system and the reload coordinator. The default follows the operating system -
-	/// case-insensitive on Windows and macOS, ordinal on other platforms. The same value must reach every component of the layer when the file
-	/// system's semantics differ from the operating system, for example a case-sensitive volume on macOS; consumers that track the same identities
-	/// read <see cref="Options"/>.
+	/// case-insensitive on Windows and macOS, ordinal on other platforms. The same value must reach every component
+	/// of the layer when the file system's semantics differ from the operating system, for example a case-sensitive
+	/// volume on macOS; consumers that track the same identities read <see cref="Options"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="fileSystem"/> is <see langword="null"/>.</exception>
 	public DocumentStore(IDocumentFileSystem fileSystem, DocumentStoreOptions? options = null)
@@ -60,7 +62,17 @@ public sealed class DocumentStore : IDocumentStore
 		_untitled = new UntitledDocumentCreator(syncRoot: _stateLock, tracker, operationGate: _operationGate);
 		_persister = new DocumentPersister(syncRoot: _stateLock, runner, io);
 		_reloader = new DocumentReloader(syncRoot: _stateLock, operationGate: _operationGate, runner, fileSystem, io, lifetime);
-		_relocator = new DocumentRelocator(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem, identity: Options.DocumentIdentity, io);
+
+		_relocator = new DocumentRelocator(
+			syncRoot: _stateLock,
+			tracker,
+			operationGate: _operationGate,
+			runner,
+			fileSystem,
+			identity: Options.DocumentIdentity,
+			io
+		);
+
 		_deleter = new DocumentDeleter(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem);
 
 		_directories = new DirectoryOperationRunner(
@@ -246,13 +258,19 @@ public sealed class DocumentStore : IDocumentStore
 	/// <inheritdoc/>
 	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => _reader.GetSnapshotsUnderDirectory(directoryPath);
 
-	/// <summary>Releases all document resources after tracked open reservations and registered disk operations complete.</summary>
-	/// <exception cref="InvalidOperationException">The call runs inside an operation, such as a file-system callback of one.</exception>
+	/// <summary>
+	/// Releases all document resources after tracked open reservations and registered disk operations complete.
+	/// </summary>
+	/// <exception cref="InvalidOperationException">
+	/// The call runs inside an operation, such as a file-system callback of one.
+	/// </exception>
 	/// <remarks>
-	/// Disposal is idempotent: the first call marks the store disposed, cancels the lifetime token that in-flight operations observe,
-	/// waits for open reservations and registered operations, and disposes the per-document disk gates; later calls observe the same disposal task.
-	/// An operation in flight reports its canceled outcome, and only a member invoked after disposal throws <see cref="ObjectDisposedException"/>.
-	/// A call from inside an operation, an open's file-system read included, throws, because disposal waits for that operation, which cannot finish
+	/// Disposal is idempotent: the first call
+	/// marks the store disposed, cancels the lifetime token that in-flight operations observe, waits for open
+	/// reservations and registered operations, and disposes the per-document disk gates; later calls observe
+	/// the same disposal task. An operation in flight reports its canceled outcome, and only a member
+	/// invoked after disposal throws <see cref="ObjectDisposedException"/>. A call from inside an operation,
+	/// an open's file-system read included, throws, because disposal waits for that operation, which cannot finish
 	/// while it waits for the disposal.
 	/// </remarks>
 	public ValueTask DisposeAsync() => _teardown.StopAsync();

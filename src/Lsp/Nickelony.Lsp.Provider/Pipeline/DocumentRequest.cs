@@ -3,18 +3,22 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>The complete input of one server-specific request about a document, which a language package sends through the provider.</summary>
+/// <summary>
+/// The complete input of one server-specific request about a document, which a language package sends
+/// through the provider.
+/// </summary>
 /// <typeparam name="TResult">The type of the parsed answer.</typeparam>
 /// <remarks>
 /// <para>
-/// <c>LanguageServerFeatureProvider.SendDocumentRequestAsync</c> sends
-/// the request as it sends a hover or a rename: it starts the server, asks <see cref="SupportsRequest"/>, synchronizes the document in the order
-/// of the host's other calls about it, applies the request timeout and the restart policy, and releases the temporary lease on the document.
-/// A request that cannot be sent, that the server rejects, or whose answer is JSON <c>null</c> returns <see cref="FallbackValue"/>.
+/// <c>LanguageServerFeatureProvider.SendDocumentRequestAsync</c> sends the request as it sends a hover
+/// or a rename: it starts the server, asks <see cref="SupportsRequest"/>, synchronizes the document in the order
+/// of the host's other calls about it, applies the request timeout and the restart policy, and releases the temporary
+/// lease on the document. A request that cannot be sent, that the server rejects, or whose answer is JSON <c>null</c>
+/// returns <see cref="FallbackValue"/>.
 /// </para>
 /// <para>
-/// A delegate that throws propagates its exception to the caller, because a language package supplies it. The record compares its delegates
-/// by reference.
+/// A delegate that throws propagates its exception to the caller, because a language
+/// package supplies it. The record compares its delegates by reference.
 /// </para>
 /// </remarks>
 public sealed record DocumentRequest<TResult>
@@ -23,12 +27,14 @@ public sealed record DocumentRequest<TResult>
 	/// <param name="documentText">The current text of the document, which the server learns before it answers.</param>
 	/// <param name="method">The method of the request, such as an extension that the language server defines.</param>
 	/// <param name="buildParameters">
-	/// Builds the parameters of the request from the document and the position of <see cref="Offset"/>. The result is serialized as the parameters
-	/// of the request with lower-camel member names, so an anonymous object or a record serves.
+	/// Builds the parameters of the request from the document and the position of <see cref="Offset"/>.
+	/// The result is serialized as the parameters of the request with lower-camel member names, so an anonymous object
+	/// or a record serves.
 	/// </param>
 	/// <param name="parseResponse">Parses the JSON result of the request against the document.</param>
 	/// <param name="fallbackValue">
-	/// The answer when the request cannot be sent, the server rejects it or does not support it, or the result is JSON <c>null</c>.
+	/// The answer when the request cannot be sent, the server rejects it or does not support it, or the result
+	/// is JSON <c>null</c>.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="documentText"/>, <paramref name="method"/>,
@@ -88,14 +94,20 @@ public sealed record DocumentRequest<TResult>
 	/// </remarks>
 	public int? Offset { get; init; }
 
-	/// <summary>Reports whether the capabilities the server negotiated allow the request, or <see langword="null"/> to always attempt it.</summary>
+	/// <summary>
+	/// Reports whether the capabilities the server negotiated allow the request,
+	/// or <see langword="null"/> to always attempt it.
+	/// </summary>
 	/// <remarks>
-	/// The gate runs after the server started and before the document is synchronized, so a request the server cannot answer opens no document on it.
+	/// The gate runs after the server started and before the document is synchronized, so a request the server
+	/// cannot answer opens no document on it.
 	/// </remarks>
 	public Func<NegotiatedServerCapabilities, bool>? SupportsRequest { get; init; }
 
 	/// <summary>Creates the descriptor through which the request pipeline sends this request.</summary>
-	/// <returns>The descriptor, which carries the raw JSON result of the server to <see cref="ParseResponse"/>.</returns>
+	/// <returns>
+	/// The descriptor, which carries the raw JSON result of the server to <see cref="ParseResponse"/>.
+	/// </returns>
 	internal DocumentRequestDescriptor<JsonElement, TResult> ToDescriptor()
 	{
 		return new DocumentRequestDescriptor<JsonElement, TResult>(
@@ -104,7 +116,11 @@ public sealed record DocumentRequest<TResult>
 				string method = Method;
 				object parameters = BuildParameters(document, new TextPosition(position.Line, position.Character));
 
-				return ServerRequest.Create(method, parameters, (client, sent, cancellationToken) => client.SendRequestAsync<JsonElement>(method, sent, cancellationToken));
+				return ServerRequest.Create(
+					method,
+					parameters,
+					(client, sent, cancellationToken) => client.SendRequestAsync<JsonElement>(method, sent, cancellationToken)
+				);
 			},
 
 			parseResponse: (response, document) =>

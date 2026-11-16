@@ -11,7 +11,10 @@ internal sealed class ScriptedSourcePolicy : IDragSourcePolicy
 
 	public IReadOnlyList<string> Files { get; set; } = [];
 
-	/// <summary>The items the policy drags instead of the ones the control found, or <see langword="null"/> to drag the ones it found.</summary>
+	/// <summary>
+	/// The items the policy drags instead of the ones the control found, or <see langword="null"/> to drag the ones
+	/// it found.
+	/// </summary>
 	public IReadOnlyList<object>? Items { get; set; }
 
 	public List<TransferResult> Completed { get; } = [];

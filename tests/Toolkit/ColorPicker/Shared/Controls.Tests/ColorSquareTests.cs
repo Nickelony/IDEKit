@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -20,8 +19,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless square: the default template finds its parts, the theme gives the Light and Dark values, a key of the host wins,
-/// the hue tints the surface, a drag and the keys change the saturation and the value while the hue stays, and the thumb follows the color.
+/// Verifies the lookless square: the default template finds its parts, the theme gives the Light and Dark values,
+/// a key of the host wins, the hue tints the surface, a drag and the keys change the saturation and the value
+/// while the hue stays, and the thumb follows the color.
 /// </summary>
 [STATestClass]
 public sealed class ColorSquareTests
@@ -48,14 +48,22 @@ public sealed class ColorSquareTests
 		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(square, Width, Height);
 
 		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xA0, 0xA0), ColorPickerTestHelpers.ColorOf(square.BorderBrush));
-		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xA0, 0xA0), ColorPickerTestHelpers.ColorOf((Brush?)ColorPickerTestHelpers.Lookup(square, ColorPickerResourceKeys.ColorSquareBorderBrush)));
+
+		Assert.AreEqual(
+			ArgbColor.FromRgb(0xA0, 0xA0, 0xA0),
+			ColorPickerTestHelpers.ColorOf((Brush?)ColorPickerTestHelpers.Lookup(square, ColorPickerResourceKeys.ColorSquareBorderBrush))
+		);
 	}
 
 	[TestMethod]
 	public void TheDarkTheme_GivesTheDarkValuesOfTheKeys()
 	{
 		Assert.AreEqual(ArgbColor.FromRgb(0x55, 0x55, 0x55), ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorSquareBorderBrush));
-		Assert.AreEqual(ArgbColor.FromRgb(0x37, 0x94, 0xFF), ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorSquareBorderBrushActive));
+
+		Assert.AreEqual(
+			ArgbColor.FromRgb(0x37, 0x94, 0xFF),
+			ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorSquareBorderBrushActive)
+		);
 	}
 
 	[TestMethod]

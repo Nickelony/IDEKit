@@ -5,10 +5,11 @@ using Avalonia.Styling;
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 /// <summary>
-/// Verifies that a list or a row whose theme the host did not include logs one warning for its type that names the theme to include.
+/// Verifies that a list or a row whose theme the host did not include logs one warning for its type that names
+/// the theme to include.
 /// </summary>
 [STATestClass]
-public sealed class TreeListMissingThemeTests
+public sealed partial class TreeListMissingThemeTests
 {
 	[TestMethod]
 	public void AListWithoutATemplate_LogsOneWarningForItsType_AndNamesTheThemeToInclude()
@@ -25,8 +26,8 @@ public sealed class TreeListMissingThemeTests
 		{
 			Assert.HasCount(1, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(TreeListView));
-			StringAssert.Contains(sink.Warnings[0], TreeListResourceKeys.ThemeUri.ToString());
+			Assert.Contains(nameof(TreeListView), sink.Warnings[0]);
+			Assert.Contains(TreeListResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
 
 			Assert.IsNull(first.CanvasPart);
 		}
@@ -43,12 +44,14 @@ public sealed class TreeListMissingThemeTests
 		using (AvaloniaToolkitTestHost.ShowInHostWindow(row))
 		{
 			Assert.HasCount(1, sink.Warnings);
-			StringAssert.Contains(sink.Warnings[0], nameof(TreeListRowElement));
+			Assert.Contains(nameof(TreeListRowElement), sink.Warnings[0]);
 		}
 	}
 
-	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
-	private sealed class RecordingLogSink : ILogSink, IDisposable
+	/// <summary>
+	/// Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.
+	/// </summary>
+	private sealed partial class RecordingLogSink : ILogSink, IDisposable
 	{
 		private readonly ILogSink? _previous = Logger.Sink;
 
@@ -71,9 +74,12 @@ public sealed class TreeListMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = System.Text.RegularExpressions.Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
+
+		[System.Text.RegularExpressions.GeneratedRegex(@"\{[^}]+\}")]
+		private static partial System.Text.RegularExpressions.Regex MyRegex();
 	}
 }

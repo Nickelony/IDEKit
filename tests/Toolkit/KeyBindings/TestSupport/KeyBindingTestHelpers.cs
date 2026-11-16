@@ -101,7 +101,10 @@ internal static class KeyBindingTestHelpers
 			.GetResult();
 	}
 
-	/// <summary>Builds a catalog whose bindings include two chords that share the <c>Control+K</c> prefix, which no other catalog binds.</summary>
+	/// <summary>
+	/// Builds a catalog whose bindings include two chords that share the <c>Control+K</c> prefix,
+	/// which no other catalog binds.
+	/// </summary>
 	internal static KeyBindingCatalog CreateChordCatalog()
 	{
 		return new KeyBindingCatalog([
@@ -125,8 +128,9 @@ internal static class KeyBindingTestHelpers
 	}
 
 	/// <summary>
-	/// Builds a catalog whose chords repeat a stroke: <c>Control+K, Control+K</c> (Find) beside <c>Control+K, Control+S</c> (SaveAll),
-	/// which share the <c>Control+K</c> prefix, and <c>A, A, A</c> (Build), plus the single stroke <c>Control+Z</c> (Undo).
+	/// Builds a catalog whose chords repeat a stroke: <c>Control+K, Control+K</c> (Find)
+	/// beside <c>Control+K, Control+S</c> (SaveAll), which share the <c>Control+K</c> prefix,
+	/// and <c>A, A, A</c> (Build), plus the single stroke <c>Control+Z</c> (Undo).
 	/// </summary>
 	internal static KeyBindingCatalog CreateRepeatedStrokeCatalog()
 	{
@@ -161,8 +165,8 @@ internal static class KeyBindingTestHelpers
 	}
 
 	/// <summary>
-	/// Builds a catalog whose bindings are scoped to host contexts: <c>E</c> builds in the <c>geometry</c> context and finds
-	/// in the <c>texture</c> context, while <c>Control+S</c> and <c>Control+Z</c> are always active.
+	/// Builds a catalog whose bindings are scoped to host contexts: <c>E</c> builds in the <c>geometry</c> context
+	/// and finds in the <c>texture</c> context, while <c>Control+S</c> and <c>Control+Z</c> are always active.
 	/// </summary>
 	internal static KeyBindingCatalog CreateContextCatalog()
 	{
@@ -193,8 +197,8 @@ internal static class KeyBindingTestHelpers
 	}
 
 	/// <summary>
-	/// Builds a service that binds the same chord to different commands in two contexts, so a chord started in one context cannot silently complete
-	/// in the other, and binds <c>F9</c> in the <c>geometry</c> context alone.
+	/// Builds a service that binds the same chord to different commands in two contexts, so a chord started
+	/// in one context cannot silently complete in the other, and binds <c>F9</c> in the <c>geometry</c> context alone.
 	/// </summary>
 	internal static KeyBindingService CreateModeChordService()
 	{
@@ -214,10 +218,12 @@ internal static class KeyBindingTestHelpers
 	}
 
 	/// <summary>
-	/// Builds a service in which <c>Control+K, Control+S</c> is the always-active chord of SaveAll, and the override of Find,
-	/// a geometry command, takes the same chord, so the chord resolves to Find in geometry and to SaveAll in every other context.
-	/// SaveAll also owns <c>Control+K, Control+T</c> when <paramref name="saveAllKeepsASecondChord"/> is <see langword="true"/>.
-	/// When <paramref name="repeatsTheStroke"/> is <see langword="true"/>, the shadowed chord is <c>Control+K, Control+K</c>.
+	/// Builds a service in which <c>Control+K, Control+S</c>
+	/// is the always-active chord of SaveAll, and the override of Find, a geometry command, takes the same chord,
+	/// so the chord resolves to Find in geometry and to SaveAll in every other context. SaveAll also owns
+	/// <c>Control+K, Control+T</c> when <paramref name="saveAllKeepsASecondChord"/> is <see langword="true"/>.
+	/// When <paramref name="repeatsTheStroke"/> is <see langword="true"/>, the shadowed chord
+	/// is <c>Control+K, Control+K</c>.
 	/// </summary>
 	internal static KeyBindingService CreateShadowedChordService(bool saveAllKeepsASecondChord = false, bool repeatsTheStroke = false)
 	{
@@ -250,8 +256,8 @@ internal static class KeyBindingTestHelpers
 	}
 
 	/// <summary>
-	/// Builds a service that binds a single <c>Control</c>-modified stroke to <see cref="TestCommand.Build"/> in one context, so a context
-	/// that must not steal a chord continuation has something of its own to run.
+	/// Builds a service that binds a single <c>Control</c>-modified stroke to <see cref="TestCommand.Build"/>
+	/// in one context, so a context that must not steal a chord continuation has something of its own to run.
 	/// </summary>
 	internal static KeyBindingService CreateContextSingleStrokeService(KeyCode key, string context)
 	{

@@ -12,18 +12,25 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
 #endif // AVALONIA
 
-/// <summary>Gives a text editor the look of the editor theme: its background, text, selection, line numbers, current line and links.</summary>
+/// <summary>
+/// Gives a text editor the look of the editor theme: its background, text, selection, line numbers,
+/// current line and links.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The engine colors its editor from the colors of the system, and a theme style that ships in another assembly reaches an engine
-/// type only when the code that creates the editor applies it. <see cref="ApplyStyle"/> does that for the editor, its text area and its text view,
-/// so the keys of <see cref="EditorResourceKeys"/> that start with the name of this class reach the editor and follow a switch of the theme variant.
+/// The engine colors its editor from the colors of the system,
+/// and a theme style that ships in another assembly reaches an engine type only when the code that creates
+/// the editor applies it. <see cref="ApplyStyle"/> does that for the editor, its text area and its text view,
+/// so the keys of <see cref="EditorResourceKeys"/> that start with the name of this class reach the editor and follow
+/// a switch of the theme variant.
 /// </para>
 /// <para>
-/// A property that the host sets on the editor, its text area or its text view outranks the style. The border of the current line is the one part
-/// that a style cannot build, because a pen needs two keys that follow a variant, so <see cref="ApplyStyle"/> keeps it in step with the keys
-/// of the text view and leaves a border that the host assigned alone. The height of a line is a property of the editor and no key, because the engine
-/// reads it for layout: <see cref="GetLineHeightRatio"/> and <see cref="SetLineHeightRatio"/> read and set it.
+/// A property that the host sets on the editor, its text area or its text
+/// view outranks the style. The border of the current line is the one part that a style cannot build, because a pen
+/// needs two keys that follow a variant, so <see cref="ApplyStyle"/> keeps it in step with the keys of the text
+/// view and leaves a border that the host assigned alone. The height of a line is a property of the editor and no key,
+/// because the engine reads it for layout: <see cref="GetLineHeightRatio"/> and <see cref="SetLineHeightRatio"/> read
+/// and set it.
 /// </para>
 /// </remarks>
 public static class EditorSurface
@@ -91,9 +98,14 @@ public static class EditorSurface
 	}
 #endif // AVALONIA
 
-	/// <summary>Gets the least height of a line of the editor as a multiple of its font size, or <c>0</c> while the engine decides.</summary>
+	/// <summary>
+	/// Gets the least height of a line of the editor as a multiple of its font size,
+	/// or <c>0</c> while the engine decides.
+	/// </summary>
 	/// <param name="editor">The editor to read.</param>
-	/// <returns>The ratio that was set; <c>0</c>, the default, leaves the height the font of the editor gives.</returns>
+	/// <returns>
+	/// The ratio that was set; <c>0</c>, the default, leaves the height the font of the editor gives.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	public static double GetLineHeightRatio(TextEditor editor)
 	{
@@ -107,9 +119,9 @@ public static class EditorSurface
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="value"/> is negative or is not a finite number.</exception>
 	/// <remarks>
-	/// A line is at least <paramref name="value"/> times the font size tall, so a font whose own line height is taller keeps it. The height follows
-	/// a later change of the editor's font family, which a host makes when its settings change, and the font family of the editor stays
-	/// what the host set.
+	/// A line is at least <paramref name="value"/> times the font size tall, so a font whose own line
+	/// height is taller keeps it. The height follows a later change of the editor's font family, which a host makes
+	/// when its settings change, and the font family of the editor stays what the host set.
 	/// </remarks>
 	public static void SetLineHeightRatio(TextEditor editor, double value)
 	{

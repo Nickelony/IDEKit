@@ -2,7 +2,10 @@ using Nickelony.CodeKit.LanguageFeatures.Markup;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
-/// <summary>Pins the declared member values of the shared markup-kind vocabulary so the protocol round-trip mapping cannot drift silently.</summary>
+/// <summary>
+/// Pins the declared member values of the shared markup-kind vocabulary so the protocol round-trip mapping
+/// cannot drift silently.
+/// </summary>
 [TestClass]
 public sealed class MarkupKindTests
 {

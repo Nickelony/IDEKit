@@ -1,19 +1,25 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
-/// <summary>The rules of a host for what a control accepts: whether a request is acceptable and what a drop does.</summary>
+/// <summary>
+/// The rules of a host for what a control accepts: whether a request is acceptable and what a drop does.
+/// </summary>
 /// <remarks>
-/// A target accepts the items of a source of another item type by reading the payload with <see cref="DragPayload.TryGetItems{TSource}"/>
-/// and doing the work itself, which also covers a copy that remaps ids. The coordinator refuses a drop on a dragged item
-/// or inside one before it asks.
+/// A target accepts the items of a source of another item type by reading
+/// the payload with <see cref="DragPayload.TryGetItems{TSource}"/> and doing the work itself, which also covers a copy
+/// that remaps ids. The coordinator refuses a drop on a dragged item or inside one before it asks.
 /// </remarks>
 public interface IDropPolicy
 {
-	/// <summary>Decides what a drop at the requested position would do, without changing anything; it runs on every new position.</summary>
+	/// <summary>
+	/// Decides what a drop at the requested
+	/// position would do, without changing anything; it runs on every new position.
+	/// </summary>
 	/// <param name="request">The payload, the position and the keys held down.</param>
 	/// <remarks>
-	/// A policy that cannot answer at once returns <see cref="DropDecision.Defer"/>, and the coordinator asks it once for the position
-	/// instead of on every move. A resolver, and every continuation of it, runs inside the drag loop of the system, so it reads and answers
-	/// and never opens a window or a dialog.
+	/// A policy that cannot answer at once returns <see cref="DropDecision.Defer"/>,
+	/// and the coordinator asks it once for the position instead of on every move. A resolver,
+	/// and every continuation of it, runs inside the drag loop of the system, so it reads and answers and never opens
+	/// a window or a dialog.
 	/// </remarks>
 	DropDecision Decide(DropRequest request);
 

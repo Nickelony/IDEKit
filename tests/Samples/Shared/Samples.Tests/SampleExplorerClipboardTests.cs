@@ -12,7 +12,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Drives cut, copy and paste in the explorer of the real window through the keys of its controller and a clipboard in memory.</summary>
+/// <summary>
+/// Drives cut, copy and paste in the explorer of the real window through the keys of its controller and a clipboard
+/// in memory.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -161,7 +164,10 @@ public sealed class SampleExplorerClipboardTests
 				Focus(explorer, util);
 				Press(explorer, TreeListKeyKind.Paste);
 
-				await SampleTestHost.WaitUntilAsync(() => File.Exists(taken) && File.ReadAllText(taken) == "new", "The paste did not replace the file.");
+				await SampleTestHost.WaitUntilAsync(
+					() => File.Exists(taken) && File.ReadAllText(taken) == "new",
+					"The paste did not replace the file."
+				);
 
 				Assert.AreEqual(1, questions);
 			}
@@ -191,7 +197,11 @@ public sealed class SampleExplorerClipboardTests
 				Press(explorer, TreeListKeyKind.Paste);
 				await Task.Delay(100);
 
-				CollectionAssert.AreEquivalent(before, Directory.GetFileSystemEntries(directory.Path, "*", SearchOption.AllDirectories));
+				Assert.AreSequenceEqual(
+					before,
+					Directory.GetFileSystemEntries(directory.Path, "*", SearchOption.AllDirectories),
+					Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+				);
 			}
 		);
 	}

@@ -5,19 +5,21 @@ using Nickelony.CodeKit.Documents;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Tracks the documents that have an attached view, and queues the changes of those documents in the order the operations made them.
+/// Tracks the documents that have an attached view, and queues the changes of those documents in the order
+/// the operations made them.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The tracker has no lock of its own: the view tracker passes the lock that orders the registrations, every member requires
-/// the caller to hold it, and a debug build asserts that. A change is queued under the lock that changes the registrations, so the queue order
-/// is the operation order.
+/// The tracker has no lock of its own: the view tracker passes the lock that orders the registrations,
+/// every member requires the caller to hold it, and a debug build asserts that. A change is queued under the lock
+/// that changes the registrations, so the queue order is the operation order.
 /// </para>
 /// <para>
-/// A document is keyed by its document key, which a rename keeps. The attachment that first uses a key queues its open, and the detachment
-/// of its last attachment queues its close, so the queue holds one open, then the content changes, renames and saves, then one close
-/// for each attachment of a document. A snapshot changes an attached document only when its version is newer than the one the tracker holds,
-/// so a late operation cannot move the document backwards.
+/// A document is keyed by its document key, which a rename keeps. The attachment that first
+/// uses a key queues its open, and the detachment of its last attachment queues its close, so the queue holds one open,
+/// then the content changes, renames and saves, then one close for each attachment of a document. A snapshot changes
+/// an attached document only when its version is newer than the one the tracker holds, so a late operation cannot move
+/// the document backwards.
 /// </para>
 /// </remarks>
 internal sealed class AttachedDocumentTracker
@@ -46,7 +48,9 @@ internal sealed class AttachedDocumentTracker
 		return [.. _documents.Values.Select(document => document.Snapshot)];
 	}
 
-	/// <summary>Counts one more view for the document of a snapshot, and queues the open of a document the tracker did not hold.</summary>
+	/// <summary>
+	/// Counts one more view for the document of a snapshot, and queues the open of a document the tracker did not hold.
+	/// </summary>
 	/// <param name="snapshot">The snapshot of the document the view opened.</param>
 	internal void Attach(DocumentSnapshot snapshot)
 	{
@@ -77,10 +81,13 @@ internal sealed class AttachedDocumentTracker
 		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentUri: null));
 	}
 
-	/// <summary>Moves an attached document to a snapshot an operation produced, and queues its content change or its rename.</summary>
+	/// <summary>
+	/// Moves an attached document to a snapshot an operation produced, and queues its content change or its rename.
+	/// </summary>
 	/// <param name="snapshot">A snapshot the store returned.</param>
 	/// <remarks>
-	/// A snapshot of a document without an attached view, or one that is not newer than the tracked one, changes nothing.
+	/// A snapshot of a document without an attached view, or one that is not newer
+	/// than the tracked one, changes nothing.
 	/// </remarks>
 	internal void Observe(DocumentSnapshot snapshot)
 	{
@@ -91,17 +98,19 @@ internal sealed class AttachedDocumentTracker
 	}
 
 	/// <summary>
-	/// Moves an attached document to a snapshot an operation produced after it wrote the logical text to the file, and queues the save.
+	/// Moves an attached document to a snapshot an operation produced after it wrote the logical text to the file,
+	/// and queues the save.
 	/// </summary>
 	/// <param name="snapshot">A snapshot the store returned.</param>
 	/// <param name="forcedWrite">
-	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution in favor of the logical
-	/// text does.
+	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution
+	/// in favor of the logical text does.
 	/// </param>
 	/// <remarks>
 	/// A commit that wrote moves the persisted version past the one the tracker holds, or brings a file into existence,
-	/// whereas a commit of a clean document writes nothing and queues no save. A write that leaves unsaved changes, or whose snapshot is older
-	/// than the tracked one, queues no save either, because the file then holds a text other than the one the document carries.
+	/// whereas a commit of a clean document writes nothing and queues no save. A write that leaves unsaved changes,
+	/// or whose snapshot is older than the tracked one, queues no save either, because the file then holds a text
+	/// other than the one the document carries.
 	/// </remarks>
 	internal void ObserveWrite(DocumentSnapshot snapshot, bool forcedWrite)
 	{

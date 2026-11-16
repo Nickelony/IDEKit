@@ -8,10 +8,12 @@ using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
-/// <summary>Verifies the auto-closing wiring that the package readme shows, through the headless input pipeline.</summary>
+/// <summary>
+/// Verifies the auto-closing wiring that the package readme shows, through the headless input pipeline.
+/// </summary>
 /// <remarks>
-/// The two handler lines of <c>Wire</c> are a copy of the readme's, so the test fails when that wiring stops removing the pair, and an edit
-/// of the readme's lines needs the same edit here.
+/// The two handler lines of <c>Wire</c> are a copy of the readme's, so the test fails when that wiring stops
+/// removing the pair, and an edit of the readme's lines needs the same edit here.
 /// </remarks>
 [AvaloniaTestClass]
 public sealed class ReadmeAutoClosingWiringTests

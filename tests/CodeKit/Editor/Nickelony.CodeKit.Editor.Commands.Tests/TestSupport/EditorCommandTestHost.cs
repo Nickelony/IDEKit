@@ -59,7 +59,14 @@ internal sealed class EditorCommandTestHost : IDisposable
 			GetDocumentVersionAsync = getDocumentVersion,
 		};
 
-		Descriptors = EditorCommandFactory.CreateCommands(context: _context, hooks, identity: identity ?? new DocumentIdentityPolicy(), options, reviewNoticeInterval: reviewNoticeInterval ?? EditorCommandFactory.DefaultReviewNoticeInterval);
+		Descriptors = EditorCommandFactory.CreateCommands(
+			context: _context,
+			hooks,
+			identity: identity ?? new DocumentIdentityPolicy(),
+			options,
+			reviewNoticeInterval: reviewNoticeInterval ?? EditorCommandFactory.DefaultReviewNoticeInterval
+		);
+
 		Runner = new CommandRunner(new CommandCatalog(Descriptors), new CommandRunnerOptions { Dispatcher = _dispatcher });
 	}
 

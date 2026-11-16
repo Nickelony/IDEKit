@@ -4,7 +4,8 @@ namespace Nickelony.Benchmarks;
 
 /// <summary>The configuration every benchmark class runs under.</summary>
 /// <remarks>
-/// Results go to <c>artifacts/benchmarks</c> below the repository root, which git ignores, so a run leaves the working tree clean.
+/// Results go to <c>artifacts/benchmarks</c> below the repository root, which git ignores, so a run leaves the working
+/// tree clean.
 /// </remarks>
 internal static class BenchmarkConfiguration
 {

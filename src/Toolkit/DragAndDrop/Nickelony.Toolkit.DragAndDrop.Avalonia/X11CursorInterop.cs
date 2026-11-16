@@ -3,13 +3,15 @@ using System.Runtime.InteropServices;
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 
 /// <summary>
-/// Reads the position of the pointer under X11 with <c>XQueryPointer</c>, which answers for the whole screen during a drag of the system.
+/// Reads the position of the pointer under X11 with <c>XQueryPointer</c>, which answers for the whole screen
+/// during a drag of the system.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The position is in pixels from the top left corner of the root window, the unit and the origin in which Avalonia places a window under X11.
-/// The query goes over a connection of its own to the display that <c>DISPLAY</c> names, opened on first use and kept for the life of the process.
-/// A system with no X server, as a session of native Wayland has, gives no connection, and the caller falls back to what the window saw.
+/// The position is in pixels from the top left corner of the root window, the unit and the origin in which Avalonia
+/// places a window under X11. The query goes over a connection of its own to the display that <c>DISPLAY</c> names,
+/// opened on first use and kept for the life of the process. A system with no X server, as a session
+/// of native Wayland has, gives no connection, and the caller falls back to what the window saw.
 /// </para>
 /// <para>
 /// Under XWayland the server knows the pointer only while it is over a window of X11, so the position stays
@@ -25,7 +27,9 @@ internal static class X11CursorInterop
 	/// <summary>Gets the position of the pointer.</summary>
 	/// <param name="x">The horizontal position when the call returns <see langword="true"/>.</param>
 	/// <param name="y">The vertical position when the call returns <see langword="true"/>.</param>
-	/// <returns><see langword="false"/> when no X server answers, so the caller falls back to what the window saw.</returns>
+	/// <returns>
+	/// <see langword="false"/> when no X server answers, so the caller falls back to what the window saw.
+	/// </returns>
 	internal static bool TryGetPosition(out double x, out double y)
 	{
 		x = 0.0;

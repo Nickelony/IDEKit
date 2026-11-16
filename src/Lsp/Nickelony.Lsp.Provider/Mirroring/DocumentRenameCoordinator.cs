@@ -1,11 +1,13 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Renames the tracked record of a document to a new URI and its server copy with it, through an exclusive operation on both documents.
+/// Renames the tracked record of a document to a new URI and its server copy with it, through an exclusive operation
+/// on both documents.
 /// </summary>
 /// <remarks>
-/// A rename cancels the update queued for the vacated URI, announces both identities as invalidated, and renames a close deferred by a request lease
-/// with the document. A server copy that was open is closed under the old identity and opened under the new one when a server session is running.
+/// A rename cancels the update queued for the vacated URI, announces both identities as invalidated,
+/// and renames a close deferred by a request lease with the document. A server copy that was open is closed
+/// under the old identity and opened under the new one when a server session is running.
 /// </remarks>
 internal sealed class DocumentRenameCoordinator
 {
@@ -18,9 +20,13 @@ internal sealed class DocumentRenameCoordinator
 	private readonly DocumentNotificationSender _notificationSender;
 	private readonly DocumentSignals _signals;
 
-	/// <param name="context">The client, the tracked documents and the disposal every provider collaborator shares.</param>
+	/// <param name="context">
+	/// The client, the tracked documents and the disposal every provider collaborator shares.
+	/// </param>
 	/// <param name="scheduler">The scheduler that serializes the operations of one document.</param>
-	/// <param name="pendingCloses">The tracker of the closes deferred while a request lease kept their document tracked.</param>
+	/// <param name="pendingCloses">
+	/// The tracker of the closes deferred while a request lease kept their document tracked.
+	/// </param>
 	/// <param name="lifecycle">The coordinator that classifies a failed send as an unavailable connection.</param>
 	/// <param name="notificationSender">The sender of the open and close notifications.</param>
 	/// <param name="signals">The reactions of the features that consume what happened to a document.</param>
@@ -43,7 +49,9 @@ internal sealed class DocumentRenameCoordinator
 		_signals = signals;
 	}
 
-	/// <summary>Renames a tracked document to a new URI, mirrors the rename to the server, and announces it to the features.</summary>
+	/// <summary>
+	/// Renames a tracked document to a new URI, mirrors the rename to the server, and announces it to the features.
+	/// </summary>
 	/// <returns><see langword="true"/> when the document is renamed; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> RenameAsync(
 		DocumentUri oldDocumentUri,
@@ -96,7 +104,8 @@ internal sealed class DocumentRenameCoordinator
 	}
 
 	/// <summary>
-	/// Renames the tracked record and its server copy: closes the previous identity and opens the renamed document when a server session is running.
+	/// Renames the tracked record and its server copy: closes the previous identity and opens the renamed document
+	/// when a server session is running.
 	/// </summary>
 	/// <returns>The rename request when the document is renamed; otherwise, <see langword="null"/>.</returns>
 	/// <remarks>
@@ -174,13 +183,14 @@ internal sealed class DocumentRenameCoordinator
 	}
 
 	/// <summary>
-	/// Determines whether a rename changed the content of a document the server held open, so the reopened document needs a fresh semantic-token
-	/// refresh and diagnostics pull.
+	/// Determines whether a rename changed the content of a document the server held open, so the reopened document
+	/// needs a fresh semantic-token refresh and diagnostics pull.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the server held the document open and the rename changed its content; otherwise, <see langword="false"/>.
-	/// A rename that keeps the content carries its cached payloads along unchanged. A record the server did not hold open sends no open,
-	/// so it has nothing to refresh until a later synchronization opens it.
+	/// <see langword="true"/> when the server held the document open and the rename
+	/// changed its content; otherwise, <see langword="false"/>. A rename that keeps the content carries its cached
+	/// payloads along unchanged. A record the server did not hold open sends no open, so it has nothing to refresh
+	/// until a later synchronization opens it.
 	/// </returns>
 	private static bool ContentChangedByRename(DocumentRenameDirective renameRequest)
 	{

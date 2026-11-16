@@ -4,24 +4,31 @@ using Lua.Standard;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
-/// <summary>Creates the <c>run_script</c> tool, which lets an agent batch many commands of the application in one call with a Lua script.</summary>
+/// <summary>
+/// Creates the <c>run_script</c> tool, which lets an agent batch many commands of the application in one call
+/// with a Lua script.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The script sees one global table, <c>commands</c>, with a function for each command the agent can reach,
-/// keyed by its id: <c>commands["rooms.list"]({ level = 1 })</c> runs the command through the runner and the policy of the bridge and returns
-/// the answer as a Lua value. A command that fails raises a Lua error whose text starts with its outcome, which <c>pcall</c> catches, so a script
-/// that does not catch it ends at the first failure. The script returns its result with <c>return</c>, which the tool sends as JSON.
+/// keyed by its id: <c>commands["rooms.list"]({ level = 1 })</c> runs the command through the runner and the policy
+/// of the bridge and returns the answer as a Lua value. A command that fails raises a Lua error whose text
+/// starts with its outcome, which <c>pcall</c> catches, so a script that does not catch it ends at the first failure.
+/// The script returns its result with <c>return</c>, which the tool sends as JSON.
 /// </para>
 /// <para>
-/// The interpreter opens the basic, string, table, math and bit libraries only, and removes <c>print</c>, <c>dofile</c>, <c>loadfile</c>,
-/// <c>require</c> and <c>collectgarbage</c>. A script reaches no file, no process and no clock except through a command. The tool changes no command:
-/// each call of a script is a run that raises <see cref="CommandRunner.Ran"/>, and the approval of the person and the turn of the actions apply
+/// The interpreter opens the basic, string, table,
+/// math and bit libraries only, and removes <c>print</c>, <c>dofile</c>, <c>loadfile</c>,
+/// <c>require</c> and <c>collectgarbage</c>. A script reaches no file,
+/// no process and no clock except through a command. The tool changes no command: each call of a script is a run
+/// that raises <see cref="CommandRunner.Ran"/>, and the approval of the person and the turn of the actions apply
 /// to each run as they do to a <c>run_command</c> call.
 /// </para>
 /// <para>
-/// <see cref="LuaScriptToolOptions"/> bounds a script: the time, the commands it calls, the growth of the heap and the JSON it sends. The time ends
-/// it inside the interpreter and inside the pattern functions, and the library functions that build a string refuse a result above the memory bound,
-/// so no single library call runs for long or allocates without a bound. A command that ignores its token is the one call the tool cannot cut short.
+/// <see cref="LuaScriptToolOptions"/> bounds a script: the time, the commands it calls, the growth of the heap
+/// and the JSON it sends. The time ends it inside the interpreter and inside the pattern functions, and the library
+/// functions that build a string refuse a result above the memory bound, so no single library call runs for long
+/// or allocates without a bound. A command that ignores its token is the one call the tool cannot cut short.
 /// </para>
 /// </remarks>
 public static class LuaScriptToolFactory
@@ -42,13 +49,15 @@ public static class LuaScriptToolFactory
 		""";
 
 	/// <summary>Creates the tool for <see cref="CommandMcpServerOptions.ExtraTools"/>.</summary>
-	/// <param name="options">The bounds of a script, or <see langword="null"/> for <see cref="LuaScriptToolOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The bounds of a script, or <see langword="null"/> for <see cref="LuaScriptToolOptions.Default"/>.
+	/// </param>
 	/// <returns>The descriptor of the <c>run_script</c> tool.</returns>
 	public static CommandMcpToolDescriptor Create(LuaScriptToolOptions? options = null)
 	{
 		LuaScriptToolOptions bounds = options ?? LuaScriptToolOptions.Default;
 
-		using JsonDocument schema = JsonDocument.Parse(InputSchema);
+		using var schema = JsonDocument.Parse(InputSchema);
 
 		return new CommandMcpToolDescriptor(
 			name: ToolName,
@@ -58,7 +67,11 @@ public static class LuaScriptToolFactory
 		);
 	}
 
-	private static async Task<CommandMcpToolResult> RunAsync(CommandMcpToolRequest request, LuaScriptToolOptions options, CancellationToken cancellationToken)
+	private static async Task<CommandMcpToolResult> RunAsync(
+		CommandMcpToolRequest request,
+		LuaScriptToolOptions options,
+		CancellationToken cancellationToken
+	)
 	{
 		if (!request.Arguments.TryGetProperty("script", out JsonElement script) || script.ValueKind != JsonValueKind.String)
 			return Error("InvalidArguments", "'script' is required and must be a string.");
@@ -66,7 +79,7 @@ public static class LuaScriptToolFactory
 		using var run = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		using var timer = new LuaScriptTimer(options.Timeout, run);
 
-		LuaState state = LuaState.Create();
+		var state = LuaState.Create();
 		LuaMemoryWatcher? watcher = null;
 
 		try
@@ -85,7 +98,10 @@ public static class LuaScriptToolFactory
 				return Error("Canceled", "The call was canceled while the script ran.");
 
 			return watcher is { IsTripped: true }
-				? Error("Failed", $"The script grew the memory of the application by more than {options.MaxMemoryBytes / 1048576.0:0.##} MiB, so the tool canceled it.")
+				? Error(
+					"Failed",
+					$"The script grew the memory of the application by more than {options.MaxMemoryBytes / 1048576.0:0.##} MiB, so the tool canceled it."
+				)
 				: Error("Failed", $"The script ran longer than {options.Timeout.TotalSeconds:0.##} seconds, so the tool canceled it.");
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)

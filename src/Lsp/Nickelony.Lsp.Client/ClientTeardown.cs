@@ -2,11 +2,14 @@ using System.Diagnostics;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Runs the ordered shutdown of the collaborators of one client within the disposal budget of its lifetime.</summary>
+/// <summary>
+/// Runs the ordered shutdown of the collaborators of one client within the disposal budget of its lifetime.
+/// </summary>
 /// <remarks>
-/// The stages run in a fixed order: the signal channels complete, the lifetime is canceled, the active session and any queued failed-session
-/// cleanup are disposed, the server-message loops finish, and the startup gate is disposed last. Every stage spends from one shared budget,
-/// and a stage that does not finish within it is abandoned and observed.
+/// The stages run in a fixed order: the signal channels complete, the lifetime is canceled, the active session
+/// and any queued failed-session cleanup are disposed, the server-message loops finish, and the startup gate
+/// is disposed last. Every stage spends from one shared budget, and a stage that does not finish within it is abandoned
+/// and observed.
 /// </remarks>
 internal sealed class ClientTeardown
 {

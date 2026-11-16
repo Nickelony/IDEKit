@@ -3,14 +3,16 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Answers the type definition, declaration and implementation requests with the language server's responses, which carry the parameters
-/// and the locations of <c>textDocument/definition</c>.
+/// Answers the type definition, declaration and implementation requests with the language server's responses,
+/// which carry the parameters and the locations of <c>textDocument/definition</c>.
 /// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
-/// <param name="context">The provider context, whose options decide whether a location is in the requested document.</param>
+/// <param name="context">
+/// The provider context, whose options decide whether a location is in the requested document.
+/// </param>
 /// <remarks>
-/// A request without a symbol offset has nothing to send, and a server that does not advertise the feature is not asked, so both resolve
-/// to the documented fallback.
+/// A request without a symbol offset has nothing to send, and a server that does not advertise the feature
+/// is not asked, so both resolve to the documented fallback.
 /// </remarks>
 internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipeline, ProviderContext context)
 	: ITypeDefinitionProvider,
@@ -79,14 +81,18 @@ internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipelin
 					ServerRequest.Create(method, new TextDocumentPositionParams(textDocument, position), send),
 
 				parseResponse: (response, document) =>
-				[
-					.. DefinitionResponseParser
-						.ParseAll(response, context.Options.FileUriAuthority, document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer))
-						.Select(location =>
-							RequestedDocumentUriReplacer.Replace(location, document.DocumentUri, context.Options.DocumentIdentity.Comparer)
-						)
-						.OfType<DefinitionLocation>(),
-				],
+					[
+						.. DefinitionResponseParser
+							.ParseAll(
+								response,
+								context.Options.FileUriAuthority,
+								document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)
+							)
+							.Select(location =>
+								RequestedDocumentUriReplacer.Replace(location, document.DocumentUri, context.Options.DocumentIdentity.Comparer)
+							)
+							.OfType<DefinitionLocation>(),
+					],
 
 				fallbackValue: [],
 				supportsRequest,

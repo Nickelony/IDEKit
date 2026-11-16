@@ -6,7 +6,9 @@ using static Nickelony.Toolkit.KeyBindings.Tests.WarningLogTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Pins how the overrides a user saved under the former id of a command bind the command that has the id now.</summary>
+/// <summary>
+/// Pins how the overrides a user saved under the former id of a command bind the command that has the id now.
+/// </summary>
 public sealed partial class KeyBindingServiceTests
 {
 	private static KeyBindingCatalog CreateRenamedCatalog(params string[] formerSaveIds)
@@ -32,10 +34,18 @@ public sealed partial class KeyBindingServiceTests
 			logger: logger
 		);
 
-		Assert.AreSequenceEqual([new KeyStroke(KeyCode.F6, KeyModifiers.None)], [.. service.GetBindings(TestCommand.Save).Select(chord => chord.Strokes[0])]);
+		Assert.AreSequenceEqual(
+			[new KeyStroke(KeyCode.F6, KeyModifiers.None)],
+			[.. service.GetBindings(TestCommand.Save).Select(chord => chord.Strokes[0])]
+		);
+
 		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.F6, KeyModifiers.None), context: null, out string? commandId));
 		Assert.AreEqual(TestCommand.Save, commandId);
-		Assert.IsEmpty(logger.Entries.Where(entry => entry.EventId.Id == 4005), "The entry is read as the entry of the current id, so it is no unknown command.");
+
+		Assert.IsEmpty(
+			logger.Entries.Where(entry => entry.EventId.Id == 4005),
+			"The entry is read as the entry of the current id, so it is no unknown command."
+		);
 	}
 
 	[TestMethod]
@@ -139,7 +149,11 @@ public sealed partial class KeyBindingServiceTests
 			catalog: CreateRenamedCatalog("editor.save")
 		);
 
-		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, service.Validate("editor.save", []), "A call by a former id is no call of the current command.");
+		Assert.AreEqual(
+			KeyBindingOutcome.UnknownCommand,
+			service.Validate("editor.save", []),
+			"A call by a former id is no call of the current command."
+		);
 	}
 
 	[TestMethod]
@@ -152,10 +166,21 @@ public sealed partial class KeyBindingServiceTests
 	[TestMethod]
 	public void FormerCommandIds_NullEmptyTheIdOrARepeat_Throw()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable) { FormerCommandIds = null! });
-		Assert.ThrowsExactly<ArgumentException>(() => _ = new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable) { FormerCommandIds = [" "] });
-		Assert.ThrowsExactly<ArgumentException>(() => _ = new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable) { FormerCommandIds = [TestCommand.Save] });
-		Assert.ThrowsExactly<ArgumentException>(() => _ = new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable) { FormerCommandIds = ["a", "a"] });
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable) { FormerCommandIds = null! }
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			_ = new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable) { FormerCommandIds = [" "] }
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			_ = new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable) { FormerCommandIds = [TestCommand.Save] }
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			_ = new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable) { FormerCommandIds = ["a", "a"] }
+		);
 	}
 
 	[TestMethod]

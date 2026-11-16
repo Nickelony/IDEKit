@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.CodeKit.Editor.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
@@ -26,7 +26,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies that a formatting provider's line and character edits are validated as one batch and applied to the editor's document.</summary>
+/// <summary>
+/// Verifies that a formatting provider's line and character edits are validated as one batch and applied
+/// to the editor's document.
+/// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
 /// </remarks>
@@ -50,7 +53,12 @@ public sealed class FormattingServiceTests
 			)
 		);
 
-		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+			editor: editor.GetCodeEditor(),
+			provider,
+			DocumentUri,
+			options: s_options
+		);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
 		Assert.AreEqual("local a = 1\nlocal b = 2\nlocal c = 3", editor.Text);
@@ -106,7 +114,12 @@ public sealed class FormattingServiceTests
 			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 		});
 
-		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+			editor: editor.GetCodeEditor(),
+			provider,
+			DocumentUri,
+			options: s_options
+		);
 
 		Assert.AreEqual(FormattingOutcome.Stale, outcome);
 		Assert.AreEqual("-- typed meanwhile\nprint(1)", editor.Text);
@@ -330,8 +343,13 @@ public sealed class FormattingServiceTests
 			service.FormatDocumentAsync(editor: editor.GetCodeEditor(), provider: null!, DocumentUri, options: s_options)
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: null!));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => service.FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, documentUri: TestDocumentUris.Of(" "), options: s_options));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			service.FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: null!)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			service.FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, documentUri: TestDocumentUris.Of(" "), options: s_options)
+		);
 	}
 
 	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentUri, edits)]);

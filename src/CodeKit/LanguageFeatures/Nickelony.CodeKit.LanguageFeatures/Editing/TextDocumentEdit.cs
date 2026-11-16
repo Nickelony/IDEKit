@@ -5,16 +5,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 /// <summary>Represents the text edits for one document.</summary>
 /// <remarks>
 /// The constructor copies the supplied edits into an immutable snapshot. Record equality compares
-/// the spelling of the document URI, the version and the edits element-wise rather than by collection reference, so two independently constructed
-/// snapshots with equal values are equal. Equality visits every edit, so a host that compares a large edit set repeatedly should store the result
-/// instead of comparing again.
+/// the spelling of the document URI, the version and the edits element-wise rather than by collection reference,
+/// so two independently constructed snapshots with equal values are equal. Equality visits every edit, so a host
+/// that compares a large edit set repeatedly should store the result instead of comparing again.
 /// </remarks>
 public sealed record TextDocumentEdit : WorkspaceChange
 {
 	/// <param name="documentUri">The URI of the document to update.</param>
 	/// <param name="textEdits">The edits to apply.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> or <paramref name="textEdits"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="textEdits"/> contains a <see langword="null"/> element.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="textEdits"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="textEdits"/> contains a <see langword="null"/> element.
+	/// </exception>
 	public TextDocumentEdit(DocumentUri documentUri, IReadOnlyList<TextEdit> textEdits)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -35,17 +39,19 @@ public sealed record TextDocumentEdit : WorkspaceChange
 	/// when it synchronized it, or <see langword="null"/> when the edit states none.
 	/// </summary>
 	/// <remarks>
-	/// A provider that answers for the text of a <see cref="Synchronization.IDocumentSynchronizationTarget"/> states the version the host
-	/// passed for the text the edits were computed for. An applier that tracks versions applies the edits only to that version of the document.
-	/// The version is <see langword="null"/> for a document the host passes no versions for, such as a file that is not open, so the edits
-	/// apply to whatever text the document holds. For a document the host does number, a text that the host passed no version for, or one older
-	/// than the provider remembers, has no version to state, so the edit carries <see cref="long.MinValue"/>, which no text holds, and an applier
-	/// that checks versions refuses it.
+	/// A provider that answers for the text of a <see cref="Synchronization.IDocumentSynchronizationTarget"/> states
+	/// the version the host passed for the text the edits were computed for. An applier that tracks versions applies
+	/// the edits only to that version of the document. The version is <see langword="null"/> for a document the host
+	/// passes no versions for, such as a file that is not open, so the edits apply to whatever text the document holds.
+	/// For a document the host does number, a text that the host passed no version for, or one older
+	/// than the provider remembers, has no version to state, so the edit carries <see cref="long.MinValue"/>,
+	/// which no text holds, and an applier that checks versions refuses it.
 	/// </remarks>
 	public long? Version { get; init; }
 
 	/// <summary>
-	/// Determines whether the supplied document edit has the same spelling of the document URI, the same version and the same edits.
+	/// Determines whether the supplied document edit has the same spelling of the document URI, the same version
+	/// and the same edits.
 	/// </summary>
 	/// <param name="other">The document edit to compare with.</param>
 	/// <returns><see langword="true"/> when the values are equal; otherwise, <see langword="false"/>.</returns>

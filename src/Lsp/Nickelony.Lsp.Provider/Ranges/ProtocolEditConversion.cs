@@ -8,15 +8,17 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Converts between LSP text edits and the text edits of the editor models.</summary>
 /// <remarks>
 /// A protocol edit stays nullable in its range and its text, so a response that omits one still deserializes.
-/// A conversion that reads such an edit reports <see langword="false"/> for it instead of turning a malformed payload into a real edit,
-/// as <see cref="ProtocolRangeConversion"/> does for a range.
+/// A conversion that reads such an edit reports <see langword="false"/> for it instead of turning a malformed payload
+/// into a real edit, as <see cref="ProtocolRangeConversion"/> does for a range.
 /// </remarks>
 public static class ProtocolEditConversion
 {
 	/// <summary>Converts a protocol edit into an edit that addresses lines and characters.</summary>
 	/// <param name="edit">The protocol edit to convert.</param>
 	/// <param name="textEdit">Receives the converted edit.</param>
-	/// <returns><see langword="true"/> when the edit has a valid range and replacement text; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the edit has a valid range and replacement text; otherwise, <see langword="false"/>.
+	/// </returns>
 	public static bool TryGetTextEdit(TextEditPayload edit, [NotNullWhen(true)] out TextEdit? textEdit)
 	{
 		textEdit = null;
@@ -28,7 +30,9 @@ public static class ProtocolEditConversion
 		return true;
 	}
 
-	/// <summary>Converts a protocol edit into an edit that addresses offsets of the document that a line map describes.</summary>
+	/// <summary>
+	/// Converts a protocol edit into an edit that addresses offsets of the document that a line map describes.
+	/// </summary>
 	/// <param name="edit">The protocol edit to convert.</param>
 	/// <param name="lineMap">The line map of the document the edit was computed for.</param>
 	/// <param name="incrementalEdit">Receives the converted edit.</param>

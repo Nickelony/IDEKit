@@ -18,6 +18,7 @@
 		<Setter Property="BorderThickness" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBorderThickness}}" />
 		<Setter Property="Focusable" Value="False" />
 		<Setter Property="IsTabStop" Value="False" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:TreeListRowElement}">
@@ -50,33 +51,55 @@
 					</Border>
 					<ControlTemplate.Triggers>
 						<Trigger Property="IsMuted" Value="True">
-							<Setter Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementMutedForeground}}" />
+							<Setter
+								Property="Foreground"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementMutedForeground}}"
+							/>
 							<Setter Property="FontStyle" Value="Italic" />
 						</Trigger>
 						<Trigger Property="IsReadOnly" Value="True">
 							<Setter Property="FontStyle" Value="Italic" />
 						</Trigger>
 						<Trigger Property="DecorationKind" Value="Dimmed">
-							<Setter Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundDimmed}}" />
+							<Setter
+								Property="Foreground"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundDimmed}}"
+							/>
 						</Trigger>
 						<Trigger Property="IsSelected" Value="True">
-							<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive}}" />
+							<Setter
+								Property="Background"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive}}"
+							/>
 						</Trigger>
 						<MultiTrigger>
 							<MultiTrigger.Conditions>
 								<Condition Property="IsSelected" Value="True" />
 								<Condition Property="IsSelectionActive" Value="True" />
 							</MultiTrigger.Conditions>
-							<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}}" />
-							<Setter Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}" />
-							<Setter TargetName="PART_Expander" Property="Foreground" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}" />
+							<Setter
+								Property="Background"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundSelected}}"
+							/>
+							<Setter
+								Property="Foreground"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}"
+							/>
+							<Setter
+								TargetName="PART_Expander"
+								Property="Foreground"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}"
+							/>
 						</MultiTrigger>
 						<MultiTrigger>
 							<MultiTrigger.Conditions>
 								<Condition Property="IsCurrent" Value="True" />
 								<Condition Property="IsSelectionActive" Value="True" />
 							</MultiTrigger.Conditions>
-							<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrushCurrent}}" />
+							<Setter
+								Property="BorderBrush"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrushCurrent}}"
+							/>
 						</MultiTrigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>

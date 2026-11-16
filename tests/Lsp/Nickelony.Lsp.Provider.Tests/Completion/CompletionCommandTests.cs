@@ -9,8 +9,9 @@ using static Nickelony.Lsp.Provider.Tests.PayloadTestHelpers;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers the command of a completion item: a command that the server executes becomes the item's command, and a command that only the client can run
-/// becomes the edit that the profile builds from it, in the answer to the request and in the resolved item.
+/// Covers the command of a completion item: a command that the server executes becomes the item's command,
+/// and a command that only the client can run becomes the edit that the profile builds from it, in the answer
+/// to the request and in the resolved item.
 /// </summary>
 [TestClass]
 public sealed class CompletionCommandTests
@@ -136,7 +137,11 @@ public sealed class CompletionCommandTests
 		using var logger = new RecordingLogger();
 		using SynchronizerTestHost host = CreateHost(logger: logger);
 
-		CompletionItem item = ParseOne(host, ItemWithCommand(ClientCommand), factory: _ => throw new InvalidOperationException("The profile fell over."));
+		CompletionItem item = ParseOne(
+			host,
+			ItemWithCommand(ClientCommand),
+			factory: _ => throw new InvalidOperationException("The profile fell over.")
+		);
 
 		Assert.IsNull(item.Command);
 		Assert.AreEqual(new CompletionTextEdit(new TextRange(7, 2), newText: "ov"), item.TextEdit);
@@ -172,7 +177,9 @@ public sealed class CompletionCommandTests
 	[TestMethod]
 	public async Task Callback_ResolvedItemWithACommandThatTheProfileTurnsIntoAnEdit_CommitsThatEditInPlaceOfTheListedOne()
 	{
-		using SynchronizerTestHost host = CreateHost(client => client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(ItemWithCommand(ClientCommand)));
+		using SynchronizerTestHost host = CreateHost(client =>
+			client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(ItemWithCommand(ClientCommand))
+		);
 
 		host.Documents.Synchronize(s_filePath, RequestedText);
 
@@ -206,7 +213,9 @@ public sealed class CompletionCommandTests
 	[TestMethod]
 	public async Task Callback_AfterTheDocumentMovedOn_DropsTheCommandAndKeepsTheListedEdit()
 	{
-		using SynchronizerTestHost host = CreateHost(client => client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(ItemWithCommand(ClientCommand)));
+		using SynchronizerTestHost host = CreateHost(client =>
+			client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(ItemWithCommand(ClientCommand))
+		);
 
 		host.Documents.Synchronize(s_filePath, RequestedText + "e");
 
@@ -235,7 +244,13 @@ public sealed class CompletionCommandTests
 				kind = 2,
 				data = new { resultId = 3 },
 				textEdit = new { range = RangeOf(startLine: 1, startCharacter: 4, endLine: 1, endCharacter: 6), newText = "ov" },
-				command = new { title = "After insert", command, arguments },
+
+				command = new
+				{
+					title = "After insert",
+					command,
+					arguments,
+				},
 			}
 		);
 	}
@@ -262,7 +277,7 @@ public sealed class CompletionCommandTests
 	)
 	{
 		var resolver = new CompletionItemResolver(host.Context, host.Runner, factory);
-		TextLineMap lineMap = TextLineMap.Build(RequestedText);
+		var lineMap = TextLineMap.Build(RequestedText);
 
 		CompletionCommandResult command = resolver.CreateCommandReader().Read(payload, lineMap);
 
@@ -270,10 +285,13 @@ public sealed class CompletionCommandTests
 			?? throw new InvalidOperationException("The item has no label.");
 	}
 
-	private static Func<CancellationToken, Task<CompletionItem>> CallbackOf(SynchronizerTestHost host, Func<ClientCompletionCommand, ClientCompletionEdit?>? factory)
+	private static Func<CancellationToken, Task<CompletionItem>> CallbackOf(
+		SynchronizerTestHost host,
+		Func<ClientCompletionCommand, ClientCompletionEdit?>? factory
+	)
 	{
 		var resolver = new CompletionItemResolver(host.Context, host.Runner, factory);
-		TextLineMap lineMap = TextLineMap.Build(RequestedText);
+		var lineMap = TextLineMap.Build(RequestedText);
 
 		CompletionResolveFactory resolveFactory =
 			resolver.CreateFactory(s_document, RequestedText, lineMap) ?? throw new InvalidOperationException("No factory.");

@@ -1,8 +1,8 @@
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// Covers the shared workspace conventions: a language's own patterns are composed with the language-neutral build inputs the Roslyn language server
-/// reloads projects from.
+/// Covers the shared workspace conventions: a language's own patterns are composed with the language-neutral build
+/// inputs the Roslyn language server reloads projects from.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceConventionsTests

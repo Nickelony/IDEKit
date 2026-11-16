@@ -5,12 +5,15 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
-/// <summary>Resolves the definition of the symbol under the pointer from a hover provider and a definition provider.</summary>
+/// <summary>
+/// Resolves the definition of the symbol under the pointer from a hover provider and a definition provider.
+/// </summary>
 /// <remarks>
-/// The resolver owns the host-independent policy of the hover-first probe: an offset outside the snapshot, a hover without a symbol name,
-/// and a location that does not apply to the document each resolve to no navigation. A callback is the host's call into its provider,
-/// typically <see cref="IHoverProvider.GetHoverAsync"/> or <see cref="IDefinitionProvider.GetDefinitionAsync"/>. No method touches host state,
-/// so it may be called from any thread.
+/// The resolver owns the host-independent
+/// policy of the hover-first probe: an offset outside the snapshot, a hover without a symbol name, and a location
+/// that does not apply to the document each resolve to no navigation. A callback is the host's call into its provider,
+/// typically <see cref="IHoverProvider.GetHoverAsync"/> or <see cref="IDefinitionProvider.GetDefinitionAsync"/>.
+/// No method touches host state, so it may be called from any thread.
 /// </remarks>
 internal static class HoverDefinitionResolver
 {
@@ -20,17 +23,18 @@ internal static class HoverDefinitionResolver
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="snapshot">The document snapshot the offset addresses.</param>
 	/// <param name="offset">
-	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end of the document.
+	/// The zero-based offset into <paramref name="snapshot"/> to resolve, including the offset at the end
+	/// of the document.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver requests.</param>
 	/// <returns>
-	/// The resolved navigation target, or <see langword="null"/> when the offset is outside the snapshot, the hover resolver resolves no symbol,
-	/// or the symbol resolves to no applicable location.
+	/// The resolved navigation target, or <see langword="null"/> when the offset is outside the snapshot,
+	/// the hover resolver resolves no symbol, or the symbol resolves to no applicable location.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
-	/// The document text is materialized once, so both resolvers evaluate the same snapshot. The definition request carries the hovered offset
-	/// beside the symbol name, so a provider that resolves by position can use it.
+	/// The document text is materialized once, so both resolvers evaluate the same snapshot. The definition request
+	/// carries the hovered offset beside the symbol name, so a provider that resolves by position can use it.
 	/// </remarks>
 	internal static async Task<DefinitionNavigationTarget?> ResolveAsync(
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,

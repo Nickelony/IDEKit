@@ -10,7 +10,8 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 
 /// <summary>
 /// Verifies what a row model hands to the template of a row: the text of each kind, the runs at the highlight ranges,
-/// a text that is empty as <see langword="null"/>, the states, and an icon that the hook resolves once and on first read.
+/// a text that is empty as <see langword="null"/>, the states, and an icon that the hook resolves
+/// once and on first read.
 /// </summary>
 [STATestClass]
 public sealed class QuickPickRowModelTests
@@ -39,7 +40,12 @@ public sealed class QuickPickRowModelTests
 	[TestMethod]
 	public void AnEmptyText_ReadsAsNull_SoATemplateHidesItsElement()
 	{
-		var item = new QuickPickItem("a", "alpha") { Description = string.Empty, Detail = string.Empty, TrailingText = string.Empty };
+		var item = new QuickPickItem("a", "alpha")
+		{
+			Description = string.Empty,
+			Detail = string.Empty,
+			TrailingText = string.Empty,
+		};
 
 		var model = new QuickPickRowModel(QuickPickRow.ForItem(item), resolveIcon: null);
 
@@ -128,7 +134,11 @@ public sealed class QuickPickRowModelTests
 	[TestMethod]
 	public void TheIcon_OfAnItemWithoutAnIconKeyOrWithoutAHook_IsNull()
 	{
-		var withoutKey = new QuickPickRowModel(QuickPickRow.ForItem(new QuickPickItem("a", "a")), _ => throw new InvalidOperationException("No icon key."));
+		var withoutKey = new QuickPickRowModel(
+			QuickPickRow.ForItem(new QuickPickItem("a", "a")),
+			_ => throw new InvalidOperationException("No icon key.")
+		);
+
 		var withoutHook = new QuickPickRowModel(QuickPickRow.ForItem(new QuickPickItem("b", "b") { IconKey = "file" }), resolveIcon: null);
 
 		Assert.IsNull(withoutKey.Icon);

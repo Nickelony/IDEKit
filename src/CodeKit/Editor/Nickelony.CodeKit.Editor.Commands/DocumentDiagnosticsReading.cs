@@ -7,11 +7,14 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <param name="IsOpen">Whether an editor shows the document.</param>
 /// <param name="Version">
 /// The version of the document text that the diagnostics were computed for, or <see langword="null"/> when the host
-/// does not name one. A version older than the one of the last edit means that the analysis of the edit has not finished.
+/// does not name one. A version older than the one of the last edit means that the analysis of the edit
+/// has not finished.
 /// </param>
 /// <param name="Total">The number of diagnostics the document has.</param>
 /// <param name="Truncated">Whether <paramref name="Diagnostics"/> holds fewer than <paramref name="Total"/>.</param>
-/// <param name="Diagnostics">The diagnostics in document order, whose ranges are zero-based and whose ends are exclusive.</param>
+/// <param name="Diagnostics">
+/// The diagnostics in document order, whose ranges are zero-based and whose ends are exclusive.
+/// </param>
 internal sealed record DocumentDiagnosticsReading(
 	string Path,
 	bool IsOpen,

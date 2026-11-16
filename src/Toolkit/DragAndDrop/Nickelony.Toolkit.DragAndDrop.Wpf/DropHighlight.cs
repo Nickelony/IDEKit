@@ -5,7 +5,9 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
 public sealed partial class DropHighlight : Control
 {
-	/// <summary>Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(DropHighlight));
 
 	static DropHighlight()

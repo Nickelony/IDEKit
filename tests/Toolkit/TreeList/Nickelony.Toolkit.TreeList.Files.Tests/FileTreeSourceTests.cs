@@ -9,8 +9,21 @@ public sealed class FileTreeSourceTests
 	private FileTreeSource CreateSource(FileTreeSourceOptions? options = null) =>
 		new(rootFolderPath: _tree.Root, fileSystem: _tree, options, timeProvider: _clock);
 
-	private FileTreeSource CreateWatchedSource(RecordingFileWatcherFactory factory) =>
-		new(rootFolderPath: _tree.Root, fileSystem: _tree, options: FileTreeSourceOptions.Default with { CompactFolders = false }, timeProvider: _clock, watcherFactory: factory.Factory);
+	private FileTreeSource CreateWatchedSource(RecordingFileWatcherFactory factory)
+	{
+		return new(
+			rootFolderPath: _tree.Root,
+			fileSystem: _tree,
+
+			options: FileTreeSourceOptions.Default with
+			{
+				CompactFolders = false,
+			},
+
+			timeProvider: _clock,
+			watcherFactory: factory.Factory
+		);
+	}
 
 	private static string[] Names(IEnumerable<FileTreeItem> items) => [.. items.Select(item => item.Name)];
 
@@ -25,7 +38,7 @@ public sealed class FileTreeSourceTests
 
 		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
 
-		CollectionAssert.AreEqual(new[] { "docs", "src", "Alpha.txt", "zeta.txt" }, Names(source.GetRoots()));
+		Assert.AreSequenceEqual(["docs", "src", "Alpha.txt", "zeta.txt"], Names(source.GetRoots()));
 	}
 
 	[TestMethod]
@@ -59,7 +72,7 @@ public sealed class FileTreeSourceTests
 
 		IReadOnlyList<FileTreeItem> children = await source.GetChildrenAsync(new FileTreeItem(folder, "src", true), CancellationToken.None);
 
-		CollectionAssert.AreEqual(new[] { "a.cs", "b.cs" }, Names(children));
+		Assert.AreSequenceEqual(["a.cs", "b.cs"], Names(children));
 	}
 
 	[TestMethod]
@@ -67,7 +80,10 @@ public sealed class FileTreeSourceTests
 	{
 		using FileTreeSource source = CreateSource();
 
-		IReadOnlyList<FileTreeItem> children = await source.GetChildrenAsync(new FileTreeItem(_tree.PathOf("gone"), "gone", true), CancellationToken.None);
+		IReadOnlyList<FileTreeItem> children = await source.GetChildrenAsync(
+			new FileTreeItem(_tree.PathOf("gone"), "gone", true),
+			CancellationToken.None
+		);
 
 		Assert.IsEmpty(children);
 	}
@@ -85,8 +101,8 @@ public sealed class FileTreeSourceTests
 		Assert.AreEqual("java", row.Name);
 		Assert.AreEqual(_tree.PathOf("src/main/java"), row.Path);
 
-		CollectionAssert.AreEqual(new[] { "src", "main", "java" }, row.SegmentNames.ToArray());
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("src"), _tree.PathOf("src/main"), _tree.PathOf("src/main/java") }, row.SegmentPaths.ToArray());
+		Assert.AreSequenceEqual(["src", "main", "java"], [.. row.SegmentNames]);
+		Assert.AreSequenceEqual([_tree.PathOf("src"), _tree.PathOf("src/main"), _tree.PathOf("src/main/java")], [.. row.SegmentPaths]);
 
 		Assert.AreEqual("src/main/java", row.Describe().Label);
 	}
@@ -126,7 +142,7 @@ public sealed class FileTreeSourceTests
 		PathGlobFilter filter = new([".git", "*.tmp"], LocalPathComparisonPolicy.CaseInsensitive);
 		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { PathFilter = filter });
 
-		CollectionAssert.AreEqual(new[] { "keep.txt" }, Names(source.GetRoots()));
+		Assert.AreSequenceEqual(["keep.txt"], Names(source.GetRoots()));
 	}
 
 	[TestMethod]
@@ -134,7 +150,7 @@ public sealed class FileTreeSourceTests
 	{
 		using FileTreeSource source = CreateSource();
 
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("a"), _tree.PathOf("a/b") }, source.GetAncestorKeys(_tree.PathOf("a/b/c.txt")).ToArray());
+		Assert.AreSequenceEqual([_tree.PathOf("a"), _tree.PathOf("a/b")], [.. source.GetAncestorKeys(_tree.PathOf("a/b/c.txt"))]);
 		Assert.IsEmpty(source.GetAncestorKeys(_tree.PathOf("c.txt")));
 	}
 
@@ -142,7 +158,7 @@ public sealed class FileTreeSourceTests
 	public void GetAncestorKeys_WithTheRootShown_StartsAtTheRoot()
 	{
 		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { ShowRoot = true });
-		CollectionAssert.AreEqual(new[] { _tree.Root, _tree.PathOf("a") }, source.GetAncestorKeys(_tree.PathOf("a/c.txt")).ToArray());
+		Assert.AreSequenceEqual([_tree.Root, _tree.PathOf("a")], [.. source.GetAncestorKeys(_tree.PathOf("a/c.txt"))]);
 	}
 
 	[TestMethod]
@@ -156,12 +172,15 @@ public sealed class FileTreeSourceTests
 		source.ItemsChanged += (_, e) => changes.Add(e);
 		source.NotifyFoldersChanged([_tree.PathOf("a/b")], [_tree.PathOf("a/b/c.txt")], []);
 
-		CollectionAssert.AreEqual(
-			new[] { _tree.PathOf("a/b") },
-			changes.Where(change => change.Kind == TreeListChangeKind.Invalidated).Select(change => change.Key).ToArray()
+		Assert.AreSequenceEqual(
+			[_tree.PathOf("a/b")],
+			[.. changes.Where(change => change.Kind == TreeListChangeKind.Invalidated).Select(change => change.Key)]
 		);
 
-		Assert.IsTrue(changes.Any(change => change.Kind == TreeListChangeKind.Reset), "The chain starts at the top level, so the root listing reloads.");
+		Assert.IsTrue(
+			changes.Any(change => change.Kind == TreeListChangeKind.Reset),
+			"The chain starts at the top level, so the root listing reloads."
+		);
 	}
 
 	[TestMethod]
@@ -179,7 +198,11 @@ public sealed class FileTreeSourceTests
 		source.ItemsChanged += (_, e) => reloaded.Add(e.Kind == TreeListChangeKind.Reset ? "<root>" : e.Key);
 		source.NotifyFoldersChanged([_tree.PathOf("src/main/java")], [_tree.PathOf("src/main/java/Util.java")], []);
 
-		CollectionAssert.AreEquivalent(new[] { _tree.PathOf("src/main/java"), _tree.PathOf("src/main") }, reloaded);
+		Assert.AreSequenceEqual(
+			[_tree.PathOf("src/main/java"), _tree.PathOf("src/main")],
+			reloaded,
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -258,19 +281,17 @@ public sealed class FileTreeSourceTests
 		source.ItemsChanged += (_, e) => reloaded.Add(e.Kind == TreeListChangeKind.Reset ? "<root>" : e.Key);
 
 		await source.HandleBatchAsync(
-			new FileChangeBatch(
-				[
-					new FileChange(_tree.PathOf("a/new.txt"), FileChangeKind.Created),
-					new FileChange(_tree.PathOf("a/old.txt"), FileChangeKind.Deleted),
-					new FileChange(_tree.PathOf("b/edited.txt"), FileChangeKind.Changed),
-					new FileChange(_tree.PathOf("top.txt"), FileChangeKind.Created),
-				]
-			),
+			new FileChangeBatch([
+				new FileChange(_tree.PathOf("a/new.txt"), FileChangeKind.Created),
+				new FileChange(_tree.PathOf("a/old.txt"), FileChangeKind.Deleted),
+				new FileChange(_tree.PathOf("b/edited.txt"), FileChangeKind.Changed),
+				new FileChange(_tree.PathOf("top.txt"), FileChangeKind.Created),
+			]),
 
 			CancellationToken.None
 		);
 
-		CollectionAssert.AreEquivalent(new[] { _tree.PathOf("a"), "<root>" }, reloaded);
+		Assert.AreSequenceEqual([_tree.PathOf("a"), "<root>"], reloaded, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -311,7 +332,7 @@ public sealed class FileTreeSourceTests
 		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(file, FileChangeKind.Deleted)]), CancellationToken.None);
 		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(file, FileChangeKind.Created)]), CancellationToken.None);
 
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("sub"), _tree.PathOf("sub") }, reloaded);
+		Assert.AreSequenceEqual([_tree.PathOf("sub"), _tree.PathOf("sub")], reloaded);
 	}
 
 	[TestMethod]
@@ -325,8 +346,19 @@ public sealed class FileTreeSourceTests
 		string copied = _tree.AddFile("src/copied.txt");
 		string target = _tree.AddFolder("dst");
 
-		_ = await service.TransferAsync(sourcePaths: [moved], targetFolder: target, effect: TransferEffects.Move, cancellationToken: CancellationToken.None);
-		_ = await service.TransferAsync(sourcePaths: [copied], targetFolder: target, effect: TransferEffects.Copy, cancellationToken: CancellationToken.None);
+		_ = await service.TransferAsync(
+			sourcePaths: [moved],
+			targetFolder: target,
+			effect: TransferEffects.Move,
+			cancellationToken: CancellationToken.None
+		);
+
+		_ = await service.TransferAsync(
+			sourcePaths: [copied],
+			targetFolder: target,
+			effect: TransferEffects.Copy,
+			cancellationToken: CancellationToken.None
+		);
 
 		List<string> reloaded = [];
 		source.ItemsChanged += (_, e) => reloaded.Add(e.Key);
@@ -336,7 +368,7 @@ public sealed class FileTreeSourceTests
 
 		await source.HandleBatchAsync(new FileChangeBatch([new FileChange(copied, FileChangeKind.Deleted)]), CancellationToken.None);
 
-		CollectionAssert.AreEqual(new[] { _tree.PathOf("src") }, reloaded);
+		Assert.AreSequenceEqual([_tree.PathOf("src")], reloaded);
 	}
 
 	[TestMethod]
@@ -350,10 +382,18 @@ public sealed class FileTreeSourceTests
 		source.ItemsChanged += (_, _) => raised++;
 		IDisposable follow = source.Follow(service);
 
-		_ = service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None).GetAwaiter().GetResult();
+		_ = service
+			.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None)
+			.GetAwaiter()
+			.GetResult();
+
 		int whileFollowing = raised;
 		follow.Dispose();
-		_ = service.CreateAsync(parentFolder: _tree.Root, rawInput: "b.txt", isFolder: false, cancellationToken: CancellationToken.None).GetAwaiter().GetResult();
+
+		_ = service
+			.CreateAsync(parentFolder: _tree.Root, rawInput: "b.txt", isFolder: false, cancellationToken: CancellationToken.None)
+			.GetAwaiter()
+			.GetResult();
 
 		Assert.AreEqual(1, whileFollowing);
 		Assert.AreEqual(whileFollowing, raised);
@@ -374,8 +414,19 @@ public sealed class FileTreeSourceTests
 	[TestMethod]
 	public void TheKeyComparer_FollowsThePathComparison()
 	{
-		using FileTreeSource insensitive = CreateSource(FileTreeSourceOptions.Default with { PathComparison = LocalPathComparisonPolicy.CaseInsensitive });
-		using FileTreeSource sensitive = CreateSource(FileTreeSourceOptions.Default with { PathComparison = LocalPathComparisonPolicy.CaseSensitive });
+		using FileTreeSource insensitive = CreateSource(
+			FileTreeSourceOptions.Default with
+			{
+				PathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			}
+		);
+
+		using FileTreeSource sensitive = CreateSource(
+			FileTreeSourceOptions.Default with
+			{
+				PathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			}
+		);
 
 		Assert.IsTrue(insensitive.KeyComparer.Equals("C:\\A", "c:\\a"));
 		Assert.IsFalse(sensitive.KeyComparer.Equals("C:\\A", "c:\\a"));
@@ -416,7 +467,7 @@ public sealed class FileTreeSourceTests
 	public async Task AWatcherThatFailsWhileStarting_IsDroppedWithoutARestartAndALaterStartTriesAgain()
 	{
 		RecordingFileWatcherFactory factory = new();
-		_ = factory.Enqueue(_tree.Root, StubFileWatcher.FailingAtStart((watcher, error) => factory.Fail(watcher, error)));
+		_ = factory.Enqueue(_tree.Root, StubFileWatcher.FailingAtStart(factory.Fail));
 
 		using FileTreeSource source = CreateWatchedSource(factory);
 		int failures = 0;

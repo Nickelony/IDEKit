@@ -4,11 +4,14 @@ using System.Windows.Controls;
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
 /// <summary>
-/// The default row template of a <see cref="QuickPickBox"/>: it picks the layout of the kind of the row it receives, so a row is templated once.
+/// The default row template of a <see cref="QuickPickBox"/>: it picks the layout of the kind of the row it receives,
+/// so a row is templated once.
 /// </summary>
 internal sealed class QuickPickRowTemplate : DataTemplateSelector
 {
-	/// <summary>The template of the row of an item, which is also the one of any kind that has no template of its own.</summary>
+	/// <summary>
+	/// The template of the row of an item, which is also the one of any kind that has no template of its own.
+	/// </summary>
 	internal DataTemplate? ItemRow { get; set; }
 
 	/// <summary>The template of a separator row.</summary>

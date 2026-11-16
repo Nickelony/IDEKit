@@ -6,10 +6,15 @@ using AvaloniaEdit.Editing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
 
-/// <summary>Creates and binds the margins that the engine creates for itself, which the gutter replaces and puts back.</summary>
+/// <summary>
+/// Creates and binds the margins that the engine creates for itself, which the gutter replaces and puts back.
+/// </summary>
 internal static class GutterSeam
 {
-	/// <summary>Makes the line numbers take the color the editor holds for them, as the engine does for its own line number margin.</summary>
+	/// <summary>
+	/// Makes the line numbers take the color the editor holds for them, as the engine does for its own line
+	/// number margin.
+	/// </summary>
 	internal static void BindLineNumbersForeground(LineNumberMargin margin, TextEditor editor) =>
 		margin.Bind(TextBlock.ForegroundProperty, editor.GetObservable(TextEditor.LineNumbersForegroundProperty));
 

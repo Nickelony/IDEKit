@@ -24,12 +24,21 @@ public sealed partial class CommandRunnerTests
 		var progress = new RecordingCommandProgress();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions(), ThreeSteps());
 
-		CommandRunResult result = await runner.RunWithProgressAsync(TestCommands.Request("rooms.compile", """{"quarterTurns":1}"""), progress, CancellationToken.None);
+		CommandRunResult result = await runner.RunWithProgressAsync(
+			TestCommands.Request("rooms.compile", """{"quarterTurns":1}"""),
+			progress,
+			CancellationToken.None
+		);
 
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
 
 		Assert.AreSequenceEqual(
-			[new CommandProgress(0.25, "Compiling the rooms."), new CommandProgress(0.5, "Compiling the textures."), new CommandProgress(1, "Writing the level.")],
+			[
+				new CommandProgress(0.25, "Compiling the rooms."),
+				new CommandProgress(0.5, "Compiling the textures."),
+				new CommandProgress(1, "Writing the level."),
+			],
+
 			progress.Reports
 		);
 	}
@@ -49,7 +58,7 @@ public sealed partial class CommandRunnerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationSnapshot> changes = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
+		tracker.Changed += (_, e) => changes.Add(e.Operation);
 
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Operations = tracker }, ThreeSteps());
 
@@ -68,7 +77,7 @@ public sealed partial class CommandRunnerTests
 		var progress = new RecordingCommandProgress();
 
 		List<double?> fractions = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => fractions.Add(e.Operation.Progress);
+		tracker.Changed += (_, e) => fractions.Add(e.Operation.Progress);
 
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Operations = tracker }, ThreeSteps());
 
@@ -96,6 +105,9 @@ public sealed partial class CommandRunnerTests
 	public void RunWithProgressAsync_ANullProgress_ThrowsArgumentNull()
 	{
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions(), ThreeSteps());
-		Assert.ThrowsExactly<ArgumentNullException>(() => runner.RunWithProgressAsync(TestCommands.Request("rooms.compile"), null!, CancellationToken.None));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			runner.RunWithProgressAsync(TestCommands.Request("rooms.compile"), null!, CancellationToken.None)
+		);
 	}
 }

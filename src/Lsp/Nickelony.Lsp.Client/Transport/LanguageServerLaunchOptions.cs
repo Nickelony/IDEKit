@@ -7,8 +7,9 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Describes how a transport launches the language-server process.</summary>
 /// <remarks>
 /// <see cref="StdioLanguageServerTransport"/> always launches its server with these settings,
-/// and <see cref="TcpLanguageServerTransport"/> does when it starts a server. Record equality compares the collection members by reference
-/// and the factory by delegate equality, so two content-equal instances built from equal-but-distinct collections are not equal.
+/// and <see cref="TcpLanguageServerTransport"/> does when it starts a server. Record equality compares
+/// the collection members by reference and the factory by delegate equality, so two content-equal instances built
+/// from equal-but-distinct collections are not equal.
 /// </remarks>
 /// <example>
 /// <code>
@@ -37,8 +38,8 @@ public sealed record LanguageServerLaunchOptions
 	private StringComparer _environmentVariableNameComparer = StringComparer.Ordinal;
 
 	/// <summary>
-	/// The command-line arguments passed to the language-server process; the list is copied on assignment, and <see langword="null"/> means
-	/// no arguments.
+	/// The command-line arguments passed to the language-server process; the list is copied on assignment,
+	/// and <see langword="null"/> means no arguments.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned list contains a <see langword="null"/> entry.</exception>
 	public IReadOnlyList<string> ServerArguments
@@ -48,13 +49,14 @@ public sealed record LanguageServerLaunchOptions
 	}
 
 	/// <summary>
-	/// The working directory for the language-server process, or <see langword="null"/> to use the directory containing the server executable
-	/// (the process current directory when the executable path has no directory part).
+	/// The working directory for the language-server process, or <see langword="null"/> to use the directory containing
+	/// the server executable (the process current directory when the executable path has no directory part).
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is empty or whitespace-only.</exception>
 	/// <remarks>
-	/// Servers that resolve configuration or support files relative to the workspace root need <see cref="ServerWorkingDirectory"/> set to that root,
-	/// because the process default is the executable's own directory. The transport resolves the default on each connect.
+	/// Servers that resolve configuration or support files relative
+	/// to the workspace root need <see cref="ServerWorkingDirectory"/> set to that root, because the process default
+	/// is the executable's own directory. The transport resolves the default on each connect.
 	/// </remarks>
 	public string? ServerWorkingDirectory
 	{
@@ -62,17 +64,21 @@ public sealed record LanguageServerLaunchOptions
 		init => _serverWorkingDirectory = value is null ? null : ValidateServerWorkingDirectory(value, nameof(ServerWorkingDirectory));
 	}
 
-	/// <summary>The comparer for the environment-variable names when <see cref="EnvironmentVariables"/> is copied and validated.</summary>
+	/// <summary>
+	/// The comparer for the environment-variable names when <see cref="EnvironmentVariables"/> is copied and validated.
+	/// </summary>
 	/// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <see cref="EnvironmentVariables"/> was already assigned and contains two entries that compare equal under the new comparer.
+	/// <see cref="EnvironmentVariables"/> was already assigned and contains two entries that compare equal
+	/// under the new comparer.
 	/// </exception>
 	/// <remarks>
-	/// The default is <see cref="StringComparer.Ordinal"/>, so the option stays host-neutral:
-	/// two entries that differ only in casing are treated as distinct sibling variables. A host whose process environment is case-insensitive
-	/// (for example Windows) assigns <see cref="StringComparer.OrdinalIgnoreCase"/> so such siblings are rejected instead of silently
-	/// overwriting each other in the child process environment. This property and <see cref="EnvironmentVariables"/> are order-independent:
-	/// assigning this comparer after <see cref="EnvironmentVariables"/> re-validates the already-copied entries, so an object initializer
+	/// The default is <see cref="StringComparer.Ordinal"/>, so the option stays host-neutral: two entries that differ
+	/// only in casing are treated as distinct sibling variables. A host whose process environment is case-insensitive
+	/// (for example Windows) assigns <see cref="StringComparer.OrdinalIgnoreCase"/> so such siblings
+	/// are rejected instead of silently overwriting each other in the child process environment.
+	/// This property and <see cref="EnvironmentVariables"/> are order-independent: assigning this comparer
+	/// after <see cref="EnvironmentVariables"/> re-validates the already-copied entries, so an object initializer
 	/// cannot change the duplicate-detection outcome by ordering the assignments.
 	/// </remarks>
 	public StringComparer EnvironmentVariableNameComparer
@@ -92,15 +98,17 @@ public sealed record LanguageServerLaunchOptions
 	}
 
 	/// <summary>
-	/// Additional environment variables applied to the language-server process; the variables are added on top of the environment the process
-	/// would otherwise inherit, and the dictionary is copied on assignment with <see langword="null"/> meaning none.
+	/// Additional environment variables applied to the language-server process; the variables are added
+	/// on top of the environment the process would otherwise inherit, and the dictionary is copied on assignment
+	/// with <see langword="null"/> meaning none.
 	/// </summary>
 	/// <exception cref="ArgumentException">
-	/// The assigned dictionary contains two entries that compare equal under <see cref="EnvironmentVariableNameComparer"/>.
+	/// The assigned dictionary contains two entries that compare equal
+	/// under <see cref="EnvironmentVariableNameComparer"/>.
 	/// </exception>
 	/// <remarks>
-	/// The copy uses <see cref="EnvironmentVariableNameComparer"/> for its key semantics, so with the default ordinal comparer the entries
-	/// are preserved exactly as supplied.
+	/// The copy uses <see cref="EnvironmentVariableNameComparer"/> for its key semantics, so with the default ordinal
+	/// comparer the entries are preserved exactly as supplied.
 	/// </remarks>
 	public IReadOnlyDictionary<string, string> EnvironmentVariables
 	{
@@ -109,14 +117,15 @@ public sealed record LanguageServerLaunchOptions
 	}
 
 	/// <summary>
-	/// The factory that supplies the child-process lifetime guard the transport binds a spawned
-	/// server process to; defaults to <see langword="null"/>, which selects the platform default (a shared kill-on-close job object on Windows,
-	/// a documented no-op elsewhere).
+	/// The factory that supplies the child-process lifetime guard the transport
+	/// binds a spawned server process to; defaults to <see langword="null"/>, which selects the platform default
+	/// (a shared kill-on-close job object on Windows, a documented no-op elsewhere).
 	/// </summary>
 	/// <remarks>
-	/// Assign a factory to replace the platform default, for example to bind the child to a container or job the host already owns,
-	/// or to install a guard with host-specific teardown semantics. The transport invokes the factory once per connect so it can return a fresh guard
-	/// for each session, and it logs a guard's failure to bind at the debug level.
+	/// Assign a factory to replace the platform default, for example to bind the child to a container
+	/// or job the host already owns, or to install a guard with host-specific teardown semantics. The transport invokes
+	/// the factory once per connect so it can return a fresh guard for each session, and it logs a guard's failure
+	/// to bind at the debug level.
 	/// </remarks>
 	public Func<IChildProcessLifetimeGuard>? ChildProcessLifetimeGuardFactory { get; init; }
 
@@ -150,7 +159,8 @@ public sealed record LanguageServerLaunchOptions
 	}
 
 	/// <summary>
-	/// Copies a caller-supplied environment dictionary with the configured comparer, rejecting sibling entries that compare equal under it.
+	/// Copies a caller-supplied environment dictionary with the configured comparer, rejecting sibling entries
+	/// that compare equal under it.
 	/// </summary>
 	/// <param name="value">The environment dictionary to copy.</param>
 	/// <returns>A frozen copy whose key semantics follow <see cref="EnvironmentVariableNameComparer"/>.</returns>

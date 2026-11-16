@@ -19,7 +19,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers how the sample tells an editor which of its texts a language server received, so the tokens of the server follow the typing since.
+/// Covers how the sample tells an editor which of its texts a language server received, so the tokens of the server
+/// follow the typing since.
 /// </summary>
 [STATestClass]
 public sealed class SampleServerVersionsTests

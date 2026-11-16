@@ -2,7 +2,9 @@ using System.Diagnostics;
 
 namespace Nickelony.Toolkit.AtomicFiles.Tests;
 
-/// <summary>Verifies that the locator names the processes that hold a file or a folder on Windows and answers nothing elsewhere.</summary>
+/// <summary>
+/// Verifies that the locator names the processes that hold a file or a folder on Windows and answers nothing elsewhere.
+/// </summary>
 [TestClass]
 public sealed class FileHolderLocatorTests
 {
@@ -76,7 +78,9 @@ public sealed class FileHolderLocatorTests
 		string path = temp.GetFilePath("held.txt");
 
 		// The child redirects its output to the file, so cmd.exe and the ping it starts hold the file open for the length of the run.
-		using Process child = Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping -n 30 127.0.0.1 > \"{path}\"") { CreateNoWindow = true, UseShellExecute = false })!;
+		using Process child = Process.Start(
+			new ProcessStartInfo("cmd.exe", $"/c ping -n 30 127.0.0.1 > \"{path}\"") { CreateNoWindow = true, UseShellExecute = false }
+		)!;
 
 		try
 		{

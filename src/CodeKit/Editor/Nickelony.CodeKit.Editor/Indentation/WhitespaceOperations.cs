@@ -5,20 +5,22 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 
 /// <summary>Converts between spaces and tabs in text while preserving the original line terminators.</summary>
 /// <remarks>
-/// Tab stops are computed from UTF-16 code units, so a surrogate pair counts as two columns and text containing wide or zero-width
-/// characters is approximated. When nothing converts, the original instance is returned. A size above <see cref="IndentationOperations.MaxSize"/>
-/// is rejected.
+/// Tab stops are computed from UTF-16 code units, so a surrogate pair counts as two columns and text
+/// containing wide or zero-width characters is approximated. When nothing converts, the original instance is returned.
+/// A size above <see cref="IndentationOperations.MaxSize"/> is rejected.
 /// </remarks>
 public static class WhitespaceOperations
 {
 	/// <summary>Converts leading space indentation to tabs using the specified tab size.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
+	/// <paramref name="tabSize"/> is less than or equal to zero or greater
+	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
-	/// Only leading spaces and tabs are converted; other whitespace (a form feed, a non-breaking space) ends the indentation scan as content.
-	/// Existing tabs and partial space groups that do not reach a tab stop are preserved.
+	/// Only leading spaces and tabs are converted; other whitespace (a form feed, a non-breaking space)
+	/// ends the indentation scan as content. Existing tabs and partial space groups that do not reach a tab stop
+	/// are preserved.
 	/// </remarks>
 	public static string ConvertIndentationToTabs(string text, int tabSize)
 	{
@@ -32,12 +34,13 @@ public static class WhitespaceOperations
 	/// <summary>Converts leading tab indentation to spaces using the specified tab size.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
+	/// <paramref name="tabSize"/> is less than or equal to zero or greater
+	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
-	/// Each tab of a line's leading spaces and tabs advances to the next tab stop, so the indentation keeps its width. Whatever follows the first
-	/// other character of a line stays as it is, which keeps a tab inside a string literal or after code. Use <see cref="ExpandTabs"/> to expand
-	/// every tab.
+	/// Each tab of a line's leading spaces and tabs advances to the next tab stop, so the indentation keeps its width.
+	/// Whatever follows the first other character of a line stays as it is, which keeps a tab inside a string literal
+	/// or after code. Use <see cref="ExpandTabs"/> to expand every tab.
 	/// </remarks>
 	public static string ConvertIndentationToSpaces(string text, int tabSize)
 	{
@@ -55,9 +58,10 @@ public static class WhitespaceOperations
 	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
-	/// Only leading spaces change: a run of whole levels takes the new size, and a remainder that is not a whole level stays as it is, so an aligned
-	/// continuation line keeps its offset from its level. A line whose leading whitespace holds a tab is left as it is, because the width of a tab
-	/// is the tab size of the editor and not a count of spaces; convert such text with <see cref="ConvertIndentationToSpaces"/> first.
+	/// Only leading spaces change: a run of whole levels takes the new size, and a remainder that is not a whole
+	/// level stays as it is, so an aligned continuation line keeps its offset from its level. A line whose leading
+	/// whitespace holds a tab is left as it is, because the width of a tab is the tab size of the editor
+	/// and not a count of spaces; convert such text with <see cref="ConvertIndentationToSpaces"/> first.
 	/// </remarks>
 	public static string ResizeIndentation(string text, int currentSize, int newSize)
 	{
@@ -72,11 +76,12 @@ public static class WhitespaceOperations
 	/// <summary>Expands every tab in the text to as many spaces as needed to reach the next tab stop.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
+	/// <paramref name="tabSize"/> is less than or equal to zero or greater
+	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
-	/// A tab after the first other character of a line expands too, including one inside a string literal, so a host that converts indentation calls
-	/// <see cref="ConvertIndentationToSpaces"/> instead.
+	/// A tab after the first other character of a line expands too, including one inside a string literal, so a host
+	/// that converts indentation calls <see cref="ConvertIndentationToSpaces"/> instead.
 	/// </remarks>
 	public static string ExpandTabs(string text, int tabSize)
 	{
@@ -116,8 +121,8 @@ public static class WhitespaceOperations
 	}
 
 	/// <summary>
-	/// Appends one line with its leading whitespace converted, creating the output builder when the first line changes so the unchanged input prefix
-	/// stays implicit.
+	/// Appends one line with its leading whitespace converted, creating the output builder when the first line changes
+	/// so the unchanged input prefix stays implicit.
 	/// </summary>
 	private static void AppendConvertedIndentation(
 		ref StringBuilder? builder,
@@ -146,8 +151,8 @@ public static class WhitespaceOperations
 	}
 
 	/// <summary>
-	/// Appends one line with every tab expanded to the next tab stop, creating the output builder when the first tab is expanded so the unchanged
-	/// input prefix stays implicit.
+	/// Appends one line with every tab expanded to the next tab stop, creating the output builder when the first tab
+	/// is expanded so the unchanged input prefix stays implicit.
 	/// </summary>
 	private static void AppendExpandedTabs(ref StringBuilder? builder, string text, int lineStart, ReadOnlySpan<char> line, int tabSize)
 	{
@@ -174,8 +179,8 @@ public static class WhitespaceOperations
 	}
 
 	/// <summary>
-	/// Ensures the output builder exists and already contains the unchanged input prefix, so the caller can append converted output
-	/// from <paramref name="prefixLength"/> on.
+	/// Ensures the output builder exists and already contains the unchanged input prefix, so the caller can append
+	/// converted output from <paramref name="prefixLength"/> on.
 	/// </summary>
 	private static StringBuilder EnsureBuilder(ref StringBuilder? builder, string text, int prefixLength)
 	{

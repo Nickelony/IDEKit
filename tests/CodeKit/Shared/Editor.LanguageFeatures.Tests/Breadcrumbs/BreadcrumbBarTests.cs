@@ -33,7 +33,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the breadcrumb bar as a lookless control: its template, its keys, its host part, its segments and a switch of the theme variant.</summary>
+/// <summary>
+/// Covers the breadcrumb bar as a lookless control: its template, its keys, its host part, its segments and a switch
+/// of the theme variant.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -165,17 +168,15 @@ public sealed class BreadcrumbBarTests
 	{
 		BreadcrumbBar bar = CreateBarWithTwoSegments();
 
-		using (HostWindow hostWindow = TestHost.ShowInHostWindow(bar))
-		{
-			Control firstSegment = bar.Segments.Children.OfType<Button>().First();
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(bar);
+		Control firstSegment = bar.Segments.Children.OfType<Button>().First();
 
-			SwitchToDark(hostWindow);
+		SwitchToDark(hostWindow);
 
-			Assert.AreSame(firstSegment, bar.Segments.Children.OfType<Button>().First());
-			Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(bar.Background));
-			Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(bar.Foreground));
-			Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(((Button)firstSegment).Foreground));
-		}
+		Assert.AreSame(firstSegment, bar.Segments.Children.OfType<Button>().First());
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(bar.Background));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(bar.Foreground));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(((Button)firstSegment).Foreground));
 	}
 
 	[TestMethod]
@@ -196,7 +197,12 @@ public sealed class BreadcrumbBarTests
 
 		DocumentSymbol inner = new("inner", DocumentSymbolKind.Function, TextRange.FromBounds(15, 22));
 
-		DocumentSymbol function = new(name: "f", kind: DocumentSymbolKind.Function, range: TextRange.FromBounds(0, 26), selectionRange: TextRange.FromBounds(9, 10))
+		DocumentSymbol function = new(
+			name: "f",
+			kind: DocumentSymbolKind.Function,
+			range: TextRange.FromBounds(0, 26),
+			selectionRange: TextRange.FromBounds(9, 10)
+		)
 		{
 			Children = [inner],
 		};
@@ -207,7 +213,11 @@ public sealed class BreadcrumbBarTests
 				editor: editor.GetCodeEditor(),
 				documentUri: TestDocumentUris.Of("bar-height.lua"),
 				provider: new FixedSymbolProvider(function),
-				options: DocumentSymbolControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(1.0) }
+
+				options: DocumentSymbolControllerOptions.Default with
+				{
+					SettleDelay = TimeSpan.FromMilliseconds(1.0),
+				}
 			);
 
 			DispatcherTestHelpers.PumpUntil(() => symbols.Snapshot.Symbols.Count > 0);
@@ -340,12 +350,16 @@ public sealed class BreadcrumbBarTests
 
 		Assert.IsTrue(MenuTemplateTestHelpers.ShowsOnlyItems(menu), "The platform template wraps the items in a grid that draws the gutter.");
 	}
-
 #endif // !AVALONIA
 
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider
 	{
-		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
+		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+			DocumentSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			return Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
+		}
 	}
 }

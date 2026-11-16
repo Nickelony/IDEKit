@@ -1,13 +1,16 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Matches the labels of a tree against the text of a filter, the one rule that the rows of a controller and the index of a source share.
+/// Matches the labels of a tree against the text of a filter, the one rule that the rows of a controller and the index
+/// of a source share.
 /// </summary>
 /// <remarks>
 /// <para>
-/// In <see cref="TreeListFilterMode.Substring"/> a label matches when it holds the text, ignoring case, and a match at the start of the label scores
-/// above one inside it. In <see cref="TreeListFilterMode.Fuzzy"/> a <see cref="FuzzyMatcher"/> in text mode scores the label, so the characters
-/// of the text appear in the label in order and whitespace splits the text into pieces that must all match.
+/// In <see cref="TreeListFilterMode.Substring"/>
+/// a label matches when it holds the text, ignoring case, and a match at the start of the label
+/// scores above one inside it. In <see cref="TreeListFilterMode.Fuzzy"/> a <see cref="FuzzyMatcher"/> in text
+/// mode scores the label, so the characters of the text appear in the label in order and whitespace splits the text
+/// into pieces that must all match.
 /// </para>
 /// <para>
 /// A matcher is immutable and safe to call from several threads, and an empty text matches no label.
@@ -23,7 +26,9 @@ public sealed class TreeListFilterMatcher
 
 	/// <param name="query">The text and the mode.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="query"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">The mode of <paramref name="query"/> is not a defined value.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The mode of <paramref name="query"/> is not a defined value.
+	/// </exception>
 	public TreeListFilterMatcher(TreeListFilterQuery query)
 	{
 		ArgumentNullException.ThrowIfNull(query);
@@ -39,11 +44,13 @@ public sealed class TreeListFilterMatcher
 
 	/// <summary>Scores a label.</summary>
 	/// <param name="label">The label of a row or the name of an entry.</param>
-	/// <returns>A positive score when the label matches, a higher one for a better match, and <c>0</c> when it does not.</returns>
+	/// <returns>
+	/// A positive score when the label matches, a higher one for a better match, and <c>0</c> when it does not.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The call builds no ranges, so a source that ranks every name of a large folder uses it, and a row that shows its matched characters
-	/// uses <see cref="TryMatch"/>.
+	/// The call builds no ranges, so a source that ranks every name of a large folder uses it, and a row that shows
+	/// its matched characters uses <see cref="TryMatch"/>.
 	/// </remarks>
 	public int Score(string label)
 	{
@@ -62,7 +69,9 @@ public sealed class TreeListFilterMatcher
 
 	/// <summary>Matches a label and reports the characters to highlight.</summary>
 	/// <param name="label">The label of a row.</param>
-	/// <param name="match">The match when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.</param>
+	/// <param name="match">
+	/// The match when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
+	/// </param>
 	/// <returns><see langword="true"/> when the label matches; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	public bool TryMatch(string label, out FuzzyMatch match)

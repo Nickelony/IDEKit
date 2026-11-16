@@ -1,11 +1,13 @@
 namespace Nickelony.Toolkit.ColorSpaces;
 
-/// <summary>A named list of color slots, each holding a color or nothing, that a picker shows as a grid of swatches.</summary>
+/// <summary>
+/// A named list of color slots, each holding a color or nothing, that a picker shows as a grid of swatches.
+/// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="IsEditable"/> says whether a person may assign a slot from the picker; the owner of the palette changes it at any time
-/// with <see cref="SetSlot"/> and <see cref="Replace"/>. <see cref="Changed"/> follows each change, so a host that keeps the custom colors of a user
-/// saves them there.
+/// <see cref="IsEditable"/> says whether a person may assign a slot from the picker; the owner of the palette changes
+/// it at any time with <see cref="SetSlot"/> and <see cref="Replace"/>. <see cref="Changed"/> follows each change,
+/// so a host that keeps the custom colors of a user saves them there.
 /// </para>
 /// <para>
 /// A palette is used from one thread, the thread of the picker that shows it.
@@ -17,8 +19,12 @@ public sealed class ColorPalette
 
 	/// <param name="name">The name that a picker shows above the swatches.</param>
 	/// <param name="slots">The slots in order; <see langword="null"/> is an empty slot.</param>
-	/// <param name="isEditable"><see langword="true"/> when a person may assign and clear a slot from the picker.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="name"/> or <paramref name="slots"/> is <see langword="null"/>.</exception>
+	/// <param name="isEditable">
+	/// <see langword="true"/> when a person may assign and clear a slot from the picker.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="name"/> or <paramref name="slots"/> is <see langword="null"/>.
+	/// </exception>
 	public ColorPalette(string name, IEnumerable<ArgbColor?> slots, bool isEditable = false)
 	{
 		ArgumentNullException.ThrowIfNull(name);
@@ -40,14 +46,17 @@ public sealed class ColorPalette
 	public bool IsEditable { get; }
 
 	/// <summary>
-	/// The slots in order, where <see langword="null"/> is an empty slot; a later change gives a new list and leaves this one as it was.
+	/// The slots in order, where <see langword="null"/> is an empty slot; a later change gives a new list and leaves
+	/// this one as it was.
 	/// </summary>
 	public IReadOnlyList<ArgbColor?> Slots => _slots;
 
 	/// <summary>Replaces the color of one slot.</summary>
 	/// <param name="index">The index of the slot.</param>
 	/// <param name="color">The new color, or <see langword="null"/> to empty the slot.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not below the number of slots.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="index"/> is negative or not below the number of slots.
+	/// </exception>
 	public void SetSlot(int index, ArgbColor? color)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(index);

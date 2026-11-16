@@ -5,17 +5,19 @@ using Lua;
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
 /// <summary>
-/// Replaces <c>string.find</c>, <c>string.match</c>, <c>string.gmatch</c> and <c>string.gsub</c> with versions that a token can cancel.
+/// Replaces <c>string.find</c>, <c>string.match</c>, <c>string.gmatch</c> and <c>string.gsub</c> with versions
+/// that a token can cancel.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The functions of the interpreter backtrack without a check of the token, so a pattern such as <c>.-.-.-b</c> on a few thousand characters
-/// runs for far longer than the time bound of a script. The replacements call <see cref="LuaPatternMatcher"/>, which checks the token as it matches,
-/// and otherwise follow the functions of Lua 5.2: the arguments, the results and the errors.
+/// The functions of the interpreter backtrack without a check of the token, so a pattern
+/// such as <c>.-.-.-b</c> on a few thousand characters runs for far longer than the time bound of a script.
+/// The replacements call <see cref="LuaPatternMatcher"/>, which checks the token as it matches, and otherwise follow
+/// the functions of Lua 5.2: the arguments, the results and the errors.
 /// </para>
 /// <para>
-/// A replacement string of <c>string.gsub</c> repeats once for each match, so the result is bounded like the string of the other replaced functions
-/// and raises a Lua error above the bound.
+/// A replacement string of <c>string.gsub</c> repeats once for each match, so the result is bounded like the string
+/// of the other replaced functions and raises a Lua error above the bound.
 /// </para>
 /// </remarks>
 internal static class LuaPatternInstaller
@@ -27,8 +29,14 @@ internal static class LuaPatternInstaller
 	{
 		LuaTable strings = state.Environment[new LuaValue("string")].Read<LuaTable>();
 
-		strings[new LuaValue("find")] = new LuaValue(new LuaFunction("find", (context, token) => ValueTask.FromResult(Find(context, isFind: true, token))));
-		strings[new LuaValue("match")] = new LuaValue(new LuaFunction("match", (context, token) => ValueTask.FromResult(Find(context, isFind: false, token))));
+		strings[new LuaValue("find")] = new LuaValue(
+			new LuaFunction("find", (context, token) => ValueTask.FromResult(Find(context, isFind: true, token)))
+		);
+
+		strings[new LuaValue("match")] = new LuaValue(
+			new LuaFunction("match", (context, token) => ValueTask.FromResult(Find(context, isFind: false, token)))
+		);
+
 		strings[new LuaValue("gmatch")] = new LuaValue(new LuaFunction("gmatch", (context, _) => ValueTask.FromResult(GMatch(context))));
 		strings[new LuaValue("gsub")] = new LuaValue(new LuaFunction("gsub", (context, token) => GSubAsync(context, maxCharacters, token)));
 	}
@@ -76,8 +84,7 @@ internal static class LuaPatternInstaller
 
 				return context.Return(results);
 			}
-		}
-		while (start++ < source.Length && !isAnchored);
+		} while (start++ < source.Length && !isAnchored);
 
 		return context.Return(LuaValue.Nil);
 	}
@@ -201,7 +208,9 @@ internal static class LuaPatternInstaller
 				return;
 
 			case LuaValueType.Function:
-				LuaValue[] answers = await state.CallAsync(replacement, matcher.GetCaptures(start, end, includeWholeMatch: true), cancellationToken).ConfigureAwait(false);
+				LuaValue[] answers = await state
+					.CallAsync(replacement, matcher.GetCaptures(start, end, includeWholeMatch: true), cancellationToken)
+					.ConfigureAwait(false);
 
 				value = answers.Length > 0 ? answers[0] : LuaValue.Nil;
 				break;
@@ -278,9 +287,16 @@ internal static class LuaPatternInstaller
 		double number;
 
 		if (value.Type == LuaValueType.Number)
+		{
 			number = value.Read<double>();
-		else if (value.Type != LuaValueType.String || !double.TryParse(s: value.Read<string>(), style: NumberStyles.Float, provider: CultureInfo.InvariantCulture, result: out number))
+		}
+		else if (
+			value.Type != LuaValueType.String
+			|| !double.TryParse(s: value.Read<string>(), style: NumberStyles.Float, provider: CultureInfo.InvariantCulture, result: out number)
+		)
+		{
 			throw ArgumentError(state: context.State, function, argument: index + 1, message: $"number expected, got {TypeName(value.Type)}");
+		}
 
 		LuaRuntimeException.ThrowBadArgumentIfNumberIsNotInteger(context.State, index + 1, number);
 

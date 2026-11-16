@@ -118,9 +118,20 @@ public sealed class CompletionTriggerResolverTests
 		IReadOnlyList<string> announced = [" ", "(", "."];
 		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with { AcceptsTriggerCharacter = character => character == '.' };
 
-		Assert.AreEqual(CompletionTriggerMode.Immediate, CompletionTriggerResolver.Resolve(typed: '.', scope: CompletionScopes.Code, triggerCharacters: announced, policy));
-		Assert.AreEqual(CompletionTriggerMode.None, CompletionTriggerResolver.Resolve(typed: ' ', scope: CompletionScopes.Code, triggerCharacters: announced, policy));
-		Assert.AreEqual(CompletionTriggerMode.None, CompletionTriggerResolver.Resolve(typed: '(', scope: CompletionScopes.Code, triggerCharacters: announced, policy));
+		Assert.AreEqual(
+			CompletionTriggerMode.Immediate,
+			CompletionTriggerResolver.Resolve(typed: '.', scope: CompletionScopes.Code, triggerCharacters: announced, policy)
+		);
+
+		Assert.AreEqual(
+			CompletionTriggerMode.None,
+			CompletionTriggerResolver.Resolve(typed: ' ', scope: CompletionScopes.Code, triggerCharacters: announced, policy)
+		);
+
+		Assert.AreEqual(
+			CompletionTriggerMode.None,
+			CompletionTriggerResolver.Resolve(typed: '(', scope: CompletionScopes.Code, triggerCharacters: announced, policy)
+		);
 	}
 
 	[TestMethod]
@@ -129,7 +140,18 @@ public sealed class CompletionTriggerResolverTests
 		IReadOnlyList<string> announced = [" ", "(", "."];
 
 		foreach (char typed in " (.")
-			Assert.AreEqual(CompletionTriggerMode.Immediate, CompletionTriggerResolver.Resolve(typed, scope: CompletionScopes.Code, triggerCharacters: announced, policy: CompletionTriggerPolicy.Default));
+		{
+			Assert.AreEqual(
+				CompletionTriggerMode.Immediate,
+
+				CompletionTriggerResolver.Resolve(
+					typed,
+					scope: CompletionScopes.Code,
+					triggerCharacters: announced,
+					policy: CompletionTriggerPolicy.Default
+				)
+			);
+		}
 	}
 
 	[TestMethod]
@@ -138,6 +160,9 @@ public sealed class CompletionTriggerResolverTests
 		IReadOnlyList<string> announced = ["_"];
 		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with { AcceptsTriggerCharacter = static _ => false };
 
-		Assert.AreEqual(CompletionTriggerMode.Scheduled, CompletionTriggerResolver.Resolve(typed: '_', scope: CompletionScopes.Code, triggerCharacters: announced, policy));
+		Assert.AreEqual(
+			CompletionTriggerMode.Scheduled,
+			CompletionTriggerResolver.Resolve(typed: '_', scope: CompletionScopes.Code, triggerCharacters: announced, policy)
+		);
 	}
 }

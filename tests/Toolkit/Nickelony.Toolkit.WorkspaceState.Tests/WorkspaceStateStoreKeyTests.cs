@@ -2,7 +2,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
-/// <summary>Covers the keys of documents: a path below the root is relative with slashes, any other path is its full normalized path.</summary>
+/// <summary>
+/// Covers the keys of documents: a path below the root is relative with slashes, any other path is its full
+/// normalized path.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreKeyTests
 {

@@ -11,6 +11,7 @@
 	<Style TargetType="{x:Type local:StickyScrollStrip}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.StickyScrollStripBackground}}" />
 		<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.StickyScrollStripForeground}}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:StickyScrollStrip}">

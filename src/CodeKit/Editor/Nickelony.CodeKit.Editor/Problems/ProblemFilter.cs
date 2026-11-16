@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.Editor.Problems;
 
 /// <summary>Chooses which problems a <see cref="ProblemTracker"/> shows.</summary>
 /// <remarks>
-/// A problem passes when its severity is one of <see cref="Severities"/> and <see cref="Text"/> occurs, ignoring case, in its message, code, source,
-/// project or document.
+/// A problem passes when its severity is one of <see cref="Severities"/> and <see cref="Text"/> occurs, ignoring case,
+/// in its message, code, source, project or document.
 /// </remarks>
 public sealed record ProblemFilter
 {

@@ -4,21 +4,26 @@ using System.Windows.Controls;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf;
 
 /// <summary>
-/// A panel that stacks its children in one direction with a gap between the visible ones, measured and arranged as the Avalonia 12 stack panel does.
+/// A panel that stacks its children in one direction with a gap between the visible ones, measured and arranged
+/// as the Avalonia 12 stack panel does.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A child is measured with an unbounded length along the stacking direction, so a wrapping child wraps at its own width and the stack asks
-/// for the room it needs. Across the direction, a child gets the larger of the panel width and its own desired width.
+/// A child is measured with an unbounded length along the stacking direction, so a wrapping
+/// child wraps at its own width and the stack asks for the room it needs. Across the direction, a child gets the larger
+/// of the panel width and its own desired width.
 /// </para>
 /// <para>
-/// The panel does not implement <see cref="System.Windows.Controls.Primitives.IScrollInfo"/>, so a <see cref="ScrollViewer"/> scrolls it by pixels,
-/// and <see cref="ScrollViewer.CanContentScroll"/> has no effect on it.
+/// The panel does not implement <see cref="System.Windows.Controls.Primitives.IScrollInfo"/>,
+/// so a <see cref="ScrollViewer"/> scrolls it by pixels, and <see cref="ScrollViewer.CanContentScroll"/> has no effect
+/// on it.
 /// </para>
 /// </remarks>
 public sealed class SpacedStackPanel : Panel
 {
-	/// <summary>Identifies the <see cref="Orientation"/> dependency property, which is the one of <see cref="StackPanel"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="Orientation"/> dependency property, which is the one of <see cref="StackPanel"/>.
+	/// </summary>
 	public static readonly DependencyProperty OrientationProperty = StackPanel.OrientationProperty.AddOwner(
 		typeof(SpacedStackPanel),
 		new FrameworkPropertyMetadata(Orientation.Vertical, FrameworkPropertyMetadataOptions.AffectsMeasure)
@@ -27,14 +32,20 @@ public sealed class SpacedStackPanel : Panel
 	/// <summary>Identifies the <see cref="Spacing"/> dependency property.</summary>
 	public static readonly DependencyProperty SpacingProperty = PanelSpacing.Register(nameof(Spacing), typeof(SpacedStackPanel));
 
-	/// <summary>The direction the children are stacked in; <see cref="System.Windows.Controls.Orientation.Vertical"/> by default.</summary>
+	/// <summary>
+	/// The direction the children
+	/// are stacked in; <see cref="System.Windows.Controls.Orientation.Vertical"/> by default.
+	/// </summary>
 	public Orientation Orientation
 	{
 		get => (Orientation)GetValue(OrientationProperty);
 		set => SetValue(OrientationProperty, value);
 	}
 
-	/// <summary>The gap between two visible children, in device-independent pixels; 0 by default. A negative value overlaps the children.</summary>
+	/// <summary>
+	/// The gap between two visible children, in device-independent pixels; 0 by default. A negative value overlaps
+	/// the children.
+	/// </summary>
 	public double Spacing
 	{
 		get => (double)GetValue(SpacingProperty);
@@ -52,7 +63,10 @@ public sealed class SpacedStackPanel : Panel
 	{
 		bool horizontal = Orientation == Orientation.Horizontal;
 		double spacing = PanelSpacing.Resolve(this, Spacing, horizontal);
-		Size childConstraint = horizontal ? new Size(double.PositiveInfinity, availableSize.Height) : new Size(availableSize.Width, double.PositiveInfinity);
+
+		Size childConstraint = horizontal
+			? new Size(double.PositiveInfinity, availableSize.Height)
+			: new Size(availableSize.Width, double.PositiveInfinity);
 
 		double along = 0;
 		double across = 0;

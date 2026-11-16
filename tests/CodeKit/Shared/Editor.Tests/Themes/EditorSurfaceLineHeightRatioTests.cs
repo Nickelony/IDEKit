@@ -16,7 +16,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the line height ratio of the editor surface: the height of a line follows the ratio and the font family, and clearing it gives the engine's height back.</summary>
+/// <summary>
+/// Covers the line height ratio of the editor surface: the height of a line follows the ratio and the font family,
+/// and clearing it gives the engine's height back.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -59,7 +62,7 @@ public sealed class EditorSurfaceLineHeightRatioTests
 
 		EditorSurface.SetLineHeightRatio(editor, Ratio);
 
-		Assert.IsLessThan(Ratio * FontSize - 0.5, engine, "The test needs a font whose own line is shorter than the ratio asks.");
+		Assert.IsLessThan((Ratio * FontSize) - 0.5, engine, "The test needs a font whose own line is shorter than the ratio asks.");
 		Assert.AreEqual(Ratio * FontSize, HeightOf(editor, hostWindow), 0.05);
 	}
 

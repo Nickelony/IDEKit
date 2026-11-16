@@ -28,20 +28,25 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentColors;
 
 #endif // AVALONIA
 
-/// <summary>Draws a small swatch of its color in front of each piece of text that stands for a color, without changing the text.</summary>
+/// <summary>
+/// Draws a small swatch of its color in front of each piece of text that stands for a color, without changing the text.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A swatch takes horizontal space in front of the first character of its color and owns no offset of its own, so the caret,
-/// the selection and the text of the document never see it. The caret moves from one side of a swatch to the other in the same key press that moves
-/// it over the next character. A click on a swatch raises <see cref="ColorActivated"/> when the button is released.
+/// A swatch takes horizontal space in front of the first character of its color and owns no offset
+/// of its own, so the caret, the selection and the text of the document never see it. The caret moves from one side
+/// of a swatch to the other in the same key press that moves it over the next character. A click on a swatch raises
+/// <see cref="ColorActivated"/> when the button is released.
 /// </para>
 /// <para>
-/// The generator anchors each color to the document it was set for, so an edit moves the swatch with the text until the next
-/// answer replaces the colors. The host removes the generator from the text view before the view is torn down, and the generator is single-threaded:
-/// call its members from the thread that owns the view. The controller of <see cref="DocumentColorControllerFactory"/> sets the colors.
+/// The generator anchors each color to the document it was set for, so an edit moves the swatch with the text
+/// until the next answer replaces the colors. The host removes the generator from the text view before the view
+/// is torn down, and the generator is single-threaded: call its members from the thread that owns the view.
+/// The controller of <see cref="DocumentColorControllerFactory"/> sets the colors.
 /// </para>
 /// <para>
-/// The border of a swatch is the brush of the key <see cref="LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush"/>,
+/// The border of a swatch
+/// is the brush of the key <see cref="LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush"/>,
 /// which the text view resolves, so a switch of the theme variant redraws the swatches.
 /// </para>
 /// </remarks>
@@ -64,7 +69,12 @@ public sealed class DocumentColorGenerator : VisualLineElementGenerator
 
 		_textView = textView;
 
-		_swatchBorderSource = new ThemeResourceSource<Brush>(textView, LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush, s_fallbackSwatchBorderBrush);
+		_swatchBorderSource = new ThemeResourceSource<Brush>(
+			textView,
+			LanguageFeaturesResourceKeys.DocumentColorGeneratorSwatchBorderBrush,
+			s_fallbackSwatchBorderBrush
+		);
+
 		_swatchBorderSource.Changed += (_, _) => _textView.Redraw();
 	}
 
@@ -75,11 +85,14 @@ public sealed class DocumentColorGenerator : VisualLineElementGenerator
 	public IReadOnlyList<DocumentColor> Colors { get; private set; } = [];
 
 	/// <summary>Replaces the colors the generator draws and redraws the view.</summary>
-	/// <param name="colors">The colors, whose ranges address the text the view shows; an empty list draws nothing.</param>
+	/// <param name="colors">
+	/// The colors, whose ranges address the text the view shows; an empty list draws nothing.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="colors"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// A color that does not fit the text of the view is left out of the anchored ones but stays in <see cref="Colors"/>.
+	/// A color that does not fit the text of the view is left out of the anchored ones but stays
+	/// in <see cref="Colors"/>.
 	/// </remarks>
 	public void SetColors(IReadOnlyList<DocumentColor> colors)
 	{

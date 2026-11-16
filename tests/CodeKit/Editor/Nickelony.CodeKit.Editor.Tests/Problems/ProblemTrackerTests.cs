@@ -35,7 +35,11 @@ public sealed class ProblemTrackerTests
 
 		tracker.SetDocumentProblems(
 			s_first,
-			[Entry(documentUri: s_first, severity: DiagnosticSeverity.Warning, message: "unused", line: 3), Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "undefined", line: 7)]
+
+			[
+				Entry(documentUri: s_first, severity: DiagnosticSeverity.Warning, message: "unused", line: 3),
+				Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "undefined", line: 7),
+			]
 		);
 
 		tracker.SetDocumentProblems(s_second, [Entry(documentUri: s_second, severity: DiagnosticSeverity.Hint, message: "style", project: "Tools")]);
@@ -64,11 +68,17 @@ public sealed class ProblemTrackerTests
 	[TestMethod]
 	public void Groups_BySourceThenProjectThenFile_NestsThreeLevels()
 	{
-		var tracker = new ProblemTracker(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Project, ProblemGroupKind.File] });
+		var tracker = new ProblemTracker(
+			new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Project, ProblemGroupKind.File] }
+		);
 
 		tracker.SetDocumentProblems(
 			s_first,
-			[Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "a", source: "roslyn"), Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "b", source: "lua")]
+
+			[
+				Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "a", source: "roslyn"),
+				Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "b", source: "lua"),
+			]
 		);
 
 		ProblemGroup roslyn = tracker.Groups.Single(group => group.Label == "roslyn");
@@ -130,7 +140,13 @@ public sealed class ProblemTrackerTests
 			]
 		);
 
-		tracker.SetFilter(new ProblemFilter { Severities = new HashSet<DiagnosticSeverity> { DiagnosticSeverity.Warning }, Text = "NAME" });
+		tracker.SetFilter(
+			new ProblemFilter
+			{
+				Severities = new HashSet<DiagnosticSeverity> { DiagnosticSeverity.Warning },
+				Text = "NAME",
+			}
+		);
 
 		ProblemGroup file = tracker.Groups.Single().Children.Single();
 
@@ -189,12 +205,20 @@ public sealed class ProblemTrackerTests
 		var tracker = new ProblemTracker();
 		string before = "local a = 1\nprint(b)\n";
 
-		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "undefined b", line: 1, start: 6, end: 7)]);
+		tracker.SetDocumentProblems(
+			s_first,
+			[Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "undefined b", line: 1, start: 6, end: 7)]
+		);
 
 		// Two lines are typed at the start of the file.
 		string after = "-- one\n-- two\n" + before;
 
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: before, changes: [TextChange.FromInsertedText(0, 0, "-- one\n-- two\n")], textAfter: after);
+		tracker.HandleTextChanged(
+			documentUri: s_first,
+			textBefore: before,
+			changes: [TextChange.FromInsertedText(0, 0, "-- one\n-- two\n")],
+			textAfter: after
+		);
 
 		ProblemEntry moved = tracker.Groups.Single().Children.Single().Entries.Single();
 
@@ -206,10 +230,22 @@ public sealed class ProblemTrackerTests
 	{
 		var tracker = new ProblemTracker();
 
-		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "undefined b", start: 6, end: 7)]);
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "print(b)", changes: [TextChange.FromInsertedText(0, 0, "  ")], textAfter: "  print(b)");
+		tracker.SetDocumentProblems(
+			s_first,
+			[Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "undefined b", start: 6, end: 7)]
+		);
 
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 8), new TextPosition(0, 9)), tracker.Groups.Single().Children.Single().Entries.Single().Range);
+		tracker.HandleTextChanged(
+			documentUri: s_first,
+			textBefore: "print(b)",
+			changes: [TextChange.FromInsertedText(0, 0, "  ")],
+			textAfter: "  print(b)"
+		);
+
+		Assert.AreEqual(
+			new TextPositionRange(new TextPosition(0, 8), new TextPosition(0, 9)),
+			tracker.Groups.Single().Children.Single().Entries.Single().Range
+		);
 	}
 
 	[TestMethod]
@@ -227,7 +263,10 @@ public sealed class ProblemTrackerTests
 			textAfter: "print(xbady)"
 		);
 
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 7), new TextPosition(0, 10)), tracker.Groups.Single().Children.Single().Entries.Single().Range);
+		Assert.AreEqual(
+			new TextPositionRange(new TextPosition(0, 7), new TextPosition(0, 10)),
+			tracker.Groups.Single().Children.Single().Entries.Single().Range
+		);
 	}
 
 	[TestMethod]
@@ -236,9 +275,18 @@ public sealed class ProblemTrackerTests
 		var tracker = new ProblemTracker();
 
 		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "bad", start: 6, end: 9)]);
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "print(bad)", changes: [TextChange.FromInsertedText(8, 0, "dd")], textAfter: "print(baddd)");
 
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)), tracker.Groups.Single().Children.Single().Entries.Single().Range);
+		tracker.HandleTextChanged(
+			documentUri: s_first,
+			textBefore: "print(bad)",
+			changes: [TextChange.FromInsertedText(8, 0, "dd")],
+			textAfter: "print(baddd)"
+		);
+
+		Assert.AreEqual(
+			new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)),
+			tracker.Groups.Single().Children.Single().Entries.Single().Range
+		);
 	}
 
 	[TestMethod]
@@ -249,7 +297,10 @@ public sealed class ProblemTrackerTests
 		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "bad", start: 6, end: 9)]);
 		tracker.HandleTextChanged(documentUri: s_first, textBefore: "print(bad)", changes: [new TextChange(6, 3, 0)], textAfter: "print()");
 
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 6)), tracker.Groups.Single().Children.Single().Entries.Single().Range);
+		Assert.AreEqual(
+			new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 6)),
+			tracker.Groups.Single().Children.Single().Entries.Single().Range
+		);
 	}
 
 	[TestMethod]
@@ -258,9 +309,18 @@ public sealed class ProblemTrackerTests
 		var tracker = new ProblemTracker();
 
 		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "bad", start: 6, end: 9)]);
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "print(bad)", changes: [TextChange.FromInsertedText(6, 3, "good!")], textAfter: "print(good!)");
 
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)), tracker.Groups.Single().Children.Single().Entries.Single().Range);
+		tracker.HandleTextChanged(
+			documentUri: s_first,
+			textBefore: "print(bad)",
+			changes: [TextChange.FromInsertedText(6, 3, "good!")],
+			textAfter: "print(good!)"
+		);
+
+		Assert.AreEqual(
+			new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 11)),
+			tracker.Groups.Single().Children.Single().Entries.Single().Range
+		);
 	}
 
 	[TestMethod]
@@ -271,9 +331,17 @@ public sealed class ProblemTrackerTests
 		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "bad", start: 6, end: 9)]);
 
 		// The two characters before the word and its first letter are replaced by one character, so the problem starts at that character.
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "print(bad)", changes: [TextChange.FromInsertedText(4, 3, "x")], textAfter: "prinxad)");
+		tracker.HandleTextChanged(
+			documentUri: s_first,
+			textBefore: "print(bad)",
+			changes: [TextChange.FromInsertedText(4, 3, "x")],
+			textAfter: "prinxad)"
+		);
 
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 7)), tracker.Groups.Single().Children.Single().Entries.Single().Range);
+		Assert.AreEqual(
+			new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 7)),
+			tracker.Groups.Single().Children.Single().Entries.Single().Range
+		);
 	}
 
 	[TestMethod]
@@ -321,11 +389,15 @@ public sealed class ProblemTrackerTests
 	[TestMethod]
 	public void SetDocumentProblems_TwoSpellingsOfOneDocument_ShareItUnderTheIdentityPolicy()
 	{
-		var options = new ProblemTrackerOptions { Identity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(IgnoreCase: true) } };
+		var options = new ProblemTrackerOptions
+		{
+			Identity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(IgnoreCase: true) },
+		};
+
 		var tracker = new ProblemTracker(options);
 
-		DocumentUri lower = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "case.lua"));
-		DocumentUri upper = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "CASE.lua"));
+		var lower = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "case.lua"));
+		var upper = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "CASE.lua"));
 
 		tracker.SetDocumentProblems(lower, [Entry(lower, DiagnosticSeverity.Error, "old")]);
 		tracker.SetDocumentProblems(upper, [Entry(upper, DiagnosticSeverity.Warning, "new")]);

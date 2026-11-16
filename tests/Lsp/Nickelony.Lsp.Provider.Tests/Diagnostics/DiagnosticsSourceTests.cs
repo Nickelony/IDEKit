@@ -5,7 +5,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the diagnostics source's publish, pull, read and cancel paths directly, without a provider.</summary>
+/// <summary>
+/// Covers the diagnostics source's publish, pull, read and cancel paths directly, without a provider.
+/// </summary>
 [TestClass]
 public sealed class DiagnosticsSourceTests
 {
@@ -303,7 +305,10 @@ public sealed class DiagnosticsSourceTests
 		// A raw path that normalizes to the tracked one reads the same cache.
 		Assert.AreEqual(
 			"message",
-			Assert.ContainsSingle(source.GetDiagnostics(TestDocumentUris.Of(Path.Combine(Path.GetDirectoryName(filePath)!, ".", "a.lua"))).Diagnostics).Message
+
+			Assert
+				.ContainsSingle(source.GetDiagnostics(TestDocumentUris.Of(Path.Combine(Path.GetDirectoryName(filePath)!, ".", "a.lua"))).Diagnostics)
+				.Message
 		);
 	}
 

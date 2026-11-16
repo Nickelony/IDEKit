@@ -970,7 +970,11 @@ public sealed partial class DocumentStoreTests
 		// the intermediate path and the store must report the state it cannot establish. The comparison
 		// policy is supplied for both the file system and the store so the rename is case-only on every
 		// platform.
-		var options = new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } };
+		var options = new DocumentStoreOptions
+		{
+			DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
+		};
+
 		var moveFailure = new IOException("The move to the destination failed.");
 		var rollbackFailure = new IOException("The rollback failed.");
 

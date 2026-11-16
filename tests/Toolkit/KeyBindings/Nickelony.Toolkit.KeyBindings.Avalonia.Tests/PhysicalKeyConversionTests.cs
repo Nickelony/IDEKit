@@ -2,7 +2,9 @@ using Avalonia.Input;
 
 namespace Nickelony.Toolkit.KeyBindings.Avalonia.Tests;
 
-/// <summary>Pins the table that maps the physical key of an Avalonia key event to a place of the position set.</summary>
+/// <summary>
+/// Pins the table that maps the physical key of an Avalonia key event to a place of the position set.
+/// </summary>
 [TestClass]
 public sealed class PhysicalKeyConversionTests
 {
@@ -38,7 +40,10 @@ public sealed class PhysicalKeyConversionTests
 			Assert.AreEqual(KeyCode.D0 + index, PhysicalKeyConversion.ToPosition(PhysicalKey.Digit0 + index), $"The digit {index}.");
 	}
 
-	/// <summary>Each key outside the main block is the same key on every layout, and the Brazilian and the Japanese keys sit at no place of the US block.</summary>
+	/// <summary>
+	/// Each key outside the main block is the same key on every layout, and the Brazilian and the Japanese keys sit
+	/// at no place of the US block.
+	/// </summary>
 	[TestMethod]
 	[DataRow(PhysicalKey.None)]
 	[DataRow(PhysicalKey.IntlRo)]

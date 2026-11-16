@@ -8,7 +8,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Answers every folding-range request with the ranges it was given, as a language server that has analyzed the document would.</summary>
+/// <summary>
+/// Answers every folding-range request with the ranges it was given, as a language server that has analyzed
+/// the document would.
+/// </summary>
 /// <param name="ranges">The ranges that every answer holds.</param>
 internal sealed class FakeFoldingRangeProvider(params FoldingRange[] ranges) : IFoldingRangeProvider
 {

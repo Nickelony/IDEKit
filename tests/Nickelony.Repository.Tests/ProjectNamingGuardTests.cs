@@ -7,8 +7,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A library names its namespace, assembly and package after its project file, and an editor binding states its engine once, so the guards that read
-/// a project name find the project they mean.
+/// A library names its namespace, assembly and package after its project file, and an editor binding states
+/// its engine once, so the guards that read a project name find the project they mean.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

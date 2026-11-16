@@ -20,8 +20,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory wires a document-symbol controller to a real text area. The request ordering is covered by the controller tests,
-/// which run without an editor.
+/// Verifies that the factory wires a document-symbol controller to a real text area. The request ordering is covered
+/// by the controller tests, which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -42,7 +42,12 @@ public sealed class DocumentSymbolControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("function f()\nend");
 		var provider = new WholeTextProvider();
 
-		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider, options: s_fastOptions);
+		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(
+			editor: editor.GetCodeEditor(),
+			DocumentUri,
+			provider,
+			options: s_fastOptions
+		);
 
 		DispatcherTestHelpers.PumpUntil(() => controller.Snapshot.Symbols.Count == 1);
 
@@ -56,7 +61,12 @@ public sealed class DocumentSymbolControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("a");
 		var provider = new WholeTextProvider();
 
-		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider, options: s_fastOptions);
+		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(
+			editor: editor.GetCodeEditor(),
+			DocumentUri,
+			provider,
+			options: s_fastOptions
+		);
 
 		DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count == 1);
 
@@ -73,7 +83,12 @@ public sealed class DocumentSymbolControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("abc");
 		var provider = new WholeTextProvider();
 
-		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider, options: s_fastOptions);
+		using DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(
+			editor: editor.GetCodeEditor(),
+			DocumentUri,
+			provider,
+			options: s_fastOptions
+		);
 
 		DispatcherTestHelpers.PumpUntil(() => controller.Snapshot.Symbols.Count == 1);
 
@@ -93,7 +108,12 @@ public sealed class DocumentSymbolControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("abc");
 		var provider = new WholeTextProvider();
 
-		DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(editor: editor.GetCodeEditor(), DocumentUri, provider, options: s_fastOptions);
+		DocumentSymbolController controller = DocumentSymbolControllerFactory.Create(
+			editor: editor.GetCodeEditor(),
+			DocumentUri,
+			provider,
+			options: s_fastOptions
+		);
 
 		DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count == 1);
 
@@ -120,7 +140,10 @@ public sealed class DocumentSymbolControllerFactoryTests
 	{
 		internal List<string> Requests { get; } = [];
 
-		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+			DocumentSymbolRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			Requests.Add(request.DocumentText);
 

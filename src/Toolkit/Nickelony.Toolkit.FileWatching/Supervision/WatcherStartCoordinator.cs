@@ -1,11 +1,14 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Starts the watcher of a supervisor and captures the baseline snapshot, and settles the start of a replacement for a recovery.</summary>
+/// <summary>
+/// Starts the watcher of a supervisor and captures the baseline snapshot, and settles the start of a replacement
+/// for a recovery.
+/// </summary>
 /// <remarks>
-/// The factory and the start of the watcher run outside the supervisor lock. A start claims <see cref="WatcherState.PendingStart"/>
-/// under the lock, so a second call waits for it and a failure callback raised meanwhile is absorbed. Settling the start installs the watcher
-/// under the lock and, for the first start, opens the baseline capture in the same step, so no failure can reach the recovery between the install
-/// and the fence.
+/// The factory and the start of the watcher run outside the supervisor lock. A start claims
+/// <see cref="WatcherState.PendingStart"/> under the lock, so a second call waits for it and a failure callback
+/// raised meanwhile is absorbed. Settling the start installs the watcher under the lock and, for the first start,
+/// opens the baseline capture in the same step, so no failure can reach the recovery between the install and the fence.
 /// </remarks>
 internal sealed class WatcherStartCoordinator
 {
@@ -20,7 +23,9 @@ internal sealed class WatcherStartCoordinator
 		_reconciliation = reconciliation;
 	}
 
-	/// <summary>Starts the watcher when the owner enables watching and captures the recovery baseline snapshot.</summary>
+	/// <summary>
+	/// Starts the watcher when the owner enables watching and captures the recovery baseline snapshot.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the baseline capture.</param>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	internal async Task EnsureStartedAsync(CancellationToken cancellationToken)
@@ -35,8 +40,16 @@ internal sealed class WatcherStartCoordinator
 
 			lock (_state.SyncRoot)
 			{
-				if (_state.Watcher is not null || !_context.IsEnabled() || string.IsNullOrEmpty(_context.RootFolderPath) || _state.IsClosed || _context.IsOwnerDisposed())
+				if (
+					_state.Watcher is not null
+					|| !_context.IsEnabled()
+					|| string.IsNullOrEmpty(_context.RootFolderPath)
+					|| _state.IsClosed
+					|| _context.IsOwnerDisposed()
+				)
+				{
 					return;
+				}
 
 				if (_state.PendingStart is null)
 				{
@@ -82,10 +95,13 @@ internal sealed class WatcherStartCoordinator
 	}
 
 	/// <summary>
-	/// Creates a file watcher and starts it, classifying a throwing factory or start call as a startup failure instead of letting it escape.
+	/// Creates a file watcher and starts it, classifying a throwing factory or start call as a startup failure
+	/// instead of letting it escape.
 	/// </summary>
 	/// <param name="watcher">Receives the created watcher, when any.</param>
-	/// <param name="startResult">Receives the watcher start result, carrying the outcome and any startup exception.</param>
+	/// <param name="startResult">
+	/// Receives the watcher start result, carrying the outcome and any startup exception.
+	/// </param>
 	/// <returns><see langword="true"/> when the watcher started; otherwise, <see langword="false"/>.</returns>
 	internal bool Launch(out IFileWatcher? watcher, out FileWatcherStartResult startResult)
 	{
@@ -109,12 +125,20 @@ internal sealed class WatcherStartCoordinator
 		return startResult.Succeeded;
 	}
 
-	/// <summary>Ends the start in progress and installs the started watcher unless the supervisor or its owner was disposed meanwhile.</summary>
+	/// <summary>
+	/// Ends the start in progress and installs the started watcher unless the supervisor or its owner
+	/// was disposed meanwhile.
+	/// </summary>
 	/// <param name="start">The start the caller claimed.</param>
 	/// <param name="watcherStarted">Whether the watcher started.</param>
 	/// <param name="watcher">The watcher the start created, when any.</param>
-	/// <param name="opensBaseline">Whether an installed watcher opens the baseline capture that a recovery waits for.</param>
-	/// <returns>Whether the watcher was installed, whether disposal ended the start, and the failure the watcher reported meanwhile.</returns>
+	/// <param name="opensBaseline">
+	/// Whether an installed watcher opens the baseline capture that a recovery waits for.
+	/// </param>
+	/// <returns>
+	/// Whether the watcher was installed, whether disposal ended the start, and the failure the watcher
+	/// reported meanwhile.
+	/// </returns>
 	internal StartSettlement Settle(PendingWatcherStart start, bool watcherStarted, IFileWatcher? watcher, bool opensBaseline)
 	{
 		try
@@ -139,7 +163,13 @@ internal sealed class WatcherStartCoordinator
 
 				bool failureRaced = watcher is not null && ReferenceEquals(start.FailedWatcher, watcher);
 
-				return new StartSettlement(Installed: true, SupervisorDisposed: false, failureRaced, RacedFailure: failureRaced ? start.Failure : null, baseline);
+				return new StartSettlement(
+					Installed: true,
+					SupervisorDisposed: false,
+					failureRaced,
+					RacedFailure: failureRaced ? start.Failure : null,
+					baseline
+				);
 			}
 		}
 		finally
@@ -150,8 +180,8 @@ internal sealed class WatcherStartCoordinator
 	}
 
 	/// <summary>
-	/// Reports a watcher startup failure once until a watcher starts again: logs the warning and raises the file-watcher-failure report
-	/// when none was raised yet.
+	/// Reports a watcher startup failure once until a watcher starts again: logs the warning and raises
+	/// the file-watcher-failure report when none was raised yet.
 	/// </summary>
 	/// <param name="exception">The startup exception reported by the watcher, if any.</param>
 	internal void ReportStartFailure(Exception? exception)
@@ -170,10 +200,12 @@ internal sealed class WatcherStartCoordinator
 	}
 
 	/// <summary>
-	/// Reports a missing root once until a watcher starts again, and arms the retry, when the owner opted in with a root retry interval.
+	/// Reports a missing root once until a watcher starts again, and arms the retry, when the owner opted
+	/// in with a root retry interval.
 	/// </summary>
 	/// <remarks>
-	/// An owner that did not opt in sees nothing: the root stays unwatched until it calls <see cref="EnsureStartedAsync"/> again.
+	/// An owner that did not opt in sees nothing: the root stays unwatched until it calls
+	/// <see cref="EnsureStartedAsync"/> again.
 	/// </remarks>
 	internal void ReportRootUnavailable()
 	{
@@ -242,7 +274,9 @@ internal sealed class WatcherStartCoordinator
 		}
 	}
 
-	/// <summary>Disposes a watcher whose baseline capture was canceled, unless a recovery already replaced it.</summary>
+	/// <summary>
+	/// Disposes a watcher whose baseline capture was canceled, unless a recovery already replaced it.
+	/// </summary>
 	/// <param name="watcher">The watcher the canceled start created.</param>
 	private void ReleaseWatcherWithoutBaseline(IFileWatcher watcher)
 	{

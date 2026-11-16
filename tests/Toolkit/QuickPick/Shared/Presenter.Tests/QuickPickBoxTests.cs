@@ -21,8 +21,9 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless box of a quick pick: the default template finds every part, the theme gives the Light, Dark and high-contrast values,
-/// a key set by the host wins without touching the template, the states show and hide their parts, and the template draws a row of each kind.
+/// Verifies the lookless box of a quick pick: the default template finds every part, the theme gives the Light,
+/// Dark and high-contrast values, a key set by the host wins without touching the template, the states show
+/// and hide their parts, and the template draws a row of each kind.
 /// </summary>
 [STATestClass]
 public sealed class QuickPickBoxTests
@@ -64,7 +65,7 @@ public sealed class QuickPickBoxTests
 		box.IsBusy = true;
 		box.Rows = [Model(QuickPickRow.ForMessage("Nothing"))];
 
-		Assert.AreSequenceEqual(parts, new object?[] { box.Input, box.PlaceholderPart, box.BusyBar, box.List });
+		Assert.AreSequenceEqual(parts, [box.Input, box.PlaceholderPart, box.BusyBar, box.List]);
 
 #if AVALONIA
 		Assert.AreEqual(1, applications, "A rebind sets properties and never applies the template again.");
@@ -111,7 +112,10 @@ public sealed class QuickPickBoxTests
 		Assert.AreEqual(Color.FromRgb(0x1A, 0xEB, 0xFF), HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxRowBackgroundSelected));
 		Assert.AreEqual(Colors.Black, HighContrastColorOf(box, QuickPickResourceKeys.QuickPickBoxRowForegroundSelected));
 #else
-		var classic = new ResourceDictionary { Source = new Uri("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Classic.xaml") };
+		var classic = new ResourceDictionary
+		{
+			Source = new Uri("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Classic.xaml"),
+		};
 
 		Assert.AreEqual(SystemColors.WindowColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxBackground]));
 		Assert.AreEqual(SystemColors.WindowTextColor, ColorOf((Brush?)classic[QuickPickResourceKeys.QuickPickBoxForeground]));
@@ -266,7 +270,10 @@ public sealed class QuickPickBoxTests
 	[TestMethod]
 	public void SetActiveRow_SelectsTheRow_AndAnIndexBelowZeroClearsTheSelection()
 	{
-		var box = new QuickPickBox { Rows = [Model(QuickPickRow.ForItem(new QuickPickItem("a", "alpha"))), Model(QuickPickRow.ForItem(new QuickPickItem("b", "beta")))] };
+		var box = new QuickPickBox
+		{
+			Rows = [Model(QuickPickRow.ForItem(new QuickPickItem("a", "alpha"))), Model(QuickPickRow.ForItem(new QuickPickItem("b", "beta")))],
+		};
 
 		using IDisposable scope = TestHost.Realize(box);
 

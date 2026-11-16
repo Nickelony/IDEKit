@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia;
 using Avalonia.Controls;
@@ -19,8 +18,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the popup of a picker: it opens below its target or below a rectangle that the host names, a click outside or a close commits,
-/// Escape and the cancel restore, and the swatch button opens it and takes the committed color.
+/// Verifies the popup of a picker: it opens below its target or below a rectangle that the host names,
+/// a click outside or a close commits, Escape and the cancel restore, and the swatch button opens it and takes
+/// the committed color.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -274,6 +274,9 @@ public sealed class ColorPickerPopupTests
 		button.Picker.Commit();
 		button.OpenPicker();
 
-		Assert.IsFalse(button.IsPickerOpen, "The click that dismissed the popup reaches the button a moment later, and it must not open the popup again.");
+		Assert.IsFalse(
+			button.IsPickerOpen,
+			"The click that dismissed the popup reaches the button a moment later, and it must not open the popup again."
+		);
 	}
 }

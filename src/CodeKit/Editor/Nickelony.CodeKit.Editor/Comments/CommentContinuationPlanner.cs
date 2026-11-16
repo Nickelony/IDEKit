@@ -8,28 +8,37 @@ namespace Nickelony.CodeKit.Editor.Comments;
 /// <summary>Plans the text that continues a comment on the line that Enter adds below it.</summary>
 /// <remarks>
 /// <para>
-/// A line that is a comment by itself continues with its own marker: the line-comment delimiter, any repeats of its last character such as the third
-/// slash of <c>///</c>, and the whitespace that followed it. A comment line with no text after its marker ends the comment, so a second Enter
-/// does not add another empty one, and a comment that trails code does not continue.
+/// A line that is a comment by itself continues with its own marker: the line-comment delimiter,
+/// any repeats of its last character such as the third slash of <c>///</c>, and the whitespace
+/// that followed it. A comment line with no text after its marker ends the comment, so a second Enter does not add
+/// another empty one, and a comment that trails code does not continue.
 /// </para>
 /// <para>
-/// A block comment in the <c>/*</c> and <c>*/</c> style continues with a star: the line that opens the comment adds <c>" * "</c>, and a line
-/// that starts with a star and lies inside the comment adds <c>"* "</c> under it, until the line that closes the comment. A star line is code
-/// when it continues an expression, as <c>* factor;</c> does, so the planner continues it only when the document shows that the comment is open
+/// A block comment in the <c>/*</c> and <c>*/</c> style continues with a star: the line that opens
+/// the comment adds <c>" * "</c>, and a line that starts with a star and lies inside the comment adds
+/// <c>"* "</c> under it, until the line that closes the comment. A star line is code when it continues an expression,
+/// as <c>* factor;</c> does, so the planner continues it only when the document shows that the comment is open
 /// at the start of the line. Any other block comment style continues with nothing.
 /// </para>
 /// </remarks>
 internal static class CommentContinuationPlanner
 {
 	/// <summary>Tries to plan the continuation of the comment that a line holds.</summary>
-	/// <param name="previousLineText">The text of the line above the new line, up to the caret that Enter split it at.</param>
+	/// <param name="previousLineText">
+	/// The text of the line above the new line, up to the caret that Enter split it at.
+	/// </param>
 	/// <param name="syntax">The comment syntax of the language.</param>
-	/// <param name="snapshot">The document that holds the line, or <see langword="null"/> when the caller has only the line.</param>
+	/// <param name="snapshot">
+	/// The document that holds the line, or <see langword="null"/> when the caller has only the line.
+	/// </param>
 	/// <param name="previousLineOffset">The offset in <paramref name="snapshot"/> where the line starts.</param>
 	/// <param name="continuation">
-	/// The text that follows the indentation of the new line when the method returns <see langword="true"/>; otherwise, <see langword="null"/>.
+	/// The text that follows the indentation of the new line
+	/// when the method returns <see langword="true"/>; otherwise, <see langword="null"/>.
 	/// </param>
-	/// <returns><see langword="true"/> when the new line continues a comment; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the new line continues a comment; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal static bool TryPlan(
 		string previousLineText,
 		CommentSyntax syntax,
@@ -78,7 +87,11 @@ internal static class CommentContinuationPlanner
 		if (content.StartsWith(block.Open, StringComparison.Ordinal))
 			return content[block.Open.Length..].Contains(block.Close, StringComparison.Ordinal) ? null : " * ";
 
-		bool isStarLine = content.Length > 0 && content[0] == '*' && (content.Length == 1 || content[1] == ' ') && !content.StartsWith(block.Close, StringComparison.Ordinal);
+		bool isStarLine =
+			content.Length > 0
+			&& content[0] == '*'
+			&& (content.Length == 1 || content[1] == ' ')
+			&& !content.StartsWith(block.Close, StringComparison.Ordinal);
 
 		if (!isStarLine || content.Contains(block.Close, StringComparison.Ordinal))
 			return null;
@@ -101,7 +114,9 @@ internal static class CommentContinuationPlanner
 			&& !(text.Length - span.DelimiterStart >= block.Open.Length + block.Close.Length && text.EndsWith(block.Close, StringComparison.Ordinal));
 	}
 
-	/// <summary>Determines whether the block comment is the <c>/*</c> and <c>*/</c> style, whose lines carry a star.</summary>
+	/// <summary>
+	/// Determines whether the block comment is the <c>/*</c> and <c>*/</c> style, whose lines carry a star.
+	/// </summary>
 	private static bool IsStarStyle(BlockCommentSyntax block) =>
 		block.Open.Length == 2 && block.Open[1] == '*' && block.Close.Length == 2 && block.Close[0] == '*' && block.Close[1] == block.Open[0];
 }

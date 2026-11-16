@@ -93,7 +93,11 @@ public sealed class StickyScrollControllerTests
 		using var controller = new StickyScrollController(
 			host.Controller,
 			new StickyScrollControllerHooks(headers.Add, _ => { }),
-			StickyScrollControllerOptions.Default with { MaxLines = 1 }
+
+			StickyScrollControllerOptions.Default with
+			{
+				MaxLines = 1,
+			}
 		);
 
 		controller.HandleViewportChanged(3);

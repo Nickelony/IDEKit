@@ -9,11 +9,13 @@ public sealed class ClientRpcTargetHooksTests
 {
 	private const long Generation = 3;
 
-	public TestContext TestContext { get; set; }
+	public TestContext? TestContext { get; set; }
 
 	private static readonly ApplyWorkspaceEditParams s_edit = new("Fix", new WorkspaceEditPayload(changes: null, documentChanges: null));
 
-	/// <summary>A target over the real collaborators and the given hooks, whose server-message gate the test flips.</summary>
+	/// <summary>
+	/// A target over the real collaborators and the given hooks, whose server-message gate the test flips.
+	/// </summary>
 	private sealed class TestHost : IDisposable
 	{
 		private bool _gateOpen = true;
@@ -88,7 +90,10 @@ public sealed class ClientRpcTargetHooksTests
 	{
 		using var fixture = new TestHost();
 
-		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null), CancellationToken.None);
+		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(
+			new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null),
+			CancellationToken.None
+		);
 
 		Assert.IsFalse(result.Success);
 	}
@@ -96,9 +101,14 @@ public sealed class ClientRpcTargetHooksTests
 	[TestMethod]
 	public async Task ShowDocument_WhenTheHookThrows_LogsItAndAnswersAFailure()
 	{
-		using var fixture = new TestHost(new LanguageServerClientHooks { ShowDocument = static (_, _) => throw new InvalidOperationException("Host failure.") });
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks { ShowDocument = static (_, _) => throw new InvalidOperationException("Host failure.") }
+		);
 
-		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null), CancellationToken.None);
+		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(
+			new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null),
+			CancellationToken.None
+		);
 
 		Assert.IsFalse(result.Success);
 		Assert.IsTrue(fixture.Logger.HasEntryAtLeast(LogLevel.Warning));
@@ -122,7 +132,10 @@ public sealed class ClientRpcTargetHooksTests
 
 		fixture.CloseGate();
 
-		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null), CancellationToken.None);
+		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(
+			new ShowDocumentParams(Uri: "file:///a.cs", External: null, TakeFocus: null, Selection: null),
+			CancellationToken.None
+		);
 
 		Assert.IsFalse(result.Success);
 		Assert.AreEqual(0, calls);
@@ -143,7 +156,9 @@ public sealed class ClientRpcTargetHooksTests
 	[TestMethod]
 	public void TelemetryEvent_WhenTheHookThrows_LogsItAndKeepsRunning()
 	{
-		using var fixture = new TestHost(new LanguageServerClientHooks { TelemetryEvent = static _ => throw new InvalidOperationException("Host failure.") });
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks { TelemetryEvent = static _ => throw new InvalidOperationException("Host failure.") }
+		);
 
 		fixture.Target.TelemetryEvent(Parse("{}"));
 
@@ -218,7 +233,11 @@ public sealed class ClientRpcTargetHooksTests
 		fixture.Target.LogTrace(new LogTraceParams("Handled hover"));
 
 		Assert.Contains("Debug|[LS $/logTrace] Handled hover|", fixture.Logger.Logs);
-		Assert.Contains(static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("hook fault", StringComparison.Ordinal), fixture.Logger.Logs);
+
+		Assert.Contains(
+			static log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("hook fault", StringComparison.Ordinal),
+			fixture.Logger.Logs
+		);
 	}
 
 	[TestMethod]

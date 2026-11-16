@@ -5,8 +5,8 @@ using Nickelony.Toolkit.WorkspaceState;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The folder the sample edits, written with its starter files the first time it is opened, the file of its key-binding overrides, and the state
-/// that the sample keeps about the folder.
+/// The folder the sample edits, written with its starter files the first time it is opened,
+/// the file of its key-binding overrides, and the state that the sample keeps about the folder.
 /// </summary>
 internal sealed class SampleFiles
 {
@@ -276,7 +276,9 @@ internal sealed class SampleFiles
 
 	internal string Root { get; }
 
-	/// <summary>What the explorer and the file list show of the folder, which the "show all files" command switches.</summary>
+	/// <summary>
+	/// What the explorer and the file list show of the folder, which the "show all files" command switches.
+	/// </summary>
 	internal SampleFileVisibility Visibility { get; } = new();
 
 	internal string LuaPath { get; }
@@ -292,26 +294,35 @@ internal sealed class SampleFiles
 	/// <summary>The local path of the key-binding overrides, which does not exist until a binding changes.</summary>
 	internal string KeyBindingsPath { get; }
 
-	/// <summary>The local path of the recently accepted items of the quick pick, which does not exist until the user accepts one.</summary>
+	/// <summary>
+	/// The local path of the recently accepted items of the quick pick, which does not exist until the user
+	/// accepts one.
+	/// </summary>
 	internal string QuickPickRecentsPath { get; }
 
 	/// <summary>
-	/// The state of the folder: the bookmarks of its documents and its open tabs, in a hidden folder below it that the explorer, the file list,
-	/// the search and the file watching leave out.
+	/// The state of the folder: the bookmarks of its documents and its open tabs, in a hidden folder
+	/// below it that the explorer, the file list, the search and the file watching leave out.
 	/// </summary>
 	internal WorkspaceStateStore State { get; }
 
-	/// <summary>The folder of the drafts of this folder's unsaved documents, in the application data of the user.</summary>
+	/// <summary>
+	/// The folder of the drafts of this folder's unsaved documents, in the application data of the user.
+	/// </summary>
 	internal string DraftsFolderPath { get; }
 
-	/// <summary>Whether a path lies in the state folder, whose files change with every save of the sample's own state.</summary>
+	/// <summary>
+	/// Whether a path lies in the state folder, whose files change with every save of the sample's own state.
+	/// </summary>
 	internal bool IsInStateFolder(string path)
 	{
 		return LocalPath.TryNormalize(path, out string normalized)
 			&& LocalPath.IsDirectoryOrDescendant(normalized, State.StateFolderPath, State.PathComparison);
 	}
 
-	/// <summary>The folder a command line names, such as a project to try the editor on, or the default folder of the sample.</summary>
+	/// <summary>
+	/// The folder a command line names, such as a project to try the editor on, or the default folder of the sample.
+	/// </summary>
 	internal static SampleFiles FromCommandLine(IReadOnlyList<string> args)
 	{
 		return args.Count > 0
@@ -322,7 +333,9 @@ internal sealed class SampleFiles
 	/// <summary>The default folder of the sample under the user's temporary folder.</summary>
 	internal static SampleFiles CreateDefault() => new(Path.Combine(Path.GetTempPath(), "Nickelony.Samples"));
 
-	/// <summary>The language of a file: the languages of the sample name Lua by their files, and the extension names the others.</summary>
+	/// <summary>
+	/// The language of a file: the languages of the sample name Lua by their files, and the extension names the others.
+	/// </summary>
 	internal static SampleDocumentKind KindOf(string path)
 	{
 		if (string.Equals(SampleLanguages.Shared.FindByPath(path)?.Id, SampleLanguages.LuaId, StringComparison.OrdinalIgnoreCase))

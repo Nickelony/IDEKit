@@ -14,7 +14,9 @@ public enum FileDirectoryCreationOutcome
 	/// <summary>The directory existed before the operation, so nothing changed.</summary>
 	AlreadyExists = 2,
 
-	/// <summary>The directory was not created because of an unexpected error, or because the path exists as a file.</summary>
+	/// <summary>
+	/// The directory was not created because of an unexpected error, or because the path exists as a file.
+	/// </summary>
 	CreateFailed = 3,
 
 	Canceled = 4,

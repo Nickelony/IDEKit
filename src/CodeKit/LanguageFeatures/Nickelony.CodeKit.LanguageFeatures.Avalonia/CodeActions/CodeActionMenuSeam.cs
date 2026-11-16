@@ -7,16 +7,19 @@ using AvaloniaEdit.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
-/// <summary>Applies placement, visibility, and focus handling to a code-action menu through the Avalonia members.</summary>
+/// <summary>
+/// Applies placement, visibility, and focus handling to a code-action menu through the Avalonia members.
+/// </summary>
 /// <remarks>
-/// The menu model is the spot where the engines disagree on shape: Avalonia anchors a top-left point through the shared popup properties
-/// and light-dismisses the menu.
+/// The menu model is the spot where the engines disagree on shape: Avalonia anchors a top-left point through the shared
+/// popup properties and light-dismisses the menu.
 /// </remarks>
 internal static class CodeActionMenuSeam
 {
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='ApplyStyle']/*"/>
 	/// <remarks>
-	/// A style that selects the type would restyle every context menu of the host, so the menu takes a style class that the theme selects.
+	/// A style that selects the type would restyle every context menu of the host, so the menu takes a style class
+	/// that the theme selects.
 	/// </remarks>
 	internal static void ApplyStyle(ContextMenu menu) => menu.Classes.Add(LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyleClass);
 
@@ -35,15 +38,15 @@ internal static class CodeActionMenuSeam
 	/// <param name="menu">The menu to open.</param>
 	/// <param name="placementTarget">The element the menu is placed against.</param>
 	/// <remarks>
-	/// The menu is anchored explicitly: it is never attached to a control's context-menu property, so the parameterless overload
-	/// would have no attached control to fall back to.
+	/// The menu is anchored explicitly: it is never attached to a control's context-menu property, so the parameterless
+	/// overload would have no attached control to fall back to.
 	/// </remarks>
 	internal static void Open(ContextMenu menu, Control placementTarget) => menu.Open(placementTarget);
 
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='FocusFirstItem']/*"/>
 	/// <remarks>
-	/// The popup gives the focus to the menu itself once it shows, and the menu applies no item on Enter until an item holds the focus, so the first
-	/// item takes the focus after that.
+	/// The popup gives the focus to the menu itself once it shows, and the menu applies no item on Enter until an item
+	/// holds the focus, so the first item takes the focus after that.
 	/// </remarks>
 	internal static void FocusFirstItem(ContextMenu menu)
 	{
@@ -60,7 +63,8 @@ internal static class CodeActionMenuSeam
 
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='GetCurrentItem']/*"/>
 	/// <remarks>
-	/// The focused item is the one the keyboard moved to, and the selected one is the one the pointer or the last key chose.
+	/// The focused item is the one the keyboard moved to, and the selected one is the one the pointer or the last
+	/// key chose.
 	/// </remarks>
 	internal static MenuItem? GetCurrentItem(ContextMenu menu, IReadOnlyList<MenuItem> items)
 	{

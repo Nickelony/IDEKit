@@ -9,12 +9,16 @@ using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.Samples;
 
-/// <summary>The file tree of the sample folder: the source, the operations and the controller that the explorer of a window shows.</summary>
+/// <summary>
+/// The file tree of the sample folder: the source, the operations and the controller that the explorer
+/// of a window shows.
+/// </summary>
 /// <remarks>
-/// The filter of <see cref="SampleFileVisibility"/> keeps the hidden entries, whose names start with a dot, and the files of other kinds out of the
-/// tree, the way an editor hides its tool folders, or shows them dimmed. A file that the nesting rules name, such as <c>Counter.razor.cs</c> or
-/// <c>util.test.lua</c>, is a child row of its source file. The tree reloads the folders that its own
-/// operations change, and <see cref="Refresh"/> reloads every folder that is open after a change on disk.
+/// The filter of <see cref="SampleFileVisibility"/> keeps the hidden entries, whose names start with a dot,
+/// and the files of other kinds out of the tree, the way an editor hides its tool folders, or shows them dimmed.
+/// A file that the nesting rules name, such as <c>Counter.razor.cs</c> or <c>util.test.lua</c>, is a child row
+/// of its source file. The tree reloads the folders that its own operations change, and <see cref="Refresh"/> reloads
+/// every folder that is open after a change on disk.
 /// </remarks>
 internal sealed class SampleExplorer : IDisposable
 {
@@ -22,7 +26,10 @@ internal sealed class SampleExplorer : IDisposable
 	internal const string HistoryKey = "explorer";
 
 	// The default rules and one of the sample's own: a Lua test file nests under its module.
-	private static readonly FileNestingPolicy s_nesting = new([.. FileNestingPolicy.DefaultRules, new FileNestingRule("*.lua", ["${capture}.test.lua"])]);
+	private static readonly FileNestingPolicy s_nesting = new([
+		.. FileNestingPolicy.DefaultRules,
+		new FileNestingRule("*.lua", ["${capture}.test.lua"]),
+	]);
 
 	private readonly IDisposable _follow;
 	private readonly IUiDispatcher _dispatcher;
@@ -36,9 +43,13 @@ internal sealed class SampleExplorer : IDisposable
 	/// <param name="fileSystem">The disk the tree reads and the operations change.</param>
 	/// <param name="participants">Follow each step of an operation in the rest of the workbench.</param>
 	/// <param name="trash">Receives the deleted entries, so a delete can be undone.</param>
-	/// <param name="history">Records the operations of the tree, so they undo and redo in the order the workbench made them.</param>
+	/// <param name="history">
+	/// Records the operations of the tree, so they undo and redo in the order the workbench made them.
+	/// </param>
 	/// <param name="hub">Holds the drag that starts in this tree for the other trees of the window.</param>
-	/// <param name="dispatcher">Brings the reload that an operation raises on a pool thread back to the UI thread.</param>
+	/// <param name="dispatcher">
+	/// Brings the reload that an operation raises on a pool thread back to the UI thread.
+	/// </param>
 	/// <param name="reportFault">Receives the fault of a callback that the tree contains.</param>
 	internal SampleExplorer(
 		string rootPath,
@@ -57,14 +68,19 @@ internal sealed class SampleExplorer : IDisposable
 		_dispatcher = dispatcher;
 		_reportFault = reportFault;
 
-		Source = new FileTreeSource(
-			rootPath,
-			fileSystem,
-			new FileTreeSourceOptions { EntryFilter = visibility.Filter, Nesting = s_nesting }
-		);
+		Source = new FileTreeSource(rootPath, fileSystem, new FileTreeSourceOptions { EntryFilter = visibility.Filter, Nesting = s_nesting });
 
 		// The sample folder may be copied to another system, so a name has to be valid on all of them.
-		Service = new FileOperationService(fileSystem, namePolicy: FileNamePolicy.Portable, participants, ConflictResolver, history, trash, nesting: s_nesting);
+		Service = new FileOperationService(
+			fileSystem,
+			namePolicy: FileNamePolicy.Portable,
+			participants,
+			ConflictResolver,
+			history,
+			trash,
+			nesting: s_nesting
+		);
+
 		_follow = Source.Follow(Service);
 
 		Source.WatcherFailed += HandleWatcherFailed;
@@ -75,12 +91,24 @@ internal sealed class SampleExplorer : IDisposable
 			Source,
 			hooks: new TreeListControllerHooks<FileTreeItem> { DescribeItem = item => item.Describe() },
 			editPolicy: policy,
-			options: TreeListControllerOptions.Default with { LoadingText = "Reading the folder...", ErrorText = "The folder could not be read" },
+
+			options: TreeListControllerOptions.Default with
+			{
+				LoadingText = "Reading the folder...",
+				ErrorText = "The folder could not be read",
+			},
+
 			dispatcher: dispatcher,
 			reportFault: reportFault
 		);
 
-		Coordinator = new TreeListDragCoordinator<FileTreeItem, string>(Controller, hub, sourcePolicy: policy, dropPolicy: policy, reportFault: reportFault);
+		Coordinator = new TreeListDragCoordinator<FileTreeItem, string>(
+			Controller,
+			hub,
+			sourcePolicy: policy,
+			dropPolicy: policy,
+			reportFault: reportFault
+		);
 	}
 
 	internal string RootPath { get; }
@@ -88,14 +116,25 @@ internal sealed class SampleExplorer : IDisposable
 	/// <summary>Settles the name conflicts of a move or a copy; the window gives it the question to ask.</summary>
 	internal SampleConflictResolver ConflictResolver { get; } = new();
 
-	/// <summary>Asks the user whether a drag may move entries; the window gives it the dialog, and the move goes ahead while no window answers.</summary>
+	/// <summary>
+	/// Asks the user whether a drag may move entries; the window gives it the dialog, and the move goes ahead
+	/// while no window answers.
+	/// </summary>
 	internal Func<FileMoveRequest, Task<bool>>? MoveQuestion { get; set; }
 
-	/// <summary>Whether a drag that moves entries asks first; the window turns it off when the user chooses not to be asked again.</summary>
-	/// <remarks>The choice lasts for the session. A host that keeps it in its settings sets this when it starts.</remarks>
+	/// <summary>
+	/// Whether a drag that moves entries asks first; the window turns it off when the user chooses
+	/// not to be asked again.
+	/// </summary>
+	/// <remarks>
+	/// The choice lasts for the session. A host that keeps it in its settings sets this when it starts.
+	/// </remarks>
 	internal bool AsksBeforeMove { get; set; } = true;
 
-	/// <summary>Cuts, copies and pastes the entries through the clipboard of the system, or <see langword="null"/> until <see cref="UseClipboard"/> gave it one.</summary>
+	/// <summary>
+	/// Cuts, copies and pastes the entries through the clipboard of the system,
+	/// or <see langword="null"/> until <see cref="UseClipboard"/> gave it one.
+	/// </summary>
 	internal FileClipboardService? Clipboard { get; private set; }
 
 	internal FileTreeSource Source { get; }
@@ -107,17 +146,27 @@ internal sealed class SampleExplorer : IDisposable
 
 	internal TreeListDragCoordinator<FileTreeItem, string> Coordinator { get; }
 
-	/// <summary>Gives the explorer the clipboard of the system, which only the window can build, because it belongs to its toolkit.</summary>
+	/// <summary>
+	/// Gives the explorer the clipboard of the system, which only the window can build, because it belongs
+	/// to its toolkit.
+	/// </summary>
 	/// <param name="clipboard">The clipboard that cut, copy and paste read and fill.</param>
 	internal void UseClipboard(IFileClipboard clipboard) => Clipboard = new FileClipboardService(Service, Source, clipboard);
 
-	/// <summary>The path of the entry that the user last selected, or <see langword="null"/> when nothing is selected.</summary>
+	/// <summary>
+	/// The path of the entry that the user last selected, or <see langword="null"/> when nothing is selected.
+	/// </summary>
 	internal string? SelectedPath => Controller.SelectedKeys.Count > 0 ? Controller.SelectedKeys[^1] : null;
 
-	/// <summary>The paths of the selected entries in the order of their rows, without an entry whose folder is selected too.</summary>
+	/// <summary>
+	/// The paths of the selected entries in the order of their rows, without an entry whose folder is selected too.
+	/// </summary>
 	internal IReadOnlyList<string> SelectedRootPaths => [.. Controller.GetSelectedRoots().Select(row => row.Key)];
 
-	/// <summary>The folder a new entry goes into: the selected folder, the folder of the selected file, nested or not, or the sample folder.</summary>
+	/// <summary>
+	/// The folder a new entry goes into: the selected folder, the folder of the selected file,
+	/// nested or not, or the sample folder.
+	/// </summary>
 	internal string SelectedFolder
 	{
 		get
@@ -143,7 +192,10 @@ internal sealed class SampleExplorer : IDisposable
 			: Controller.BeginCreateAsync(SelectedFolder, isFolder);
 	}
 
-	/// <summary>Names a move in the words of the question before it: the first entry, how many more follow, and the folder that receives them.</summary>
+	/// <summary>
+	/// Names a move in the words of the question before it: the first entry, how many more follow, and the folder
+	/// that receives them.
+	/// </summary>
 	internal static string DescribeMove(FileMoveRequest request)
 	{
 		string folder = Path.GetFileName(request.TargetFolder) is { Length: > 0 } name ? name : request.TargetFolder;
@@ -152,7 +204,10 @@ internal sealed class SampleExplorer : IDisposable
 		return request.SourcePaths.Count == 1 ? $"Move {first} to {folder}?" : $"Move {first} and {request.SourcePaths.Count - 1} more to {folder}?";
 	}
 
-	/// <summary>Whether the filter on type matches the characters of a text in order, as the quick open does, instead of holding the text whole.</summary>
+	/// <summary>
+	/// Whether the filter on type matches the characters of a text in order, as the quick open does, instead of holding
+	/// the text whole.
+	/// </summary>
 	internal bool UsesFuzzyFilter => Controller.FilterMode == TreeListFilterMode.Fuzzy;
 
 	/// <summary>Changes the filter on type from the substring match to the fuzzy match, or back.</summary>
@@ -162,11 +217,15 @@ internal sealed class SampleExplorer : IDisposable
 	internal void Refresh() => Source.Refresh();
 
 	/// <summary>Tells whether a path is inside the sample folder, so the tree can show it.</summary>
-	/// <remarks>A path outside, such as a definition in a library of a language server, is not.</remarks>
+	/// <remarks>
+	/// A path outside, such as a definition in a library of a language server, is not.
+	/// </remarks>
 	internal bool Contains(string path) =>
 		path.StartsWith(RootPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
-	/// <summary>Opens the folders above a file and selects its row, as the explorer of an editor reveals the active file.</summary>
+	/// <summary>
+	/// Opens the folders above a file and selects its row, as the explorer of an editor reveals the active file.
+	/// </summary>
 	/// <returns>The index of the row, or -1 when the file is outside the tree or did not appear.</returns>
 	internal async Task<int> RevealAsync(string path)
 	{
@@ -179,10 +238,15 @@ internal sealed class SampleExplorer : IDisposable
 		return await Controller.RevealAsync(Source.GetAncestorKeys(path), path);
 	}
 
-	/// <summary>Reveals a file once the UI thread has no work of a higher priority, so the tabs that a tab change passes through leave the tree alone.</summary>
+	/// <summary>
+	/// Reveals a file once the UI thread has no work of a higher priority, so the tabs that a tab change passes
+	/// through leave the tree alone.
+	/// </summary>
 	/// <param name="path">The file to reveal.</param>
 	/// <param name="revealed">Receives the row of the file, when the tree has one.</param>
-	/// <remarks>A request that arrives before the earlier one ran replaces it.</remarks>
+	/// <remarks>
+	/// A request that arrives before the earlier one ran replaces it.
+	/// </remarks>
 	internal void RequestReveal(string path, Action<int> revealed)
 	{
 		bool isQueued = _pendingReveal is not null;

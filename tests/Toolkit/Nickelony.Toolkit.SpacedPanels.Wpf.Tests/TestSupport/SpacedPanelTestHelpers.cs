@@ -9,20 +9,31 @@ namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 /// <summary>Lays a panel out without a window and reads back the rectangles its parent gave its children.</summary>
 internal static class SpacedPanelTestHelpers
 {
-	/// <summary>Measures the panel with the given room and arranges it at the room, or at its desired size along an unbounded axis.</summary>
+	/// <summary>
+	/// Measures the panel with the given room and arranges it at the room, or at its desired size
+	/// along an unbounded axis.
+	/// </summary>
 	internal static T Layout<T>(this T panel, double width, double height)
 		where T : FrameworkElement
 	{
 		panel.Measure(new Size(width, height));
 
 		panel.Arrange(
-			new Rect(x: 0, y: 0, width: double.IsInfinity(width) ? panel.DesiredSize.Width : width, height: double.IsInfinity(height) ? panel.DesiredSize.Height : height)
+			new Rect(
+				x: 0,
+				y: 0,
+				width: double.IsInfinity(width) ? panel.DesiredSize.Width : width,
+				height: double.IsInfinity(height) ? panel.DesiredSize.Height : height
+			)
 		);
 
 		return panel;
 	}
 
-	/// <summary>Makes the panel round to whole pixels at 100 percent scale, as the Avalonia panels do at the scale of their root.</summary>
+	/// <summary>
+	/// Makes the panel round to whole pixels at 100 percent scale, as the Avalonia panels do at the scale
+	/// of their root.
+	/// </summary>
 	internal static T AtWholePixels<T>(this T panel)
 		where T : FrameworkElement
 	{
@@ -45,7 +56,10 @@ internal static class SpacedPanelTestHelpers
 		return child;
 	}
 
-	/// <summary>The rectangle a parent arranged a child at, as <c>[x,y,width,height]</c>, or <c>collapsed</c> for a collapsed child.</summary>
+	/// <summary>
+	/// The rectangle a parent arranged a child at, as <c>[x,y,width,height]</c>,
+	/// or <c>collapsed</c> for a collapsed child.
+	/// </summary>
 	internal static string Slot(UIElement child)
 	{
 		if (child.Visibility == Visibility.Collapsed)

@@ -6,27 +6,35 @@ internal sealed class RecordingApprovalCallback
 	private readonly List<Ask> _asks = [];
 	private readonly Queue<TaskCompletionSource<CommandMcpApprovalDecision>> _pending = new();
 
-	private TaskCompletionSource<CommandMcpApprovalDecision> _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
+	private readonly TaskCompletionSource<CommandMcpApprovalDecision> _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	private int _running;
 	private int _maxRunning;
 
-	/// <summary>Whether the callback allows the command for the session; <see cref="DecideWith"/> takes precedence.</summary>
+	/// <summary>
+	/// Whether the callback allows the command for the session; <see cref="DecideWith"/> takes precedence.
+	/// </summary>
 	public Func<Ask, bool> Decide { get; set; } = _ => true;
 
-	/// <summary>The decision the callback returns, in place of the one <see cref="Decide"/> states, or <see langword="null"/>.</summary>
+	/// <summary>
+	/// The decision the callback returns, in place of the one <see cref="Decide"/> states, or <see langword="null"/>.
+	/// </summary>
 	public Func<Ask, CommandMcpApprovalDecision>? DecideWith { get; set; }
 
 	/// <summary>Holds each question until <see cref="Answer"/>.</summary>
 	public bool Hold { get; set; }
 
-	/// <summary>Holds each question until <see cref="AnswerNext"/> answers it, in the order the questions arrived.</summary>
+	/// <summary>
+	/// Holds each question until <see cref="AnswerNext"/> answers it, in the order the questions arrived.
+	/// </summary>
 	public bool HoldEach { get; set; }
 
 	/// <summary>Never answers and ignores the token, as a callback that lost its dialog does.</summary>
 	public bool NeverAnswers { get; set; }
 
-	/// <summary>Makes a held question ignore the token, as a dialog that stays open after the bridge gave up on it.</summary>
+	/// <summary>
+	/// Makes a held question ignore the token, as a dialog that stays open after the bridge gave up on it.
+	/// </summary>
 	public bool IgnoresToken { get; set; }
 
 	/// <summary>The most callbacks that were running at one time.</summary>
@@ -41,7 +49,9 @@ internal sealed class RecordingApprovalCallback
 		}
 	}
 
-	/// <summary>The options of a server that asks this callback; the refusal cooldown is off unless a test asks for it.</summary>
+	/// <summary>
+	/// The options of a server that asks this callback; the refusal cooldown is off unless a test asks for it.
+	/// </summary>
 	public CommandMcpServerOptions Options(TimeSpan? timeout = null, TimeSpan? refusalCooldown = null)
 	{
 		return new CommandMcpServerOptions
@@ -93,8 +103,7 @@ internal sealed class RecordingApprovalCallback
 
 		int seen;
 
-		do
-			seen = Volatile.Read(ref _maxRunning);
+		do seen = Volatile.Read(ref _maxRunning);
 		while (running > seen && Interlocked.CompareExchange(ref _maxRunning, running, seen) != seen);
 
 		try
@@ -126,5 +135,12 @@ internal sealed class RecordingApprovalCallback
 		}
 	}
 
-	public sealed record Ask(string CommandId, System.Text.Json.JsonElement? Arguments, string ClientName, int ThreadId, bool IsThreadPoolThread, CancellationToken Token);
+	public sealed record Ask(
+		string CommandId,
+		System.Text.Json.JsonElement? Arguments,
+		string ClientName,
+		int ThreadId,
+		bool IsThreadPoolThread,
+		CancellationToken Token
+	);
 }

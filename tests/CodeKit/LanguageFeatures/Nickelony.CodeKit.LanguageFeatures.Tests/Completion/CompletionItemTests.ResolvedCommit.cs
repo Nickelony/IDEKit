@@ -82,7 +82,9 @@ public sealed partial class CompletionItemTests
 		var current = new CodeActionCommand("Current", "server.current");
 		var resolved = new CodeActionCommand("Resolved", "server.resolved");
 
-		CompletionItem merged = new CompletionItem("label") { Command = current }.WithResolvedContent(new CompletionItem("label") { Command = resolved });
+		CompletionItem merged = new CompletionItem("label") { Command = current }.WithResolvedContent(
+			new CompletionItem("label") { Command = resolved }
+		);
 
 		Assert.AreEqual(current, merged.Command);
 	}

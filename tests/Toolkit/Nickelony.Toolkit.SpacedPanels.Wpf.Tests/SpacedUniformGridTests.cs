@@ -4,8 +4,8 @@ using static Nickelony.Toolkit.SpacedPanels.Wpf.Tests.SpacedPanelTestHelpers;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 
 /// <summary>
-/// Verifies the uniform grid against the numbers of the Avalonia 12.1.3 uniform grid with the same children, which a probe measured at the scale
-/// of 100 percent with layout rounding on, as the Avalonia grid runs.
+/// Verifies the uniform grid against the numbers of the Avalonia 12.1.3 uniform grid with the same children,
+/// which a probe measured at the scale of 100 percent with layout rounding on, as the Avalonia grid runs.
 /// </summary>
 [STATestClass]
 public sealed class SpacedUniformGridTests
@@ -22,7 +22,11 @@ public sealed class SpacedUniformGridTests
 		};
 
 		for (int i = 0; i < count; i++)
-			grid.Children.Add(new StubElement(30 + i % 2 * 6, 20 + i % 3 * 2) { Visibility = i == collapsed ? Visibility.Collapsed : Visibility.Visible });
+		{
+			grid.Children.Add(
+				new StubElement(30 + (i % 2 * 6), 20 + (i % 3 * 2)) { Visibility = i == collapsed ? Visibility.Collapsed : Visibility.Visible }
+			);
+		}
 
 		return grid.AtWholePixels();
 	}
@@ -75,7 +79,8 @@ public sealed class SpacedUniformGridTests
 	[TestMethod]
 	public void ACollapsedChildTakesNoCell()
 	{
-		SpacedUniformGrid grid = Create(rows: 0, columns: 2, firstColumn: 0, count: 4, collapsed: 1).Layout(double.PositiveInfinity, double.PositiveInfinity);
+		SpacedUniformGrid grid = Create(rows: 0, columns: 2, firstColumn: 0, count: 4, collapsed: 1)
+			.Layout(double.PositiveInfinity, double.PositiveInfinity);
 
 		Assert.AreEqual("76x54", Desired(grid));
 		Assert.AreEqual("[0,0,36,24] collapsed [40,0,36,24] [0,30,36,24]", Slots(grid));

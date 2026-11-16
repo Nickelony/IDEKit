@@ -14,9 +14,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Text;
 public static class TextDocumentExtensions
 {
 	/// <summary>Clamps a zero-based document offset to the document's character range.</summary>
-	/// <param name="document">The editor's <see cref="TextDocument"/> whose <see cref="TextDocument.TextLength"/> defines the upper bound.</param>
+	/// <param name="document">
+	/// The editor's <see cref="TextDocument"/> whose <see cref="TextDocument.TextLength"/> defines the upper bound.
+	/// </param>
 	/// <param name="offset">The zero-based offset to clamp.</param>
-	/// <returns>The offset clamped to the inclusive range from <c>0</c> through <see cref="TextDocument.TextLength"/>.</returns>
+	/// <returns>
+	/// The offset clamped to the inclusive range from <c>0</c> through <see cref="TextDocument.TextLength"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
 	public static int ClampOffset(this TextDocument document, int offset)
 	{
@@ -27,10 +31,15 @@ public static class TextDocumentExtensions
 	/// <summary>Returns the supplied line when it is a live line of this document; otherwise, throws.</summary>
 	/// <param name="document">The document the line must belong to.</param>
 	/// <param name="line">The line handle to resolve.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="document"/> or <paramref name="line"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="line"/> was deleted, or it belongs to another document.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="document"/> or <paramref name="line"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="line"/> was deleted, or it belongs to another document.
+	/// </exception>
 	/// <remarks>
-	/// Callers that accept a line handle from external code resolve it through this method before using its offsets or its neighboring lines.
+	/// Callers that accept a line handle from external code resolve it through this method before using its offsets
+	/// or its neighboring lines.
 	/// </remarks>
 	public static DocumentLine GetLiveLine(this TextDocument document, DocumentLine line)
 	{

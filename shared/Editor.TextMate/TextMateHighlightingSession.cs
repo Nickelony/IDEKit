@@ -27,23 +27,27 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Owns the TextMate highlighting of one text view and the document it renders, from the first token to the removal of its colors.</summary>
+/// <summary>
+/// Owns the TextMate highlighting of one text view and the document it renders, from the first token to the removal
+/// of its colors.
+/// </summary>
 /// <remarks>
 /// <para>
 /// <see cref="Start(TextView, IGrammar, TextMateTokenTheme, ILogger)"/> creates
-/// an incremental line list over the document, the TextMateSharp <see cref="TMModel"/> bound to it, a style resolver for the theme, and a colorizer,
-/// starts tokenization with the supplied grammar, and inserts the colorizer first among the view's <see cref="TextView.LineTransformers"/>.
-/// The syntax colors are the bottom layer, so a transformer that colors over them, such as semantic tokens, keeps its colors whenever it was added.
+/// an incremental line list over the document, the TextMateSharp <see cref="TMModel"/> bound to it, a style resolver
+/// for the theme, and a colorizer, starts tokenization with the supplied grammar, and inserts the colorizer first
+/// among the view's <see cref="TextView.LineTransformers"/>. The syntax colors are the bottom layer, so a transformer
+/// that colors over them, such as semantic tokens, keeps its colors whenever it was added.
 /// </para>
 /// <para>
-/// The session is bound to the document it was started with, so following a document swap stays host policy: dispose the session and start a new
-/// one for the new document instead of rebinding.
+/// The session is bound to the document it was started with, so following a document swap stays host policy:
+/// dispose the session and start a new one for the new document instead of rebinding.
 /// </para>
 /// <para>
-/// The session owns every part it composes and disposes them in the safe order, because a part disposed early desynchronizes the session.
-/// <see cref="Dispose"/> detaches the colorizer from the model first and disposes the model afterwards, which also disposes
-/// the line list. It removes the colorizer from the view's line transformers on the view's thread, posted there when called from another thread.
-/// <see cref="Dispose"/> is idempotent.
+/// The session owns every part it composes and disposes them in the safe order, because a part disposed
+/// early desynchronizes the session. <see cref="Dispose"/> detaches the colorizer from the model first and disposes
+/// the model afterwards, which also disposes the line list. It removes the colorizer from the view's line transformers
+/// on the view's thread, posted there when called from another thread. <see cref="Dispose"/> is idempotent.
 /// </para>
 /// </remarks>
 public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource, IModelTokensChangedListener
@@ -81,8 +85,9 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Raised from the tokenizer thread of the model when it tokenizes lines, and from the thread of the view when a new theme recolors every line,
-	/// so a subscriber that touches thread-affine state marshals to its own thread.
+	/// Raised from the tokenizer thread of the model when it tokenizes lines, and from the thread
+	/// of the view when a new theme recolors every line, so a subscriber that touches thread-affine state marshals
+	/// to its own thread.
 	/// </remarks>
 	public event EventHandler<LineColorsChangedEventArgs>? LineColorsChanged;
 
@@ -95,7 +100,9 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 	/// <summary>The resolver that translates token scopes into the styles of <see cref="Theme"/>.</summary>
 	internal TextMateThemeStyleResolver StyleResolver { get; private set; }
 
-	/// <summary>The token theme that colors the view; a new one recolors it without tokenizing the document again.</summary>
+	/// <summary>
+	/// The token theme that colors the view; a new one recolors it without tokenizing the document again.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The new theme is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the view.</exception>
 	public TextMateTokenTheme Theme
@@ -125,9 +132,12 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 	internal TextMateColorizer Colorizer { get; }
 
 	/// <summary>
-	/// Creates the highlighting resources for a text view and the document it renders and starts tokenization with the supplied grammar.
+	/// Creates the highlighting resources for a text view and the document it renders and starts tokenization
+	/// with the supplied grammar.
 	/// </summary>
-	/// <param name="textView">The text view whose document is tokenized and which is redrawn when tokens change.</param>
+	/// <param name="textView">
+	/// The text view whose document is tokenized and which is redrawn when tokens change.
+	/// </param>
 	/// <param name="grammar">The grammar that tokenizes the document.</param>
 	/// <param name="theme">The token theme that resolves token scopes into visual styles.</param>
 	/// <param name="logger">An optional logger that reports theme rules the resolver cannot apply.</param>
@@ -136,12 +146,14 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 	/// <paramref name="textView"/>, <paramref name="grammar"/>, or <paramref name="theme"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the thread that owns the view, or the view has no document; assign one before starting a session.
+	/// The caller is not on the thread that owns the view, or the view has no document; assign one before starting
+	/// a session.
 	/// </exception>
 	/// <remarks>
-	/// The method takes ownership of the resources it creates. When creating a resource or applying the grammar fails, the colorizer is detached
-	/// and the model, which also disposes the line list, is disposed before the failure is rethrown, so a failed start leaves
-	/// no tokenizer thread, model listener, or document subscription behind.
+	/// The method takes ownership of the resources it creates. When creating a resource
+	/// or applying the grammar fails, the colorizer is detached and the model, which also disposes the line list,
+	/// is disposed before the failure is rethrown, so a failed start leaves no tokenizer thread, model listener,
+	/// or document subscription behind.
 	/// </remarks>
 	public static TextMateHighlightingSession Start(TextView textView, IGrammar grammar, TextMateTokenTheme theme, ILogger? logger = null)
 	{
@@ -152,7 +164,10 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 		return Start(textView, grammar, theme, logger, testHooks: null);
 	}
 
-	/// <summary>Creates the session and invokes the supplied test hook once the resources exist and before the grammar is applied.</summary>
+	/// <summary>
+	/// Creates the session and invokes the supplied test hook once the resources exist and before the grammar
+	/// is applied.
+	/// </summary>
 	internal static TextMateHighlightingSession Start(
 		TextView textView,
 		IGrammar grammar,
@@ -210,8 +225,9 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The runs come from the tokens of the model, which tokenizes every line in the background and not only the lines on screen,
-	/// and from the foreground colors of <see cref="Theme"/>. A token without a solid foreground color has no run.
+	/// The runs come from the tokens of the model, which tokenizes every line in the background
+	/// and not only the lines on screen, and from the foreground colors of <see cref="Theme"/>. A token without a solid
+	/// foreground color has no run.
 	/// </remarks>
 	public IReadOnlyList<LineColorRun>? GetLineColors(int lineIndex)
 	{
@@ -245,22 +261,27 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 		return result;
 	}
 
-	/// <summary>Finds the lines that begin inside a string of the grammar, whose leading whitespace is part of the text of the string.</summary>
+	/// <summary>
+	/// Finds the lines that begin inside a string of the grammar, whose leading whitespace is part of the text
+	/// of the string.
+	/// </summary>
 	/// <returns>
-	/// The one-based numbers of those lines, which a conversion of indentation leaves
-	/// alone through <see cref="IndentationConversionOptions.LiteralLineNumbers"/>; or <see langword="null"/> while the tokenizer has not reached
-	/// every line of the document as it stands, because a line it has not read may begin inside a string.
+	/// The one-based numbers of those lines, which a conversion
+	/// of indentation leaves alone through <see cref="IndentationConversionOptions.LiteralLineNumbers"/>;
+	/// or <see langword="null"/> while the tokenizer has not reached every line of the document as it stands,
+	/// because a line it has not read may begin inside a string.
 	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// A line begins inside a string when its first token carries a scope of a string (<c>string.*</c>), of a fenced or raw block of Markdown,
-	/// or of a Python f-string. The grammar of a language states its verbatim, raw and heredoc strings, template literals, docstrings and long
-	/// strings with those scopes, so the lines they span are found whatever the language. The result errs towards a line kept: a plain YAML scalar
+	/// A line begins inside a string when its first token carries a scope of a string (<c>string.*</c>),
+	/// of a fenced or raw block of Markdown, or of a Python f-string. The grammar of a language
+	/// states its verbatim, raw and heredoc strings, template literals, docstrings and long strings with those scopes,
+	/// so the lines they span are found whatever the language. The result errs towards a line kept: a plain YAML scalar
 	/// that continues on the next line, or an interpolation inside a string, counts as inside.
 	/// </para>
 	/// <para>
-	/// A language the grammar does not cover, or a literal it does not scope as a string, such as a preformatted element of HTML, needs a set
-	/// of the host. Call it on the thread of the view, after the tokenizer has caught up.
+	/// A language the grammar does not cover, or a literal it does not scope as a string, such as a preformatted
+	/// element of HTML, needs a set of the host. Call it on the thread of the view, after the tokenizer has caught up.
 	/// </para>
 	/// </remarks>
 	public IReadOnlySet<int>? GetLinesInsideStrings()

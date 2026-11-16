@@ -2,7 +2,10 @@ namespace Nickelony.Toolkit.QuickPick.Tests;
 
 public sealed partial class QuickPickControllerTests
 {
-	/// <summary>Holds the answer of every query until the test releases it, and keeps each request so the test reports interim items through it.</summary>
+	/// <summary>
+	/// Holds the answer of every query until the test releases it, and keeps each request so the test reports interim
+	/// items through it.
+	/// </summary>
 	private sealed class InterimQueries
 	{
 		private readonly List<(QuickPickRequest Request, TaskCompletionSource<IReadOnlyList<QuickPickItem>> Gate)> _queries = [];

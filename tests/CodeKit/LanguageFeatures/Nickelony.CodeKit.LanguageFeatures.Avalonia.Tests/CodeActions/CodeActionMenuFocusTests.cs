@@ -5,7 +5,9 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-/// <summary>Covers the keyboard state of the code-action menu that the Avalonia popup leaves to the presenter.</summary>
+/// <summary>
+/// Covers the keyboard state of the code-action menu that the Avalonia popup leaves to the presenter.
+/// </summary>
 [STATestClass]
 public sealed class CodeActionMenuFocusTests
 {

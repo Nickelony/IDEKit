@@ -2,7 +2,10 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how a startup failure reaches the log and the host, and that each persistence reaches the host once per streak.</summary>
+/// <summary>
+/// Covers how a startup failure reaches the log and the host, and that each persistence reaches the host
+/// once per streak.
+/// </summary>
 [TestClass]
 public sealed class StartupFailureReporterTests
 {

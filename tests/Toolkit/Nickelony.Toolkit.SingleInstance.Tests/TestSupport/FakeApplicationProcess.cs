@@ -3,7 +3,10 @@ using System.Reflection;
 
 namespace Nickelony.Toolkit.SingleInstance.Tests;
 
-/// <summary>Starts the fake application as a process of its own, so a test closes a real executable through the request to close.</summary>
+/// <summary>
+/// Starts the fake application as a process of its own, so a test closes a real executable through the request
+/// to close.
+/// </summary>
 internal sealed class FakeApplicationProcess : IDisposable
 {
 	private readonly Process _process;
@@ -18,7 +21,12 @@ internal sealed class FakeApplicationProcess : IDisposable
 	/// <param name="arguments">The flags after the name.</param>
 	public static async Task<FakeApplicationProcess> StartAsync(string appName, CancellationToken cancellationToken, params string[] arguments)
 	{
-		var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+		var start = new ProcessStartInfo("dotnet")
+		{
+			RedirectStandardOutput = true,
+			UseShellExecute = false,
+			CreateNoWindow = true,
+		};
 
 		start.ArgumentList.Add(GetAssemblyPath());
 		start.ArgumentList.Add(appName);
@@ -34,7 +42,10 @@ internal sealed class FakeApplicationProcess : IDisposable
 		if (line != "ready")
 		{
 			application.Dispose();
-			throw new AssertFailedException($"The fake application did not own '{appName}': it wrote '{line}' and exited with code {(process.HasExited ? process.ExitCode : null)}.");
+
+			throw new AssertFailedException(
+				$"The fake application did not own '{appName}': it wrote '{line}' and exited with code {(process.HasExited ? process.ExitCode : null)}."
+			);
 		}
 
 		return application;
@@ -43,7 +54,9 @@ internal sealed class FakeApplicationProcess : IDisposable
 	/// <summary>A name that no other test and no application of the user owns.</summary>
 	public static string NewAppName() => "t" + Guid.NewGuid().ToString("N")[..12];
 
-	/// <summary>Reads the next line the application wrote, such as the reason of a request that it was asked to close for.</summary>
+	/// <summary>
+	/// Reads the next line the application wrote, such as the reason of a request that it was asked to close for.
+	/// </summary>
 	public async Task<string?> ReadLineAsync(CancellationToken cancellationToken) =>
 		await _process.StandardOutput.ReadLineAsync(cancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(20), cancellationToken);
 

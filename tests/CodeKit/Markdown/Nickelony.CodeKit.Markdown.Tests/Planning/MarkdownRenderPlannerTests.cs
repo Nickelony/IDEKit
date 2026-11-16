@@ -4,9 +4,9 @@ using Nickelony.CodeKit.Markdown.Planning;
 namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>
-/// Pins the layout decisions that both Markdown emitters take from the render plan: which blocks render, the spacing, the heading size,
-/// the list markers, the tight-list and table-cell spacing suppression, the table cell structure, which links are keyboard stops, and whether inline
-/// code is text.
+/// Pins the layout decisions that both Markdown emitters take from the render plan: which blocks render, the spacing,
+/// the heading size, the list markers, the tight-list and table-cell spacing suppression, the table cell structure,
+/// which links are keyboard stops, and whether inline code is text.
 /// </summary>
 [TestClass]
 public sealed class MarkdownRenderPlannerTests
@@ -101,7 +101,12 @@ public sealed class MarkdownRenderPlannerTests
 
 		// The code wraps inside the surface without its padding and border on both sides.
 		Assert.AreEqual(
-			MarkdownLayout.GetInnerContentWidth(300.0, MarkdownLayout.CodeBlockHorizontalPadding, MarkdownRenderTheme.Default.CodeBlockBorderThickness),
+			MarkdownLayout.GetInnerContentWidth(
+				300.0,
+				MarkdownLayout.CodeBlockHorizontalPadding,
+				MarkdownRenderTheme.Default.CodeBlockBorderThickness
+			),
+
 			plan.WrapWidth
 		);
 	}
@@ -131,7 +136,11 @@ public sealed class MarkdownRenderPlannerTests
 		MarkdownQuotePlan plan = Single<MarkdownQuotePlan>(new MarkdownQuote([new MarkdownParagraph([])]));
 
 		Assert.AreEqual(new MarkdownThickness(Left: 0.0, Top: 0.0, Right: 0.0, Bottom: 7.0), plan.Margin);
-		Assert.AreEqual(new MarkdownThickness(Left: MarkdownRenderTheme.Default.QuoteBarThickness, Top: 0.0, Right: 0.0, Bottom: 0.0), plan.BorderThickness);
+
+		Assert.AreEqual(
+			new MarkdownThickness(Left: MarkdownRenderTheme.Default.QuoteBarThickness, Top: 0.0, Right: 0.0, Bottom: 0.0),
+			plan.BorderThickness
+		);
 
 		Assert.AreEqual(
 			new MarkdownThickness(
@@ -372,14 +381,19 @@ public sealed class MarkdownRenderPlannerTests
 		};
 
 		Assert.AreEqual(5.0, ((MarkdownQuotePlan)Plan(theme, new MarkdownQuote([])).Single()).BorderThickness.Left);
-		Assert.AreEqual(24.0, ((MarkdownListPlan)Plan(theme, List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 1)).Single()).Margin.Left);
 
-		MarkdownCodeBlockPlan code = (MarkdownCodeBlockPlan)Plan(theme, new MarkdownCodeBlock("lua", "x")).Single();
+		Assert.AreEqual(
+			24.0,
+			((MarkdownListPlan)Plan(theme, List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 1)).Single()).Margin.Left
+		);
+
+		var code = (MarkdownCodeBlockPlan)Plan(theme, new MarkdownCodeBlock("lua", "x")).Single();
 
 		Assert.AreEqual(7.0, code.CornerRadius);
 		Assert.AreEqual(MarkdownThickness.Uniform(2.0), code.BorderThickness);
 
-		var span = (MarkdownCodeSpanPlan)((MarkdownParagraphPlan)Plan(theme, new MarkdownParagraph([new MarkdownCodeSpan("x")])).Single()).Inlines.Single();
+		var span = (MarkdownCodeSpanPlan)
+			((MarkdownParagraphPlan)Plan(theme, new MarkdownParagraph([new MarkdownCodeSpan("x")])).Single()).Inlines.Single();
 
 		Assert.AreEqual(MarkdownThickness.Symmetric(6.0, 2.5), span.Padding);
 	}
@@ -395,7 +409,12 @@ public sealed class MarkdownRenderPlannerTests
 		Assert.AreEqual("x", codeSpan.Text);
 
 		Assert.AreEqual(
-			MarkdownLayout.GetInnerContentWidth(300.0, MarkdownRenderTheme.Default.InlineCodeHorizontalPadding, MarkdownLayout.InlineCodeBorderThickness),
+			MarkdownLayout.GetInnerContentWidth(
+				300.0,
+				MarkdownRenderTheme.Default.InlineCodeHorizontalPadding,
+				MarkdownLayout.InlineCodeBorderThickness
+			),
+
 			codeSpan.MaxWidth
 		);
 
@@ -403,7 +422,11 @@ public sealed class MarkdownRenderPlannerTests
 		Assert.AreEqual(MarkdownThickness.Uniform(MarkdownLayout.InlineCodeBorderThickness), codeSpan.BorderThickness);
 
 		Assert.AreEqual(
-			MarkdownThickness.Symmetric(MarkdownRenderTheme.Default.InlineCodeHorizontalPadding, MarkdownRenderTheme.Default.InlineCodeVerticalPadding),
+			MarkdownThickness.Symmetric(
+				MarkdownRenderTheme.Default.InlineCodeHorizontalPadding,
+				MarkdownRenderTheme.Default.InlineCodeVerticalPadding
+			),
+
 			codeSpan.Padding
 		);
 	}
@@ -604,7 +627,12 @@ public sealed class MarkdownRenderPlannerTests
 
 		double bare = GetRequiredWidth(theme, ScrollingOptions, table);
 		double inQuote = GetRequiredWidth(theme, ScrollingOptions, new MarkdownQuote([table]));
-		double inList = GetRequiredWidth(theme, ScrollingOptions, new MarkdownList(IsOrdered: false, StartIndex: 1, IsLoose: false, Items: [new MarkdownListItem([table])]));
+
+		double inList = GetRequiredWidth(
+			theme,
+			ScrollingOptions,
+			new MarkdownList(IsOrdered: false, StartIndex: 1, IsLoose: false, Items: [new MarkdownListItem([table])])
+		);
 
 		Assert.AreEqual(320.0, bare);
 		Assert.IsGreaterThan(bare, inQuote);
@@ -615,7 +643,11 @@ public sealed class MarkdownRenderPlannerTests
 	public void GetRequiredWidth_WhenScrolling_TakesTheWidestTable()
 	{
 		MarkdownRenderTheme theme = s_theme with { MaxWidth = 300.0 };
-		Assert.AreEqual(1200.0, GetRequiredWidth(theme, ScrollingOptions, WideTable(columnCount: 9), WideTable(columnCount: 30), WideTable(columnCount: 12)));
+
+		Assert.AreEqual(
+			1200.0,
+			GetRequiredWidth(theme, ScrollingOptions, WideTable(columnCount: 9), WideTable(columnCount: 30), WideTable(columnCount: 12))
+		);
 	}
 
 	[TestMethod]
@@ -630,14 +662,8 @@ public sealed class MarkdownRenderPlannerTests
 
 	private static readonly MarkdownRenderOptions ScrollingOptions = new() { WideContent = MarkdownWideContentMode.ScrollHorizontally };
 
-	private static double GetRequiredWidth(MarkdownRenderTheme theme, MarkdownRenderOptions options, params MarkdownBlock[] blocks)
-	{
-		return MarkdownRenderPlanner.GetRequiredWidth(
-			MarkdownRenderPlanner.Plan(new MarkdownDocumentModel(blocks), theme, options),
-			theme,
-			options
-		);
-	}
+	private static double GetRequiredWidth(MarkdownRenderTheme theme, MarkdownRenderOptions options, params MarkdownBlock[] blocks) =>
+		MarkdownRenderPlanner.GetRequiredWidth(MarkdownRenderPlanner.Plan(new MarkdownDocumentModel(blocks), theme, options), theme, options);
 
 	private static MarkdownTable WideTable(int columnCount) =>
 		Table(alignments: new MarkdownColumnAlignment?[columnCount], rows: [Row(isHeader: true, cellCount: columnCount)]);

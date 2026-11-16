@@ -156,7 +156,10 @@ public sealed partial class LanguageServerClientTests
 			.GetString();
 	}
 
-	/// <summary>Waits until the connection has written at least <paramref name="count"/> messages of one method and returns them.</summary>
+	/// <summary>
+	/// Waits until the connection has written at least <paramref name="count"/> messages of one method
+	/// and returns them.
+	/// </summary>
 	private static async Task<List<(string? Method, string BodyJson)>> WaitForWrittenMessagesAsync(
 		RecordingStream recordingStream,
 		string method,

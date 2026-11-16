@@ -7,7 +7,10 @@ using Nickelony.Toolkit.UserPipes;
 
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
-/// <summary>Serves the commands of a test host through the agent bridge on a pipe of its own and connects a stock MCP client to it, as an agent connects through the relay.</summary>
+/// <summary>
+/// Serves the commands of a test host through the agent bridge on a pipe of its own and connects a stock MCP
+/// client to it, as an agent connects through the relay.
+/// </summary>
 internal sealed class EditorMcpTestHost : IAsyncDisposable
 {
 	// The prefix that CommandMcpPipe gives the pipe of the bridge, which that package keeps internal.
@@ -23,11 +26,17 @@ internal sealed class EditorMcpTestHost : IAsyncDisposable
 		_name = name;
 	}
 
-	/// <summary>Starts the bridge over the runner of a host, exposing every command, on a name no other test uses.</summary>
+	/// <summary>
+	/// Starts the bridge over the runner of a host, exposing every command, on a name no other test uses.
+	/// </summary>
 	internal static EditorMcpTestHost Start(EditorCommandTestHost host)
 	{
 		string name = $"t{Guid.NewGuid():N}"[..20];
-		return new EditorMcpTestHost(CommandMcpServer.Start(name, runner: host.Runner, isExposed: _ => true, options: new CommandMcpServerOptions(), logger: null), name);
+
+		return new EditorMcpTestHost(
+			CommandMcpServer.Start(name, runner: host.Runner, isExposed: _ => true, options: new CommandMcpServerOptions(), logger: null),
+			name
+		);
 	}
 
 	/// <summary>Connects a client to the pipe and completes the MCP handshake.</summary>

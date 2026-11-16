@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Pins what counts as the double tap of a modifier: two clean taps of one modifier, quick enough, with no other input between them.</summary>
+/// <summary>
+/// Pins what counts as the double tap of a modifier: two clean taps of one modifier, quick enough, with no other input
+/// between them.
+/// </summary>
 [TestClass]
 public sealed class ModifierDoubleTapDetectorTests
 {

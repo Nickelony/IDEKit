@@ -11,7 +11,10 @@ using Nickelony.CodeKit.Editor.Wpf;
 
 namespace Nickelony.Samples;
 
-/// <summary>Grows the selection of one editor along the syntax ranges a provider answers, and shrinks it back along the steps it grew.</summary>
+/// <summary>
+/// Grows the selection of one editor along the syntax ranges a provider answers, and shrinks it back along the steps
+/// it grew.
+/// </summary>
 internal sealed class SampleSelectionRanges : IDisposable
 {
 	private readonly SelectionRangeController _controller;

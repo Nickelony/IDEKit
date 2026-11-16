@@ -19,8 +19,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers how the drag preview asks the system where the pointer is, what it follows when the system does not say, and how it takes its look
-/// from the source of the drag.
+/// Covers how the drag preview asks the system where the pointer is, what it follows when the system does not say,
+/// and how it takes its look from the source of the drag.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -133,20 +133,31 @@ public sealed class DragPreviewPresenterTests
 
 		using IDisposable scope = TestHost.ShowInHostWindow(ancestor);
 
-		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
-		{
-			x = 0.0;
-			y = 0.0;
+		DragPreviewPresenter preview = new(
+			(object handle, out double x, out double y) =>
+			{
+				x = 0.0;
+				y = 0.0;
 
-			return true;
-		});
+				return true;
+			}
+		);
 
 		preview.Show(owner: source, model: s_model);
 
 		DragPreview control = preview.Preview!;
 
-		Assert.AreEqual(Colors.Magenta, DragDropLookTestHelpers.ColorOf(control.Background), "A separate window does not inherit from the ancestor, so the presenter copies the value.");
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), DragDropLookTestHelpers.ColorOf(control.Foreground), "A key that only the theme defines is found through the source too.");
+		Assert.AreEqual(
+			Colors.Magenta,
+			DragDropLookTestHelpers.ColorOf(control.Background),
+			"A separate window does not inherit from the ancestor, so the presenter copies the value."
+		);
+
+		Assert.AreEqual(
+			Color.FromRgb(0xFF, 0xFF, 0xFF),
+			DragDropLookTestHelpers.ColorOf(control.Foreground),
+			"A key that only the theme defines is found through the source too."
+		);
 
 		preview.Close();
 	}
@@ -160,13 +171,15 @@ public sealed class DragPreviewPresenterTests
 		DataTemplate template = new() { DataType = typeof(DragPreviewModel) };
 #endif // AVALONIA
 
-		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
-		{
-			x = 0.0;
-			y = 0.0;
+		DragPreviewPresenter preview = new(
+			(object handle, out double x, out double y) =>
+			{
+				x = 0.0;
+				y = 0.0;
 
-			return true;
-		});
+				return true;
+			}
+		);
 
 		preview.Show(owner: new Border(), model: s_model, contentTemplate: template);
 
@@ -178,13 +191,15 @@ public sealed class DragPreviewPresenterTests
 	[TestMethod]
 	public void AShownPreview_OfASourceOutsideAnyTree_ReadsTheKeysOfTheTheme()
 	{
-		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
-		{
-			x = 0.0;
-			y = 0.0;
+		DragPreviewPresenter preview = new(
+			(object handle, out double x, out double y) =>
+			{
+				x = 0.0;
+				y = 0.0;
 
-			return true;
-		});
+				return true;
+			}
+		);
 
 		preview.Show(owner: new Border(), model: s_model);
 
@@ -212,20 +227,26 @@ public sealed class DragPreviewPresenterTests
 
 		using IDisposable scope = TestHost.ShowInHostWindow(ancestor);
 
-		DragPreviewPresenter preview = new((object handle, out double x, out double y) =>
-		{
-			x = 0.0;
-			y = 0.0;
+		DragPreviewPresenter preview = new(
+			(object handle, out double x, out double y) =>
+			{
+				x = 0.0;
+				y = 0.0;
 
-			return true;
-		});
+				return true;
+			}
+		);
 
 		preview.Show(owner: source, model: s_model);
 
 		Assert.AreEqual(Color.FromArgb(a: 0xF0, r: 0x3C, g: 0x3C, b: 0x3C), DragDropLookTestHelpers.ColorOf(preview.Preview!.Background));
 
 #if AVALONIA
-		Assert.AreEqual(ThemeVariant.Dark, ((Window)preview.Handle!).RequestedThemeVariant, "A variant scope above the source does not reach a separate window, so the window takes the variant.");
+		Assert.AreEqual(
+			ThemeVariant.Dark,
+			((Window)preview.Handle!).RequestedThemeVariant,
+			"A variant scope above the source does not reach a separate window, so the window takes the variant."
+		);
 #endif // AVALONIA
 
 		preview.Close();

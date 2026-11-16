@@ -2,15 +2,18 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Testing;
 
-/// <summary>Runs one test method on a fresh STA thread and shuts the dispatcher of that thread down before the thread ends.</summary>
+/// <summary>
+/// Runs one test method on a fresh STA thread and shuts the dispatcher of that thread down before the thread ends.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A window that is alive when its thread ends can bring the test host down, as <see cref="TestDispatcherShutdown"/> describes, so the shutdown
-/// runs on the thread after the test, its cleanup and its disposal have finished.
+/// A window that is alive when its thread ends
+/// can bring the test host down, as <see cref="TestDispatcherShutdown"/> describes, so the shutdown runs on the thread
+/// after the test, its cleanup and its disposal have finished.
 /// </para>
 /// <para>
-/// A test that leaves a window shown fails after its body has passed, with the window named, because the window belongs to the test that
-/// opened it and the shutdown must not hide it.
+/// A test that leaves a window shown fails after its body has passed, with the window named, because the window belongs
+/// to the test that opened it and the shutdown must not hide it.
 /// </para>
 /// </remarks>
 internal sealed class WpfTestMethodAttribute : Microsoft.VisualStudio.TestTools.UnitTesting.STATestMethodAttribute
@@ -46,7 +49,9 @@ internal sealed class WpfTestMethodAttribute : Microsoft.VisualStudio.TestTools.
 	}
 
 	/// <summary>Turns each passed result into a failure that names the windows when the test left any shown.</summary>
-	/// <param name="leftShown">The windows that were shown on the thread after the test, as <see cref="TestDispatcherShutdown"/> lists them.</param>
+	/// <param name="leftShown">
+	/// The windows that were shown on the thread after the test, as <see cref="TestDispatcherShutdown"/> lists them.
+	/// </param>
 	/// <param name="results">The results of the test; a result that did not pass keeps its own failure.</param>
 	internal static void FailLeftShownWindows(IReadOnlyList<string> leftShown, TestResult[] results)
 	{

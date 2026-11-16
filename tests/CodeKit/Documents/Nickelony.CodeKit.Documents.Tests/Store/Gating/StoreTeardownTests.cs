@@ -2,7 +2,10 @@ using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the teardown directly: the wait for registered work, the cancellation, the repeated call and the state it releases.</summary>
+/// <summary>
+/// Covers the teardown directly: the wait for registered work, the cancellation, the repeated call and the state
+/// it releases.
+/// </summary>
 [TestClass]
 public sealed class StoreTeardownTests
 {
@@ -67,7 +70,9 @@ public sealed class StoreTeardownTests
 
 		Assert.IsFalse(stop.IsCompleted);
 
-		host.Locked(tracker => tracker.CompleteOpenReservation(TestDocumentUris.Of("doc"), reservation, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null)));
+		host.Locked(tracker =>
+			tracker.CompleteOpenReservation(TestDocumentUris.Of("doc"), reservation, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
+		);
 
 		await stop.ConfigureAwait(false);
 	}

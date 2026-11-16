@@ -21,10 +21,10 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.AutoClosing;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
-using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
 using KeyModifiers = System.Windows.Input.ModifierKeys;
@@ -1119,7 +1119,8 @@ public sealed class AutoClosingServiceTests
 	private static AutoClosingOptions CreateOptions(params AutoClosingPair[] pairs) => new() { Pairs = pairs };
 
 	/// <summary>
-	/// Records the range of each probe and answers with the offered range, or with its first <see cref="DeletableLength"/> characters.
+	/// Records the range of each probe and answers with the offered range, or with its first
+	/// <see cref="DeletableLength"/> characters.
 	/// </summary>
 	private sealed class RecordingReadOnlySectionProvider : IReadOnlySectionProvider
 	{

@@ -2,14 +2,19 @@ using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins the setup text that each agent gets for a running bridge: the command lines, the JSON entries and the TOML entry.</summary>
+/// <summary>
+/// Pins the setup text that each agent gets for a running bridge: the command lines, the JSON entries
+/// and the TOML entry.
+/// </summary>
 [TestClass]
 public sealed class CommandMcpAgentSnippetFactoryTests
 {
 	private const string Executable = @"C:\Program Files\Rooms\Rooms.exe";
 
-	private static CommandMcpAgentSnippetOptions Options(CommandMcpShellKind shell = CommandMcpShellKind.PowerShell, string executable = Executable) =>
-		new() { Executable = executable, Shell = shell };
+	private static CommandMcpAgentSnippetOptions Options(CommandMcpShellKind shell = CommandMcpShellKind.PowerShell, string executable = Executable)
+	{
+		return new() { Executable = executable, Shell = shell };
+	}
 
 	private static CommandMcpAgentSnippet Find(IReadOnlyList<CommandMcpAgentSnippet> snippets, string agent, string target) =>
 		snippets.Single(snippet => snippet.Agent == agent && snippet.Target == target);
@@ -22,7 +27,12 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 		IReadOnlyList<CommandMcpAgentSnippet> snippets = CommandMcpAgentSnippetFactory.Create(host.Server, Options());
 
 		Assert.AreEqual(host.Name, host.Server.Name);
-		Assert.IsTrue(snippets.All(snippet => snippet.Text.Contains(host.Name, StringComparison.Ordinal) && snippet.Text.Contains("--mcp-relay", StringComparison.Ordinal)));
+
+		Assert.IsTrue(
+			snippets.All(snippet =>
+				snippet.Text.Contains(host.Name, StringComparison.Ordinal) && snippet.Text.Contains("--mcp-relay", StringComparison.Ordinal)
+			)
+		);
 	}
 
 	[TestMethod]
@@ -70,7 +80,11 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 	{
 		await using var host = McpTestHost.Start([], name: "my-app");
 
-		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, Options(shell, executable)), "Claude Code", "Run in a terminal");
+		CommandMcpAgentSnippet snippet = Find(
+			CommandMcpAgentSnippetFactory.Create(host.Server, Options(shell, executable)),
+			"Claude Code",
+			"Run in a terminal"
+		);
 
 		Assert.AreEqual(expected, snippet.Text);
 	}
@@ -90,14 +104,18 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 	{
 		await using var host = McpTestHost.Start([], name: "my-app");
 
-		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, Options()), "Claude Code", ".mcp.json of the project");
+		CommandMcpAgentSnippet snippet = Find(
+			CommandMcpAgentSnippetFactory.Create(host.Server, Options()),
+			"Claude Code",
+			".mcp.json of the project"
+		);
 
 		Assert.AreEqual(
 			"{\n  \"mcpServers\": {\n    \"my-app\": {\n      \"command\": \"C:\\\\Program Files\\\\Rooms\\\\Rooms.exe\",\n      \"args\": [\n        \"--mcp-relay\"\n      ]\n    }\n  }\n}",
 			snippet.Text
 		);
 
-		using JsonDocument document = JsonDocument.Parse(snippet.Text);
+		using var document = JsonDocument.Parse(snippet.Text);
 
 		Assert.AreEqual(Executable, document.RootElement.GetProperty("mcpServers").GetProperty("my-app").GetProperty("command").GetString());
 	}
@@ -121,7 +139,7 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 
 		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, Options()), "Cursor", ".cursor/mcp.json");
 
-		using JsonDocument document = JsonDocument.Parse(snippet.Text);
+		using var document = JsonDocument.Parse(snippet.Text);
 		JsonElement entry = document.RootElement.GetProperty("mcpServers").GetProperty("my-app");
 
 		Assert.AreEqual("stdio", entry.GetProperty("type").GetString());
@@ -136,7 +154,7 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 
 		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, Options()), "VS Code", ".vscode/mcp.json");
 
-		using JsonDocument document = JsonDocument.Parse(snippet.Text);
+		using var document = JsonDocument.Parse(snippet.Text);
 		JsonElement entry = document.RootElement.GetProperty("servers").GetProperty("my-app");
 
 		Assert.AreEqual("stdio", entry.GetProperty("type").GetString());
@@ -151,7 +169,7 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 
 		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, Options()), "OpenCode", "opencode.json");
 
-		using JsonDocument document = JsonDocument.Parse(snippet.Text);
+		using var document = JsonDocument.Parse(snippet.Text);
 		JsonElement mcp = document.RootElement.GetProperty("mcp");
 
 		JsonElement entry = mcp.GetProperty("servers").GetProperty("my-app");
@@ -170,10 +188,7 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 
 		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, Options()), "Codex", "~/.codex/config.toml");
 
-		Assert.AreEqual(
-			"[mcp_servers.\"my.app\"]\ncommand = \"C:\\\\Program Files\\\\Rooms\\\\Rooms.exe\"\nargs = [\"--mcp-relay\"]",
-			snippet.Text
-		);
+		Assert.AreEqual("[mcp_servers.\"my.app\"]\ncommand = \"C:\\\\Program Files\\\\Rooms\\\\Rooms.exe\"\nargs = [\"--mcp-relay\"]", snippet.Text);
 	}
 
 	[TestMethod]
@@ -181,7 +196,7 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 	{
 		await using var host = McpTestHost.Start([], name: "my-app");
 
-		var options = Options() with { RelayArguments = ["a\tb\"c"] };
+		CommandMcpAgentSnippetOptions options = Options() with { RelayArguments = ["a\tb\"c"] };
 
 		CommandMcpAgentSnippet snippet = Find(CommandMcpAgentSnippetFactory.Create(host.Server, options), "Codex", "~/.codex/config.toml");
 
@@ -203,10 +218,14 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 	{
 		await using var host = McpTestHost.Start([], name: "my-app");
 
-		var options = Options() with { RelayArguments = ["--mcp", "--quiet mode"] };
+		CommandMcpAgentSnippetOptions options = Options() with { RelayArguments = ["--mcp", "--quiet mode"] };
 		IReadOnlyList<CommandMcpAgentSnippet> snippets = CommandMcpAgentSnippetFactory.Create(host.Server, options);
 
-		Assert.AreEqual("claude mcp add my-app -- 'C:\\Program Files\\Rooms\\Rooms.exe' --mcp '--quiet mode'", Find(snippets, "Claude Code", "Run in a terminal").Text);
+		Assert.AreEqual(
+			"claude mcp add my-app -- 'C:\\Program Files\\Rooms\\Rooms.exe' --mcp '--quiet mode'",
+			Find(snippets, "Claude Code", "Run in a terminal").Text
+		);
+
 		Assert.Contains("args = [\"--mcp\", \"--quiet mode\"]", Find(snippets, "Codex", "~/.codex/config.toml").Text);
 	}
 
@@ -215,7 +234,7 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 	{
 		await using var host = McpTestHost.Start([], name: "my-app");
 
-		var options = Options() with { RelayArguments = [] };
+		CommandMcpAgentSnippetOptions options = Options() with { RelayArguments = [] };
 		IReadOnlyList<CommandMcpAgentSnippet> snippets = CommandMcpAgentSnippetFactory.Create(host.Server, options);
 
 		Assert.AreEqual("claude mcp add my-app -- 'C:\\Program Files\\Rooms\\Rooms.exe'", Find(snippets, "Claude Code", "Run in a terminal").Text);
@@ -229,7 +248,7 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 
 		IReadOnlyList<CommandMcpAgentSnippet> snippets = CommandMcpAgentSnippetFactory.Create(host.Server);
 
-		using JsonDocument document = JsonDocument.Parse(Find(snippets, "Claude Code", ".mcp.json of the project").Text);
+		using var document = JsonDocument.Parse(Find(snippets, "Claude Code", ".mcp.json of the project").Text);
 		string? command = document.RootElement.GetProperty("mcpServers").GetProperty("my-app").GetProperty("command").GetString();
 
 		Assert.IsTrue(Path.IsPathRooted(command));

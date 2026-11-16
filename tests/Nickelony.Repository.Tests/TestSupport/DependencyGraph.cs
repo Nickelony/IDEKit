@@ -5,7 +5,8 @@ using System.Linq;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A directed graph of named nodes in which each edge keeps the evidence that proves it, and the groups of nodes that depend on each other.
+/// A directed graph of named nodes in which each edge keeps the evidence that proves it, and the groups of nodes
+/// that depend on each other.
 /// </summary>
 internal sealed class DependencyGraph
 {
@@ -88,8 +89,9 @@ internal sealed class DependencyGraph
 
 	/// <summary>
 	/// The nodes of a graph without cycles in layers, from the nodes that depend on no other node up to the nodes
-	/// that depend on the most. A node sits one layer above the highest node it depends on, and the nodes of a layer are in alphabetical order.
-	/// An edge that closes a cycle counts for nothing, because <see cref="Cycles"/> reports the cycle.
+	/// that depend on the most. A node sits one layer above the highest node it depends on, and the nodes of a layer
+	/// are in alphabetical order. An edge that closes a cycle counts for nothing, because <see cref="Cycles"/> reports
+	/// the cycle.
 	/// </summary>
 	internal IReadOnlyList<IReadOnlyList<string>> Layers(IEnumerable<string> nodes)
 	{

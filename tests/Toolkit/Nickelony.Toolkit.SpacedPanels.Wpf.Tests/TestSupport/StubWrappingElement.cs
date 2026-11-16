@@ -3,7 +3,8 @@ using System.Windows;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf.Tests;
 
 /// <summary>
-/// A child that behaves like wrapping text: 1000 device-independent pixels of text, 20 high per line, wrapped at the width it is offered.
+/// A child that behaves like wrapping text: 1000 device-independent pixels of text, 20 high per line,
+/// wrapped at the width it is offered.
 /// </summary>
 internal sealed class StubWrappingElement : FrameworkElement
 {

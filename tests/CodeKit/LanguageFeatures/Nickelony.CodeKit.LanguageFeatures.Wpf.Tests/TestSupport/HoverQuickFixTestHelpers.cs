@@ -3,10 +3,14 @@ using System.Windows.Documents;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Provides the WPF half of the helpers that the shared hover tests use to read and activate the quick-fix row.</summary>
+/// <summary>
+/// Provides the WPF half of the helpers that the shared hover tests use to read and activate the quick-fix row.
+/// </summary>
 internal static class HoverQuickFixTestHelpers
 {
-	/// <summary>Reads the text that the popup announces for its content, which includes the row once it joined.</summary>
+	/// <summary>
+	/// Reads the text that the popup announces for its content, which includes the row once it joined.
+	/// </summary>
 	/// <param name="content">The content of the popup.</param>
 	/// <returns>The text of the content.</returns>
 	internal static string TextOf(object? content) => AutomationText.Of(content);

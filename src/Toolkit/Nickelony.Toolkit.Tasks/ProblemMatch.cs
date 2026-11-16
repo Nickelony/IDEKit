@@ -5,12 +5,14 @@ namespace Nickelony.Toolkit.Tasks;
 /// <param name="Message">What the tool said is wrong.</param>
 /// <remarks>
 /// A line and a column are one-based, as a tool prints them, and a column counts UTF-16 code units. A member the tool
-/// did not print is <see langword="null"/>, so a problem with no line is about the whole file, and a problem with no file is about the run.
+/// did not print is <see langword="null"/>, so a problem with no line is about the whole file, and a problem
+/// with no file is about the run.
 /// </remarks>
 public sealed record ProblemMatch(ProblemSeverity Severity, string Message)
 {
 	/// <summary>
-	/// The normalized full path of the file, or <see langword="null"/> when the tool named none or the file location rule found none.
+	/// The normalized full path of the file, or <see langword="null"/> when the tool named none or the file location
+	/// rule found none.
 	/// </summary>
 	public string? FilePath { get; init; }
 
@@ -26,6 +28,8 @@ public sealed record ProblemMatch(ProblemSeverity Severity, string Message)
 	/// <summary>The column the problem ends at, counted from 1.</summary>
 	public int? EndColumnNumber { get; init; }
 
-	/// <summary>The code the tool gave the problem, such as <c>CS0103</c>; <see langword="null"/> when it gave none.</summary>
+	/// <summary>
+	/// The code the tool gave the problem, such as <c>CS0103</c>; <see langword="null"/> when it gave none.
+	/// </summary>
 	public string? Code { get; init; }
 }

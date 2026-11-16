@@ -8,12 +8,14 @@ namespace Nickelony.CodeKit.Testing;
 
 /// <summary>Provides Avalonia bitmap-rendering and pixel-scanning helpers for hosted UI tests.</summary>
 /// <remarks>
-/// The Avalonia suite runs the Skia-backed headless renderer, so an element can be rendered into a <see cref="RenderTargetBitmap"/>
-/// and its pixels scanned.
+/// The Avalonia suite runs the Skia-backed headless renderer, so an element can be rendered
+/// into a <see cref="RenderTargetBitmap"/> and its pixels scanned.
 /// </remarks>
 internal static class TestBitmapRendering
 {
-	/// <summary>Pumps queued render-priority dispatcher work and then renders the element (after layout) into a bitmap.</summary>
+	/// <summary>
+	/// Pumps queued render-priority dispatcher work and then renders the element (after layout) into a bitmap.
+	/// </summary>
 	public static Bitmap PumpAndRender(Visual element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -37,7 +39,8 @@ internal static class TestBitmapRendering
 	}
 
 	/// <summary>
-	/// Determines whether any pixel in the leftmost <paramref name="stripWidth"/> columns approximately matches <paramref name="target"/>.
+	/// Determines whether any pixel in the leftmost <paramref name="stripWidth"/> columns approximately
+	/// matches <paramref name="target"/>.
 	/// </summary>
 	public static bool HasColorInLeftStrip(Bitmap bitmap, int stripWidth, Color target)
 	{
@@ -56,8 +59,9 @@ internal static class TestBitmapRendering
 	}
 
 	/// <summary>
-	/// Counts the contiguous vertical runs of rows (segments) within the leftmost <paramref name="stripWidth"/> columns that each contain
-	/// at least one pixel matching <paramref name="target"/>. Runs separated by at least one row without a match are counted separately.
+	/// Counts the contiguous vertical runs of rows (segments) within the leftmost <paramref name="stripWidth"/> columns
+	/// that each contain at least one pixel matching <paramref name="target"/>. Runs separated by at least one row
+	/// without a match are counted separately.
 	/// </summary>
 	public static int CountColorRowSegments(Bitmap bitmap, int stripWidth, Color target)
 	{
@@ -89,7 +93,8 @@ internal static class TestBitmapRendering
 	}
 
 	/// <summary>
-	/// Determines the horizontal extent of pixels matching <paramref name="target"/> within the leftmost <paramref name="stripWidth"/> columns.
+	/// Determines the horizontal extent of pixels matching <paramref name="target"/> within the leftmost
+	/// <paramref name="stripWidth"/> columns.
 	/// </summary>
 	/// <param name="minColumn">The smallest matching column when a match exists.</param>
 	/// <param name="maxColumn">The largest matching column when a match exists.</param>
@@ -123,7 +128,8 @@ internal static class TestBitmapRendering
 	}
 
 	/// <summary>
-	/// Determines the vertical extent of pixels matching <paramref name="target"/> within the leftmost <paramref name="stripWidth"/> columns.
+	/// Determines the vertical extent of pixels matching <paramref name="target"/> within the leftmost
+	/// <paramref name="stripWidth"/> columns.
 	/// </summary>
 	/// <param name="minRow">The smallest matching row when a match exists.</param>
 	/// <param name="maxRow">The largest matching row when a match exists.</param>
@@ -167,7 +173,9 @@ internal static class TestBitmapRendering
 		return false;
 	}
 
-	/// <summary>A bitmap's pixels copied into a managed BGRA buffer, so the scanners can read them without pinning.</summary>
+	/// <summary>
+	/// A bitmap's pixels copied into a managed BGRA buffer, so the scanners can read them without pinning.
+	/// </summary>
 	private readonly struct Pixels
 	{
 		private readonly byte[] _data;

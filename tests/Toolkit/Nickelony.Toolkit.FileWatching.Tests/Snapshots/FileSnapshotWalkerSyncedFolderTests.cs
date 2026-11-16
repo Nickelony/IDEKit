@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Nickelony.Toolkit.FileWatching.Tests;
 
 /// <summary>
-/// Covers what a snapshot walk reads of a folder that a cloud-sync provider keeps on demand, in a process that sees every placeholder
-/// as a reparse point.
+/// Covers what a snapshot walk reads of a folder that a cloud-sync provider keeps on demand, in a process that sees
+/// every placeholder as a reparse point.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.SyncedFolder)]
@@ -57,7 +57,11 @@ public sealed class FileSnapshotWalkerSyncedFolderTests
 
 		var info = new FileInfo(path);
 
-		Assert.AreEqual(new FileSnapshotEntry(IsDirectory: false, LastWriteUtcTicks: info.LastWriteTimeUtc.Ticks, Length: info.Length, ContentFingerprint: 0), entry);
+		Assert.AreEqual(
+			new FileSnapshotEntry(IsDirectory: false, LastWriteUtcTicks: info.LastWriteTimeUtc.Ticks, Length: info.Length, ContentFingerprint: 0),
+			entry
+		);
+
 		Assert.IsTrue(SyncedFolderTestHost.IsOnlineOnly(File.GetAttributes(path)), "The file is still online only.");
 	}
 }

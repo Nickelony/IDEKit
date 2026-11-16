@@ -31,7 +31,10 @@ public sealed class UnderlineGeometryOptionsTests
 	[TestMethod]
 	public void ShapeSelector_AnAssignedDelegate_ChoosesTheShape()
 	{
-		UnderlineGeometryOptions options = UnderlineGeometryOptions.Default with { ShapeSelector = severity => severity == DiagnosticSeverity.Error ? UnderlineShapeKind.Straight : UnderlineShapeKind.Squiggle };
+		UnderlineGeometryOptions options = UnderlineGeometryOptions.Default with
+		{
+			ShapeSelector = severity => severity == DiagnosticSeverity.Error ? UnderlineShapeKind.Straight : UnderlineShapeKind.Squiggle,
+		};
 
 		Assert.AreEqual(UnderlineShapeKind.Straight, options.ShapeSelector(DiagnosticSeverity.Error));
 		Assert.AreEqual(UnderlineShapeKind.Squiggle, options.ShapeSelector(DiagnosticSeverity.Hint));
@@ -60,8 +63,13 @@ public sealed class UnderlineGeometryOptionsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => UnderlineGeometryOptions.Default with { SquigglePeriod = value });
 
 	[TestMethod]
-	public void SquigglePeriod_AtTheMinimum_IsAccepted() =>
-		Assert.AreEqual(UnderlineGeometryOptions.MinSquigglePeriod, (UnderlineGeometryOptions.Default with { SquigglePeriod = UnderlineGeometryOptions.MinSquigglePeriod }).SquigglePeriod);
+	public void SquigglePeriod_AtTheMinimum_IsAccepted()
+	{
+		Assert.AreEqual(
+			UnderlineGeometryOptions.MinSquigglePeriod,
+			(UnderlineGeometryOptions.Default with { SquigglePeriod = UnderlineGeometryOptions.MinSquigglePeriod }).SquigglePeriod
+		);
+	}
 
 	[TestMethod]
 	[DataRow(-0.1)]

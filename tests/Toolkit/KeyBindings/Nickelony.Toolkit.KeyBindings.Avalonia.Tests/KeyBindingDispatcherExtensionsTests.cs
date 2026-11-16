@@ -288,7 +288,9 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	private static KeyBindingService CreateCtrlAltService(string keyName) =>
 		CreateService(CreateOverrides(nameof(TestCommand.Save), (keyName, (int)(KeyModifiers.Control | KeyModifiers.Alt))));
 
-	/// <summary>A shown window whose key-down event reaches the dispatcher the way the sample window routes it.</summary>
+	/// <summary>
+	/// A shown window whose key-down event reaches the dispatcher the way the sample window routes it.
+	/// </summary>
 	private sealed class RaisedKeyRig : IDisposable
 	{
 		private readonly Window _window = new() { Content = new TextBox() };

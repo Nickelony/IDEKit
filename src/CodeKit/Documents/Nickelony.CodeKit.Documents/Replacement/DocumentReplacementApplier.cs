@@ -6,12 +6,14 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>
-/// Applies prepared whole-content document replacements through the document store, with no-op detection and non-atomic partial results.
+/// Applies prepared whole-content document replacements through the document store, with no-op detection and non-atomic
+/// partial results.
 /// </summary>
 /// <remarks>
-/// Narrower than the Language Server Protocol's <c>WorkspaceEdit</c>: it applies prepared whole-content replacements
-/// and does not create, rename, delete, or compute edits from scratch. Targets are processed in list order and the operation is non-atomic,
-/// so a confirmed change stays applied when a later target fails. Each replacement completes before the next target is attempted. A no-op target
+/// Narrower than the Language Server Protocol's <c>WorkspaceEdit</c>:
+/// it applies prepared whole-content replacements and does not create, rename, delete, or compute edits from scratch.
+/// Targets are processed in list order and the operation is non-atomic, so a confirmed change stays
+/// applied when a later target fails. Each replacement completes before the next target is attempted. A no-op target
 /// or a <see cref="DocumentMutationOutcome.NoChange"/> result writes nothing and adds no change record.
 /// </remarks>
 public sealed class DocumentReplacementApplier
@@ -21,19 +23,22 @@ public sealed class DocumentReplacementApplier
 	private readonly bool _continueOnFailure;
 
 	/// <param name="replaceAsync">
-	/// Replaces the logical content
-	/// of one tracked document and returns the store's result, such as the result of <see cref="IDocumentStore.Replace"/> in a completed task,
-	/// or refuses before it reaches the document. It receives the token passed to <see cref="ApplyAsync"/>, and it reports that token as canceled,
-	/// with <see cref="DocumentMutationOutcome.Canceled"/> or an <see cref="OperationCanceledException"/> of that token, only before it reaches
-	/// the document.
+	/// Replaces the logical content of one tracked document and returns the store's result, such as the result
+	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document.
+	/// It receives the token passed to <see cref="ApplyAsync"/>, and it reports that token as canceled,
+	/// with <see cref="DocumentMutationOutcome.Canceled"/> or an <see cref="OperationCanceledException"/>
+	/// of that token, only before it reaches the document.
 	/// </param>
 	/// <param name="options">
-	/// The document store options whose identity policy is used for the target and document URIs. It de-duplicates the changed
-	/// and unknown document URIs in the returned results and groups targets that share a document under a different spelling for version
-	/// chaining and same-document rejection propagation. Supply the options that the store uses so neither can drift from document identity;
-	/// the default follows the operating system.
+	/// The document store options whose identity policy is used for the target and document URIs.
+	/// It de-duplicates the changed and unknown document URIs in the returned results and groups targets
+	/// that share a document under a different spelling for version chaining and same-document rejection propagation.
+	/// Supply the options that the store uses so neither can drift from document identity; the default follows
+	/// the operating system.
 	/// </param>
-	/// <param name="applierOptions">The behavior choices of the applier; the default stops at the first target that is not applied.</param>
+	/// <param name="applierOptions">
+	/// The behavior choices of the applier; the default stops at the first target that is not applied.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="replaceAsync"/> is <see langword="null"/>.</exception>
 	public DocumentReplacementApplier(
 		Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> replaceAsync,
@@ -49,16 +54,19 @@ public sealed class DocumentReplacementApplier
 	}
 
 	/// <summary>
-	/// Applies prepared replacements in order, stopping at the first target whose result is not applied unless the applier was constructed
-	/// with <see cref="DocumentReplacementApplierOptions.ContinueOnFailure"/>.
+	/// Applies prepared replacements in order, stopping at the first target whose result is not applied
+	/// unless the applier was constructed with <see cref="DocumentReplacementApplierOptions.ContinueOnFailure"/>.
 	/// </summary>
 	/// <param name="targets">The prepared replacements to apply.</param>
-	/// <param name="cancellationToken">A token that can cancel the application before the next target is attempted.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the application before the next target is attempted.
+	/// </param>
 	/// <returns>The application result with the per-target outcomes and the confirmed changes.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="targets"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="targets"/> contains a <see langword="null"/> entry, an entry whose identity carries no document URI, or an entry
-	/// whose <see cref="DocumentReplacementTarget.AfterFileFormat"/> asks for a byte-order mark that its encoding has none of.
+	/// <paramref name="targets"/> contains a <see langword="null"/> entry, an entry whose identity carries
+	/// no document URI, or an entry whose <see cref="DocumentReplacementTarget.AfterFileFormat"/> asks for a byte-order
+	/// mark that its encoding has none of.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">
 	/// The replacement delegate threw an <see cref="OperationCanceledException"/> of another token.

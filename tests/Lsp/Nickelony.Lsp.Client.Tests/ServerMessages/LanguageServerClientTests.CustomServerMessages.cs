@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>Covers the handlers that a host registers by method name for the server messages the client does not handle itself.</summary>
+/// <summary>
+/// Covers the handlers that a host registers by method name for the server messages the client does not handle itself.
+/// </summary>
 public sealed partial class LanguageServerClientTests
 {
 	private const string CustomMethod = "razor/provideDynamicFileInfo";
@@ -125,7 +127,10 @@ public sealed partial class LanguageServerClientTests
 
 		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildRequest(45, CustomMethod, """[1,"two"]"""));
 		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildRequest(46, CustomMethod, "null"));
-		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildRawFrame("""{"jsonrpc":"2.0","id":48,"method":"razor/provideDynamicFileInfo"}"""));
+
+		scripted.Server.Responses.Push(
+			JsonRpcFrameTestHelpers.BuildRawFrame("""{"jsonrpc":"2.0","id":48,"method":"razor/provideDynamicFileInfo"}""")
+		);
 
 		await WaitForWrittenTextAsync(scripted.Server.Recording, "\"id\":48").ConfigureAwait(false);
 
@@ -157,7 +162,11 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.AreEqual(-32603, error.GetProperty("code").GetInt32());
 		Assert.DoesNotContain("secret host detail", written);
-		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains(CustomMethod, StringComparison.Ordinal), logger.Logs);
+
+		Assert.Contains(
+			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains(CustomMethod, StringComparison.Ordinal),
+			logger.Logs
+		);
 	}
 
 	[TestMethod]
@@ -178,7 +187,9 @@ public sealed partial class LanguageServerClientTests
 			},
 		};
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(hooks: hooks, serverMessageGate: _ => Volatile.Read(ref accepting)).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(hooks: hooks, serverMessageGate: _ => Volatile.Read(ref accepting))
+			.ConfigureAwait(false);
 
 		Volatile.Write(ref accepting, false);
 
@@ -257,7 +268,9 @@ public sealed partial class LanguageServerClientTests
 		[
 			.. typeof(ClientRpcTarget)
 				.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
-				.SelectMany(static method => System.Reflection.CustomAttributeExtensions.GetCustomAttributes<StreamJsonRpc.JsonRpcMethodAttribute>(method))
+				.SelectMany(static method =>
+					System.Reflection.CustomAttributeExtensions.GetCustomAttributes<StreamJsonRpc.JsonRpcMethodAttribute>(method)
+				)
 				.Select(static attribute => attribute.Name!)
 				.Order(StringComparer.Ordinal),
 		];

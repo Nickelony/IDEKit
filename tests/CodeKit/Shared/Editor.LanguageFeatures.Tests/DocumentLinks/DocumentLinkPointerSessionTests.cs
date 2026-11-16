@@ -53,15 +53,18 @@ public sealed class DocumentLinkPointerSessionTests
 
 		using (hostWindow)
 		{
-			using Host host = Host.Create(editor, test: this,
+			using var host = Host.Create(
+				editor,
+				test: this,
 
-			tryOpenAsync: (target, _) =>
-			{
-				opened.Add(target);
-				return Task.FromResult(true);
-			},
+				tryOpenAsync: (target, _) =>
+				{
+					opened.Add(target);
+					return Task.FromResult(true);
+				},
 
-			clickedOffset: () => s_onTheLink);
+				clickedOffset: () => s_onTheLink
+			);
 
 			Assert.IsTrue(Press(editor.TextArea, PointerModifiers.Control));
 			DispatcherTestHelpers.PumpUntil(() => host.Session.CurrentOpening.IsCompleted);
@@ -78,15 +81,18 @@ public sealed class DocumentLinkPointerSessionTests
 
 		using (hostWindow)
 		{
-			using Host host = Host.Create(editor, test: this,
+			using var host = Host.Create(
+				editor,
+				test: this,
 
-			tryOpenAsync: (target, _) =>
-			{
-				opened.Add(target);
-				return Task.FromResult(true);
-			},
+				tryOpenAsync: (target, _) =>
+				{
+					opened.Add(target);
+					return Task.FromResult(true);
+				},
 
-			clickedOffset: () => s_onTheLink);
+				clickedOffset: () => s_onTheLink
+			);
 
 			Assert.IsFalse(Press(editor.TextArea, PointerModifiers.None));
 			Assert.IsFalse(Press(editor.TextArea, PointerModifiers.Control | PointerModifiers.Shift));
@@ -103,15 +109,18 @@ public sealed class DocumentLinkPointerSessionTests
 
 		using (hostWindow)
 		{
-			using Host host = Host.Create(editor, test: this,
+			using var host = Host.Create(
+				editor,
+				test: this,
 
-			tryOpenAsync: (target, _) =>
-			{
-				opened.Add(target);
-				return Task.FromResult(true);
-			},
+				tryOpenAsync: (target, _) =>
+				{
+					opened.Add(target);
+					return Task.FromResult(true);
+				},
 
-			clickedOffset: () => s_offTheLink);
+				clickedOffset: () => s_offTheLink
+			);
 
 			Assert.IsFalse(Press(editor.TextArea, PointerModifiers.Control));
 			Assert.IsEmpty(opened);
@@ -125,7 +134,7 @@ public sealed class DocumentLinkPointerSessionTests
 
 		using (hostWindow)
 		{
-			using Host host = Host.Create(editor, test: this, tryOpenAsync: (_, _) => Task.FromResult(true), clickedOffset: () => null);
+			using var host = Host.Create(editor, test: this, tryOpenAsync: (_, _) => Task.FromResult(true), clickedOffset: () => null);
 			Assert.IsFalse(Press(editor.TextArea, PointerModifiers.Control));
 		}
 	}
@@ -137,7 +146,7 @@ public sealed class DocumentLinkPointerSessionTests
 
 		using (hostWindow)
 		{
-			Host host = Host.Create(editor, test: this, tryOpenAsync: (_, _) => Task.FromResult(true), clickedOffset: () => s_onTheLink);
+			var host = Host.Create(editor, test: this, tryOpenAsync: (_, _) => Task.FromResult(true), clickedOffset: () => s_onTheLink);
 
 			host.Dispose();
 
@@ -152,7 +161,7 @@ public sealed class DocumentLinkPointerSessionTests
 
 		using (hostWindow)
 		{
-			using Host host = Host.Create(
+			using var host = Host.Create(
 				editor,
 				test: this,
 				tryOpenAsync: (_, _) => Task.FromException<bool>(new InvalidOperationException("The host failed.")),
@@ -176,15 +185,18 @@ public sealed class DocumentLinkPointerSessionTests
 
 		using (hostWindow)
 		{
-			using Host host = Host.Create(editor, test: this,
+			using var host = Host.Create(
+				editor,
+				test: this,
 
-			tryOpenAsync: (_, token) =>
-			{
-				tokens.Add(token);
-				return gate.Task;
-			},
+				tryOpenAsync: (_, token) =>
+				{
+					tokens.Add(token);
+					return gate.Task;
+				},
 
-			clickedOffset: () => s_onTheLink);
+				clickedOffset: () => s_onTheLink
+			);
 
 			Assert.IsTrue(Press(editor.TextArea, PointerModifiers.Control));
 			Assert.IsTrue(Press(editor.TextArea, PointerModifiers.Control));
@@ -282,7 +294,9 @@ public sealed class DocumentLinkPointerSessionTests
 #endif
 	}
 
-	/// <summary>The controller, the colorizer and the session a click drives, built over the link of the document.</summary>
+	/// <summary>
+	/// The controller, the colorizer and the session a click drives, built over the link of the document.
+	/// </summary>
 	private sealed class Host : IDisposable
 	{
 		private readonly DocumentLinkController _controller;

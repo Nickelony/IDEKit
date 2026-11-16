@@ -7,7 +7,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The on-disk stamp that must still match before deletion.</param>
 /// <remarks>
-/// Deletion uses the file system supplied to the store, so it follows the policy on <see cref="IDocumentFileSystem.DeleteAsync"/>.
+/// Deletion uses the file system supplied to the store, so it follows the policy
+/// on <see cref="IDocumentFileSystem.DeleteAsync"/>.
 /// </remarks>
 public sealed record DocumentDeleteRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp);
 
@@ -36,7 +37,9 @@ public enum DocumentDeleteOutcome
 
 	Canceled = 8,
 
-	/// <summary>The document has no file, as an untitled document has none, so there is nothing to delete; release it instead.</summary>
+	/// <summary>
+	/// The document has no file, as an untitled document has none, so there is nothing to delete; release it instead.
+	/// </summary>
 	NotOnDisk = 9,
 }
 
@@ -44,11 +47,13 @@ public enum DocumentDeleteOutcome
 /// <param name="Outcome">The delete outcome.</param>
 /// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">
-/// The current tracked state; for a successful delete, the state immediately before removal. <see langword="null"/> when the document was not found.
+/// The current tracked state; for a successful delete, the state immediately before removal.
+/// <see langword="null"/> when the document was not found.
 /// </param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp that closes the delete: the stamp reported by the file system after a successful delete (the default file
-/// system reports none), or the stamp observed when a conflict or failure was detected; <see langword="null"/> when none was observed.
+/// The stamp that closes the delete: the stamp reported by the file system after a successful
+/// delete (the default file system reports none), or the stamp observed when a conflict or failure was detected;
+/// <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentDeleteResult(

@@ -21,7 +21,12 @@ public sealed class ViewTrackerTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } },
+
+				options: new DocumentStoreOptions
+				{
+					DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+				},
+
 				onApplyRequested: static (_, _) => { }
 			);
 		}

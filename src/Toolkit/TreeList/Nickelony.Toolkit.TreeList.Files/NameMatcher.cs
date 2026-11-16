@@ -2,10 +2,13 @@ using System.Text;
 
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>A file name pattern of a nesting rule: literal text, <c>*</c> and the capture, matched against a name.</summary>
+/// <summary>
+/// A file name pattern of a nesting rule: literal text, <c>*</c> and the capture, matched against a name.
+/// </summary>
 /// <remarks>
-/// A parent pattern reads its one <c>*</c> as the capture. A child pattern reads <c>${capture}</c> as the capture and each <c>*</c> as any text.
-/// The capture matches at least one character, and the first match found with the shortest capture wins.
+/// A parent pattern reads its one <c>*</c> as the capture. A child pattern reads <c>${capture}</c>
+/// as the capture and each <c>*</c> as any text. The capture matches at least one character, and the first match found
+/// with the shortest capture wins.
 /// </remarks>
 internal sealed class NameMatcher
 {
@@ -35,11 +38,18 @@ internal sealed class NameMatcher
 	internal bool HasWildcard { get; }
 
 	/// <summary>Reads a parent pattern, whose one <c>*</c> is the capture.</summary>
-	/// <exception cref="ArgumentException">The text is empty, holds more than one <c>*</c>, or holds <c>${capture}</c>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The text is empty, holds more than one <c>*</c>, or holds <c>${capture}</c>.
+	/// </exception>
 	internal static NameMatcher ParseParent(string text)
 	{
 		if (text.Length == 0 || text.Contains(CaptureToken, StringComparison.Ordinal) || text.Count(character => character == '*') > 1)
-			throw new ArgumentException($"\"{text}\" is no parent pattern: it is a file name with at most one * and no {CaptureToken}.", nameof(text));
+		{
+			throw new ArgumentException(
+				$"\"{text}\" is no parent pattern: it is a file name with at most one * and no {CaptureToken}.",
+				nameof(text)
+			);
+		}
 
 		int star = text.IndexOf('*', StringComparison.Ordinal);
 
@@ -55,7 +65,9 @@ internal sealed class NameMatcher
 		return new NameMatcher([.. tokens]);
 	}
 
-	/// <summary>Reads a child pattern, whose <c>${capture}</c> is the capture of its parent and whose <c>*</c> is any text.</summary>
+	/// <summary>
+	/// Reads a child pattern, whose <c>${capture}</c> is the capture of its parent and whose <c>*</c> is any text.
+	/// </summary>
 	/// <exception cref="ArgumentException">The text is empty or holds <c>${capture}</c> more than once.</exception>
 	internal static NameMatcher ParseChild(string text)
 	{
@@ -104,7 +116,9 @@ internal sealed class NameMatcher
 
 	/// <summary>Writes the name the pattern gives for a capture.</summary>
 	/// <param name="capture">The text for the capture, or <see langword="null"/> for a pattern without one.</param>
-	/// <returns>The name, or <see langword="null"/> when the pattern holds a <c>*</c>, which names no single text.</returns>
+	/// <returns>
+	/// The name, or <see langword="null"/> when the pattern holds a <c>*</c>, which names no single text.
+	/// </returns>
 	internal string? Substitute(string? capture)
 	{
 		if (HasWildcard)

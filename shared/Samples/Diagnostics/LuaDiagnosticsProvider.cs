@@ -7,11 +7,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Reports a call to a function that neither the library nor the document declares as an error, and a second declaration of a function as a
-/// warning that points back to the first one, after the markers and the trailing whitespace.
+/// Reports a call to a function that neither the library nor the document declares as an error,
+/// and a second declaration of a function as a warning that points back to the first one, after the markers
+/// and the trailing whitespace.
 /// </summary>
 /// <remarks>
-/// The provider composes <see cref="RegexDiagnosticsProvider"/>, so the settings file keeps the checks that apply to any text.
+/// The provider composes <see cref="RegexDiagnosticsProvider"/>, so the settings file keeps the checks that apply
+/// to any text.
 /// </remarks>
 internal sealed partial class LuaDiagnosticsProvider : IDiagnosticsProvider
 {
@@ -73,7 +75,11 @@ internal sealed partial class LuaDiagnosticsProvider : IDiagnosticsProvider
 			{
 				Source = "sample",
 				Code = "repeated-declaration",
-				RelatedInformation = [new DiagnosticRelatedInformation(documentUri, lineMap.GetPositionRange(first[function.Name].NameRange), "First declared here")],
+
+				RelatedInformation =
+				[
+					new DiagnosticRelatedInformation(documentUri, lineMap.GetPositionRange(first[function.Name].NameRange), "First declared here"),
+				],
 			};
 		}
 	}

@@ -2,7 +2,9 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the cut of the corner that the Windows shell draws a small icon into when it fills the jumbo size.</summary>
+/// <summary>
+/// Covers the cut of the corner that the Windows shell draws a small icon into when it fills the jumbo size.
+/// </summary>
 [TestClass]
 public sealed class PixelOperationsTests
 {
@@ -42,7 +44,13 @@ public sealed class PixelOperationsTests
 		for (int y = 0; y < 6; y++)
 		{
 			for (int x = 0; x < 6; x++)
-				Assert.AreSequenceEqual(canvas.Pixels.Slice(((y * 16) + x) * 4, 4).ToArray(), cropped.Pixels.Slice(((y * 6) + x) * 4, 4).ToArray(), $"({x}, {y})");
+			{
+				Assert.AreSequenceEqual(
+					canvas.Pixels.Slice(((y * 16) + x) * 4, 4).ToArray(),
+					cropped.Pixels.Slice(((y * 6) + x) * 4, 4).ToArray(),
+					$"({x}, {y})"
+				);
+			}
 		}
 	}
 
@@ -54,7 +62,7 @@ public sealed class PixelOperationsTests
 		RasterImage cropped = PixelOperations.CropToTopLeft(canvas, 6, 6);
 
 		Assert.AreEqual(6, cropped.Width);
-		Assert.AreEqual(255, cropped.Pixels.Span[((2 * 6) + 1) * 4 + 3]);
+		Assert.AreEqual(255, cropped.Pixels.Span[(((2 * 6) + 1) * 4) + 3]);
 	}
 
 	[TestMethod]

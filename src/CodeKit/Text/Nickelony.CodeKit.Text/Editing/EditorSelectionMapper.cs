@@ -2,24 +2,29 @@ namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Maps the caret and the selection of an editor through a batch of prepared edits.</summary>
 /// <remarks>
-/// An editor that applies a batch of edits keeps the caret and the selection where they were in the text, so a formatter that rewrites only the lines
-/// it changes does not move the user's place. Where an edit replaced the caret or the selection there is no exact position to keep, and the caret
-/// moves to the end of the line it was on.
+/// An editor that applies a batch of edits keeps the caret and the selection where they were in the text,
+/// so a formatter that rewrites only the lines it changes does not move the user's place. Where an edit replaced
+/// the caret or the selection there is no exact position to keep, and the caret moves to the end of the line it was on.
 /// </remarks>
 public static class EditorSelectionMapper
 {
 	/// <summary>
-	/// Maps the caret and the selection through the edits, or moves them to the end of the caret's line when an edit replaced them.
+	/// Maps the caret and the selection through the edits, or moves them to the end of the caret's line when an edit
+	/// replaced them.
 	/// </summary>
-	/// <exception cref="ArgumentNullException"><paramref name="edits"/> or <paramref name="editedText"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="edits"/> or <paramref name="editedText"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretLineNumber"/> is less than 1.</exception>
 	/// <remarks>
-	/// The caret keeps its place
-	/// when no edit replaces the text it sits inside, and a non-empty selection keeps its place when no edit overlaps it; an empty selection
-	/// never forces the fallback. A kept position is mapped with <see cref="PreparedTextEdits.MapOffset(int)"/>, clamped into the edited text,
-	/// and the caret is clamped into the mapped selection. The fallback is an empty selection at the end of the caret's line in the edited text,
-	/// or at the end of the text when the edits removed that line. The <paramref name="before"/> selection is relative to the text the edits
-	/// were prepared against, and <paramref name="caretLineNumber"/> is the one-based number of the line that held the caret before the edits.
+	/// The caret keeps its place when no edit replaces
+	/// the text it sits inside, and a non-empty selection keeps its place when no edit overlaps it; an empty selection
+	/// never forces the fallback. A kept position is mapped with <see cref="PreparedTextEdits.MapOffset(int)"/>,
+	/// clamped into the edited text, and the caret is clamped into the mapped selection.
+	/// The fallback is an empty selection at the end of the caret's line in the edited text, or at the end of the text
+	/// when the edits removed that line. The <paramref name="before"/> selection is relative to the text the edits
+	/// were prepared against, and <paramref name="caretLineNumber"/> is the one-based number of the line that held
+	/// the caret before the edits.
 	/// </remarks>
 	public static EditorSelection Map(PreparedTextEdits edits, EditorSelection before, int caretLineNumber, ITextSnapshot editedText)
 	{

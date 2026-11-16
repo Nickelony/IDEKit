@@ -33,7 +33,13 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((InlineDiffLineKind.Unchanged, 0), (InlineDiffLineKind.Removed, 1), (InlineDiffLineKind.Added, 2));
 
 		AssertPinnedValues((MergeSide.Base, 0), (MergeSide.Current, 1), (MergeSide.Incoming, 2));
-		AssertPinnedValues((MergeResolution.AcceptCurrent, 0), (MergeResolution.AcceptIncoming, 1), (MergeResolution.AcceptBoth, 2), (MergeResolution.Ignore, 3));
+
+		AssertPinnedValues(
+			(MergeResolution.AcceptCurrent, 0),
+			(MergeResolution.AcceptIncoming, 1),
+			(MergeResolution.AcceptBoth, 2),
+			(MergeResolution.Ignore, 3)
+		);
 
 		AssertPinnedValues(
 			(MergeConflictState.Unresolved, 0),
@@ -46,14 +52,8 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void CharacterMarkKindValues_AreStable()
-	{
-		AssertPinnedValues(
-			(CharacterMarkKind.BidirectionalControl, 0),
-			(CharacterMarkKind.Invisible, 1),
-			(CharacterMarkKind.NoBreakSpace, 2)
-		);
-	}
+	public void CharacterMarkKindValues_AreStable() =>
+		AssertPinnedValues((CharacterMarkKind.BidirectionalControl, 0), (CharacterMarkKind.Invisible, 1), (CharacterMarkKind.NoBreakSpace, 2));
 
 	[TestMethod]
 	public void FindFailureKindValues_AreStable()
@@ -131,8 +131,8 @@ public sealed class EnumValueStabilityTests
 	}
 
 	/// <summary>
-	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or (for non-flags enums)
-	/// a duplicated numeric value all fail the test.
+	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
+	/// or (for non-flags enums) a duplicated numeric value all fail the test.
 	/// </summary>
 	private static void AssertPinnedValues<TEnum>(params (TEnum Member, int Value)[] pinned)
 		where TEnum : struct, Enum

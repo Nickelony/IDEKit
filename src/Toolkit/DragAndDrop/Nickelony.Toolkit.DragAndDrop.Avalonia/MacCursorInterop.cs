@@ -3,10 +3,12 @@ using System.Runtime.InteropServices;
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 
 /// <summary>
-/// Reads the position of the pointer on macOS through Quartz, which reports it for the whole screen while a drag of the system runs.
+/// Reads the position of the pointer on macOS through Quartz, which reports it for the whole screen while a drag
+/// of the system runs.
 /// </summary>
 /// <remarks>
-/// The position is in points from the top left corner of the main display, the unit and the origin in which Avalonia places a window on macOS.
+/// The position is in points from the top left corner of the main display, the unit and the origin in which Avalonia
+/// places a window on macOS.
 /// </remarks>
 internal static class MacCursorInterop
 {
@@ -18,7 +20,10 @@ internal static class MacCursorInterop
 	/// <summary>Gets the position of the pointer.</summary>
 	/// <param name="x">The horizontal position when the call returns <see langword="true"/>.</param>
 	/// <param name="y">The vertical position when the call returns <see langword="true"/>.</param>
-	/// <returns><see langword="false"/> when Quartz cannot be loaded or gives no event, so the caller falls back to what the window saw.</returns>
+	/// <returns>
+	/// <see langword="false"/> when Quartz cannot be loaded or gives no event, so the caller falls
+	/// back to what the window saw.
+	/// </returns>
 	internal static bool TryGetPosition(out double x, out double y)
 	{
 		x = 0.0;

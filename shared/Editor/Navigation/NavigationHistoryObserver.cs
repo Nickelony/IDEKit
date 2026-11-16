@@ -22,21 +22,26 @@ namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 
 #endif // AVALONIA
 
-/// <summary>Reports the caret moves, the edits and the focus of one <see cref="TextEditor"/> to a <see cref="NavigationHistory"/>.</summary>
+/// <summary>
+/// Reports the caret moves, the edits and the focus of one <see cref="TextEditor"/>
+/// to a <see cref="NavigationHistory"/>.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A move of the caret is reported as a place the person went to only while the text area holds the keyboard focus: the caret of a background
-/// editor moves when an edit shifts it, and that is no navigation. The editor taking the focus is reported, and so is <see cref="HandleActivated"/>.
-/// A change of the document is reported to <see cref="NavigationHistory.HandleTextChanged"/> and recorded as an edit place when the text area
+/// A move of the caret is reported as a place the person went to only while the text area
+/// holds the keyboard focus: the caret of a background editor moves when an edit shifts it, and that is no navigation.
+/// The editor taking the focus is reported, and so is <see cref="HandleActivated"/>. A change of the document
+/// is reported to <see cref="NavigationHistory.HandleTextChanged"/> and recorded as an edit place when the text area
 /// holds the focus. A new document in the editor ends the observation of the old one.
 /// </para>
 /// <para>
-/// A document that several editors show is reported by one of them. The others set <see cref="ReportsTextChanges"/> to <see langword="false"/>,
-/// because a change that every editor reported would move the places once for each. The observer belongs to the thread of the editor.
+/// A document that several editors show is reported by one of them. The others set
+/// <see cref="ReportsTextChanges"/> to <see langword="false"/>, because a change that every editor reported would move
+/// the places once for each. The observer belongs to the thread of the editor.
 /// </para>
 /// <para>
-/// The observer also attaches the history
-/// to the editor, so each go-to of the language-feature controllers and each pointer navigation records its jump without a call from the host;
+/// The observer also attaches the history to the editor, so each go-to
+/// of the language-feature controllers and each pointer navigation records its jump without a call from the host;
 /// disposing the observer detaches it. See <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/>.
 /// </para>
 /// </remarks>
@@ -52,7 +57,9 @@ public sealed class NavigationHistoryObserver : IDisposable
 	private bool _isDisposed;
 
 	/// <param name="editor">The editor to observe.</param>
-	/// <param name="documentUri">The URI of the document the editor shows, which <see cref="DocumentUri"/> follows a rename with.</param>
+	/// <param name="documentUri">
+	/// The URI of the document the editor shows, which <see cref="DocumentUri"/> follows a rename with.
+	/// </param>
 	/// <param name="history">The history that receives the reports.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	public NavigationHistoryObserver(TextEditor editor, DocumentUri documentUri, NavigationHistory history)
@@ -91,7 +98,8 @@ public sealed class NavigationHistoryObserver : IDisposable
 	}
 
 	/// <summary>
-	/// Whether the observer reports the changes of the document, and records the edit places, which defaults to <see langword="true"/>.
+	/// Whether the observer reports the changes of the document, and records the edit places,
+	/// which defaults to <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
 	/// The caret and the focus are reported whatever the value.
@@ -105,21 +113,28 @@ public sealed class NavigationHistoryObserver : IDisposable
 		TextArea textArea = _editor.TextArea;
 		int caretOffset = textArea.Caret.Offset;
 
-		TextRange selection = textArea.Selection.IsEmpty || textArea.Selection.SurroundingSegment is not { } segment
-			? new TextRange(caretOffset, 0)
-			: TextRange.FromBounds(segment.Offset, segment.EndOffset);
+		TextRange selection =
+			textArea.Selection.IsEmpty || textArea.Selection.SurroundingSegment is not { } segment
+				? new TextRange(caretOffset, 0)
+				: TextRange.FromBounds(segment.Offset, segment.EndOffset);
 
 		return new NavigationLocation(DocumentUri: _documentUri, caretOffset, selection, PreferredDocumentLine: null);
 	}
 
-	/// <summary>Reports the caret of the editor as a place the person went to, whether or not the editor holds the keyboard focus.</summary>
+	/// <summary>
+	/// Reports the caret of the editor as a place the person went to, whether or not the editor holds
+	/// the keyboard focus.
+	/// </summary>
 	/// <remarks>
-	/// A host calls it when the editor becomes the one the person works in without taking the focus, such as a click on its tab. While a step
-	/// of the history is pending, the place becomes the starting point and nothing is recorded.
+	/// A host calls it when the editor becomes the one the person works in without taking the focus,
+	/// such as a click on its tab. While a step of the history is pending, the place becomes the starting point
+	/// and nothing is recorded.
 	/// </remarks>
 	public void HandleActivated() => ReportPlace();
 
-	/// <summary>Stops reporting and detaches from the editor and its document; a call on a disposed observer does nothing.</summary>
+	/// <summary>
+	/// Stops reporting and detaches from the editor and its document; a call on a disposed observer does nothing.
+	/// </summary>
 	public void Dispose()
 	{
 		if (_isDisposed)
@@ -175,7 +190,12 @@ public sealed class NavigationHistoryObserver : IDisposable
 		TextChange last = changes[^1];
 		int caretOffset = last.Offset + last.InsertedLength;
 
-		var location = new NavigationLocation(DocumentUri: _documentUri, caretOffset, Selection: new TextRange(caretOffset, 0), PreferredDocumentLine: null);
+		var location = new NavigationLocation(
+			DocumentUri: _documentUri,
+			caretOffset,
+			Selection: new TextRange(caretOffset, 0),
+			PreferredDocumentLine: null
+		);
 
 		_history.RecordEdit(location, new TextDocumentSnapshot(document));
 	}

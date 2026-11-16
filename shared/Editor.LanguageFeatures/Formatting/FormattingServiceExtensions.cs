@@ -16,7 +16,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 /// <summary>Formats on type for the control of an engine, which reads the engine's text input.</summary>
 public static class FormattingServiceExtensions
 {
-	/// <summary>Formats around the caret whenever one of the provider's trigger characters is typed, until the subscription is disposed.</summary>
+	/// <summary>
+	/// Formats around the caret whenever one of the provider's trigger characters is typed, until the subscription
+	/// is disposed.
+	/// </summary>
 	/// <param name="service">The service that asks the provider and applies the answer.</param>
 	/// <param name="editor">The control whose typed characters trigger the formatting.</param>
 	/// <param name="provider">
@@ -26,8 +29,8 @@ public static class FormattingServiceExtensions
 	/// <param name="documentUri">The URI of the document that the provider's edits address.</param>
 	/// <param name="optionsFactory">Reads the tab size and indentation choice each time a request is made.</param>
 	/// <param name="reportFault">
-	/// Receives a fault of the provider or of the apply step, which the subscription contains because no caller awaits a request,
-	/// or <see langword="null"/> to drop it. It runs on the editor's thread.
+	/// Receives a fault of the provider or of the apply step, which the subscription contains because no caller
+	/// awaits a request, or <see langword="null"/> to drop it. It runs on the editor's thread.
 	/// </param>
 	/// <returns>The subscription, whose disposal detaches the editor and cancels the request in flight.</returns>
 	/// <exception cref="ArgumentNullException">
@@ -35,9 +38,9 @@ public static class FormattingServiceExtensions
 	/// <paramref name="documentUri"/> or <paramref name="optionsFactory"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A typed character that is not a trigger asks nothing, and a later trigger cancels the request
-	/// of the earlier one. The subscription must be created and disposed on the editor's thread, and it follows one document: after the editor
-	/// replaces its document, a typed character asks nothing.
+	/// A typed character that is not a trigger asks nothing, and a later trigger
+	/// cancels the request of the earlier one. The subscription must be created and disposed on the editor's thread,
+	/// and it follows one document: after the editor replaces its document, a typed character asks nothing.
 	/// </remarks>
 	public static IDisposable AttachOnTypeFormatting(
 		this FormattingService service,

@@ -4,11 +4,15 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
-/// <summary>Reports one pinned diagnostic of an editor as the selection that a <see cref="CodeActionController"/> builds its requests from.</summary>
+/// <summary>
+/// Reports one pinned diagnostic of an editor as the selection that a <see cref="CodeActionController"/> builds
+/// its requests from.
+/// </summary>
 /// <remarks>
-/// The selection is the range of the diagnostic, wherever the caret is, and the source reports none while no diagnostic is pinned.
-/// An edit of the document unpins the diagnostic, because its range addresses the text that was edited, and a document replacement unpins
-/// it and raises <see cref="DocumentReplaced"/> after the editor shows the new document. The events are raised on the editor's thread.
+/// The selection is the range of the diagnostic, wherever the caret is, and the source
+/// reports none while no diagnostic is pinned. An edit of the document unpins the diagnostic, because its range
+/// addresses the text that was edited, and a document replacement unpins it and raises <see cref="DocumentReplaced"/>
+/// after the editor shows the new document. The events are raised on the editor's thread.
 /// </remarks>
 internal sealed class DiagnosticSelectionSource : ICodeActionSelectionSource
 {
@@ -31,9 +35,14 @@ internal sealed class DiagnosticSelectionSource : ICodeActionSelectionSource
 	internal Diagnostic? Diagnostic { get; private set; }
 
 	public int? CaretLineNumber =>
-		Diagnostic is { } diagnostic && _editor.HasDocument ? _editor.GetLineNumber(Math.Clamp(diagnostic.Range.Offset, 0, _editor.TextLength)) : null;
+		Diagnostic is { } diagnostic && _editor.HasDocument
+			? _editor.GetLineNumber(Math.Clamp(diagnostic.Range.Offset, 0, _editor.TextLength))
+			: null;
 
-	/// <summary>Pins a diagnostic, which replaces the one that was pinned and raises <see cref="Changed"/> unless the two are equal.</summary>
+	/// <summary>
+	/// Pins a diagnostic, which replaces the one that was pinned and raises <see cref="Changed"/> unless the two
+	/// are equal.
+	/// </summary>
 	/// <param name="diagnostic">The diagnostic to report as the selection.</param>
 	internal void Pin(Diagnostic diagnostic)
 	{

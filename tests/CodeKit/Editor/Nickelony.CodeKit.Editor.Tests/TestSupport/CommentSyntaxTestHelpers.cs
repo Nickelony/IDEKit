@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>Canonical <see cref="CommentSyntax"/> instances shared by the comment tests.</summary>
 /// <remarks>
-/// The syntax shapes are constructed in one place so they cannot drift between test files; each test class aliases the instances it uses
-/// under its local field names.
+/// The syntax shapes are constructed in one place so they cannot drift between test files; each test class aliases
+/// the instances it uses under its local field names.
 /// </remarks>
 internal static class CommentSyntaxTestHelpers
 {
@@ -42,7 +42,9 @@ internal static class CommentSyntaxTestHelpers
 	internal static CommentSyntax CStyleNestedDoubleQuoted { get; } =
 		new("//", new BlockCommentSyntax("/*", "*/", allowNesting: true), StringLiteralStyles.DoubleQuoted);
 
-	/// <summary>Block-aware C-style syntax aware of double-quoted, triple-double-quoted, and verbatim double-quoted strings.</summary>
+	/// <summary>
+	/// Block-aware C-style syntax aware of double-quoted, triple-double-quoted, and verbatim double-quoted strings.
+	/// </summary>
 	internal static CommentSyntax CStyleVerbatim { get; } =
 		new(
 			"//",

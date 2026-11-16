@@ -20,7 +20,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies that the presenter turns the folds of a controller into the sections of the editor's folding manager.</summary>
+/// <summary>
+/// Verifies that the presenter turns the folds of a controller into the sections of the editor's folding manager.
+/// </summary>
 [STATestClass]
 public sealed class FoldingPresenterTests
 {

@@ -14,7 +14,9 @@ public sealed record TreeListRowSnapshot<TItem, TKey>(int Index, TItem Item, TKe
 	/// <summary>Whether the item has a parent item; a top-level item has none.</summary>
 	public bool HasParent { get; init; }
 
-	/// <summary>The key of the parent item; meaningful when <see cref="HasParent"/> is <see langword="true"/>.</summary>
+	/// <summary>
+	/// The key of the parent item; meaningful when <see cref="HasParent"/> is <see langword="true"/>.
+	/// </summary>
 	public TKey? ParentKey { get; init; }
 
 	/// <summary>Whether the row shows an expander.</summary>
@@ -23,6 +25,8 @@ public sealed record TreeListRowSnapshot<TItem, TKey>(int Index, TItem Item, TKe
 	/// <summary>Whether the row is expanded.</summary>
 	public bool IsExpanded { get; init; }
 
-	/// <summary>Whether the item can take a drop inside it: its descriptor says it is a container, or it has children.</summary>
+	/// <summary>
+	/// Whether the item can take a drop inside it: its descriptor says it is a container, or it has children.
+	/// </summary>
 	public bool IsContainer => Descriptor.IsContainer || IsExpandable;
 }

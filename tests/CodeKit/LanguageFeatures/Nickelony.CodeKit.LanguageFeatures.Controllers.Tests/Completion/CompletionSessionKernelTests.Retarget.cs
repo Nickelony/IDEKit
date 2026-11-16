@@ -6,7 +6,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
 /// Verifies how the kernel carries a decision over to the caret of a later snapshot: onto the grown word,
-/// or not at all once the caret left it. It also verifies the check for a word at the caret that the scheduled word request makes.
+/// or not at all once the caret left it. It also verifies the check for a word at the caret that the scheduled word
+/// request makes.
 /// </summary>
 public sealed partial class CompletionSessionKernelTests
 {

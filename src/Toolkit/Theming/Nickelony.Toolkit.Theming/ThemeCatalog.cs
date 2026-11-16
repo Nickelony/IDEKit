@@ -4,14 +4,17 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Toolkit.Theming;
 
 /// <summary>
-/// Resolves named themes from a preloaded collection, supporting name and alias lookups, a configured default selection, and deterministic ordering.
+/// Resolves named themes from a preloaded collection, supporting name and alias lookups,
+/// a configured default selection, and deterministic ordering.
 /// </summary>
 /// <typeparam name="TTheme">The reference theme type carried by the catalog.</typeparam>
 /// <remarks>
-/// <see langword="null"/> themes and themes with blank names are skipped. The default selection is a theme name or alias, and the matching
-/// theme comes first; a selection that matches no theme, such as a blank one, leaves the first ordered theme in front. The rest are ordered by name
-/// with an ordinal, case-insensitive comparison, so a host that shows the names must re-sort them with a display comparer. A duplicate lookup name
-/// resolves to the first ordered theme, and duplicate themes are kept rather than rejected. The immutable catalog is safe to read from any thread.
+/// <see langword="null"/> themes and themes with blank names are skipped. The default selection
+/// is a theme name or alias, and the matching theme comes first; a selection that matches no theme,
+/// such as a blank one, leaves the first ordered theme in front. The rest are ordered
+/// by name with an ordinal, case-insensitive comparison, so a host that shows the names must re-sort
+/// them with a display comparer. A duplicate lookup name resolves to the first ordered theme, and duplicate themes
+/// are kept rather than rejected. The immutable catalog is safe to read from any thread.
 /// </remarks>
 public sealed class ThemeCatalog<TTheme>
 	where TTheme : class
@@ -22,7 +25,8 @@ public sealed class ThemeCatalog<TTheme>
 	/// <paramref name="themes"/> or <paramref name="defaultThemeName"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="hooks"/> does not supply a name selector, or no theme with a non-blank name remains after filtering.
+	/// <paramref name="hooks"/> does not supply a name selector, or no theme with a non-blank name remains
+	/// after filtering.
 	/// </exception>
 	public ThemeCatalog(IEnumerable<TTheme> themes, string defaultThemeName, ThemeCatalogHooks<TTheme> hooks)
 	{
@@ -95,11 +99,14 @@ public sealed class ThemeCatalog<TTheme>
 		DefaultTheme = orderedThemes[0].Theme;
 	}
 
-	/// <summary>The ordered list of available themes, with the configured default theme first when one exists.</summary>
+	/// <summary>
+	/// The ordered list of available themes, with the configured default theme first when one exists.
+	/// </summary>
 	public IReadOnlyList<TTheme> Themes { get; }
 
 	/// <summary>
-	/// The theme selected by the configured default name or alias, or the first ordered theme when the configured selection does not exist.
+	/// The theme selected by the configured default name or alias, or the first ordered theme when the configured
+	/// selection does not exist.
 	/// </summary>
 	public TTheme DefaultTheme { get; }
 
@@ -108,8 +115,8 @@ public sealed class ThemeCatalog<TTheme>
 	/// <param name="theme">The resolved theme when found; otherwise, <see langword="default"/>.</param>
 	/// <returns><see langword="true"/> when a theme matched; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The name is trimmed before the lookup, matching the normalization applied to the captured names and aliases, so a caller-supplied spelling
-	/// with surrounding whitespace resolves instead of falling back to the default theme.
+	/// The name is trimmed before the lookup, matching the normalization applied to the captured names and aliases,
+	/// so a caller-supplied spelling with surrounding whitespace resolves instead of falling back to the default theme.
 	/// </remarks>
 	public bool TryGetTheme(string? nameOrAlias, [NotNullWhen(true)] out TTheme? theme)
 	{
@@ -133,8 +140,9 @@ public sealed class ThemeCatalog<TTheme>
 
 	/// <summary>Resolves a theme by its name or alias, returning the default theme when no match exists.</summary>
 	/// <remarks>
-	/// A <see langword="null"/> or blank name and a name that matches no theme all fall back to the default theme, so this method never throws
-	/// for a missing name. Callers that must distinguish a missing name from a resolved one use <see cref="TryGetTheme"/>.
+	/// A <see langword="null"/> or blank name and a name that matches no theme all fall back to the default theme,
+	/// so this method never throws for a missing name. Callers that must distinguish a missing name from a resolved
+	/// one use <see cref="TryGetTheme"/>.
 	/// </remarks>
 	public TTheme GetTheme(string? nameOrAlias) => TryGetTheme(nameOrAlias, out TTheme? theme) ? theme : DefaultTheme;
 
@@ -169,6 +177,8 @@ public sealed class ThemeCatalog<TTheme>
 		themesByLookupName.TryAdd(lookupName, theme);
 	}
 
-	/// <summary>Carries one theme's lookup metadata captured during construction, so the accessor delegates run once per theme.</summary>
+	/// <summary>
+	/// Carries one theme's lookup metadata captured during construction, so the accessor delegates run once per theme.
+	/// </summary>
 	private readonly record struct ThemeEntry(TTheme Theme, string Name, IReadOnlyList<string>? Aliases);
 }

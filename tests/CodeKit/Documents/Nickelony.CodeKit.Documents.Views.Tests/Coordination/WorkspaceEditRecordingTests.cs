@@ -10,7 +10,8 @@ using Nickelony.Toolkit.Undo;
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>
-/// Covers the undo group that a workspace edit records: the text of files no recorder carries, created, renamed and deleted files, and barriers.
+/// Covers the undo group that a workspace edit records: the text of files no recorder carries, created,
+/// renamed and deleted files, and barriers.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceEditRecordingTests
@@ -35,12 +36,15 @@ public sealed class WorkspaceEditRecordingTests
 	{
 		using var host = new TestHost();
 
-		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
 
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, host.HistoryOf(host.First).UndoDescriptions.ToArray());
-		CollectionAssert.AreEqual(new[] { "Rename symbol" }, host.HistoryOf(host.Second).UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Rename symbol"], [.. host.HistoryOf(host.First).UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. host.HistoryOf(host.Second).UndoDescriptions]);
 
 		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken);
 
@@ -89,7 +93,10 @@ public sealed class WorkspaceEditRecordingTests
 		using var host = new TestHost();
 		string created = host.PathOf("created.lua");
 
-		await host.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "return 1")]), TestContext.CancellationToken);
+		await host.ApplyAsync(
+			new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "return 1")]),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual("return 1", File.ReadAllText(created));
 
@@ -115,7 +122,10 @@ public sealed class WorkspaceEditRecordingTests
 
 		string moved = host.PathOf("modules");
 
-		await host.ApplyAsync(new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(folder), TestDocumentUris.Of(moved))]), TestContext.CancellationToken);
+		await host.ApplyAsync(
+			new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(folder), TestDocumentUris.Of(moved))]),
+			TestContext.CancellationToken
+		);
 
 		Assert.IsTrue(File.Exists(Path.Combine(moved, "util.lua")));
 
@@ -135,7 +145,10 @@ public sealed class WorkspaceEditRecordingTests
 	{
 		using var host = new TestHost();
 
-		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]),
+			TestContext.CancellationToken
+		);
 
 		UndoHistory second = host.HistoryOf(host.Second);
 
@@ -161,7 +174,7 @@ public sealed class WorkspaceEditRecordingTests
 		UndoResult refused = await host.Histories.UndoAsync(history, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
-		StringAssert.Contains(refused.Message, "first.lua");
+		Assert.Contains("first.lua", refused.Message);
 
 		Assert.IsTrue(history.CanUndo);
 		Assert.AreEqual("changed by someone else", File.ReadAllText(host.First));
@@ -173,7 +186,10 @@ public sealed class WorkspaceEditRecordingTests
 		using var host = new TestHost();
 		string created = host.PathOf("created.lua");
 
-		await host.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "return 1")]), TestContext.CancellationToken);
+		await host.ApplyAsync(
+			new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created)), InsertInto(created, "return 1")]),
+			TestContext.CancellationToken
+		);
 
 		await host.ReleaseAsync(created);
 		File.Delete(created);
@@ -210,12 +226,15 @@ public sealed class WorkspaceEditRecordingTests
 	{
 		using var host = new TestHost(maxKeptContentBytes: 4);
 
-		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), new DeleteFile(TestDocumentUris.Of(host.Second))]), TestContext.CancellationToken);
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), new DeleteFile(TestDocumentUris.Of(host.Second))]),
+			TestContext.CancellationToken
+		);
 
 		UndoResult result = await host.Histories.UndoAsync(host.HistoryOf(host.Second), TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.NothingToApply, result.Outcome);
-		StringAssert.Contains(result.Message, "a file that the edit deleted");
+		Assert.Contains("a file that the edit deleted", result.Message);
 		Assert.IsFalse(File.Exists(host.Second));
 	}
 
@@ -251,7 +270,7 @@ public sealed class WorkspaceEditRecordingTests
 			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.Second, "-- 2\n")]), TestContext.CancellationToken);
 		}
 
-		CollectionAssert.AreEqual(new[] { "Fix all" }, host.HistoryOf(host.First).UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Fix all"], [.. host.HistoryOf(host.First).UndoDescriptions]);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
@@ -275,7 +294,13 @@ public sealed class WorkspaceEditRecordingTests
 
 		var view = new FakePublishingView("editor");
 
-		await host.Coordinator.OpenWithViewAsync(filePath: host.First, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+		await host.Coordinator.OpenWithViewAsync(
+			filePath: host.First,
+			options: s_openOptions,
+			view,
+			cancellationToken: TestContext.CancellationToken
+		);
+
 		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
 
 		Assert.AreEqual("-- a\n" + FirstText, view.Text);
@@ -294,7 +319,13 @@ public sealed class WorkspaceEditRecordingTests
 
 		var view = new FakePublishingView("editor");
 
-		await host.Coordinator.OpenWithViewAsync(filePath: host.First, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+		await host.Coordinator.OpenWithViewAsync(
+			filePath: host.First,
+			options: s_openOptions,
+			view,
+			cancellationToken: TestContext.CancellationToken
+		);
+
 		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
 
 		view.Type(view.Text + "typed after the edit");
@@ -312,7 +343,11 @@ public sealed class WorkspaceEditRecordingTests
 
 		using var host = new TestHost(fileSystem: fileSystem);
 
-		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]),
+			TestContext.CancellationToken
+		);
+
 		await host.ReleaseAsync(host.First);
 		await host.ReleaseAsync(host.Second);
 
@@ -342,7 +377,11 @@ public sealed class WorkspaceEditRecordingTests
 	{
 		using var host = new TestHost();
 
-		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]),
+			TestContext.CancellationToken
+		);
+
 		await host.ReleaseAsync(host.First);
 		await host.ReleaseAsync(host.Second);
 

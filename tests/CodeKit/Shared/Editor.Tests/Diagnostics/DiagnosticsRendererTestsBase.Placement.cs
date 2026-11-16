@@ -31,7 +31,9 @@ public abstract partial class DiagnosticsRendererTestsBase
 {
 	private const double Tolerance = 1e-6;
 
-	/// <summary>Makes each line of the editor taller than its font needs, the way a host with a roomier look does.</summary>
+	/// <summary>
+	/// Makes each line of the editor taller than its font needs, the way a host with a roomier look does.
+	/// </summary>
 	/// <param name="editor">The editor to configure before it is shown.</param>
 	/// <param name="factor">The multiple of the natural line height of the font; greater than one.</param>
 	protected abstract void ApplyLineHeightFactor(TextEditor editor, double factor);
@@ -79,7 +81,12 @@ public abstract partial class DiagnosticsRendererTestsBase
 			Rect plain = GeometryBoundsOf(renderer, textView);
 
 			Assert.IsLessThanOrEqualTo(plain.Right + renderer.ErrorPen.Thickness, stroked.Right, $"Length {length}: the stroke runs past the range.");
-			Assert.IsGreaterThanOrEqualTo(plain.Left - renderer.ErrorPen.Thickness, stroked.Left, $"Length {length}: the stroke starts before the range.");
+
+			Assert.IsGreaterThanOrEqualTo(
+				plain.Left - renderer.ErrorPen.Thickness,
+				stroked.Left,
+				$"Length {length}: the stroke starts before the range."
+			);
 		}
 	}
 
@@ -259,7 +266,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 		var position = new TextViewPosition(line.LineNumber, Math.Min(offset, line.EndOffset) - line.Offset + 1);
 		double scroll = textView.ScrollOffset.Y;
 
-		return (textView.GetVisualPosition(position, VisualYPosition.LineTop).Y - scroll, textView.GetVisualPosition(position, VisualYPosition.LineBottom).Y - scroll);
+		return (
+			textView.GetVisualPosition(position, VisualYPosition.LineTop).Y - scroll,
+			textView.GetVisualPosition(position, VisualYPosition.LineBottom).Y - scroll
+		);
 	}
 
 	// The offset of the first character of a wrapped row of the first line, found as the first offset whose row differs from the one before.

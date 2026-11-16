@@ -1,12 +1,12 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 
 /// <summary>
-/// Runs a single debounced callback on a UI dispatcher: arming the debouncer replaces any pending callback, and the last armed callback runs
-/// once after the configured delay.
+/// Runs a single debounced callback on a UI dispatcher: arming the debouncer replaces any pending callback,
+/// and the last armed callback runs once after the configured delay.
 /// </summary>
 /// <remarks>
-/// Arming and cancellation are dispatcher-thread affine, matching the timer the dispatcher creates. A schedule that was replaced or canceled
-/// never runs its callback.
+/// Arming and cancellation are dispatcher-thread affine, matching the timer the dispatcher creates.
+/// A schedule that was replaced or canceled never runs its callback.
 /// </remarks>
 public sealed class DispatcherDebouncer : IDisposable
 {
@@ -33,7 +33,8 @@ public sealed class DispatcherDebouncer : IDisposable
 	public bool IsPending => _pending is not null;
 
 	/// <summary>
-	/// Arms the debouncer with the callback to run after the debounce delay, replacing any callback armed before it. Arming again restarts the delay.
+	/// Arms the debouncer with the callback to run after the debounce delay, replacing any callback
+	/// armed before it. Arming again restarts the delay.
 	/// </summary>
 	/// <param name="callback">The callback to run when the delay elapses.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
@@ -47,14 +48,16 @@ public sealed class DispatcherDebouncer : IDisposable
 	}
 
 	/// <summary>
-	/// Arms the debouncer with the callback to run after another delay than the configured one, replacing any callback armed before it.
+	/// Arms the debouncer with the callback to run after another delay than the configured one, replacing any callback
+	/// armed before it.
 	/// </summary>
 	/// <param name="callback">The callback to run when the delay elapses.</param>
 	/// <param name="delay">The delay for this arming. Must not be negative.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="delay"/> is negative.</exception>
 	/// <remarks>
-	/// The delay applies to this arming only, so a later call of <see cref="Arm(Action)"/> uses the configured delay again.
+	/// The delay applies to this arming only, so a later call of <see cref="Arm(Action)"/> uses the configured
+	/// delay again.
 	/// </remarks>
 	public void Arm(Action callback, TimeSpan delay)
 	{
@@ -87,7 +90,8 @@ public sealed class DispatcherDebouncer : IDisposable
 	}
 
 	/// <summary>
-	/// Cancels the armed callback, if any, so it never runs. Has no effect on an already running callback or on a disposed debouncer.
+	/// Cancels the armed callback, if any, so it never runs. Has no effect on an already running callback
+	/// or on a disposed debouncer.
 	/// </summary>
 	public void Cancel()
 	{

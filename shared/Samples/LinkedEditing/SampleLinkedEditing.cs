@@ -21,7 +21,9 @@ internal sealed class SampleLinkedEditing : IDisposable
 	/// <param name="editor">The editor whose caret, text and document the linking follows and edits.</param>
 	/// <param name="provider">Answers the linked editing requests.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleLinkedEditing(TextEditor editor, ILinkedEditingRangeProvider provider, DocumentUri documentUri, ILogger? logger = null) =>
 		_controller = LinkedEditingControllerFactory.Create(editor, documentUri, provider, logger: logger);
 

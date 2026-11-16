@@ -6,7 +6,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// The collaborators of a store over a scripted file system, wired the way the store wires them, for the tests that drive one of them directly.
+/// The collaborators of a store over a scripted file system, wired the way the store wires them, for the tests
+/// that drive one of them directly.
 /// </summary>
 internal class StoreCollaboratorsTestHost : StoreTestHost
 {

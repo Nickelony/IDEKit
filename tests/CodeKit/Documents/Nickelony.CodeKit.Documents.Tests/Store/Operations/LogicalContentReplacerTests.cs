@@ -2,7 +2,10 @@ using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the replacer directly: the content swap, the identity checks and the refusals while a file operation holds the document.</summary>
+/// <summary>
+/// Covers the replacer directly: the content swap, the identity checks and the refusals while a file operation holds
+/// the document.
+/// </summary>
 [TestClass]
 public sealed class LogicalContentReplacerTests
 {

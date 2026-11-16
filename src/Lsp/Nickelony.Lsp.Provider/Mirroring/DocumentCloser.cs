@@ -1,15 +1,19 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Closes the server copy of a document once no lease keeps it open, deferring the close while a request lease keeps it tracked.</summary>
+/// <summary>
+/// Closes the server copy of a document once no lease keeps it open, deferring the close while a request lease keeps
+/// it tracked.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Every close runs in the document's lane, so it never overlaps a synchronization of the same document. A close sends <c>textDocument/didClose</c>
-/// only while the client is ready and never starts the connection.
+/// Every close runs in the document's lane, so it never overlaps a synchronization of the same document. A close sends
+/// <c>textDocument/didClose</c> only while the client is ready and never starts the connection.
 /// </para>
 /// <para>
-/// A close that releases the last open lease while a request lease remains is recorded in the <see cref="PendingCloseTracker"/>.
-/// <see cref="DocumentRequestReleaseRunner"/> completes it when the request lease is released, and its completion claims the record:
-/// it closes when no request lease remains, and otherwise marks the close pending again, so the deferred close completes once.
+/// A close that releases the last open lease while a request lease remains is recorded
+/// in the <see cref="PendingCloseTracker"/>. <see cref="DocumentRequestReleaseRunner"/> completes it when the request
+/// lease is released, and its completion claims the record: it closes when no request lease remains,
+/// and otherwise marks the close pending again, so the deferred close completes once.
 /// </para>
 /// </remarks>
 internal sealed class DocumentCloser
@@ -22,9 +26,13 @@ internal sealed class DocumentCloser
 	private readonly DocumentNotificationSender _notificationSender;
 	private readonly DocumentSignals _signals;
 
-	/// <param name="context">The client, the tracked documents, the options and the logger the closes run against.</param>
+	/// <param name="context">
+	/// The client, the tracked documents, the options and the logger the closes run against.
+	/// </param>
 	/// <param name="scheduler">The scheduler that serializes the operations of one document.</param>
-	/// <param name="pendingCloses">The tracker of the closes deferred while a request lease kept their document tracked.</param>
+	/// <param name="pendingCloses">
+	/// The tracker of the closes deferred while a request lease kept their document tracked.
+	/// </param>
 	/// <param name="notificationSender">The sender of the <c>textDocument/didClose</c> notifications.</param>
 	/// <param name="signals">The reactions of the features that consume what happened to a document.</param>
 	internal DocumentCloser(
@@ -45,14 +53,15 @@ internal sealed class DocumentCloser
 	}
 
 	/// <summary>
-	/// Closes one document through its per-document lane: releases the last open lease, defers the close while a request lease is still active,
-	/// and forwards <c>textDocument/didClose</c> when a server session is running.
+	/// Closes one document through its per-document lane: releases the last open lease, defers the close
+	/// while a request lease is still active, and forwards <c>textDocument/didClose</c> when a server session
+	/// is running.
 	/// </summary>
 	/// <param name="documentUri">The document to close.</param>
 	/// <param name="cancellationToken">A token that can cancel the close operation.</param>
 	/// <param name="releaseAllOpenLeases">
-	/// <see langword="true"/> to release every open lease of the document, so a document that leaves the served schemes closes however often
-	/// the host opened it; otherwise, one lease.
+	/// <see langword="true"/> to release every open lease of the document, so a document that leaves the served schemes
+	/// closes however often the host opened it; otherwise, one lease.
 	/// </param>
 	internal async Task CloseDocumentAsync(DocumentUri documentUri, CancellationToken cancellationToken, bool releaseAllOpenLeases = false)
 	{
@@ -118,8 +127,8 @@ internal sealed class DocumentCloser
 	/// <summary>Closes the server copy of one document evicted by idle-document trimming.</summary>
 	/// <param name="document">The snapshot evicted by the document tracker.</param>
 	/// <remarks>
-	/// The close runs through the evicted document's own lane and re-checks the tracked state first, so a record that was recreated after the trim
-	/// keeps its server copy open.
+	/// The close runs through the evicted document's own lane and re-checks the tracked state first, so a record
+	/// that was recreated after the trim keeps its server copy open.
 	/// </remarks>
 	internal async Task CloseTrimmedDocumentAsync(MirroredDocumentSnapshot document)
 	{
@@ -162,7 +171,9 @@ internal sealed class DocumentCloser
 		}
 	}
 
-	/// <summary>Completes a close that was deferred while a temporary request lease kept the document tracked.</summary>
+	/// <summary>
+	/// Completes a close that was deferred while a temporary request lease kept the document tracked.
+	/// </summary>
 	/// <param name="documentUri">The document whose deferred close should be completed.</param>
 	/// <remarks>
 	/// The caller must hold the document's lane.

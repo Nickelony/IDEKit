@@ -9,11 +9,15 @@ using Nickelony.CodeKit.Documents.Views.Wpf;
 
 namespace Nickelony.Samples;
 
-/// <summary>Shows the review of an outside write inline in every tab of the document, and ends when the person settled every hunk.</summary>
+/// <summary>
+/// Shows the review of an outside write inline in every tab of the document, and ends when the person settled
+/// every hunk.
+/// </summary>
 /// <remarks>
-/// A tab that opens while the review is under way gets the marks too, and a tab that closes loses them. The review ends without a decision
-/// when no tab shows the document any more, and the document keeps the text it holds. The review finds the tabs of the document by its key,
-/// so a rename of the file keeps the marks. Call every member on the UI thread.
+/// A tab that opens while the review is under way gets the marks too, and a tab that closes loses them. The review ends
+/// without a decision when no tab shows the document any more, and the document keeps the text it holds.
+/// The review finds the tabs of the document by its key, so a rename of the file keeps the marks. Call every member
+/// on the UI thread.
 /// </remarks>
 internal sealed class SampleOutsideReview : IDisposable
 {
@@ -51,10 +55,14 @@ internal sealed class SampleOutsideReview : IDisposable
 	/// <summary>Whether a tab shows the marks of the review.</summary>
 	internal bool IsShown => _presenters.Count > 0;
 
-	/// <summary>Whether the review holds a document under a URI, which is the new URI once the file is renamed.</summary>
+	/// <summary>
+	/// Whether the review holds a document under a URI, which is the new URI once the file is renamed.
+	/// </summary>
 	internal bool HoldsDocument(DocumentUri documentUri) => Session.TryGetDocument(documentUri, out _);
 
-	/// <summary>The presenter over the editor of a tab, or <see langword="null"/> when the tab shows another document.</summary>
+	/// <summary>
+	/// The presenter over the editor of a tab, or <see langword="null"/> when the tab shows another document.
+	/// </summary>
 	internal InlineReviewPresenter? PresenterOf(SamplePane pane) => _presenters.GetValueOrDefault(pane);
 
 	public void Dispose()

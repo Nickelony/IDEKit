@@ -2,10 +2,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
-using Avalonia.Styling;
 using Nickelony.CodeKit.Editor.Avalonia.Gutter;
 using Brush = Avalonia.Media.IBrush;
 using EngineElement = Avalonia.Controls.Control;
@@ -29,7 +29,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the gutter call: the margins it replaces, and the shape it keeps while the engine and the host change the list of margins.
+/// Covers the gutter call: the margins it replaces, and the shape it keeps while the engine and the host change
+/// the list of margins.
 /// </summary>
 [STATestClass]
 public sealed class EditorGutterTests
@@ -91,7 +92,16 @@ public sealed class EditorGutterTests
 	{
 		TextEditor editor = CreateEditor();
 
-		EditorGutter.Apply(editor, new EditorGutterOptions { LineNumberLeftPadding = 3.0, LineNumberRightPadding = 4.0, TextPadding = 12.0 });
+		EditorGutter.Apply(
+			editor,
+
+			new EditorGutterOptions
+			{
+				LineNumberLeftPadding = 3.0,
+				LineNumberRightPadding = 4.0,
+				TextPadding = 12.0,
+			}
+		);
 
 		EngineElement[] margins = Margins(editor);
 

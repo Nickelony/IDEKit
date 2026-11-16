@@ -13,8 +13,8 @@ public enum JsonDocumentLoadOutcome
 	Missing = 2,
 
 	/// <summary>
-	/// The file exists but could not be read as the document, so the value is the defaults and the file stays untouched until a load reads
-	/// it or finds it missing.
+	/// The file exists but could not be read as the document, so the value is the defaults and the file stays untouched
+	/// until a load reads it or finds it missing.
 	/// </summary>
 	Rejected = 3,
 
@@ -26,17 +26,14 @@ public enum JsonDocumentLoadOutcome
 /// <typeparam name="T">The type of the settings document.</typeparam>
 /// <param name="Outcome">How the load ended.</param>
 /// <param name="Value">
-/// The normalized document: read from the file, or the normalized defaults when the file is missing or rejected, or the value the store held
-/// when the load was canceled.
+/// The normalized document: read from the file, or the normalized defaults when the file is missing or rejected,
+/// or the value the store held when the load was canceled.
 /// </param>
 /// <param name="RejectionReason">Why the file was rejected, or <see langword="null"/> for any other outcome.</param>
-/// <param name="Exception">The exception that caused the rejection, or <see langword="null"/> when there was none.</param>
-public sealed record JsonDocumentLoadResult<T>(
-	JsonDocumentLoadOutcome Outcome,
-	T Value,
-	string? RejectionReason = null,
-	Exception? Exception = null
-)
+/// <param name="Exception">
+/// The exception that caused the rejection, or <see langword="null"/> when there was none.
+/// </param>
+public sealed record JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome Outcome, T Value, string? RejectionReason = null, Exception? Exception = null)
 	where T : class
 {
 	/// <summary>

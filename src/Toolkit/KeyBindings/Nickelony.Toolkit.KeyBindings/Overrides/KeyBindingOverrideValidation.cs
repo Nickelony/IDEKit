@@ -2,13 +2,19 @@ using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Checks that the overrides a store returned have no unset list, entry, identifier, binding or stroke.</summary>
+/// <summary>
+/// Checks that the overrides a store returned have no unset list, entry, identifier, binding or stroke.
+/// </summary>
 internal static class KeyBindingOverrideValidation
 {
-	/// <summary>Throws when the overrides contain a <see langword="null"/> list, entry, command id, binding or stroke.</summary>
+	/// <summary>
+	/// Throws when the overrides contain a <see langword="null"/> list, entry, command id, binding or stroke.
+	/// </summary>
 	/// <param name="overrides">The overrides to check.</param>
 	/// <param name="parameterName">The name of the parameter that supplied the overrides.</param>
-	/// <exception cref="ArgumentException">A list, entry, command id, binding or stroke is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// A list, entry, command id, binding or stroke is <see langword="null"/>.
+	/// </exception>
 	internal static void ThrowIfMalformed(KeyBindingOverrides overrides, string parameterName)
 	{
 		if (overrides.Entries is null)

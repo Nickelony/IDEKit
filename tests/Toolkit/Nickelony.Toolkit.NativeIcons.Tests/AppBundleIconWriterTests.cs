@@ -2,7 +2,9 @@ using System.Text;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the bundle writer end to end on real folders: the icon file, the property list, and the cases it refuses.</summary>
+/// <summary>
+/// Covers the bundle writer end to end on real folders: the icon file, the property list, and the cases it refuses.
+/// </summary>
 [TestClass]
 public sealed class AppBundleIconWriterTests
 {
@@ -51,12 +53,12 @@ public sealed class AppBundleIconWriterTests
 		string icnsPath = Path.Combine(path1: bundle, path2: "Contents", path3: "Resources", path4: "AppIcon.icns");
 		string plistPath = Path.Combine(bundle, "Contents", "Info.plist");
 
-		Assert.AreSequenceEqual(new[] { Path.GetFullPath(icnsPath), Path.GetFullPath(plistPath) }, result.WrittenFiles.ToArray());
+		Assert.AreSequenceEqual([Path.GetFullPath(icnsPath), Path.GetFullPath(plistPath)], [.. result.WrittenFiles]);
 
 		byte[] icns = await File.ReadAllBytesAsync(icnsPath, TestContext.CancellationToken);
 		IcnsDecodeResult decoded = IcnsCodec.Decode(icns);
 
-		Assert.AreSequenceEqual(s_allSizes, decoded.Images.Select(image => image.Width).ToArray());
+		Assert.AreSequenceEqual(s_allSizes, [.. decoded.Images.Select(image => image.Width)]);
 		Assert.IsEmpty(decoded.SkippedTypes);
 
 		foreach (IconImage image in decoded.Images)
@@ -68,11 +70,19 @@ public sealed class AppBundleIconWriterTests
 		string plist = await File.ReadAllTextAsync(plistPath, TestContext.CancellationToken);
 
 		Assert.AreEqual(
-			InfoPlistWriterTests.Sample.Replace("\t</array>\n</dict>", "\t</array>\n\t<key>CFBundleIconFile</key>\n\t<string>AppIcon</string>\n</dict>", StringComparison.Ordinal),
+			InfoPlistWriterTests.Sample.Replace(
+				"\t</array>\n</dict>",
+				"\t</array>\n\t<key>CFBundleIconFile</key>\n\t<string>AppIcon</string>\n</dict>",
+				StringComparison.Ordinal
+			),
+
 			plist
 		);
 
-		Assert.AreEqual("binary", await File.ReadAllTextAsync(Path.Combine(path1: bundle, path2: "Contents", path3: "MacOS", path4: "Test"), TestContext.CancellationToken));
+		Assert.AreEqual(
+			"binary",
+			await File.ReadAllTextAsync(Path.Combine(path1: bundle, path2: "Contents", path3: "MacOS", path4: "Test"), TestContext.CancellationToken)
+		);
 	}
 
 	[TestMethod]
@@ -81,7 +91,10 @@ public sealed class AppBundleIconWriterTests
 		using var directory = new TemporaryDirectory("icons-bundle-");
 		string bundle = MakeBundle(directory);
 
-		var source = new IconImageSet([IconImage.FromPng(IcnsTestHelpers.Pattern(1024, 7)), new IconImage(width: 16, height: 16, bitsPerPixel: 32, data: new byte[] { 1, 2, 3, 4, 5 })]);
+		var source = new IconImageSet([
+			IconImage.FromPng(IcnsTestHelpers.Pattern(1024, 7)),
+			new IconImage(width: 16, height: 16, bitsPerPixel: 32, data: new byte[] { 1, 2, 3, 4, 5 }),
+		]);
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, source, cancellationToken: TestContext.CancellationToken);
 
@@ -89,7 +102,11 @@ public sealed class AppBundleIconWriterTests
 		Assert.Contains("16 pixels", result.Detail!);
 		Assert.IsEmpty(result.WrittenFiles);
 		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
-		Assert.AreEqual(InfoPlistWriterTests.Sample, await File.ReadAllTextAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken));
+
+		Assert.AreEqual(
+			InfoPlistWriterTests.Sample,
+			await File.ReadAllTextAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken)
+		);
 	}
 
 	[TestMethod]
@@ -102,11 +119,21 @@ public sealed class AppBundleIconWriterTests
 
 		Assert.AreEqual(IconTargetOutcome.WrittenWithMissingSizes, result.Outcome);
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreSequenceEqual(new[] { 512, 1024 }, result.MissingSizes.ToArray());
+		Assert.AreSequenceEqual([512, 1024], [.. result.MissingSizes]);
 
 		Assert.AreSequenceEqual(
-			new[] { 16, 32, 64, 128, 256 },
-			IcnsCodec.Decode(await File.ReadAllBytesAsync(Path.Combine(path1: bundle, path2: "Contents", path3: "Resources", path4: "AppIcon.icns"), TestContext.CancellationToken)).Images.Select(image => image.Width).ToArray()
+			[16, 32, 64, 128, 256],
+
+			[
+				.. IcnsCodec
+					.Decode(
+						await File.ReadAllBytesAsync(
+							Path.Combine(path1: bundle, path2: "Contents", path3: "Resources", path4: "AppIcon.icns"),
+							TestContext.CancellationToken
+						)
+					)
+					.Images.Select(image => image.Width),
+			]
 		);
 	}
 
@@ -125,7 +152,7 @@ public sealed class AppBundleIconWriterTests
 
 		Assert.AreEqual(IconTargetOutcome.Written, result.Outcome);
 		Assert.IsEmpty(result.MissingSizes);
-		Assert.AreSequenceEqual(new[] { 512, 1024 }, result.UpscaledSizes.ToArray());
+		Assert.AreSequenceEqual([512, 1024], [.. result.UpscaledSizes]);
 	}
 
 	[TestMethod]
@@ -145,8 +172,15 @@ public sealed class AppBundleIconWriterTests
 
 		string icnsPath = Path.Combine(path1: bundle, path2: "Contents", path3: "Resources", path4: "Custom Icon.icns");
 
-		Assert.AreSequenceEqual(new[] { 32, 128 }, IcnsCodec.Decode(await File.ReadAllBytesAsync(icnsPath, TestContext.CancellationToken)).Images.Select(image => image.Width).ToArray());
-		Assert.Contains("<string>Custom Icon</string>", await File.ReadAllTextAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken));
+		Assert.AreSequenceEqual(
+			[32, 128],
+			[.. IcnsCodec.Decode(await File.ReadAllBytesAsync(icnsPath, TestContext.CancellationToken)).Images.Select(image => image.Width)]
+		);
+
+		Assert.Contains(
+			"<string>Custom Icon</string>",
+			await File.ReadAllTextAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken)
+		);
 	}
 
 	[TestMethod]
@@ -184,7 +218,11 @@ public sealed class AppBundleIconWriterTests
 	{
 		using var directory = new TemporaryDirectory("icons-bundle-");
 
-		byte[] utf16 = [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(InfoPlistWriterTests.Sample.Replace("UTF-8", "UTF-16", StringComparison.Ordinal))];
+		byte[] utf16 =
+		[
+			.. Encoding.Unicode.GetPreamble(),
+			.. Encoding.Unicode.GetBytes(InfoPlistWriterTests.Sample.Replace("UTF-8", "UTF-16", StringComparison.Ordinal)),
+		];
 
 		await AssertPropertyListIsLeftAloneAsync(directory, utf16);
 	}
@@ -203,14 +241,22 @@ public sealed class AppBundleIconWriterTests
 	public async Task WriteAsync_APropertyListThatDeclaresAnotherEncoding_IsReportedUnsupportedAndNothingIsWritten()
 	{
 		using var directory = new TemporaryDirectory("icons-bundle-");
-		await AssertPropertyListIsLeftAloneAsync(directory, Encoding.ASCII.GetBytes(InfoPlistWriterTests.Sample.Replace("UTF-8", "ISO-8859-1", StringComparison.Ordinal)));
+
+		await AssertPropertyListIsLeftAloneAsync(
+			directory,
+			Encoding.ASCII.GetBytes(InfoPlistWriterTests.Sample.Replace("UTF-8", "ISO-8859-1", StringComparison.Ordinal))
+		);
 	}
 
 	[TestMethod]
 	public async Task WriteAsync_APropertyListWithAnUtf8DeclarationInAnyCase_IsWritten()
 	{
 		using var directory = new TemporaryDirectory("icons-bundle-");
-		string bundle = MakeBundle(directory, Encoding.UTF8.GetBytes(InfoPlistWriterTests.Sample.Replace("encoding=\"UTF-8\"", "encoding = 'utf-8'", StringComparison.Ordinal)));
+
+		string bundle = MakeBundle(
+			directory,
+			Encoding.UTF8.GetBytes(InfoPlistWriterTests.Sample.Replace("encoding=\"UTF-8\"", "encoding = 'utf-8'", StringComparison.Ordinal))
+		);
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
 
@@ -231,7 +277,15 @@ public sealed class AppBundleIconWriterTests
 
 		string written = await File.ReadAllTextAsync(Path.Combine(bundle, "Contents", "Info.plist"), Encoding.UTF8, TestContext.CancellationToken);
 
-		Assert.AreEqual(text.Replace("\t</array>\n</dict>", "\t</array>\n\t<key>CFBundleIconFile</key>\n\t<string>AppIcon</string>\n</dict>", StringComparison.Ordinal), written);
+		Assert.AreEqual(
+			text.Replace(
+				"\t</array>\n</dict>",
+				"\t</array>\n\t<key>CFBundleIconFile</key>\n\t<string>AppIcon</string>\n</dict>",
+				StringComparison.Ordinal
+			),
+
+			written
+		);
 	}
 
 	[TestMethod]
@@ -263,7 +317,11 @@ public sealed class AppBundleIconWriterTests
 	{
 		using var directory = new TemporaryDirectory("icons-bundle-");
 
-		IconTargetResult result = await AppBundleIconWriter.WriteAsync(directory.GetFilePath("Nope.app"), Source(256), cancellationToken: TestContext.CancellationToken);
+		IconTargetResult result = await AppBundleIconWriter.WriteAsync(
+			directory.GetFilePath("Nope.app"),
+			Source(256),
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(IconTargetOutcome.TargetNotFound, result.Outcome);
 	}
@@ -273,12 +331,15 @@ public sealed class AppBundleIconWriterTests
 	{
 		using var directory = new TemporaryDirectory("icons-bundle-");
 		string bundle = MakeBundle(directory);
-		var source = new IconImageSet([new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4])))]);
+
+		var source = new IconImageSet([
+			new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4]))),
+		]);
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, source, cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(IconTargetOutcome.NoImages, result.Outcome);
-		Assert.AreSequenceEqual(s_allSizes, result.MissingSizes.ToArray());
+		Assert.AreSequenceEqual(s_allSizes, [.. result.MissingSizes]);
 		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
 	}
 
@@ -287,7 +348,12 @@ public sealed class AppBundleIconWriterTests
 	{
 		using var directory = new TemporaryDirectory("icons-bundle-");
 
-		string plist = InfoPlistWriterTests.Sample.Replace("</dict>\n</plist>", "\t<key>CFBundleIconName</key>\n\t<string>AppIcon</string>\n</dict>\n</plist>", StringComparison.Ordinal);
+		string plist = InfoPlistWriterTests.Sample.Replace(
+			"</dict>\n</plist>",
+			"\t<key>CFBundleIconName</key>\n\t<string>AppIcon</string>\n</dict>\n</plist>",
+			StringComparison.Ordinal
+		);
+
 		string bundle = MakeBundle(directory, Encoding.UTF8.GetBytes(plist));
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
@@ -347,11 +413,15 @@ public sealed class AppBundleIconWriterTests
 	public void Default_UsesAppIconAndEverySize()
 	{
 		Assert.AreEqual("AppIcon", AppBundleIconOptions.Default.IconFileName);
-		Assert.AreSequenceEqual(s_allSizes, AppBundleIconOptions.Default.Sizes.ToArray());
+		Assert.AreSequenceEqual(s_allSizes, [.. AppBundleIconOptions.Default.Sizes]);
 		Assert.IsFalse(AppBundleIconOptions.Default.AllowUpscaling);
 	}
 
 	[TestMethod]
-	public async Task WriteAsync_ABlankPath_ThrowsArgumentException() =>
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => AppBundleIconWriter.WriteAsync(" ", Source(16), cancellationToken: TestContext.CancellationToken));
+	public async Task WriteAsync_ABlankPath_ThrowsArgumentException()
+	{
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			AppBundleIconWriter.WriteAsync(" ", Source(16), cancellationToken: TestContext.CancellationToken)
+		);
+	}
 }

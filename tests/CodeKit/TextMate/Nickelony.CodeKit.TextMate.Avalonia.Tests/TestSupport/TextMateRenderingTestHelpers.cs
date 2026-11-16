@@ -8,7 +8,8 @@ namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
 internal static class TextMateRenderingTestHelpers
 {
 	/// <summary>
-	/// Tries to read the color of a brush that is a plain solid color; the binding's solid-brush type differs, so the runtime test is contained here.
+	/// Tries to read the color of a brush that is a plain solid color; the binding's solid-brush type differs,
+	/// so the runtime test is contained here.
 	/// </summary>
 	/// <param name="brush">The brush to read, or <see langword="null"/>.</param>
 	/// <param name="color">The brush color when the brush is a solid color; otherwise, the default color.</param>

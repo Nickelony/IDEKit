@@ -3,10 +3,12 @@ using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Samples;
 
-/// <summary>Reads what an agent cannot see on the screen: the text of a document, its selection and the rows of a list.</summary>
+/// <summary>
+/// Reads what an agent cannot see on the screen: the text of a document, its selection and the rows of a list.
+/// </summary>
 /// <remarks>
-/// Each query command takes the document as an optional path, which defaults to the active one, and answers a record that serializes to JSON,
-/// so a client sees what it changed. A query opens no undo step, and the palette hides it.
+/// Each query command takes the document as an optional path, which defaults to the active one, and answers a record
+/// that serializes to JSON, so a client sees what it changed. A query opens no undo step, and the palette hides it.
 /// </remarks>
 internal sealed class SampleQueries
 {
@@ -82,12 +84,13 @@ internal sealed class SampleQueries
 	}
 
 	/// <summary>
-	/// Reads the rows of a list of the window back as the answer of the command that filled the list, each with its position and its line.
+	/// Reads the rows of a list of the window back as the answer of the command that filled the list,
+	/// each with its position and its line.
 	/// </summary>
 	/// <param name="rows">The rows of the list.</param>
 	/// <param name="lines">
-	/// The line map of the text each row's position was found in, keyed by document id, so the reading never maps an offset through text that changed
-	/// after the search.
+	/// The line map of the text each row's position was found in, keyed by document id, so the reading never maps
+	/// an offset through text that changed after the search.
 	/// </param>
 	/// <param name="maxCount">The number of rows to read at most.</param>
 	internal static LocationsReading ReadLocations(IReadOnlyList<SampleLocation> rows, IReadOnlyDictionary<string, TextLineMap> lines, int maxCount)

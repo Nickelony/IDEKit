@@ -3,13 +3,14 @@ using Microsoft.Extensions.Logging;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Creates providers over the test language, whose rules are deterministic, so tests drive the framework pipeline without a language package.
+/// Creates providers over the test language, whose rules are deterministic, so tests drive the framework pipeline
+/// without a language package.
 /// </summary>
 internal static class TestProviders
 {
 	/// <summary>
-	/// The exact message the test profile reports for a missing client. The embedded unique token lets a test prove the reported failure carries
-	/// this profile's own message instead of a framework string that happens to match.
+	/// The exact message the test profile reports for a missing client. The embedded unique token lets a test prove
+	/// the reported failure carries this profile's own message instead of a framework string that happens to match.
 	/// </summary>
 	internal static string MissingClientFailureMessage { get; } =
 		"The test language server executable is unavailable (" + Guid.NewGuid().ToString("N") + ").";
@@ -18,17 +19,22 @@ internal static class TestProviders
 	internal static IReadOnlyList<FileWatchSpecification> WatchSpecifications { get; } =
 	[new FileWatchSpecification("*.test", IncludeSubdirectories: true)];
 
-	/// <summary>The source files and the configuration file of the test language, as a language package would declare them.</summary>
+	/// <summary>
+	/// The source files and the configuration file of the test language, as a language package would declare them.
+	/// </summary>
 	internal static IReadOnlyList<FileWatchSpecification> WatchSpecificationsWithConfiguration { get; } =
 	[new FileWatchSpecification("*.test", IncludeSubdirectories: true), new FileWatchSpecification(".testconfig", IncludeSubdirectories: false)];
 
 	/// <summary>
-	/// The profile of the test language: it maps diagnostics with the neutral policy and treats a <c>.test</c>-prefixed file name as configuration.
+	/// The profile of the test language: it maps diagnostics with the neutral policy and treats a <c>.test</c>-prefixed
+	/// file name as configuration.
 	/// </summary>
 	internal static LanguageServerProfile Profile { get; } = CreateProfile();
 
 	/// <summary>Creates a test-language profile, optionally with another configuration-file probe.</summary>
-	/// <param name="isConfigurationPath">The configuration-file probe, or <see langword="null"/> for the <c>.test</c>-prefix rule.</param>
+	/// <param name="isConfigurationPath">
+	/// The configuration-file probe, or <see langword="null"/> for the <c>.test</c>-prefix rule.
+	/// </param>
 	/// <returns>The profile.</returns>
 	internal static LanguageServerProfile CreateProfile(Func<string, bool>? isConfigurationPath = null)
 	{
@@ -54,8 +60,9 @@ internal static class TestProviders
 	/// <summary>Creates a provider that drives <paramref name="client"/>.</summary>
 	/// <returns>The provider, which owns <paramref name="client"/>.</returns>
 	/// <remarks>
-	/// A test that passes no <paramref name="timeProvider"/> runs with the debounce off, so a change refreshes at once and no test waits
-	/// on the delay. A test that passes a clock keeps the delay of <paramref name="options"/>, which is the default delay for <see langword="null"/>.
+	/// A test that passes no <paramref name="timeProvider"/> runs with the debounce off, so a change
+	/// refreshes at once and no test waits on the delay. A test that passes a clock keeps
+	/// the delay of <paramref name="options"/>, which is the default delay for <see langword="null"/>.
 	/// </remarks>
 	internal static LanguageServerFeatureProvider Create(
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
@@ -88,8 +95,8 @@ internal static class TestProviders
 	}
 
 	/// <summary>
-	/// Creates a provider whose workspace file watchers come from <paramref name="watchers"/> and watch the sources and the configuration file
-	/// of the test language.
+	/// Creates a provider whose workspace file watchers come from <paramref name="watchers"/> and watch the sources
+	/// and the configuration file of the test language.
 	/// </summary>
 	/// <param name="workspaceRootDirectoryPaths">The workspace root directories.</param>
 	/// <param name="client">The language-server client, which the provider owns.</param>

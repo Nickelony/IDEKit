@@ -3,8 +3,8 @@ using System.Reflection;
 namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
 /// <summary>
-/// Pins the cost model of the approximate match (a free start at a word start, a cost of 1 inside a word, a free end), the returned range
-/// with its tie rules, the empty inputs and the two case choices.
+/// Pins the cost model of the approximate match (a free start at a word start, a cost of 1 inside a word, a free end),
+/// the returned range with its tie rules, the empty inputs and the two case choices.
 /// </summary>
 [TestClass]
 public sealed class ApproximateMatcherTests

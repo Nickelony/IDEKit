@@ -8,9 +8,13 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.CharacterMarks;
 
-/// <summary>Gives the tooltip presenter of the character marks its Avalonia calls: the pointer subscription on a text view and the tooltip.</summary>
+/// <summary>
+/// Gives the tooltip presenter of the character marks its Avalonia calls: the pointer subscription on a text view
+/// and the tooltip.
+/// </summary>
 /// <remarks>
-/// The tooltip is the attached tooltip of the text view, which opens at the pointer and which the theme styles, so a host's tooltip look applies.
+/// The tooltip is the attached tooltip of the text view, which opens at the pointer and which the theme styles,
+/// so a host's tooltip look applies.
 /// </remarks>
 internal static class CharacterMarkSeam
 {

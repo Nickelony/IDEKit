@@ -27,11 +27,19 @@ internal sealed class InitializeParamsBuilder
 	/// <param name="clientCapabilitiesFactory">Supplies the host's client capabilities for the roots.</param>
 	/// <param name="locale">The locale to send, or <see langword="null"/> to send none.</param>
 	/// <param name="clientInfo">The client name and version to send, or <see langword="null"/> to send none.</param>
-	/// <param name="traceLevel">The trace level to send, which the request leaves out while it is <see cref="TraceValue.Off"/>.</param>
-	/// <param name="initializeParametersFactory">Receives the built parameters and returns the parameters to send.</param>
-	/// <param name="hooks">The host hooks, whose presence decides the capabilities that the client handles itself.</param>
+	/// <param name="traceLevel">
+	/// The trace level to send, which the request leaves out while it is <see cref="TraceValue.Off"/>.
+	/// </param>
+	/// <param name="initializeParametersFactory">
+	/// Receives the built parameters and returns the parameters to send.
+	/// </param>
+	/// <param name="hooks">
+	/// The host hooks, whose presence decides the capabilities that the client handles itself.
+	/// </param>
 	/// <param name="logger">The logger for the payloads that cannot be sent as supplied.</param>
-	/// <param name="honorDynamicRegistration">Whether the capabilities the client registers dynamically advertise <c>dynamicRegistration</c>.</param>
+	/// <param name="honorDynamicRegistration">
+	/// Whether the capabilities the client registers dynamically advertise <c>dynamicRegistration</c>.
+	/// </param>
 	internal InitializeParamsBuilder(
 		WorkspaceRoots roots,
 		Func<IReadOnlyList<string>, object?> initializationOptionsFactory,
@@ -59,10 +67,11 @@ internal sealed class InitializeParamsBuilder
 
 	/// <summary>Builds the initialize request payload for the configured workspace roots.</summary>
 	/// <remarks>
-	/// The initialization options are serialized with the protocol serializer options, which apply the lower-camel naming policy, so a host
-	/// DTO with PascalCase members does not ship mixed casing next to the normalized client capabilities. The host's parameters factory runs last,
-	/// and its capabilities are normalized again, whether it replaces them or edits them in place, so the factory cannot disable a capability rule
-	/// the client enforces.
+	/// The initialization options are serialized with the protocol serializer options,
+	/// which apply the lower-camel naming policy, so a host DTO with PascalCase members does not ship mixed
+	/// casing next to the normalized client capabilities. The host's parameters factory runs last, and its capabilities
+	/// are normalized again, whether it replaces them or edits them in place, so the factory cannot disable
+	/// a capability rule the client enforces.
 	/// </remarks>
 	internal InitializeParams Build() => Build(_roots.Snapshot);
 
@@ -70,7 +79,8 @@ internal sealed class InitializeParamsBuilder
 	/// <param name="roots">The roots to advertise, which the caller keeps to learn what the server was told.</param>
 	/// <returns>The payload to send.</returns>
 	/// <remarks>
-	/// The roots can change while the handshake runs, so the payload reads this one snapshot throughout, and the host's factories see its paths.
+	/// The roots can change while the handshake runs, so the payload reads this one snapshot throughout, and the host's
+	/// factories see its paths.
 	/// </remarks>
 	internal InitializeParams Build(WorkspaceFoldersSnapshot roots)
 	{
@@ -79,7 +89,13 @@ internal sealed class InitializeParamsBuilder
 			InitializationOptions: BuildInitializationOptionsPayload(roots.Paths),
 			RootUri: roots.Folders.Count > 0 ? roots.Folders[0].Uri : null,
 			WorkspaceFolders: roots.Folders.Count > 0 ? roots.Folders : null,
-			Capabilities: ClientCapabilitiesBuilder.Build(clientCapabilities: _clientCapabilitiesFactory(roots.Paths), hooks: _hooks, logger: _logger, honorDynamicRegistration: _honorDynamicRegistration)
+
+			Capabilities: ClientCapabilitiesBuilder.Build(
+				clientCapabilities: _clientCapabilitiesFactory(roots.Paths),
+				hooks: _hooks,
+				logger: _logger,
+				honorDynamicRegistration: _honorDynamicRegistration
+			)
 		)
 		{
 			Locale = _locale,
@@ -99,11 +115,18 @@ internal sealed class InitializeParamsBuilder
 			? customized
 			: customized with
 			{
-				Capabilities = ClientCapabilitiesBuilder.Build(clientCapabilities: customized.Capabilities, hooks: _hooks, logger: _logger, honorDynamicRegistration: _honorDynamicRegistration),
+				Capabilities = ClientCapabilitiesBuilder.Build(
+					clientCapabilities: customized.Capabilities,
+					hooks: _hooks,
+					logger: _logger,
+					honorDynamicRegistration: _honorDynamicRegistration
+				),
 			};
 	}
 
-	/// <summary>Builds the initialization-options payload, normalizing member casing to the protocol's lower-camel convention.</summary>
+	/// <summary>
+	/// Builds the initialization-options payload, normalizing member casing to the protocol's lower-camel convention.
+	/// </summary>
 	/// <returns>The normalized initialization options, or <see langword="null"/> when the host supplied none.</returns>
 	private JsonNode? BuildInitializationOptionsPayload(IReadOnlyList<string> rootPaths)
 	{

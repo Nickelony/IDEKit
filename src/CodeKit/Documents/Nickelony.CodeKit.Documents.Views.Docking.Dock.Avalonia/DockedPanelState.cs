@@ -1,11 +1,12 @@
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 
 /// <summary>
-/// Where a panel stands, how much room it takes and whether it is shown, as a plain record that a host saves with its own serializer.
+/// Where a panel stands, how much room it takes and whether it is shown, as a plain record that a host saves
+/// with its own serializer.
 /// </summary>
 /// <remarks>
-/// The serializers of Dock fail to read back a layout of its Avalonia models, so the panels are saved as these records and the editor area is saved
-/// as an <c>EditorLayoutState</c>.
+/// The serializers of Dock fail to read back a layout of its Avalonia models, so the panels are saved as these records
+/// and the editor area is saved as an <c>EditorLayoutState</c>.
 /// </remarks>
 public sealed record DockedPanelState
 {

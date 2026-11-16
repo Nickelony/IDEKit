@@ -14,12 +14,14 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// <summary>The resource keys of the Markdown theme, and the addresses of the theme files.</summary>
 /// <remarks>
 /// <para>
-/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it.
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named
+/// exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
+/// one without spelling it.
 /// </para>
 /// <para>
-/// A render whose <c>MarkdownRenderTheme</c> sets no color writes a reference to these keys, so the content follows the theme variant of the element
-/// that shows it and needs no render. A color the theme sets is an explicit override that no key reaches.
+/// A render whose <c>MarkdownRenderTheme</c> sets no color writes a reference to these keys, so the content follows
+/// the theme variant of the element that shows it and needs no render. A color the theme sets is an explicit override
+/// that no key reaches.
 /// </para>
 /// </remarks>
 public static class MarkdownResourceKeys
@@ -43,35 +45,51 @@ public static class MarkdownResourceKeys
 	public static ResourceKey ChatTranscriptViewBackground { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewBackground));
 
 	/// <summary>The border brush of the frame of a message.</summary>
-	public static ResourceKey ChatTranscriptViewMessageBorderBrush { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBorderBrush));
+	public static ResourceKey ChatTranscriptViewMessageBorderBrush { get; } =
+		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBorderBrush));
 
 	/// <summary>The background of the frame of a message that the person wrote.</summary>
-	public static ResourceKey ChatTranscriptViewUserMessageBackground { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewUserMessageBackground));
+	public static ResourceKey ChatTranscriptViewUserMessageBackground { get; } =
+		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewUserMessageBackground));
 
 	/// <summary>The background of the frame of a notice that the system wrote.</summary>
-	public static ResourceKey ChatTranscriptViewSystemMessageBackground { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewSystemMessageBackground));
+	public static ResourceKey ChatTranscriptViewSystemMessageBackground { get; } =
+		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewSystemMessageBackground));
 
 	/// <summary>The thickness of the border of the frame of a message, as a <c>Thickness</c>.</summary>
-	public static ResourceKey ChatTranscriptViewMessageBorderThickness { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBorderThickness));
+	public static ResourceKey ChatTranscriptViewMessageBorderThickness { get; } =
+		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageBorderThickness));
 
-	/// <summary>The space between the border of the frame of a message and its content, as a <c>Thickness</c>.</summary>
-	public static ResourceKey ChatTranscriptViewMessagePadding { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessagePadding));
+	/// <summary>
+	/// The space between the border of the frame of a message and its content, as a <c>Thickness</c>.
+	/// </summary>
+	public static ResourceKey ChatTranscriptViewMessagePadding { get; } =
+		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessagePadding));
 
 	/// <summary>The corner radius of the frame of a message, as a <c>CornerRadius</c>.</summary>
-	public static ResourceKey ChatTranscriptViewMessageCornerRadius { get; } = Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageCornerRadius));
+	public static ResourceKey ChatTranscriptViewMessageCornerRadius { get; } =
+		Create(typeof(ChatTranscriptView), nameof(ChatTranscriptViewMessageCornerRadius));
 
 #if AVALONIA
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.CodeKit.Markdown.Avalonia/Themes/Generic.axaml");
 #else
-	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	/// <summary>
+	/// The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go
+	/// back from Dark.
+	/// </summary>
 	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Markdown.Wpf;component/Themes/Light.xaml");
 
-	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	/// <summary>
+	/// The address of the Dark theme dictionary, which a WPF host merges into its application resources
+	/// for a dark look.
+	/// </summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.CodeKit.Markdown.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIA
 
-	/// <summary>The key of the color of a kind, which the render refers to while its theme sets no color of that kind.</summary>
+	/// <summary>
+	/// The key of the color of a kind, which the render refers to while its theme sets no color of that kind.
+	/// </summary>
 	internal static ResourceKey KeyOf(MarkdownColorKind kind)
 	{
 		return kind switch

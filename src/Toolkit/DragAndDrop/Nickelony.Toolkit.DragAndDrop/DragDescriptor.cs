@@ -3,7 +3,9 @@ using System.Globalization;
 
 namespace Nickelony.Toolkit.DragAndDrop;
 
-/// <summary>The small text that a drag leaves in the data of the operating system, so a drop finds its session.</summary>
+/// <summary>
+/// The small text that a drag leaves in the data of the operating system, so a drop finds its session.
+/// </summary>
 /// <param name="SessionId">The id of the session of the drag.</param>
 /// <param name="ProcessId">The id of the process that started the drag.</param>
 /// <param name="SourceId">The id of the source that started the drag.</param>

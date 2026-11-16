@@ -38,7 +38,7 @@ public sealed class UnsavedChangesTrackerFollowTests
 		tracker.Follow(new FakeSavedTextSource(null));
 
 		// An empty baseline marks every line.
-		CollectionAssert.AreEqual(new[] { 1, 2 }, tracker.GetMarkedLineNumbers().ToArray());
+		Assert.AreSequenceEqual([1, 2], [.. tracker.GetMarkedLineNumbers()]);
 	}
 
 	[TestMethod]
@@ -53,7 +53,7 @@ public sealed class UnsavedChangesTrackerFollowTests
 		tracker.Changed += (_, _) => changed++;
 		document.Insert(0, "x");
 
-		CollectionAssert.AreEqual(new[] { 1 }, tracker.GetMarkedLineNumbers().ToArray());
+		Assert.AreSequenceEqual([1], [.. tracker.GetMarkedLineNumbers()]);
 
 		// The text of the editor was saved.
 		source.Save("xa\nb\nc");
@@ -81,7 +81,7 @@ public sealed class UnsavedChangesTrackerFollowTests
 
 		second.Save("different");
 
-		CollectionAssert.AreEqual(new[] { 1 }, tracker.GetMarkedLineNumbers().ToArray());
+		Assert.AreSequenceEqual([1], [.. tracker.GetMarkedLineNumbers()]);
 	}
 
 	[TestMethod]

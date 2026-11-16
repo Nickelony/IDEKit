@@ -6,9 +6,13 @@ public sealed class AgentConnectedEventArgs : EventArgs
 	/// <param name="sessionId">The number of the session.</param>
 	public AgentConnectedEventArgs(long sessionId) => SessionId = sessionId;
 
-	/// <summary>The number of the session, which <see cref="AgentDisconnectedEventArgs.SessionId"/> repeats when the session ends.</summary>
+	/// <summary>
+	/// The number of the session, which <see cref="AgentDisconnectedEventArgs.SessionId"/> repeats
+	/// when the session ends.
+	/// </summary>
 	/// <remarks>
-	/// The server numbers its sessions from 1 in the order the agents connect, so a host tells the agents apart that are attached at once.
+	/// The server numbers its sessions from 1 in the order the agents connect, so a host tells the agents apart
+	/// that are attached at once.
 	/// </remarks>
 	public long SessionId { get; }
 }

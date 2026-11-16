@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.TextMate.Tests;
 
-/// <summary>Pins how the anchored part of a selector matches a scope: equal, or extended by a dot-separated suffix, and nothing else.</summary>
+/// <summary>
+/// Pins how the anchored part of a selector matches a scope: equal, or extended by a dot-separated suffix,
+/// and nothing else.
+/// </summary>
 [TestClass]
 public sealed class TextMateSelectorRuleTests
 {

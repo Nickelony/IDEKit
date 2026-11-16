@@ -7,8 +7,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <remarks>
 /// <para>
 /// The payload covers both result shapes of <c>workspace/symbol</c> with one type: the flat <c>SymbolInformation</c>
-/// entry and the <c>WorkspaceSymbol</c> entry whose location may name a document without a range. Each member keeps what the server sent, so an entry
-/// that goes back in a <c>workspaceSymbol/resolve</c> request is the one the server produced.
+/// entry and the <c>WorkspaceSymbol</c> entry whose location may name a document without a range.
+/// Each member keeps what the server sent, so an entry that goes back in a <c>workspaceSymbol/resolve</c> request
+/// is the one the server produced.
 /// </para>
 /// <para>
 /// <see cref="Data"/> is an opaque detached clone that stays valid after its source document is disposed.
@@ -31,12 +32,17 @@ public sealed record WorkspaceSymbolPayload
 	[JsonConverter(typeof(TolerantCollectionJsonConverter<SymbolTag>))]
 	public IReadOnlyList<SymbolTag>? Tags { get; init; }
 
-	/// <summary>Whether the symbol is deprecated, when the server sent the <c>SymbolInformation</c> flag that <see cref="Tags"/> replaced.</summary>
+	/// <summary>
+	/// Whether the symbol is deprecated, when the server sent the <c>SymbolInformation</c> flag
+	/// that <see cref="Tags"/> replaced.
+	/// </summary>
 	[JsonPropertyName("deprecated")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public bool? Deprecated { get; init; }
 
-	/// <summary>The name of the symbol that contains this one, or <see langword="null"/> when the server named none.</summary>
+	/// <summary>
+	/// The name of the symbol that contains this one, or <see langword="null"/> when the server named none.
+	/// </summary>
 	[JsonPropertyName("containerName")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? ContainerName { get; init; }
@@ -47,7 +53,8 @@ public sealed record WorkspaceSymbolPayload
 	public WorkspaceSymbolLocationPayload? Location { get; init; }
 
 	/// <summary>
-	/// The opaque server state that <c>workspaceSymbol/resolve</c> sends back, or <see langword="null"/> when the server sent none.
+	/// The opaque server state
+	/// that <c>workspaceSymbol/resolve</c> sends back, or <see langword="null"/> when the server sent none.
 	/// </summary>
 	[JsonPropertyName("data")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

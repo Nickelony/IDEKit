@@ -2,8 +2,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 
 /// <summary>Resolves the declaration of a symbol in the current document context.</summary>
 /// <remarks>
-/// The request and its rules are those of <see cref="IDefinitionProvider"/>. A language distinguishes a declaration from a definition
-/// when it declares a symbol in one place and defines it in another, such as a header and its source file.
+/// The request and its rules are those of <see cref="IDefinitionProvider"/>. A language distinguishes
+/// a declaration from a definition when it declares a symbol in one place and defines it in another, such as a header
+/// and its source file.
 /// </remarks>
 public interface IDeclarationProvider
 {

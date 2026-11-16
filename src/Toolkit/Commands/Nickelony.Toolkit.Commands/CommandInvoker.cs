@@ -2,15 +2,21 @@ using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands;
 
-/// <summary>Binds JSON to the arguments of one command, starts its handler and serializes its answer, with the types erased.</summary>
+/// <summary>
+/// Binds JSON to the arguments of one command, starts its handler and serializes its answer, with the types erased.
+/// </summary>
 internal abstract class CommandInvoker
 {
-	/// <summary>The id of the command that a preset fills in, or <see langword="null"/> when this is not a preset.</summary>
+	/// <summary>
+	/// The id of the command that a preset fills in, or <see langword="null"/> when this is not a preset.
+	/// </summary>
 	internal abstract string? PresetTargetId { get; }
 
 	internal abstract Type ArgumentsType { get; }
 
-	/// <summary>Whether a request with no arguments binds, which is the case when the arguments type has no required member.</summary>
+	/// <summary>
+	/// Whether a request with no arguments binds, which is the case when the arguments type has no required member.
+	/// </summary>
 	internal abstract bool BindsWithoutArguments { get; }
 
 	internal abstract JsonElement ParameterSchema { get; }

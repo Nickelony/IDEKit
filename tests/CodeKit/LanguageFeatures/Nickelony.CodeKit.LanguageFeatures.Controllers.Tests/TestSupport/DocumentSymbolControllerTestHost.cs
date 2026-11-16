@@ -5,9 +5,13 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
-/// <summary>Owns a <see cref="DocumentSymbolController"/> over a scripted provider and a pumped dispatcher, for the features that read its symbols.</summary>
+/// <summary>
+/// Owns a <see cref="DocumentSymbolController"/> over a scripted provider and a pumped dispatcher, for the features
+/// that read its symbols.
+/// </summary>
 /// <remarks>
-/// The default text holds two top-level functions, <c>f</c> with a nested <c>inner</c> and a plain <c>g</c>, whose symbols the provider answers. The nested symbol spans two lines.
+/// The default text holds two top-level functions, <c>f</c> with a nested <c>inner</c> and a plain <c>g</c>,
+/// whose symbols the provider answers. The nested symbol spans two lines.
 /// </remarks>
 internal sealed class DocumentSymbolControllerTestHost : IDisposable
 {
@@ -35,7 +39,11 @@ internal sealed class DocumentSymbolControllerTestHost : IDisposable
 			Provider,
 			hooks: new DocumentSymbolControllerHooks(GetText: () => Text),
 			Dispatcher,
-			options: DocumentSymbolControllerOptions.Default with { SettleDelay = TimeSpan.Zero }
+
+			options: DocumentSymbolControllerOptions.Default with
+			{
+				SettleDelay = TimeSpan.Zero,
+			}
 		);
 
 		Dispatcher.PumpUntil(() => Controller.Snapshot.Symbols.Count > 0);
@@ -53,7 +61,9 @@ internal sealed class DocumentSymbolControllerTestHost : IDisposable
 
 	internal DocumentSymbol G { get; }
 
-	/// <summary>Returns the offset of the first occurrence of <paramref name="marker"/> in <see cref="Text"/>.</summary>
+	/// <summary>
+	/// Returns the offset of the first occurrence of <paramref name="marker"/> in <see cref="Text"/>.
+	/// </summary>
 	internal static int OffsetOf(string marker) => Text.IndexOf(marker, StringComparison.Ordinal);
 
 	public void Dispose()
@@ -62,6 +72,5 @@ internal sealed class DocumentSymbolControllerTestHost : IDisposable
 		Dispatcher.Dispose();
 	}
 
-	private static DocumentSymbol Symbol(string name, int start, int end) =>
-		new(name, DocumentSymbolKind.Function, TextRange.FromBounds(start, end));
+	private static DocumentSymbol Symbol(string name, int start, int end) => new(name, DocumentSymbolKind.Function, TextRange.FromBounds(start, end));
 }

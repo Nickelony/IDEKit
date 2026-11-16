@@ -10,7 +10,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the fade of a drawn surface: it follows the elapsed time on a smoothstep curve and turns back from where it got.</summary>
+/// <summary>
+/// Covers the fade of a drawn surface: it follows the elapsed time on a smoothstep curve and turns
+/// back from where it got.
+/// </summary>
 [STATestClass]
 public sealed class FadeTransitionTests
 {
@@ -29,7 +32,12 @@ public sealed class FadeTransitionTests
 
 		fade.Advance(TimeSpan.FromSeconds(0.25));
 
-		Assert.AreEqual(expected: 0.15625, actual: fade.Value, delta: 1e-9, message: "A quarter of the time is 0.25 of the progress, which the smoothstep maps to 0.15625.");
+		Assert.AreEqual(
+			expected: 0.15625,
+			actual: fade.Value,
+			delta: 1e-9,
+			message: "A quarter of the time is 0.25 of the progress, which the smoothstep maps to 0.15625."
+		);
 
 		fade.Advance(TimeSpan.FromSeconds(0.25));
 
@@ -52,7 +60,12 @@ public sealed class FadeTransitionTests
 		fade.FadeTo(visible: false, s_second);
 		fade.Advance(TimeSpan.FromSeconds(0.25));
 
-		Assert.AreEqual(expected: 0.15625, actual: fade.Value, delta: 1e-9, message: "The fade out started at half and ran a quarter of the duration.");
+		Assert.AreEqual(
+			expected: 0.15625,
+			actual: fade.Value,
+			delta: 1e-9,
+			message: "The fade out started at half and ran a quarter of the duration."
+		);
 
 		fade.Advance(s_second);
 

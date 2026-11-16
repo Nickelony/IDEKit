@@ -5,17 +5,22 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 
-/// <summary>Plans a multi-line completion insertion for the line it lands on, keeping its caret and tabstops on the text they described.</summary>
+/// <summary>
+/// Plans a multi-line completion insertion for the line it lands on, keeping its caret and tabstops on the text
+/// they described.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Under <see cref="CompletionInsertTextMode.AdjustIndentation"/> each continuation line takes the leading spaces and tabs
-/// of the line the insertion lands on, up to the replacement offset, and each tab in the indentation the text carries becomes the indentation unit
-/// of the request. Under <see cref="CompletionInsertTextMode.AsIs"/> the text keeps its whitespace. In both modes every line terminator of the text
-/// becomes the terminator of the document at the replacement offset.
+/// Under <see cref="CompletionInsertTextMode.AdjustIndentation"/> each continuation line takes the leading spaces
+/// and tabs of the line the insertion lands on, up to the replacement offset, and each tab in the indentation the text
+/// carries becomes the indentation unit of the request. Under <see cref="CompletionInsertTextMode.AsIs"/> the text
+/// keeps its whitespace. In both modes every line terminator of the text becomes the terminator of the document
+/// at the replacement offset.
 /// </para>
 /// <para>
-/// An offset at the start of a continuation line maps to the start of that line's own text, after the indentation the plan added, so a tabstop
-/// there stays in front of the text it stood in front of. A text without a line terminator is returned as it is.
+/// An offset at the start of a continuation line maps to the start of that line's own text, after the indentation
+/// the plan added, so a tabstop there stays in front of the text it stood in front of. A text without a line terminator
+/// is returned as it is.
 /// </para>
 /// </remarks>
 public static class CompletionInsertionPlanner
@@ -23,15 +28,15 @@ public static class CompletionInsertionPlanner
 	/// <summary>Plans the insertion for the line it lands on.</summary>
 	/// <param name="request">The complete input of the plan.</param>
 	/// <returns>
-	/// The insertion with its text, caret offset and placeholders mapped to the planned text, or the request's insertion when its text needs
-	/// no change.
+	/// The insertion with its text, caret offset and placeholders mapped to the planned text, or the request's
+	/// insertion when its text needs no change.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// The snapshot or the insertion text of <paramref name="request"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The replacement offset lies outside the snapshot, the mode is not a defined value, or a placeholder of a multi-line text lies
-	/// outside the text.
+	/// The replacement offset lies outside the snapshot, the mode is not a defined value, or a placeholder
+	/// of a multi-line text lies outside the text.
 	/// </exception>
 	public static CompletionInsertion Plan(in CompletionInsertionPlanRequest request)
 	{

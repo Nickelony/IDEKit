@@ -6,19 +6,20 @@ using Nickelony.Toolkit.TreeList.Files;
 namespace Nickelony.CodeKit.Documents.Views.TreeList;
 
 /// <summary>
-/// A file system for the file operations of a tree list that moves and deletes the files of open documents through the view coordinator, so a rename
-/// re-keys the documents and their views, and a delete closes them.
+/// A file system for the file operations of a tree list that moves and deletes the files of open documents
+/// through the view coordinator, so a rename re-keys the documents and their views, and a delete closes them.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The store changes the file of a document itself, so a move or a delete of a file or of a folder with a document below it goes to the coordinator,
-/// which moves or deletes the file and keeps every view in step. Everything else, such as a file no document tracks, a move that replaces an item,
-/// and the creation and the copy of a file, is plain work of the inner file system. A move that replaces an item leaves the open document
-/// of the replaced file to the reload of a changed file, as any change of another program does.
+/// The store changes the file of a document itself, so a move or a delete
+/// of a file or of a folder with a document below it goes to the coordinator, which moves or deletes the file
+/// and keeps every view in step. Everything else, such as a file no document tracks, a move that replaces an item,
+/// and the creation and the copy of a file, is plain work of the inner file system. A move that replaces an item leaves
+/// the open document of the replaced file to the reload of a changed file, as any change of another program does.
 /// </para>
 /// <para>
-/// The members run on a pool thread, as the runner of the file operations calls them, so one waits for the coordinator while the coordinator reaches
-/// the views through its dispatcher. A call from the UI thread would wait on itself.
+/// The members run on a pool thread, as the runner of the file operations calls them, so one waits for the coordinator
+/// while the coordinator reaches the views through its dispatcher. A call from the UI thread would wait on itself.
 /// </para>
 /// </remarks>
 public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSystem
@@ -28,7 +29,9 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 	/// <summary>Creates a file system over the documents of a coordinator.</summary>
 	/// <param name="coordinator">The view coordinator whose store holds the documents.</param>
-	/// <param name="inner">The file system that does the plain work, or <see langword="null"/> for the local disk.</param>
+	/// <param name="inner">
+	/// The file system that does the plain work, or <see langword="null"/> for the local disk.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	public DocumentWritableFileTreeFileSystem(IDocumentViewCoordinator coordinator, IWritableFileTreeFileSystem? inner = null)
 	{
@@ -88,7 +91,8 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 	/// <inheritdoc/>
 	/// <exception cref="IOException">
-	/// The store or a view refused the delete of a document, or <paramref name="onlyIfEmpty"/> is set and the item is not empty.
+	/// The store or a view refused the delete of a document, or <paramref name="onlyIfEmpty"/> is set and the item
+	/// is not empty.
 	/// </exception>
 	public void Delete(string path, bool onlyIfEmpty)
 	{
@@ -127,14 +131,9 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			return;
 		}
 
-		DocumentDirectoryRenameResult? result = _coordinator
-			.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(sourcePath, destinationPath))
-			.GetAwaiter()
-			.GetResult()
-			.StoreResult;
-
-		if (result is null)
-			throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: a view below it holds edits that it has not published.");
+		DocumentDirectoryRenameResult? result =
+			_coordinator.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(sourcePath, destinationPath)).GetAwaiter().GetResult().StoreResult
+			?? throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: a view below it holds edits that it has not published.");
 
 		if (result.Outcome is not (DocumentDirectoryRenameOutcome.Renamed or DocumentDirectoryRenameOutcome.NoChange))
 			throw new IOException($"\"{Path.GetFileName(sourcePath)}\" was not moved: {result.Failure?.Message ?? result.Outcome.ToString()}.");
@@ -151,14 +150,9 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			return;
 		}
 
-		DocumentDeleteResult? result = _coordinator
-			.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp))
-			.GetAwaiter()
-			.GetResult()
-			.StoreResult;
-
-		if (result is null)
-			throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: a view of it holds edits that it has not published.");
+		DocumentDeleteResult? result =
+			_coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp)).GetAwaiter().GetResult().StoreResult
+			?? throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: a view of it holds edits that it has not published.");
 
 		if (result.Outcome != DocumentDeleteOutcome.Deleted)
 			throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: {result.Failure?.Message ?? result.Outcome.ToString()}.");
@@ -173,14 +167,9 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			return;
 		}
 
-		DocumentDirectoryDeleteResult? result = _coordinator
-			.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(path))
-			.GetAwaiter()
-			.GetResult()
-			.StoreResult;
-
-		if (result is null)
-			throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: a view below it holds edits that it has not published.");
+		DocumentDirectoryDeleteResult? result =
+			_coordinator.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(path)).GetAwaiter().GetResult().StoreResult
+			?? throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: a view below it holds edits that it has not published.");
 
 		if (result.Outcome != DocumentDirectoryDeleteOutcome.Deleted)
 			throw new IOException($"\"{Path.GetFileName(path)}\" was not deleted: {result.Failure?.Message ?? result.Outcome.ToString()}.");

@@ -4,9 +4,9 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 
 /// <summary>
 /// Verifies the request validation of <see cref="ProcessRunner"/>: <see langword="null"/> requests,
-/// conflicting argument shapes, shell-execution combinations, and encodings without the matching
-/// redirection are rejected before the handle factory runs. Property-level validation lives in <see cref="ProcessRunRequest"/> and is covered
-/// by <see cref="ProcessRunRequestTests"/>.
+/// conflicting argument shapes, shell-execution combinations, and encodings without the matching redirection
+/// are rejected before the handle factory runs. Property-level validation lives in <see cref="ProcessRunRequest"/>
+/// and is covered by <see cref="ProcessRunRequestTests"/>.
 /// </summary>
 [TestClass]
 public sealed class ProcessRunnerValidationTests

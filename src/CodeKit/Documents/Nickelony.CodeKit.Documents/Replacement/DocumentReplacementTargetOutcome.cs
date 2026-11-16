@@ -7,8 +7,8 @@ public enum DocumentReplacementTargetOutcome
 	Unknown = 0,
 
 	/// <summary>
-	/// The replacement was not applied: the target was either not attempted (an earlier failure stopped the application,
-	/// or the application was canceled) or rejected without the document being mutated.
+	/// The replacement was not applied: the target was either not attempted (an earlier failure
+	/// stopped the application, or the application was canceled) or rejected without the document being mutated.
 	/// </summary>
 	NotApplied = 1,
 

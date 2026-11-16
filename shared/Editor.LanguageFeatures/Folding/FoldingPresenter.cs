@@ -27,20 +27,24 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
 
 #endif // AVALONIA
 
-/// <summary>Shows the folds of a folding controller in the folding margin of a text area, over the editor's own folding manager.</summary>
+/// <summary>
+/// Shows the folds of a folding controller in the folding margin of a text area, over the editor's own folding manager.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A new set of folds updates the manager's sections instead of replacing them: a fold that starts where an earlier one started keeps its state,
-/// so the folds a user collapsed stay collapsed. The sections are anchored to the document, so they follow edits made before the next set arrives.
+/// A new set of folds updates the manager's sections instead of replacing them: a fold that starts where an earlier
+/// one started keeps its state, so the folds a user collapsed stay collapsed. The sections are anchored
+/// to the document, so they follow edits made before the next set arrives.
 /// </para>
 /// <para>
-/// The presenter owns the manager and the margin it installs. The manager is valid for the document it was installed over, so the owner disposes
-/// the presenter before the text area shows another document.
+/// The presenter owns the manager and the margin it installs. The manager is valid for the document
+/// it was installed over, so the owner disposes the presenter before the text area shows another document.
 /// </para>
 /// <para>
-/// The text that stands for a folded block takes its color from <see cref="EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground"/>.
-/// The engine holds that brush in one static member that no style reaches, so the presenter reads the key through the text view and assigns
-/// the member when the key changes. The member is shared by every editor of the process.
+/// The text that stands for a folded block
+/// takes its color from <see cref="EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground"/>. The engine holds
+/// that brush in one static member that no style reaches, so the presenter reads the key through the text view
+/// and assigns the member when the key changes. The member is shared by every editor of the process.
 /// </para>
 /// </remarks>
 internal sealed class FoldingPresenter : IDisposable
@@ -54,8 +58,12 @@ internal sealed class FoldingPresenter : IDisposable
 	private FoldingManager? _manager;
 
 	/// <param name="textArea">The text area whose margin shows the folds.</param>
-	/// <param name="configureMargin">Configures the folding margin, for example its pen, or <see langword="null"/> to keep its defaults.</param>
-	/// <exception cref="InvalidOperationException">The text area has no document, or already has a folding manager.</exception>
+	/// <param name="configureMargin">
+	/// Configures the folding margin, for example its pen, or <see langword="null"/> to keep its defaults.
+	/// </param>
+	/// <exception cref="InvalidOperationException">
+	/// The text area has no document, or already has a folding manager.
+	/// </exception>
 	internal FoldingPresenter(TextArea textArea, Action<FoldingChevronMargin>? configureMargin)
 	{
 		if (textArea.Document is null)
@@ -67,7 +75,12 @@ internal sealed class FoldingPresenter : IDisposable
 		_textArea = textArea;
 		_manager = FoldingManager.Install(textArea);
 
-		_placeholderSource = new ThemeResourceSource<Brush>(textArea.TextView, EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground, s_fallbackPlaceholderBrush);
+		_placeholderSource = new ThemeResourceSource<Brush>(
+			textArea.TextView,
+			EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground,
+			s_fallbackPlaceholderBrush
+		);
+
 		_placeholderSource.Changed += (_, _) => ApplyPlaceholderBrush();
 
 		ApplyPlaceholderBrush();
@@ -87,7 +100,9 @@ internal sealed class FoldingPresenter : IDisposable
 		}
 	}
 
-	/// <summary>Updates the sections of the folding manager to the folds, in the offsets of the document as it is now.</summary>
+	/// <summary>
+	/// Updates the sections of the folding manager to the folds, in the offsets of the document as it is now.
+	/// </summary>
 	/// <param name="folds">The folds in start order, whose offsets address the current document.</param>
 	/// <remarks>
 	/// A fold that reaches past the end of the document is skipped. A call after <see cref="Dispose"/> does nothing.
@@ -111,7 +126,9 @@ internal sealed class FoldingPresenter : IDisposable
 		manager.UpdateFoldings(newFoldings, firstErrorOffset: -1);
 	}
 
-	/// <summary>Uninstalls the folding manager and removes its margin, which expands every fold; the method is idempotent.</summary>
+	/// <summary>
+	/// Uninstalls the folding manager and removes its margin, which expands every fold; the method is idempotent.
+	/// </summary>
 	public void Dispose()
 	{
 		if (_manager is not { } manager)
@@ -132,7 +149,9 @@ internal sealed class FoldingPresenter : IDisposable
 		_textArea.TextView.Redraw();
 	}
 
-	/// <summary>Replaces the margin the folding manager installed with the chevron margin, in the same place in the gutter.</summary>
+	/// <summary>
+	/// Replaces the margin the folding manager installed with the chevron margin, in the same place in the gutter.
+	/// </summary>
 	/// <param name="textArea">The text area whose margins are swapped.</param>
 	/// <param name="manager">The manager the installed margin reads its folds from.</param>
 	/// <returns>The installed chevron margin.</returns>

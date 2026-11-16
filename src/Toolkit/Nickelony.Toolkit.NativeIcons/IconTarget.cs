@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>The kind of place that an icon writer put an icon into.</summary>
 /// <remarks>
-/// The enum can grow as the icon writers learn another place to put an icon, so a host that switches over it keeps a default branch.
+/// The enum can grow as the icon writers learn another place to put an icon, so a host that switches over it keeps
+/// a default branch.
 /// </remarks>
 public enum IconTargetKind
 {
@@ -24,8 +25,9 @@ public enum IconTargetKind
 
 /// <summary>Classifies how writing an icon to one target ended.</summary>
 /// <remarks>
-/// A member other than <see cref="Written"/> and <see cref="WrittenWithMissingSizes"/> means that the target was not changed,
-/// except <see cref="Failed"/> and <see cref="Canceled"/>, which can leave the files that were written before the failure or the cancellation.
+/// A member other than <see cref="Written"/> and <see cref="WrittenWithMissingSizes"/> means that the target
+/// was not changed, except <see cref="Failed"/> and <see cref="Canceled"/>, which can leave the files that were written
+/// before the failure or the cancellation.
 /// </remarks>
 public enum IconTargetOutcome
 {
@@ -36,7 +38,8 @@ public enum IconTargetOutcome
 	Written = 1,
 
 	/// <summary>
-	/// The icon was written, but the source had no image for some requested sizes, which <see cref="IconTargetResult.MissingSizes"/> lists.
+	/// The icon was written, but the source had no image for some requested sizes,
+	/// which <see cref="IconTargetResult.MissingSizes"/> lists.
 	/// </summary>
 	WrittenWithMissingSizes = 2,
 
@@ -55,11 +58,15 @@ public enum IconTargetOutcome
 	/// <summary>The bundle has no <c>Contents/Info.plist</c>.</summary>
 	InfoPlistMissing = 7,
 
-	/// <summary>The <c>Info.plist</c> is a binary property list, which the writer does not edit; <c>plutil -convert xml1</c> converts it.</summary>
+	/// <summary>
+	/// The <c>Info.plist</c> is a binary property list, which the writer does not edit;
+	/// <c>plutil -convert xml1</c> converts it.
+	/// </summary>
 	BinaryPropertyList = 8,
 
 	/// <summary>
-	/// The <c>Info.plist</c> is no XML property list with a dictionary at its root, or it is not UTF-8, so the writer left it alone.
+	/// The <c>Info.plist</c> is no XML property list with a dictionary at its root, or it is not UTF-8, so the writer
+	/// left it alone.
 	/// </summary>
 	UnsupportedPropertyList = 9,
 
@@ -88,14 +95,21 @@ public sealed record IconTargetResult
 	/// <summary>The sizes that were enlarged from a smaller image because the request allowed upscaling.</summary>
 	public IReadOnlyList<int> UpscaledSizes { get; init; } = [];
 
-	/// <summary>A note for the user: the reason of a failure, or a fact about the target that the icon does not fix.</summary>
+	/// <summary>
+	/// A note for the user: the reason of a failure, or a fact about the target that the icon does not fix.
+	/// </summary>
 	public string? Detail { get; init; }
 
 	/// <summary>Whether the icon was written, with every requested size or with some of them.</summary>
 	public bool Succeeded => Outcome is IconTargetOutcome.Written or IconTargetOutcome.WrittenWithMissingSizes;
 
 	/// <summary>Builds the result of a target that was not changed.</summary>
-	internal static IconTargetResult Refused(IconTargetKind kind, IconTargetOutcome outcome, string? detail = null, IReadOnlyList<int>? missingSizes = null)
+	internal static IconTargetResult Refused(
+		IconTargetKind kind,
+		IconTargetOutcome outcome,
+		string? detail = null,
+		IReadOnlyList<int>? missingSizes = null
+	)
 	{
 		return new()
 		{

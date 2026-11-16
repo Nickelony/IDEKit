@@ -1,7 +1,13 @@
 namespace Nickelony.CodeKit.Markdown.Transcripts;
 
-/// <summary>One block of a Markdown text that arrives in chunks: a run of Markdown text or the code of a fenced code block.</summary>
+/// <summary>
+/// One block of a Markdown text that arrives in chunks: a run of Markdown text or the code of a fenced code block.
+/// </summary>
 /// <param name="Kind">What the block holds.</param>
-/// <param name="Text">The Markdown of a text block, or the code of a code block without its fences and its last line terminator.</param>
-/// <param name="Language">The first word of the info string of a code block, or <see langword="null"/> when it has none.</param>
+/// <param name="Text">
+/// The Markdown of a text block, or the code of a code block without its fences and its last line terminator.
+/// </param>
+/// <param name="Language">
+/// The first word of the info string of a code block, or <see langword="null"/> when it has none.
+/// </param>
 public sealed record StreamedMarkdownBlock(StreamedMarkdownBlockKind Kind, string Text, string? Language = null);

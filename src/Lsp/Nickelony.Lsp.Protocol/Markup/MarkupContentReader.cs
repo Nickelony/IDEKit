@@ -2,14 +2,16 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Provides the tolerant reading rules for the markup shapes that LSP hover and documentation members use.</summary>
+/// <summary>
+/// Provides the tolerant reading rules for the markup shapes that LSP hover and documentation members use.
+/// </summary>
 internal static class MarkupContentReader
 {
 	/// <summary>Reads one LSP <c>MarkedString</c> or <c>MarkupContent</c> value.</summary>
 	/// <param name="element">The JSON value to read.</param>
 	/// <returns>
-	/// The markup, or <see langword="null"/> when the value is neither a string nor a usable markup object. A bare string is Markdown,
-	/// which is the protocol's equivalence for <c>MarkedString</c>.
+	/// The markup, or <see langword="null"/> when the value is neither a string nor a usable markup object.
+	/// A bare string is Markdown, which is the protocol's equivalence for <c>MarkedString</c>.
 	/// </returns>
 	internal static MarkupContentPayload? ReadMarkedString(JsonElement element)
 	{
@@ -23,12 +25,14 @@ internal static class MarkupContentReader
 
 	/// <summary>Reads a markup object in either of its two protocol shapes.</summary>
 	/// <param name="element">The JSON value to read.</param>
-	/// <returns>The markup, or <see langword="null"/> when the value is not an object or carries no <c>value</c> string.</returns>
+	/// <returns>
+	/// The markup, or <see langword="null"/> when the value is not an object or carries no <c>value</c> string.
+	/// </returns>
 	/// <remarks>
 	/// An object with a <c>kind</c> is <c>MarkupContent</c>: any kind other than <c>markdown</c>
-	/// reads as plain text. Otherwise, an object with a <c>language</c> is a <c>MarkedString</c> code block, which becomes a fenced Markdown block.
-	/// An object with only a <c>value</c> reads as plain text. A <see langword="null"/> <c>value</c> reads as empty text, and a member
-	/// of any other JSON kind counts as absent.
+	/// reads as plain text. Otherwise, an object with a <c>language</c> is a <c>MarkedString</c> code block,
+	/// which becomes a fenced Markdown block. An object with only a <c>value</c> reads as plain text.
+	/// A <see langword="null"/> <c>value</c> reads as empty text, and a member of any other JSON kind counts as absent.
 	/// </remarks>
 	internal static MarkupContentPayload? ReadObject(JsonElement element)
 	{
@@ -44,7 +48,9 @@ internal static class MarkupContentReader
 		return new MarkupContentPayload { Kind = MarkupKind.PlainText, Value = value ?? string.Empty };
 	}
 
-	/// <summary>Builds a fenced Markdown code block that remains valid even when the payload already contains backticks.</summary>
+	/// <summary>
+	/// Builds a fenced Markdown code block that remains valid even when the payload already contains backticks.
+	/// </summary>
 	/// <param name="language">The optional code language identifier.</param>
 	/// <param name="code">The code payload.</param>
 	/// <returns>The fenced Markdown code block.</returns>
@@ -59,9 +65,13 @@ internal static class MarkupContentReader
 			: $"{fence}{language}\n{codeText}\n{fence}";
 	}
 
-	/// <summary>Reports whether a language identifier can be embedded in a fence info line without breaking out of it.</summary>
+	/// <summary>
+	/// Reports whether a language identifier can be embedded in a fence info line without breaking out of it.
+	/// </summary>
 	/// <param name="language">The language identifier to inspect.</param>
-	/// <returns><see langword="true"/> when the identifier contains no backticks, whitespace, or control characters.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the identifier contains no backticks, whitespace, or control characters.
+	/// </returns>
 	private static bool IsSafeCodeFenceLanguage(string language)
 	{
 		for (int i = 0; i < language.Length; i++)
@@ -99,11 +109,15 @@ internal static class MarkupContentReader
 		return longestRun;
 	}
 
-	/// <summary>Reads one string property while tolerating <see langword="null"/> values and rejecting non-string payloads.</summary>
+	/// <summary>
+	/// Reads one string property while tolerating <see langword="null"/> values and rejecting non-string payloads.
+	/// </summary>
 	/// <param name="element">The JSON object to inspect.</param>
 	/// <param name="propertyName">The property name to read.</param>
 	/// <param name="value">Receives the string value when present.</param>
-	/// <returns><see langword="true"/> when the property is present and either a string or <see langword="null"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the property is present and either a string or <see langword="null"/>.
+	/// </returns>
 	private static bool TryGetStringProperty(JsonElement element, string propertyName, out string? value)
 	{
 		value = null;

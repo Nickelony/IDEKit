@@ -42,7 +42,12 @@ public sealed class LineTerminatorsTests
 
 		Assert.AreEqual(1, LineTerminators.GetTerminatorLength(snapshot, 1, LineTerminatorMode.Unicode));
 		Assert.AreEqual(0, LineTerminators.GetTerminatorLength(snapshot, 1));
-		Assert.AreEqual(2, LineTerminators.GetTerminatorLength(snapshot, 3, LineTerminatorMode.Unicode), "CRLF is one terminator of two units in either mode");
+
+		Assert.AreEqual(
+			2,
+			LineTerminators.GetTerminatorLength(snapshot, 3, LineTerminatorMode.Unicode),
+			"CRLF is one terminator of two units in either mode"
+		);
 	}
 
 	[TestMethod]

@@ -1,9 +1,14 @@
 namespace Nickelony.CodeKit.Editor.CharacterMarks;
 
-/// <summary>The characters that <see cref="CharacterMarkOperations"/> can mark, with the kind, the label and the Unicode name of each.</summary>
+/// <summary>
+/// The characters that <see cref="CharacterMarkOperations"/> can mark, with the kind, the label and the Unicode name
+/// of each.
+/// </summary>
 internal static class CharacterMarkTable
 {
-	/// <summary>The marked characters, each with the label that the marks draw and the name that Unicode gives it.</summary>
+	/// <summary>
+	/// The marked characters, each with the label that the marks draw and the name that Unicode gives it.
+	/// </summary>
 	internal static readonly Entry[] Entries =
 	[
 		new(Character: '\u202A', Kind: CharacterMarkKind.BidirectionalControl, Label: "LRE", Name: "LEFT-TO-RIGHT EMBEDDING"),

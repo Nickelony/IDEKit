@@ -7,28 +7,38 @@ public sealed class TreeListControllerFilterSourceTests
 
 	private static FakeIndexedTreeListSource CreateSource()
 	{
-		return new(
-			[
-				TreeListTestHost.Folder(
-					"src",
-					TreeListTestHost.Folder("core", TreeListTestHost.File("parser.cs"), TreeListTestHost.File("lexer.cs")),
-					TreeListTestHost.File("main.cs")
-				),
+		return new([
+			TreeListTestHost.Folder(
+				"src",
+				TreeListTestHost.Folder("core", TreeListTestHost.File("parser.cs"), TreeListTestHost.File("lexer.cs")),
+				TreeListTestHost.File("main.cs")
+			),
 
-				TreeListTestHost.Folder("docs", TreeListTestHost.File("guide.md")),
-				TreeListTestHost.File("license"),
-			]
-		);
+			TreeListTestHost.Folder("docs", TreeListTestHost.File("guide.md")),
+			TreeListTestHost.File("license"),
+		]);
 	}
 
-	private TreeListController<FakeNode, string> CreateController(ITreeListSource<FakeNode, string> source) =>
-		new(source, new TreeListControllerHooks<FakeNode> { DescribeItem = node => new TreeListItemDescriptor(node.Name) { IsContainer = node.IsFolder } }, reportFault: _faults.Add);
+	private TreeListController<FakeNode, string> CreateController(ITreeListSource<FakeNode, string> source)
+	{
+		return new(
+			source,
+			new TreeListControllerHooks<FakeNode> { DescribeItem = node => new TreeListItemDescriptor(node.Name) { IsContainer = node.IsFolder } },
+			reportFault: _faults.Add
+		);
+	}
 
 	private static string[] Layout(TreeListController<FakeNode, string> controller) =>
 		[.. controller.GetRows(0, controller.RowCount).Select(row => new string(' ', row.Depth * 2) + row.Descriptor.Label)];
 
-	private static Task UntilLayoutAsync(TreeListController<FakeNode, string> controller, params string[] expected) =>
-		TestPolling.UntilAsync(() => Layout(controller).SequenceEqual(expected), TestPolling.DefaultTimeout, $"Expected [{string.Join(", ", expected)}] but saw [{string.Join(", ", Layout(controller))}].");
+	private static Task UntilLayoutAsync(TreeListController<FakeNode, string> controller, params string[] expected)
+	{
+		return TestPolling.UntilAsync(
+			() => Layout(controller).SequenceEqual(expected),
+			TestPolling.DefaultTimeout,
+			$"Expected [{string.Join(", ", expected)}] but saw [{string.Join(", ", Layout(controller))}]."
+		);
+	}
 
 	[TestMethod]
 	public async Task AModeChange_SearchesTheSourceAgainWithTheNewMode()
@@ -59,13 +69,13 @@ public sealed class TreeListControllerFilterSourceTests
 
 		using TreeListController<FakeNode, string> controller = CreateController(source);
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, Layout(controller));
+		Assert.AreSequenceEqual(["src", "docs", "license"], Layout(controller));
 
 		controller.SetFilterText("parser");
 
 		await UntilLayoutAsync(controller, "src", "  core", "    parser.cs");
 
-		CollectionAssert.AreEqual(new[] { "src", "core" }, source.Listed.ToArray());
+		Assert.AreSequenceEqual(["src", "core"], [.. source.Listed]);
 		Assert.IsEmpty(_faults);
 	}
 
@@ -84,7 +94,7 @@ public sealed class TreeListControllerFilterSourceTests
 
 		controller.ClearFilter();
 
-		CollectionAssert.AreEqual(new[] { "src", "docs", "  guide.md", "license" }, Layout(controller));
+		Assert.AreSequenceEqual(["src", "docs", "  guide.md", "license"], Layout(controller));
 		Assert.IsFalse(controller.GetRows(0, 1)[0].IsExpanded);
 	}
 
@@ -120,7 +130,7 @@ public sealed class TreeListControllerFilterSourceTests
 
 		await UntilLayoutAsync(controller, "src", "  core", "    parser.cs");
 
-		CollectionAssert.AreEqual(new[] { "pars", "parser" }, source.Searches.Select(search => search.Text).ToArray());
+		Assert.AreSequenceEqual(["pars", "parser"], [.. source.Searches.Select(search => search.Text)]);
 	}
 
 	[TestMethod]
@@ -171,7 +181,7 @@ public sealed class TreeListControllerFilterSourceTests
 		await Task.Delay(TestPolling.AbsenceWindow);
 
 		Assert.IsEmpty(source.Listed);
-		CollectionAssert.AreEqual(new[] { "src", "docs", "license" }, Layout(controller));
+		Assert.AreSequenceEqual(["src", "docs", "license"], Layout(controller));
 	}
 
 	[TestMethod]
@@ -197,7 +207,8 @@ public sealed class TreeListControllerFilterSourceTests
 	{
 		FakeIndexedTreeListSource source = CreateSource();
 
-		source.Finder = (_, _) => Task.FromResult<IReadOnlyList<TreeListFilterMatch<string>>>([new TreeListFilterMatch<string>("parser.cs", ["src", "folded", "core"])]);
+		source.Finder = (_, _) =>
+			Task.FromResult<IReadOnlyList<TreeListFilterMatch<string>>>([new TreeListFilterMatch<string>("parser.cs", ["src", "folded", "core"])]);
 
 		using TreeListController<FakeNode, string> controller = CreateController(source);
 
@@ -222,7 +233,7 @@ public sealed class TreeListControllerFilterSourceTests
 		await TestPolling.UntilAsync(() => _faults.Count == 1, TestPolling.DefaultTimeout);
 
 		Assert.AreEqual("The index is gone.", _faults[0].Message);
-		CollectionAssert.AreEqual(new[] { "docs", "  guide.md" }, Layout(controller));
+		Assert.AreSequenceEqual(["docs", "  guide.md"], Layout(controller));
 	}
 
 	[TestMethod]
@@ -256,7 +267,7 @@ public sealed class TreeListControllerFilterSourceTests
 		controller.SelectRow(4, InputModifiers.None);
 		controller.ClearFilter();
 
-		CollectionAssert.AreEqual(new[] { "src", "  core", "  main.cs", "docs", "license" }, Layout(controller));
+		Assert.AreSequenceEqual(["src", "  core", "  main.cs", "docs", "license"], Layout(controller));
 	}
 
 	[TestMethod]
@@ -266,6 +277,6 @@ public sealed class TreeListControllerFilterSourceTests
 
 		host.Controller.SetFilterText("x.cs");
 
-		CollectionAssert.AreEqual(new[] { "a", "  x.cs" }, host.Layout());
+		Assert.AreSequenceEqual(["a", "  x.cs"], host.Layout());
 	}
 }

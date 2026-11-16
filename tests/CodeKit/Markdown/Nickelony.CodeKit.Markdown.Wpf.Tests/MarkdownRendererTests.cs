@@ -10,8 +10,9 @@ using List = System.Windows.Documents.List;
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="MarkdownRendererTestsBase"/> scenarios; the shared scenarios read the <c>FlowDocument</c>
-/// through the hooks in <c>MarkdownRendererTests.Probes.cs</c>, and this suite holds the scenarios that read the <c>FlowDocument</c> itself.
+/// The AvalonEdit binding of the shared <see cref="MarkdownRendererTestsBase"/> scenarios; the shared scenarios
+/// read the <c>FlowDocument</c> through the hooks in <c>MarkdownRendererTests.Probes.cs</c>, and this suite holds
+/// the scenarios that read the <c>FlowDocument</c> itself.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

@@ -43,6 +43,7 @@
 
 	<ControlTheme x:Key="{x:Type local:DiffPanel}" TargetType="local:DiffPanel">
 		<Setter Property="Background" Value="{DynamicResource DiffPanelBackground}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Grid Background="{TemplateBinding Background}" ColumnDefinitions="*,Auto,*">
@@ -57,12 +58,15 @@
 		<Style Selector="^:inline /template/ ContentPresenter#PART_OriginalEditorHost">
 			<Setter Property="IsVisible" Value="False" />
 		</Style>
+
 		<Style Selector="^:inline /template/ GridSplitter#Splitter">
 			<Setter Property="IsVisible" Value="False" />
 		</Style>
+
 		<Style Selector="^:inline /template/ ContentPresenter#PART_ModifiedEditorHost">
 			<Setter Property="IsVisible" Value="False" />
 		</Style>
+
 		<Style Selector="^:inline /template/ ContentPresenter#PART_InlineEditorHost">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>

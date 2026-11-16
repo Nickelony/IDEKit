@@ -82,7 +82,7 @@ public sealed class CommandMcpServerEventTests
 		var runner = new CommandRunner(new CommandCatalog([Command()]));
 		int created = 0;
 
-		await using CommandMcpServer server = CommandMcpServer.StartCore(
+		await using var server = CommandMcpServer.StartCore(
 			name,
 			runner,
 			isExposed: _ => true,

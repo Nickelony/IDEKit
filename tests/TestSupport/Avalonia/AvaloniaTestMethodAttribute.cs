@@ -2,7 +2,9 @@ using System.Runtime.CompilerServices;
 
 namespace Nickelony.Testing;
 
-/// <summary>Dispatches one test method's body onto the Avalonia UI thread, so a test can construct and lay out controls there.</summary>
+/// <summary>
+/// Dispatches one test method's body onto the Avalonia UI thread, so a test can construct and lay out controls there.
+/// </summary>
 /// <remarks>
 /// Delegates execution to the supplied attribute while the session pumps its dispatcher.
 /// </remarks>

@@ -7,7 +7,10 @@ using Avalonia.Threading;
 
 namespace Nickelony.Toolkit.Theming.Avalonia.Tests;
 
-/// <summary>Covers the source that resolves a theme resource for an object that is no element: the fallback, the change event and the theme variants.</summary>
+/// <summary>
+/// Covers the source that resolves a theme resource for an object that is no element: the fallback, the change event
+/// and the theme variants.
+/// </summary>
 [TestClass]
 public sealed class ThemeResourceSourceTests
 {

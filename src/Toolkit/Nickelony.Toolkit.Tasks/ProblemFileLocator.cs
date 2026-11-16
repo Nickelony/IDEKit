@@ -8,7 +8,9 @@ internal static class ProblemFileLocator
 	/// <summary>Finds the full path that a printed file name names.</summary>
 	/// <param name="text">The file name as the tool printed it.</param>
 	/// <param name="mode">The rule that reads the name.</param>
-	/// <param name="rootPath">The folder that a relative name is relative to, or <see langword="null"/> when there is none.</param>
+	/// <param name="rootPath">
+	/// The folder that a relative name is relative to, or <see langword="null"/> when there is none.
+	/// </param>
 	/// <returns>The normalized path, or <see langword="null"/> when the rule forms none.</returns>
 	internal static string? Find(string text, ProblemFileLocationMode mode, string? rootPath)
 	{

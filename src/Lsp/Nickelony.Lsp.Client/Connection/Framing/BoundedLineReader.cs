@@ -4,12 +4,13 @@ using System.Text;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Reads lines from a text stream and throws a <see cref="ServerOutputLimitException"/> when one grows past the bound without ending.
+/// Reads lines from a text stream and throws a <see cref="ServerOutputLimitException"/> when one grows past the bound
+/// without ending.
 /// </summary>
 /// <remarks>
 /// A line ends at a line feed, a carriage return or a carriage return followed by a line feed,
-/// as <see cref="StreamReader.ReadLine"/> reads them. The reader holds at most the bound plus one buffer, so a stream with no line break cannot grow
-/// it without limit.
+/// as <see cref="StreamReader.ReadLine"/> reads them. The reader holds at most the bound plus one buffer, so a stream
+/// with no line break cannot grow it without limit.
 /// </remarks>
 internal sealed class BoundedLineReader
 {
@@ -57,7 +58,10 @@ internal sealed class BoundedLineReader
 		}
 	}
 
-	/// <summary>Consumes the buffered characters up to the next line terminator, and keeps the rest of the line for the next read.</summary>
+	/// <summary>
+	/// Consumes the buffered characters up to the next line terminator, and keeps the rest of the line
+	/// for the next read.
+	/// </summary>
 	/// <param name="line">The completed line, or <see langword="null"/> when the buffer ended inside it.</param>
 	/// <returns><see langword="true"/> when a line terminator ended the line.</returns>
 	private bool TryReadBufferedLine(out string? line)

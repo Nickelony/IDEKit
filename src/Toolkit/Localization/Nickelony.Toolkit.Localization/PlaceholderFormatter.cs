@@ -5,16 +5,19 @@ namespace Nickelony.Toolkit.Localization;
 
 /// <summary>Fills the placeholders of a translated string, and never throws on a string it cannot fill.</summary>
 /// <remarks>
-/// A placeholder is <c>{name}</c> or <c>{0}</c>, optionally followed by a format after a colon, such as <c>{size:N1}</c>. A doubled brace
-/// stands for one brace. A placeholder with no argument, a brace that closes nothing and a format the value rejects stay in the text as written,
-/// and each is reported through the callback, because a translator can write any of them and the application must still show the string.
+/// A placeholder is <c>{name}</c> or <c>{0}</c>, optionally followed by a format after a colon,
+/// such as <c>{size:N1}</c>. A doubled brace stands for one brace. A placeholder with no argument, a brace that closes
+/// nothing and a format the value rejects stay in the text as written, and each is reported through the callback,
+/// because a translator can write any of them and the application must still show the string.
 /// </remarks>
 internal static class PlaceholderFormatter
 {
 	/// <summary>Fills the placeholders of a pattern.</summary>
 	/// <param name="pattern">The translated string.</param>
 	/// <param name="positional">The arguments that <c>{0}</c> and the next numbers name.</param>
-	/// <param name="named">The arguments that a name names, compared ignoring case; <see langword="null"/> for none.</param>
+	/// <param name="named">
+	/// The arguments that a name names, compared ignoring case; <see langword="null"/> for none.
+	/// </param>
 	/// <param name="culture">The culture that formats numbers and dates.</param>
 	/// <param name="reportProblem">Receives a sentence for each placeholder that stayed unfilled.</param>
 	/// <returns>The text with every placeholder it could fill filled.</returns>
@@ -101,7 +104,12 @@ internal static class PlaceholderFormatter
 		}
 	}
 
-	private static bool TryFindArgument(string name, IReadOnlyList<object?> positional, IReadOnlyDictionary<string, object?>? named, out object? value)
+	private static bool TryFindArgument(
+		string name,
+		IReadOnlyList<object?> positional,
+		IReadOnlyDictionary<string, object?>? named,
+		out object? value
+	)
 	{
 		if (name.Length > 0 && int.TryParse(s: name, style: NumberStyles.None, provider: CultureInfo.InvariantCulture, result: out int index))
 		{

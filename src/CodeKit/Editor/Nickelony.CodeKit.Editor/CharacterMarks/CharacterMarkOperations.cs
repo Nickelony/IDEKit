@@ -3,16 +3,21 @@ using Nickelony.CodeKit.Editor.Scanning;
 
 namespace Nickelony.CodeKit.Editor.CharacterMarks;
 
-/// <summary>Finds the characters of a text that make source read differently from how it compiles, and looks the marks up by offset.</summary>
+/// <summary>
+/// Finds the characters of a text that make source read differently from how it compiles, and looks the marks
+/// up by offset.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A scan returns only the kinds that its options enable, so a kind that a later release adds reaches no host that did not turn it on.
+/// A scan returns only the kinds that its options enable, so a kind that a later release adds reaches no host
+/// that did not turn it on.
 /// </para>
 /// <para>
 /// A byte order mark at the start of the text is the signature of the file and is not marked; one anywhere else is.
 /// </para>
 /// <para>
-/// The scan reads the comment syntax only when an option leaves out comments or strings, so a text without a marked character costs one search.
+/// The scan reads the comment syntax only when an option leaves out comments or strings, so a text without a marked
+/// character costs one search.
 /// </para>
 /// </remarks>
 public static class CharacterMarkOperations
@@ -24,7 +29,8 @@ public static class CharacterMarkOperations
 	/// <param name="text">The text to scan. May contain multiple lines.</param>
 	/// <param name="options">The kinds to mark and the scopes to leave out.</param>
 	/// <param name="syntax">
-	/// The comment syntax that tells a comment and a string from code; a <see langword="default"/> syntax has neither, so nothing is left out.
+	/// The comment syntax that tells a comment and a string from code;
+	/// a <see langword="default"/> syntax has neither, so nothing is left out.
 	/// </param>
 	/// <returns>The marks in text order.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
@@ -70,7 +76,9 @@ public static class CharacterMarkOperations
 	/// <summary>Returns the index of the first mark at or after an offset.</summary>
 	/// <param name="marks">The marks of a text, in text order.</param>
 	/// <param name="offset">The zero-based offset to search from.</param>
-	/// <returns>The index of the mark, or the number of marks when none lies at or after <paramref name="offset"/>.</returns>
+	/// <returns>
+	/// The index of the mark, or the number of marks when none lies at or after <paramref name="offset"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="marks"/> is <see langword="null"/>.</exception>
 	public static int FindFirstAtOrAfter(IReadOnlyList<CharacterMark> marks, int offset)
 	{
@@ -95,7 +103,9 @@ public static class CharacterMarkOperations
 	/// <summary>Finds the mark of the character at an offset.</summary>
 	/// <param name="marks">The marks of a text, in text order.</param>
 	/// <param name="offset">The zero-based offset of the character.</param>
-	/// <returns>The mark, or <see langword="null"/> when the character at <paramref name="offset"/> carries none.</returns>
+	/// <returns>
+	/// The mark, or <see langword="null"/> when the character at <paramref name="offset"/> carries none.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="marks"/> is <see langword="null"/>.</exception>
 	public static CharacterMark? FindAt(IReadOnlyList<CharacterMark> marks, int offset)
 	{
@@ -105,7 +115,8 @@ public static class CharacterMarkOperations
 
 	/// <summary>Tells whether the character at an offset sits in a scope that the options leave out.</summary>
 	/// <remarks>
-	/// The scanner advances to the move that consumed the character, and the offsets of one scan only grow, so it never walks back.
+	/// The scanner advances to the move that consumed the character, and the offsets of one scan only grow,
+	/// so it never walks back.
 	/// </remarks>
 	private static bool IsLeftOut(ref CommentScanner scanner, int offset, CharacterMarkOptions options)
 	{

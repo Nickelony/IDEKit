@@ -21,8 +21,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the pointer source tracks the pointer events of a real text area and resolves the tracked position through its mapping
-/// on every read. The controller that consumes the source is covered by the controller tests, which run without an editor.
+/// Verifies that the pointer source tracks the pointer events of a real text area and resolves the tracked position
+/// through its mapping on every read. The controller that consumes the source is covered by the controller tests,
+/// which run without an editor.
 /// </summary>
 [STATestClass]
 public sealed class HoverPointerSourceTests

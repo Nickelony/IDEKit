@@ -9,9 +9,10 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A method that runs asynchronous work for its caller to await ends in <c>Async</c>, with <c>CoreAsync</c> for the inner
-/// body behind it. A method that reacts to an event is <c>Handle{Event}</c>: no method is named <c>{Source}_{Event}</c>, and <c>On{Event}</c> names
-/// only an override or a hook that a base type or an interface declares.
+/// A method that runs asynchronous work for its caller to await ends in <c>Async</c>,
+/// with <c>CoreAsync</c> for the inner body behind it. A method that reacts to an event is <c>Handle{Event}</c>:
+/// no method is named <c>{Source}_{Event}</c>, and <c>On{Event}</c> names only an override or a hook that a base type
+/// or an interface declares.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

@@ -5,8 +5,9 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Runs the lifecycle of a provider's language-server connection.</summary>
 /// <remarks>
 /// <para>
-/// One startup lock serializes startup and restart, so concurrent callers share one recovery flow. The startup lock is never disposed:
-/// the semaphore allocates a kernel handle only when its wait handle is requested, so skipping disposal avoids racing in-flight startup leases
+/// One startup lock serializes startup and restart,
+/// so concurrent callers share one recovery flow. The startup lock is never disposed: the semaphore allocates
+/// a kernel handle only when its wait handle is requested, so skipping disposal avoids racing in-flight startup leases
 /// that may still release it. The coordinator is therefore not <see cref="IDisposable"/>.
 /// </para>
 /// </remarks>
@@ -66,7 +67,8 @@ internal sealed class ProviderLifecycleCoordinator
 
 	/// <summary>The provider's lifecycle state.</summary>
 	/// <remarks>
-	/// The host's readiness decision is the provider's availability; the state serves the provider's own transitions and its tests.
+	/// The host's readiness decision is the provider's availability; the state serves the provider's own transitions
+	/// and its tests.
 	/// </remarks>
 	internal LanguageServerFeatureProviderState State => _startupState.State;
 
@@ -79,8 +81,8 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <param name="reopener">Reopens the documents that a restart captured.</param>
 	/// <param name="watchRestorer">Brings workspace watching back.</param>
 	/// <remarks>
-	/// Both collaborators call back into this coordinator, so the composition builds them after it and attaches them before the provider
-	/// is handed out.
+	/// Both collaborators call back into this coordinator, so the composition builds them after it and attaches
+	/// them before the provider is handed out.
 	/// </remarks>
 	internal void Attach(IDocumentReopener reopener, IWorkspaceWatchRestorer watchRestorer)
 	{
@@ -88,42 +90,54 @@ internal sealed class ProviderLifecycleCoordinator
 		_watchRestorer = watchRestorer;
 	}
 
-	/// <summary>Indicates whether the connection is ready to carry a document operation, as a lock-free snapshot.</summary>
+	/// <summary>
+	/// Indicates whether the connection is ready to carry a document operation, as a lock-free snapshot.
+	/// </summary>
 	/// <remarks>
-	/// The connection is ready when a client is present and ready, its most recent startup succeeded
-	/// on the current connection generation, and the provider is not disposed. The start path reads the same rule through <see cref="IsStartReady"/>:
+	/// The connection is ready
+	/// when a client is present and ready, its most recent startup succeeded on the current connection generation,
+	/// and the provider is not disposed. The start path reads the same rule through <see cref="IsStartReady"/>:
 	/// the provider's availability adds the state check on top, and the per-document operations observe this snapshot
-	/// instead of starting the connection themselves. The conjunction deliberately repeats conditions that look implied by the provider state,
-	/// because <see cref="MarkConnectionUnavailable"/> invalidates the startup-succeeded flag before the state transition runs,
-	/// so availability must not be reported during that transient window.
+	/// instead of starting the connection themselves. The conjunction deliberately repeats conditions that look implied
+	/// by the provider state, because <see cref="MarkConnectionUnavailable"/> invalidates the startup-succeeded flag
+	/// before the state transition runs, so availability must not be reported during that transient window.
 	/// </remarks>
 	internal bool IsConnectionReady => !_disposal.IsDisposed && _client is { } client && IsStartReady(client);
 
-	/// <summary>Whether the provider ended its session because the server was restarted more often than the options allow.</summary>
+	/// <summary>
+	/// Whether the provider ended its session because the server was restarted more often than the options allow.
+	/// </summary>
 	/// <remarks>
-	/// The refusal fails the provider until <see cref="RestartServerAsync"/> clears it, so no member may call the client meanwhile.
-	/// The budget is exhausted when the refusal is decided, shortly before the session is ended, so a member that reads this flag as set
-	/// never reaches a client that is still ending its session.
+	/// The refusal fails the provider until <see cref="RestartServerAsync"/> clears it, so no member may call
+	/// the client meanwhile. The budget is exhausted when the refusal is decided, shortly before the session is ended,
+	/// so a member that reads this flag as set never reaches a client that is still ending its session.
 	/// </remarks>
 	internal bool HasEndedClient => _restartBudget.IsExhausted;
 
-	/// <summary>The snapshots a restart replay still owes, or <see langword="null"/> when no replay is pending.</summary>
+	/// <summary>
+	/// The snapshots a restart replay still owes, or <see langword="null"/> when no replay is pending.
+	/// </summary>
 	/// <remarks>
-	/// The read takes no lock, so it is a snapshot for tests; the local-commit decision reads the field under the startup lock.
+	/// The read takes no lock, so it is a snapshot for tests; the local-commit decision reads the field
+	/// under the startup lock.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot>? PendingReopenDocuments => _pendingReopenDocuments;
 
 	/// <summary>
-	/// Ensures the language-server connection is running and that tracked documents and workspace watching are restored after reconnects.
+	/// Ensures the language-server connection is running and that tracked documents and workspace watching are restored
+	/// after reconnects.
 	/// </summary>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Run this outside a document lane: a restart replays tracked documents by queueing per-document scheduler operations, and queueing scheduler
-	/// work from inside an operation is rejected by the scheduler and would deadlock the operation's own lane while it waits on the startup lock.
-	/// Document operations observe the connection readiness snapshot instead of starting the connection themselves. A caller writes provider
-	/// state only for an attempt it owns, which begins once the caller holds the startup lock and finds no completed start to join. A caller canceled
-	/// earlier writes nothing, so a start that completed while it waited stays ready. A canceled owner marks the provider unavailable
-	/// unless its own start had already completed. A restart shields the startup from the cancellation of the token.
+	/// Run this outside a document lane:
+	/// a restart replays tracked documents by queueing per-document scheduler operations, and queueing scheduler
+	/// work from inside an operation is rejected by the scheduler and would deadlock the operation's
+	/// own lane while it waits on the startup lock. Document operations observe the connection readiness snapshot
+	/// instead of starting the connection themselves. A caller writes provider state only for an attempt it owns,
+	/// which begins once the caller holds the startup lock and finds no completed start to join. A caller canceled
+	/// earlier writes nothing, so a start that completed while it waited stays ready. A canceled owner
+	/// marks the provider unavailable unless its own start had already completed. A restart shields the startup
+	/// from the cancellation of the token.
 	/// </remarks>
 	internal async Task<bool> EnsureConnectionStartedAsync(CancellationToken cancellationToken)
 	{
@@ -202,7 +216,13 @@ internal sealed class ProviderLifecycleCoordinator
 				startupSucceeded = await ReplayTrackedDocumentsAsync(documentsToReopen, effectiveStartupCancellationToken).ConfigureAwait(false);
 			}
 
-			return await SettleStartAsync(startupSucceeded, startedConnectionGeneration, isRestart, cancellationToken: effectiveStartupCancellationToken).ConfigureAwait(false);
+			return await SettleStartAsync(
+					startupSucceeded,
+					startedConnectionGeneration,
+					isRestart,
+					cancellationToken: effectiveStartupCancellationToken
+				)
+				.ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (_disposal.IsDisposed)
 		{
@@ -235,16 +255,21 @@ internal sealed class ProviderLifecycleCoordinator
 		}
 	}
 
-	/// <summary>Ends the session if one runs, forgets the failures that stopped the provider, and starts the server again.</summary>
+	/// <summary>
+	/// Ends the session if one runs, forgets the failures that stopped the provider, and starts the server again.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the wait and the start.</param>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the call completes.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled before the call completes.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The restart takes its turn with the starts through the startup lock, so it never ends the session of a start that is running.
-	/// The restart budget and the count of failed starts are cleared inside the lock, so the start that follows is admitted and a failure
-	/// of it is reported again. That start is a restart like any other, so the tracked documents are replayed on the new session and the restart
-	/// is recorded against the budget.
+	/// The restart takes its turn with the starts through the startup lock, so it never ends the session
+	/// of a start that is running. The restart budget and the count of failed starts are cleared inside the lock,
+	/// so the start that follows is admitted and a failure of it is reported again. That start is a restart
+	/// like any other, so the tracked documents are replayed on the new session and the restart is recorded
+	/// against the budget.
 	/// </para>
 	/// <para>
 	/// The provider is not restarted when it was disposed or has no client; it returns <see langword="false"/> then.
@@ -291,8 +316,8 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>
-	/// Ensures the connection is running before an operation enters its per-document lane, containing the startup failure modes an operation
-	/// cannot recover from.
+	/// Ensures the connection is running before an operation enters its per-document lane, containing the startup
+	/// failure modes an operation cannot recover from.
 	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
@@ -327,16 +352,20 @@ internal sealed class ProviderLifecycleCoordinator
 		}
 	}
 
-	/// <summary>Records a document locally while the client is down, unless a start or a pending replay owns the tracked records.</summary>
+	/// <summary>
+	/// Records a document locally while the client is down, unless a start or a pending replay owns
+	/// the tracked records.
+	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the commit ran; otherwise, <see langword="false"/> because a start holds the startup lock, the client is ready,
-	/// the provider is starting, failed or closed, or a replay is pending.
+	/// <see langword="true"/> when the commit ran; otherwise, <see langword="false"/> because a start holds
+	/// the startup lock, the client is ready, the provider is starting, failed or closed, or a replay is pending.
 	/// </returns>
 	/// <remarks>
-	/// The decision and the commit run under the startup lock, which a start holds from its replay snapshot to its completion,
-	/// so a start can neither snapshot nor finish between them. The lock is only tried, because a start replays through the document
-	/// lanes and an operation that waited on it would deadlock its own lane. A ready client is skipped because only a start that finds the client
-	/// down takes a replay snapshot, so a commit made then would never be replayed and would leave the tracker claiming a copy that the live session
+	/// The decision and the commit run under the startup lock, which a start holds from its replay
+	/// snapshot to its completion, so a start can neither snapshot nor finish between them. The lock is only tried,
+	/// because a start replays through the document lanes and an operation that waited on it would deadlock
+	/// its own lane. A ready client is skipped because only a start that finds the client down takes a replay snapshot,
+	/// so a commit made then would never be replayed and would leave the tracker claiming a copy that the live session
 	/// never received.
 	/// </remarks>
 	internal bool TryCommitWhileUnavailable(Action commit)
@@ -370,8 +399,8 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>
-	/// Attempts a provider-state transition and raises the capabilities-changed event when the state actually changed and the transition requested
-	/// a notification.
+	/// Attempts a provider-state transition and raises the capabilities-changed event when the state actually changed
+	/// and the transition requested a notification.
 	/// </summary>
 	/// <param name="state">The requested provider state.</param>
 	/// <param name="notifyCapabilitiesChanged">
@@ -383,10 +412,12 @@ internal sealed class ProviderLifecycleCoordinator
 			_events.RaiseCapabilitiesChanged();
 	}
 
-	/// <summary>Records that the connection became unavailable and moves the provider to the unavailable state.</summary>
+	/// <summary>
+	/// Records that the connection became unavailable and moves the provider to the unavailable state.
+	/// </summary>
 	/// <remarks>
-	/// The hard-failure latch is not downgraded: a connection fault observed after the provider reported a persistent startup failure must not report
-	/// the provider as retrying again.
+	/// The hard-failure latch is not downgraded: a connection fault observed after the provider reported a persistent
+	/// startup failure must not report the provider as retrying again.
 	/// </remarks>
 	internal void MarkConnectionUnavailable()
 	{
@@ -398,11 +429,13 @@ internal sealed class ProviderLifecycleCoordinator
 		SetProviderState(LanguageServerFeatureProviderState.Unavailable, notifyCapabilitiesChanged: true);
 	}
 
-	/// <summary>Applies the client's connection-unavailable event, which carries the generation that went unavailable.</summary>
+	/// <summary>
+	/// Applies the client's connection-unavailable event, which carries the generation that went unavailable.
+	/// </summary>
 	/// <param name="connectionGeneration">The connection generation reported as unavailable.</param>
 	/// <remarks>
-	/// The client clears its current capability snapshot before it raises the event. The event is matched against the generation
-	/// that most recently reached ready, not the reset snapshot.
+	/// The client clears its current capability snapshot before it raises the event. The event is matched
+	/// against the generation that most recently reached ready, not the reset snapshot.
 	/// </remarks>
 	internal void HandleClientConnectionUnavailable(long connectionGeneration)
 	{
@@ -410,11 +443,14 @@ internal sealed class ProviderLifecycleCoordinator
 			SetProviderState(LanguageServerFeatureProviderState.Unavailable, notifyCapabilitiesChanged: true);
 	}
 
-	/// <summary>Marks one observed connection generation unhealthy, and moves the provider to the unavailable state when the client agrees.</summary>
+	/// <summary>
+	/// Marks one observed connection generation unhealthy, and moves the provider to the unavailable state
+	/// when the client agrees.
+	/// </summary>
 	/// <param name="connectionGeneration">The connection generation whose forwarding failed.</param>
 	/// <remarks>
-	/// A fault the client raises while it is asked to mark the generation is logged and contained, because the caller is a workspace-watcher failure
-	/// path that must not fail again.
+	/// A fault the client raises while it is asked to mark the generation is logged and contained, because the caller
+	/// is a workspace-watcher failure path that must not fail again.
 	/// </remarks>
 	internal void MarkConnectionUnhealthy(long connectionGeneration)
 	{
@@ -436,7 +472,9 @@ internal sealed class ProviderLifecycleCoordinator
 		}
 	}
 
-	/// <summary>Reports a persistent startup failure when no language-server client was configured and enters the failed state.</summary>
+	/// <summary>
+	/// Reports a persistent startup failure when no language-server client was configured and enters the failed state.
+	/// </summary>
 	/// <remarks>
 	/// Idempotent: the failure is logged and raised at most once.
 	/// </remarks>
@@ -450,13 +488,18 @@ internal sealed class ProviderLifecycleCoordinator
 		_failureReporter.ReportMissingClientFailure();
 	}
 
-	/// <summary>Moves the provider to the failed state when the consecutive start failures reached the hard threshold.</summary>
-	/// <returns><see langword="true"/> when the latch is set, so no start may run; otherwise, <see langword="false"/>.</returns>
+	/// <summary>
+	/// Moves the provider to the failed state when the consecutive start failures reached the hard threshold.
+	/// </summary>
+	/// <returns>
+	/// <see langword="true"/> when the latch is set, so no start may run; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// The failure count is the whole latch state: a failed start attempt raises it and only a successful start
-	/// or <see cref="RestartServerAsync"/> resets it, so a provider that reached the threshold stays failed until one of them runs. A start reads
-	/// the latch before it takes the startup lock, so a latched provider never queues, and again under the lock, because the start that a waiting
-	/// caller queued behind may be the one that reached it.
+	/// The failure count is the whole latch state: a failed start attempt
+	/// raises it and only a successful start or <see cref="RestartServerAsync"/> resets it, so a provider that reached
+	/// the threshold stays failed until one of them runs. A start reads the latch before it takes the startup lock,
+	/// so a latched provider never queues, and again under the lock, because the start that a waiting caller queued
+	/// behind may be the one that reached it.
 	/// </remarks>
 	private bool TryLatchHardFailure()
 	{
@@ -469,22 +512,25 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>
-	/// Indicates whether the most recent start completed on the current connection generation and the client still holds that session.
+	/// Indicates whether the most recent start completed on the current connection generation and the client
+	/// still holds that session.
 	/// </summary>
 	/// <remarks>
-	/// This is the one statement of the readiness rule. The two flags are read one after the other and each changes on its own, so the answer
-	/// is a snapshot that a concurrent transition can outdate whichever flag is read first; a caller that needs the answer to hold reads
-	/// it under the startup lock.
+	/// This is the one statement of the readiness rule. The two flags are read one after the other and each changes
+	/// on its own, so the answer is a snapshot that a concurrent transition can outdate whichever flag is read first;
+	/// a caller that needs the answer to hold reads it under the startup lock.
 	/// </remarks>
 	private bool IsStartReady(ILanguageServerClient client) => _startupState.StartupSucceeded && client.IsReady;
 
-	/// <summary>Restores workspace watching on a connection whose start already completed, and reports whether it did.</summary>
+	/// <summary>
+	/// Restores workspace watching on a connection whose start already completed, and reports whether it did.
+	/// </summary>
 	/// <returns><see langword="true"/> when the connection was reused; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// The fence is the provider's startup flag together with the client's readiness: a connection the provider
-	/// invalidated is not reused although the client still reports ready, and a client that lost its session is not reused although the flag is set.
-	/// Reuse takes no startup lock, changes no provider state and resets no timeout tracking, so a timeout recorded after the start still counts
-	/// toward a restart.
+	/// invalidated is not reused although the client still reports ready, and a client that lost its session
+	/// is not reused although the flag is set. Reuse takes no startup lock, changes no provider state and resets
+	/// no timeout tracking, so a timeout recorded after the start still counts toward a restart.
 	/// </remarks>
 	private async Task<bool> TryReuseHealthyConnectionAsync(ILanguageServerClient client, CancellationToken cancellationToken)
 	{
@@ -498,20 +544,26 @@ internal sealed class ProviderLifecycleCoordinator
 
 	/// <summary>Chooses the token that governs a start: none for a restart; otherwise, the caller's token.</summary>
 	/// <remarks>
-	/// A restart is a start after an earlier one completed, while the client is down. It is shared recovery work that replays the tracked documents
-	/// for every caller, so one caller's cancellation does not abandon it halfway; only disposal ends it, because the start links the dispose
-	/// token to the chosen one. The state is read before the startup lock is taken, so a caller that queues behind a restart is shielded as well
-	/// when it found the client down.
+	/// A restart is a start after an earlier one completed, while the client is down. It is shared recovery work
+	/// that replays the tracked documents for every caller, so one caller's cancellation does not abandon it halfway;
+	/// only disposal ends it, because the start links the dispose token to the chosen one. The state is read
+	/// before the startup lock is taken, so a caller that queues behind a restart is shielded as well when it found
+	/// the client down.
 	/// </remarks>
 	private CancellationToken ResolveStartupCancellationToken(ILanguageServerClient client, CancellationToken cancellationToken) =>
 		_startupState.HasCompletedStartupOnce && !client.IsReady ? CancellationToken.None : cancellationToken;
 
-	/// <summary>Joins the start that completed while the caller waited for the startup lock, and reports whether it did.</summary>
-	/// <returns><see langword="true"/> when the caller joined a completed start; otherwise, <see langword="false"/>.</returns>
+	/// <summary>
+	/// Joins the start that completed while the caller waited for the startup lock, and reports whether it did.
+	/// </summary>
+	/// <returns>
+	/// <see langword="true"/> when the caller joined a completed start; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// The caller chose to start before it queued, so it reads the state again under the lock. A start that completed in between is joined
-	/// instead of repeated, because a repeat resets the timeout streak that requests recorded since. The join writes no provider state,
-	/// because the completed start already left it ready and a caller writes the starting state only after this check.
+	/// The caller chose to start before it queued, so it reads the state again under the lock.
+	/// A start that completed in between is joined instead of repeated, because a repeat resets the timeout
+	/// streak that requests recorded since. The join writes no provider state, because the completed start already left
+	/// it ready and a caller writes the starting state only after this check.
 	/// </remarks>
 	private async Task<bool> TryJoinCompletedStartAsync(ILanguageServerClient client, CancellationToken cancellationToken)
 	{
@@ -523,13 +575,17 @@ internal sealed class ProviderLifecycleCoordinator
 		return true;
 	}
 
-	/// <summary>Decides which tracked documents the start reopens and records them as pending, under the startup lock.</summary>
+	/// <summary>
+	/// Decides which tracked documents the start reopens and records them as pending, under the startup lock.
+	/// </summary>
 	/// <remarks>
-	/// Only a start that finds the client down takes a restart snapshot here, which marks every tracked document closed locally; a start that finds
-	/// the client ready reopens nothing its live session holds, until <see cref="RecaptureReopenList"/> takes a snapshot after the start replaced
-	/// the session of a resumed list. The list is pending before the start runs, so a start interrupted after the client replaced the session leaves
-	/// it for the next start. That start resumes it while the client is ready, as a partial list that holds only the documents the interrupted replay
-	/// did not deliver. A pending list also makes <see cref="TryCommitWhileUnavailable"/> refuse a local commit.
+	/// Only a start that finds the client down takes a restart snapshot here, which marks every tracked
+	/// document closed locally; a start that finds the client ready reopens nothing its live session holds,
+	/// until <see cref="RecaptureReopenList"/> takes a snapshot after the start replaced the session
+	/// of a resumed list. The list is pending before the start runs, so a start interrupted after the client
+	/// replaced the session leaves it for the next start. That start resumes it while the client is ready, as a partial
+	/// list that holds only the documents the interrupted replay did not deliver. A pending list also makes
+	/// <see cref="TryCommitWhileUnavailable"/> refuse a local commit.
 	/// </remarks>
 	private IReadOnlyList<MirroredDocumentSnapshot> PrepareReopen(ILanguageServerClient client, out bool isReplayListPartial)
 	{
@@ -573,10 +629,13 @@ internal sealed class ProviderLifecycleCoordinator
 		return documentsToReopen;
 	}
 
-	/// <summary>Ensures the client is started, and returns whether it is together with the connection generation of its session.</summary>
+	/// <summary>
+	/// Ensures the client is started, and returns whether it is together with the connection generation of its session.
+	/// </summary>
 	/// <remarks>
-	/// A ready client returns at once on its current generation. The generation is read once, right after a successful call,
-	/// and is zero otherwise. The settle fences against this value, so a session that is replaced after this read, during the replay for example,
+	/// A ready client returns at once on its current generation.
+	/// The generation is read once, right after a successful call, and is zero otherwise. The settle fences
+	/// against this value, so a session that is replaced after this read, during the replay for example,
 	/// fails the start instead of being accepted.
 	/// </remarks>
 	private static async Task<(bool Succeeded, long ConnectionGeneration)> EnsureClientStartedAsync(
@@ -588,12 +647,16 @@ internal sealed class ProviderLifecycleCoordinator
 		return (result.Succeeded, result.Succeeded ? client.ConnectionGeneration : 0);
 	}
 
-	/// <summary>Replaces a resumed partial list with a complete capture when the start replaced the session the list was captured for.</summary>
+	/// <summary>
+	/// Replaces a resumed partial list with a complete capture when the start replaced the session the list
+	/// was captured for.
+	/// </summary>
 	/// <remarks>
 	/// A partial list holds only the documents an interrupted replay did not deliver, because the session
-	/// it was captured for holds the others. A concurrent invalidation between the readiness decision and the start can make the client
-	/// replace that session, and replaying the partial list on the replacement would leave the delivered documents missing there, so the complete set
-	/// is captured again. A complete list is never captured again, because its session is the one the start creates.
+	/// it was captured for holds the others. A concurrent invalidation between the readiness decision
+	/// and the start can make the client replace that session, and replaying the partial list on the replacement
+	/// would leave the delivered documents missing there, so the complete set is captured again. A complete list
+	/// is never captured again, because its session is the one the start creates.
 	/// </remarks>
 	private IReadOnlyList<MirroredDocumentSnapshot> RecaptureReopenList(
 		IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen,
@@ -618,12 +681,18 @@ internal sealed class ProviderLifecycleCoordinator
 		return completeDocuments;
 	}
 
-	/// <summary>Reopens the documents on the started session, records which of them remain pending, and reports whether none remain.</summary>
-	/// <returns><see langword="true"/> when no document remains to reopen; otherwise, <see langword="false"/>.</returns>
+	/// <summary>
+	/// Reopens the documents on the started session, records which of them remain pending,
+	/// and reports whether none remain.
+	/// </summary>
+	/// <returns>
+	/// <see langword="true"/> when no document remains to reopen; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// The pending list afterwards is exactly the unfinished remainder, or none when the replay finished or nothing was owed, so a later start
-	/// resumes only the documents that still need a reopen. A replay that leaves documents fails the start, because the provider must not report
-	/// ready while documents the server does not hold are still owed.
+	/// The pending list afterwards is exactly the unfinished remainder, or none when the replay finished
+	/// or nothing was owed, so a later start resumes only the documents that still need a reopen. A replay that leaves
+	/// documents fails the start, because the provider must not report ready while documents the server does not hold
+	/// are still owed.
 	/// </remarks>
 	private async Task<bool> ReplayTrackedDocumentsAsync(
 		IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen,
@@ -655,12 +724,15 @@ internal sealed class ProviderLifecycleCoordinator
 		return false;
 	}
 
-	/// <summary>Completes the start on the generation that the start returned, or counts the attempt as failed.</summary>
+	/// <summary>
+	/// Completes the start on the generation that the start returned, or counts the attempt as failed.
+	/// </summary>
 	/// <returns><see langword="true"/> when the start completed; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The completion fails when the client does not hold that generation or the generation was reported unavailable, so a session lost or replaced
-	/// during the replay fails the start. A completed start resets the timeout tracking for its generation before it restores workspace watching.
-	/// A failed start, including one whose replay left documents, counts toward the hard-failure threshold.
+	/// The completion fails when the client does not hold that generation or the generation
+	/// was reported unavailable, so a session lost or replaced during the replay fails the start. A completed start
+	/// resets the timeout tracking for its generation before it restores workspace watching. A failed start,
+	/// including one whose replay left documents, counts toward the hard-failure threshold.
 	/// </remarks>
 	private async Task<bool> SettleStartAsync(
 		bool startupSucceeded,
@@ -704,12 +776,15 @@ internal sealed class ProviderLifecycleCoordinator
 		return started;
 	}
 
-	/// <summary>Enters the failed state because the server was restarted more often than the options allow, and reports it once.</summary>
+	/// <summary>
+	/// Enters the failed state because the server was restarted more often than the options allow, and reports it once.
+	/// </summary>
 	/// <param name="client">The client whose last session is ended.</param>
 	/// <param name="restartsInWindow">The restarts inside the restart window.</param>
 	/// <remarks>
-	/// The refused start was the one that would have replaced the last session, which the client keeps until a start replaces it, so a server
-	/// that hung would run on. The provider stops the client to end that session, and leaves the client usable for <see cref="RestartServerAsync"/>.
+	/// The refused start was the one that would have replaced the last session, which the client
+	/// keeps until a start replaces it, so a server that hung would run on. The provider stops the client
+	/// to end that session, and leaves the client usable for <see cref="RestartServerAsync"/>.
 	/// </remarks>
 	private async Task RegisterRestartLimitReachedAsync(ILanguageServerClient client, int restartsInWindow)
 	{
@@ -732,15 +807,16 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>
-	/// Records one failed startup attempt: increments the consecutive-failure counter, transitions the provider state, and reports the failure.
+	/// Records one failed startup attempt: increments the consecutive-failure counter, transitions the provider state,
+	/// and reports the failure.
 	/// </summary>
 	/// <remarks>
-	/// The exception is the unexpected startup exception,
-	/// or <see langword="null"/> for a start that the client reported as not ready. A failed tracked-document replay is recorded
-	/// here as well, so a start that succeeds but cannot reopen the documents the replay still owes reaches the latch instead of reporting ready.
-	/// Once the counter reaches <see cref="LanguageServerFeatureProviderOptions.HardStartupFailureThreshold"/>, the provider enters
-	/// <see cref="LanguageServerFeatureProviderState.Failed"/> and stops attempting to start until <see cref="RestartServerAsync"/> runs
-	/// or it is recreated.
+	/// The exception is the unexpected startup exception, or <see langword="null"/> for a start that the client
+	/// reported as not ready. A failed tracked-document replay is recorded here as well, so a start that succeeds
+	/// but cannot reopen the documents the replay still owes reaches the latch instead of reporting ready.
+	/// Once the counter reaches <see cref="LanguageServerFeatureProviderOptions.HardStartupFailureThreshold"/>,
+	/// the provider enters <see cref="LanguageServerFeatureProviderState.Failed"/> and stops attempting to start
+	/// until <see cref="RestartServerAsync"/> runs or it is recreated.
 	/// </remarks>
 	private void RegisterFailedStartupAttempt(Exception? exception = null)
 	{

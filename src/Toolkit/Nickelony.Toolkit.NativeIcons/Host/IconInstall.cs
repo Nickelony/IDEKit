@@ -15,7 +15,9 @@ public enum IconInstallOutcome
 	/// <summary>The operation belongs to another operating system than the one the host runs on.</summary>
 	Unsupported = 3,
 
-	/// <summary>A file could not be copied or touched; <see cref="IconInstallResult.Detail"/> names the reason.</summary>
+	/// <summary>
+	/// A file could not be copied or touched; <see cref="IconInstallResult.Detail"/> names the reason.
+	/// </summary>
 	Failed = 4,
 
 	/// <summary>The token canceled the installation.</summary>
@@ -31,7 +33,9 @@ public sealed record IconInstallResult
 	/// <summary>The full paths of the files that the installation created or replaced.</summary>
 	public IReadOnlyList<string> CopiedFiles { get; init; } = [];
 
-	/// <summary>The reason of a failure, or a note about a step that did not run, such as a missing icon cache tool.</summary>
+	/// <summary>
+	/// The reason of a failure, or a note about a step that did not run, such as a missing icon cache tool.
+	/// </summary>
 	public string? Detail { get; init; }
 
 	/// <summary>Whether the operating system holds the change.</summary>

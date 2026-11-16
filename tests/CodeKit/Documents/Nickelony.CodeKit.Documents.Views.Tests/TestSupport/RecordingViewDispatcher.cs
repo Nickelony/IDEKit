@@ -2,12 +2,15 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>An inline dispatch delegate that records which view members were served outside a dispatched action.</summary>
+/// <summary>
+/// An inline dispatch delegate that records which view members were served outside a dispatched action.
+/// </summary>
 /// <remarks>
-/// A collaborator of the coordinator must touch a view only where the dispatch delegate allows it. <see cref="Watch{TView}"/> hooks a view double,
-/// and <see cref="MembersOutsideDispatch"/> lists every property read and method call that ran while no dispatched action was active.
-/// A dispatched action may start another, so the probe counts the depth. The event accessors are not reported, because the attacher subscribes
-/// outside the delegate on purpose.
+/// A collaborator of the coordinator must touch a view only where the dispatch
+/// delegate allows it. <see cref="Watch{TView}"/> hooks a view double, and <see cref="MembersOutsideDispatch"/> lists
+/// every property read and method call that ran while no dispatched action was active. A dispatched action
+/// may start another, so the probe counts the depth. The event accessors are not reported, because the attacher
+/// subscribes outside the delegate on purpose.
 /// </remarks>
 internal sealed class RecordingViewDispatcher
 {

@@ -1,11 +1,14 @@
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
-/// <summary>The facts of a target's layout that the drop target coordinator asks for, which the control that owns the geometry supplies.</summary>
+/// <summary>
+/// The facts of a target's layout that the drop target coordinator asks for, which the control that owns
+/// the geometry supplies.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The coordinator refuses a drop on a dragged item or inside one, indicates a subtree and expands a hovered container. Each needs the layout:
-/// a list box knows its items by index, a tree view by its containers and a tree list by its controller. A flat list reports a subtree count
-/// of one and no descendants.
+/// The coordinator refuses a drop on a dragged item or inside one, indicates a subtree and expands a hovered container.
+/// Each needs the layout: a list box knows its items by index, a tree view by its containers and a tree list
+/// by its controller. A flat list reports a subtree count of one and no descendants.
 /// </para>
 /// <para>
 /// The members belong to the UI thread.
@@ -18,7 +21,10 @@ public interface IDropTargetLayout
 	/// <returns>The index, or -1 when the item is unknown or not shown.</returns>
 	int IndexOf(object key);
 
-	/// <summary>Gets how many positions an item and its descendants fill, which a <see cref="DropIndicatorKind.Subtree"/> highlights.</summary>
+	/// <summary>
+	/// Gets how many positions an item and its descendants fill,
+	/// which a <see cref="DropIndicatorKind.Subtree"/> highlights.
+	/// </summary>
 	/// <param name="index">The index of the item.</param>
 	/// <returns>The count, which is at least one for a known item; zero when the index is out of range.</returns>
 	int GetSubtreeCount(int index);
@@ -31,7 +37,8 @@ public interface IDropTargetLayout
 	/// <summary>Gets what the zone calculator needs to know of an item.</summary>
 	/// <param name="index">The index of the item.</param>
 	/// <param name="includeClosedAncestors">
-	/// Whether to fill <see cref="DropItemDescriptor.ClosedAncestors"/>, which only a pointer left of the item asks for.
+	/// Whether to fill <see cref="DropItemDescriptor.ClosedAncestors"/>, which only a pointer left of the item
+	/// asks for.
 	/// </param>
 	/// <returns>The descriptor, or <see langword="null"/> when the index is out of range.</returns>
 	DropItemDescriptor? GetDescriptor(int index, bool includeClosedAncestors);

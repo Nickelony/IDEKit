@@ -63,7 +63,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	);
 
 	/// <summary>
-	/// Identifies the <c>IsInvalid</c> attached property, which a template reads to show the error border of a field whose text is no value.
+	/// Identifies the <c>IsInvalid</c> attached property, which a template reads to show the error border of a field
+	/// whose text is no value.
 	/// </summary>
 	public static readonly AttachedProperty<bool> IsInvalidProperty = AvaloniaProperty.RegisterAttached<ColorPicker, TextBox, bool>("IsInvalid");
 
@@ -121,12 +122,12 @@ public sealed partial class ColorPicker : TemplatedControl
 
 		PseudoClasses.Set(":has-alpha", true);
 
-		AddHandler(ColorSwatchGrid.SwatchInvokedEvent, (object? _, SwatchInvokedEventArgs e) => HandleSwatchInvoked(e));
+		AddHandler(ColorSwatchGrid.SwatchInvokedEvent, (_, e) => HandleSwatchInvoked(e));
 
 		AddHandler(
 			KeyDownEvent,
 
-			(object? _, KeyEventArgs e) =>
+			(_, e) =>
 			{
 				if (HandleKeyInput(e.Key, e.KeyModifiers.HasFlag(KeyModifiers.Control), e.Source))
 					e.Handled = true;
@@ -138,7 +139,10 @@ public sealed partial class ColorPicker : TemplatedControl
 		InitializeState();
 	}
 
-	/// <summary>The committed color, in the range of the picker; defaults to opaque black. A host sets it to open the picker on a color.</summary>
+	/// <summary>
+	/// The committed color, in the range of the picker; defaults to opaque black. A host sets it to open the picker
+	/// on a color.
+	/// </summary>
 	/// <remarks>
 	/// Only <see cref="Commit"/> changes it from the inside, and an assignment resets <see cref="LiveColor"/> to it.
 	/// </remarks>
@@ -148,7 +152,9 @@ public sealed partial class ColorPicker : TemplatedControl
 		set => SetValue(ColorProperty, value);
 	}
 
-	/// <summary>The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.</summary>
+	/// <summary>
+	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
 	public double Intensity
 	{
@@ -157,8 +163,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	}
 
 	/// <summary>
-	/// The largest intensity that a person can set; above <c>1</c> the picker shows the intensity parts, and the default of <c>1</c> hides
-	/// them and keeps the intensity at <c>1</c>.
+	/// The largest intensity that a person can set; above <c>1</c> the picker shows the intensity parts,
+	/// and the default of <c>1</c> hides them and keeps the intensity at <c>1</c>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
 	public double MaxIntensity
@@ -168,8 +174,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	}
 
 	/// <summary>
-	/// Whether the color has an alpha channel; defaults to <see langword="true"/>. Without it the picker keeps the alpha opaque, formats the hex text
-	/// as <c>#RRGGBB</c> and the default template hides the alpha parts.
+	/// Whether the color has an alpha channel; defaults to <see langword="true"/>. Without it the picker keeps
+	/// the alpha opaque, formats the hex text as <c>#RRGGBB</c> and the default template hides the alpha parts.
 	/// </summary>
 	public bool HasAlpha
 	{
@@ -178,7 +184,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	}
 
 	/// <summary>
-	/// Whether the picker shows the square, the sliders and the numeric fields besides the compact parts; defaults to <see langword="false"/>.
+	/// Whether the picker shows the square, the sliders and the numeric fields besides the compact parts;
+	/// defaults to <see langword="false"/>.
 	/// </summary>
 	public bool IsExpanded
 	{
@@ -186,7 +193,9 @@ public sealed partial class ColorPicker : TemplatedControl
 		set => SetValue(IsExpandedProperty, value);
 	}
 
-	/// <summary>The palettes that the picker shows below the recent colors, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The palettes that the picker shows below the recent colors, or <see langword="null"/> for none.
+	/// </summary>
 	public IReadOnlyList<ColorPalette>? Palettes
 	{
 		get => GetValue(PalettesProperty);
@@ -210,7 +219,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	}
 
 	/// <summary>
-	/// The recent colors, newest first, which each commit updates; a host fills it from its settings and saves it from its change event.
+	/// The recent colors, newest first, which each commit updates; a host fills it from its settings and saves
+	/// it from its change event.
 	/// </summary>
 	public ColorPalette Recent { get; }
 
@@ -228,7 +238,10 @@ public sealed partial class ColorPicker : TemplatedControl
 		return element.GetValue(IsInvalidProperty);
 	}
 
-	/// <summary>Sets whether the text of a field is no value of its channel, which the default template shows with the error border.</summary>
+	/// <summary>
+	/// Sets whether the text of a field is no value of its channel, which the default template shows
+	/// with the error border.
+	/// </summary>
 	/// <param name="element">The field.</param>
 	/// <param name="value">Whether the text is no value.</param>
 	public static void SetIsInvalid(TextBox element, bool value)
@@ -241,7 +254,7 @@ public sealed partial class ColorPicker : TemplatedControl
 	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
 	{
 		base.OnApplyTemplate(e);
-		AttachParts(name => e.NameScope.Find(name));
+		AttachParts(e.NameScope.Find);
 	}
 
 	/// <inheritdoc/>

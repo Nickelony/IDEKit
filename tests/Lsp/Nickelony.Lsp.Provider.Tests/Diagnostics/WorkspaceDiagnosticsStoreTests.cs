@@ -15,7 +15,11 @@ public sealed class WorkspaceDiagnosticsStoreTests
 	private static ReadOnlyCollection<WorkspaceDiagnostic> Set(params string[] messages)
 	{
 		return new ReadOnlyCollection<WorkspaceDiagnostic>([
-			.. messages.Select(message => new WorkspaceDiagnostic(DiagnosticSeverity.Warning, message, new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)))),
+			.. messages.Select(message => new WorkspaceDiagnostic(
+				DiagnosticSeverity.Warning,
+				message,
+				new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1))
+			)),
 		]);
 	}
 
@@ -43,7 +47,10 @@ public sealed class WorkspaceDiagnosticsStoreTests
 	{
 		WorkspaceDiagnosticsStore store = CreateStore();
 
-		Assert.IsFalse(store.Replace(documentUri: UriOf("other.test"), diagnostics: Set(), connectionGeneration: 1, resultId: IdOf("other.test", "r1")));
+		Assert.IsFalse(
+			store.Replace(documentUri: UriOf("other.test"), diagnostics: Set(), connectionGeneration: 1, resultId: IdOf("other.test", "r1"))
+		);
+
 		Assert.HasCount(1, store.ResultIds(connectionGeneration: 1));
 
 		Assert.IsNull(store.Remove(UriOf("other.test")));
@@ -72,7 +79,13 @@ public sealed class WorkspaceDiagnosticsStoreTests
 
 		store.Replace(documentUri: UriOf("ended.test"), diagnostics: Set("Ended."), connectionGeneration: 1, resultId: IdOf("ended.test", "r1"));
 		store.Replace(documentUri: UriOf("silent.test"), diagnostics: Set(), connectionGeneration: 1, resultId: IdOf("silent.test", "r2"));
-		store.Replace(documentUri: UriOf("current.test"), diagnostics: Set("Current."), connectionGeneration: 2, resultId: IdOf("current.test", "r3"));
+
+		store.Replace(
+			documentUri: UriOf("current.test"),
+			diagnostics: Set("Current."),
+			connectionGeneration: 2,
+			resultId: IdOf("current.test", "r3")
+		);
 
 		IReadOnlyList<DocumentUri> dropped = store.RemoveEndedSessions(connectionGeneration: 2);
 

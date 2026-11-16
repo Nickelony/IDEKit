@@ -5,23 +5,29 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 
-/// <summary>Folds a document by its region markers, its bracket pairs and its indentation, which a host with no language server uses.</summary>
+/// <summary>
+/// Folds a document by its region markers, its bracket pairs and its indentation, which a host with no language
+/// server uses.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A region folds from its start marker to its end marker, which the fold hides too, and its range is of kind <see cref="FoldingRangeKind.Region"/>.
-/// A bracket pair folds the lines between its opener and its closer, and a block folds the deeper lines below the line
-/// that opens it. A fold that hides no line is not reported. A pattern that runs past its match timeout stops its source, and the folds found
-/// by then stand.
+/// A region folds from its start marker to its end marker, which the fold hides too, and its range
+/// is of kind <see cref="FoldingRangeKind.Region"/>. A bracket pair folds the lines between its opener and its closer,
+/// and a block folds the deeper lines below the line that opens it. A fold that hides no line is not reported.
+/// A pattern that runs past its match timeout stops its source, and the folds found by then stand.
 /// </para>
 /// <para>
-/// The provider keeps no state, so one instance serves every editor. It answers every request, an empty list for a text with nothing to fold.
+/// The provider keeps no state, so one instance serves every editor. It answers every request, an empty list for a text
+/// with nothing to fold.
 /// </para>
 /// </remarks>
 public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 {
 	private readonly StructuralFoldingOptions _options;
 
-	/// <param name="options">The options of the provider, or <see langword="null"/> for <see cref="StructuralFoldingOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The options of the provider, or <see langword="null"/> for <see cref="StructuralFoldingOptions.Default"/>.
+	/// </param>
 	public StructuralFoldingRangeProvider(StructuralFoldingOptions? options = null) => _options = options ?? StructuralFoldingOptions.Default;
 
 	/// <inheritdoc/>

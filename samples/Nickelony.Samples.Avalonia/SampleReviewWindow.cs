@@ -3,13 +3,17 @@ using Nickelony.CodeKit.Documents.Views.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 
-/// <summary>A window that shows a proposed change in a <see cref="ChangeReviewPanel"/>, where the person accepts or rejects each hunk.</summary>
+/// <summary>
+/// A window that shows a proposed change in a <see cref="ChangeReviewPanel"/>, where the person accepts or rejects
+/// each hunk.
+/// </summary>
 internal sealed class SampleReviewWindow : Window
 {
-	private readonly ChangeReviewPanel _panel = new();
 	private readonly ReviewRequestedEventArgs _request;
 
-	/// <param name="request">The review to show; the window tells the command that proposed it when the window closes.</param>
+	/// <param name="request">
+	/// The review to show; the window tells the command that proposed it when the window closes.
+	/// </param>
 	internal SampleReviewWindow(ReviewRequestedEventArgs request)
 	{
 		_request = request;
@@ -20,14 +24,14 @@ internal sealed class SampleReviewWindow : Window
 		ShowInTaskbar = false;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-		_panel.Session = request.Session;
-		_panel.Resolved += (_, _) => Close();
+		Panel.Session = request.Session;
+		Panel.Resolved += (_, _) => Close();
 
-		Content = _panel;
+		Content = Panel;
 	}
 
 	/// <summary>The panel that shows the review, which a test reads.</summary>
-	internal ChangeReviewPanel Panel => _panel;
+	internal ChangeReviewPanel Panel { get; } = new();
 
 	protected override void OnClosed(EventArgs e)
 	{

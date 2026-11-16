@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>Reads the NUL-separated <c>NAME=VALUE</c> entries that <c>env -0</c> writes.</summary>
 /// <remarks>
-/// A value may span several lines, because the separator is a NUL and not a line terminator. A later entry of a name replaces an earlier one.
+/// A value may span several lines, because the separator is a NUL and not a line terminator. A later entry of a name
+/// replaces an earlier one.
 /// </remarks>
 internal static class LoginShellEnvironmentParser
 {
@@ -51,8 +52,7 @@ internal static class LoginShellEnvironmentParser
 		return variables;
 	}
 
-	private static bool IsSetByTheRead(string name) =>
-		name is EnvironmentFileVariable or ErrorFileVariable || ReadMarkers.Contains(name);
+	private static bool IsSetByTheRead(string name) => name is EnvironmentFileVariable or ErrorFileVariable || ReadMarkers.Contains(name);
 
 	// An exported shell function appears as BASH_FUNC_name%%, which is no variable a program reads.
 	private static bool IsVariableName(string name)

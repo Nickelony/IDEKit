@@ -5,21 +5,23 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Produces a language-server session's diagnostics from the payloads the server publishes and from the pull requests the provider sends.
+/// Produces a language-server session's diagnostics from the payloads the server publishes and from the pull requests
+/// the provider sends.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A published payload and a pulled report share one mapping and caching path, so both reach <see cref="DiagnosticsUpdated"/> through the mapping
-/// policy the provider supplies. The pull side is a <see cref="DiagnosticsPullCoordinator"/>, which runs only against a server that advertises
-/// pull diagnostics.
+/// A published payload and a pulled report share one mapping and caching path,
+/// so both reach <see cref="DiagnosticsUpdated"/> through the mapping policy the provider supplies. The pull side
+/// is a <see cref="DiagnosticsPullCoordinator"/>, which runs only against a server that advertises pull diagnostics.
 /// </para>
 /// <para>
-/// A payload for a document
-/// that nothing tracks is dropped, unless <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> asks for it: it then reaches
-/// <see cref="WorkspaceDiagnosticsUpdated"/> through a <see cref="WorkspaceDiagnosticsStore"/>, with the positions the server gave.
-/// A <see cref="WorkspaceDiagnosticsRunner"/> feeds the same store from a server that answers <c>workspace/diagnostic</c>. The store also keeps
-/// the result id of each pulled report, so a document that the provider starts to track loses its diagnostics and its result id in one step,
-/// and the next pull after the host closes it asks the server for a full report.
+/// A payload for a document that nothing tracks is dropped,
+/// unless <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> asks for it: it then reaches
+/// <see cref="WorkspaceDiagnosticsUpdated"/> through a <see cref="WorkspaceDiagnosticsStore"/>,
+/// with the positions the server gave. A <see cref="WorkspaceDiagnosticsRunner"/> feeds the same store from a server
+/// that answers <c>workspace/diagnostic</c>. The store also keeps the result id of each pulled report, so a document
+/// that the provider starts to track loses its diagnostics and its result id in one step, and the next pull
+/// after the host closes it asks the server for a full report.
 /// </para>
 /// </remarks>
 internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnosticsSource, IServerPayloadRefresher
@@ -32,9 +34,12 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	private readonly WorkspaceDiagnosticsRunner _workspaceRunner;
 
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
-	/// <param name="requestRunner">The runner that sends each pull request under the timeout and restart policy.</param>
+	/// <param name="requestRunner">
+	/// The runner that sends each pull request under the timeout and restart policy.
+	/// </param>
 	/// <param name="diagnosticMappingPolicy">
-	/// The language-specific mapping rules, or <see langword="null"/> when the profile supplies none and every payload is dropped.
+	/// The language-specific mapping rules, or <see langword="null"/> when the profile supplies none and every payload
+	/// is dropped.
 	/// </param>
 	/// <param name="scheduler">The scheduler whose active context a detached pull must not inherit.</param>
 	/// <param name="events">The events that raise <see cref="DiagnosticsUpdated"/>.</param>
@@ -48,7 +53,13 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	{
 		_context = context;
 		_events = events;
-		_relatedInformation = new RelatedInformationContext(context.Options.FileUriAuthority, context.PositionMapper, context.Options.DocumentIdentity.Comparer);
+
+		_relatedInformation = new RelatedInformationContext(
+			context.Options.FileUriAuthority,
+			context.PositionMapper,
+			context.Options.DocumentIdentity.Comparer
+		);
+
 		_diagnosticMappingPolicy = diagnosticMappingPolicy;
 		_workspaceDiagnostics = new WorkspaceDiagnosticsStore(context.Options.DocumentIdentity.Comparer);
 
@@ -116,7 +127,9 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		Pulls.Trigger(document);
 	}
 
-	/// <summary>Pulls the diagnostics of every open document after a pull-only server asks the client to re-pull.</summary>
+	/// <summary>
+	/// Pulls the diagnostics of every open document after a pull-only server asks the client to re-pull.
+	/// </summary>
 	/// <param name="sender">The client that raised the event.</param>
 	/// <param name="e">The event arguments.</param>
 	public void HandleRefreshRequested(object? sender, EventArgs e)
@@ -126,14 +139,15 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	}
 
 	/// <summary>
-	/// Drops the workspace diagnostics of the connections that ended, and starts the pull of the workspace diagnostics when the server supports
-	/// it and none runs on the current connection.
+	/// Drops the workspace diagnostics of the connections that ended, and starts the pull of the workspace diagnostics
+	/// when the server supports it and none runs on the current connection.
 	/// </summary>
 	/// <param name="sender">The provider that raised the event.</param>
 	/// <param name="e">The event arguments.</param>
 	/// <remarks>
-	/// A restarted server reports afresh and says nothing of a file it does not analyze now, so what the connection before it reported is announced
-	/// as the empty set. The store compares each entry with the connection that stored it, so what the new connection already reported stays.
+	/// A restarted server reports afresh and says nothing of a file it does not analyze now, so what the connection
+	/// before it reported is announced as the empty set. The store compares each entry with the connection
+	/// that stored it, so what the new connection already reported stays.
 	/// </remarks>
 	internal void HandleCapabilitiesChanged(object? sender, EventArgs e)
 	{
@@ -145,7 +159,9 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 
 	private long ConnectionGeneration => _context.Client?.ConnectionGeneration ?? 0;
 
-	/// <summary>Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new URI.</summary>
+	/// <summary>
+	/// Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new URI.
+	/// </summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
 	public void RaiseUpdatedForRename(DocumentUri documentUri)
 	{
@@ -164,7 +180,10 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		_workspaceRunner.Cancel();
 	}
 
-	/// <summary>Maps and stores the diagnostics a server published, then raises <see cref="DiagnosticsUpdated"/> for the document.</summary>
+	/// <summary>
+	/// Maps and stores the diagnostics a server published, then raises <see cref="DiagnosticsUpdated"/>
+	/// for the document.
+	/// </summary>
 	/// <param name="sender">The client that raised the event.</param>
 	/// <param name="eventArgs">The published payload.</param>
 	internal void HandlePublished(object? sender, DiagnosticsPublishedEventArgs eventArgs)
@@ -206,12 +225,15 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		_events.RaiseDiagnosticsUpdated(document.HostDocumentUri, diagnostics, HostVersionOf(document));
 	}
 
-	/// <summary>Reports the diagnostics a server sent for a document that nothing tracks, when the options ask for them.</summary>
+	/// <summary>
+	/// Reports the diagnostics a server sent for a document that nothing tracks, when the options ask for them.
+	/// </summary>
 	/// <param name="uriText">The URI of the document as the server sent it.</param>
 	/// <param name="payloads">The diagnostics the server sent for it, or <see langword="null"/> for none.</param>
 	/// <remarks>
-	/// The document is named by the URI the server sent, parsed under the provider's file URI authority policy, because the host receives
-	/// it as the identity of a file it may open. A set equal to the stored one raises nothing.
+	/// The document is named by the URI the server sent, parsed under the provider's file URI authority policy,
+	/// because the host receives it as the identity of a file it may open. A set equal to the stored
+	/// one raises nothing.
 	/// </remarks>
 	private void ReportUntracked(string? uriText, IReadOnlyList<DiagnosticPayload>? payloads)
 	{
@@ -233,7 +255,8 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// <param name="item">The report, whose URI is the server's.</param>
 	/// <remarks>
 	/// A document that the provider tracks has a snapshot to map offsets against, and the pull
-	/// of that document reports it, so its entry is forgotten. An unchanged report keeps the stored diagnostics and takes the new result id.
+	/// of that document reports it, so its entry is forgotten. An unchanged report keeps the stored diagnostics
+	/// and takes the new result id.
 	/// </remarks>
 	private void ApplyWorkspaceReport(WorkspaceDocumentDiagnosticReportPayload item)
 	{
@@ -260,22 +283,33 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// <summary>Maps the diagnostics of a document that nothing tracks, stores them and announces a change.</summary>
 	/// <param name="documentUri">The document, named as the server named it.</param>
 	/// <param name="payloads">The diagnostics the server reported for it, or <see langword="null"/> for none.</param>
-	/// <param name="resultId">The result id of the report, or <see langword="null"/> for a publication or a report without one.</param>
+	/// <param name="resultId">
+	/// The result id of the report, or <see langword="null"/> for a publication or a report without one.
+	/// </param>
 	private void ApplyUntracked(DocumentUri documentUri, IReadOnlyList<DiagnosticPayload>? payloads, PreviousResultIdPayload? resultId)
 	{
 		if (_diagnosticMappingPolicy is not { } policy)
 			return;
 
-		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(payloads, policy, documentUri, relatedInformation: _relatedInformation);
+		ReadOnlyCollection<WorkspaceDiagnostic> diagnostics = WorkspaceDiagnosticsParser.Parse(
+			payloads,
+			policy,
+			documentUri,
+			relatedInformation: _relatedInformation
+		);
 
 		if (_workspaceDiagnostics.Replace(documentUri, diagnostics, ConnectionGeneration, resultId))
 			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, diagnostics);
 	}
 
-	/// <summary>Drops the workspace diagnostics and the result id of a document the host now tracks, and announces the empty set.</summary>
+	/// <summary>
+	/// Drops the workspace diagnostics and the result id of a document the host now tracks,
+	/// and announces the empty set.
+	/// </summary>
 	/// <param name="documentUri">The document, in any spelling the identity treats as the stored one.</param>
 	/// <remarks>
-	/// The empty set names the document by the URI it is stored under, which is the one the event that listed it carried.
+	/// The empty set names the document by the URI it is stored under, which is the one the event that listed
+	/// it carried.
 	/// </remarks>
 	private void ForgetWorkspaceDiagnostics(DocumentUri documentUri)
 	{
@@ -283,11 +317,14 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 			_events.RaiseWorkspaceDiagnosticsUpdated(listed, []);
 	}
 
-	/// <summary>Maps a payload for a tracked document with the provider's policy and stores it, containing a fault of that policy.</summary>
+	/// <summary>
+	/// Maps a payload for a tracked document with the provider's policy and stores it, containing a fault
+	/// of that policy.
+	/// </summary>
 	/// <returns>
-	/// The diagnostics to raise, or <see langword="null"/> when the payload is dropped: the provider supplies no policy,
-	/// the payload could not be parsed or is stale for the tracked version, the provider is disposed, or a newer payload superseded
-	/// it before it was stored.
+	/// The diagnostics to raise, or <see langword="null"/> when the payload is dropped:
+	/// the provider supplies no policy, the payload could not be parsed or is stale for the tracked version,
+	/// the provider is disposed, or a newer payload superseded it before it was stored.
 	/// </returns>
 	/// <remarks>
 	/// The returned list is the owned immutable snapshot the tracker caches, so it stays valid after the call returns.
@@ -307,10 +344,14 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		);
 	}
 
-	/// <summary>Returns the number the host gave the text of a tracked snapshot, which is the text a payload accepted for it describes.</summary>
+	/// <summary>
+	/// Returns the number the host gave the text of a tracked snapshot, which is the text a payload accepted
+	/// for it describes.
+	/// </summary>
 	/// <remarks>
-	/// A payload is accepted only when it names the snapshot's version or none, and the store fences it against that version, so the host's number
-	/// of the snapshot is the number of the text the diagnostics were computed for, also for a server that states no version.
+	/// A payload is accepted only when it names the snapshot's version or none, and the store
+	/// fences it against that version, so the host's number of the snapshot is the number of the text the diagnostics
+	/// were computed for, also for a server that states no version.
 	/// </remarks>
 	private long? HostVersionOf(MirroredDocumentSnapshot document) => _context.Documents.GetVersionNumber(document.DocumentUri, document.Version);
 
@@ -344,7 +385,14 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		if (_context.Disposal.IsDisposed)
 			return null;
 
-		if (!_context.Documents.TryStoreDiagnostics(publishedDiagnostics, expectedDocumentVersion: document.Version, sourceContent: document.Content, hostVersion: HostVersionOf(document)))
+		if (
+			!_context.Documents.TryStoreDiagnostics(
+				publishedDiagnostics,
+				expectedDocumentVersion: document.Version,
+				sourceContent: document.Content,
+				hostVersion: HostVersionOf(document)
+			)
+		)
 		{
 			_context.Logger.LogDebug(
 				"{DisplayName} diagnostics payload for '{DocumentUri}' was superseded before it could be stored and was dropped.",

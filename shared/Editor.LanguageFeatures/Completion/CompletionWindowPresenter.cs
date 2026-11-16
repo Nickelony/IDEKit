@@ -13,20 +13,25 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 
-/// <summary>Creates, shows, and closes the completion windows of a single text area, so at most one window is tracked at a time.</summary>
+/// <summary>
+/// Creates, shows, and closes the completion windows of a single text area, so at most one window is tracked at a time.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Creating a new window closes the window created or tracked by an earlier call, and a window is tracked only while it is shown.
-/// The presenter is owned by the <see cref="CompletionPresenter"/> of its text area, which creates and shows windows through it, so every shown
-/// window went through the presenter's configuration pipeline (sizing, tooltip, window hook, and click selection) and the reported presentation state
+/// Creating a new window closes the window created or tracked by an earlier call,
+/// and a window is tracked only while it is shown. The presenter is owned by the <see cref="CompletionPresenter"/>
+/// of its text area, which creates and shows windows through it, so every shown window went through the presenter's
+/// configuration pipeline (sizing, tooltip, window hook, and click selection) and the reported presentation state
 /// stays truthful.
 /// </para>
 /// <para>
-/// A host observes the tracked window through <see cref="IsWindowOpen"/>, learns about closures through <see cref="WindowClosed"/>,
-/// and can close the window with <see cref="Close"/>. Window creation and showing are not part of the public surface.
-/// The presenter must be created and used on the thread that owns <see cref="TextArea"/>, because it creates and shows the editor's completion
-/// windows and subscribes to their events directly. It holds only the window it created or tracks plus the closed-handler subscription it installs.
-/// <see cref="Close"/> is safe to call, and the presenter remains usable before and after the window closes.
+/// A host observes the tracked window through <see cref="IsWindowOpen"/>,
+/// learns about closures through <see cref="WindowClosed"/>, and can close the window with <see cref="Close"/>.
+/// Window creation and showing are not part of the public surface. The presenter must be created and used
+/// on the thread that owns <see cref="TextArea"/>, because it creates and shows the editor's completion windows
+/// and subscribes to their events directly. It holds only the window it created or tracks plus the closed-handler
+/// subscription it installs. <see cref="Close"/> is safe to call, and the presenter remains usable
+/// before and after the window closes.
 /// </para>
 /// </remarks>
 public sealed class CompletionWindowPresenter
@@ -43,10 +48,12 @@ public sealed class CompletionWindowPresenter
 	/// <param name="textArea">The text area completion windows are created for.</param>
 	/// <param name="showWindow">
 	/// Shows a created window, or <see langword="null"/> to show it with the editor's own <c>Show</c>. A test replaces
-	/// it to force the show-failure rollback, which the engine cannot reproduce through its public surface: a shown popup reopens instead of throwing
-	/// when it is shown again.
+	/// it to force the show-failure rollback, which the engine cannot reproduce through its public surface:
+	/// a shown popup reopens instead of throwing when it is shown again.
 	/// </param>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	internal CompletionWindowPresenter(TextArea textArea, Action<CompletionPopup>? showWindow = null)
 	{
 		// The presenter creates and shows the text area's completion windows and subscribes to their events
@@ -58,37 +65,46 @@ public sealed class CompletionWindowPresenter
 	}
 
 	/// <summary>
-	/// Raised when the shown window closes, whatever the cause - the window itself, a replacement, or <see cref="Close"/> -
-	/// after it stops being tracked, exactly once per shown window.
+	/// Raised when the shown window closes, whatever the cause - the window itself, a replacement,
+	/// or <see cref="Close"/> - after it stops being tracked, exactly once per shown window.
 	/// </summary>
 	/// <remarks>
-	/// A window that was created but never shown does not raise the event. A throwing subscriber propagates to whoever closed the window,
-	/// exactly like a throwing host callback on the close path.
+	/// A window that was created but never shown does not raise the event. A throwing subscriber propagates to whoever
+	/// closed the window, exactly like a throwing host callback on the close path.
 	/// </remarks>
 	public event EventHandler? WindowClosed;
 
 	/// <summary>The currently tracked completion window, or <see langword="null"/> when none is tracked.</summary>
 	/// <remarks>
-	/// A window is tracked only while it is shown; a created-but-never-shown window, a closed window, and the window <see cref="Close"/>
-	/// closes are not reported. The owning <see cref="CompletionPresenter"/>'s disposal closes the tracked window, so this is <see langword="null"/>
-	/// afterwards as well. This is the engine-typed accessor used internally; a host observes the neutral <see cref="IsWindowOpen"/>.
+	/// A window is tracked only while it is shown; a created-but-never-shown window, a closed window, and the window
+	/// <see cref="Close"/> closes are not reported. The owning <see cref="CompletionPresenter"/>'s disposal
+	/// closes the tracked window, so this is <see langword="null"/> afterwards as well. This is the engine-typed
+	/// accessor used internally; a host observes the neutral <see cref="IsWindowOpen"/>.
 	/// </remarks>
 	internal CompletionPopup? ActiveWindow { get; private set; }
 
-	/// <summary>Indicates whether a completion window is currently tracked; a window is tracked only after a successful show.</summary>
+	/// <summary>
+	/// Indicates whether a completion window is currently tracked; a window is tracked only after a successful show.
+	/// </summary>
 	public bool IsWindowOpen => ActiveWindow is not null;
 
-	/// <summary>Creates a new completion window with the given maximum height, closing the window created or tracked by an earlier call.</summary>
+	/// <summary>
+	/// Creates a new completion window with the given maximum height, closing the window created or tracked
+	/// by an earlier call.
+	/// </summary>
 	/// <param name="maxHeight">
 	/// The maximum window height; the window sizes to its content up to this value. The completion presenter
 	/// passes <see cref="CompletionWindowOptions.MaxHeight"/>.
 	/// </param>
 	/// <returns>The created window, which becomes the tracked <see cref="ActiveWindow"/> once it is shown.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maxHeight"/> is negative or not finite.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="maxHeight"/> is negative or not finite.
+	/// </exception>
 	/// <remarks>
-	/// Any tracked window is closed by the replacement and <see cref="WindowClosed"/> is raised for it. The created window is not tracked
-	/// until it is shown through <see cref="Show"/>. The keyed look of the completion frame goes on the element that draws the frame of the engine's
-	/// completion window (<see cref="CompletionSeam.CreateWindow"/> names it). The caller sizes that element before showing the window.
+	/// Any tracked window is closed by the replacement and <see cref="WindowClosed"/>
+	/// is raised for it. The created window is not tracked until it is shown through <see cref="Show"/>. The keyed look
+	/// of the completion frame goes on the element that draws the frame of the engine's completion window
+	/// (<see cref="CompletionSeam.CreateWindow"/> names it). The caller sizes that element before showing the window.
 	/// </remarks>
 	internal CompletionPopup Create(double maxHeight)
 	{
@@ -102,11 +118,13 @@ public sealed class CompletionWindowPresenter
 		return _createdWindow = CompletionSeam.CreateWindow(_textArea, maxHeight);
 	}
 
-	/// <summary>Shows the completion window created by <see cref="Create"/>, if one exists, and tracks it until it closes.</summary>
+	/// <summary>
+	/// Shows the completion window created by <see cref="Create"/>, if one exists, and tracks it until it closes.
+	/// </summary>
 	/// <remarks>
-	/// A show failure leaves the window untracked; <see cref="Close"/> can still close it. Only the window created by the most recent
-	/// <see cref="Create"/> call is shown, and no window can be tracked when this method runs: <see cref="Create"/> closes any window created
-	/// or tracked by an earlier call before it creates its own.
+	/// A show failure leaves the window untracked; <see cref="Close"/> can still close it. Only the window created
+	/// by the most recent <see cref="Create"/> call is shown, and no window can be tracked when this method runs:
+	/// <see cref="Create"/> closes any window created or tracked by an earlier call before it creates its own.
 	/// </remarks>
 	internal void Show()
 	{
@@ -129,7 +147,10 @@ public sealed class CompletionWindowPresenter
 		}
 	}
 
-	/// <summary>Closes the currently tracked completion window, or the window created by <see cref="Create"/> when it has not been shown.</summary>
+	/// <summary>
+	/// Closes the currently tracked completion window, or the window created by <see cref="Create"/>
+	/// when it has not been shown.
+	/// </summary>
 	public void Close()
 	{
 		CompletionPopup? window = ActiveWindow ?? _createdWindow;

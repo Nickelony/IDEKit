@@ -26,13 +26,17 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Creates the read-only code-block editors used by <see cref="MarkdownRenderer"/> and wraps them in their bordered host element.</summary>
+/// <summary>
+/// Creates the read-only code-block editors used by <see cref="MarkdownRenderer"/> and wraps them in their bordered
+/// host element.
+/// </summary>
 /// <remarks>
-/// Members create and touch toolkit elements, so they must run
-/// on the UI thread that owns those elements; the editors take focus only as <see cref="MarkdownRenderOptions.CodeBlockFocus"/> says,
+/// Members create and touch toolkit elements, so they must run on the UI thread
+/// that owns those elements; the editors take focus only as <see cref="MarkdownRenderOptions.CodeBlockFocus"/> says,
 /// and mouse selection and drag-and-drop follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection"/>.
-/// Language resolution follows <see cref="MarkdownRenderer.CreateCodeBlockEditor"/>, and the factory measures with the editor's own text view so tabs
-/// and word-wrap indentation count: the block is clamped to <see cref="MarkdownRenderTheme.MaxVisibleCodeBlockLines"/>.
+/// Language resolution follows <see cref="MarkdownRenderer.CreateCodeBlockEditor"/>, and the factory
+/// measures with the editor's own text view so tabs and word-wrap indentation count: the block is clamped
+/// to <see cref="MarkdownRenderTheme.MaxVisibleCodeBlockLines"/>.
 /// </remarks>
 internal static partial class MarkdownCodeBlockFactory
 {
@@ -57,7 +61,9 @@ internal static partial class MarkdownCodeBlockFactory
 	/// <param name="codeBlock">The code block to display; its language resolves syntax highlighting.</param>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <param name="options">The rendering options.</param>
-	/// <param name="customHighlightingInstaller">The callback that can claim the block's highlighting, or <see langword="null"/> for none.</param>
+	/// <param name="customHighlightingInstaller">
+	/// The callback that can claim the block's highlighting, or <see langword="null"/> for none.
+	/// </param>
 	internal static EditorControl CreateEditor(
 		MarkdownCodeBlock codeBlock,
 		MarkdownThemeResources resources,
@@ -113,12 +119,16 @@ internal static partial class MarkdownCodeBlockFactory
 		return editor;
 	}
 
-	/// <summary>Creates a read-only code-block editor that follows the scrolling and wheel policy of an embedded block.</summary>
+	/// <summary>
+	/// Creates a read-only code-block editor that follows the scrolling and wheel policy of an embedded block.
+	/// </summary>
 	/// <param name="language">The language that resolves syntax highlighting, or <see langword="null"/>.</param>
 	/// <param name="code">The code to display.</param>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <param name="options">The rendering options.</param>
-	/// <param name="customHighlightingInstaller">The callback that can claim the block's highlighting, or <see langword="null"/> for none.</param>
+	/// <param name="customHighlightingInstaller">
+	/// The callback that can claim the block's highlighting, or <see langword="null"/> for none.
+	/// </param>
 	internal static EditorControl CreateStandaloneEditor(
 		string? language,
 		string code,
@@ -141,13 +151,17 @@ internal static partial class MarkdownCodeBlockFactory
 	}
 
 	/// <summary>
-	/// Creates the bordered host element for a code block, including the measured editor height, the theme spacing and flow direction,
-	/// and the scroll-bar and wheel-chaining behavior configured through the options.
+	/// Creates the bordered host element for a code block, including the measured editor height, the theme spacing
+	/// and flow direction, and the scroll-bar and wheel-chaining behavior configured through the options.
 	/// </summary>
-	/// <param name="plan">The code block plan: the block to display, whose language resolves syntax highlighting, and the surface metrics.</param>
+	/// <param name="plan">
+	/// The code block plan: the block to display, whose language resolves syntax highlighting, and the surface metrics.
+	/// </param>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <param name="options">The rendering options.</param>
-	/// <param name="customHighlightingInstaller">The callback that can claim the block's highlighting, or <see langword="null"/> for none.</param>
+	/// <param name="customHighlightingInstaller">
+	/// The callback that can claim the block's highlighting, or <see langword="null"/> for none.
+	/// </param>
 	internal static Border CreateCodeBlockElement(
 		MarkdownCodeBlockPlan plan,
 		MarkdownThemeResources resources,
@@ -191,14 +205,18 @@ internal static partial class MarkdownCodeBlockFactory
 		return resources.Apply(frame, Border.BorderBrushProperty, MarkdownColorKind.Border);
 	}
 
-	/// <summary>Measures the height that clamps a code block to its visible lines and the height that its text needs at the wrap width.</summary>
+	/// <summary>
+	/// Measures the height that clamps a code block to its visible lines and the height that its text needs
+	/// at the wrap width.
+	/// </summary>
 	/// <param name="editor">The editor whose text view is measured.</param>
 	/// <param name="maxVisibleLines">The number of lines the block shows before it scrolls.</param>
 	/// <param name="wrapWidth">The width the text wraps at.</param>
 	/// <returns>The clamp height and the measured text height, in device-independent units.</returns>
 	/// <remarks>
-	/// The text view of an editor that no window shows yet may not follow the editor's font, so it carries that font for the measure and reports
-	/// the line height and the extent of the shown editor. Afterward the text view holds the local font values it held before.
+	/// The text view of an editor that no window shows yet may not follow the editor's font, so it carries that font
+	/// for the measure and reports the line height and the extent of the shown editor. Afterward the text view holds
+	/// the local font values it held before.
 	/// </remarks>
 	internal static (double MaxVisibleHeight, double MeasuredHeight) MeasureCodeBlock(EditorControl editor, int maxVisibleLines, double wrapWidth)
 	{
@@ -223,14 +241,16 @@ internal static partial class MarkdownCodeBlockFactory
 		}
 	}
 
-	/// <summary>Gives the text view of an editor the editor's font where the text view does not follow it yet.</summary>
+	/// <summary>
+	/// Gives the text view of an editor the editor's font where the text view does not follow it yet.
+	/// </summary>
 	/// <param name="editor">The editor whose font the text view takes.</param>
 	/// <returns>The local font values that the text view held, for <see cref="RestoreTextViewFont"/>.</returns>
 	private static partial object[] ApplyEditorFontToTextView(EditorControl editor);
 
 	/// <summary>
-	/// Puts back the local font values that the text view held before <see cref="ApplyEditorFontToTextView"/>, so it follows the editor's font
-	/// again unless it held a font of its own.
+	/// Puts back the local font values that the text view held before <see cref="ApplyEditorFontToTextView"/>,
+	/// so it follows the editor's font again unless it held a font of its own.
 	/// </summary>
 	/// <param name="editor">The editor whose text view is released.</param>
 	/// <param name="previous">The values that <see cref="ApplyEditorFontToTextView"/> returned.</param>
@@ -239,7 +259,8 @@ internal static partial class MarkdownCodeBlockFactory
 	private static double GetEditorLineHeight(EditorControl editor) => GetEditorLineHeight(editor, editor.TextArea.TextView.DefaultLineHeight);
 
 	/// <summary>
-	/// Rounds the line height that the text view reports up to a whole number, or measures the editor's font when the view reports none.
+	/// Rounds the line height that the text view reports up to a whole number, or measures the editor's font
+	/// when the view reports none.
 	/// </summary>
 	/// <param name="editor">The editor whose font the fallback measures.</param>
 	/// <param name="reportedLineHeight">The default line height of the editor's text view.</param>

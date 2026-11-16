@@ -13,7 +13,8 @@ using Avalonia.Media;
 namespace Nickelony.Toolkit.QuickPick.Avalonia.Tests;
 
 /// <summary>
-/// Raises the key and pointer events that drive a quick-pick window, and reads what its rows drew, the way Avalonia raises and builds them.
+/// Raises the key and pointer events that drive a quick-pick window, and reads what its rows drew, the way Avalonia
+/// raises and builds them.
 /// </summary>
 internal static class TestQuickPickInput
 {
@@ -73,20 +74,28 @@ internal static class TestQuickPickInput
 		container.RaiseEvent(released);
 	}
 
-	/// <summary>Lays out an element and everything below it, which realizes the containers of a list and applies their templates.</summary>
+	/// <summary>
+	/// Lays out an element and everything below it, which realizes the containers of a list and applies
+	/// their templates.
+	/// </summary>
 	public static void UpdateLayout(Control element) => element.UpdateLayout();
 
 	/// <summary>Gives the color of a solid brush.</summary>
 	public static Color ColorOf(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
 
-	/// <summary>Gives the background that the presenter of a row container draws, which is the active color while the row is active.</summary>
+	/// <summary>
+	/// Gives the background that the presenter of a row container draws, which is the active color while the row
+	/// is active.
+	/// </summary>
 	public static Color ActiveBackgroundOf(Control container) =>
 		ColorOf(TestHost.FindVisualDescendants<ContentPresenter>(container).First(presenter => presenter.Name == "RowPresenter").Background);
 
 	/// <summary>Gives the laid-out width of an element.</summary>
 	public static double WidthOf(Control element) => element.Bounds.Width;
 
-	/// <summary>Lays out an element and everything below it; a shown element is measured and arranged by its window.</summary>
+	/// <summary>
+	/// Lays out an element and everything below it; a shown element is measured and arranged by its window.
+	/// </summary>
 	public static void LayOut(Control element) => element.UpdateLayout();
 
 	/// <summary>Gives the opacity of the first text block of a row that draws the text.</summary>
@@ -96,7 +105,9 @@ internal static class TestQuickPickInput
 	/// <summary>Gives the opacity of the panel that holds the default row of an item.</summary>
 	public static double RowOpacityOf(Control container) => TestHost.FindVisualDescendants<DockPanel>(container).First().Opacity;
 
-	/// <summary>Counts the row containers the list realized, which is fewer than its rows when it virtualizes.</summary>
+	/// <summary>
+	/// Counts the row containers the list realized, which is fewer than its rows when it virtualizes.
+	/// </summary>
 	public static int RealizedRowCount(ListBox list) => TestHost.FindVisualDescendants<ListBoxItem>(list).Count();
 
 	/// <summary>Gives the container of a row, which exists while the row is realized.</summary>
@@ -127,25 +138,14 @@ internal static class TestQuickPickInput
 	}
 
 	/// <summary>Gives the texts of the text blocks that a row draws, in order.</summary>
-	public static IReadOnlyList<string> TextsOf(Control container)
-	{
-		return
-		[
-			.. TestHost
-				.FindVisualDescendants<TextBlock>(container)
-				.Select(TextOf),
-		];
-	}
+	public static IReadOnlyList<string> TextsOf(Control container) => [.. TestHost.FindVisualDescendants<TextBlock>(container).Select(TextOf)];
 
 	/// <summary>Gives the texts of the text blocks that a row draws struck through, in order.</summary>
 	public static IReadOnlyList<string> StruckThroughTextsOf(Control container)
 	{
 		return
 		[
-			.. TestHost
-				.FindVisualDescendants<TextBlock>(container)
-				.Where(textBlock => textBlock.TextDecorations is { Count: > 0 })
-				.Select(TextOf),
+			.. TestHost.FindVisualDescendants<TextBlock>(container).Where(textBlock => textBlock.TextDecorations is { Count: > 0 }).Select(TextOf),
 		];
 	}
 
@@ -153,7 +153,10 @@ internal static class TestQuickPickInput
 	private static string TextOf(TextBlock textBlock) =>
 		textBlock.Inlines is { Count: > 0 } inlines ? string.Concat(inlines.OfType<Run>().Select(run => run.Text)) : textBlock.Text ?? string.Empty;
 
-	/// <summary>Gives the images that a row shows; the default template keeps the image of a row without an icon in the tree and hides it.</summary>
+	/// <summary>
+	/// Gives the images that a row shows; the default template keeps the image of a row without an icon in the tree
+	/// and hides it.
+	/// </summary>
 	public static IReadOnlyList<IImage?> ImagesOf(Control container) =>
 		[.. TestHost.FindVisualDescendants<Image>(container).Where(image => image.IsVisible).Select(image => image.Source)];
 
@@ -166,7 +169,9 @@ internal static class TestQuickPickInput
 	/// <summary>Reports whether an element holds the keyboard focus.</summary>
 	public static bool IsFocused(InputElement element) => element.IsFocused;
 
-	/// <summary>Reports whether an element takes part in the layout, which the presenter decides by showing or hiding it.</summary>
+	/// <summary>
+	/// Reports whether an element takes part in the layout, which the presenter decides by showing or hiding it.
+	/// </summary>
 	public static bool IsShown(Control element) => element.IsVisible;
 
 	/// <summary>Measures where the frame of the open window sits against the host, as the screen shows it.</summary>

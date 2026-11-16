@@ -2,7 +2,9 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 
 namespace Nickelony.Samples;
 
-/// <summary>Applies the workspace edit that a code action or a language server produced to the documents it names, open or not.</summary>
+/// <summary>
+/// Applies the workspace edit that a code action or a language server produced to the documents it names, open or not.
+/// </summary>
 internal sealed class SampleEditApplier
 {
 	private readonly SampleDocuments _documents;
@@ -16,7 +18,10 @@ internal sealed class SampleEditApplier
 		_statusBar = statusBar;
 	}
 
-	/// <summary>The question that an edit with a change annotation that needs confirmation asks the person, which accepts until a window sets it.</summary>
+	/// <summary>
+	/// The question that an edit with a change annotation that needs confirmation asks the person,
+	/// which accepts until a window sets it.
+	/// </summary>
 	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit
 	{
 		get => _documents.ConfirmAnnotatedEdit;

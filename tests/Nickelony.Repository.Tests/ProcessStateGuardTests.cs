@@ -8,8 +8,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A library never changes process-wide state that its host owns, so a host that registers an encoding provider decides it once at startup
-/// and a library that needs a code page documents the requirement instead of registering the provider itself.
+/// A library never changes process-wide state that its host owns, so a host that registers an encoding provider
+/// decides it once at startup and a library that needs a code page documents the requirement instead of registering
+/// the provider itself.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

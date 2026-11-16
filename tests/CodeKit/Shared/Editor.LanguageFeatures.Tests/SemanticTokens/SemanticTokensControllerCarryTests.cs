@@ -33,7 +33,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Drives a controller whose source computes a set for an earlier text than the one the editor shows when the set arrives.</summary>
+/// <summary>
+/// Drives a controller whose source computes a set for an earlier text than the one the editor shows
+/// when the set arrives.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]

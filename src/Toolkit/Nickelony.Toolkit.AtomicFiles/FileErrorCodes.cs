@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>The <see cref="Exception.HResult"/> values that the atomic write and its retry tell apart.</summary>
 /// <remarks>
-/// A Windows error code reaches the exception as the HRESULT form of the Win32 error. A Unix-like system reports the errno itself.
+/// A Windows error code reaches the exception as the HRESULT form of the Win32 error. A Unix-like system reports
+/// the errno itself.
 /// </remarks>
 internal static class FileErrorCodes
 {
@@ -27,6 +28,8 @@ internal static class FileErrorCodes
 	/// <summary>ERROR_FILE_EXISTS.</summary>
 	internal const int FileExists = unchecked((int)0x80070050);
 
-	/// <summary>The Unix errno EEXIST, which the runtime reports as the exception's HResult on a Unix-like system.</summary>
+	/// <summary>
+	/// The Unix errno EEXIST, which the runtime reports as the exception's HResult on a Unix-like system.
+	/// </summary>
 	internal const int UnixAlreadyExists = 17;
 }

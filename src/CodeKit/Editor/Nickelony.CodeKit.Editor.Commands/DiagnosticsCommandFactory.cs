@@ -4,7 +4,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Commands;
 
-/// <summary>Creates the queries that read the diagnostics of one document and of the workspace from the hooks of the host.</summary>
+/// <summary>
+/// Creates the queries that read the diagnostics of one document and of the workspace from the hooks of the host.
+/// </summary>
 internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, EditorCommandHooks hooks)
 {
 	private const string GetDiagnostics = "editor.getDiagnostics";
@@ -111,7 +113,10 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 
 	private static DocumentDiagnosticsReading Describe(DocumentDiagnostics document, int maxCount)
 	{
-		DiagnosticContext[] ordered = [.. document.Diagnostics.OrderBy(diagnostic => diagnostic.Range.Start).ThenBy(diagnostic => diagnostic.Range.End)];
+		DiagnosticContext[] ordered =
+		[
+			.. document.Diagnostics.OrderBy(diagnostic => diagnostic.Range.Start).ThenBy(diagnostic => diagnostic.Range.End),
+		];
 
 		return new DocumentDiagnosticsReading(
 			Path: EditorPathResolver.PathOf(document.DocumentUri),

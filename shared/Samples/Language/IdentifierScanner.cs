@@ -3,10 +3,14 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Finds the identifiers of a text with a regular expression, which is all the sample language needs.</summary>
+/// <summary>
+/// Finds the identifiers of a text with a regular expression, which is all the sample language needs.
+/// </summary>
 internal static partial class IdentifierScanner
 {
-	/// <summary>Finds the dotted name that contains the offset, or <see langword="null"/> when the offset is not inside a name.</summary>
+	/// <summary>
+	/// Finds the dotted name that contains the offset, or <see langword="null"/> when the offset is not inside a name.
+	/// </summary>
 	internal static TextRange? FindName(string text, int offset)
 	{
 		foreach (Match match in IdentifierPattern().Matches(text))
@@ -28,13 +32,17 @@ internal static partial class IdentifierScanner
 		}
 	}
 
-	/// <summary>Finds the symbol the offset names: the dotted name that contains it, cut after the segment that holds the offset.</summary>
+	/// <summary>
+	/// Finds the symbol the offset names: the dotted name that contains it, cut after the segment that holds
+	/// the offset.
+	/// </summary>
 	/// <returns>
-	/// The segments from the first through that one, joined by dots, or <see langword="null"/> when the offset is not inside a name.
+	/// The segments from the first through that one, joined by dots, or <see langword="null"/> when the offset
+	/// is not inside a name.
 	/// </returns>
 	/// <remarks>
-	/// An offset inside <c>shout</c> of <c>util.shout(text)</c> names <c>util.shout</c>, and an offset inside <c>util</c> names <c>util</c>,
-	/// so a caller can tell the member from its qualifier.
+	/// An offset inside <c>shout</c> of <c>util.shout(text)</c> names <c>util.shout</c>, and an offset
+	/// inside <c>util</c> names <c>util</c>, so a caller can tell the member from its qualifier.
 	/// </remarks>
 	internal static string? FindSymbolPath(string text, int offset)
 	{
@@ -52,10 +60,12 @@ internal static partial class IdentifierScanner
 		return null;
 	}
 
-	/// <summary>Finds the last segment of every dotted name that starts with a symbol path, matching whole segments only.</summary>
+	/// <summary>
+	/// Finds the last segment of every dotted name that starts with a symbol path, matching whole segments only.
+	/// </summary>
 	/// <remarks>
-	/// The path <c>util.shout</c> matches <c>util.shout</c> and <c>util.shout.length</c> but not <c>util.shouts</c>, and each range
-	/// covers <c>shout</c> alone, so a rename keeps the qualifier.
+	/// The path <c>util.shout</c> matches <c>util.shout</c> and <c>util.shout.length</c> but not <c>util.shouts</c>,
+	/// and each range covers <c>shout</c> alone, so a rename keeps the qualifier.
 	/// </remarks>
 	internal static IEnumerable<TextRange> FindSegments(string text, string path)
 	{

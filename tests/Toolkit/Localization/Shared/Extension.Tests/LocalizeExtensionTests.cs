@@ -17,8 +17,8 @@ namespace Nickelony.Toolkit.Localization.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the markup extension of the adapter: the key scope, the binding to the localizer, and that the bound text follows a language switch,
-/// including a pseudo-language that grows every string.
+/// Verifies the markup extension of the adapter: the key scope, the binding to the localizer, and that the bound text
+/// follows a language switch, including a pseudo-language that grows every string.
 /// </summary>
 [STATestClass]
 public sealed class LocalizeExtensionTests
@@ -27,9 +27,13 @@ public sealed class LocalizeExtensionTests
 	{
 		var english = new Dictionary<string, string> { ["Title"] = "Save the file" };
 
-		var source = new FakeLocalizationFileSource()
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
 			.With("en", "App", System.Text.Json.JsonSerializer.Serialize(english))
-			.With("qps-ploc", "App", System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string> { ["Title"] = PseudoLocalizer.Convert("Save the file") }))
+			.With(
+				"qps-ploc",
+				"App",
+				System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string> { ["Title"] = PseudoLocalizer.Convert("Save the file") })
+			)
 			.With("en", "Nickelony", """{ "SampleWindow": { "Title": "Scoped title" } }""");
 
 		var localizer = new Localizer(source);

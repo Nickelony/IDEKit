@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Holds the nodes of a tree list by key, loads their children from the source and keeps the expand state across reloads, so a change of the source
-/// moves no expanded node, selection or focus that survives it.
+/// Holds the nodes of a tree list by key, loads their children from the source and keeps the expand
+/// state across reloads, so a change of the source moves no expanded node, selection or focus that survives it.
 /// </summary>
 internal sealed class TreeListNodeTracker<TItem, TKey>
 	where TKey : notnull
@@ -68,8 +68,9 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	}
 
 	/// <summary>
-	/// Reads the children of a node that the source holds in memory and that are not loaded yet, without expanding the node, so a search
-	/// can look into them. A node whose children load on demand is left as it is.
+	/// Reads the children of a node that the source holds in memory
+	/// and that are not loaded yet, without expanding the node, so a search can look into them. A node whose children
+	/// load on demand is left as it is.
 	/// </summary>
 	internal void LoadChildrenQuietly(RowNode<TItem, TKey> node)
 	{
@@ -81,8 +82,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	}
 
 	/// <summary>
-	/// Reads the children of a node that are not loaded yet, without expanding the node, so a filter can look into them; the task ends
-	/// when the children are in the tree.
+	/// Reads the children of a node that are not loaded yet, without expanding the node, so a filter
+	/// can look into them; the task ends when the children are in the tree.
 	/// </summary>
 	internal Task LoadChildrenAsync(RowNode<TItem, TKey> node)
 	{
@@ -112,7 +113,10 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		_changed();
 	}
 
-	/// <summary>Expands a node and every expandable node below it, loading what is not loaded; the walk ends where a node leaves the tree.</summary>
+	/// <summary>
+	/// Expands a node and every expandable node below it, loading what is not loaded; the walk ends where a node leaves
+	/// the tree.
+	/// </summary>
 	internal async Task ExpandSubtreeAsync(RowNode<TItem, TKey> node)
 	{
 		await ExpandAsync(node).ConfigureAwait(true);
@@ -156,7 +160,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	}
 
 	/// <summary>
-	/// Moves the expand state to the keys that a map gives, which maps a key that did not change to itself, and reloads the parent.
+	/// Moves the expand state to the keys that a map gives, which maps a key
+	/// that did not change to itself, and reloads the parent.
 	/// </summary>
 	internal void Replace(TKey oldKey, Func<TKey, TKey> map)
 	{
@@ -182,7 +187,9 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		return placeholder;
 	}
 
-	/// <summary>Removes the row of a new item; a placeholder that left the tree with its parent has no row to remove.</summary>
+	/// <summary>
+	/// Removes the row of a new item; a placeholder that left the tree with its parent has no row to remove.
+	/// </summary>
 	internal void RemovePlaceholder(RowNode<TItem, TKey> placeholder)
 	{
 		if (placeholder.IsDetached)
@@ -254,11 +261,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 				continue;
 			}
 
-			RowNode<TItem, TKey> created = new(item, key, parent, kind: TreeListRowKind.Item)
-			{
-				IsExpandable = expandable,
-				IsExpanded = false,
-			};
+			RowNode<TItem, TKey> created = new(item, key, parent, kind: TreeListRowKind.Item) { IsExpandable = expandable, IsExpanded = false };
 
 			_nodes[key] = created;
 			children.Add(created);

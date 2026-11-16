@@ -18,6 +18,9 @@ public enum TaskRunOutcome
 	/// <summary>The operating system refused to start the tool, or the expanded command is blank.</summary>
 	StartFailed = 3,
 
-	/// <summary>A variable of the task is undefined, so nothing was started; <see cref="TaskRunResult.UnresolvedVariables"/> names them.</summary>
+	/// <summary>
+	/// A variable of the task is undefined, so nothing was started;
+	/// <see cref="TaskRunResult.UnresolvedVariables"/> names them.
+	/// </summary>
 	UnresolvedVariables = 4,
 }

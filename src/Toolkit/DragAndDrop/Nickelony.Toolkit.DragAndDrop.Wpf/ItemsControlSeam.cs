@@ -11,12 +11,14 @@ using Element = System.Windows.FrameworkElement;
 namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 
 /// <summary>
-/// Gives the shared items-control handler its WPF calls: the pointer events, the containers of an items control, its selection and scroll.
+/// Gives the shared items-control handler its WPF calls: the pointer events, the containers of an items control,
+/// its selection and scroll.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The engine packages declare the same members, so the shared source reads one set of names. WPF numbers the containers of a control by its view,
-/// so the index of a container is the index of the item in <c>Items</c>, which differs from the index in a filtered source list.
+/// The engine packages declare the same members, so the shared source reads
+/// one set of names. WPF numbers the containers of a control by its view, so the index of a container is the index
+/// of the item in <c>Items</c>, which differs from the index in a filtered source list.
 /// </para>
 /// <para>
 /// This file never names the WPF <c>DragDrop</c> class, which <c>DragDropSeam</c> owns.
@@ -91,13 +93,13 @@ internal static class ItemsControlSeam
 	internal static bool IsHorizontal(Element element)
 	{
 		return element is ItemsControl control
-		&& FindItemsHost(control) switch
-		{
-			StackPanel panel => panel.Orientation == Orientation.Horizontal,
-			VirtualizingStackPanel panel => panel.Orientation == Orientation.Horizontal,
-			WrapPanel panel => panel.Orientation == Orientation.Horizontal,
-			_ => false,
-		};
+			&& FindItemsHost(control) switch
+			{
+				StackPanel panel => panel.Orientation == Orientation.Horizontal,
+				VirtualizingStackPanel panel => panel.Orientation == Orientation.Horizontal,
+				WrapPanel panel => panel.Orientation == Orientation.Horizontal,
+				_ => false,
+			};
 	}
 
 	internal static bool IsRightToLeft(Element element) => element.FlowDirection == FlowDirection.RightToLeft;
@@ -165,8 +167,12 @@ internal static class ItemsControlSeam
 		return ordered;
 	}
 
-	internal static bool IsSelected(Element element, int index) =>
-		element is Selector selector && selector.ItemContainerGenerator.ContainerFromIndex(index) is { } container && Selector.GetIsSelected(container);
+	internal static bool IsSelected(Element element, int index)
+	{
+		return element is Selector selector
+			&& selector.ItemContainerGenerator.ContainerFromIndex(index) is { } container
+			&& Selector.GetIsSelected(container);
+	}
 
 	internal static void SelectOnly(Element element, int index)
 	{
@@ -247,7 +253,15 @@ internal static class ItemsControlSeam
 			node.IsSelected = true;
 	}
 
-	private static void AddTreeRows(ItemsControl parent, Element tree, IList? siblings, int depth, int parentRow, Element element, List<TreeRowInfo> rows)
+	private static void AddTreeRows(
+		ItemsControl parent,
+		Element tree,
+		IList? siblings,
+		int depth,
+		int parentRow,
+		Element element,
+		List<TreeRowInfo> rows
+	)
 	{
 		for (int position = 0; position < parent.Items.Count; position++)
 		{
@@ -258,13 +272,25 @@ internal static class ItemsControlSeam
 
 			// A node that a template built takes drops inside only when the template gave it a list of children, and a node that is a container
 			// holds its own items.
-			IList? children = container.ItemsSource as IList ?? (container.ItemsSource is null && ReferenceEquals(item, container) ? container.Items : null);
+			IList? children =
+				container.ItemsSource as IList ?? (container.ItemsSource is null && ReferenceEquals(item, container) ? container.Items : null);
 
 			FrameworkElement header = FindHeader(container);
 			Point origin = header.TranslatePoint(new Point(0.0, 0.0), element);
 			int row = rows.Count;
 
-			rows.Add(new TreeRowInfo(item, container, depth, parentRow, ChildList: children, SiblingList: siblings, IsExpanded: container.IsExpanded, Bounds: new ItemBounds(Index: row, Left: origin.X, Top: origin.Y, Width: header.ActualWidth, Height: header.ActualHeight)));
+			rows.Add(
+				new TreeRowInfo(
+					item,
+					container,
+					depth,
+					parentRow,
+					ChildList: children,
+					SiblingList: siblings,
+					IsExpanded: container.IsExpanded,
+					Bounds: new ItemBounds(Index: row, Left: origin.X, Top: origin.Y, Width: header.ActualWidth, Height: header.ActualHeight)
+				)
+			);
 
 			if (container.IsExpanded)
 				AddTreeRows(parent: container, tree, siblings: children, depth: depth + 1, parentRow: row, element, rows);
@@ -274,7 +300,10 @@ internal static class ItemsControlSeam
 	private static FrameworkElement FindHeader(TreeViewItem container)
 	{
 		container.ApplyTemplate();
-		return container.Template?.FindName("PART_Header", container) as FrameworkElement ?? container.Template?.FindName("Bd", container) as FrameworkElement ?? container;
+
+		return container.Template?.FindName("PART_Header", container) as FrameworkElement
+			?? container.Template?.FindName("Bd", container) as FrameworkElement
+			?? container;
 	}
 
 	// The scroll viewer of a list scrolls by item when its content does, so the unit of an offset is the size of an item then, and a pixel otherwise.
@@ -325,7 +354,7 @@ internal static class ItemsControlSeam
 	// A press on a control that handles the pointer itself belongs to that control.
 	internal static bool IsInteractive(object? source, Element boundary)
 	{
-		for (DependencyObject? node = source as DependencyObject; node is not null && !ReferenceEquals(node, boundary); node = GetParent(node))
+		for (var node = source as DependencyObject; node is not null && !ReferenceEquals(node, boundary); node = GetParent(node))
 		{
 			if (node is ScrollBar or Thumb or TextBoxBase or Slider or ComboBox or ButtonBase or MenuBase or MenuItem)
 				return true;
@@ -337,7 +366,7 @@ internal static class ItemsControlSeam
 	// The nearest source takes the press.
 	internal static bool HasNearerSource(object? source, Element boundary)
 	{
-		for (DependencyObject? node = source as DependencyObject; node is not null && !ReferenceEquals(node, boundary); node = GetParent(node))
+		for (var node = source as DependencyObject; node is not null && !ReferenceEquals(node, boundary); node = GetParent(node))
 		{
 			if (DragDropBehavior.GetIsDragSource(node))
 				return true;
@@ -372,7 +401,15 @@ internal static class ItemsControlSeam
 	private static SourceInput Read(MouseEventArgs e, Element element)
 	{
 		Point position = e.GetPosition(element);
-		return new SourceInput(X: position.X, Y: position.Y, Modifiers: ReadModifiers(), IsPrimaryDown: e.LeftButton == MouseButtonState.Pressed, Source: e.OriginalSource, Event: e);
+
+		return new SourceInput(
+			X: position.X,
+			Y: position.Y,
+			Modifiers: ReadModifiers(),
+			IsPrimaryDown: e.LeftButton == MouseButtonState.Pressed,
+			Source: e.OriginalSource,
+			Event: e
+		);
 	}
 
 	private static InputModifiers ReadModifiers()

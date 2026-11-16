@@ -5,11 +5,19 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
-/// <summary>Pins the change annotations that the changes of a <see cref="WorkspaceEdit"/> carry and the groups the edit makes of them.</summary>
+/// <summary>
+/// Pins the change annotations that the changes of a <see cref="WorkspaceEdit"/> carry and the groups the edit makes
+/// of them.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceEditAnnotationTests
 {
-	private static readonly ChangeAnnotation s_comments = new("Changes in comments") { Description = "Touches text that is not code.", NeedsConfirmation = true };
+	private static readonly ChangeAnnotation s_comments = new("Changes in comments")
+	{
+		Description = "Touches text that is not code.",
+		NeedsConfirmation = true,
+	};
+
 	private static readonly ChangeAnnotation s_tests = new("Changes in tests");
 
 	private static TextEdit Edit(ChangeAnnotation? annotation = null) =>
@@ -31,7 +39,11 @@ public sealed class WorkspaceEditAnnotationTests
 	[TestMethod]
 	public void ATextEdit_ComparesItsAnnotationWithTheRestOfItsMembers()
 	{
-		Assert.AreEqual(Edit(s_comments), Edit(new ChangeAnnotation("Changes in comments") { Description = "Touches text that is not code.", NeedsConfirmation = true }));
+		Assert.AreEqual(
+			Edit(s_comments),
+			Edit(new ChangeAnnotation("Changes in comments") { Description = "Touches text that is not code.", NeedsConfirmation = true })
+		);
+
 		Assert.AreNotEqual(Edit(s_comments), Edit(s_tests));
 		Assert.AreNotEqual(Edit(s_comments), Edit());
 	}
@@ -44,7 +56,11 @@ public sealed class WorkspaceEditAnnotationTests
 		Assert.AreEqual(new CreateFile(target) { Annotation = s_comments }, new CreateFile(target) { Annotation = s_comments });
 		Assert.AreNotEqual(new CreateFile(target) { Annotation = s_comments }, new CreateFile(target));
 		Assert.AreNotEqual(new DeleteFile(target) { Annotation = s_comments }, new DeleteFile(target) { Annotation = s_tests });
-		Assert.AreNotEqual(new RenameFile(target, TestDocumentUris.Of("b.lua")) { Annotation = s_comments }, new RenameFile(target, TestDocumentUris.Of("b.lua")));
+
+		Assert.AreNotEqual(
+			new RenameFile(target, TestDocumentUris.Of("b.lua")) { Annotation = s_comments },
+			new RenameFile(target, TestDocumentUris.Of("b.lua"))
+		);
 
 		Assert.AreEqual(
 			new RenameFile(target, TestDocumentUris.Of("b.lua")) { Annotation = s_comments }.GetHashCode(),
@@ -130,7 +146,14 @@ public sealed class WorkspaceEditAnnotationTests
 	{
 		DocumentUri target = TestDocumentUris.Of("a.lua");
 
-		Assert.AreEqual(new WorkspaceEdit([new TextDocumentEdit(target, [Edit(s_comments)])]), new WorkspaceEdit([new TextDocumentEdit(target, [Edit(s_comments)])]));
-		Assert.AreNotEqual(new WorkspaceEdit([new TextDocumentEdit(target, [Edit(s_comments)])]), new WorkspaceEdit([new TextDocumentEdit(target, [Edit(s_tests)])]));
+		Assert.AreEqual(
+			new WorkspaceEdit([new TextDocumentEdit(target, [Edit(s_comments)])]),
+			new WorkspaceEdit([new TextDocumentEdit(target, [Edit(s_comments)])])
+		);
+
+		Assert.AreNotEqual(
+			new WorkspaceEdit([new TextDocumentEdit(target, [Edit(s_comments)])]),
+			new WorkspaceEdit([new TextDocumentEdit(target, [Edit(s_tests)])])
+		);
 	}
 }

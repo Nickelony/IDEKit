@@ -4,12 +4,15 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 
-/// <summary>Holds the semantic tokens of a text at the positions they have now, and moves them with the changes made to the text.</summary>
+/// <summary>
+/// Holds the semantic tokens of a text at the positions they have now, and moves them with the changes made
+/// to the text.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A token keeps its type and modifiers while its span follows the changes: a span that a change crosses is dropped, so the set never names
-/// text that the change replaced. A token that starts outside the text or covers no character has no span, and a token that reaches past the end
-/// of the text ends at the end.
+/// A token keeps its type and modifiers while its span follows the changes: a span that a change crosses is dropped,
+/// so the set never names text that the change replaced. A token that starts outside the text or covers no character
+/// has no span, and a token that reaches past the end of the text ends at the end.
 /// </para>
 /// <para>
 /// The set is not thread-safe; it belongs to the thread that edits the text.
@@ -22,8 +25,6 @@ public sealed class SemanticTokenSet
 
 	private readonly Entry[] _entries;
 
-	private int _count;
-
 	// For each entry, the greatest end offset of the entries up to it, so a lookup stops once no earlier span reaches the offset it asks about.
 	private int[] _greatestEnds;
 
@@ -32,7 +33,8 @@ public sealed class SemanticTokenSet
 	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="textLength"/> is negative.</exception>
 	/// <remarks>
-	/// Tokens of equal start and length paint in the order of <paramref name="tokens"/>, so the later one is painted over the earlier one.
+	/// Tokens of equal start and length paint in the order of <paramref name="tokens"/>, so the later one is painted
+	/// over the earlier one.
 	/// </remarks>
 	public SemanticTokenSet(IReadOnlyList<SemanticToken> tokens, int textLength)
 	{
@@ -51,13 +53,13 @@ public sealed class SemanticTokenSet
 			int end = Math.Min(token.Range.EndOffset, textLength);
 
 			if (end > token.Range.Offset)
-				_entries[_count++] = new Entry(Start: token.Range.Offset, end, order, token);
+				_entries[Count++] = new Entry(Start: token.Range.Offset, end, order, token);
 		}
 
 		if (!IsSortedByStart())
-			Array.Sort(array: _entries, index: 0, length: _count, comparer: EntryStartComparer.Instance);
+			Array.Sort(array: _entries, index: 0, length: Count, comparer: EntryStartComparer.Instance);
 
-		_greatestEnds = new int[_count];
+		_greatestEnds = new int[Count];
 
 		RefreshGreatestEnds();
 	}
@@ -66,27 +68,35 @@ public sealed class SemanticTokenSet
 	public static SemanticTokenSet Empty { get; } = new([], 0);
 
 	/// <summary>The number of tokens that have a span.</summary>
-	public int Count => _count;
+	public int Count { get; private set; }
 
 	/// <summary>Returns the span a token has now.</summary>
-	/// <param name="index">The position of the token among the tokens that have a span, in ascending order of start offset.</param>
+	/// <param name="index">
+	/// The position of the token among the tokens that have a span, in ascending order of start offset.
+	/// </param>
 	/// <returns>The range of the token in the text as it is.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="Count"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="index"/> is negative or not less than <see cref="Count"/>.
+	/// </exception>
 	public TextRange GetRange(int index)
 	{
-		if ((uint)index >= (uint)_count)
+		if ((uint)index >= (uint)Count)
 			throw new ArgumentOutOfRangeException(nameof(index), index, "The index is not the position of a token that has a span.");
 
 		return TextRange.FromBounds(_entries[index].Start, _entries[index].End);
 	}
 
 	/// <summary>Returns the token that has a span.</summary>
-	/// <param name="index">The position of the token among the tokens that have a span, in ascending order of start offset.</param>
+	/// <param name="index">
+	/// The position of the token among the tokens that have a span, in ascending order of start offset.
+	/// </param>
 	/// <returns>The token, whose own range is the one it was pushed with, not the span it has now.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="Count"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="index"/> is negative or not less than <see cref="Count"/>.
+	/// </exception>
 	public SemanticToken GetToken(int index)
 	{
-		if ((uint)index >= (uint)_count)
+		if ((uint)index >= (uint)Count)
 			throw new ArgumentOutOfRangeException(nameof(index), index, "The index is not the position of a token that has a span.");
 
 		return _entries[index].Token;
@@ -94,12 +104,12 @@ public sealed class SemanticTokenSet
 
 	/// <summary>Returns the tokens at the positions they have now.</summary>
 	/// <returns>
-	/// A token for each span, in push order. A token whose span did not move is the token that was pushed, and the others are copies with the range
-	/// of their span.
+	/// A token for each span, in push order. A token whose span did not move is the token that was pushed,
+	/// and the others are copies with the range of their span.
 	/// </returns>
 	internal IReadOnlyList<SemanticToken> ToTokens()
 	{
-		Entry[] ordered = _entries[.._count];
+		Entry[] ordered = _entries[..Count];
 
 		Array.Sort(ordered, static (left, right) => left.Order.CompareTo(right.Order));
 
@@ -108,7 +118,7 @@ public sealed class SemanticTokenSet
 		for (int index = 0; index < tokens.Length; index++)
 		{
 			Entry entry = ordered[index];
-			TextRange range = TextRange.FromBounds(entry.Start, entry.End);
+			var range = TextRange.FromBounds(entry.Start, entry.End);
 
 			tokens[index] = entry.Token.Range == range ? entry.Token : new SemanticToken(range, entry.Token.Type, entry.Token.Modifiers);
 		}
@@ -119,13 +129,14 @@ public sealed class SemanticTokenSet
 	/// <summary>Moves the spans through one change of the text.</summary>
 	/// <param name="change">The change, whose offset addresses the text as the set describes it.</param>
 	/// <remarks>
-	/// A span that the change crosses is dropped and leaves <see cref="Count"/>. Changes apply one at a time in the order the text made them.
+	/// A span that the change crosses is dropped and leaves <see cref="Count"/>. Changes apply one at a time
+	/// in the order the text made them.
 	/// </remarks>
 	public void Apply(TextChange change)
 	{
 		int kept = 0;
 
-		for (int index = 0; index < _count; index++)
+		for (int index = 0; index < Count; index++)
 		{
 			Entry entry = _entries[index];
 
@@ -136,19 +147,22 @@ public sealed class SemanticTokenSet
 				_entries[kept++] = entry with { Start = start, End = end };
 		}
 
-		Array.Clear(_entries, kept, _count - kept);
+		Array.Clear(_entries, kept, Count - kept);
 
-		_count = kept;
+		Count = kept;
 
 		RefreshGreatestEnds();
 	}
 
 	/// <summary>Collects the tokens whose span shares a character with a range.</summary>
 	/// <param name="range">The range, which a text line is.</param>
-	/// <param name="indexes">Receives the positions of the tokens in paint order: ascending start offset, then length, then push order.</param>
+	/// <param name="indexes">
+	/// Receives the positions of the tokens in paint order: ascending start offset, then length, then push order.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="indexes"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A token that spans several lines is collected for each of them. The call clears <paramref name="indexes"/> first.
+	/// A token that spans several lines is collected for each of them. The call clears
+	/// <paramref name="indexes"/> first.
 	/// </remarks>
 	public void CollectOverlapping(TextRange range, List<int> indexes)
 	{
@@ -156,12 +170,12 @@ public sealed class SemanticTokenSet
 
 		indexes.Clear();
 
-		if (_count == 0 || range.IsEmpty)
+		if (Count == 0 || range.IsEmpty)
 			return;
 
 		// The first entry that starts at or after the end of the range; the entries before it that still reach into the range overlap it.
 		int low = 0;
-		int high = _count;
+		int high = Count;
 
 		while (low < high)
 		{
@@ -191,12 +205,13 @@ public sealed class SemanticTokenSet
 	/// <summary>Finds the ranges in which this set paints differently from another one.</summary>
 	/// <param name="previous">The set that is shown now, or <see langword="null"/> when nothing is.</param>
 	/// <returns>
-	/// The ranges, in ascending order and apart from one another, that hold a token which one set has and the other lacks, or has with another type
-	/// or other modifiers. A comparison that finds more than 256 ranges reports the one range that spans them.
+	/// The ranges, in ascending order and apart from one another, that hold a token which one set
+	/// has and the other lacks, or has with another type or other modifiers. A comparison that finds more than 256
+	/// ranges reports the one range that spans them.
 	/// </returns>
 	/// <remarks>
-	/// Both sets must describe the same text. The tokens match in paint order, so two tokens that paint in the opposite order differ
-	/// even when each is in both sets.
+	/// Both sets must describe the same text. The tokens match in paint order, so two tokens that paint in the opposite
+	/// order differ even when each is in both sets.
 	/// </remarks>
 	public IReadOnlyList<TextRange> FindChangedRanges(SemanticTokenSet? previous)
 	{
@@ -292,7 +307,7 @@ public sealed class SemanticTokenSet
 
 	private bool IsSortedByStart()
 	{
-		for (int index = 1; index < _count; index++)
+		for (int index = 1; index < Count; index++)
 		{
 			if (_entries[index - 1].Start > _entries[index].Start)
 				return false;
@@ -320,7 +335,7 @@ public sealed class SemanticTokenSet
 
 	private int[] GetPaintOrder()
 	{
-		int[] order = new int[_count];
+		int[] order = new int[Count];
 
 		for (int index = 0; index < order.Length; index++)
 			order[index] = index;
@@ -333,12 +348,12 @@ public sealed class SemanticTokenSet
 
 	private void RefreshGreatestEnds()
 	{
-		if (_greatestEnds.Length != _count)
-			_greatestEnds = new int[_count];
+		if (_greatestEnds.Length != Count)
+			_greatestEnds = new int[Count];
 
 		int greatest = 0;
 
-		for (int index = 0; index < _count; index++)
+		for (int index = 0; index < Count; index++)
 		{
 			greatest = Math.Max(greatest, _entries[index].End);
 			_greatestEnds[index] = greatest;

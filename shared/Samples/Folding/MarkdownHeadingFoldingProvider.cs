@@ -4,11 +4,13 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Answers a folding-range request with one section for each heading of a Markdown document, which a host serves without a language server.
+/// Answers a folding-range request with one section for each heading of a Markdown document, which a host serves
+/// without a language server.
 /// </summary>
 /// <remarks>
-/// A section runs from its heading to the line before the next heading of the same or a higher level, or to the end of the document, and it leaves
-/// the blank lines at its end visible so that collapsed sections stay apart. A heading with nothing below it folds nothing.
+/// A section runs from its heading to the line before the next heading of the same or a higher level, or to the end
+/// of the document, and it leaves the blank lines at its end visible so that collapsed sections stay apart.
+/// A heading with nothing below it folds nothing.
 /// </remarks>
 internal sealed class MarkdownHeadingFoldingProvider : IFoldingRangeProvider
 {

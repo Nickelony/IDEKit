@@ -2,9 +2,12 @@ namespace Nickelony.Toolkit.QuickPick.Tests;
 
 public sealed partial class QuickPickControllerTests
 {
-	/// <summary>Holds the answer to each request back until a test releases it, and ignores the cancellation of the request.</summary>
+	/// <summary>
+	/// Holds the answer to each request back until a test releases it, and ignores the cancellation of the request.
+	/// </summary>
 	/// <remarks>
-	/// Each request gets a gate of its own, in the order of the requests, because two awaiters of one task do not both run at once.
+	/// Each request gets a gate of its own, in the order of the requests, because two awaiters of one task
+	/// do not both run at once.
 	/// </remarks>
 	private sealed class GatedAnswers
 	{
@@ -34,7 +37,9 @@ public sealed partial class QuickPickControllerTests
 
 		public void Fail(string query, Exception exception) => CompleteWithoutContext(() => Newest(query).SetException(exception));
 
-		/// <summary>Cancels the newest request for the query with the given token, or with a token the provider made itself.</summary>
+		/// <summary>
+		/// Cancels the newest request for the query with the given token, or with a token the provider made itself.
+		/// </summary>
 		public void Cancel(string query, CancellationToken token = default)
 		{
 			using var own = new CancellationTokenSource();

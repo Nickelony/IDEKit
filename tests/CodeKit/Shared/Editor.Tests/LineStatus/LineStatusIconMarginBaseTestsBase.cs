@@ -21,12 +21,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// The shared <see cref="LineStatusIconMarginBase"/> scenarios that run identically across the editor bindings: the empty default icon draws
-/// nothing in a marker draw pass, and the click path resolves the line under a position and reports the click action's result.
+/// The shared <see cref="LineStatusIconMarginBase"/> scenarios that run identically across the editor bindings:
+/// the empty default icon draws nothing in a marker draw pass, and the click path resolves the line under a position
+/// and reports the click action's result.
 /// </summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: the empty-geometry assertion, the marker draw pass, and the assertion
-/// that a drawing paints. The icon brushes, geometries, and click actions the concrete margins supply are covered by their own margin tests.
+/// A binding supplies the engine-specific operations through the hooks below: the empty-geometry assertion,
+/// the marker draw pass, and the assertion that a drawing paints. The icon brushes, geometries, and click actions
+/// the concrete margins supply are covered by their own margin tests.
 /// </remarks>
 public abstract class LineStatusIconMarginBaseTestsBase
 {

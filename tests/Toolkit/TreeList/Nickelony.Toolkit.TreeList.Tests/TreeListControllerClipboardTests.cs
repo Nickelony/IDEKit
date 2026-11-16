@@ -5,19 +5,17 @@ public sealed class TreeListControllerClipboardTests
 {
 	private static TreeListTestHost CreateHost()
 	{
-		return new(
-			[
-				TreeListTestHost.Folder("alpha", TreeListTestHost.File("one"), TreeListTestHost.Folder("deep", TreeListTestHost.File("leaf"))),
-				TreeListTestHost.File("apple"),
-				TreeListTestHost.File("banana"),
-			]
-		);
+		return new([
+			TreeListTestHost.Folder("alpha", TreeListTestHost.File("one"), TreeListTestHost.Folder("deep", TreeListTestHost.File("leaf"))),
+			TreeListTestHost.File("apple"),
+			TreeListTestHost.File("banana"),
+		]);
 	}
 
 	private static List<(TreeListClipboardKind Kind, string[] Keys)> Listen(TreeListTestHost host)
 	{
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = [];
-		host.Controller.ClipboardRequested += (object? _, ClipboardRequestedEventArgs<string> args) => requests.Add((args.Kind, [.. args.Keys]));
+		host.Controller.ClipboardRequested += (_, args) => requests.Add((args.Kind, [.. args.Keys]));
 
 		return requests;
 	}
@@ -40,7 +38,7 @@ public sealed class TreeListControllerClipboardTests
 		Assert.HasCount(1, requests);
 		Assert.AreEqual(expected, requests[0].Kind);
 
-		CollectionAssert.AreEqual(new[] { "alpha", "banana" }, requests[0].Keys);
+		Assert.AreSequenceEqual(["alpha", "banana"], requests[0].Keys);
 	}
 
 	[TestMethod]
@@ -55,7 +53,7 @@ public sealed class TreeListControllerClipboardTests
 		Assert.AreEqual(0, host.Controller.SelectedCount);
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Copy, InputModifiers.Control, 10));
 
-		CollectionAssert.AreEqual(new[] { "apple" }, requests.Single().Keys);
+		Assert.AreSequenceEqual(["apple"], requests.Single().Keys);
 	}
 
 	[TestMethod]
@@ -80,7 +78,7 @@ public sealed class TreeListControllerClipboardTests
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Paste, InputModifiers.Control, 10));
 
 		Assert.AreEqual(TreeListClipboardKind.Paste, requests.Single().Kind);
-		CollectionAssert.AreEqual(new[] { "banana" }, requests.Single().Keys);
+		Assert.AreSequenceEqual(["banana"], requests.Single().Keys);
 	}
 
 	[TestMethod]

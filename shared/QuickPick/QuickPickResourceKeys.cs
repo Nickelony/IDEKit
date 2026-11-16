@@ -13,9 +13,9 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 
 /// <summary>The resource keys of the quick-pick theme, and the addresses of the theme files.</summary>
 /// <remarks>
-/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named exactly as its key string.
-/// A theme file and the code both refer to a key through this class, so a host overrides one without spelling it. The three opacities
-/// are <see cref="double"/> resources, and the other keys are brushes.
+/// A key is typed <c>ComponentResourceKey</c> in WPF and <see cref="string"/> in Avalonia, and each property is named
+/// exactly as its key string. A theme file and the code both refer to a key through this class, so a host overrides
+/// one without spelling it. The three opacities are <see cref="double"/> resources, and the other keys are brushes.
 /// </remarks>
 public static class QuickPickResourceKeys
 {
@@ -38,8 +38,8 @@ public static class QuickPickResourceKeys
 	public static ResourceKey QuickPickBoxBusyBarForeground { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxBusyBarForeground));
 
 	/// <summary>
-	/// The opacity of the description, the detail, the trailing text, a separator and the empty row, so they stay readable
-	/// on the selected background, as a <c>double</c>.
+	/// The opacity of the description, the detail, the trailing text, a separator and the empty row, so they stay
+	/// readable on the selected background, as a <c>double</c>.
 	/// </summary>
 	public static ResourceKey QuickPickBoxRowOpacityDimmed { get; } = Create(typeof(QuickPickBox), nameof(QuickPickBoxRowOpacityDimmed));
 
@@ -53,10 +53,16 @@ public static class QuickPickResourceKeys
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>
 	public static Uri ThemeUri { get; } = new("avares://Nickelony.Toolkit.QuickPick.Avalonia/Themes/Generic.axaml");
 #else
-	/// <summary>The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go back from Dark.</summary>
+	/// <summary>
+	/// The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go
+	/// back from Dark.
+	/// </summary>
 	public static Uri LightThemeUri => new("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Light.xaml");
 
-	/// <summary>The address of the Dark theme dictionary, which a WPF host merges into its application resources for a dark look.</summary>
+	/// <summary>
+	/// The address of the Dark theme dictionary, which a WPF host merges into its application resources
+	/// for a dark look.
+	/// </summary>
 	public static Uri DarkThemeUri => new("pack://application:,,,/Nickelony.Toolkit.QuickPick.Wpf;component/Themes/Dark.xaml");
 #endif // AVALONIA
 

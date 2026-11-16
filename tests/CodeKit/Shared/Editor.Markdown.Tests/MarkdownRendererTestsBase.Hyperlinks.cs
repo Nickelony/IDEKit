@@ -17,13 +17,14 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 public abstract partial class MarkdownRendererTestsBase
 {
 	/// <summary>
-	/// Returns the target the renderer can open (<see langword="null"/> when it cannot open the link), the text, and the keyboard focusability
-	/// of the only hyperlink in the content.
+	/// Returns the target the renderer can open (<see langword="null"/> when it cannot open the link), the text,
+	/// and the keyboard focusability of the only hyperlink in the content.
 	/// </summary>
 	protected abstract (Uri? OpenableUri, string Text, bool Focusable) GetSingleLink(SharedControl content);
 
 	/// <summary>
-	/// Activates the only hyperlink in the content with a primary click, and returns whether the activation marked its event handled.
+	/// Activates the only hyperlink in the content with a primary click, and returns whether the activation marked
+	/// its event handled.
 	/// </summary>
 	protected abstract bool ActivateSingleLink(SharedControl content);
 
@@ -31,7 +32,9 @@ public abstract partial class MarkdownRendererTestsBase
 	protected abstract IReadOnlyList<RenderedLinkLook> GetLinkLooks(SharedControl content);
 
 	/// <summary>The look of one rendered hyperlink.</summary>
-	/// <param name="ShowsHandCursor">Whether the pointer shows the hand cursor over the link, which only a link the renderer can open does.</param>
+	/// <param name="ShowsHandCursor">
+	/// Whether the pointer shows the hand cursor over the link, which only a link the renderer can open does.
+	/// </param>
 	/// <param name="Foreground">The solid color of the link text.</param>
 	/// <param name="IsUnderlined">Whether the link text is underlined.</param>
 	protected readonly record struct RenderedLinkLook(bool ShowsHandCursor, ArgbColor Foreground, bool IsUnderlined);
@@ -257,7 +260,8 @@ public abstract partial class MarkdownRendererTestsBase
 	{
 		var options = new MarkdownRenderOptions { UnderlineLinks = false, HandCursorOverLinks = false };
 
-		RenderedLinkLook look = GetLinkLooks(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options)).Single();
+		RenderedLinkLook look = GetLinkLooks(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options))
+			.Single();
 
 		Assert.IsFalse(look.IsUnderlined);
 		Assert.IsFalse(look.ShowsHandCursor);

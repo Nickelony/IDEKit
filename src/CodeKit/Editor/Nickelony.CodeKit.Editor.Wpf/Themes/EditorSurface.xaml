@@ -64,10 +64,18 @@
 													/>
 													<ControlTemplate.Triggers>
 														<Trigger Property="IsMouseOver" Value="True">
-															<Setter TargetName="Bar" Property="Background" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover}}" />
+															<Setter
+																TargetName="Bar"
+																Property="Background"
+																Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover}}"
+															/>
 														</Trigger>
 														<Trigger Property="IsDragging" Value="True">
-															<Setter TargetName="Bar" Property="Background" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed}}" />
+															<Setter
+																TargetName="Bar"
+																Property="Background"
+																Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed}}"
+															/>
 														</Trigger>
 													</ControlTemplate.Triggers>
 												</ControlTemplate>
@@ -152,9 +160,13 @@
 		<Setter Property="SelectionForeground" Value="{x:Null}" />
 		<Setter Property="SelectionBorder" Value="{x:Null}" />
 		<Setter Property="SelectionCornerRadius" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionRadius}}" />
+
 		<Style.Triggers>
 			<DataTrigger Binding="{Binding Path=(SystemParameters.HighContrast)}" Value="True">
-				<Setter Property="SelectionForeground" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionForeground}}" />
+				<Setter
+					Property="SelectionForeground"
+					Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceSelectionForeground}}"
+				/>
 			</DataTrigger>
 		</Style.Triggers>
 	</Style>

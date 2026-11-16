@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Converts the <c>renameProvider</c> capability.</summary>
 /// <remarks>
-/// Reading accepts a boolean or an options object; writing always emits the boolean form. A non-boolean <c>prepareProvider</c> counts
-/// as not advertised.
+/// Reading accepts a boolean or an options object; writing always emits the boolean form.
+/// A non-boolean <c>prepareProvider</c> counts as not advertised.
 /// </remarks>
 internal sealed class RenameProviderCapabilityJsonConverter : JsonConverter<RenameProviderCapability>
 {

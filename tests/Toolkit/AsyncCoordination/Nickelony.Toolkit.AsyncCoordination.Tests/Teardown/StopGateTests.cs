@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
-/// <summary>Covers the stop gate's admission, completion, memoized stop and refusal of a stop from inside an operation.</summary>
+/// <summary>
+/// Covers the stop gate's admission, completion, memoized stop and refusal of a stop from inside an operation.
+/// </summary>
 [TestClass]
 public sealed class StopGateTests
 {

@@ -5,23 +5,27 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 
 /// <summary>Classifies a <see cref="DocumentSymbol"/>, and a workspace symbol, by its language construct.</summary>
 /// <remarks>
-/// The well-known members are the shared vocabulary. A member with a protocol <c>SymbolKind</c> identifier mirrors it one-to-one,
-/// and <see cref="Generic"/> and <see cref="Section"/>, which the protocol lacks, are never produced from a protocol value. The type is open,
-/// so <see cref="CreateCustom(string)"/> adds a kind whose identifier keeps its exact casing, and <see cref="FromIdentifier(string)"/> resolves
-/// a well-known name to its kind. The protocol bridge lives in <c>Nickelony.Lsp.Provider</c>, so this package stays protocol-free, and a host
-/// that switches over a kind keeps a default branch for the kinds it does not draw.
+/// The well-known members are the shared vocabulary. A member with a protocol <c>SymbolKind</c>
+/// identifier mirrors it one-to-one, and <see cref="Generic"/> and <see cref="Section"/>, which the protocol lacks,
+/// are never produced from a protocol value. The type is open, so <see cref="CreateCustom(string)"/> adds
+/// a kind whose identifier keeps its exact casing, and <see cref="FromIdentifier(string)"/> resolves a well-known
+/// name to its kind. The protocol bridge lives in <c>Nickelony.Lsp.Provider</c>, so this package stays protocol-free,
+/// and a host that switches over a kind keeps a default branch for the kinds it does not draw.
 /// </remarks>
 [JsonConverter(typeof(DocumentSymbolKindJsonConverter))]
 public sealed class DocumentSymbolKind : IEquatable<DocumentSymbolKind>
 {
 	/// <summary>The presentation fallback for a symbol whose producer cannot supply a kind.</summary>
 	/// <remarks>
-	/// This is not an LSP kind. A protocol kind that this package does not define maps to this member at the protocol boundary, and a producer
-	/// that cannot supply a kind uses it directly.
+	/// This is not an LSP kind. A protocol kind that this package does not define maps to this member
+	/// at the protocol boundary, and a producer that cannot supply a kind uses it directly.
 	/// </remarks>
 	public static DocumentSymbolKind Generic { get; } = new("Generic");
 
-	/// <summary>A named part of a document that no code construct declares, such as a section header of a script or a configuration file.</summary>
+	/// <summary>
+	/// A named part of a document that no code construct declares, such as a section header of a script
+	/// or a configuration file.
+	/// </summary>
 	public static DocumentSymbolKind Section { get; } = new("Section");
 
 	public static DocumentSymbolKind File { get; } = new("File");
@@ -117,9 +121,12 @@ public sealed class DocumentSymbolKind : IEquatable<DocumentSymbolKind>
 
 	/// <summary>Creates a custom kind.</summary>
 	/// <param name="identifier">
-	/// The custom identifier. After trimming, it must not be blank and must not match a well-known kind case-insensitively.
+	/// The custom identifier. After trimming, it must not be blank and must not match a well-known
+	/// kind case-insensitively.
 	/// </param>
-	/// <returns>An immutable custom kind; repeated calls with the same identifier produce equal (but distinct) instances.</returns>
+	/// <returns>
+	/// An immutable custom kind; repeated calls with the same identifier produce equal (but distinct) instances.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The identifier is blank or reserved for a well-known kind.</exception>
 	/// <example>
@@ -142,8 +149,8 @@ public sealed class DocumentSymbolKind : IEquatable<DocumentSymbolKind>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The identifier is blank.</exception>
 	/// <remarks>
-	/// Well-known identifiers are matched case-insensitively, so a canonical protocol name with a different casing resolves to the well-known kind;
-	/// any other identifier becomes a custom kind.
+	/// Well-known identifiers are matched case-insensitively, so a canonical protocol name with a different casing
+	/// resolves to the well-known kind; any other identifier becomes a custom kind.
 	/// </remarks>
 	public static DocumentSymbolKind FromIdentifier(string identifier)
 	{
@@ -170,7 +177,8 @@ public sealed class DocumentSymbolKind : IEquatable<DocumentSymbolKind>
 	/// <param name="left">The left kind, or <see langword="null"/>.</param>
 	/// <param name="right">The right kind, or <see langword="null"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> when the kinds are equal, including two <see langword="null"/> values; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the kinds are equal,
+	/// including two <see langword="null"/> values; otherwise, <see langword="false"/>.
 	/// </returns>
 	public static bool operator ==(DocumentSymbolKind? left, DocumentSymbolKind? right) =>
 		ReferenceEquals(left, right) || (left is not null && left.Equals(right));

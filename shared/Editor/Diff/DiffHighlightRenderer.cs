@@ -25,11 +25,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
 /// <summary>Paints the changed lines and the changed words of a diff behind the text of a text view.</summary>
 /// <remarks>
-/// A line run fills whole lines, an empty line run draws a thin marker where the other side has lines this side lacks,
-/// and a word run paints the characters that differ inside a changed line. The renderer draws in <see cref="KnownLayer.Background"/>, so the text
-/// and the selection cover it. The host adds the renderer to the background renderers of the text view, and assigns <see cref="Highlights"/>
-/// when the diff changes. The four fills are the keys of <see cref="EditorResourceKeys"/> that start with <c>DiffPanel</c> and end
-/// in <c>LineBrush</c> or <c>WordBrush</c>, which the text view resolves, so a switch of the theme variant redraws the view.
+/// A line run fills whole lines, an empty line run draws a thin marker where the other side
+/// has lines this side lacks, and a word run paints the characters that differ inside a changed line.
+/// The renderer draws in <see cref="KnownLayer.Background"/>, so the text and the selection cover it. The host adds
+/// the renderer to the background renderers of the text view, and assigns <see cref="Highlights"/>
+/// when the diff changes. The four fills are the keys of <see cref="EditorResourceKeys"/> that start
+/// with <c>DiffPanel</c> and end in <c>LineBrush</c> or <c>WordBrush</c>, which the text view resolves, so a switch
+/// of the theme variant redraws the view.
 /// </remarks>
 public sealed class DiffHighlightRenderer : IBackgroundRenderer
 {
@@ -116,11 +118,23 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 			}
 			else if (span.Lines.End > firstLine && span.Lines.Start <= lastLine)
 			{
-				DrawLines(textView, drawingContext, document, span, first: Math.Max(span.Lines.Start, firstLine), last: Math.Min(span.Lines.End - 1, lastLine));
+				DrawLines(
+					textView,
+					drawingContext,
+					document,
+					span,
+					first: Math.Max(span.Lines.Start, firstLine),
+					last: Math.Min(span.Lines.End - 1, lastLine)
+				);
 			}
 		}
 
-		DrawWords(textView, drawingContext, firstOffset: textView.VisualLines[0].FirstDocumentLine.Offset, lastOffset: textView.VisualLines[^1].LastDocumentLine.EndOffset);
+		DrawWords(
+			textView,
+			drawingContext,
+			firstOffset: textView.VisualLines[0].FirstDocumentLine.Offset,
+			lastOffset: textView.VisualLines[^1].LastDocumentLine.EndOffset
+		);
 	}
 
 	private void DrawLines(TextView textView, DrawingContext drawingContext, TextDocument document, DiffLineSpan span, int first, int last)
@@ -129,7 +143,12 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 
 		builder.AddSegment(
 			textView,
-			new TextSegment { StartOffset = document.GetLineByNumber(first + 1).Offset, EndOffset = LineEndWithDelimiter(document.GetLineByNumber(last + 1)) }
+
+			new TextSegment
+			{
+				StartOffset = document.GetLineByNumber(first + 1).Offset,
+				EndOffset = LineEndWithDelimiter(document.GetLineByNumber(last + 1)),
+			}
 		);
 
 		Geometry? geometry = builder.CreateGeometry();

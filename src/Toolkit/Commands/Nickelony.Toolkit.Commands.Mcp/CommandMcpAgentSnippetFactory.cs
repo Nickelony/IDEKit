@@ -6,16 +6,21 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Writes the setup text that each common agent needs to reach a running agent bridge through the relay of its application.</summary>
+/// <summary>
+/// Writes the setup text that each common agent needs to reach a running agent bridge through the relay
+/// of its application.
+/// </summary>
 /// <remarks>
 /// <para>
-/// An agent starts an MCP server as a process, so each snippet names the executable and the arguments of the relay
-/// and the name that the bridge serves: a command line for a terminal or an entry for the configuration file of the agent. The text is built
-/// from the running <see cref="CommandMcpServer"/>, so a host that offers it in a settings page or a log shows the name the bridge really has.
+/// An agent starts an MCP server as a process, so each snippet names the executable and the arguments
+/// of the relay and the name that the bridge serves: a command line for a terminal or an entry for the configuration
+/// file of the agent. The text is built from the running <see cref="CommandMcpServer"/>, so a host that offers
+/// it in a settings page or a log shows the name the bridge really has.
 /// </para>
 /// <para>
-/// An agent may change its configuration format, so a client that rejects an entry sends the person to the documentation of the agent.
-/// The set of agents grows with the package, so a host lists what <see cref="Create"/> returns and never a fixed set.
+/// An agent may change its configuration format, so a client that rejects an entry
+/// sends the person to the documentation of the agent. The set of agents grows with the package, so a host lists
+/// what <see cref="Create"/> returns and never a fixed set.
 /// </para>
 /// </remarks>
 public static partial class CommandMcpAgentSnippetFactory
@@ -25,12 +30,14 @@ public static partial class CommandMcpAgentSnippetFactory
 	/// <summary>Writes the snippets of every agent for the running bridge.</summary>
 	/// <param name="server">The running bridge, whose name the entries carry.</param>
 	/// <param name="options">
-	/// The executable, the relay arguments and the shell, or <see langword="null"/> for <see cref="CommandMcpAgentSnippetOptions.Default"/>.
+	/// The executable, the relay arguments and the shell,
+	/// or <see langword="null"/> for <see cref="CommandMcpAgentSnippetOptions.Default"/>.
 	/// </param>
 	/// <returns>The snippets, each with the agent, where the text goes and the text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="server"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
-	/// <see cref="CommandMcpAgentSnippetOptions.Executable"/> is <see langword="null"/> and the running executable cannot be found.
+	/// <see cref="CommandMcpAgentSnippetOptions.Executable"/> is <see langword="null"/> and the running executable
+	/// cannot be found.
 	/// </exception>
 	public static IReadOnlyList<CommandMcpAgentSnippet> Create(CommandMcpServer server, CommandMcpAgentSnippetOptions? options = null)
 	{
@@ -44,19 +51,53 @@ public static partial class CommandMcpAgentSnippetFactory
 		IReadOnlyList<string> arguments = options.RelayArguments;
 		CommandMcpShellKind shell = options.Shell ?? (OperatingSystem.IsWindows() ? CommandMcpShellKind.PowerShell : CommandMcpShellKind.Posix);
 
-		string commandLine = $"{QuoteWord(name, shell)} -- {string.Join(' ', new[] { executable }.Concat(arguments).Select(word => QuoteWord(word, shell)))}";
+		string commandLine =
+			$"{QuoteWord(name, shell)} -- {string.Join(' ', new[] { executable }.Concat(arguments).Select(word => QuoteWord(word, shell)))}";
+
 		string terminal = "Run in a terminal";
 
 		return
 		[
 			new(Agent: "Claude Code", Target: terminal, Language: "shell", Text: $"claude mcp add {commandLine}"),
-			new(Agent: "Claude Code", Target: ".mcp.json of the project", Language: "json", Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)),
-			new(Agent: "Claude Desktop", Target: "claude_desktop_config.json", Language: "json", Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)),
+
+			new(
+				Agent: "Claude Code",
+				Target: ".mcp.json of the project",
+				Language: "json",
+				Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)
+			),
+
+			new(
+				Agent: "Claude Desktop",
+				Target: "claude_desktop_config.json",
+				Language: "json",
+				Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)
+			),
+
 			new(Agent: "Codex", Target: terminal, Language: "shell", Text: $"codex mcp add {commandLine}"),
 			new(Agent: "Codex", Target: "~/.codex/config.toml", Language: "toml", Text: WriteToml(name, executable, arguments)),
-			new(Agent: "VS Code", Target: ".vscode/mcp.json", Language: "json", Text: WriteJson(container: "servers", name, executable, arguments, includeType: true)),
-			new(Agent: "Cursor", Target: ".cursor/mcp.json", Language: "json", Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: true)),
-			new(Agent: "Gemini CLI", Target: "~/.gemini/settings.json", Language: "json", Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)),
+
+			new(
+				Agent: "VS Code",
+				Target: ".vscode/mcp.json",
+				Language: "json",
+				Text: WriteJson(container: "servers", name, executable, arguments, includeType: true)
+			),
+
+			new(
+				Agent: "Cursor",
+				Target: ".cursor/mcp.json",
+				Language: "json",
+				Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: true)
+			),
+
+			new(
+				Agent: "Gemini CLI",
+				Target: "~/.gemini/settings.json",
+				Language: "json",
+				Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)
+			),
+
 			new(Agent: "OpenCode", Target: "opencode.json", Language: "json", Text: WriteOpenCode(name, executable, arguments)),
 		];
 	}
@@ -68,7 +109,11 @@ public static partial class CommandMcpAgentSnippetFactory
 
 		if (path is null || string.Equals(Path.GetFileNameWithoutExtension(path), "dotnet", StringComparison.OrdinalIgnoreCase))
 		{
-			string host = Path.Combine(AppContext.BaseDirectory, $"{Path.GetFileNameWithoutExtension(AppDomain.CurrentDomain.FriendlyName)}{(OperatingSystem.IsWindows() ? ".exe" : string.Empty)}");
+			string host = Path.Combine(
+				AppContext.BaseDirectory,
+				$"{Path.GetFileNameWithoutExtension(AppDomain.CurrentDomain.FriendlyName)}{(OperatingSystem.IsWindows() ? ".exe" : string.Empty)}"
+			);
+
 			path = File.Exists(host) ? host : null;
 		}
 
@@ -169,7 +214,7 @@ public static partial class CommandMcpAgentSnippetFactory
 	// A basic TOML string: quotes and backslashes escaped, and every control character written as a unicode escape.
 	private static string TomlString(string value)
 	{
-		var text = new StringBuilder(value.Length + 2).Append('"');
+		StringBuilder text = new StringBuilder(value.Length + 2).Append('"');
 
 		foreach (char character in value)
 		{

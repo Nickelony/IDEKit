@@ -5,14 +5,19 @@ using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands;
 
-/// <summary>Writes and reads the text form of a request: the command id, and after a space the arguments as one JSON value.</summary>
+/// <summary>
+/// Writes and reads the text form of a request: the command id, and after a space the arguments as one JSON value.
+/// </summary>
 /// <remarks>
-/// The arguments are written compact, with every control and non-ASCII character escaped, so the text holds no line break and survives any log
-/// file or console. The id holds no whitespace, which is what ends it, and no control character, which no log shows as itself.
+/// The arguments are written compact, with every control and non-ASCII character escaped,
+/// so the text holds no line break and survives any log file or console. The id holds no whitespace,
+/// which is what ends it, and no control character, which no log shows as itself.
 /// </remarks>
 internal static class CommandRequestText
 {
-	/// <summary>Whether an id is one token that prints as it is: it holds no whitespace and no control character.</summary>
+	/// <summary>
+	/// Whether an id is one token that prints as it is: it holds no whitespace and no control character.
+	/// </summary>
 	internal static bool IsValidId(string id) => !id.Any(character => char.IsWhiteSpace(character) || char.IsControl(character));
 
 	internal static string ToCompactJson(JsonElement element)

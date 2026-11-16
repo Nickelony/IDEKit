@@ -43,6 +43,7 @@
 		<Setter Property="Background" Value="Transparent" />
 		<Setter Property="BorderThickness" Value="0" />
 		<Setter Property="Padding" Value="{DynamicResource BreadcrumbBarSegmentPadding}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<ContentPresenter

@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers the disposal handshake: the one teardown claim, the signal that collaborators observe even when a callback on it throws, and the release
-/// of later callers.
+/// Covers the disposal handshake: the one teardown claim, the signal that collaborators observe even when a callback
+/// on it throws, and the release of later callers.
 /// </summary>
 [TestClass]
 public sealed class ProviderLifetimeTests

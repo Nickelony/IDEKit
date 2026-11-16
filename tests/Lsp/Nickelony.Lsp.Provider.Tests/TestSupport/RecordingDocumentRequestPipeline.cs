@@ -4,10 +4,12 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Records the descriptor of each request a feature provider sends, and answers it with a configured response or the descriptor's fallback.
+/// Records the descriptor of each request a feature provider sends, and answers it with a configured response
+/// or the descriptor's fallback.
 /// </summary>
 /// <remarks>
-/// A feature test reads the recorded method, offset, position, capability gate and serialized parameters instead of running a language server.
+/// A feature test reads the recorded method, offset, position, capability gate and serialized parameters
+/// instead of running a language server.
 /// </remarks>
 internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipeline
 {
@@ -18,7 +20,9 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 	/// <summary>The requests sent so far, in order.</summary>
 	internal IReadOnlyList<RecordedRequest> Requests => _requests;
 
-	/// <summary>The response the next request is answered with, or <see langword="null"/> to answer with the fallback value.</summary>
+	/// <summary>
+	/// The response the next request is answered with, or <see langword="null"/> to answer with the fallback value.
+	/// </summary>
 	/// <remarks>
 	/// A response whose type is not the request's response type is treated as no response.
 	/// </remarks>

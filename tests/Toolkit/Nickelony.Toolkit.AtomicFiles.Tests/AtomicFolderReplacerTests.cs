@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.AtomicFiles.Tests;
 
-/// <summary>Verifies that a folder is replaced whole, and that a failed replacement leaves the old folder working.</summary>
+/// <summary>
+/// Verifies that a folder is replaced whole, and that a failed replacement leaves the old folder working.
+/// </summary>
 [TestClass]
 public sealed class AtomicFolderReplacerTests
 {
@@ -86,7 +88,10 @@ public sealed class AtomicFolderReplacerTests
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
 		string backup = Path.Combine(temp.Path, "engine.previous");
 
-		AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(Request(staged, destination, backup, keepBackup: true), Token);
+		AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(
+			Request(staged, destination, backup, keepBackup: true),
+			Token
+		);
 
 		Assert.AreEqual(AtomicFolderReplaceOutcome.Replaced, result.Outcome);
 		Assert.AreEqual(backup, result.BackupFolderPath);
@@ -100,7 +105,10 @@ public sealed class AtomicFolderReplacerTests
 		using var temp = new TemporaryDirectory();
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 
-		AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(Request(Path.Combine(temp.Path, "missing"), destination), Token);
+		AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(
+			Request(Path.Combine(temp.Path, "missing"), destination),
+			Token
+		);
 
 		Assert.AreEqual(AtomicFolderReplaceOutcome.Failed, result.Outcome);
 		Assert.IsInstanceOfType<DirectoryNotFoundException>(result.Exception);
@@ -233,7 +241,12 @@ public sealed class AtomicFolderReplacerTests
 		string destination = MakeFolder(Path.Combine(temp.Path, "engine"), "old");
 		string staged = MakeFolder(Path.Combine(temp.Path, "staged"), "new");
 
-		using var held = new FileStream(path: Path.Combine(destination, "engine.dll"), mode: FileMode.Open, access: FileAccess.Read, share: FileShare.Read);
+		using var held = new FileStream(
+			path: Path.Combine(destination, "engine.dll"),
+			mode: FileMode.Open,
+			access: FileAccess.Read,
+			share: FileShare.Read
+		);
 
 		AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(Request(staged, destination), Token);
 
@@ -260,8 +273,9 @@ public sealed class AtomicFolderReplacerTests
 		string second = AtomicFolderReplacer.CreateStagingFolderPath(destination + Path.DirectorySeparatorChar);
 
 		Assert.AreEqual(temp.Path, Path.GetDirectoryName(first));
-		StringAssert.StartsWith(Path.GetFileName(first), ".engine.");
-		StringAssert.EndsWith(first, ".staged");
+		Assert.StartsWith(".engine.", Path.GetFileName(first));
+
+		Assert.EndsWith(".staged", first);
 		Assert.AreNotEqual(first, second);
 	}
 

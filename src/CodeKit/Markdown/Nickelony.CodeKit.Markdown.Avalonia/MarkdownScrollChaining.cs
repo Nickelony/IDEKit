@@ -11,7 +11,9 @@ using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
-/// <summary>Routes pointer-wheel input between a rendered content's scroll viewer and a nested scrollable code block.</summary>
+/// <summary>
+/// Routes pointer-wheel input between a rendered content's scroll viewer and a nested scrollable code block.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The rendered content scrolls itself and hands a wheel it cannot consume to an enclosing host scroller, so a wheel over a scrollable code block
@@ -164,12 +166,14 @@ internal static class MarkdownScrollChaining
 	}
 
 	/// <summary>
-	/// Scrolls the innermost ancestor scroll viewer that can take the wheel, so a wheel the rendered content cannot consume still reaches the host
-	/// even past a nearer ancestor that cannot scroll.
+	/// Scrolls the innermost ancestor scroll viewer that can take the wheel, so a wheel the rendered content
+	/// cannot consume still reaches the host even past a nearer ancestor that cannot scroll.
 	/// </summary>
 	/// <param name="element">The element whose ancestors are searched.</param>
 	/// <param name="deltaY">The wheel delta.</param>
-	/// <returns><see langword="true"/> when an ancestor scroller consumed the wheel; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when an ancestor scroller consumed the wheel; otherwise, <see langword="false"/>.
+	/// </returns>
 	private static bool ForwardToHostScroller(Visual element, double deltaY)
 	{
 		Visual? ancestor = element.GetVisualParent();

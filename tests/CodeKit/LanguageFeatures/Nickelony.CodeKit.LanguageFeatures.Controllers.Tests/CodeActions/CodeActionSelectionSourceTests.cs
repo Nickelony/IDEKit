@@ -5,8 +5,9 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies that the selection source reports the caret, selection and document of an editor, and raises its notifications for the events the
-/// controller depends on. The controller that consumes the source is covered by the controller tests.
+/// Verifies that the selection source reports the caret, selection and document of an editor,
+/// and raises its notifications for the events the controller depends on. The controller that consumes the source
+/// is covered by the controller tests.
 /// </summary>
 [TestClass]
 public sealed class CodeActionSelectionSourceTests

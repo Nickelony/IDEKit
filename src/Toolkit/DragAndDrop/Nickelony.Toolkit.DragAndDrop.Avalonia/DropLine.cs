@@ -19,7 +19,9 @@ public sealed partial class DropLine : TemplatedControl
 		AffectsMeasure<DropLine>(ThicknessProperty);
 	}
 
-	/// <summary>The height of the line, which the default theme reads from <see cref="DragDropResourceKeys.DropLineThickness"/>.</summary>
+	/// <summary>
+	/// The height of the line, which the default theme reads from <see cref="DragDropResourceKeys.DropLineThickness"/>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double Thickness
 	{

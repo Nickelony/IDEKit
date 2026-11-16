@@ -13,7 +13,9 @@ public static partial class DragDropBehavior
 		defaultMetadata: new PropertyMetadata(false, HandleRoleChanged)
 	);
 
-	/// <summary>Identifies the <c>IsDropTarget</c> attached property, which sets <c>AllowDrop</c> on the element while it holds.</summary>
+	/// <summary>
+	/// Identifies the <c>IsDropTarget</c> attached property, which sets <c>AllowDrop</c> on the element while it holds.
+	/// </summary>
 	public static readonly DependencyProperty IsDropTargetProperty = DependencyProperty.RegisterAttached(
 		name: "IsDropTarget",
 		propertyType: typeof(bool),
@@ -195,7 +197,9 @@ public static partial class DragDropBehavior
 		return (DragOptions?)element.GetValue(OptionsProperty);
 	}
 
-	/// <summary>Sets the keys that turn a move into a copy or a link and the pause before a hovered container expands.</summary>
+	/// <summary>
+	/// Sets the keys that turn a move into a copy or a link and the pause before a hovered container expands.
+	/// </summary>
 	/// <param name="element">The element.</param>
 	/// <param name="value">The options, or <see langword="null"/> for <see cref="DragOptions.Default"/>.</param>
 	public static void SetOptions(DependencyObject element, DragOptions? value)
@@ -211,7 +215,9 @@ public static partial class DragDropBehavior
 		return (bool)element.GetValue(AutoScrollProperty);
 	}
 
-	/// <summary>Sets whether an items control scrolls while the pointer is near its edge during a drag over it.</summary>
+	/// <summary>
+	/// Sets whether an items control scrolls while the pointer is near its edge during a drag over it.
+	/// </summary>
 	/// <param name="element">The element.</param>
 	/// <param name="value"><see langword="true"/> to scroll.</param>
 	public static void SetAutoScroll(DependencyObject element, bool value)

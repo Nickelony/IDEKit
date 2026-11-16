@@ -36,7 +36,10 @@ public sealed class DiagnosticHoverOperationsTests
 			CodeLink = new Uri("https://learn.example.com/CS0618"),
 		};
 
-		Assert.AreEqual("**Warning**: Obsolete call\n\ncsharp [CS0618](<https://learn.example.com/CS0618>)", DiagnosticHoverOperations.BuildMarkdown(diagnostic));
+		Assert.AreEqual(
+			"**Warning**: Obsolete call\n\ncsharp [CS0618](<https://learn.example.com/CS0618>)",
+			DiagnosticHoverOperations.BuildMarkdown(diagnostic)
+		);
 	}
 
 	[TestMethod]
@@ -47,7 +50,12 @@ public sealed class DiagnosticHoverOperationsTests
 			RelatedInformation =
 			[
 				new DiagnosticRelatedInformation(FileUri("Program.cs"), s_range, "first declared here"),
-				new DiagnosticRelatedInformation(FileUri("Other.cs"), new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), string.Empty),
+
+				new DiagnosticRelatedInformation(
+					FileUri("Other.cs"),
+					new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)),
+					string.Empty
+				),
 			],
 		};
 
@@ -65,7 +73,10 @@ public sealed class DiagnosticHoverOperationsTests
 			RelatedInformation = [new DiagnosticRelatedInformation(FileUri("Program.cs"), s_range, "first declared here")],
 		};
 
-		Assert.Contains("[line 12](diagnostic-related:0)", DiagnosticHoverOperations.BuildMarkdown(diagnostic, place => $"line {place.Range.Start.Line + 1}"));
+		Assert.Contains(
+			"[line 12](diagnostic-related:0)",
+			DiagnosticHoverOperations.BuildMarkdown(diagnostic, place => $"line {place.Range.Start.Line + 1}")
+		);
 	}
 
 	[TestMethod]
@@ -91,7 +102,10 @@ public sealed class DiagnosticHoverOperationsTests
 		var second = new DiagnosticRelatedInformation(FileUri("b.cs"), s_range, "second");
 		var diagnostic = new Diagnostic(DiagnosticSeverity.Error, "Duplicate name", new TextRange(0, 3)) { RelatedInformation = [first, second] };
 
-		Assert.IsTrue(DiagnosticHoverOperations.TryGetRelatedInformation(diagnostic, new Uri("diagnostic-related:1"), out DiagnosticRelatedInformation? found));
+		Assert.IsTrue(
+			DiagnosticHoverOperations.TryGetRelatedInformation(diagnostic, new Uri("diagnostic-related:1"), out DiagnosticRelatedInformation? found)
+		);
+
 		Assert.AreSame(second, found);
 
 		Assert.IsTrue(DiagnosticHoverOperations.TryGetRelatedInformation(diagnostic, new Uri("DIAGNOSTIC-RELATED:0"), out found));
@@ -116,7 +130,11 @@ public sealed class DiagnosticHoverOperationsTests
 	public void ANullArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => DiagnosticHoverOperations.BuildMarkdown(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => DiagnosticHoverOperations.TryGetRelatedInformation(null!, new Uri("diagnostic-related:0"), out _));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			DiagnosticHoverOperations.TryGetRelatedInformation(null!, new Uri("diagnostic-related:0"), out _)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => DiagnosticHoverOperations.TryGetRelatedInformation(Plain(), null!, out _));
 	}
 }

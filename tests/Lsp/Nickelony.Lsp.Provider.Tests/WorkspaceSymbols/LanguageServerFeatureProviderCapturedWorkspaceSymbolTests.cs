@@ -5,14 +5,15 @@ using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Reads the answers that the real servers gave to <c>workspace/symbol</c>: one of LuaLS and one of the Roslyn language server.
-/// The entries and their order are as captured; only the folder of each document URI was rewritten to the placeholder <c>WORKSPACE_URI</c>,
-/// which each test replaces with the file URI of the workspace root.
+/// Reads the answers that the real servers gave to <c>workspace/symbol</c>: one of LuaLS
+/// and one of the Roslyn language server. The entries and their order are as captured; only the folder of each document
+/// URI was rewritten to the placeholder <c>WORKSPACE_URI</c>, which each test replaces with the file URI
+/// of the workspace root.
 /// </summary>
 /// <remarks>
-/// Both servers answer the flat <c>SymbolInformation</c> shape with a range, and neither advertises <c>workspaceSymbol/resolve</c>.
-/// The tests of the <c>WorkspaceSymbol</c> shape with a bare <c>{ uri }</c> location, and of resolution, are synthetic: no server in the repository
-/// sends that shape.
+/// Both servers answer the flat <c>SymbolInformation</c> shape
+/// with a range, and neither advertises <c>workspaceSymbol/resolve</c>. The tests of the <c>WorkspaceSymbol</c> shape
+/// with a bare <c>{ uri }</c> location, and of resolution, are synthetic: no server in the repository sends that shape.
 /// </remarks>
 [TestClass]
 public sealed class LanguageServerFeatureProviderCapturedWorkspaceSymbolTests

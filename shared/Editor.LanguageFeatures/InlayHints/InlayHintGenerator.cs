@@ -23,21 +23,26 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.InlayHints;
 
 #endif // AVALONIA
 
-/// <summary>Draws the inlay hints of a document between its characters, without changing the text the document holds.</summary>
+/// <summary>
+/// Draws the inlay hints of a document between its characters, without changing the text the document holds.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A hint takes horizontal space in front of the character at its offset and owns no offset of its own, so the caret, the selection and the text
-/// of the document never see it. The caret moves from one side of a hint to the other in the same key press that moves it over the next character,
-/// and a click on the hint puts the caret at the offset the hint stands before.
+/// A hint takes horizontal space in front of the character at its offset and owns no offset of its own, so the caret,
+/// the selection and the text of the document never see it. The caret moves from one side of a hint
+/// to the other in the same key press that moves it over the next character, and a click on the hint puts the caret
+/// at the offset the hint stands before.
 /// </para>
 /// <para>
-/// The generator anchors each hint to the document it was set for, so an edit moves the hint with the text until the next answer replaces the hints.
-/// The host removes the generator from the text view before the view is torn down, and the generator is single-threaded: call its members
-/// from the thread that owns the view. The controller of <see cref="InlayHintControllerFactory"/> sets the hints.
+/// The generator anchors each hint to the document it was set for, so an edit moves the hint with the text
+/// until the next answer replaces the hints. The host removes the generator from the text view before the view
+/// is torn down, and the generator is single-threaded: call its members from the thread that owns the view.
+/// The controller of <see cref="InlayHintControllerFactory"/> sets the hints.
 /// </para>
 /// <para>
-/// The text of a hint is italic and takes the color of the key <see cref="LanguageFeaturesResourceKeys.InlayHintGeneratorForeground"/>,
-/// which the text view resolves, so a switch of the theme variant redraws the hints. A <see cref="Style"/> that the host assigns outranks the key.
+/// The text of a hint is italic and takes the color
+/// of the key <see cref="LanguageFeaturesResourceKeys.InlayHintGeneratorForeground"/>, which the text view resolves,
+/// so a switch of the theme variant redraws the hints. A <see cref="Style"/> that the host assigns outranks the key.
 /// </para>
 /// </remarks>
 public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLineTransformer
@@ -62,11 +67,19 @@ public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLine
 
 		_textView = textView;
 
-		_themedStyle = new ThemedTextRunStyle(owner: textView, foregroundKey: LanguageFeaturesResourceKeys.InlayHintGeneratorForeground, fallbackForeground: s_fallbackForeground, isItalic: true);
+		_themedStyle = new ThemedTextRunStyle(
+			owner: textView,
+			foregroundKey: LanguageFeaturesResourceKeys.InlayHintGeneratorForeground,
+			fallbackForeground: s_fallbackForeground,
+			isItalic: true
+		);
+
 		_themedStyle.Changed += (_, _) => _textView.Redraw();
 	}
 
-	/// <summary>How a hint is drawn, or <see langword="null"/> for the italic text of the key of the generator.</summary>
+	/// <summary>
+	/// How a hint is drawn, or <see langword="null"/> for the italic text of the key of the generator.
+	/// </summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
@@ -91,13 +104,15 @@ public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLine
 		_segments is null ? [] : [.. _segments.OrderBy(segment => segment.StartOffset).Select(segment => (segment.StartOffset, segment.Hint))];
 
 	/// <summary>Replaces the hints inside a range and redraws the view.</summary>
-	/// <param name="range">The range the answer covers; the hints outside it stay, and the new hints address the text the view shows.</param>
+	/// <param name="range">
+	/// The range the answer covers; the hints outside it stay, and the new hints address the text the view shows.
+	/// </param>
 	/// <param name="hints">The hints of the range; an empty list removes the hints inside the range.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="hints"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// A hint outside <paramref name="range"/> or outside the text of the view is left out. A replaced document drops every earlier hint,
-	/// because the anchors belong to the document they were made for.
+	/// A hint outside <paramref name="range"/> or outside the text of the view is left out. A replaced document drops
+	/// every earlier hint, because the anchors belong to the document they were made for.
 	/// </remarks>
 	public void SetHints(TextRange range, IReadOnlyList<InlayHint> hints)
 	{
@@ -121,8 +136,12 @@ public sealed class InlayHintGenerator : VisualLineElementGenerator, IVisualLine
 
 		TextSegmentCollection<HintSegment> segments = _segments ??= new TextSegmentCollection<HintSegment>(document);
 
-		foreach (HintSegment segment in segments.Where(segment => segment.StartOffset >= range.Offset && segment.StartOffset <= range.EndOffset).ToList())
+		foreach (
+			HintSegment segment in segments.Where(segment => segment.StartOffset >= range.Offset && segment.StartOffset <= range.EndOffset).ToList()
+		)
+		{
 			segments.Remove(segment);
+		}
 
 		foreach (InlayHint hint in hints)
 		{

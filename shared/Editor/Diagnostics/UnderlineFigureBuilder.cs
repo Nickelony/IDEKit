@@ -12,12 +12,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 #endif // AVALONIA
 
 /// <summary>
-/// Builds the point sequences of the zig-zag and straight underlines that <see cref="DiagnosticsRenderer"/> strokes under line-box rectangles.
+/// Builds the point sequences of the zig-zag and straight underlines that <see cref="DiagnosticsRenderer"/> strokes
+/// under line-box rectangles.
 /// </summary>
 /// <remarks>
-/// A figure is an open polyline: its first point starts it and every later point continues it. The builder reads no text view, so the underline math
-/// runs against a rectangle alone. It reuses one point list for every figure, so a figure is valid until the next <c>Build</c> call, and the builder
-/// is for single-threaded use.
+/// A figure is an open polyline: its first point starts it and every later point continues it. The builder reads
+/// no text view, so the underline math runs against a rectangle alone. It reuses one point list for every figure,
+/// so a figure is valid until the next <c>Build</c> call, and the builder is for single-threaded use.
 /// </remarks>
 internal sealed class UnderlineFigureBuilder
 {
@@ -27,18 +28,21 @@ internal sealed class UnderlineFigureBuilder
 
 	private readonly List<Point> _figure = [];
 
-	/// <summary>The layout of the figures: the amplitude, period and inset of a squiggle and the inset of a straight line.</summary>
+	/// <summary>
+	/// The layout of the figures: the amplitude, period and inset of a squiggle and the inset of a straight line.
+	/// </summary>
 	internal UnderlineGeometryOptions Options { get; set; } = UnderlineGeometryOptions.Default;
 
 	/// <summary>Builds the zig-zag figure of a rectangle.</summary>
 	/// <param name="rect">The line-box rectangle to underline.</param>
 	/// <returns>The points of the figure, valid until the next <c>Build</c> call.</returns>
 	/// <remarks>
-	/// The wave is a triangle wave whose crests and troughs lie the amplitude above and below a baseline, and its lowest points keep the inset
-	/// above the rectangle's bottom edge, so no point leaves the rectangle; an amplitude that does not fit a short rectangle shrinks to fit.
-	/// The figure starts at the left edge at a fixed phase of the wave, falling toward its first trough, and stops where the wave meets
-	/// the right edge, so the last segment has the slope of every other and a miter join never turns the end into a spike. A rectangle without width
-	/// yields its start point alone.
+	/// The wave is a triangle wave whose crests and troughs lie the amplitude above and below a baseline,
+	/// and its lowest points keep the inset above the rectangle's bottom edge, so no point leaves the rectangle;
+	/// an amplitude that does not fit a short rectangle shrinks to fit. The figure starts at the left edge
+	/// at a fixed phase of the wave, falling toward its first trough, and stops where the wave meets the right edge,
+	/// so the last segment has the slope of every other and a miter join never turns the end into a spike.
+	/// A rectangle without width yields its start point alone.
 	/// </remarks>
 	internal IReadOnlyList<Point> BuildSquiggle(Rect rect)
 	{
@@ -56,7 +60,9 @@ internal sealed class UnderlineFigureBuilder
 		double previousX = firstVertexX - halfPeriod;
 		double previousY = baseline - amplitude;
 
-		_figure.Add(new Point(rect.Left, Interpolate(fromX: previousX, fromY: previousY, toX: firstVertexX, toY: baseline + amplitude, x: rect.Left)));
+		_figure.Add(
+			new Point(rect.Left, Interpolate(fromX: previousX, fromY: previousY, toX: firstVertexX, toY: baseline + amplitude, x: rect.Left))
+		);
 
 		for (int index = 0; ; index++)
 		{

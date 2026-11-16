@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SelectionRanges;
 
 /// <summary>Groups the required and optional host hooks used by the <see cref="SelectionRangeController"/>.</summary>
 /// <remarks>
-/// The controller runs every hook on the thread that calls it, which is the thread that owns the editor, and rejects a required hook
-/// that is <see langword="null"/>.
+/// The controller runs every hook on the thread that calls it, which is the thread that owns the editor,
+/// and rejects a required hook that is <see langword="null"/>.
 /// </remarks>
 public sealed class SelectionRangeControllerHooks
 {
@@ -19,7 +19,8 @@ public sealed class SelectionRangeControllerHooks
 	public required Action<TextRange> SetSelection { get; init; }
 
 	/// <summary>
-	/// The optional hook that releases the editor wiring, which the controller calls once, from <see cref="SelectionRangeController.Dispose"/>.
+	/// The optional hook that releases the editor wiring,
+	/// which the controller calls once, from <see cref="SelectionRangeController.Dispose"/>.
 	/// </summary>
 	public Action? Detach { get; init; }
 }

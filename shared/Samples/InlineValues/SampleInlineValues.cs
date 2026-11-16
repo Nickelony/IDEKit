@@ -13,10 +13,14 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineValues;
 
 namespace Nickelony.Samples;
 
-/// <summary>Draws the inline values of one editor at the end of its lines, as if a debugger were stopped on the line of the caret.</summary>
+/// <summary>
+/// Draws the inline values of one editor at the end of its lines, as if a debugger were stopped on the line
+/// of the caret.
+/// </summary>
 /// <remarks>
-/// The sample has no debugger, so the caret stands in for the stopped location: the values appear on the lines up to the caret line and follow the
-/// caret as it moves. A variable lookup is answered from the script itself, as <see cref="LocalValueProvider.Evaluate"/> says.
+/// The sample has no debugger, so the caret stands in for the stopped location:
+/// the values appear on the lines up to the caret line and follow the caret as it moves. A variable lookup is answered
+/// from the script itself, as <see cref="LocalValueProvider.Evaluate"/> says.
 /// </remarks>
 internal sealed class SampleInlineValues : IDisposable
 {
@@ -28,10 +32,14 @@ internal sealed class SampleInlineValues : IDisposable
 
 	private bool _isEnabled;
 
-	/// <param name="editor">The editor whose caret marks the stopped location and whose text view draws the values.</param>
+	/// <param name="editor">
+	/// The editor whose caret marks the stopped location and whose text view draws the values.
+	/// </param>
 	/// <param name="provider">Answers the value requests.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleInlineValues(TextEditor editor, IInlineValueProvider provider, DocumentUri documentUri, ILogger? logger = null)
 	{
 		_editor = editor;

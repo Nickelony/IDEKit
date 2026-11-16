@@ -5,13 +5,13 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Sends one forwarded batch of workspace changes to the language server as LSP notifications.</summary>
 /// <remarks>
 /// <para>
-/// A settings push precedes the watched-files notification when the batch touched a configuration path. The configuration-path hook
-/// belongs to the language package, so a fault in it is contained and logged instead of breaking the forwarding; the client contains a fault
-/// of its own settings factory the same way.
+/// A settings push precedes the watched-files notification when the batch touched a configuration path.
+/// The configuration-path hook belongs to the language package, so a fault in it is contained and logged
+/// instead of breaking the forwarding; the client contains a fault of its own settings factory the same way.
 /// </para>
 /// <para>
-/// A connection failure marks the connection generation observed before the send unhealthy and propagates, so the forwarder buffers the batch
-/// for a later replay.
+/// A connection failure marks the connection generation observed before the send unhealthy and propagates,
+/// so the forwarder buffers the batch for a later replay.
 /// </para>
 /// </remarks>
 internal sealed class WorkspaceChangeSender
@@ -37,8 +37,12 @@ internal sealed class WorkspaceChangeSender
 	/// <param name="isConfigurationPath">Reports whether a normalized changed path requires a settings refresh.</param>
 	/// <param name="providerDisplayName">The provider display name used in hook-containment diagnostics.</param>
 	/// <param name="logger">The logger instance.</param>
-	/// <param name="workspaceFolders">Reads the workspace folders as they stand, which a registered string pattern is matched relative to.</param>
-	/// <param name="documentIdentity">The identity whose case rule decides how a registered pattern matches a path.</param>
+	/// <param name="workspaceFolders">
+	/// Reads the workspace folders as they stand, which a registered string pattern is matched relative to.
+	/// </param>
+	/// <param name="documentIdentity">
+	/// The identity whose case rule decides how a registered pattern matches a path.
+	/// </param>
 	internal WorkspaceChangeSender(
 		WorkspaceChangeOwnerContext owner,
 		Func<string, bool> isConfigurationPath,
@@ -59,8 +63,9 @@ internal sealed class WorkspaceChangeSender
 	}
 
 	/// <summary>
-	/// Sends one forwarded batch: a settings push (when the batch touched a configuration path) precedes the watched-files notification,
-	/// and a connection failure marks the generation observed before the send unhealthy.
+	/// Sends one forwarded batch: a settings push (when the batch touched a configuration path)
+	/// precedes the watched-files notification, and a connection failure marks the generation observed
+	/// before the send unhealthy.
 	/// </summary>
 	/// <param name="changes">The forwarded file changes.</param>
 	/// <param name="cancellationToken">A token that can cancel the sends.</param>
@@ -91,7 +96,9 @@ internal sealed class WorkspaceChangeSender
 			if (registeredWatchers is not null && !registeredWatchers.Accepts(change, roots))
 				continue;
 
-			payloads.Add(new FileEventPayload(DocumentUri.FromLocalPath(change.FilePath).ToString(), ProtocolFileChangeConversion.ToProtocol(change.Kind)));
+			payloads.Add(
+				new FileEventPayload(DocumentUri.FromLocalPath(change.FilePath).ToString(), ProtocolFileChangeConversion.ToProtocol(change.Kind))
+			);
 		}
 
 		if (payloads.Count == 0 && !shouldRefreshConfiguration)
@@ -126,7 +133,9 @@ internal sealed class WorkspaceChangeSender
 		}
 	}
 
-	/// <summary>Returns the filter of the watchers the server registered, or <see langword="null"/> when it registered none.</summary>
+	/// <summary>
+	/// Returns the filter of the watchers the server registered, or <see langword="null"/> when it registered none.
+	/// </summary>
 	/// <param name="watchers">The registered watchers of the current connection.</param>
 	private RegisteredFileWatcherFilter? GetRegisteredWatcherFilter(IReadOnlyList<FileSystemWatcherPayload> watchers)
 	{
@@ -146,9 +155,13 @@ internal sealed class WorkspaceChangeSender
 
 	private sealed record CachedFilter(IReadOnlyList<FileSystemWatcherPayload> Watchers, RegisteredFileWatcherFilter Filter);
 
-	/// <summary>Invokes the configuration-path hook, containing failures so a provider defect cannot break file forwarding.</summary>
+	/// <summary>
+	/// Invokes the configuration-path hook, containing failures so a provider defect cannot break file forwarding.
+	/// </summary>
 	/// <param name="normalizedPath">The normalized path of the changed file.</param>
-	/// <returns><see langword="true"/> when the path requires a settings refresh; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the path requires a settings refresh; otherwise, <see langword="false"/>.
+	/// </returns>
 	private bool RequiresConfigurationRefresh(string normalizedPath)
 	{
 		return CallbackContainment.Invoke(

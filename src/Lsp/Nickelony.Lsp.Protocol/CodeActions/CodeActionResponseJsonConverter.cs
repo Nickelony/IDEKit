@@ -4,10 +4,13 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Deserializes code-action responses tolerantly so one malformed element cannot fail the whole response.</summary>
+/// <summary>
+/// Deserializes code-action responses tolerantly so one malformed element cannot fail the whole response.
+/// </summary>
 /// <remarks>
-/// A payload that is not an array produces an empty response with a warning. Entries without a usable title are skipped with a warning.
-/// An edit that fails to deserialize drops only the edit; the entry survives. The opaque <c>data</c> member is preserved as a detached clone.
+/// A payload that is not an array produces an empty response with a warning. Entries without a usable title are skipped
+/// with a warning. An edit that fails to deserialize drops only the edit; the entry survives. The opaque <c>data</c>
+/// member is preserved as a detached clone.
 /// </remarks>
 internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConverter<CodeActionResponse>
 {
@@ -49,8 +52,8 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 	}
 
 	/// <summary>
-	/// Parses one code-action element and appends it when it carries a usable title; any other element is skipped, with a warning
-	/// unless it is a JSON <see langword="null"/>.
+	/// Parses one code-action element and appends it when it carries a usable title; any other element is skipped,
+	/// with a warning unless it is a JSON <see langword="null"/>.
 	/// </summary>
 	/// <param name="actions">The destination list that receives the parsed action.</param>
 	/// <param name="actionElement">The payload element to parse.</param>
@@ -116,8 +119,8 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 	/// <param name="actionElement">The action element to read from.</param>
 	/// <param name="options">The serializer options used for the nested diagnostic payloads.</param>
 	/// <returns>
-	/// The parsed diagnostics, or <see langword="null"/> when the property is absent or a JSON <see langword="null"/>; an attached empty array reads
-	/// as an empty list.
+	/// The parsed diagnostics, or <see langword="null"/> when the property is absent or a JSON <see langword="null"/>;
+	/// an attached empty array reads as an empty list.
 	/// </returns>
 	private ReadOnlyCollection<DiagnosticPayload>? ReadDiagnostics(JsonElement actionElement, JsonSerializerOptions options)
 	{
@@ -191,8 +194,9 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 	/// <param name="actionElement">The action element to read from.</param>
 	/// <returns>The parsed command, or <see langword="null"/> when the action carries no usable command.</returns>
 	/// <remarks>
-	/// The <c>command</c> member is either a command object, which a <c>CodeAction</c> carries, or a string. A string means the element
-	/// is itself a bare <c>Command</c> literal, so the string is the identifier and the arguments sit next to the member on the element.
+	/// The <c>command</c> member is either a command object, which a <c>CodeAction</c> carries,
+	/// or a string. A string means the element is itself a bare <c>Command</c> literal, so the string is the identifier
+	/// and the arguments sit next to the member on the element.
 	/// </remarks>
 	private CommandPayload? ReadCommand(JsonElement actionElement)
 	{
@@ -229,7 +233,10 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 		return new CommandPayload(JsonElementReader.GetString(commandElement, "title"), command, CloneArguments(commandElement));
 	}
 
-	/// <summary>Clones the optional arguments of a command element so the payload stays valid after its source document is disposed.</summary>
+	/// <summary>
+	/// Clones the optional arguments of a command element so the payload stays valid after its source document
+	/// is disposed.
+	/// </summary>
 	/// <param name="commandElement">The command element to read from.</param>
 	/// <returns>The cloned arguments in wire order, or <see langword="null"/> when the command carries none.</returns>
 	private static List<JsonElement>? CloneArguments(JsonElement commandElement)

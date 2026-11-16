@@ -10,16 +10,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// <summary>Finds and runs the quick fixes of one diagnostic, which need not be where the caret is.</summary>
 /// <remarks>
 /// <para>
-/// A hover over a diagnostic away from the caret has the diagnostic and no caret context, so the code-action controller of the caret
-/// cannot answer for it. This controller asks the provider for the <c>quickfix</c> actions of the range of one diagnostic, with that diagnostic
-/// in the request, and publishes them through <see cref="Controller"/>, a <see cref="CodeActionController"/> whose context is the diagnostic.
-/// A presenter shows the actions as it shows those of the caret, and the controller's guards run an action: it refuses one that is stale,
+/// A hover over a diagnostic away from the caret has the diagnostic and no caret context, so the code-action controller
+/// of the caret cannot answer for it. This controller asks the provider for the <c>quickfix</c> actions of the range
+/// of one diagnostic, with that diagnostic in the request, and publishes them through <see cref="Controller"/>,
+/// a <see cref="CodeActionController"/> whose context is the diagnostic. A presenter shows
+/// the actions as it shows those of the caret, and the controller's guards run an action: it refuses one that is stale,
 /// resolves one that has no edit, and runs the command of one that has one.
 /// </para>
 /// <para>
-/// The diagnostic stays pinned until another diagnostic replaces it or the text changes,
-/// because a range addresses the text it was reported for. The controller reports the line the diagnostic starts on as its marked line,
-/// and publishes nothing while no diagnostic is pinned. The controller and the editor must be used on the editor's thread.
+/// The diagnostic stays pinned until another diagnostic replaces it or the text changes, because a range
+/// addresses the text it was reported for. The controller reports the line the diagnostic starts on as its marked line,
+/// and publishes nothing while no diagnostic is pinned. The controller and the editor must be used
+/// on the editor's thread.
 /// </para>
 /// </remarks>
 public sealed class DiagnosticQuickFixController : IDisposable
@@ -73,26 +75,35 @@ public sealed class DiagnosticQuickFixController : IDisposable
 
 	/// <summary>The controller that publishes the quick fixes of the pinned diagnostic.</summary>
 	/// <remarks>
-	/// A <c>CodeActionPresenter</c> of a binding shows its actions. Its marked line is the line the pinned diagnostic starts on, so a host opens
-	/// the menu at its own position, as <c>TryOpenMenu(Point)</c> does. The controller is owned and disposed by this one.
+	/// A <c>CodeActionPresenter</c> of a binding shows its actions.
+	/// Its marked line is the line the pinned diagnostic starts on, so a host opens the menu at its own position,
+	/// as <c>TryOpenMenu(Point)</c> does. The controller is owned and disposed by this one.
 	/// </remarks>
 	public CodeActionController Controller { get; }
 
 	/// <summary>
-	/// Pins a diagnostic and asks the provider for its quick fixes, which replace the actions of a diagnostic that was pinned before.
+	/// Pins a diagnostic and asks the provider for its quick fixes, which replace the actions of a diagnostic
+	/// that was pinned before.
 	/// </summary>
-	/// <param name="diagnostic">The diagnostic to find the quick fixes of, whose range addresses the current text of the editor.</param>
+	/// <param name="diagnostic">
+	/// The diagnostic to find the quick fixes of, whose range addresses the current text of the editor.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A task that completes with <see langword="true"/> when the controller published at least one quick
-	/// fix for the diagnostic; otherwise, <see langword="false"/> because the diagnostic has none, the request failed or was canceled, or a newer
-	/// diagnostic or an edit superseded it.
+	/// fix for the diagnostic; otherwise, <see langword="false"/> because the diagnostic has none, the request failed
+	/// or was canceled, or a newer diagnostic or an edit superseded it.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="diagnostic"/> is <see langword="null"/>; the returned task faults.</exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the editor's thread; the returned task faults.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="diagnostic"/> is <see langword="null"/>; the returned task faults.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the editor's thread; the returned task faults.
+	/// </exception>
 	/// <remarks>
-	/// The caller starts the request and reads the answer when the task completes, so showing the diagnostic never waits for the provider.
-	/// A failure of the provider is contained and logged, as the failure of the caret's controller is.
+	/// The caller starts the request and reads the answer when the task completes, so showing the diagnostic
+	/// never waits for the provider. A failure of the provider is contained and logged, as the failure of the caret's
+	/// controller is.
 	/// </remarks>
 	public async Task<bool> RequestAsync(Diagnostic diagnostic, CancellationToken cancellationToken = default)
 	{

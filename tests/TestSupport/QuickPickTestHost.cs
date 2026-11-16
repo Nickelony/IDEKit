@@ -3,19 +3,21 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Testing;
 
 /// <summary>
-/// Builds a quick-pick controller over modes and a pumped UI thread, and records every state the controller published and every fault it reported,
-/// so a test states the user's input and reads the rows without a UI toolkit.
+/// Builds a quick-pick controller over modes and a pumped UI thread, and records every state the controller published
+/// and every fault it reported, so a test states the user's input and reads the rows without a UI toolkit.
 /// </summary>
 /// <remarks>
-/// The host disposes its controller and its UI thread, which restores the synchronization context of the test thread. A provider that answers
-/// on a pool thread is waited for by <see cref="Open"/>, <see cref="Type"/> and <see cref="Refresh"/>, which pump the UI thread
-/// until the answer arrived.
+/// The host disposes its controller and its UI thread, which restores the synchronization
+/// context of the test thread. A provider that answers on a pool thread is waited for by <see cref="Open"/>,
+/// <see cref="Type"/> and <see cref="Refresh"/>, which pump the UI thread until the answer arrived.
 /// </remarks>
 internal sealed class QuickPickTestHost : IDisposable
 {
 	private QuickPickController? _controller;
 
-	/// <param name="providers">The providers of the controller, each offered under its own prefix, in registration order.</param>
+	/// <param name="providers">
+	/// The providers of the controller, each offered under its own prefix, in registration order.
+	/// </param>
 	public QuickPickTestHost(params IQuickPickProvider[] providers)
 		: this([.. providers.Select(provider => new QuickPickMode(provider))]) { }
 
@@ -45,7 +47,9 @@ internal sealed class QuickPickTestHost : IDisposable
 	/// <summary>The controller of the host, created on first use with the default options and no store.</summary>
 	public QuickPickController Controller => _controller ?? CreateController();
 
-	/// <summary>The rows of the last published state; a separator shows as <c>--label--</c>, and a message as <c>!message</c>.</summary>
+	/// <summary>
+	/// The rows of the last published state; a separator shows as <c>--label--</c>, and a message as <c>!message</c>.
+	/// </summary>
 	public IReadOnlyList<string> RowTexts => [.. Controller.State.Rows.Select(Describe)];
 
 	/// <summary>The labels of the items of the rows of the last published state, without the separators.</summary>
@@ -82,7 +86,9 @@ internal sealed class QuickPickTestHost : IDisposable
 
 	/// <summary>Types a text and waits for the answer to it.</summary>
 	/// <param name="text">The new text of the input.</param>
-	/// <param name="rest">How long the mode waits before it queries, or <see langword="null"/> for the delay of the default options.</param>
+	/// <param name="rest">
+	/// How long the mode waits before it queries, or <see langword="null"/> for the delay of the default options.
+	/// </param>
 	public void Type(string text, TimeSpan? rest = null)
 	{
 		IReadOnlyList<QuickPickRow> before = Controller.State.Rows;
@@ -113,10 +119,12 @@ internal sealed class QuickPickTestHost : IDisposable
 	}
 
 	/// <summary>
-	/// Moves the clock past the debounce delay of the default options, or past <paramref name="rest"/>, and runs what that releases.
+	/// Moves the clock past the debounce delay of the default options, or past <paramref name="rest"/>,
+	/// and runs what that releases.
 	/// </summary>
 	/// <param name="rest">
-	/// How long a mode with a delay of its own waits before it queries, or <see langword="null"/> for the delay of the default options.
+	/// How long a mode with a delay of its own waits before it queries, or <see langword="null"/> for the delay
+	/// of the default options.
 	/// </param>
 	public void PassDebounce(TimeSpan? rest = null) => Dispatcher.Advance(rest ?? QuickPickControllerOptions.Default.QueryDebounceDelay);
 

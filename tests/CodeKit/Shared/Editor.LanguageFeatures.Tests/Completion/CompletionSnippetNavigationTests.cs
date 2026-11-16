@@ -20,7 +20,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the keys that step through the tabstops of a committed snippet, in an editor shown in a window.</summary>
+/// <summary>
+/// Verifies the keys that step through the tabstops of a committed snippet, in an editor shown in a window.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -558,7 +560,11 @@ public sealed class CompletionSnippetNavigationTests
 		{
 			var data = new CompletionItemAdapter(
 				new CompletionItem("rep") { InsertText = "rep(${1:s}, ${2:n})", InsertTextFormat = CompletionInsertTextFormat.Snippet },
-				new CompletionItemAdapterHooks { AdjustInsertion = static (_, _, insertion) => new CompletionInsertion("string." + insertion.Text, null) }
+
+				new CompletionItemAdapterHooks
+				{
+					AdjustInsertion = static (_, _, insertion) => new CompletionInsertion("string." + insertion.Text, null),
+				}
 			);
 
 			data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);

@@ -437,7 +437,9 @@ public sealed partial class LanguageServerClientTests
 		);
 	}
 
-	/// <summary>Builds a stdio transport whose child, a <c>ping</c> that never reads standard input, only termination can end.</summary>
+	/// <summary>
+	/// Builds a stdio transport whose child, a <c>ping</c> that never reads standard input, only termination can end.
+	/// </summary>
 	private static StdioLanguageServerTransport CreatePingTransport()
 	{
 		return new(
@@ -447,10 +449,12 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	/// <summary>Opens a real stdio connection and holds it open until the client cancels the attempt.</summary>
-	/// <returns>The connection, which the hold returns only if it ends without a cancellation; a canceled token throws instead.</returns>
+	/// <returns>
+	/// The connection, which the hold returns only if it ends without a cancellation; a canceled token throws instead.
+	/// </returns>
 	/// <remarks>
-	/// A transport owns everything it created until it returns the connection, so a canceled attempt terminates the process it spawned
-	/// itself instead of handing a live orphan to the client.
+	/// A transport owns everything it created until it returns the connection, so a canceled attempt terminates
+	/// the process it spawned itself instead of handing a live orphan to the client.
 	/// </remarks>
 	private static async Task<ILanguageServerConnection> HoldSpawnedConnectionAsync(
 		StdioLanguageServerTransport stdioTransport,

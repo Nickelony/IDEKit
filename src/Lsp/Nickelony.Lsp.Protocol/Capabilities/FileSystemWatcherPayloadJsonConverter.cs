@@ -5,8 +5,9 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Converts a <see cref="FileSystemWatcherPayload"/>.</summary>
 /// <remarks>
-/// Reading accepts the string form and the relative-pattern form of <c>globPattern</c>, whose base is a URI or a workspace folder, and a kind
-/// that is absent or not a number counts as every kind. Writing emits the string form for a pattern without a base.
+/// Reading accepts the string form and the relative-pattern form of <c>globPattern</c>, whose base is a URI
+/// or a workspace folder, and a kind that is absent or not a number counts as every kind. Writing emits the string form
+/// for a pattern without a base.
 /// </remarks>
 internal sealed class FileSystemWatcherPayloadJsonConverter : JsonConverter<FileSystemWatcherPayload>
 {

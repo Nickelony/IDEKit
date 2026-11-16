@@ -1,12 +1,18 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Runs a line command over marked text, so a test states the text and the selection before and after as one string each.</summary>
+/// <summary>
+/// Runs a line command over marked text, so a test states the text and the selection
+/// before and after as one string each.
+/// </summary>
 internal static class LineEditPlannerTestHelpers
 {
 	/// <summary>The answer when the command plans nothing.</summary>
 	internal const string Unchanged = "<unchanged>";
 
-	/// <summary>Plans the command and applies its edits; the caret is marked <c>|</c> and a selection <c>[</c>...<c>]</c> in the text.</summary>
+	/// <summary>
+	/// Plans the command and applies its edits; the caret is marked <c>|</c>
+	/// and a selection <c>[</c>...<c>]</c> in the text.
+	/// </summary>
 	/// <param name="marked">The text with its caret or selection marked.</param>
 	/// <param name="kind">The command to plan.</param>
 	/// <param name="folds">The collapsed fold ranges, in offsets of the unmarked text.</param>

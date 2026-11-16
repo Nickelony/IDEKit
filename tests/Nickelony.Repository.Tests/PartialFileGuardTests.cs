@@ -10,9 +10,10 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A type that spans several files names the reason in each file name: a part holds either an implemented contract or the engine-neutral
-/// half of an editor type, and a part never holds one operation of the type, because a type that outgrows one sentence splits into collaborators.
-/// The rule covers the library projects and the source that the sample heads share.
+/// A type that spans several files names the reason in each file name: a part holds either an implemented contract
+/// or the engine-neutral half of an editor type, and a part never holds one operation of the type, because a type
+/// that outgrows one sentence splits into collaborators. The rule covers the library projects and the source
+/// that the sample heads share.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

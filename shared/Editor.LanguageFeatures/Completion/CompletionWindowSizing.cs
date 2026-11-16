@@ -13,29 +13,37 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif // AVALONIA
 
-/// <summary>Chooses the items that size a completion window and clamps the measured width to the configured limits.</summary>
+/// <summary>
+/// Chooses the items that size a completion window and clamps the measured width to the configured limits.
+/// </summary>
 /// <remarks>
-/// The width comes from <see cref="CompletionSeam.MeasureRequiredWidth"/>, which lays the items out under the template,
-/// the font and the chrome of the window itself. A list shows only the rows that are visible, and laying out every item of a long
-/// list costs a template instance each. The measurement therefore covers the <see cref="MaxMeasuredItemCount"/> items with the longest display text,
-/// because a label and a detail that are longer are almost always wider. A short list is measured whole.
+/// The width comes from <see cref="CompletionSeam.MeasureRequiredWidth"/>, which lays the items
+/// out under the template, the font and the chrome of the window itself. A list shows only the rows that are visible,
+/// and laying out every item of a long list costs a template instance each. The measurement therefore covers
+/// the <see cref="MaxMeasuredItemCount"/> items with the longest display text, because a label and a detail
+/// that are longer are almost always wider. A short list is measured whole.
 /// </remarks>
 internal static class CompletionWindowSizing
 {
 	/// <summary>The largest number of items that one measurement lays out.</summary>
 	internal const int MaxMeasuredItemCount = 32;
 
-	/// <summary>Selects the items whose display text is longest, so the measurement covers the items that are most likely the widest.</summary>
+	/// <summary>
+	/// Selects the items whose display text is longest, so the measurement covers the items that are most likely
+	/// the widest.
+	/// </summary>
 	/// <param name="items">The items of the window.</param>
 	/// <param name="getDisplayInfo">An optional callback that supplies the display text and detail of an item.</param>
 	/// <param name="maxCount">The largest number of items to select.</param>
 	/// <returns>
-	/// <paramref name="items"/> itself when it holds at most <paramref name="maxCount"/> items; otherwise, the items with the longest display text,
+	/// <paramref name="items"/> itself when it holds
+	/// at most <paramref name="maxCount"/> items; otherwise, the items with the longest display text,
 	/// in the order of <paramref name="items"/>, where an earlier item wins a tie.
 	/// </returns>
 	/// <remarks>
-	/// The display text of an item is the length of its label plus the length of its detail. Without a callback, the label is the displayed content
-	/// (a text block resolves to its text when it carries any) and falls back to the item's filter text when the content cannot be read as text.
+	/// The display text of an item is the length of its label plus the length
+	/// of its detail. Without a callback, the label is the displayed content (a text block resolves to its text
+	/// when it carries any) and falls back to the item's filter text when the content cannot be read as text.
 	/// Selecting reads each item once, so the cost grows linearly with the number of items.
 	/// </remarks>
 	internal static ICompletionData[] SelectWidestItems(

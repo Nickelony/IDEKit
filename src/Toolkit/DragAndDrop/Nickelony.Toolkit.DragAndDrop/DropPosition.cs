@@ -1,11 +1,14 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>Where a drop lands.</summary>
-/// <param name="TargetKey">The key of the item the placement refers to, or <see langword="null"/> when the drop targets the top level.</param>
+/// <param name="TargetKey">
+/// The key of the item the placement refers to, or <see langword="null"/> when the drop targets the top level.
+/// </param>
 /// <param name="Placement">Where the drop lands relative to the target.</param>
 /// <param name="Level">The depth at which the dropped items appear.</param>
 /// <remarks>
-/// A position is built for every pointer event, so it is a value type that the coordinators take by <see langword="in"/>.
+/// A position is built for every pointer event, so it is a value type that the coordinators take
+/// by <see langword="in"/>.
 /// </remarks>
 public readonly record struct DropPosition(object? TargetKey, DropPlacementKind Placement, int Level)
 {

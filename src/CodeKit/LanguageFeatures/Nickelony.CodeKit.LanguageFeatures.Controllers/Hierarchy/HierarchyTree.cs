@@ -6,9 +6,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 /// <remarks>
 /// <para>
 /// The roots are the items the provider prepared at the symbol. <see cref="ExpandAsync"/> asks the provider
-/// for the children of a node once, so collapsing and expanding a node again sends no request, and a recursive call chain stays finite
-/// because nothing below an unexpanded node exists. A view binds to <see cref="VisibleNodes"/> and rebuilds its rows when <see cref="Changed"/>
-/// is raised.
+/// for the children of a node once, so collapsing and expanding a node again sends no request, and a recursive
+/// call chain stays finite because nothing below an unexpanded node exists. A view binds to <see cref="VisibleNodes"/>
+/// and rebuilds its rows when <see cref="Changed"/> is raised.
 /// </para>
 /// <para>
 /// A tree belongs to one thread, such as the UI thread: the continuation of an awaited expansion returns to the context
@@ -36,7 +36,9 @@ public sealed class HierarchyTree
 	/// <summary>Which side of an item the tree lists below it.</summary>
 	public HierarchyKind Kind { get; }
 
-	/// <summary>The nodes of the items the provider prepared, which is empty when the symbol has no hierarchy.</summary>
+	/// <summary>
+	/// The nodes of the items the provider prepared, which is empty when the symbol has no hierarchy.
+	/// </summary>
 	public IReadOnlyList<HierarchyNode> Roots { get; }
 
 	/// <summary>The nodes a view shows, in display order: each root, followed by the expanded nodes below it.</summary>
@@ -53,14 +55,23 @@ public sealed class HierarchyTree
 		}
 	}
 
-	/// <summary>Prepares the call hierarchy at a symbol and returns a tree that lists the callers or the callees below each item.</summary>
+	/// <summary>
+	/// Prepares the call hierarchy at a symbol and returns a tree that lists the callers or the callees
+	/// below each item.
+	/// </summary>
 	/// <param name="provider">Answers the prepare request and the expansion requests.</param>
 	/// <param name="request">The document and the symbol offset.</param>
-	/// <param name="kind"><see cref="HierarchyKind.IncomingCalls"/> or <see cref="HierarchyKind.OutgoingCalls"/>.</param>
+	/// <param name="kind">
+	/// <see cref="HierarchyKind.IncomingCalls"/> or <see cref="HierarchyKind.OutgoingCalls"/>.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the prepare request.</param>
 	/// <returns>The tree, whose <see cref="Roots"/> are empty when the provider prepared no item.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="provider"/> or <paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is neither of the two call kinds.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="provider"/> or <paramref name="request"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="kind"/> is neither of the two call kinds.
+	/// </exception>
 	public static async Task<HierarchyTree> OpenCallsAsync(
 		ICallHierarchyProvider provider,
 		HierarchyRequest request,
@@ -85,14 +96,21 @@ public sealed class HierarchyTree
 		);
 	}
 
-	/// <summary>Prepares the type hierarchy at a symbol and returns a tree that lists the supertypes or the subtypes below each item.</summary>
+	/// <summary>
+	/// Prepares the type hierarchy at a symbol and returns a tree that lists the supertypes or the subtypes
+	/// below each item.
+	/// </summary>
 	/// <param name="provider">Answers the prepare request and the expansion requests.</param>
 	/// <param name="request">The document and the symbol offset.</param>
 	/// <param name="kind"><see cref="HierarchyKind.Supertypes"/> or <see cref="HierarchyKind.Subtypes"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the prepare request.</param>
 	/// <returns>The tree, whose <see cref="Roots"/> are empty when the provider prepared no item.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="provider"/> or <paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is neither of the two type kinds.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="provider"/> or <paramref name="request"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="kind"/> is neither of the two type kinds.
+	/// </exception>
 	public static async Task<HierarchyTree> OpenTypesAsync(
 		ITypeHierarchyProvider provider,
 		HierarchyRequest request,
@@ -127,13 +145,17 @@ public sealed class HierarchyTree
 	/// <summary>Shows the children of a node, asking the provider for them the first time.</summary>
 	/// <param name="node">A node of this tree.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel the request. A node that is already loading joins that request, which the token of the first call governs.
+	/// A token that can cancel the request. A node that is already loading joins that request, which the token
+	/// of the first call governs.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the node is expanded; <see langword="false"/> when the provider had no answer, so a later call asks again.
+	/// <see langword="true"/> when the node is expanded; <see langword="false"/> when the provider had no answer,
+	/// so a later call asks again.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled while this call sends the request.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled while this call sends the request.
+	/// </exception>
 	public async Task<bool> ExpandAsync(HierarchyNode node, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(node);
@@ -147,7 +169,9 @@ public sealed class HierarchyTree
 		return true;
 	}
 
-	/// <summary>Hides the children of a node. The children stay loaded, so expanding the node again sends no request.</summary>
+	/// <summary>
+	/// Hides the children of a node. The children stay loaded, so expanding the node again sends no request.
+	/// </summary>
 	/// <param name="node">A node of this tree.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
 	public void Collapse(HierarchyNode node)

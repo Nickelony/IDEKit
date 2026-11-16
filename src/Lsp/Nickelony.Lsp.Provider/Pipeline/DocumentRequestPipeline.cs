@@ -3,12 +3,17 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Runs a document-scoped request through startup, the capability gate, document synchronization and the request runner.</summary>
+/// <summary>
+/// Runs a document-scoped request through startup, the capability gate,
+/// document synchronization and the request runner.
+/// </summary>
 /// <param name="context">The client and the helpers every provider collaborator shares.</param>
 /// <param name="requestRunner">The runner that sends each request under the timeout and restart policy.</param>
 /// <param name="lifecycle">The coordinator that starts the connection and reports a missing client.</param>
 /// <param name="synchronizer">The synchronizer that mirrors the requested document to the server.</param>
-/// <param name="releaseRunner">The runner that releases the request's lease and completes the close it deferred.</param>
+/// <param name="releaseRunner">
+/// The runner that releases the request's lease and completes the close it deferred.
+/// </param>
 internal sealed class DocumentRequestPipeline(
 	ProviderContext context,
 	RequestRunner requestRunner,
@@ -57,12 +62,7 @@ internal sealed class DocumentRequestPipeline(
 			// issue an additional refresh for every language-feature request.
 			if (
 				!await synchronizer
-					.SynchronizeForRequestAsync(
-						documentUri,
-						content: documentText,
-						requestLease,
-						cancellationToken
-					)
+					.SynchronizeForRequestAsync(documentUri, content: documentText, requestLease, cancellationToken)
 					.ConfigureAwait(false)
 			)
 			{

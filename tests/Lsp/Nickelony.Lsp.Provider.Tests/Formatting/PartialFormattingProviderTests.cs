@@ -66,7 +66,14 @@ public sealed class PartialFormattingProviderTests
 
 		// The caret follows the `}` that was typed at the end of the first line.
 		await new FormattingProvider(pipeline).GetOnTypeFormattingEditsAsync(
-			new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 9, triggerCharacter: "}", options: s_options),
+			new OnTypeFormattingRequest(
+				documentUri: s_documentUri,
+				documentText: Document,
+				caretOffset: 9,
+				triggerCharacter: "}",
+				options: s_options
+			),
+
 			CancellationToken.None
 		);
 
@@ -86,7 +93,14 @@ public sealed class PartialFormattingProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new FormattingProvider(pipeline).GetOnTypeFormattingEditsAsync(
-			new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 0, triggerCharacter: "\n", options: s_options),
+			new OnTypeFormattingRequest(
+				documentUri: s_documentUri,
+				documentText: Document,
+				caretOffset: 0,
+				triggerCharacter: "\n",
+				options: s_options
+			),
+
 			CancellationToken.None
 		);
 
@@ -106,8 +120,23 @@ public sealed class PartialFormattingProviderTests
 	{
 		var provider = new FormattingProvider(new RecordingDocumentRequestPipeline());
 
-		Assert.IsNull(await provider.GetRangeFormattingEditsAsync(new RangeFormattingRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(0, 3), options: s_options)));
-		Assert.IsNull(await provider.GetOnTypeFormattingEditsAsync(new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 0, triggerCharacter: "}", options: s_options)));
+		Assert.IsNull(
+			await provider.GetRangeFormattingEditsAsync(
+				new RangeFormattingRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(0, 3), options: s_options)
+			)
+		);
+
+		Assert.IsNull(
+			await provider.GetOnTypeFormattingEditsAsync(
+				new OnTypeFormattingRequest(
+					documentUri: s_documentUri,
+					documentText: Document,
+					caretOffset: 0,
+					triggerCharacter: "}",
+					options: s_options
+				)
+			)
+		);
 	}
 
 	[TestMethod]
@@ -122,8 +151,13 @@ public sealed class PartialFormattingProviderTests
 
 		var provider = new FormattingProvider(pipeline);
 
-		WorkspaceEdit? range = await provider.GetRangeFormattingEditsAsync(new RangeFormattingRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(0, 9), options: s_options));
-		WorkspaceEdit? onType = await provider.GetOnTypeFormattingEditsAsync(new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 9, triggerCharacter: "}", options: s_options));
+		WorkspaceEdit? range = await provider.GetRangeFormattingEditsAsync(
+			new RangeFormattingRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(0, 9), options: s_options)
+		);
+
+		WorkspaceEdit? onType = await provider.GetOnTypeFormattingEditsAsync(
+			new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 9, triggerCharacter: "}", options: s_options)
+		);
 
 		foreach (WorkspaceEdit? edit in new[] { range, onType })
 		{
@@ -138,8 +172,28 @@ public sealed class PartialFormattingProviderTests
 	[TestMethod]
 	public void TheRequests_RejectARangeOrACaretOutsideTheDocument()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new RangeFormattingRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(15, 10), options: s_options));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: Document.Length + 1, triggerCharacter: "}", options: s_options));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 0, triggerCharacter: null!, options: s_options));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new RangeFormattingRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(15, 10), options: s_options)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new OnTypeFormattingRequest(
+				documentUri: s_documentUri,
+				documentText: Document,
+				caretOffset: Document.Length + 1,
+				triggerCharacter: "}",
+				options: s_options
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = new OnTypeFormattingRequest(
+				documentUri: s_documentUri,
+				documentText: Document,
+				caretOffset: 0,
+				triggerCharacter: null!,
+				options: s_options
+			)
+		);
 	}
 }

@@ -6,8 +6,8 @@ using Pen = System.Windows.Media.Pen;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// The AvalonEdit binding of the shared <see cref="IndentationGuideRendererTestsBase"/> renderer scenarios; it supplies the WPF draw-capture
-/// and frozen-pen hooks.
+/// The AvalonEdit binding of the shared <see cref="IndentationGuideRendererTestsBase"/> renderer scenarios;
+/// it supplies the WPF draw-capture and frozen-pen hooks.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

@@ -12,7 +12,9 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.InlineCompletions;
 
 namespace Nickelony.Samples;
 
-/// <summary>Draws the suggestion of one editor as faded text after its caret, over the answers of an inline completion provider.</summary>
+/// <summary>
+/// Draws the suggestion of one editor as faded text after its caret, over the answers of an inline completion provider.
+/// </summary>
 internal sealed class SampleInlineCompletions : IDisposable
 {
 	private readonly InlineCompletionController _controller;
@@ -21,8 +23,12 @@ internal sealed class SampleInlineCompletions : IDisposable
 	/// <param name="editor">The editor whose text view draws the suggestion.</param>
 	/// <param name="provider">Answers the suggestion requests.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="isPopupOpen">Tells whether the completion window of the editor is open, so it takes the keys first.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="isPopupOpen">
+	/// Tells whether the completion window of the editor is open, so it takes the keys first.
+	/// </param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleInlineCompletions(
 		TextEditor editor,
 		IInlineCompletionProvider provider,

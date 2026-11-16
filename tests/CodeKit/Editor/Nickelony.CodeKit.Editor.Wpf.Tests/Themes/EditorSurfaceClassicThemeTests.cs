@@ -8,8 +8,9 @@ using ICSharpCode.AvalonEdit.Editing;
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
-/// Pins the high-contrast look of the editor: the Classic dictionary reads the system colors, selects with the system highlight and its text
-/// color, and keeps the translucent tints at a strength where the window text still reads on them.
+/// Pins the high-contrast look of the editor: the Classic dictionary reads the system colors, selects with the system
+/// highlight and its text color, and keeps the translucent tints at a strength where the window text still reads
+/// on them.
 /// </summary>
 [STATestClass]
 public sealed class EditorSurfaceClassicThemeTests
@@ -55,7 +56,7 @@ public sealed class EditorSurfaceClassicThemeTests
 	public void TheTextAreaStyle_WhileTheTriggerHolds_RecolorsTheSelectedTextWithTheKeyOfTheTheme_AndOtherwiseKeepsTheSyntaxColors()
 	{
 		ResourceDictionary surface = Load("EditorSurface");
-		Style style = (Style)surface[EditorResourceKeys.EditorSurfaceTextAreaStyle];
+		var style = (Style)surface[EditorResourceKeys.EditorSurfaceTextAreaStyle];
 
 		var trigger = (DataTrigger)Assert.ContainsSingle(style.Triggers);
 

@@ -40,6 +40,11 @@ public sealed class DiagnosticsRequestTests
 		Assert.AreNotEqual(new DiagnosticsRequest(DocumentUri, "document"), new DiagnosticsRequest(DocumentUri, "other"));
 
 	[TestMethod]
-	public void Equality_DifferentDocumentUri_AreNotEqual() =>
-		Assert.AreNotEqual(new DiagnosticsRequest(TestDocumentUris.Of("a.lua"), "document"), new DiagnosticsRequest(TestDocumentUris.Of("b.lua"), "document"));
+	public void Equality_DifferentDocumentUri_AreNotEqual()
+	{
+		Assert.AreNotEqual(
+			new DiagnosticsRequest(TestDocumentUris.Of("a.lua"), "document"),
+			new DiagnosticsRequest(TestDocumentUris.Of("b.lua"), "document")
+		);
+	}
 }

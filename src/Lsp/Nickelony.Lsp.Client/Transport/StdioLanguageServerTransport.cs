@@ -3,15 +3,17 @@ using System.Diagnostics;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Connects to a language server by launching it as a child process and speaking the protocol over its standard input and output streams.
+/// Connects to a language server by launching it as a child process and speaking the protocol over its standard input
+/// and output streams.
 /// </summary>
 /// <remarks>
 /// <para>
-/// On Windows the child is additionally bound to the host process through a job object as a best-effort guarantee that it cannot outlive
-/// a crashed host, and the transport logs a failure to bind it at the debug level.
+/// On Windows the child is additionally bound to the host process through a job object as a best-effort guarantee
+/// that it cannot outlive a crashed host, and the transport logs a failure to bind it at the debug level.
 /// </para>
 /// <para>
-/// The instance holds only its launch settings, so one instance can serve any number of clients, and every connect launches a new process.
+/// The instance holds only its launch settings, so one instance can serve any number of clients, and every connect
+/// launches a new process.
 /// </para>
 /// </remarks>
 public sealed class StdioLanguageServerTransport : ILanguageServerTransport
@@ -20,9 +22,15 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 	private readonly LanguageServerLaunchOptions _options;
 
 	/// <param name="serverExecutablePath">The language-server executable path.</param>
-	/// <param name="options">The launch settings, or <see langword="null"/> for <see cref="LanguageServerLaunchOptions.Default"/>.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="serverExecutablePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="serverExecutablePath"/> is empty or whitespace-only.</exception>
+	/// <param name="options">
+	/// The launch settings, or <see langword="null"/> for <see cref="LanguageServerLaunchOptions.Default"/>.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="serverExecutablePath"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="serverExecutablePath"/> is empty or whitespace-only.
+	/// </exception>
 	public StdioLanguageServerTransport(string serverExecutablePath, LanguageServerLaunchOptions? options = null)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(serverExecutablePath);
@@ -42,8 +50,8 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 	/// may not run it, or because the working directory does not exist.
 	/// </exception>
 	/// <remarks>
-	/// Each call resolves the working directory and invokes the guard factory of the options. An exception thrown while launching the process
-	/// propagates after the process object is disposed.
+	/// Each call resolves the working directory and invokes the guard factory of the options. An exception thrown
+	/// while launching the process propagates after the process object is disposed.
 	/// </remarks>
 	public Task<ILanguageServerConnection> ConnectAsync(LanguageServerConnectRequest request, CancellationToken cancellationToken)
 	{
@@ -87,9 +95,12 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 			return ValueTask.CompletedTask;
 		}
 
-		/// <summary>Releases the streams and the process, each independently, so one failed disposal cannot skip the others.</summary>
+		/// <summary>
+		/// Releases the streams and the process, each independently, so one failed disposal cannot skip the others.
+		/// </summary>
 		/// <remarks>
-		/// The client's background read loops depend on the streams and the process being released even when one disposal throws.
+		/// The client's background read loops depend on the streams and the process being released
+		/// even when one disposal throws.
 		/// </remarks>
 		internal void Release()
 		{

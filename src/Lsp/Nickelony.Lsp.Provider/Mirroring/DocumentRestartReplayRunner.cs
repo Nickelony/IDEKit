@@ -3,10 +3,11 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Reopens the documents that a restart captured, each through its own per-document lane.</summary>
 /// <remarks>
 /// A document that holds a lease is reopened, whether the lease is a host's open or only a request's,
-/// because a request that retries after the restart asks about its document. A document that was closed or retracked while the restart was in flight,
-/// or whose request finished, is skipped, so a replay never leaves a phantom server-open record behind. A document renamed after the capture
-/// is reopened under its new URI, because the replay ends only when no leased record is left closed. A reopen that fails invalidates
-/// the tracked server copy, and the unfinished documents are handed back so a later start resumes.
+/// because a request that retries after the restart asks about its document. A document that was closed or retracked
+/// while the restart was in flight, or whose request finished, is skipped, so a replay never leaves a phantom
+/// server-open record behind. A document renamed after the capture is reopened under its new URI, because the replay
+/// ends only when no leased record is left closed. A reopen that fails invalidates the tracked server copy,
+/// and the unfinished documents are handed back so a later start resumes.
 /// </remarks>
 internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 {
@@ -16,7 +17,9 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 	private readonly DocumentNotificationSender _notificationSender;
 	private readonly DocumentSignals _signals;
 
-	/// <param name="context">The client, the tracked documents and the disposal every provider collaborator shares.</param>
+	/// <param name="context">
+	/// The client, the tracked documents and the disposal every provider collaborator shares.
+	/// </param>
 	/// <param name="scheduler">The scheduler that serializes the operations of one document.</param>
 	/// <param name="notificationSender">The sender of the open notification.</param>
 	/// <param name="signals">The reactions of the features that consume what happened to a document.</param>
@@ -35,8 +38,8 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 	}
 
 	/// <summary>
-	/// Reopens the tracked documents captured before a restart, each through its own per-document lane so a concurrent close or retracking
-	/// cannot race the reopen.
+	/// Reopens the tracked documents captured before a restart, each through its own per-document lane so a concurrent
+	/// close or retracking cannot race the reopen.
 	/// </summary>
 	/// <returns>
 	/// <see langword="null"/> when every document was processed; otherwise, the documents that still need a reopen,
@@ -66,8 +69,7 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 			// A rename after the capture moved a record to a URI the snapshots do not name, so the snapshots missed it. The next pass takes every
 			// document still owed under the URI it has now, and it ends when a pass finds none.
 			pass = _documents.GetDocumentsAwaitingReopen();
-		}
-		while (pass.Count > 0);
+		} while (pass.Count > 0);
 
 		return null;
 	}
@@ -98,8 +100,7 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 						if (pendingReopen.HostHoldsDocument)
 							_signals.Synchronized(pendingRequest.Document, pendingRequest.Kind);
 					}
-					catch (Exception replayException)
-						when (replayException is IOException or ObjectDisposedException or OperationCanceledException)
+					catch (Exception replayException) when (replayException is IOException or ObjectDisposedException or OperationCanceledException)
 					{
 						// The replay failed mid-flight: invalidate the tracked server copy so the document is
 						// reopened on the next synchronization instead of being treated as synchronized.

@@ -4,7 +4,10 @@ using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.Settings.Tests;
 
-/// <summary>Covers the version of a settings file: the upgrade steps, the version a save writes, and the files from a newer build.</summary>
+/// <summary>
+/// Covers the version of a settings file: the upgrade steps, the version a save writes, and the files
+/// from a newer build.
+/// </summary>
 [TestClass]
 public sealed class JsonDocumentStoreUpgradeTests
 {
@@ -147,7 +150,7 @@ public sealed class JsonDocumentStoreUpgradeTests
 		JsonDocumentLoadResult<FakeEvolvingSettings> load = await store.LoadAsync(Token);
 
 		Assert.AreEqual(JsonDocumentLoadOutcome.Rejected, load.Outcome);
-		StringAssert.Contains(load.RejectionReason, "not a whole number");
+		Assert.Contains("not a whole number", load.RejectionReason);
 
 		Assert.AreEqual(JsonDocumentSaveOutcome.Rejected, (await store.SaveAsync(new FakeEvolvingSettings(), Token)).Outcome);
 		Assert.AreEqual(json, await File.ReadAllTextAsync(path, Token));
@@ -166,8 +169,8 @@ public sealed class JsonDocumentStoreUpgradeTests
 
 		Assert.AreEqual(JsonDocumentLoadOutcome.Rejected, load.Outcome);
 
-		StringAssert.Contains(load.RejectionReason, "from version 0 failed");
-		StringAssert.Contains(load.RejectionReason, "no Width");
+		Assert.Contains("from version 0 failed", load.RejectionReason);
+		Assert.Contains("no Width", load.RejectionReason);
 
 		Assert.IsInstanceOfType<InvalidOperationException>(load.Exception);
 	}
@@ -187,9 +190,9 @@ public sealed class JsonDocumentStoreUpgradeTests
 		JsonDocumentSaveResult saved = await store.SaveAsync(new FakeEvolvingSettings(), Token);
 
 		Assert.AreEqual(JsonDocumentLoadOutcome.Rejected, load.Outcome);
-		StringAssert.Contains(load.RejectionReason, "newer version");
+		Assert.Contains("newer version", load.RejectionReason);
 		Assert.AreEqual(JsonDocumentSaveOutcome.Rejected, saved.Outcome);
-		CollectionAssert.AreEqual(original, await File.ReadAllBytesAsync(path, Token));
+		Assert.AreSequenceEqual(original, await File.ReadAllBytesAsync(path, Token));
 	}
 
 	[TestMethod]

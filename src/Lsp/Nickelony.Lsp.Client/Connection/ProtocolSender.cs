@@ -7,17 +7,19 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Sends JSON-RPC notifications and requests over the active connection session.</summary>
 /// <remarks>
 /// <para>
-/// Outbound sends apply the connection failure semantics of the client facade: a send that fails with a connection-classified
-/// exception (<see cref="System.IO.IOException"/>, <see cref="ObjectDisposedException"/>, or <see cref="StreamJsonRpc.ConnectionLostException"/>)
-/// marks the observed connection generation unhealthy and is reported as <see cref="LanguageServerConnectionUnavailableException"/>. A JSON-RPC error
-/// response is reported as <see cref="LanguageServerRequestRejectedException"/>, including the <c>RequestCancelled</c> answer to a request
-/// the caller did not cancel, and any other failure is rethrown unchanged. Neither invalidates the session. A superseded request result or rejection
-/// is discarded as <see cref="LanguageServerConnectionSupersededException"/>.
+/// Outbound sends apply the connection failure semantics
+/// of the client facade: a send that fails with a connection-classified exception (<see cref="System.IO.IOException"/>,
+/// <see cref="ObjectDisposedException"/>, or <see cref="StreamJsonRpc.ConnectionLostException"/>) marks the observed
+/// connection generation unhealthy and is reported as <see cref="LanguageServerConnectionUnavailableException"/>.
+/// A JSON-RPC error response is reported as <see cref="LanguageServerRequestRejectedException"/>,
+/// including the <c>RequestCancelled</c> answer to a request the caller did not cancel, and any other failure
+/// is rethrown unchanged. Neither invalidates the session. A superseded request result or rejection is discarded
+/// as <see cref="LanguageServerConnectionSupersededException"/>.
 /// </para>
 /// <para>
 /// A settings push refreshes the settings snapshot cache from the host before it sends, and any other successful
-/// <c>workspace/didChangeConfiguration</c> notification refreshes the cache from its payload, so the pushed settings and the answers to the server's
-/// configuration requests agree.
+/// <c>workspace/didChangeConfiguration</c> notification refreshes the cache from its payload, so the pushed settings
+/// and the answers to the server's configuration requests agree.
 /// </para>
 /// </remarks>
 internal sealed class ProtocolSender
@@ -36,7 +38,9 @@ internal sealed class ProtocolSender
 	private readonly ClientLifetime _lifetime;
 	private readonly Func<long, bool> _tryMarkConnectionUnhealthy;
 
-	/// <param name="context">The shared connection-collaborator context (connection state, logger, owner callbacks, and lifetime).</param>
+	/// <param name="context">
+	/// The shared connection-collaborator context (connection state, logger, owner callbacks, and lifetime).
+	/// </param>
 	/// <param name="settingsCache">
 	/// Normalizes the outgoing <c>workspace/didChangeConfiguration</c> payload and learns the settings it carries.
 	/// </param>
@@ -155,7 +159,9 @@ internal sealed class ProtocolSender
 	/// <summary>Sends a JSON-RPC notification over a specific connection session.</summary>
 	/// <param name="session">The target connection session.</param>
 	/// <param name="method">The JSON-RPC method name.</param>
-	/// <param name="parameters">The notification payload, or <see langword="null"/> to send the notification without parameters.</param>
+	/// <param name="parameters">
+	/// The notification payload, or <see langword="null"/> to send the notification without parameters.
+	/// </param>
 	/// <param name="disposedAccess">Whether the disposed-state guard is enforced or allowed for teardown.</param>
 	/// <param name="cancellationToken">
 	/// A token that can cancel waiting for local JSON-RPC dispatch while the notification task is still incomplete.
@@ -202,7 +208,8 @@ internal sealed class ProtocolSender
 	/// <param name="method">The JSON-RPC method name.</param>
 	/// <param name="disposedAccess">Whether the disposed-state guard is enforced or allowed for teardown.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel waiting for local JSON-RPC dispatch; a notification already handed to the connection may still be sent.
+	/// A token that can cancel waiting for local JSON-RPC dispatch; a notification already handed to the connection
+	/// may still be sent.
 	/// </param>
 	internal Task SendNotificationCoreAsync(
 		ConnectionSession session,
@@ -220,12 +227,15 @@ internal sealed class ProtocolSender
 	/// <param name="method">The JSON-RPC method name.</param>
 	/// <param name="parameters">The request payload.</param>
 	/// <param name="disposedAccess">Whether the disposed-state guard is enforced or allowed for teardown.</param>
-	/// <param name="cancellationToken">A token that can cancel the request. The client imposes no default timeout of its own.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the request. The client imposes no default timeout of its own.
+	/// </param>
 	/// <remarks>
-	/// StreamJsonRpc forwards a canceled request token to the server as a <c>$/cancelRequest</c> notification and then keeps waiting
-	/// for the server to answer. The invocation task alone would not honor the caller's token, so a server that accepts the request and never answers
-	/// would leave the caller waiting forever. The wait is therefore bounded locally by <paramref name="cancellationToken"/>, and the still-running
-	/// invocation is observed so its late failure cannot surface as an unobserved task exception.
+	/// StreamJsonRpc forwards a canceled request token to the server as a <c>$/cancelRequest</c> notification
+	/// and then keeps waiting for the server to answer. The invocation task alone would not honor the caller's token,
+	/// so a server that accepts the request and never answers would leave the caller waiting forever.
+	/// The wait is therefore bounded locally by <paramref name="cancellationToken"/>, and the still-running invocation
+	/// is observed so its late failure cannot surface as an unobserved task exception.
 	/// </remarks>
 	internal async Task<TResult> SendRequestCoreAsync<TResult>(
 		ConnectionSession session,
@@ -258,11 +268,14 @@ internal sealed class ProtocolSender
 	}
 
 	/// <summary>
-	/// Sends a host-initiated notification over the observed session and applies the connection failure semantics of the client facade.
+	/// Sends a host-initiated notification over the observed session and applies the connection failure semantics
+	/// of the client facade.
 	/// </summary>
 	/// <param name="session">The ready session observed before the send.</param>
 	/// <param name="method">The JSON-RPC method name.</param>
-	/// <param name="parameters">The notification payload, or <see langword="null"/> to send the notification without parameters.</param>
+	/// <param name="parameters">
+	/// The notification payload, or <see langword="null"/> to send the notification without parameters.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel waiting for local JSON-RPC dispatch.</param>
 	private async Task SendHostNotificationAsync(ConnectionSession session, string method, object? parameters, CancellationToken cancellationToken)
 	{
@@ -296,8 +309,9 @@ internal sealed class ProtocolSender
 	/// <param name="message">The error message of the answer.</param>
 	/// <param name="innerException">The exception the JSON-RPC instance raised for the answer.</param>
 	/// <returns>
-	/// A <see cref="LanguageServerRequestRejectedException"/>, or a <see cref="LanguageServerConnectionSupersededException"/> when the session
-	/// was superseded or marked unavailable before the answer arrived.
+	/// A <see cref="LanguageServerRequestRejectedException"/>,
+	/// or a <see cref="LanguageServerConnectionSupersededException"/> when the session was superseded or marked
+	/// unavailable before the answer arrived.
 	/// </returns>
 	private Exception CreateRejection(ConnectionSession session, string method, int errorCode, string message, Exception innerException)
 	{
@@ -363,7 +377,9 @@ internal sealed class ProtocolSender
 		);
 	}
 
-	/// <summary>Logs one public request or notification failure that did not invalidate the active connection.</summary>
+	/// <summary>
+	/// Logs one public request or notification failure that did not invalidate the active connection.
+	/// </summary>
 	/// <param name="operationKind">The operation kind, such as request or notification.</param>
 	/// <param name="method">The JSON-RPC method name.</param>
 	/// <param name="connectionGeneration">The connection generation that owned the operation.</param>
@@ -399,7 +415,10 @@ internal sealed class ProtocolSender
 
 	/// <summary>Indicates whether an exception means that the connection itself failed.</summary>
 	/// <param name="exception">The exception a send or a request ended with.</param>
-	/// <returns><see langword="true"/> for an <see cref="IOException"/>, an <see cref="ObjectDisposedException"/> or a connection loss.</returns>
+	/// <returns>
+	/// <see langword="true"/> for an <see cref="IOException"/>,
+	/// an <see cref="ObjectDisposedException"/> or a connection loss.
+	/// </returns>
 	internal static bool IsConnectionOperationFailure(Exception exception) =>
 		exception is IOException or ObjectDisposedException or ConnectionLostException;
 }

@@ -8,42 +8,90 @@ namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 public static partial class DragDropBehavior
 {
 	/// <summary>Identifies the <c>IsDragSource</c> attached property.</summary>
-	public static readonly AttachedProperty<bool> IsDragSourceProperty = AvaloniaProperty.RegisterAttached<Control, bool>("IsDragSource", typeof(DragDropBehavior), defaultValue: false);
+	public static readonly AttachedProperty<bool> IsDragSourceProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
+		"IsDragSource",
+		typeof(DragDropBehavior),
+		defaultValue: false
+	);
 
-	/// <summary>Identifies the <c>IsDropTarget</c> attached property, which sets <c>AllowDrop</c> on the element while it holds.</summary>
-	public static readonly AttachedProperty<bool> IsDropTargetProperty = AvaloniaProperty.RegisterAttached<Control, bool>("IsDropTarget", typeof(DragDropBehavior), defaultValue: false);
+	/// <summary>
+	/// Identifies the <c>IsDropTarget</c> attached property, which sets <c>AllowDrop</c> on the element while it holds.
+	/// </summary>
+	public static readonly AttachedProperty<bool> IsDropTargetProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
+		"IsDropTarget",
+		typeof(DragDropBehavior),
+		defaultValue: false
+	);
 
 	/// <summary>Identifies the <c>Hub</c> attached property, which the descendants of an element inherit.</summary>
-	public static readonly AttachedProperty<DragHub?> HubProperty = AvaloniaProperty.RegisterAttached<Control, DragHub?>(name: "Hub", ownerType: typeof(DragDropBehavior), defaultValue: null, inherits: true);
+	public static readonly AttachedProperty<DragHub?> HubProperty = AvaloniaProperty.RegisterAttached<Control, DragHub?>(
+		name: "Hub",
+		ownerType: typeof(DragDropBehavior),
+		defaultValue: null,
+		inherits: true
+	);
 
 	/// <summary>Identifies the <c>SourcePolicy</c> attached property.</summary>
-	public static readonly AttachedProperty<IDragSourcePolicy?> SourcePolicyProperty = AvaloniaProperty.RegisterAttached<Control, IDragSourcePolicy?>("SourcePolicy", typeof(DragDropBehavior));
+	public static readonly AttachedProperty<IDragSourcePolicy?> SourcePolicyProperty = AvaloniaProperty.RegisterAttached<Control, IDragSourcePolicy?>(
+		"SourcePolicy",
+		typeof(DragDropBehavior)
+	);
 
 	/// <summary>Identifies the <c>DropPolicy</c> attached property.</summary>
-	public static readonly AttachedProperty<IDropPolicy?> DropPolicyProperty = AvaloniaProperty.RegisterAttached<Control, IDropPolicy?>("DropPolicy", typeof(DragDropBehavior));
+	public static readonly AttachedProperty<IDropPolicy?> DropPolicyProperty = AvaloniaProperty.RegisterAttached<Control, IDropPolicy?>(
+		"DropPolicy",
+		typeof(DragDropBehavior)
+	);
 
 	/// <summary>Identifies the <c>Options</c> attached property.</summary>
-	public static readonly AttachedProperty<DragOptions?> OptionsProperty = AvaloniaProperty.RegisterAttached<Control, DragOptions?>("Options", typeof(DragDropBehavior));
+	public static readonly AttachedProperty<DragOptions?> OptionsProperty = AvaloniaProperty.RegisterAttached<Control, DragOptions?>(
+		"Options",
+		typeof(DragDropBehavior)
+	);
 
 	/// <summary>Identifies the <c>AutoScroll</c> attached property.</summary>
-	public static readonly AttachedProperty<bool> AutoScrollProperty = AvaloniaProperty.RegisterAttached<Control, bool>("AutoScroll", typeof(DragDropBehavior), defaultValue: true);
+	public static readonly AttachedProperty<bool> AutoScrollProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
+		"AutoScroll",
+		typeof(DragDropBehavior),
+		defaultValue: true
+	);
 
 	/// <summary>Identifies the <c>Orientation</c> attached property.</summary>
-	public static readonly AttachedProperty<Orientation?> OrientationProperty = AvaloniaProperty.RegisterAttached<Control, Orientation?>("Orientation", typeof(DragDropBehavior));
+	public static readonly AttachedProperty<Orientation?> OrientationProperty = AvaloniaProperty.RegisterAttached<Control, Orientation?>(
+		"Orientation",
+		typeof(DragDropBehavior)
+	);
 
 	/// <summary>Identifies the <c>PreviewTemplate</c> attached property.</summary>
-	public static readonly AttachedProperty<IDataTemplate?> PreviewTemplateProperty = AvaloniaProperty.RegisterAttached<Control, IDataTemplate?>("PreviewTemplate", typeof(DragDropBehavior));
+	public static readonly AttachedProperty<IDataTemplate?> PreviewTemplateProperty = AvaloniaProperty.RegisterAttached<Control, IDataTemplate?>(
+		"PreviewTemplate",
+		typeof(DragDropBehavior)
+	);
 
 	/// <summary>Identifies the <c>ShowsPreview</c> attached property.</summary>
-	public static readonly AttachedProperty<bool> ShowsPreviewProperty = AvaloniaProperty.RegisterAttached<Control, bool>("ShowsPreview", typeof(DragDropBehavior), defaultValue: true);
+	public static readonly AttachedProperty<bool> ShowsPreviewProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
+		"ShowsPreview",
+		typeof(DragDropBehavior),
+		defaultValue: true
+	);
 
 	/// <summary>Identifies the <c>ReordersWithKeys</c> attached property.</summary>
-	public static readonly AttachedProperty<bool> ReordersWithKeysProperty = AvaloniaProperty.RegisterAttached<Control, bool>("ReordersWithKeys", typeof(DragDropBehavior), defaultValue: true);
+	public static readonly AttachedProperty<bool> ReordersWithKeysProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
+		"ReordersWithKeys",
+		typeof(DragDropBehavior),
+		defaultValue: true
+	);
 
 	/// <summary>Identifies the <c>ReportFault</c> attached property.</summary>
-	public static readonly AttachedProperty<Action<Exception>?> ReportFaultProperty = AvaloniaProperty.RegisterAttached<Control, Action<Exception>?>("ReportFault", typeof(DragDropBehavior));
+	public static readonly AttachedProperty<Action<Exception>?> ReportFaultProperty = AvaloniaProperty.RegisterAttached<Control, Action<Exception>?>(
+		"ReportFault",
+		typeof(DragDropBehavior)
+	);
 
-	private static readonly AttachedProperty<DragDropAttacher?> s_attacherProperty = AvaloniaProperty.RegisterAttached<Control, DragDropAttacher?>("Attacher", typeof(DragDropBehavior));
+	private static readonly AttachedProperty<DragDropAttacher?> s_attacherProperty = AvaloniaProperty.RegisterAttached<Control, DragDropAttacher?>(
+		"Attacher",
+		typeof(DragDropBehavior)
+	);
 
 	static DragDropBehavior()
 	{
@@ -138,7 +186,9 @@ public static partial class DragDropBehavior
 		return element.GetValue(OptionsProperty);
 	}
 
-	/// <summary>Sets the keys that turn a move into a copy or a link and the pause before a hovered container expands.</summary>
+	/// <summary>
+	/// Sets the keys that turn a move into a copy or a link and the pause before a hovered container expands.
+	/// </summary>
 	/// <param name="element">The element.</param>
 	/// <param name="value">The options, or <see langword="null"/> for <see cref="DragOptions.Default"/>.</param>
 	public static void SetOptions(AvaloniaObject element, DragOptions? value)
@@ -154,7 +204,9 @@ public static partial class DragDropBehavior
 		return element.GetValue(AutoScrollProperty);
 	}
 
-	/// <summary>Sets whether an items control scrolls while the pointer is near its edge during a drag over it.</summary>
+	/// <summary>
+	/// Sets whether an items control scrolls while the pointer is near its edge during a drag over it.
+	/// </summary>
 	/// <param name="element">The element.</param>
 	/// <param name="value"><see langword="true"/> to scroll.</param>
 	public static void SetAutoScroll(AvaloniaObject element, bool value)

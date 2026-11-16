@@ -4,7 +4,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the client that the public constructor creates from a profile and a server executable path.</summary>
+/// <summary>
+/// Covers the client that the public constructor creates from a profile and a server executable path.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderClientCreationTests
 {
@@ -220,14 +222,22 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 		var identity = new DocumentIdentityPolicy
 		{
 			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine(TestPaths.Root, "Insensitive")] = LocalPathComparisonPolicy.CaseInsensitive },
+
+			Volumes = new Dictionary<string, LocalPathComparisonPolicy>
+			{
+				[Path.Combine(TestPaths.Root, "Insensitive")] = LocalPathComparisonPolicy.CaseInsensitive,
+			},
 		};
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
-			options: LanguageServerFeatureProviderOptions.Default with { DocumentIdentity = identity }
+
+			options: LanguageServerFeatureProviderOptions.Default with
+			{
+				DocumentIdentity = identity,
+			}
 		);
 
 		Assert.AreSame(identity, RequireSpecification(provider).Options.DocumentIdentity);
@@ -311,7 +321,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	[TestMethod]
 	public void Constructor_WithAWorkspaceFolderName_HandsItToTheClient()
 	{
-		Func<string, string> name = static path => path;
+		static string name(string path) => path;
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
@@ -510,7 +520,9 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 		return provider.ClientSpecification;
 	}
 
-	/// <summary>Creates the test profile with the given hooks and the defaults of the test language for the rest.</summary>
+	/// <summary>
+	/// Creates the test profile with the given hooks and the defaults of the test language for the rest.
+	/// </summary>
 	private static LanguageServerProfile CreateProfileWithHooks(
 		Func<JsonNode>? buildSettings = null,
 		Func<object?>? buildInitializationOptions = null,

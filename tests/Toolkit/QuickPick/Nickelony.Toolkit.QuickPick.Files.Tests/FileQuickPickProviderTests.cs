@@ -6,8 +6,9 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers the files mode of the quick pick: what a row shows, the group of the recently opened files and open documents,
-/// the unsaved mark, the accept, and the way it works through a controller with a path query and a refresh.
+/// Covers the files mode of the quick pick: what a row shows, the group of the recently opened
+/// files and open documents, the unsaved mark, the accept, and the way it works through a controller with a path query
+/// and a refresh.
 /// </summary>
 [TestClass]
 public sealed class FileQuickPickProviderTests
@@ -163,7 +164,12 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("other.txt");
 
-		OpenTabDescriptor[] tabs = [new("second.txt", DocumentUri.FromLocalPath(second), false), new("first.txt", DocumentUri.FromLocalPath(first), false)];
+		OpenTabDescriptor[] tabs =
+		[
+			new("second.txt", DocumentUri.FromLocalPath(second), false),
+			new("first.txt", DocumentUri.FromLocalPath(first), false),
+		];
+
 		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [recent]);
 
@@ -180,7 +186,12 @@ public sealed class FileQuickPickProviderTests
 		string dirty = host.Write("dirty.txt");
 		string clean = host.Write("clean.txt");
 
-		OpenTabDescriptor[] tabs = [new("dirty.txt", DocumentUri.FromLocalPath(dirty), true), new("clean.txt", DocumentUri.FromLocalPath(clean), false)];
+		OpenTabDescriptor[] tabs =
+		[
+			new("dirty.txt", DocumentUri.FromLocalPath(dirty), true),
+			new("clean.txt", DocumentUri.FromLocalPath(clean), false),
+		];
+
 		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
@@ -290,7 +301,9 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("other.txt");
 
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("both.txt", DocumentUri.FromLocalPath(path), true)]);
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
+			[new OpenTabDescriptor("both.txt", DocumentUri.FromLocalPath(path), true)]
+		);
 
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [path]);
 
@@ -367,7 +380,10 @@ public sealed class FileQuickPickProviderTests
 
 		string unnormalized = Path.Combine(host.Root, "Sub", "..", "Sub", "File.txt");
 
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("File.txt", DocumentUri.FromLocalPath(unnormalized), false)]);
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
+			[new OpenTabDescriptor("File.txt", DocumentUri.FromLocalPath(unnormalized), false)]
+		);
+
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
 		Assert.AreSequenceEqual(["File.txt", "other.txt"], items.Select(item => item.Label));
@@ -667,7 +683,9 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("alpha.cs");
 
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("my_alpha_helper.cs", DocumentUri.FromLocalPath(open), true)]);
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
+			[new OpenTabDescriptor("my_alpha_helper.cs", DocumentUri.FromLocalPath(open), true)]
+		);
 
 		using var controller = new QuickPickTestHost(provider);
 
@@ -935,10 +953,13 @@ public sealed class FileQuickPickProviderTests
 
 	private sealed class StubRecentStore(params string[] keys) : IQuickPickRecentStore
 	{
-		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
-			Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<string>>>(new Dictionary<string, IReadOnlyList<string>> { [string.Empty] = keys });
+		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken)
+		{
+			return Task.FromResult<IReadOnlyDictionary<string, IReadOnlyList<string>>>(
+				new Dictionary<string, IReadOnlyList<string>> { [string.Empty] = keys }
+			);
+		}
 
-		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix) =>
-			Task.FromResult(true);
+		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix) => Task.FromResult(true);
 	}
 }

@@ -2,8 +2,10 @@ using System.Collections.ObjectModel;
 
 #if AVALONIA
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
+
 #else
 namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
+
 #endif // AVALONIA
 
 /// <summary>A node of the trees the tests drag in: a group holds a list of children, and a leaf holds none.</summary>

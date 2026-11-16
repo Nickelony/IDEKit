@@ -18,7 +18,12 @@ public sealed class FormattingProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new FormattingProvider(pipeline).GetFormattingEditsAsync(
-			new FormattingRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new FormattingOptions { TabSize = tabSize, InsertSpaces = insertSpaces }),
+			new FormattingRequest(
+				TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				Document,
+				new FormattingOptions { TabSize = tabSize, InsertSpaces = insertSpaces }
+			),
+
 			CancellationToken.None
 		);
 
@@ -59,7 +64,12 @@ public sealed class FormattingProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new FormattingProvider(pipeline).GetFormattingEditsAsync(
-			new FormattingRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new FormattingOptions { TabSize = tabSize, InsertSpaces = true }),
+			new FormattingRequest(
+				TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				Document,
+				new FormattingOptions { TabSize = tabSize, InsertSpaces = true }
+			),
+
 			CancellationToken.None
 		);
 
@@ -75,7 +85,12 @@ public sealed class FormattingProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new FormattingProvider(pipeline).GetFormattingEditsAsync(
-			new FormattingRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
+			new FormattingRequest(
+				TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				Document,
+				new FormattingOptions { TabSize = 4, InsertSpaces = true }
+			),
+
 			CancellationToken.None
 		);
 
@@ -96,7 +111,12 @@ public sealed class FormattingProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline { Response = Array.Empty<TextEditPayload>() };
 
 		WorkspaceEdit? edit = await new FormattingProvider(pipeline).GetFormattingEditsAsync(
-			new FormattingRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
+			new FormattingRequest(
+				TestDocumentUris.Of(TestPaths.Script("a.lua")),
+				Document,
+				new FormattingOptions { TabSize = 4, InsertSpaces = true }
+			),
+
 			CancellationToken.None
 		);
 

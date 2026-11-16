@@ -9,7 +9,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
 
-/// <summary>Keeps the colors of one editor current, from a provider it asks after the document opens and after each edit settles.</summary>
+/// <summary>
+/// Keeps the colors of one editor current, from a provider it asks after the document opens
+/// and after each edit settles.
+/// </summary>
 /// <remarks>
 /// <para>
 /// An answer that arrives after an edit is dropped, because its ranges describe text that is gone, so the shown colors stay until the answer to
@@ -26,10 +29,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
 /// </remarks>
 public sealed partial class DocumentColorController : IDisposable
 {
-	[LoggerMessage(EventId = 1152, EventName = "DocumentColorRequestFailed", Level = LogLevel.Warning, Message = "The document color request failed.")]
+	[LoggerMessage(
+		EventId = 1152,
+		EventName = "DocumentColorRequestFailed",
+		Level = LogLevel.Warning,
+		Message = "The document color request failed."
+	)]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1153, EventName = "DocumentColorHostCallbackFailed", Level = LogLevel.Warning, Message = "A document color host callback failed.")]
+	[LoggerMessage(
+		EventId = 1153,
+		EventName = "DocumentColorHostCallbackFailed",
+		Level = LogLevel.Warning,
+		Message = "A document color host callback failed."
+	)]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
 	private readonly DocumentUri _documentUri;
@@ -54,12 +67,15 @@ public sealed partial class DocumentColorController : IDisposable
 	private (string Text, IReadOnlyList<ColorPresentation> Presentations)? _presented;
 
 	/// <param name="documentUri">
-	/// The document whose colors the controller shows: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document
+	/// whose colors the controller shows: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also presents a color when it implements <see cref="IColorPresentationProvider"/>.
+	/// The provider the controller asks, which also presents a color
+	/// when it implements <see cref="IColorPresentationProvider"/>.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
 	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
@@ -67,9 +83,12 @@ public sealed partial class DocumentColorController : IDisposable
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public DocumentColorController(
 		DocumentUri documentUri,
 		IDocumentColorProvider provider,
@@ -108,8 +127,9 @@ public sealed partial class DocumentColorController : IDisposable
 	/// <summary>Whether the controller asks for colors and shows them; defaults to <see langword="true"/>.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// Setting it to <see langword="false"/> cancels the request in flight and removes the shown colors. Setting it to <see langword="true"/>
-	/// asks at once. A host binds it to a command, so the user turns the colors off without losing the controller.
+	/// Setting it to <see langword="false"/> cancels the request in flight and removes the shown colors.
+	/// Setting it to <see langword="true"/> asks at once. A host binds it to a command, so the user turns the colors
+	/// off without losing the controller.
 	/// </remarks>
 	public bool IsEnabled
 	{
@@ -141,7 +161,9 @@ public sealed partial class DocumentColorController : IDisposable
 		}
 	}
 
-	/// <summary>Reports an edit of the document, which drops the answer in flight and restarts the settle delay.</summary>
+	/// <summary>
+	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -161,7 +183,9 @@ public sealed partial class DocumentColorController : IDisposable
 			_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller removes the shown colors, cancels the request in flight
@@ -188,18 +212,19 @@ public sealed partial class DocumentColorController : IDisposable
 	/// <summary>Lists the ways to write a color that the provider showed.</summary>
 	/// <param name="color">A color the provider listed for the text that the document still holds.</param>
 	/// <param name="replacement">
-	/// The color to write instead of <paramref name="color"/>, or <see langword="null"/> to write the listed color again.
+	/// The color to write instead of <paramref name="color"/>, or <see langword="null"/> to write the listed
+	/// color again.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The presentations in the order the provider prefers, or an empty list when the provider cannot present colors, the document changed
-	/// since the colors on show were listed, or the controller is disposed or retired.
+	/// The presentations in the order the provider prefers, or an empty list when the provider cannot present colors,
+	/// the document changed since the colors on show were listed, or the controller is disposed or retired.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// A host with a color picker passes the picked color as <paramref name="replacement"/>, so the presentations write the picked color
-	/// in place of the text of <paramref name="color"/>. Only the presentations of the latest call can be applied. A failure of the provider reaches
-	/// the caller.
+	/// A host with a color picker passes the picked color as <paramref name="replacement"/>, so the presentations write
+	/// the picked color in place of the text of <paramref name="color"/>. Only the presentations of the latest call
+	/// can be applied. A failure of the provider reaches the caller.
 	/// </remarks>
 	public async Task<IReadOnlyList<ColorPresentation>> GetPresentationsAsync(
 		DocumentColor color,
@@ -223,7 +248,10 @@ public sealed partial class DocumentColorController : IDisposable
 		}
 
 		IReadOnlyList<ColorPresentation> presentations = await presenter
-			.GetColorPresentationsAsync(new ColorPresentationRequest(documentUri: _documentUri, documentText: text, range: color.Range, color: replacement ?? color.Color), cancellationToken)
+			.GetColorPresentationsAsync(
+				new ColorPresentationRequest(documentUri: _documentUri, documentText: text, range: color.Range, color: replacement ?? color.Color),
+				cancellationToken
+			)
 			.ConfigureAwait(true);
 
 		if (!_lifetime.IsDisposed && !_isDocumentReplaced)
@@ -232,11 +260,16 @@ public sealed partial class DocumentColorController : IDisposable
 		return presentations;
 	}
 
-	/// <summary>Writes a presentation into the document through <see cref="DocumentColorControllerHooks.ApplyEdits"/>.</summary>
-	/// <param name="presentation">A presentation that the latest <see cref="GetPresentationsAsync"/> call returned.</param>
+	/// <summary>
+	/// Writes a presentation into the document through <see cref="DocumentColorControllerHooks.ApplyEdits"/>.
+	/// </summary>
+	/// <param name="presentation">
+	/// A presentation that the latest <see cref="GetPresentationsAsync"/> call returned.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the host applied the edits; <see langword="false"/> when the presentation is not from the latest call,
-	/// the document changed since that call, the host supplied no hook, or the controller is disposed or retired.
+	/// <see langword="true"/> when the host applied the edits; <see langword="false"/> when the presentation
+	/// is not from the latest call, the document changed since that call, the host supplied no hook, or the controller
+	/// is disposed or retired.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
@@ -266,9 +299,13 @@ public sealed partial class DocumentColorController : IDisposable
 		return CallbackContainment.TryRun(() => apply(edits), ReportHostCallbackFault);
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="DocumentColorControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight
+	/// and the scheduled one, and calls <see cref="DocumentColorControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="DocumentColorControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="DocumentColorControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{

@@ -8,7 +8,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the document lifecycle the provider mirrors to the server: open, update, close and the idle-document trim.</summary>
+/// <summary>
+/// Covers the document lifecycle the provider mirrors to the server: open, update, close and the idle-document trim.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 {

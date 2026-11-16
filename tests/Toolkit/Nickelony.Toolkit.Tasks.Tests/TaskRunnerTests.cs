@@ -4,7 +4,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.Tasks.Tests;
 
 /// <summary>
-/// Covers a run of a task that is not a background task: the request to the process runner, the streaming of the lines and the publishing.
+/// Covers a run of a task that is not a background task: the request to the process runner, the streaming of the lines
+/// and the publishing.
 /// </summary>
 [TestClass]
 public sealed class TaskRunnerTests
@@ -33,14 +34,17 @@ public sealed class TaskRunnerTests
 			EnvironmentVariables = new Dictionary<string, string> { ["TOOLS"] = "tools" },
 		};
 
-		TaskRunResult result = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = task, Context = context }, TestContext.CancellationToken);
+		TaskRunResult result = await new TaskRunner(runner).RunAsync(
+			new TaskRunRequest { Task = task, Context = context },
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(TaskRunOutcome.Exited, result.Outcome);
 
 		ProcessRunRequest request = runner.Requests.Single();
 
 		Assert.AreEqual("tools/compiler", request.FileName);
-		CollectionAssert.AreEqual(new[] { "--in", Path.Combine(s_folder, "a.lua"), $"--root={s_folder}", "net8.0" }, request.ArgumentList.ToArray());
+		Assert.AreSequenceEqual(["--in", Path.Combine(s_folder, "a.lua"), $"--root={s_folder}", "net8.0"], [.. request.ArgumentList]);
 
 		Assert.AreEqual($"{s_folder}/src", request.WorkingDirectory);
 		Assert.AreEqual("Project.bin", request.EnvironmentVariables["OUT"]);
@@ -68,7 +72,12 @@ public sealed class TaskRunnerTests
 		var runner = ScriptedProcessRunner.Printing([]);
 
 		_ = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task(), Context = new TaskContext { WorkspaceFolderPath = s_folder } },
+			new TaskRunRequest
+			{
+				Task = TestMatchers.Task(),
+				Context = new TaskContext { WorkspaceFolderPath = s_folder },
+			},
+
 			TestContext.CancellationToken
 		);
 
@@ -89,12 +98,18 @@ public sealed class TaskRunnerTests
 	public async Task RunAsync_AnUndefinedVariable_StartsNothingAndNamesIt()
 	{
 		var runner = ScriptedProcessRunner.Printing([]);
-		var task = new TaskDefinition { Name = "check", Command = "tool", ArgumentList = ["${file}", "${config:x}", "${file}"] };
+
+		var task = new TaskDefinition
+		{
+			Name = "check",
+			Command = "tool",
+			ArgumentList = ["${file}", "${config:x}", "${file}"],
+		};
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = task }, TestContext.CancellationToken);
 
 		Assert.AreEqual(TaskRunOutcome.UnresolvedVariables, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "file", "config:x" }, result.UnresolvedVariables.ToArray());
+		Assert.AreSequenceEqual(["file", "config:x"], [.. result.UnresolvedVariables]);
 
 		Assert.IsEmpty(runner.Requests);
 		Assert.IsFalse(result.Succeeded);
@@ -121,7 +136,10 @@ public sealed class TaskRunnerTests
 		var task = new TaskDefinition { Name = "check", Command = "${env:TASKS_TEST_ABSENT}" };
 		var context = new TaskContext { EnvironmentVariables = new Dictionary<string, string>() };
 
-		TaskRunResult result = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = task, Context = context }, TestContext.CancellationToken);
+		TaskRunResult result = await new TaskRunner(runner).RunAsync(
+			new TaskRunRequest { Task = task, Context = context },
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(TaskRunOutcome.StartFailed, result.Outcome);
 		Assert.IsInstanceOfType<ArgumentException>(result.Exception);
@@ -132,13 +150,7 @@ public sealed class TaskRunnerTests
 	public async Task RunAsync_Output_PublishesAllTheProblemsOnceWhenTheToolExits()
 	{
 		var runner = ScriptedProcessRunner.Printing(
-			[
-				"Building...",
-				"a.cs(1,2): warning W1: first",
-				"b.cs(3,4): error E2: second",
-				"Done.",
-			],
-
+			["Building...", "a.cs(1,2): warning W1: first", "b.cs(3,4): error E2: second", "Done."],
 			exitCode: 1
 		);
 
@@ -205,7 +217,7 @@ public sealed class TaskRunnerTests
 			TestContext.CancellationToken
 		);
 
-		CollectionAssert.AreEqual(new[] { "a.cs(1,2): warning W1: flat", "b.lua", "  4:1  error  report problem  R1" }, lines);
+		Assert.AreSequenceEqual(["a.cs(1,2): warning W1: flat", "b.lua", "  4:1  error  report problem  R1"], lines);
 
 		Assert.HasCount(2, published.Single().Problems);
 		Assert.AreEqual("W1", published.Single().Problems[0].Code);
@@ -236,11 +248,14 @@ public sealed class TaskRunnerTests
 	public async Task RunAsync_AMatcherWithNoFolder_ReadsRelativeNamesAgainstTheWorkingFolder()
 	{
 		var runner = ScriptedProcessRunner.Printing(["a.cs(1,2): error E1: text"]);
-		var task = TestMatchers.Task(TestMatchers.Flat()) with { WorkingFolderPath = Path.Combine(s_folder, "work") };
+		TaskDefinition task = TestMatchers.Task(TestMatchers.Flat()) with { WorkingFolderPath = Path.Combine(s_folder, "work") };
 
 		List<TaskProblemSet> published = [];
 
-		_ = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = task, ProblemsPublished = published.Add }, TestContext.CancellationToken);
+		_ = await new TaskRunner(runner).RunAsync(
+			new TaskRunRequest { Task = task, ProblemsPublished = published.Add },
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(LocalPath.Normalize(Path.Combine(s_folder, "work", "a.cs")), published.Single().Problems.Single().FilePath);
 	}
@@ -279,7 +294,10 @@ public sealed class TaskRunnerTests
 	{
 		var runner = new ScriptedProcessRunner((_, _) => Task.FromResult(new ProcessRunResult { Outcome = ProcessRunOutcome.CanceledBeforeStart }));
 
-		TaskRunResult result = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = TestMatchers.Task() }, new CancellationToken(canceled: true));
+		TaskRunResult result = await new TaskRunner(runner).RunAsync(
+			new TaskRunRequest { Task = TestMatchers.Task() },
+			new CancellationToken(canceled: true)
+		);
 
 		Assert.AreEqual(TaskRunOutcome.Canceled, result.Outcome);
 	}
@@ -288,7 +306,10 @@ public sealed class TaskRunnerTests
 	public async Task RunAsync_ToolThatCannotStart_PublishesNothingAndKeepsTheException()
 	{
 		var failure = new Win32Exception("not found");
-		var runner = new ScriptedProcessRunner((_, _) => Task.FromResult(new ProcessRunResult { Outcome = ProcessRunOutcome.StartFailed, Exception = failure }));
+
+		var runner = new ScriptedProcessRunner(
+			(_, _) => Task.FromResult(new ProcessRunResult { Outcome = ProcessRunOutcome.StartFailed, Exception = failure })
+		);
 
 		List<TaskProblemSet> published = [];
 
@@ -337,11 +358,17 @@ public sealed class TaskRunnerTests
 		List<TaskProblemSet> published = [];
 
 		_ = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task(), OutputLineReceived = lines.Add, ProblemsPublished = published.Add },
+			new TaskRunRequest
+			{
+				Task = TestMatchers.Task(),
+				OutputLineReceived = lines.Add,
+				ProblemsPublished = published.Add,
+			},
+
 			TestContext.CancellationToken
 		);
 
-		CollectionAssert.AreEqual(new[] { "one", "two" }, lines);
+		Assert.AreSequenceEqual(["one", "two"], lines);
 		Assert.IsEmpty(published.Single().Problems);
 	}
 
@@ -355,8 +382,8 @@ public sealed class TaskRunnerTests
 		var runner = new ScriptedProcessRunner(
 			async (request, token) =>
 			{
-				Task standardOutput = Task.Run(() => Feed(request.StandardOutputLineReceived!, "out"), token);
-				Task standardError = Task.Run(() => Feed(request.StandardErrorLineReceived!, "err"), token);
+				var standardOutput = Task.Run(() => Feed(request.StandardOutputLineReceived!, "out"), token);
+				var standardError = Task.Run(() => Feed(request.StandardErrorLineReceived!, "err"), token);
 
 				await Task.WhenAll(standardOutput, standardError);
 
@@ -396,7 +423,9 @@ public sealed class TaskRunnerTests
 	[TestMethod]
 	public async Task RunAsync_ANullRequest_Throws()
 	{
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new TaskRunner(ScriptedProcessRunner.Printing([])).RunAsync(null!, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			new TaskRunner(ScriptedProcessRunner.Printing([])).RunAsync(null!, TestContext.CancellationToken)
+		);
 	}
 
 	[TestMethod]
@@ -405,7 +434,9 @@ public sealed class TaskRunnerTests
 		var runner = ScriptedProcessRunner.Printing([]);
 		TaskDefinition task = TestMatchers.Task(TestMatchers.Flat()) with { IsBackground = true };
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = task }, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = task }, TestContext.CancellationToken)
+		);
 
 		Assert.IsEmpty(runner.Requests);
 	}

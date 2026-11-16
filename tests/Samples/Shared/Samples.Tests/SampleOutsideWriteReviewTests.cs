@@ -13,11 +13,15 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers how the sample reviews a write of another program to the file of an open document, inline in the tab.</summary>
+/// <summary>
+/// Covers how the sample reviews a write of another program to the file of an open document, inline in the tab.
+/// </summary>
 [STATestClass]
 public sealed class SampleOutsideWriteReviewTests
 {
-	private static async Task<(SamplePane Pane, string Before, string Written, SampleOutsideReview Review)> WriteOutsideAsync(SampleWorkbench workbench)
+	private static async Task<(SamplePane Pane, string Before, string Written, SampleOutsideReview Review)> WriteOutsideAsync(
+		SampleWorkbench workbench
+	)
 	{
 		SamplePane pane = workbench.LuaPane();
 
@@ -60,7 +64,11 @@ public sealed class SampleOutsideWriteReviewTests
 				Assert.IsTrue(pane.View.IsDirty, "The earlier lines are unsaved changes of the document.");
 				Assert.IsTrue(pane.Editor.CanUndo);
 
-				await SampleTestHost.WaitUntilAsync(() => workbench.Reviews.FindOutsideReview(pane.FilePath) is null, "The settled review stayed open.");
+				await SampleTestHost.WaitUntilAsync(
+					() => workbench.Reviews.FindOutsideReview(pane.FilePath) is null,
+					"The settled review stayed open."
+				);
+
 				Assert.IsEmpty(pane.Editor.TextArea.LeftMargins.OfType<DiffHunkMargin>());
 			}
 		);
@@ -84,14 +92,21 @@ public sealed class SampleOutsideWriteReviewTests
 				Assert.AreEqual(CommandRunOutcome.Completed, kept.Outcome, kept.Message);
 				Assert.AreEqual(written, pane.Editor.Text);
 
-				await SampleTestHost.WaitUntilAsync(() => workbench.Reviews.FindOutsideReview(pane.FilePath) is null, "The settled review stayed open.");
+				await SampleTestHost.WaitUntilAsync(
+					() => workbench.Reviews.FindOutsideReview(pane.FilePath) is null,
+					"The settled review stayed open."
+				);
 
 				CommandRunResult none = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.RejectOutsideChanges));
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, none.Outcome, "A settled review has nothing to undo.");
 
 				await SampleTestHost.WaitUntilAsync(() => TryWrite(pane.FilePath, before), "The file could not be written.");
-				await SampleTestHost.WaitUntilAsync(() => workbench.Reviews.FindOutsideReview(pane.FilePath) is not null, "The second write opened no review.");
+
+				await SampleTestHost.WaitUntilAsync(
+					() => workbench.Reviews.FindOutsideReview(pane.FilePath) is not null,
+					"The second write opened no review."
+				);
 
 				CommandRunResult undone = await workbench.Commands.Runner.RunAsync(new CommandRunRequest(SampleCommandIds.RejectOutsideChanges));
 

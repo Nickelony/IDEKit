@@ -4,7 +4,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers the save a host reports to the provider: when it reaches the server, what it carries, and where it sits among the changes.
+/// Covers the save a host reports to the provider: when it reaches the server, what it carries, and where it sits
+/// among the changes.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderSaveTests

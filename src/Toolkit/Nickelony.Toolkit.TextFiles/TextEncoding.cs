@@ -7,20 +7,23 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <summary>Identifies the text encoding that decodes or persists a text file, by code page.</summary>
 /// <remarks>
 /// <para>
-/// Two values are equal when their code pages are, and the default value is UTF-8, so a default value reads and writes UTF-8. UTF-32 and UTF-7
-/// are not text-file encodings, and <see cref="FromCodePage"/> does not accept them.
+/// Two values are equal when their code pages are, and the default value is UTF-8, so a default value reads
+/// and writes UTF-8. UTF-32 and UTF-7 are not text-file encodings, and <see cref="FromCodePage"/> does not accept them.
 /// </para>
 /// <para>
-/// An encoding that the runtime does not build in, such as Windows-1252 or Shift-JIS, needs the host to register a code-page
-/// provider once at startup, and the library never registers one. <see cref="FromCodePage"/> throws when the process cannot resolve the encoding,
-/// whereas a preset resolves at its first decode or encode, where the failure is an <see cref="EncodingUnavailableException"/>, so a host
-/// can name <see cref="Windows1252"/> before it registers the provider. Nothing is cached for a failure, so the operation succeeds once the provider
+/// An encoding
+/// that the runtime does not build in, such as Windows-1252 or Shift-JIS, needs the host to register a code-page
+/// provider once at startup, and the library never registers one. <see cref="FromCodePage"/> throws when the process
+/// cannot resolve the encoding, whereas a preset resolves at its first decode or encode,
+/// where the failure is an <see cref="EncodingUnavailableException"/>, so a host can name <see cref="Windows1252"/>
+/// before it registers the provider. Nothing is cached for a failure, so the operation succeeds once the provider
 /// is registered.
 /// </para>
 /// <para>
-/// For the Windows single-byte code pages (874 and 1250 to 1258), both directions refuse the bytes in 0x80
-/// to 0x9F that decode to themselves and the bytes that decode to U+E000 to U+F8FF, because the runtime would otherwise round-trip them as control
-/// or private-use characters. The DOS, Mac and ISO code pages, and the multi-byte code pages, keep the runtime's own behavior.
+/// For the Windows single-byte code pages (874 and 1250 to 1258), both directions refuse the bytes
+/// in 0x80 to 0x9F that decode to themselves and the bytes that decode to U+E000 to U+F8FF, because the runtime
+/// would otherwise round-trip them as control or private-use characters. The DOS, Mac and ISO code pages,
+/// and the multi-byte code pages, keep the runtime's own behavior.
 /// </para>
 /// </remarks>
 public readonly struct TextEncoding : IEquatable<TextEncoding>
@@ -56,19 +59,21 @@ public readonly struct TextEncoding : IEquatable<TextEncoding>
 
 	/// <summary>Windows-1252, the Western European code page.</summary>
 	/// <remarks>
-	/// Using it requires the code-page provider that the remarks of <see cref="TextEncoding"/> describe, and the undefined-byte rule of those remarks
-	/// applies to it.
+	/// Using it requires the code-page provider that the remarks of <see cref="TextEncoding"/> describe,
+	/// and the undefined-byte rule of those remarks applies to it.
 	/// </remarks>
 	public static TextEncoding Windows1252 => new(1252);
 
 	/// <summary>The code page number, such as 65001 for UTF-8.</summary>
 	public int CodePage => _codePage == 0 ? Utf8CodePage : _codePage;
 
-	/// <summary>The name that a host shows to a user, such as "UTF-8", "Windows-1250" or "Japanese (Shift-JIS)".</summary>
+	/// <summary>
+	/// The name that a host shows to a user, such as "UTF-8", "Windows-1250" or "Japanese (Shift-JIS)".
+	/// </summary>
 	/// <remarks>
 	/// A preset and a Windows single-byte code page (the set in the remarks of <see cref="TextEncoding"/>)
-	/// have a fixed name, "Windows-" and the code page number, so the Windows pages read alike. Any other encoding shows the description
-	/// that the runtime gives it, or its code page number when the process has not resolved it.
+	/// have a fixed name, "Windows-" and the code page number, so the Windows pages read alike. Any other encoding
+	/// shows the description that the runtime gives it, or its code page number when the process has not resolved it.
 	/// </remarks>
 	public string DisplayName
 	{
@@ -111,13 +116,17 @@ public readonly struct TextEncoding : IEquatable<TextEncoding>
 		}
 	}
 
-	/// <summary>The encoding that decodes and encodes strictly: it throws instead of substituting a replacement character.</summary>
+	/// <summary>
+	/// The encoding that decodes and encodes strictly: it throws instead of substituting a replacement character.
+	/// </summary>
 	internal Encoding Strict => GetProfile().Strict;
 
 	/// <summary>Creates the encoding of a code page.</summary>
 	/// <param name="codePage">The code page number, such as 932 for Shift-JIS.</param>
 	/// <returns>The encoding; the preset when the code page is one of the presets.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="codePage"/> is zero, negative, or above 65535.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="codePage"/> is zero, negative, or above 65535.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="codePage"/> is a UTF-32 or UTF-7 code page.</exception>
 	/// <exception cref="NotSupportedException">
 	/// The process cannot resolve the code page, because the runtime does not know it or no registered code-page

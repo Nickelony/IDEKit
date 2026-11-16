@@ -1,13 +1,17 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>Carries out the steps of a plan on a file system, one at a time, and lets the participants of the host follow each step.</summary>
+/// <summary>
+/// Carries out the steps of a plan on a file system, one at a time, and lets the participants of the host follow
+/// each step.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The whole run, the steps and the calls to the participants, happens on a pool thread, one call at a time.
-/// The runner stops at the first step that fails, that a participant refuses or fails, or that the caller canceled, and reports the steps that ran;
-/// it never rolls back, because the undo history reverts what ran. A participant sees each step before and after it runs, in the order
-/// the participants were given. When a step does not run, the participants that accepted it are told it failed, with a token that is never canceled
-/// so their rollback can finish.
+/// The runner stops at the first step that fails, that a participant refuses or fails, or that the caller canceled,
+/// and reports the steps that ran; it never rolls back, because the undo history reverts what ran. A participant sees
+/// each step before and after it runs, in the order the participants were given. When a step does not run,
+/// the participants that accepted it are told it failed, with a token that is never canceled so their rollback
+/// can finish.
 /// </para>
 /// </remarks>
 internal sealed class FileOperationRunner
@@ -19,8 +23,14 @@ internal sealed class FileOperationRunner
 	/// <summary>Creates a runner.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
 	/// <param name="participants">The participants, or <see langword="null"/> for none.</param>
-	/// <param name="trash">The trash that a delete into the trash and a restore use, or <see langword="null"/> for none.</param>
-	internal FileOperationRunner(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<IFileOperationParticipant>? participants = null, IFileTrash? trash = null)
+	/// <param name="trash">
+	/// The trash that a delete into the trash and a restore use, or <see langword="null"/> for none.
+	/// </param>
+	internal FileOperationRunner(
+		IWritableFileTreeFileSystem fileSystem,
+		IReadOnlyList<IFileOperationParticipant>? participants = null,
+		IFileTrash? trash = null
+	)
 	{
 		_fileSystem = fileSystem;
 		_participants = participants ?? [];
@@ -38,7 +48,12 @@ internal sealed class FileOperationRunner
 		return Task.Run(() => RunStepsAsync(plan, cancellationToken), CancellationToken.None);
 	}
 
-	private static FileOperationResult Finish(FileOperationPlan plan, List<FileOperationStep> completed, FileOperationOutcome outcome, string? message)
+	private static FileOperationResult Finish(
+		FileOperationPlan plan,
+		List<FileOperationStep> completed,
+		FileOperationOutcome outcome,
+		string? message
+	)
 	{
 		HashSet<string> folders = new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
@@ -70,15 +85,36 @@ internal sealed class FileOperationRunner
 		foreach (FileOperationStep step in plan.Steps)
 		{
 			if (cancellationToken.IsCancellationRequested)
-				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial, message: "The operation was canceled.");
+			{
+				return Finish(
+					plan,
+					completed,
+					outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial,
+					message: "The operation was canceled."
+				);
+			}
 
 			Preparation preparation = await PrepareAsync(step, cancellationToken).ConfigureAwait(false);
 
 			if (preparation.Canceled)
-				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial, message: "The operation was canceled.");
+			{
+				return Finish(
+					plan,
+					completed,
+					outcome: completed.Count == 0 ? FileOperationOutcome.Canceled : FileOperationOutcome.Partial,
+					message: "The operation was canceled."
+				);
+			}
 
 			if (preparation.Refusal is not null)
-				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Refused : FileOperationOutcome.Partial, message: preparation.Refusal);
+			{
+				return Finish(
+					plan,
+					completed,
+					outcome: completed.Count == 0 ? FileOperationOutcome.Refused : FileOperationOutcome.Partial,
+					message: preparation.Refusal
+				);
+			}
 
 			FileOperationStep applied;
 
@@ -89,7 +125,13 @@ internal sealed class FileOperationRunner
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
 			{
 				await NotifyFailedAsync(step, exception, _participants.Count).ConfigureAwait(false);
-				return Finish(plan, completed, outcome: completed.Count == 0 ? FileOperationOutcome.Failed : FileOperationOutcome.Partial, message: exception.Message);
+
+				return Finish(
+					plan,
+					completed,
+					outcome: completed.Count == 0 ? FileOperationOutcome.Failed : FileOperationOutcome.Partial,
+					message: exception.Message
+				);
 			}
 
 			completed.Add(applied);
@@ -97,7 +139,11 @@ internal sealed class FileOperationRunner
 			// The step ran, so it stays in the result whatever a participant does after it.
 			if (await CompleteAsync(applied, cancellationToken).ConfigureAwait(false) is { } failure)
 			{
-				string message = failure is OperationCanceledException && cancellationToken.IsCancellationRequested ? "The operation was canceled." : failure.Message;
+				string message =
+					failure is OperationCanceledException && cancellationToken.IsCancellationRequested
+						? "The operation was canceled."
+						: failure.Message;
+
 				return Finish(plan, completed, outcome: FileOperationOutcome.Partial, message);
 			}
 		}

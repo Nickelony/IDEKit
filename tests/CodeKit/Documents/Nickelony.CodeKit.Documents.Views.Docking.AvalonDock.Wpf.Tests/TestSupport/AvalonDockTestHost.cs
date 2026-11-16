@@ -11,7 +11,10 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf.Tests;
 
-/// <summary>An editor layout, the AvalonDock manager that shows it and a window that hosts the manager, wired the way an application wires them.</summary>
+/// <summary>
+/// An editor layout, the AvalonDock manager that shows it and a window that hosts the manager, wired the way
+/// an application wires them.
+/// </summary>
 /// <remarks>
 /// The title of a tab is its tag, and the content of a tab is a text block that carries the tag.
 /// </remarks>
@@ -24,12 +27,18 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	/// <param name="logger">The logger of the presenter, or <see langword="null"/> to log nothing.</param>
 	public AvalonDockTestHost(ILogger? logger = null)
 	{
-		UiDispatcher dispatcher = UiDispatcher.FromCurrent();
+		var dispatcher = UiDispatcher.FromCurrent();
 
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 
 		Layout = new EditorLayout();
-		Closer = new EditorTabCloser(Layout, coordinator: _coordinator, confirmCloseAsync: (_, _) => Task.FromResult(EditorTabCloseDecision.Close), dispatcher);
+
+		Closer = new EditorTabCloser(
+			Layout,
+			coordinator: _coordinator,
+			confirmCloseAsync: (_, _) => Task.FromResult(EditorTabCloseDecision.Close),
+			dispatcher
+		);
 
 		Presenter = new EditorAvalonDockPresenter(
 			Layout,
@@ -150,7 +159,9 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	public LayoutDocumentPane PaneOf(string name) =>
 		DocumentOf(name).Parent as LayoutDocumentPane ?? throw new InvalidOperationException($"'{name}' has no document pane.");
 
-	/// <summary>Describes the groups of the layout as the text of their tags, one bracketed run for each group in tree order.</summary>
+	/// <summary>
+	/// Describes the groups of the layout as the text of their tags, one bracketed run for each group in tree order.
+	/// </summary>
 	public string ShowGroups() =>
 		string.Join(' ', Layout.Groups.Select(group => "[" + string.Join(' ', group.Tabs.Select(tab => (string)tab.Tag!)) + "]"));
 

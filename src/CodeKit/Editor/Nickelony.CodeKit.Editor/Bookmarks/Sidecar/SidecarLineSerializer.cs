@@ -5,14 +5,17 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 
 /// <summary>Converts the ordered line numbers of a sidecar file to and from their text form.</summary>
 /// <remarks>
-/// The text holds one invariant-culture line number per line, each terminated by <c>\n</c>,
-/// as UTF-8 without a byte-order mark. The format is byte-identical on every platform, and the caller supplies de-duplicated, ascending numbers.
-/// Reading is tolerant: non-integers and values below one are skipped, and the result is distinct and ascending, so a hand-edited sidecar restores
+/// The text holds one invariant-culture line number per line,
+/// each terminated by <c>\n</c>, as UTF-8 without a byte-order mark. The format is byte-identical on every platform,
+/// and the caller supplies de-duplicated, ascending numbers. Reading is tolerant: non-integers and values
+/// below one are skipped, and the result is distinct and ascending, so a hand-edited sidecar restores
 /// the shape <see cref="Serialize"/> writes. Parsing accepts an optional sign and surrounding whitespace.
 /// </remarks>
 internal static class SidecarLineSerializer
 {
-	/// <summary>Builds the file content: one invariant-culture line number per line, each terminated by <c>\n</c>.</summary>
+	/// <summary>
+	/// Builds the file content: one invariant-culture line number per line, each terminated by <c>\n</c>.
+	/// </summary>
 	/// <param name="orderedLines">The de-duplicated, ascending line numbers to write.</param>
 	/// <returns>The file content.</returns>
 	internal static string Serialize(IReadOnlyList<int> orderedLines)

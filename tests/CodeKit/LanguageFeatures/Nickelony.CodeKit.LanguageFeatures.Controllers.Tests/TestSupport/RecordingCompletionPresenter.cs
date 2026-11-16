@@ -3,7 +3,8 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// A presenter that records the decisions it was given and the threads it was called on, and shows a list for any decision that carries items.
+/// A presenter that records the decisions it was given and the threads it was called on, and shows a list
+/// for any decision that carries items.
 /// </summary>
 internal sealed class RecordingCompletionPresenter : ICompletionPresenter
 {
@@ -16,7 +17,9 @@ internal sealed class RecordingCompletionPresenter : ICompletionPresenter
 	/// <summary>The threads <see cref="Dismiss"/> ran on, in order.</summary>
 	internal List<int> DismissThreadIds { get; } = [];
 
-	/// <summary>Replaces what <see cref="ApplyDirective"/> reports; the default reports that the decision carries items.</summary>
+	/// <summary>
+	/// Replaces what <see cref="ApplyDirective"/> reports; the default reports that the decision carries items.
+	/// </summary>
 	internal Func<CompletionSessionDirective, bool>? OnApply { get; set; }
 
 	public bool IsListVisible { get; set; }

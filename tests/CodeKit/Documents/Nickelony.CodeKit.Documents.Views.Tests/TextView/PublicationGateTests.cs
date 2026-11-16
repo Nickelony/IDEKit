@@ -18,7 +18,7 @@ public sealed class PublicationGateTests
 		DocumentRequestIdentity published = new(s_key, DocumentUri.FromLocalPath(s_path), Version: 3);
 		DocumentRequestIdentity echoed = new(s_key, DocumentUri.FromLocalPath(s_path), Version: 3);
 
-		gate.Record(new DocumentReplaceRequest(published, "text", default(TextFileFormat)));
+		gate.Record(new DocumentReplaceRequest(published, "text", default));
 
 		Assert.AreNotSame(published.DocumentUri, echoed.DocumentUri);
 		Assert.IsTrue(gate.Acknowledges(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, echoed, Snapshot: null), applied: false));
@@ -28,7 +28,7 @@ public sealed class PublicationGateTests
 	public void Acknowledges_AResultForAnotherDocument_IsNotTheInFlightPublication()
 	{
 		var gate = new PublicationGate();
-		gate.Record(new DocumentReplaceRequest(new DocumentRequestIdentity(s_key, DocumentUri.FromLocalPath(s_path), Version: 3), "text", default(TextFileFormat)));
+		gate.Record(new DocumentReplaceRequest(new DocumentRequestIdentity(s_key, DocumentUri.FromLocalPath(s_path), Version: 3), "text", default));
 
 		DocumentRequestIdentity other = new(s_key, DocumentUri.FromLocalPath(Path.Combine(Path.GetDirectoryName(s_path)!, "b.lua")), Version: 3);
 

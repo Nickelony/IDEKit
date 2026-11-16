@@ -4,7 +4,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the request pipeline: gating order, positional clamping, trimming, disposal guards, and close-send containment.</summary>
+/// <summary>
+/// Covers the request pipeline: gating order, positional clamping, trimming, disposal guards,
+/// and close-send containment.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRequestPipelineTests
 {
@@ -1006,7 +1009,9 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
 	}
 
-	/// <summary>Opens the document, then holds the first change the client is asked to send until a cancellation aborts it.</summary>
+	/// <summary>
+	/// Opens the document, then holds the first change the client is asked to send until a cancellation aborts it.
+	/// </summary>
 	private static async Task OpenAndStartARunningUpdateAsync(LanguageServerFeatureProvider provider, FakeLanguageServerClient client)
 	{
 		int changeAttempts = 0;

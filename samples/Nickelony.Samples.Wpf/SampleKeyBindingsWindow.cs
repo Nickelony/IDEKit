@@ -6,7 +6,8 @@ using Nickelony.Toolkit.KeyBindings.Wpf;
 namespace Nickelony.Samples.Wpf;
 
 /// <summary>
-/// The key bindings window: it lists the commands with their shortcuts, records a new shortcut from a key press and applies or resets it.
+/// The key bindings window: it lists the commands with their shortcuts, records a new shortcut from a key press
+/// and applies or resets it.
 /// </summary>
 internal sealed class SampleKeyBindingsWindow : Window
 {

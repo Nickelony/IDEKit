@@ -1,18 +1,22 @@
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Sequences each startup attempt of one client from the transport's connect call to a ready session.</summary>
+/// <summary>
+/// Sequences each startup attempt of one client from the transport's connect call to a ready session.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The start gate serializes the attempts, and an attempt that finds the client ready returns without touching the transport.
-/// An attempt that is canceled, interrupted by disposal, times out or fails disposes the session it created and leaves the client not ready.
+/// The start gate serializes the attempts, and an attempt that finds the client ready returns
+/// without touching the transport. An attempt that is canceled, interrupted by disposal, times out or fails disposes
+/// the session it created and leaves the client not ready.
 /// </para>
 /// <para>
-/// A caller that waits at the gate has no attempt, so cancellation or disposal ends its wait and leaves the session to the attempt that holds
-/// the gate.
+/// A caller that waits at the gate has no attempt, so cancellation or disposal ends its wait and leaves the session
+/// to the attempt that holds the gate.
 /// </para>
 /// <para>
-/// Each call returns the result of its own attempt: a caller that waited behind a start that succeeded gets a ready result, a caller that waited
-/// behind a failed start makes its own attempt, and the failure a result carries is never the failure of another caller's attempt.
+/// Each call returns the result of its own attempt: a caller that waited behind a start that succeeded gets
+/// a ready result, a caller that waited behind a failed start makes its own attempt, and the failure a result carries
+/// is never the failure of another caller's attempt.
 /// </para>
 /// </remarks>
 internal sealed class StartupCoordinator
@@ -36,14 +40,18 @@ internal sealed class StartupCoordinator
 	private readonly StandardErrorReader _standardErrorReader;
 	private readonly HandshakeRunner _handshake;
 
-	/// <param name="context">The shared connection-collaborator context (state, logger, lifetime and workspace display text).</param>
+	/// <param name="context">
+	/// The shared connection-collaborator context (state, logger, lifetime and workspace display text).
+	/// </param>
 	/// <param name="options">The client options, which supply the initialize timeout.</param>
 	/// <param name="transport">The transport that opens the connection of each attempt.</param>
 	/// <param name="startLock">The gate that serializes the startup attempts.</param>
 	/// <param name="testHooks">The observers of the points after activation and before the initialize request.</param>
 	/// <param name="serverMessageRouter">The router whose loops the first attempt starts.</param>
 	/// <param name="sessionFactory">Creates, configures and starts the session.</param>
-	/// <param name="sessionSupervisor">Handles the exit of a process that exited early, and disposes the active session.</param>
+	/// <param name="sessionSupervisor">
+	/// Handles the exit of a process that exited early, and disposes the active session.
+	/// </param>
 	/// <param name="sessionTeardown">Disposes a session that never became active.</param>
 	/// <param name="standardErrorReader">Reports the recent standard error of a session that failed to start.</param>
 	/// <param name="handshake">Completes the handshake of the activated session.</param>
@@ -78,7 +86,9 @@ internal sealed class StartupCoordinator
 		_handshake = handshake;
 	}
 
-	/// <summary>Starts the connection session when the client is not ready, and reports whether the client is ready afterwards.</summary>
+	/// <summary>
+	/// Starts the connection session when the client is not ready, and reports whether the client is ready afterwards.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the startup attempt.</param>
 	/// <returns>The result of this call: ready, or not ready with the failure of the attempt this call ran.</returns>
 	internal async Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken)

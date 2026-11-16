@@ -3,11 +3,13 @@ using System.Runtime.Versioning;
 
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>Calls the Windows shell for the icon of a file and turns the icon handle into pixels without <c>System.Drawing</c>.</summary>
+/// <summary>
+/// Calls the Windows shell for the icon of a file and turns the icon handle into pixels without <c>System.Drawing</c>.
+/// </summary>
 /// <remarks>
-/// The shell keeps the icons of files in system image lists, one for each size. <see cref="GetSystemIconIndex"/> finds the index of a file's
-/// icon in them, <see cref="GetImageList"/> opens the list of a size, and <see cref="ReadIcon"/> reads the color and mask bitmaps of a handle
-/// that the list gave out.
+/// The shell keeps the icons of files in system image lists, one for each size.
+/// <see cref="GetSystemIconIndex"/> finds the index of a file's icon in them, <see cref="GetImageList"/> opens the list
+/// of a size, and <see cref="ReadIcon"/> reads the color and mask bitmaps of a handle that the list gave out.
 /// </remarks>
 [SupportedOSPlatform("windows")]
 internal static class ShellIconInterop
@@ -19,20 +21,29 @@ internal static class ShellIconInterop
 
 	private static readonly Guid s_imageListId = new("46EB5926-582E-4017-9FDF-E8998DAA0950");
 
-	/// <summary>Finds the index in the system image lists of the icon that the shell shows for an existing path.</summary>
+	/// <summary>
+	/// Finds the index in the system image lists of the icon that the shell shows for an existing path.
+	/// </summary>
 	/// <returns>The index, or <see langword="null"/> when the shell knows no icon.</returns>
 	internal static int? GetSystemIconIndex(string path)
 	{
 		var info = new ShellFileInfo();
 
-		IntPtr list = SHGetFileInfoW(pszPath: path, dwFileAttributes: FileAttributeNormal, psfi: ref info, cbFileInfo: (uint)Marshal.SizeOf<ShellFileInfo>(), uFlags: GetSystemIconIndexFlag);
+		IntPtr list = SHGetFileInfoW(
+			pszPath: path,
+			dwFileAttributes: FileAttributeNormal,
+			psfi: ref info,
+			cbFileInfo: (uint)Marshal.SizeOf<ShellFileInfo>(),
+			uFlags: GetSystemIconIndexFlag
+		);
 
 		return list == IntPtr.Zero ? null : info._iconIndex;
 	}
 
 	/// <summary>Opens the system image list of a size; 0 is large, 1 small, 2 extra large and 4 jumbo.</summary>
 	/// <returns>
-	/// The list, which the caller releases with <see cref="Marshal.ReleaseComObject"/>, or <see langword="null"/> when the size is unavailable.
+	/// The list, which the caller releases with <see cref="Marshal.ReleaseComObject"/>,
+	/// or <see langword="null"/> when the size is unavailable.
 	/// </returns>
 	internal static IShellImageList? GetImageList(int size)
 	{
@@ -41,7 +52,9 @@ internal static class ShellIconInterop
 	}
 
 	/// <summary>Reads the pixels of an icon handle.</summary>
-	/// <returns>The pixels, or <see langword="null"/> when the icon has no color bitmap or the bitmaps cannot be read.</returns>
+	/// <returns>
+	/// The pixels, or <see langword="null"/> when the icon has no color bitmap or the bitmaps cannot be read.
+	/// </returns>
 	internal static RasterImage? ReadIcon(IntPtr icon)
 	{
 		if (!GetIconInfo(icon, out IconInfo info))
@@ -61,8 +74,13 @@ internal static class ShellIconInterop
 			{
 				var header = new BitmapInfoHeader { _size = 40 };
 
-				if (GetDIBits(hdc: context, hbm: info._colorBitmap, start: 0, cLines: 0, lpvBits: IntPtr.Zero, lpbmi: ref header, usage: DibRgbColors) == 0)
+				if (
+					GetDIBits(hdc: context, hbm: info._colorBitmap, start: 0, cLines: 0, lpvBits: IntPtr.Zero, lpbmi: ref header, usage: DibRgbColors)
+					== 0
+				)
+				{
 					return null;
+				}
 
 				int width = header._width;
 				int height = Math.Abs(header._height);
@@ -89,7 +107,11 @@ internal static class ShellIconInterop
 					rgba[i] = color[i + 2];
 					rgba[i + 1] = color[i + 1];
 					rgba[i + 2] = color[i];
-					rgba[i + 3] = hasAlpha ? color[i + 3] : mask is not null && mask[i] != 0 ? (byte)0 : (byte)255;
+
+					rgba[i + 3] =
+						hasAlpha ? color[i + 3]
+						: mask is not null && mask[i] != 0 ? (byte)0
+						: (byte)255;
 				}
 
 				return new RasterImage(width, height, rgba);
@@ -112,7 +134,9 @@ internal static class ShellIconInterop
 	/// <summary>Frees an icon handle that the image list gave out.</summary>
 	internal static void DestroyHandle(IntPtr icon) => _ = DestroyIcon(icon);
 
-	/// <summary>Tells the shell that file associations changed, which makes it drop the icons it cached for files.</summary>
+	/// <summary>
+	/// Tells the shell that file associations changed, which makes it drop the icons it cached for files.
+	/// </summary>
 	internal static void NotifyAssociationChanged() =>
 		SHChangeNotify(wEventId: ChangeNotifyAssociationChanged, uFlags: 0, dwItem1: IntPtr.Zero, dwItem2: IntPtr.Zero);
 
@@ -129,7 +153,9 @@ internal static class ShellIconInterop
 
 		byte[] bits = new byte[width * height * 4];
 
-		return GetDIBits(hdc: context, hbm: bitmap, start: 0, cLines: (uint)height, lpvBits: bits, lpbmi: ref header, usage: DibRgbColors) == height ? bits : null;
+		return GetDIBits(hdc: context, hbm: bitmap, start: 0, cLines: (uint)height, lpvBits: bits, lpbmi: ref header, usage: DibRgbColors) == height
+			? bits
+			: null;
 	}
 
 	[DllImport("shell32.dll", CharSet = CharSet.Unicode)]

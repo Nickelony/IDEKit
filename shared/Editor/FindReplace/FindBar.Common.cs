@@ -24,34 +24,41 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
 #endif // AVALONIA
 
-/// <summary>A find and replace bar for one editor: a query box, a replace box, match toggles, a match counter and the match highlights.</summary>
+/// <summary>
+/// A find and replace bar for one editor: a query box, a replace box, match toggles, a match counter
+/// and the match highlights.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The host places the bar over or beside the editor, for example in the top-right corner of a grid that holds the editor. The bar is hidden
-/// until <see cref="Open"/> shows it, and it lives as long as its editor: it subscribes to the editor and adds a <see cref="FindMatchRenderer"/>
-/// to its text view. The matching is the exact matching of <see cref="FindController"/>, and a malformed or runaway regular expression shows
-/// in the counter instead of throwing.
+/// The host places the bar over or beside the editor, for example in the top-right corner of a grid
+/// that holds the editor. The bar is hidden until <see cref="Open"/> shows it, and it lives as long as its editor:
+/// it subscribes to the editor and adds a <see cref="FindMatchRenderer"/> to its text view. The matching is the exact
+/// matching of <see cref="FindController"/>, and a malformed or runaway regular expression shows in the counter
+/// instead of throwing.
 /// </para>
 /// <para>
-/// While the bar is open, Enter and Shift+Enter in the query box select the next and the previous match,
-/// Enter in the replace box replaces the current match, Ctrl+Alt+Enter replaces every match, Esc closes the bar, and Alt+C, Alt+W, Alt+R,
-/// Alt+P and Alt+L toggle match case, whole word, regular expression, preserve case and the selection scope. With <see cref="HandlesEditorKeys"/>,
-/// Ctrl+F and Ctrl+H open the bar, F3 and Shift+F3 select the next and the previous match, and Esc closes the bar while the editor has the focus.
+/// While the bar is open, Enter and Shift+Enter in the query box select the next
+/// and the previous match, Enter in the replace box replaces the current match, Ctrl+Alt+Enter replaces every match,
+/// Esc closes the bar, and Alt+C, Alt+W, Alt+R, Alt+P and Alt+L toggle match case, whole word, regular expression,
+/// preserve case and the selection scope. With <see cref="HandlesEditorKeys"/>, Ctrl+F and Ctrl+H open the bar,
+/// F3 and Shift+F3 select the next and the previous match, and Esc closes the bar while the editor has the focus.
 /// A replacement is one edit batch, so it is one undo step and anchors in the document move per match.
 /// </para>
 /// <para>
-/// While the bar is open with a query typed, a burst of edits reads the whole text and evaluates the query over it once, at background priority,
-/// so the cost grows with the document: a text of tens of millions of characters pays a copy of it and several milliseconds of matching
-/// after each burst. Close the bar to stop that cost.
+/// While the bar is open with a query typed, a burst of edits reads the whole text and evaluates the query
+/// over it once, at background priority, so the cost grows with the document: a text of tens of millions of characters
+/// pays a copy of it and several milliseconds of matching after each burst. Close the bar to stop that cost.
 /// </para>
 /// <para>
 /// The bar is a lookless control. Its default template names the parts <c>PART_FindInput</c>
-/// and <c>PART_ReplaceInput</c> (text boxes), <c>PART_MatchCase</c>, <c>PART_MatchWholeWord</c>, <c>PART_UseRegex</c>, <c>PART_PreserveCase</c>,
-/// <c>PART_SelectionScope</c> and <c>PART_ReplaceToggle</c> (toggle buttons), <c>PART_Previous</c>, <c>PART_Next</c>, <c>PART_Close</c>,
-/// <c>PART_Replace</c> and <c>PART_ReplaceAll</c> (buttons) and <c>PART_Summary</c> (a text block), and a template that lacks a part leaves
-/// its behavior off. The query, the replacement text and the switches live in the bar while the template lacks their parts, and move into the parts
-/// when the template is applied. The look is a key of <see cref="EditorResourceKeys"/> or a property of the control, and the states
-/// are <see cref="IsReplaceVisible"/> and <see cref="HasProblem"/>. The call members run on the thread that owns the editor.
+/// and <c>PART_ReplaceInput</c> (text boxes), <c>PART_MatchCase</c>, <c>PART_MatchWholeWord</c>, <c>PART_UseRegex</c>,
+/// <c>PART_PreserveCase</c>, <c>PART_SelectionScope</c> and <c>PART_ReplaceToggle</c> (toggle buttons),
+/// <c>PART_Previous</c>, <c>PART_Next</c>, <c>PART_Close</c>, <c>PART_Replace</c> and <c>PART_ReplaceAll</c> (buttons)
+/// and <c>PART_Summary</c> (a text block), and a template that lacks a part leaves its behavior off. The query,
+/// the replacement text and the switches live in the bar while the template lacks their parts, and move into the parts
+/// when the template is applied. The look is a key of <see cref="EditorResourceKeys"/> or a property of the control,
+/// and the states are <see cref="IsReplaceVisible"/> and <see cref="HasProblem"/>. The call members run on the thread
+/// that owns the editor.
 /// </para>
 /// </remarks>
 public partial class FindBar
@@ -75,21 +82,13 @@ public partial class FindBar
 	internal const string AutomationName = "Find and replace";
 
 	private readonly TextEditor _editor;
-	private readonly FindController _controller;
-	private readonly FindMatchRenderer _renderer;
 	private readonly List<IDisposable> _partSubscriptions = [];
 
-	private TextBox? _findBox;
-	private TextBox? _replaceBox;
-
-	private ToggleButton? _matchCase;
 	private ToggleButton? _matchWholeWord;
 	private ToggleButton? _useRegex;
 	private ToggleButton? _preserveCase;
 	private ToggleButton? _selectionScope;
 	private ToggleButton? _replaceToggle;
-
-	private TextBlock? _summary;
 
 	// The state of the boxes and the switches while the template lacks their parts; the parts take it over when the template is applied.
 	private string _findText = string.Empty;
@@ -101,7 +100,6 @@ public partial class FindBar
 	private bool _preserveCaseOn;
 	private bool _selectionScopeOn;
 
-	private string _summaryText = string.Empty;
 	private string? _summaryToolTip;
 
 	private TextAnchor? _scopeStart;
@@ -109,7 +107,6 @@ public partial class FindBar
 
 	private int _searchOrigin;
 
-	private bool _isOpen;
 	private bool _isSelecting;
 	private bool _isAssigning;
 	private bool _isRefreshPending;
@@ -124,14 +121,14 @@ public partial class FindBar
 		_editor = editor;
 
 		// A search that runs past its budget continues off the thread of the editor, and its end comes back there.
-		_controller = new FindController(editor.GetCodeEditor().Dispatcher);
-		_renderer = new FindMatchRenderer(_controller, editor.TextArea.TextView);
+		Controller = new FindController(editor.GetCodeEditor().Dispatcher);
+		Renderer = new FindMatchRenderer(Controller, editor.TextArea.TextView);
 
-		editor.TextArea.TextView.BackgroundRenderers.Add(_renderer);
+		editor.TextArea.TextView.BackgroundRenderers.Add(Renderer);
 
 		ShowBar(false);
 
-		_controller.Changed += (_, _) => HandleControllerChanged();
+		Controller.Changed += (_, _) => HandleControllerChanged();
 
 		editor.TextChanged += (_, _) => HandleTextChanged();
 		editor.DocumentChanged += (_, _) => HandleDocumentChanged();
@@ -140,69 +137,74 @@ public partial class FindBar
 		AttachKeyHandlers();
 	}
 
-	/// <summary>Whether Ctrl+F, Ctrl+H, F3 and Shift+F3 act while the editor has the focus; the default is <see langword="true"/>.</summary>
+	/// <summary>
+	/// Whether Ctrl+F, Ctrl+H, F3 and Shift+F3 act while the editor has the focus;
+	/// the default is <see langword="true"/>.
+	/// </summary>
 	/// <remarks>
-	/// A host that routes those strokes itself, for example through a key
-	/// binding service that lets a person rebind them, sets this to <see langword="false"/> and calls <see cref="Open"/>,
+	/// A host that routes those strokes itself, for example through a key binding
+	/// service that lets a person rebind them, sets this to <see langword="false"/> and calls <see cref="Open"/>,
 	/// <see cref="FindNext"/> and <see cref="FindPrevious"/>. Esc still closes the open bar.
 	/// </remarks>
 	public bool HandlesEditorKeys { get; set; } = true;
 
 	/// <summary>The controller that holds the matches the bar shows.</summary>
-	public FindController Controller => _controller;
+	public FindController Controller { get; }
 
 	/// <summary>The renderer that highlights the matches in the text view of the editor.</summary>
-	public FindMatchRenderer Renderer => _renderer;
+	public FindMatchRenderer Renderer { get; }
 
 	/// <summary>Whether the bar is shown.</summary>
-	public bool IsOpen => _isOpen;
+	public bool IsOpen { get; private set; }
 
 	/// <summary>The text of the match counter, which the template shows in its summary part.</summary>
-	internal string SummaryText => _summaryText;
+	internal string SummaryText { get; private set; } = string.Empty;
 
 	/// <summary>The query box, or <see langword="null"/> while the template lacks it.</summary>
-	internal TextBox? FindBoxPart => _findBox;
+	internal TextBox? FindBoxPart { get; private set; }
 
 	/// <summary>The replace box, or <see langword="null"/> while the template lacks it.</summary>
-	internal TextBox? ReplaceBoxPart => _replaceBox;
+	internal TextBox? ReplaceBoxPart { get; private set; }
 
 	/// <summary>The switch that matches case, or <see langword="null"/> while the template lacks it.</summary>
-	internal ToggleButton? MatchCasePart => _matchCase;
+	internal ToggleButton? MatchCasePart { get; private set; }
 
 	/// <summary>The text block of the match counter, or <see langword="null"/> while the template lacks it.</summary>
-	internal TextBlock? SummaryPart => _summary;
+	internal TextBlock? SummaryPart { get; private set; }
 
-	/// <summary>The number of times the template was applied, which stays at one while the bar opens, searches and closes.</summary>
+	/// <summary>
+	/// The number of times the template was applied, which stays at one while the bar opens, searches and closes.
+	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
 
 	private string FindText
 	{
-		get => _findBox is null ? _findText : _findBox.Text ?? string.Empty;
+		get => FindBoxPart is null ? _findText : FindBoxPart.Text ?? string.Empty;
 		set
 		{
 			_findText = value;
 
-			if (_findBox is not null)
-				_findBox.Text = value;
+			if (FindBoxPart is not null)
+				FindBoxPart.Text = value;
 		}
 	}
 
 	private string ReplaceInput
 	{
-		get => _replaceBox is null ? _replaceInput : _replaceBox.Text ?? string.Empty;
+		get => ReplaceBoxPart is null ? _replaceInput : ReplaceBoxPart.Text ?? string.Empty;
 		set
 		{
 			_replaceInput = value;
 
-			if (_replaceBox is not null)
-				_replaceBox.Text = value;
+			if (ReplaceBoxPart is not null)
+				ReplaceBoxPart.Text = value;
 		}
 	}
 
 	private bool MatchCaseOn
 	{
-		get => _matchCase is null ? _matchCaseOn : _matchCase.IsChecked == true;
-		set => SetSwitch(_matchCase, ref _matchCaseOn, value);
+		get => MatchCasePart is null ? _matchCaseOn : MatchCasePart.IsChecked == true;
+		set => SetSwitch(MatchCasePart, ref _matchCaseOn, value);
 	}
 
 	private bool MatchWholeWordOn
@@ -244,15 +246,17 @@ public partial class FindBar
 
 		TemplateApplyCount++;
 
-		_findBox = parts.FindBox;
-		_replaceBox = parts.ReplaceBox;
-		_matchCase = parts.MatchCase;
+		FindBoxPart = parts.FindBox;
+		ReplaceBoxPart = parts.ReplaceBox;
+		MatchCasePart = parts.MatchCase;
+
 		_matchWholeWord = parts.MatchWholeWord;
 		_useRegex = parts.UseRegex;
 		_preserveCase = parts.PreserveCase;
 		_selectionScope = parts.SelectionScope;
 		_replaceToggle = parts.ReplaceToggle;
-		_summary = parts.Summary;
+
+		SummaryPart = parts.Summary;
 
 		Assign(() =>
 		{
@@ -265,8 +269,8 @@ public partial class FindBar
 			SelectionScopeOn = _selectionScopeOn;
 		});
 
-		if (_summary is not null)
-			_summary.Text = _summaryText;
+		if (SummaryPart is not null)
+			SummaryPart.Text = SummaryText;
 
 		SetSummaryToolTip(_summaryToolTip);
 		DescribeParts(parts);
@@ -274,10 +278,10 @@ public partial class FindBar
 		if (_replaceToggle is not null)
 			_replaceToggle.IsChecked = IsReplaceVisible;
 
-		SubscribeText(_findBox, HandleQueryEdited);
-		SubscribeText(_replaceBox, HandleReplaceEdited);
+		SubscribeText(FindBoxPart, HandleQueryEdited);
+		SubscribeText(ReplaceBoxPart, HandleReplaceEdited);
 
-		foreach (ToggleButton? toggle in new[] { _matchCase, _matchWholeWord, _useRegex, _preserveCase })
+		foreach (ToggleButton? toggle in new[] { MatchCasePart, _matchWholeWord, _useRegex, _preserveCase })
 			SubscribeClick(toggle, HandleToggleClicked);
 
 		SubscribeClick(
@@ -314,15 +318,17 @@ public partial class FindBar
 		_preserveCaseOn = PreserveCaseOn;
 		_selectionScopeOn = SelectionScopeOn;
 
-		_findBox = null;
-		_replaceBox = null;
-		_matchCase = null;
+		FindBoxPart = null;
+		ReplaceBoxPart = null;
+		MatchCasePart = null;
+
 		_matchWholeWord = null;
 		_useRegex = null;
 		_preserveCase = null;
 		_selectionScope = null;
 		_replaceToggle = null;
-		_summary = null;
+
+		SummaryPart = null;
 	}
 
 	private void ShowReplaceRow(bool isShown)
@@ -335,22 +341,22 @@ public partial class FindBar
 
 	private void FocusQueryBox(bool selectAll)
 	{
-		if (_findBox is null)
+		if (FindBoxPart is null)
 			return;
 
-		_findBox.Focus();
+		FindBoxPart.Focus();
 
 		if (selectAll)
-			_findBox.SelectAll();
+			FindBoxPart.SelectAll();
 	}
 
 	private void ShowSummary(string text, bool isProblem, string? toolTip)
 	{
-		_summaryText = text;
+		SummaryText = text;
 		_summaryToolTip = toolTip;
 
-		if (_summary is not null)
-			_summary.Text = text;
+		if (SummaryPart is not null)
+			SummaryPart.Text = text;
 
 		SetSummaryToolTip(toolTip);
 		SetHasProblem(isProblem);
@@ -358,8 +364,8 @@ public partial class FindBar
 
 	/// <summary>The query in the boxes and switches of the bar, which the bar keeps while it is closed.</summary>
 	/// <remarks>
-	/// Assigning a query fills the query box and the switches without raising <see cref="InputChanged"/>, and, when the bar is open,
-	/// finds from the selection of the editor.
+	/// Assigning a query fills the query box and the switches
+	/// without raising <see cref="InputChanged"/>, and, when the bar is open, finds from the selection of the editor.
 	/// </remarks>
 	public FindQuery Query
 	{
@@ -376,7 +382,7 @@ public partial class FindBar
 				UseRegexOn = value.UseRegex;
 			});
 
-			if (_isOpen)
+			if (IsOpen)
 			{
 				ApplyQuery();
 				SelectNearest();
@@ -408,8 +414,8 @@ public partial class FindBar
 
 	/// <summary>Whether matches are limited to the text that was selected when the switch was set.</summary>
 	/// <remarks>
-	/// Setting it with a non-empty selection limits the search to that selection, which follows edits. Setting it with an empty selection
-	/// does not limit the search.
+	/// Setting it with a non-empty selection limits the search to that selection, which follows edits.
+	/// Setting it with an empty selection does not limit the search.
 	/// </remarks>
 	public bool LimitsToSelection
 	{
@@ -427,8 +433,9 @@ public partial class FindBar
 	/// <summary>Shows the bar and moves the focus to its query box.</summary>
 	/// <param name="showReplace">Whether the replace box is shown too.</param>
 	/// <remarks>
-	/// A selection of one line becomes the query, and a selection over several lines becomes the scope that <see cref="LimitsToSelection"/> sets.
-	/// Opening an open bar selects its query text, and shows the replace box when <paramref name="showReplace"/> is set.
+	/// A selection of one line becomes the query, and a selection over several lines becomes the scope
+	/// that <see cref="LimitsToSelection"/> sets. Opening an open bar selects its query text, and shows the replace box
+	/// when <paramref name="showReplace"/> is set.
 	/// </remarks>
 	public void Open(bool showReplace)
 	{
@@ -451,9 +458,9 @@ public partial class FindBar
 		if (showReplace)
 			ShowReplaceRow(true);
 
-		if (!_isOpen)
+		if (!IsOpen)
 		{
-			_isOpen = true;
+			IsOpen = true;
 			ShowBar(true);
 		}
 
@@ -463,39 +470,47 @@ public partial class FindBar
 	/// <summary>Hides the bar, clears the highlights, and returns the focus to the editor.</summary>
 	public void Close()
 	{
-		if (!_isOpen)
+		if (!IsOpen)
 			return;
 
-		_isOpen = false;
+		IsOpen = false;
 
 		ShowBar(false);
 		ReleaseScope();
 
-		_controller.Query = FindQuery.Empty;
+		Controller.Query = FindQuery.Empty;
 
 		_editor.TextArea.Focus();
 	}
 
-	/// <summary>Selects the next match after the selection of the editor, wrapping to the first, and shows the bar when it is closed.</summary>
+	/// <summary>
+	/// Selects the next match after the selection of the editor, wrapping to the first, and shows the bar
+	/// when it is closed.
+	/// </summary>
 	/// <returns><see langword="true"/> when a match was selected; otherwise, <see langword="false"/>.</returns>
 	public bool FindNext() => Step(forward: true);
 
-	/// <summary>Selects the previous match before the selection of the editor, wrapping to the last, and shows the bar when it is closed.</summary>
+	/// <summary>
+	/// Selects the previous match before the selection of the editor, wrapping to the last, and shows the bar
+	/// when it is closed.
+	/// </summary>
 	/// <returns><see langword="true"/> when a match was selected; otherwise, <see langword="false"/>.</returns>
 	public bool FindPrevious() => Step(forward: false);
 
-	/// <summary>Replaces the current match, then selects the next one; with no current match, it selects the next match.</summary>
+	/// <summary>
+	/// Replaces the current match, then selects the next one; with no current match, it selects the next match.
+	/// </summary>
 	/// <returns><see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>.</returns>
 	public bool ReplaceCurrent()
 	{
-		if (!_isOpen)
+		if (!IsOpen)
 			return false;
 
 		SyncText();
 
-		_controller.UpdateSelection(ReadSelection());
+		Controller.UpdateSelection(ReadSelection());
 
-		if (_controller.GetReplaceCurrentEdit(ReplaceInput, PreserveCaseOn) is not { } edit)
+		if (Controller.GetReplaceCurrentEdit(ReplaceInput, PreserveCaseOn) is not { } edit)
 		{
 			FindNext();
 			return false;
@@ -510,7 +525,7 @@ public partial class FindBar
 		_isSelecting = false;
 
 		SyncText();
-		Reveal(_controller.MoveToNext(new TextRange(caretOffset, 0)));
+		Reveal(Controller.MoveToNext(new TextRange(caretOffset, 0)));
 
 		return true;
 	}
@@ -519,12 +534,12 @@ public partial class FindBar
 	/// <returns>The number of matches that were replaced.</returns>
 	public int ReplaceAll()
 	{
-		if (!_isOpen)
+		if (!IsOpen)
 			return 0;
 
 		SyncText();
 
-		IReadOnlyList<TextIncrementalEdit> edits = _controller.GetReplaceAllEdits(ReplaceInput, PreserveCaseOn);
+		IReadOnlyList<TextIncrementalEdit> edits = Controller.GetReplaceAllEdits(ReplaceInput, PreserveCaseOn);
 
 		if (edits.Count == 0)
 			return 0;
@@ -537,13 +552,13 @@ public partial class FindBar
 
 	private bool Step(bool forward)
 	{
-		if (!_isOpen)
+		if (!IsOpen)
 			ShowAndSeed(showReplace: false);
 
 		SyncText();
 
 		TextRange selection = ReadSelection();
-		TextRange? match = forward ? _controller.MoveToNext(selection) : _controller.MoveToPrevious(selection);
+		TextRange? match = forward ? Controller.MoveToNext(selection) : Controller.MoveToPrevious(selection);
 
 		Reveal(match);
 
@@ -553,13 +568,13 @@ public partial class FindBar
 	private void SelectNearest()
 	{
 		// A search that continues in the background has no matches yet, so the nearest one is selected when it ends.
-		if (_controller.IsSearching)
+		if (Controller.IsSearching)
 		{
 			_isSelectNearestPending = true;
 			return;
 		}
 
-		Reveal(_controller.MoveToNearest(_searchOrigin));
+		Reveal(Controller.MoveToNearest(_searchOrigin));
 	}
 
 	private void Reveal(TextRange? match)
@@ -599,14 +614,14 @@ public partial class FindBar
 	// Brings the controller to the text of the editor, with the scope that the anchors follow, before a query or a move reads it.
 	private void SyncText()
 	{
-		_controller.Scope = ReadScope();
-		_controller.Text = _editor.Document?.Text ?? string.Empty;
+		Controller.Scope = ReadScope();
+		Controller.Text = _editor.Document?.Text ?? string.Empty;
 	}
 
 	private void ApplyQuery()
 	{
 		SyncText();
-		_controller.Query = ReadQuery();
+		Controller.Query = ReadQuery();
 	}
 
 	private TextRange? ReadScope()
@@ -671,7 +686,7 @@ public partial class FindBar
 
 	private void HandleQueryEdited()
 	{
-		if (!_isOpen || _isAssigning)
+		if (!IsOpen || _isAssigning)
 			return;
 
 		ApplyQuery();
@@ -700,7 +715,7 @@ public partial class FindBar
 
 	private void HandleTextChanged()
 	{
-		if (!_isOpen || _isRefreshPending)
+		if (!IsOpen || _isRefreshPending)
 			return;
 
 		_isRefreshPending = true;
@@ -709,13 +724,13 @@ public partial class FindBar
 		{
 			_isRefreshPending = false;
 
-			if (_isOpen)
+			if (IsOpen)
 			{
 				// With no query there is nothing to match, so the text is read when a query or a move needs it.
-				if (_controller.Query.Text.Length > 0)
+				if (Controller.Query.Text.Length > 0)
 					SyncText();
 
-				_controller.UpdateSelection(ReadSelection());
+				Controller.UpdateSelection(ReadSelection());
 			}
 		});
 	}
@@ -725,7 +740,7 @@ public partial class FindBar
 		_scopeStart = null;
 		_scopeEnd = null;
 
-		if (_isOpen)
+		if (IsOpen)
 		{
 			SelectionScopeOn = false;
 			ApplyQuery();
@@ -734,18 +749,18 @@ public partial class FindBar
 
 	private void HandleSelectionChanged()
 	{
-		if (!_isOpen || _isSelecting)
+		if (!IsOpen || _isSelecting)
 			return;
 
 		_searchOrigin = _editor.SelectionStart;
-		_controller.UpdateSelection(ReadSelection());
+		Controller.UpdateSelection(ReadSelection());
 	}
 
 	private void HandleControllerChanged()
 	{
 		UpdateSummary();
 
-		if (_isSelectNearestPending && !_controller.IsSearching)
+		if (_isSelectNearestPending && !Controller.IsSearching)
 		{
 			_isSelectNearestPending = false;
 			SelectNearest();
@@ -754,32 +769,32 @@ public partial class FindBar
 
 	private void UpdateSummary()
 	{
-		if (_controller.IsSearching)
+		if (Controller.IsSearching)
 		{
 			ShowSummary("Searching...", isProblem: false, null);
 			return;
 		}
 
-		if (_controller.FailureKind != FindFailureKind.None)
+		if (Controller.FailureKind != FindFailureKind.None)
 		{
-			string summary = _controller.FailureKind switch
+			string summary = Controller.FailureKind switch
 			{
 				FindFailureKind.TimedOut => "Too slow",
 				FindFailureKind.ResultTooLarge => "Too large",
 				_ => "Invalid pattern",
 			};
 
-			ShowSummary(summary, isProblem: true, _controller.FailureMessage);
+			ShowSummary(summary, isProblem: true, Controller.FailureMessage);
 			return;
 		}
 
-		if (_controller.Query.Text.Length == 0)
+		if (Controller.Query.Text.Length == 0)
 		{
 			ShowSummary(string.Empty, isProblem: false, null);
 			return;
 		}
 
-		int count = _controller.Matches.Count;
+		int count = Controller.Matches.Count;
 
 		if (count == 0)
 		{
@@ -787,8 +802,8 @@ public partial class FindBar
 			return;
 		}
 
-		string total = _controller.HasMoreMatches ? $"{count}+" : count.ToString(CultureInfo.InvariantCulture);
-		string current = _controller.CurrentIndex < 0 ? "?" : (_controller.CurrentIndex + 1).ToString(CultureInfo.InvariantCulture);
+		string total = Controller.HasMoreMatches ? $"{count}+" : count.ToString(CultureInfo.InvariantCulture);
+		string current = Controller.CurrentIndex < 0 ? "?" : (Controller.CurrentIndex + 1).ToString(CultureInfo.InvariantCulture);
 
 		ShowSummary($"{current} of {total}", isProblem: false, null);
 	}
@@ -797,7 +812,7 @@ public partial class FindBar
 	{
 		if (source == KeySourceKind.Editor)
 		{
-			if (key == Key.Escape && _isOpen)
+			if (key == Key.Escape && IsOpen)
 			{
 				Close();
 				return true;

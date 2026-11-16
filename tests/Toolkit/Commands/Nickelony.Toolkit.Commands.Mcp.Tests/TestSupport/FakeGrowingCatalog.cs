@@ -2,7 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>A catalog whose commands change while the server runs, as the catalog of a host that loads scripts does.</summary>
+/// <summary>
+/// A catalog whose commands change while the server runs, as the catalog of a host that loads scripts does.
+/// </summary>
 internal sealed class FakeGrowingCatalog(params CommandDescriptor[] initial) : ICommandCatalog
 {
 	private readonly List<CommandDescriptor> _descriptors = [.. initial];

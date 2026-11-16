@@ -18,9 +18,12 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Folds a Lua script in the language session of the sample from the ranges of a real Lua language server.</summary>
+/// <summary>
+/// Folds a Lua script in the language session of the sample from the ranges of a real Lua language server.
+/// </summary>
 /// <remarks>
-/// The archive is supplied by the developer, so the test is inconclusive when <c>NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE</c> is unset or names no file.
+/// The archive is supplied by the developer, so the test is inconclusive
+/// when <c>NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE</c> is unset or names no file.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.Integration)]

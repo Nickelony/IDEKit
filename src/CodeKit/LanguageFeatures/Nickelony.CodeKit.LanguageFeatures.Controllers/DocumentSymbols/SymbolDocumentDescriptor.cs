@@ -6,21 +6,24 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 
 /// <summary>
-/// Describes the document whose symbols the quick pick lists: where its outline comes from, what it says, and the editor that shows it.
+/// Describes the document whose symbols the quick pick lists: where its outline comes from, what it says,
+/// and the editor that shows it.
 /// </summary>
 /// <remarks>
-/// The quick pick keeps an outline for the same provider, document URI and text, whichever editor shows the document, so a host may create
-/// a new descriptor, and a new target, each time it is asked.
+/// The quick pick keeps an outline for the same provider, document URI and text, whichever editor shows the document,
+/// so a host may create a new descriptor, and a new target, each time it is asked.
 /// </remarks>
 public sealed class SymbolDocumentDescriptor
 {
 	/// <param name="provider">Answers the outline of the document.</param>
 	/// <param name="documentUri">The URI of the document, which the outline request carries.</param>
 	/// <param name="documentText">The current text of the document, which the ranges of the outline index into.</param>
-	/// <param name="target">The editor that shows the document, in which the quick pick selects the symbols it previews.</param>
+	/// <param name="target">
+	/// The editor that shows the document, in which the quick pick selects the symbols it previews.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="provider"/>, <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="target"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="provider"/>, <paramref name="documentUri"/>,
+	/// <paramref name="documentText"/> or <paramref name="target"/> is <see langword="null"/>.
 	/// </exception>
 	public SymbolDocumentDescriptor(IDocumentSymbolProvider provider, DocumentUri documentUri, string documentText, CodeEditor target)
 	{

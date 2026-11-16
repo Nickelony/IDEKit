@@ -3,8 +3,9 @@ using static Nickelony.CodeKit.Text.Tests.TextIncrementalEditTestHelpers;
 namespace Nickelony.CodeKit.Text.Tests;
 
 /// <summary>
-/// Pins the <see cref="ITextEditVersionTarget"/> contract with a reference implementation of the documented capture-compare-apply workflow:
-/// the batch is published only while the captured stamp still matches, so a stale batch is rejected without touching the content.
+/// Pins the <see cref="ITextEditVersionTarget"/> contract with a reference
+/// implementation of the documented capture-compare-apply workflow: the batch is published only while the captured
+/// stamp still matches, so a stale batch is rejected without touching the content.
 /// </summary>
 [TestClass]
 public sealed class TextEditTargetVersionContractTests

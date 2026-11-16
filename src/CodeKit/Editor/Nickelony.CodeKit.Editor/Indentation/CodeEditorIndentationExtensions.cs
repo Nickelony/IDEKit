@@ -7,40 +7,50 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <summary>Detects the indentation of an editor's document and converts it between spaces and tabs.</summary>
 /// <remarks>
 /// <para>
-/// Each conversion replaces only the leading whitespace of the lines that change, as one batch in one undo step, so the editor's
-/// own anchors keep the caret, the selection (a rectangle too) and the scroll position on their text. A position inside a replaced indentation
-/// lands where the engine maps it, at an end of the new indentation, unless the call asks for <see cref="IndentationCaretMode.VisualColumn"/>,
-/// which keeps its column. The conversion then sets <see cref="CodeEditor.InsertSpaces"/> to match the text, and a resize
-/// also sets <see cref="CodeEditor.IndentationSize"/>. The options are not part of the undo step, so undoing a conversion restores the text and keeps
-/// the options.
+/// Each conversion replaces only the leading whitespace of the lines that change, as one batch
+/// in one undo step, so the editor's own anchors keep the caret, the selection (a rectangle too) and the scroll
+/// position on their text. A position inside a replaced indentation lands where the engine maps it, at an end
+/// of the new indentation, unless the call asks for <see cref="IndentationCaretMode.VisualColumn"/>,
+/// which keeps its column. The conversion then sets <see cref="CodeEditor.InsertSpaces"/> to match the text,
+/// and a resize also sets <see cref="CodeEditor.IndentationSize"/>. The options are not part of the undo step,
+/// so undoing a conversion restores the text and keeps the options.
 /// </para>
 /// <para>
-/// A conversion that changes nothing leaves the document and its undo stack untouched but still sets the options. An optional edit target routes
-/// the batch through a host-owned <see cref="ITextEditTarget"/> that holds the same content as the editor. These conversions rewrite every line,
-/// so a text with a multi-line string converts through <see cref="CodeEditorIndentationConversionExtensions"/>, which leaves the text of the literal.
+/// A conversion that changes nothing leaves the document and its undo stack untouched but still sets the options.
+/// An optional edit target routes the batch through a host-owned <see cref="ITextEditTarget"/>
+/// that holds the same content as the editor. These conversions rewrite every line, so a text with a multi-line string
+/// converts through <see cref="CodeEditorIndentationConversionExtensions"/>, which leaves the text of the literal.
 /// </para>
 /// </remarks>
 public static class CodeEditorIndentationExtensions
 {
 	/// <summary>Converts the leading tabs of every line to spaces, and makes the editor indent with spaces.</summary>
 	/// <param name="editor">The editor whose document is converted.</param>
-	/// <param name="caretMode">Where the caret and the selection go when they sit inside an indentation that the conversion replaces.</param>
-	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="caretMode">
+	/// Where the caret and the selection go when they sit inside an indentation that the conversion replaces.
+	/// </param>
+	/// <param name="editTarget">
+	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
+	/// </param>
 	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretMode"/> is not a member of <see cref="IndentationCaretMode"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="caretMode"/> is not a member of <see cref="IndentationCaretMode"/>.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// Each tab advances to the next tab stop of <see cref="CodeEditor.IndentationSize"/> columns, so the indentation keeps its width, and a tab
-	/// after the first other character of a line stays. The rules are those of <see cref="WhitespaceOperations.ConvertIndentationToSpaces"/>.
+	/// Each tab advances to the next tab stop of <see cref="CodeEditor.IndentationSize"/> columns,
+	/// so the indentation keeps its width, and a tab after the first other character of a line stays.
+	/// The rules are those of <see cref="WhitespaceOperations.ConvertIndentationToSpaces"/>.
 	/// </para>
 	/// <para>
-	/// <see cref="IndentationCaretMode.VisualColumn"/> keeps the visual column of a caret or a selection end that sits in a replaced indentation,
-	/// by the rules of <see cref="IndentationCaretMapper"/>. It sets the selection after the edit, so a supplied target must apply the edit
-	/// before it returns; a rectangular selection stays as the engine's anchors leave it.
+	/// <see cref="IndentationCaretMode.VisualColumn"/> keeps the visual column of a caret or a selection end
+	/// that sits in a replaced indentation, by the rules of <see cref="IndentationCaretMapper"/>. It sets the selection
+	/// after the edit, so a supplied target must apply the edit before it returns; a rectangular selection stays
+	/// as the engine's anchors leave it.
 	/// </para>
 	/// </remarks>
 	public static bool ConvertIndentationToSpaces(
@@ -63,13 +73,22 @@ public static class CodeEditorIndentationExtensions
 		return changed;
 	}
 
-	/// <summary>Converts the leading groups of spaces that fill a tab stop of every line to tabs, and makes the editor indent with tabs.</summary>
+	/// <summary>
+	/// Converts the leading groups of spaces that fill a tab stop of every line to tabs, and makes the editor indent
+	/// with tabs.
+	/// </summary>
 	/// <param name="editor">The editor whose document is converted.</param>
-	/// <param name="caretMode">Where the caret and the selection go when they sit inside an indentation that the conversion replaces.</param>
-	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="caretMode">
+	/// Where the caret and the selection go when they sit inside an indentation that the conversion replaces.
+	/// </param>
+	/// <param name="editTarget">
+	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
+	/// </param>
 	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretMode"/> is not a member of <see cref="IndentationCaretMode"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="caretMode"/> is not a member of <see cref="IndentationCaretMode"/>.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
@@ -99,12 +118,17 @@ public static class CodeEditorIndentationExtensions
 	}
 
 	/// <summary>
-	/// Gives the space indentation of every line a new number of columns per level, and makes the editor indent with that many spaces.
+	/// Gives the space indentation of every line a new number of columns per level, and makes the editor indent
+	/// with that many spaces.
 	/// </summary>
 	/// <param name="editor">The editor whose document is converted.</param>
 	/// <param name="currentSize">The number of spaces of one level in the document.</param>
-	/// <param name="newSize">The number of spaces of one level after the conversion, which becomes the editor's indentation size.</param>
-	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="newSize">
+	/// The number of spaces of one level after the conversion, which becomes the editor's indentation size.
+	/// </param>
+	/// <param name="editTarget">
+	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
+	/// </param>
 	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
@@ -115,18 +139,14 @@ public static class CodeEditorIndentationExtensions
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
-	/// The rules are those of <see cref="WhitespaceOperations.ResizeIndentation"/>: a line with a tab in its indentation stays, and a remainder
-	/// that is not a whole level is kept.
+	/// The rules are those of <see cref="WhitespaceOperations.ResizeIndentation"/>: a line with a tab
+	/// in its indentation stays, and a remainder that is not a whole level is kept.
 	/// </remarks>
 	public static bool ResizeIndentation(this CodeEditor editor, int currentSize, int newSize, ITextEditTarget? editTarget = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		bool changed = CodeEditorEditApplier.ApplyPlan(
-			editor,
-			snapshot => IndentationPlanner.PlanResize(snapshot, currentSize, newSize),
-			editTarget
-		);
+		bool changed = CodeEditorEditApplier.ApplyPlan(editor, snapshot => IndentationPlanner.PlanResize(snapshot, currentSize, newSize), editTarget);
 
 		editor.InsertSpaces = true;
 		editor.IndentationSize = newSize;
@@ -138,15 +158,19 @@ public static class CodeEditorIndentationExtensions
 	/// <param name="editor">The editor whose document is inspected and whose options are set.</param>
 	/// <param name="defaultInsertSpaces">The style to use when the document does not show one.</param>
 	/// <param name="defaultSize">The size to use when the document does not show one.</param>
-	/// <returns>What the document showed, with a flag for each half that it did not show and the default supplied.</returns>
+	/// <returns>
+	/// What the document showed, with a flag for each half that it did not show and the default supplied.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="defaultSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
+	/// <paramref name="defaultSize"/> is less than or equal to zero or greater
+	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
-	/// The call copies the lines that <see cref="IndentationDetector"/> reads, up to <see cref="IndentationDetector.MaxScannedLineCount"/>,
-	/// and not the rest of the document. It sets <see cref="CodeEditor.InsertSpaces"/> and <see cref="CodeEditor.IndentationSize"/> and leaves
+	/// The call copies the lines that <see cref="IndentationDetector"/> reads,
+	/// up to <see cref="IndentationDetector.MaxScannedLineCount"/>, and not the rest of the document.
+	/// It sets <see cref="CodeEditor.InsertSpaces"/> and <see cref="CodeEditor.IndentationSize"/> and leaves
 	/// the text alone.
 	/// </remarks>
 	public static IndentationDetection DetectIndentation(this CodeEditor editor, bool defaultInsertSpaces, int defaultSize)

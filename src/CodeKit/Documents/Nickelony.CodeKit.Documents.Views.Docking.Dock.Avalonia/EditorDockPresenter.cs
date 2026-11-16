@@ -11,20 +11,22 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia;
 
 /// <summary>
-/// Shows the editor groups of an <see cref="EditorLayout"/> as documents of a Dock control, with floating windows and drop overlays,
-/// and hosts the panels of an application beside them.
+/// Shows the editor groups of an <see cref="EditorLayout"/> as documents of a Dock control, with floating windows
+/// and drop overlays, and hosts the panels of an application beside them.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The layout owns the editor area and the library is a view of it: a drag of a tab, a float, a dock back, a splitter drag and a close are proposals
-/// that the <see cref="DockingSynchronizer"/> turns into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab,
-/// the order of use and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window closes
-/// as one operation.
+/// The layout owns the editor area and the library is a view of it: a drag of a tab, a float,
+/// a dock back, a splitter drag and a close are proposals that the <see cref="DockingSynchronizer"/> turns
+/// into operations of the layout, and the layout keeps its rules for pinned tabs, the preview tab, the order of use
+/// and the question before unsaved text goes. A tab closes through the <see cref="EditorTabCloser"/>, and a window
+/// closes as one operation.
 /// </para>
 /// <para>
-/// The application adds <c>DockFluentTheme</c> to its styles. The presenter turns the document selector of Dock off, so Ctrl+Tab stays with the key
-/// bindings of the host, and restores the value it found when it is disposed. The switch is the static <c>DockSettings.SelectorEnabled</c>,
-/// so it holds for the whole process meanwhile. A presenter belongs to the UI thread.
+/// The application adds <c>DockFluentTheme</c> to its styles. The presenter turns
+/// the document selector of Dock off, so Ctrl+Tab stays with the key bindings of the host, and restores the value
+/// it found when it is disposed. The switch is the static <c>DockSettings.SelectorEnabled</c>, so it holds
+/// for the whole process meanwhile. A presenter belongs to the UI thread.
 /// </para>
 /// </remarks>
 public sealed class EditorDockPresenter : IDisposable
@@ -50,9 +52,19 @@ public sealed class EditorDockPresenter : IDisposable
 	/// <param name="closer">The closer that applies the close rules and asks about unsaved text.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	/// <param name="hooks">The host's answers for the title, the content and the unsaved marker of a tab.</param>
-	/// <param name="logger">Receives a reconcile of the library that failed, or <see langword="null"/> to log nothing.</param>
-	/// <exception cref="ArgumentNullException">An argument other than <paramref name="logger"/> is <see langword="null"/>.</exception>
-	public EditorDockPresenter(EditorLayout layout, EditorTabCloser closer, IUiDispatcher dispatcher, EditorDockPresenterHooks hooks, ILogger? logger = null)
+	/// <param name="logger">
+	/// Receives a reconcile of the library that failed, or <see langword="null"/> to log nothing.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// An argument other than <paramref name="logger"/> is <see langword="null"/>.
+	/// </exception>
+	public EditorDockPresenter(
+		EditorLayout layout,
+		EditorTabCloser closer,
+		IUiDispatcher dispatcher,
+		EditorDockPresenterHooks hooks,
+		ILogger? logger = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(closer);
@@ -87,8 +99,20 @@ public sealed class EditorDockPresenter : IDisposable
 			VisibleDockables = _factory.CreateList<IDockable>(),
 		};
 
-		var frame = new ProportionalDock { Id = "frame", Title = "Frame", IsCollapsable = false, VisibleDockables = _factory.CreateList<IDockable>() };
-		var root = new RootDock { Id = "dock-root", Title = "Root", VisibleDockables = _factory.CreateList<IDockable>(frame) };
+		var frame = new ProportionalDock
+		{
+			Id = "frame",
+			Title = "Frame",
+			IsCollapsable = false,
+			VisibleDockables = _factory.CreateList<IDockable>(),
+		};
+
+		var root = new RootDock
+		{
+			Id = "dock-root",
+			Title = "Root",
+			VisibleDockables = _factory.CreateList<IDockable>(frame),
+		};
 
 		root.DefaultDockable = frame;
 		root.ActiveDockable = frame;
@@ -99,7 +123,13 @@ public sealed class EditorDockPresenter : IDisposable
 
 		_factory.InitLayout(root);
 
-		_control = new DockControl { Factory = _factory, Layout = root, InitializeFactory = true };
+		_control = new DockControl
+		{
+			Factory = _factory,
+			Layout = root,
+			InitializeFactory = true,
+		};
+
 		_target = new DockEditorTarget(factory: _factory, root, area, hooks, view: _control);
 		_synchronizer = new DockingSynchronizer(layout, target: _target, dispatcher, logger);
 		_coalescer = new DockingCloseCoalescer(closer, dispatcher);
@@ -116,7 +146,8 @@ public sealed class EditorDockPresenter : IDisposable
 	public Control Root => _control;
 
 	/// <summary>
-	/// Gives each document the title and the unsaved marker that the host answers now, which a change of a tab that the layout does not report needs.
+	/// Gives each document the title and the unsaved marker that the host answers now, which a change of a tab
+	/// that the layout does not report needs.
 	/// </summary>
 	public void Refresh() => _target.Refresh(_layout.Groups.SelectMany(static group => group.Tabs), _synchronizer.Map);
 
@@ -135,29 +166,35 @@ public sealed class EditorDockPresenter : IDisposable
 	}
 
 	/// <summary>Shows a panel that was hidden.</summary>
-	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.</param>
+	/// <param name="id">
+	/// The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.
+	/// </param>
 	public void ShowPanel(string id) => _panels.SetVisible(id, isVisible: true);
 
 	/// <summary>Hides a panel, which keeps its content and its place for the next <see cref="ShowPanel"/>.</summary>
-	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.</param>
+	/// <param name="id">
+	/// The <see cref="DockedPanel.Id"/> of the panel; an id that names no panel changes nothing.
+	/// </param>
 	public void HidePanel(string id) => _panels.SetVisible(id, isVisible: false);
 
 	/// <summary>Tells whether a panel is shown.</summary>
 	/// <param name="id">The <see cref="DockedPanel.Id"/> of the panel.</param>
-	/// <returns><see langword="true"/> when the panel exists and is shown; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the panel exists and is shown; otherwise, <see langword="false"/>.
+	/// </returns>
 	public bool IsPanelVisible(string id) => _panels.IsVisible(id);
 
 	/// <summary>Reads where each panel stands, how much room it takes and whether it is shown.</summary>
 	/// <returns>
-	/// One record for each panel, in the order of the tabs of its dock, which a host saves and hands to <see cref="RestorePanels"/>
-	/// at its next start.
+	/// One record for each panel, in the order of the tabs of its dock, which a host saves and hands
+	/// to <see cref="RestorePanels"/> at its next start.
 	/// </returns>
 	public IReadOnlyList<DockedPanelState> CapturePanels() => _panels.Capture();
 
 	/// <summary>Moves the panels to the places a saved state names.</summary>
 	/// <param name="states">
-	/// The records that <see cref="CapturePanels"/> returned; a record that names no panel is ignored, and the panels the records name take the order
-	/// of the records among themselves.
+	/// The records that <see cref="CapturePanels"/> returned; a record that names no panel is ignored, and the panels
+	/// the records name take the order of the records among themselves.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="states"/> is <see langword="null"/>.</exception>
 	public void RestorePanels(IReadOnlyList<DockedPanelState> states)

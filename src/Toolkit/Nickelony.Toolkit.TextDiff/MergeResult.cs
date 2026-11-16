@@ -3,12 +3,14 @@ using System.Text;
 
 namespace Nickelony.Toolkit.TextDiff;
 
-/// <summary>The outcome of a three-way merge: the segments in text order and the decisions taken for its conflicts so far.</summary>
+/// <summary>
+/// The outcome of a three-way merge: the segments in text order and the decisions taken for its conflicts so far.
+/// </summary>
 /// <remarks>
-/// The result is immutable. <see cref="Decide"/> and <see cref="DecideAll"/>
-/// return a new result, so a host keeps one result per state of its merge view. A conflict without a decision renders as the conflict
-/// markers of a text merge, our lines between <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> and <c>=======</c> and their lines between <c>=======</c>
-/// and <c>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</c>.
+/// The result is immutable. <see cref="Decide"/> and <see cref="DecideAll"/> return a new result,
+/// so a host keeps one result per state of its merge view. A conflict without a decision renders as the conflict
+/// markers of a text merge, our lines between <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> and <c>=======</c> and their lines
+/// between <c>=======</c> and <c>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</c>.
 /// </remarks>
 public sealed class MergeResult
 {
@@ -38,7 +40,9 @@ public sealed class MergeResult
 	/// <summary>The decision taken for each conflict, keyed by <see cref="MergeSegment.Index"/>.</summary>
 	public IReadOnlyDictionary<int, MergeDecision> Decisions { get; }
 
-	/// <summary>Whether a diff against the base stopped at its time budget, which can turn a change into a larger conflict.</summary>
+	/// <summary>
+	/// Whether a diff against the base stopped at its time budget, which can turn a change into a larger conflict.
+	/// </summary>
 	public bool HitTimeout { get; }
 
 	/// <summary>Whether the sides disagree anywhere, decided or not.</summary>
@@ -47,11 +51,15 @@ public sealed class MergeResult
 	/// <summary>Whether every conflict has a decision.</summary>
 	public bool IsResolved => Conflicts.All(conflict => Decisions.ContainsKey(conflict.Index));
 
-	/// <summary>Returns a result in which <paramref name="decision"/> settles the conflict at <paramref name="segmentIndex"/>.</summary>
+	/// <summary>
+	/// Returns a result in which <paramref name="decision"/> settles the conflict at <paramref name="segmentIndex"/>.
+	/// </summary>
 	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of a conflict.</param>
 	/// <param name="decision">The decision; it replaces an earlier one for the same conflict.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="decision"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="segmentIndex"/> is no conflict of this result.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="segmentIndex"/> is no conflict of this result.
+	/// </exception>
 	public MergeResult Decide(int segmentIndex, MergeDecision decision)
 	{
 		ArgumentNullException.ThrowIfNull(decision);
@@ -66,7 +74,9 @@ public sealed class MergeResult
 
 	/// <summary>Returns a result in which the conflict at <paramref name="segmentIndex"/> has no decision.</summary>
 	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of a conflict.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="segmentIndex"/> is no conflict of this result.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="segmentIndex"/> is no conflict of this result.
+	/// </exception>
 	public MergeResult Undecide(int segmentIndex)
 	{
 		ThrowUnlessConflict(segmentIndex);
@@ -79,7 +89,9 @@ public sealed class MergeResult
 		return new MergeResult(Segments, decisions, lineTerminator: _lineTerminator, HitTimeout);
 	}
 
-	/// <summary>Returns a result in which <paramref name="decision"/> settles every conflict, whether it had a decision or not.</summary>
+	/// <summary>
+	/// Returns a result in which <paramref name="decision"/> settles every conflict, whether it had a decision or not.
+	/// </summary>
 	/// <exception cref="ArgumentNullException"><paramref name="decision"/> is <see langword="null"/>.</exception>
 	public MergeResult DecideAll(MergeDecision decision)
 	{
@@ -104,9 +116,13 @@ public sealed class MergeResult
 		return lines;
 	}
 
-	/// <summary>Returns the merged lines of one segment, with conflict markers around a conflict that has no decision.</summary>
+	/// <summary>
+	/// Returns the merged lines of one segment, with conflict markers around a conflict that has no decision.
+	/// </summary>
 	/// <param name="segmentIndex">The <see cref="MergeSegment.Index"/> of any segment.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="segmentIndex"/> is no segment of this result.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="segmentIndex"/> is no segment of this result.
+	/// </exception>
 	public IReadOnlyList<string> GetSegmentLines(int segmentIndex)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(segmentIndex);

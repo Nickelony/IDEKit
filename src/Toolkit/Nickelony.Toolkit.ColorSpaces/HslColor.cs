@@ -2,9 +2,9 @@ namespace Nickelony.Toolkit.ColorSpaces;
 
 /// <summary>Describes a color by its hue, saturation, lightness and alpha, independent of any UI toolkit.</summary>
 /// <remarks>
-/// The hue is an angle in degrees that the conversions read modulo <c>360</c>, and the saturation, the lightness and the alpha
-/// channel are between <c>0</c> and <c>1</c>. White and black have no saturation and a gray has no hue, yet this value keeps them, and the conversion
-/// to <see cref="HsvColor"/> copies the hue as it is.
+/// The hue is an angle in degrees that the conversions read modulo <c>360</c>, and the saturation,
+/// the lightness and the alpha channel are between <c>0</c> and <c>1</c>. White and black have no saturation and a gray
+/// has no hue, yet this value keeps them, and the conversion to <see cref="HsvColor"/> copies the hue as it is.
 /// </remarks>
 public readonly record struct HslColor(double Hue, double Saturation, double Lightness, double Alpha = 1.0)
 {

@@ -16,8 +16,8 @@ public sealed partial class DocumentOperationSchedulerTests
 	{
 		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseInsensitiveIdentity);
 
-		DocumentUri lower = DocumentUri.FromLocalPath(TestPaths.Script("lane.ext"));
-		DocumentUri upper = DocumentUri.FromLocalPath(TestPaths.Script("LANE.EXT"));
+		var lower = DocumentUri.FromLocalPath(TestPaths.Script("lane.ext"));
+		var upper = DocumentUri.FromLocalPath(TestPaths.Script("LANE.EXT"));
 
 		var firstStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -62,8 +62,8 @@ public sealed partial class DocumentOperationSchedulerTests
 	{
 		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseSensitiveIdentity);
 
-		DocumentUri lower = DocumentUri.FromLocalPath(TestPaths.Script("lane.ext"));
-		DocumentUri upper = DocumentUri.FromLocalPath(TestPaths.Script("LANE.EXT"));
+		var lower = DocumentUri.FromLocalPath(TestPaths.Script("lane.ext"));
+		var upper = DocumentUri.FromLocalPath(TestPaths.Script("LANE.EXT"));
 
 		var firstStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -111,7 +111,13 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		DocumentOperationScheduler scheduler = CreateSchedulerFor(identity);
 
-		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(volumeRoot, "a.ext"), secondPath: Path.Combine(volumeRoot, "A.EXT"), expectedShared: true);
+		await AssertSharesALaneAsync(
+			scheduler,
+			firstPath: Path.Combine(volumeRoot, "a.ext"),
+			secondPath: Path.Combine(volumeRoot, "A.EXT"),
+			expectedShared: true
+		);
+
 		await AssertSharesALaneAsync(scheduler, firstPath: TestPaths.Script("a.ext"), secondPath: TestPaths.Script("A.EXT"), expectedShared: false);
 	}
 
@@ -123,12 +129,34 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		DocumentOperationScheduler scheduler = CreateSchedulerFor(MixedVolumes(sensitiveVolume, insensitiveVolume));
 
-		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(insensitiveVolume, "a.ext"), secondPath: Path.Combine(insensitiveVolume, "A.EXT"), expectedShared: true);
-		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(sensitiveVolume, "a.ext"), secondPath: Path.Combine(sensitiveVolume, "A.EXT"), expectedShared: false);
+		await AssertSharesALaneAsync(
+			scheduler,
+			firstPath: Path.Combine(insensitiveVolume, "a.ext"),
+			secondPath: Path.Combine(insensitiveVolume, "A.EXT"),
+			expectedShared: true
+		);
+
+		await AssertSharesALaneAsync(
+			scheduler,
+			firstPath: Path.Combine(sensitiveVolume, "a.ext"),
+			secondPath: Path.Combine(sensitiveVolume, "A.EXT"),
+			expectedShared: false
+		);
 
 		// The folder above a volume resolves the name of its root, so a spelling of the root in another case leads into the same volume.
-		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(sensitiveVolume, "a.ext"), secondPath: Path.Combine(sensitiveVolume.ToUpperInvariant(), "a.ext"), expectedShared: true);
-		await AssertSharesALaneAsync(scheduler, firstPath: Path.Combine(sensitiveVolume, "a.ext"), secondPath: Path.Combine(sensitiveVolume.ToUpperInvariant(), "A.EXT"), expectedShared: false);
+		await AssertSharesALaneAsync(
+			scheduler,
+			firstPath: Path.Combine(sensitiveVolume, "a.ext"),
+			secondPath: Path.Combine(sensitiveVolume.ToUpperInvariant(), "a.ext"),
+			expectedShared: true
+		);
+
+		await AssertSharesALaneAsync(
+			scheduler,
+			firstPath: Path.Combine(sensitiveVolume, "a.ext"),
+			secondPath: Path.Combine(sensitiveVolume.ToUpperInvariant(), "A.EXT"),
+			expectedShared: false
+		);
 	}
 
 	[TestMethod]
@@ -212,7 +240,7 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		Assert.HasCount(3, laneOf, "The volumes must disagree about the case, or the lanes below prove little.");
 
-		var occupancy = new int[laneOf.Count];
+		int[] occupancy = new int[laneOf.Count];
 		int overlaps = 0;
 
 		async Task<bool> OccupyAsync(DocumentUri uri)
@@ -233,7 +261,7 @@ public sealed partial class DocumentOperationSchedulerTests
 		for (int i = 0; i < 200; i++)
 		{
 			DocumentUri source = insensitive[i % 2];
-			DocumentUri destination = sensitive[(i / 2) % 2];
+			DocumentUri destination = sensitive[i / 2 % 2];
 
 			async Task<bool> RenameAsync(CancellationToken _)
 			{
@@ -244,8 +272,18 @@ public sealed partial class DocumentOperationSchedulerTests
 			// The rename runs in both directions between the two volumes, with per-document work on each lane around it.
 			operations.Add(
 				i % 3 == 0
-					? scheduler.EnqueueExclusivePerDocumentAsync(firstDocumentUri: destination, secondDocumentUri: source, operation: RenameAsync, cancellationToken: CancellationToken.None)
-					: scheduler.EnqueueExclusivePerDocumentAsync(firstDocumentUri: source, secondDocumentUri: destination, operation: RenameAsync, cancellationToken: CancellationToken.None)
+					? scheduler.EnqueueExclusivePerDocumentAsync(
+						firstDocumentUri: destination,
+						secondDocumentUri: source,
+						operation: RenameAsync,
+						cancellationToken: CancellationToken.None
+					)
+					: scheduler.EnqueueExclusivePerDocumentAsync(
+						firstDocumentUri: source,
+						secondDocumentUri: destination,
+						operation: RenameAsync,
+						cancellationToken: CancellationToken.None
+					)
 			);
 
 			DocumentUri aroundInsensitive = insensitive[(i + 1) % 2];
@@ -265,8 +303,8 @@ public sealed partial class DocumentOperationSchedulerTests
 	{
 		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseSensitiveIdentity);
 
-		DocumentUri first = DocumentUri.FromLocalPath(TestPaths.Script("first.ext"));
-		DocumentUri second = DocumentUri.FromLocalPath(TestPaths.Script("second.ext"));
+		var first = DocumentUri.FromLocalPath(TestPaths.Script("first.ext"));
+		var second = DocumentUri.FromLocalPath(TestPaths.Script("second.ext"));
 
 		CallOrderTracker.CallReservation forward = scheduler.ReserveCall(first, second);
 		CallOrderTracker.CallReservation backward = scheduler.ReserveCall(second, first);
@@ -334,10 +372,19 @@ public sealed partial class DocumentOperationSchedulerTests
 		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseInsensitiveIdentity);
 
 		// Each document has two spellings that the identity calls equal.
-		DocumentUri[] first = [DocumentUri.FromLocalPath(TestPaths.Script("rename-a.ext")), DocumentUri.FromLocalPath(TestPaths.Script("RENAME-A.EXT"))];
-		DocumentUri[] second = [DocumentUri.FromLocalPath(TestPaths.Script("rename-b.ext")), DocumentUri.FromLocalPath(TestPaths.Script("RENAME-B.EXT"))];
+		DocumentUri[] first =
+		[
+			DocumentUri.FromLocalPath(TestPaths.Script("rename-a.ext")),
+			DocumentUri.FromLocalPath(TestPaths.Script("RENAME-A.EXT")),
+		];
 
-		var occupancy = new int[2];
+		DocumentUri[] second =
+		[
+			DocumentUri.FromLocalPath(TestPaths.Script("rename-b.ext")),
+			DocumentUri.FromLocalPath(TestPaths.Script("RENAME-B.EXT")),
+		];
+
+		int[] occupancy = new int[2];
 		int overlaps = 0;
 
 		async Task<bool> OccupyAsync(int document)
@@ -362,13 +409,23 @@ public sealed partial class DocumentOperationSchedulerTests
 		for (int i = 0; i < 200; i++)
 		{
 			DocumentUri source = first[i % 2];
-			DocumentUri destination = second[(i / 2) % 2];
+			DocumentUri destination = second[i / 2 % 2];
 
 			// The rename runs in both directions between the two documents, in any spelling, with per-document work on each of them around it.
 			operations.Add(
 				i % 3 == 0
-					? scheduler.EnqueueExclusivePerDocumentAsync(firstDocumentUri: destination, secondDocumentUri: source, operation: RenameAsync, cancellationToken: CancellationToken.None)
-					: scheduler.EnqueueExclusivePerDocumentAsync(firstDocumentUri: source, secondDocumentUri: destination, operation: RenameAsync, cancellationToken: CancellationToken.None)
+					? scheduler.EnqueueExclusivePerDocumentAsync(
+						firstDocumentUri: destination,
+						secondDocumentUri: source,
+						operation: RenameAsync,
+						cancellationToken: CancellationToken.None
+					)
+					: scheduler.EnqueueExclusivePerDocumentAsync(
+						firstDocumentUri: source,
+						secondDocumentUri: destination,
+						operation: RenameAsync,
+						cancellationToken: CancellationToken.None
+					)
 			);
 
 			operations.Add(scheduler.EnqueuePerDocumentAsync(first[(i + 1) % 2], _ => OccupyAsync(0), CancellationToken.None));
@@ -416,7 +473,11 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		await firstStarted.Task.WaitAsync(s_identityTimeout).ConfigureAwait(false);
 
-		Task<bool> second = scheduler.EnqueuePerDocumentAsync(DocumentUri.FromLocalPath(secondPath), static _ => Task.FromResult(true), CancellationToken.None);
+		Task<bool> second = scheduler.EnqueuePerDocumentAsync(
+			DocumentUri.FromLocalPath(secondPath),
+			static _ => Task.FromResult(true),
+			CancellationToken.None
+		);
 
 		// A second operation on its own lane completes while the first still runs; one on the same lane cannot.
 		Task completed = await Task.WhenAny(second, Task.Delay(TimeSpan.FromMilliseconds(300))).ConfigureAwait(false);

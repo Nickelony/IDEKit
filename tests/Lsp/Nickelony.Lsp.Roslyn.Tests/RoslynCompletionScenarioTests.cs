@@ -6,8 +6,9 @@ using Nickelony.Lsp.Testing;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// Covers the completions that the Roslyn language server leaves to the client, end to end through a scripted client that replays the answers
-/// of a real server: the listed item changes nothing, and the resolved item carries the whole change as the edit and the caret of the command.
+/// Covers the completions that the Roslyn language server leaves to the client, end to end through a scripted client
+/// that replays the answers of a real server: the listed item changes nothing, and the resolved item carries the whole
+/// change as the edit and the caret of the command.
 /// </summary>
 [TestClass]
 public sealed class RoslynCompletionScenarioTests
@@ -21,7 +22,11 @@ public sealed class RoslynCompletionScenarioTests
 	[TestMethod]
 	public async Task GetCompletionItemsAsync_OverrideItem_ListsTheEditOfTheTypedWordAndWaitsForTheResolve()
 	{
-		using FakeStatefulLanguageServerClient client = CreateClient(RoslynCompletionTestHelpers.OverrideList(s_documentUri), RoslynCompletionTestHelpers.OverrideResolved(s_documentUri));
+		using FakeStatefulLanguageServerClient client = CreateClient(
+			RoslynCompletionTestHelpers.OverrideList(s_documentUri),
+			RoslynCompletionTestHelpers.OverrideResolved(s_documentUri)
+		);
+
 		using LanguageServerFeatureProvider provider = CreateProvider(client, RoslynCompletionTestHelpers.OverrideSource);
 
 		CompletionItem item = await ListAsync(provider, RoslynCompletionTestHelpers.OverrideSource, RoslynCompletionTestHelpers.OverrideCaret);
@@ -38,12 +43,16 @@ public sealed class RoslynCompletionScenarioTests
 	[TestMethod]
 	public async Task ResolveAsync_OverrideItem_CommitsTheWholeOverrideWithTheCaretInsideItsBody()
 	{
-		using FakeStatefulLanguageServerClient client = CreateClient(RoslynCompletionTestHelpers.OverrideList(s_documentUri), RoslynCompletionTestHelpers.OverrideResolved(s_documentUri));
+		using FakeStatefulLanguageServerClient client = CreateClient(
+			RoslynCompletionTestHelpers.OverrideList(s_documentUri),
+			RoslynCompletionTestHelpers.OverrideResolved(s_documentUri)
+		);
+
 		using LanguageServerFeatureProvider provider = CreateProvider(client, RoslynCompletionTestHelpers.OverrideSource);
 
-		CompletionItem resolved = await (await ListAsync(provider, RoslynCompletionTestHelpers.OverrideSource, RoslynCompletionTestHelpers.OverrideCaret)).ResolveAsync(
-			TestContext.CancellationToken
-		);
+		CompletionItem resolved = await (
+			await ListAsync(provider, RoslynCompletionTestHelpers.OverrideSource, RoslynCompletionTestHelpers.OverrideCaret)
+		).ResolveAsync(TestContext.CancellationToken);
 
 		Assert.IsNull(resolved.Command);
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, resolved.InsertTextMode);
@@ -56,16 +65,17 @@ public sealed class RoslynCompletionScenarioTests
 		Assert.AreEqual(new TextRange(139, 9), edit.InsertRange);
 		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResultCaret, edit.InsertRange.Offset + edit.CaretOffset);
 
-		Assert.AreEqual(
-			RoslynCompletionTestHelpers.OverrideResult,
-			Apply(RoslynCompletionTestHelpers.OverrideSource, edit)
-		);
+		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResult, Apply(RoslynCompletionTestHelpers.OverrideSource, edit));
 	}
 
 	[TestMethod]
 	public async Task ResolveAsync_AwaitItem_CommitsTheAsyncModifierOfTheMethodToo()
 	{
-		using FakeStatefulLanguageServerClient client = CreateClient(RoslynCompletionTestHelpers.AwaitList(s_documentUri), RoslynCompletionTestHelpers.AwaitResolved(s_documentUri));
+		using FakeStatefulLanguageServerClient client = CreateClient(
+			RoslynCompletionTestHelpers.AwaitList(s_documentUri),
+			RoslynCompletionTestHelpers.AwaitResolved(s_documentUri)
+		);
+
 		using LanguageServerFeatureProvider provider = CreateProvider(client, RoslynCompletionTestHelpers.AwaitSource);
 
 		CompletionItem listed = await ListAsync(provider, RoslynCompletionTestHelpers.AwaitSource, RoslynCompletionTestHelpers.AwaitCaret);
@@ -87,17 +97,28 @@ public sealed class RoslynCompletionScenarioTests
 	[TestMethod]
 	public async Task ResolveAsync_ProviderWithoutTheProfileHook_KeepsTheListedEditAndDropsTheCommand()
 	{
-		using FakeStatefulLanguageServerClient client = CreateClient(RoslynCompletionTestHelpers.OverrideList(s_documentUri), RoslynCompletionTestHelpers.OverrideResolved(s_documentUri));
+		using FakeStatefulLanguageServerClient client = CreateClient(
+			RoslynCompletionTestHelpers.OverrideList(s_documentUri),
+			RoslynCompletionTestHelpers.OverrideResolved(s_documentUri)
+		);
 
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp);
 
-		using var provider = LanguageServerFeatureProvider.Create(profile with { Hooks = new LanguageServerProfileHooks { ClientCompletionEditFactory = null } }, [s_workspaceRoot], client);
+		using var provider = LanguageServerFeatureProvider.Create(
+			profile with
+			{
+				Hooks = new LanguageServerProfileHooks { ClientCompletionEditFactory = null },
+			},
+
+			[s_workspaceRoot],
+			client
+		);
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), RoslynCompletionTestHelpers.OverrideSource);
 
-		CompletionItem resolved = await (await ListAsync(provider, RoslynCompletionTestHelpers.OverrideSource, RoslynCompletionTestHelpers.OverrideCaret)).ResolveAsync(
-			TestContext.CancellationToken
-		);
+		CompletionItem resolved = await (
+			await ListAsync(provider, RoslynCompletionTestHelpers.OverrideSource, RoslynCompletionTestHelpers.OverrideCaret)
+		).ResolveAsync(TestContext.CancellationToken);
 
 		Assert.IsNull(resolved.Command);
 		Assert.AreEqual(new TextRange(RoslynCompletionTestHelpers.OverrideCaret, 0), resolved.TextEdit?.InsertRange);
@@ -116,7 +137,11 @@ public sealed class RoslynCompletionScenarioTests
 
 	private static LanguageServerFeatureProvider CreateProvider(FakeStatefulLanguageServerClient client, string source)
 	{
-		var provider = LanguageServerFeatureProvider.Create(RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp), [s_workspaceRoot], client);
+		var provider = LanguageServerFeatureProvider.Create(
+			RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp),
+			[s_workspaceRoot],
+			client
+		);
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), source);
 

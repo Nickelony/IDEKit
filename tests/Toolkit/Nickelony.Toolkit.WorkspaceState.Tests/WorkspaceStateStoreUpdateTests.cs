@@ -6,8 +6,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
 /// <summary>
-/// Covers the update of the document of a state file: that it keeps the entries other writers made, inside the process and against another process,
-/// and that it never writes over a file it cannot read.
+/// Covers the update of the document of a state file: that it keeps the entries other writers made, inside the process
+/// and against another process, and that it never writes over a file it cannot read.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreUpdateTests

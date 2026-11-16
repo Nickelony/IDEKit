@@ -49,7 +49,10 @@ public sealed class FileTreeEntryFilterTests
 	{
 		bool hidesNotes = true;
 
-		var filter = new FileTreeEntryFilter((entry, _) => hidesNotes && entry.Name == "notes.txt" ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown);
+		var filter = new FileTreeEntryFilter(
+			(entry, _) => hidesNotes && entry.Name == "notes.txt" ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown
+		);
+
 		var notes = new FileTreeEntry("/root/notes.txt", "notes.txt", IsDirectory: false);
 
 		Assert.AreEqual(FileTreeEntryVisibility.Hidden, filter.GetVisibility(notes, "notes.txt"));

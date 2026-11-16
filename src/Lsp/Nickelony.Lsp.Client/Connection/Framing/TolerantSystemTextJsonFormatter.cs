@@ -10,33 +10,41 @@ using StreamJsonRpc.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>A System.Text.Json formatter that reads a message whose <c>params</c> member is <c>null</c> as a message without parameters.</summary>
+/// <summary>
+/// A System.Text.Json formatter that reads a message whose <c>params</c> member is <c>null</c> as a message
+/// without parameters.
+/// </summary>
 /// <remarks>
-/// The base formatter rejects a <c>null</c> <c>params</c>, which servers such as LuaLS
-/// send for a parameterless request like <c>workspace/semanticTokens/refresh</c>. JSON-RPC allows the member to be omitted, so the frame is decoded
-/// again without it and the request reaches its RPC method and gets a response. The interface members are implemented again because the base
-/// implements them as non-virtual.
+/// The base formatter rejects a <c>null</c> <c>params</c>, which servers such as LuaLS send for a parameterless
+/// request like <c>workspace/semanticTokens/refresh</c>. JSON-RPC allows the member to be omitted, so the frame
+/// is decoded again without it and the request reaches its RPC method and gets a response. The interface members
+/// are implemented again because the base implements them as non-virtual.
 /// </remarks>
 internal sealed class TolerantSystemTextJsonFormatter : SystemTextJsonFormatter, IJsonRpcMessageTextFormatter
 {
 	/// <summary>
-	/// The tracker that receives the encoded form of every message the formatter reads and writes, or <see langword="null"/> for none.
+	/// The tracker that receives the encoded form of every message the formatter reads and writes,
+	/// or <see langword="null"/> for none.
 	/// </summary>
 	internal WireTrafficTracker? WireTraffic { get; init; }
 
 	/// <summary>
-	/// Receives the token and the value of every <c>$/progress</c> notification as the formatter reads it, and reports whether a subscriber
-	/// took the value, or <see langword="null"/> for none.
+	/// Receives the token and the value of every <c>$/progress</c> notification
+	/// as the formatter reads it, and reports whether a subscriber took the value, or <see langword="null"/> for none.
 	/// </summary>
 	/// <remarks>
-	/// The formatter reads the messages in the order the server sent them, on the thread that reads the connection, so a subscriber has the value
-	/// of a notification before the formatter reads the response that follows it.
+	/// The formatter reads the messages in the order the server sent them, on the thread that reads the connection,
+	/// so a subscriber has the value of a notification before the formatter reads the response that follows it.
 	/// </remarks>
 	internal Func<string, JsonElement, bool>? PartialResultDelivery { get; init; }
 
-	/// <summary>Reads the token of a <c>$/progress</c> notification, which the protocol lets be a string or an integer.</summary>
+	/// <summary>
+	/// Reads the token of a <c>$/progress</c> notification, which the protocol lets be a string or an integer.
+	/// </summary>
 	/// <param name="token">The <c>token</c> member of the notification.</param>
-	/// <returns>The token spelled as a string, or <see langword="null"/> when the member is neither a string nor an integer.</returns>
+	/// <returns>
+	/// The token spelled as a string, or <see langword="null"/> when the member is neither a string nor an integer.
+	/// </returns>
 	internal static string? ReadProgressToken(JsonElement token)
 	{
 		return token.ValueKind switch

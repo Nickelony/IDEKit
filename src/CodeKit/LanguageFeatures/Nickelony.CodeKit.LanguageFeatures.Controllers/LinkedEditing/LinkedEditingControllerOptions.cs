@@ -5,15 +5,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing;
 
 /// <summary>Stores the options used by a linked editing controller.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned,
-/// so an invalid value fails at the offending expression rather than at controller construction.
+/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression;
+/// each option validates itself when assigned, so an invalid value fails at the offending expression
+/// rather than at controller construction.
 /// </remarks>
 public sealed record LinkedEditingControllerOptions
 {
 	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(150.0);
 	private readonly string _defaultWordPattern = @"[\p{L}\p{N}_-]*";
 
-	/// <summary>How long the caret must rest before the controller asks for the linked ranges; defaults to 150 milliseconds.</summary>
+	/// <summary>
+	/// How long the caret must rest before the controller asks for the linked ranges; defaults to 150 milliseconds.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// Every move of the caret restarts the delay, so a run of cursor keys asks once, where the caret stops.
@@ -25,8 +28,9 @@ public sealed record LinkedEditingControllerOptions
 	}
 
 	/// <summary>
-	/// The regular expression that the whole content of an edited range has to match when the provider names no pattern, which lets a name
-	/// keep its letters, digits, underscores and hyphens, and its emptiness while a new name is typed.
+	/// The regular expression that the whole content of an edited range has to match when the provider
+	/// names no pattern, which lets a name keep its letters, digits, underscores and hyphens, and its emptiness
+	/// while a new name is typed.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value is not a valid regular expression.</exception>

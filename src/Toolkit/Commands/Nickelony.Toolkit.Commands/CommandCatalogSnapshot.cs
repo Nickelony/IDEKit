@@ -4,7 +4,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Toolkit.Commands;
 
 /// <summary>
-/// An immutable list of commands with the lookup by id and by former id that every catalog shares, so one validation serves them all.
+/// An immutable list of commands with the lookup by id and by former id that every catalog shares, so one validation
+/// serves them all.
 /// </summary>
 internal sealed class CommandCatalogSnapshot
 {
@@ -14,7 +15,8 @@ internal sealed class CommandCatalogSnapshot
 	/// <param name="descriptors">The commands to include. The snapshot copies the list.</param>
 	/// <param name="parameterName">The name that an <see cref="ArgumentException"/> reports for the list.</param>
 	/// <exception cref="ArgumentException">
-	/// The list contains a <see langword="null"/> entry, two commands share an id, or a former id of a command is the id or a former id of another.
+	/// The list contains a <see langword="null"/> entry, two commands share an id, or a former id of a command
+	/// is the id or a former id of another.
 	/// </exception>
 	internal CommandCatalogSnapshot(IReadOnlyList<CommandDescriptor> descriptors, string parameterName)
 	{
@@ -34,7 +36,12 @@ internal sealed class CommandCatalogSnapshot
 			foreach (string formerId in descriptor.FormerIds)
 			{
 				if (_descriptorsById.ContainsKey(formerId) || !_descriptorsByFormerId.TryAdd(formerId, descriptor))
-					throw new ArgumentException($"The former id '{formerId}' of the command '{descriptor.Id}' already names another command.", parameterName);
+				{
+					throw new ArgumentException(
+						$"The former id '{formerId}' of the command '{descriptor.Id}' already names another command.",
+						parameterName
+					);
+				}
 			}
 		}
 

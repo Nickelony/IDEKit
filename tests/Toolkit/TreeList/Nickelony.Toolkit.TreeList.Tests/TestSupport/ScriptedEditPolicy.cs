@@ -7,7 +7,8 @@ internal sealed class ScriptedEditPolicy : ITreeListEditPolicy<FakeNode, string>
 
 	public Func<TreeListEditRequest<FakeNode, string>, TreeListEditIssue?> ValidateRequest { get; set; } = _ => null;
 
-	public Func<TreeListEditRequest<FakeNode, string>, TreeListEditResult> CommitRequest { get; set; } = request => TreeListEditResult.Committed(request.Text);
+	public Func<TreeListEditRequest<FakeNode, string>, TreeListEditResult> CommitRequest { get; set; } =
+		request => TreeListEditResult.Committed(request.Text);
 
 	public List<TreeListEditRequest<FakeNode, string>> Commits { get; } = [];
 

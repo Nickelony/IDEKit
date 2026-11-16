@@ -9,9 +9,13 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>Reads the prose the repository owns: the files and comments that hold it, and the runs, sentences and phrases inside them.</summary>
+/// <summary>
+/// Reads the prose the repository owns: the files and comments that hold it, and the runs, sentences and phrases
+/// inside them.
+/// </summary>
 /// <remarks>
-/// The guard tests hold the rules (the banned phrases, the spellings and the aims); this type answers where the prose is and what it contains.
+/// The guard tests hold the rules (the banned phrases, the spellings and the aims); this type answers where the prose
+/// is and what it contains.
 /// </remarks>
 internal static partial class DocumentationModel
 {
@@ -75,7 +79,9 @@ internal static partial class DocumentationModel
 	[GeneratedRegex(@"(?<=[.!?])\s+", RegexOptions.CultureInvariant)]
 	private static partial Regex SentenceEnd();
 
-	/// <summary>Finds the banned phrases in every page, source comment, config comment and external member doc.</summary>
+	/// <summary>
+	/// Finds the banned phrases in every page, source comment, config comment and external member doc.
+	/// </summary>
 	/// <param name="pagePhrases">The phrases a page may not use.</param>
 	/// <param name="commentPhrases">The phrases a comment may not use.</param>
 	/// <returns>One line per hit, naming the file, the line, the phrase and the text.</returns>
@@ -101,9 +107,7 @@ internal static partial class DocumentationModel
 
 			string[] pageLines = File.ReadAllLines(page);
 
-			IEnumerable<(string Text, int Line)> scanned = IsFenceExempt(path)
-				? LinesOutsideFences(pageLines)
-				: Lines(pageLines);
+			IEnumerable<(string Text, int Line)> scanned = IsFenceExempt(path) ? LinesOutsideFences(pageLines) : Lines(pageLines);
 
 			foreach ((string name, int line, string text) in PhraseHits(JoinedRuns(scanned), pagePhrases))
 				violations.Add($"{path}:{line}: {name} in \"{text}\"");
@@ -266,7 +270,9 @@ internal static partial class DocumentationModel
 	/// <summary>Finds the doc elements of the library source whose words or sentences pass an aim.</summary>
 	/// <param name="names">The element names the aim covers, such as <c>summary</c>.</param>
 	/// <param name="wordAim">The most words the aim allows.</param>
-	/// <param name="sentenceAim">The most sentences the aim allows, or <see langword="null"/> when the aim sets none.</param>
+	/// <param name="sentenceAim">
+	/// The most sentences the aim allows, or <see langword="null"/> when the aim sets none.
+	/// </param>
 	/// <returns>One line per element, naming the file, the element, its line and its length.</returns>
 	internal static List<string> DocElementsPastAim(IReadOnlyCollection<string> names, int wordAim, int? sentenceAim = null)
 	{
@@ -317,7 +323,9 @@ internal static partial class DocumentationModel
 		return violations;
 	}
 
-	/// <summary>Finds the pages under docs and the package readmes whose words pass an aim, counted outside fences.</summary>
+	/// <summary>
+	/// Finds the pages under docs and the package readmes whose words pass an aim, counted outside fences.
+	/// </summary>
 	/// <param name="pageAim">The most words a page may hold.</param>
 	/// <param name="readmeAim">The most words a package readme may hold.</param>
 	/// <returns>One line per page or readme, naming the file and its words.</returns>
@@ -358,7 +366,9 @@ internal static partial class DocumentationModel
 	/// <param name="repoPath">The path of the page below the repository root, with forward slashes.</param>
 	internal static bool IsFenceExempt(string repoPath) => s_fenceExemptPages.Contains(repoPath, StringComparer.Ordinal);
 
-	/// <summary>Finds the lines of the documents that a phrase pattern reads, with the fenced blocks of a page left out.</summary>
+	/// <summary>
+	/// Finds the lines of the documents that a phrase pattern reads, with the fenced blocks of a page left out.
+	/// </summary>
 	/// <param name="lines">The lines of the page.</param>
 	/// <returns>The lines outside a fence, with their numbers; a fence marker is no line of prose.</returns>
 	internal static IEnumerable<(string Text, int Line)> LinesOutsideFences(string[] lines)
@@ -647,7 +657,10 @@ internal static partial class DocumentationModel
 		return runs;
 	}
 
-	/// <summary>The lines of the comments of the given trivia kinds that start their line; strings and disabled text are not comments.</summary>
+	/// <summary>
+	/// The lines of the comments of the given trivia kinds that start their line; strings and disabled text
+	/// are not comments.
+	/// </summary>
 	private static HashSet<int> CommentLines(string path, params SyntaxKind[] kinds) => CommentLinesOf(File.ReadAllText(path), path, kinds);
 
 	private static HashSet<int> CommentLinesOf(string text, string path, params SyntaxKind[] kinds)

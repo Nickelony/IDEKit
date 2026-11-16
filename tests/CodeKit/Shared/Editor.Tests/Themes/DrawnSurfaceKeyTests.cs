@@ -37,8 +37,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers where the drawn surfaces get their colors: the keys of the text view or of the element they draw on, the Dark variant, a key overridden
-/// in the resources of the window, and the brush or pen that a host assigns.
+/// Covers where the drawn surfaces get their colors: the keys of the text view or of the element
+/// they draw on, the Dark variant, a key overridden in the resources of the window, and the brush or pen
+/// that a host assigns.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -59,7 +60,7 @@ public sealed class DrawnSurfaceKeyTests
 #if AVALONIA
 		new SolidPen(brush, thickness);
 #else
-		new Pen(brush, thickness);
+		new(brush, thickness);
 #endif
 
 	private static void SwitchToDark(HostWindow hostWindow)

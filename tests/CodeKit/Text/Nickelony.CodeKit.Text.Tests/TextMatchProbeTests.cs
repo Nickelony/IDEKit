@@ -1,8 +1,8 @@
 namespace Nickelony.CodeKit.Text.Tests;
 
 /// <summary>
-/// Pins the character-level text matcher's boundary behavior: the empty text, an offset outside the source, and an expected text longer
-/// than the remaining source all match nothing.
+/// Pins the character-level text matcher's boundary behavior: the empty text, an offset outside the source,
+/// and an expected text longer than the remaining source all match nothing.
 /// </summary>
 [TestClass]
 public sealed class TextMatchProbeTests

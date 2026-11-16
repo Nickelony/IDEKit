@@ -5,7 +5,8 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 
 /// <summary>Exercises the child-process lifetime guard of each platform directly.</summary>
 /// <remarks>
-/// Each Windows test creates its own job object, so closing one never terminates a process that the shared job of a caller holds.
+/// Each Windows test creates its own job object, so closing one never terminates a process that the shared job
+/// of a caller holds.
 /// </remarks>
 [TestClass]
 [SupportedOSPlatform("windows")]
@@ -48,11 +49,13 @@ public sealed class PlatformChildProcessGuardTests
 	}
 
 	/// <summary>
-	/// The job object is process-wide, but its failures are not: each assignment reports in the result its own caller received, so a later caller
-	/// gets its own outcome instead of being silenced by whichever caller initialized the shared job first.
+	/// The job object is process-wide, but its failures are not: each assignment reports in the result
+	/// its own caller received, so a later caller gets its own outcome instead of being silenced by whichever caller
+	/// initialized the shared job first.
 	/// </summary>
 	/// <remarks>
-	/// A process handle that was never associated with a process makes the assignment fail, which puts one failure in each caller's result.
+	/// A process handle that was never associated with a process makes the assignment fail, which puts one failure
+	/// in each caller's result.
 	/// </remarks>
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
@@ -75,7 +78,9 @@ public sealed class PlatformChildProcessGuardTests
 		Assert.IsNotNull(second.FailureReason);
 	}
 
-	/// <summary>A process whose handle cannot be read fails the assignment, and the result keeps the exception that explains it.</summary>
+	/// <summary>
+	/// A process whose handle cannot be read fails the assignment, and the result keeps the exception that explains it.
+	/// </summary>
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[Timeout(30_000, CooperativeCancellation = true)]
@@ -94,7 +99,10 @@ public sealed class PlatformChildProcessGuardTests
 		Assert.Contains("kill-on-close job object", result.FailureReason);
 	}
 
-	/// <summary>An exited process cannot join a job, so the refusal of the operating system reaches the result with its Win32 error code.</summary>
+	/// <summary>
+	/// An exited process cannot join a job, so the refusal of the operating system reaches the result with its Win32
+	/// error code.
+	/// </summary>
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[Timeout(60_000, CooperativeCancellation = true)]
@@ -116,7 +124,9 @@ public sealed class PlatformChildProcessGuardTests
 		Assert.StartsWith("AssignProcessToJobObject failed with Win32 error ", result.FailureReason);
 	}
 
-	/// <summary>A disposed job object assigns nothing, so a late assignment cannot create a job that nothing releases.</summary>
+	/// <summary>
+	/// A disposed job object assigns nothing, so a late assignment cannot create a job that nothing releases.
+	/// </summary>
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[Timeout(30_000, CooperativeCancellation = true)]
@@ -131,8 +141,8 @@ public sealed class PlatformChildProcessGuardTests
 	}
 
 	/// <summary>
-	/// A process assigned to the shared kill-on-close job object is terminated when the job handle is released, which is the guarantee that prevents
-	/// a stranded child after a host crash.
+	/// A process assigned to the shared kill-on-close job object is terminated when the job handle is released,
+	/// which is the guarantee that prevents a stranded child after a host crash.
 	/// </summary>
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
@@ -170,7 +180,8 @@ public sealed class PlatformChildProcessGuardTests
 	}
 
 	/// <summary>
-	/// Passes the job object a handle that cannot be associated with a process, so the assignment fails without touching a real child.
+	/// Passes the job object a handle that cannot be associated with a process, so the assignment fails
+	/// without touching a real child.
 	/// </summary>
 	private static ChildProcessBindResult BindUnassociatedProcessHandle(WindowsChildProcessGuard guard)
 	{

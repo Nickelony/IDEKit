@@ -3,10 +3,13 @@ using Nickelony.Toolkit.TreeList.Files;
 
 namespace Nickelony.Samples;
 
-/// <summary>The trash of the explorer: a delete goes through the document store, which moves the item to the trash folder, and an undo moves it back.</summary>
+/// <summary>
+/// The trash of the explorer: a delete goes through the document store, which moves the item to the trash folder,
+/// and an undo moves it back.
+/// </summary>
 /// <remarks>
-/// The delete closes the tabs and clears the bookmarks of the documents it removes, as every delete of the explorer does. The restore is plain
-/// disk work, so the file returns to its folder and its tab stays closed.
+/// The delete closes the tabs and clears the bookmarks of the documents it removes, as every delete
+/// of the explorer does. The restore is plain disk work, so the file returns to its folder and its tab stays closed.
 /// </remarks>
 internal sealed class SampleExplorerTrash(SampleDocuments documents) : IFileTrash
 {

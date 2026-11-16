@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Pins how <see cref="FakeLanguageServerClient"/> stands in for the real client where the provider and the Roslyn tests rely on it.
+/// Pins how <see cref="FakeLanguageServerClient"/> stands in for the real client where the provider and the Roslyn
+/// tests rely on it.
 /// </summary>
 [TestClass]
 public sealed class FakeLanguageServerClientFidelityTests
@@ -79,7 +80,16 @@ public sealed class FakeLanguageServerClientFidelityTests
 		client.Dispose();
 
 		// The real client refuses a folder change after disposal, so the provider must not forward one to a client it ended.
-		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(async () => await client.AddWorkspaceFolderAsync(TestPaths.Root, CancellationToken.None).ConfigureAwait(false)).ConfigureAwait(false);
-		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(async () => await client.RemoveWorkspaceFolderAsync(TestPaths.Root, CancellationToken.None).ConfigureAwait(false)).ConfigureAwait(false);
+		await Assert
+			.ThrowsExactlyAsync<ObjectDisposedException>(async () =>
+				await client.AddWorkspaceFolderAsync(TestPaths.Root, CancellationToken.None).ConfigureAwait(false)
+			)
+			.ConfigureAwait(false);
+
+		await Assert
+			.ThrowsExactlyAsync<ObjectDisposedException>(async () =>
+				await client.RemoveWorkspaceFolderAsync(TestPaths.Root, CancellationToken.None).ConfigureAwait(false)
+			)
+			.ConfigureAwait(false);
 	}
 }

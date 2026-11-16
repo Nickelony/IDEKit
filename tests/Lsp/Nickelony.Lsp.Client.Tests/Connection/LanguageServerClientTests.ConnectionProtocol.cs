@@ -334,8 +334,8 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	/// <summary>
-	/// Replaces the connection of a client while a request is in flight on it, answers the request from the replaced connection while the client
-	/// tears that connection down, and asserts that the request fails as superseded.
+	/// Replaces the connection of a client while a request is in flight on it, answers the request from the replaced
+	/// connection while the client tears that connection down, and asserts that the request fails as superseded.
 	/// </summary>
 	/// <param name="buildResponse">Builds the frame that answers the in-flight request from its id.</param>
 	private static async Task AssertRequestAnsweredAfterTheConnectionWasReplacedFailsAsSupersededAsync(Func<int, string> buildResponse)

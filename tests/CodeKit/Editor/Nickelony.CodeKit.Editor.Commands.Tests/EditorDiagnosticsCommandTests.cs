@@ -8,8 +8,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Commands.Tests;
 
 /// <summary>
-/// Covers the queries that read the diagnostics of a document and of the workspace: the document that is not open, the version the answer names,
-/// the order and the cut, and the folders that bound the paths.
+/// Covers the queries that read the diagnostics of a document and of the workspace: the document that is not open,
+/// the version the answer names, the order and the cut, and the folders that bound the paths.
 /// </summary>
 [TestClass]
 public sealed class EditorDiagnosticsCommandTests
@@ -22,8 +22,22 @@ public sealed class EditorDiagnosticsCommandTests
 	private static readonly DocumentUri s_closed = TestDocumentUris.Of(s_closedPath);
 	private static readonly DocumentUri s_other = TestDocumentUris.Of(s_otherPath);
 
-	private static DiagnosticContext Problem(int line, int character, int endCharacter, string message = "problem", DiagnosticSeverity severity = DiagnosticSeverity.Warning) =>
-		new(severity, message, Code: null, Source: null, Range: new TextPositionRange(new TextPosition(line, character), new TextPosition(line, endCharacter)));
+	private static DiagnosticContext Problem(
+		int line,
+		int character,
+		int endCharacter,
+		string message = "problem",
+		DiagnosticSeverity severity = DiagnosticSeverity.Warning
+	)
+	{
+		return new(
+			severity,
+			message,
+			Code: null,
+			Source: null,
+			Range: new TextPositionRange(new TextPosition(line, character), new TextPosition(line, endCharacter))
+		);
+	}
 
 	[TestMethod]
 	public void CreateCommands_WithoutADiagnosticsHook_LeavesTheDiagnosticsCommandsOut()
@@ -33,9 +47,23 @@ public sealed class EditorDiagnosticsCommandTests
 		using var workspaceOnly = new EditorCommandTestHost(readWorkspaceDiagnostics: _ => Task.FromResult<IReadOnlyList<DocumentDiagnostics>>([]));
 
 		Assert.IsFalse(without.Descriptors.Any(command => command.Id.Contains("iagnostics", StringComparison.Ordinal)));
-		Assert.AreSequenceEqual(["editor.getDiagnostics"], [.. documentOnly.Descriptors.Select(command => command.Id).Where(id => id.Contains("iagnostics", StringComparison.Ordinal))]);
-		Assert.AreSequenceEqual(["editor.getWorkspaceDiagnostics"], [.. workspaceOnly.Descriptors.Select(command => command.Id).Where(id => id.Contains("iagnostics", StringComparison.Ordinal))]);
-		Assert.IsTrue(documentOnly.Descriptors.Concat(workspaceOnly.Descriptors).Where(command => command.Id.Contains("iagnostics", StringComparison.Ordinal)).All(command => command.Kind == CommandKind.Query));
+
+		Assert.AreSequenceEqual(
+			["editor.getDiagnostics"],
+			[.. documentOnly.Descriptors.Select(command => command.Id).Where(id => id.Contains("iagnostics", StringComparison.Ordinal))]
+		);
+
+		Assert.AreSequenceEqual(
+			["editor.getWorkspaceDiagnostics"],
+			[.. workspaceOnly.Descriptors.Select(command => command.Id).Where(id => id.Contains("iagnostics", StringComparison.Ordinal))]
+		);
+
+		Assert.IsTrue(
+			documentOnly
+				.Descriptors.Concat(workspaceOnly.Descriptors)
+				.Where(command => command.Id.Contains("iagnostics", StringComparison.Ordinal))
+				.All(command => command.Kind == CommandKind.Query)
+		);
 	}
 
 	[TestMethod]
@@ -47,7 +75,15 @@ public sealed class EditorDiagnosticsCommandTests
 			readDiagnostics: (uri, _) =>
 			{
 				asked = uri;
-				return Task.FromResult<DocumentDiagnostics?>(new DocumentDiagnostics(DocumentUri: uri, IsOpen: false, Version: null, Diagnostics: [Problem(line: 4, character: 2, endCharacter: 7, message: "unused", severity: DiagnosticSeverity.Hint)]));
+
+				return Task.FromResult<DocumentDiagnostics?>(
+					new DocumentDiagnostics(
+						DocumentUri: uri,
+						IsOpen: false,
+						Version: null,
+						Diagnostics: [Problem(line: 4, character: 2, endCharacter: 7, message: "unused", severity: DiagnosticSeverity.Hint)]
+					)
+				);
 			}
 		);
 
@@ -72,7 +108,8 @@ public sealed class EditorDiagnosticsCommandTests
 	public async Task GetDiagnostics_OfAnOpenDocument_NamesTheVersionTheyWereComputedFor()
 	{
 		using var host = new EditorCommandTestHost(
-			readDiagnostics: (uri, _) => Task.FromResult<DocumentDiagnostics?>(new DocumentDiagnostics(DocumentUri: uri, IsOpen: true, Version: 7, Diagnostics: []))
+			readDiagnostics: (uri, _) =>
+				Task.FromResult<DocumentDiagnostics?>(new DocumentDiagnostics(DocumentUri: uri, IsOpen: true, Version: 7, Diagnostics: []))
 		);
 
 		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getDiagnostics", new { path = s_openPath }));
@@ -107,7 +144,10 @@ public sealed class EditorDiagnosticsCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_WithNoPathAndNoActiveDocument_IsUnavailable()
 	{
-		using var host = new EditorCommandTestHost(readDiagnostics: (uri, _) => Task.FromResult<DocumentDiagnostics?>(new DocumentDiagnostics(DocumentUri: uri, IsOpen: true, Version: 1, Diagnostics: [])));
+		using var host = new EditorCommandTestHost(
+			readDiagnostics: (uri, _) =>
+				Task.FromResult<DocumentDiagnostics?>(new DocumentDiagnostics(DocumentUri: uri, IsOpen: true, Version: 1, Diagnostics: []))
+		);
 
 		CommandRunResult result = await host.RunAsync("editor.getDiagnostics");
 
@@ -118,17 +158,27 @@ public sealed class EditorDiagnosticsCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_SortsByPositionAndCutsToMaxCountWhileTotalStaysTheFullCount()
 	{
-		DiagnosticContext[] unsorted = [Problem(line: 3, character: 0, endCharacter: 1, message: "c"), Problem(line: 0, character: 5, endCharacter: 6, message: "b"), Problem(line: 0, character: 1, endCharacter: 2, message: "a")];
+		DiagnosticContext[] unsorted =
+		[
+			Problem(line: 3, character: 0, endCharacter: 1, message: "c"),
+			Problem(line: 0, character: 5, endCharacter: 6, message: "b"),
+			Problem(line: 0, character: 1, endCharacter: 2, message: "a"),
+		];
 
 		using var host = new EditorCommandTestHost(
-			readDiagnostics: (uri, _) => Task.FromResult<DocumentDiagnostics?>(new DocumentDiagnostics(DocumentUri: uri, IsOpen: true, Version: 2, Diagnostics: unsorted))
+			readDiagnostics: (uri, _) =>
+				Task.FromResult<DocumentDiagnostics?>(new DocumentDiagnostics(DocumentUri: uri, IsOpen: true, Version: 2, Diagnostics: unsorted))
 		);
 
 		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getDiagnostics", new { path = s_openPath, maxCount = 2 }));
 
 		Assert.AreEqual(3, answer.GetProperty("total").GetInt32());
 		Assert.IsTrue(answer.GetProperty("truncated").GetBoolean());
-		Assert.AreSequenceEqual(["a", "b"], [.. answer.GetProperty("diagnostics").EnumerateArray().Select(item => item.GetProperty("message").GetString())]);
+
+		Assert.AreSequenceEqual(
+			["a", "b"],
+			[.. answer.GetProperty("diagnostics").EnumerateArray().Select(item => item.GetProperty("message").GetString())]
+		);
 	}
 
 	[TestMethod]
@@ -189,7 +239,14 @@ public sealed class EditorDiagnosticsCommandTests
 		DocumentDiagnostics[] all =
 		[
 			new(DocumentUri: s_open, IsOpen: true, Version: 3, Diagnostics: [Problem(line: 0, character: 0, endCharacter: 1, message: "second")]),
-			new(DocumentUri: s_closed, IsOpen: false, Version: null, Diagnostics: [Problem(line: 2, character: 0, endCharacter: 4, message: "first")]),
+
+			new(
+				DocumentUri: s_closed,
+				IsOpen: false,
+				Version: null,
+				Diagnostics: [Problem(line: 2, character: 0, endCharacter: 4, message: "first")]
+			),
+
 			new(DocumentUri: s_other, IsOpen: false, Version: null, Diagnostics: []),
 		];
 
@@ -275,6 +332,12 @@ public sealed class EditorDiagnosticsCommandTests
 		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getWorkspaceDiagnostics"));
 
 		Assert.AreEqual(2, answer.GetProperty("totalFiles").GetInt32());
-		Assert.IsFalse(answer.GetProperty("files").EnumerateArray().Any(file => file.GetProperty("path").GetString()!.StartsWith("git:", StringComparison.Ordinal)));
+
+		Assert.IsFalse(
+			answer
+				.GetProperty("files")
+				.EnumerateArray()
+				.Any(file => file.GetProperty("path").GetString()!.StartsWith("git:", StringComparison.Ordinal))
+		);
 	}
 }

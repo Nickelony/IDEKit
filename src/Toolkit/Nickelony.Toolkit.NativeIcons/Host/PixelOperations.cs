@@ -1,11 +1,15 @@
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>Converts the pixel layouts that the operating systems hand out into the straight alpha of a <see cref="RasterImage"/>.</summary>
+/// <summary>
+/// Converts the pixel layouts that the operating systems hand out into the straight alpha
+/// of a <see cref="RasterImage"/>.
+/// </summary>
 internal static class PixelOperations
 {
 	/// <summary>Cuts the top-left rectangle out of an image when every non-transparent pixel lies inside it.</summary>
 	/// <returns>
-	/// The rectangle, or the image itself when the rectangle does not fit inside it or a non-transparent pixel lies outside the rectangle.
+	/// The rectangle, or the image itself when the rectangle does not fit inside it or a non-transparent pixel lies
+	/// outside the rectangle.
 	/// </returns>
 	internal static RasterImage CropToTopLeft(RasterImage image, int width, int height)
 	{
@@ -41,7 +45,9 @@ internal static class PixelOperations
 	}
 
 	/// <summary>Turns one pixel with premultiplied color into one with straight alpha.</summary>
-	/// <param name="premultiplied">The red, green, blue and alpha bytes, where the color is already scaled by the alpha.</param>
+	/// <param name="premultiplied">
+	/// The red, green, blue and alpha bytes, where the color is already scaled by the alpha.
+	/// </param>
 	/// <param name="straight">Receives the red, green, blue and alpha bytes with unscaled color.</param>
 	internal static void Unpremultiply(ReadOnlySpan<byte> premultiplied, Span<byte> straight)
 	{

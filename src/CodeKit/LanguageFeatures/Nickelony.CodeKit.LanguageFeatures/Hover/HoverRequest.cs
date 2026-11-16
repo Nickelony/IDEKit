@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Hover;
 
 /// <summary>Describes a hover request against an immutable document snapshot.</summary>
 /// <remarks>
-/// Hover requests use a zero-based document offset so they can be constructed directly from editor positions without converting to line
-/// and character coordinates.
+/// Hover requests use a zero-based document offset so they can be constructed directly from editor positions
+/// without converting to line and character coordinates.
 /// </remarks>
 public sealed record HoverRequest
 {

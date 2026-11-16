@@ -4,16 +4,18 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Coalesces repeated file change updates per path into one pending change.</summary>
 /// <param name="pathComparison">
-/// The comparison that decides which paths coalesce into one change, or <see langword="null"/> for the current platform's.
+/// The comparison that decides which paths coalesce into one change,
+/// or <see langword="null"/> for the current platform's.
 /// </param>
 /// <remarks>
 /// <para>
 /// Coalescing keeps the first pending occurrence order of each path, preserves delete/create replacement semantics,
-/// and keeps the path casing of each preserved occurrence. <see cref="FileChangeBuffer"/> pairs two coalescers for the buffering owners,
-/// such as <see cref="FileChangeDebouncer"/>.
+/// and keeps the path casing of each preserved occurrence. <see cref="FileChangeBuffer"/> pairs two coalescers
+/// for the buffering owners, such as <see cref="FileChangeDebouncer"/>.
 /// </para>
 /// <para>
-/// Draining returns the coalesced changes in first-pending order and clears the coalescer. The coalescer is safe for concurrent callers.
+/// Draining returns the coalesced changes in first-pending order and clears the coalescer. The coalescer is safe
+/// for concurrent callers.
 /// </para>
 /// </remarks>
 internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathComparison = null)
@@ -25,17 +27,19 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 	private long _nextSequence;
 
 	/// <summary>
-	/// Stores the coalesced change kind, the order in which the path first became pending, and the path casing of each occurrence
-	/// that still contributes to the coalesced change.
+	/// Stores the coalesced change kind, the order in which the path first became pending, and the path casing
+	/// of each occurrence that still contributes to the coalesced change.
 	/// </summary>
 	/// <param name="Sequence">The first pending occurrence order for the path.</param>
 	/// <param name="PrimaryPath">
-	/// The path casing of the most recent occurrence that still contributes to the primary change kind (a later occurrence can refresh the casing
-	/// without replacing the kind).
+	/// The path casing of the most recent occurrence that still contributes to the primary change kind
+	/// (a later occurrence can refresh the casing without replacing the kind).
 	/// </param>
 	/// <param name="PrimaryKind">The first effective coalesced change kind.</param>
 	/// <param name="SecondaryPath">The path casing of the occurrence that owns the secondary change kind.</param>
-	/// <param name="SecondaryKind">The second effective coalesced change kind when a delete/create pair must be preserved.</param>
+	/// <param name="SecondaryKind">
+	/// The second effective coalesced change kind when a delete/create pair must be preserved.
+	/// </param>
 	private readonly record struct CoalescedFileChange(
 		long Sequence,
 		string PrimaryPath,
@@ -48,9 +52,16 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 
 	internal int Count => _changes.Count;
 
-	/// <summary>Adds a change, or merges it into any buffered change for the same path, preserving delete/create replacement semantics.</summary>
-	/// <param name="filePath">The normalized file path. Changes with an empty or whitespace-only path are ignored.</param>
-	/// <param name="kind">The incoming change kind. An undefined kind is stored only when no change is buffered for the path.</param>
+	/// <summary>
+	/// Adds a change, or merges it into any buffered change for the same path,
+	/// preserving delete/create replacement semantics.
+	/// </summary>
+	/// <param name="filePath">
+	/// The normalized file path. Changes with an empty or whitespace-only path are ignored.
+	/// </param>
+	/// <param name="kind">
+	/// The incoming change kind. An undefined kind is stored only when no change is buffered for the path.
+	/// </param>
 	internal void Add(string filePath, FileChangeKind kind)
 	{
 		if (string.IsNullOrWhiteSpace(filePath))
@@ -121,7 +132,9 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 	/// <param name="incomingPath">The path casing of the incoming change.</param>
 	/// <param name="incoming">The new incoming change kind.</param>
 	/// <param name="combined">Receives the coalesced effective change state when one remains.</param>
-	/// <returns><see langword="true"/> when a coalesced change should remain buffered; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a coalesced change should remain buffered; otherwise, <see langword="false"/>.
+	/// </returns>
 	private static bool TryCombine(CoalescedFileChange existing, string incomingPath, FileChangeKind incoming, out CoalescedFileChange combined)
 	{
 		if (existing.SecondaryKind is FileChangeKind secondaryKind)

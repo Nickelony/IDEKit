@@ -6,49 +6,56 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// <summary>Groups the required and optional host hooks used by the <see cref="HoverController"/>.</summary>
 /// <remarks>
 /// <para>
-/// The hooks carry the host's decisions only. The controller reads the document offset under the pointer from its <see cref="IHoverPointerSource"/>,
-/// and it asks the provider for the content. A controller without a provider shows the diagnostic that <see cref="BuildDecision"/> supplies
-/// and nothing else.
+/// The hooks carry the host's decisions only. The controller reads the document
+/// offset under the pointer from its <see cref="IHoverPointerSource"/>, and it asks the provider for the content.
+/// A controller without a provider shows the diagnostic that <see cref="BuildDecision"/> supplies and nothing else.
 /// </para>
 /// <para>
-/// Display is a single decision, so the controller exposes one display callback instead of separate diagnostic, hover, and combined callbacks:
-/// it calls <see cref="ShowHover"/> with the hover content, the diagnostic, both, or neither, and the host renders or hides in one place.
+/// Display is a single decision, so the controller exposes
+/// one display callback instead of separate diagnostic, hover, and combined callbacks: it calls <see cref="ShowHover"/>
+/// with the hover content, the diagnostic, both, or neither, and the host renders or hides in one place.
 /// </para>
 /// </remarks>
 public sealed class HoverControllerHooks
 {
 	/// <summary>
-	/// The optional hook that builds the hover evaluation for a hovered offset, or <see langword="null"/> to request hover at the hovered offset
-	/// and show the content.
+	/// The optional hook that builds the hover evaluation for a hovered offset, or <see langword="null"/> to request
+	/// hover at the hovered offset and show the content.
 	/// </summary>
 	/// <remarks>
-	/// It is invoked once per hover evaluation, plus once more when a completed result is about to be accepted and the pointer maps to a hovered
-	/// offset different from the evaluated one, so it should be cheap or cache its result. A host supplies it to show a diagnostic, or to decline
-	/// a hover while another popup is open.
+	/// It is invoked once per hover evaluation, plus once more when a completed result is about to be accepted
+	/// and the pointer maps to a hovered offset different from the evaluated one, so it should be cheap
+	/// or cache its result. A host supplies it to show a diagnostic, or to decline a hover while another popup is open.
 	/// </remarks>
 	public Func<int, HoverDecision>? BuildDecision { get; init; }
 
-	/// <summary>The hook that builds the provider request for a request offset; it returns <see langword="null"/> to veto the request.</summary>
+	/// <summary>
+	/// The hook that builds the provider request for a request offset; it returns <see langword="null"/> to veto
+	/// the request.
+	/// </summary>
 	/// <remarks>
-	/// The hook is required when the controller
-	/// has a provider, and a controller without one never calls it. The offset is <see cref="HoverDecision.RequestOffset"/> of the evaluation state,
-	/// and the host supplies the document URI and text the request carries. A <see langword="null"/> request concludes the evaluation like a state
-	/// that declines the request: pending work is superseded and the diagnostic fallback is shown when the state allows it. The hook runs
-	/// once per request on the controller's dispatcher thread. A hook that captures a document URI serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The hook is required when the controller has a provider, and a controller
+	/// without one never calls it. The offset is <see cref="HoverDecision.RequestOffset"/> of the evaluation state,
+	/// and the host supplies the document URI and text the request carries. A <see langword="null"/> request
+	/// concludes the evaluation like a state that declines the request: pending work is superseded
+	/// and the diagnostic fallback is shown when the state allows it. The hook runs once per request
+	/// on the controller's dispatcher thread. A hook that captures a document URI serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </remarks>
 	public Func<int, HoverRequest?>? BuildRequest { get; init; }
 
 	/// <summary>
-	/// The optional hook that resolves the request offset for a hovered offset, where returning <see langword="null"/> vetoes the completed result
-	/// even when the hovered offset itself did not change.
+	/// The optional hook that resolves the request offset for a hovered offset, where returning <see langword="null"/>
+	/// vetoes the completed result even when the hovered offset itself did not change.
 	/// </summary>
 	/// <remarks>
-	/// The request always uses the offset carried by <see cref="BuildDecision"/>'s returned state, so the hook must agree
-	/// with that state to match a completed result to the latest hover target. When the hook is omitted and the builder requests hover for an offset
-	/// that differs from the hovered offset, the completed result cannot be matched to the pointer position: it is discarded and the mismatch
-	/// is logged once. Hosts that gate or remap the hover target (for example to only resolve complete words) supply the hook so the acceptance check
+	/// The request always uses the offset carried by <see cref="BuildDecision"/>'s returned state, so the hook
+	/// must agree with that state to match a completed result to the latest hover target. When the hook is omitted
+	/// and the builder requests hover for an offset that differs from the hovered offset, the completed result
+	/// cannot be matched to the pointer position: it is discarded and the mismatch is logged once. Hosts that gate
+	/// or remap the hover target (for example to only resolve complete words) supply the hook so the acceptance check
 	/// remaps the pointer position the same way.
 	/// </remarks>
 	public Func<int, int?>? ResolveRequestOffset { get; init; }
@@ -65,8 +72,14 @@ public sealed class HoverControllerHooks
 	/// <para>
 	/// Evaluations the controller discards do not invoke the callback and end without a display decision:
 	/// <list type="bullet">
-	/// <item><description>A result or a failure fallback that a newer evaluation, a cancellation, or an invalidation superseded.</description></item>
-	/// <item><description>A result or a failure fallback rejected by the pointer or context-version check.</description></item>
+	/// <item>
+	/// <description>
+	/// A result or a failure fallback that a newer evaluation, a cancellation, or an invalidation superseded.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>A result or a failure fallback rejected by the pointer or context-version check.</description>
+	/// </item>
 	/// <item><description>An evaluation that concludes after disposal.</description></item>
 	/// <item><description>A failure raised before a hovered offset was resolved.</description></item>
 	/// </list>
@@ -86,16 +99,24 @@ public sealed class HoverControllerHooks
 
 	/// <summary>The optional provider of a host context version that guards asynchronous hover work.</summary>
 	/// <remarks>
-	/// The controller captures the version before a request starts and discards the completed result when the version changed while the request
-	/// was in flight. The provider must be cheap to call and return a value that changes when pending work admitted for an earlier host state
-	/// must be abandoned, for example a document session, load, or replacement generation counter.
+	/// The controller captures the version before a request starts and discards the completed result when the version
+	/// changed while the request was in flight. The provider must be cheap to call and return a value that changes
+	/// when pending work admitted for an earlier host state must be abandoned, for example a document session, load,
+	/// or replacement generation counter.
 	/// </remarks>
 	public Func<int>? ContextVersionProvider { get; init; }
 
-	/// <summary>Returns a copy of these hooks whose <see cref="ContextVersionProvider"/> is <paramref name="contextVersionProvider"/>.</summary>
-	/// <param name="contextVersionProvider">The provider of the context version that guards asynchronous hover work.</param>
+	/// <summary>
+	/// Returns a copy of these hooks whose <see cref="ContextVersionProvider"/>
+	/// is <paramref name="contextVersionProvider"/>.
+	/// </summary>
+	/// <param name="contextVersionProvider">
+	/// The provider of the context version that guards asynchronous hover work.
+	/// </param>
 	/// <returns>A new hook group; this one is unchanged.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="contextVersionProvider"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="contextVersionProvider"/> is <see langword="null"/>.
+	/// </exception>
 	public HoverControllerHooks WithContextVersionProvider(Func<int> contextVersionProvider)
 	{
 		ArgumentNullException.ThrowIfNull(contextVersionProvider);

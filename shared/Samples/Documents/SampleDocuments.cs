@@ -29,9 +29,10 @@ namespace Nickelony.Samples;
 /// through a <see cref="DocumentViewCoordinator"/> over a <see cref="DocumentStore"/>.
 /// </summary>
 /// <remarks>
-/// The coordinator keeps every view of a document in step with the store, so a reload, a language-server edit or the edit
-/// of another view reaches an editor through its <see cref="IDocumentView"/>. <see cref="Reloader"/> watches the folder and calls back into this type
-/// for each reload and conflict, and a deletion moves the file into the trash folder of <see cref="TrashDocumentFileSystem"/>.
+/// The coordinator keeps every view of a document in step with the store, so a reload,
+/// a language-server edit or the edit of another view reaches an editor through its <see cref="IDocumentView"/>.
+/// <see cref="Reloader"/> watches the folder and calls back into this type for each reload and conflict, and a deletion
+/// moves the file into the trash folder of <see cref="TrashDocumentFileSystem"/>.
 /// </remarks>
 internal sealed class SampleDocuments : IAsyncDisposable
 {
@@ -46,13 +47,21 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	private readonly Action<Action> _runOnUiThread;
 
 	/// <param name="trashRoot">The folder that receives the deleted files and folders.</param>
-	/// <param name="dispatcher">Runs the actions that touch an editor on the UI thread, where the coordinator reaches its views.</param>
-	/// <param name="runOnUiThread">Runs an action on the UI thread, where the callers of the events touch the editors.</param>
-	/// <param name="watcherFactory">Creates the file watcher of <see cref="Reloader"/>, or <see langword="null"/> for the default watcher.</param>
+	/// <param name="dispatcher">
+	/// Runs the actions that touch an editor on the UI thread, where the coordinator reaches its views.
+	/// </param>
+	/// <param name="runOnUiThread">
+	/// Runs an action on the UI thread, where the callers of the events touch the editors.
+	/// </param>
+	/// <param name="watcherFactory">
+	/// Creates the file watcher of <see cref="Reloader"/>, or <see langword="null"/> for the default watcher.
+	/// </param>
 	/// <param name="ignoredFolderPath">
 	/// The normalized folder whose changes <see cref="Reloader"/> leaves out, or <see langword="null"/> for none.
 	/// </param>
-	/// <param name="logger">Receives what the watchers of <see cref="Reloader"/> log, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives what the watchers of <see cref="Reloader"/> log, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleDocuments(
 		string trashRoot,
 		IUiDispatcher dispatcher,
@@ -97,22 +106,34 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		Reloader.FilesChanged += (_, _) => _runOnUiThread(() => FilesChanged?.Invoke(this, EventArgs.Empty));
 	}
 
-	/// <summary>Keeps the undo history of each document that a view shows, in a tracker that the other contexts of the workbench share.</summary>
+	/// <summary>
+	/// Keeps the undo history of each document that a view shows, in a tracker that the other contexts
+	/// of the workbench share.
+	/// </summary>
 	internal DocumentHistoryTracker Undo { get; }
 
 	/// <summary>Watches the files and reloads the documents whose files change on disk.</summary>
 	internal SampleFileReloader Reloader { get; }
 
-	/// <summary>The coordinator of the store and its views, which the file operations of the explorer follow the documents through.</summary>
+	/// <summary>
+	/// The coordinator of the store and its views, which the file operations of the explorer follow
+	/// the documents through.
+	/// </summary>
 	internal IDocumentViewCoordinator Coordinator => _coordinator;
 
-	/// <summary>The policy that decides which spellings of a document URI name one document, which every component of the sample shares.</summary>
+	/// <summary>
+	/// The policy that decides which spellings of a document URI name one document, which every component
+	/// of the sample shares.
+	/// </summary>
 	internal static DocumentIdentityPolicy Identity { get; } = new();
 
 	/// <summary>The options that the store and the reloader share.</summary>
 	internal static DocumentStoreOptions Options { get; } = new() { DocumentIdentity = Identity };
 
-	/// <summary>The case rule of the local paths, for the members that compare paths, such as the file list and the workspace state.</summary>
+	/// <summary>
+	/// The case rule of the local paths, for the members that compare paths, such as the file list
+	/// and the workspace state.
+	/// </summary>
 	internal static LocalPathComparisonPolicy PathComparison => Identity.FileDefault;
 
 	/// <summary>The comparison that decides whether two paths name one document.</summary>
@@ -121,7 +142,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>The comparison that decides whether two document URIs name one document.</summary>
 	internal static DocumentUriComparer UriComparer => Identity.Comparer;
 
-	/// <summary>Names a document by its URI: the document of a file by its path, an untitled document by the text of its URI.</summary>
+	/// <summary>
+	/// Names a document by its URI: the document of a file by its path, an untitled document by the text of its URI.
+	/// </summary>
 	internal static DocumentUri UriOf(string documentId)
 	{
 		return IsUntitled(documentId) && DocumentUri.TryParse(documentId, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? untitled)
@@ -133,8 +156,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	internal static string PathOf(DocumentUri documentUri) => documentUri.LocalPath ?? documentUri.ToString();
 
 	/// <summary>
-	/// The identity of the document in the store when the sample can show it: the path of a file, or the text of an untitled URI.
-	/// A URI of any other scheme names nothing the sample owns, and its text is never a path, so the result is <see langword="null"/>.
+	/// The identity of the document in the store when the sample can show it: the path of a file, or the text
+	/// of an untitled URI. A URI of any other scheme names nothing the sample owns, and its text is never a path,
+	/// so the result is <see langword="null"/>.
 	/// </summary>
 	internal static string? DocumentIdOf(DocumentUri documentUri)
 	{
@@ -146,7 +170,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return IsUntitled(text) ? text : null;
 	}
 
-	/// <summary>Whether the identity of a document is the URI of an untitled document and not the path of a file.</summary>
+	/// <summary>
+	/// Whether the identity of a document is the URI of an untitled document and not the path of a file.
+	/// </summary>
 	internal static bool IsUntitled(string documentId) => documentId.StartsWith(UntitledPrefix, StringComparison.Ordinal);
 
 	/// <summary>The name a tab shows for a document: the file name, or the name of an untitled document.</summary>
@@ -154,33 +180,43 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		IsUntitled(documentId) ? Uri.UnescapeDataString(documentId[UntitledPrefix.Length..]) : Path.GetFileName(documentId);
 
 	/// <summary>
-	/// Raised on the UI thread after the text, the identity or the views of a document changed, for example when a view published its text.
+	/// Raised on the UI thread after the text, the identity or the views of a document changed, for example when a view
+	/// published its text.
 	/// </summary>
 	internal event EventHandler? DocumentChanged;
 
-	/// <summary>Raised on the UI thread with the path and the text of a file whose change on disk replaced the editor text.</summary>
+	/// <summary>
+	/// Raised on the UI thread with the path and the text of a file whose change on disk replaced the editor text.
+	/// </summary>
 	internal event EventHandler<DiskTextAppliedEventArgs>? DiskTextApplied;
 
 	/// <summary>
-	/// Raised on the UI thread, inside the reload pass, after a write of another program replaced the text of an open document, with the text
-	/// it held before.
+	/// Raised on the UI thread, inside the reload pass, after a write of another program replaced the text
+	/// of an open document, with the text it held before.
 	/// </summary>
 	internal event EventHandler<OutsideWriteAppliedEventArgs>? OutsideWriteApplied;
 
-	/// <summary>Raised on the UI thread with a one-line message about a change on disk that the sample handled.</summary>
+	/// <summary>
+	/// Raised on the UI thread with a one-line message about a change on disk that the sample handled.
+	/// </summary>
 	internal event EventHandler<StatusChangedEventArgs>? StatusChanged;
 
 	/// <summary>Raised on the UI thread after files changed, appeared or disappeared in the watched folder.</summary>
 	internal event EventHandler? FilesChanged;
 
-	/// <summary>Opens a file in the store and returns its text; a missing file opens as a new, empty document that a save creates.</summary>
+	/// <summary>
+	/// Opens a file in the store and returns its text; a missing file opens as a new,
+	/// empty document that a save creates.
+	/// </summary>
 	/// <param name="path">The file to open.</param>
 	/// <param name="encoding">
-	/// The one encoding to read the file with, or <see langword="null"/> to try the candidates of <see cref="SampleEncodings"/>;
-	/// a file that the store tracks already keeps the encoding it was read with.
+	/// The one encoding to read the file with, or <see langword="null"/> to try
+	/// the candidates of <see cref="SampleEncodings"/>; a file that the store tracks already keeps the encoding
+	/// it was read with.
 	/// </param>
 	/// <exception cref="IOException">
-	/// The store could not open the file; the message starts with the outcome and the failure code, then names the path.
+	/// The store could not open the file; the message starts with the outcome and the failure code,
+	/// then names the path.
 	/// </exception>
 	internal async Task<string> OpenAsync(string path, TextEncoding? encoding = null)
 	{
@@ -202,18 +238,30 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		throw new IOException($"{result.Outcome}{(code is null ? string.Empty : $" ({code})")}: the store could not open {path}.");
 	}
 
-	/// <summary>Starts a review of proposed texts for open documents, which accepts a hunk through the coordinator so every view follows.</summary>
+	/// <summary>
+	/// Starts a review of proposed texts for open documents, which accepts a hunk through the coordinator
+	/// so every view follows.
+	/// </summary>
 	/// <param name="proposals">The document id and the whole proposed text of each document to review.</param>
-	/// <exception cref="ArgumentException">The store does not track a document, or a document appears twice.</exception>
-	/// <exception cref="InvalidOperationException">A view of a document holds edits it cannot publish, or a conflict.</exception>
+	/// <exception cref="ArgumentException">
+	/// The store does not track a document, or a document appears twice.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// A view of a document holds edits it cannot publish, or a conflict.
+	/// </exception>
 	internal Task<ChangeReviewSession> StartReviewAsync(IEnumerable<(string Path, string Text)> proposals) =>
 		ChangeReviewSession.StartAsync(_coordinator, proposals.Select(proposal => new ChangeProposal(UriOf(proposal.Path), proposal.Text)));
 
-	/// <summary>Starts a review of a change that an open document holds already, which rejecting a hunk takes back through the coordinator.</summary>
+	/// <summary>
+	/// Starts a review of a change that an open document holds already, which rejecting a hunk takes
+	/// back through the coordinator.
+	/// </summary>
 	/// <param name="documentUri">The document that holds the change.</param>
 	/// <param name="textBefore">The text the document held before the change.</param>
 	/// <exception cref="ArgumentException">The store does not track the document.</exception>
-	/// <exception cref="InvalidOperationException">A view of the document holds edits it cannot publish, or a conflict.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// A view of the document holds edits it cannot publish, or a conflict.
+	/// </exception>
 	internal Task<ChangeReviewSession> StartAppliedReviewAsync(DocumentUri documentUri, string textBefore) =>
 		ChangeReviewSession.StartAppliedAsync(_coordinator, [new AppliedChange(documentUri, textBefore)]);
 
@@ -229,7 +277,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Attaches a view of an editor to a document, so the coordinator keeps the two in step; one document takes any number of views.
+	/// Attaches a view of an editor to a document, so the coordinator keeps the two in step; one document takes
+	/// any number of views.
 	/// </summary>
 	/// <param name="documentId">
 	/// The path of the file, which the store opens when it does not track it yet, or the URI of an untitled document.
@@ -248,13 +297,18 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			throw new IOException($"The view of {documentId} could not be attached: {result.Outcome}.");
 	}
 
-	/// <summary>Records the changes of an attached editor in the undo history of its document, and routes the undo gestures of the editor to it.</summary>
+	/// <summary>
+	/// Records the changes of an attached editor in the undo history of its document, and routes the undo gestures
+	/// of the editor to it.
+	/// </summary>
 	/// <param name="editor">The editor of the view.</param>
 	/// <param name="view">The view, which is attached to its document already.</param>
 	/// <returns>The recorder, which the caller disposes before it detaches the view.</returns>
 	internal EditorUndoRecorder RecordUndo(TextEditor editor, EditorDocumentView view) => new(editor, view, Undo);
 
-	/// <summary>Detaches a view, which leaves the document in the store, so a tab opened again shows the same text.</summary>
+	/// <summary>
+	/// Detaches a view, which leaves the document in the store, so a tab opened again shows the same text.
+	/// </summary>
 	internal void Detach(IDocumentView view)
 	{
 		_coordinator.DetachView(view);
@@ -268,10 +322,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		close.GetAwaiter().GetResult();
 	}
 
-	/// <summary>Whether the coordinator still tracks a view; a delete of a document closes and detaches its views.</summary>
+	/// <summary>
+	/// Whether the coordinator still tracks a view; a delete of a document closes and detaches its views.
+	/// </summary>
 	internal bool IsViewAttached(IDocumentView view) => _coordinator.IsViewAttached(view);
 
-	/// <summary>Mirrors each document that a view shows to a language server, once however many views show it.</summary>
+	/// <summary>
+	/// Mirrors each document that a view shows to a language server, once however many views show it.
+	/// </summary>
 	/// <param name="server">The language server that receives the documents.</param>
 	/// <param name="includes">Decides by URI whether the server takes a document.</param>
 	/// <remarks>
@@ -280,11 +338,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	internal DocumentSynchronizer SynchronizeServer(IDocumentSynchronizationTarget server, Func<DocumentUri, bool> includes) =>
 		new(_coordinator, server, includes);
 
-	/// <summary>Counts the documents that at least one view shows and that a predicate takes, such as the documents a server mirrors.</summary>
+	/// <summary>
+	/// Counts the documents that at least one view shows and that a predicate takes, such as the documents
+	/// a server mirrors.
+	/// </summary>
 	/// <param name="includes">Decides by URI whether a document counts.</param>
 	/// <remarks>
-	/// The count reads the list a host reads after it subscribes to the change event, so it includes a document whose open the event
-	/// has not raised yet.
+	/// The count reads the list a host reads after it subscribes to the change event, so it includes a document
+	/// whose open the event has not raised yet.
 	/// </remarks>
 	internal int CountViewedDocuments(Func<DocumentUri, bool> includes) =>
 		_coordinator.AttachedDocuments.Count(snapshot => includes(snapshot.DocumentUri));
@@ -305,10 +366,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return false;
 	}
 
-	/// <summary>The version the store holds of a file, or <see langword="null"/> when it does not track the file.</summary>
+	/// <summary>
+	/// The version the store holds of a file, or <see langword="null"/> when it does not track the file.
+	/// </summary>
 	internal long? GetVersion(string path) => TryGetVersion(path, out long version) ? version : null;
 
-	/// <summary>Has every view of a file publish the text it holds back, so the store holds the text the user sees.</summary>
+	/// <summary>
+	/// Has every view of a file publish the text it holds back, so the store holds the text the user sees.
+	/// </summary>
 	internal async Task<bool> PublishAsync(string path) =>
 		(await _coordinator.PublishPendingEditsAsync(UriOf(path))).ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized;
 
@@ -317,8 +382,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// or <see langword="null"/> when the write failed.
 	/// </summary>
 	/// <remarks>
-	/// Call it on the UI thread. The written text can differ from what an editor showed before the call, because the views merge another view's
-	/// change when they publish.
+	/// Call it on the UI thread. The written text can differ from what an editor showed before the call,
+	/// because the views merge another view's change when they publish.
 	/// </remarks>
 	internal async Task<string?> SaveAsync(string path)
 	{
@@ -326,15 +391,22 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return committed is { Outcome: DocumentCommitOutcome.Committed, Snapshot: { } written } ? written.Content : null;
 	}
 
-	/// <summary>Makes the editor text the logical content of the file and writes it, in another encoding when the format names one.</summary>
+	/// <summary>
+	/// Makes the editor text the logical content of the file and writes it, in another encoding when the format
+	/// names one.
+	/// </summary>
 	/// <param name="path">The file to write.</param>
-	/// <param name="format">The encoding and the byte-order mark to write with, or <see langword="null"/> to keep those of the document.</param>
+	/// <param name="format">
+	/// The encoding and the byte-order mark to write with, or <see langword="null"/> to keep those of the document.
+	/// </param>
 	/// <returns>
-	/// The commit result, or <see langword="null"/> when a view held back its text, the document is not tracked or the store refused the format.
+	/// The commit result, or <see langword="null"/> when a view held back its text, the document is not tracked
+	/// or the store refused the format.
 	/// </returns>
 	/// <remarks>
-	/// Call it on the UI thread. A format reaches the document through a replacement, so a write that fails, for example because the text holds
-	/// a character the encoding cannot represent, leaves the document with the format it had, and the file as it was.
+	/// Call it on the UI thread. A format reaches the document through a replacement, so a write that fails,
+	/// for example because the text holds a character the encoding cannot represent, leaves the document
+	/// with the format it had, and the file as it was.
 	/// </remarks>
 	internal async Task<DocumentCommitResult?> CommitAsync(string path, TextFileFormat? format = null)
 	{
@@ -376,14 +448,17 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Writes a document to a new file after the views published the text they hold, and the document, with every view of it, takes that file.
+	/// Writes a document to a new file after the views published the text they hold, and the document,
+	/// with every view of it, takes that file.
 	/// </summary>
 	/// <param name="documentId">The path or the untitled URI of the document to save.</param>
 	/// <param name="newPath">The file to write, which must not exist.</param>
-	/// <returns>The save-as result, or <see langword="null"/> when a view held back its text or the document is not tracked.</returns>
+	/// <returns>
+	/// The save-as result, or <see langword="null"/> when a view held back its text or the document is not tracked.
+	/// </returns>
 	/// <remarks>
-	/// Call it on the UI thread. An untitled document keeps its <see cref="DocumentKey"/>, so every view of it follows the file, and the new file
-	/// raises <see cref="FilesChanged"/>.
+	/// Call it on the UI thread. An untitled document keeps its <see cref="DocumentKey"/>, so every view
+	/// of it follows the file, and the new file raises <see cref="FilesChanged"/>.
 	/// </remarks>
 	internal async Task<DocumentSaveAsResult?> SaveAsAsync(string documentId, string newPath)
 	{
@@ -392,7 +467,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (published.Snapshot is not { } current)
 			return null;
 
-		DocumentSaveAsResult saved = (await _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, current.OnDiskStamp, newPath))).StoreResult;
+		DocumentSaveAsResult saved = (
+			await _coordinator.SaveAsAsync(new DocumentSaveAsRequest(current.Identity, current.OnDiskStamp, newPath))
+		).StoreResult;
 
 		// The new file is in the folder before the watcher reports it, so the explorer can show and select it at once.
 		if (saved.Outcome == DocumentSaveAsOutcome.SavedAs)
@@ -401,11 +478,15 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return saved;
 	}
 
-	/// <summary>Reads a file again with an encoding, in every view of it, after the views published the text they hold.</summary>
-	/// <returns>The reload result, or <see langword="null"/> when a view held back its text or the document is not tracked.</returns>
+	/// <summary>
+	/// Reads a file again with an encoding, in every view of it, after the views published the text they hold.
+	/// </summary>
+	/// <returns>
+	/// The reload result, or <see langword="null"/> when a view held back its text or the document is not tracked.
+	/// </returns>
 	/// <remarks>
-	/// Call it on the UI thread. The store reports <see cref="DocumentReloadOutcome.UnsavedChanges"/> for a document with unsaved changes,
-	/// which the caller settles by saving or reverting before it asks again.
+	/// Call it on the UI thread. The store reports <see cref="DocumentReloadOutcome.UnsavedChanges"/> for a document
+	/// with unsaved changes, which the caller settles by saving or reverting before it asks again.
 	/// </remarks>
 	internal async Task<DocumentReloadResult?> ReopenAsync(string path, TextEncoding encoding)
 	{
@@ -417,7 +498,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return (await _coordinator.ReloadAsync(new DocumentReloadRequest(current.Identity, encoding))).StoreResult;
 	}
 
-	/// <summary>Reads the format of a tracked document: its encoding, byte-order mark and line terminator style.</summary>
+	/// <summary>
+	/// Reads the format of a tracked document: its encoding, byte-order mark and line terminator style.
+	/// </summary>
 	/// <returns>Whether the store tracks the file.</returns>
 	internal bool TryGetFormat(string path, out TextFileFormat format)
 	{
@@ -441,21 +524,27 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// The question that an edit with a change annotation that needs confirmation asks the person; the window replaces it with a dialog, and it accepts
-	/// until then.
+	/// The question that an edit with a change annotation that needs confirmation asks the person; the window replaces
+	/// it with a dialog, and it accepts until then.
 	/// </summary>
-	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit { get; set; } = static (_, _) => Task.FromResult(true);
+	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit { get; set; } =
+		static (_, _) => Task.FromResult(true);
 
-	/// <summary>Applies the edits of a language server to the documents they name and keeps every view in step.</summary>
+	/// <summary>
+	/// Applies the edits of a language server to the documents they name and keeps every view in step.
+	/// </summary>
 	/// <param name="edit">The edits of the language server.</param>
 	/// <returns>The number of documents the edit changed.</returns>
-	/// <exception cref="InvalidOperationException">The edit cannot be applied as asked, or the store refused a replacement.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The edit cannot be applied as asked, or the store refused a replacement.
+	/// </exception>
 	/// <remarks>
-	/// The applier opens a document that no view shows and commits each one the edit changed,
-	/// so the edit does not leave a change nobody can see, and the sample then releases it, so the store does not keep its text.
-	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue, such as an invalid range
-	/// or a view that did not publish its text, changes nothing; a replacement that fails keeps the documents replaced before it. The file operations
-	/// of an edit run in order, and the first one that fails ends the edit and keeps the steps before it.
+	/// The applier opens a document that no view shows and commits each one the edit changed, so the edit
+	/// does not leave a change nobody can see, and the sample then releases it, so the store does not keep its text.
+	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue,
+	/// such as an invalid range or a view that did not publish its text, changes nothing; a replacement that fails
+	/// keeps the documents replaced before it. The file operations of an edit run in order, and the first
+	/// one that fails ends the edit and keeps the steps before it.
 	/// </remarks>
 	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit)
 	{
@@ -472,7 +561,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 				await _coordinator.ReleaseAsync(new DocumentReleaseRequest(committed.Identity));
 		}
 
-		ResourceOperationResult? failedStep = applied.ResourceOperations.FirstOrDefault(static step => step.Outcome == ResourceOperationOutcome.Failed);
+		ResourceOperationResult? failedStep = applied.ResourceOperations.FirstOrDefault(static step =>
+			step.Outcome == ResourceOperationOutcome.Failed
+		);
 
 		if (failedStep is not null)
 			throw new InvalidOperationException($"A file operation of the edit failed and ended it: {failedStep.Failure?.Message}");
@@ -496,7 +587,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Stops tracking a document; one that a view shows or that has unsaved changes stays tracked, and so does one that is not tracked.
+	/// Stops tracking a document; one that a view shows or that has unsaved changes stays tracked,
+	/// and so does one that is not tracked.
 	/// </summary>
 	/// <remarks>
 	/// An untitled document whose last tab closed is released, so its name is free for the next one.
@@ -508,8 +600,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Renames a file's document, and every view of it follows; a file the store does not track yet is opened first, because the store
-	/// renames documents.
+	/// Renames a file's document, and every view of it follows; a file the store does not track yet is opened first,
+	/// because the store renames documents.
 	/// </summary>
 	internal async Task<string> RenameFileAsync(string path, string newPath)
 	{
@@ -527,8 +619,12 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 	/// <summary>Takes the place in the trash of the file or folder that a delete moved from a path.</summary>
 	/// <param name="path">The path the item was deleted from.</param>
-	/// <param name="trashedPath">The path of the item in the trash when the call returns <see langword="true"/>.</param>
-	/// <returns><see langword="false"/> when no delete of the path is on record, or its place was taken already.</returns>
+	/// <param name="trashedPath">
+	/// The path of the item in the trash when the call returns <see langword="true"/>.
+	/// </param>
+	/// <returns>
+	/// <see langword="false"/> when no delete of the path is on record, or its place was taken already.
+	/// </returns>
 	internal bool TryTakeTrashedPath(string path, [NotNullWhen(true)] out string? trashedPath) => _trash.TryTakeTrashedPath(path, out trashedPath);
 
 	/// <summary>Renames a folder, and every view of a document inside it follows.</summary>
@@ -542,7 +638,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Moves a file into the trash; a view with unpublished edits blocks it, and the coordinator closes the views of a deleted file.
+	/// Moves a file into the trash; a view with unpublished edits blocks it, and the coordinator closes the views
+	/// of a deleted file.
 	/// </summary>
 	internal async Task<string> DeleteFileAsync(string path)
 	{

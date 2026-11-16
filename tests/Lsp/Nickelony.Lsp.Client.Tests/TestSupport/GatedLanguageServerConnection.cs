@@ -3,7 +3,8 @@ using System.Diagnostics;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// Connection whose disposal signals when it starts and then waits for a release, so a cleanup can be held open while another asks to run.
+/// Connection whose disposal signals when it starts and then waits for a release, so a cleanup can be held open
+/// while another asks to run.
 /// </summary>
 internal sealed class GatedLanguageServerConnection : ILanguageServerConnection
 {

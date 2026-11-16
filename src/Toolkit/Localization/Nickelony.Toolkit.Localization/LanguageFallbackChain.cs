@@ -1,11 +1,15 @@
 namespace Nickelony.Toolkit.Localization;
 
-/// <summary>Builds the order in which the languages of a lookup are tried: the tag, its parents, then the fallback language.</summary>
+/// <summary>
+/// Builds the order in which the languages of a lookup are tried: the tag, its parents, then the fallback language.
+/// </summary>
 internal static class LanguageFallbackChain
 {
 	/// <summary>Lists the language tags to try for a language, without repeats.</summary>
 	/// <param name="languageTag">The requested tag, such as <c>pt-BR</c>.</param>
-	/// <param name="fallbackLanguage">The language every chain ends with, such as <c>en</c>, or <see langword="null"/> for none.</param>
+	/// <param name="fallbackLanguage">
+	/// The language every chain ends with, such as <c>en</c>, or <see langword="null"/> for none.
+	/// </param>
 	/// <returns>The tags from the most specific to the fallback, such as <c>pt-BR</c>, <c>pt</c>, <c>en</c>.</returns>
 	internal static IReadOnlyList<string> Build(string languageTag, string? fallbackLanguage)
 	{

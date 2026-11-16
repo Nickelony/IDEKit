@@ -4,7 +4,10 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
-/// <summary>Covers the source that reads the layout of the UI thread, finds a change by the handle of the layout and raises <c>Changed</c>.</summary>
+/// <summary>
+/// Covers the source that reads the layout of the UI thread, finds a change by the handle of the layout
+/// and raises <c>Changed</c>.
+/// </summary>
 [STATestClass]
 public sealed class KeyLayoutSourceTests
 {
@@ -13,10 +16,15 @@ public sealed class KeyLayoutSourceTests
 
 	private static FakeWindowsKeyboard CreateKeyboard()
 	{
-		var keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(AzertyLayout);
+		FakeWindowsKeyboard keyboard = new FakeWindowsKeyboard(UsLayout).AddUsLayout(AzertyLayout);
 
-		keyboard.SetPlace(handle: AzertyLayout, position: KeyCode.Q, virtualKey: 0x41).SetPlace(handle: AzertyLayout, position: KeyCode.A, virtualKey: 0x51);
-		keyboard.SetPlace(handle: AzertyLayout, position: KeyCode.W, virtualKey: 0x5A).SetPlace(handle: AzertyLayout, position: KeyCode.Z, virtualKey: 0x57);
+		keyboard
+			.SetPlace(handle: AzertyLayout, position: KeyCode.Q, virtualKey: 0x41)
+			.SetPlace(handle: AzertyLayout, position: KeyCode.A, virtualKey: 0x51);
+
+		keyboard
+			.SetPlace(handle: AzertyLayout, position: KeyCode.W, virtualKey: 0x5A)
+			.SetPlace(handle: AzertyLayout, position: KeyCode.Z, virtualKey: 0x57);
 
 		return keyboard;
 	}
@@ -76,7 +84,9 @@ public sealed class KeyLayoutSourceTests
 		Assert.AreEqual(reads, keyboard.VirtualKeyReads, "A comparison of the handles reads no virtual key.");
 	}
 
-	/// <summary>A switch within one input language may raise no language event, so a key press of the scope finds it.</summary>
+	/// <summary>
+	/// A switch within one input language may raise no language event, so a key press of the scope finds it.
+	/// </summary>
 	[TestMethod]
 	public void AKeyPressOfTheScope_AfterASwitchThatRaisedNoEvent_RaisesChanged()
 	{
@@ -113,7 +123,9 @@ public sealed class KeyLayoutSourceTests
 		Assert.AreEqual(1, raised);
 	}
 
-	/// <summary>A validation reads the layout on a pool thread, where the layout of the calling thread would be the wrong one.</summary>
+	/// <summary>
+	/// A validation reads the layout on a pool thread, where the layout of the calling thread would be the wrong one.
+	/// </summary>
 	[TestMethod]
 	public void Current_OnAnotherThread_AnswersTheLayoutOfTheUiThread()
 	{

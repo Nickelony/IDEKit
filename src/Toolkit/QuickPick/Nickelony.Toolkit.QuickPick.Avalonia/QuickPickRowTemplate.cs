@@ -3,10 +3,14 @@ using Avalonia.Controls.Templates;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
-/// <summary>The default item template of a <see cref="QuickPickBox"/>: it builds the layout of the kind of the row it receives.</summary>
+/// <summary>
+/// The default item template of a <see cref="QuickPickBox"/>: it builds the layout of the kind of the row it receives.
+/// </summary>
 internal sealed class QuickPickRowTemplate : IDataTemplate
 {
-	/// <summary>The template of the row of an item, which is also the one of any kind that has no template of its own.</summary>
+	/// <summary>
+	/// The template of the row of an item, which is also the one of any kind that has no template of its own.
+	/// </summary>
 	internal IDataTemplate? ItemRow { get; set; }
 
 	/// <summary>The template of a separator row.</summary>

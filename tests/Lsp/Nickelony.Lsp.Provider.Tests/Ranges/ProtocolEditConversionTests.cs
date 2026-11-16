@@ -3,7 +3,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how a host converts an LSP position, range and text edit to the text model and back through the public helpers.</summary>
+/// <summary>
+/// Covers how a host converts an LSP position, range and text edit to the text model
+/// and back through the public helpers.
+/// </summary>
 [TestClass]
 public sealed class ProtocolEditConversionTests
 {
@@ -57,23 +60,50 @@ public sealed class ProtocolEditConversionTests
 	[TestMethod]
 	public void AnEditWithoutARangeOrText_IsRefusedInsteadOfBecomingARealEdit()
 	{
-		Assert.IsFalse(ProtocolEditConversion.TryGetTextEdit(Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: null), out _));
+		Assert.IsFalse(
+			ProtocolEditConversion.TryGetTextEdit(Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: null), out _)
+		);
+
 		Assert.IsFalse(ProtocolEditConversion.TryGetTextEdit(new TextEditPayload(null, "x"), out _));
-		Assert.IsFalse(ProtocolEditConversion.TryGetIncrementalEdit(Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: null), s_lines, out _));
+
+		Assert.IsFalse(
+			ProtocolEditConversion.TryGetIncrementalEdit(
+				Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: null),
+				s_lines,
+				out _
+			)
+		);
+
 		Assert.IsFalse(ProtocolEditConversion.TryGetIncrementalEdit(new TextEditPayload(null, "x"), s_lines, out _));
 	}
 
 	[TestMethod]
 	public void AnEditWithAnInvertedRange_IsRefused()
 	{
-		Assert.IsFalse(ProtocolEditConversion.TryGetTextEdit(Edit(startLine: 1, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x"), out _));
-		Assert.IsFalse(ProtocolEditConversion.TryGetIncrementalEdit(Edit(startLine: 1, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x"), s_lines, out _));
+		Assert.IsFalse(
+			ProtocolEditConversion.TryGetTextEdit(Edit(startLine: 1, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x"), out _)
+		);
+
+		Assert.IsFalse(
+			ProtocolEditConversion.TryGetIncrementalEdit(
+				Edit(startLine: 1, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x"),
+				s_lines,
+				out _
+			)
+		);
 	}
 
 	[TestMethod]
 	public void AnEditThatReachesPastTheDocument_IsClampedToItWhenItAddressesOffsets()
 	{
-		Assert.IsTrue(ProtocolEditConversion.TryGetIncrementalEdit(Edit(startLine: 1, startCharacter: 4, endLine: 9, endCharacter: 9, newText: "x"), s_lines, out TextIncrementalEdit edit));
+		Assert.IsTrue(
+			ProtocolEditConversion.TryGetIncrementalEdit(
+				Edit(startLine: 1, startCharacter: 4, endLine: 9, endCharacter: 9, newText: "x"),
+				s_lines,
+				out TextIncrementalEdit edit
+			)
+		);
+
 		Assert.AreEqual(Text.Length, edit.Range.EndOffset);
 	}
 
@@ -84,8 +114,19 @@ public sealed class ProtocolEditConversionTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => ProtocolRangeConversion.TryGetOffsetRange(range, null!, out _));
 		Assert.ThrowsExactly<ArgumentNullException>(() => ProtocolRangeConversion.ToProtocolRange(new TextRange(0, 1), null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => ProtocolEditConversion.TryGetIncrementalEdit(Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: "x"), null!, out _));
-		Assert.ThrowsExactly<ArgumentNullException>(() => ProtocolEditConversion.ToProtocolEdit(new TextIncrementalEdit(new TextRange(0, 1), "x"), null!));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			ProtocolEditConversion.TryGetIncrementalEdit(
+				Edit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 1, newText: "x"),
+				null!,
+				out _
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			ProtocolEditConversion.ToProtocolEdit(new TextIncrementalEdit(new TextRange(0, 1), "x"), null!)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => ProtocolEditConversion.ToProtocolEdit((CodeKit.LanguageFeatures.Editing.TextEdit)null!));
 	}
 }

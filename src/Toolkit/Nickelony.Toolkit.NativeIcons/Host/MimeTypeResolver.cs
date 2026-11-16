@@ -7,14 +7,15 @@ namespace Nickelony.Toolkit.NativeIcons.Host;
 /// <summary>Finds the MIME type of a file and the names of the icons that the desktop shows for the type.</summary>
 /// <remarks>
 /// <para>
-/// The type comes from the glob patterns of the shared MIME database (<c>globs2</c>), where a literal name beats a pattern and the pattern
-/// of the highest weight and then the longest length wins. A name that no pattern matches goes to <c>xdg-mime query filetype</c>, which also reads
-/// the magic numbers of the database, and then to a small look at the content: an empty file, an ELF binary, a script with a <c>#!</c> line,
-/// and text.
+/// The type comes from the glob patterns of the shared MIME database (<c>globs2</c>), where a literal name beats
+/// a pattern and the pattern of the highest weight and then the longest length wins. A name that no pattern matches
+/// goes to <c>xdg-mime query filetype</c>, which also reads the magic numbers of the database, and then to a small look
+/// at the content: an empty file, an ELF binary, a script with a <c>#!</c> line, and text.
 /// </para>
 /// <para>
-/// The icon names of a type are the name from the <c>icons</c> file of the database when it has one, the type with its slash written as a dash,
-/// and the generic icon from <c>generic-icons</c> or, without one, the <c>-x-generic</c> icon of the media type.
+/// The icon names of a type are the name from the <c>icons</c>
+/// file of the database when it has one, the type with its slash written as a dash, and the generic icon
+/// from <c>generic-icons</c> or, without one, the <c>-x-generic</c> icon of the media type.
 /// </para>
 /// </remarks>
 internal sealed class MimeTypeResolver(IReadOnlyList<string> mimeFolders, IProcessRunner runner)
@@ -127,14 +128,17 @@ internal sealed class MimeTypeResolver(IReadOnlyList<string> mimeFolders, IProce
 	{
 		foreach (byte value in content)
 		{
-			if (value < 0x20 && value is not (byte)'\t' and not (byte)'\n' and not (byte)'\r' and not 0x0C and not 0x1B)
+			if (value is < 0x20 and not (byte)'\t' and not (byte)'\n' and not (byte)'\r' and not 0x0C and not 0x1B)
 				return false;
 		}
 
 		try
 		{
 			// A cut multi-byte character at the end of the look must not make the text binary.
-			_ = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true).GetCharCount(content[..TrimIncompleteTail(content)]);
+			_ = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true).GetCharCount(
+				content[..TrimIncompleteTail(content)]
+			);
+
 			return true;
 		}
 		catch (DecoderFallbackException)
@@ -143,7 +147,9 @@ internal sealed class MimeTypeResolver(IReadOnlyList<string> mimeFolders, IProce
 		}
 	}
 
-	/// <summary>Returns the length of the content without a multi-byte character that the look cut off at its end.</summary>
+	/// <summary>
+	/// Returns the length of the content without a multi-byte character that the look cut off at its end.
+	/// </summary>
 	private static int TrimIncompleteTail(ReadOnlySpan<byte> content)
 	{
 		for (int back = 1; back <= Math.Min(3, content.Length); back++)
@@ -156,7 +162,10 @@ internal sealed class MimeTypeResolver(IReadOnlyList<string> mimeFolders, IProce
 			if ((value & 0xC0) == 0x80)
 				continue;
 
-			int expected = value >= 0xF0 ? 4 : value >= 0xE0 ? 3 : 2;
+			int expected =
+				value >= 0xF0 ? 4
+				: value >= 0xE0 ? 3
+				: 2;
 
 			return back < expected ? content.Length - back : content.Length;
 		}
@@ -230,7 +239,11 @@ internal sealed class MimeTypeResolver(IReadOnlyList<string> mimeFolders, IProce
 
 	private sealed class GlobRule(int weight, string mimeType, string pattern, bool caseSensitive)
 	{
-		private readonly Lazy<Regex?> _regex = new(() => IsLiteralPattern(pattern) || SuffixOnly(pattern) ? null : new Regex(ToRegex(pattern), caseSensitive ? RegexOptions.CultureInvariant : RegexOptions.CultureInvariant | RegexOptions.IgnoreCase));
+		private readonly Lazy<Regex?> _regex = new(() =>
+			IsLiteralPattern(pattern) || SuffixOnly(pattern)
+				? null
+				: new Regex(ToRegex(pattern), caseSensitive ? RegexOptions.CultureInvariant : RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)
+		);
 
 		internal int Weight { get; } = weight > 0 ? weight : DefaultWeight;
 

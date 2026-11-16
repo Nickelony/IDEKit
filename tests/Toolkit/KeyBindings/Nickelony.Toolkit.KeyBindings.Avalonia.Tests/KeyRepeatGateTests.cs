@@ -595,7 +595,9 @@ public sealed class KeyRepeatGateTests
 
 	private static KeyEventArgs SaveKeyDown() => TestKeyEvents.CreateKeyDown(Key.S, AvaloniaKeyModifiers.Control);
 
-	/// <summary>Creates a gate over the scope and disposes it, in a frame of its own so that no local keeps the gate reachable.</summary>
+	/// <summary>
+	/// Creates a gate over the scope and disposes it, in a frame of its own so that no local keeps the gate reachable.
+	/// </summary>
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static WeakReference CreateAndDisposeGate(Control scope)
 	{
@@ -607,7 +609,10 @@ public sealed class KeyRepeatGateTests
 		return reference;
 	}
 
-	/// <summary>A shown window whose content holds a scope of two text boxes and a text box outside the scope, and a gate over the scope.</summary>
+	/// <summary>
+	/// A shown window whose content holds a scope of two text boxes and a text box outside the scope, and a gate
+	/// over the scope.
+	/// </summary>
 	private sealed class GateRig : IDisposable
 	{
 		internal GateRig()

@@ -2,27 +2,29 @@ using System.Diagnostics;
 
 namespace Nickelony.CodeKit.Editor.Highlighting;
 
-/// <summary>Builds a rule set on first access, serves it to concurrent readers, and rebuilds it when a cache version changes.</summary>
+/// <summary>
+/// Builds a rule set on first access, serves it to concurrent readers, and rebuilds it when a cache version changes.
+/// </summary>
 /// <typeparam name="TRuleSet">The engine's rule set type.</typeparam>
 /// <remarks>
 /// <para>
-/// A cache over static data (no cache version) builds once through a <see cref="Lazy{T}"/>; a cache over live data rebuilds
-/// when its cache version changes. A failed build is not cached, so the next access retries it.
+/// A cache over static data (no cache version) builds once through a <see cref="Lazy{T}"/>; a cache over live data
+/// rebuilds when its cache version changes. A failed build is not cached, so the next access retries it.
 /// </para>
 /// <para>
-/// No lock is held while the cache-version callback or the build delegate runs, so an access never blocks
-/// on host code: two threads that observe a version change can build concurrently, and each installs its rule set with an atomic publication
-/// that replaces the snapshot current at that moment. A publication that replaces a snapshot of a different version raises <see cref="Changed"/>;
-/// the first build does not. A publication that loses a race against a later one is replaced on the next access, so the served rule set converges
-/// on the current version.
+/// No lock is held while the cache-version callback or the build delegate runs, so an access never blocks on host code:
+/// two threads that observe a version change can build concurrently, and each installs its rule set with an atomic
+/// publication that replaces the snapshot current at that moment. A publication that replaces a snapshot of a different
+/// version raises <see cref="Changed"/>; the first build does not. A publication that loses a race against a later
+/// one is replaced on the next access, so the served rule set converges on the current version.
 /// </para>
 /// </remarks>
 public sealed class RuleSetCache<TRuleSet>
 	where TRuleSet : class
 {
 	/// <summary>
-	/// Stores a built rule set together with the cache version that produced it, so a reader can never observe a rule set and a version
-	/// from different builds.
+	/// Stores a built rule set together with the cache version that produced it, so a reader can never observe a rule
+	/// set and a version from different builds.
 	/// </summary>
 	private sealed class Snapshot(TRuleSet ruleSet, int version)
 	{
@@ -31,11 +33,12 @@ public sealed class RuleSetCache<TRuleSet>
 	}
 
 	/// <summary>
-	/// Tracks, per thread, the caches being processed on it, whether their rule set is being built or their version callback is running.
+	/// Tracks, per thread, the caches being processed on it, whether their rule set is being built or their version
+	/// callback is running.
 	/// </summary>
 	/// <remarks>
-	/// The guard is thread-local so a concurrent build on another thread cannot interfere with it, and it is per cache so a build that reads
-	/// another cache stays possible.
+	/// The guard is thread-local so a concurrent build on another thread cannot interfere with it, and it is per cache
+	/// so a build that reads another cache stays possible.
 	/// </remarks>
 	[ThreadStatic]
 	private static HashSet<RuleSetCache<TRuleSet>>? s_buildsInProgress;
@@ -66,16 +69,17 @@ public sealed class RuleSetCache<TRuleSet>
 
 	/// <summary>Raised after the rule set is rebuilt because the cache version changed.</summary>
 	/// <remarks>
-	/// The event is raised after the build guard is released, so a handler can read <see cref="Value"/> and receive the freshly published rule set.
-	/// The initial build does not raise it. The event is raised on the thread that triggered the rebuild, and a handler that throws propagates
-	/// the exception out of the <see cref="Value"/> access that triggered the rebuild.
+	/// The event is raised after the build guard is released, so a handler can read <see cref="Value"/> and receive
+	/// the freshly published rule set. The initial build does not raise it. The event is raised on the thread
+	/// that triggered the rebuild, and a handler that throws propagates the exception out of the <see cref="Value"/>
+	/// access that triggered the rebuild.
 	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>The rule set for the current cache version, built on first access.</summary>
 	/// <exception cref="InvalidOperationException">
-	/// The property was read from the cache-version callback or from the build delegate on the building thread; the access throws
-	/// instead of recursing.
+	/// The property was read from the cache-version callback or from the build delegate on the building thread;
+	/// the access throws instead of recursing.
 	/// </exception>
 	/// <remarks>
 	/// The cache-version callback is read once per access.
@@ -142,7 +146,8 @@ public sealed class RuleSetCache<TRuleSet>
 	}
 
 	/// <summary>
-	/// Builds the rule set, publishes it as the new snapshot, and raises <see cref="Changed"/> when it replaced a snapshot of a different version.
+	/// Builds the rule set, publishes it as the new snapshot, and raises <see cref="Changed"/> when it replaced
+	/// a snapshot of a different version.
 	/// </summary>
 	/// <param name="version">The cache version the built rule set belongs to.</param>
 	/// <returns>The built rule set.</returns>

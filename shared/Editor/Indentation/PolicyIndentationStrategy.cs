@@ -24,15 +24,17 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// </para>
 /// <para>
 /// <see cref="IndentLine(TextDocument, DocumentLine)"/> treats the line as created by a line break, so it also honors
-/// <see cref="EnterAction.AppendText"/> and moves the text of an <see cref="EnterActionKind.IndentOutdent"/> action to a further line.
-/// <see cref="IndentLines"/> applies the indentation alone. Both leave a line alone when the policy answers <see cref="EnterActionKind.Keep"/>.
-/// Each request carries a snapshot of the document and the offset of the previous line, so a policy can read the text above it.
+/// <see cref="EnterAction.AppendText"/> and moves the text of an <see cref="EnterActionKind.IndentOutdent"/>
+/// action to a further line. <see cref="IndentLines"/> applies the indentation alone. Both leave a line
+/// alone when the policy answers <see cref="EnterActionKind.Keep"/>. Each request carries a snapshot of the document
+/// and the offset of the previous line, so a policy can read the text above it.
 /// </para>
 /// <para>
-/// Indentation writes through the document directly, because the editor's indentation strategy has no hook for the optional edit target
-/// the other editing helpers accept. A host that owns its documents must observe <see cref="TextDocument.Changed"/> or reapply its own tracking
-/// after an Enter or Tab triggers this strategy. Replacements use <see cref="OffsetChangeMappingType.RemoveAndInsert"/>, the mapping the editor's
-/// own strategies use, so the caret ends up behind the applied indentation.
+/// Indentation writes through the document directly, because the editor's indentation strategy has no hook
+/// for the optional edit target the other editing helpers accept. A host that owns its documents must observe
+/// <see cref="TextDocument.Changed"/> or reapply its own tracking after an Enter or Tab triggers this strategy.
+/// Replacements use <see cref="OffsetChangeMappingType.RemoveAndInsert"/>, the mapping the editor's own strategies use,
+/// so the caret ends up behind the applied indentation.
 /// </para>
 /// </remarks>
 public sealed class PolicyIndentationStrategy : IIndentationStrategy
@@ -44,15 +46,18 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	/// <param name="options">The editor options that provide the indentation unit.</param>
 	/// <param name="policy">The policy that computes each line's desired indentation.</param>
 	/// <param name="shouldUseSmartIndent">
-	/// An optional predicate that receives the document and the line immediately before the line being indented and decides whether smart
-	/// indentation applies to it; returning <see langword="false"/> indents the line from its existing leading whitespace instead. If omitted,
-	/// smart indentation is enabled.
+	/// An optional predicate that receives the document and the line immediately before the line being indented
+	/// and decides whether smart indentation applies to it; returning <see langword="false"/> indents the line
+	/// from its existing leading whitespace instead. If omitted, smart indentation is enabled.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="policy"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="options"/> or <paramref name="policy"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The <see cref="TextEditorOptions"/> instance is captured at construction and later replacements are not observed,
-	/// so pass the instance installed on the editor and recreate the strategy when the editor's options instance is replaced. The captured instance
-	/// is read live, so mutating a setting that affects the indentation string (for example <c>IndentationSize</c>) is observed on the next call;
+	/// The <see cref="TextEditorOptions"/> instance is captured at construction
+	/// and later replacements are not observed, so pass the instance installed on the editor and recreate the strategy
+	/// when the editor's options instance is replaced. The captured instance is read live, so mutating a setting
+	/// that affects the indentation string (for example <c>IndentationSize</c>) is observed on the next call;
 	/// within <see cref="IndentLines"/> the unit is read once for the whole batch.
 	/// </remarks>
 	public PolicyIndentationStrategy(
@@ -70,7 +75,9 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	}
 
 	/// <inheritdoc/>
-	/// <exception cref="ArgumentNullException"><paramref name="document"/> or <paramref name="line"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="document"/> or <paramref name="line"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// The line was deleted or belongs to another document; the line is resolved
 	/// through <see cref="TextDocumentExtensions.GetLiveLine(TextDocument, DocumentLine)"/> first.
@@ -87,14 +94,15 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// Clamps requested line numbers to the document and groups replacements in a single document update. A range whose end precedes its start
-	/// still indents the clamped start line, and a start beyond the document indents the last line.
+	/// Clamps requested line numbers to the document and groups replacements in a single document update.
+	/// A range whose end precedes its start still indents the clamped start line, and a start beyond the document
+	/// indents the last line.
 	/// </para>
 	/// <para>
 	/// Lines are indented sequentially, and each line is computed against the document as the earlier
-	/// lines of the batch have already changed it. A policy that throws therefore aborts the batch with the exception escaping to the caller
-	/// while the lines already processed in this call stay re-indented: the update group closes, so the partial result is a normal document state
-	/// rather than a faulted one.
+	/// lines of the batch have already changed it. A policy that throws therefore aborts the batch with the exception
+	/// escaping to the caller while the lines already processed in this call stay re-indented: the update group closes,
+	/// so the partial result is a normal document state rather than a faulted one.
 	/// </para>
 	/// </remarks>
 	public void IndentLines(TextDocument document, int beginLine, int endLine)
@@ -151,7 +159,13 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 			// The text of the line is what an IndentOutdent action moves to the outdented line, so it takes the indentation of the line above.
 			EnterActionKind kind = action.Kind == EnterActionKind.IndentOutdent ? EnterActionKind.None : action.Kind;
 
-			ReplaceLeadingWhitespace(document, line, lineText, desiredIndentation: IndentationOperations.ApplyEnterIndent(previousIndentation, indentationUnit, kind));
+			ReplaceLeadingWhitespace(
+				document,
+				line,
+				lineText,
+				desiredIndentation: IndentationOperations.ApplyEnterIndent(previousIndentation, indentationUnit, kind)
+			);
+
 			return;
 		}
 
@@ -177,8 +191,8 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 
 	/// <summary>Returns the indentation unit for the current options.</summary>
 	/// <remarks>
-	/// The unit comes from <see cref="TextEditorOptions.GetIndentationString(int)"/>, so a host that overrides the virtual member controls the unit
-	/// this strategy applies.
+	/// The unit comes from <see cref="TextEditorOptions.GetIndentationString(int)"/>, so a host that overrides
+	/// the virtual member controls the unit this strategy applies.
 	/// </remarks>
 	private string GetIndentationUnit() => _options.GetIndentationString(1);
 

@@ -4,25 +4,31 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Navigation;
 
-/// <summary>Keeps the places a person left and the places they edited, so a host can go back, forward and to the last edit.</summary>
+/// <summary>
+/// Keeps the places a person left and the places they edited, so a host can go back, forward and to the last edit.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A place is a caret and a selection in a document, held as offsets that every <see cref="HandleTextChanged"/> moves,
-/// so an edit above a place moves it with its text. The history is engine-free and keyed by <see cref="DocumentUri"/> under the identity
-/// policy of its options, so an untitled document has places like a file. A host reports what it sees: <see cref="Observe"/> for each move
-/// of the caret that the person makes, <see cref="RecordEdit"/> for each edit, and the text changes, renames and deletes
-/// of its documents. It carries out a navigation through a <see cref="NavigationStep"/>: <see cref="BeginBack"/>, <see cref="BeginForward"/>,
-/// <see cref="BeginLastEdit"/> and <see cref="BeginNextEdit"/> lead to a place, and <see cref="BeginJump"/> keeps the place
-/// that a go to definition, a reference, a search result or a diagnostic leaves.
+/// A place is a caret and a selection
+/// in a document, held as offsets that every <see cref="HandleTextChanged"/> moves, so an edit above a place
+/// moves it with its text. The history is engine-free and keyed by <see cref="DocumentUri"/> under the identity
+/// policy of its options, so an untitled document has places like a file. A host reports what it sees:
+/// <see cref="Observe"/> for each move of the caret that the person makes, <see cref="RecordEdit"/> for each edit,
+/// and the text changes, renames and deletes of its documents. It carries out a navigation
+/// through a <see cref="NavigationStep"/>: <see cref="BeginBack"/>, <see cref="BeginForward"/>,
+/// <see cref="BeginLastEdit"/> and <see cref="BeginNextEdit"/> lead to a place, and <see cref="BeginJump"/> keeps
+/// the place that a go to definition, a reference, a search result or a diagnostic leaves.
 /// </para>
 /// <para>
-/// A caret that moves less than <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines from the place it is at takes that place
-/// along and records nothing; any other move puts the place it left on the back list and empties the forward list. The back list, the forward list
-/// and the list of edit places keep at most <see cref="NavigationHistoryOptions.MaxPlaceCount"/> places each. The history keeps no time:
+/// A caret that moves less than <see cref="NavigationHistoryOptions.MergeLineDistance"/>
+/// lines from the place it is at takes that place along and records nothing; any other move puts the place
+/// it left on the back list and empties the forward list. The back list, the forward list and the list of edit
+/// places keep at most <see cref="NavigationHistoryOptions.MaxPlaceCount"/> places each. The history keeps no time:
 /// a place is recorded when it is left, however long the caret stayed.
 /// </para>
 /// <para>
-/// A history belongs to the thread of the editors it observes and is not thread-safe. <see cref="AvailabilityChanged"/> is raised on that thread.
+/// A history belongs to the thread of the editors it observes and is not thread-safe.
+/// <see cref="AvailabilityChanged"/> is raised on that thread.
 /// </para>
 /// </remarks>
 public sealed class NavigationHistory
@@ -43,7 +49,8 @@ public sealed class NavigationHistory
 	private AvailabilitySnapshot _published;
 
 	/// <param name="options">
-	/// The bounds, the merge distance and the identity policy, or <see langword="null"/> for <see cref="NavigationHistoryOptions.Default"/>.
+	/// The bounds, the merge distance and the identity policy,
+	/// or <see langword="null"/> for <see cref="NavigationHistoryOptions.Default"/>.
 	/// </param>
 	public NavigationHistory(NavigationHistoryOptions? options = null)
 	{
@@ -63,26 +70,34 @@ public sealed class NavigationHistory
 	/// </remarks>
 	public bool CanGoToLastEdit => _editCursor > 0;
 
-	/// <summary>Whether <see cref="BeginNextEdit"/> has a newer edit place than the one the last edit step went to.</summary>
+	/// <summary>
+	/// Whether <see cref="BeginNextEdit"/> has a newer edit place than the one the last edit step went to.
+	/// </summary>
 	public bool CanGoToNextEdit => _editCursor < _edits.Count - 1;
 
 	/// <summary>
-	/// Raised after <see cref="CanGoBack"/>, <see cref="CanGoForward"/>, <see cref="CanGoToLastEdit"/> or <see cref="CanGoToNextEdit"/> changed.
+	/// Raised after <see cref="CanGoBack"/>, <see cref="CanGoForward"/>,
+	/// <see cref="CanGoToLastEdit"/> or <see cref="CanGoToNextEdit"/> changed.
 	/// </summary>
 	/// <remarks>
-	/// It is raised on the thread that made the call, after the history changed, so a command surface refreshes its items from the properties.
+	/// It is raised on the thread that made the call, after the history changed, so a command surface refreshes
+	/// its items from the properties.
 	/// </remarks>
 	public event EventHandler? AvailabilityChanged;
 
-	/// <summary>Takes in a place the caret moved to by the person's own doing: a click, a key, or a switch to another document.</summary>
+	/// <summary>
+	/// Takes in a place the caret moved to by the person's own doing: a click, a key, or a switch to another document.
+	/// </summary>
 	/// <param name="location">The caret and the selection; a location with no document URI is ignored.</param>
-	/// <param name="text">The text of the document of <paramref name="location"/>, which tells the lines two places are apart.</param>
+	/// <param name="text">
+	/// The text of the document of <paramref name="location"/>, which tells the lines two places are apart.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// While a step is pending, the place becomes the starting
-	/// point and nothing is recorded. Otherwise, a place within <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines of the one the caret
-	/// is at replaces it, and any other place puts the previous one on the back list and empties the forward list. The first place the history sees
-	/// is the starting point.
+	/// While a step is pending, the place becomes the starting point
+	/// and nothing is recorded. Otherwise, a place within <see cref="NavigationHistoryOptions.MergeLineDistance"/>
+	/// lines of the one the caret is at replaces it, and any other place puts the previous one on the back list
+	/// and empties the forward list. The first place the history sees is the starting point.
 	/// </remarks>
 	public void Observe(NavigationLocation location, ITextSnapshot text)
 	{
@@ -115,9 +130,9 @@ public sealed class NavigationHistory
 	/// <param name="text">The text of the document after the edit.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An edit within <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines of the last edit place replaces it, and any other edit
-	/// is a new edit place. Recording an edit moves the edit cursor past the newest place, so <see cref="BeginLastEdit"/> starts from the latest
-	/// edit again.
+	/// An edit within <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines of the last
+	/// edit place replaces it, and any other edit is a new edit place. Recording an edit moves the edit cursor
+	/// past the newest place, so <see cref="BeginLastEdit"/> starts from the latest edit again.
 	/// </remarks>
 	public void RecordEdit(NavigationLocation location, ITextSnapshot text)
 	{
@@ -139,13 +154,15 @@ public sealed class NavigationHistory
 	/// <summary>Moves the places of a document through one change of its text.</summary>
 	/// <param name="documentUri">The document whose text changed.</param>
 	/// <param name="change">
-	/// The change, whose offset addresses the text before it. A batch of changes is reported one change at a time, in order.
+	/// The change, whose offset addresses the text before it. A batch of changes is reported one change at a time,
+	/// in order.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A place before the replaced text stays, a place after it moves by the difference in length, and a place inside the replaced text
-	/// or at either end of it lands after the inserted text. A host that replaces a whole text reports the change that differs, because one change
-	/// that replaces everything carries every place to the end of the text.
+	/// A place before the replaced text stays, a place after it moves by the difference in length, and a place
+	/// inside the replaced text or at either end of it lands after the inserted text. A host that replaces a whole
+	/// text reports the change that differs, because one change that replaces everything carries every place to the end
+	/// of the text.
 	/// </remarks>
 	public void HandleTextChanged(DocumentUri documentUri, TextChange change)
 	{
@@ -158,7 +175,9 @@ public sealed class NavigationHistory
 		}
 	}
 
-	/// <summary>Moves the places of a document to its new URI after a rename, a save as, or a move of its file.</summary>
+	/// <summary>
+	/// Moves the places of a document to its new URI after a rename, a save as, or a move of its file.
+	/// </summary>
 	/// <param name="oldDocumentUri">The URI the document had.</param>
 	/// <param name="newDocumentUri">The URI the document has now.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
@@ -183,7 +202,8 @@ public sealed class NavigationHistory
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">An argument is not a fully qualified local path.</exception>
 	/// <remarks>
-	/// A document belongs to the directory by the case rule of the volume that holds it. Only a <c>file</c> document can lie below a directory.
+	/// A document belongs to the directory by the case rule of the volume that holds it. Only a <c>file</c> document
+	/// can lie below a directory.
 	/// </remarks>
 	public void HandleDirectoryRenamed(string sourceDirectoryPath, string destinationDirectoryPath)
 	{
@@ -195,8 +215,14 @@ public sealed class NavigationHistory
 
 		foreach (NavigationPlace place in EnumeratePlaces())
 		{
-			if (place.DocumentUri.LocalPath is { } path && _documents.TryGetRelativePath(path, source, out string relativePath) && relativePath.Length > 0)
+			if (
+				place.DocumentUri.LocalPath is { } path
+				&& _documents.TryGetRelativePath(path, source, out string relativePath)
+				&& relativePath.Length > 0
+			)
+			{
 				place.DocumentUri = DocumentUri.FromLocalPath(Path.Combine(destination, relativePath));
+			}
 		}
 	}
 
@@ -204,8 +230,8 @@ public sealed class NavigationHistory
 	/// <param name="documentUri">The document that was deleted, closed without a file, or could not be opened.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An untitled document that closes is gone too, because nothing can open it again. A host that cannot open the target of a step calls
-	/// this for that document, so Back reaches the next place.
+	/// An untitled document that closes is gone too, because nothing can open it again. A host that cannot open
+	/// the target of a step calls this for that document, so Back reaches the next place.
 	/// </remarks>
 	public void HandleDocumentDeleted(DocumentUri documentUri)
 	{
@@ -216,7 +242,9 @@ public sealed class NavigationHistory
 	/// <summary>Drops the places of every document below a directory that was deleted.</summary>
 	/// <param name="directoryPath">The path of the deleted directory.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="directoryPath"/> is not a fully qualified local path.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="directoryPath"/> is not a fully qualified local path.
+	/// </exception>
 	public void HandleDirectoryDeleted(string directoryPath)
 	{
 		ArgumentNullException.ThrowIfNull(directoryPath);
@@ -227,27 +255,40 @@ public sealed class NavigationHistory
 	}
 
 	/// <summary>Begins the navigation to the place before the one the person is at.</summary>
-	/// <param name="here">Where the person is now; the step puts it on the forward list. A location with no document URI is not kept.</param>
+	/// <param name="here">
+	/// Where the person is now; the step puts it on the forward list. A location with no document URI is not kept.
+	/// </param>
 	/// <returns>
-	/// The step, whose <see cref="NavigationStep.Target"/> is the place to show, or <see langword="null"/> when there is no place,
-	/// or another step is pending. A place that holds the same caret and selection as <paramref name="here"/> is passed over.
+	/// The step, whose <see cref="NavigationStep.Target"/> is the place to show,
+	/// or <see langword="null"/> when there is no place, or another step is pending. A place that holds the same caret
+	/// and selection as <paramref name="here"/> is passed over.
 	/// </returns>
 	public NavigationStep? BeginBack(NavigationLocation here) => BeginList(NavigationStepKind.Back, _back, here);
 
 	/// <summary>Begins the navigation to the place that Back came from.</summary>
-	/// <param name="here">Where the person is now; the step puts it on the back list. A location with no document URI is not kept.</param>
+	/// <param name="here">
+	/// Where the person is now; the step puts it on the back list. A location with no document URI is not kept.
+	/// </param>
 	/// <returns>
-	/// The step, whose <see cref="NavigationStep.Target"/> is the place to show, or <see langword="null"/> when there is no place,
-	/// or another step is pending. A place that holds the same caret and selection as <paramref name="here"/> is passed over.
+	/// The step, whose <see cref="NavigationStep.Target"/> is the place to show,
+	/// or <see langword="null"/> when there is no place, or another step is pending. A place that holds the same caret
+	/// and selection as <paramref name="here"/> is passed over.
 	/// </returns>
 	public NavigationStep? BeginForward(NavigationLocation here) => BeginList(NavigationStepKind.Forward, _forward, here);
 
-	/// <summary>Begins the navigation to an older edit place than the one the last edit step went to, or to the latest edit place.</summary>
+	/// <summary>
+	/// Begins the navigation to an older edit place than the one the last edit step went to, or to the latest
+	/// edit place.
+	/// </summary>
 	/// <param name="here">Where the person is now; the step puts it on the back list.</param>
 	/// <param name="text">
-	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step passes over.
+	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step
+	/// passes over.
 	/// </param>
-	/// <returns>The step, or <see langword="null"/> when no older edit place lies away from the caret, or another step is pending.</returns>
+	/// <returns>
+	/// The step, or <see langword="null"/> when no older edit place lies away from the caret, or another step
+	/// is pending.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	public NavigationStep? BeginLastEdit(NavigationLocation here, ITextSnapshot text)
 	{
@@ -258,9 +299,13 @@ public sealed class NavigationHistory
 	/// <summary>Begins the navigation to a newer edit place than the one the last edit step went to.</summary>
 	/// <param name="here">Where the person is now; the step puts it on the back list.</param>
 	/// <param name="text">
-	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step passes over.
+	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step
+	/// passes over.
 	/// </param>
-	/// <returns>The step, or <see langword="null"/> when no newer edit place lies away from the caret, or another step is pending.</returns>
+	/// <returns>
+	/// The step, or <see langword="null"/> when no newer edit place lies away from the caret, or another step
+	/// is pending.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	public NavigationStep? BeginNextEdit(NavigationLocation here, ITextSnapshot text)
 	{
@@ -269,14 +314,18 @@ public sealed class NavigationHistory
 	}
 
 	/// <summary>Begins a jump, which the host performs itself, from the place it leaves.</summary>
-	/// <param name="origin">The caret and the selection before the jump, which completing the step puts on the back list.</param>
+	/// <param name="origin">
+	/// The caret and the selection before the jump, which completing the step puts on the back list.
+	/// </param>
 	/// <returns>
-	/// The step, whose <see cref="NavigationStep.Target"/> is <see langword="null"/>, or <see langword="null"/> when the origin names no document
-	/// or another step is pending. A host that gets <see langword="null"/> jumps all the same, and nothing is recorded.
+	/// The step, whose <see cref="NavigationStep.Target"/> is <see langword="null"/>,
+	/// or <see langword="null"/> when the origin names no document or another step is pending. A host that gets
+	/// <see langword="null"/> jumps all the same, and nothing is recorded.
 	/// </returns>
 	/// <remarks>
-	/// Completing the step empties the forward list, as any other navigation does. A go to definition, a reference, a search result
-	/// and a diagnostic are jumps. A host begins the step before it opens another document, so the first caret of the new document is no navigation.
+	/// Completing the step empties the forward list, as any other navigation does. A go to definition, a reference,
+	/// a search result and a diagnostic are jumps. A host begins the step before it opens another document,
+	/// so the first caret of the new document is no navigation.
 	/// </remarks>
 	public NavigationStep? BeginJump(NavigationLocation origin)
 	{
@@ -305,7 +354,8 @@ public sealed class NavigationHistory
 				PushOrigin(_back, step);
 				break;
 
-			case NavigationStepKind.LastEdit or NavigationStepKind.NextEdit:
+			case NavigationStepKind.LastEdit
+			or NavigationStepKind.NextEdit:
 				PushOrigin(_back, step);
 				_forward.Clear();
 
@@ -337,7 +387,7 @@ public sealed class NavigationHistory
 		if (_pending is not null)
 			return null;
 
-		NavigationPlace? origin = NavigationPlace.From(here);
+		var origin = NavigationPlace.From(here);
 		int index = list.Count - 1;
 
 		// A place that equals the one the person is at would show nothing, so the step passes over it and takes it off its list on completion.
@@ -355,7 +405,7 @@ public sealed class NavigationHistory
 		if (_pending is not null)
 			return null;
 
-		NavigationPlace? origin = NavigationPlace.From(here);
+		var origin = NavigationPlace.From(here);
 
 		for (int index = Math.Min(_editCursor, _edits.Count) + direction; index >= 0 && index < _edits.Count; index += direction)
 		{

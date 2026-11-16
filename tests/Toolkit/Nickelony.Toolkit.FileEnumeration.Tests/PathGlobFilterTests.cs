@@ -2,7 +2,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileEnumeration.Tests;
 
-/// <summary>Covers the globs that keep files and folders out of a walk: what a glob with and without a slash matches, and the casing.</summary>
+/// <summary>
+/// Covers the globs that keep files and folders out of a walk: what a glob with and without a slash matches,
+/// and the casing.
+/// </summary>
 [TestClass]
 public sealed class PathGlobFilterTests
 {

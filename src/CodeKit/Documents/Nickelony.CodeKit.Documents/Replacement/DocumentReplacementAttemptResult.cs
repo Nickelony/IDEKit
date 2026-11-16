@@ -4,11 +4,12 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>
-/// Contains what one replacement of a <see cref="DocumentReplacementApplier"/> delegate produced: the store's result, or the reason the delegate
-/// refused before it reached the document.
+/// Contains what one replacement of a <see cref="DocumentReplacementApplier"/> delegate produced: the store's result,
+/// or the reason the delegate refused before it reached the document.
 /// </summary>
 /// <remarks>
-/// A refused target is not applied, and its <see cref="DocumentReplacementTargetResult.Failure"/> is <see cref="Failure"/>.
+/// A refused target is not applied, and its <see cref="DocumentReplacementTargetResult.Failure"/>
+/// is <see cref="Failure"/>.
 /// </remarks>
 public sealed class DocumentReplacementAttemptResult
 {

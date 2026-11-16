@@ -7,12 +7,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>Verifies the occurrences that the word highlight marks.</summary>
 [TestClass]
-public sealed class WordDocumentHighlightProviderTests
+public sealed partial class WordDocumentHighlightProviderTests
 {
 	private static async Task<string[]> MarkedAsync(string text, int caretOffset, WordDocumentHighlightProvider? provider = null)
 	{
 		provider ??= new WordDocumentHighlightProvider();
-		IReadOnlyList<DocumentHighlight> highlights = await provider.GetDocumentHighlightsAsync(new DocumentHighlightRequest(TestDocumentUris.NonFile, text, caretOffset));
+
+		IReadOnlyList<DocumentHighlight> highlights = await provider.GetDocumentHighlightsAsync(
+			new DocumentHighlightRequest(TestDocumentUris.NonFile, text, caretOffset)
+		);
 
 		return [.. highlights.Select(highlight => $"{highlight.Range.Offset}:{highlight.Range.GetText(text)}")];
 	}
@@ -21,16 +24,16 @@ public sealed class WordDocumentHighlightProviderTests
 	public async Task EveryOccurrenceOfTheWordAtTheCaret_IsMarked()
 	{
 		const string text = "count = count + 1\nreturn count";
-		CollectionAssert.AreEqual(new[] { "0:count", "8:count", "25:count" }, await MarkedAsync(text, caretOffset: 2));
+		Assert.AreSequenceEqual(["0:count", "8:count", "25:count"], await MarkedAsync(text, caretOffset: 2));
 	}
 
 	[TestMethod]
 	public async Task TheCaretAtTheEndOfAWord_TouchesIt() =>
-		CollectionAssert.AreEqual(new[] { "0:count", "6:count" }, await MarkedAsync("count count", caretOffset: 5));
+		Assert.AreSequenceEqual(["0:count", "6:count"], await MarkedAsync("count count", caretOffset: 5));
 
 	[TestMethod]
 	public async Task OnlyWholeWords_AreMarked() =>
-		CollectionAssert.AreEqual(new[] { "0:count", "8:count" }, await MarkedAsync("count   count counter recount", caretOffset: 0));
+		Assert.AreSequenceEqual(["0:count", "8:count"], await MarkedAsync("count   count counter recount", caretOffset: 0));
 
 	[TestMethod]
 	public async Task AWordThatTheTextHoldsOnce_MarksNothing() => Assert.IsEmpty(await MarkedAsync("alpha beta", caretOffset: 1));
@@ -48,23 +51,30 @@ public sealed class WordDocumentHighlightProviderTests
 		const string text = "Name name NAME";
 
 		Assert.IsEmpty(await MarkedAsync(text, caretOffset: 1));
-		CollectionAssert.AreEqual(new[] { "0:Name", "5:name", "10:NAME" }, await MarkedAsync(text, caretOffset: 1, new WordDocumentHighlightProvider(ignoreCase: true)));
+
+		Assert.AreSequenceEqual(
+			["0:Name", "5:name", "10:NAME"],
+			await MarkedAsync(text, caretOffset: 1, new WordDocumentHighlightProvider(ignoreCase: true))
+		);
 	}
 
 	[TestMethod]
 	public async Task AWordPattern_DecidesWhatAWordIs()
 	{
-		var provider = new WordDocumentHighlightProvider(new Regex(@"[a-z]+(?:-[a-z]+)*"));
+		var provider = new WordDocumentHighlightProvider(MyRegex());
 
-		CollectionAssert.AreEqual(new[] { "0:my-name", "10:my-name" }, await MarkedAsync("my-name + my-name", caretOffset: 4, provider));
-		CollectionAssert.AreEqual(new[] { "0:my-name", "10:my-name" }, await MarkedAsync("my-name + my-name", caretOffset: 17, provider));
+		Assert.AreSequenceEqual(["0:my-name", "10:my-name"], await MarkedAsync("my-name + my-name", caretOffset: 4, provider));
+		Assert.AreSequenceEqual(["0:my-name", "10:my-name"], await MarkedAsync("my-name + my-name", caretOffset: 17, provider));
 	}
 
 	[TestMethod]
 	public async Task EveryOccurrence_IsOfTheKindText()
 	{
 		var provider = new WordDocumentHighlightProvider();
-		IReadOnlyList<DocumentHighlight> highlights = await provider.GetDocumentHighlightsAsync(new DocumentHighlightRequest(TestDocumentUris.NonFile, "a a", 0));
+
+		IReadOnlyList<DocumentHighlight> highlights = await provider.GetDocumentHighlightsAsync(
+			new DocumentHighlightRequest(TestDocumentUris.NonFile, "a a", 0)
+		);
 
 		Assert.IsTrue(highlights.All(highlight => highlight.Kind == DocumentHighlightKind.Text));
 	}
@@ -89,7 +99,13 @@ public sealed class WordDocumentHighlightProviderTests
 		string text = string.Join(' ', Enumerable.Repeat("word", 5000));
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-			new WordDocumentHighlightProvider().GetDocumentHighlightsAsync(new DocumentHighlightRequest(TestDocumentUris.NonFile, text, 1), source.Token)
+			new WordDocumentHighlightProvider().GetDocumentHighlightsAsync(
+				new DocumentHighlightRequest(TestDocumentUris.NonFile, text, 1),
+				source.Token
+			)
 		);
 	}
+
+	[GeneratedRegex(@"[a-z]+(?:-[a-z]+)*")]
+	private static partial Regex MyRegex();
 }

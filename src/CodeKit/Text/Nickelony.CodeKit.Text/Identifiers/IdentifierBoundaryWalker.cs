@@ -2,9 +2,10 @@ namespace Nickelony.CodeKit.Text.Identifiers;
 
 /// <summary>Provides the shared part-character run walks that resolve identifier and word token boundaries.</summary>
 /// <remarks>
-/// The caller supplies the character rule and seeds the walk; this type only locates and expands runs of accepted characters.
-/// The <see cref="ITextCharSource"/> contract lets string, memory, and snapshot storage be walked without copying it: a snapshot is walked
-/// as it is, <see cref="StringSource"/> wraps a string, and <see cref="MemorySource"/> wraps a <see cref="ReadOnlyMemory{T}"/>.
+/// The caller supplies the character rule and seeds the walk; this type only locates and expands
+/// runs of accepted characters. The <see cref="ITextCharSource"/> contract lets string, memory, and snapshot storage
+/// be walked without copying it: a snapshot is walked as it is, <see cref="StringSource"/> wraps a string,
+/// and <see cref="MemorySource"/> wraps a <see cref="ReadOnlyMemory{T}"/>.
 /// A <see cref="ReadOnlySpan{T}"/> cannot be wrapped this way because it is a ref struct.
 /// </remarks>
 internal static class IdentifierBoundaryWalker
@@ -31,10 +32,12 @@ internal static class IdentifierBoundaryWalker
 		public char GetCharAt(int offset) => memory.Span[offset];
 	}
 
-	/// <summary>Walks back from <paramref name="endIndex"/> to the start of the part-character run that immediately precedes it.</summary>
+	/// <summary>
+	/// Walks back from <paramref name="endIndex"/> to the start of the part-character run that immediately precedes it.
+	/// </summary>
 	/// <returns>
-	/// The start index of the run ending at <paramref name="endIndex"/>, or <paramref name="endIndex"/> itself when the preceding character
-	/// is not a part character.
+	/// The start index of the run ending at <paramref name="endIndex"/>,
+	/// or <paramref name="endIndex"/> itself when the preceding character is not a part character.
 	/// </returns>
 	internal static int FindPrecedingRunStart<TSource>(TSource source, int endIndex, Func<char, bool> isPartCharacter)
 		where TSource : ITextCharSource

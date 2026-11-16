@@ -2,8 +2,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
 /// <summary>Describes why a language server makes a change and whether the person must confirm it first.</summary>
 /// <remarks>
-/// An annotation rides on a <see cref="TextEdit"/> or a <see cref="ResourceOperation"/> of a <see cref="WorkspaceEdit"/>. Several changes can carry
-/// annotations of one label, which <see cref="WorkspaceEdit.AnnotationGroups"/> collects into a group for a host that previews them.
+/// An annotation rides on a <see cref="TextEdit"/> or a <see cref="ResourceOperation"/>
+/// of a <see cref="WorkspaceEdit"/>. Several changes can carry annotations of one label,
+/// which <see cref="WorkspaceEdit.AnnotationGroups"/> collects into a group for a host that previews them.
 /// </remarks>
 public sealed record ChangeAnnotation
 {
@@ -22,6 +23,8 @@ public sealed record ChangeAnnotation
 	/// <summary>A longer explanation of the change, or <see langword="null"/> when the server gave none.</summary>
 	public string? Description { get; init; }
 
-	/// <summary>Whether the person must confirm the change before it is applied; <see langword="false"/> by default.</summary>
+	/// <summary>
+	/// Whether the person must confirm the change before it is applied; <see langword="false"/> by default.
+	/// </summary>
 	public bool NeedsConfirmation { get; init; }
 }

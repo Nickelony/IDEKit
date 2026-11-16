@@ -5,8 +5,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.FileSearch.Tests;
 
 /// <summary>
-/// Covers the search of a folder (what it reads, what it leaves out, how it streams and where it stops) and the plan of a replacement
-/// (which ranges it names and what it writes).
+/// Covers the search of a folder (what it reads, what it leaves out, how it streams and where it stops) and the plan
+/// of a replacement (which ranges it names and what it writes).
 /// </summary>
 [TestClass]
 public sealed partial class FileSearchOperationsTests
@@ -192,7 +192,10 @@ public sealed partial class FileSearchOperationsTests
 
 		host.Write("open.txt", "alpha on disk");
 
-		SearchTestHost.SearchRun run = await host.SearchAsync(new FileSearchQuery("alpha"), new FileSearchOptions { UnsavedText = _ => "typed over it" });
+		SearchTestHost.SearchRun run = await host.SearchAsync(
+			new FileSearchQuery("alpha"),
+			new FileSearchOptions { UnsavedText = _ => "typed over it" }
+		);
 
 		Assert.IsEmpty(run.Files);
 	}
@@ -389,7 +392,13 @@ public sealed partial class FileSearchOperationsTests
 			},
 		};
 
-		FileSearchHandle search = FileSearchOperations.StartSearch(root: host.Root, query: new FileSearchQuery("needle"), options, cancellationToken: cancellation.Token);
+		FileSearchHandle search = FileSearchOperations.StartSearch(
+			root: host.Root,
+			query: new FileSearchQuery("needle"),
+			options,
+			cancellationToken: cancellation.Token
+		);
+
 		List<FileSearchFileResult> files = [];
 
 		await Assert.ThrowsAsync<OperationCanceledException>(async () =>
@@ -411,7 +420,12 @@ public sealed partial class FileSearchOperationsTests
 
 		host.Write("a.txt", "needle");
 
-		FileSearchHandle search = FileSearchOperations.StartSearch(host.Root, new FileSearchQuery("needle"), cancellationToken: new CancellationToken(canceled: true));
+		FileSearchHandle search = FileSearchOperations.StartSearch(
+			host.Root,
+			new FileSearchQuery("needle"),
+			cancellationToken: new CancellationToken(canceled: true)
+		);
+
 		List<FileSearchFileResult> files = [];
 
 		await Assert.ThrowsAsync<OperationCanceledException>(async () =>
@@ -488,7 +502,14 @@ public sealed partial class FileSearchOperationsTests
 		var query = new FileSearchQuery("(a+)+b") { UseRegex = true };
 		var regex = new Regex(query.Pattern, RegexOptions.None, TimeSpan.FromMilliseconds(50));
 
-		FileSearchHandle search = FileSearchOperations.StartSearch(root: LocalPath.Normalize(host.Root), query, regex, options: FileSearchOptions.Default, cancellationToken: CancellationToken.None);
+		FileSearchHandle search = FileSearchOperations.StartSearch(
+			root: LocalPath.Normalize(host.Root),
+			query,
+			regex,
+			options: FileSearchOptions.Default,
+			cancellationToken: CancellationToken.None
+		);
+
 		SearchTestHost.SearchRun run = await SearchTestHost.CollectAsync(search);
 
 		Assert.AreSequenceEqual(["fast.txt"], run.RelativePaths(host.Root));

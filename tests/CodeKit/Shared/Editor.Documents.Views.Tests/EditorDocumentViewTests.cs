@@ -105,7 +105,10 @@ public sealed class EditorDocumentViewTests
 			view.PublishPendingEditsAsync().GetAwaiter().GetResult();
 
 			DocumentSnapshot other = Snapshot("first\ntwo\nthree\n", 1, opened.DocumentKey);
-			view.AcknowledgeApplyAsync(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, published[0].Identity, other)).GetAwaiter().GetResult();
+
+			view.AcknowledgeApplyAsync(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, published[0].Identity, other))
+				.GetAwaiter()
+				.GetResult();
 
 			// The other change lies before the caret, so the caret moves with the text it follows.
 			Assert.AreEqual("first\ntwo\nTHREE!\n", editor.Text);

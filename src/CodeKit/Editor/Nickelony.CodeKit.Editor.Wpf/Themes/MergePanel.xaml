@@ -10,6 +10,7 @@
 >
 	<Style TargetType="{x:Type local:MergePanel}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelBackground}}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:MergePanel}">
@@ -18,8 +19,14 @@
 							<Style x:Key="Title" TargetType="{x:Type TextBlock}">
 								<Setter Property="Margin" Value="0" />
 								<Setter Property="Padding" Value="6,2,6,2" />
-								<Setter Property="Background" Value="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelCaptionBackground}}" />
-								<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelCaptionForeground}}" />
+								<Setter
+									Property="Background"
+									Value="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelCaptionBackground}}"
+								/>
+								<Setter
+									Property="Foreground"
+									Value="{DynamicResource {x:Static keys:EditorResourceKeys.MergePanelCaptionForeground}}"
+								/>
 							</Style>
 						</Grid.Resources>
 

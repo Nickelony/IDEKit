@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.TextFiles;
 
-/// <summary>Identifies a charset that an <c>.editorconfig</c> file names, with the byte-order mark that the file starts with.</summary>
+/// <summary>
+/// Identifies a charset that an <c>.editorconfig</c> file names, with the byte-order mark that the file starts with.
+/// </summary>
 public enum CharsetKind
 {
 	/// <summary>Latin-1 (ISO 8859-1), which has no byte-order mark.</summary>

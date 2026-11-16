@@ -53,7 +53,10 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 	public DocumentUri? DocumentUri { get; private set; }
 
-	/// <summary>The number of successful document-key reads after which the getter throws; a negative value (the default) never throws.</summary>
+	/// <summary>
+	/// The number of successful document-key reads after which the getter throws; a negative value (the default)
+	/// never throws.
+	/// </summary>
 	public int ThrowAfterDocumentKeyReads { get; set; } = -1;
 
 	public bool ThrowOnSubscribe { get; set; }
@@ -61,30 +64,33 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public bool ThrowOnUnsubscribe { get; set; }
 
 	/// <summary>
-	/// A gate the subscription add waits on, so a test can detach the view between the coordinator's registration and its subscription.
+	/// A gate the subscription add waits on, so a test can detach the view between the coordinator's registration
+	/// and its subscription.
 	/// </summary>
 	public TaskCompletionSource? SubscribeGate { get; set; }
 
-	/// <summary>A source that completes when the subscription add is entered, before it blocks on <see cref="SubscribeGate"/>.</summary>
+	/// <summary>
+	/// A source that completes when the subscription add is entered, before it blocks on <see cref="SubscribeGate"/>.
+	/// </summary>
 	public TaskCompletionSource? SubscribeEntered { get; set; }
 
 	public int ApplySubscriberCount => _applyRequested?.GetInvocationList().Length ?? 0;
 
 	/// <summary>
-	/// Whether <see cref="OpenAsync"/> reports <see cref="DocumentViewOpenOutcome.AlreadyOpen"/> when the view already has a document,
-	/// matching the interface contract.
+	/// Whether <see cref="OpenAsync"/> reports <see cref="DocumentViewOpenOutcome.AlreadyOpen"/> when the view
+	/// already has a document, matching the interface contract.
 	/// </summary>
 	public bool ReportAlreadyOpenWhenAttached { get; set; }
 
 	/// <summary>
-	/// An action that runs at the end of <see cref="OpenAsync"/>, after the view adopted the snapshot, so tests can change the view's reported state
-	/// inside the attach itself.
+	/// An action that runs at the end of <see cref="OpenAsync"/>, after the view adopted the snapshot,
+	/// so tests can change the view's reported state inside the attach itself.
 	/// </summary>
 	public Action? OnAfterOpen { get; set; }
 
 	/// <summary>
-	/// An action that runs at the start of <see cref="RefreshAsync"/>, before the snapshot is adopted, so tests can re-enter the coordinator
-	/// from inside a dispatched view member.
+	/// An action that runs at the start of <see cref="RefreshAsync"/>, before the snapshot is adopted,
+	/// so tests can re-enter the coordinator from inside a dispatched view member.
 	/// </summary>
 	public Action? OnRefresh { get; set; }
 
@@ -111,8 +117,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	}
 
 	/// <summary>
-	/// A document key the view reports instead of its adopted one, so tests can model a view rebound to another document instance at the same path
-	/// between capture and sweep.
+	/// A document key the view reports instead of its adopted one, so tests can model a view rebound
+	/// to another document instance at the same path between capture and sweep.
 	/// </summary>
 	public DocumentKey? DocumentKeyOverride { get; set; }
 
@@ -127,8 +133,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public bool FailRefresh { get; set; }
 
 	/// <summary>
-	/// The refresh outcome returned when <see cref="FailRefresh"/> is not set; a non-refreshed outcome models a view that keeps its content
-	/// without throwing.
+	/// The refresh outcome returned when <see cref="FailRefresh"/> is not set; a non-refreshed outcome models a view
+	/// that keeps its content without throwing.
 	/// </summary>
 	public DocumentViewRefreshOutcome RefreshOutcome { get; set; } = DocumentViewRefreshOutcome.Refreshed;
 
@@ -137,7 +143,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public bool BlockDeleteLease { get; set; }
 
 	/// <summary>
-	/// Whether the view throws while a delete lease is being entered, so tests can pin that a throwing entry is reported with the lease failure code.
+	/// Whether the view throws while a delete lease is being entered, so tests can pin that a throwing entry
+	/// is reported with the lease failure code.
 	/// </summary>
 	public bool ThrowOnDeleteLeaseEntry { get; set; }
 
@@ -146,13 +153,14 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public bool ThrowOnDeleteLeaseRelease { get; set; }
 
 	/// <summary>
-	/// The failure carried by a rejected or failed delete-lease result, so tests can pin that the coordinator surfaces the view-provided detail.
+	/// The failure carried by a rejected or failed delete-lease result, so tests can pin that the coordinator surfaces
+	/// the view-provided detail.
 	/// </summary>
 	public DocumentOperationFailure? DeleteLeaseFailure { get; set; }
 
 	/// <summary>
-	/// Runs when a delete lease is entered, after the coordinator captured its view set but before the store delete starts; tests use it to attach
-	/// competing views inside that window.
+	/// Runs when a delete lease is entered, after the coordinator captured its view set
+	/// but before the store delete starts; tests use it to attach competing views inside that window.
 	/// </summary>
 	public Action? OnDeleteLeaseEntered { get; set; }
 
@@ -165,14 +173,21 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public bool ThrowOnClose { get; set; }
 
 	/// <summary>
-	/// Whether the view throws while reporting its pending-edit state, so tests can pin how a throwing state probe blocks an operation.
+	/// Whether the view throws while reporting its pending-edit state, so tests can pin how a throwing state probe
+	/// blocks an operation.
 	/// </summary>
 	public bool ThrowOnStateProbe { get; set; }
 
-	/// <summary>Whether the view throws while acknowledging an applied mutation, so tests can pin the synthesized acknowledgment failure.</summary>
+	/// <summary>
+	/// Whether the view throws while acknowledging an applied mutation, so tests can pin the synthesized
+	/// acknowledgment failure.
+	/// </summary>
 	public bool ThrowOnAcknowledgeApply { get; set; }
 
-	/// <summary>Whether the view throws while acknowledging an identity change, so tests can pin the synthesized identity-update failure.</summary>
+	/// <summary>
+	/// Whether the view throws while acknowledging an identity change, so tests can pin the synthesized
+	/// identity-update failure.
+	/// </summary>
 	public bool ThrowOnIdentityAck { get; set; }
 
 	public int CloseCount { get; private set; }
@@ -180,13 +195,14 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public int OpenCount { get; private set; }
 
 	/// <summary>
-	/// Returns the number of completed refresh calls. The count is synchronization-safe because an acknowledgment can run on another thread.
+	/// Returns the number of completed refresh calls. The count is synchronization-safe because an acknowledgment
+	/// can run on another thread.
 	/// </summary>
 	public int RefreshCount => Volatile.Read(ref _refreshCount);
 
 	/// <summary>
-	/// A task that completes when the view finishes its next refresh call, so a test awaits an acknowledgment that runs on another thread
-	/// instead of polling the count. Read it before the action that causes the refresh.
+	/// A task that completes when the view finishes its next refresh call, so a test awaits an acknowledgment that runs
+	/// on another thread instead of polling the count. Read it before the action that causes the refresh.
 	/// </summary>
 	public Task NextRefresh => Volatile.Read(ref _nextRefresh).Task;
 
@@ -250,7 +266,13 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
 	}
 
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default) => new(AcknowledgeIdentity(change));
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
+		DocumentViewIdentityChange change,
+		CancellationToken cancellationToken = default
+	)
+	{
+		return new(AcknowledgeIdentity(change));
+	}
 
 	private DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
 	{

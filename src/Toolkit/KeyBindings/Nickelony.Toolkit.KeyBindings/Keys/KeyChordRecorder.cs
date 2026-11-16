@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// How the recorder treated one key event: it recorded a stroke, ignored the event, discarded the draft, or left the key to the host.
+/// How the recorder treated one key event: it recorded a stroke, ignored the event, discarded the draft,
+/// or left the key to the host.
 /// </summary>
 public enum KeyChordRecordOutcome
 {
@@ -9,7 +10,8 @@ public enum KeyChordRecordOutcome
 	Unknown = 0,
 
 	/// <summary>
-	/// The event changed no draft: an auto-repeat, a modifier-only press, an IME event, a key that cannot be bound, or a full draft.
+	/// The event changed no draft: an auto-repeat, a modifier-only press, an IME event, a key that cannot be bound,
+	/// or a full draft.
 	/// </summary>
 	Ignored = 1,
 
@@ -20,8 +22,8 @@ public enum KeyChordRecordOutcome
 	Canceled = 3,
 
 	/// <summary>
-	/// Tab or Shift+Tab while <see cref="KeyChordRecorder.RecordsPlainTab"/> is <see langword="false"/>: the event changed no draft, and the host
-	/// leaves it unhandled so the focus moves out of the capture box.
+	/// Tab or Shift+Tab while <see cref="KeyChordRecorder.RecordsPlainTab"/> is <see langword="false"/>:
+	/// the event changed no draft, and the host leaves it unhandled so the focus moves out of the capture box.
 	/// </summary>
 	PassedOn = 4,
 }
@@ -29,14 +31,16 @@ public enum KeyChordRecordOutcome
 /// <summary>Collects the strokes a user presses to define a shortcut, the way a "define keybinding" box does.</summary>
 /// <remarks>
 /// <para>
-/// A host feeds it one key-down event at a time. It ignores auto-repeat, a press of a modifier alone and a key that cannot be bound, it treats Escape
-/// pressed alone as a cancel, and it keeps the strokes in a draft chord until the host reads <see cref="Draft"/> and calls <see cref="Reset"/>.
-/// <see cref="StrokeKind"/> says which reading of each press it records. <see cref="HeldModifiers"/> follows the modifiers held
-/// after the latest event, so the host can show the live text of the draft followed by the modifiers held for the next stroke.
+/// A host feeds it one key-down event at a time. It ignores auto-repeat, a press of a modifier alone and a key
+/// that cannot be bound, it treats Escape pressed alone as a cancel, and it keeps the strokes in a draft chord
+/// until the host reads <see cref="Draft"/> and calls <see cref="Reset"/>. <see cref="StrokeKind"/> says which reading
+/// of each press it records. <see cref="HeldModifiers"/> follows the modifiers held after the latest event, so the host
+/// can show the live text of the draft followed by the modifiers held for the next stroke.
 /// </para>
 /// <para>
-/// Tab and Shift+Tab are not recorded unless <see cref="RecordsPlainTab"/> is set: the recorder returns <see cref="KeyChordRecordOutcome.PassedOn"/>
-/// so the focus can leave the box by keyboard. Tab with Control, Alt or Meta is recorded, so Ctrl+Tab stays bindable.
+/// Tab and Shift+Tab are not recorded unless <see cref="RecordsPlainTab"/> is set: the recorder returns
+/// <see cref="KeyChordRecordOutcome.PassedOn"/> so the focus can leave the box by keyboard. Tab with Control,
+/// Alt or Meta is recorded, so Ctrl+Tab stays bindable.
 /// </para>
 /// <para>
 /// The recorder is not thread-safe: the host feeds it from its input thread.
@@ -56,37 +60,45 @@ public sealed class KeyChordRecorder
 	/// Whether the recorder records the reading of a press by character or the reading by position;
 	/// the default is <see cref="KeyStrokeKind.Character"/>.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="KeyStrokeKind"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is not a member of <see cref="KeyStrokeKind"/>.
+	/// </exception>
 	/// <remarks>
 	/// A shortcut editor sets it from a toggle such as "bind to the key position". A press whose key has no position,
-	/// such as <c>F5</c>, records its stroke by character while the kind is <see cref="KeyStrokeKind.Position"/>, because no stroke by position
-	/// could name it, and a press with no key, such as a dead key, is ignored while the kind is <see cref="KeyStrokeKind.Character"/>.
+	/// such as <c>F5</c>, records its stroke by character while the kind is <see cref="KeyStrokeKind.Position"/>,
+	/// because no stroke by position could name it, and a press with no key, such as a dead key,
+	/// is ignored while the kind is <see cref="KeyStrokeKind.Character"/>.
 	/// </remarks>
 	public KeyStrokeKind StrokeKind
 	{
 		get => _strokeKind;
-		set => _strokeKind = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(StrokeKind), value, "The stroke kind is not defined.");
+		set =>
+			_strokeKind = Enum.IsDefined(value)
+				? value
+				: throw new ArgumentOutOfRangeException(nameof(StrokeKind), value, "The stroke kind is not defined.");
 	}
 
 	/// <summary>
-	/// Whether the recorder records Tab and Shift+Tab as strokes; defaults to <see langword="false"/>, so they move the focus out of the capture box.
+	/// Whether the recorder records Tab and Shift+Tab as strokes; defaults to <see langword="false"/>, so they move
+	/// the focus out of the capture box.
 	/// </summary>
 	/// <remarks>
-	/// A host that binds plain Tab sets it, and the box then holds the focus against both keys. Tab with Control, Alt or Meta is recorded either way.
+	/// A host that binds plain Tab sets it, and the box then holds the focus against both keys. Tab with Control,
+	/// Alt or Meta is recorded either way.
 	/// </remarks>
 	public bool RecordsPlainTab { get; set; }
 
 	/// <summary>Feeds the recorder one key-down event.</summary>
 	/// <param name="press">
-	/// The key press of the event, or <see langword="null"/> for a press of a modifier alone, an IME event or a key that cannot be bound.
-	/// A <see cref="KeyStroke"/> converts to a press.
+	/// The key press of the event, or <see langword="null"/> for a press of a modifier alone, an IME event or a key
+	/// that cannot be bound. A <see cref="KeyStroke"/> converts to a press.
 	/// </param>
 	/// <param name="heldModifiers">The modifiers held with the event.</param>
 	/// <param name="isRepeat">Whether the event is an auto-repeat of a key still held.</param>
 	/// <returns>What the recorder did with the event.</returns>
 	/// <remarks>
-	/// A draft that already holds <see cref="KeyChord.MaxStrokeCount"/> strokes ignores further strokes, and the host reads it and resets.
-	/// A host that gets <see cref="KeyChordRecordOutcome.PassedOn"/> leaves the event unhandled.
+	/// A draft that already holds <see cref="KeyChord.MaxStrokeCount"/> strokes ignores further strokes, and the host
+	/// reads it and resets. A host that gets <see cref="KeyChordRecordOutcome.PassedOn"/> leaves the event unhandled.
 	/// </remarks>
 	public KeyChordRecordOutcome Record(KeyPress? press, KeyModifiers heldModifiers, bool isRepeat = false)
 	{
@@ -110,7 +122,7 @@ public sealed class KeyChordRecorder
 		if (Draft.StrokeCount >= KeyChord.MaxStrokeCount)
 			return KeyChordRecordOutcome.Ignored;
 
-		KeyStroke[] strokes = new KeyStroke[Draft.StrokeCount + 1];
+		var strokes = new KeyStroke[Draft.StrokeCount + 1];
 
 		Draft.Strokes.CopyTo(strokes);
 		strokes[^1] = value;

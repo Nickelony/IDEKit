@@ -2,7 +2,10 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the pixels an icon image stores: the bitmap depths and their transparency, and the conversion to and from a raster.</summary>
+/// <summary>
+/// Covers the pixels an icon image stores: the bitmap depths and their transparency, and the conversion
+/// to and from a raster.
+/// </summary>
 [TestClass]
 public sealed class IconImageTests
 {
@@ -31,7 +34,13 @@ public sealed class IconImageTests
 	[TestMethod]
 	public void Decode_A32BitBitmapWithAlpha_ReadsTheAlphaAndIgnoresTheMask()
 	{
-		byte[] data = DibTestHelpers.Build(width: Size, height: Size, depth: 32, pixel: (x, y) => ((uint)(x * 50) << 24) | ColorOf(x, y), leftOut: (_, _) => true);
+		byte[] data = DibTestHelpers.Build(
+			width: Size,
+			height: Size,
+			depth: 32,
+			pixel: (x, y) => ((uint)(x * 50) << 24) | ColorOf(x, y),
+			leftOut: (_, _) => true
+		);
 
 		RasterImage image = Dib(data).Decode();
 
@@ -57,7 +66,15 @@ public sealed class IconImageTests
 	public void Decode_APaletteBitmap_ReadsThePaletteColors(int depth)
 	{
 		uint[] palette = depth == 1 ? [0xFF0000, 0x00FF00] : [0xFF0000, 0x00FF00, 0x0000FF, 0x123456];
-		byte[] data = DibTestHelpers.Build(width: Size, height: Size, depth, pixel: (x, y) => (uint)((x + y) % 2), palette, leftOut: (x, y) => y == 4);
+
+		byte[] data = DibTestHelpers.Build(
+			width: Size,
+			height: Size,
+			depth,
+			pixel: (x, y) => (uint)((x + y) % 2),
+			palette,
+			leftOut: (x, y) => y == 4
+		);
 
 		RasterImage image = Dib(data).Decode();
 
@@ -177,7 +194,7 @@ public sealed class IconImageTests
 
 		long before = GC.GetAllocatedBytesForCurrentThread();
 
-		Assert.ThrowsExactly<InvalidDataException>(() => image.Decode());
+		Assert.ThrowsExactly<InvalidDataException>(image.Decode);
 
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
@@ -191,7 +208,7 @@ public sealed class IconImageTests
 		new Random(11).NextBytes(pixels);
 
 		var raster = new RasterImage(7, 9, pixels);
-		IconImage image = IconImage.FromBitmap(raster);
+		var image = IconImage.FromBitmap(raster);
 
 		Assert.IsFalse(image.IsPng);
 		Assert.AreEqual(32, image.BitsPerPixel);
@@ -216,7 +233,7 @@ public sealed class IconImageTests
 		byte[] pixels = new byte[16 * 16 * 4];
 		new Random(5).NextBytes(pixels);
 
-		IconImage image = IconImage.FromPng(new RasterImage(16, 16, pixels));
+		var image = IconImage.FromPng(new RasterImage(16, 16, pixels));
 
 		Assert.IsTrue(image.IsPng);
 		Assert.AreEqual(16, image.Width);

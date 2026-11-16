@@ -7,8 +7,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Covers what the editor context exposes of the open documents: the active document, the list of open documents with their diagnostics, the
-/// bounds and exclusions the options set, and the change notice that fires once after a burst of changes.
+/// Covers what the editor context exposes of the open documents: the active document, the list of open
+/// documents with their diagnostics, the bounds and exclusions the options set, and the change notice that fires
+/// once after a burst of changes.
 /// </summary>
 [TestClass]
 public sealed class EditorContextServiceTests
@@ -74,7 +75,14 @@ public sealed class EditorContextServiceTests
 	{
 		using var service = new EditorContextService(new FakeUiDispatcher());
 
-		service.SetDocuments([new FakeContextDocument(s_first, "one two") { IsActive = true, CaretOffset = 4, Selection = new TextRange(4, 0) }]);
+		service.SetDocuments([
+			new FakeContextDocument(s_first, "one two")
+			{
+				IsActive = true,
+				CaretOffset = 4,
+				Selection = new TextRange(4, 0),
+			},
+		]);
 
 		ActiveEditorContext active = service.Capture().Active!;
 
@@ -139,10 +147,7 @@ public sealed class EditorContextServiceTests
 		Assert.IsEmpty(snapshot.OpenDocuments[0].Diagnostics);
 		Assert.AreEqual(1, snapshot.OpenDocuments[1].DiagnosticCount);
 
-		Assert.AreEqual(
-			new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 3)),
-			snapshot.OpenDocuments[1].Diagnostics[0].Range
-		);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 3)), snapshot.OpenDocuments[1].Diagnostics[0].Range);
 
 		Assert.AreEqual(DiagnosticSeverity.Warning, snapshot.OpenDocuments[1].Diagnostics[0].Severity);
 	}
@@ -235,7 +240,14 @@ public sealed class EditorContextServiceTests
 	{
 		using var service = new EditorContextService(new FakeUiDispatcher());
 
-		service.SetDocuments([new FakeContextDocument(s_first, "abc") { IsActive = true, CaretOffset = 99, Selection = new TextRange(2, 50) }]);
+		service.SetDocuments([
+			new FakeContextDocument(s_first, "abc")
+			{
+				IsActive = true,
+				CaretOffset = 99,
+				Selection = new TextRange(2, 50),
+			},
+		]);
 
 		ActiveEditorContext active = service.Capture().Active!;
 
@@ -247,7 +259,13 @@ public sealed class EditorContextServiceTests
 	public void Changed_ABurstOfChanges_FiresOnceAfterTheyStop()
 	{
 		var dispatcher = new FakeUiDispatcher();
-		using var service = new EditorContextService(dispatcher, diagnostics: null, new EditorContextOptions { ChangeDelay = TimeSpan.FromMilliseconds(120) });
+
+		using var service = new EditorContextService(
+			dispatcher,
+			diagnostics: null,
+			new EditorContextOptions { ChangeDelay = TimeSpan.FromMilliseconds(120) }
+		);
+
 		var document = new FakeContextDocument(s_first, "abc") { IsActive = true };
 
 		int raised = 0;
@@ -475,7 +493,16 @@ public sealed class EditorContextServiceTests
 			ReadCount++;
 
 			return _ranges.TryGetValue(documentUri, out TextRange[]? ranges)
-				? [.. ranges.Select(range => new DiagnosticContext(Severity: DiagnosticSeverity.Warning, Message: "problem", Code: null, Source: null, Range: lines.GetPositionRange(range)))]
+				?
+				[
+					.. ranges.Select(range => new DiagnosticContext(
+						Severity: DiagnosticSeverity.Warning,
+						Message: "problem",
+						Code: null,
+						Source: null,
+						Range: lines.GetPositionRange(range)
+					)),
+				]
 				: [];
 		}
 	}

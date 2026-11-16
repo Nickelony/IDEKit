@@ -27,9 +27,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the completion window's sizing and host-configuration hooks; the initial-selection policy lives
-/// in the <c>CompletionPresenterWindowTests.Selection.cs</c> partial, and each binding's <c>CompletionPresenterWindowTests.Host.cs</c> partial holds
-/// the host-composition branches.
+/// Covers the completion window's sizing and host-configuration hooks; the initial-selection policy
+/// lives in the <c>CompletionPresenterWindowTests.Selection.cs</c> partial, and each binding's
+/// <c>CompletionPresenterWindowTests.Host.cs</c> partial holds the host-composition branches.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

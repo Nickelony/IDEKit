@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 /// <summary>Represents a single diagnostic produced for a document snapshot.</summary>
 /// <remarks>
-/// Instances use structural value equality over every member, with <see cref="RelatedInformation"/> compared
-/// element by element in order, so hosts can diff diagnostic lists with the default comparer and deduplicate across producers;
+/// Instances use structural value equality over every member, with <see cref="RelatedInformation"/> compared element
+/// by element in order, so hosts can diff diagnostic lists with the default comparer and deduplicate across producers;
 /// use <see cref="object.ReferenceEquals(object?, object?)"/> for identity-sensitive checks.
 /// </remarks>
 public sealed class Diagnostic : IEquatable<Diagnostic>
@@ -20,11 +20,13 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	private ReadOnlyCollection<DiagnosticRelatedInformation> _relatedInformation = CollectionSnapshots.Empty<DiagnosticRelatedInformation>();
 
 	/// <param name="severity">
-	/// The diagnostic severity. Unknown values are accepted and passed through; a renderer maps them to its default presentation.
+	/// The diagnostic severity. Unknown values are accepted and passed through; a renderer maps
+	/// them to its default presentation.
 	/// </param>
 	/// <param name="message">The diagnostic message.</param>
 	/// <param name="range">
-	/// The zero-based diagnostic range. An empty range marks a position, and exact-offset selection still reaches it at its offset.
+	/// The zero-based diagnostic range. An empty range marks a position, and exact-offset selection still reaches
+	/// it at its offset.
 	/// </param>
 	/// <exception cref="ArgumentException"><paramref name="message"/> is blank.</exception>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
@@ -42,8 +44,8 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	public string Message { get; }
 
 	/// <summary>
-	/// The optional identifier of the tool that produced the diagnostic (LSP <c>Diagnostic.source</c>), or <see langword="null"/> when the producer
-	/// did not supply one; a blank assignment is treated as absent.
+	/// The optional identifier of the tool that produced the diagnostic (LSP <c>Diagnostic.source</c>),
+	/// or <see langword="null"/> when the producer did not supply one; a blank assignment is treated as absent.
 	/// </summary>
 	public string? Source
 	{
@@ -52,8 +54,8 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	}
 
 	/// <summary>
-	/// The optional producer-assigned code of the diagnostic (LSP <c>Diagnostic.code</c>), or <see langword="null"/> when the producer
-	/// did not supply one; a blank assignment is treated as absent.
+	/// The optional producer-assigned code of the diagnostic (LSP <c>Diagnostic.code</c>),
+	/// or <see langword="null"/> when the producer did not supply one; a blank assignment is treated as absent.
 	/// </summary>
 	public string? Code
 	{
@@ -61,7 +63,10 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 		init => _code = OptionalTextNormalizer.Normalize(value);
 	}
 
-	/// <summary>The absolute link to the documentation of <see cref="Code"/>, or <see langword="null"/> when the producer gave none.</summary>
+	/// <summary>
+	/// The absolute link to the documentation of <see cref="Code"/>, or <see langword="null"/> when the producer
+	/// gave none.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned link is not an absolute URI.</exception>
 	public Uri? CodeLink
 	{
@@ -75,17 +80,23 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 		}
 	}
 
-	/// <summary>The tags that change how an editor draws the text of the diagnostic; <see cref="DiagnosticTags.None"/> when it has none.</summary>
+	/// <summary>
+	/// The tags that change how an editor draws the text of the diagnostic;
+	/// <see cref="DiagnosticTags.None"/> when it has none.
+	/// </summary>
 	/// <remarks>
 	/// An editor fades the text of an <see cref="DiagnosticTags.Unnecessary"/> diagnostic and strikes through the text
 	/// of a <see cref="DiagnosticTags.Deprecated"/> one, whatever the severity.
 	/// </remarks>
 	public DiagnosticTags Tags { get; init; }
 
-	/// <summary>The places that explain the diagnostic, in the order the producer gave them; empty when it gave none.</summary>
+	/// <summary>
+	/// The places that explain the diagnostic, in the order the producer gave them; empty when it gave none.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned list contains a <see langword="null"/> element.</exception>
 	/// <remarks>
-	/// The diagnostic keeps an owned copy of the assigned list, and a <see langword="null"/> assignment leaves the list empty.
+	/// The diagnostic keeps an owned copy of the assigned list, and a <see langword="null"/> assignment leaves
+	/// the list empty.
 	/// </remarks>
 	public IReadOnlyList<DiagnosticRelatedInformation> RelatedInformation
 	{
@@ -95,16 +106,20 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 
 	/// <summary>The diagnostic span as a <see cref="TextRange"/>.</summary>
 	/// <remarks>
-	/// A host finds the diagnostics near a range with <see cref="TextRange.Intersects(TextRange)"/>: <c>diagnostic.Range.Intersects(range)</c>.
+	/// A host finds the diagnostics
+	/// near a range with <see cref="TextRange.Intersects(TextRange)"/>: <c>diagnostic.Range.Intersects(range)</c>.
 	/// </remarks>
 	public TextRange Range { get; }
 
 	/// <summary>Determines whether the diagnostic span contains the supplied offset.</summary>
 	/// <param name="offset">The zero-based offset to check.</param>
-	/// <returns><see langword="true"/> when the offset falls within the diagnostic span; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the offset falls within the diagnostic span; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// The span uses an inclusive start and exclusive end. An empty span contains exactly its offset, so a zero-length diagnostic stays reachable
-	/// through exact-offset selection; a negative offset never matches because the span starts at zero or later.
+	/// The span uses an inclusive start and exclusive end. An empty span contains exactly its offset, so a zero-length
+	/// diagnostic stays reachable through exact-offset selection; a negative offset never matches because the span
+	/// starts at zero or later.
 	/// </remarks>
 	public bool ContainsOffset(int offset) => Range.IsEmpty ? offset == Range.Offset : offset >= Range.Offset && offset < Range.EndOffset;
 
@@ -139,8 +154,8 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	public override bool Equals(object? obj) => obj is Diagnostic other && Equals(other);
 
 	/// <summary>
-	/// Determines whether two diagnostics are equal using the same structural value equality as <see cref="Equals(Diagnostic?)"/>; hosts can diff
-	/// diagnostic lists with <c>==</c>.
+	/// Determines whether two diagnostics are equal using the same structural value
+	/// equality as <see cref="Equals(Diagnostic?)"/>; hosts can diff diagnostic lists with <c>==</c>.
 	/// </summary>
 	/// <param name="left">The left diagnostic.</param>
 	/// <param name="right">The right diagnostic.</param>
@@ -148,11 +163,14 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	public static bool operator ==(Diagnostic? left, Diagnostic? right) => left is null ? right is null : left.Equals(right);
 
 	/// <summary>
-	/// Determines whether two diagnostics are not equal using the same structural value equality as <see cref="Equals(Diagnostic?)"/>.
+	/// Determines whether two diagnostics are not equal using the same structural value equality
+	/// as <see cref="Equals(Diagnostic?)"/>.
 	/// </summary>
 	/// <param name="left">The left diagnostic.</param>
 	/// <param name="right">The right diagnostic.</param>
-	/// <returns><see langword="true"/> when the diagnostics are not equal; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the diagnostics are not equal; otherwise, <see langword="false"/>.
+	/// </returns>
 	public static bool operator !=(Diagnostic? left, Diagnostic? right) => !(left == right);
 
 	/// <inheritdoc/>

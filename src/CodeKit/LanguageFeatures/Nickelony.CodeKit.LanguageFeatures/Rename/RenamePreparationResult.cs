@@ -6,18 +6,26 @@ public enum RenamePreparationOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The symbol at the offset can be renamed, and <see cref="RenamePreparationResult.Preparation"/> describes it.</summary>
+	/// <summary>
+	/// The symbol at the offset can be renamed, and <see cref="RenamePreparationResult.Preparation"/> describes it.
+	/// </summary>
 	Renameable = 1,
 
 	/// <summary>
-	/// The provider answered that no symbol that can be renamed lies at the offset, with the message the language server gave when it gave one.
+	/// The provider answered that no symbol that can be renamed lies at the offset, with the message the language
+	/// server gave when it gave one.
 	/// </summary>
 	NotRenameable = 2,
 
-	/// <summary>The provider cannot prepare a rename for the document, so a host prompts for a name without a prefill.</summary>
+	/// <summary>
+	/// The provider cannot prepare a rename for the document, so a host prompts for a name without a prefill.
+	/// </summary>
 	Unsupported = 3,
 
-	/// <summary>The provider got no answer, because the language server did not start, did not answer in time or lost its connection.</summary>
+	/// <summary>
+	/// The provider got no answer, because the language server did not start, did not answer in time or lost
+	/// its connection.
+	/// </summary>
 	Failed = 4,
 
 	/// <summary>The caller canceled the request.</summary>
@@ -27,7 +35,8 @@ public enum RenamePreparationOutcome
 /// <summary>Describes how a request to prepare a rename ended, and the symbol it found.</summary>
 /// <remarks>
 /// <para>
-/// The static factories keep <see cref="Preparation"/> set exactly for the outcome <see cref="RenamePreparationOutcome.Renameable"/>.
+/// The static factories keep <see cref="Preparation"/> set exactly
+/// for the outcome <see cref="RenamePreparationOutcome.Renameable"/>.
 /// </para>
 /// <para>
 /// A host that follows the specification shows <see cref="Message"/> to the user when it is set.
@@ -53,7 +62,9 @@ public sealed record RenamePreparationResult
 	}
 
 	/// <summary>Creates the result for a position that holds no symbol that can be renamed.</summary>
-	/// <param name="message">The explanation the language server gave, or <see langword="null"/> when it gave none.</param>
+	/// <param name="message">
+	/// The explanation the language server gave, or <see langword="null"/> when it gave none.
+	/// </param>
 	/// <returns>A result of outcome <see cref="RenamePreparationOutcome.NotRenameable"/>.</returns>
 	public static RenamePreparationResult NotRenameable(string? message = null) =>
 		new(RenamePreparationOutcome.NotRenameable, preparation: null, message);
@@ -73,9 +84,14 @@ public sealed record RenamePreparationResult
 	/// <summary>How the request ended.</summary>
 	public RenamePreparationOutcome Outcome { get; }
 
-	/// <summary>The range and the name of the symbol, set for the outcome <see cref="RenamePreparationOutcome.Renameable"/>.</summary>
+	/// <summary>
+	/// The range and the name of the symbol, set for the outcome <see cref="RenamePreparationOutcome.Renameable"/>.
+	/// </summary>
 	public RenamePreparation? Preparation { get; }
 
-	/// <summary>The explanation the language server gave for a position that cannot be renamed, or <see langword="null"/> when none.</summary>
+	/// <summary>
+	/// The explanation the language server gave for a position that cannot be renamed,
+	/// or <see langword="null"/> when none.
+	/// </summary>
 	public string? Message { get; }
 }

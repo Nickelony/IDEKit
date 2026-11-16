@@ -8,28 +8,33 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
-/// <summary>Navigates a <see cref="CodeEditor"/> to a definition that <see cref="DefinitionResolver"/> resolves.</summary>
+/// <summary>
+/// Navigates a <see cref="CodeEditor"/> to a definition that <see cref="DefinitionResolver"/> resolves.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The navigation policy itself - which provider answers which probe, when a probe resolves to no navigation, and whether a location
-/// is applicable to the document the request was resolved from - lives in the neutral <see cref="DefinitionResolver"/>. This type owns
-/// what is specific to the editor: the thread-affinity check, the captured document snapshot, the staleness check of the asynchronous forms,
+/// The navigation policy itself - which provider answers which probe, when a probe
+/// resolves to no navigation, and whether a location is applicable to the document the request was resolved from -
+/// lives in the neutral <see cref="DefinitionResolver"/>. This type owns what is specific to the editor:
+/// the thread-affinity check, the captured document snapshot, the staleness check of the asynchronous forms,
 /// the marshaling of the resolver calls back to the editor's thread, and the caret and scroll application.
 /// </para>
 /// <para>
-/// A resolved in-document position moves the caret without selecting text. A location that names another document goes to the caller's
-/// optional cross-file callback, or is reported as not navigated when the callback is omitted, because opening the target document stays host-owned.
+/// A resolved in-document position moves the caret without selecting text. A location that names another document
+/// goes to the caller's optional cross-file callback, or is reported as not navigated when the callback is omitted,
+/// because opening the target document stays host-owned.
 /// </para>
 /// <para>
-/// A navigation that shows its target is a jump of the history attached to the editor,
-/// which <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/> describes. A request that finds no location, a stale or canceled
-/// request and a callback that reports no navigation leave the history as it was.
+/// A navigation that shows its target is a jump of the history
+/// attached to the editor, which <see cref="CodeEditorNavigationExtensions.AttachNavigationHistory"/> describes.
+/// A request that finds no location, a stale or canceled request and a callback that reports no navigation leave
+/// the history as it was.
 /// </para>
 /// <para>
-/// Every entry
-/// point runs on the thread that owns the editor and applies a within-document target only while the document still carries the captured snapshot.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see> owns
-/// the caret placement, the thread marshaling and the cancellation rules.
+/// Every entry point runs on the thread that owns
+/// the editor and applies a within-document target only while the document still carries the captured snapshot. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see>
+/// owns the caret placement, the thread marshaling and the cancellation rules.
 /// </para>
 /// </remarks>
 public static class CodeEditorDefinitionExtensions
@@ -63,30 +68,41 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 	}
 
-	/// <summary>Resolves the definition of the symbol at the specified offset through a definition provider and navigates to it.</summary>
+	/// <summary>
+	/// Resolves the definition of the symbol at the specified offset through a definition provider and navigates to it.
+	/// </summary>
 	/// <param name="editor">The editor to navigate.</param>
 	/// <param name="documentUri">The URI of the document the editor shows; the request carries it.</param>
-	/// <param name="provider">The provider that resolves the definition, for example a language-server provider.</param>
-	/// <param name="offset">The zero-based document offset to resolve, including the offset at the end of the document.</param>
+	/// <param name="provider">
+	/// The provider that resolves the definition, for example a language-server provider.
+	/// </param>
+	/// <param name="offset">
+	/// The zero-based document offset to resolve, including the offset at the end of the document.
+	/// </param>
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
-	/// An optional callback that navigates to a definition in another file; see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file
-	/// location is reported.
+	/// An optional callback that navigates to a definition in another file;
+	/// see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file location is reported.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
-	/// <returns><see langword="true"/> when a definition location was found and navigation succeeded; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a definition location was found
+	/// and navigation succeeded; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="documentUri"/>, or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="documentUri"/>,
+	/// or <paramref name="provider"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the thread that owns <paramref name="editor"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
-	/// a <see langword="null"/> task.
+	/// The caller is not on the thread that owns <paramref name="editor"/>,
+	/// or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned a <see langword="null"/> task.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
 	/// The entry point for a host with an <see cref="IDefinitionProvider"/>, a language-server provider included:
-	/// the request names the identifier at the offset and carries the offset, so a provider that resolves by name and one that resolves by position
-	/// both answer (<see cref="DefinitionResolver.ResolveAtOffsetAsync"/>). A location that names <paramref name="documentUri"/>, which a language
-	/// server returns for a definition in the same file, moves the caret in this editor instead of reaching the cross-file callback.
+	/// the request names the identifier at the offset and carries the offset, so a provider that resolves
+	/// by name and one that resolves by position both answer (<see cref="DefinitionResolver.ResolveAtOffsetAsync"/>).
+	/// A location that names <paramref name="documentUri"/>, which a language server returns for a definition
+	/// in the same file, moves the caret in this editor instead of reaching the cross-file callback.
 	/// </remarks>
 	public static async Task<bool> GoToDefinitionAsync(
 		this CodeEditor editor,
@@ -123,23 +139,33 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 	}
 
-	/// <summary>Resolves the type of the symbol at the specified offset through a type definition provider and navigates to it.</summary>
+	/// <summary>
+	/// Resolves the type of the symbol at the specified offset through a type definition provider and navigates to it.
+	/// </summary>
 	/// <param name="editor">The editor to navigate.</param>
 	/// <param name="documentUri">The URI of the document the editor shows; the request carries it.</param>
-	/// <param name="provider">The provider that resolves the type definition, for example a language-server provider.</param>
-	/// <param name="offset">The zero-based document offset to resolve, including the offset at the end of the document.</param>
+	/// <param name="provider">
+	/// The provider that resolves the type definition, for example a language-server provider.
+	/// </param>
+	/// <param name="offset">
+	/// The zero-based document offset to resolve, including the offset at the end of the document.
+	/// </param>
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
-	/// An optional callback that navigates to a location in another file; see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file
-	/// location is reported.
+	/// An optional callback that navigates to a location in another file;
+	/// see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file location is reported.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
-	/// <returns><see langword="true"/> when the provider answered a location and navigation succeeded; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the provider answered a location
+	/// and navigation succeeded; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="documentUri"/>, or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="documentUri"/>,
+	/// or <paramref name="provider"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the thread that owns <paramref name="editor"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
-	/// a <see langword="null"/> task.
+	/// The caller is not on the thread that owns <paramref name="editor"/>,
+	/// or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned a <see langword="null"/> task.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
@@ -162,7 +188,7 @@ public static class CodeEditorDefinitionExtensions
 		return await GoToLocationAsync(
 				editor,
 				documentUri,
-				resolverAsync: (request, token) => provider.GetTypeDefinitionAsync(request, token),
+				resolverAsync: provider.GetTypeDefinitionAsync,
 				offset,
 				tryNavigateCrossFileDefinitionAsync,
 				cancellationToken
@@ -170,23 +196,34 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 	}
 
-	/// <summary>Resolves the declaration of the symbol at the specified offset through a declaration provider and navigates to it.</summary>
+	/// <summary>
+	/// Resolves the declaration of the symbol at the specified offset through a declaration provider and navigates
+	/// to it.
+	/// </summary>
 	/// <param name="editor">The editor to navigate.</param>
 	/// <param name="documentUri">The URI of the document the editor shows; the request carries it.</param>
-	/// <param name="provider">The provider that resolves the declaration, for example a language-server provider.</param>
-	/// <param name="offset">The zero-based document offset to resolve, including the offset at the end of the document.</param>
+	/// <param name="provider">
+	/// The provider that resolves the declaration, for example a language-server provider.
+	/// </param>
+	/// <param name="offset">
+	/// The zero-based document offset to resolve, including the offset at the end of the document.
+	/// </param>
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
-	/// An optional callback that navigates to a location in another file; see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file
-	/// location is reported.
+	/// An optional callback that navigates to a location in another file;
+	/// see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file location is reported.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
-	/// <returns><see langword="true"/> when the provider answered a location and navigation succeeded; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the provider answered a location
+	/// and navigation succeeded; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="documentUri"/>, or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="documentUri"/>,
+	/// or <paramref name="provider"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the thread that owns <paramref name="editor"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
-	/// a <see langword="null"/> task.
+	/// The caller is not on the thread that owns <paramref name="editor"/>,
+	/// or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned a <see langword="null"/> task.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
@@ -209,7 +246,7 @@ public static class CodeEditorDefinitionExtensions
 		return await GoToLocationAsync(
 				editor,
 				documentUri,
-				resolverAsync: (request, token) => provider.GetDeclarationAsync(request, token),
+				resolverAsync: provider.GetDeclarationAsync,
 				offset,
 				tryNavigateCrossFileDefinitionAsync,
 				cancellationToken
@@ -217,14 +254,20 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 	}
 
-	/// <summary>Resolves the implementations of the symbol at the specified offset and navigates to the one there is.</summary>
+	/// <summary>
+	/// Resolves the implementations of the symbol at the specified offset and navigates to the one there is.
+	/// </summary>
 	/// <param name="editor">The editor to navigate.</param>
 	/// <param name="documentUri">The URI of the document the editor shows; the request carries it.</param>
-	/// <param name="provider">The provider that resolves the implementations, for example a language-server provider.</param>
-	/// <param name="offset">The zero-based document offset to resolve, including the offset at the end of the document.</param>
+	/// <param name="provider">
+	/// The provider that resolves the implementations, for example a language-server provider.
+	/// </param>
+	/// <param name="offset">
+	/// The zero-based document offset to resolve, including the offset at the end of the document.
+	/// </param>
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
-	/// An optional callback that navigates to a location in another file; see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file
-	/// location is reported.
+	/// An optional callback that navigates to a location in another file;
+	/// see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file location is reported.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns>
@@ -232,16 +275,17 @@ public static class CodeEditorDefinitionExtensions
 	/// only when there is exactly one, so the host shows the list when it holds more.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="documentUri"/>, or <paramref name="provider"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="documentUri"/>,
+	/// or <paramref name="provider"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the thread that owns <paramref name="editor"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
-	/// a <see langword="null"/> task.
+	/// The caller is not on the thread that owns <paramref name="editor"/>,
+	/// or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned a <see langword="null"/> task.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
-	/// The request, the thread marshaling and the staleness check are those of <see cref="GoToDefinitionAsync"/>. A location whose in-document
-	/// position the snapshot cannot hold is left out of the list.
+	/// The request, the thread marshaling and the staleness check are those of <see cref="GoToDefinitionAsync"/>.
+	/// A location whose in-document position the snapshot cannot hold is left out of the list.
 	/// </remarks>
 	public static async Task<IReadOnlyList<DefinitionLocation>> GoToImplementationAsync(
 		this CodeEditor editor,
@@ -268,9 +312,7 @@ public static class CodeEditorDefinitionExtensions
 
 		IReadOnlyList<DefinitionNavigationTarget> targets = await DefinitionResolver
 			.ResolveManyAtOffsetAsync(
-				locationsResolverAsync: (request, token) =>
-					editor.Dispatcher.Invoke(() => provider.GetImplementationsAsync(request, token)),
-
+				locationsResolverAsync: (request, token) => editor.Dispatcher.Invoke(() => provider.GetImplementationsAsync(request, token)),
 				documentUri,
 				snapshot,
 				offset,
@@ -302,9 +344,7 @@ public static class CodeEditorDefinitionExtensions
 
 				resolveAsync: (snapshot, token) =>
 					DefinitionResolver.ResolveAtOffsetAsync(
-						definitionResolverAsync: (request, resolverToken) =>
-							editor.Dispatcher.Invoke(() => resolverAsync(request, resolverToken)),
-
+						definitionResolverAsync: (request, resolverToken) => editor.Dispatcher.Invoke(() => resolverAsync(request, resolverToken)),
 						documentUri,
 						snapshot,
 						offset,
@@ -317,33 +357,43 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 	}
 
-	/// <summary>Resolves the symbol at the specified offset through an asynchronous hover resolver and navigates to its definition.</summary>
+	/// <summary>
+	/// Resolves the symbol at the specified offset through an asynchronous hover resolver and navigates
+	/// to its definition.
+	/// </summary>
 	/// <param name="editor">The editor to navigate.</param>
 	/// <param name="documentUri">The URI of the document the editor shows; the resolver requests carry it.</param>
 	/// <param name="definitionResolverAsync">The callback that resolves definition locations asynchronously.</param>
 	/// <param name="hoverResolverAsync">The callback that resolves the hovered symbol asynchronously.</param>
-	/// <param name="offset">The zero-based document offset to resolve, including the offset at the end of the document.</param>
+	/// <param name="offset">
+	/// The zero-based document offset to resolve, including the offset at the end of the document.
+	/// </param>
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
-	/// An optional callback that navigates to a definition in another file; see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file
-	/// location is reported.
+	/// An optional callback that navigates to a definition in another file;
+	/// see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file location is reported.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver requests.</param>
-	/// <returns><see langword="true"/> when a definition location was found and navigation succeeded; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a definition location was found
+	/// and navigation succeeded; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="documentUri"/>, <paramref name="definitionResolverAsync"/>,
 	/// or <paramref name="hoverResolverAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the thread that owns <paramref name="editor"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
-	/// a <see langword="null"/> task.
+	/// The caller is not on the thread that owns <paramref name="editor"/>,
+	/// or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned a <see langword="null"/> task.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
-	/// The entry point for a host whose hover names the symbol through <see cref="HoverInformation.SymbolName"/>, such as an in-process provider
-	/// that resolves a definition by name. A language-server hover names no symbol, so against a server this form navigates nowhere and a host
-	/// calls <see cref="GoToDefinitionAsync"/> instead. The definition resolver receives the symbol with the hovered offset, and the document
-	/// snapshot is captured once per definition navigation; see <see cref="CodeEditorDefinitionExtensions"/> for the thread marshaling
-	/// and the staleness check a within-document target passes.
+	/// The entry point for a host
+	/// whose hover names the symbol through <see cref="HoverInformation.SymbolName"/>, such as an in-process provider
+	/// that resolves a definition by name. A language-server hover names no symbol, so against a server this form
+	/// navigates nowhere and a host calls <see cref="GoToDefinitionAsync"/> instead. The definition resolver receives
+	/// the symbol with the hovered offset, and the document snapshot is captured once per definition navigation;
+	/// see <see cref="CodeEditorDefinitionExtensions"/> for the thread marshaling and the staleness check
+	/// a within-document target passes.
 	/// </remarks>
 	public static async Task<bool> GoToDefinitionByHoverAsync(
 		this CodeEditor editor,
@@ -372,9 +422,7 @@ public static class CodeEditorDefinitionExtensions
 						definitionResolverAsync: (request, resolverToken) =>
 							editor.Dispatcher.Invoke(() => definitionResolverAsync(request, resolverToken)),
 
-						hoverResolverAsync: (request, resolverToken) =>
-							editor.Dispatcher.Invoke(() => hoverResolverAsync(request, resolverToken)),
-
+						hoverResolverAsync: (request, resolverToken) => editor.Dispatcher.Invoke(() => hoverResolverAsync(request, resolverToken)),
 						documentUri,
 						snapshot,
 						offset,
@@ -387,31 +435,43 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 	}
 
-	/// <summary>Resolves and navigates to the definition of the supplied symbol name through an asynchronous definition resolver.</summary>
+	/// <summary>
+	/// Resolves and navigates to the definition of the supplied symbol name through an asynchronous
+	/// definition resolver.
+	/// </summary>
 	/// <param name="editor">The editor to navigate.</param>
 	/// <param name="documentUri">The URI of the document the editor shows; the resolver request carries it.</param>
 	/// <param name="definitionResolverAsync">The callback that resolves definition locations asynchronously.</param>
-	/// <param name="symbolName">The symbol name to resolve; a <see langword="null"/> or whitespace-only name reports not navigated.</param>
-	/// <param name="discriminator">The optional language-specific discriminator that disambiguates the symbol's definition.</param>
+	/// <param name="symbolName">
+	/// The symbol name to resolve; a <see langword="null"/> or whitespace-only name reports not navigated.
+	/// </param>
+	/// <param name="discriminator">
+	/// The optional language-specific discriminator that disambiguates the symbol's definition.
+	/// </param>
 	/// <param name="tryNavigateCrossFileDefinitionAsync">
-	/// An optional callback that navigates to a definition in another file; see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file
-	/// location is reported.
+	/// An optional callback that navigates to a definition in another file;
+	/// see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file location is reported.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the resolver request.</param>
-	/// <returns><see langword="true"/> when a definition location was found and navigation succeeded; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a definition location was found
+	/// and navigation succeeded; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="documentUri"/>, or <paramref name="definitionResolverAsync"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="documentUri"/>,
+	/// or <paramref name="definitionResolverAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the thread that owns <paramref name="editor"/>, or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned
-	/// a <see langword="null"/> task.
+	/// The caller is not on the thread that owns <paramref name="editor"/>,
+	/// or <paramref name="tryNavigateCrossFileDefinitionAsync"/> returned a <see langword="null"/> task.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">The operation was canceled.</exception>
 	/// <remarks>
-	/// The entry point for a name-catalog provider that resolves a symbol without a position, so the request carries no caret offset.
-	/// A language-server provider resolves by position and answers no definition without an offset, so against a server this form never navigates
-	/// and a host calls <see cref="GoToDefinitionAsync"/> instead. See <see cref="CodeEditorDefinitionExtensions"/> for the thread marshaling
-	/// and the staleness check a within-document target passes.
+	/// The entry point for a name-catalog provider that resolves a symbol
+	/// without a position, so the request carries no caret offset. A language-server provider resolves by position
+	/// and answers no definition without an offset, so against a server this form never navigates and a host
+	/// calls <see cref="GoToDefinitionAsync"/> instead. See <see cref="CodeEditorDefinitionExtensions"/> for the thread
+	/// marshaling and the staleness check a within-document target passes.
 	/// </remarks>
 	public static async Task<bool> GoToDefinitionBySymbolAsync(
 		this CodeEditor editor,
@@ -488,7 +548,8 @@ public static class CodeEditorDefinitionExtensions
 
 			try
 			{
-				await editor.Dispatcher.InvokeAsync(() =>
+				await editor
+					.Dispatcher.InvokeAsync(() =>
 					{
 						canceled = cancellationToken.IsCancellationRequested;
 
@@ -524,7 +585,8 @@ public static class CodeEditorDefinitionExtensions
 		// dispatcher cannot deadlock this continuation.
 		bool navigated = false;
 
-		await editor.Dispatcher.InvokeAsync(() =>
+		await editor
+			.Dispatcher.InvokeAsync(() =>
 			{
 				canceled = cancellationToken.IsCancellationRequested;
 

@@ -2,7 +2,9 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the lookup of file icons on the real macOS and the real Linux desktop of the machine that runs the test.</summary>
+/// <summary>
+/// Covers the lookup of file icons on the real macOS and the real Linux desktop of the machine that runs the test.
+/// </summary>
 [TestClass]
 public sealed class DesktopFileIconTests
 {

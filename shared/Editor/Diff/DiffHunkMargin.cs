@@ -23,11 +23,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
 #endif // AVALONIA
 
-/// <summary>A gutter that shows one action icon at the first line of each hunk of a diff and runs the action when the icon is clicked.</summary>
+/// <summary>
+/// A gutter that shows one action icon at the first line of each hunk of a diff and runs the action when the icon
+/// is clicked.
+/// </summary>
 /// <remarks>
-/// A hunk with no line on the side of this gutter marks the line it precedes, or the last line when it follows every line. The host assigns
-/// the hunks when the diff changes, and the gutter repaints. The icon takes the brush of <see cref="EditorResourceKeys.DiffPanelActionIconBrush"/>,
-/// which a brush assigned to <see cref="LineStatusIconMarginBase.IconBrush"/> replaces.
+/// A hunk with no line on the side of this gutter marks the line it precedes, or the last
+/// line when it follows every line. The host assigns the hunks when the diff changes, and the gutter repaints.
+/// The icon takes the brush of <see cref="EditorResourceKeys.DiffPanelActionIconBrush"/>, which a brush assigned
+/// to <see cref="LineStatusIconMarginBase.IconBrush"/> replaces.
 /// </remarks>
 public sealed class DiffHunkMargin : LineStatusIconMarginBase
 {

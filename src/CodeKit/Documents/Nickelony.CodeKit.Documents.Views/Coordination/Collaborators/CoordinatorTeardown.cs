@@ -3,14 +3,15 @@ using Nickelony.Toolkit.AsyncCoordination.Teardown;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Runs the ordered shutdown of a coordinator: it rejects new operations, waits for the active ones, closes the registered views and raises the close
-/// of their documents.
+/// Runs the ordered shutdown of a coordinator: it rejects new operations, waits for the active ones,
+/// closes the registered views and raises the close of their documents.
 /// </summary>
 /// <remarks>
-/// The first call marks the coordinator stopping and captures the active operations under the coordinator's lock,
-/// and the stop task it records is the one every later call observes. A view is released through the dispatcher, so an empty registration
-/// set never invokes it. The registrations are drained under the lock before any view is closed, and new operations are refused by then, so a view
-/// whose close completes later is closed with nothing left to attach to it or to call it; the stop completes after every close completed.
+/// The first call marks the coordinator stopping and captures the active operations
+/// under the coordinator's lock, and the stop task it records is the one every later call observes. A view is released
+/// through the dispatcher, so an empty registration set never invokes it. The registrations are drained under the lock
+/// before any view is closed, and new operations are refused by then, so a view whose close completes later is closed
+/// with nothing left to attach to it or to call it; the stop completes after every close completed.
 /// </remarks>
 internal sealed class CoordinatorTeardown
 {
@@ -23,12 +24,15 @@ internal sealed class CoordinatorTeardown
 
 	/// <param name="syncRoot">The coordinator's lock, which orders the stop gate and the view tracker.</param>
 	/// <param name="lifetime">
-	/// The source of the token that every view call observes, which the stop cancels before it waits for the operations.
+	/// The source of the token that every view call observes, which the stop cancels before it waits
+	/// for the operations.
 	/// </param>
 	/// <param name="stopGate">The coordinator's stop gate, which tracks the active operations.</param>
 	/// <param name="views">The tracker of the registered views, which the teardown drains.</param>
 	/// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
-	/// <param name="attachedChanges">The forwarder that raises the close of each attached document after its views closed.</param>
+	/// <param name="attachedChanges">
+	/// The forwarder that raises the close of each attached document after its views closed.
+	/// </param>
 	internal CoordinatorTeardown(
 		object syncRoot,
 		CancellationTokenSource lifetime,

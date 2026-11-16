@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>
-/// What the steps of one <see cref="FileWatchSupervisor"/> need from their surroundings: the root, the owner's hooks and the engines.
+/// What the steps of one <see cref="FileWatchSupervisor"/> need from their surroundings: the root, the owner's hooks
+/// and the engines.
 /// </summary>
 internal sealed class SupervisorContext
 {
@@ -35,9 +36,7 @@ internal sealed class SupervisorContext
 
 		FileSnapshotTrackerFactory snapshotTrackerFactory = request.FileSnapshotTrackerFactory ?? CreateStockTracker(logger);
 
-		_snapshotTracker = new Lazy<IFileSnapshotTracker>(() =>
-			snapshotTrackerFactory(request.RootFolderPath, request.WatchSpecifications)
-		);
+		_snapshotTracker = new Lazy<IFileSnapshotTracker>(() => snapshotTrackerFactory(request.RootFolderPath, request.WatchSpecifications));
 	}
 
 	internal string RootFolderPath { get; }
@@ -61,15 +60,19 @@ internal sealed class SupervisorContext
 	internal Action<Task, string> ObserveBackgroundTask { get; }
 
 	/// <summary>
-	/// The token that disposal cancels, so a capture that is walking the root folder stops instead of finishing for a supervisor nobody reads.
-	/// It is copied before its source is disposed, because a token of a disposed source stays valid but its source does not.
+	/// The token that disposal cancels, so a capture that is walking the root folder stops instead of finishing
+	/// for a supervisor nobody reads. It is copied before its source is disposed, because a token of a disposed source
+	/// stays valid but its source does not.
 	/// </summary>
 	internal CancellationToken LifetimeToken { get; }
 
 	/// <summary>The clock that times the root retry and the backoff of a faulted reconciliation dispatch.</summary>
 	internal TimeProvider Clock { get; }
 
-	/// <summary>The timer that starts the watcher again while its root is missing, or <see langword="null"/> when the owner did not opt in.</summary>
+	/// <summary>
+	/// The timer that starts the watcher again while its root is missing, or <see langword="null"/> when the owner
+	/// did not opt in.
+	/// </summary>
 	internal RootRetryTimer? RootRetry { get; set; }
 
 	internal ILogger Logger { get; }
@@ -115,7 +118,9 @@ internal sealed class SupervisorContext
 		}
 	}
 
-	/// <summary>Logs the fault of a background task as a warning, which is what an owner without an observer hook gets.</summary>
+	/// <summary>
+	/// Logs the fault of a background task as a warning, which is what an owner without an observer hook gets.
+	/// </summary>
 	/// <param name="task">The background task of the supervisor.</param>
 	/// <param name="description">What the task does, as the owner reads it in a log line.</param>
 	private void LogBackgroundFault(Task task, string description) =>

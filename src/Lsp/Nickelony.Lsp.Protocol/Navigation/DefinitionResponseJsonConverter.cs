@@ -4,12 +4,14 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Converts definition responses between LSP location or location-link payloads and typed definition targets.</summary>
+/// <summary>
+/// Converts definition responses between LSP location or location-link payloads and typed definition targets.
+/// </summary>
 /// <remarks>
-/// Malformed target entries are skipped instead of failing the whole response. A definition target is dereferenced to open a document
-/// and <see cref="DefinitionTargetPayload.Uri"/> is non-nullable, so an entry is kept only when it carries an absolute URI. A skipped entry
-/// is reported with a warning whether it is an object without a usable URI and range or a non-object value; only a JSON <see langword="null"/> entry
-/// stays silent.
+/// Malformed target entries are skipped instead of failing the whole response. A definition target
+/// is dereferenced to open a document and <see cref="DefinitionTargetPayload.Uri"/> is non-nullable, so an entry
+/// is kept only when it carries an absolute URI. A skipped entry is reported with a warning whether it is an object
+/// without a usable URI and range or a non-object value; only a JSON <see langword="null"/> entry stays silent.
 /// </remarks>
 internal sealed class DefinitionResponseJsonConverter : TolerantPayloadJsonConverter<DefinitionResponse>
 {
@@ -51,8 +53,8 @@ internal sealed class DefinitionResponseJsonConverter : TolerantPayloadJsonConve
 	/// <summary>Reports one skipped definition entry.</summary>
 	/// <param name="definitionElement">The skipped payload element.</param>
 	/// <remarks>
-	/// An object entry that lacked a usable target and a non-object entry are reported distinctly so the diagnostic names the actual defect;
-	/// a JSON <see langword="null"/> entry stays silent.
+	/// An object entry that lacked a usable target and a non-object entry are reported distinctly so the diagnostic
+	/// names the actual defect; a JSON <see langword="null"/> entry stays silent.
 	/// </remarks>
 	private void LogSkippedDefinitionTarget(JsonElement definitionElement)
 	{
@@ -140,12 +142,14 @@ internal sealed class DefinitionResponseJsonConverter : TolerantPayloadJsonConve
 	}
 
 	/// <summary>
-	/// Parses one protocol range property of a definition payload element, rejecting negative or inverted coordinates because the target
-	/// is dereferenced to open a document.
+	/// Parses one protocol range property of a definition payload element, rejecting negative or inverted coordinates
+	/// because the target is dereferenced to open a document.
 	/// </summary>
 	/// <param name="definitionElement">The definition payload element.</param>
 	/// <param name="rangeProperty">The property name that carries the range.</param>
-	/// <returns>The parsed zero-based protocol range, or <see langword="null"/> when the property carries none.</returns>
+	/// <returns>
+	/// The parsed zero-based protocol range, or <see langword="null"/> when the property carries none.
+	/// </returns>
 	private static RangePayload? ReadRange(JsonElement definitionElement, string rangeProperty)
 	{
 		return RangePayloadJsonConverter.ReadRangeProperty(

@@ -10,7 +10,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the tasks of the Run menu against the real tool: its problems reach the Problems tab as rows that navigate, and a watch task replaces them.
+/// Covers the tasks of the Run menu against the real tool: its problems reach the Problems tab as rows that navigate,
+/// and a watch task replaces them.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.Integration)]
@@ -21,8 +22,15 @@ public sealed class SampleTaskTests
 	private static Task RunAsync(SampleWorkbench workbench, string commandId) => workbench.Commands.Runner.RunAsync(new CommandRunRequest(commandId));
 
 	// The Problems tab lists the problems of the language providers too, so a test reads the rows that carry the name of its task.
-	private static SampleLocation[] TaskRows(SampleWorkbench workbench, string task) =>
-		[.. workbench.Panels.Problems.Where(row => row.Text.Contains($"[{task} ", StringComparison.Ordinal) || row.Text.EndsWith($"[{task}]", StringComparison.Ordinal))];
+	private static SampleLocation[] TaskRows(SampleWorkbench workbench, string task)
+	{
+		return
+		[
+			.. workbench.Panels.Problems.Where(row =>
+				row.Text.Contains($"[{task} ", StringComparison.Ordinal) || row.Text.EndsWith($"[{task}]", StringComparison.Ordinal)
+			),
+		];
+	}
 
 	private static (int Line, int Column) Find(string path, string text)
 	{
@@ -92,7 +100,11 @@ public sealed class SampleTaskTests
 
 				// The tool reads the file on disk, so the second run finds what the first run found minus the line that was removed.
 				string text = await File.ReadAllTextAsync(workbench.Files.LuaPath);
-				await File.WriteAllTextAsync(workbench.Files.LuaPath, text.Replace("prnt(\"this call has a typo\")", "print(\"fixed\")", StringComparison.Ordinal));
+
+				await File.WriteAllTextAsync(
+					workbench.Files.LuaPath,
+					text.Replace("prnt(\"this call has a typo\")", "print(\"fixed\")", StringComparison.Ordinal)
+				);
 
 				await RunAsync(workbench, SampleCommandIds.TaskCheck);
 
@@ -203,7 +215,10 @@ public sealed class SampleTaskTests
 				await File.WriteAllTextAsync(extra, "-- nothing to fix here, and the file is longer than before\n");
 
 				await SampleTestHost.WaitUntilAsync(
-					() => TaskRows(workbench, "watch").Length > 0 && TaskRows(workbench, "watch").All(row => !row.Text.Contains("FIXME must be resolved", StringComparison.Ordinal)),
+					() =>
+						TaskRows(workbench, "watch").Length > 0
+						&& TaskRows(workbench, "watch").All(row => !row.Text.Contains("FIXME must be resolved", StringComparison.Ordinal)),
+
 					"The next pass did not replace the problems of the first.",
 					ProcessWaitMilliseconds
 				);
@@ -252,11 +267,22 @@ public sealed class SampleTaskTests
 			workbench =>
 			{
 				SampleCommand[] menu = [.. workbench.Commands.MenuCommands.Where(command => command.Menu == "_Run")];
-				string[] tasks = [SampleCommandIds.TaskCheck, SampleCommandIds.TaskLint, SampleCommandIds.TaskCheckFile, SampleCommandIds.TaskWatch, SampleCommandIds.TaskStopWatch];
+
+				string[] tasks =
+				[
+					SampleCommandIds.TaskCheck,
+					SampleCommandIds.TaskLint,
+					SampleCommandIds.TaskCheckFile,
+					SampleCommandIds.TaskWatch,
+					SampleCommandIds.TaskStopWatch,
+				];
 
 				Assert.IsTrue(tasks.All(id => menu.Any(command => command.Id == id)));
 
-				char[] keys = [.. menu.Select(command => char.ToLowerInvariant(command.Caption[command.Caption.IndexOf('_', StringComparison.Ordinal) + 1]))];
+				char[] keys =
+				[
+					.. menu.Select(command => char.ToLowerInvariant(command.Caption[command.Caption.IndexOf('_', StringComparison.Ordinal) + 1])),
+				];
 
 				Assert.HasCount(keys.Length, keys.Distinct());
 

@@ -16,7 +16,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the find bar as a lookless control: its template finds every part, its look comes from keys, and its state lives in the bar.</summary>
+/// <summary>
+/// Covers the find bar as a lookless control: its template finds every part, its look comes from keys, and its state
+/// lives in the bar.
+/// </summary>
 [STATestClass]
 public sealed class FindBarThemeTests
 {

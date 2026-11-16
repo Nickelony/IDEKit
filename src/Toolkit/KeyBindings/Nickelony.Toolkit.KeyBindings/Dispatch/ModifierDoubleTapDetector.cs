@@ -1,16 +1,20 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Recognizes the double tap of a modifier key from the events a toolkit reports, so a host dispatches it like any other stroke.</summary>
+/// <summary>
+/// Recognizes the double tap of a modifier key from the events a toolkit reports, so a host dispatches
+/// it like any other stroke.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A double tap is two clean taps of one modifier: each press is alone, with no other modifier
-/// held and no other key or pointer press between the press and the release, and the two releases come within <see cref="Window"/>.
-/// A modifier that was used, as in <c>Shift+A</c> or <c>Shift+Click</c>, never counts as a tap, so typing a capital letter twice
-/// cannot raise <see cref="KeyCode.ShiftDoubleTap"/>.
+/// A double tap is two clean taps of one modifier: each press is alone, with no other modifier held and no other key
+/// or pointer press between the press and the release, and the two releases come within <see cref="Window"/>.
+/// A modifier that was used, as in <c>Shift+A</c> or <c>Shift+Click</c>, never counts as a tap, so typing a capital
+/// letter twice cannot raise <see cref="KeyCode.ShiftDoubleTap"/>.
 /// </para>
 /// <para>
-/// The detector holds no clock thread: the second release asks <see cref="TimeProvider.GetTimestamp"/>. It is not thread-safe, and the host feeds
-/// it from its input thread. A toolkit adapter converts its events to the three calls.
+/// The detector holds no clock thread: the second release asks <see cref="TimeProvider.GetTimestamp"/>.
+/// It is not thread-safe, and the host feeds it from its input thread. A toolkit adapter converts its events
+/// to the three calls.
 /// </para>
 /// </remarks>
 public sealed class ModifierDoubleTapDetector
@@ -22,8 +26,12 @@ public sealed class ModifierDoubleTapDetector
 	private KeyModifiers _tapped;
 	private long _tappedTimestamp;
 
-	/// <param name="window">The longest time between the two releases, or <see langword="null"/> for <see cref="DefaultWindow"/>.</param>
-	/// <param name="timeProvider">The source of time, or <see langword="null"/> for <see cref="TimeProvider.System"/>.</param>
+	/// <param name="window">
+	/// The longest time between the two releases, or <see langword="null"/> for <see cref="DefaultWindow"/>.
+	/// </param>
+	/// <param name="timeProvider">
+	/// The source of time, or <see langword="null"/> for <see cref="TimeProvider.System"/>.
+	/// </param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="window"/> is zero or negative.</exception>
 	public ModifierDoubleTapDetector(TimeSpan? window = null, TimeProvider? timeProvider = null)
 	{
@@ -66,7 +74,8 @@ public sealed class ModifierDoubleTapDetector
 	/// <summary>Tells the detector that a modifier key went up.</summary>
 	/// <param name="modifier">The modifier the key is, exactly one defined flag.</param>
 	/// <returns>
-	/// The stroke of the double tap when this release completes one, such as <see cref="KeyCode.ShiftDoubleTap"/>; otherwise, <see langword="null"/>.
+	/// The stroke of the double tap
+	/// when this release completes one, such as <see cref="KeyCode.ShiftDoubleTap"/>; otherwise, <see langword="null"/>.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="modifier"/> is not exactly one defined modifier.</exception>
 	public KeyStroke? HandleModifierUp(KeyModifiers modifier)
@@ -100,14 +109,20 @@ public sealed class ModifierDoubleTapDetector
 		return null;
 	}
 
-	/// <summary>Tells the detector which modifiers the toolkit reports as held now, so a release the window never saw leaves none stuck.</summary>
+	/// <summary>
+	/// Tells the detector which modifiers the toolkit reports as held now, so a release the window never saw leaves
+	/// none stuck.
+	/// </summary>
 	/// <param name="held">The modifiers held at this moment, as the event of the toolkit reports them.</param>
-	/// <exception cref="ArgumentException"><paramref name="held"/> sets bits outside the defined modifier flags.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="held"/> sets bits outside the defined modifier flags.
+	/// </exception>
 	/// <remarks>
-	/// A popup or another window can take the keyboard between the press and the release of a modifier, and the window then never sees the release.
-	/// The detector drops every modifier that it tracks and that <paramref name="held"/> lacks. A toolkit adapter calls the method
-	/// from <c>HandleKeyDown</c> before the press and from <c>HandleKeyUp</c> after the release, because the event of a release lists the modifiers
-	/// that remain and not the key that went up.
+	/// A popup or another window can take the keyboard between the press and the release
+	/// of a modifier, and the window then never sees the release. The detector drops every modifier that it tracks
+	/// and that <paramref name="held"/> lacks. A toolkit adapter calls the method from <c>HandleKeyDown</c>
+	/// before the press and from <c>HandleKeyUp</c> after the release, because the event of a release lists
+	/// the modifiers that remain and not the key that went up.
 	/// </remarks>
 	public void HandleHeldModifiers(KeyModifiers held)
 	{
@@ -120,9 +135,12 @@ public sealed class ModifierDoubleTapDetector
 			_wasHeldUsed = false;
 	}
 
-	/// <summary>Tells the detector that something other than a modifier key was pressed: a key, or a press of a pointer button.</summary>
+	/// <summary>
+	/// Tells the detector that something other than a modifier key was pressed: a key, or a press of a pointer button.
+	/// </summary>
 	/// <remarks>
-	/// The input uses the modifier that is held, if any, and it ends the tap in progress, so the two taps need no input between them.
+	/// The input uses the modifier that is held, if any, and it ends the tap in progress, so the two taps need no input
+	/// between them.
 	/// </remarks>
 	public void HandleOtherInput()
 	{

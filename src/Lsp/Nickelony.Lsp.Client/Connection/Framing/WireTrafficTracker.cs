@@ -8,22 +8,24 @@ using StreamJsonRpc.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Keeps the last messages of each direction of one session and the requests that wait for an answer, and logs them when one waits too long.
+/// Keeps the last messages of each direction of one session and the requests that wait for an answer,
+/// and logs them when one waits too long.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The formatter of the session records every message it decodes or encodes. A request that waits for the server's answer for the configured
-/// bound makes the tracker log one entry with the waiting requests and the kept messages, and each request is reported once. A request that waits
-/// past the bound after an earlier report is reported only when the server sent a message since, so a server that stopped answering produces
-/// one entry and not one per request, and a server that still answers other requests does not hide a request that stalls later.
+/// The formatter of the session records every message it decodes or encodes. A request that waits
+/// for the server's answer for the configured bound makes the tracker log one entry with the waiting requests
+/// and the kept messages, and each request is reported once. A request that waits past the bound after an earlier
+/// report is reported only when the server sent a message since, so a server that stopped answering produces one entry
+/// and not one per request, and a server that still answers other requests does not hide a request that stalls later.
 /// </para>
 /// <para>
-/// The tracker keeps at most <see cref="MaxTrackedRequests"/> waiting requests of each side and drops the oldest beyond that, because a request
-/// that never gets an answer would otherwise stay for the session.
+/// The tracker keeps at most <see cref="MaxTrackedRequests"/> waiting requests of each side and drops
+/// the oldest beyond that, because a request that never gets an answer would otherwise stay for the session.
 /// </para>
 /// <para>
-/// A <c>workspace/diagnostic</c> request is never tracked, because a server may hold it open until it has a report, so its wait says
-/// nothing about the server.
+/// A <c>workspace/diagnostic</c> request is never tracked, because a server may hold it open until it has a report,
+/// so its wait says nothing about the server.
 /// </para>
 /// <para>
 /// The tracker takes its own lock for each call and never calls into the logger while it holds it.
@@ -283,10 +285,12 @@ internal sealed class WireTrafficTracker : IDisposable
 	}
 
 	/// <summary>
-	/// Logs the report for the request that has waited longest now, whatever it has waited, because the session cannot wait on its answer.
+	/// Logs the report for the request that has waited longest now, whatever it has waited, because the session
+	/// cannot wait on its answer.
 	/// </summary>
 	/// <param name="reason">
-	/// Why the session cannot wait on, as a clause such as <c>the session was marked unresponsive</c>, which the report states.
+	/// Why the session cannot wait on, as a clause such as <c>the session was marked unresponsive</c>,
+	/// which the report states.
 	/// </param>
 	/// <remarks>
 	/// Nothing is logged when no request waits, when every waiting request was reported already, or after disposal.
@@ -353,7 +357,10 @@ internal sealed class WireTrafficTracker : IDisposable
 		{
 			builder
 				.AppendLine()
-				.Append(CultureInfo.InvariantCulture, $"  - {request.Method}, id {id}, {(long)_timeProvider.GetElapsedTime(request.Timestamp).TotalMilliseconds} ms");
+				.Append(
+					CultureInfo.InvariantCulture,
+					$"  - {request.Method}, id {id}, {(long)_timeProvider.GetElapsedTime(request.Timestamp).TotalMilliseconds} ms"
+				);
 		}
 
 		if (pending.Count > MaxListedRequests)
@@ -374,7 +381,10 @@ internal sealed class WireTrafficTracker : IDisposable
 		{
 			builder
 				.AppendLine()
-				.Append(CultureInfo.InvariantCulture, $"  - {(long)_timeProvider.GetElapsedTime(message.Timestamp).TotalMilliseconds} ms ago: {message.Text}");
+				.Append(
+					CultureInfo.InvariantCulture,
+					$"  - {(long)_timeProvider.GetElapsedTime(message.Timestamp).TotalMilliseconds} ms ago: {message.Text}"
+				);
 		}
 	}
 

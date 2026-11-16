@@ -12,6 +12,9 @@ internal sealed record SelectRangeArguments(
 	[property: Description("The zero-based line where the selection starts.")] int StartLine,
 	[property: Description("The zero-based character in the start line, counted in UTF-16 code units.")] int StartCharacter,
 	[property: Description("The zero-based line where the selection ends.")] int EndLine,
-	[property: Description("The zero-based character in the end line, counted in UTF-16 code units. The end of a range is exclusive.")] int EndCharacter,
+
+	[property: Description("The zero-based character in the end line, counted in UTF-16 code units. The end of a range is exclusive.")]
+		int EndCharacter,
+
 	[property: Description("The path or URI of the document. Omit it to select in the active document.")] string? Path = null
 );

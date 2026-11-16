@@ -1,7 +1,8 @@
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Delivers one signal-style callback stream to each subscriber one at a time while allowing different subscribers to run concurrently.
+/// Delivers one signal-style callback stream to each subscriber one at a time while allowing different subscribers
+/// to run concurrently.
 /// </summary>
 /// <typeparam name="THandler">The subscriber delegate type.</typeparam>
 internal sealed class SequentialSignalSubscriberSet<THandler> : SequentialSubscriberSet<THandler, SequentialSignalSubscription<THandler>>

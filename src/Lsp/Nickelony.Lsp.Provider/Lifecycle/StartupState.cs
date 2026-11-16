@@ -1,11 +1,14 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Owns a provider's startup flags and counters and the connection generations that fence stale connection events.</summary>
+/// <summary>
+/// Owns a provider's startup flags and counters and the connection generations that fence stale connection events.
+/// </summary>
 /// <remarks>
-/// Startup state and every write to the owning provider's state
-/// value are serialized by one lock, so connection-unavailable callbacks and startup completions observe a consistent view: a completion that records
-/// success on a generation fences itself against unavailability notifications for that same generation, and vice versa. The rationale lives
-/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
+/// Startup state
+/// and every write to the owning provider's state value are serialized by one lock, so connection-unavailable callbacks
+/// and startup completions observe a consistent view: a completion that records success on a generation
+/// fences itself against unavailability notifications for that same generation, and vice versa. The rationale lives in
+/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderInternals.md">provider internals guide</see>.
 /// </remarks>
 internal sealed class StartupState
 {
@@ -27,7 +30,9 @@ internal sealed class StartupState
 	private bool _transientStartupFailureReported;
 
 	/// <param name="client">The language-server client, or <see langword="null"/> when no server is configured.</param>
-	/// <param name="disposal">The disposal whose start freezes every state transition except the move to the terminal disposed state.</param>
+	/// <param name="disposal">
+	/// The disposal whose start freezes every state transition except the move to the terminal disposed state.
+	/// </param>
 	internal StartupState(ILanguageServerClient? client, ProviderLifetime disposal)
 	{
 		_client = client;
@@ -46,7 +51,9 @@ internal sealed class StartupState
 		}
 	}
 
-	/// <summary>Indicates whether a startup completed successfully at least once, so a current start attempt is a restart.</summary>
+	/// <summary>
+	/// Indicates whether a startup completed successfully at least once, so a current start attempt is a restart.
+	/// </summary>
 	internal bool HasCompletedStartupOnce
 	{
 		get
@@ -70,10 +77,13 @@ internal sealed class StartupState
 	/// <param name="notifyCapabilitiesChanged">
 	/// <see langword="true"/> to request a capabilities-changed notification when the state actually changed.
 	/// </param>
-	/// <returns><see langword="true"/> when the caller should raise the capabilities-changed event; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the caller should raise
+	/// the capabilities-changed event; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
-	/// Transitions are ignored once the provider has started disposing, and the disposed state is terminal: any later transition away
-	/// from it is ignored.
+	/// Transitions are ignored once the provider has started disposing, and the disposed state is terminal:
+	/// any later transition away from it is ignored.
 	/// </remarks>
 	internal bool TrySetState(LanguageServerFeatureProviderState state, bool notifyCapabilitiesChanged)
 	{
@@ -107,7 +117,8 @@ internal sealed class StartupState
 	}
 
 	/// <summary>
-	/// Forgets the failed start attempts and the failures reported for them, so the hard-failure latch opens and a later failure is reported again.
+	/// Forgets the failed start attempts and the failures reported for them, so the hard-failure latch opens
+	/// and a later failure is reported again.
 	/// </summary>
 	internal void ResetStartupFailures()
 	{
@@ -121,7 +132,9 @@ internal sealed class StartupState
 
 	/// <summary>Claims the one-time right to report a startup failure of the given persistence.</summary>
 	/// <param name="isPersistentFailure">Whether the failure is persistent for this provider instance.</param>
-	/// <returns><see langword="true"/> when the failure has not been reported yet; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the failure has not been reported yet; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool TryMarkStartupFailureReported(bool isPersistentFailure)
 	{
 		lock (_syncRoot)
@@ -144,8 +157,8 @@ internal sealed class StartupState
 	}
 
 	/// <summary>
-	/// Invalidates the startup-succeeded flag when the provider observes a connection failure itself, rather than through the client's
-	/// unavailable event.
+	/// Invalidates the startup-succeeded flag when the provider observes
+	/// a connection failure itself, rather than through the client's unavailable event.
 	/// </summary>
 	internal void InvalidateStartupSucceeded()
 	{
@@ -154,15 +167,16 @@ internal sealed class StartupState
 	}
 
 	/// <summary>
-	/// Handles a connection-unavailable notification raised by the client (the client-event counterpart of <see cref="InvalidateStartupSucceeded"/>).
+	/// Handles a connection-unavailable notification raised by the client (the client-event counterpart
+	/// of <see cref="InvalidateStartupSucceeded"/>).
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the notification invalidated a startup that had completed on that generation and the caller should transition
-	/// the provider state; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the notification invalidated a startup that had completed on that generation
+	/// and the caller should transition the provider state; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// The unavailable generation is recorded even when the notification does not invalidate a completed startup, so a startup that completes
-	/// afterwards on the same generation still fails its fencing check.
+	/// The unavailable generation is recorded even when the notification does not invalidate a completed startup,
+	/// so a startup that completes afterwards on the same generation still fails its fencing check.
 	/// </remarks>
 	internal bool HandleClientConnectionUnavailable(long connectionGeneration)
 	{
@@ -183,16 +197,17 @@ internal sealed class StartupState
 	}
 
 	/// <summary>
-	/// Completes a successful startup on <paramref name="connectionGeneration"/> when the client is still ready on that generation.
+	/// Completes a successful startup on <paramref name="connectionGeneration"/> when the client is still ready
+	/// on that generation.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the startup is accepted, in which case <paramref name="previousState"/> holds the provider state
-	/// before the transition; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the startup is accepted, in which case <paramref name="previousState"/> holds
+	/// the provider state before the transition; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// The startup fails when the provider is disposing, when the generation is zero, when the generation was already reported unavailable,
-	/// when no client is configured, or when the client is not ready on the same generation. A successful startup resets the failure counters
-	/// and reporting flags.
+	/// The startup fails when the provider is disposing, when the generation is zero, when the generation
+	/// was already reported unavailable, when no client is configured, or when the client is not ready
+	/// on the same generation. A successful startup resets the failure counters and reporting flags.
 	/// </remarks>
 	internal bool TryCompleteSuccessfulStart(long connectionGeneration, out LanguageServerFeatureProviderState previousState)
 	{

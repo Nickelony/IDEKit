@@ -2,14 +2,18 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Maps the protocol insert-text mode onto the shared <see cref="CompletionInsertTextMode"/> vocabulary.</summary>
+/// <summary>
+/// Maps the protocol insert-text mode onto the shared <see cref="CompletionInsertTextMode"/> vocabulary.
+/// </summary>
 internal static class CompletionInsertTextModeConversion
 {
 	/// <summary>Resolves a protocol insert-text mode to the corresponding member.</summary>
-	/// <param name="mode">The protocol mode, or <see langword="null"/> when neither the item nor the list defaults carried it.</param>
+	/// <param name="mode">
+	/// The protocol mode, or <see langword="null"/> when neither the item nor the list defaults carried it.
+	/// </param>
 	/// <returns>
-	/// The matching member, or <see langword="null"/> for an omitted or unrecognized mode, so the item names none and a host applies the default
-	/// that the client advertises.
+	/// The matching member, or <see langword="null"/> for an omitted or unrecognized mode, so the item names
+	/// none and a host applies the default that the client advertises.
 	/// </returns>
 	internal static CompletionInsertTextMode? FromProtocol(Protocol.InsertTextMode? mode)
 	{

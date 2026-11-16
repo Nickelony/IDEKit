@@ -8,8 +8,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// Every package readme opens with the same header, so the NuGet page of each package reads alike: the title, a bold summary, the three badges
-/// and the paragraph that says what the package does. A readme holds no callout, because NuGet does not render one.
+/// Every package readme opens with the same header, so the NuGet page of each package reads alike: the title,
+/// a bold summary, the three badges and the paragraph that says what the package does. A readme holds no callout,
+/// because NuGet does not render one.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

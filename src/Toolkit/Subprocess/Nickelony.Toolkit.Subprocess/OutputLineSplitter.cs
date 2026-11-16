@@ -3,11 +3,14 @@ using System.Text;
 
 namespace Nickelony.Toolkit.Subprocess;
 
-/// <summary>Splits the text of a redirected stream into lines and hands each line to a host callback while the process runs.</summary>
+/// <summary>
+/// Splits the text of a redirected stream into lines and hands each line to a host callback while the process runs.
+/// </summary>
 /// <remarks>
-/// A line ends at a line feed, and the carriage return before it is dropped. A line that reaches <see cref="MaxLineLength"/> characters
-/// is delivered in pieces, so a stream without line terminators cannot grow the buffer without bound. The callback runs on the caller's thread;
-/// an exception it throws ends the callbacks, and the splitter drops the rest of the text so the stream keeps draining.
+/// A line ends at a line feed, and the carriage return before it is dropped. A line that reaches
+/// <see cref="MaxLineLength"/> characters is delivered in pieces, so a stream without line terminators cannot grow
+/// the buffer without bound. The callback runs on the caller's thread; an exception it throws ends the callbacks,
+/// and the splitter drops the rest of the text so the stream keeps draining.
 /// </remarks>
 internal sealed class OutputLineSplitter
 {

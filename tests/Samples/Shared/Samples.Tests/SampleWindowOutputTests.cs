@@ -8,7 +8,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers what the libraries log: the warnings and the errors reach the Output tab, and a lower level does not.</summary>
+/// <summary>
+/// Covers what the libraries log: the warnings and the errors reach the Output tab, and a lower level does not.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -30,7 +32,10 @@ public sealed class SampleWindowOutputTests
 				// A library logs from a thread of the pool, and the window reads the tab on the UI thread.
 				await Task.Run(() => window.Workbench.Logger.LogWarning("{Message}", Warning), TestContext.CancellationToken);
 
-				await SampleTestHost.WaitUntilAsync(() => window.OutputText?.Contains(Warning, StringComparison.Ordinal) == true, "The warning did not reach the Output tab.");
+				await SampleTestHost.WaitUntilAsync(
+					() => window.OutputText?.Contains(Warning, StringComparison.Ordinal) == true,
+					"The warning did not reach the Output tab."
+				);
 
 				Assert.Contains($"warning: {Warning}", window.OutputText!);
 			}
@@ -52,7 +57,10 @@ public sealed class SampleWindowOutputTests
 				window.Workbench.Logger.LogError(new InvalidOperationException("the server is gone"), "The language server stopped");
 
 				// A line logged on the UI thread is posted like any other, so it reaches the tab after the call returns.
-				await SampleTestHost.WaitUntilAsync(() => window.OutputText?.Contains(Line, StringComparison.Ordinal) == true, "The error did not reach the Output tab.");
+				await SampleTestHost.WaitUntilAsync(
+					() => window.OutputText?.Contains(Line, StringComparison.Ordinal) == true,
+					"The error did not reach the Output tab."
+				);
 			}
 		);
 	}

@@ -22,19 +22,24 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 
 #endif // AVALONIA
 
-/// <summary>Underlines the links of a document while the editor renders the text view, and finds the link at an offset.</summary>
+/// <summary>
+/// Underlines the links of a document while the editor renders the text view, and finds the link at an offset.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The colorizer anchors each link to the document it was set for, so an edit moves the underline with the text until the next answer
-/// replaces the links; a link whose text an edit deleted draws nothing and is found nowhere. A link that spans lines is underlined on each of them.
+/// The colorizer anchors each link to the document it was set for, so an edit moves the underline with the text
+/// until the next answer replaces the links; a link whose text an edit deleted draws nothing and is found nowhere.
+/// A link that spans lines is underlined on each of them.
 /// </para>
 /// <para>
-/// The host removes the colorizer from the text view's line transformers before the view is torn down, and the colorizer is single-threaded:
-/// call its members from the thread that owns the view. The controller of <see cref="DocumentLinkControllerFactory"/> sets the links.
+/// The host removes the colorizer from the text view's line transformers before the view
+/// is torn down, and the colorizer is single-threaded: call its members from the thread that owns the view.
+/// The controller of <see cref="DocumentLinkControllerFactory"/> sets the links.
 /// </para>
 /// <para>
-/// A link is underlined and takes the color of the key <see cref="LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground"/>,
-/// which the text view resolves, so a switch of the theme variant redraws the links. A <see cref="Style"/> that the host assigns outranks the key.
+/// A link is underlined and takes the color
+/// of the key <see cref="LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground"/>, which the text view resolves,
+/// so a switch of the theme variant redraws the links. A <see cref="Style"/> that the host assigns outranks the key.
 /// </para>
 /// </remarks>
 public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
@@ -49,7 +54,6 @@ public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 	private TextRunStyle? _style;
 
 	// The links as the provider answered them, whose ranges address the text of the answer.
-	private IReadOnlyList<DocumentLink> _links = [];
 
 	// The document the segments are anchored to; a null document anchors nothing.
 	private TextDocument? _document;
@@ -75,7 +79,9 @@ public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 		_apply = element => TextRunStyleApplier.Apply(element, EffectiveStyle);
 	}
 
-	/// <summary>How a link is drawn, or <see langword="null"/> for the underlined text of the key of the colorizer.</summary>
+	/// <summary>
+	/// How a link is drawn, or <see langword="null"/> for the underlined text of the key of the colorizer.
+	/// </summary>
 	/// <remarks>
 	/// A style assigned between passes applies to the next pass, so the view is redrawn when the style changes.
 	/// </remarks>
@@ -94,12 +100,15 @@ public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 
 	/// <summary>The links on show, as the provider answered them.</summary>
 	/// <remarks>
-	/// Their ranges address the text of the answer, so an edit makes them stale; <see cref="FindAt"/> reads the anchored position instead.
+	/// Their ranges address the text of the answer, so an edit makes them stale;
+	/// <see cref="FindAt"/> reads the anchored position instead.
 	/// </remarks>
-	public IReadOnlyList<DocumentLink> Links => _links;
+	public IReadOnlyList<DocumentLink> Links { get; private set; } = [];
 
 	/// <summary>Replaces the links the colorizer underlines and redraws the view.</summary>
-	/// <param name="links">The links, whose ranges address the text the view shows; an empty list draws nothing.</param>
+	/// <param name="links">
+	/// The links, whose ranges address the text the view shows; an empty list draws nothing.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="links"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
@@ -113,7 +122,8 @@ public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 
 		TextDocument? document = _textView.Document;
 
-		_links = links;
+		Links = links;
+
 		_segments = null;
 		_document = document;
 
@@ -178,7 +188,9 @@ public sealed class DocumentLinkColorizer : DocumentColorizingTransformer
 		}
 	}
 
-	/// <summary>The anchored span of one link, whose offsets the collection moves with the edits of its document.</summary>
+	/// <summary>
+	/// The anchored span of one link, whose offsets the collection moves with the edits of its document.
+	/// </summary>
 	private sealed class LinkSegment(DocumentLink link) : TextSegment
 	{
 		internal DocumentLink Link { get; } = link;

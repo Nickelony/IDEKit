@@ -25,8 +25,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the factory builds a hover controller over a real text area: the pointer source, the engine dispatcher, and the creation rules.
-/// The request coordination itself is covered by the controller tests, which run without an editor.
+/// Verifies that the factory builds a hover controller over a real text area: the pointer source,
+/// the engine dispatcher, and the creation rules. The request coordination itself is covered by the controller tests,
+/// which run without an editor.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -437,8 +438,8 @@ public sealed class HoverControllerFactoryTests
 	}
 
 	/// <summary>
-	/// A factory-built controller whose pointer rests over offset 2 and whose provider answers when the test completes <see cref="Answer"/>,
-	/// so the test changes the editor while the hover is in flight.
+	/// A factory-built controller whose pointer rests over offset 2 and whose provider answers
+	/// when the test completes <see cref="Answer"/>, so the test changes the editor while the hover is in flight.
 	/// </summary>
 	private sealed class InFlightHover : IDisposable
 	{

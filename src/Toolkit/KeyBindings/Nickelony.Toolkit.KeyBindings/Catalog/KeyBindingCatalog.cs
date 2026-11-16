@@ -5,11 +5,12 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Catalog of the commands that have key bindings, found by command id.</summary>
 /// <remarks>
-/// Two default bindings conflict only when their <see cref="KeyBindingDescriptor.Context"/> tokens can be co-active (the same token,
-/// or either <see langword="null"/>). The same chord in two contexts is legal, but a chord claimed twice within one context - or by a context-scoped
-/// and an always-active command - is rejected. Command ids compare ordinally. The defaults are checked under US QWERTY, where a stroke
-/// by position names its own key, so a default <c>Control+[K]</c> beside <c>Control+K</c> is rejected, because the catalog ships to every layout
-/// and must not rely on the dispatcher's tie-break between the two readings of a press.
+/// Two default bindings conflict only when their <see cref="KeyBindingDescriptor.Context"/>
+/// tokens can be co-active (the same token, or either <see langword="null"/>). The same chord in two contexts is legal,
+/// but a chord claimed twice within one context - or by a context-scoped and an always-active command - is rejected.
+/// Command ids compare ordinally. The defaults are checked under US QWERTY, where a stroke by position
+/// names its own key, so a default <c>Control+[K]</c> beside <c>Control+K</c> is rejected, because the catalog ships
+/// to every layout and must not rely on the dispatcher's tie-break between the two readings of a press.
 /// </remarks>
 public sealed class KeyBindingCatalog
 {
@@ -21,9 +22,9 @@ public sealed class KeyBindingCatalog
 	/// <param name="descriptors">The descriptors to include in the catalog.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptors"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The list contains a <see langword="null"/> entry, a command id is duplicated, a former id is the id or a former id of another command,
-	/// a context token is empty or whitespace-only, two descriptors claim the same default chord in co-active contexts, or one default chord
-	/// is a strict prefix of another chord in a co-active context.
+	/// The list contains a <see langword="null"/> entry, a command id is duplicated, a former id is the id or a former
+	/// id of another command, a context token is empty or whitespace-only, two descriptors claim the same default chord
+	/// in co-active contexts, or one default chord is a strict prefix of another chord in a co-active context.
 	/// </exception>
 	public KeyBindingCatalog(IReadOnlyList<KeyBindingDescriptor> descriptors)
 	{
@@ -64,8 +65,17 @@ public sealed class KeyBindingCatalog
 				// A chord two commands claim in co-active contexts can never resolve to one of them, so
 				// the declaration is rejected. Different tokens never overlap, which is what makes the
 				// same chord in two host modes legal.
-				if (BindingClaimRules.TryGetCoActiveClaim(claims: defaultClaims, candidate: claim, out ContextChord conflictingClaim, conflictingOwner: out _))
+				if (
+					BindingClaimRules.TryGetCoActiveClaim(
+						claims: defaultClaims,
+						candidate: claim,
+						out ContextChord conflictingClaim,
+						conflictingOwner: out _
+					)
+				)
+				{
 					throw new ArgumentException(DescribeDuplicateDefaultBinding(context, conflictingClaim.Context, binding), nameof(descriptors));
+				}
 
 				defaultClaims.Add(claim, descriptor.CommandId);
 				spellings[claim] = binding;
@@ -110,7 +120,9 @@ public sealed class KeyBindingCatalog
 
 	/// <summary>Tries to get the descriptor for a command id.</summary>
 	/// <param name="commandId">The command id to resolve, compared ordinally.</param>
-	/// <param name="descriptor">The matching descriptor when the method returns <see langword="true"/>; otherwise, <see langword="null"/>.</param>
+	/// <param name="descriptor">
+	/// The matching descriptor when the method returns <see langword="true"/>; otherwise, <see langword="null"/>.
+	/// </param>
 	/// <returns><see langword="true"/> when the command is cataloged; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -127,7 +139,9 @@ public sealed class KeyBindingCatalog
 
 	/// <summary>Tries to get the command that now has a former id.</summary>
 	/// <param name="formerId">The id a stored override may still name.</param>
-	/// <param name="descriptor">The command that lists the id as a former id; otherwise, <see langword="null"/>.</param>
+	/// <param name="descriptor">
+	/// The command that lists the id as a former id; otherwise, <see langword="null"/>.
+	/// </param>
 	/// <returns><see langword="true"/> when a command lists the id; otherwise, <see langword="false"/>.</returns>
 	internal bool TryGetDescriptorByFormerId(string formerId, [NotNullWhen(true)] out KeyBindingDescriptor? descriptor) =>
 		_descriptorsByFormerId.TryGetValue(formerId, out descriptor);
@@ -135,13 +149,14 @@ public sealed class KeyBindingCatalog
 	/// <summary>Finds the cataloged commands whose id a set of known ids does not contain.</summary>
 	/// <param name="knownIds">The ids of the commands the host can run, compared ordinally.</param>
 	/// <returns>
-	/// The ids of the cataloged commands with no match in <paramref name="knownIds"/>, in catalog order; an empty list when every cataloged command
-	/// has a match.
+	/// The ids of the cataloged commands with no match in <paramref name="knownIds"/>, in catalog order; an empty list
+	/// when every cataloged command has a match.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="knownIds"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A host calls it at startup, or in a test, with the ids of the commands it can run, so a mistyped id fails there instead of binding a key
-	/// that runs nothing. A command counts whether or not it has a default binding, because a user can bind it.
+	/// A host calls it at startup, or in a test, with the ids of the commands it can run, so a mistyped id fails
+	/// there instead of binding a key that runs nothing. A command counts whether or not it has a default binding,
+	/// because a user can bind it.
 	/// </remarks>
 	public IReadOnlyList<string> FindUnknownCommands(IEnumerable<string> knownIds)
 	{

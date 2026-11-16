@@ -7,10 +7,12 @@ namespace Nickelony.CodeKit.Text.Roslyn;
 /// <summary>Converts between the text types of the Roslyn compiler platform and the text model of the editor.</summary>
 /// <remarks>
 /// <para>
-/// A span and a change address offsets, as <see cref="TextRange"/> and <see cref="TextIncrementalEdit"/> do, so they convert without the text.
-/// A line position does not: Roslyn ends a line at U+0085, U+2028 and U+2029 too, not only at a line feed, a carriage return and their pair,
-/// so its line numbers differ from a host's, which counts only those three, as soon as a document holds one of them. A line position converts
-/// through the offset of the <see cref="SourceText"/> it was counted in, and the <see cref="TextLineMap"/> gives the other side its own numbers.
+/// A span and a change address offsets,
+/// as <see cref="TextRange"/> and <see cref="TextIncrementalEdit"/> do, so they convert without the text.
+/// A line position does not: Roslyn ends a line at U+0085, U+2028 and U+2029 too, not only at a line feed,
+/// a carriage return and their pair, so its line numbers differ from a host's, which counts only those three,
+/// as soon as a document holds one of them. A line position converts through the offset of the <see cref="SourceText"/>
+/// it was counted in, and the <see cref="TextLineMap"/> gives the other side its own numbers.
 /// </para>
 /// <para>
 /// Both sides count a character as one UTF-16 code unit.
@@ -43,14 +45,17 @@ public static class RoslynTextConversion
 	/// <param name="source">The text that Roslyn counted the position in.</param>
 	/// <param name="lineMap">The line map of the same text, which numbers its lines as the host does.</param>
 	/// <returns>The position in the numbering of <paramref name="lineMap"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="lineMap"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="source"/> or <paramref name="lineMap"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The line of <paramref name="position"/> is past the last line of <paramref name="source"/>, or its character is past the end of its line.
+	/// The line of <paramref name="position"/> is past the last line of <paramref name="source"/>, or its character
+	/// is past the end of its line.
 	/// </exception>
 	/// <remarks>
 	/// Roslyn carries a character past the end of its line over to a following line, so the conversion
-	/// checks the character itself. A character inside the line break of its line, such as between the CR and the LF of a CRLF pair,
-	/// is a position Roslyn reports, and converts.
+	/// checks the character itself. A character inside the line break of its line, such as between the CR and the LF
+	/// of a CRLF pair, is a position Roslyn reports, and converts.
 	/// </remarks>
 	public static TextPosition ToTextPosition(LinePosition position, SourceText source, TextLineMap lineMap)
 	{
@@ -71,7 +76,9 @@ public static class RoslynTextConversion
 	/// <param name="lineMap">The line map of the text, which numbers its lines as the host does.</param>
 	/// <param name="source">The same text, in which Roslyn counts the result.</param>
 	/// <returns>The line position in the numbering of <paramref name="source"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="lineMap"/> or <paramref name="source"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="lineMap"/> or <paramref name="source"/> is <see langword="null"/>.
+	/// </exception>
 	public static LinePosition ToLinePosition(TextPosition position, TextLineMap lineMap, SourceText source)
 	{
 		ArgumentNullException.ThrowIfNull(lineMap);
@@ -85,9 +92,12 @@ public static class RoslynTextConversion
 	/// <param name="source">The text that Roslyn counted the span in.</param>
 	/// <param name="lineMap">The line map of the same text, which numbers its lines as the host does.</param>
 	/// <returns>The range in the numbering of <paramref name="lineMap"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="lineMap"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="source"/> or <paramref name="lineMap"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// An end of <paramref name="span"/> lies outside <paramref name="source"/>, as <see cref="ToTextPosition"/> defines it.
+	/// An end of <paramref name="span"/> lies outside <paramref name="source"/>,
+	/// as <see cref="ToTextPosition"/> defines it.
 	/// </exception>
 	public static TextPositionRange ToTextPositionRange(LinePositionSpan span, SourceText source, TextLineMap lineMap) =>
 		new(ToTextPosition(span.Start, source, lineMap), ToTextPosition(span.End, source, lineMap));
@@ -97,7 +107,9 @@ public static class RoslynTextConversion
 	/// <param name="lineMap">The line map of the text, which numbers its lines as the host does.</param>
 	/// <param name="source">The same text, in which Roslyn counts the result.</param>
 	/// <returns>The span in the numbering of <paramref name="source"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="lineMap"/> or <paramref name="source"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="lineMap"/> or <paramref name="source"/> is <see langword="null"/>.
+	/// </exception>
 	public static LinePositionSpan ToLinePositionSpan(TextPositionRange range, TextLineMap lineMap, SourceText source) =>
 		new(ToLinePosition(range.Start, lineMap, source), ToLinePosition(range.End, lineMap, source));
 }

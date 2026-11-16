@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
-/// <summary>Computes how fast a control scrolls while the pointer drags near the start or the end of its layout axis.</summary>
+/// <summary>
+/// Computes how fast a control scrolls while the pointer drags near the start or the end of its layout axis.
+/// </summary>
 public static class AutoScrollOperations
 {
 	private const double EdgeSize = 35.0;
@@ -11,8 +13,9 @@ public static class AutoScrollOperations
 	/// <param name="position">The position of the pointer along the layout axis, relative to the viewport.</param>
 	/// <param name="viewportExtent">The extent of the viewport along the layout axis.</param>
 	/// <returns>
-	/// A negative step near the start edge, a positive step near the end edge and zero elsewhere. The step grows with the depth into the edge band,
-	/// from 1 to a cap of 14; a viewport shorter than four edge bands uses a quarter of its extent as the band.
+	/// A negative step near the start edge, a positive step near the end edge and zero elsewhere. The step grows
+	/// with the depth into the edge band, from 1 to a cap of 14; a viewport shorter than four edge bands uses a quarter
+	/// of its extent as the band.
 	/// </returns>
 	public static double GetStep(double position, double viewportExtent)
 	{

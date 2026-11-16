@@ -77,7 +77,7 @@ public sealed class DragHubTests
 		Assert.IsFalse(payload.IsExternal);
 		Assert.IsFalse(payload.IsFromOtherHub);
 
-		CollectionAssert.AreEqual(new[] { "C:\\x" }, payload.Files.ToArray());
+		Assert.AreSequenceEqual(["C:\\x"], [.. payload.Files]);
 		Assert.AreEqual("text", payload.Text);
 	}
 
@@ -132,7 +132,7 @@ public sealed class DragHubTests
 		DragPayload payload = hub.ReadPayload(DragHub.DescribeSession(session).ToText(), [], null);
 
 		Assert.IsTrue(payload.TryGetItems(out IReadOnlyList<string> strings));
-		CollectionAssert.AreEqual(new[] { "a", "b" }, strings.ToArray());
+		Assert.AreSequenceEqual(["a", "b"], [.. strings]);
 		Assert.IsFalse(payload.TryGetItems(out IReadOnlyList<int> _));
 	}
 
@@ -160,13 +160,19 @@ public sealed class DragHubTests
 		TransferResult result = await session.Completion;
 		events.Add($"awaited {result.Outcome}");
 
-		CollectionAssert.AreEqual(new[] { "callback Completed", "awaited Completed" }, events);
+		Assert.AreSequenceEqual(["callback Completed", "awaited Completed"], events);
 	}
 
 	[TestMethod]
 	public void TheDescriptor_RoundTripsThroughText()
 	{
-		DragDescriptor descriptor = new(SessionId: Guid.NewGuid(), ProcessId: 4242, SourceId: Guid.NewGuid(), SourceKind: "files; with=odd chars/é", Count: 3);
+		DragDescriptor descriptor = new(
+			SessionId: Guid.NewGuid(),
+			ProcessId: 4242,
+			SourceId: Guid.NewGuid(),
+			SourceKind: "files; with=odd chars/é",
+			Count: 3
+		);
 
 		Assert.IsTrue(DragDescriptor.TryParse(descriptor.ToText(), out DragDescriptor? parsed));
 		Assert.AreEqual(descriptor, parsed);

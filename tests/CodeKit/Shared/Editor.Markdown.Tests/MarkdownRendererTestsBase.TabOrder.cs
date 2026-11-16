@@ -16,9 +16,9 @@ public abstract partial class MarkdownRendererTestsBase
 	protected const string EditorStop = "editor";
 
 	/// <summary>
-	/// Shows the content in a host window and presses Tab until the focus comes back to where it started or leaves the content,
-	/// and names each element that took the focus: <see cref="LinkStop"/> for a link, <see cref="EditorStop"/> for a code-block editor
-	/// and another word for any other.
+	/// Shows the content in a host window and presses Tab until the focus comes back to where it started
+	/// or leaves the content, and names each element that took the focus: <see cref="LinkStop"/> for a link,
+	/// <see cref="EditorStop"/> for a code-block editor and another word for any other.
 	/// </summary>
 	protected abstract IReadOnlyList<string> TabThrough(SharedControl content);
 
@@ -27,7 +27,9 @@ public abstract partial class MarkdownRendererTestsBase
 	{
 		var options = new MarkdownRenderOptions { FocusableLinks = true };
 
-		IReadOnlyList<string> stops = TabThrough(MarkdownRenderer.CreateContent("See [docs](https://example.com) now.", MarkdownRenderTheme.Default, options));
+		IReadOnlyList<string> stops = TabThrough(
+			MarkdownRenderer.CreateContent("See [docs](https://example.com) now.", MarkdownRenderTheme.Default, options)
+		);
 
 		Assert.AreSequenceEqual([LinkStop], stops);
 	}

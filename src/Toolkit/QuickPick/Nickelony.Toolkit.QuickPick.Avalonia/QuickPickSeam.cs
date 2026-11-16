@@ -13,10 +13,13 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
-/// <summary>Gives the shared quick-pick presenter its Avalonia calls: the popup, the subscriptions, and the focus.</summary>
+/// <summary>
+/// Gives the shared quick-pick presenter its Avalonia calls: the popup, the subscriptions, and the focus.
+/// </summary>
 /// <remarks>
-/// An Avalonia popup outside the logical tree takes no control themes, so the box would render as an empty frame; the popup therefore takes the host
-/// as its logical parent. The two toolkit packages declare the same members, so the shared presenter reads one set of names.
+/// An Avalonia popup outside the logical tree takes no control themes, so the box would render as an empty frame;
+/// the popup therefore takes the host as its logical parent. The two toolkit packages declare the same members,
+/// so the shared presenter reads one set of names.
 /// </remarks>
 internal static class QuickPickSeam
 {
@@ -94,14 +97,22 @@ internal static class QuickPickSeam
 			target.Focus();
 	}
 
-	/// <summary>Tells whether the held modifiers ask to open the item to the side: Cmd on macOS, and Ctrl on any other system.</summary>
+	/// <summary>
+	/// Tells whether the held modifiers ask to open the item to the side: Cmd on macOS, and Ctrl on any other system.
+	/// </summary>
 	/// <param name="modifiers">The modifiers held for the key press or the click.</param>
 	/// <param name="isMacOS">Whether the host runs on macOS.</param>
 	/// <returns><see langword="true"/> when the modifier of the system is held.</returns>
 	internal static bool OpensToSide(KeyModifiers modifiers, bool isMacOS) => modifiers.HasFlag(isMacOS ? KeyModifiers.Meta : KeyModifiers.Control);
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeInput']/*"/>
-	internal static IDisposable SubscribeInput(TextBox input, ListBox list, Func<Key, bool, bool> keyDown, Action textChanged, Action<int, bool> rowClicked)
+	internal static IDisposable SubscribeInput(
+		TextBox input,
+		ListBox list,
+		Func<Key, bool, bool> keyDown,
+		Action textChanged,
+		Action<int, bool> rowClicked
+	)
 	{
 		void KeyHandler(object? sender, KeyEventArgs e)
 		{
@@ -145,8 +156,8 @@ internal static class QuickPickSeam
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeDismissal']/*"/>
 	/// <remarks>
-	/// The keyboard focus leaving the window dismisses it too, which covers a click on another control of the host. The subscription starts
-	/// before the focus enters the window, and a focus that never entered raises nothing.
+	/// The keyboard focus leaving the window dismisses it too, which covers a click on another control of the host.
+	/// The subscription starts before the focus enters the window, and a focus that never entered raises nothing.
 	/// </remarks>
 	internal static IDisposable SubscribeDismissal(Control host, Popup popup, Action dismiss)
 	{

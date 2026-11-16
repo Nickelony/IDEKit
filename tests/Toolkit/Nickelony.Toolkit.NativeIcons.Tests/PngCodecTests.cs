@@ -2,7 +2,10 @@ using System.Buffers.Binary;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the PNG decoder against files other encoders wrote and against built files of every layout, and the encoder by round trip.</summary>
+/// <summary>
+/// Covers the PNG decoder against files other encoders wrote and against built files of every layout, and the encoder
+/// by round trip.
+/// </summary>
 [TestClass]
 public sealed class PngCodecTests
 {
@@ -79,7 +82,11 @@ public sealed class PngCodecTests
 
 			RasterImage image = PngCodec.Decode(png);
 
-			Assert.AreSequenceEqual(expected, image.Pixels.ToArray(), $"type {colorType}, depth {depth}, interlaced {interlaced}, first filter {firstFilter}");
+			Assert.AreSequenceEqual(
+				expected,
+				image.Pixels.ToArray(),
+				$"type {colorType}, depth {depth}, interlaced {interlaced}, first filter {firstFilter}"
+			);
 		}
 	}
 
@@ -168,7 +175,12 @@ public sealed class PngCodecTests
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
 		Assert.AreEqual(2048, image.Width);
-		Assert.IsLessThan((2048L * 2048 * 4) + (4L << 20), allocated, $"The decoder allocated {allocated:N0} bytes for {2048L * 2048 * 4:N0} bytes of pixels.");
+
+		Assert.IsLessThan(
+			(2048L * 2048 * 4) + (4L << 20),
+			allocated,
+			$"The decoder allocated {allocated:N0} bytes for {2048L * 2048 * 4:N0} bytes of pixels."
+		);
 	}
 
 	[TestMethod]
@@ -337,7 +349,11 @@ public sealed class PngCodecTests
 		{
 			try
 			{
-				files.AddRange(Directory.EnumerateFiles(root, "*.png", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }).Take(60));
+				files.AddRange(
+					Directory
+						.EnumerateFiles(root, "*.png", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
+						.Take(60)
+				);
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{
@@ -359,7 +375,10 @@ public sealed class PngCodecTests
 			{
 				image = PngCodec.Decode(bytes);
 			}
-			catch (InvalidDataException exception) when (exception.Message.Contains("larger", StringComparison.Ordinal) || exception.Message.Contains("sizes from", StringComparison.Ordinal))
+			catch (InvalidDataException exception)
+				when (exception.Message.Contains("larger", StringComparison.Ordinal)
+					|| exception.Message.Contains("sizes from", StringComparison.Ordinal)
+				)
 			{
 				continue;
 			}

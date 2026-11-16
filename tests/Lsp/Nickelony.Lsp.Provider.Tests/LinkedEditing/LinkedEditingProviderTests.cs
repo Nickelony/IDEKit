@@ -89,7 +89,11 @@ public sealed class LinkedEditingProviderTests
 		(RecordingDocumentRequestPipeline pipeline, LinkedEditingProvider provider) = Create();
 
 		pipeline.Response = Payload(new { ranges = new[] { RangeAt(0, 1, 4) } });
-		Assert.IsNull(await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false), "One range links nothing.");
+
+		Assert.IsNull(
+			await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false),
+			"One range links nothing."
+		);
 
 		pipeline.Response = Payload(new { ranges = Array.Empty<object>() });
 		Assert.IsNull(await provider.GetLinkedEditingRangesAsync(Request(), TestContext.CancellationToken).ConfigureAwait(false));

@@ -5,11 +5,12 @@ using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Runs the operations that no view state blocks, so the views follow the store: a discard, a rename, a save-as and a directory rename.
+/// Runs the operations that no view state blocks, so the views follow the store: a discard, a rename,
+/// a save-as and a directory rename.
 /// </summary>
 /// <remarks>
-/// A discard abandons the logical changes, and a rename, a save-as and a directory rename cannot lose view edits, so each acknowledges its result
-/// to the views afterwards and reports a view that did not follow.
+/// A discard abandons the logical changes, and a rename, a save-as and a directory rename cannot lose view edits,
+/// so each acknowledges its result to the views afterwards and reports a view that did not follow.
 /// </remarks>
 internal sealed class FollowOperationRunner
 {

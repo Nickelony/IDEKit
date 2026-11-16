@@ -24,7 +24,10 @@ public sealed partial class CompletionPresenterWindowTests
 			{
 				using (hosted.Controller)
 				{
-					var item = new CompletionItem("print") { LabelDetails = new CompletionLabelDetails { Detail = "(...)", Description = "function" } };
+					var item = new CompletionItem("print")
+					{
+						LabelDetails = new CompletionLabelDetails { Detail = "(...)", Description = "function" },
+					};
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 5)));
 

@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Converts between the editor's offsets and positions and the line and character position the protocol addresses.</summary>
+/// <summary>
+/// Converts between the editor's offsets and positions and the line and character position the protocol addresses.
+/// </summary>
 public static class ProtocolPositionConversion
 {
 	/// <summary>Converts an editor position to a protocol position, clamping negative coordinates to zero.</summary>
@@ -18,7 +20,9 @@ public static class ProtocolPositionConversion
 	/// <summary>Converts a protocol position into a zero-based text position.</summary>
 	/// <param name="position">The protocol position to convert.</param>
 	/// <param name="textPosition">Receives the converted text position.</param>
-	/// <returns><see langword="true"/> when the protocol position contained non-negative line and character values.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the protocol position contained non-negative line and character values.
+	/// </returns>
 	public static bool TryGetTextPosition(PositionPayload position, out TextPosition textPosition)
 	{
 		textPosition = default;

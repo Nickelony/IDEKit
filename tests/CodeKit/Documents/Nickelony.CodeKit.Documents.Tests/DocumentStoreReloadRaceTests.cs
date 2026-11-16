@@ -6,8 +6,8 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Holds a commit of a dirty document at the instant a platform replace leaves no file at the destination, and checks that a reload
-/// of the same document does not read that state.
+/// Holds a commit of a dirty document at the instant a platform replace leaves no file at the destination,
+/// and checks that a reload of the same document does not read that state.
 /// </summary>
 [TestClass]
 public sealed class DocumentStoreReloadRaceTests

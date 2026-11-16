@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the in-place edit of an XML property list: what changes, and the bytes that must stay as they were.</summary>
+/// <summary>
+/// Covers the in-place edit of an XML property list: what changes, and the bytes that must stay as they were.
+/// </summary>
 [TestClass]
 public sealed class InfoPlistWriterTests
 {
@@ -34,7 +36,11 @@ public sealed class InfoPlistWriterTests
 
 		Assert.IsTrue(changed);
 
-		string expected = Sample.Replace("\t</array>\n</dict>", "\t</array>\n\t<key>CFBundleIconFile</key>\n\t<string>AppIcon</string>\n</dict>", StringComparison.Ordinal);
+		string expected = Sample.Replace(
+			"\t</array>\n</dict>",
+			"\t</array>\n\t<key>CFBundleIconFile</key>\n\t<string>AppIcon</string>\n</dict>",
+			StringComparison.Ordinal
+		);
 
 		Assert.AreEqual(expected, text);
 	}
@@ -63,7 +69,11 @@ public sealed class InfoPlistWriterTests
 	[TestMethod]
 	public void SetString_AValueOfAnotherType_IsReplacedByAString()
 	{
-		string plist = Sample.Replace("\t<!--", "\t<key>CFBundleIconFile</key>\n\t<array><string>x</string></array>\n\t<!--", StringComparison.Ordinal);
+		string plist = Sample.Replace(
+			"\t<!--",
+			"\t<key>CFBundleIconFile</key>\n\t<array><string>x</string></array>\n\t<!--",
+			StringComparison.Ordinal
+		);
 
 		(string text, _) = InfoPlistWriter.SetString(plist, "CFBundleIconFile", "AppIcon");
 
@@ -98,7 +108,15 @@ public sealed class InfoPlistWriterTests
 
 		(string text, _) = InfoPlistWriter.SetString(plist, "CFBundleIconFile", "AppIcon");
 
-		Assert.AreEqual(plist.Replace("\t</array>\r\n</dict>", "\t</array>\r\n\t<key>CFBundleIconFile</key>\r\n\t<string>AppIcon</string>\r\n</dict>", StringComparison.Ordinal), text);
+		Assert.AreEqual(
+			plist.Replace(
+				"\t</array>\r\n</dict>",
+				"\t</array>\r\n\t<key>CFBundleIconFile</key>\r\n\t<string>AppIcon</string>\r\n</dict>",
+				StringComparison.Ordinal
+			),
+
+			text
+		);
 	}
 
 	[TestMethod]
@@ -108,7 +126,10 @@ public sealed class InfoPlistWriterTests
 
 		(string text, _) = InfoPlistWriter.SetString(plist, "K", "V");
 
-		Assert.AreEqual(Header + "<dict>\n    <key>A</key>\n    <string>B</string>\n    <key>K</key>\n    <string>V</string>\n</dict>\n</plist>\n", text);
+		Assert.AreEqual(
+			Header + "<dict>\n    <key>A</key>\n    <string>B</string>\n    <key>K</key>\n    <string>V</string>\n</dict>\n</plist>\n",
+			text
+		);
 	}
 
 	[TestMethod]
@@ -152,14 +173,19 @@ public sealed class InfoPlistWriterTests
 	[TestMethod]
 	public void SetString_ADocumentTypeWithAnInternalSubset_IsSkipped()
 	{
-		string plist = "<?xml version=\"1.0\"?>\n<!DOCTYPE plist [ <!ENTITY x \"y>z\"> ]>\n<plist>\n<dict>\n\t<key>A</key>\n\t<string>B</string>\n</dict>\n</plist>\n";
+		string plist =
+			"<?xml version=\"1.0\"?>\n<!DOCTYPE plist [ <!ENTITY x \"y>z\"> ]>\n<plist>\n<dict>\n\t<key>A</key>\n\t<string>B</string>\n</dict>\n</plist>\n";
+
 		Assert.IsTrue(InfoPlistWriter.HasKey(plist, "A"));
 	}
 
 	[TestMethod]
 	public void SetString_AnAttributeWithAGreaterThanSign_DoesNotEndTheTag()
 	{
-		string plist = Header.Replace("version=\"1.0\"", "version=\"1.0\" note=\"a>b\"", StringComparison.Ordinal) + "<dict>\n\t<key>A</key>\n\t<string>B</string>\n</dict>\n</plist>\n";
+		string plist =
+			Header.Replace("version=\"1.0\"", "version=\"1.0\" note=\"a>b\"", StringComparison.Ordinal)
+			+ "<dict>\n\t<key>A</key>\n\t<string>B</string>\n</dict>\n</plist>\n";
+
 		Assert.IsTrue(InfoPlistWriter.HasKey(plist, "A"));
 	}
 
@@ -191,7 +217,7 @@ public sealed class InfoPlistWriterTests
 
 	[TestMethod]
 	public void DecodeUtf8_BytesThatAreNoUtf8_ThrowsInvalidData() =>
-		Assert.ThrowsExactly<InvalidDataException>(() => InfoPlistWriter.DecodeUtf8(new byte[] { (byte)'<', 0xE9, (byte)'>' }));
+		Assert.ThrowsExactly<InvalidDataException>(() => InfoPlistWriter.DecodeUtf8([(byte)'<', 0xE9, (byte)'>']));
 
 	[TestMethod]
 	public void HasKey_TheKeysOfTheRootDictionary_AreFoundAndOthersAreNot()

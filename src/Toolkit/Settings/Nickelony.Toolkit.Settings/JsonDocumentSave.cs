@@ -11,29 +11,31 @@ public enum JsonDocumentSaveOutcome
 	/// <summary>The file holds the new document.</summary>
 	Saved = 1,
 
-	/// <summary>The store holds a rejected file, so the save wrote nothing and the file is as the user left it.</summary>
+	/// <summary>
+	/// The store holds a rejected file, so the save wrote nothing and the file is as the user left it.
+	/// </summary>
 	Rejected = 2,
 
 	/// <summary>The token canceled the save before the file was replaced, so the file holds the old document.</summary>
 	Canceled = 3,
 
 	/// <summary>
-	/// The write failed, so the store keeps the old document; the file holds the old one unless the final replace failed,
-	/// as <see cref="AtomicWriteOutcome.PublishStateUnknown"/> says.
+	/// The write failed, so the store keeps the old document; the file holds the old
+	/// one unless the final replace failed, as <see cref="AtomicWriteOutcome.PublishStateUnknown"/> says.
 	/// </summary>
 	Failed = 4,
 
 	/// <summary>
 	/// The file changed after the store last read or wrote it, so the save wrote nothing and left the file
-	/// as the other writer left it. The store reloaded the file, holds what it read, and raised <c>Changed</c>, so the caller applies its edit
-	/// to the reloaded document and saves again.
+	/// as the other writer left it. The store reloaded the file, holds what it read, and raised <c>Changed</c>,
+	/// so the caller applies its edit to the reloaded document and saves again.
 	/// </summary>
 	Conflict = 5,
 
 	/// <summary>
-	/// The file changed after the store last read or wrote it, and the save wrote the merge of the document with the file,
-	/// as <see cref="JsonDocumentConflictPolicy.Merge"/> says. The store holds the merged document and raised <c>Changed</c> with it, so the caller
-	/// reads <c>Current</c> and not the document it passed.
+	/// The file changed after the store last read or wrote it, and the save wrote the merge of the document
+	/// with the file, as <see cref="JsonDocumentConflictPolicy.Merge"/> says. The store holds the merged document
+	/// and raised <c>Changed</c> with it, so the caller reads <c>Current</c> and not the document it passed.
 	/// </summary>
 	Merged = 6,
 }
@@ -41,8 +43,9 @@ public enum JsonDocumentSaveOutcome
 /// <summary>How a save ended, and why when it did not save.</summary>
 /// <param name="Outcome">How the save ended.</param>
 /// <param name="RejectionReason">
-/// Why the file is rejected: the outcome is <see cref="JsonDocumentSaveOutcome.Rejected"/>, or it is <see cref="JsonDocumentSaveOutcome.Conflict"/>
-/// and the changed file cannot be read as the document; otherwise, <see langword="null"/>.
+/// Why the file is rejected: the outcome is <see cref="JsonDocumentSaveOutcome.Rejected"/>,
+/// or it is <see cref="JsonDocumentSaveOutcome.Conflict"/> and the changed file cannot be read
+/// as the document; otherwise, <see langword="null"/>.
 /// </param>
 /// <param name="Exception">
 /// The exception of a failed write, or of the unreadable file that ended a conflict; otherwise, <see langword="null"/>.

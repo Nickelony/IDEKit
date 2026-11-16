@@ -2,9 +2,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 
 /// <summary>Runs the command of a code action, a code lens or a completion item after the edits are applied.</summary>
 /// <remarks>
-/// A provider implements this contract beside <see cref="ICodeActionProvider"/> when its actions can carry a <see cref="CodeActionCommand"/>,
-/// and it offers an action only when it can run the action's command. The command may change documents on its own account, for example by asking
-/// the host to apply an edit, so the caller runs it after it applied <see cref="CodeAction.Edit"/> and not before. A completion item carries
+/// A provider implements this contract beside <see cref="ICodeActionProvider"/> when its actions
+/// can carry a <see cref="CodeActionCommand"/>, and it offers an action only when it can run the action's command.
+/// The command may change documents on its own account, for example by asking the host to apply an edit,
+/// so the caller runs it after it applied <see cref="CodeAction.Edit"/> and not before. A completion item carries
 /// its command in <see cref="Completion.CompletionItem.Command"/>, and the caller runs it after the commit.
 /// </remarks>
 public interface ICodeActionCommandRunner
@@ -13,8 +14,9 @@ public interface ICodeActionCommandRunner
 	/// <param name="command">The command of an action that this provider offered.</param>
 	/// <param name="cancellationToken">A token that can cancel the run.</param>
 	/// <returns>
-	/// <see langword="true"/> when the provider ran the command; otherwise, <see langword="false"/>, for example when the command
-	/// is not one of its own, the server is unavailable, or the server rejected the command.
+	/// <see langword="true"/> when the provider ran the command; otherwise, <see langword="false"/>,
+	/// for example when the command is not one of its own, the server is unavailable, or the server rejected
+	/// the command.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>

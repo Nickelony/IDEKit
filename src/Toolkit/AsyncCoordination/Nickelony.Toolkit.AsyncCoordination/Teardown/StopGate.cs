@@ -1,26 +1,28 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Teardown;
 
 /// <summary>
-/// Admits operations until its owner stops, tracks the operations in flight, memoizes the owner's stop task, and refuses a stop requested
-/// from inside an operation.
+/// Admits operations until its owner stops, tracks the operations in flight, memoizes the owner's stop task,
+/// and refuses a stop requested from inside an operation.
 /// </summary>
 /// <typeparam name="TOperation">The owner's operation type. Operations compare by reference.</typeparam>
 /// <remarks>
 /// <para>
-/// The gate has no lock of its own. The owner passes the lock that already orders its other state, and every member that reads or changes the gate's
-/// state requires the caller to hold it and throws <see cref="InvalidOperationException"/> otherwise, so admitting an operation, changing other owner
+/// The gate has no lock of its own. The owner passes the lock that already orders
+/// its other state, and every member that reads or changes the gate's state requires the caller to hold
+/// it and throws <see cref="InvalidOperationException"/> otherwise, so admitting an operation, changing other owner
 /// state and checking for a stop are one atomic step.
 /// </para>
 /// <para>
-/// The gate holds the state every owner that stops this way needs. Each owner keeps its own teardown: what it awaits, releases and disposes
-/// once the in-flight operations have completed.
+/// The gate holds the state every owner that stops this way needs. Each owner keeps its own teardown: what it awaits,
+/// releases and disposes once the in-flight operations have completed.
 /// </para>
 /// <para>
 /// A stop waits for every in-flight operation, so a stop requested from inside one of them can never complete.
-/// <see cref="Admit"/> marks the asynchronous flow of the operation, and <see cref="TryStop"/> throws for a caller whose flow
-/// carries the mark of an operation still in flight. The mark reaches everything the operation starts, a <see cref="Task.Run(Action)"/> included,
-/// and everything that runs on a thread while the marked code is on its stack. A stop requested after the operation completed is not affected.
-/// An owner that hands work to a dispatcher that may not flow the execution context wraps it with <see cref="Carry"/>.
+/// <see cref="Admit"/> marks the asynchronous flow of the operation, and <see cref="TryStop"/> throws for a caller
+/// whose flow carries the mark of an operation still in flight. The mark reaches everything the operation starts,
+/// a <see cref="Task.Run(Action)"/> included, and everything that runs on a thread while the marked
+/// code is on its stack. A stop requested after the operation completed is not affected. An owner that hands work
+/// to a dispatcher that may not flow the execution context wraps it with <see cref="Carry"/>.
 /// </para>
 /// </remarks>
 public sealed class StopGate<TOperation>
@@ -35,7 +37,8 @@ public sealed class StopGate<TOperation>
 
 	/// <summary>Initializes a gate that orders its state under the owner's lock.</summary>
 	/// <param name="syncRoot">
-	/// The owner's lock, a <see cref="Monitor"/> lock taken with <c>lock</c>, held by the caller of every member except <see cref="Carry"/>.
+	/// The owner's lock, a <see cref="Monitor"/> lock taken with <c>lock</c>, held by the caller of every member
+	/// except <see cref="Carry"/>.
 	/// </param>
 	public StopGate(object syncRoot)
 	{
@@ -67,18 +70,21 @@ public sealed class StopGate<TOperation>
 		ObjectDisposedException.ThrowIf(_stopping, owner);
 	}
 
-	/// <summary>Registers an operation that the stop waits for and marks the calling flow as running inside it.</summary>
+	/// <summary>
+	/// Registers an operation that the stop waits for and marks the calling flow as running inside it.
+	/// </summary>
 	/// <param name="operation">The operation to track until <see cref="Complete"/>.</param>
 	/// <param name="owner">The owner named by the exception.</param>
 	/// <exception cref="ObjectDisposedException">The owner began stopping.</exception>
 	/// <exception cref="InvalidOperationException">The caller does not hold the owner's lock.</exception>
 	/// <remarks>
 	/// <para>
-	/// A caller that already acquired a resource for the operation checks for a stop earlier in the same critical section, because a throw
-	/// here would leave the resource held.
+	/// A caller that already acquired a resource for the operation checks for a stop earlier
+	/// in the same critical section, because a throw here would leave the resource held.
 	/// </para>
 	/// <para>
-	/// The mark stays in the flow that continues the caller's asynchronous method. It does not reach the caller of that method.
+	/// The mark stays in the flow that continues the caller's asynchronous method. It does not reach the caller
+	/// of that method.
 	/// </para>
 	/// </remarks>
 	public void Admit(TOperation operation, object owner)
@@ -91,13 +97,18 @@ public sealed class StopGate<TOperation>
 		_scope.Value = new OperationScope(operation, _scope.Value);
 	}
 
-	/// <summary>Wraps an action so that it runs inside the operations the calling flow is inside, on whichever thread runs it.</summary>
+	/// <summary>
+	/// Wraps an action so that it runs inside the operations the calling flow is inside, on whichever thread runs it.
+	/// </summary>
 	/// <param name="action">The action to hand to a dispatcher.</param>
-	/// <returns>The action itself when the calling flow is inside no operation; otherwise, a wrapper that restores the mark around it.</returns>
+	/// <returns>
+	/// The action itself when the calling flow is inside no operation; otherwise, a wrapper that restores the mark
+	/// around it.
+	/// </returns>
 	/// <remarks>
-	/// A dispatcher that queues the action to a thread of its own, such as a loop that drains a queue, may not flow the execution context,
-	/// so the action would not carry the mark that <see cref="Admit"/> set. A stop requested from that action is as unable to complete
-	/// as one requested inline.
+	/// A dispatcher that queues the action to a thread of its own, such as a loop that drains a queue, may not flow
+	/// the execution context, so the action would not carry the mark that <see cref="Admit"/> set. A stop requested
+	/// from that action is as unable to complete as one requested inline.
 	/// </remarks>
 	public Action Carry(Action action)
 	{
@@ -137,23 +148,33 @@ public sealed class StopGate<TOperation>
 		_operations.Remove(operation);
 	}
 
-	/// <summary>Begins the stop unless one already began, and memoizes the task that <paramref name="createStopTask"/> builds.</summary>
-	/// <param name="createStopTask">Builds the stop task from the operations in flight. Runs at most once, under the owner's lock.</param>
-	/// <param name="stopTask">Receives the new stop task when this call began the stop; otherwise, the memoized one.</param>
+	/// <summary>
+	/// Begins the stop unless one already began, and memoizes the task that <paramref name="createStopTask"/> builds.
+	/// </summary>
+	/// <param name="createStopTask">
+	/// Builds the stop task from the operations in flight. Runs at most once, under the owner's lock.
+	/// </param>
+	/// <param name="stopTask">
+	/// Receives the new stop task when this call began the stop; otherwise, the memoized one.
+	/// </param>
 	/// <returns><see langword="true"/> when this call began the stop; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="InvalidOperationException">
-	/// The caller does not hold the owner's lock, the calling flow runs inside an operation that is still in flight,
-	/// <paramref name="createStopTask"/> returned <see langword="null"/>, or <paramref name="createStopTask"/> requested a stop itself.
+	/// The caller does not hold the owner's lock, the calling flow runs
+	/// inside an operation that is still in flight, <paramref name="createStopTask"/> returned <see langword="null"/>,
+	/// or <paramref name="createStopTask"/> requested a stop itself.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A new operation cannot be admitted once this call began the stop, so the operations handed to <paramref name="createStopTask"/>
-	/// are the complete set to wait for. The exception for a flow inside an operation applies to a repeated stop as well, because the memoized stop
-	/// task waits for the same operation. A caller that returns the task to its own caller does the rest of the teardown after it releases the lock.
+	/// A new operation cannot be admitted once this call began the stop, so the operations
+	/// handed to <paramref name="createStopTask"/> are the complete set to wait for. The exception for a flow
+	/// inside an operation applies to a repeated stop as well, because the memoized stop task
+	/// waits for the same operation. A caller that returns the task to its own caller does the rest of the teardown
+	/// after it releases the lock.
 	/// </para>
 	/// <para>
-	/// An exception from <paramref name="createStopTask"/> reaches the caller, and the gate keeps refusing new operations. A later call returns
-	/// a task that faults with the same exception, so a failed stop is never started a second time.
+	/// An exception from <paramref name="createStopTask"/> reaches the caller, and the gate
+	/// keeps refusing new operations. A later call returns a task that faults with the same exception, so a failed stop
+	/// is never started a second time.
 	/// </para>
 	/// </remarks>
 	public bool TryStop(Func<IReadOnlyList<TOperation>, Task> createStopTask, out Task stopTask)

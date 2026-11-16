@@ -4,8 +4,9 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers how a newer request, a cancellation, an invalidation, a host context change, and a disposal supersede an outstanding request,
-/// including the window between the coordinator's checks and the dispatched apply step, and the safe behavior of the gate after disposal.
+/// Covers how a newer request, a cancellation, an invalidation, a host context change, and a disposal supersede
+/// an outstanding request, including the window between the coordinator's checks and the dispatched apply step,
+/// and the safe behavior of the gate after disposal.
 /// </summary>
 public sealed partial class CompletionRequestGateTests
 {

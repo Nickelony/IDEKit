@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// Pins how the find helpers treat a pattern that can match the empty string: the matches carry a zero length, and the caller's start and end offsets
-/// still decide direction and inclusion.
+/// Pins how the find helpers treat a pattern that can match the empty string: the matches carry a zero length,
+/// and the caller's start and end offsets still decide direction and inclusion.
 /// </summary>
 [TestClass]
 public sealed class FindReplaceOperationsZeroWidthTests

@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the commit of a synchronization: the record it creates or updates, the leases it acquires, and the directive it returns.</summary>
+/// <summary>
+/// Covers the commit of a synchronization: the record it creates or updates, the leases it acquires, and the directive
+/// it returns.
+/// </summary>
 [TestClass]
 public sealed class DocumentSynchronizationCommitterTests
 {

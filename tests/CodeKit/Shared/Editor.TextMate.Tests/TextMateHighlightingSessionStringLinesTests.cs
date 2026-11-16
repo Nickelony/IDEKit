@@ -15,7 +15,8 @@ namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that the grammar of a language names the lines that begin inside a multi-line string, which a conversion of indentation must not change.
+/// Verifies that the grammar of a language names the lines that begin inside a multi-line string, which a conversion
+/// of indentation must not change.
 /// </summary>
 [STATestClass]
 public sealed class TextMateHighlightingSessionStringLinesTests

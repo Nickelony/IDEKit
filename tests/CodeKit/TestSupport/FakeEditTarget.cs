@@ -8,11 +8,12 @@ using ICSharpCode.AvalonEdit;
 namespace Nickelony.CodeKit.Testing;
 
 /// <summary>
-/// An <see cref="ITextEditTarget"/> test double that honors the edit-target contract: it applies the operations to its own content and publishes
-/// them to the editor document before returning.
+/// An <see cref="ITextEditTarget"/> test double that honors the edit-target contract: it applies the operations
+/// to its own content and publishes them to the editor document before returning.
 /// </summary>
 /// <remarks>
-/// Use this double where the contract matters, for example caret or selection behavior derived from the editor document after the edit.
+/// Use this double where the contract matters, for example caret or selection behavior derived from the editor document
+/// after the edit.
 /// </remarks>
 internal sealed class FakeEditTarget : ITextEditTarget
 {

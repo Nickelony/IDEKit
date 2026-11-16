@@ -5,7 +5,8 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers <c>Reset</c> and <c>ResetAll</c>: restoring defaults, preserved-entry handling, persistence failures, and the state a reset produces.
+/// Covers <c>Reset</c> and <c>ResetAll</c>: restoring defaults, preserved-entry handling, persistence failures,
+/// and the state a reset produces.
 /// </summary>
 public partial class KeyBindingServiceTests
 {

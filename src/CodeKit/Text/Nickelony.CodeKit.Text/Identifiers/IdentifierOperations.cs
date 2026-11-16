@@ -1,14 +1,16 @@
 namespace Nickelony.CodeKit.Text.Identifiers;
 
-/// <summary>Provides identifier-extraction utilities for editor features such as completion, hover, and definition navigation.</summary>
+/// <summary>
+/// Provides identifier-extraction utilities for editor features such as completion, hover, and definition navigation.
+/// </summary>
 public static class IdentifierOperations
 {
 	/// <summary>Returns the word that ends at the specified offset, using the default identifier rule.</summary>
 	/// <param name="text">The text to inspect.</param>
 	/// <param name="offset">The zero-based offset the word ends at. Values outside the text are clamped.</param>
 	/// <returns>
-	/// The contiguous sequence of letters, digits, or underscores ending at the offset, or an empty string when no such characters immediately
-	/// precede it.
+	/// The contiguous sequence of letters, digits, or underscores ending at the offset, or an empty string
+	/// when no such characters immediately precede it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <example>
@@ -19,16 +21,21 @@ public static class IdentifierOperations
 	/// </example>
 	public static string GetWordEndingAt(string text, int offset) => GetWordEndingAt(text, offset, IdentifierCharacterPolicy.Default);
 
-	/// <summary>Returns the word that ends at the specified offset, using the supplied token-character policy.</summary>
+	/// <summary>
+	/// Returns the word that ends at the specified offset, using the supplied token-character policy.
+	/// </summary>
 	/// <returns>
-	/// The contiguous sequence of characters accepted by the policy's part-character rule ending at the offset, or an empty string
-	/// when no such characters immediately precede it.
+	/// The contiguous sequence of characters accepted by the policy's part-character rule ending at the offset,
+	/// or an empty string when no such characters immediately precede it.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="policy"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="text"/> or <paramref name="policy"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The offset is clamped to the text bounds, and the result is the word text of the span <see cref="FindTokenSpan"/>
-	/// reports with <see cref="IdentifierSpanMode.EndingAtOffset"/> for the same policy, because both share one boundary walk. When no word ends
-	/// at the offset, this method returns an empty string while <see cref="FindTokenSpan"/> reports no token.
+	/// The offset is clamped to the text bounds, and the result is the word text of the span
+	/// <see cref="FindTokenSpan"/> reports with <see cref="IdentifierSpanMode.EndingAtOffset"/> for the same policy,
+	/// because both share one boundary walk. When no word ends at the offset, this method returns an empty string
+	/// while <see cref="FindTokenSpan"/> reports no token.
 	/// </remarks>
 	/// <example>
 	/// JavaScript allows <c>$</c> within identifiers:
@@ -61,11 +68,15 @@ public static class IdentifierOperations
 
 	/// <summary>Tries to locate an identifier or token span using the specified offset as a probe.</summary>
 	/// <returns>The resolved token span, or <see langword="null"/> when the probe does not identify a token.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> or <paramref name="policy"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="snapshot"/> or <paramref name="policy"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// The offset is clamped to the document bounds. <see cref="IdentifierSpanMode.Containing"/> and <see cref="IdentifierSpanMode.AtOffset"/> take
-	/// the maximal run of part-character-rule characters around the clamped offset, so a narrower start rule still resolves a continuation character
-	/// into its token. <see cref="IdentifierSpanMode"/> states what each mode does when the probe is not a token character.
+	/// The offset is clamped to the document bounds.
+	/// <see cref="IdentifierSpanMode.Containing"/> and <see cref="IdentifierSpanMode.AtOffset"/>
+	/// take the maximal run of part-character-rule characters around the clamped offset, so a narrower start rule
+	/// still resolves a continuation character into its token. <see cref="IdentifierSpanMode"/> states what each mode
+	/// does when the probe is not a token character.
 	/// </remarks>
 	public static TextRange? FindTokenSpan(
 		ITextSnapshot snapshot,
@@ -111,13 +122,16 @@ public static class IdentifierOperations
 
 	/// <summary>Splits a text into its words at hump and separator boundaries.</summary>
 	/// <param name="text">The text to split, such as an identifier or a phrase.</param>
-	/// <returns>The range of each word in <paramref name="text"/>, in order, or an empty list when the text holds no letter or digit.</returns>
+	/// <returns>
+	/// The range of each word in <paramref name="text"/>, in order, or an empty list when the text holds no letter
+	/// or digit.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A word is a run of letters and digits; every other character, such as an underscore, a hyphen or a space,
-	/// separates words and belongs to none. A run splits before an upper case letter that follows a lower case letter or a digit, and before the last
-	/// capital of a run of capitals that a lower case letter follows. The rule reads UTF-16 code units, so a letter outside the Basic Multilingual
-	/// Plane separates words.
+	/// separates words and belongs to none. A run splits before an upper case letter that follows a lower case letter
+	/// or a digit, and before the last capital of a run of capitals that a lower case letter follows. The rule reads
+	/// UTF-16 code units, so a letter outside the Basic Multilingual Plane separates words.
 	/// </remarks>
 	/// <example>
 	/// <code>
@@ -211,7 +225,9 @@ public static class IdentifierOperations
 		return TextRange.FromBounds(wordStart, wordEnd);
 	}
 
-	/// <summary>Finds the token closest to an offset that touches none, looking along the line of the offset only.</summary>
+	/// <summary>
+	/// Finds the token closest to an offset that touches none, looking along the line of the offset only.
+	/// </summary>
 	private static TextRange? FindNearest(ITextSnapshot snapshot, int offset, IdentifierCharacterPolicy policy)
 	{
 		Func<char, bool> isPartCharacter = policy.PartCharacterPredicate;

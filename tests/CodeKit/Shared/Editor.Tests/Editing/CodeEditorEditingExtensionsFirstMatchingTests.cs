@@ -30,10 +30,9 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 
-		bool replaced = editor.GetCodeEditor().TryReplaceFirstMatchingLine(
-			lineText => lineText == "two" ? "2" : null,
-			scrollToLine: LineScrollingMode.LeaveUnchanged
-		);
+		bool replaced = editor
+			.GetCodeEditor()
+			.TryReplaceFirstMatchingLine(lineText => lineText == "two" ? "2" : null, scrollToLine: LineScrollingMode.LeaveUnchanged);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual("one\r\n2\r\nthree", editor.Text);
@@ -46,15 +45,17 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\ntwo");
 		int selectorCalls = 0;
 
-		bool replaced = editor.GetCodeEditor().TryReplaceFirstMatchingLine(
-			lineText =>
-			{
-				selectorCalls++;
-				return lineText == "two" ? "2" : null;
-			},
+		bool replaced = editor
+			.GetCodeEditor()
+			.TryReplaceFirstMatchingLine(
+				lineText =>
+				{
+					selectorCalls++;
+					return lineText == "two" ? "2" : null;
+				},
 
-			scrollToLine: LineScrollingMode.LeaveUnchanged
-		);
+				scrollToLine: LineScrollingMode.LeaveUnchanged
+			);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual("one\r\n2\r\ntwo", editor.Text);
@@ -79,10 +80,9 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 		Assert.IsFalse(IsLineVisible(editor, 300), "Expected line 300 to be outside the visible range.");
 
 		// Line 300 is beyond the first viewport, so scrolling must move the vertical offset.
-		bool replaced = editor.GetCodeEditor().TryReplaceFirstMatchingLine(
-			lineText => lineText == "line 300" ? "line 300 edited" : null,
-			scrollToLine: LineScrollingMode.ScrollToLine
-		);
+		bool replaced = editor
+			.GetCodeEditor()
+			.TryReplaceFirstMatchingLine(lineText => lineText == "line 300" ? "line 300 edited" : null, scrollToLine: LineScrollingMode.ScrollToLine);
 
 		Assert.IsTrue(replaced);
 
@@ -97,7 +97,11 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 
-		bool replaced = CodeEditorEditingExtensions.TryReplaceFirstMatchingLine(editor.GetCodeEditor(), _ => null, scrollToLine: LineScrollingMode.LeaveUnchanged);
+		bool replaced = CodeEditorEditingExtensions.TryReplaceFirstMatchingLine(
+			editor.GetCodeEditor(),
+			_ => null,
+			scrollToLine: LineScrollingMode.LeaveUnchanged
+		);
 
 		Assert.IsFalse(replaced);
 		Assert.AreEqual("one\r\ntwo", editor.Text);
@@ -108,10 +112,9 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 
-		bool replaced = editor.GetCodeEditor().TryReplaceFirstMatchingLine(
-			lineText => lineText == "two" ? "twotwo" : null,
-			scrollToLine: LineScrollingMode.LeaveUnchanged
-		);
+		bool replaced = editor
+			.GetCodeEditor()
+			.TryReplaceFirstMatchingLine(lineText => lineText == "two" ? "twotwo" : null, scrollToLine: LineScrollingMode.LeaveUnchanged);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual("one\r\ntwotwo", editor.Text);
@@ -138,10 +141,9 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 
-		bool replaced = editor.GetCodeEditor().TryReplaceFirstMatchingLine(
-			lineText => lineText == "one" ? "one" : null,
-			scrollToLine: LineScrollingMode.LeaveUnchanged
-		);
+		bool replaced = editor
+			.GetCodeEditor()
+			.TryReplaceFirstMatchingLine(lineText => lineText == "one" ? "one" : null, scrollToLine: LineScrollingMode.LeaveUnchanged);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual("one\r\ntwo", editor.Text);
@@ -155,11 +157,13 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 		var target = new RecordingEditTarget();
 
-		bool replaced = editor.GetCodeEditor().TryReplaceFirstMatchingLine(
-			lineText => lineText == "one" ? "1" : null,
-			scrollToLine: LineScrollingMode.LeaveUnchanged,
-			editTarget: target
-		);
+		bool replaced = editor
+			.GetCodeEditor()
+			.TryReplaceFirstMatchingLine(
+				lineText => lineText == "one" ? "1" : null,
+				scrollToLine: LineScrollingMode.LeaveUnchanged,
+				editTarget: target
+			);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual(1, target.ApplyCalls);

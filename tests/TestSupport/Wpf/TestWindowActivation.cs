@@ -11,16 +11,20 @@ using System.Windows.Threading;
 
 namespace Nickelony.Testing;
 
-/// <summary>Makes a test window report itself active or inactive, the way Windows does, without moving the real foreground.</summary>
+/// <summary>
+/// Makes a test window report itself active or inactive, the way Windows does, without moving the real foreground.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The host window of a test never takes the foreground, so the helpers send the window the activation message
-/// that Windows sends it; WPF updates the window's active state and raises its activation events from that message alone.
+/// The host window of a test never takes the foreground, so the helpers send the window
+/// the activation message that Windows sends it; WPF updates the window's active state and raises its activation events
+/// from that message alone.
 /// </para>
 /// <para>
-/// Once a helper set the state, Windows cannot change it: the window, and a popup over it that closes on a click outside it, drop the messages
-/// by which Windows deactivates them or takes their mouse capture or keyboard focus, and the buttons of the real mouse. A foreground change
-/// in another process, such as a parallel test run, sends those messages, and so does a user who clicks at the desktop, and the window
+/// Once a helper set the state, Windows cannot change it: the window,
+/// and a popup over it that closes on a click outside it, drop the messages by which Windows deactivates them or takes
+/// their mouse capture or keyboard focus, and the buttons of the real mouse. A foreground change in another process,
+/// such as a parallel test run, sends those messages, and so does a user who clicks at the desktop, and the window
 /// would deactivate or the popup close in the middle of a test.
 /// </para>
 /// </remarks>
@@ -72,7 +76,9 @@ internal static class TestWindowActivation
 		Assert.IsTrue(window.IsActive);
 	}
 
-	/// <summary>Makes the window report itself inactive, as it does when another application takes the foreground.</summary>
+	/// <summary>
+	/// Makes the window report itself inactive, as it does when another application takes the foreground.
+	/// </summary>
 	/// <param name="window">The window to deactivate.</param>
 	public static void Deactivate(Window window)
 	{

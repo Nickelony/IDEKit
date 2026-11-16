@@ -5,7 +5,10 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>The markup and the openings of the <c>///</c> comments of the library source, as the documentation rules of AGENTS.md set them.</summary>
+/// <summary>
+/// The markup and the openings of the <c>///</c> comments of the library source, as the documentation rules
+/// of AGENTS.md set them.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class DocumentCommentGuardTests

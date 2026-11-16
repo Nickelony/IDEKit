@@ -1,6 +1,8 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Lists the codes of the causes that make a workspace change batch fail to reach the language server.</summary>
+/// <summary>
+/// Lists the codes of the causes that make a workspace change batch fail to reach the language server.
+/// </summary>
 internal static class WorkspaceChangeForwardingFailureCodes
 {
 	/// <summary>The connection could not be started for the batch, so the batch waits for a later replay.</summary>

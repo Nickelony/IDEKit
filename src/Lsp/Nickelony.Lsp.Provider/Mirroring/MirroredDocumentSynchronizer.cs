@@ -5,19 +5,22 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Mirrors the host's documents to the language server through one lane per document.</summary>
 /// <remarks>
 /// <para>
-/// Every operation on one document runs in that document's lane, so the tracked record, the server copy and the temporary request leases never see
-/// two operations at once. An operation never starts the connection: each entry point ensures it before the operation runs and the operation
-/// only observes the readiness snapshot, because a restart replays the tracked documents through the same scheduler.
+/// Every operation on one document runs in that document's lane, so the tracked record, the server copy
+/// and the temporary request leases never see two operations at once. An operation never starts the connection:
+/// each entry point ensures it before the operation runs and the operation only observes the readiness snapshot,
+/// because a restart replays the tracked documents through the same scheduler.
 /// </para>
 /// <para>
-/// Each entry point reserves its place among the calls on the document when the host makes the call, and only then waits
-/// for the connection, so the calls reach the document's lane in the order the host made them, whichever order their waits end in. A call completes
-/// its reservation on every exit path: an update when it has joined the scheduler, so a later update can still supersede it, and the other calls
+/// Each entry point reserves its place among the calls on the document when the host
+/// makes the call, and only then waits for the connection, so the calls reach the document's lane in the order
+/// the host made them, whichever order their waits end in. A call completes its reservation on every exit path:
+/// an update when it has joined the scheduler, so a later update can still supersede it, and the other calls
 /// when they have finished.
 /// </para>
 /// <para>
-/// The synchronizer announces what happened to a document through <see cref="DocumentSignals"/> and knows nothing of the features
-/// that consume the signals: the order in which they react belongs to the provider that composes them.
+/// The synchronizer announces what happened to a document through <see cref="DocumentSignals"/>
+/// and knows nothing of the features that consume the signals: the order in which they react belongs to the provider
+/// that composes them.
 /// </para>
 /// </remarks>
 internal sealed class MirroredDocumentSynchronizer
@@ -51,7 +54,10 @@ internal sealed class MirroredDocumentSynchronizer
 		_signals = context.Signals;
 	}
 
-	/// <summary>Opens a document: cancels its pending update, then ensures the connection and synchronizes the open in the background.</summary>
+	/// <summary>
+	/// Opens a document: cancels its pending update, then ensures the connection and synchronizes the open
+	/// in the background.
+	/// </summary>
 	internal void Open(DocumentUri documentUri, string content, long? hostVersion = null)
 	{
 		_scheduler.CancelLatestUpdate(documentUri);
@@ -62,7 +68,8 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>
-	/// Synchronizes the latest content of a document in the background, coalescing it with the updates still pending for the document.
+	/// Synchronizes the latest content of a document in the background, coalescing it with the updates still pending
+	/// for the document.
 	/// </summary>
 	internal void Update(DocumentUri documentUri, string content, long? hostVersion = null)
 	{
@@ -70,10 +77,13 @@ internal sealed class MirroredDocumentSynchronizer
 		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentUri, hostVersion, content), $"Document change '{documentUri}'");
 	}
 
-	/// <summary>Closes a document: cancels its pending update, then releases one open lease, or all of them, in the background.</summary>
+	/// <summary>
+	/// Closes a document: cancels its pending update, then releases one open lease, or all of them, in the background.
+	/// </summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="releaseAllOpenLeases">
-	/// <see langword="true"/> to release every open lease, for a document that leaves the schemes the provider serves; otherwise, one lease.
+	/// <see langword="true"/> to release every open lease, for a document that leaves the schemes
+	/// the provider serves; otherwise, one lease.
 	/// </param>
 	internal void Close(DocumentUri documentUri, bool releaseAllOpenLeases = false)
 	{
@@ -85,8 +95,9 @@ internal sealed class MirroredDocumentSynchronizer
 
 	/// <summary>Tells the server in the background that the file of a tracked document was written.</summary>
 	/// <remarks>
-	/// The save takes its place among the calls on the document when the host makes it, and it runs on the document's lane, so it reaches the server
-	/// after every change the host made before it. It never starts the connection and does not refresh the document, because it changes no text.
+	/// The save takes its place among the calls on the document when the host makes it, and it runs
+	/// on the document's lane, so it reaches the server after every change the host made before it. It never starts
+	/// the connection and does not refresh the document, because it changes no text.
 	/// </remarks>
 	internal void Save(DocumentUri documentUri)
 	{
@@ -105,8 +116,12 @@ internal sealed class MirroredDocumentSynchronizer
 		);
 	}
 
-	/// <summary>Synchronizes the document a request is about to ask the server for, acquiring the request's temporary lease.</summary>
-	/// <returns><see langword="true"/> when the tracked state is up to date for the request; otherwise, <see langword="false"/>.</returns>
+	/// <summary>
+	/// Synchronizes the document a request is about to ask the server for, acquiring the request's temporary lease.
+	/// </summary>
+	/// <returns>
+	/// <see langword="true"/> when the tracked state is up to date for the request; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal async Task<bool> SynchronizeForRequestAsync(
 		DocumentUri documentUri,
 		string content,
@@ -131,25 +146,23 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <summary>Ensures the connection outside the document's lane and then opens the document.</summary>
 	/// <remarks>
 	/// <para>
-	/// The connection must be ensured before an operation runs: a restart replay
-	/// queues per-document scheduler operations, and queueing them from inside an operation is rejected by the scheduler and can deadlock
-	/// the operation's own lane while it waits on the startup lock. An operation therefore never starts the connection itself; it only observes
+	/// The connection must be ensured before an operation runs:
+	/// a restart replay queues per-document scheduler operations, and queueing them from inside an operation
+	/// is rejected by the scheduler and can deadlock the operation's own lane
+	/// while it waits on the startup lock. An operation therefore never starts the connection itself; it only observes
 	/// <see cref="ProviderLifecycleCoordinator.IsConnectionReady"/> after this flow returns.
 	/// </para>
 	/// <para>
 	/// Unlike an update, an open cannot be re-established by a later operation that supplies content: the open lease
-	/// the host acquired must not be dropped. When the open's operation ran while a startup or a restart replay owned the tracked records,
-	/// or while the provider had cleared its startup flag but the client was still ready, this flow retries the open while a new startup settles,
-	/// up to <see cref="MaxOpenDeferralRetries"/> retries. A retry whose start fails records the open locally for the next replay unless the client
-	/// is ready or a replay is pending, and a connection that keeps failing leaves the open unapplied like every other failed-startup operation.
+	/// the host acquired must not be dropped. When the open's operation ran while a startup or a restart replay
+	/// owned the tracked records, or while the provider had cleared its startup flag but the client was still ready,
+	/// this flow retries the open while a new startup settles, up to <see cref="MaxOpenDeferralRetries"/> retries.
+	/// A retry whose start fails records the open locally for the next replay
+	/// unless the client is ready or a replay is pending, and a connection that keeps failing leaves the open unapplied
+	/// like every other failed-startup operation.
 	/// </para>
 	/// </remarks>
-	private async Task OpenDocumentAsync(
-		CallOrderTracker.CallReservation reservation,
-		DocumentUri documentUri,
-		long? hostVersion,
-		string content
-	)
+	private async Task OpenDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri, long? hostVersion, string content)
 	{
 		try
 		{
@@ -198,15 +211,10 @@ internal sealed class MirroredDocumentSynchronizer
 
 	/// <summary>Ensures the connection outside the document's lane and then synchronizes the latest update.</summary>
 	/// <remarks>
-	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri, long?, string)"/> for why the connection is ensured
-	/// outside the lane.
+	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, DocumentUri, long?, string)"/>
+	/// for why the connection is ensured outside the lane.
 	/// </remarks>
-	private async Task UpdateDocumentAsync(
-		CallOrderTracker.CallReservation reservation,
-		DocumentUri documentUri,
-		long? hostVersion,
-		string content
-	)
+	private async Task UpdateDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri, long? hostVersion, string content)
 	{
 		try
 		{
@@ -241,10 +249,11 @@ internal sealed class MirroredDocumentSynchronizer
 
 	/// <summary>Sends the save once the calls the host made before it have joined the scheduler.</summary>
 	/// <remarks>
-	/// The operation sends nothing unless the tracker holds the document open on the server, so a save of a document the server
-	/// does not hold, or of one a restart has not reopened yet, sends nothing. The notification carries the tracked text, which is the text
-	/// of the last change the operation sent. A send that fails with an <see cref="IOException"/> or an <see cref="ObjectDisposedException"/> marks
-	/// the connection unavailable, as a failed open or change does; the tracked server copy stays as it is, because a save changes no text.
+	/// The operation sends nothing unless the tracker holds the document open on the server, so a save of a document
+	/// the server does not hold, or of one a restart has not reopened yet, sends nothing. The notification carries
+	/// the tracked text, which is the text of the last change the operation sent. A send that fails
+	/// with an <see cref="IOException"/> or an <see cref="ObjectDisposedException"/> marks the connection unavailable,
+	/// as a failed open or change does; the tracked server copy stays as it is, because a save changes no text.
 	/// </remarks>
 	private async Task SaveDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri)
 	{
@@ -285,7 +294,9 @@ internal sealed class MirroredDocumentSynchronizer
 		}
 	}
 
-	/// <summary>Renames the document once the calls the host made before the rename have joined the scheduler.</summary>
+	/// <summary>
+	/// Renames the document once the calls the host made before the rename have joined the scheduler.
+	/// </summary>
 	private async Task RenameDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
 		DocumentUri oldDocumentUri,
@@ -311,11 +322,13 @@ internal sealed class MirroredDocumentSynchronizer
 
 	/// <summary>Waits until every call the host made before this one has joined the scheduler.</summary>
 	/// <returns>
-	/// <see langword="true"/> when the call may join the scheduler; otherwise, <see langword="false"/> because the provider is disposing.
+	/// <see langword="true"/> when the call
+	/// may join the scheduler; otherwise, <see langword="false"/> because the provider is disposing.
 	/// </returns>
 	/// <remarks>
-	/// The wait is already complete when no earlier call is pending, so the call joins the scheduler before the host's call returns.
-	/// Disposal ends the wait, so a call behind a stalled one never outlives the provider.
+	/// The wait is already complete when no earlier call is pending, so the call joins the scheduler
+	/// before the host's call returns. Disposal ends the wait, so a call behind a stalled one never outlives
+	/// the provider.
 	/// </remarks>
 	private async Task<bool> WaitForTurnAsync(CallOrderTracker.CallReservation reservation)
 	{
@@ -330,11 +343,14 @@ internal sealed class MirroredDocumentSynchronizer
 		}
 	}
 
-	/// <summary>Coalesces a document update into the latest-update registration and synchronizes it when the registration runs.</summary>
+	/// <summary>
+	/// Coalesces a document update into the latest-update registration and synchronizes it when the registration runs.
+	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the scheduled update finished or was superseded, even if the synchronization was skipped because the connection
-	/// was not ready; otherwise, <see langword="false"/> when the provider is disposed, no client is configured, or a connection failure interrupted
-	/// the update.
+	/// <see langword="true"/> when the scheduled
+	/// update finished or was superseded, even if the synchronization was skipped because the connection
+	/// was not ready; otherwise, <see langword="false"/> when the provider is disposed, no client is configured,
+	/// or a connection failure interrupted the update.
 	/// </returns>
 	/// <remarks>
 	/// The update's reservation completes once the update has joined the scheduler.
@@ -459,8 +475,8 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>
-	/// Synchronizes one document while its lane is already held and refreshes the language-specific state after a sent notification
-	/// that the mode refreshes.
+	/// Synchronizes one document while its lane is already held and refreshes the language-specific state after a sent
+	/// notification that the mode refreshes.
 	/// </summary>
 	/// <remarks>
 	/// The operation must not start or restart the connection; the entry points ensure it before the operation runs
@@ -515,15 +531,16 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <summary>Synchronizes one document and classifies the final synchronization result for the caller.</summary>
 	/// <remarks>
 	/// <para>
-	/// When the connection is not ready, the content is committed locally only while the client is down and no restart replay owns
-	/// the tracked records, so a local commit cannot reopen a record that the guarded replay then skips, and cannot claim a copy that a live session
-	/// never received.
+	/// When the connection is not ready, the content is committed locally only while the client is down and no restart
+	/// replay owns the tracked records, so a local commit cannot reopen a record that the guarded replay then skips,
+	/// and cannot claim a copy that a live session never received.
 	/// </para>
 	/// <para>
-	/// A fault raised by the document tracker propagates unchanged: the tracker produces the record this synchronization mirrors,
-	/// so a contained fault could not produce a truthful result and would also swallow the tracker's deliberate contract exceptions
-	/// (an already-bound request lease, for example). The identity-bound request lease is still released on that path because the caller releases
-	/// it by identity once it is bound.
+	/// A fault raised by the document tracker propagates unchanged: the tracker produces the record
+	/// this synchronization mirrors, so a contained fault could not produce a truthful result and would also swallow
+	/// the tracker's deliberate contract exceptions (an already-bound request lease, for example).
+	/// The identity-bound request lease is still released on that path because the caller releases it by identity
+	/// once it is bound.
 	/// </para>
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentCoreAsync(
@@ -570,7 +587,14 @@ internal sealed class MirroredDocumentSynchronizer
 
 		// The tracker binds the lease while it holds its tracker lock, so the request pipeline releases it on every
 		// exit path, including a failed send.
-		DocumentSynchronizationCommitResult commit = _documents.Synchronize(documentUri, content, leases: mode.Leases, includeChangeRange, requestLease, hostVersion);
+		DocumentSynchronizationCommitResult commit = _documents.Synchronize(
+			documentUri,
+			content,
+			leases: mode.Leases,
+			includeChangeRange,
+			requestLease,
+			hostVersion
+		);
 
 		// A null directive means the tracker already mirrors the document, so nothing is sent. The host's first open of such a document hands it to
 		// the features that refresh, because a request mirrored it and a request refreshes nothing.
@@ -624,8 +648,8 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <param name="Outcome">How far the synchronization got.</param>
 	/// <param name="Document">The synchronized document snapshot, when one remains tracked.</param>
 	/// <param name="AnnouncedKind">
-	/// The kind of the notification that was sent, or <see cref="DocumentSynchronizationKind.Open"/> when the open stood unsent
-	/// because the server needed none; otherwise, <see langword="null"/>.
+	/// The kind of the notification that was sent, or <see cref="DocumentSynchronizationKind.Open"/> when the open
+	/// stood unsent because the server needed none; otherwise, <see langword="null"/>.
 	/// </param>
 	private readonly record struct DocumentSynchronizationResult(
 		DocumentMirrorOutcome Outcome,
@@ -640,40 +664,52 @@ internal sealed class MirroredDocumentSynchronizer
 		internal bool Succeeded => Outcome is DocumentMirrorOutcome.Succeeded or DocumentMirrorOutcome.SucceededAndAnnounced;
 	}
 
-	/// <summary>Classifies how far one document synchronization got in mirroring the document to the language server.</summary>
+	/// <summary>
+	/// Classifies how far one document synchronization got in mirroring the document to the language server.
+	/// </summary>
 	private enum DocumentMirrorOutcome
 	{
-		/// <summary>The synchronization failed or was canceled, so nothing is guaranteed about the server's copy.</summary>
+		/// <summary>
+		/// The synchronization failed or was canceled, so nothing is guaranteed about the server's copy.
+		/// </summary>
 		Failed,
 
 		/// <summary>
-		/// The connection was down, so the content was recorded in the tracker without a send. The next start replays the record, so an entry point
-		/// does not retry, and a request that needs the server's copy of the document finds none.
+		/// The connection was down, so the content was recorded in the tracker without a send. The next start
+		/// replays the record, so an entry point does not retry, and a request that needs the server's copy
+		/// of the document finds none.
 		/// </summary>
 		CommittedLocally,
 
 		/// <summary>
-		/// The not-ready path declined to apply the operation at all: nothing was committed locally and nothing was sent, so an entry point that owes
-		/// the host a guaranteed effect can retry it once the startup flow settles.
+		/// The not-ready path declined to apply the operation at all: nothing was committed locally
+		/// and nothing was sent, so an entry point that owes the host a guaranteed effect can retry it once the startup
+		/// flow settles.
 		/// </summary>
 		SkippedWhileUnavailable,
 
 		/// <summary>
-		/// The tracked state is up to date and no notification was sent, either because the server already mirrors it or because the negotiated mode
-		/// could not express the change.
+		/// The tracked state is up to date and no notification was sent, either because the server already mirrors
+		/// it or because the negotiated mode could not express the change.
 		/// </summary>
 		Succeeded,
 
 		/// <summary>
-		/// The tracked state is up to date and the server holds it: an <c>Open</c> or <c>Change</c> notification was sent, or the open stood unsent
-		/// because the server asked for no open and close, or because the server already held the document the host opened.
+		/// The tracked state is up to date and the server holds it: an <c>Open</c> or <c>Change</c>
+		/// notification was sent, or the open stood unsent because the server asked for no open and close,
+		/// or because the server already held the document the host opened.
 		/// </summary>
 		SucceededAndAnnounced,
 	}
 
-	/// <summary>Describes how one document synchronization acquires leases and whether an open it sends refreshes language-specific state.</summary>
+	/// <summary>
+	/// Describes how one document synchronization acquires leases and whether an open it sends refreshes
+	/// language-specific state.
+	/// </summary>
 	/// <param name="Leases">The leases the synchronization acquires for the document.</param>
-	/// <param name="RefreshesAfterOpen">Whether a sent open refreshes language-specific state; a sent change always does.</param>
+	/// <param name="RefreshesAfterOpen">
+	/// Whether a sent open refreshes language-specific state; a sent change always does.
+	/// </param>
 	private readonly record struct DocumentSynchronizationMode(DocumentLeaseKinds Leases, bool RefreshesAfterOpen)
 	{
 		internal bool AcquiresOpenLease => (Leases & DocumentLeaseKinds.Open) != 0;
@@ -681,10 +717,14 @@ internal sealed class MirroredDocumentSynchronizer
 		/// <summary>An explicit document open: acquires an open lease and refreshes language-specific state.</summary>
 		internal static DocumentSynchronizationMode Open { get; } = new(DocumentLeaseKinds.Open, RefreshesAfterOpen: true);
 
-		/// <summary>A coalesced content update: keeps the existing leases and refreshes language-specific state.</summary>
+		/// <summary>
+		/// A coalesced content update: keeps the existing leases and refreshes language-specific state.
+		/// </summary>
 		internal static DocumentSynchronizationMode Update { get; } = new(DocumentLeaseKinds.None, RefreshesAfterOpen: true);
 
-		/// <summary>A request-driven synchronization: acquires only a temporary request lease and refreshes after a change only.</summary>
+		/// <summary>
+		/// A request-driven synchronization: acquires only a temporary request lease and refreshes after a change only.
+		/// </summary>
 		internal static DocumentSynchronizationMode Request { get; } = new(DocumentLeaseKinds.Request, RefreshesAfterOpen: false);
 	}
 }

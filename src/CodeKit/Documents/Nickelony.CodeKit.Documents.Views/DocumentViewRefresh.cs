@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <param name="Outcome">The refresh outcome.</param>
 /// <param name="Failure">Explains a failed refresh, when one occurred.</param>
 /// <remarks>
-/// Any outcome other than <see cref="DocumentViewRefreshOutcome.Refreshed"/> requires the coordinator to treat the view as unsynchronized
-/// until it is refreshed successfully.
+/// Any outcome other than <see cref="DocumentViewRefreshOutcome.Refreshed"/> requires the coordinator to treat the view
+/// as unsynchronized until it is refreshed successfully.
 /// </remarks>
 public sealed record DocumentViewRefreshResult(DocumentViewRefreshOutcome Outcome, DocumentOperationFailure? Failure = null);
 
@@ -19,7 +19,9 @@ public enum DocumentViewRefreshOutcome
 
 	Refreshed = 1,
 
-	/// <summary>The view could not apply the snapshot immediately: it keeps its current content and is marked stale.</summary>
+	/// <summary>
+	/// The view could not apply the snapshot immediately: it keeps its current content and is marked stale.
+	/// </summary>
 	MarkedStale = 2,
 
 	/// <summary>The view could not apply the document content.</summary>

@@ -22,7 +22,9 @@ public sealed partial class DropHint : Control
 		validateValueCallback: value => value is TransferEffects effects && IsDropEffect(effects)
 	);
 
-	/// <summary>Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.</summary>
+	/// <summary>
+	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.
+	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(DropHint));
 
 	static DropHint()
@@ -39,7 +41,9 @@ public sealed partial class DropHint : Control
 		set => SetValue(TextProperty, value ?? string.Empty);
 	}
 
-	/// <summary>The effect a drop at the pointer would have, which a template of a host can trigger on; the host sets it.</summary>
+	/// <summary>
+	/// The effect a drop at the pointer would have, which a template of a host can trigger on; the host sets it.
+	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value holds a flag that is not a transfer effect.</exception>
 	public TransferEffects DropEffect
 	{

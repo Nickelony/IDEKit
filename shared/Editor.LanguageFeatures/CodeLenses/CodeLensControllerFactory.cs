@@ -19,9 +19,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 
 #endif // AVALONIA
 
-/// <summary>Creates a <see cref="CodeLensController"/> that draws the lenses of a text area above their lines and runs one on a click.</summary>
+/// <summary>
+/// Creates a <see cref="CodeLensController"/> that draws the lenses of a text area above their lines and runs
+/// one on a click.
+/// </summary>
 /// <remarks>
-/// The controller reads the text of the text area and runs on the text area's dispatcher, so it must be created on the text area's thread.
+/// The controller reads the text of the text area and runs on the text area's dispatcher, so it must be created
+/// on the text area's thread.
 /// </remarks>
 public static partial class CodeLensControllerFactory
 {
@@ -29,33 +33,41 @@ public static partial class CodeLensControllerFactory
 	private static partial void LogRunFailed(ILogger logger, Exception? exception);
 
 	/// <summary>
-	/// Creates a controller that asks <paramref name="provider"/> for the lenses of <paramref name="textArea"/>, draws the answer above the lines
-	/// of the declarations, and runs the command of the lens that a click chooses.
+	/// Creates a controller that asks <paramref name="provider"/> for the lenses of <paramref name="textArea"/>,
+	/// draws the answer above the lines of the declarations, and runs the command of the lens that a click chooses.
 	/// </summary>
-	/// <param name="textArea">The text area whose text the controller asks about and whose text view draws the lenses.</param>
-	/// <param name="documentUri">The document whose lenses the controller shows: the URI that each request carries.</param>
+	/// <param name="textArea">
+	/// The text area whose text the controller asks about and whose text view draws the lenses.
+	/// </param>
+	/// <param name="documentUri">
+	/// The document whose lenses the controller shows: the URI that each request carries.
+	/// </param>
 	/// <param name="provider">
-	/// The provider the controller asks, which also resolves a lens when it implements <see cref="ICodeLensResolver"/> and asks
-	/// again when it implements <c>IFeatureRefreshSource</c>.
+	/// The provider the controller asks, which also resolves a lens when it implements <see cref="ICodeLensResolver"/>
+	/// and asks again when it implements <c>IFeatureRefreshSource</c>.
 	/// </param>
 	/// <param name="tryRunAsync">
-	/// Runs the command of a lens and reports whether it did. What running means is the host's: <see cref="ICodeActionCommandRunner"/> runs a command
-	/// that the language server executes, and a host maps its own commands to its command pipeline.
+	/// Runs the command of a lens and reports whether it did. What running means is the host's:
+	/// <see cref="ICodeActionCommandRunner"/> runs a command that the language server executes, and a host maps
+	/// its own commands to its command pipeline.
 	/// </param>
 	/// <param name="display">
-	/// The look of the lenses and the callback that reports the lenses on show, or <see langword="null"/> to keep the defaults.
+	/// The look of the lenses and the callback that reports the lenses on show, or <see langword="null"/> to keep
+	/// the defaults.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, hook and run failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="tryRunAsync"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>,
+	/// <paramref name="provider"/> or <paramref name="tryRunAsync"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	/// <remarks>
-	/// A click on a lens that carries a command runs it, and a failure
-	/// of the run is logged and shown to nobody. When the text area replaces its document, the controller removes the lenses and asks
+	/// A click on a lens that carries a command runs it, and a failure of the run is logged
+	/// and shown to nobody. When the text area replaces its document, the controller removes the lenses and asks
 	/// and shows nothing more, so a host recreates it, as <see cref="CodeLensController.HandleDocumentReplaced"/> says.
 	/// </remarks>
 	public static CodeLensController Create(

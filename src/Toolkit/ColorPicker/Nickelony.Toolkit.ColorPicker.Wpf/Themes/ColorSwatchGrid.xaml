@@ -24,15 +24,31 @@
 				/>
 				<DataTemplate.Triggers>
 					<DataTrigger Binding="{Binding IsEmpty, Mode=OneTime}" Value="True">
-						<Setter TargetName="Swatch" Property="Background" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBackground}}" />
-						<Setter TargetName="Swatch" Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBorderBrush}}" />
+						<Setter
+							TargetName="Swatch"
+							Property="Background"
+							Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBackground}}"
+						/>
+						<Setter
+							TargetName="Swatch"
+							Property="BorderBrush"
+							Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchEmptyBorderBrush}}"
+						/>
 					</DataTrigger>
 					<DataTrigger Binding="{Binding IsSelected}" Value="True">
-						<Setter TargetName="Swatch" Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushSelected}}" />
+						<Setter
+							TargetName="Swatch"
+							Property="BorderBrush"
+							Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushSelected}}"
+						/>
 						<Setter TargetName="Swatch" Property="BorderThickness" Value="2" />
 					</DataTrigger>
 					<DataTrigger Binding="{Binding IsCurrent}" Value="True">
-						<Setter TargetName="Swatch" Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushCurrent}}" />
+						<Setter
+							TargetName="Swatch"
+							Property="BorderBrush"
+							Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSwatchGridSwatchBorderBrushCurrent}}"
+						/>
 						<Setter TargetName="Swatch" Property="BorderThickness" Value="2" />
 					</DataTrigger>
 				</DataTemplate.Triggers>
@@ -41,6 +57,7 @@
 
 		<Setter Property="Focusable" Value="True" />
 		<Setter Property="FocusVisualStyle" Value="{x:Null}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:ColorSwatchGrid}">

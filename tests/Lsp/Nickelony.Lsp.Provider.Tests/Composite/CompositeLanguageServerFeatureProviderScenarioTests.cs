@@ -5,7 +5,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers a document that two language servers serve at once, each behind a real provider over a fake client.</summary>
+/// <summary>
+/// Covers a document that two language servers serve at once, each behind a real provider over a fake client.
+/// </summary>
 [TestClass]
 public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 {
@@ -24,9 +26,10 @@ public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 		using var firstClient = new FakeStatefulLanguageServerClient { SupportsCompletion = true, CompletionResponse = Items("alpha") };
 		using var secondClient = new FakeStatefulLanguageServerClient { SupportsCompletion = true, CompletionResponse = Items("beta") };
 
-		using var composite = new CompositeLanguageServerFeatureProvider(
-			[TestProviders.Create([s_workspaceRoot], firstClient), TestProviders.Create([s_workspaceRoot], secondClient)]
-		);
+		using var composite = new CompositeLanguageServerFeatureProvider([
+			TestProviders.Create([s_workspaceRoot], firstClient),
+			TestProviders.Create([s_workspaceRoot], secondClient),
+		]);
 
 		var updates = new List<DiagnosticsUpdatedEventArgs>();
 
@@ -44,13 +47,23 @@ public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 		firstClient.PublishDiagnostics(Published(path, "From the first server."));
 		secondClient.PublishDiagnostics(Published(path, "From the second server."));
 
-		Assert.AreSequenceEqual(["From the first server.", "From the second server."], composite.GetDiagnostics(document).Diagnostics.Select(diagnostic => diagnostic.Message));
+		Assert.AreSequenceEqual(
+			["From the first server.", "From the second server."],
+			composite.GetDiagnostics(document).Diagnostics.Select(diagnostic => diagnostic.Message)
+		);
 
-		await TestPolling.UntilAsync(() => LastUpdateMessages(updates).Length == 2, TestPolling.DefaultTimeout, "The composite never announced the diagnostics of both servers.");
+		await TestPolling.UntilAsync(
+			() => LastUpdateMessages(updates).Length == 2,
+			TestPolling.DefaultTimeout,
+			"The composite never announced the diagnostics of both servers."
+		);
 
 		Assert.AreSequenceEqual(["From the first server.", "From the second server."], LastUpdateMessages(updates));
 
-		IReadOnlyList<CompletionItem> items = await composite.GetCompletionItemsAsync(new CompletionRequest(document, Content, 5), TestContext.CancellationToken);
+		IReadOnlyList<CompletionItem> items = await composite.GetCompletionItemsAsync(
+			new CompletionRequest(document, Content, 5),
+			TestContext.CancellationToken
+		);
 
 		Assert.AreSequenceEqual(["alpha", "beta"], items.Select(item => item.Label));
 		Assert.AreEqual(1, firstClient.GetSentMethodCount("textDocument/completion"));
@@ -86,7 +99,11 @@ public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 
 		answeringClient.PublishDiagnostics(Published(path, "From the second server."));
 
-		IReadOnlyList<CompletionItem> items = await composite.GetCompletionItemsAsync(new CompletionRequest(document, Content, 5), TestContext.CancellationToken);
+		IReadOnlyList<CompletionItem> items = await composite.GetCompletionItemsAsync(
+			new CompletionRequest(document, Content, 5),
+			TestContext.CancellationToken
+		);
+
 		HoverInformation? hover = await composite.GetHoverAsync(new HoverRequest(document, Content, 3), TestContext.CancellationToken);
 
 		Assert.AreEqual("beta", Assert.ContainsSingle(items).Label);
@@ -95,8 +112,22 @@ public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 		Assert.AreEqual(0, silentClient.GetSentMethodCount("textDocument/completion"));
 	}
 
-	private static JsonElement Items(params string[] labels) =>
-		JsonSerializer.SerializeToElement(new { items = labels.Select(label => new { label, kind = 3, insertText = label }).ToArray() });
+	private static JsonElement Items(params string[] labels)
+	{
+		return JsonSerializer.SerializeToElement(
+			new
+			{
+				items = labels
+					.Select(label => new
+					{
+						label,
+						kind = 3,
+						insertText = label,
+					})
+					.ToArray(),
+			}
+		);
+	}
 
 	private static PublishDiagnosticsParams Published(string path, string message)
 	{

@@ -13,10 +13,12 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
-/// <summary>The language servers that the sample runs, the documents it mirrors to them, and the hooks they call back through.</summary>
+/// <summary>
+/// The language servers that the sample runs, the documents it mirrors to them, and the hooks they call back through.
+/// </summary>
 /// <remarks>
-/// A server starts with its first document or request. A language that no server serves is answered by the in-process providers of the sample,
-/// or has the providers of the library that need no server.
+/// A server starts with its first document or request. A language that no server serves is answered by the in-process
+/// providers of the sample, or has the providers of the library that need no server.
 /// </remarks>
 internal sealed class SampleServerSet : IAsyncDisposable
 {
@@ -73,17 +75,23 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	/// <summary>Raised after a language server started or stopped, so the status line follows.</summary>
 	internal event EventHandler? Changed;
 
-	/// <summary>Raised on the UI thread after a language server changed its diagnostics for a file that no tab shows.</summary>
+	/// <summary>
+	/// Raised on the UI thread after a language server changed its diagnostics for a file that no tab shows.
+	/// </summary>
 	internal event EventHandler? WorkspaceDiagnosticsChanged;
 
-	/// <summary>The diagnostics that the running language servers hold for files that no tab shows, by the path of each file.</summary>
+	/// <summary>
+	/// The diagnostics that the running language servers hold for files that no tab shows, by the path of each file.
+	/// </summary>
 	internal IReadOnlyList<(string Path, IReadOnlyList<WorkspaceDiagnostic> Diagnostics)> WorkspaceDiagnostics
 	{
 		get
 		{
 			List<(string Path, IReadOnlyList<WorkspaceDiagnostic> Diagnostics)> files = [];
 
-			foreach (IWorkspaceDiagnosticsSource source in new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<IWorkspaceDiagnosticsSource>())
+			foreach (
+				IWorkspaceDiagnosticsSource source in new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<IWorkspaceDiagnosticsSource>()
+			)
 			{
 				foreach ((DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in source.GetWorkspaceDiagnostics())
 				{
@@ -98,7 +106,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 
 	/// <summary>The language servers that run now, which the workspace symbol mode searches.</summary>
 	/// <remarks>
-	/// The in-process providers of the sample language list no workspace symbol, so a language that none of them serves is not searched.
+	/// The in-process providers of the sample language list no workspace symbol, so a language that none of them serves
+	/// is not searched.
 	/// </remarks>
 	internal IReadOnlyList<IWorkspaceSymbolProvider> WorkspaceSymbolProviders =>
 		[.. new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<IWorkspaceSymbolProvider>().Distinct()];
@@ -144,7 +153,8 @@ internal sealed class SampleServerSet : IAsyncDisposable
 
 	/// <summary>Answers the Lua files from a language server, or from the in-process providers again.</summary>
 	/// <param name="serverPath">
-	/// The path of a <c>lua-language-server</c> executable or of a LuaLS archive, or <see langword="null"/> for the in-process providers.
+	/// The path of a <c>lua-language-server</c> executable or of a LuaLS archive,
+	/// or <see langword="null"/> for the in-process providers.
 	/// </param>
 	internal async Task UseLuaServerAsync(string? serverPath)
 	{
@@ -172,8 +182,13 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		);
 	}
 
-	/// <summary>Answers the C# and Visual Basic files from the Roslyn language server, or leaves them with the providers that need no server again.</summary>
-	/// <param name="serverPath">The path of the Roslyn language server executable, or <see langword="null"/> to stop it.</param>
+	/// <summary>
+	/// Answers the C# and Visual Basic files from the Roslyn language server, or leaves them with the providers
+	/// that need no server again.
+	/// </summary>
+	/// <param name="serverPath">
+	/// The path of the Roslyn language server executable, or <see langword="null"/> to stop it.
+	/// </param>
 	internal async Task UseRoslynServerAsync(string? serverPath)
 	{
 		ILanguageServerFeatureProvider? previousCSharp = _cSharpServer;
@@ -189,8 +204,14 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		await ReplaceFeaturesAsync(SampleDocumentKind.VisualBasic, previous: null);
 
 		// One provider can have answered both kinds, and the mirrors of both have closed their documents by now.
-		foreach (ILanguageServerFeatureProvider previous in new[] { previousCSharp, previousVisualBasic }.OfType<ILanguageServerFeatureProvider>().Distinct())
+		foreach (
+			ILanguageServerFeatureProvider previous in new[] { previousCSharp, previousVisualBasic }
+				.OfType<ILanguageServerFeatureProvider>()
+				.Distinct()
+		)
+		{
 			await previous.DisposeAsync();
+		}
 
 		_statusBar.Report(
 			serverPath is null ? "The C# and Visual Basic files have the providers that need no server"
@@ -226,7 +247,11 @@ internal sealed class SampleServerSet : IAsyncDisposable
 				? SampleLanguageFeatures.FromServer(lua, _serverVersions)
 				: SampleLanguageFeatures.CreateLua(CaptureOpenLuaDocuments),
 
-			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp, _serverVersions, RoslynOnTypeFormattingOf(cSharp)),
+			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(
+				cSharp,
+				_serverVersions,
+				RoslynOnTypeFormattingOf(cSharp)
+			),
 
 			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(
 				visualBasic,
@@ -234,7 +259,11 @@ internal sealed class SampleServerSet : IAsyncDisposable
 				RoslynOnTypeFormattingOf(visualBasic)
 			),
 
-			SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic or SampleDocumentKind.Json => SampleLanguageFeatures.CreateLocal(kind, () => OpenTextsOf(kind)),
+			SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic or SampleDocumentKind.Json => SampleLanguageFeatures.CreateLocal(
+				kind,
+				() => OpenTextsOf(kind)
+			),
+
 			_ => SampleLanguageFeatures.None,
 		};
 	}
@@ -244,10 +273,13 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	private static RoslynOnTypeFormattingProvider? RoslynOnTypeFormattingOf(ILanguageServerFeatureProvider server) =>
 		server is LanguageServerFeatureProvider provider ? new RoslynOnTypeFormattingProvider(provider) : null;
 
-	/// <summary>Applies an edit that a language server asked for, on the UI thread, and says whether the documents took it.</summary>
+	/// <summary>
+	/// Applies an edit that a language server asked for, on the UI thread, and says whether the documents took it.
+	/// </summary>
 	/// <remarks>
-	/// A server asks on a connection thread, for example while it runs the command of a quick fix, and the documents belong to the UI thread.
-	/// An edit can name any file the user can write, so the sample refuses one that names a file outside its folder.
+	/// A server asks on a connection thread, for example while it runs the command of a quick fix, and the documents
+	/// belong to the UI thread. An edit can name any file the user can write, so the sample refuses one that names
+	/// a file outside its folder.
 	/// </remarks>
 	internal Task<bool> ApplyServerEditAsync(WorkspaceEdit edit)
 	{
@@ -261,10 +293,12 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	/// <summary>Opens a file in a tab; the command layer sets it once it exists.</summary>
 	internal Func<string, Task>? OpenFileAsync { get; set; }
 
-	/// <summary>Opens the document that a language server asked to show, on the UI thread, and says whether it did.</summary>
+	/// <summary>
+	/// Opens the document that a language server asked to show, on the UI thread, and says whether it did.
+	/// </summary>
 	/// <remarks>
-	/// The sample opens a file of its own folder in a tab and refuses a web address and any file outside the folder. The tab does not select the range the
-	/// server names.
+	/// The sample opens a file of its own folder in a tab and refuses a web address and any file outside the folder.
+	/// The tab does not select the range the server names.
 	/// </remarks>
 	internal Task<bool> ShowServerDocumentAsync(ShowDocumentRequest request)
 	{
@@ -284,8 +318,14 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		foreach (DocumentSynchronizer mirror in _serverMirrors.Values)
 			mirror.Dispose();
 
-		foreach (ILanguageServerFeatureProvider server in new[] { _luaServer, _cSharpServer, _visualBasicServer }.OfType<ILanguageServerFeatureProvider>().Distinct())
+		foreach (
+			ILanguageServerFeatureProvider server in new[] { _luaServer, _cSharpServer, _visualBasicServer }
+				.OfType<ILanguageServerFeatureProvider>()
+				.Distinct()
+		)
+		{
 			await server.DisposeAsync();
+		}
 	}
 
 	private static async Task<ILanguageServerFeatureProvider> StartLuaServerAsync(

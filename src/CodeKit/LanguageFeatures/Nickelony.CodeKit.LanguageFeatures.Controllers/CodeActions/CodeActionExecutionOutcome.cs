@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
 /// <summary>
-/// Classifies how <see cref="CodeActionController.ExecuteActionAsync"/> ended, so a presenter can tell the user why nothing changed.
+/// Classifies how <see cref="CodeActionController.ExecuteActionAsync"/> ended, so a presenter can tell the user
+/// why nothing changed.
 /// </summary>
 public enum CodeActionExecutionOutcome
 {
@@ -12,7 +13,8 @@ public enum CodeActionExecutionOutcome
 	Completed = 1,
 
 	/// <summary>
-	/// The editor's text differs from the text the action was requested for, or the action is not one of the published actions, so nothing ran.
+	/// The editor's text differs from the text the action was requested for, or the action
+	/// is not one of the published actions, so nothing ran.
 	/// </summary>
 	Stale = 2,
 

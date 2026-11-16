@@ -7,12 +7,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>Verifies the outline that the provider builds from the regular expressions of a host.</summary>
 [TestClass]
-public sealed class RegexDocumentSymbolProviderTests
+public sealed partial class RegexDocumentSymbolProviderTests
 {
-	private static readonly RegexSymbolRule s_functions = new(new Regex(@"^\s*(?:local\s+)?function\s+(?<name>[\w.]+)\s*\((?<detail>[^)]*)\)", RegexOptions.Multiline), DocumentSymbolKind.Function);
-	private static readonly RegexSymbolRule s_headings = new(new Regex(@"^(?<level>#{1,6})\s+(?<name>.+?)\s*$", RegexOptions.Multiline), DocumentSymbolKind.String);
+	private static readonly RegexSymbolRule s_functions = new(MyRegex(), DocumentSymbolKind.Function);
+	private static readonly RegexSymbolRule s_headings = new(MyRegex1(), DocumentSymbolKind.String);
 
-	private static async Task<IReadOnlyList<DocumentSymbol>> SymbolsAsync(string text, IReadOnlyList<RegexSymbolRule> rules, bool nestByIndentation = false, string filter = "")
+	private static async Task<IReadOnlyList<DocumentSymbol>> SymbolsAsync(
+		string text,
+		IReadOnlyList<RegexSymbolRule> rules,
+		bool nestByIndentation = false,
+		string filter = ""
+	)
 	{
 		var provider = new RegexDocumentSymbolProvider(rules, nestByIndentation);
 		return await provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.NonFile, text, filter));
@@ -50,9 +55,9 @@ public sealed class RegexDocumentSymbolProviderTests
 
 		IReadOnlyList<DocumentSymbol> symbols = await SymbolsAsync(text, [s_headings]);
 
-		CollectionAssert.AreEqual(new[] { "One", "Five" }, symbols.Select(symbol => symbol.Name).ToArray());
-		CollectionAssert.AreEqual(new[] { "Two", "Four" }, symbols[0].Children.Select(symbol => symbol.Name).ToArray());
-		CollectionAssert.AreEqual(new[] { "Three" }, symbols[0].Children[0].Children.Select(symbol => symbol.Name).ToArray());
+		Assert.AreSequenceEqual(["One", "Five"], [.. symbols.Select(symbol => symbol.Name)]);
+		Assert.AreSequenceEqual(["Two", "Four"], [.. symbols[0].Children.Select(symbol => symbol.Name)]);
+		Assert.AreSequenceEqual(["Three"], [.. symbols[0].Children[0].Children.Select(symbol => symbol.Name)]);
 
 		// A section runs to the next heading that is not deeper, and holds the sections inside it.
 		Assert.AreEqual("# One\ntext\n## Two\n### Three\n## Four", symbols[0].Range!.Value.GetText(text));
@@ -66,7 +71,7 @@ public sealed class RegexDocumentSymbolProviderTests
 
 		IReadOnlyList<DocumentSymbol> symbols = await SymbolsAsync(text, [s_functions]);
 
-		CollectionAssert.AreEqual(new[] { "a", "b" }, symbols.Select(symbol => symbol.Name).ToArray());
+		Assert.AreSequenceEqual(["a", "b"], [.. symbols.Select(symbol => symbol.Name)]);
 		Assert.IsTrue(symbols.All(symbol => symbol.Children.Count == 0));
 	}
 
@@ -77,8 +82,8 @@ public sealed class RegexDocumentSymbolProviderTests
 
 		IReadOnlyList<DocumentSymbol> symbols = await SymbolsAsync(text, [s_functions], nestByIndentation: true);
 
-		CollectionAssert.AreEqual(new[] { "a", "c" }, symbols.Select(symbol => symbol.Name).ToArray());
-		CollectionAssert.AreEqual(new[] { "b" }, symbols[0].Children.Select(symbol => symbol.Name).ToArray());
+		Assert.AreSequenceEqual(["a", "c"], [.. symbols.Select(symbol => symbol.Name)]);
+		Assert.AreSequenceEqual(["b"], [.. symbols[0].Children.Select(symbol => symbol.Name)]);
 
 		Assert.AreEqual("function a()\n  function b()\n  end\nend", symbols[0].Range!.Value.GetText(text));
 	}
@@ -87,12 +92,12 @@ public sealed class RegexDocumentSymbolProviderTests
 	public async Task ATabCountsAsALevel_WhenNestingByIndentation()
 	{
 		const string text = "class A\n\tdef b\n\t\tdef c\n\tdef d\n";
-		var rule = new RegexSymbolRule(new Regex(@"^\s*(?:class|def)\s+(?<name>\w+)", RegexOptions.Multiline), DocumentSymbolKind.Method);
+		var rule = new RegexSymbolRule(MyRegex2(), DocumentSymbolKind.Method);
 
 		IReadOnlyList<DocumentSymbol> symbols = await SymbolsAsync(text, [rule], nestByIndentation: true);
 
-		CollectionAssert.AreEqual(new[] { "b", "d" }, symbols[0].Children.Select(symbol => symbol.Name).ToArray());
-		CollectionAssert.AreEqual(new[] { "c" }, symbols[0].Children[0].Children.Select(symbol => symbol.Name).ToArray());
+		Assert.AreSequenceEqual(["b", "d"], [.. symbols[0].Children.Select(symbol => symbol.Name)]);
+		Assert.AreSequenceEqual(["c"], [.. symbols[0].Children[0].Children.Select(symbol => symbol.Name)]);
 	}
 
 	[TestMethod]
@@ -103,14 +108,14 @@ public sealed class RegexDocumentSymbolProviderTests
 		IReadOnlyList<DocumentSymbol> symbols = await SymbolsAsync(text, [s_functions, s_headings]);
 
 		// A symbol with no level group has depth zero, so the heading after the function is its child.
-		CollectionAssert.AreEqual(new[] { "Intro", "f" }, symbols.Select(symbol => symbol.Name).ToArray());
-		CollectionAssert.AreEqual(new[] { "Next" }, symbols[1].Children.Select(symbol => symbol.Name).ToArray());
+		Assert.AreSequenceEqual(["Intro", "f"], [.. symbols.Select(symbol => symbol.Name)]);
+		Assert.AreSequenceEqual(["Next"], [.. symbols[1].Children.Select(symbol => symbol.Name)]);
 	}
 
 	[TestMethod]
 	public async Task TwoRulesThatFindOneName_ListItOnceForTheRuleThatComesFirst()
 	{
-		var variable = new RegexSymbolRule(new Regex(@"function\s+(?<name>\w+)"), DocumentSymbolKind.Variable);
+		var variable = new RegexSymbolRule(MyRegex3(), DocumentSymbolKind.Variable);
 
 		DocumentSymbol symbol = Assert.ContainsSingle(await SymbolsAsync("function f()\nend\n", [s_functions, variable]));
 
@@ -120,8 +125,8 @@ public sealed class RegexDocumentSymbolProviderTests
 	[TestMethod]
 	public async Task AMatchWithAnEmptyName_ListsNothing()
 	{
-		var rule = new RegexSymbolRule(new Regex(@"^(?<name>\w*):", RegexOptions.Multiline), DocumentSymbolKind.Key);
-		CollectionAssert.AreEqual(new[] { "a" }, (await SymbolsAsync("a:\n:\n", [rule])).Select(symbol => symbol.Name).ToArray());
+		var rule = new RegexSymbolRule(MyRegex4(), DocumentSymbolKind.Key);
+		Assert.AreSequenceEqual(["a"], [.. (await SymbolsAsync("a:\n:\n", [rule])).Select(symbol => symbol.Name)]);
 	}
 
 	[TestMethod]
@@ -160,8 +165,8 @@ public sealed class RegexDocumentSymbolProviderTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new RegexDocumentSymbolProvider(null!));
 		Assert.ThrowsExactly<ArgumentException>(() => new RegexDocumentSymbolProvider([null!]));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new RegexSymbolRule(null!, DocumentSymbolKind.Function));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new RegexSymbolRule(new Regex("(?<name>x)"), null!));
-		Assert.ThrowsExactly<ArgumentException>(() => new RegexSymbolRule(new Regex("x"), DocumentSymbolKind.Function));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new RegexSymbolRule(MyRegex5(), null!));
+		Assert.ThrowsExactly<ArgumentException>(() => new RegexSymbolRule(MyRegex6(), DocumentSymbolKind.Function));
 	}
 
 	[TestMethod]
@@ -175,7 +180,31 @@ public sealed class RegexDocumentSymbolProviderTests
 		await source.CancelAsync();
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-			new RegexDocumentSymbolProvider([s_functions]).GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.NonFile, "function f()\nend\n", string.Empty), source.Token)
+			new RegexDocumentSymbolProvider([s_functions]).GetDocumentSymbolsAsync(
+				new DocumentSymbolRequest(TestDocumentUris.NonFile, "function f()\nend\n", string.Empty),
+				source.Token
+			)
 		);
 	}
+
+	[GeneratedRegex(@"^\s*(?:local\s+)?function\s+(?<name>[\w.]+)\s*\((?<detail>[^)]*)\)", RegexOptions.Multiline)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"^(?<level>#{1,6})\s+(?<name>.+?)\s*$", RegexOptions.Multiline)]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"^\s*(?:class|def)\s+(?<name>\w+)", RegexOptions.Multiline)]
+	private static partial Regex MyRegex2();
+
+	[GeneratedRegex(@"function\s+(?<name>\w+)")]
+	private static partial Regex MyRegex3();
+
+	[GeneratedRegex(@"^(?<name>\w*):", RegexOptions.Multiline)]
+	private static partial Regex MyRegex4();
+
+	[GeneratedRegex("(?<name>x)")]
+	private static partial Regex MyRegex5();
+
+	[GeneratedRegex("x")]
+	private static partial Regex MyRegex6();
 }

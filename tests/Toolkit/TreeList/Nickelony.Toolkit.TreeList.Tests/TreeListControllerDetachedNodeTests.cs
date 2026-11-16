@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.TreeList.Tests;
 
-/// <summary>A node that left the tree keeps its links, so an edit, a load or an expand that still holds it must change no row of the live tree.</summary>
+/// <summary>
+/// A node that left the tree keeps its links, so an edit, a load or an expand that still holds it must change no row
+/// of the live tree.
+/// </summary>
 [TestClass]
 public sealed class TreeListControllerDetachedNodeTests
 {
@@ -10,7 +13,7 @@ public sealed class TreeListControllerDetachedNodeTests
 	{
 		string[] enumerated = [.. controller.GetRows(0, 100).Select(row => row.Descriptor.Label)];
 
-		CollectionAssert.AreEqual(expectedLabels, enumerated);
+		Assert.AreSequenceEqual(expectedLabels, enumerated);
 		Assert.AreEqual(expectedLabels.Length, controller.RowCount);
 
 		for (int index = 0; index < expectedLabels.Length; index++)

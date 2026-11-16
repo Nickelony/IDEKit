@@ -4,18 +4,23 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Roslyn;
 
-/// <summary>Builds the notifications that ask the Roslyn language server to load the solutions and projects under the workspace roots.</summary>
+/// <summary>
+/// Builds the notifications that ask the Roslyn language server to load the solutions and projects
+/// under the workspace roots.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A root that holds exactly one <c>.sln</c> or <c>.slnx</c> file at its top level contributes
-/// a <c>solution/open</c> notification for it. The language's project files under the other roots go into one <c>project/open</c> notification.
-/// The walk skips the <c>bin</c>, <c>obj</c> and <c>node_modules</c> folders, hidden folders, folders whose name starts with a dot and every link
-/// (an entry with a link target, such as a symbolic link or a junction), and it visits the shallower folders first. A folder of a cloud-sync provider
-/// is no link, so a synced workspace loads like any other.
+/// A root that holds exactly one <c>.sln</c>
+/// or <c>.slnx</c> file at its top level contributes a <c>solution/open</c> notification for it. The language's project
+/// files under the other roots go into one <c>project/open</c> notification. The walk skips the <c>bin</c>,
+/// <c>obj</c> and <c>node_modules</c> folders, hidden folders, folders whose name starts with a dot and every link
+/// (an entry with a link target, such as a symbolic link or a junction), and it visits the shallower folders first.
+/// A folder of a cloud-sync provider is no link, so a synced workspace loads like any other.
 /// </para>
 /// <para>
-/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> and <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> bound the walk,
-/// which stops at the folder cap with the projects found so far. A solution is opened whole.
+/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> and
+/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> bound the walk, which stops at the folder cap
+/// with the projects found so far. A solution is opened whole.
 /// </para>
 /// </remarks>
 internal static class ProjectLoadNotificationBuilder
@@ -38,8 +43,8 @@ internal static class ProjectLoadNotificationBuilder
 
 	/// <summary>Builds the notifications for one session start.</summary>
 	/// <returns>
-	/// The <c>solution/open</c> notifications in root order, then the <c>project/open</c> notification when a project file of any of the languages
-	/// was found.
+	/// The <c>solution/open</c> notifications in root order, then the <c>project/open</c> notification when a project
+	/// file of any of the languages was found.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal static IReadOnlyList<SessionStartNotification> Build(
@@ -79,15 +84,7 @@ internal static class ProjectLoadNotificationBuilder
 				continue;
 			}
 
-			CollectProjectFiles(
-				root,
-				projectFileExtensions,
-				maximum,
-				folderBudget,
-				projectFilePaths,
-				seenProjectFilePaths,
-				cancellationToken
-			);
+			CollectProjectFiles(root, projectFileExtensions, maximum, folderBudget, projectFilePaths, seenProjectFilePaths, cancellationToken);
 		}
 
 		if (projectFilePaths.Count > 0)
@@ -126,11 +123,17 @@ internal static class ProjectLoadNotificationBuilder
 
 	/// <summary>Collects the project files under a root, shallower folders first, until a cap is reached.</summary>
 	/// <param name="root">The root directory.</param>
-	/// <param name="projectFileExtensions">The project file extension of each language, for example <c>.csproj</c>.</param>
-	/// <param name="maximum">The cap on the collected project files across every root, or <see langword="null"/> for none.</param>
+	/// <param name="projectFileExtensions">
+	/// The project file extension of each language, for example <c>.csproj</c>.
+	/// </param>
+	/// <param name="maximum">
+	/// The cap on the collected project files across every root, or <see langword="null"/> for none.
+	/// </param>
 	/// <param name="folderBudget">The folders still open to the walk across every root.</param>
 	/// <param name="projectFilePaths">The collected project file paths, in walk order.</param>
-	/// <param name="seenProjectFilePaths">The collected paths, so a project under two nested roots is opened once.</param>
+	/// <param name="seenProjectFilePaths">
+	/// The collected paths, so a project under two nested roots is opened once.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the walk before each folder.</param>
 	private static void CollectProjectFiles(
 		string root,
@@ -181,9 +184,13 @@ internal static class ProjectLoadNotificationBuilder
 		}
 	}
 
-	/// <summary>Lists the files or the folders that a folder holds, without the hidden, the system and the link entries.</summary>
+	/// <summary>
+	/// Lists the files or the folders that a folder holds, without the hidden, the system and the link entries.
+	/// </summary>
 	/// <param name="directory">The folder to list.</param>
-	/// <param name="directories"><see langword="true"/> to list the folders; <see langword="false"/> to list the files.</param>
+	/// <param name="directories">
+	/// <see langword="true"/> to list the folders; <see langword="false"/> to list the files.
+	/// </param>
 	/// <returns>The full paths of the entries, in no particular order.</returns>
 	private static FileSystemEnumerable<string> ListEntries(string directory, bool directories)
 	{
@@ -233,13 +240,17 @@ internal static class ProjectLoadNotificationBuilder
 		return false;
 	}
 
-	/// <summary>Counts the folders a walk may still queue across every root, so a cap bounds the walk and the queue alike.</summary>
+	/// <summary>
+	/// Counts the folders a walk may still queue across every root, so a cap bounds the walk and the queue alike.
+	/// </summary>
 	private sealed class FolderBudget(int? maximum)
 	{
 		private int? _remaining = maximum;
 
 		/// <summary>Takes one folder from the budget.</summary>
-		/// <returns><see langword="true"/> when the folder may be walked; <see langword="false"/> when the cap is spent.</returns>
+		/// <returns>
+		/// <see langword="true"/> when the folder may be walked; <see langword="false"/> when the cap is spent.
+		/// </returns>
 		internal bool TryReserve()
 		{
 			if (_remaining is not { } remaining)

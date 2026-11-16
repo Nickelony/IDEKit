@@ -4,7 +4,8 @@ using Nickelony.Toolkit.NativeIcons;
 namespace Nickelony.Toolkit.FileAssociation.Tests;
 
 /// <summary>
-/// Covers the desktop entry, the MIME package and the tool calls of an association, against scripted tools so the suite runs on every platform.
+/// Covers the desktop entry, the MIME package and the tool calls of an association, against scripted tools so the suite
+/// runs on every platform.
 /// </summary>
 [TestClass]
 public sealed class LinuxFileAssociationPlatformTests
@@ -135,7 +136,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		FileAssociationResult result = Platform().Set(FileAssociationTestHelpers.Request());
 
 		Assert.AreEqual(FileAssociationOutcome.Unchanged, result.Outcome);
-		Assert.AreSequenceEqual([$"xdg-mime query default {MimeType}"], _runner.CommandLines.Skip(before).ToArray());
+		Assert.AreSequenceEqual([$"xdg-mime query default {MimeType}"], [.. _runner.CommandLines.Skip(before)]);
 	}
 
 	[TestMethod]
@@ -148,7 +149,11 @@ public sealed class LinuxFileAssociationPlatformTests
 		FileAssociationResult result = Platform().Set(FileAssociationTestHelpers.Request());
 
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
-		Assert.AreSequenceEqual([$"xdg-mime query default {MimeType}", $"xdg-mime default {DesktopId} {MimeType}"], _runner.CommandLines.Skip(before).ToArray());
+
+		Assert.AreSequenceEqual(
+			[$"xdg-mime query default {MimeType}", $"xdg-mime default {DesktopId} {MimeType}"],
+			[.. _runner.CommandLines.Skip(before)]
+		);
 	}
 
 	[TestMethod]
@@ -180,7 +185,8 @@ public sealed class LinuxFileAssociationPlatformTests
 
 		_ = Platform().Set(FileAssociationTestHelpers.Request(executable: executable));
 
-		string exec = File.ReadAllLines(Path.Combine(_dataHome, "applications", "tomb.prj2.desktop")).Single(line => line.StartsWith("Exec=", StringComparison.Ordinal));
+		string exec = File.ReadAllLines(Path.Combine(_dataHome, "applications", "tomb.prj2.desktop"))
+			.Single(line => line.StartsWith("Exec=", StringComparison.Ordinal));
 
 		Assert.Contains("100%%", exec);
 		Assert.Contains("my \\\\$app", exec);
@@ -209,7 +215,7 @@ public sealed class LinuxFileAssociationPlatformTests
 
 		Assert.AreSequenceEqual(
 			[$"update-mime-database {Path.Combine(_dataHome, "mime")}", $"update-desktop-database {Path.Combine(_dataHome, "applications")}"],
-			_runner.CommandLines.Skip(before).ToArray()
+			[.. _runner.CommandLines.Skip(before)]
 		);
 	}
 
@@ -262,7 +268,12 @@ public sealed class LinuxFileAssociationPlatformTests
 	{
 		string system = Path.Combine(_dataHome, "system");
 		_ = Directory.CreateDirectory(Path.Combine(system, "applications"));
-		File.WriteAllText(Path.Combine(system, "applications", "viewer.desktop"), "[Desktop Entry]\nType=Application\nExec=/usr/bin/viewer --open %f\n[Desktop Action x]\nExec=/bin/no\n");
+
+		File.WriteAllText(
+			Path.Combine(system, "applications", "viewer.desktop"),
+			"[Desktop Entry]\nType=Application\nExec=/usr/bin/viewer --open %f\n[Desktop Action x]\nExec=/bin/no\n"
+		);
+
 		_runner.AnswerAny("xdg-mime query filetype ", 0, "image/x-demo\n");
 		_runner.Answer("xdg-mime query default image/x-demo", 0, "viewer.desktop\n");
 

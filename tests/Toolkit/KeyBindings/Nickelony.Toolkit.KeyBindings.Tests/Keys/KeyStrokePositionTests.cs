@@ -2,7 +2,10 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the kind of a stroke: a stroke by position names a key of the position set, and its text wraps the key in brackets.</summary>
+/// <summary>
+/// Covers the kind of a stroke: a stroke by position names a key of the position set, and its text wraps the key
+/// in brackets.
+/// </summary>
 [TestClass]
 public sealed class KeyStrokePositionTests
 {
@@ -36,8 +39,9 @@ public sealed class KeyStrokePositionTests
 	}
 
 	/// <summary>
-	/// A function key, an arrow, Enter, a keypad key, a media key and a gesture are the same key on every layout, and the keys that sit at no place of
-	/// the US block have no position either, so a position would be a second spelling of one binding.
+	/// A function key, an arrow, Enter, a keypad key, a media key and a gesture are the same key on every layout,
+	/// and the keys that sit at no place of the US block have no position either, so a position would be a second
+	/// spelling of one binding.
 	/// </summary>
 	[TestMethod]
 	[DataRow(KeyCode.F5)]
@@ -107,7 +111,10 @@ public sealed class KeyStrokePositionTests
 		Assert.AreEqual(new KeyStroke(expected, KeyModifiers.None, KeyStrokeKind.Position), stroke);
 	}
 
-	/// <summary>The bracketed reading applies only to a whole canonical name, so a label, an alias, a key without a position and a symbol are no stroke.</summary>
+	/// <summary>
+	/// The bracketed reading applies only to a whole canonical name, so a label, an alias, a key without a position
+	/// and a symbol are no stroke.
+	/// </summary>
 	[TestMethod]
 	[DataRow("[,]")]
 	[DataRow("Ctrl+[,]")]
@@ -137,7 +144,10 @@ public sealed class KeyStrokePositionTests
 		Assert.AreEqual("Control+K, [W]", chord.ToString());
 	}
 
-	/// <summary>A profile that labels the left bracket key with a bracket still reads that key, and a bracketed canonical name is still a place.</summary>
+	/// <summary>
+	/// A profile that labels the left bracket key with a bracket still reads that key, and a bracketed canonical name
+	/// is still a place.
+	/// </summary>
 	[TestMethod]
 	public void CreateParser_OverAProfileThatLabelsTheBracketKeys_KeepsBothReadings()
 	{

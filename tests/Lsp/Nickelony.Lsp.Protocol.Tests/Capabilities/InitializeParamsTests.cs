@@ -50,7 +50,11 @@ public sealed class InitializeParamsTests
 		JsonElement wire = JsonSerializer.SerializeToElement(Create());
 		string[] names = [.. wire.EnumerateObject().Select(property => property.Name)];
 
-		CollectionAssert.AreEquivalent(new[] { "processId", "initializationOptions", "rootUri", "workspaceFolders", "capabilities" }, names);
+		Assert.AreSequenceEqual(
+			["processId", "initializationOptions", "rootUri", "workspaceFolders", "capabilities"],
+			names,
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]

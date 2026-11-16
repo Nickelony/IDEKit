@@ -6,13 +6,14 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies the request pipeline of the completion request controller: what a request carries, how the newest request wins, the contained failures,
-/// and the creation rules. The scheduling, late-answer, trigger and lifecycle concerns live in the sibling partials.
+/// Verifies the request pipeline of the completion request controller: what a request carries,
+/// how the newest request wins, the contained failures, and the creation rules. The scheduling, late-answer,
+/// trigger and lifecycle concerns live in the sibling partials.
 /// </summary>
 /// <remarks>
-/// The tests share <see cref="CompletionControllerTestHost"/>, which owns a manual dispatcher, a scripted editor and a presenter
-/// that records the decisions it was given. A test that awaits a pending provider pumps the dispatcher instead, because the host installs
-/// its synchronization context.
+/// The tests share <see cref="CompletionControllerTestHost"/>, which owns a manual dispatcher, a scripted editor
+/// and a presenter that records the decisions it was given. A test that awaits a pending provider pumps
+/// the dispatcher instead, because the host installs its synchronization context.
 /// </remarks>
 [TestClass]
 public sealed partial class CompletionControllerTests
@@ -357,7 +358,13 @@ public sealed partial class CompletionControllerTests
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CompletionController(captureContext: Capture, documentUri: TestDocumentUris.Of("id"), provider: host.Provider, presenter: host.Presenter, dispatcher: null!)
+			new CompletionController(
+				captureContext: Capture,
+				documentUri: TestDocumentUris.Of("id"),
+				provider: host.Provider,
+				presenter: host.Presenter,
+				dispatcher: null!
+			)
 		);
 	}
 

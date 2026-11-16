@@ -5,7 +5,9 @@ using System.Linq;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>Reads the repository's project and source files once per run and answers structural questions about them.</summary>
+/// <summary>
+/// Reads the repository's project and source files once per run and answers structural questions about them.
+/// </summary>
 internal static class RepositoryModel
 {
 	// The folders below which the project files sit. A project below tests is a test project, one below samples is a sample, and one below
@@ -56,31 +58,49 @@ internal static class RepositoryModel
 	/// <summary>The folder below which each subfolder is one shared test tree of the editor bindings.</summary>
 	internal const string SharedTreesFolder = "tests/CodeKit/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the quick-pick toolkit packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the quick-pick toolkit packages.
+	/// </summary>
 	internal const string QuickPickSharedTreesFolder = "tests/Toolkit/QuickPick/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the UI-dispatcher adapter packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the UI-dispatcher adapter packages.
+	/// </summary>
 	internal const string AsyncCoordinationSharedTreesFolder = "tests/Toolkit/AsyncCoordination/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the message box adapter packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the message box adapter packages.
+	/// </summary>
 	internal const string MessageBoxSharedTreesFolder = "tests/Toolkit/MessageBox/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the color picker adapter packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the color picker adapter packages.
+	/// </summary>
 	internal const string ColorPickerSharedTreesFolder = "tests/Toolkit/ColorPicker/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the tree list adapter packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the tree list adapter packages.
+	/// </summary>
 	internal const string TreeListSharedTreesFolder = "tests/Toolkit/TreeList/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the drag and drop adapter packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the drag and drop adapter packages.
+	/// </summary>
 	internal const string DragAndDropSharedTreesFolder = "tests/Toolkit/DragAndDrop/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the command-surface adapter packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the command-surface adapter packages.
+	/// </summary>
 	internal const string CommandsSharedTreesFolder = "tests/Toolkit/Commands/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the localization adapter packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the localization adapter packages.
+	/// </summary>
 	internal const string LocalizationSharedTreesFolder = "tests/Toolkit/Localization/Shared";
 
-	/// <summary>The folder below which each subfolder is one shared test tree of the key-binding adapter packages.</summary>
+	/// <summary>
+	/// The folder below which each subfolder is one shared test tree of the key-binding adapter packages.
+	/// </summary>
 	internal const string KeyBindingsSharedTreesFolder = "tests/Toolkit/KeyBindings/Shared";
 
 	/// <summary>The folder below which each subfolder is one shared test tree of the sample heads.</summary>
@@ -103,8 +123,8 @@ internal static class RepositoryModel
 	];
 
 	/// <summary>
-	/// Every folder of source that more than one project compiles: the subfolders of <c>shared/</c> except <c>docs</c>, the shared test trees,
-	/// and the <c>TestSupport</c> folders. The guards and the reports read this one list.
+	/// Every folder of source that more than one project compiles: the subfolders of <c>shared/</c> except <c>docs</c>,
+	/// the shared test trees, and the <c>TestSupport</c> folders. The guards and the reports read this one list.
 	/// </summary>
 	internal static IReadOnlyList<SharedHome> SharedHomes { get; } =
 	[
@@ -140,8 +160,20 @@ internal static class RepositoryModel
 		new(Folder: "shared/Commands", Kind: SharedHomeKind.Commands, Namespace: "Nickelony.Toolkit.Commands.Surface.{Engine}", FolderDerived: false),
 		new(Folder: "shared/MessageBox", Kind: SharedHomeKind.MessageBox, Namespace: "Nickelony.Toolkit.MessageBox.{Engine}", FolderDerived: false),
 		new(Folder: "shared/TreeList", Kind: SharedHomeKind.TreeList, Namespace: "Nickelony.Toolkit.TreeList.{Engine}", FolderDerived: false),
-		new(Folder: "shared/ColorPicker", Kind: SharedHomeKind.ColorPicker, Namespace: "Nickelony.Toolkit.ColorPicker.{Engine}", FolderDerived: false),
-		new(Folder: "shared/DragAndDrop", Kind: SharedHomeKind.DragAndDrop, Namespace: "Nickelony.Toolkit.DragAndDrop.{Engine}", FolderDerived: false),
+
+		new(
+			Folder: "shared/ColorPicker",
+			Kind: SharedHomeKind.ColorPicker,
+			Namespace: "Nickelony.Toolkit.ColorPicker.{Engine}",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: "shared/DragAndDrop",
+			Kind: SharedHomeKind.DragAndDrop,
+			Namespace: "Nickelony.Toolkit.DragAndDrop.{Engine}",
+			FolderDerived: false
+		),
 
 		new(
 			Folder: "shared/Localization",
@@ -293,8 +325,9 @@ internal static class RepositoryModel
 	];
 
 	/// <summary>
-	/// The CodeKit folders and the folders of a shared editor home, as repository paths, whose files declare internal types only and so keep
-	/// the namespace of their parent folder. A folder joins this list in the change that makes all its types internal.
+	/// The CodeKit folders and the folders of a shared editor home, as repository paths, whose files declare internal
+	/// types only and so keep the namespace of their parent folder. A folder joins this list in the change that makes
+	/// all its types internal.
 	/// </summary>
 	internal static IReadOnlyList<string> InternalOnlyFolders { get; } =
 	[
@@ -315,7 +348,9 @@ internal static class RepositoryModel
 		"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators",
 	];
 
-	/// <summary>The shared home that holds the file, or <see langword="null"/> when the file sits under no declared home.</summary>
+	/// <summary>
+	/// The shared home that holds the file, or <see langword="null"/> when the file sits under no declared home.
+	/// </summary>
 	internal static SharedHome? SharedHomeOf(string relativePath) =>
 		SharedHomes.FirstOrDefault(home => relativePath.StartsWith(home.Folder + "/", StringComparison.Ordinal));
 
@@ -327,13 +362,14 @@ internal static class RepositoryModel
 		Projects.Where(project => !project.IsTestProject && !project.IsSampleProject && !project.IsBenchmarkProject);
 
 	/// <summary>
-	/// The sample applications below <c>samples</c>, which are no library and no test project, so the tier and package guards never see them.
+	/// The sample applications below <c>samples</c>, which are no library and no test project, so the tier and package
+	/// guards never see them.
 	/// </summary>
 	internal static IEnumerable<ProjectFile> SampleProjects => Projects.Where(project => project.IsSampleProject);
 
 	/// <summary>
-	/// The benchmark projects below <c>benchmarks</c>, which are no library, sample or test project, so the tier, package and public-surface
-	/// guards never see them.
+	/// The benchmark projects below <c>benchmarks</c>, which are no library, sample or test project, so the tier,
+	/// package and public-surface guards never see them.
 	/// </summary>
 	internal static IEnumerable<ProjectFile> BenchmarkProjects => Projects.Where(project => project.IsBenchmarkProject);
 
@@ -358,8 +394,8 @@ internal static class RepositoryModel
 	}
 
 	/// <summary>
-	/// The language packages: the libraries that reference the provider framework, so a new language needs no edit of a guard.
-	/// The provider itself is not one.
+	/// The language packages: the libraries that reference the provider framework, so a new language needs no edit
+	/// of a guard. The provider itself is not one.
 	/// </summary>
 	/// <remarks>
 	/// Reading the list fails when the provider project is missing or no library references it.
@@ -448,7 +484,8 @@ internal static class RepositoryModel
 
 	/// <summary>The direct subfolders of a repository folder, as paths below the repository root.</summary>
 	/// <remarks>
-	/// The call fails when the folder is missing or holds no subfolder, because a guard that reads it would check nothing.
+	/// The call fails when the folder is missing or holds no subfolder, because a guard that reads
+	/// it would check nothing.
 	/// </remarks>
 	internal static IReadOnlyList<string> SubfoldersOf(string folder)
 	{
@@ -475,7 +512,8 @@ internal static class RepositoryModel
 
 	/// <summary>The public API baselines of the libraries below <c>src</c>, sorted, as absolute paths.</summary>
 	/// <remarks>
-	/// The call fails when <c>src</c> holds no baseline, because a guard that reads the public surface would check nothing.
+	/// The call fails when <c>src</c> holds no baseline, because a guard that reads the public surface
+	/// would check nothing.
 	/// </remarks>
 	internal static IReadOnlyList<string> PublicApiBaselines()
 	{
@@ -497,11 +535,13 @@ internal static class RepositoryModel
 	}
 
 	/// <summary>
-	/// The qualified name of each public type that the baselines declare, a nested type under its outer type's name, in baseline order.
+	/// The qualified name of each public type that the baselines declare, a nested type under its outer type's name,
+	/// in baseline order.
 	/// </summary>
 	/// <remarks>
-	/// A baseline line is a type declaration when it is no comment and has neither the <c> -&gt; </c> that closes a member's signature
-	/// nor the parenthesis of a method or a constructor. The call fails when the baselines declare no type.
+	/// A baseline line is a type declaration when it is no comment and has neither the <c> -&gt; </c> that closes
+	/// a member's signature nor the parenthesis of a method or a constructor. The call fails when the baselines declare
+	/// no type.
 	/// </remarks>
 	internal static IReadOnlyList<string> PublicTypeNames()
 	{
@@ -531,7 +571,9 @@ internal static class RepositoryModel
 		);
 	}
 
-	/// <summary>Enumerates files below a folder, leaving out build output, version control and scratch folders.</summary>
+	/// <summary>
+	/// Enumerates files below a folder, leaving out build output, version control and scratch folders.
+	/// </summary>
 	internal static IEnumerable<string> EnumerateFiles(string directory, string pattern)
 	{
 		Stack<string> pending = new();

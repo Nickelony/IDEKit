@@ -8,14 +8,17 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="Message">Why it did not apply, or <see langword="null"/>.</param>
 public sealed record UndoResult(UndoOutcome Outcome, string? Description, string? Message)
 {
-	/// <summary>The first history with an entry above a spanning entry, when that is why the call was refused.</summary>
+	/// <summary>
+	/// The first history with an entry above a spanning entry, when that is why the call was refused.
+	/// </summary>
 	public UndoHistory? BlockingHistory { get; init; }
 
 	/// <summary>The description of the newest entry of <see cref="BlockingHistory"/>.</summary>
 	public string? BlockingDescription { get; init; }
 
 	/// <summary>
-	/// The number of entries above the spanning entry in <see cref="BlockingHistory"/>, which the host undoes before it tries again.
+	/// The number of entries above the spanning entry in <see cref="BlockingHistory"/>, which the host undoes
+	/// before it tries again.
 	/// </summary>
 	public int BlockingEntryCount { get; init; }
 

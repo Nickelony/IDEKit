@@ -25,7 +25,9 @@ internal static class WorkspaceEditPayloadCloner
 
 	/// <summary>Clones the structured document-change list into a detached read-only snapshot.</summary>
 	/// <param name="documentChanges">The document changes to clone.</param>
-	/// <returns>The cloned document-change list, or <see langword="null"/> when no document changes were provided.</returns>
+	/// <returns>
+	/// The cloned document-change list, or <see langword="null"/> when no document changes were provided.
+	/// </returns>
 	internal static IReadOnlyList<WorkspaceDocumentChangePayload>? CloneDocumentChanges(
 		IReadOnlyList<WorkspaceDocumentChangePayload>? documentChanges
 	)

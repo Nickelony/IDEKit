@@ -4,18 +4,21 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Mirrors the documents that have an attached view to a synchronization target, such as a language server.</summary>
+/// <summary>
+/// Mirrors the documents that have an attached view to a synchronization target, such as a language server.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its URI changes, saves when a commit
-/// writes its text to the file, and closes when its last view detaches or a delete or a stop closes it. The target therefore holds
-/// one copy however many views show the document. A rename from an included URI to an excluded one closes the document,
-/// and the reverse opens it. Each open, update and rename passes the store version of the text, so an edit the target answers with names the version
+/// A document opens on the target when its first view attaches, updates on each change of its text,
+/// renames when its URI changes, saves when a commit writes its text to the file, and closes when its last view
+/// detaches or a delete or a stop closes it. The target therefore holds one copy however many views show the document.
+/// A rename from an included URI to an excluded one closes the document, and the reverse opens it. Each open,
+/// update and rename passes the store version of the text, so an edit the target answers with names the version
 /// <see cref="WorkspaceEditApplier"/> compares.
 /// </para>
 /// <para>
-/// The synchronizer handles <see cref="IDocumentViewCoordinator.AttachedDocumentChanged"/>, which the coordinator raises on its dispatcher,
-/// so create and dispose it on the dispatcher thread.
+/// The synchronizer handles <see cref="IDocumentViewCoordinator.AttachedDocumentChanged"/>, which the coordinator
+/// raises on its dispatcher, so create and dispose it on the dispatcher thread.
 /// </para>
 /// </remarks>
 public sealed class DocumentSynchronizer : IDisposable
@@ -31,8 +34,12 @@ public sealed class DocumentSynchronizer : IDisposable
 
 	/// <param name="coordinator">The coordinator whose attached documents the target mirrors.</param>
 	/// <param name="target">The target that receives the documents.</param>
-	/// <param name="includes">Decides by document URI whether the target takes a document, or <see langword="null"/> to take every document.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
+	/// <param name="includes">
+	/// Decides by document URI whether the target takes a document, or <see langword="null"/> to take every document.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="coordinator"/> or <paramref name="target"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// The documents that already have an attached view open on the target before the constructor returns.
 	/// </remarks>
@@ -53,7 +60,9 @@ public sealed class DocumentSynchronizer : IDisposable
 			Open(snapshot);
 	}
 
-	/// <summary>Unsubscribes from the coordinator and closes every document the synchronizer opened on the target.</summary>
+	/// <summary>
+	/// Unsubscribes from the coordinator and closes every document the synchronizer opened on the target.
+	/// </summary>
 	public void Dispose()
 	{
 		if (_isDisposed)

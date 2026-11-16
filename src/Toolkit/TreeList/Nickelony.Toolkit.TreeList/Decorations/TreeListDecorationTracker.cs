@@ -1,12 +1,12 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Settles the decoration that a row shows: the one of the source, else the one of the item, else the kind that a propagating decoration
-/// below the row gives it.
+/// Settles the decoration that a row shows: the one of the source, else the one of the item, else the kind
+/// that a propagating decoration below the row gives it.
 /// </summary>
 /// <remarks>
-/// The propagated kinds are worked out for all rows at once and kept until a change of the source or of the tree invalidates them, so a repaint reads
-/// one dictionary and asks the source for each key it shows.
+/// The propagated kinds are worked out for all rows at once and kept until a change of the source
+/// or of the tree invalidates them, so a repaint reads one dictionary and asks the source for each key it shows.
 /// </remarks>
 internal sealed class TreeListDecorationTracker<TKey>
 	where TKey : notnull
@@ -17,7 +17,11 @@ internal sealed class TreeListDecorationTracker<TKey>
 
 	private Dictionary<TKey, TreeListDecorationKind>? _propagated;
 
-	internal TreeListDecorationTracker(ITreeListDecorationSource<TKey> source, ITreeListAncestorSource<TKey>? ancestors, IEqualityComparer<TKey> comparer)
+	internal TreeListDecorationTracker(
+		ITreeListDecorationSource<TKey> source,
+		ITreeListAncestorSource<TKey>? ancestors,
+		IEqualityComparer<TKey> comparer
+	)
 	{
 		_source = source;
 		_ancestors = ancestors;

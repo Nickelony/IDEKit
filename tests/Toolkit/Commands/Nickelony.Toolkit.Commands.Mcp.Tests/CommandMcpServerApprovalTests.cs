@@ -4,8 +4,8 @@ using ModelContextProtocol.Protocol;
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
 /// <summary>
-/// Pins the approval of a run: the callback decides each command once per session, concurrent calls share a question, and a refusal,
-/// a timeout and a fault are answered as <c>Refused</c> with a reason that says a later call asks again.
+/// Pins the approval of a run: the callback decides each command once per session, concurrent calls share a question,
+/// and a refusal, a timeout and a fault are answered as <c>Refused</c> with a reason that says a later call asks again.
 /// </summary>
 [TestClass]
 public sealed class CommandMcpServerApprovalTests
@@ -133,7 +133,7 @@ public sealed class CommandMcpServerApprovalTests
 	{
 		CommandDescriptor command = new RecordingMcpCommands().All()[0];
 
-		CommandMcpApprovalDecision[] unset = new CommandMcpApprovalDecision[1];
+		var unset = new CommandMcpApprovalDecision[1];
 
 		Assert.AreEqual(CommandMcpApprovalDecision.Refuse, unset[0]);
 		Assert.AreEqual(string.Empty, new CommandMcpApprovalRequest { Command = command }.ClientName);
@@ -381,7 +381,11 @@ public sealed class CommandMcpServerApprovalTests
 
 		await using var host = McpTestHost.Start(
 			new RecordingMcpCommands().All(),
-			serverOptions: probe.Options() with { Instructions = "Room ids start at 1." }
+
+			serverOptions: probe.Options() with
+			{
+				Instructions = "Room ids start at 1.",
+			}
 		);
 
 		McpClient client = await host.ConnectAsync();

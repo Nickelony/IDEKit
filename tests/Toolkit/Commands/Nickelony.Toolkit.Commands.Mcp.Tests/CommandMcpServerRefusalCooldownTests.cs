@@ -4,8 +4,8 @@ using ModelContextProtocol.Protocol;
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
 /// <summary>
-/// Pins what a refusal costs an agent that retries: the same command in the same session is answered <c>Refused</c> without a question
-/// until the cooldown has passed, and only a refusal starts it.
+/// Pins what a refusal costs an agent that retries: the same command in the same session is answered <c>Refused</c>
+/// without a question until the cooldown has passed, and only a refusal starts it.
 /// </summary>
 [TestClass]
 public sealed class CommandMcpServerRefusalCooldownTests
@@ -133,7 +133,10 @@ public sealed class CommandMcpServerRefusalCooldownTests
 	{
 		var probe = new RecordingApprovalCallback { Decide = _ => false };
 
-		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options(refusalCooldown: TimeSpan.FromSeconds(60)));
+		await using var host = McpTestHost.Start(
+			new RecordingMcpCommands().All(),
+			serverOptions: probe.Options(refusalCooldown: TimeSpan.FromSeconds(60))
+		);
 
 		McpClient one = await host.ConnectAsync();
 		McpClient other = await host.ConnectAsync();
@@ -149,7 +152,11 @@ public sealed class CommandMcpServerRefusalCooldownTests
 	{
 		var probe = new RecordingApprovalCallback();
 
-		await using var withCooldown = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options(refusalCooldown: TimeSpan.FromSeconds(45)));
+		await using var withCooldown = McpTestHost.Start(
+			new RecordingMcpCommands().All(),
+			serverOptions: probe.Options(refusalCooldown: TimeSpan.FromSeconds(45))
+		);
+
 		await using var without = McpTestHost.Start(new RecordingMcpCommands().All(), serverOptions: probe.Options(refusalCooldown: TimeSpan.Zero));
 
 		McpClient first = await withCooldown.ConnectAsync();

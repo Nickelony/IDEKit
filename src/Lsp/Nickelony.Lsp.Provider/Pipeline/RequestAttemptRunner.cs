@@ -4,9 +4,9 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Sends one language-server request attempt with its own timeout and classifies how it settled.</summary>
 /// <remarks>
-/// A collaborator of <see cref="RequestRunner"/>, which decides whether a connection boundary earns the single retry. The attempt applies the timeout
-/// and restart policy: consecutive timeouts on one connection generation are counted by the <see cref="RequestTimeoutCounter"/>, and a rejection
-/// or an unprocessable response breaks the streak.
+/// A collaborator of <see cref="RequestRunner"/>, which decides whether a connection boundary earns the single retry.
+/// The attempt applies the timeout and restart policy: consecutive timeouts on one connection generation are counted
+/// by the <see cref="RequestTimeoutCounter"/>, and a rejection or an unprocessable response breaks the streak.
 /// </remarks>
 internal sealed class RequestAttemptRunner
 {
@@ -24,7 +24,9 @@ internal sealed class RequestAttemptRunner
 	private readonly ILogger _logger;
 	private readonly TimeProvider _timeProvider;
 
-	/// <param name="workspaceRootsDisplayText">The comma-joined normalized workspace root paths used in log text.</param>
+	/// <param name="workspaceRootsDisplayText">
+	/// The comma-joined normalized workspace root paths used in log text.
+	/// </param>
 	/// <param name="requestTimeout">The time one attempt may wait for the server.</param>
 	/// <param name="disposal">The disposal of the owning provider, whose start and token the attempt observes.</param>
 	/// <param name="timeouts">The tracker of the consecutive request timeouts.</param>
@@ -47,13 +49,17 @@ internal sealed class RequestAttemptRunner
 		_logger = logger;
 	}
 
-	/// <summary>Sends one request attempt with its own timeout and classifies the outcome under the shared failure policy.</summary>
+	/// <summary>
+	/// Sends one request attempt with its own timeout and classifies the outcome under the shared failure policy.
+	/// </summary>
 	/// <returns>The attempt outcome and, when it succeeded, the response.</returns>
 	/// <remarks>
-	/// Caller cancellation always propagates. Provider disposal, the provider timeout, unowned cancellation, server rejections,
-	/// unprocessable response payloads, and a connection boundary on the retry attempt produce the fallback value. A connection boundary
-	/// on the primary attempt asks the caller to ensure the connection and retry once. A <see cref="RequestSendPolicy.Once"/> request has no timeout,
-	/// so it never records one, and a connection boundary on its only attempt produces the fallback value.
+	/// Caller cancellation always propagates. Provider disposal,
+	/// the provider timeout, unowned cancellation, server rejections, unprocessable response payloads,
+	/// and a connection boundary on the retry attempt produce the fallback value. A connection boundary on the primary
+	/// attempt asks the caller to ensure the connection and retry once. A <see cref="RequestSendPolicy.Once"/> request
+	/// has no timeout, so it never records one, and a connection boundary on its only attempt produces
+	/// the fallback value.
 	/// </remarks>
 	internal async Task<RequestAttemptResult<TResponse>> SendAsync<TResponse>(
 		ILanguageServerClient client,
@@ -67,7 +73,8 @@ internal sealed class RequestAttemptRunner
 		string method = request.Label;
 
 		// The timeout source runs on the provider's clock, so a test drives a timeout without waiting; a request sent once has none.
-		using CancellationTokenSource? timeoutCts = policy == RequestSendPolicy.Repeatable ? new CancellationTokenSource(_requestTimeout, _timeProvider) : null;
+		using CancellationTokenSource? timeoutCts =
+			policy == RequestSendPolicy.Repeatable ? new CancellationTokenSource(_requestTimeout, _timeProvider) : null;
 
 		using CancellationTokenSource attemptTimeoutCts = timeoutCts is null
 			? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _disposal.Token)
@@ -193,10 +200,12 @@ internal sealed class RequestAttemptRunner
 	}
 
 	/// <summary>
-	/// Classifies a connection-boundary failure as a single retry (primary attempt of a repeatable request) or the fallback value (retry attempt,
-	/// or a request that is sent once).
+	/// Classifies a connection-boundary failure as a single retry (primary attempt of a repeatable request)
+	/// or the fallback value (retry attempt, or a request that is sent once).
 	/// </summary>
-	/// <returns>A retry outcome on the primary attempt of a repeatable request; otherwise, a fallback outcome.</returns>
+	/// <returns>
+	/// A retry outcome on the primary attempt of a repeatable request; otherwise, a fallback outcome.
+	/// </returns>
 	private RequestAttemptResult<TResponse> ConnectionBoundaryOrFallback<TResponse>(
 		Exception exception,
 		string method,
@@ -232,7 +241,9 @@ internal sealed class RequestAttemptRunner
 		return new(RequestAttemptOutcome.RetryConnection, default);
 	}
 
-	/// <summary>Ends a request that is sent once at a connection boundary, because the server may already have acted on it.</summary>
+	/// <summary>
+	/// Ends a request that is sent once at a connection boundary, because the server may already have acted on it.
+	/// </summary>
 	/// <param name="exception">The connection-boundary exception.</param>
 	/// <param name="method">The LSP method name used in log text.</param>
 	/// <param name="connectionGeneration">The connection generation the attempt observed.</param>
@@ -251,8 +262,8 @@ internal sealed class RequestAttemptRunner
 	}
 
 	/// <summary>
-	/// Logs a server-side request rejection, reporting a missing method at debug level because a capability mismatch repeats for every request
-	/// until the capabilities change.
+	/// Logs a server-side request rejection, reporting a missing method at debug level because a capability mismatch
+	/// repeats for every request until the capabilities change.
 	/// </summary>
 	/// <param name="method">The LSP method name used in log text.</param>
 	/// <param name="connectionGeneration">The connection generation the attempt observed.</param>
@@ -298,8 +309,8 @@ internal sealed class RequestAttemptRunner
 	}
 
 	/// <summary>
-	/// Records one request timeout for its connection generation: consecutive timeouts on the same generation count toward the restart threshold,
-	/// and reaching it marks that generation unhealthy at most once.
+	/// Records one request timeout for its connection generation: consecutive timeouts on the same generation count
+	/// toward the restart threshold, and reaching it marks that generation unhealthy at most once.
 	/// </summary>
 	/// <param name="client">The language-server client whose generation should be marked unhealthy.</param>
 	/// <param name="method">The LSP method name used in log text.</param>

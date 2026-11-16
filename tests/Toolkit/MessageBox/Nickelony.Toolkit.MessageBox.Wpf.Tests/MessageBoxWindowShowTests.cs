@@ -4,8 +4,9 @@ using System.Windows.Threading;
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
 /// <summary>
-/// Verifies the blocking <c>Show</c> overloads of the WPF window: each returns the outcome of the box itself, reads the options
-/// the way <c>ShowAsync</c> does, and answers the cancel button when the window closes without a choice.
+/// Verifies the blocking <c>Show</c> overloads of the WPF window: each returns the outcome
+/// of the box itself, reads the options the way <c>ShowAsync</c> does, and answers the cancel button when the window
+/// closes without a choice.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxWindowShowTests
@@ -87,12 +88,25 @@ public sealed class MessageBoxWindowShowTests
 	public void Show_WithOptions_TheOptionsOfTheCallWinOverTheDefaultOptions()
 	{
 		UsingDefault(
-			Quiet() with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left },
+			Quiet() with
+			{
+				ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
+			},
 
 			() =>
 			{
 				(_, Snapshot snapshot) = Run(
-					owner => MessageBoxWindow.Show(owner, "Text", options: Quiet() with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Center }),
+					owner =>
+						MessageBoxWindow.Show(
+							owner,
+							"Text",
+
+							options: Quiet() with
+							{
+								ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Center,
+							}
+						),
+
 					box => box.Close()
 				);
 
@@ -104,14 +118,13 @@ public sealed class MessageBoxWindowShowTests
 	[TestMethod]
 	public void Show_WithTheHostsButtons_ReturnsTheOutcomeOfTheHost_AndReadsTheDefaultOptions()
 	{
-		MessageBoxButton<SaveKind>[] buttons =
-		[
-			new("Save", SaveKind.Save, MessageBoxButtonRoles.Default),
-			new("Discard", SaveKind.Discard),
-		];
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, MessageBoxButtonRoles.Default), new("Discard", SaveKind.Discard)];
 
 		UsingDefault(
-			Quiet() with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left },
+			Quiet() with
+			{
+				ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
+			},
 
 			() =>
 			{
@@ -162,8 +175,17 @@ public sealed class MessageBoxWindowShowTests
 		MessageBoxButton<SaveKind>[] withCancel = [new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, MessageBoxButtonRoles.Cancel)];
 		MessageBoxButton<SaveKind>[] withoutCancel = [new("Save", SaveKind.Save)];
 
-		(SaveKind answered, _) = Run(owner => MessageBoxWindow.Show(owner, message: "Text", caption: null, icon: MessageBoxIcon.None, buttons: withCancel, options: Quiet()), box => box.Close());
-		(SaveKind unanswered, _) = Run(owner => MessageBoxWindow.Show(owner, message: "Text", caption: null, icon: MessageBoxIcon.None, buttons: withoutCancel, options: Quiet()), box => box.Close());
+		(SaveKind answered, _) = Run(
+			owner => MessageBoxWindow.Show(owner, message: "Text", caption: null, icon: MessageBoxIcon.None, buttons: withCancel, options: Quiet()),
+			box => box.Close()
+		);
+
+		(SaveKind unanswered, _) = Run(
+			owner =>
+				MessageBoxWindow.Show(owner, message: "Text", caption: null, icon: MessageBoxIcon.None, buttons: withoutCancel, options: Quiet()),
+
+			box => box.Close()
+		);
 
 		Assert.AreEqual(SaveKind.Discard, answered);
 		Assert.AreEqual(SaveKind.None, unanswered);
@@ -182,7 +204,11 @@ public sealed class MessageBoxWindowShowTests
 					caption: null,
 					icon: MessageBoxIcon.None,
 					buttons,
-					options: Quiet() with { ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left }
+
+					options: Quiet() with
+					{
+						ConfigureContent = content => content.HorizontalButtonsPanelAlignment = HorizontalAlignment.Left,
+					}
 				),
 
 			box => box.Close()
@@ -205,8 +231,8 @@ public sealed class MessageBoxWindowShowTests
 
 			() =>
 			{
-				MessageBoxWindow box = PresentationSource.CurrentSources
-					.OfType<PresentationSource>()
+				MessageBoxWindow box = PresentationSource
+					.CurrentSources.OfType<PresentationSource>()
 					.Select(source => source.RootVisual)
 					.OfType<MessageBoxWindow>()
 					.Single();
@@ -230,9 +256,18 @@ public sealed class MessageBoxWindowShowTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxWindow.Show(null, message: null!));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => MessageBoxWindow.Show(null, "Text", buttons: (MessageBoxButtons)99));
-		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxWindow.Show<SaveKind>(owner: null, message: "Text", caption: null, icon: MessageBoxIcon.None, buttons: null!));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => MessageBoxWindow.Show(owner: null, message: "Text", caption: null, icon: (MessageBoxIcon)99, buttons));
-		Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxWindow.Show(owner: null, message: null!, caption: null, icon: MessageBoxIcon.None, buttons, options: null));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			MessageBoxWindow.Show<SaveKind>(owner: null, message: "Text", caption: null, icon: MessageBoxIcon.None, buttons: null!)
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			MessageBoxWindow.Show(owner: null, message: "Text", caption: null, icon: (MessageBoxIcon)99, buttons)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			MessageBoxWindow.Show(owner: null, message: null!, caption: null, icon: MessageBoxIcon.None, buttons, options: null)
+		);
 	}
 
 	private static MessageBoxWindowOptions Quiet() => MessageBoxWindowTestHelpers.Quiet(MessageBoxWindowOptions.Default);
@@ -254,8 +289,8 @@ public sealed class MessageBoxWindowShowTests
 	}
 
 	/// <summary>
-	/// Makes the blocking call with an open owner. A modal box does not return until it closes, so a queued action reads the open box
-	/// and then ends it.
+	/// Makes the blocking call with an open owner. A modal box does not return until it closes, so a queued action
+	/// reads the open box and then ends it.
 	/// </summary>
 	private static (TOutcome Outcome, Snapshot Snapshot) Run<TOutcome>(Func<Window, TOutcome> show, Action<MessageBoxWindow> end)
 	{
@@ -293,8 +328,8 @@ public sealed class MessageBoxWindowShowTests
 	{
 		return new Snapshot(
 			Title: box.Title,
-			Captions: box.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf).ToArray(),
-			Defaults: box.Buttons.Select(button => button.IsDefault).ToArray(),
+			Captions: [.. box.Buttons.Select(MessageBoxWindowTestHelpers.CaptionOf)],
+			Defaults: [.. box.Buttons.Select(button => button.IsDefault)],
 			ButtonsAlignment: ((MessageBoxContent)box.Content!).HorizontalButtonsPanelAlignment,
 			Owner: box.Owner,
 			IsOwned: owner is not null && ReferenceEquals(box.Owner, owner)
@@ -302,5 +337,12 @@ public sealed class MessageBoxWindowShowTests
 	}
 
 	/// <summary>What a test reads from the open box.</summary>
-	private sealed record Snapshot(string Title, string[] Captions, bool[] Defaults, HorizontalAlignment ButtonsAlignment, Window? Owner, bool IsOwned);
+	private sealed record Snapshot(
+		string Title,
+		string[] Captions,
+		bool[] Defaults,
+		HorizontalAlignment ButtonsAlignment,
+		Window? Owner,
+		bool IsOwned
+	);
 }

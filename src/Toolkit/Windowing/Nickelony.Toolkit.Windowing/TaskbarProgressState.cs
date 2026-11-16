@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.Windowing;
 
 /// <summary>What the taskbar button of a window shows as progress.</summary>
 /// <remarks>
-/// The enum can grow as the package supports another look of the button, so a host that switches over it keeps a default branch.
+/// The enum can grow as the package supports another look of the button, so a host that switches over it keeps
+/// a default branch.
 /// </remarks>
 public enum TaskbarProgressState
 {

@@ -5,12 +5,14 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// The answer of the Roslyn language server to <c>textDocument/codeAction</c> for the unused variable of a method, cut down to what the
-/// client interprets: a plain quick fix, its fix-all action, and the nested menu "Suppress or configure issues".
+/// The answer of the Roslyn language server to <c>textDocument/codeAction</c> for the unused variable of a method,
+/// cut down to what the client interprets: a plain quick fix, its fix-all action, and the nested menu "Suppress
+/// or configure issues".
 /// </summary>
 /// <remarks>
-/// The shape is the one a real server sent. The two client commands are not in its <c>executeCommandProvider</c>, and their argument is the
-/// <c>data</c> of the action. The nested menu lists its actions flat, and the <c>CodeActionPath</c> of each names the groups above it.
+/// The shape is the one a real server sent. The two client commands are not in its <c>executeCommandProvider</c>,
+/// and their argument is the <c>data</c> of the action. The nested menu lists its actions flat,
+/// and the <c>CodeActionPath</c> of each names the groups above it.
 /// </remarks>
 internal static class RoslynCodeActionTestHelpers
 {
@@ -34,12 +36,15 @@ internal static class RoslynCodeActionTestHelpers
 		return JsonSerializer.Deserialize<CodeActionResponse>(json) ?? throw new InvalidOperationException("The fixture does not parse.");
 	}
 
-	/// <summary>Applies the edits of a workspace edit to a text, last first, so an earlier edit does not move the range of a later one.</summary>
+	/// <summary>
+	/// Applies the edits of a workspace edit to a text, last first, so an earlier edit does not move the range
+	/// of a later one.
+	/// </summary>
 	/// <param name="edit">The edit; every document edit is read as an edit of <paramref name="text"/>.</param>
 	/// <param name="text">The text the edit addresses.</param>
 	internal static string Apply(WorkspaceEdit edit, string text)
 	{
-		TextLineMap lineMap = TextLineMap.Build(text);
+		var lineMap = TextLineMap.Build(text);
 		string result = text;
 
 		foreach (TextDocumentEdit documentEdit in edit.DocumentEdits)

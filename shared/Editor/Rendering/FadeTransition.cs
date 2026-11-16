@@ -10,12 +10,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
 #endif // AVALONIA
 
-/// <summary>Eases a value between 0 and 1 over a duration, so a drawn surface can fade a part of itself in and out.</summary>
+/// <summary>
+/// Eases a value between 0 and 1 over a duration, so a drawn surface can fade a part of itself in and out.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The value follows a smoothstep curve of the time that a <see cref="FrameSource"/> reports,
-/// in both directions, and a fade that turns back continues from the value it reached. A fade whose duration is zero, or that starts
-/// while <see cref="MotionPreference.AreAnimationsEnabled"/> is <see langword="false"/>, jumps to its end value instead.
+/// The value follows a smoothstep curve of the time that a <see cref="FrameSource"/> reports, in both directions,
+/// and a fade that turns back continues from the value it reached. A fade whose duration is zero, or that starts
+/// while <see cref="MotionPreference.AreAnimationsEnabled"/> is <see langword="false"/>, jumps to its end
+/// value instead.
 /// </para>
 /// <para>
 /// The frame source runs only while a fade does, so a surface that does not fade costs nothing between its fades.
@@ -41,7 +44,9 @@ internal sealed class FadeTransition
 	internal bool IsRunning => _direction != 0.0;
 
 	/// <summary>Fades toward shown or hidden, starting from the current value.</summary>
-	/// <param name="visible"><see langword="true"/> to fade toward <c>1</c>; otherwise, <see langword="false"/> to fade toward <c>0</c>.</param>
+	/// <param name="visible">
+	/// <see langword="true"/> to fade toward <c>1</c>; otherwise, <see langword="false"/> to fade toward <c>0</c>.
+	/// </param>
 	/// <param name="duration">The time of a full fade from one end to the other.</param>
 	internal void FadeTo(bool visible, TimeSpan duration)
 	{
@@ -83,7 +88,10 @@ internal sealed class FadeTransition
 		_changed();
 	}
 
-	/// <summary>Moves the fade on by the time of a frame; the frame source calls it, and a test calls it to pass time without waiting.</summary>
+	/// <summary>
+	/// Moves the fade on by the time of a frame; the frame source calls it, and a test calls it to pass time
+	/// without waiting.
+	/// </summary>
 	/// <param name="elapsed">The time since the previous frame.</param>
 	internal void Advance(TimeSpan elapsed)
 	{

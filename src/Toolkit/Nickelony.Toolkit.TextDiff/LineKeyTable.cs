@@ -1,8 +1,11 @@
 namespace Nickelony.Toolkit.TextDiff;
 
-/// <summary>Maps lines to integer keys so that two lines are equal under a comparison mode exactly when their keys are equal.</summary>
+/// <summary>
+/// Maps lines to integer keys so that two lines are equal under a comparison mode exactly when their keys are equal.
+/// </summary>
 /// <remarks>
-/// The matcher compares integers, so a line is normalized and hashed once, and not again at every comparison of the search.
+/// The matcher compares integers, so a line is normalized and hashed once, and not again at every comparison
+/// of the search.
 /// </remarks>
 internal sealed class LineKeyTable(LineComparisonMode mode)
 {

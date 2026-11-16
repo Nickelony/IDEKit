@@ -7,12 +7,15 @@ public sealed class ExecutableIconReaderTests
 	[TestMethod]
 	public void Read_TwoGroupIcons_ReturnsTheFirstOne()
 	{
-		ResourceDirectory tree = PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1), PeImageTestHelpers.Square(32, 2)]));
+		ResourceDirectory tree = PeImageTestHelpers.TreeWithIcon(
+			new IconImageSet([PeImageTestHelpers.Square(16, 1), PeImageTestHelpers.Square(32, 2)])
+		);
+
 		ResourceDirectory groups = tree.FindDirectory(ResourceKey.ForId(14))!;
 
 		var secondLanguages = new ResourceDirectory();
 
-		secondLanguages.Replace(new ResourceEntry(ResourceKey.ForId(0), new ResourceLeaf(new byte[6] { 0, 0, 1, 0, 0, 0 }, 0)));
+		secondLanguages.Replace(new ResourceEntry(ResourceKey.ForId(0), new ResourceLeaf([0, 0, 1, 0, 0, 0], 0)));
 		groups.Replace(new ResourceEntry(ResourceKey.ForId(200), secondLanguages));
 
 		IconImageSet? icon = ExecutableIconReader.Read(PeImageTestHelpers.Build(tree));
@@ -37,7 +40,10 @@ public sealed class ExecutableIconReaderTests
 		png[24] = 8;
 		png[25] = 6;
 
-		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(new IconImageSet([new IconImage(width: 256, height: 256, bitsPerPixel: 0, data: png)])));
+		byte[] image = PeImageTestHelpers.Build(
+			PeImageTestHelpers.TreeWithIcon(new IconImageSet([new IconImage(width: 256, height: 256, bitsPerPixel: 0, data: png)]))
+		);
+
 		IconImageSet? icon = ExecutableIconReader.Read(image);
 
 		Assert.IsTrue(icon![0].IsPng);
@@ -61,7 +67,7 @@ public sealed class ExecutableIconReaderTests
 
 	[TestMethod]
 	public void Read_BytesThatAreNoPeImage_ThrowsInvalidData() =>
-		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconReader.Read(new byte[] { 0x4D, 0x5A, 0, 0 }));
+		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconReader.Read([0x4D, 0x5A, 0, 0]));
 
 	[TestMethod]
 	public void Read_ABlankPath_ThrowsArgumentException() => Assert.ThrowsExactly<ArgumentException>(() => ExecutableIconReader.Read(" "));

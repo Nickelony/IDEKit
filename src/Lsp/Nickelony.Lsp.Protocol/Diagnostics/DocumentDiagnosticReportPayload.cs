@@ -5,16 +5,19 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Represents the report returned by a pull-diagnostics request (<c>textDocument/diagnostic</c>).</summary>
 /// <param name="Kind">The report kind: <c>"full"</c> or <c>"unchanged"</c>.</param>
 /// <param name="ResultId">
-/// The report identity a subsequent request may send back as <c>previousResultId</c>, or <see langword="null"/> when the server did not assign one.
+/// The report identity a subsequent request may send back as <c>previousResultId</c>,
+/// or <see langword="null"/> when the server did not assign one.
 /// </param>
-/// <param name="Items">The document's diagnostics for a full report, or <see langword="null"/> for an unchanged report.</param>
+/// <param name="Items">
+/// The document's diagnostics for a full report, or <see langword="null"/> for an unchanged report.
+/// </param>
 /// <param name="RelatedDocuments">
-/// Reports the server produced for other documents while answering this one, keyed by document URI, or <see langword="null"/> when the server
-/// reported none.
+/// Reports the server produced for other documents while answering this one, keyed by document URI,
+/// or <see langword="null"/> when the server reported none.
 /// </param>
 /// <remarks>
-/// One type serves a full report (<see cref="IsFull"/>) and an unchanged report (<see cref="IsUnchanged"/>) at the top level
-/// and in <see cref="RelatedDocuments"/>.
+/// One type serves a full report (<see cref="IsFull"/>) and an unchanged report (<see cref="IsUnchanged"/>) at the top
+/// level and in <see cref="RelatedDocuments"/>.
 /// </remarks>
 public sealed record DocumentDiagnosticReportPayload(
 	[property: JsonPropertyName("kind")] string? Kind,
@@ -29,11 +32,14 @@ public sealed record DocumentDiagnosticReportPayload(
 		IReadOnlyDictionary<string, DocumentDiagnosticReportPayload>? RelatedDocuments = null
 )
 {
-	/// <summary>The report kind of a full report, which carries the document's diagnostics in <see cref="Items"/>.</summary>
+	/// <summary>
+	/// The report kind of a full report, which carries the document's diagnostics in <see cref="Items"/>.
+	/// </summary>
 	public const string FullKind = "full";
 
 	/// <summary>
-	/// The report kind of an unchanged report, which carries no items because nothing changed since the request's <c>previousResultId</c>.
+	/// The report kind of an unchanged report, which carries no items because nothing changed
+	/// since the request's <c>previousResultId</c>.
 	/// </summary>
 	public const string UnchangedKind = "unchanged";
 

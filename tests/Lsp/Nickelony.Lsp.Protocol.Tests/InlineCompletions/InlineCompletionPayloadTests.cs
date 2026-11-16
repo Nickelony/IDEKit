@@ -32,7 +32,9 @@ public sealed class InlineCompletionPayloadTests
 	[TestMethod]
 	public void Deserialize_ReadsAnInlineCompletionList()
 	{
-		InlineCompletionResponse? response = WireJsonTestHelpers.Deserialize<InlineCompletionResponse>("""{ "items": [ { "insertText": "a" }, { "insertText": "b" } ] }""");
+		InlineCompletionResponse? response = WireJsonTestHelpers.Deserialize<InlineCompletionResponse>(
+			"""{ "items": [ { "insertText": "a" }, { "insertText": "b" } ] }"""
+		);
 
 		Assert.IsNotNull(response);
 		Assert.AreSequenceEqual(["a", "b"], response.Items.Select(item => item.InsertText!.Value));
@@ -55,7 +57,9 @@ public sealed class InlineCompletionPayloadTests
 	[TestMethod]
 	public void Deserialize_AMalformedItemIsSkippedAndTheOthersStay()
 	{
-		InlineCompletionResponse response = WireJsonTestHelpers.Deserialize<InlineCompletionResponse>("""[ 5, null, { "insertText": "a" }, { "insertText": 7 } ]""")!;
+		InlineCompletionResponse response = WireJsonTestHelpers.Deserialize<InlineCompletionResponse>(
+			"""[ 5, null, { "insertText": "a" }, { "insertText": 7 } ]"""
+		)!;
 
 		// The numeric insert text reads as no text, and the item stays for a parser that skips it.
 		Assert.AreSequenceEqual(["a"], response.Items.Where(item => item.InsertText is not null).Select(item => item.InsertText!.Value));
@@ -80,8 +84,15 @@ public sealed class InlineCompletionPayloadTests
 	[TestMethod]
 	public void Serialize_AnInsertTextWritesAStringOrASnippetObject()
 	{
-		string plain = JsonSerializer.Serialize(new InlineCompletionItemPayload { InsertText = new InlineCompletionInsertTextPayload("x", IsSnippet: false) }, LspSerialization.ForPayloads());
-		string snippet = JsonSerializer.Serialize(new InlineCompletionItemPayload { InsertText = new InlineCompletionInsertTextPayload("x$0", IsSnippet: true) }, LspSerialization.ForPayloads());
+		string plain = JsonSerializer.Serialize(
+			new InlineCompletionItemPayload { InsertText = new InlineCompletionInsertTextPayload("x", IsSnippet: false) },
+			LspSerialization.ForPayloads()
+		);
+
+		string snippet = JsonSerializer.Serialize(
+			new InlineCompletionItemPayload { InsertText = new InlineCompletionInsertTextPayload("x$0", IsSnippet: true) },
+			LspSerialization.ForPayloads()
+		);
 
 		Assert.AreEqual("""{"insertText":"x"}""", plain);
 		Assert.AreEqual("""{"insertText":{"kind":"snippet","value":"x$0"}}""", snippet);

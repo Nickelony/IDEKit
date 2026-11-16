@@ -3,9 +3,10 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <summary>Runs a file operation again after a short delay while it fails with a sharing or lock violation.</summary>
 /// <remarks>
 /// A sharing or lock violation, as a scanner or an indexer causes by holding a file briefly,
-/// leaves both paths under their own names, so the operation runs again. The retry is bounded: an operation runs at most once more than the number
-/// of delays it waits for, and then the failure of the last attempt propagates. Any other failure propagates at once. The delays are a tuning default
-/// that a later version may change, and the token is observed during each delay and not before the first attempt.
+/// leaves both paths under their own names, so the operation runs again. The retry is bounded: an operation runs
+/// at most once more than the number of delays it waits for, and then the failure of the last attempt propagates.
+/// Any other failure propagates at once. The delays are a tuning default that a later version may change, and the token
+/// is observed during each delay and not before the first attempt.
 /// </remarks>
 public static class SharingViolationRetry
 {
@@ -18,8 +19,12 @@ public static class SharingViolationRetry
 		TimeSpan.FromMilliseconds(80),
 	];
 
-	/// <summary>Runs the operation, and runs it again after each delay while it fails with a sharing or lock violation.</summary>
-	/// <param name="operation">The file operation; it leaves its paths under their own names when it fails with a sharing or lock violation.</param>
+	/// <summary>
+	/// Runs the operation, and runs it again after each delay while it fails with a sharing or lock violation.
+	/// </summary>
+	/// <param name="operation">
+	/// The file operation; it leaves its paths under their own names when it fails with a sharing or lock violation.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the wait before a further attempt.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="operation"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">The token was canceled during a delay.</exception>
@@ -30,25 +35,31 @@ public static class SharingViolationRetry
 	}
 
 	/// <summary>
-	/// Runs the operation, and runs it again after each delay while it fails with a sharing or lock violation, checking a precondition
-	/// before each further attempt.
+	/// Runs the operation, and runs it again after each delay while it fails with a sharing or lock violation,
+	/// checking a precondition before each further attempt.
 	/// </summary>
 	/// <typeparam name="TRejection">The answer of a precondition that declines.</typeparam>
-	/// <param name="operation">The file operation; it leaves its paths under their own names when it fails with a sharing or lock violation.</param>
+	/// <param name="operation">
+	/// The file operation; it leaves its paths under their own names when it fails with a sharing or lock violation.
+	/// </param>
 	/// <param name="precondition">
-	/// Checked after each delay: returns <see langword="null"/> to let the operation run, or the answer that declines a further attempt.
-	/// A <see langword="null"/> precondition checks nothing.
+	/// Checked after each delay: returns <see langword="null"/> to let the operation run, or the answer that declines
+	/// a further attempt. A <see langword="null"/> precondition checks nothing.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the wait before a further attempt.</param>
 	/// <returns>
-	/// <see langword="null"/> when the operation ran, or the answer of the precondition that declined a further attempt, so a path
-	/// that another writer changed during the delay is reported as a conflict and not overwritten.
+	/// <see langword="null"/> when the operation ran, or the answer of the precondition that declined
+	/// a further attempt, so a path that another writer changed during the delay is reported as a conflict
+	/// and not overwritten.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="operation"/> is <see langword="null"/>.</exception>
-	/// <exception cref="OperationCanceledException">The token was canceled during a delay or while the precondition ran.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// The token was canceled during a delay or while the precondition ran.
+	/// </exception>
 	/// <remarks>
-	/// The precondition does not run before the first attempt, so a caller checks the state it depends on before it calls. The token is observed
-	/// after the precondition, so a cancellation that arrives while it runs ends the loop before the next attempt.
+	/// The precondition does not run before the first attempt, so a caller checks the state it depends
+	/// on before it calls. The token is observed after the precondition, so a cancellation that arrives while it runs
+	/// ends the loop before the next attempt.
 	/// </remarks>
 	public static async Task<TRejection?> RunAsync<TRejection>(
 		Action operation,
@@ -59,7 +70,12 @@ public static class SharingViolationRetry
 	{
 		ArgumentNullException.ThrowIfNull(operation);
 
-		return await RunAsync(operation, precondition, isTransient: static exception => exception is IOException io && IsSharingViolation(io), cancellationToken)
+		return await RunAsync(
+				operation,
+				precondition,
+				isTransient: static exception => exception is IOException io && IsSharingViolation(io),
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 	}
 
@@ -99,13 +115,15 @@ public static class SharingViolationRetry
 		}
 	}
 
-	/// <summary>Determines whether a failure is a sharing or lock violation that leaves both paths under their own names.</summary>
+	/// <summary>
+	/// Determines whether a failure is a sharing or lock violation that leaves both paths under their own names.
+	/// </summary>
 	/// <returns><see langword="true"/> when another process held the file and a later attempt may succeed.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="exception"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The set holds the sharing violation, the lock violation, and the failure of <see cref="File.Replace(string, string, string)"/> to remove
-	/// the replaced file. The two failures of a replace that already moved or removed the replaced file are never retried, because the destination
-	/// path is free by then.
+	/// The set holds the sharing violation, the lock violation, and the failure
+	/// of <see cref="File.Replace(string, string, string)"/> to remove the replaced file. The two failures of a replace
+	/// that already moved or removed the replaced file are never retried, because the destination path is free by then.
 	/// </remarks>
 	public static bool IsSharingViolation(IOException exception)
 	{

@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>Collects what a change of the lists owes outside the lock: the entries to dispose and the histories to announce.</summary>
+/// <summary>
+/// Collects what a change of the lists owes outside the lock: the entries to dispose and the histories to announce.
+/// </summary>
 internal sealed class UndoChangeSet
 {
 	private readonly List<(IUndoEntry Entry, IUiDispatcher? Fallback)> _disposals = [];
@@ -16,7 +18,10 @@ internal sealed class UndoChangeSet
 
 	internal void Dispose(IUndoEntry entry, UndoHistory history) => _disposals.Add((entry, history.Options.Dispatcher));
 
-	/// <summary>Disposes the entries that left, then raises <c>Changed</c> of each history that changed; the caller holds no lock.</summary>
+	/// <summary>
+	/// Disposes the entries that left, then raises <c>Changed</c> of each history that changed; the caller holds
+	/// no lock.
+	/// </summary>
 	internal void Complete(UndoTracker tracker)
 	{
 		foreach ((IUndoEntry entry, IUiDispatcher? fallback) in _disposals)

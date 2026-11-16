@@ -5,18 +5,23 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Roslyn;
 
-/// <summary>Builds the actions that the client offers for the code actions whose commands the Roslyn language server leaves to it.</summary>
+/// <summary>
+/// Builds the actions that the client offers for the code actions whose commands the Roslyn language server leaves
+/// to it.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The server sends the nested menu of an issue ("Suppress or configure issues") as the command <c>roslyn.client.nestedCodeAction</c>, and a fix-all
-/// action as the command <c>roslyn.client.fixAllCodeAction</c>. Neither is in the server's <c>executeCommandProvider</c>, because the client
-/// interprets the argument of the command, which holds the data of the action.
+/// The server sends the nested menu of an issue
+/// ("Suppress or configure issues") as the command <c>roslyn.client.nestedCodeAction</c>, and a fix-all action
+/// as the command <c>roslyn.client.fixAllCodeAction</c>. Neither is in the server's <c>executeCommandProvider</c>,
+/// because the client interprets the argument of the command, which holds the data of the action.
 /// </para>
 /// <para>
-/// A nested menu lists its actions flat, and the path of each action
-/// names the groups above it (for example <c>Suppress or configure issues</c>, <c>Suppress CS0168</c>, <c>in Source</c>), so the builder groups
-/// the actions by the path into submenus. An action resolves through <c>codeAction/resolve</c> with its own data. A fix-all action becomes a submenu
-/// with one action for each scope that the server lists, and an action of it resolves through <c>codeAction/resolveFixAll</c> with the scope.
+/// A nested menu lists its actions flat, and the path of each action names
+/// the groups above it (for example <c>Suppress or configure issues</c>, <c>Suppress CS0168</c>, <c>in Source</c>),
+/// so the builder groups the actions by the path into submenus. An action resolves through <c>codeAction/resolve</c>
+/// with its own data. A fix-all action becomes a submenu with one action for each scope that the server lists,
+/// and an action of it resolves through <c>codeAction/resolveFixAll</c> with the scope.
 /// </para>
 /// </remarks>
 internal static class ClientCodeActionBuilder
@@ -30,7 +35,8 @@ internal static class ClientCodeActionBuilder
 	/// <summary>Builds the actions to offer in place of a code action with a client command.</summary>
 	/// <param name="command">The code action that the server sent.</param>
 	/// <returns>
-	/// The entry to offer, or <see langword="null"/> when the command is none of the two or its argument is not what the server sends.
+	/// The entry to offer, or <see langword="null"/> when the command is none of the two or its argument
+	/// is not what the server sends.
 	/// </returns>
 	internal static IReadOnlyList<ClientCodeAction>? Build(ClientCodeCommand command)
 	{
@@ -58,20 +64,27 @@ internal static class ClientCodeActionBuilder
 
 		foreach (JsonElement action in nested.EnumerateArray())
 		{
-			if (action.ValueKind != JsonValueKind.Object || GetString(action, "title") is not { } actionTitle || string.IsNullOrWhiteSpace(actionTitle))
+			if (
+				action.ValueKind != JsonValueKind.Object
+				|| GetString(action, "title") is not { } actionTitle
+				|| string.IsNullOrWhiteSpace(actionTitle)
+			)
+			{
 				continue;
+			}
 
 			string? actionKind = GetString(action, "kind");
 			JsonElement actionData = Get(action, "data") ?? default;
 
 			// A fix-all action of the menu carries its command, and its data is the argument of that command.
-			ClientCodeAction? entry = Get(action, "command") is { ValueKind: JsonValueKind.Object } command
+			ClientCodeAction? entry =
+				Get(action, "command") is { ValueKind: JsonValueKind.Object } command
 				&& GetString(command, "command") == FixAllCommand
 				&& Get(command, "arguments") is { ValueKind: JsonValueKind.Array } arguments
 				&& arguments.GetArrayLength() > 0
 				&& arguments[0].ValueKind == JsonValueKind.Object
-				? BuildFixAll(actionTitle, actionKind, arguments[0])
-				: BuildAction(actionTitle, actionKind, actionData);
+					? BuildFixAll(actionTitle, actionKind, arguments[0])
+					: BuildAction(actionTitle, actionKind, actionData);
 
 			if (entry is null)
 				continue;
@@ -105,7 +118,14 @@ internal static class ClientCodeActionBuilder
 			);
 		}
 
-		return scopes.Count == 0 ? null : new ClientCodeAction { Title = title, Kind = kind, Children = scopes };
+		return scopes.Count == 0
+			? null
+			: new ClientCodeAction
+			{
+				Title = title,
+				Kind = kind,
+				Children = scopes,
+			};
 	}
 
 	private static ClientCodeAction? BuildAction(string title, string? kind, JsonElement data)
@@ -191,7 +211,9 @@ internal static class ClientCodeActionBuilder
 	private static string? GetString(JsonElement element, string name) =>
 		Get(element, name) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
 
-	/// <summary>A submenu under construction: the actions and the groups of a nested menu in the order the server listed them.</summary>
+	/// <summary>
+	/// A submenu under construction: the actions and the groups of a nested menu in the order the server listed them.
+	/// </summary>
 	private sealed class MenuBuilder(string title, string? kind)
 	{
 		internal string Title { get; } = title;
@@ -205,7 +227,9 @@ internal static class ClientCodeActionBuilder
 
 			foreach (string group in groups)
 			{
-				MenuBuilder? next = current.Items.OfType<MenuBuilder>().FirstOrDefault(item => string.Equals(item.Title, group, StringComparison.Ordinal));
+				MenuBuilder? next = current
+					.Items.OfType<MenuBuilder>()
+					.FirstOrDefault(item => string.Equals(item.Title, group, StringComparison.Ordinal));
 
 				if (next is null)
 				{
@@ -229,7 +253,14 @@ internal static class ClientCodeActionBuilder
 					children.Add(child);
 			}
 
-			return children.Count == 0 ? null : new ClientCodeAction { Title = Title, Kind = kind, Children = children };
+			return children.Count == 0
+				? null
+				: new ClientCodeAction
+				{
+					Title = Title,
+					Kind = kind,
+					Children = children,
+				};
 		}
 	}
 }

@@ -1,28 +1,31 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Forwards workspace changes when the owner allows it, buffers recoverable delivery failures for replay, and reports dropped batches.
+/// Forwards workspace changes when the owner allows it, buffers recoverable delivery failures for replay,
+/// and reports dropped batches.
 /// </summary>
 /// <remarks>
 /// <para>
 /// This is an internal helper of the provider composition: the workspace change dispatcher builds its forwarding on it.
 /// </para>
 /// <para>
-/// Buffered changes are replayed only when the caller invokes <see cref="ReplayBufferedAsync"/>; <see cref="DispatchAsync"/> never drains
-/// the buffered set, so a caller that wants guaranteed ordering must replay the buffered changes before forwarding new ones. A batch that fails
-/// a dispatch attempt stays ahead of changes that were buffered while the attempt was in flight, so a re-buffered delete cannot cancel
-/// against a newer create for the same path.
+/// Buffered changes are replayed only when the caller invokes <see cref="ReplayBufferedAsync"/>;
+/// <see cref="DispatchAsync"/> never drains the buffered set, so a caller that wants guaranteed ordering must replay
+/// the buffered changes before forwarding new ones. A batch that fails a dispatch attempt stays ahead of changes
+/// that were buffered while the attempt was in flight, so a re-buffered delete cannot cancel against a newer create
+/// for the same path.
 /// </para>
 /// <para>
-/// Disposal drops undelivered state: an incoming change set is discarded instead of being buffered or forwarded, and buffered changes
-/// are not replayed. It stops admitting operations first, and releases the forwarding gate only after the last operation in flight has left,
-/// so a late operation never observes a disposed gate. It does not wait for those operations, so a callback that an operation invokes
-/// may dispose the forwarder: the release then follows the exit of that operation.
+/// Disposal drops undelivered state: an incoming change set is discarded instead of being buffered or forwarded,
+/// and buffered changes are not replayed. It stops admitting operations first, and releases the forwarding
+/// gate only after the last operation in flight has left, so a late operation never observes a disposed gate.
+/// It does not wait for those operations, so a callback that an operation invokes may dispose the forwarder:
+/// the release then follows the exit of that operation.
 /// </para>
 /// <para>
-/// With an overflow hook, the buffer holds at most <see cref="DefaultMaxBufferedPaths"/> distinct paths. Past the limit it hands every buffered
-/// change to the hook and empties, so a prolonged outage costs one rescan of the roots that own the paths instead of a buffer that grows
-/// with every changed path.
+/// With an overflow hook, the buffer holds at most <see cref="DefaultMaxBufferedPaths"/> distinct paths. Past the limit
+/// it hands every buffered change to the hook and empties, so a prolonged outage costs one rescan of the roots
+/// that own the paths instead of a buffer that grows with every changed path.
 /// </para>
 /// </remarks>
 internal sealed class WorkspaceChangeForwarder : IDisposable
@@ -56,7 +59,9 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 
 	private int _forwardingGateDisposals;
 
-	/// <param name="context">The forwarding prerequisites, the hooks that report a failure or an overflow, and the buffer limits.</param>
+	/// <param name="context">
+	/// The forwarding prerequisites, the hooks that report a failure or an overflow, and the buffer limits.
+	/// </param>
 	internal WorkspaceChangeForwarder(WorkspaceChangeForwarderContext context)
 	{
 		_canForwardAccessor = context.CanForwardAccessor;
@@ -68,13 +73,18 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		_bufferedChanges = new FileChangeBuffer(context.Options?.DocumentIdentity.FileDefault);
 	}
 
-	/// <summary>The number of times the forwarding gate was disposed, which a test reads and production code never branches on.</summary>
+	/// <summary>
+	/// The number of times the forwarding gate was disposed, which a test reads and production code never branches on.
+	/// </summary>
 	internal int ForwardingGateDisposals => Volatile.Read(ref _forwardingGateDisposals);
 
-	/// <summary>Begins the disposal and releases the owned synchronization gate once no forwarding operations remain in flight.</summary>
+	/// <summary>
+	/// Begins the disposal and releases the owned synchronization gate once no forwarding operations remain in flight.
+	/// </summary>
 	/// <remarks>
-	/// No operation is admitted after the disposal began, and the gate of this forwarder is disposed only after the last operation
-	/// in flight has left, so a late forwarding operation can never observe a disposed gate. The call returns without waiting for those operations.
+	/// No operation is admitted after the disposal began, and the gate of this forwarder
+	/// is disposed only after the last operation in flight has left, so a late forwarding operation can never observe
+	/// a disposed gate. The call returns without waiting for those operations.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -125,7 +135,9 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		}
 	}
 
-	/// <summary>Marks one forwarding operation finished, which lets a pending disposal release the synchronization gate.</summary>
+	/// <summary>
+	/// Marks one forwarding operation finished, which lets a pending disposal release the synchronization gate.
+	/// </summary>
 	private void ExitOperation()
 	{
 		bool releaseForwardingGate;
@@ -141,22 +153,26 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	/// <param name="changes">The file changes to forward.</param>
 	/// <param name="forwardAsync">The connection forwarding callback.</param>
 	/// <param name="cancellationToken">A token that can cancel the forwarding operation.</param>
-	/// <returns><see langword="true"/> when the batch was forwarded immediately; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the batch was forwarded immediately; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// The change set is buffered when the startup callback reports no usable connection or throws, or when a recoverable live
-	/// connection failure occurs. A startup throw is a connection gap: it must not escape into the watcher that dispatched the batch, and the changes
-	/// must not be lost. When forwarding is not currently allowed, the change set is ignored. A change set that arrives after disposal was requested
-	/// is dropped.
+	/// The change set is buffered when the startup callback reports no usable
+	/// connection or throws, or when a recoverable live connection failure occurs. A startup throw is a connection gap:
+	/// it must not escape into the watcher that dispatched the batch, and the changes must not be lost.
+	/// When forwarding is not currently allowed, the change set is ignored. A change set that arrives after disposal
+	/// was requested is dropped.
 	/// </para>
 	/// <para>
-	/// A cancellation of the caller's token buffers the batch while the owner is alive and rethrows, whether it ends the connection start,
-	/// the wait for the forwarding gate or the send.
+	/// A cancellation of the caller's token buffers the batch while the owner is alive and rethrows, whether it ends
+	/// the connection start, the wait for the forwarding gate or the send.
 	/// </para>
 	/// <para>
-	/// A recoverable failure re-buffers the whole batch, so a notification that was already delivered before the failure can be delivered
-	/// again by a later replay. The batches this helper forwards are idempotent notification sets and the forwarding callback reports
-	/// no per-notification progress, so the replay unit stays the whole batch.
+	/// A recoverable failure re-buffers the whole batch, so a notification that was already delivered
+	/// before the failure can be delivered again by a later replay. The batches this helper forwards are idempotent
+	/// notification sets and the forwarding callback reports no per-notification progress, so the replay unit stays
+	/// the whole batch.
 	/// </para>
 	/// </remarks>
 	internal async Task<bool> DispatchAsync(
@@ -256,10 +272,13 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	/// <summary>Replays the buffered changes now that forwarding is allowed again.</summary>
 	/// <param name="forwardAsync">The connection forwarding callback.</param>
 	/// <param name="cancellationToken">A token that can cancel the replay operation.</param>
-	/// <returns>The buffered changes that were replayed successfully, or an empty list when none were forwarded.</returns>
+	/// <returns>
+	/// The buffered changes that were replayed successfully, or an empty list when none were forwarded.
+	/// </returns>
 	/// <remarks>
-	/// If forwarding is still not allowed, the buffered set is preserved for a later replay attempt. A batch that failed a dispatch attempt
-	/// is replayed before the changes that were buffered while the failed attempt was in flight.
+	/// If forwarding is still not allowed, the buffered set is preserved for a later replay attempt.
+	/// A batch that failed a dispatch attempt is replayed before the changes that were buffered while the failed
+	/// attempt was in flight.
 	/// </remarks>
 	internal async Task<IReadOnlyList<FileChange>> ReplayBufferedAsync(
 		Func<IReadOnlyList<FileChange>, CancellationToken, Task> forwardAsync,
@@ -315,11 +334,15 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		}
 	}
 
-	/// <summary>Forwards a change set and converts recoverable transient live-forwarding failures into buffered replay state.</summary>
+	/// <summary>
+	/// Forwards a change set and converts recoverable transient live-forwarding failures into buffered replay state.
+	/// </summary>
 	/// <param name="changes">The file changes to forward.</param>
 	/// <param name="forwardAsync">The connection forwarding callback.</param>
 	/// <param name="cancellationToken">A token that can cancel the forwarding operation.</param>
-	/// <returns><see langword="true"/> when the batch was forwarded successfully; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the batch was forwarded successfully; otherwise, <see langword="false"/>.
+	/// </returns>
 	private async Task<bool> TryForwardAsync(
 		IReadOnlyList<FileChange> changes,
 		Func<IReadOnlyList<FileChange>, CancellationToken, Task> forwardAsync,

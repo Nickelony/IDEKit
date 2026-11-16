@@ -4,7 +4,10 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.Benchmarks;
 
-/// <summary>Edit preparation, application and offset mapping, and the minimal-edit calculation that runs after a document is replaced.</summary>
+/// <summary>
+/// Edit preparation, application and offset mapping, and the minimal-edit calculation that runs after a document
+/// is replaced.
+/// </summary>
 [MemoryDiagnoser]
 public class TextEditBenchmarks
 {
@@ -46,7 +49,7 @@ public class TextEditBenchmarks
 		[
 			.. Enumerable
 				.Range(0, EditCount)
-				.Select(index => new TextIncrementalEdit(new TextRange(_snapshot.GetLineByNumber(index * 10 + 1).Offset, 5), "alter")),
+				.Select(index => new TextIncrementalEdit(new TextRange(_snapshot.GetLineByNumber((index * 10) + 1).Offset, 5), "alter")),
 		];
 
 		_prepared = TextEditKernel.Prepare(_snapshot, _edits).Edits;

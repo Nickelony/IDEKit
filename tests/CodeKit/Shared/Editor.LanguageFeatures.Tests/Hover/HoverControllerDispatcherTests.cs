@@ -20,12 +20,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that a hover controller runs correctly on the engine's own dispatcher: a provider that completes on a thread-pool thread still reads
-/// the pointer source and shows the tooltip on the dispatcher thread. The neutral controller tests cover the same window against a manual dispatcher.
+/// Verifies that a hover controller runs correctly on the engine's own dispatcher: a provider that completes
+/// on a thread-pool thread still reads the pointer source and shows the tooltip on the dispatcher thread.
+/// The neutral controller tests cover the same window against a manual dispatcher.
 /// </summary>
 /// <remarks>
-/// The editors are never shown in a window, so the class also runs in a headless leg. The pointer source is the engine one, with only the mapping
-/// from a position to an offset replaced, because an editor that was never shown cannot map a position.
+/// The editors are never shown in a window, so the class also runs in a headless leg.
+/// The pointer source is the engine one, with only the mapping from a position to an offset replaced, because an editor
+/// that was never shown cannot map a position.
 /// </remarks>
 [STATestClass]
 public sealed class HoverControllerDispatcherTests

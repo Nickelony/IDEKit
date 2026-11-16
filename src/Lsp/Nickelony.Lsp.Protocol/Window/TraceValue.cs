@@ -2,9 +2,13 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Describes how much of its own work a server reports through <c>$/logTrace</c>, using the LSP <c>TraceValue</c> mapping.</summary>
+/// <summary>
+/// Describes how much of its own work a server reports through <c>$/logTrace</c>, using the LSP
+/// <c>TraceValue</c> mapping.
+/// </summary>
 /// <remarks>
-/// The wire values are the strings <c>off</c>, <c>messages</c> and <c>verbose</c>. A string outside them reads as <see cref="Off"/>.
+/// The wire values are the strings <c>off</c>, <c>messages</c> and <c>verbose</c>. A string outside them reads
+/// as <see cref="Off"/>.
 /// </remarks>
 [JsonConverter(typeof(TraceValueJsonConverter))]
 public enum TraceValue

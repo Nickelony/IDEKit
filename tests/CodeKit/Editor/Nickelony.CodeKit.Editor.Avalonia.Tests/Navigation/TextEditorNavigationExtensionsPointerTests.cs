@@ -6,10 +6,13 @@ using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
-/// <summary>Verifies the caret move that takes its position from a pointer event of the AvaloniaEdit editor navigation operations.</summary>
+/// <summary>
+/// Verifies the caret move that takes its position from a pointer event of the AvaloniaEdit editor
+/// navigation operations.
+/// </summary>
 /// <remarks>
-/// The tests build the event with the window as its root visual, so the position it carries is a window coordinate that the member translates
-/// into the text view.
+/// The tests build the event with the window as its root visual, so the position it carries is a window coordinate
+/// that the member translates into the text view.
 /// </remarks>
 [AvaloniaTestClass]
 public sealed class TextEditorNavigationExtensionsPointerTests
@@ -96,7 +99,10 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 		);
 	}
 
-	/// <summary>Shows a three-line editor with line numbers, so a margin lies left of the text view, and returns its host window.</summary>
+	/// <summary>
+	/// Shows a three-line editor with line numbers, so a margin lies left of the text view,
+	/// and returns its host window.
+	/// </summary>
 	private static HostWindow ShowEditor(out TextEditor editor)
 	{
 		(editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("one\r\ntwo\r\nthree", e => e.ShowLineNumbers = true);
@@ -107,7 +113,8 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	}
 
 	/// <summary>
-	/// The point of the editor two device-independent units inside the first row of a line, measured from the left edge of the text view.
+	/// The point of the editor two device-independent units inside the first row of a line, measured from the left edge
+	/// of the text view.
 	/// </summary>
 	private static Point PositionOverLine(TextEditor editor, int lineNumber)
 	{
@@ -119,7 +126,8 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	}
 
 	/// <summary>
-	/// Builds a pointer-pressed event whose position is the given point of the editor, in the coordinates of the window that hosts it.
+	/// Builds a pointer-pressed event whose position is the given point of the editor, in the coordinates of the window
+	/// that hosts it.
 	/// </summary>
 	private static PointerPressedEventArgs CreatePointerEvent(TextEditor editor, HostWindow hostWindow, Point editorPoint)
 	{

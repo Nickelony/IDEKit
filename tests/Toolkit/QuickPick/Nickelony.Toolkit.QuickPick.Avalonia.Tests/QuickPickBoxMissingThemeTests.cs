@@ -3,9 +3,11 @@ using Avalonia.Styling;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia.Tests;
 
-/// <summary>Verifies that a box whose theme the host never included logs one warning that names the theme to include.</summary>
+/// <summary>
+/// Verifies that a box whose theme the host never included logs one warning that names the theme to include.
+/// </summary>
 [STATestClass]
-public sealed class QuickPickBoxMissingThemeTests
+public sealed partial class QuickPickBoxMissingThemeTests
 {
 	[TestMethod]
 	public void ABoxWithoutATemplate_LogsOneWarningForItsType_AndNamesTheThemeToInclude()
@@ -22,8 +24,8 @@ public sealed class QuickPickBoxMissingThemeTests
 			Assert.IsNull(first.Template);
 			Assert.HasCount(1, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(QuickPickBox));
-			StringAssert.Contains(sink.Warnings[0], QuickPickResourceKeys.ThemeUri.ToString());
+			Assert.Contains(nameof(QuickPickBox), sink.Warnings[0]);
+			Assert.Contains(QuickPickResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
 		}
 	}
 
@@ -36,8 +38,10 @@ public sealed class QuickPickBoxMissingThemeTests
 			Assert.IsEmpty(sink.Warnings);
 	}
 
-	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
-	private sealed class RecordingLogSink : ILogSink, IDisposable
+	/// <summary>
+	/// Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.
+	/// </summary>
+	private sealed partial class RecordingLogSink : ILogSink, IDisposable
 	{
 		private readonly ILogSink? _previous = Logger.Sink;
 
@@ -60,9 +64,12 @@ public sealed class QuickPickBoxMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = System.Text.RegularExpressions.Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
+
+		[System.Text.RegularExpressions.GeneratedRegex(@"\{[^}]+\}")]
+		private static partial System.Text.RegularExpressions.Regex MyRegex();
 	}
 }

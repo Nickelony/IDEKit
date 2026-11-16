@@ -10,10 +10,11 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Runtime key binding service: the default <see cref="IKeyBindingService"/> implementation.</summary>
 /// <remarks>
 /// <para>
-/// The contract lives on <see cref="IKeyBindingService"/>.
-/// This implementation owns the runtime state; an internal builder constructs the maps and an internal detector analyzes proposals.
-/// <see cref="CreateAsync"/> reads the overrides store once, <see cref="Create"/> reads none, and each committed mutation persists a snapshot
-/// before it publishes the rebuilt maps. Mutations run one at a time, in the order they acquire the service.
+/// The contract lives on <see cref="IKeyBindingService"/>. This implementation owns
+/// the runtime state; an internal builder constructs the maps and an internal detector analyzes proposals.
+/// <see cref="CreateAsync"/> reads the overrides store once, <see cref="Create"/> reads none, and each committed
+/// mutation persists a snapshot before it publishes the rebuilt maps. Mutations run one at a time, in the order
+/// they acquire the service.
 /// </para>
 /// </remarks>
 [SuppressMessage(
@@ -69,30 +70,36 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// </param>
 	/// <param name="options">The optional display-text formatter, dispatcher and behavior for the service.</param>
 	/// <param name="logger">
-	/// The logger for override diagnostics: host-reserved, invalid, or unknown entries; <see langword="null"/> discards them.
+	/// The logger for override diagnostics: host-reserved, invalid, or unknown entries;
+	/// <see langword="null"/> discards them.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the load.</param>
 	/// <returns>The service, with the loaded overrides applied.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="catalog"/> or <paramref name="overridesStore"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="catalog"/> or <paramref name="overridesStore"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// The store returned <see langword="null"/>, or its overrides contain a <see langword="null"/> override list, a <see langword="null"/> entry,
-	/// a <see langword="null"/> command id, an entry with a <see langword="null"/> binding list, a <see langword="null"/> binding entry,
+	/// The store returned <see langword="null"/>, or its overrides contain
+	/// a <see langword="null"/> override list, a <see langword="null"/> entry, a <see langword="null"/> command id,
+	/// an entry with a <see langword="null"/> binding list, a <see langword="null"/> binding entry,
 	/// a binding with a <see langword="null"/> stroke list, or a <see langword="null"/> stroke element.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/> nor the version before it.
+	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/>
+	/// nor the version before it.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable command owns or that would displace
-	/// a context-scoped default. They also bind the same chord to two commands in co-active contexts, or bind two chords where one is a strict prefix
-	/// of the other in a co-active context.
+	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable
+	/// command owns or that would displace a context-scoped default. They also bind the same chord to two commands
+	/// in co-active contexts, or bind two chords where one is a strict prefix of the other in a co-active context.
 	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
-	/// The method loads the document and passes it to <see cref="Create"/>, which checks it. Malformed overrides are reported
-	/// before an unsupported schema version. A store that throws propagates its exception, including the <see cref="InvalidDataException"/>
-	/// of a store that cannot read its document; a host that starts again from the catalog defaults then calls <see cref="Create"/>
-	/// with an empty document.
+	/// The method loads the document and passes it to <see cref="Create"/>,
+	/// which checks it. Malformed overrides are reported before an unsupported schema version.
+	/// A store that throws propagates its exception, including the <see cref="InvalidDataException"/>
+	/// of a store that cannot read its document; a host that starts again from the catalog defaults then calls
+	/// <see cref="Create"/> with an empty document.
 	/// </remarks>
 	public static async Task<KeyBindingService> CreateAsync(
 		KeyBindingCatalog catalog,
@@ -114,41 +121,49 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		return Create(catalog, overridesStore, initialOverrides: loadedOverrides, options, logger);
 	}
 
-	/// <summary>Creates the service over overrides the host already holds, and saves every committed mutation through the store.</summary>
+	/// <summary>
+	/// Creates the service over overrides the host already holds, and saves every committed mutation through the store.
+	/// </summary>
 	/// <param name="catalog">The catalog that supplies descriptors and default bindings.</param>
 	/// <param name="overridesStore">
-	/// The store that persists every committed mutation and that <see cref="IKeyBindingService.ReloadAsync"/> reads again.
+	/// The store that persists every committed mutation and that <see cref="IKeyBindingService.ReloadAsync"/>
+	/// reads again.
 	/// </param>
 	/// <param name="initialOverrides">
 	/// The overrides to apply. The service keeps its own copy, so the host may change or drop the instance afterwards.
 	/// </param>
 	/// <param name="options">The optional display-text formatter, dispatcher and behavior for the service.</param>
 	/// <param name="logger">
-	/// The logger for override diagnostics: host-reserved, invalid, or unknown entries; <see langword="null"/> discards them.
+	/// The logger for override diagnostics: host-reserved, invalid, or unknown entries;
+	/// <see langword="null"/> discards them.
 	/// </param>
 	/// <returns>The service, with the initial overrides applied.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="catalog"/>, <paramref name="overridesStore"/> or <paramref name="initialOverrides"/> is <see langword="null"/>.
+	/// <paramref name="catalog"/>, <paramref name="overridesStore"/> or <paramref name="initialOverrides"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// The overrides contain a <see langword="null"/> override list, a <see langword="null"/> entry,
-	/// a <see langword="null"/> command id, an entry with a <see langword="null"/> binding list, a <see langword="null"/> binding entry,
-	/// a binding with a <see langword="null"/> stroke list, or a <see langword="null"/> stroke element.
+	/// a <see langword="null"/> command id, an entry with a <see langword="null"/> binding list,
+	/// a <see langword="null"/> binding entry, a binding with a <see langword="null"/> stroke list,
+	/// or a <see langword="null"/> stroke element.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/> nor the version before it.
+	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/>
+	/// nor the version before it.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable command owns or that would displace
-	/// a context-scoped default. They also bind the same chord to two commands in co-active contexts, or bind two chords where one is a strict prefix
-	/// of the other in a co-active context.
+	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable
+	/// command owns or that would displace a context-scoped default. They also bind the same chord to two commands
+	/// in co-active contexts, or bind two chords where one is a strict prefix of the other in a co-active context.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The method never calls the store, so a host composes the service synchronously, such as in a dependency-injection factory, with the document
-	/// it read through a path of its own. The empty document <c>new KeyBindingOverrides()</c> starts from the catalog defaults, and every later
-	/// mutation still saves through <paramref name="overridesStore"/>; a store that guards a damaged document refuses those saves, which the mutation
-	/// reports as <see cref="KeyBindingOutcome.PersistenceFailed"/>.
+	/// The method never calls the store, so a host
+	/// composes the service synchronously, such as in a dependency-injection factory, with the document it read
+	/// through a path of its own. The empty document <c>new KeyBindingOverrides()</c> starts from the catalog defaults,
+	/// and every later mutation still saves through <paramref name="overridesStore"/>; a store that guards a damaged
+	/// document refuses those saves, which the mutation reports as <see cref="KeyBindingOutcome.PersistenceFailed"/>.
 	/// </para>
 	/// <para>
 	/// Malformed overrides are reported before an unsupported schema version.
@@ -230,7 +245,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		_published.TryGetCommandId(chord: keyChord, context, tier, out commandId);
 
 	/// <inheritdoc cref="IKeyBindingResolver.IsChordPrefix(KeyChord, string?, Func{string, bool})"/>
-	/// <exception cref="ArgumentNullException"><paramref name="commandPredicate"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="commandPredicate"/> is <see langword="null"/>.
+	/// </exception>
 	public bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate)
 	{
 		ArgumentNullException.ThrowIfNull(commandPredicate);
@@ -241,7 +258,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <inheritdoc cref="IKeyBindingResolver.IsChordPrefix(KeyChord, string?, KeyBindingTier, Func{string, bool})"/>
-	/// <exception cref="ArgumentNullException"><paramref name="commandPredicate"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="commandPredicate"/> is <see langword="null"/>.
+	/// </exception>
 	public bool IsChordPrefix(KeyChord keyChord, string? context, KeyBindingTier tier, Func<string, bool> commandPredicate)
 	{
 		ArgumentNullException.ThrowIfNull(commandPredicate);
@@ -251,7 +270,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		return published.AcceptsCommandUnderPrefix(context, prefix: keyChord, tier, commandPredicate);
 	}
 
-	/// <summary>The keyboard layout that is active now, or <see cref="KeyLayout.UsQwerty"/> when the options name no source.</summary>
+	/// <summary>
+	/// The keyboard layout that is active now, or <see cref="KeyLayout.UsQwerty"/> when the options name no source.
+	/// </summary>
 	private KeyLayout Layout => _layoutSource?.Current ?? KeyLayout.UsQwerty;
 
 	/// <inheritdoc cref="IKeyBindingService.Contexts"/>
@@ -282,9 +303,12 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.Validate(string, System.Collections.Generic.IReadOnlyList{KeyChord}, KeyBindingConflictPolicy)"/>
-	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// <paramref name="bindings"/> contains an uninitialized key chord,
+	/// or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
 	public KeyBindingOutcome Validate(
 		string commandId,
@@ -296,9 +320,12 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.ValidateDetailed"/>
-	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// <paramref name="bindings"/> contains an uninitialized key chord,
+	/// or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
 	public KeyBindingValidationResult ValidateDetailed(
 		string commandId,
@@ -329,11 +356,16 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.ApplyAsync"/>
-	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The accepted binding set cannot produce a consistent runtime state.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="bindings"/> contains an uninitialized key chord,
+	/// or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The accepted binding set cannot produce a consistent runtime state.
+	/// </exception>
 	public Task<KeyBindingOutcome> ApplyAsync(
 		string commandId,
 		IReadOnlyList<KeyChord> bindings,
@@ -361,17 +393,19 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <summary>
-	/// Plans the override state an <see cref="ApplyAsync"/>
-	/// or <see cref="IKeyBindingService.Validate(string, System.Collections.Generic.IReadOnlyList{KeyChord}, KeyBindingConflictPolicy)"/>
+	/// Plans the override state an <see cref="ApplyAsync"/> or
+	/// <see cref="IKeyBindingService.Validate(string, System.Collections.Generic.IReadOnlyList{KeyChord}, KeyBindingConflictPolicy)"/>
 	/// operation would produce, or the outcome that refuses the proposal.
 	/// </summary>
 	/// <returns>
-	/// The candidate state, or <see langword="null"/> when the proposal is refused and <paramref name="outcome"/> carries the reason.
+	/// The candidate state, or <see langword="null"/> when the proposal is refused and <paramref name="outcome"/>
+	/// carries the reason.
 	/// </returns>
 	/// <remarks>
-	/// The conflict analysis and the candidate construction are shared by <see cref="Validate"/> and <see cref="ApplyAsync"/>, so a dry
-	/// run cannot disagree with what <see cref="ApplyAsync"/> does. The candidate is built from clones, so the runtime state and the overrides store
-	/// never share mutable entries.
+	/// The conflict analysis and the candidate
+	/// construction are shared by <see cref="Validate"/> and <see cref="ApplyAsync"/>, so a dry run cannot disagree
+	/// with what <see cref="ApplyAsync"/> does. The candidate is built from clones, so the runtime state
+	/// and the overrides store never share mutable entries.
 	/// </remarks>
 	private KeyBindingOverrides? PlanApply(
 		string commandId,
@@ -388,8 +422,12 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <param name="bindings">The proposed binding set.</param>
 	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
 	/// <param name="outcome">Receives the outcome that refuses the proposal.</param>
-	/// <param name="conflictingCommandId">Receives the command that owns the refused chord, when a command does.</param>
-	/// <param name="conflictingChord">Receives the refused chord, when <paramref name="conflictingCommandId"/> is set.</param>
+	/// <param name="conflictingCommandId">
+	/// Receives the command that owns the refused chord, when a command does.
+	/// </param>
+	/// <param name="conflictingChord">
+	/// Receives the refused chord, when <paramref name="conflictingCommandId"/> is set.
+	/// </param>
 	private KeyBindingOverrides? PlanApply(
 		string commandId,
 		IReadOnlyList<KeyChord> bindings,
@@ -434,7 +472,12 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			// The proposal shadows a catalog default only when it spells the chord as the owner does. A chord that the layout makes collide, such as
 			// Control+W against Control+[Z], is no shadow, so the owner gives it up through an entry of its own.
 			if (ownerConflicts.Exists(chord => !bindings.Contains(chord)))
-				candidate.ReplaceWithout(ownerDescriptor.CommandId, published.BindingsByCommand[owner].Where(chord => !ownerConflicts.Contains(chord)));
+			{
+				candidate.ReplaceWithout(
+					ownerDescriptor.CommandId,
+					published.BindingsByCommand[owner].Where(chord => !ownerConflicts.Contains(chord))
+				);
+			}
 		}
 
 		return candidate;
@@ -442,7 +485,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 	/// <inheritdoc cref="IKeyBindingService.ResetAsync"/>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The resulting binding set cannot produce a consistent runtime state.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The resulting binding set cannot produce a consistent runtime state.
+	/// </exception>
 	public Task<KeyBindingOutcome> ResetAsync(string commandId, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
@@ -488,11 +533,14 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <inheritdoc cref="IKeyBindingService.GetLayoutCollisions"/>
 	public IReadOnlyList<KeyBindingLayoutCollision> GetLayoutCollisions() => KeyBindingConflictDetector.FindLayoutCollisions(_published, Layout);
 
-	/// <summary>Builds the display text again for the layout that is active now and tells every subscriber that the bindings changed.</summary>
+	/// <summary>
+	/// Builds the display text again for the layout that is active now and tells every subscriber
+	/// that the bindings changed.
+	/// </summary>
 	/// <remarks>
-	/// The change runs as a mutation, one at a time with the others, and touches neither the overrides nor the store: the stored bindings
-	/// keep their kind, and only what they show depends on the layout. The source raises its event on any thread, so the work is not awaited,
-	/// and a fault is logged.
+	/// The change runs as a mutation, one at a time with the others, and touches neither the overrides nor the store:
+	/// the stored bindings keep their kind, and only what they show depends on the layout. The source raises its event
+	/// on any thread, so the work is not awaited, and a fault is logged.
 	/// </remarks>
 	internal void HandleLayoutChanged()
 	{
@@ -520,9 +568,10 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <inheritdoc cref="IKeyBindingService.ReloadAsync"/>
 	/// <exception cref="InvalidOperationException">The store returned <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The reload runs as a mutation, one at a time with the others. The loaded document is checked as <see cref="Create"/> checks it, and a document
-	/// that fails the check leaves the applied overrides, the published maps and the store as they were. The store is not written:
-	/// the document it returned is the one the service now holds.
+	/// The reload runs as a mutation, one at a time with the others. The loaded document
+	/// is checked as <see cref="Create"/> checks it, and a document that fails the check leaves the applied overrides,
+	/// the published maps and the store as they were. The store is not written: the document it returned
+	/// is the one the service now holds.
 	/// </remarks>
 	public Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default)
 	{
@@ -599,7 +648,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <summary>
-	/// Copies the overrides at the current schema version, so a document of the version before it is held and written as the current one.
+	/// Copies the overrides at the current schema version, so a document of the version before it is held and written
+	/// as the current one.
 	/// </summary>
 	private static KeyBindingOverrides CloneAtCurrentVersion(KeyBindingOverrides overrides)
 	{
@@ -610,12 +660,15 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		return clone;
 	}
 
-	/// <summary>Reads the entries a user saved under a former id of a command as the entries of its current id.</summary>
+	/// <summary>
+	/// Reads the entries a user saved under a former id of a command as the entries of its current id.
+	/// </summary>
 	private KeyBindingOverrides ReadFormerIds(KeyBindingOverrides overrides) =>
 		_catalog.HasFormerCommandIds ? overrides.CloneWithCurrentIds(_catalog) : overrides;
 
 	/// <summary>
-	/// Runs a mutation once no other mutation runs, or reports <see cref="KeyBindingOutcome.Canceled"/> when the token is canceled first.
+	/// Runs a mutation once no other mutation runs, or reports <see cref="KeyBindingOutcome.Canceled"/> when the token
+	/// is canceled first.
 	/// </summary>
 	private async Task<KeyBindingOutcome> RunExclusiveAsync(
 		Func<CancellationToken, Task<KeyBindingOutcome>> operation,
@@ -654,7 +707,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <summary>
-	/// Validates the command's remapping policy and the proposed set itself, without inspecting the current bindings of other commands.
+	/// Validates the command's remapping policy and the proposed set itself, without inspecting the current bindings
+	/// of other commands.
 	/// </summary>
 	private bool TryValidateCommandState(
 		string commandId,
@@ -710,21 +764,23 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <summary>Persists a candidate override snapshot and publishes its runtime maps.</summary>
 	/// <param name="snapshot">The candidate override state to persist and publish.</param>
 	/// <param name="commandId">
-	/// The id of the command the operation targets; <see langword="null"/> when <paramref name="targetsAllCommands"/> is <see langword="true"/>.
+	/// The id of the command the operation targets; <see langword="null"/> when <paramref name="targetsAllCommands"/>
+	/// is <see langword="true"/>.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the save.</param>
 	/// <param name="targetsAllCommands">
-	/// <see langword="true"/> for an operation that targets no single command, so the <see cref="BindingsChanged"/> notification
-	/// always sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>.
+	/// <see langword="true"/> for an operation that targets no single command, so the <see cref="BindingsChanged"/>
+	/// notification always sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>.
 	/// </param>
 	/// <param name="skipIfUnchanged">
-	/// <see langword="true"/> to return <see cref="KeyBindingOutcome.Succeeded"/> without a save and a notification when the candidate dispatches
-	/// the bindings that already dispatch.
+	/// <see langword="true"/> to return <see cref="KeyBindingOutcome.Succeeded"/> without a save and a notification
+	/// when the candidate dispatches the bindings that already dispatch.
 	/// </param>
 	/// <remarks>
-	/// Everything that can fail - the display text formatter, which a host supplies, and the store - runs before any state is committed, so a store
-	/// that reports failure leaves the applied and published states unchanged. The store receives its own copy of the candidate, and the applied
-	/// state is another copy, so a store that mutates its argument cannot change the runtime state.
+	/// Everything that can fail - the display text formatter, which a host supplies,
+	/// and the store - runs before any state is committed, so a store that reports failure leaves the applied
+	/// and published states unchanged. The store receives its own copy of the candidate, and the applied state
+	/// is another copy, so a store that mutates its argument cannot change the runtime state.
 	/// </remarks>
 	private async Task<KeyBindingOutcome> CommitAsync(
 		KeyBindingOverrides snapshot,
@@ -768,7 +824,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <summary>
-	/// Raises <see cref="BindingsChanged"/> on the thread that completes the mutation, or posts it to the dispatcher of the options.
+	/// Raises <see cref="BindingsChanged"/> on the thread that completes the mutation, or posts it to the dispatcher
+	/// of the options.
 	/// </summary>
 	private void RaiseBindingsChanged(BindingsChangedEventArgs args)
 	{
@@ -778,15 +835,18 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			BindingsChanged?.Invoke(this, args);
 	}
 
-	/// <summary>Determines whether a candidate override state can be published, and returns the maps to publish.</summary>
+	/// <summary>
+	/// Determines whether a candidate override state can be published, and returns the maps to publish.
+	/// </summary>
 	/// <param name="candidate">The candidate state a mutation would persist.</param>
 	/// <param name="maps">Receives the runtime maps when the candidate is consistent.</param>
 	/// <param name="outcome">Receives the failure outcome when the candidate is not consistent.</param>
 	/// <returns><see langword="true"/> when the candidate is consistent; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="InvalidOperationException">The candidate has two entries for one command id.</exception>
 	/// <remarks>
-	/// A failure a mutation can reach through its own effect on another command is returned as an outcome; a duplicate entry is the one failure
-	/// no operation can produce, so it throws. A claim the candidate introduces must also not collide with a preserved override entry.
+	/// A failure a mutation can reach through its own effect on another command is returned as an outcome;
+	/// a duplicate entry is the one failure no operation can produce, so it throws. A claim the candidate introduces
+	/// must also not collide with a preserved override entry.
 	/// </remarks>
 	private bool TryAnalyzeCandidate(KeyBindingOverrides candidate, [NotNullWhen(true)] out PublishedSnapshot? maps, out KeyBindingOutcome outcome)
 	{

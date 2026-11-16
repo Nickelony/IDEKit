@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
@@ -15,12 +15,13 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Moves the caret of one editor to the definition, type definition, declaration or implementation of the symbol at the caret on a command,
-/// or to the definition under a Ctrl+click.
+/// Moves the caret of one editor to the definition, type definition, declaration or implementation of the symbol
+/// at the caret on a command, or to the definition under a Ctrl+click.
 /// </summary>
 /// <remarks>
-/// The binding sends the name and the offset, so the in-process provider answers by name and a language server by position.
-/// A location in this document moves the caret here, and a location in another document goes to the host's callback.
+/// The binding sends the name and the offset, so the in-process provider answers by name and a language
+/// server by position. A location in this document moves the caret here, and a location in another document goes
+/// to the host's callback.
 /// </remarks>
 internal sealed class SampleDefinitionNavigation : IDisposable
 {
@@ -34,13 +35,22 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	private readonly IDisposable? _pointerNavigation;
 
 	/// <param name="editor">The editor whose caret moves.</param>
-	/// <param name="provider">Answers the definition requests, or <see langword="null"/> when the document has none.</param>
-	/// <param name="typeDefinitions">Answers the type definition requests, or <see langword="null"/> when the document has none.</param>
-	/// <param name="declarations">Answers the declaration requests, or <see langword="null"/> when the document has none.</param>
-	/// <param name="implementations">Answers the implementation requests, or <see langword="null"/> when the document has none.</param>
+	/// <param name="provider">
+	/// Answers the definition requests, or <see langword="null"/> when the document has none.
+	/// </param>
+	/// <param name="typeDefinitions">
+	/// Answers the type definition requests, or <see langword="null"/> when the document has none.
+	/// </param>
+	/// <param name="declarations">
+	/// Answers the declaration requests, or <see langword="null"/> when the document has none.
+	/// </param>
+	/// <param name="implementations">
+	/// Answers the implementation requests, or <see langword="null"/> when the document has none.
+	/// </param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="navigateToDocumentAsync">
-	/// Shows a location in another document and reports whether it did, or <see langword="null"/> to report such a location as not navigated.
+	/// Shows a location in another document and reports whether it did, or <see langword="null"/> to report
+	/// such a location as not navigated.
 	/// </param>
 	/// <param name="logger">Receives a failed Ctrl+click navigation, or <see langword="null"/> to log nothing.</param>
 	internal SampleDefinitionNavigation(
@@ -73,60 +83,80 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	}
 
 	/// <summary>Moves the caret to the definition of the symbol at the caret.</summary>
-	/// <returns><see langword="true"/> when the provider answered a location and the caret moved to it; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the provider answered a location and the caret
+	/// moved to it; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal Task<bool> GoToDefinitionAsync()
 	{
 		return _provider is { } provider
-			? _editor.GetCodeEditor().GoToDefinitionAsync(
-				documentUri: _documentUri,
-				provider,
-				offset: _editor.CaretOffset,
-				tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
-			)
+			? _editor
+				.GetCodeEditor()
+				.GoToDefinitionAsync(
+					documentUri: _documentUri,
+					provider,
+					offset: _editor.CaretOffset,
+					tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
+				)
 			: Task.FromResult(false);
 	}
 
 	/// <summary>Moves the caret to the type of the symbol at the caret.</summary>
-	/// <returns><see langword="true"/> when the provider answered a location and the caret moved to it; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the provider answered a location and the caret
+	/// moved to it; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal Task<bool> GoToTypeDefinitionAsync()
 	{
 		return _typeDefinitions is { } provider
-			? _editor.GetCodeEditor().GoToTypeDefinitionAsync(
-				documentUri: _documentUri,
-				provider,
-				offset: _editor.CaretOffset,
-				tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
-			)
+			? _editor
+				.GetCodeEditor()
+				.GoToTypeDefinitionAsync(
+					documentUri: _documentUri,
+					provider,
+					offset: _editor.CaretOffset,
+					tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
+				)
 			: Task.FromResult(false);
 	}
 
 	/// <summary>Moves the caret to the declaration of the symbol at the caret.</summary>
-	/// <returns><see langword="true"/> when the provider answered a location and the caret moved to it; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the provider answered a location and the caret
+	/// moved to it; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal Task<bool> GoToDeclarationAsync()
 	{
 		return _declarations is { } provider
-			? _editor.GetCodeEditor().GoToDeclarationAsync(
-				documentUri: _documentUri,
-				provider,
-				offset: _editor.CaretOffset,
-				tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
-			)
+			? _editor
+				.GetCodeEditor()
+				.GoToDeclarationAsync(
+					documentUri: _documentUri,
+					provider,
+					offset: _editor.CaretOffset,
+					tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
+				)
 			: Task.FromResult(false);
 	}
 
-	/// <summary>Asks for the implementations of the symbol at the caret, and moves the caret to the one there is.</summary>
+	/// <summary>
+	/// Asks for the implementations of the symbol at the caret, and moves the caret to the one there is.
+	/// </summary>
 	/// <returns>
-	/// The implementation locations, which are empty when the document has no provider. The caret moves only for a single location.
+	/// The implementation locations, which are empty when the document has no provider. The caret moves
+	/// only for a single location.
 	/// </returns>
 	internal Task<IReadOnlyList<DefinitionLocation>> GoToImplementationAsync()
 	{
 		return _implementations is { } provider
-			? _editor.GetCodeEditor().GoToImplementationAsync(
-				documentUri: _documentUri,
-				provider,
-				offset: _editor.CaretOffset,
-				tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
-			)
+			? _editor
+				.GetCodeEditor()
+				.GoToImplementationAsync(
+					documentUri: _documentUri,
+					provider,
+					offset: _editor.CaretOffset,
+					tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
+				)
 			: Task.FromResult<IReadOnlyList<DefinitionLocation>>([]);
 	}
 

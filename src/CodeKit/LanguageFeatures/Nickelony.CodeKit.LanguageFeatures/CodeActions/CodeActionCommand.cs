@@ -1,21 +1,25 @@
 namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 
 /// <summary>
-/// Names a command that the provider which offered a code action, a code lens or a completion item runs once the edits are applied.
+/// Names a command that the provider which offered a code action, a code lens or a completion item runs once the edits
+/// are applied.
 /// </summary>
 /// <remarks>
-/// The library never inspects <see cref="Arguments"/>; they belong to the provider that offered the action and come back to it unchanged.
-/// The constructor copies the arguments into a read-only snapshot, and record equality compares the title, the name and the arguments element-wise
-/// with <see cref="object.Equals(object?, object?)"/>.
+/// The library never inspects <see cref="Arguments"/>; they belong to the provider that offered the action
+/// and come back to it unchanged. The constructor copies the arguments into a read-only snapshot, and record equality
+/// compares the title, the name and the arguments element-wise with <see cref="object.Equals(object?, object?)"/>.
 /// </remarks>
 public sealed record CodeActionCommand
 {
 	/// <param name="title">The human-readable command title.</param>
 	/// <param name="name">The identifier of the command, as the provider that offered the action knows it.</param>
 	/// <param name="arguments">
-	/// The opaque arguments in call order, or <see langword="null"/> when the command takes none; an entry may be <see langword="null"/>.
+	/// The opaque arguments in call order,
+	/// or <see langword="null"/> when the command takes none; an entry may be <see langword="null"/>.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="title"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="title"/> or <paramref name="name"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="title"/> or <paramref name="name"/> is blank.</exception>
 	public CodeActionCommand(string title, string name, IReadOnlyList<object?>? arguments = null)
 	{

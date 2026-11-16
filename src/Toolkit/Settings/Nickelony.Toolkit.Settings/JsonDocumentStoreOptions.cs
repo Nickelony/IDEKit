@@ -16,29 +16,34 @@ public sealed record JsonDocumentStoreOptions
 	public static JsonDocumentStoreOptions Default { get; } = new();
 
 	/// <summary>
-	/// The dispatcher that raises <see cref="JsonDocumentStore{T}.Changed"/>, or <see langword="null"/> to raise it on the thread that reloads.
+	/// The dispatcher that raises <see cref="JsonDocumentStore{T}.Changed"/>, or <see langword="null"/> to raise
+	/// it on the thread that reloads.
 	/// </summary>
 	/// <remarks>
-	/// A host that reloads from a file watcher passes the dispatcher of its UI, so a handler touches the UI on its own thread.
-	/// The store posts the event, so a handler that throws reaches the unhandled-exception path of the dispatcher.
+	/// A host that reloads from a file watcher passes the dispatcher of its UI, so a handler touches the UI
+	/// on its own thread. The store posts the event, so a handler that throws reaches the unhandled-exception path
+	/// of the dispatcher.
 	/// </remarks>
 	public IUiDispatcher? Dispatcher { get; init; }
 
 	/// <summary>
-	/// The steps that bring a file written by an older build up to the document of this build; the default is none, which writes no version.
+	/// The steps that bring a file written by an older build up to the document of this build;
+	/// the default is none, which writes no version.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value or one of its steps is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The step at index <c>n</c> takes the JSON object of a document from version <c>n</c> to version <c>n + 1</c>, and the first
-	/// step takes a file that was written before it carried a version. The version of this build is the number of steps, and the store writes
-	/// it as the first property of the file. A step reports a file it cannot upgrade by throwing a <see cref="System.Text.Json.JsonException"/>,
+	/// The step at index <c>n</c> takes the JSON object of a document from version
+	/// <c>n</c> to version <c>n + 1</c>, and the first step takes a file that was written before it carried a version.
+	/// The version of this build is the number of steps, and the store writes it as the first property
+	/// of the file. A step reports a file it cannot upgrade by throwing a <see cref="System.Text.Json.JsonException"/>,
 	/// an <see cref="InvalidOperationException"/>, an <see cref="ArgumentException"/>, a <see cref="FormatException"/>,
 	/// an <see cref="InvalidCastException"/> or a <see cref="NotSupportedException"/>, and the file is then rejected.
 	/// </para>
 	/// <para>
-	/// The document type declares no member named <see cref="VersionPropertyName"/>. A file written by a build with more steps is rejected
-	/// under <see cref="JsonDocumentConflictPolicy.Refuse"/> and read under <see cref="JsonDocumentConflictPolicy.Merge"/>, which keeps its version.
+	/// The document type declares no member named <see cref="VersionPropertyName"/>.
+	/// A file written by a build with more steps is rejected under <see cref="JsonDocumentConflictPolicy.Refuse"/>
+	/// and read under <see cref="JsonDocumentConflictPolicy.Merge"/>, which keeps its version.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<Action<JsonObject>> Upgrades
@@ -57,10 +62,13 @@ public sealed record JsonDocumentStoreOptions
 		}
 	}
 
-	/// <summary>The name of the property that holds the version of the document; the default is <c>version</c>.</summary>
+	/// <summary>
+	/// The name of the property that holds the version of the document; the default is <c>version</c>.
+	/// </summary>
 	/// <exception cref="ArgumentException">The value is blank.</exception>
 	/// <remarks>
-	/// The name is compared as the file spells it, so a store over a serializer with a naming policy sets the name that policy gives.
+	/// The name is compared as the file spells it, so a store over a serializer with a naming policy sets the name
+	/// that policy gives.
 	/// </remarks>
 	public string VersionPropertyName
 	{
@@ -73,35 +81,49 @@ public sealed record JsonDocumentStoreOptions
 	}
 
 	/// <summary>
-	/// What a load does with a property whose value its member cannot take; the default is <see cref="JsonDocumentMismatchPolicy.Reject"/>.
+	/// What a load does with a property whose value its member cannot take;
+	/// the default is <see cref="JsonDocumentMismatchPolicy.Reject"/>.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="JsonDocumentMismatchPolicy"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is not a member of <see cref="JsonDocumentMismatchPolicy"/>.
+	/// </exception>
 	public JsonDocumentMismatchPolicy MismatchPolicy
 	{
 		get => _mismatchPolicy;
-		init => _mismatchPolicy = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(MismatchPolicy), value, "The mismatch policy is not defined.");
+		init =>
+			_mismatchPolicy = Enum.IsDefined(value)
+				? value
+				: throw new ArgumentOutOfRangeException(nameof(MismatchPolicy), value, "The mismatch policy is not defined.");
 	}
 
 	/// <summary>
-	/// What a save does with a file that changed since the store last saw it; the default is <see cref="JsonDocumentConflictPolicy.Refuse"/>.
+	/// What a save does with a file that changed since the store
+	/// last saw it; the default is <see cref="JsonDocumentConflictPolicy.Refuse"/>.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="JsonDocumentConflictPolicy"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is not a member of <see cref="JsonDocumentConflictPolicy"/>.
+	/// </exception>
 	/// <remarks>
 	/// The document type serializes to a JSON object under <see cref="JsonDocumentConflictPolicy.Merge"/>.
 	/// </remarks>
 	public JsonDocumentConflictPolicy ConflictPolicy
 	{
 		get => _conflictPolicy;
-		init => _conflictPolicy = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(ConflictPolicy), value, "The conflict policy is not defined.");
+		init =>
+			_conflictPolicy = Enum.IsDefined(value)
+				? value
+				: throw new ArgumentOutOfRangeException(nameof(ConflictPolicy), value, "The conflict policy is not defined.");
 	}
 
 	/// <summary>
-	/// The names of the top-level properties, as the file spells them, whose lists are sets: in no order and without repeats. The default is none.
+	/// The names of the top-level properties, as the file spells them, whose lists are sets: in no order
+	/// and without repeats. The default is none.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value or one of its names is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// <see cref="JsonDocumentConflictPolicy.Merge"/> merges such a list by what each side added and took away, so a member that another process
-	/// added meanwhile stays. Any other list is one value, which the side that changed it supplies whole, because its order may matter.
+	/// <see cref="JsonDocumentConflictPolicy.Merge"/> merges such a list by what each side added and took away,
+	/// so a member that another process added meanwhile stays. Any other list is one value, which the side that changed
+	/// it supplies whole, because its order may matter.
 	/// </remarks>
 	public IReadOnlyList<string> SetProperties
 	{

@@ -19,7 +19,8 @@ internal static class DiagnosticTagSeam
 	}
 
 	/// <summary>
-	/// Creates the decoration that strikes text through, in the color of the text when <paramref name="brush"/> is <see langword="null"/>.
+	/// Creates the decoration that strikes text through, in the color of the text when <paramref name="brush"/>
+	/// is <see langword="null"/>.
 	/// </summary>
 	internal static TextDecorationCollection CreateStrike(Brush? brush)
 	{

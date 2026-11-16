@@ -30,27 +30,30 @@ namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 #endif // AVALONIA
 
 /// <summary>
-/// A strip beside an editor that shows the whole document at once: marks for diagnostics, find matches, the caret line and the lines
-/// of line-status sources, a band for the viewport, and optionally a code minimap. A click or a drag scrolls the editor.
+/// A strip beside an editor that shows the whole document at once: marks for diagnostics, find matches, the caret line
+/// and the lines of line-status sources, a band for the viewport, and optionally a code minimap. A click or a drag
+/// scrolls the editor.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The host places the ruler in a column beside the editor, because neither engine has a margin collection to the right of the text.
-/// The ruler is as wide as its content: a narrow strip of marks, and the minimap in front of it when <see cref="IsMinimapShown"/> is set,
-/// which it is not by default. A mark sits at the fraction of the document that its line has, measured by the visual top
-/// of the line in the text view, so folded and wrapped lines need no rule of their own. The strip has three lanes: line-status tracks on the left,
+/// The host places the ruler in a column beside the editor, because neither engine
+/// has a margin collection to the right of the text. The ruler is as wide as its content: a narrow strip of marks,
+/// and the minimap in front of it when <see cref="IsMinimapShown"/> is set, which it is not by default. A mark sits
+/// at the fraction of the document that its line has, measured by the visual top of the line in the text view,
+/// so folded and wrapped lines need no rule of their own. The strip has three lanes: line-status tracks on the left,
 /// find matches in the middle, and diagnostics on the right.
 /// </para>
 /// <para>
-/// The colors of the ruler are the keys of <see cref="EditorResourceKeys"/> that start with <c>OverviewRuler</c>, which the ruler
-/// resolves through itself, so a switch of the theme variant repaints it. A brush that the host assigns to a property outranks its key,
-/// and assigning <see langword="null"/> returns to the key.
+/// The colors of the ruler are the keys of <see cref="EditorResourceKeys"/> that start with <c>OverviewRuler</c>,
+/// which the ruler resolves through itself, so a switch of the theme variant repaints it. A brush that the host assigns
+/// to a property outranks its key, and assigning <see langword="null"/> returns to the key.
 /// </para>
 /// <para>
 /// A minimap shows one line of the document as one block row, colored from <see cref="ColorSource"/>,
-/// and its window follows the scroll of the editor proportionally. It paints only the rows that a scroll, an edit or a recolor touched,
-/// and a document longer than <see cref="MinimapOptions.MaxColoredLineCount"/> paints in one color. The ruler subscribes to the editor and lives
-/// as long as it. The members run on the thread that owns the editor.
+/// and its window follows the scroll of the editor proportionally. It paints only the rows that a scroll,
+/// an edit or a recolor touched, and a document longer than <see cref="MinimapOptions.MaxColoredLineCount"/> paints
+/// in one color. The ruler subscribes to the editor and lives as long as it. The members run on the thread that owns
+/// the editor.
 /// </para>
 /// </remarks>
 public partial class OverviewRuler
@@ -135,8 +138,22 @@ public partial class OverviewRuler
 		_findMatchSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerFindMatchBrush, s_fallbackFindMatchBrush);
 		_caretSource = new ThemeResourceSource<Brush>(this, EditorResourceKeys.OverviewRulerCaretBrush, s_fallbackCaretBrush);
 
-		foreach (ThemeResourceSource<Brush> source in new[] { _backgroundSource, _viewportSource, _errorSource, _warningSource, _informationSource, _hintSource, _findMatchSource, _caretSource })
+		foreach (
+			ThemeResourceSource<Brush> source in new[]
+			{
+				_backgroundSource,
+				_viewportSource,
+				_errorSource,
+				_warningSource,
+				_informationSource,
+				_hintSource,
+				_findMatchSource,
+				_caretSource,
+			}
+		)
+		{
 			source.Changed += (_, _) => RequestRender();
+		}
 
 		TextView textView = editor.TextArea.TextView;
 
@@ -151,7 +168,8 @@ public partial class OverviewRuler
 
 	/// <summary>The brush behind the ruler and the minimap; a transparent brush paints none.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerBackground"/>.
+	/// The getter
+	/// returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerBackground"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -161,9 +179,12 @@ public partial class OverviewRuler
 		set => Assign(out _background, value);
 	}
 
-	/// <summary>The brush of the band that shows the viewport of the editor, in the strip and over the minimap.</summary>
+	/// <summary>
+	/// The brush of the band that shows the viewport of the editor, in the strip and over the minimap.
+	/// </summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerViewportBrush"/>.
+	/// The getter returns
+	/// the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerViewportBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -175,7 +196,8 @@ public partial class OverviewRuler
 
 	/// <summary>The brush of the marks of error diagnostics.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerErrorBrush"/>.
+	/// The getter
+	/// returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerErrorBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -187,7 +209,8 @@ public partial class OverviewRuler
 
 	/// <summary>The brush of the marks of warning diagnostics.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerWarningBrush"/>.
+	/// The getter
+	/// returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerWarningBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -199,7 +222,8 @@ public partial class OverviewRuler
 
 	/// <summary>The brush of the marks of information diagnostics.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerInformationBrush"/>.
+	/// The getter returns
+	/// the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerInformationBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -211,7 +235,8 @@ public partial class OverviewRuler
 
 	/// <summary>The brush of the marks of hint diagnostics.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerHintBrush"/>.
+	/// The getter
+	/// returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerHintBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -223,7 +248,8 @@ public partial class OverviewRuler
 
 	/// <summary>The brush of the marks of find matches.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerFindMatchBrush"/>.
+	/// The getter returns
+	/// the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerFindMatchBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -235,7 +261,8 @@ public partial class OverviewRuler
 
 	/// <summary>The brush of the mark of the caret line.</summary>
 	/// <remarks>
-	/// The getter returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerCaretBrush"/>.
+	/// The getter
+	/// returns the brush the host assigned, or the brush of <see cref="EditorResourceKeys.OverviewRulerCaretBrush"/>.
 	/// Assigning <see langword="null"/> returns to the key.
 	/// </remarks>
 	[AllowNull]
@@ -245,7 +272,9 @@ public partial class OverviewRuler
 		set => Assign(out _caretBrush, value);
 	}
 
-	/// <summary>Whether the code minimap shows in front of the strip of marks; the default is <see langword="false"/>.</summary>
+	/// <summary>
+	/// Whether the code minimap shows in front of the strip of marks; the default is <see langword="false"/>.
+	/// </summary>
 	public bool IsMinimapShown
 	{
 		get => _isMinimapShown;
@@ -279,7 +308,10 @@ public partial class OverviewRuler
 		}
 	}
 
-	/// <summary>The source of the colors of the minimap, such as a syntax highlighter; without one the minimap paints in its plain color.</summary>
+	/// <summary>
+	/// The source of the colors of the minimap, such as a syntax highlighter; without one the minimap paints
+	/// in its plain color.
+	/// </summary>
 	public ILineColorSource? ColorSource
 	{
 		get => _colorSource;
@@ -301,7 +333,9 @@ public partial class OverviewRuler
 		}
 	}
 
-	/// <summary>The find controller whose matches the middle lane marks, or <see langword="null"/> to mark none.</summary>
+	/// <summary>
+	/// The find controller whose matches the middle lane marks, or <see langword="null"/> to mark none.
+	/// </summary>
 	public FindController? FindMatches
 	{
 		get => _findMatches;
@@ -326,11 +360,13 @@ public partial class OverviewRuler
 	}
 
 	/// <summary>Replaces the diagnostics the right lane marks.</summary>
-	/// <param name="segments">The diagnostic segments of the document as it is now, the list the host also gives a diagnostics renderer.</param>
+	/// <param name="segments">
+	/// The diagnostic segments of the document as it is now, the list the host also gives a diagnostics renderer.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The ruler copies the list and reads the lines of the segments from the document when it draws, so a host applies the segments
-	/// again after the text changed enough to move them.
+	/// The ruler copies the list and reads the lines of the segments from the document when it draws, so a host applies
+	/// the segments again after the text changed enough to move them.
 	/// </remarks>
 	public void ApplyDiagnostics(IReadOnlyList<DiagnosticSegment> segments)
 	{
@@ -344,12 +380,17 @@ public partial class OverviewRuler
 	}
 
 	/// <summary>Adds a track that marks the lines of a source in the left lane.</summary>
-	/// <param name="source">The source whose marked lines the track draws; the change and bookmark trackers are such sources.</param>
+	/// <param name="source">
+	/// The source whose marked lines the track draws; the change and bookmark trackers are such sources.
+	/// </param>
 	/// <param name="brush">The brush of the marks.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="brush"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="source"/> or <paramref name="brush"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
-	/// A source that raises <see cref="IChangeNotificationSource.Changed"/> redraws the ruler on its own, and the ruler reads its lines
-	/// again only after it raised the event or the text changed. The ruler reads any other source on every render.
+	/// A source that raises <see cref="IChangeNotificationSource.Changed"/> redraws the ruler on its own, and the ruler
+	/// reads its lines again only after it raised the event or the text changed. The ruler reads any other source
+	/// on every render.
 	/// </remarks>
 	public void AddTrack(ILineStatusSource source, Brush brush)
 	{
@@ -372,7 +413,8 @@ public partial class OverviewRuler
 
 	/// <summary>Removes every track, so a host that changes its theme adds them again with new brushes.</summary>
 	/// <remarks>
-	/// A source that raised <see cref="IChangeNotificationSource.Changed"/> keeps its subscription, which only redraws the ruler.
+	/// A source that raised <see cref="IChangeNotificationSource.Changed"/> keeps its subscription, which only redraws
+	/// the ruler.
 	/// </remarks>
 	public void ClearTracks()
 	{
@@ -398,13 +440,19 @@ public partial class OverviewRuler
 
 	internal readonly record struct RulerMark(OverviewBand Band, int Lane, Brush Brush);
 
-	/// <summary>The lines of one track; a source that notifies its changes keeps its bands in <see cref="Bands"/> between renders.</summary>
+	/// <summary>
+	/// The lines of one track; a source that notifies its changes keeps its bands in <see cref="Bands"/>
+	/// between renders.
+	/// </summary>
 	private sealed record LineStatusTrack(ILineStatusSource Source, Brush Brush)
 	{
 		internal MarkBandCache Bands { get; } = new();
 	}
 
-	/// <summary>The bands that one source of marks maps to at the geometry of one frame, kept while nothing that moves a mark has happened.</summary>
+	/// <summary>
+	/// The bands that one source of marks maps to at the geometry of one frame, kept while nothing that moves a mark
+	/// has happened.
+	/// </summary>
 	private sealed class MarkBandCache
 	{
 		private IReadOnlyList<OverviewBand> _bands = [];
@@ -416,7 +464,13 @@ public partial class OverviewRuler
 		private double _height;
 		private double _documentHeight;
 
-		internal IReadOnlyList<OverviewBand> Get(int version, int lineCount, double documentHeight, double height, Func<IReadOnlyList<OverviewBand>> map)
+		internal IReadOnlyList<OverviewBand> Get(
+			int version,
+			int lineCount,
+			double documentHeight,
+			double height,
+			Func<IReadOnlyList<OverviewBand>> map
+		)
 		{
 			if (_isFilled && _version == version && _lineCount == lineCount && _documentHeight == documentHeight && _height == height)
 				return _bands;
@@ -466,9 +520,16 @@ public partial class OverviewRuler
 		// A track whose source does not notify its changes is read on every render, because the ruler cannot know when its lines moved.
 		foreach (LineStatusTrack track in _tracks)
 		{
-			IReadOnlyList<OverviewBand> bands = track.Source is IChangeNotificationSource
-				? track.Bands.Get(version, lineCount, documentHeight, height, map: () => MapMarks(lineNumbers: track.Source.GetMarkedLineNumbers(), lineCount, documentHeight, height))
-				: MapMarks(lineNumbers: track.Source.GetMarkedLineNumbers(), lineCount, documentHeight, height);
+			IReadOnlyList<OverviewBand> bands =
+				track.Source is IChangeNotificationSource
+					? track.Bands.Get(
+						version,
+						lineCount,
+						documentHeight,
+						height,
+						map: () => MapMarks(lineNumbers: track.Source.GetMarkedLineNumbers(), lineCount, documentHeight, height)
+					)
+					: MapMarks(lineNumbers: track.Source.GetMarkedLineNumbers(), lineCount, documentHeight, height);
 
 			AddBands(frame, bands, lane: 0, brush: track.Brush);
 		}
@@ -477,7 +538,15 @@ public partial class OverviewRuler
 		{
 			AddBands(
 				frame,
-				bands: _findBands.Get(version, lineCount, documentHeight, height, map: () => MapMarks(lineNumbers: GetFindLines(document), lineCount, documentHeight, height)),
+
+				bands: _findBands.Get(
+					version,
+					lineCount,
+					documentHeight,
+					height,
+					map: () => MapMarks(lineNumbers: GetFindLines(document), lineCount, documentHeight, height)
+				),
+
 				lane: 1,
 				brush: FindMatchBrush
 			);
@@ -486,7 +555,18 @@ public partial class OverviewRuler
 		IReadOnlyDictionary<DiagnosticSeverity, List<int>> diagnostics = GetDiagnosticLines(document);
 
 		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Hint, diagnostics, brush: HintBrush, version, lineCount, documentHeight, height);
-		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Information, diagnostics, brush: InformationBrush, version, lineCount, documentHeight, height);
+
+		AddDiagnosticBands(
+			frame,
+			severity: DiagnosticSeverity.Information,
+			diagnostics,
+			brush: InformationBrush,
+			version,
+			lineCount,
+			documentHeight,
+			height
+		);
+
 		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Warning, diagnostics, brush: WarningBrush, version, lineCount, documentHeight, height);
 		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Error, diagnostics, brush: ErrorBrush, version, lineCount, documentHeight, height);
 
@@ -515,7 +595,20 @@ public partial class OverviewRuler
 			_diagnosticBands.Add(severity, cache);
 		}
 
-		AddBands(frame, bands: cache.Get(version, lineCount, documentHeight, height, map: () => MapMarks(lineNumbers: diagnostics[severity], lineCount, documentHeight, height)), lane: 2, brush);
+		AddBands(
+			frame,
+
+			bands: cache.Get(
+				version,
+				lineCount,
+				documentHeight,
+				height,
+				map: () => MapMarks(lineNumbers: diagnostics[severity], lineCount, documentHeight, height)
+			),
+
+			lane: 2,
+			brush
+		);
 	}
 
 	private IReadOnlyList<OverviewBand> MapMarks(IReadOnlyList<int> lineNumbers, int lineCount, double documentHeight, double height) =>
@@ -531,9 +624,13 @@ public partial class OverviewRuler
 	// source may raise its event on any thread.
 	private void DiscardBands() => Interlocked.Increment(ref _marksVersion);
 
-	/// <summary>Copies rows of the minimap surface into the buffer the ruler keeps, and returns that buffer for a bitmap to read.</summary>
+	/// <summary>
+	/// Copies rows of the minimap surface into the buffer the ruler keeps, and returns that buffer for a bitmap
+	/// to read.
+	/// </summary>
 	/// <remarks>
-	/// The buffer is at least as long as the rows and may be longer, so the caller reads the first <c>rowCount * Width</c> pixels.
+	/// The buffer is at least as long as the rows and may be longer, so the caller reads the first
+	/// <c>rowCount * Width</c> pixels.
 	/// </remarks>
 	private uint[] ReadRows(int firstRow, int rowCount)
 	{
@@ -549,7 +646,15 @@ public partial class OverviewRuler
 
 	private double GetVisualTop(int lineNumber) => TextView.GetVisualTopByDocumentLine(lineNumber);
 
-	private void ShapeMinimap(RulerFrame frame, TextDocument document, TextView textView, double height, double scrollOffset, double viewportHeight, double documentHeight)
+	private void ShapeMinimap(
+		RulerFrame frame,
+		TextDocument document,
+		TextView textView,
+		double height,
+		double scrollOffset,
+		double viewportHeight,
+		double documentHeight
+	)
 	{
 		int lineHeight = _minimapOptions.LineHeight;
 		int windowLineCount = Math.Max(0, (int)(height / lineHeight));
@@ -577,7 +682,10 @@ public partial class OverviewRuler
 		frame.MinimapSlider = new OverviewBand(top, Math.Max(bottom - top, MinMarkHeight));
 	}
 
-	/// <summary>Paints the lines of the minimap window that changed since the last render and returns the rows that the bitmap must take.</summary>
+	/// <summary>
+	/// Paints the lines of the minimap window that changed since the last render and returns the rows that the bitmap
+	/// must take.
+	/// </summary>
 	private (int FirstRow, int RowCount)? RenderMinimapRows()
 	{
 		TextDocument? document = TextView.Document;
@@ -696,10 +804,10 @@ public partial class OverviewRuler
 	private void HandleColorsChanged(object? sender, LineColorsChangedEventArgs e)
 	{
 		PostAction(() =>
-	{
-		_surface.InvalidateLines(e.FirstLineIndex, e.LastLineIndex);
-		RequestRender();
-	});
+		{
+			_surface.InvalidateLines(e.FirstLineIndex, e.LastLineIndex);
+			RequestRender();
+		});
 	}
 
 	private void HandleFindMatchesChanged(object? sender, EventArgs e)
@@ -733,7 +841,11 @@ public partial class OverviewRuler
 			if (isStart)
 				_dragFirstLine = _surface.FirstLineIndex;
 
-			int lineIndex = Math.Clamp((_dragFirstLine ?? _surface.FirstLineIndex) + (int)(y / _minimapOptions.LineHeight), 0, textView.Document.LineCount - 1);
+			int lineIndex = Math.Clamp(
+				(_dragFirstLine ?? _surface.FirstLineIndex) + (int)(y / _minimapOptions.LineHeight),
+				0,
+				textView.Document.LineCount - 1
+			);
 
 			offset = Math.Clamp(GetVisualTop(lineIndex + 1) - (viewportHeight / 2.0), 0.0, Math.Max(0.0, documentHeight - viewportHeight));
 		}

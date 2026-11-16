@@ -2,7 +2,10 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers how a request becomes a platform call, the result type, and the platform that answers on an operating system with no lookup.</summary>
+/// <summary>
+/// Covers how a request becomes a platform call, the result type, and the platform that answers on an operating system
+/// with no lookup.
+/// </summary>
 [TestClass]
 public sealed class FileIconServiceTests
 {
@@ -34,7 +37,14 @@ public sealed class FileIconServiceTests
 	{
 		var platform = new RecordingPlatform();
 
-		_ = new FileIconService(platform).Get(new FileIconRequest { FilePath = "a.txt", PixelSize = pixels, Size = FileIconSizeKind.Small });
+		_ = new FileIconService(platform).Get(
+			new FileIconRequest
+			{
+				FilePath = "a.txt",
+				PixelSize = pixels,
+				Size = FileIconSizeKind.Small,
+			}
+		);
 
 		Assert.AreEqual(("a.txt", kind, pixels, true), platform.Calls.Single());
 	}
@@ -91,14 +101,19 @@ public sealed class FileIconServiceTests
 	[TestMethod]
 	public void ToIcoBytes_AnImageLargerThanAnIcoFileAllows_ThrowsInvalidOperation()
 	{
-		var result = new FileIconResult { Outcome = FileIconOutcome.Found, Image = new IconImage(width: 512, height: 512, bitsPerPixel: 32, data: new byte[] { 1 }) };
-		Assert.ThrowsExactly<InvalidOperationException>(() => result.ToIcoBytes());
+		var result = new FileIconResult
+		{
+			Outcome = FileIconOutcome.Found,
+			Image = new IconImage(width: 512, height: 512, bitsPerPixel: 32, data: new byte[] { 1 }),
+		};
+
+		Assert.ThrowsExactly<InvalidOperationException>(result.ToIcoBytes);
 	}
 
 	[TestMethod]
 	public void ToIcoBytes_AFoundImage_IsAnIcoFileThatHoldsIt()
 	{
-		IconImage image = IconImage.FromPng(IcnsTestHelpers.Pattern(32, 1));
+		var image = IconImage.FromPng(IcnsTestHelpers.Pattern(32, 1));
 		var result = new FileIconResult { Outcome = FileIconOutcome.Found, Image = image };
 
 		IconImageSet ico = IconFileCodec.Decode(result.ToIcoBytes());

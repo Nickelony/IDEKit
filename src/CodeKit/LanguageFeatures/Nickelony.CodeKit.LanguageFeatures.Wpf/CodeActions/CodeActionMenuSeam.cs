@@ -10,14 +10,16 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 /// <summary>Applies placement, visibility, and focus handling to a code-action menu through the WPF members.</summary>
 /// <remarks>
-/// The menu model is the one spot where the engines disagree on shape. WPF places a context menu at a relative point and closes
-/// it through the <c>StaysOpen</c> flag, while Avalonia anchors a top-left point through the shared popup properties and light-dismisses it.
+/// The menu model is the one spot where the engines disagree on shape. WPF places a context menu at a relative point
+/// and closes it through the <c>StaysOpen</c> flag, while Avalonia anchors a top-left point through the shared popup
+/// properties and light-dismisses it.
 /// </remarks>
 internal static class CodeActionMenuSeam
 {
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='ApplyStyle']/*"/>
 	/// <remarks>
-	/// A style of this assembly never reaches a platform type by itself, so the menu takes the keyed style by resource reference.
+	/// A style of this assembly never reaches a platform type by itself, so the menu takes the keyed style
+	/// by resource reference.
 	/// </remarks>
 	internal static void ApplyStyle(ContextMenu menu) =>
 		menu.SetResourceReference(FrameworkElement.StyleProperty, LanguageFeaturesResourceKeys.CodeActionPresenterMenuStyle);
@@ -34,7 +36,9 @@ internal static class CodeActionMenuSeam
 
 	/// <summary>Opens the menu.</summary>
 	/// <param name="menu">The menu to open.</param>
-	/// <param name="placementTarget">The element the menu is placed against; the WPF menu is already positioned, so the argument is unused.</param>
+	/// <param name="placementTarget">
+	/// The element the menu is placed against; the WPF menu is already positioned, so the argument is unused.
+	/// </param>
 	/// <remarks>
 	/// Placement must already be applied by <see cref="ApplyPlacement"/>.
 	/// </remarks>
@@ -84,8 +88,9 @@ internal static class CodeActionMenuSeam
 
 	/// <include file="../../../../../shared/docs/CodeActionMenuSeam.xml" path="doc/members/member[@name='FocusItem']/*"/>
 	/// <remarks>
-	/// An item that the menu received in the same call has no container in the visual tree until the menu lays out, so the menu lays out first
-	/// and the focus is retried once the dispatcher is loaded when the item still refuses it.
+	/// An item that the menu received in the same call has no container in the visual
+	/// tree until the menu lays out, so the menu lays out first and the focus is retried once the dispatcher is loaded
+	/// when the item still refuses it.
 	/// </remarks>
 	internal static void FocusItem(ContextMenu menu, MenuItem item)
 	{
@@ -107,7 +112,9 @@ internal static class CodeActionMenuSeam
 	internal static void Close(ContextMenu menu) => menu.IsOpen = false;
 
 	/// <summary>Returns the element that currently holds keyboard focus, if any.</summary>
-	/// <param name="textArea">The text area the menu belongs to; the WPF focus source is process-wide, so the argument is unused.</param>
+	/// <param name="textArea">
+	/// The text area the menu belongs to; the WPF focus source is process-wide, so the argument is unused.
+	/// </param>
 	/// <returns>The focused element, or <see langword="null"/> when nothing is focused.</returns>
 	[SuppressMessage(
 		"Style",

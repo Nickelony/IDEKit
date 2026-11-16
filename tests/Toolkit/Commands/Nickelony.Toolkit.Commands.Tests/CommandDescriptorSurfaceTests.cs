@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
-/// <summary>Pins the members a menu or a toolbar reads from a descriptor: the placements, the access key, the icon and the checked state.</summary>
+/// <summary>
+/// Pins the members a menu or a toolbar reads from a descriptor: the placements, the access key,
+/// the icon and the checked state.
+/// </summary>
 [TestClass]
 public sealed class CommandDescriptorSurfaceTests
 {

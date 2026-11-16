@@ -6,9 +6,10 @@ namespace Nickelony.CodeKit.Editor.Diff;
 
 /// <summary>Builds the unified text of an inline diff view from a diff.</summary>
 /// <remarks>
-/// The document shows the modified text in order. A hunk shows its removed lines first and its added lines after them, and the changed
-/// words inside both are in the highlights. A line that ends the text without a terminator gets an LF when another line follows, so every line
-/// of the document is one line of the editor that shows it.
+/// The document shows the modified text in order. A hunk shows its removed lines first
+/// and its added lines after them, and the changed words inside both are in the highlights. A line that ends the text
+/// without a terminator gets an LF when another line follows, so every line of the document is one line of the editor
+/// that shows it.
 /// </remarks>
 public static class InlineDiffDocumentBuilder
 {
@@ -102,10 +103,19 @@ public static class InlineDiffDocumentBuilder
 		// A run of the same kind on neighboring lines is one span.
 		private void AddLine(int line, DiffHighlightKind kind)
 		{
-			if (_lineSpans.Count > 0 && _lineSpans[^1] is { Kind: var previousKind, Lines: var previous } && previousKind == kind && previous.End == line)
+			if (
+				_lineSpans.Count > 0
+				&& _lineSpans[^1] is { Kind: var previousKind, Lines: var previous }
+				&& previousKind == kind
+				&& previous.End == line
+			)
+			{
 				_lineSpans[^1] = new DiffLineSpan(new LineSpan(previous.Start, previous.Count + 1), kind);
+			}
 			else
+			{
 				_lineSpans.Add(new DiffLineSpan(new LineSpan(line, 1), kind));
+			}
 		}
 	}
 }

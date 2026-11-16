@@ -4,7 +4,9 @@ using DiagnosticTags = Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
-/// <summary>Pins the diagnostic mapping rules of the profile that the Roslyn factory creates by pulling diagnostics through it.</summary>
+/// <summary>
+/// Pins the diagnostic mapping rules of the profile that the Roslyn factory creates by pulling diagnostics through it.
+/// </summary>
 [TestClass]
 public sealed class RoslynLanguageServerProfileFactoryDiagnosticMappingTests
 {
@@ -119,7 +121,9 @@ public sealed class RoslynLanguageServerProfileFactoryDiagnosticMappingTests
 
 		// The pulled report flows through the same mapping as a pushed one.
 		Assert.IsTrue(
-			await TestPolling.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics.Count == 1, TestPolling.DefaultTimeout).ConfigureAwait(false)
+			await TestPolling
+				.ForConditionAsync(() => provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics.Count == 1, TestPolling.DefaultTimeout)
+				.ConfigureAwait(false)
 		);
 
 		return provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics;

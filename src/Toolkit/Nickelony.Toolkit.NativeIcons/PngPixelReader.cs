@@ -21,11 +21,20 @@ internal sealed class PngPixelReader
 			return;
 
 		if (layout.ColorType == 3)
+		{
 			_paletteAlpha = transparency;
+		}
 		else if (layout.ColorType == 0 && transparency.Length >= 2)
+		{
 			_transparentSamples = [BinaryPrimitives.ReadUInt16BigEndian(transparency)];
+		}
 		else if (layout.ColorType == 2 && transparency.Length >= 6)
-			_transparentSamples = [.. Enumerable.Range(0, 3).Select(channel => (int)BinaryPrimitives.ReadUInt16BigEndian(transparency.AsSpan(channel * 2)))];
+		{
+			_transparentSamples =
+			[
+				.. Enumerable.Range(0, 3).Select(channel => (int)BinaryPrimitives.ReadUInt16BigEndian(transparency.AsSpan(channel * 2))),
+			];
+		}
 	}
 
 	/// <summary>Writes the four bytes of the pixel at a column of the scanline.</summary>
@@ -38,48 +47,66 @@ internal sealed class PngPixelReader
 		switch (_layout.ColorType)
 		{
 			case 0:
-				{
-					int gray = Sample(line, first);
-					byte value = Scale(gray);
+			{
+				int gray = Sample(line, first);
+				byte value = Scale(gray);
 
-					Write(destination, red: value, green: value, blue: value, alpha: _transparentSamples is not null && _transparentSamples[0] == gray ? (byte)0 : (byte)255);
-					break;
-				}
+				Write(
+					destination,
+					red: value,
+					green: value,
+					blue: value,
+					alpha: _transparentSamples is not null && _transparentSamples[0] == gray ? (byte)0 : (byte)255
+				);
+
+				break;
+			}
 
 			case 2:
-				{
-					int red = Sample(line, first);
-					int green = Sample(line, first + 1);
-					int blue = Sample(line, first + 2);
+			{
+				int red = Sample(line, first);
+				int green = Sample(line, first + 1);
+				int blue = Sample(line, first + 2);
 
-					bool transparent = _transparentSamples is not null && _transparentSamples[0] == red && _transparentSamples[1] == green && _transparentSamples[2] == blue;
+				bool transparent =
+					_transparentSamples is not null
+					&& _transparentSamples[0] == red
+					&& _transparentSamples[1] == green
+					&& _transparentSamples[2] == blue;
 
-					Write(destination, red: Scale(red), green: Scale(green), blue: Scale(blue), alpha: transparent ? (byte)0 : (byte)255);
-					break;
-				}
+				Write(destination, red: Scale(red), green: Scale(green), blue: Scale(blue), alpha: transparent ? (byte)0 : (byte)255);
+				break;
+			}
 
 			case 3:
-				{
-					int index = Sample(line, first);
+			{
+				int index = Sample(line, first);
 
-					if (_palette is null || (index * 3) + 2 >= _palette.Length)
-						throw new InvalidDataException("A pixel of the PNG file names a color that its palette lacks.");
+				if (_palette is null || (index * 3) + 2 >= _palette.Length)
+					throw new InvalidDataException("A pixel of the PNG file names a color that its palette lacks.");
 
-					byte alpha = _paletteAlpha is not null && index < _paletteAlpha.Length ? _paletteAlpha[index] : (byte)255;
+				byte alpha = _paletteAlpha is not null && index < _paletteAlpha.Length ? _paletteAlpha[index] : (byte)255;
 
-					Write(destination, red: _palette[index * 3], green: _palette[(index * 3) + 1], blue: _palette[(index * 3) + 2], alpha);
-					break;
-				}
+				Write(destination, red: _palette[index * 3], green: _palette[(index * 3) + 1], blue: _palette[(index * 3) + 2], alpha);
+				break;
+			}
 
 			case 4:
-				{
-					byte value = Scale(Sample(line, first));
-					Write(destination, red: value, green: value, blue: value, alpha: Scale(Sample(line, first + 1)));
-					break;
-				}
+			{
+				byte value = Scale(Sample(line, first));
+				Write(destination, red: value, green: value, blue: value, alpha: Scale(Sample(line, first + 1)));
+				break;
+			}
 
 			default:
-				Write(destination, red: Scale(Sample(line, first)), green: Scale(Sample(line, first + 1)), blue: Scale(Sample(line, first + 2)), alpha: Scale(Sample(line, first + 3)));
+				Write(
+					destination,
+					red: Scale(Sample(line, first)),
+					green: Scale(Sample(line, first + 1)),
+					blue: Scale(Sample(line, first + 2)),
+					alpha: Scale(Sample(line, first + 3))
+				);
+
 				break;
 		}
 	}

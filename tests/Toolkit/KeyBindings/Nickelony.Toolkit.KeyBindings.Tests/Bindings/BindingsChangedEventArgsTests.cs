@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers the <see cref="BindingsChangedEventArgs"/> contract: a single-command change must name its command, while a whole-catalog change carries
-/// no command id.
+/// Covers the <see cref="BindingsChangedEventArgs"/> contract: a single-command change must name its command,
+/// while a whole-catalog change carries no command id.
 /// </summary>
 [TestClass]
 public sealed class BindingsChangedEventArgsTests

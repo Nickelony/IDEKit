@@ -21,7 +21,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the wiring of the document highlight controller to a text area: what it asks, when, and what it draws.</summary>
+/// <summary>
+/// Verifies the wiring of the document highlight controller to a text area: what it asks, when, and what it draws.
+/// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
 /// </remarks>
@@ -32,7 +34,10 @@ public sealed class DocumentHighlightControllerFactoryTests
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("highlight-wiring-test.lua");
 
-	private static readonly DocumentHighlightControllerOptions s_options = DocumentHighlightControllerOptions.Default with { SettleDelay = TimeSpan.Zero };
+	private static readonly DocumentHighlightControllerOptions s_options = DocumentHighlightControllerOptions.Default with
+	{
+		SettleDelay = TimeSpan.Zero,
+	};
 
 	private static readonly DocumentHighlight[] s_count =
 	[
@@ -217,7 +222,10 @@ public sealed class DocumentHighlightControllerFactoryTests
 
 		internal IReadOnlyList<DocumentHighlight> Answer { get; set; } = [];
 
-		public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(DocumentHighlightRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<DocumentHighlight>> GetDocumentHighlightsAsync(
+			DocumentHighlightRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			Requests.Add(request);
 			return Task.FromResult(Answer);

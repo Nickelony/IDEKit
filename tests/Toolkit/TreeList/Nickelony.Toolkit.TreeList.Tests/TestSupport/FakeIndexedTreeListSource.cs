@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Tests;
 
 /// <summary>
-/// A source that lists a folder only when it expands, as a disk does, and finds matches from an index that a test fills, so the filter has to load
-/// the folders above a match.
+/// A source that lists a folder only when it expands, as a disk does, and finds matches from an index
+/// that a test fills, so the filter has to load the folders above a match.
 /// </summary>
 internal sealed class FakeIndexedTreeListSource : ITreeListSource<FakeNode, string>, ITreeListFilterSource<string>
 {
@@ -22,7 +22,8 @@ internal sealed class FakeIndexedTreeListSource : ITreeListSource<FakeNode, stri
 	public List<string> Listed { get; } = [];
 
 	/// <summary>Finds the matches of a text; a test replaces it to answer in its own way.</summary>
-	public Func<string, CancellationToken, Task<IReadOnlyList<TreeListFilterMatch<string>>>> Finder { get; set; } = (_, _) => Task.FromResult<IReadOnlyList<TreeListFilterMatch<string>>>([]);
+	public Func<string, CancellationToken, Task<IReadOnlyList<TreeListFilterMatch<string>>>> Finder { get; set; } =
+		(_, _) => Task.FromResult<IReadOnlyList<TreeListFilterMatch<string>>>([]);
 
 	public IEqualityComparer<string> KeyComparer { get; } = StringComparer.Ordinal;
 
@@ -53,7 +54,10 @@ internal sealed class FakeIndexedTreeListSource : ITreeListSource<FakeNode, stri
 		return item.Children;
 	}
 
-	public async ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(TreeListFilterQuery query, CancellationToken cancellationToken)
+	public async ValueTask<IReadOnlyList<TreeListFilterMatch<string>>> FindMatchesAsync(
+		TreeListFilterQuery query,
+		CancellationToken cancellationToken
+	)
 	{
 		_searches.Add((query.Text, cancellationToken));
 		_queries.Add(query);
@@ -63,7 +67,10 @@ internal sealed class FakeIndexedTreeListSource : ITreeListSource<FakeNode, stri
 		return await Finder(query.Text, cancellationToken);
 	}
 
-	/// <summary>Answers a search with the files whose name holds the text, found by a walk of the whole tree, with the folders above each.</summary>
+	/// <summary>
+	/// Answers a search with the files whose name holds the text, found by a walk of the whole tree, with the folders
+	/// above each.
+	/// </summary>
 	public void FindByWalking()
 	{
 		Finder = (text, _) =>

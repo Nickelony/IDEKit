@@ -5,7 +5,8 @@ using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Covers the deleter directly: that a file goes only under its expected stamp, and what a directory and a file do to the other delete.
+/// Covers the deleter directly: that a file goes only under its expected stamp, and what a directory and a file
+/// do to the other delete.
 /// </summary>
 [TestClass]
 public sealed class FileDeleterTests

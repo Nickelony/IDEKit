@@ -13,7 +13,9 @@ public sealed partial class TreeListRowElement : TemplatedControl
 	public static readonly StyledProperty<bool> IsSelectedProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsSelected));
 
 	/// <summary>Identifies the <see cref="IsSelectionActive"/> styled property.</summary>
-	public static readonly StyledProperty<bool> IsSelectionActiveProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsSelectionActive));
+	public static readonly StyledProperty<bool> IsSelectionActiveProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(
+		nameof(IsSelectionActive)
+	);
 
 	/// <summary>Identifies the <see cref="IsCurrent"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsCurrentProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsCurrent));
@@ -25,18 +27,26 @@ public sealed partial class TreeListRowElement : TemplatedControl
 	public static readonly StyledProperty<bool> IsReadOnlyProperty = AvaloniaProperty.Register<TreeListRowElement, bool>(nameof(IsReadOnly));
 
 	/// <summary>Identifies the <see cref="DecorationKind"/> styled property.</summary>
-	public static readonly StyledProperty<TreeListDecorationKind> DecorationKindProperty = AvaloniaProperty.Register<TreeListRowElement, TreeListDecorationKind>(
-		nameof(DecorationKind)
-	);
+	public static readonly StyledProperty<TreeListDecorationKind> DecorationKindProperty = AvaloniaProperty.Register<
+		TreeListRowElement,
+		TreeListDecorationKind
+	>(nameof(DecorationKind));
 
 	static TreeListRowElement()
 	{
 		IsSelectedProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":selected", row.IsSelected));
-		IsSelectionActiveProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":selection-active", row.IsSelectionActive));
+
+		IsSelectionActiveProperty.Changed.AddClassHandler<TreeListRowElement>(
+			(row, _) => row.PseudoClasses.Set(":selection-active", row.IsSelectionActive)
+		);
+
 		IsCurrentProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":current", row.IsCurrent));
 		IsMutedProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":muted", row.IsMuted));
 		IsReadOnlyProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":read-only", row.IsReadOnly));
-		DecorationKindProperty.Changed.AddClassHandler<TreeListRowElement>((row, _) => row.PseudoClasses.Set(":dimmed", row.DecorationKind == TreeListDecorationKind.Dimmed));
+
+		DecorationKindProperty.Changed.AddClassHandler<TreeListRowElement>(
+			(row, _) => row.PseudoClasses.Set(":dimmed", row.DecorationKind == TreeListDecorationKind.Dimmed)
+		);
 	}
 
 	internal TreeListRowElement(TreeListView view) => View = view;
@@ -48,7 +58,10 @@ public sealed partial class TreeListRowElement : TemplatedControl
 		private set => SetValue(IsSelectedProperty, value);
 	}
 
-	/// <summary>Whether the list has the keyboard focus, which tells a selection that is in use from one that rests; the list sets it.</summary>
+	/// <summary>
+	/// Whether the list has the keyboard focus, which tells a selection that is in use from one that rests;
+	/// the list sets it.
+	/// </summary>
 	public bool IsSelectionActive
 	{
 		get => GetValue(IsSelectionActiveProperty);
@@ -77,7 +90,8 @@ public sealed partial class TreeListRowElement : TemplatedControl
 	}
 
 	/// <summary>
-	/// What the decoration of the row makes of it; the list sets it, and a kind selects the pseudo-class of its name, such as <c>:dimmed</c>.
+	/// What the decoration of the row makes of it; the list sets it, and a kind selects the pseudo-class of its name,
+	/// such as <c>:dimmed</c>.
 	/// </summary>
 	public TreeListDecorationKind DecorationKind
 	{

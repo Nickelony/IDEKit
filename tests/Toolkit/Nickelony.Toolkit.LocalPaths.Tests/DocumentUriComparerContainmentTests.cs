@@ -58,11 +58,7 @@ public sealed class DocumentUriComparerContainmentTests
 	[TestMethod]
 	public void ANestedVolume_TakesTheRuleOfTheInnermostVolumeThatHoldsTheDirectory()
 	{
-		DocumentUriComparer comparer = Comparer(
-			s_insensitive,
-			(Join(s_work, "cs"), s_sensitive),
-			(Join(s_work, "cs", "ci"), s_insensitive)
-		);
+		DocumentUriComparer comparer = Comparer(s_insensitive, (Join(s_work, "cs"), s_sensitive), (Join(s_work, "cs", "ci"), s_insensitive));
 
 		Assert.IsTrue(comparer.IsDirectoryOrDescendant(Join(s_work, "cs", "ci", "Sub", "A.cs"), Join(s_work, "cs", "ci", "SUB")));
 		Assert.IsFalse(comparer.IsDirectoryOrDescendant(Join(s_work, "cs", "Sub", "A.cs"), Join(s_work, "cs", "SUB")));
@@ -130,6 +126,12 @@ public sealed class DocumentUriComparerContainmentTests
 
 	private static string Join(params string[] segments) => System.IO.Path.Combine(segments);
 
-	private static DocumentUriComparer Comparer(LocalPathComparisonPolicy fileDefault, params (string Root, LocalPathComparisonPolicy Rule)[] volumes) =>
-		new DocumentIdentityPolicy { FileDefault = fileDefault, Volumes = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule) }.Comparer;
+	private static DocumentUriComparer Comparer(LocalPathComparisonPolicy fileDefault, params (string Root, LocalPathComparisonPolicy Rule)[] volumes)
+	{
+		return new DocumentIdentityPolicy
+		{
+			FileDefault = fileDefault,
+			Volumes = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule),
+		}.Comparer;
+	}
 }

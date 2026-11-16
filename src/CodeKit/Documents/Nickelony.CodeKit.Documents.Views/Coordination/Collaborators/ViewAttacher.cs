@@ -7,21 +7,24 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Attaches a view to a document the store opened, so the coordinator tracks the view from then on.</summary>
 /// <remarks>
 /// <para>
-/// The registration check, the check that the store still tracks the opened document instance, the view's open and the registration itself run
-/// in one dispatched action. A dispatcher that serializes its actions therefore cannot interleave a concurrent open of the same view instance,
-/// or a release of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
+/// The registration check, the check that the store still tracks the opened document instance,
+/// the view's open and the registration itself run in one dispatched action. A dispatcher that serializes
+/// its actions therefore cannot interleave a concurrent open of the same view instance, or a release
+/// of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
 /// </para>
 /// <para>
-/// A view whose open completes later keeps the attach closed in three ways. The attach holds
-/// a claim on the view instance, so a second attach of the instance waits for it instead of opening the view again. The registration action
-/// checks again that the store still tracks the document, and closes the view that opened on a document that is gone. A change that reached the store
-/// while the view opened, which found no registration to refresh, is applied to the view by a refresh once it registered. A token canceled meanwhile
-/// ends the wait at once: the attach closes a view it was opening before it ends its claim, and an attach that waits for the claim stops waiting
-/// and leaves the view alone.
+/// A view whose open completes later keeps the attach closed in three ways.
+/// The attach holds a claim on the view instance, so a second attach of the instance waits for it instead of opening
+/// the view again. The registration action checks again that the store still tracks the document,
+/// and closes the view that opened on a document that is gone. A change that reached the store while the view opened,
+/// which found no registration to refresh, is applied to the view by a refresh once it registered. A token canceled
+/// meanwhile ends the wait at once: the attach closes a view it was opening before it ends its claim, and an attach
+/// that waits for the claim stops waiting and leaves the view alone.
 /// </para>
 /// <para>
-/// The apply subscription follows the registration outside the coordinator's lock. A detach that wins the race between the two is detected
-/// by identity and undone through the registration's own forwarder, so it never strips the handler of a later re-attach.
+/// The apply subscription follows the registration outside the coordinator's lock. A detach that wins the race
+/// between the two is detected by identity and undone through the registration's own forwarder, so it never strips
+/// the handler of a later re-attach.
 /// </para>
 /// </remarks>
 internal sealed class ViewAttacher
@@ -179,16 +182,17 @@ internal sealed class ViewAttacher
 	}
 
 	/// <summary>
-	/// Determines whether an open failure propagates to the caller instead of being mapped to a result: a disposal always propagates, and the phase
-	/// that runs the store open also keeps the store's invalid-open-options argument-error contract.
+	/// Determines whether an open failure propagates to the caller instead of being mapped to a result:
+	/// a disposal always propagates, and the phase that runs the store open also keeps the store's invalid-open-options
+	/// argument-error contract.
 	/// </summary>
 	private static bool RethrowsOpenFailure(Exception exception, bool preserveArgumentError) =>
 		exception is ObjectDisposedException || (preserveArgumentError && exception is ArgumentException);
 
 	/// <summary>
-	/// Maps an open failure that does not propagate
-	/// to a result: cancellation is reported as <see cref="DocumentViewCoordinatorOpenOutcome.Canceled"/>, and any other failure becomes
-	/// an <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> result.
+	/// Maps an open failure that does not propagate to a result:
+	/// cancellation is reported as <see cref="DocumentViewCoordinatorOpenOutcome.Canceled"/>, and any other failure
+	/// becomes an <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> result.
 	/// </summary>
 	private static DocumentViewCoordinatorOpenResult MapOpenFailure(Exception exception)
 	{
@@ -613,8 +617,18 @@ internal sealed class ViewAttacher
 		// The caller canceled its token while the attach waited for the view; the attach has already closed the view, or never opened it.
 		internal bool IsCanceled { get; }
 
-		internal static ViewAttachResult Canceled() =>
-			new(openResult: null, viewId: null, alreadyRegistered: false, closeDuplicateAttachment: false, entry: null, snapshot: null, isCanceled: true);
+		internal static ViewAttachResult Canceled()
+		{
+			return new(
+				openResult: null,
+				viewId: null,
+				alreadyRegistered: false,
+				closeDuplicateAttachment: false,
+				entry: null,
+				snapshot: null,
+				isCanceled: true
+			);
+		}
 
 		// The view was already registered, so its open never ran.
 		internal static ViewAttachResult NotAdmitted() =>
@@ -650,8 +664,8 @@ internal sealed class ViewAttacher
 	/// <summary>Removes a view's registration and unsubscribes from its apply requests.</summary>
 	/// <param name="view">The view instance.</param>
 	/// <remarks>
-	/// The registration is removed before the unsubscription, so later raises are ignored; a throwing event accessor must not fault the caller,
-	/// matching the stop and delete teardown paths.
+	/// The registration is removed before the unsubscription, so later raises are ignored; a throwing event accessor
+	/// must not fault the caller, matching the stop and delete teardown paths.
 	/// </remarks>
 	internal void Detach(IDocumentView view)
 	{
@@ -670,15 +684,23 @@ internal sealed class ViewAttacher
 		}
 	}
 
-	/// <summary>Closes and detaches a view whose document was removed, reporting a failed close in <paramref name="failedViewIssues"/>.</summary>
-	/// <param name="section">The section whose dispatched action runs the call, and which continues after a close that completes later.</param>
+	/// <summary>
+	/// Closes and detaches a view whose document was removed, reporting a failed close
+	/// in <paramref name="failedViewIssues"/>.
+	/// </summary>
+	/// <param name="section">
+	/// The section whose dispatched action runs the call, and which continues after a close that completes later.
+	/// </param>
 	/// <param name="view">The view to close.</param>
-	/// <param name="failedViewIssues">Receives an issue that carries the thrown exception when the view's close throws.</param>
+	/// <param name="failedViewIssues">
+	/// Receives an issue that carries the thrown exception when the view's close throws.
+	/// </param>
 	/// <remarks>
 	/// Runs inside a dispatched action. A view whose close fails is still detached. The detach happens first
-	/// so a view that raises <see cref="IDocumentView.ApplyRequested"/> from <see cref="IDocumentView.CloseAsync"/> cannot re-enter a replacement
-	/// through a handler that is about to be removed. The close is unconditional: <see cref="Detach"/> does not close the view, so a captured view
-	/// that was only detached is still closed here, and a view the host already closed is closed again, which Close documents as safe.
+	/// so a view that raises <see cref="IDocumentView.ApplyRequested"/> from <see cref="IDocumentView.CloseAsync"/>
+	/// cannot re-enter a replacement through a handler that is about to be removed. The close is unconditional:
+	/// <see cref="Detach"/> does not close the view, so a captured view that was only detached
+	/// is still closed here, and a view the host already closed is closed again, which Close documents as safe.
 	/// </remarks>
 	internal void CloseDeletedView(ViewSection section, IDocumentView view, List<DocumentViewSynchronizationIssue> failedViewIssues)
 	{
@@ -698,14 +720,19 @@ internal sealed class ViewAttacher
 		);
 	}
 
-	/// <summary>Closes and detaches a view that was attached to a removed document when an operation captured it.</summary>
-	/// <param name="section">The section whose dispatched action runs the call, and which continues after a close that completes later.</param>
+	/// <summary>
+	/// Closes and detaches a view that was attached to a removed document when an operation captured it.
+	/// </summary>
+	/// <param name="section">
+	/// The section whose dispatched action runs the call, and which continues after a close that completes later.
+	/// </param>
 	/// <param name="view">The captured view.</param>
 	/// <param name="deletedDocumentKey">The key of the removed document instance.</param>
 	/// <param name="failedViewIssues">Receives an issue when the view's close throws.</param>
 	/// <remarks>
-	/// Runs inside a dispatched action. A view that the host detached since is still closed, because it showed the removed document.
-	/// A view that is registered to another document by now, as after a host moved it, is left alone, because the removal does not concern
+	/// Runs inside a dispatched action. A view that the host
+	/// detached since is still closed, because it showed the removed document. A view that is registered
+	/// to another document by now, as after a host moved it, is left alone, because the removal does not concern
 	/// its document.
 	/// </remarks>
 	internal void CloseCapturedView(
@@ -721,8 +748,13 @@ internal sealed class ViewAttacher
 		CloseDeletedView(section, view, failedViewIssues);
 	}
 
-	/// <summary>Closes the views that attached while a store operation was in flight and are still attached to the removed instance.</summary>
-	/// <param name="section">The section whose dispatched action runs the calls, and which continues after a close that completes later.</param>
+	/// <summary>
+	/// Closes the views that attached while a store operation was in flight and are still attached
+	/// to the removed instance.
+	/// </summary>
+	/// <param name="section">
+	/// The section whose dispatched action runs the calls, and which continues after a close that completes later.
+	/// </param>
 	/// <param name="documentUri">The id of the removed document.</param>
 	/// <param name="deletedDocumentKey">The key of the removed document instance.</param>
 	/// <param name="failedViewIssues">Receives an issue for each view whose close throws.</param>
@@ -777,7 +809,10 @@ internal sealed class ViewAttacher
 		catch (Exception exception)
 		{
 			return ValueTask.FromResult(
-				new OpenStateProbe(HoldsState: true, new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception))
+				new OpenStateProbe(
+					HoldsState: true,
+					new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception)
+				)
 			);
 		}
 	}
@@ -802,7 +837,12 @@ internal sealed class ViewAttacher
 	{
 		try
 		{
-			await ViewSection.RunAsync(_dispatch, section => section.Call(view, start: () => view.CloseAsync(section.Lifetime), completed: () => { }, unavailable: _ => { })).ConfigureAwait(false);
+			await ViewSection
+				.RunAsync(
+					_dispatch,
+					section => section.Call(view, start: () => view.CloseAsync(section.Lifetime), completed: () => { }, unavailable: _ => { })
+				)
+				.ConfigureAwait(false);
 		}
 		catch (Exception)
 		{

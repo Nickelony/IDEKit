@@ -7,10 +7,14 @@ using Nickelony.Toolkit.MessageBox.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 
-/// <summary>The message boxes of the sample that ask for input: the name of a file, and a form of two fields in the box.</summary>
+/// <summary>
+/// The message boxes of the sample that ask for input: the name of a file, and a form of two fields in the box.
+/// </summary>
 internal static class SampleMessageBoxes
 {
-	/// <summary>Asks for the name of a new file with a text prompt and returns a sentence that says what the person answered.</summary>
+	/// <summary>
+	/// Asks for the name of a new file with a text prompt and returns a sentence that says what the person answered.
+	/// </summary>
 	internal static async Task<string> AskForFileNameAsync(Window owner)
 	{
 		MessageBoxPromptResult result = await MessageBoxWindow.PromptAsync(
@@ -31,7 +35,8 @@ internal static class SampleMessageBoxes
 	}
 
 	/// <summary>
-	/// Asks to sign in with a form of two fields that an overlay box holds, and returns a sentence that says what the person answered.
+	/// Asks to sign in with a form of two fields that an overlay box holds, and returns a sentence that says
+	/// what the person answered.
 	/// </summary>
 	internal static async Task<string> SignInAsync(Window owner)
 	{

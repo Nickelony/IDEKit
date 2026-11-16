@@ -33,7 +33,11 @@ public sealed partial class FileSearchOperationsTests
 		IReadOnlyList<FileSearchEdit> edits = FileSearchOperations.PlanReplacement("a total\nTotal b", new FileSearchQuery("total"), "$1sum");
 
 		Assert.AreSequenceEqual(
-			[new FileSearchEdit(Line: 0, Character: 2, EndLine: 0, EndCharacter: 7, NewText: "$1sum"), new FileSearchEdit(Line: 1, Character: 0, EndLine: 1, EndCharacter: 5, NewText: "$1sum")],
+			[
+				new FileSearchEdit(Line: 0, Character: 2, EndLine: 0, EndCharacter: 7, NewText: "$1sum"),
+				new FileSearchEdit(Line: 1, Character: 0, EndLine: 1, EndCharacter: 5, NewText: "$1sum"),
+			],
+
 			[.. edits]
 		);
 	}
@@ -76,7 +80,11 @@ public sealed partial class FileSearchOperationsTests
 		IReadOnlyList<FileSearchEdit> crlf = FileSearchOperations.PlanReplacement("foo\r\nfoo\r\n", query, "X");
 
 		Assert.AreSequenceEqual(
-			[new FileSearchEdit(Line: 0, Character: 0, EndLine: 0, EndCharacter: 3, NewText: "X"), new FileSearchEdit(Line: 1, Character: 0, EndLine: 1, EndCharacter: 3, NewText: "X")],
+			[
+				new FileSearchEdit(Line: 0, Character: 0, EndLine: 0, EndCharacter: 3, NewText: "X"),
+				new FileSearchEdit(Line: 1, Character: 0, EndLine: 1, EndCharacter: 3, NewText: "X"),
+			],
+
 			[.. crlf]
 		);
 
@@ -91,7 +99,11 @@ public sealed partial class FileSearchOperationsTests
 		IReadOnlyList<FileSearchEdit> edits = FileSearchOperations.PlanReplacement("a  \r\nb\t\r\nc\r\n", query, string.Empty);
 
 		Assert.AreSequenceEqual(
-			[new FileSearchEdit(Line: 0, Character: 1, EndLine: 0, EndCharacter: 3, NewText: string.Empty), new FileSearchEdit(Line: 1, Character: 1, EndLine: 1, EndCharacter: 2, NewText: string.Empty)],
+			[
+				new FileSearchEdit(Line: 0, Character: 1, EndLine: 0, EndCharacter: 3, NewText: string.Empty),
+				new FileSearchEdit(Line: 1, Character: 1, EndLine: 1, EndCharacter: 2, NewText: string.Empty),
+			],
+
 			[.. edits]
 		);
 	}
@@ -101,7 +113,11 @@ public sealed partial class FileSearchOperationsTests
 	{
 		const string Text = "begin\nmiddle\nend after";
 
-		IReadOnlyList<FileSearchEdit> edits = FileSearchOperations.PlanReplacement(Text, new FileSearchQuery(@"(?s)begin.*?end") { UseRegex = true }, "X");
+		IReadOnlyList<FileSearchEdit> edits = FileSearchOperations.PlanReplacement(
+			Text,
+			new FileSearchQuery(@"(?s)begin.*?end") { UseRegex = true },
+			"X"
+		);
 
 		Assert.AreSequenceEqual([new FileSearchEdit(Line: 0, Character: 0, EndLine: 2, EndCharacter: 3, NewText: "X")], [.. edits]);
 		Assert.AreEqual("X after", Apply(Text, edits));
@@ -134,7 +150,12 @@ public sealed partial class FileSearchOperationsTests
 		var query = new FileSearchQuery("total") { MatchWholeWord = true };
 		SearchTestHost.SearchRun run = await host.SearchAsync(query);
 
-		string[] replaced = [.. run.Files.Select(file => Apply(File.ReadAllText(file.Path), FileSearchOperations.PlanReplacement(File.ReadAllText(file.Path), query, "sum")))];
+		string[] replaced =
+		[
+			.. run.Files.Select(file =>
+				Apply(File.ReadAllText(file.Path), FileSearchOperations.PlanReplacement(File.ReadAllText(file.Path), query, "sum"))
+			),
+		];
 
 		Assert.AreSequenceEqual([first, second], [.. run.Files.Select(file => file.Path)]);
 		Assert.AreSequenceEqual(["sum = 1;\nreturn sum;", "print(sum)"], replaced);

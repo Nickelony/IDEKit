@@ -4,7 +4,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Testing;
 
 /// <summary>
-/// Counts the calls a watch supervisor makes to its snapshot tracker, records the changes applied to it, and answers scripted snapshots.
+/// Counts the calls a watch supervisor makes to its snapshot tracker, records the changes
+/// applied to it, and answers scripted snapshots.
 /// </summary>
 /// <remarks>
 /// Each snapshot call returns a copy of the scripted dictionary, as the real tracker returns a caller-owned clone.
@@ -19,10 +20,16 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	public int ReplaceCount;
 	public int ApplyCount;
 
-	/// <summary>The snapshot <see cref="CloneTrackedSnapshot"/> returns a copy of: the root folder as it was tracked before a recovery.</summary>
+	/// <summary>
+	/// The snapshot <see cref="CloneTrackedSnapshot"/> returns a copy of: the root folder as it was tracked
+	/// before a recovery.
+	/// </summary>
 	public IReadOnlyDictionary<string, FileSnapshotEntry> TrackedSnapshot { get; set; } = new Dictionary<string, FileSnapshotEntry>();
 
-	/// <summary>The snapshot <see cref="ReplaceTrackedSnapshotWithCurrent"/> returns a copy of: the root folder as a recovery captures it.</summary>
+	/// <summary>
+	/// The snapshot <see cref="ReplaceTrackedSnapshotWithCurrent"/> returns a copy of: the root folder as a recovery
+	/// captures it.
+	/// </summary>
 	public IReadOnlyDictionary<string, FileSnapshotEntry> CurrentSnapshot { get; set; } = new Dictionary<string, FileSnapshotEntry>();
 
 	/// <summary>
@@ -32,22 +39,32 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	public HashSet<string> ExistingPaths { get; } = new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
 	/// <summary>
-	/// Whether a capture that finishes publishes <see cref="CurrentSnapshot"/> as <see cref="TrackedSnapshot"/>, as the real tracker replaces its
-	/// tracked snapshot, so a test shows what a reader of the tracked snapshot sees before and after a capture. A tracker that does not publish
-	/// keeps <see cref="TrackedSnapshot"/> as scripted.
+	/// Whether a capture that finishes publishes <see cref="CurrentSnapshot"/> as <see cref="TrackedSnapshot"/>,
+	/// as the real tracker replaces its tracked snapshot, so a test shows what a reader of the tracked snapshot sees
+	/// before and after a capture. A tracker that does not publish keeps <see cref="TrackedSnapshot"/> as scripted.
 	/// </summary>
 	public bool PublishesCaptures { get; set; }
 
-	/// <summary>An action that runs inside <see cref="CaptureTrackedSnapshot"/>, so a test can hold the baseline capture open.</summary>
+	/// <summary>
+	/// An action that runs inside <see cref="CaptureTrackedSnapshot"/>, so a test can hold the baseline capture open.
+	/// </summary>
 	public Action? OnCapture { get; set; }
 
-	/// <summary>An action that runs inside <see cref="ReplaceTrackedSnapshotWithCurrent"/>, so a test can hold the recovery capture open.</summary>
+	/// <summary>
+	/// An action that runs inside <see cref="ReplaceTrackedSnapshotWithCurrent"/>, so a test can hold the recovery
+	/// capture open.
+	/// </summary>
 	public Action? OnReplace { get; set; }
 
-	/// <summary>The token of the latest <see cref="CaptureTrackedSnapshot"/> call, so <see cref="OnCapture"/> can observe it.</summary>
+	/// <summary>
+	/// The token of the latest <see cref="CaptureTrackedSnapshot"/> call, so <see cref="OnCapture"/> can observe it.
+	/// </summary>
 	public CancellationToken CaptureToken { get; private set; }
 
-	/// <summary>The token of the latest <see cref="ReplaceTrackedSnapshotWithCurrent"/> call, so <see cref="OnReplace"/> can observe it.</summary>
+	/// <summary>
+	/// The token of the latest <see cref="ReplaceTrackedSnapshotWithCurrent"/> call,
+	/// so <see cref="OnReplace"/> can observe it.
+	/// </summary>
 	public CancellationToken ReplaceToken { get; private set; }
 
 	/// <summary>A stable snapshot of the changes passed to <see cref="ApplyChanges"/>, in call order.</summary>

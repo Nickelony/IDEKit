@@ -56,10 +56,17 @@ public sealed class HierarchyProviderTests
 		return (host, pipeline, new HierarchyProvider(pipeline, host.Context, host.Runner));
 	}
 
-	private static async Task<HierarchyItem> PreparedAsync(RecordingDocumentRequestPipeline pipeline, HierarchyProvider provider, CancellationToken cancellationToken)
+	private static async Task<HierarchyItem> PreparedAsync(
+		RecordingDocumentRequestPipeline pipeline,
+		HierarchyProvider provider,
+		CancellationToken cancellationToken
+	)
 	{
 		pipeline.Response = (IReadOnlyList<HierarchyItemPayload>)[Payload(ItemShape("a", s_documentUri.ToString()))];
-		return Assert.ContainsSingle(await provider.PrepareCallHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), cancellationToken).ConfigureAwait(false));
+
+		return Assert.ContainsSingle(
+			await provider.PrepareCallHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), cancellationToken).ConfigureAwait(false)
+		);
 	}
 
 	[TestMethod]
@@ -69,7 +76,9 @@ public sealed class HierarchyProviderTests
 
 		using (host)
 		{
-			await provider.PrepareCallHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), TestContext.CancellationToken).ConfigureAwait(false);
+			await provider
+				.PrepareCallHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), TestContext.CancellationToken)
+				.ConfigureAwait(false);
 
 			RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
@@ -91,7 +100,9 @@ public sealed class HierarchyProviderTests
 
 		using (host)
 		{
-			await provider.PrepareTypeHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), TestContext.CancellationToken).ConfigureAwait(false);
+			await provider
+				.PrepareTypeHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), TestContext.CancellationToken)
+				.ConfigureAwait(false);
 
 			RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
@@ -112,13 +123,15 @@ public sealed class HierarchyProviderTests
 		{
 			// LuaLS writes the drive letter in another case than the host does, so the text of the URI differs from the request's.
 			string uri = s_documentUri.ToString();
-			string otherCase = string.Concat(uri.AsSpan(0, 8), (char.IsUpper(uri[8]) ? char.ToLowerInvariant(uri[8]) : char.ToUpperInvariant(uri[8])).ToString(), uri.AsSpan(9));
 
-			pipeline.Response = (IReadOnlyList<HierarchyItemPayload>)
-				[
-					Payload(ItemShape("a", otherCase)),
-					Payload(ItemShape("other", Uri("b.lua"), line: 3)),
-				];
+			string otherCase = string.Concat(
+				uri.AsSpan(0, 8),
+				(char.IsUpper(uri[8]) ? char.ToLowerInvariant(uri[8]) : char.ToUpperInvariant(uri[8])).ToString(),
+				uri.AsSpan(9)
+			);
+
+			pipeline.Response =
+				(IReadOnlyList<HierarchyItemPayload>)[Payload(ItemShape("a", otherCase)), Payload(ItemShape("other", Uri("b.lua"), line: 3))];
 
 			IReadOnlyList<HierarchyItem> items = await provider
 				.PrepareCallHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), TestContext.CancellationToken)
@@ -150,13 +163,41 @@ public sealed class HierarchyProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<HierarchyItemPayload>)
-				[
-					Payload(new { kind = 12, uri = s_documentUri.ToString(), range = RangeOf(0, 0, 1), selectionRange = RangeOf(0, 0, 1) }),
-					Payload(new { name = "no uri", kind = 12, range = RangeOf(0, 0, 1), selectionRange = RangeOf(0, 0, 1) }),
-					Payload(new { name = "no range", kind = 12, uri = s_documentUri.ToString(), selectionRange = RangeOf(0, 0, 1) }),
-					Payload(ItemShape("kept", s_documentUri.ToString())),
-				];
+			pipeline.Response =
+				(IReadOnlyList<HierarchyItemPayload>)
+					[
+						Payload(
+							new
+							{
+								kind = 12,
+								uri = s_documentUri.ToString(),
+								range = RangeOf(0, 0, 1),
+								selectionRange = RangeOf(0, 0, 1),
+							}
+						),
+
+						Payload(
+							new
+							{
+								name = "no uri",
+								kind = 12,
+								range = RangeOf(0, 0, 1),
+								selectionRange = RangeOf(0, 0, 1),
+							}
+						),
+
+						Payload(
+							new
+							{
+								name = "no range",
+								kind = 12,
+								uri = s_documentUri.ToString(),
+								selectionRange = RangeOf(0, 0, 1),
+							}
+						),
+
+						Payload(ItemShape("kept", s_documentUri.ToString())),
+					];
 
 			IReadOnlyList<HierarchyItem> items = await provider
 				.PrepareCallHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), TestContext.CancellationToken)
@@ -176,17 +217,20 @@ public sealed class HierarchyProviderTests
 
 		using (host)
 		{
-			pipeline.Response = (IReadOnlyList<HierarchyItemPayload>)
-				[
-					Payload(new
-					{
-						name = "future",
-						kind = protocolKind,
-						uri = s_documentUri.ToString(),
-						range = RangeOf(0, 0, 1),
-						selectionRange = RangeOf(0, 0, 1),
-					}),
-				];
+			pipeline.Response =
+				(IReadOnlyList<HierarchyItemPayload>)
+					[
+						Payload(
+							new
+							{
+								name = "future",
+								kind = protocolKind,
+								uri = s_documentUri.ToString(),
+								range = RangeOf(0, 0, 1),
+								selectionRange = RangeOf(0, 0, 1),
+							}
+						),
+					];
 
 			IReadOnlyList<HierarchyItem> items = await provider
 				.PrepareCallHierarchyAsync(new HierarchyRequest(s_documentUri, Document, 15), TestContext.CancellationToken)
@@ -206,18 +250,17 @@ public sealed class HierarchyProviderTests
 
 		object answer = new[]
 		{
-			new
-			{
-				from = ItemShape("main", Uri("main.lua"), line: 4),
-				fromRanges = new[] { RangeOf(5, 2, 3), RangeOf(6, 2, 3) },
-			},
+			new { from = ItemShape("main", Uri("main.lua"), line: 4), fromRanges = new[] { RangeOf(5, 2, 3), RangeOf(6, 2, 3) } },
 		};
 
 		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, HierarchyProvider provider) = Create(client =>
 			client.SendRequestHandler = (method, parameters, _) =>
 			{
 				sent = parameters;
-				return Task.FromResult<object?>(method == LspMethodNames.IncomingCalls ? TestPayloads.Deserialize<CallHierarchyIncomingCallPayload[]>(answer) : null);
+
+				return Task.FromResult<object?>(
+					method == LspMethodNames.IncomingCalls ? TestPayloads.Deserialize<CallHierarchyIncomingCallPayload[]>(answer) : null
+				);
 			}
 		);
 
@@ -248,7 +291,9 @@ public sealed class HierarchyProviderTests
 
 		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, HierarchyProvider provider) = Create(client =>
 			client.SendRequestHandler = (method, _, _) =>
-				Task.FromResult<object?>(method == LspMethodNames.OutgoingCalls ? TestPayloads.Deserialize<CallHierarchyOutgoingCallPayload[]>(answer) : null)
+				Task.FromResult<object?>(
+					method == LspMethodNames.OutgoingCalls ? TestPayloads.Deserialize<CallHierarchyOutgoingCallPayload[]>(answer) : null
+				)
 		);
 
 		using (host)
@@ -284,7 +329,7 @@ public sealed class HierarchyProviderTests
 			IReadOnlyList<HierarchyItem>? supertypes = await provider.GetSupertypesAsync(item, TestContext.CancellationToken).ConfigureAwait(false);
 			IReadOnlyList<HierarchyItem>? subtypes = await provider.GetSubtypesAsync(item, TestContext.CancellationToken).ConfigureAwait(false);
 
-			CollectionAssert.AreEqual(new[] { LspMethodNames.Supertypes, LspMethodNames.Subtypes }, methods);
+			Assert.AreSequenceEqual([LspMethodNames.Supertypes, LspMethodNames.Subtypes], methods);
 
 			Assert.AreEqual(LspMethodNames.Supertypes, Assert.ContainsSingle(supertypes!).Name);
 			Assert.AreEqual(LspMethodNames.Subtypes, Assert.ContainsSingle(subtypes!).Name);
@@ -309,7 +354,13 @@ public sealed class HierarchyProviderTests
 				Data = new HierarchyOffer(new HierarchyItemPayload(), Owner: new object(), ConnectionGeneration: Generation),
 			};
 
-			var bare = new HierarchyItem(name: "b", kind: DocumentSymbolKind.Function, documentUri: s_documentUri, range: default, selectionRange: default);
+			var bare = new HierarchyItem(
+				name: "b",
+				kind: DocumentSymbolKind.Function,
+				documentUri: s_documentUri,
+				range: default,
+				selectionRange: default
+			);
 
 			Assert.IsNull(await provider.GetIncomingCallsAsync(foreign, TestContext.CancellationToken).ConfigureAwait(false));
 			Assert.IsNull(await provider.GetSubtypesAsync(bare, TestContext.CancellationToken).ConfigureAwait(false));

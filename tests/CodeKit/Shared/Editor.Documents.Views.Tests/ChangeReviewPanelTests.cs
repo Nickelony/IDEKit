@@ -42,17 +42,14 @@ public sealed class ChangeReviewPanelTests
 	private const string SecondText = "alpha\nbeta\n";
 	private const string SecondProposal = "alpha\nbeta\ngamma\n";
 
-	private static readonly DocumentOpenOptions s_openOptions = new()
-	{
-		NoBomEncodings = [TextEncoding.Utf8],
-	};
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8] };
 
 	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void Session_Assigned_ShowsTheFirstDocumentWithAPendingHunkAndItsProposal()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -64,7 +61,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void AcceptAllAsync_AppliesEveryProposalAndRaisesResolved()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 		int resolved = 0;
@@ -82,7 +79,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void RejectAllAsync_ChangesNoDocumentAndRaisesResolved()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 		int resolved = 0;
@@ -99,7 +96,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void RestoreAsync_BringsTheAcceptedHunksBack()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -114,7 +111,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void RefreshAsync_ADocumentChangedMeanwhile_ShowsTheNewTextAndSaysSo()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -129,7 +126,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void AcceptAllAsync_AfterADocumentClosed_AcceptsTheOthersAndSaysSo()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 		int resolved = 0;
@@ -150,7 +147,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void HunkIcons_AcceptAndRejectThroughTheSession_AndLeaveThePanelTextsToIt()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -172,7 +169,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void ADecisionMadeThroughTheSession_UpdatesThePanelWithoutAnActionOfThePanel()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -187,7 +184,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void UndoAccepted_IsEnabledWhereADocumentDiffersFromItsOriginalText_AndNotOnceARefreshTookTheTypedTextAsTheOriginal()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -214,7 +211,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void HunkIcon_AfterTheSessionLeftTheShownTextsBehind_DecidesNothingAndShowsTheReviewAgain()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -305,7 +302,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void Session_OfTwoDocuments_ShowsTheListAndTheStatusInTheParts()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel();
 
@@ -328,7 +325,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void Session_AssignedBeforeTheTemplateIsApplied_GivesThePartsTheirStateWhenItIs()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -344,7 +341,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void SelectingADocumentInTheList_ShowsItInTheDiffPanel()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -360,7 +357,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void TheButtons_WhenClicked_AcceptAndRejectTheReview()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -381,7 +378,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void ShowingOtherReviews_NeverAppliesTheTemplateAgain()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken);
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
 
 		var panel = new ChangeReviewPanel();
 
@@ -400,7 +397,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void Session_AnAppliedChange_ShowsTheTextBeforeOnTheOriginalSideAndTheDocumentOnTheModifiedSide()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
+		using var host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 
@@ -412,7 +409,7 @@ public sealed class ChangeReviewPanelTests
 	[TestMethod]
 	public void RejectAllAsync_OnAnAppliedChange_GivesEveryDocumentItsTextBefore_AndRestoreBringsTheChangeBack()
 	{
-		using ReviewHost host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
+		using var host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
 
 		var panel = new ChangeReviewPanel { Session = host.Session };
 		int resolved = 0;
@@ -472,20 +469,36 @@ public sealed class ChangeReviewPanelTests
 				host.Type(host.First, FirstProposal);
 				host.Type(host.Second, SecondProposal);
 
-				host.Session = ChangeReviewSession.StartAppliedAsync(
-					host._coordinator,
-					[new AppliedChange(TestDocumentUris.Of(host.First), FirstText), new AppliedChange(TestDocumentUris.Of(host.Second), SecondText)],
-					cancellationToken
-				).GetAwaiter().GetResult();
+				host.Session = ChangeReviewSession
+					.StartAppliedAsync(
+						host._coordinator,
+
+						[
+							new AppliedChange(TestDocumentUris.Of(host.First), FirstText),
+							new AppliedChange(TestDocumentUris.Of(host.Second), SecondText),
+						],
+
+						cancellationToken
+					)
+					.GetAwaiter()
+					.GetResult();
 
 				return host;
 			}
 
-			host.Session = ChangeReviewSession.StartAsync(
-				host._coordinator,
-				[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal), new ChangeProposal(TestDocumentUris.Of(host.Second), SecondProposal)],
-				cancellationToken
-			).GetAwaiter().GetResult();
+			host.Session = ChangeReviewSession
+				.StartAsync(
+					host._coordinator,
+
+					[
+						new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal),
+						new ChangeProposal(TestDocumentUris.Of(host.Second), SecondProposal),
+					],
+
+					cancellationToken
+				)
+				.GetAwaiter()
+				.GetResult();
 
 			return host;
 		}
@@ -510,7 +523,11 @@ public sealed class ChangeReviewPanelTests
 		internal void Type(string path, string text)
 		{
 			Assert.IsTrue(_store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot));
-			Assert.AreEqual(DocumentMutationOutcome.Changed, _store.Replace(new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)).Outcome);
+
+			Assert.AreEqual(
+				DocumentMutationOutcome.Changed,
+				_store.Replace(new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)).Outcome
+			);
 		}
 
 		private void Open(string path, IUiDispatcher dispatcher, CancellationToken cancellationToken)
@@ -525,8 +542,7 @@ public sealed class ChangeReviewPanelTests
 		{
 			Session.Dispose();
 
-			if (_coordinator is not null)
-				_coordinator.DisposeAsync().AsTask().GetAwaiter().GetResult();
+			_coordinator?.DisposeAsync().AsTask().GetAwaiter().GetResult();
 
 			_store.DisposeAsync().AsTask().GetAwaiter().GetResult();
 

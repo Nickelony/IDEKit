@@ -113,7 +113,7 @@ public sealed class UndoFailureTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("The path exists.", result.Message);
 
-		CollectionAssert.AreEqual(new[] { "move", "older" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["move", "older"], [.. history.UndoDescriptions]);
 		Assert.AreEqual(0, entry.DisposeCount);
 	}
 
@@ -131,7 +131,7 @@ public sealed class UndoFailureTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual(1, entry.DisposeCount);
 
-		CollectionAssert.AreEqual(new[] { "older" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["older"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -148,7 +148,7 @@ public sealed class UndoFailureTests
 		UndoResult result = await history.UndoAsync(source.Token);
 
 		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "move", "older" }, history.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["move", "older"], [.. history.UndoDescriptions]);
 	}
 
 	[TestMethod]
@@ -165,7 +165,7 @@ public sealed class UndoFailureTests
 		UndoResult result = await history.UndoAsync(source.Token);
 
 		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
-		CollectionAssert.DoesNotContain(entry.Log, "undo move");
+		Assert.DoesNotContain("undo move", entry.Log);
 		Assert.IsTrue(history.CanUndo);
 	}
 
@@ -197,7 +197,7 @@ public sealed class UndoFailureTests
 		Assert.IsFalse(first.SawCancellation, "The later child receives a token that is never canceled.");
 		Assert.IsFalse(history.CanUndo);
 
-		CollectionAssert.AreEqual(new[] { "check-undo second", "check-undo first", "undo second", "undo first" }, log);
+		Assert.AreSequenceEqual(["check-undo second", "check-undo first", "undo second", "undo first"], log);
 	}
 
 	[TestMethod]

@@ -22,7 +22,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies that the generator draws a swatch in front of each color of a laid-out text view, and that the caret crosses it.</summary>
+/// <summary>
+/// Verifies that the generator draws a swatch in front of each color of a laid-out text view, and that the caret
+/// crosses it.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -121,9 +124,38 @@ public sealed class DocumentColorGeneratorTests
 			int beforeSwatch = SwatchOf(line).VisualColumn;
 			int afterSwatch = beforeSwatch + 1;
 
-			Assert.AreEqual(afterSwatch + 1, line.GetNextCaretPosition(visualColumn: beforeSwatch, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
-			Assert.AreEqual(beforeSwatch - 1, line.GetNextCaretPosition(visualColumn: afterSwatch, direction: LogicalDirection.Backward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
-			Assert.AreEqual(afterSwatch, line.GetNextCaretPosition(visualColumn: afterSwatch + 1, direction: LogicalDirection.Backward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+			Assert.AreEqual(
+				afterSwatch + 1,
+
+				line.GetNextCaretPosition(
+					visualColumn: beforeSwatch,
+					direction: LogicalDirection.Forward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
+
+			Assert.AreEqual(
+				beforeSwatch - 1,
+
+				line.GetNextCaretPosition(
+					visualColumn: afterSwatch,
+					direction: LogicalDirection.Backward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
+
+			Assert.AreEqual(
+				afterSwatch,
+
+				line.GetNextCaretPosition(
+					visualColumn: afterSwatch + 1,
+					direction: LogicalDirection.Backward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 		}
 	}
 

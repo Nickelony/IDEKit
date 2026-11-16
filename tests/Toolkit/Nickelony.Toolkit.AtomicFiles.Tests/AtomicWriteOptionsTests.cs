@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.AtomicFiles.Tests;
 
-/// <summary>Covers the defaults and the validation of the write options and of the file operations that the writer publishes with.</summary>
+/// <summary>
+/// Covers the defaults and the validation of the write options and of the file operations that the writer
+/// publishes with.
+/// </summary>
 [TestClass]
 public sealed class AtomicWriteOptionsTests
 {

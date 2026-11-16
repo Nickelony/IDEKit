@@ -2,14 +2,15 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 
 /// <summary>Describes an auto-closing action.</summary>
 /// <remarks>
-/// A default-initialized value has <see cref="AutoClosingActionKind.None"/> and a <see langword="null"/> <see cref="ClosingText"/>
-/// and applies nothing; an insert or skip action without closing text cannot be constructed.
+/// A default-initialized value has <see cref="AutoClosingActionKind.None"/> and a <see langword="null"/>
+/// <see cref="ClosingText"/> and applies nothing; an insert or skip action without closing text cannot be constructed.
 /// </remarks>
 public readonly record struct AutoClosingAction
 {
 	/// <exception cref="ArgumentException">
 	/// <paramref name="kind"/> is <see cref="AutoClosingActionKind.InsertClosingText"/>
-	/// or <see cref="AutoClosingActionKind.SkipExistingClosingText"/> and <paramref name="closingText"/> is <see langword="null"/>.
+	/// or <see cref="AutoClosingActionKind.SkipExistingClosingText"/> and <paramref name="closingText"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	public AutoClosingAction(AutoClosingActionKind kind, string? closingText)
 	{

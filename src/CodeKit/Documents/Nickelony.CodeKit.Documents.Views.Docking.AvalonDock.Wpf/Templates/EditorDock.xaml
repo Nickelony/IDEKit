@@ -9,21 +9,35 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:avalonDockControls="clr-namespace:AvalonDock.Controls;assembly=AvalonDock"
 	xmlns:avalonDockConverters="clr-namespace:AvalonDock.Converters;assembly=AvalonDock"
-	xmlns:local="clr-namespace:Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf">
+	xmlns:local="clr-namespace:Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf"
+>
 	<ControlTemplate x:Key="EditorDocumentPaneTemplate" TargetType="{x:Type avalonDockControls:LayoutDocumentPaneControl}">
 		<Grid ClipToBounds="true" KeyboardNavigation.TabNavigation="Local" SnapsToDevicePixels="true">
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="*" />
 			</Grid.RowDefinitions>
+
 			<Border Grid.RowSpan="2" Background="Transparent" />
-			<Grid Panel.ZIndex="1" Background="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripBackground}}" Visibility="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type avalonDockControls:LayoutDocumentPaneControl}}, Path=Model.ShowHeader, Converter={avalonDockConverters:BoolToVisibilityConverter}}">
+
+			<Grid
+				Panel.ZIndex="1"
+				Background="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripBackground}}"
+				Visibility="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type avalonDockControls:LayoutDocumentPaneControl}}, Path=Model.ShowHeader, Converter={avalonDockConverters:BoolToVisibilityConverter}}"
+			>
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition />
 					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
+
 				<local:EditorTabStrip x:Name="HeaderPanel" Grid.Row="0" Grid.Column="0" IsItemsHost="true" KeyboardNavigation.TabIndex="1" />
-				<avalonDockControls:DropDownButton x:Name="MenuDropDownButton" Grid.Column="1" Focusable="False" Style="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}">
+
+				<avalonDockControls:DropDownButton
+					x:Name="MenuDropDownButton"
+					Grid.Column="1"
+					Focusable="False"
+					Style="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}"
+				>
 					<avalonDockControls:DropDownButton.DropDownContextMenu>
 						<avalonDockControls:ContextMenuEx ItemsSource="{Binding Model.ChildrenSorted, RelativeSource={RelativeSource TemplatedParent}}">
 							<avalonDockControls:ContextMenuEx.ItemContainerStyle>
@@ -31,19 +45,38 @@
 									<Setter Property="HorizontalContentAlignment" Value="Left" />
 									<Setter Property="VerticalContentAlignment" Value="Center" />
 									<Setter Property="HeaderTemplate" Value="{Binding Path=Root.Manager.DocumentPaneMenuItemHeaderTemplate}" />
-									<Setter Property="HeaderTemplateSelector" Value="{Binding Path=Root.Manager.DocumentPaneMenuItemHeaderTemplateSelector}" />
+									<Setter
+										Property="HeaderTemplateSelector"
+										Value="{Binding Path=Root.Manager.DocumentPaneMenuItemHeaderTemplateSelector}"
+									/>
 									<Setter Property="IconTemplate" Value="{Binding Path=Root.Manager.IconContentTemplate}" />
 									<Setter Property="IconTemplateSelector" Value="{Binding Path=Root.Manager.IconContentTemplateSelector}" />
-									<Setter Property="Command" Value="{Binding Path=., Converter={avalonDockConverters:ActivateCommandLayoutItemFromLayoutModelConverter}}" />
+									<Setter
+										Property="Command"
+										Value="{Binding Path=., Converter={avalonDockConverters:ActivateCommandLayoutItemFromLayoutModelConverter}}"
+									/>
 								</Style>
 							</avalonDockControls:ContextMenuEx.ItemContainerStyle>
 						</avalonDockControls:ContextMenuEx>
 					</avalonDockControls:DropDownButton.DropDownContextMenu>
-					<Border Width="16" Height="16" Background="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground}}">
-						<Path Width="8" Height="5" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M0,0 L8,0 L4,5 Z" Fill="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonForeground}}" />
+
+					<Border
+						Width="16"
+						Height="16"
+						Background="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground}}"
+					>
+						<Path
+							Width="8"
+							Height="5"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center"
+							Data="M0,0 L8,0 L4,5 Z"
+							Fill="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonForeground}}"
+						/>
 					</Border>
 				</avalonDockControls:DropDownButton>
 			</Grid>
+
 			<Border
 				x:Name="ContentPanel"
 				Grid.Row="1"
@@ -55,19 +88,30 @@
 				BorderThickness="{TemplateBinding BorderThickness}"
 				KeyboardNavigation.DirectionalNavigation="Contained"
 				KeyboardNavigation.TabIndex="2"
-				KeyboardNavigation.TabNavigation="Cycle">
-				<ContentPresenter x:Name="PART_SelectedContentHost" Margin="{TemplateBinding Padding}" ContentSource="SelectedContent" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+				KeyboardNavigation.TabNavigation="Cycle"
+			>
+				<ContentPresenter
+					x:Name="PART_SelectedContentHost"
+					Margin="{TemplateBinding Padding}"
+					ContentSource="SelectedContent"
+					SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+				/>
 			</Border>
 		</Grid>
+
 		<ControlTemplate.Triggers>
 			<Trigger Property="IsEnabled" Value="false">
-				<Setter Property="Foreground" Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterForegroundDisabled}}" />
+				<Setter
+					Property="Foreground"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterForegroundDisabled}}"
+				/>
 			</Trigger>
 			<DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=Self}, Path=Model.ChildrenCount}" Value="0">
 				<Setter TargetName="MenuDropDownButton" Property="Visibility" Value="Collapsed" />
 			</DataTrigger>
 		</ControlTemplate.Triggers>
 	</ControlTemplate>
+
 	<ControlTemplate x:Key="EditorDocumentTabTemplate" TargetType="{x:Type TabItem}">
 		<Grid SnapsToDevicePixels="true">
 			<Border
@@ -76,21 +120,35 @@
 				Background="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackground}}"
 				BorderBrush="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrush}}"
 				BorderThickness="1,1,1,0"
-				TextElement.Foreground="{TemplateBinding Foreground}">
+				TextElement.Foreground="{TemplateBinding Foreground}"
+			>
 				<ContentPresenter
 					x:Name="Content"
 					HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
 					VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
 					ContentSource="Header"
 					RecognizesAccessKey="True"
-					SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+					SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+				/>
 			</Border>
 		</Grid>
+
 		<ControlTemplate.Triggers>
 			<Trigger Property="IsSelected" Value="true">
-				<Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundSelected}}" />
-				<Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushSelected}}" />
-				<Setter Property="Foreground" Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundSelected}}" />
+				<Setter
+					TargetName="Bd"
+					Property="Background"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundSelected}}"
+				/>
+				<Setter
+					TargetName="Bd"
+					Property="BorderBrush"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushSelected}}"
+				/>
+				<Setter
+					Property="Foreground"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundSelected}}"
+				/>
 				<Setter Property="Panel.ZIndex" Value="1" />
 				<Setter Property="Margin" Value="0,0,0,-2" />
 				<Setter TargetName="Content" Property="Margin" Value="0,0,0,3" />
@@ -100,13 +158,27 @@
 					<Condition Property="IsMouseOver" Value="true" />
 					<Condition Property="IsSelected" Value="false" />
 				</MultiTrigger.Conditions>
-				<Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundHover}}" />
-				<Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushHover}}" />
-				<Setter Property="Foreground" Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundHover}}" />
+				<Setter
+					TargetName="Bd"
+					Property="Background"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundHover}}"
+				/>
+				<Setter
+					TargetName="Bd"
+					Property="BorderBrush"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrushHover}}"
+				/>
+				<Setter
+					Property="Foreground"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundHover}}"
+				/>
 				<Setter Property="Panel.ZIndex" Value="0" />
 			</MultiTrigger>
 			<Trigger Property="IsEnabled" Value="false">
-				<Setter Property="Foreground" Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterForegroundDisabled}}" />
+				<Setter
+					Property="Foreground"
+					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterForegroundDisabled}}"
+				/>
 			</Trigger>
 		</ControlTemplate.Triggers>
 	</ControlTemplate>

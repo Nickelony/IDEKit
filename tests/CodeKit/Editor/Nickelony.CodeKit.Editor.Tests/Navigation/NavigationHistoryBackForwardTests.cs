@@ -48,7 +48,7 @@ public sealed class NavigationHistoryBackForwardTests
 
 		List<NavigationLocation> places = host.GoBackToTheEnd(At(b, 90));
 
-		CollectionAssert.AreEqual(new[] { At(b, 10), At(a, 60), At(a, 5) }, places);
+		Assert.AreSequenceEqual([At(b, 10), At(a, 60), At(a, 5)], places);
 	}
 
 	[TestMethod]
@@ -187,7 +187,11 @@ public sealed class NavigationHistoryBackForwardTests
 		DocumentUri a = host.Open("a.lua");
 
 		host.MoveTo(a, 20);
-		host.History.Observe(new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: default, PreferredDocumentLine: null), host.Snapshot(a));
+
+		host.History.Observe(
+			new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: default, PreferredDocumentLine: null),
+			host.Snapshot(a)
+		);
 
 		Assert.IsFalse(host.History.CanGoBack);
 	}
@@ -204,7 +208,7 @@ public sealed class NavigationHistoryBackForwardTests
 		List<NavigationLocation> places = host.GoBackToTheEnd(At(a, 380));
 
 		// Nineteen places were left, and the five newest remain.
-		CollectionAssert.AreEqual(new[] { At(a, 360), At(a, 340), At(a, 320), At(a, 300), At(a, 280) }, places);
+		Assert.AreSequenceEqual([At(a, 360), At(a, 340), At(a, 320), At(a, 300), At(a, 280)], places);
 	}
 
 	[TestMethod]
@@ -399,7 +403,10 @@ public sealed class NavigationHistoryBackForwardTests
 	public void Jump_FromALocationWithoutADocument_BeginsNothing()
 	{
 		var host = new NavigationHistoryTestHost();
-		Assert.IsNull(host.History.BeginJump(new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: default, PreferredDocumentLine: null)));
+
+		Assert.IsNull(
+			host.History.BeginJump(new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: default, PreferredDocumentLine: null))
+		);
 	}
 
 	[TestMethod]

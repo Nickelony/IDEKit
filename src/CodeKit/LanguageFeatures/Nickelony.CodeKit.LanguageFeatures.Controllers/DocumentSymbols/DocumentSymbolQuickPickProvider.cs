@@ -8,11 +8,14 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 
-/// <summary>Lists the symbols of the active document in the mode that the prefix <c>@</c> selects, or <c>@:</c> when it groups by kind.</summary>
+/// <summary>
+/// Lists the symbols of the active document in the mode that the prefix <c>@</c> selects, or <c>@:</c> when it groups
+/// by kind.
+/// </summary>
 /// <remarks>
-/// The mode filters and ranks the rows itself, as VS Code does: the first word
-/// of the query must match the name, the words after it must match the container, and a query that matches the name as a whole needs no container.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#symbols-of-the-file">quick pick guide</see>
+/// The mode filters and ranks the rows itself, as VS Code does: the first word of the query must match the name,
+/// the words after it must match the container, and a query that matches the name as a whole needs no container. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#symbols-of-the-file">quick pick guide</see>
 /// describes the rows, the grouped mode, the preview, and the outline request that a stay in the mode shares.
 /// </remarks>
 public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
@@ -26,15 +29,15 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	private (SymbolDocumentDescriptor Document, Task<IReadOnlyList<OutlineEntry>> Outline, CancellationTokenSource Cancellation)? _outline;
 	private CodeEditor? _previewed;
 	private Exception? _lastReportedFault;
-	private string? _initialActiveKey;
 
 	/// <param name="getDocument">
-	/// Gets the document to list the symbols of, or <see langword="null"/> when no document has an outline. It runs on the dispatcher thread.
+	/// Gets the document to list the symbols of, or <see langword="null"/> when no document has an outline.
+	/// It runs on the dispatcher thread.
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="reportFault">
-	/// Receives the failure of the outline request, once. It runs on the dispatcher thread, so it may touch the UI. A <see langword="null"/> value
-	/// drops the failure.
+	/// Receives the failure of the outline request, once. It runs on the dispatcher thread, so it may touch the UI.
+	/// A <see langword="null"/> value drops the failure.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="getDocument"/> is <see langword="null"/>.</exception>
 	public DocumentSymbolQuickPickProvider(
@@ -93,17 +96,17 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 			entries = [];
 		}
 
-		_initialActiveKey = FindSymbolAtCaret(document.Target, entries);
+		InitialActiveKey = FindSymbolAtCaret(document.Target, entries);
 
 		return entries.Count == 0 ? [Hint(_options.NoSymbolsText)] : Rank(document, entries, request.Query);
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The key names the innermost symbol whose extent holds the caret of the document, so the mode starts on the symbol
-	/// the caret is in, as the symbol mode of VS Code does. A caret outside every symbol names none.
+	/// The key names the innermost symbol whose extent holds the caret of the document, so the mode starts
+	/// on the symbol the caret is in, as the symbol mode of VS Code does. A caret outside every symbol names none.
 	/// </remarks>
-	public string? InitialActiveKey => _initialActiveKey;
+	public string? InitialActiveKey { get; private set; }
 
 	// The entries list parents before their children, so the last entry whose extent holds the caret is the innermost one.
 	private static string? FindSymbolAtCaret(CodeEditor target, IReadOnlyList<OutlineEntry> entries)
@@ -162,7 +165,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	/// <inheritdoc/>
 	public void OnDeactivated()
 	{
-		_initialActiveKey = null;
+		InitialActiveKey = null;
 
 		CancellationTokenSource? cancellation;
 
@@ -335,7 +338,13 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 				)
 			)
 			{
-				matches.Add((score, index, CreateItem(document, entry, index, kindGroups, labelHighlights: nameRanges, descriptionHighlights: containerRanges)));
+				matches.Add(
+					(
+						score,
+						index,
+						CreateItem(document, entry, index, kindGroups, labelHighlights: nameRanges, descriptionHighlights: containerRanges)
+					)
+				);
 			}
 		}
 
@@ -403,5 +412,11 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 
 	private static QuickPickItem Hint(string text) => new("hint", text) { IsEnabled = false };
 
-	private readonly record struct OutlineEntry(string Name, DocumentSymbolKind Kind, string? Container, TextPositionRange? Range, TextPositionRange? Extent);
+	private readonly record struct OutlineEntry(
+		string Name,
+		DocumentSymbolKind Kind,
+		string? Container,
+		TextPositionRange? Range,
+		TextPositionRange? Extent
+	);
 }

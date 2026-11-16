@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.TreeList.Files.Tests;
 
-/// <summary>Covers what the entry filter of the host shows, dims and hides in a file tree, and how a change of the filter reloads the open tree.</summary>
+/// <summary>
+/// Covers what the entry filter of the host shows, dims and hides in a file tree, and how a change of the filter
+/// reloads the open tree.
+/// </summary>
 [TestClass]
 public sealed class FileTreeSourceEntryFilterTests
 {
@@ -14,7 +17,10 @@ public sealed class FileTreeSourceEntryFilterTests
 		return new FileTreeEntryFilter(
 			(entry, relativePath) =>
 			{
-				bool isShown = entry.IsDirectory ? !relativePath.EndsWith("Scripts/Engine", StringComparison.OrdinalIgnoreCase) : scripts.Matches(relativePath);
+				bool isShown = entry.IsDirectory
+					? !relativePath.EndsWith("Scripts/Engine", StringComparison.OrdinalIgnoreCase)
+					: scripts.Matches(relativePath);
+
 				return isShown ? FileTreeEntryVisibility.Shown : FileTreeEntryVisibility.Hidden;
 			}
 		);
@@ -97,7 +103,10 @@ public sealed class FileTreeSourceEntryFilterTests
 		bool showsAll = false;
 
 		var filter = new FileTreeEntryFilter(
-			(entry, _) => entry.Name.EndsWith(".md", StringComparison.Ordinal) && !Volatile.Read(ref showsAll) ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown
+			(entry, _) =>
+				entry.Name.EndsWith(".md", StringComparison.Ordinal) && !Volatile.Read(ref showsAll)
+					? FileTreeEntryVisibility.Hidden
+					: FileTreeEntryVisibility.Shown
 		);
 
 		using FileTreeTestHost host = new(With(filter));
@@ -123,7 +132,7 @@ public sealed class FileTreeSourceEntryFilterTests
 
 		await host.WaitForRowsAsync("docs", "src", "core", "a.cs", "a.md", "b.cs", "top.cs");
 
-		CollectionAssert.AreEqual(new[] { selected }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual([selected], [.. host.Controller.SelectedKeys]);
 		Assert.AreEqual(selected, host.Controller.GetRowSnapshot(host.Controller.FocusIndex)?.Key);
 
 		Volatile.Write(ref showsAll, false);
@@ -131,7 +140,7 @@ public sealed class FileTreeSourceEntryFilterTests
 
 		await host.WaitForRowsAsync("docs", "src", "core", "a.cs", "b.cs", "top.cs");
 
-		CollectionAssert.AreEqual(new[] { selected }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual([selected], [.. host.Controller.SelectedKeys]);
 		Assert.IsEmpty(host.Faults);
 	}
 
@@ -279,7 +288,7 @@ public sealed class FileTreeSourceEntryFilterTests
 			(entry, _) => entry.Name == "Counter.razor.cs" ? FileTreeEntryVisibility.Hidden : FileTreeEntryVisibility.Shown
 		);
 
-		var options = s_flat with
+		FileTreeSourceOptions options = s_flat with
 		{
 			EntryFilter = filter,
 			Nesting = nesting,
@@ -321,6 +330,8 @@ public sealed class FileTreeSourceEntryFilterTests
 		await host.Controller.ExpandAsync(row.Path);
 		await host.WaitForRowsAsync("src/main", "App.cs", "Util.cs");
 
-		Assert.IsTrue(host.Controller.GetRows(0, host.Controller.RowCount).All(candidate => candidate.Decoration?.Kind == TreeListDecorationKind.Dimmed));
+		Assert.IsTrue(
+			host.Controller.GetRows(0, host.Controller.RowCount).All(candidate => candidate.Decoration?.Kind == TreeListDecorationKind.Dimmed)
+		);
 	}
 }

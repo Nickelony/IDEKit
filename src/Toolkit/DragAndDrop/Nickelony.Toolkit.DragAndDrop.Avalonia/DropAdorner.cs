@@ -6,12 +6,14 @@ using Avalonia.Media;
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 
 /// <summary>
-/// Holds the three lookless controls of the drop indicator in the adorner layer over a control, and places them in its coordinates.
+/// Holds the three lookless controls of the drop indicator in the adorner layer over a control,
+/// and places them in its coordinates.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The adorner layer arranges the adorner at the bounds of the control and clips it to them, so an item that is scrolled half out of view shows
-/// no line outside the control, and the adorner takes no pointer event. It exists while a drag is over the control.
+/// The adorner layer arranges the adorner at the bounds of the control and clips it to them, so an item
+/// that is scrolled half out of view shows no line outside the control, and the adorner takes no pointer event.
+/// It exists while a drag is over the control.
 /// </para>
 /// <para>
 /// The members belong to the UI thread.
@@ -49,10 +51,16 @@ internal sealed class DropAdorner : Canvas
 	internal DropHint Hint { get; } = new();
 
 	/// <summary>Places the line along the edge of an item.</summary>
-	/// <param name="left">The distance from the left edge of the control to the left edge of the line before it turns.</param>
-	/// <param name="top">The distance from the top edge of the control to the top edge of the line before it turns.</param>
+	/// <param name="left">
+	/// The distance from the left edge of the control to the left edge of the line before it turns.
+	/// </param>
+	/// <param name="top">
+	/// The distance from the top edge of the control to the top edge of the line before it turns.
+	/// </param>
 	/// <param name="length">The length of the line.</param>
-	/// <param name="isVertical">Whether the line is turned a quarter around its middle, which a horizontal list needs.</param>
+	/// <param name="isVertical">
+	/// Whether the line is turned a quarter around its middle, which a horizontal list needs.
+	/// </param>
 	internal void PlaceLine(double left, double top, double length, bool isVertical)
 	{
 		Line.RenderTransform = isVertical ? new RotateTransform(90.0) : null;

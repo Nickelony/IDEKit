@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 
 /// <summary>Describes a folding-range request against an immutable document snapshot.</summary>
 /// <remarks>
-/// The request carries only the document snapshot and its identifier, as <see cref="Diagnostics.DiagnosticsRequest"/> does. Record equality compares
-/// the identifier and the text.
+/// The request carries only the document snapshot and its identifier,
+/// as <see cref="Diagnostics.DiagnosticsRequest"/> does. Record equality compares the identifier and the text.
 /// </remarks>
 public sealed record FoldingRangeRequest
 {

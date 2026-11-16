@@ -37,12 +37,14 @@ public partial class FindBar : TemplatedControl
 	}
 
 	/// <summary>
-	/// Whether the replace box and its buttons are shown; a WPF template triggers on it, and an Avalonia theme selects <c>:replace-visible</c>.
+	/// Whether the replace box and its buttons are shown; a WPF template triggers on it, and an Avalonia theme
+	/// selects <c>:replace-visible</c>.
 	/// </summary>
 	public bool IsReplaceVisible => _isReplaceVisible;
 
 	/// <summary>
-	/// Whether the match counter reports a problem, such as no results or an invalid pattern; a template colors the counter for it.
+	/// Whether the match counter reports a problem, such as no results or an invalid pattern; a template colors
+	/// the counter for it.
 	/// </summary>
 	public bool HasProblem => _hasProblem;
 
@@ -85,8 +87,8 @@ public partial class FindBar : TemplatedControl
 
 	private void SetSummaryToolTip(string? toolTip)
 	{
-		if (_summary is not null)
-			ToolTip.SetTip(_summary, toolTip);
+		if (SummaryPart is not null)
+			ToolTip.SetTip(SummaryPart, toolTip);
 	}
 
 	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
@@ -94,9 +96,9 @@ public partial class FindBar : TemplatedControl
 	{
 		(Control? Part, string Name, string ToolTip)[] described =
 		[
-			(_findBox, "Find", "Find"),
-			(_replaceBox, "Replace with", "Replace"),
-			(_matchCase, "Match case", "Match case (Alt+C)"),
+			(FindBoxPart, "Find", "Find"),
+			(ReplaceBoxPart, "Replace with", "Replace"),
+			(MatchCasePart, "Match case", "Match case (Alt+C)"),
 			(_matchWholeWord, "Match whole word", "Match whole word (Alt+W)"),
 			(_useRegex, "Use regular expression", "Use regular expression (Alt+R)"),
 			(_preserveCase, "Preserve case", "Preserve case (Alt+P)"),
@@ -160,7 +162,15 @@ public partial class FindBar : TemplatedControl
 
 	private void AttachKeyHandlers()
 	{
-		AddHandler(KeyDownEvent, (_, e) => e.Handled |= HandleKeyEvent(e, _replaceBox?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox), RoutingStrategies.Tunnel);
+		AddHandler(
+			KeyDownEvent,
+
+			(_, e) =>
+				e.Handled |= HandleKeyEvent(e, ReplaceBoxPart?.IsKeyboardFocusWithin == true ? KeySourceKind.ReplaceBox : KeySourceKind.FindBox),
+
+			RoutingStrategies.Tunnel
+		);
+
 		_editor.TextArea.AddHandler(KeyDownEvent, (_, e) => e.Handled |= HandleKeyEvent(e, KeySourceKind.Editor), RoutingStrategies.Tunnel);
 	}
 

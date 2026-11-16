@@ -10,8 +10,8 @@ public enum ChangeReviewOutcome
 	Completed = 1,
 
 	/// <summary>
-	/// A document differs from the text the review addressed, so the review diffed it again and the action did nothing. The person looks at the new
-	/// hunks and asks again.
+	/// A document differs from the text the review addressed, so the review diffed
+	/// it again and the action did nothing. The person looks at the new hunks and asks again.
 	/// </summary>
 	Rebased = 2,
 

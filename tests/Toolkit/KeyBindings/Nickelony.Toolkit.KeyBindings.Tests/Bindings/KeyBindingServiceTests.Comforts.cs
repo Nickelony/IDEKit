@@ -4,7 +4,8 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers the comforts of a remap surface: reload, creation from a document, unchanged applies, conflict owners and one-binding helpers.
+/// Covers the comforts of a remap surface: reload, creation from a document, unchanged applies,
+/// conflict owners and one-binding helpers.
 /// </summary>
 public partial class KeyBindingServiceTests
 {
@@ -126,7 +127,7 @@ public partial class KeyBindingServiceTests
 	{
 		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
 
-		KeyBindingService service = KeyBindingService.Create(CreateCatalog(), store, CreateOverrides(TestCommand.Save, ("F6", (int)KeyModifiers.None)));
+		var service = KeyBindingService.Create(CreateCatalog(), store, CreateOverrides(TestCommand.Save, ("F6", (int)KeyModifiers.None)));
 
 		Assert.AreSequenceEqual([s_f6], [.. service.GetBindings(TestCommand.Save)]);
 		Assert.AreEqual(0, store.LoadCount);
@@ -142,11 +143,16 @@ public partial class KeyBindingServiceTests
 		KeyBindingOverrides duplicate = CreateOverrides(TestCommand.Save, ("F6", (int)KeyModifiers.None));
 		duplicate.Entries.Add(duplicate.Entries[0].Clone());
 
-		NotSupportedException unsupported = Assert.ThrowsExactly<NotSupportedException>(() => KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), version));
-		ArgumentException invalid = Assert.ThrowsExactly<ArgumentException>(() => KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), malformed));
+		NotSupportedException unsupported = Assert.ThrowsExactly<NotSupportedException>(() =>
+			KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), version)
+		);
+
+		ArgumentException invalid = Assert.ThrowsExactly<ArgumentException>(() =>
+			KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), malformed)
+		);
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), duplicate));
-		StringAssert.Contains(unsupported.Message, "99");
+		Assert.Contains("99", unsupported.Message);
 		Assert.AreEqual("initialOverrides", invalid.ParamName);
 	}
 
@@ -157,7 +163,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.ThrowsExactly<NotSupportedException>(() => KeyBindingService.Create(CreateCatalog(), store, new KeyBindingOverrides { Version = 99 }));
 
-		KeyBindingService service = KeyBindingService.Create(CreateCatalog(), store, new KeyBindingOverrides());
+		var service = KeyBindingService.Create(CreateCatalog(), store, new KeyBindingOverrides());
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [s_f6]));
 		Assert.AreEqual(1, store.SaveCount);
@@ -169,7 +175,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides document = CreateOverrides(TestCommand.Save, ("F6", (int)KeyModifiers.None));
 
-		KeyBindingService service = KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), document);
+		var service = KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), document);
 
 		document.Entries.Clear();
 
@@ -190,7 +196,11 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public async Task CreateAsync_OverAStoreThatCannotReadItsDocument_PropagatesTheException()
 	{
-		var store = new ScriptedOverrideStore(new KeyBindingOverrides()) { LoadFailure = new InvalidDataException("The file is not an override document.") };
+		var store = new ScriptedOverrideStore(new KeyBindingOverrides())
+		{
+			LoadFailure = new InvalidDataException("The file is not an override document."),
+		};
+
 		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => KeyBindingService.CreateAsync(CreateCatalog(), store));
 	}
 
@@ -199,7 +209,9 @@ public partial class KeyBindingServiceTests
 	{
 		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: new CancellationToken(canceled: true)));
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: new CancellationToken(canceled: true))
+		);
 
 		Assert.AreEqual(0, store.LoadCount);
 	}
@@ -242,7 +254,11 @@ public partial class KeyBindingServiceTests
 		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
 		KeyBindingService service = await CreateServiceOverAsync(store, new KeyBindingServiceOptions { SuppressUnchangedApply = true });
 
-		KeyBindingOutcome outcome = await service.ApplyAsync(TestCommand.Save, [s_controlS, new KeyChord(new KeyStroke(KeyCode.Z, KeyModifiers.Control))], KeyBindingConflictPolicy.Replace);
+		KeyBindingOutcome outcome = await service.ApplyAsync(
+			TestCommand.Save,
+			[s_controlS, new KeyChord(new KeyStroke(KeyCode.Z, KeyModifiers.Control))],
+			KeyBindingConflictPolicy.Replace
+		);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.AreEqual(1, store.SaveCount);

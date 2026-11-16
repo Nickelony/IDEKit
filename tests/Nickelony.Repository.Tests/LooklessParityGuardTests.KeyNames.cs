@@ -8,20 +8,21 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A key is <c>{Owner}{Element}{Property}{State}</c>: the property is the last word that is no state, the states come after it and nothing else
-/// does, no state stands before the property, and one word names one concept. The design note of the lookless controls owns the property words,
-/// the state words and the table of words, and the guard reads them from section 5.3 of that note.
+/// A key is <c>{Owner}{Element}{Property}{State}</c>: the property is the last word that is no state, the states come
+/// after it and nothing else does, no state stands before the property, and one word names one concept. The design note
+/// of the lookless controls owns the property words, the state words and the table of words, and the guard reads
+/// them from section 5.3 of that note.
 /// </summary>
 /// <remarks>
-/// <c>Error</c> and <c>Warning</c> are a state after the property and a kind before it, so they are allowed in both places. <c>CurrentLine</c> is
-/// an element that contains the state word <c>Current</c>. The owner is the type name without a trailing <c>Base</c>, so the word <c>Base</c> is
-/// no key word.
+/// <c>Error</c> and <c>Warning</c> are a state after the property and a kind before it, so they are allowed
+/// in both places. <c>CurrentLine</c> is an element that contains the state word <c>Current</c>. The owner is the type
+/// name without a trailing <c>Base</c>, so the word <c>Base</c> is no key word.
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
 {
-	private static readonly Regex s_pascalWord = new("[A-Z][a-z0-9]*", RegexOptions.Compiled);
+	private static readonly Regex s_pascalWord = MyRegex();
 
-	private static readonly Regex s_synonymRow = new(@"^\| `(?<use>\w+)` \| `(?<never>\w+)` \|\s*$", RegexOptions.Compiled | RegexOptions.Multiline);
+	private static readonly Regex s_synonymRow = MyRegex1();
 
 	// A word that is both a kind of the element and a state of it.
 	private static readonly string[] s_kindAndStateWords = ["Error", "Warning"];
@@ -60,7 +61,10 @@ public sealed partial class LooklessParityGuardTests
 				if (property is null)
 				{
 					string tail = end > 0 ? words[end - 1] : "(nothing)";
-					violations.Add($"{package.Name}: {key} ends in '{tail}' before its states, which is no property word, so a kind stands after the property or a state is unknown.");
+
+					violations.Add(
+						$"{package.Name}: {key} ends in '{tail}' before its states, which is no property word, so a kind stands after the property or a state is unknown."
+					);
 
 					continue;
 				}
@@ -162,10 +166,23 @@ public sealed partial class LooklessParityGuardTests
 
 		int dot = section.IndexOf(".\n", start, StringComparison.Ordinal);
 		int space = section.IndexOf(". ", start, StringComparison.Ordinal);
-		int stop = dot < 0 ? space : space < 0 ? dot : Math.Min(dot, space);
+
+		int stop =
+			dot < 0 ? space
+			: space < 0 ? dot
+			: Math.Min(dot, space);
 
 		string sentence = section[(start + opening.Length)..stop];
 
-		return Regex.Matches(sentence, @"`(?<word>[A-Za-z0-9]+)`").Select(match => match.Groups["word"].Value);
+		return MyRegex2().Matches(sentence).Select(match => match.Groups["word"].Value);
 	}
+
+	[GeneratedRegex("[A-Z][a-z0-9]*", RegexOptions.Compiled)]
+	private static partial Regex MyRegex();
+
+	[GeneratedRegex(@"^\| `(?<use>\w+)` \| `(?<never>\w+)` \|\s*$", RegexOptions.Multiline | RegexOptions.Compiled)]
+	private static partial Regex MyRegex1();
+
+	[GeneratedRegex(@"`(?<word>[A-Za-z0-9]+)`")]
+	private static partial Regex MyRegex2();
 }

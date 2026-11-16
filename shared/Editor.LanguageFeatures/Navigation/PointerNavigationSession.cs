@@ -28,18 +28,23 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 
 #endif // AVALONIA
 
-/// <summary>Navigates to the definition under each left click that holds the navigation modifiers, from attachment until disposal.</summary>
+/// <summary>
+/// Navigates to the definition under each left click that holds the navigation modifiers,
+/// from attachment until disposal.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A click runs in order: the press, the modifier check, the hit test over text, the claim of the press, the asynchronous resolve,
-/// and the navigation. The press is claimed in the routed handler, before anything awaits, so the editor's own press handler never sees it.
+/// A click runs in order: the press, the modifier check, the hit test over text, the claim of the press,
+/// the asynchronous resolve, and the navigation. The press is claimed in the routed handler, before anything awaits,
+/// so the editor's own press handler never sees it.
 /// </para>
 /// <para>
-/// A press that another gesture of the text area claims, such as the click that opens a link, is left to that gesture,
-/// whichever attached first. One navigation is in flight at a time. A later navigating click cancels the earlier one, and a document replacement
-/// or disposal cancels the one in flight; after a replacement the session claims no press, because its requests carry a fixed document URI.
-/// A canceled navigation applies nothing, because the navigation checks its token in the same dispatcher turn as it applies a target.
-/// Every member runs on the text area's thread, where the presses arrive.
+/// A press that another gesture of the text area claims,
+/// such as the click that opens a link, is left to that gesture, whichever attached first. One navigation is in flight
+/// at a time. A later navigating click cancels the earlier one, and a document replacement or disposal cancels
+/// the one in flight; after a replacement the session claims no press, because its requests carry a fixed document URI.
+/// A canceled navigation applies nothing, because the navigation checks its token in the same dispatcher turn
+/// as it applies a target. Every member runs on the text area's thread, where the presses arrive.
 /// </para>
 /// </remarks>
 internal sealed partial class PointerNavigationSession : IDisposable
@@ -77,12 +82,12 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	/// <param name="modifiers">The modifier keys a navigating click holds, and no others.</param>
 	/// <param name="textOffsetFromPoint">
 	/// Maps a point in the text area to the offset of the text under it, or to <see langword="null"/> off the text;
-	/// <see langword="null"/> selects <see cref="TextAreaExtensions.TryGetTextOffsetFromPoint"/>. A test replaces it instead of placing a real
-	/// pointer over rendered text.
+	/// <see langword="null"/> selects <see cref="TextAreaExtensions.TryGetTextOffsetFromPoint"/>. A test replaces
+	/// it instead of placing a real pointer over rendered text.
 	/// </param>
 	/// <param name="heldModifiers">
-	/// Reads the modifier keys a press holds in place of the input, or <see langword="null"/> to read them from the input.
-	/// A test replaces it, because it cannot hold a key of the real keyboard.
+	/// Reads the modifier keys a press holds in place of the input, or <see langword="null"/> to read
+	/// them from the input. A test replaces it, because it cannot hold a key of the real keyboard.
 	/// </param>
 	/// <param name="logger">The logger that receives a failed navigation, or <see langword="null"/>.</param>
 	internal PointerNavigationSession(
@@ -108,7 +113,9 @@ internal sealed partial class PointerNavigationSession : IDisposable
 		textArea.DocumentChanged += HandleDocumentChanged;
 	}
 
-	/// <summary>The task of the latest navigation, which completes after its caret placement; a test awaits it.</summary>
+	/// <summary>
+	/// The task of the latest navigation, which completes after its caret placement; a test awaits it.
+	/// </summary>
 	internal Task CurrentNavigation { get; private set; } = Task.CompletedTask;
 
 	public void Dispose()

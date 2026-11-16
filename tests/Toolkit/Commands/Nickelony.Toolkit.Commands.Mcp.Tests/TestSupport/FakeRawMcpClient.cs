@@ -5,12 +5,14 @@ using System.Text.Json;
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
 /// <summary>
-/// Speaks the JSON-RPC lines of MCP over a pipe with no SDK client, as a client written against an older revision of the protocol does.
+/// Speaks the JSON-RPC lines of MCP over a pipe with no SDK client, as a client written against an older revision
+/// of the protocol does.
 /// </summary>
 /// <remarks>
-/// The SDK client sends no cancellation notification when the token of a call is canceled, and agents do when a person interrupts a tool call.
-/// The SDK client also handles each incoming message on a task of its own and drops a progress notification that its handler reaches after the
-/// answer completed the call, so a test of the order or the arrival of progress reads the lines here.
+/// The SDK client sends no cancellation notification when the token of a call is canceled, and agents do when a person
+/// interrupts a tool call. The SDK client also handles each incoming message on a task of its own and drops a progress
+/// notification that its handler reaches after the answer completed the call, so a test of the order or the arrival
+/// of progress reads the lines here.
 /// </remarks>
 internal sealed class FakeRawMcpClient : IAsyncDisposable
 {
@@ -26,7 +28,9 @@ internal sealed class FakeRawMcpClient : IAsyncDisposable
 		_reader = new StreamReader(pipe, new UTF8Encoding(false));
 	}
 
-	/// <summary>Connects to the pipe of a host and completes the initialization handshake of protocol revision 2025-06-18.</summary>
+	/// <summary>
+	/// Connects to the pipe of a host and completes the initialization handshake of protocol revision 2025-06-18.
+	/// </summary>
 	public static async Task<FakeRawMcpClient> ConnectAsync(McpTestHost host)
 	{
 		NamedPipeClientStream pipe = McpTestHost.ConnectPipe(host.Name);
@@ -64,7 +68,9 @@ internal sealed class FakeRawMcpClient : IAsyncDisposable
 		);
 	}
 
-	/// <summary>Reads the next message and returns it as a progress notification, failing when it is anything else.</summary>
+	/// <summary>
+	/// Reads the next message and returns it as a progress notification, failing when it is anything else.
+	/// </summary>
 	public async Task<ProgressMessage> ReadProgressAsync()
 	{
 		string line = await ReadLineAsync();
@@ -73,7 +79,10 @@ internal sealed class FakeRawMcpClient : IAsyncDisposable
 
 		JsonElement root = document.RootElement;
 
-		Assert.IsTrue(root.TryGetProperty("method", out JsonElement method) && method.GetString() == "notifications/progress", $"Expected a progress notification, read: {line}");
+		Assert.IsTrue(
+			root.TryGetProperty("method", out JsonElement method) && method.GetString() == "notifications/progress",
+			$"Expected a progress notification, read: {line}"
+		);
 
 		JsonElement parameters = root.GetProperty("params");
 
@@ -84,7 +93,9 @@ internal sealed class FakeRawMcpClient : IAsyncDisposable
 		);
 	}
 
-	/// <summary>Reads the next message and returns it as the answer to a request, failing when it is anything else.</summary>
+	/// <summary>
+	/// Reads the next message and returns it as the answer to a request, failing when it is anything else.
+	/// </summary>
 	/// <param name="requestId">The id of the request.</param>
 	/// <returns>The text of the first content block of the answer, and whether the tool reported an error.</returns>
 	public async Task<AnswerMessage> ReadAnswerAsync(int requestId)

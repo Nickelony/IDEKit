@@ -8,8 +8,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>
-/// Coordinates the completion requests of one document in one editor: their triggers and scheduling, the decision of the newest request,
-/// the move of a late answer onto the word at the caret, and the end of the session when the editor shows another document.
+/// Coordinates the completion requests of one document in one editor: their triggers and scheduling,
+/// the decision of the newest request, the move of a late answer onto the word at the caret, and the end of the session
+/// when the editor shows another document.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -55,34 +56,40 @@ public sealed partial class CompletionController : IDisposable
 	private bool _isScheduledRequestForTypedWord;
 
 	/// <param name="captureContext">
-	/// Captures the document text and the caret of the editor on the dispatcher's thread, or returns <see langword="null"/> when the editor
-	/// has no document. The controller calls it when a request starts and again when the answer arrives, to move the answer onto the word
-	/// at the caret then.
+	/// Captures the document text and the caret of the editor on the dispatcher's thread,
+	/// or returns <see langword="null"/> when the editor has no document. The controller calls it when a request starts
+	/// and again when the answer arrives, to move the answer onto the word at the caret then.
 	/// </param>
 	/// <param name="documentUri">
-	/// The identifier of the edited document, which every request carries. One controller serves one document: when the editor replaces its document,
-	/// the host forwards the replacement to <see cref="HandleDocumentReplaced"/> and the controller stops requesting, so the host creates a new
-	/// controller for the next document.
+	/// The identifier of the edited document, which every request carries. One controller serves one document:
+	/// when the editor replaces its document, the host forwards the replacement to <see cref="HandleDocumentReplaced"/>
+	/// and the controller stops requesting, so the host creates a new controller for the next document.
 	/// </param>
 	/// <param name="provider">
-	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>, its characters open completion
-	/// when typed.
+	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>,
+	/// its characters open completion when typed.
 	/// </param>
 	/// <param name="presenter">
-	/// The presenter that shows the decisions. The controller never disposes it: the caller keeps it, and disposes it after the controller.
+	/// The presenter that shows the decisions.
+	/// The controller never disposes it: the caller keeps it, and disposes it after the controller.
 	/// </param>
-	/// <param name="dispatcher">The dispatcher the debounce timers, the reads of the editor and the publication steps run on.</param>
+	/// <param name="dispatcher">
+	/// The dispatcher the debounce timers, the reads of the editor and the publication steps run on.
+	/// </param>
 	/// <param name="hooks">The optional host hooks, or <see langword="null"/> when the host needs none.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="kernel">
-	/// The kernel that turns the provider's items into a decision, or <see langword="null"/> for one with the default word locator and filter.
+	/// The kernel that turns the provider's items into a decision, or <see langword="null"/> for one with the default
+	/// word locator and filter.
 	/// </param>
 	/// <param name="logger">An optional logger for request and trigger failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="captureContext"/>, <paramref name="documentUri"/>, <paramref name="provider"/>,
 	/// <paramref name="presenter"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public CompletionController(
 		Func<CompletionEditorContext?> captureContext,
 		DocumentUri documentUri,
@@ -127,10 +134,12 @@ public sealed partial class CompletionController : IDisposable
 	}
 
 	/// <summary>
-	/// The presentation state the controller last published: list and tooltip visibility, a scheduled request, and the tooltip content.
+	/// The presentation state the controller last published: list and tooltip visibility, a scheduled request,
+	/// and the tooltip content.
 	/// </summary>
 	/// <remarks>
-	/// The list and tooltip members are what the <see cref="ICompletionPresenter"/> reports; the scheduled-request flag is the controller's own.
+	/// The list and tooltip members are what the <see cref="ICompletionPresenter"/> reports; the scheduled-request flag
+	/// is the controller's own.
 	/// </remarks>
 	public CompletionPresentationState CurrentPresentation =>
 		new(
@@ -143,64 +152,76 @@ public sealed partial class CompletionController : IDisposable
 	/// <summary>Indicates whether the controller was disposed, after which it starts no work.</summary>
 	public bool IsDisposed => _gate.IsDisposed;
 
-	/// <summary>Schedules a <see cref="RequestAsync"/> at the caret to run after the configured debounce delay.</summary>
+	/// <summary>
+	/// Schedules a <see cref="RequestAsync"/> at the caret to run after the configured debounce delay.
+	/// </summary>
 	/// <remarks>
-	/// Arming again while a request is scheduled restarts the debounce delay with the newest schedule call. The request runs on the dispatcher
-	/// and reads the editor when it runs, and it requests at the caret then whatever the caret stands in. A typed word character schedules
-	/// a request by the <see cref="CompletionControllerOptions.Triggers"/> rule instead, and that request runs only while the caret still ends a word
-	/// in one of the policy's word scopes. After the editor replaced its document, the call does nothing.
+	/// Arming again while a request is scheduled
+	/// restarts the debounce delay with the newest schedule call. The request runs on the dispatcher and reads
+	/// the editor when it runs, and it requests at the caret then whatever the caret stands in. A typed word character
+	/// schedules a request by the <see cref="CompletionControllerOptions.Triggers"/> rule instead, and that request
+	/// runs only while the caret still ends a word in one of the policy's word scopes. After the editor
+	/// replaced its document, the call does nothing.
 	/// </remarks>
 	public void ScheduleRequest() => ScheduleRequest(isForTypedWord: false);
 
 	/// <summary>
-	/// Cancels the debounced completion request scheduled by <see cref="ScheduleRequest()"/>, if one is pending; the in-flight provider request
-	/// is not affected, so use <see cref="CancelInFlightRequest"/> or <see cref="InvalidateRequests"/> for that.
+	/// Cancels the debounced completion request scheduled by <see cref="ScheduleRequest()"/>,
+	/// if one is pending; the in-flight provider request is not affected, so use <see cref="CancelInFlightRequest"/>
+	/// or <see cref="InvalidateRequests"/> for that.
 	/// </summary>
 	public void CancelScheduledRequest() => _gate.CancelScheduledRequest();
 
 	/// <summary>Cancels the in-flight request's token, if any, so a cooperative provider can stop early.</summary>
 	/// <remarks>
-	/// The canceled request's decision is discarded because its token is canceled; use <see cref="InvalidateRequests"/> to discard outstanding
-	/// decisions without canceling the provider. After disposal the call does nothing.
+	/// The canceled request's decision is discarded because its token is canceled;
+	/// use <see cref="InvalidateRequests"/> to discard outstanding decisions without canceling the provider.
+	/// After disposal the call does nothing.
 	/// </remarks>
 	public void CancelInFlightRequest() => _gate.CancelInFlightRequest();
 
 	/// <summary>Marks outstanding requests as stale so their decisions are discarded when they complete.</summary>
 	/// <remarks>
-	/// The in-flight provider call is not canceled; use <see cref="CancelInFlightRequest"/> for that. After disposal the call does nothing.
+	/// The in-flight provider call is not canceled;
+	/// use <see cref="CancelInFlightRequest"/> for that. After disposal the call does nothing.
 	/// </remarks>
 	public void InvalidateRequests() => _gate.InvalidateRequests();
 
 	/// <summary>
-	/// Asks the provider for completion at the caret and shows the kernel's decision: the controller admits the request, rejects a superseded
-	/// or canceled result, and hands an accepted one to the presenter.
+	/// Asks the provider for completion at the caret and shows the kernel's decision:
+	/// the controller admits the request, rejects a superseded or canceled result, and hands an accepted
+	/// one to the presenter.
 	/// </summary>
 	/// <param name="context">
-	/// The reason the request was triggered, or <see langword="null"/> for <see cref="CompletionContext.Invoked"/>; a typed trigger character
-	/// passes <see cref="CompletionContext.ForCharacter"/>.
+	/// The reason the request was triggered, or <see langword="null"/> for <see cref="CompletionContext.Invoked"/>;
+	/// a typed trigger character passes <see cref="CompletionContext.ForCharacter"/>.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the request was applied and the presenter opened or refreshed a list;
-	/// <see langword="false"/> when the request was superseded, canceled, failed, discarded because the caret left the word, or produced no list,
-	/// when the editor has no document, and after the editor replaced its document.
+	/// <see langword="false"/> when the request was superseded, canceled, failed, discarded because the caret
+	/// left the word, or produced no list, when the editor has no document, and after the editor replaced its document.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// <para>
-	/// The request carries a snapshot of the document and the caret taken when the call starts. Starting a request cancels the previous request's
-	/// token and the request <see cref="ScheduleRequest()"/> armed, so a scheduled word request never supersedes it later. A result that completes
-	/// after a newer request started, after <see cref="CancelInFlightRequest"/> or <see cref="InvalidateRequests"/> was called, or after the host
+	/// The request carries a snapshot of the document and the caret taken when the call starts.
+	/// Starting a request cancels the previous request's token and the request <see cref="ScheduleRequest()"/> armed,
+	/// so a scheduled word request never supersedes it later. A result that completes after a newer request started,
+	/// after <see cref="CancelInFlightRequest"/> or <see cref="InvalidateRequests"/> was called, or after the host
 	/// context version changed, is discarded even when the provider ignored the token.
 	/// </para>
 	/// <para>
-	/// A result that completes after the user typed on within the word is applied to the word at the caret now, so the list
-	/// opens filtered by the text typed since the request. A result that completes after the caret left the word is discarded
+	/// A result that completes
+	/// after the user typed on within the word is applied to the word at the caret now, so the list opens
+	/// filtered by the text typed since the request. A result that completes after the caret left the word is discarded
 	/// (<see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#answers-that-arrive-after-typing">answers that arrive after typing</see>).
 	/// </para>
 	/// <para>
-	/// A provider failure is logged as a warning and the task reports <see langword="false"/>, so timer, dispatcher, and event-handler callers
-	/// never observe it, and a cancellation reports <see langword="false"/> too. A canceled or failed request leaves an open window
-	/// as it is. An answer without items closes it unless <see cref="CompletionControllerOptions.ClosesOnEmptyAnswer"/> is <see langword="false"/>.
+	/// A provider failure is logged as a warning and the task reports <see langword="false"/>, so timer, dispatcher,
+	/// and event-handler callers never observe it, and a cancellation
+	/// reports <see langword="false"/> too. A canceled or failed request leaves an open window
+	/// as it is. An answer without items closes it unless <see cref="CompletionControllerOptions.ClosesOnEmptyAnswer"/>
+	/// is <see langword="false"/>.
 	/// </para>
 	/// </remarks>
 	public Task<bool> RequestAsync(CompletionContext? context = null)
@@ -229,12 +250,15 @@ public sealed partial class CompletionController : IDisposable
 		);
 	}
 
-	/// <summary>Evaluates a typed character after its input applied, and opens completion when the trigger rule says so.</summary>
+	/// <summary>
+	/// Evaluates a typed character after its input applied, and opens completion when the trigger rule says so.
+	/// </summary>
 	/// <param name="typed">The typed character.</param>
 	/// <param name="caretOffset">The caret offset after the character.</param>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// After the editor replaced its document and after disposal, the call does nothing, and the scope hook is not asked.
+	/// After the editor replaced its document and after disposal, the call does nothing, and the scope hook
+	/// is not asked.
 	/// </remarks>
 	public void HandleCharacterTyped(char typed, int caretOffset)
 	{
@@ -269,9 +293,9 @@ public sealed partial class CompletionController : IDisposable
 	/// <summary>Ends the session because the editor started showing another document.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The requests carry the URI of the document the controller was created for, so the controller cancels the scheduled request
-	/// and the one in flight, discards the work that read the earlier document, dismisses the presenter, and requests nothing more. A second call
-	/// and a call after disposal do nothing.
+	/// The requests carry the URI of the document the controller was created for, so the controller
+	/// cancels the scheduled request and the one in flight, discards the work that read the earlier document,
+	/// dismisses the presenter, and requests nothing more. A second call and a call after disposal do nothing.
 	/// </remarks>
 	public void HandleDocumentReplaced()
 	{
@@ -289,8 +313,9 @@ public sealed partial class CompletionController : IDisposable
 	/// <summary>Stops completion scheduling and cancels the request in flight.</summary>
 	/// <remarks>
 	/// Disposal is synchronous: the debounce timers stop, the scheduled-request flag clears, an in-flight request
-	/// token is canceled and its decision is discarded. It does not touch the presenter, which the caller keeps and disposes itself. After disposal,
-	/// <see cref="RequestAsync"/> yields <see langword="false"/> and the other members start no work.
+	/// token is canceled and its decision is discarded. It does not touch the presenter, which the caller
+	/// keeps and disposes itself. After disposal, <see cref="RequestAsync"/> yields <see langword="false"/>
+	/// and the other members start no work.
 	/// </remarks>
 	public void Dispose()
 	{

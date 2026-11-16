@@ -4,7 +4,8 @@ using UpdateHandle = Nickelony.Lsp.Provider.LatestUpdateTracker.UpdateHandle;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers which latest-only update may start, which updates a cancellation reaches, and that cancellation callbacks run outside the scheduler lock.
+/// Covers which latest-only update may start, which updates a cancellation reaches, and that cancellation callbacks run
+/// outside the scheduler lock.
 /// </summary>
 [TestClass]
 public sealed class LatestUpdateTrackerTests
@@ -336,7 +337,7 @@ public sealed class LatestUpdateTrackerTests
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private (WeakReference UpdateHandle, WeakReference Document) RunToCompletion(LatestUpdateTracker registry)
 	{
-		DocumentUri document = DocumentUri.FromLocalPath(TestPaths.Script("Settled.lua"));
+		var document = DocumentUri.FromLocalPath(TestPaths.Script("Settled.lua"));
 		UpdateHandle registration;
 
 		lock (_syncRoot)

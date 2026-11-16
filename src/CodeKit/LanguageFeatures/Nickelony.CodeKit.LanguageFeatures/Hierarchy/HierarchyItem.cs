@@ -5,11 +5,15 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 
-/// <summary>Represents one symbol of a call or type hierarchy: a function that calls or is called, or a type that extends or is extended.</summary>
+/// <summary>
+/// Represents one symbol of a call or type hierarchy: a function that calls or is called, or a type that extends
+/// or is extended.
+/// </summary>
 /// <remarks>
-/// The item can lie in a document that the host has not opened, so its ranges use the line and character model of <see cref="TextPosition"/>
-/// and are stored as supplied. Instances use reference equality, and <see cref="Data"/> carries an opaque provider payload that the provider reads
-/// again when the host expands the item.
+/// The item can lie in a document that the host has not opened, so its ranges use the line
+/// and character model of <see cref="TextPosition"/> and are stored as supplied. Instances use reference equality,
+/// and <see cref="Data"/> carries an opaque provider payload that the provider reads again when the host expands
+/// the item.
 /// </remarks>
 public sealed class HierarchyItem
 {
@@ -19,7 +23,9 @@ public sealed class HierarchyItem
 	/// <param name="kind">The semantic category of the symbol.</param>
 	/// <param name="documentUri">The URI of the document that declares the symbol.</param>
 	/// <param name="range">The range of the whole declaration.</param>
-	/// <param name="selectionRange">The range of the name of the symbol, which lies inside <paramref name="range"/>.</param>
+	/// <param name="selectionRange">
+	/// The range of the name of the symbol, which lies inside <paramref name="range"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="name"/>, <paramref name="kind"/> or <paramref name="documentUri"/> is <see langword="null"/>.
 	/// </exception>
@@ -54,7 +60,8 @@ public sealed class HierarchyItem
 	public TextPositionRange SelectionRange { get; }
 
 	/// <summary>
-	/// The short line shown beside the name, such as the signature or the container; a blank value is treated as absent and any other is trimmed.
+	/// The short line shown beside the name, such as the signature or the container; a blank value is treated as absent
+	/// and any other is trimmed.
 	/// </summary>
 	public string? Detail
 	{

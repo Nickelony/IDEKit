@@ -12,10 +12,10 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>A type name carries one meaning per role suffix, so a new use forces a naming decision.</summary>
 /// <remarks>
-/// An enum that classifies is an outcome and never a result, an outcome's zero value is Unknown, an event payload is named after its event, and a
-/// hooks record is positional for at most three delegates.
-/// A public type takes no product prefix and never its namespace's name, and it sits in a namespace that names its feature. A key-binding type leaves
-/// the word Command to the command package.
+/// An enum that classifies is an outcome and never a result, an outcome's zero value is Unknown, an event payload
+/// is named after its event, and a hooks record is positional for at most three delegates. A public type
+/// takes no product prefix and never its namespace's name, and it sits in a namespace that names its feature.
+/// A key-binding type leaves the word Command to the command package.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -62,7 +62,12 @@ public sealed class TypeNameGuardTests
 	// A library type whose name ends in a suffix that the vocabulary restricts to one meaning, keyed by the type name.
 	private static readonly AllowList s_roleTypes = new(
 		"role-suffix types",
-		("EditorContextService", "The host-facing facade of the editor context: it captures the snapshot of the open documents and announces when it changed."),
+
+		(
+			"EditorContextService",
+			"The host-facing facade of the editor context: it captures the snapshot of the open documents and announces when it changed."
+		),
+
 		("AutoClosingService", "Applies the auto-closing operation of the Editor package to an engine editor."),
 
 		(
@@ -97,7 +102,12 @@ public sealed class TypeNameGuardTests
 
 		("ClientLifetime", "Owns the cancellation token and the disposed state of one client."),
 		("ClientTeardown", "Runs the ordered shutdown of the collaborators of one client."),
-		("CommandMcpApprovalGate", "Admits the run of a command for an agent only after the host approved it, and shares one question between concurrent calls."),
+
+		(
+			"CommandMcpApprovalGate",
+			"Admits the run of a command for an agent only after the host approved it, and shares one question between concurrent calls."
+		),
+
 		("BaselineGate", "Holds a reconciliation back until the baseline capture of a watcher start ended."),
 		("LockedFileGate", "Holds the change of a file back while another program holds the file, until it opens for reading or the wait runs out."),
 		("CompletionRequestGate", "Admits a completion decision only while its request generation is current."),
@@ -145,7 +155,12 @@ public sealed class TypeNameGuardTests
 
 		("KeyedLatestRequestGate", "Supersedes the earlier request for a key and rejects every request once it is closed."),
 		("PlatformChildProcessGuard", "Selects the operating-system guard for child processes."),
-		("PosixChildProcessGuard", "Binds a child process to a watchdog that ends it when the host is gone, as the guard contract of the package does."),
+
+		(
+			"PosixChildProcessGuard",
+			"Binds a child process to a watchdog that ends it when the host is gone, as the guard contract of the package does."
+		),
+
 		("PublicationGate", "Holds a text view's publication back while an earlier one awaits its acknowledgment."),
 		("QuickPickAcceptGate", "Holds the accept of a provider back until the earlier accept has ended."),
 
@@ -321,23 +336,52 @@ public sealed class TypeNameGuardTests
 	// A non-flags enum whose last word is none of the classifying words, keyed by the enum name.
 	private static readonly AllowList s_enumNames = new(
 		"enum names",
-		("ChatMessageState", "A State word of the table: how far one message of a transcript has come, which is its condition and not a classification."),
+
+		(
+			"ChatMessageState",
+			"A State word of the table: how far one message of a transcript has come, which is its condition and not a classification."
+		),
+
 		("ChatRole", "Names the property the value sets: who wrote a message."),
 		("ChatToolCallState", "A State word of the table: where one tool call stands, from the approval of the person to its result."),
 		("AbortReason", "Names the property the value sets: why an operation stopped."),
 		("Claim", "Names the property the value sets: whether a view or its id is already registered."),
-		("CommandMcpApprovalDecision", "A Decision word of the table: the host's answer to the question the bridge asks before an agent runs a command."),
+
+		(
+			"CommandMcpApprovalDecision",
+			"A Decision word of the table: the host's answer to the question the bridge asks before an agent runs a command."
+		),
+
 		("CompletionInsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),
 		("CompletionItemTag", "The LSP names this enumeration, and the model keeps the specification name."),
 		("DiagnosticTag", "The LSP names this enumeration, and the model keeps the specification name."),
-		("DockedPanelSide", "Names the property the value sets: the edge of the editor area that a panel stands on, as the Dock enumeration of Avalonia names it."),
+
+		(
+			"DockedPanelSide",
+			"Names the property the value sets: the edge of the editor area that a panel stands on, as the Dock enumeration of Avalonia names it."
+		),
+
 		("EditorTabCloseDecision", "A Decision word of the table: the host's answer to the question whether a tab with unsaved text may close."),
-		("EditorSplitOrientation", "Names the property the value sets: whether the children of a split stand side by side or one above the other, as the Orientation enums of WPF and Avalonia do."),
+
+		(
+			"EditorSplitOrientation",
+			"Names the property the value sets: whether the children of a split stand side by side or one above the other, as the Orientation enums of WPF and Avalonia do."
+		),
+
 		("FileChangeType", "The LSP names this enumeration, and the model keeps the specification name."),
 		("FileTreeEntryVisibility", "Names the property the value sets: whether a tree or a file list shows, dims or hides one entry."),
 		("InsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),
-		("MergeConflictState", "A State word of the table: where one conflict of a merge view stands, which is its condition and not a classification."),
-		("MergeResolution", "Names the action a merge view offers for a conflict, in the words of a merge editor: accept current, accept incoming, accept both, ignore."),
+
+		(
+			"MergeConflictState",
+			"A State word of the table: where one conflict of a merge view stands, which is its condition and not a classification."
+		),
+
+		(
+			"MergeResolution",
+			"Names the action a merge view offers for a conflict, in the words of a merge editor: accept current, accept incoming, accept both, ignore."
+		),
+
 		("MergeSide", "Names which of the three texts of a merge a value addresses, in the words of a merge editor: base, current, incoming."),
 		("MessageType", "The LSP names this enumeration, and the model keeps the specification name."),
 		("SymbolTag", "The LSP names this enumeration, and the model keeps the specification name."),
@@ -348,8 +392,17 @@ public sealed class TypeNameGuardTests
 		("KeyBindingTier", "Names the group of claims that a resolver answers about, the claims of the active context or the always-active ones."),
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),
 		("LanguageServerFeatureProviderState", "A State word of the table: the condition of one owner."),
-		("OperationState", "A State word of the table: where one operation stands, which is its condition and not the classification of a finished call."),
-		("TaskbarProgressState", "A State word of the table, as Windows names the progress state of a taskbar button: what the button shows, which is its condition and not a classification."),
+
+		(
+			"OperationState",
+			"A State word of the table: where one operation stands, which is its condition and not the classification of a finished call."
+		),
+
+		(
+			"TaskbarProgressState",
+			"A State word of the table, as Windows names the progress state of a taskbar button: what the button shows, which is its condition and not a classification."
+		),
+
 		("MessageBoxButtons", "The Windows and Windows Forms name of the preset button sets of a message box."),
 		("MessageBoxDefaultButton", "Names the property the value sets: which preset button answers Enter."),
 		("MessageBoxIcon", "The Windows and Windows Forms name of the icons of a message box."),
@@ -778,8 +831,8 @@ public sealed class TypeNameGuardTests
 	}
 
 	/// <summary>
-	/// The last name of a possibly qualified or nullable type, such as <c>EventHandler&lt;X&gt;</c> from <c>System.EventHandler&lt;X&gt;?</c>
-	/// or <c>global::System.EventHandler&lt;X&gt;</c>.
+	/// The last name of a possibly qualified or nullable type, such as <c>EventHandler&lt;X&gt;</c>
+	/// from <c>System.EventHandler&lt;X&gt;?</c> or <c>global::System.EventHandler&lt;X&gt;</c>.
 	/// </summary>
 	private static SimpleNameSyntax? SimpleName(TypeSyntax type)
 	{
@@ -841,8 +894,10 @@ public sealed class TypeNameGuardTests
 	}
 
 	/// <summary>
-	/// The name of the member that holds the value 0, or <see langword="null"/> when no member does, together with the first member whose value
-	/// is no plain decimal literal, such as a hexadecimal number or a shift, which ends the search because the later values cannot be counted.
+	/// The name of the member that holds
+	/// the value 0, or <see langword="null"/> when no member does, together with the first member whose value
+	/// is no plain decimal literal, such as a hexadecimal number or a shift, which ends the search because the later
+	/// values cannot be counted.
 	/// </summary>
 	private static (string? Zero, string? Unreadable) ZeroMember(EnumDeclarationSyntax declaration)
 	{
@@ -874,7 +929,8 @@ public sealed class TypeNameGuardTests
 	}
 
 	/// <summary>
-	/// The names of the types the library projects declare, with the files they link, reading every branch of each file's conditional blocks.
+	/// The names of the types the library projects declare, with the files they link, reading every branch
+	/// of each file's conditional blocks.
 	/// </summary>
 	private static IEnumerable<string> LibraryTypeNames()
 	{
@@ -898,7 +954,8 @@ public sealed class TypeNameGuardTests
 	}
 
 	/// <summary>
-	/// The types the library projects declare, with the project that compiles them, reading every branch of each file's conditional blocks.
+	/// The types the library projects declare, with the project that compiles them, reading every branch of each file's
+	/// conditional blocks.
 	/// </summary>
 	private static IEnumerable<LibraryType> LibraryTypes()
 	{
@@ -924,7 +981,10 @@ public sealed class TypeNameGuardTests
 		}
 	}
 
-	/// <summary>Every syntax node of the files the library projects compile, reading every branch of each file's conditional blocks.</summary>
+	/// <summary>
+	/// Every syntax node of the files the library projects compile, reading every branch of each file's
+	/// conditional blocks.
+	/// </summary>
 	private static IEnumerable<SyntaxNode> LibraryNodes()
 	{
 		foreach (ProjectFile project in RepositoryModel.SourceProjects.Concat(RepositoryModel.SampleProjects))

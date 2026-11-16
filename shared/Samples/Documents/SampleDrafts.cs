@@ -8,12 +8,13 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Keeps the unsaved text of the open documents as drafts in the application data of the user, and offers them back at the next start.
+/// Keeps the unsaved text of the open documents as drafts in the application data of the user,
+/// and offers them back at the next start.
 /// </summary>
 /// <remarks>
-/// The synchronizer runs from the construction on the UI thread. <see cref="RestoreAsync"/> puts each draft back as an unsaved
-/// change unless the file changed since, and <see cref="ClearAsync"/> deletes every draft once the user decided what to do with the unsaved text,
-/// which a close does.
+/// The synchronizer runs from the construction on the UI thread. <see cref="RestoreAsync"/> puts each draft
+/// back as an unsaved change unless the file changed since, and <see cref="ClearAsync"/> deletes every draft
+/// once the user decided what to do with the unsaved text, which a close does.
 /// </remarks>
 internal sealed class SampleDrafts : IDisposable
 {
@@ -46,13 +47,13 @@ internal sealed class SampleDrafts : IDisposable
 
 		_restorer = new DocumentDraftRestorer(documents.Coordinator, SampleEncodings.OpenOptions);
 
-		_synchronizer.DraftFailed += (object? _, DraftFailedEventArgs e) =>
-			dispatcher.Post(() => statusBar.Report($"A draft could not be kept: {e.Failure.Message}"));
+		_synchronizer.DraftFailed += (_, e) => dispatcher.Post(() => statusBar.Report($"A draft could not be kept: {e.Failure.Message}"));
 	}
 
 	/// <summary>Puts the drafts of the previous run back and reports what it did.</summary>
 	/// <remarks>
-	/// A file that changed since its draft was typed keeps the draft untouched, and the status line says so. Call it on the UI thread.
+	/// A file that changed since its draft was typed keeps the draft untouched, and the status
+	/// line says so. Call it on the UI thread.
 	/// </remarks>
 	internal async Task RestoreAsync()
 	{

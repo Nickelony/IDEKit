@@ -1,9 +1,11 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Calls back once, one interval after it is armed, so a supervisor whose root is missing starts its watcher again.</summary>
+/// <summary>
+/// Calls back once, one interval after it is armed, so a supervisor whose root is missing starts its watcher again.
+/// </summary>
 /// <remarks>
-/// The timer fires once per arming and never repeats on its own: the start that the callback runs arms it again when the root is still missing.
-/// Arming after disposal does nothing.
+/// The timer fires once per arming and never repeats on its own: the start that the callback runs arms
+/// it again when the root is still missing. Arming after disposal does nothing.
 /// </remarks>
 internal sealed class RootRetryTimer : IDisposable
 {
@@ -15,11 +17,19 @@ internal sealed class RootRetryTimer : IDisposable
 
 	/// <param name="interval">The time between an arming and the callback.</param>
 	/// <param name="timeProvider">The clock that creates the timer.</param>
-	/// <param name="onElapsed">Invoked on a thread of the clock; it returns promptly and leaves the start to a background task.</param>
+	/// <param name="onElapsed">
+	/// Invoked on a thread of the clock; it returns promptly and leaves the start to a background task.
+	/// </param>
 	internal RootRetryTimer(TimeSpan interval, TimeProvider timeProvider, Action onElapsed)
 	{
 		_interval = interval;
-		_timer = timeProvider.CreateTimer(callback: _ => onElapsed(), state: null, dueTime: Timeout.InfiniteTimeSpan, period: Timeout.InfiniteTimeSpan);
+
+		_timer = timeProvider.CreateTimer(
+			callback: _ => onElapsed(),
+			state: null,
+			dueTime: Timeout.InfiniteTimeSpan,
+			period: Timeout.InfiniteTimeSpan
+		);
 	}
 
 	/// <summary>Schedules the callback one interval from now, replacing an arming that has not fired yet.</summary>

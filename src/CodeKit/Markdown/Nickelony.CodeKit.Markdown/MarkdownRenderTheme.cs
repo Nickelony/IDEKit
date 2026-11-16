@@ -6,32 +6,37 @@ namespace Nickelony.CodeKit.Markdown;
 /// <summary>Defines the fonts, sizes, colors, and layout settings for rendering Markdown content.</summary>
 /// <remarks>
 /// <para>
-/// <see cref="Default"/> is a self-contained baseline (the toolkit's default UI font, a Consolas/Courier New code font, and tooltip-sized limits)
-/// that sets no color. The typography and the metrics are explicit input, and the colors are optional.
+/// <see cref="Default"/> is a self-contained baseline (the toolkit's default UI font, a Consolas/Courier New code font,
+/// and tooltip-sized limits) that sets no color. The typography and the metrics are explicit input, and the colors
+/// are optional.
 /// </para>
 /// <para>
-/// A color left unset makes the bindings refer to a key of their Markdown theme (<c>MarkdownResourceKeys</c>), so the rendered content follows
-/// the theme variant of whatever shows it, such as a hover, a transcript or a preview, with no render. A color a host sets is an explicit override
-/// that never follows the variant, which a host that renders into a surface of its own passes.
+/// A color left unset makes the bindings refer to a key of their Markdown theme (<c>MarkdownResourceKeys</c>),
+/// so the rendered content follows the theme variant of whatever shows it, such as a hover, a transcript or a preview,
+/// with no render. A color a host sets is an explicit override that never follows the variant, which a host
+/// that renders into a surface of its own passes.
 /// </para>
 /// <para>
-/// Instances are immutable. A binding caches the brushes it derives from explicit colors (the code background and the border
-/// used by quotes, tables, thematic breaks, code blocks, and inline code) per theme instance, so a <c>with</c> expression produces a new
-/// instance with its own cache. The assigned heading-font-size scales are copied on assignment, and record equality still compares the copied list
-/// instance by reference, not its contents, so two themes with equal scales are not equal.
+/// Instances are immutable. A binding caches the brushes it derives from explicit colors (the code background
+/// and the border used by quotes, tables, thematic breaks, code blocks, and inline code) per theme instance,
+/// so a <c>with</c> expression produces a new instance with its own cache. The assigned heading-font-size
+/// scales are copied on assignment, and record equality still compares the copied list instance by reference,
+/// not its contents, so two themes with equal scales are not equal.
 /// </para>
 /// </remarks>
 public sealed record MarkdownRenderTheme
 {
 	/// <summary>
-	/// The inclusive upper bound applied to every font size: the largest font size WPF accepts, shared by the bindings so one theme stays valid
-	/// on either engine; a larger assigned font size is rejected and a larger computed heading size is capped.
+	/// The inclusive upper bound applied to every font size: the largest font size WPF accepts, shared by the bindings
+	/// so one theme stays valid on either engine; a larger assigned font size is rejected and a larger computed heading
+	/// size is capped.
 	/// </summary>
 	public static double MaxFontSize => 160000.0;
 
 	/// <summary>
-	/// The default source of the code font: concrete faces rather than a generic family, so a host with a reduced font set still renders code
-	/// with a fixed-width face. A <see langword="null"/> or blank <see cref="CodeFontFamily"/> falls back to it.
+	/// The default source of the code font: concrete faces rather than a generic family, so a host with a reduced font
+	/// set still renders code with a fixed-width face. A <see langword="null"/> or blank <see cref="CodeFontFamily"/>
+	/// falls back to it.
 	/// </summary>
 	public static string DefaultCodeFontFamily => "Consolas, Courier New";
 
@@ -61,31 +66,40 @@ public sealed record MarkdownRenderTheme
 	public static MarkdownRenderTheme Default { get; } = new();
 
 	/// <summary>
-	/// The source of the font family used for body text; defaults to <see langword="null"/>, which uses the toolkit's default UI font.
+	/// The source of the font family used for body text; defaults to <see langword="null"/>, which uses the toolkit's
+	/// default UI font.
 	/// </summary>
 	/// <remarks>
-	/// The value is a font family source string (for example <c>Segoe UI</c>) that the binding passes to its own <c>FontFamily</c> constructor,
-	/// so the theme stays independent of either toolkit's font type. A <see langword="null"/> or blank value selects the binding's default UI font.
+	/// The value is a font family source string (for example <c>Segoe UI</c>) that the binding
+	/// passes to its own <c>FontFamily</c> constructor, so the theme stays independent of either toolkit's font type.
+	/// A <see langword="null"/> or blank value selects the binding's default UI font.
 	/// </remarks>
 	public string? BodyFontFamily { get; init; }
 
 	/// <summary>The font size used for body text; defaults to <c>14.0</c>.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is zero, negative, not finite, or above <c>160000</c>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The assigned value is zero, negative, not finite, or above <c>160000</c>.
+	/// </exception>
 	public double BodyFontSize
 	{
 		get => _bodyFontSize;
 		init => _bodyFontSize = ValidateFontSize(value, nameof(BodyFontSize));
 	}
 
-	/// <summary>The source of the font family used for code blocks and inline code; defaults to <c>"Consolas, Courier New"</c>.</summary>
+	/// <summary>
+	/// The source of the font family used for code blocks and inline code; defaults to <c>"Consolas, Courier New"</c>.
+	/// </summary>
 	/// <remarks>
-	/// The value is a font family source string that the binding passes to its own <c>FontFamily</c> constructor. Assign a different family source
-	/// to match a host-specific theme. A <see langword="null"/> or blank value falls back to the default source.
+	/// The value is a font family source string that the binding passes to its own <c>FontFamily</c> constructor.
+	/// Assign a different family source to match a host-specific theme. A <see langword="null"/> or blank value falls
+	/// back to the default source.
 	/// </remarks>
 	public string? CodeFontFamily { get; init; } = DefaultCodeFontFamily;
 
 	/// <summary>The font size used for code blocks and inline code; defaults to <c>13.0</c>.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is zero, negative, not finite, or above <c>160000</c>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The assigned value is zero, negative, not finite, or above <c>160000</c>.
+	/// </exception>
 	public double CodeFontSize
 	{
 		get => _codeFontSize;
@@ -93,28 +107,33 @@ public sealed record MarkdownRenderTheme
 	}
 
 	/// <summary>
-	/// The neutral foreground color used for regular rendered text and code; defaults to <see langword="null"/>, which refers to the foreground key
-	/// of the Markdown theme.
+	/// The neutral foreground color used for regular rendered text and code; defaults to <see langword="null"/>,
+	/// which refers to the foreground key of the Markdown theme.
 	/// </summary>
 	public ArgbColor? Foreground { get; init; }
 
 	/// <summary>
-	/// The neutral surface color from which code backgrounds and borders are derived; defaults to <see langword="null"/>, which refers to the code
-	/// background and border keys of the Markdown theme. It is not applied as the viewer background because the rendered content is transparent
-	/// so the hosting surface supplies the visible background.
+	/// The neutral surface color from which code backgrounds and borders are derived;
+	/// defaults to <see langword="null"/>, which refers to the code background and border keys of the Markdown theme.
+	/// It is not applied as the viewer background because the rendered content is transparent so the hosting surface
+	/// supplies the visible background.
 	/// </summary>
 	public ArgbColor? SurfaceBackground { get; init; }
 
 	/// <summary>
-	/// The neutral foreground color used for hyperlinks; defaults to <see langword="null"/>, which refers to the link key of the Markdown theme.
+	/// The neutral foreground color used for hyperlinks; defaults to <see langword="null"/>, which refers to the link
+	/// key of the Markdown theme.
 	/// </summary>
 	public ArgbColor? LinkForeground { get; init; }
 
-	/// <summary>The flow direction of the rendered content; defaults to <see cref="MarkdownFlowDirection.LeftToRight"/>.</summary>
+	/// <summary>
+	/// The flow direction of the rendered content; defaults to <see cref="MarkdownFlowDirection.LeftToRight"/>.
+	/// </summary>
 	public MarkdownFlowDirection FlowDirection { get; init; } = MarkdownFlowDirection.LeftToRight;
 
 	/// <summary>
-	/// The maximum width of the rendered content; defaults to <c>540.0</c>, and <see cref="double.PositiveInfinity"/> means unbounded.
+	/// The maximum width of the rendered content; defaults to <c>540.0</c>,
+	/// and <see cref="double.PositiveInfinity"/> means unbounded.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is zero, negative, or NaN.</exception>
 	public double MaxWidth
@@ -124,7 +143,8 @@ public sealed record MarkdownRenderTheme
 	}
 
 	/// <summary>
-	/// The maximum height of the rendered content; defaults to <c>420.0</c>, and <see cref="double.PositiveInfinity"/> means unbounded.
+	/// The maximum height of the rendered content; defaults to <c>420.0</c>,
+	/// and <see cref="double.PositiveInfinity"/> means unbounded.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is zero, negative, or NaN.</exception>
 	public double MaxHeight
@@ -134,12 +154,14 @@ public sealed record MarkdownRenderTheme
 	}
 
 	/// <summary>
-	/// The maximum width of code blocks and inline code; defaults to <c>500.0</c>, and <see cref="double.PositiveInfinity"/> means unbounded.
+	/// The maximum width of code blocks and inline code; defaults to <c>500.0</c>,
+	/// and <see cref="double.PositiveInfinity"/> means unbounded.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is zero, negative, or NaN.</exception>
 	/// <remarks>
-	/// Body text is not constrained by this value: it wraps at the width the rendered content is given, up to <see cref="MaxWidth"/>.
-	/// Code is constrained because code wraps and scrolls as a block of its own, independently of the text around it.
+	/// Body text is not constrained by this value: it wraps at the width the rendered
+	/// content is given, up to <see cref="MaxWidth"/>. Code is constrained because code wraps and scrolls as a block
+	/// of its own, independently of the text around it.
 	/// </remarks>
 	public double MaxCodeWidth
 	{
@@ -147,11 +169,13 @@ public sealed record MarkdownRenderTheme
 		init => _maxCodeWidth = NumericValidation.Positive(value, nameof(MaxCodeWidth));
 	}
 
-	/// <summary>The blend ratio that derives the code background from <see cref="SurfaceBackground"/>; defaults to <c>0.08</c>.</summary>
+	/// <summary>
+	/// The blend ratio that derives the code background from <see cref="SurfaceBackground"/>; defaults to <c>0.08</c>.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is NaN.</exception>
 	/// <remarks>
-	/// The surface color is blended toward the contrasting pole (black on light surfaces, white on dark surfaces) so the code
-	/// background stays distinguishable. Values outside <c>0.0</c> to <c>1.0</c> are clamped on assignment.
+	/// The surface color is blended toward the contrasting pole (black on light surfaces, white on dark surfaces)
+	/// so the code background stays distinguishable. Values outside <c>0.0</c> to <c>1.0</c> are clamped on assignment.
 	/// </remarks>
 	public double CodeBackgroundBlendRatio
 	{
@@ -166,13 +190,13 @@ public sealed record MarkdownRenderTheme
 	}
 
 	/// <summary>
-	/// The blend ratio that derives code borders, quote bars, table cell borders, and thematic breaks from <see cref="SurfaceBackground"/>;
-	/// defaults to <c>0.18</c>.
+	/// The blend ratio that derives code borders, quote bars, table cell borders,
+	/// and thematic breaks from <see cref="SurfaceBackground"/>; defaults to <c>0.18</c>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is NaN.</exception>
 	/// <remarks>
-	/// The surface color is blended toward black on light surfaces and toward white on dark surfaces so the derived color contrasts
-	/// with the visible surface. Values outside <c>0.0</c> to <c>1.0</c> are clamped on assignment.
+	/// The surface color is blended toward black on light surfaces and toward white on dark surfaces so the derived
+	/// color contrasts with the visible surface. Values outside <c>0.0</c> to <c>1.0</c> are clamped on assignment.
 	/// </remarks>
 	public double BorderBlendRatio
 	{
@@ -189,8 +213,8 @@ public sealed record MarkdownRenderTheme
 	/// <summary>The number of visual lines after which a code block starts scrolling; defaults to <c>14</c>.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is less than <c>1</c>.</exception>
 	/// <remarks>
-	/// The limit counts visual lines rather than source lines, because wrapped content takes more than one line height per source line.
-	/// Content beyond the limit scrolls into view when scrolling is allowed, and otherwise clips.
+	/// The limit counts visual lines rather than source lines, because wrapped content takes more than one line height
+	/// per source line. Content beyond the limit scrolls into view when scrolling is allowed, and otherwise clips.
 	/// </remarks>
 	public int MaxVisibleCodeBlockLines
 	{
@@ -202,12 +226,15 @@ public sealed record MarkdownRenderTheme
 		}
 	}
 
-	/// <summary>The vertical spacing used between block elements and below paragraphs; defaults to <c>6.0</c>.</summary>
+	/// <summary>
+	/// The vertical spacing used between block elements and below paragraphs; defaults to <c>6.0</c>.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
 	/// <remarks>
-	/// Headings, thematic breaks, and code blocks use the value for their top and bottom margins; paragraphs, quotes, lists, and tables use
-	/// it for their bottom margin. Table cells suppress the vertical spacing of their content because the cell supplies its own padding,
-	/// and the items of a tight list render without the spacing that separates the items of a loose list.
+	/// Headings, thematic breaks, and code blocks use the value for their top
+	/// and bottom margins; paragraphs, quotes, lists, and tables use it for their bottom margin. Table cells suppress
+	/// the vertical spacing of their content because the cell supplies its own padding, and the items of a tight list
+	/// render without the spacing that separates the items of a loose list.
 	/// </remarks>
 	public double BlockSpacing
 	{
@@ -220,11 +247,14 @@ public sealed record MarkdownRenderTheme
 	/// defaults to <c>1.30</c>, <c>1.20</c>, <c>1.12</c>, <c>1.06</c>, <c>1.03</c>, and <c>1.0</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned collection contains a scale that is zero, negative, or not finite.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The assigned collection contains a scale that is zero, negative, or not finite.
+	/// </exception>
 	/// <remarks>
-	/// The assigned collection is copied on assignment. When the collection is empty, headings use the body font size. The last available multiplier
-	/// is reused for deeper heading levels, and the computed size is capped at the theme's font-size upper bound (the largest size WPF accepts),
-	/// so an extreme multiplier cannot fail the rendering.
+	/// The assigned collection is copied on assignment. When the collection is empty, headings use the body font size.
+	/// The last available multiplier is reused for deeper heading levels, and the computed size is capped
+	/// at the theme's font-size upper bound (the largest size WPF accepts), so an extreme multiplier cannot fail
+	/// the rendering.
 	/// </remarks>
 	public IReadOnlyList<double> HeadingFontSizeScales
 	{

@@ -3,18 +3,20 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Roslyn;
 
-/// <summary>Builds the edit that the client commits for a completion item whose command the Roslyn language server leaves to it.</summary>
+/// <summary>
+/// Builds the edit that the client commits for a completion item whose command the Roslyn language server leaves to it.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The server lists a completion whose change is more than the word typed, such as the body of an override
-/// or the <c>async</c> that an <c>await</c> needs in its method, with an edit of the typed word and no more. The resolved item carries the change
-/// as the command <c>roslyn.client.completionComplexEdit</c>, which is not in the server's <c>executeCommandProvider</c>, because the client
-/// applies it.
+/// The server lists a completion whose change is more than the word typed, such as the body
+/// of an override or the <c>async</c> that an <c>await</c> needs in its method, with an edit of the typed
+/// word and no more. The resolved item carries the change as the command <c>roslyn.client.completionComplexEdit</c>,
+/// which is not in the server's <c>executeCommandProvider</c>, because the client applies it.
 /// </para>
 /// <para>
-/// The arguments of the command are the document, the edit, whether the text of the edit is a snippet, and the offset of the caret in the document
-/// the edit produces, which is <c>-1</c> when the caret is to stay after the text. The range of the edit may start before the word typed,
-/// as it does for an override, which replaces the keyword too.
+/// The arguments of the command are the document, the edit, whether the text of the edit is a snippet, and the offset
+/// of the caret in the document the edit produces, which is <c>-1</c> when the caret is to stay after the text.
+/// The range of the edit may start before the word typed, as it does for an override, which replaces the keyword too.
 /// </para>
 /// </remarks>
 internal static class ClientCompletionEditBuilder
@@ -28,7 +30,8 @@ internal static class ClientCompletionEditBuilder
 	/// <summary>Builds the edit of a command.</summary>
 	/// <param name="command">The command of a completion item.</param>
 	/// <returns>
-	/// The edit, or <see langword="null"/> when the command is not the complex edit or its arguments are not what the server sends.
+	/// The edit, or <see langword="null"/> when the command is not the complex edit or its arguments
+	/// are not what the server sends.
 	/// </returns>
 	internal static ClientCompletionEdit? Build(ClientCompletionCommand command)
 	{

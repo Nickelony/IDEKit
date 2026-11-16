@@ -7,8 +7,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 
 /// <summary>Gives the pointer navigation session its WPF calls: the left-press subscription on a text area.</summary>
 /// <remarks>
-/// WPF raises the previewed left-button press on the text area while the press tunnels, before the bubbling press that the engine's
-/// selection handler takes. A WPF mouse event carries no keyboard state, so the held modifiers are the ambient <see cref="Keyboard.Modifiers"/>.
+/// WPF raises the previewed left-button press on the text area while the press tunnels, before the bubbling
+/// press that the engine's selection handler takes. A WPF mouse event carries no keyboard state, so the held modifiers
+/// are the ambient <see cref="Keyboard.Modifiers"/>.
 /// </remarks>
 internal static class PointerNavigationSeam
 {

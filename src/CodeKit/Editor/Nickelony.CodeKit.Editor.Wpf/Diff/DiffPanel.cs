@@ -21,7 +21,10 @@ public sealed partial class DiffPanel : Control
 		FocusableProperty.OverrideMetadata(typeof(DiffPanel), new FrameworkPropertyMetadata(false));
 	}
 
-	/// <summary>How the two texts are arranged; a template triggers on it. The default is <see cref="DiffLayoutMode.SideBySide"/>.</summary>
+	/// <summary>
+	/// How the two texts are arranged;
+	/// a template triggers on it. The default is <see cref="DiffLayoutMode.SideBySide"/>.
+	/// </summary>
 	public DiffLayoutMode Layout
 	{
 		get => (DiffLayoutMode)GetValue(LayoutProperty);

@@ -5,7 +5,8 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.Benchmarks;
 
 /// <summary>
-/// The scope probe as the typing path uses it: a new probe for the snapshot of each keystroke, asked about the caret and the offset after it.
+/// The scope probe as the typing path uses it: a new probe for the snapshot of each keystroke, asked about the caret
+/// and the offset after it.
 /// </summary>
 [MemoryDiagnoser]
 public class AutoClosingScopeProbeBenchmarks

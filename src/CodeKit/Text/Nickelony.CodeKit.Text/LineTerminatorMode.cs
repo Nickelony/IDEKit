@@ -2,9 +2,9 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>Selects which characters a line map counts as the end of a line.</summary>
 /// <remarks>
-/// An editor and most servers end a line at LF, CRLF and a lone CR. A server whose text model also ends a line at the Unicode line
-/// and paragraph separators, such as Roslyn's, counts positions differently, so a line map that converts that server's positions is built in the mode
-/// the server counts.
+/// An editor and most servers end a line at LF, CRLF and a lone CR. A server whose text model also ends
+/// a line at the Unicode line and paragraph separators, such as Roslyn's, counts positions differently, so a line map
+/// that converts that server's positions is built in the mode the server counts.
 /// </remarks>
 public enum LineTerminatorMode
 {
@@ -12,7 +12,8 @@ public enum LineTerminatorMode
 	Standard = 0,
 
 	/// <summary>
-	/// LF, CRLF, a lone CR, the next line character (U+0085), the line separator (U+2028) and the paragraph separator (U+2029) end a line.
+	/// LF, CRLF, a lone CR, the next line character (U+0085), the line separator (U+2028)
+	/// and the paragraph separator (U+2029) end a line.
 	/// </summary>
 	Unicode = 1,
 }

@@ -4,15 +4,18 @@ using System.Windows;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf;
 
 /// <summary>
-/// Reads the string shorthand of the grid definitions in the grammar of the Avalonia 12 <c>ColumnDefinitions</c> and <c>RowDefinitions</c>.
+/// Reads the string shorthand of the grid definitions in the grammar of the Avalonia 12 <c>ColumnDefinitions</c>
+/// and <c>RowDefinitions</c>.
 /// </summary>
 internal static class GridLengthList
 {
 	/// <summary>
-	/// Reads a list of lengths separated by whitespace, by one comma, or by both. A token is <c>Auto</c> in any case, <c>*</c> or <c>N*</c>
-	/// for a star length, or a number of pixels, and the numbers use the invariant culture.
+	/// Reads a list of lengths separated by whitespace, by one comma, or by both. A token is <c>Auto</c> in any case,
+	/// <c>*</c> or <c>N*</c> for a star length, or a number of pixels, and the numbers use the invariant culture.
 	/// </summary>
-	/// <exception cref="FormatException">A separator is missing or repeated, the text ends in a comma, or a token is no length.</exception>
+	/// <exception cref="FormatException">
+	/// A separator is missing or repeated, the text ends in a comma, or a token is no length.
+	/// </exception>
 	/// <exception cref="ArgumentException">A number is negative, <c>NaN</c> or infinite.</exception>
 	internal static IReadOnlyList<GridLength> Parse(string text)
 	{

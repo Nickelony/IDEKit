@@ -4,9 +4,10 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Runs a drain pass on a background loop each time it is signaled, and counts the passes in flight.</summary>
 /// <remarks>
-/// A bounded wake signal of capacity one collapses a burst of signals into one pass, and it drops a write that finds it full
-/// instead of failing the write. The loop ends when the signal completes or the lifetime is canceled, and a pass that is already running finishes.
-/// The delivery model lives in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
+/// A bounded wake signal of capacity one collapses a burst of signals
+/// into one pass, and it drops a write that finds it full instead of failing the write. The loop ends when the signal
+/// completes or the lifetime is canceled, and a pass that is already running finishes. The delivery model lives
+/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientInternals.md">client internals guide</see>.
 /// </remarks>
 internal sealed class DrainWorker
 {
@@ -38,7 +39,9 @@ internal sealed class DrainWorker
 		_lifetimeToken = lifetimeToken;
 	}
 
-	/// <summary>Whether a pass is running, which covers the gap between taking a pending item and finishing its delivery.</summary>
+	/// <summary>
+	/// Whether a pass is running, which covers the gap between taking a pending item and finishing its delivery.
+	/// </summary>
 	internal bool HasPassInFlight => Volatile.Read(ref _activePasses) != 0;
 
 	/// <summary>Whether <see cref="Complete"/> ran.</summary>
@@ -48,7 +51,9 @@ internal sealed class DrainWorker
 	/// <returns><see langword="false"/> when the wake signal completed; otherwise, <see langword="true"/>.</returns>
 	internal bool TrySignal() => _signal.Writer.TryWrite(true);
 
-	/// <summary>Runs a drain pass for each wake-up until the wake signal completes or the lifetime is canceled.</summary>
+	/// <summary>
+	/// Runs a drain pass for each wake-up until the wake signal completes or the lifetime is canceled.
+	/// </summary>
 	internal async Task RunAsync()
 	{
 		ChannelReader<bool> reader = _signal.Reader;
@@ -85,7 +90,9 @@ internal sealed class DrainWorker
 		}
 	}
 
-	/// <summary>Completes the wake signal so the loop finishes during disposal; the owner drops what it still has pending.</summary>
+	/// <summary>
+	/// Completes the wake signal so the loop finishes during disposal; the owner drops what it still has pending.
+	/// </summary>
 	internal void Complete()
 	{
 		// Mark completion first so a concurrent signal becomes a no-op instead of queueing an item that this

@@ -37,11 +37,13 @@ public sealed partial class MessageBoxWindow
 
 	/// <summary>Shows a message box with a preset set of buttons and blocks until the person closes it.</summary>
 	/// <inheritdoc cref="ShowAsync(Window?, object, string?, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxWindowOptions?, MessageBoxInput?)" path="/param|/returns|/exception"/>
-	/// <exception cref="InvalidOperationException">The options select the overlay presentation, which only <c>ShowAsync</c> supports.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The options select the overlay presentation, which only <c>ShowAsync</c> supports.
+	/// </exception>
 	/// <remarks>
 	/// The box is a modal dialog, so the call
-	/// returns the outcome itself, as <see cref="System.Windows.MessageBox.Show(string)"/> does. It shares its body with <c>ShowAsync</c> and differs
-	/// only in handing back the outcome instead of the completed task.
+	/// returns the outcome itself, as <see cref="System.Windows.MessageBox.Show(string)"/> does. It shares its body
+	/// with <c>ShowAsync</c> and differs only in handing back the outcome instead of the completed task.
 	/// </remarks>
 	public static MessageBoxOutcome Show(
 		Window? owner,
@@ -61,9 +63,13 @@ public sealed partial class MessageBoxWindow
 		return Complete(ShowAsync(owner, message, caption, buttons, icon, defaultButton, options, input));
 	}
 
-	/// <summary>Shows a message box with a text field below its message and blocks until the person closes it.</summary>
+	/// <summary>
+	/// Shows a message box with a text field below its message and blocks until the person closes it.
+	/// </summary>
 	/// <inheritdoc cref="PromptAsync(Window?, object, string?, MessageBoxIcon, MessageBoxPromptOptions?, MessageBoxWindowOptions?)" path="/param|/returns|/exception|/remarks"/>
-	/// <exception cref="InvalidOperationException">The options select the overlay presentation, which only <c>PromptAsync</c> supports.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The options select the overlay presentation, which only <c>PromptAsync</c> supports.
+	/// </exception>
 	public static MessageBoxPromptResult Prompt(
 		Window? owner,
 		object message,
@@ -81,12 +87,17 @@ public sealed partial class MessageBoxWindow
 	}
 
 	/// <summary>
-	/// Shows a message box with the host's own buttons and the options of <see cref="DefaultOptions"/>, and blocks until the person closes it.
+	/// Shows a message box with the host's own buttons and the options of <see cref="DefaultOptions"/>,
+	/// and blocks until the person closes it.
 	/// </summary>
 	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?, MessageBoxInput?)" path="/typeparam|/param[not(@name='options' or @name='input')]|/returns"/>
-	/// <exception cref="ArgumentNullException"><paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
-	/// <exception cref="InvalidOperationException">The options of <see cref="DefaultOptions"/> select the overlay presentation.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The options of <see cref="DefaultOptions"/> select the overlay presentation.
+	/// </exception>
 	public static TOutcome Show<TOutcome>(
 		Window? owner,
 		object message,
@@ -101,7 +112,9 @@ public sealed partial class MessageBoxWindow
 
 	/// <summary>Shows a message box with the host's own buttons and blocks until the person closes it.</summary>
 	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?)" path="/typeparam|/param|/returns|/exception"/>
-	/// <exception cref="InvalidOperationException">The options select the overlay presentation, which only <c>ShowAsync</c> supports.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The options select the overlay presentation, which only <c>ShowAsync</c> supports.
+	/// </exception>
 	public static TOutcome Show<TOutcome>(
 		Window? owner,
 		object message,
@@ -116,10 +129,13 @@ public sealed partial class MessageBoxWindow
 	}
 
 	/// <summary>
-	/// Shows a message box with the host's own buttons and a control of the host below its message, and blocks until the person closes it.
+	/// Shows a message box with the host's own buttons and a control of the host below its message,
+	/// and blocks until the person closes it.
 	/// </summary>
 	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxWindowOptions?, MessageBoxInput?)" path="/typeparam|/param|/returns|/exception"/>
-	/// <exception cref="InvalidOperationException">The options select the overlay presentation, which only <c>ShowAsync</c> supports.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The options select the overlay presentation, which only <c>ShowAsync</c> supports.
+	/// </exception>
 	public static TOutcome Show<TOutcome>(
 		Window? owner,
 		object message,

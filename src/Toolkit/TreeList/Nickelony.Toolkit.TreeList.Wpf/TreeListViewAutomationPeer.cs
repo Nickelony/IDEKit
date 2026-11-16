@@ -1,6 +1,6 @@
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
-using System.Windows;
 using System.Windows.Automation.Provider;
 
 namespace Nickelony.Toolkit.TreeList.Wpf;

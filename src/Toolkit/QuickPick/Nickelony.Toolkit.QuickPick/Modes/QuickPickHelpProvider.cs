@@ -4,9 +4,10 @@ namespace Nickelony.Toolkit.QuickPick;
 
 /// <summary>Lists the modes of a quick pick, which the user reaches by typing the reserved prefix <c>?</c>.</summary>
 /// <remarks>
-/// Each row names a mode and carries its prefix as the trailing text. The controller handles an accepted row itself, by typing the prefix
-/// of the mode into the input, so the provider has nothing to accept. A mode whose <c>Name</c> throws is listed under its prefix,
-/// and one whose <c>Placeholder</c> throws is listed without a description, so one failing mode never hides the others.
+/// Each row names a mode and carries its prefix as the trailing text. The controller handles
+/// an accepted row itself, by typing the prefix of the mode into the input, so the provider has nothing to accept.
+/// A mode whose <c>Name</c> throws is listed under its prefix, and one whose <c>Placeholder</c> throws is listed
+/// without a description, so one failing mode never hides the others.
 /// </remarks>
 internal sealed class QuickPickHelpProvider : IQuickPickProvider
 {
@@ -17,8 +18,12 @@ internal sealed class QuickPickHelpProvider : IQuickPickProvider
 	private readonly QuickPickControllerOptions _options;
 	private readonly Action<Exception> _reportFault;
 
-	/// <param name="modes">The registered providers with the prefixes they were offered under, whose modes the list shows.</param>
-	/// <param name="options">The options of the controller, which supply the placeholder and the empty text of the list.</param>
+	/// <param name="modes">
+	/// The registered providers with the prefixes they were offered under, whose modes the list shows.
+	/// </param>
+	/// <param name="options">
+	/// The options of the controller, which supply the placeholder and the empty text of the list.
+	/// </param>
 	/// <param name="reportFault">Reports the exception that the name or the placeholder of a mode threw.</param>
 	internal QuickPickHelpProvider(
 		IReadOnlyList<(string Prefix, IQuickPickProvider Provider)> modes,

@@ -4,8 +4,9 @@ namespace Nickelony.CodeKit.Documents.Views.Docking;
 
 /// <summary>Edits the arrangement nodes that the applier derives from a docking library.</summary>
 /// <remarks>
-/// A node derived from the library names the groups that the library shows. A group that the layout holds, because the layout gained or moved
-/// it since the library last drew, is left out of that node, so <see cref="Add"/> puts it at its place in the layout beside its nearest neighbor.
+/// A node derived from the library names the groups that the library shows. A group that the layout holds,
+/// because the layout gained or moved it since the library last drew, is left out of that node,
+/// so <see cref="Add"/> puts it at its place in the layout beside its nearest neighbor.
 /// </remarks>
 internal static class DockingArrangementTree
 {
@@ -66,11 +67,22 @@ internal static class DockingArrangementTree
 			var leaf = new EditorArrangementNode { GroupId = group.Id };
 
 			if (root is null)
+			{
 				root = leaf;
+			}
 			else if (FindNeighbor(group, present) is { } neighbor)
+			{
 				root = Insert(root, neighbor, leaf);
+			}
 			else
-				root = new EditorArrangementNode { Orientation = EditorSplitOrientation.Columns, Children = [root, leaf], Sizes = [present.Count, 1] };
+			{
+				root = new EditorArrangementNode
+				{
+					Orientation = EditorSplitOrientation.Columns,
+					Children = [root, leaf],
+					Sizes = [present.Count, 1],
+				};
+			}
 
 			_ = present.Add(group.Id);
 		}
@@ -107,7 +119,11 @@ internal static class DockingArrangementTree
 	}
 
 	// Puts a leaf beside a group of a node: as a sibling when the parent of that group has the orientation, and in a new split of the two otherwise.
-	private static EditorArrangementNode Insert(EditorArrangementNode node, (string GroupId, EditorSplitOrientation Orientation, bool IsAfter) neighbor, EditorArrangementNode leaf)
+	private static EditorArrangementNode Insert(
+		EditorArrangementNode node,
+		(string GroupId, EditorSplitOrientation Orientation, bool IsAfter) neighbor,
+		EditorArrangementNode leaf
+	)
 	{
 		if (node.GroupId == neighbor.GroupId)
 		{
@@ -142,7 +158,11 @@ internal static class DockingArrangementTree
 			}
 		}
 
-		return node with { Children = next, Sizes = sizes };
+		return node with
+		{
+			Children = next,
+			Sizes = sizes,
+		};
 	}
 
 	private static int IndexOf(IReadOnlyList<EditorLayoutNode> nodes, EditorLayoutNode node)

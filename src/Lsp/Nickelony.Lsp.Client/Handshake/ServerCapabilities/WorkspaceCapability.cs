@@ -10,7 +10,9 @@ internal sealed record WorkspaceCapability
 	[JsonPropertyName("workspaceFolders")]
 	public WorkspaceFoldersCapability? WorkspaceFolders { get; init; }
 
-	/// <summary>The file operations the server wants to hear about, or <see langword="null"/> when it states none.</summary>
+	/// <summary>
+	/// The file operations the server wants to hear about, or <see langword="null"/> when it states none.
+	/// </summary>
 	[JsonPropertyName("fileOperations")]
 	public FileOperationsCapability? FileOperations { get; init; }
 }

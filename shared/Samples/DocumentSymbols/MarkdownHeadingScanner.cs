@@ -3,9 +3,13 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Finds the headings of a Markdown text in document order, by walking the content model of <c>Nickelony.CodeKit.Markdown</c>.</summary>
+/// <summary>
+/// Finds the headings of a Markdown text in document order, by walking the content model
+/// of <c>Nickelony.CodeKit.Markdown</c>.
+/// </summary>
 /// <remarks>
-/// The model carries no offsets, so a heading is found in the text by the source it was parsed from, searching forward from the block before it.
+/// The model carries no offsets, so a heading is found in the text by the source
+/// it was parsed from, searching forward from the block before it.
 /// </remarks>
 internal static class MarkdownHeadingScanner
 {

@@ -6,10 +6,13 @@ using System.Windows.Media;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
-/// <summary>Calls an action when the keyboard focus leaves an element, its window is deactivated, or it is unloaded.</summary>
+/// <summary>
+/// Calls an action when the keyboard focus leaves an element, its window is deactivated, or it is unloaded.
+/// </summary>
 /// <remarks>
-/// Focus that moves between two elements inside the scope does not call the action, because a key pressed after such a move still belongs
-/// to the scope. The subscription is not thread-safe: it observes input events and must be created, used and disposed on the UI thread.
+/// Focus that moves between two elements inside the scope does not call the action, because a key
+/// pressed after such a move still belongs to the scope. The subscription is not thread-safe: it observes input events
+/// and must be created, used and disposed on the UI thread.
 /// </remarks>
 internal sealed class ScopeFocusSubscription : IDisposable
 {

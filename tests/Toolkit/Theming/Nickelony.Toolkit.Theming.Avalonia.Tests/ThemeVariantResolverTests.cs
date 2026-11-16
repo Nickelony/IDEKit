@@ -5,7 +5,9 @@ using Avalonia.Styling;
 
 namespace Nickelony.Toolkit.Theming.Avalonia.Tests;
 
-/// <summary>Verifies that the HighContrast variant is chosen exactly when the platform asks for high contrast.</summary>
+/// <summary>
+/// Verifies that the HighContrast variant is chosen exactly when the platform asks for high contrast.
+/// </summary>
 [TestClass]
 public sealed class ThemeVariantResolverTests
 {

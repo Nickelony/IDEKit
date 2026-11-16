@@ -4,17 +4,21 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.TextMate;
 
-/// <summary>Resolves TextMate token scopes into <see cref="TextMateTokenStyle"/> values using a <see cref="TextMateTokenTheme"/>.</summary>
+/// <summary>
+/// Resolves TextMate token scopes into <see cref="TextMateTokenStyle"/> values using
+/// a <see cref="TextMateTokenTheme"/>.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Styles are resolved the way VS Code resolves them: one scope push
-/// at a time over the token's scope stack, and the most specific matching rule of each push overrides the accumulated attributes.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextMateGuide.md#style-resolution">TextMate guide</see> owns
-/// the selector matching, the ranking, and the fallback order.
+/// Styles are resolved the way VS Code resolves them: one scope push at a time over the token's scope stack,
+/// and the most specific matching rule of each push overrides the accumulated attributes. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextMateGuide.md#style-resolution">TextMate guide</see>
+/// owns the selector matching, the ranking, and the fallback order.
 /// </para>
 /// <para>
-/// Resolved styles for non-empty scope sequences are cached per resolver instance in a bounded, synchronized cache, so one resolver can be shared
-/// by several editors and threads; a caller that mutates a scope collection after a call only makes a later lookup miss the cache.
+/// Resolved styles for non-empty scope sequences are cached per resolver instance in a bounded, synchronized cache,
+/// so one resolver can be shared by several editors and threads; a caller that mutates a scope collection after a call
+/// only makes a later lookup miss the cache.
 /// </para>
 /// </remarks>
 public sealed class TextMateScopeResolver
@@ -28,8 +32,8 @@ public sealed class TextMateScopeResolver
 
 	/// <param name="theme">The token theme whose rules drive style resolution.</param>
 	/// <param name="logger">
-	/// An optional logger that reports invalid foreground colors, unsupported selectors, unrecognized font style traits, misplaced child combinators,
-	/// and <see langword="null"/> theme rules.
+	/// An optional logger that reports invalid foreground colors, unsupported selectors,
+	/// unrecognized font style traits, misplaced child combinators, and <see langword="null"/> theme rules.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="theme"/> is <see langword="null"/>.</exception>
 	public TextMateScopeResolver(TextMateTokenTheme theme, ILogger? logger = null)
@@ -44,7 +48,8 @@ public sealed class TextMateScopeResolver
 	/// <summary>Resolves the style for a token's scope sequence.</summary>
 	/// <param name="scopes">The token scopes to resolve, ordered from the root scope to the innermost scope.</param>
 	/// <returns>
-	/// The resolved style, or <see cref="TextMateTokenStyle.Empty"/> when <paramref name="scopes"/> is <see langword="null"/> or empty.
+	/// The resolved style, or <see cref="TextMateTokenStyle.Empty"/> when <paramref name="scopes"/>
+	/// is <see langword="null"/> or empty.
 	/// </returns>
 	/// <exception cref="ArgumentException">The scope list contains a <see langword="null"/> entry.</exception>
 	/// <remarks>
@@ -190,12 +195,14 @@ public sealed class TextMateScopeResolver
 	}
 
 	/// <summary>
-	/// Evicts entries down to half the entry limit, so a burst of new scope sequences drops a bounded fraction of the cache instead of all of it.
+	/// Evicts entries down to half the entry limit, so a burst of new scope sequences drops a bounded fraction
+	/// of the cache instead of all of it.
 	/// </summary>
 	/// <remarks>
-	/// The eviction removes an arbitrary subset, picked by the dictionary's enumeration order, because no caller depends on which sequences stay.
-	/// Removing a fraction instead of clearing keeps the hit rate for the sequences that stay resident, since a resolve repeats
-	/// its rule walk for each scope of a token's stack, and an evicted sequence is rebuilt on its next resolve. The trim runs only when the entry
+	/// The eviction removes an arbitrary subset, picked by the dictionary's enumeration order,
+	/// because no caller depends on which sequences stay. Removing a fraction instead of clearing
+	/// keeps the hit rate for the sequences that stay resident, since a resolve repeats its rule walk for each scope
+	/// of a token's stack, and an evicted sequence is rebuilt on its next resolve. The trim runs only when the entry
 	/// count reaches <see cref="MaxCacheEntryCount"/>, so the walk's cost is amortized over the inserts between trims.
 	/// </remarks>
 	private void TrimCache(int count)
@@ -216,8 +223,9 @@ public sealed class TextMateScopeResolver
 	}
 
 	/// <summary>
-	/// Dictionary key describing a token scope sequence without allocating a combined string per lookup. Keys created for storage own a snapshot
-	/// of the sequence, so later mutation of a caller-owned list cannot corrupt the cache.
+	/// Dictionary key describing a token scope sequence without allocating a combined string per lookup.
+	/// Keys created for storage own a snapshot of the sequence, so later mutation of a caller-owned list cannot corrupt
+	/// the cache.
 	/// </summary>
 	private readonly struct ScopeCacheKey : IEquatable<ScopeCacheKey>
 	{

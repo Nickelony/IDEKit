@@ -1,16 +1,19 @@
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>Runs one undo or redo of a history: it takes the lanes, checks the entry, runs it and moves it to the opposite list.</summary>
+/// <summary>
+/// Runs one undo or redo of a history: it takes the lanes, checks the entry, runs it and moves it to the opposite list.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The run holds one lane for each history of the entry, taken in the order of the creation sequence numbers, so two runs over the same histories
-/// cannot wait for each other. It confirms that the entry is the newest of each history before it checks anything, and it marks every history
-/// as running so that a record from outside waits until the run ends.
+/// The run holds one lane for each history of the entry, taken in the order of the creation sequence numbers,
+/// so two runs over the same histories cannot wait for each other. It confirms that the entry is the newest
+/// of each history before it checks anything, and it marks every history as running so that a record from outside waits
+/// until the run ends.
 /// </para>
 /// <para>
-/// The run marks its async flow, so a recorder in that flow knows that a change belongs to the running entry. An entry that fails
-/// after it changed state, a check that throws, and a child that throws after an earlier child changed state each end the run as a failure
-/// with a barrier.
+/// The run marks its async flow, so a recorder in that flow knows that a change belongs to the running entry.
+/// An entry that fails after it changed state, a check that throws, and a child that throws after an earlier child
+/// changed state each end the run as a failure with a barrier.
 /// </para>
 /// </remarks>
 internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool redo, bool hereOnly, UndoChangeSet changes)
@@ -127,7 +130,11 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 
 		try
 		{
-			readiness = known ?? await UndoEntryInvoker.CheckAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken).ConfigureAwait(true);
+			readiness =
+				known
+				?? await UndoEntryInvoker
+					.CheckAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken)
+					.ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -143,7 +150,9 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 
 		try
 		{
-			await UndoEntryInvoker.RunAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken).ConfigureAwait(true);
+			await UndoEntryInvoker
+				.RunAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken)
+				.ConfigureAwait(true);
 		}
 		catch (UndoRefusedException refused)
 		{
@@ -161,7 +170,9 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 		return Apply(node);
 	}
 
-	/// <summary>Marks every history of the entry as running, which holds back the records that arrive from outside.</summary>
+	/// <summary>
+	/// Marks every history of the entry as running, which holds back the records that arrive from outside.
+	/// </summary>
 	private void BeginLocked(UndoNode node)
 	{
 		_busy = node.Histories;
@@ -172,11 +183,17 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 
 	private UndoResult NothingToApplyLocked()
 	{
-		string message = redo ? "Nothing to redo." : history.BarrierDescription is { } barrier ? $"Nothing to undo after {barrier}." : "Nothing to undo.";
+		string message =
+			redo ? "Nothing to redo."
+			: history.BarrierDescription is { } barrier ? $"Nothing to undo after {barrier}."
+			: "Nothing to undo.";
+
 		return new UndoResult(UndoOutcome.NothingToApply, Description: null, message);
 	}
 
-	/// <summary>Finds the first history where an entry sits above the spanning entry, which the entry cannot run past.</summary>
+	/// <summary>
+	/// Finds the first history where an entry sits above the spanning entry, which the entry cannot run past.
+	/// </summary>
 	private UndoResult? BlockingLocked(UndoNode node)
 	{
 		foreach (UndoHistory spanned in node.Histories)
@@ -202,20 +219,50 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 		return null;
 	}
 
-	/// <summary>Cuts a group that spans histories into one group for each history, and keeps the part of this history to run alone.</summary>
+	/// <summary>
+	/// Cuts a group that spans histories into one group for each history, and keeps the part of this history
+	/// to run alone.
+	/// </summary>
 	/// <remarks>
 	/// The part is checked before anything is cut, so a part that is blocked leaves the step whole.
 	/// </remarks>
-	private async ValueTask<(UndoNode? Part, UndoResult? Refusal, UndoReadiness? Readiness)> CutAsync(UndoNode whole, CancellationToken cancellationToken)
+	private async ValueTask<(UndoNode? Part, UndoResult? Refusal, UndoReadiness? Readiness)> CutAsync(
+		UndoNode whole,
+		CancellationToken cancellationToken
+	)
 	{
 		if (whole.Entry is not UndoGroupEntry group)
-			return (null, new UndoResult(UndoOutcome.Refused, whole.Description, $"'{whole.Description}' is one change across several histories, so it cannot be cut."), null);
+		{
+			return (
+				null,
+
+				new UndoResult(
+					UndoOutcome.Refused,
+					whole.Description,
+					$"'{whole.Description}' is one change across several histories, so it cannot be cut."
+				),
+
+				null
+			);
+		}
 
 		// A child that touches several histories ties them together, so the part of this history is the set of histories that it belongs to.
 		UndoHistory[] tied = group.Partition(whole.Histories).First(set => set.Contains(history));
 
 		if (tied.Length > 1)
-			return (null, new UndoResult(UndoOutcome.Refused, whole.Description, $"'{whole.Description}' is one change across {string.Join(", ", tied.Select(tiedHistory => $"'{tiedHistory.Key}'"))}, so it cannot be cut."), null);
+		{
+			return (
+				null,
+
+				new UndoResult(
+					UndoOutcome.Refused,
+					whole.Description,
+					$"'{whole.Description}' is one change across {string.Join(", ", tied.Select(tiedHistory => $"'{tiedHistory.Key}'"))}, so it cannot be cut."
+				),
+
+				null
+			);
+		}
 
 		UndoReadiness? readiness = null;
 
@@ -250,7 +297,14 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 		{
 			foreach (UndoHistory[] tied in group.Partition(whole.Histories))
 			{
-				UndoNode part = new(entry: group.Subset(tied), description: whole.Description, histories: tied, before: [.. tied.Select(whole.BeforeOf)], after: whole.After, isGroup: true);
+				UndoNode part = new(
+					entry: group.Subset(tied),
+					description: whole.Description,
+					histories: tied,
+					before: [.. tied.Select(whole.BeforeOf)],
+					after: whole.After,
+					isGroup: true
+				);
 
 				foreach (UndoHistory spanned in tied)
 				{

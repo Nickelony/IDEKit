@@ -14,7 +14,11 @@ public sealed partial class CompletionItemTests
 	[TestMethod]
 	public void LabelDetails_WithoutAnyText_ReadsAsNull()
 	{
-		var item = new CompletionItem("label") { LabelDetails = new CompletionLabelDetails { Detail = " ", Description = "" } };
+		var item = new CompletionItem("label")
+		{
+			LabelDetails = new CompletionLabelDetails { Detail = " ", Description = "" },
+		};
+
 		Assert.IsNull(item.LabelDetails);
 	}
 
@@ -39,14 +43,20 @@ public sealed partial class CompletionItemTests
 	[TestMethod]
 	public void LabelDetails_TwoInstancesWithTheSameText_AreEqual()
 	{
-		Assert.AreEqual(new CompletionLabelDetails { Detail = "(a)", Description = "int" }, new CompletionLabelDetails { Detail = "(a)", Description = "int" });
+		Assert.AreEqual(
+			new CompletionLabelDetails { Detail = "(a)", Description = "int" },
+			new CompletionLabelDetails { Detail = "(a)", Description = "int" }
+		);
 	}
 
 	[TestMethod]
 	public void LabelDetails_EveryCopyOfTheItemKeepsThem()
 	{
 		var details = new CompletionLabelDetails { Detail = "(a)" };
-		CompletionItem item = new CompletionItem("label") { LabelDetails = details }.WithRequestContext(1, 2).WithoutTextEdit();
+
+		CompletionItem item = new CompletionItem("label") { LabelDetails = details }
+			.WithRequestContext(1, 2)
+			.WithoutTextEdit();
 
 		Assert.AreSame(details, item.LabelDetails);
 	}
@@ -55,7 +65,11 @@ public sealed partial class CompletionItemTests
 	public void WithResolvedContent_LabelDetailsOfTheResolvedItem_ReplaceTheCurrentOnes()
 	{
 		var item = new CompletionItem("label") { LabelDetails = new CompletionLabelDetails { Detail = "(old)" } };
-		var resolved = new CompletionItem("label") { LabelDetails = new CompletionLabelDetails { Detail = "(new)", Description = "int" } };
+
+		var resolved = new CompletionItem("label")
+		{
+			LabelDetails = new CompletionLabelDetails { Detail = "(new)", Description = "int" },
+		};
 
 		CompletionItem merged = item.WithResolvedContent(resolved);
 

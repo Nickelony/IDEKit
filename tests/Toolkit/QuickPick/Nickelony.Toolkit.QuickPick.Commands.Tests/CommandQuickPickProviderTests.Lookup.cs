@@ -62,10 +62,7 @@ public sealed partial class CommandQuickPickProviderTests
 	{
 		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		CommandDescriptor build = TestCommands
-			.WithHandler("level.build", async (_, _) => await gate.Task)
-			.WithTitle("Build level")
-			.WithSingleRun();
+		CommandDescriptor build = TestCommands.WithHandler("level.build", async (_, _) => await gate.Task).WithTitle("Build level").WithSingleRun();
 
 		var runner = new CommandRunner(new CommandCatalog([build]));
 		var provider = new CommandQuickPickProvider(runner);

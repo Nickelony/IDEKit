@@ -20,7 +20,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers where the diff surfaces get their fills: the keys of the text view or the margin they draw on, the Dark variant, and the brush that a host assigns.
+/// Covers where the diff surfaces get their fills: the keys of the text view or the margin
+/// they draw on, the Dark variant, and the brush that a host assigns.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

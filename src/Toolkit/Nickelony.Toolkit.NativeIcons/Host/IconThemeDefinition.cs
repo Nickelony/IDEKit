@@ -8,7 +8,9 @@ namespace Nickelony.Toolkit.NativeIcons.Host;
 /// <param name="Directories">The size folders of the theme, in the order the file lists them.</param>
 internal sealed record IconThemeDefinition(string Name, IReadOnlyList<string> Inherits, IReadOnlyList<IconThemeDirectory> Directories)
 {
-	/// <summary>Reads the definition from the first icon folder that holds an <c>index.theme</c> for the theme.</summary>
+	/// <summary>
+	/// Reads the definition from the first icon folder that holds an <c>index.theme</c> for the theme.
+	/// </summary>
 	/// <returns>The definition, or <see langword="null"/> when no folder describes a theme of that name.</returns>
 	internal static IconThemeDefinition? Load(string name, IReadOnlyList<string> iconFolders)
 	{
@@ -51,13 +53,23 @@ internal sealed record IconThemeDefinition(string Name, IReadOnlyList<string> In
 		int maxSize = TryNumber(section, "MaxSize", out int max) ? max : size;
 		int threshold = TryNumber(section, "Threshold", out int near) ? near : 2;
 
-		return new IconThemeDirectory(path, size, Scale: Math.Max(1, scale), Type: section.GetValueOrDefault("Type") ?? "Threshold", minSize, maxSize, threshold);
+		return new IconThemeDirectory(
+			path,
+			size,
+			Scale: Math.Max(1, scale),
+			Type: section.GetValueOrDefault("Type") ?? "Threshold",
+			minSize,
+			maxSize,
+			threshold
+		);
 	}
 
 	private static bool TryNumber(Dictionary<string, string> section, string key, out int value)
 	{
 		value = 0;
-		return section.TryGetValue(key, out string? text) && int.TryParse(s: text, style: NumberStyles.Integer, provider: CultureInfo.InvariantCulture, result: out value);
+
+		return section.TryGetValue(key, out string? text)
+			&& int.TryParse(s: text, style: NumberStyles.Integer, provider: CultureInfo.InvariantCulture, result: out value);
 	}
 
 	private static string[] Split(string? list) =>

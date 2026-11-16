@@ -1,15 +1,16 @@
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
 /// <summary>
-/// Turns the pointer over a target into the effect, the indicator and the work of a drop in: it asks the policy once for each place,
-/// holds a deferred answer, times the hover and starts the work after the callback of the system returned.
+/// Turns the pointer over a target into the effect, the indicator and the work of a drop in: it asks the policy
+/// once for each place, holds a deferred answer, times the hover and starts the work after the callback
+/// of the system returned.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The coordinator owns the role of a target and nothing of the role of a source. It refuses a drop on a dragged item
-/// or inside one before it asks the policy, which it settles through the <see cref="IDropTargetLayout"/> of the control, and it refuses an effect
-/// that the source or the system does not allow. An adapter reads the <see cref="State"/> to draw the indicator, scrolls by its step and ticks
-/// the coordinator from its frame timer.
+/// The coordinator owns the role of a target and nothing of the role of a source. It refuses a drop on a dragged
+/// item or inside one before it asks the policy, which it settles through the <see cref="IDropTargetLayout"/>
+/// of the control, and it refuses an effect that the source or the system does not allow. An adapter reads
+/// the <see cref="State"/> to draw the indicator, scrolls by its step and ticks the coordinator from its frame timer.
 /// </para>
 /// <para>
 /// The work of an accepted drop starts after the drop callback of the system returned, so a policy that raises a dialog
@@ -30,16 +31,20 @@ public sealed class DropTargetCoordinator : IDisposable
 
 	/// <summary>Creates a coordinator for a target.</summary>
 	/// <param name="layout">The facts of the layout of the target.</param>
-	/// <param name="policy">What the target accepts, or <see langword="null"/> for a target that accepts no drop.</param>
-	/// <param name="handleTransferred">
-	/// Called on the thread of the target with the result of an accepted drop that brought items in, before the session completes, so the control
-	/// can select them. It must not throw.
+	/// <param name="policy">
+	/// What the target accepts, or <see langword="null"/> for a target that accepts no drop.
 	/// </param>
-	/// <param name="options">The copy and link keys and the hover delay, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="handleTransferred">
+	/// Called on the thread of the target with the result of an accepted drop
+	/// that brought items in, before the session completes, so the control can select them. It must not throw.
+	/// </param>
+	/// <param name="options">
+	/// The copy and link keys and the hover delay, or <see langword="null"/> to use the defaults.
+	/// </param>
 	/// <param name="timeProvider">The clock of the hover delay, or <see langword="null"/> for the system clock.</param>
 	/// <param name="reportFault">
-	/// Receives each failure the coordinator contained, such as a policy that threw. It runs on the thread of the failure and must not throw.
-	/// A <see langword="null"/> value drops the failures.
+	/// Receives each failure the coordinator contained, such as a policy that threw. It runs on the thread
+	/// of the failure and must not throw. A <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
 	public DropTargetCoordinator(
@@ -70,8 +75,12 @@ public sealed class DropTargetCoordinator : IDisposable
 
 	/// <summary>Reports the pointer over the target during a drag in, and gets the effect a drop would have.</summary>
 	/// <param name="request">What the drag carries, where the pointer is and what the control found there.</param>
-	/// <returns>The single effect to hand back to the system; <see cref="TransferEffects.None"/> when a drop would be refused.</returns>
-	/// <exception cref="ArgumentNullException">The payload of <paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <returns>
+	/// The single effect to hand back to the system; <see cref="TransferEffects.None"/> when a drop would be refused.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// The payload of <paramref name="request"/> is <see langword="null"/>.
+	/// </exception>
 	public TransferEffects HandleDragOver(in DropTargetRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request.Payload);
@@ -102,7 +111,9 @@ public sealed class DropTargetCoordinator : IDisposable
 	/// <summary>Reports a drop on the target.</summary>
 	/// <param name="request">What the drag carries, where the pointer is and what the control found there.</param>
 	/// <returns>The effect for the system now, and the task of the work that follows the callback.</returns>
-	/// <exception cref="ArgumentNullException">The payload of <paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// The payload of <paramref name="request"/> is <see langword="null"/>.
+	/// </exception>
 	public DropResult HandleDrop(in DropTargetRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request.Payload);
@@ -123,10 +134,15 @@ public sealed class DropTargetCoordinator : IDisposable
 		if (session is not null)
 			session.IsHandled = true;
 
-		return new DropResult(decision.Effect, RunDropAsync(policy: _policy, request: built ?? request.ToDropRequest(GetAllowedEffects(request)), decision, session));
+		return new DropResult(
+			decision.Effect,
+			RunDropAsync(policy: _policy, request: built ?? request.ToDropRequest(GetAllowedEffects(request)), decision, session)
+		);
 	}
 
-	/// <summary>Advances the hover timer; the adapter calls it from the frame timer that also scrolls the target.</summary>
+	/// <summary>
+	/// Advances the hover timer; the adapter calls it from the frame timer that also scrolls the target.
+	/// </summary>
 	public void Tick()
 	{
 		if (_hover.TryTakeElapsed(out object? key))
@@ -155,12 +171,19 @@ public sealed class DropTargetCoordinator : IDisposable
 		if (request.IsSameTarget && request.Position.TargetKey is { } target && session is not null && _layout.IsInsideDragged(target, session.Keys))
 			return (DropDecision.Reject("An item cannot be dropped into itself."), null);
 
-		DropDecisionGate.DecisionKey key = new(Position: request.Position, Modifiers: request.Modifiers, AllowedEffects: request.AllowedEffects, session, TargetList: request.TargetList, InsertIndex: request.InsertIndex);
+		DropDecisionGate.DecisionKey key = new(
+			Position: request.Position,
+			Modifiers: request.Modifiers,
+			AllowedEffects: request.AllowedEffects,
+			session,
+			TargetList: request.TargetList,
+			InsertIndex: request.InsertIndex
+		);
 
 		if (_gate.TryGetCurrent(key, out DropDecision current))
 			return (current, null);
 
-		DropRequest built = request.ToDropRequest(GetAllowedEffects(request));
+		var built = request.ToDropRequest(GetAllowedEffects(request));
 		return (_gate.Ask(key, built, _policy), built);
 	}
 

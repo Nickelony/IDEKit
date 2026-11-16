@@ -2,8 +2,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
 /// <summary>Carries the texts of the go to line mode.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned.
-/// A text that holds numbers is a composite format string, and the numbers are formatted with the current culture.
+/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression;
+/// each option validates itself when assigned. A text that holds numbers is a composite format string, and the numbers
+/// are formatted with the current culture.
 /// </remarks>
 public sealed record GoToLineQuickPickOptions
 {
@@ -26,7 +27,8 @@ public sealed record GoToLineQuickPickOptions
 	}
 
 	/// <summary>
-	/// The hint shown in the empty text box while the mode is active; the default is "Type a line number, or line:column, to go to".
+	/// The hint shown in the empty text box while the mode is active; the default is "Type
+	/// a line number, or line:column, to go to".
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string Placeholder
@@ -35,7 +37,9 @@ public sealed record GoToLineQuickPickOptions
 		init => _placeholder = value ?? throw new ArgumentNullException(nameof(Placeholder));
 	}
 
-	/// <summary>The text of the dimmed row that tells no editor is open; the default is "Open a file to go to a line in it.".</summary>
+	/// <summary>
+	/// The text of the dimmed row that tells no editor is open; the default is "Open a file to go to a line in it.".
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string NoEditorText
 	{
@@ -43,11 +47,15 @@ public sealed record GoToLineQuickPickOptions
 		init => _noEditorText = value ?? throw new ArgumentNullException(nameof(NoEditorText));
 	}
 
-	/// <summary>The text of the dimmed row that tells the position of the caret and the range of lines while the typed text is no position.</summary>
+	/// <summary>
+	/// The text of the dimmed row that tells the position of the caret and the range of lines while the typed text
+	/// is no position.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The default is "Current line: {0}, column: {1}. Type a line number between 1 and {2} to go to it.", where <c>{0}</c> is the line of the caret,
-	/// <c>{1}</c> its column and <c>{2}</c> the number of lines of the document.
+	/// The default is "Current line: {0}, column: {1}. Type a line number between 1 and {2}
+	/// to go to it.", where <c>{0}</c> is the line of the caret, <c>{1}</c> its column and <c>{2}</c> the number
+	/// of lines of the document.
 	/// </remarks>
 	public string HintText
 	{
@@ -55,7 +63,9 @@ public sealed record GoToLineQuickPickOptions
 		init => _hintText = value ?? throw new ArgumentNullException(nameof(HintText));
 	}
 
-	/// <summary>The text of the row that names a line; the default is "Go to line {0}", where <c>{0}</c> is the line.</summary>
+	/// <summary>
+	/// The text of the row that names a line; the default is "Go to line {0}", where <c>{0}</c> is the line.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string LineText
 	{
@@ -64,8 +74,8 @@ public sealed record GoToLineQuickPickOptions
 	}
 
 	/// <summary>
-	/// The text of the row that names a line and a column; the default is "Go to line {0}, column {1}", where <c>{0}</c> is the line and <c>{1}</c>
-	/// the column.
+	/// The text of the row that names a line and a column; the default is "Go to line {0}, column {1}",
+	/// where <c>{0}</c> is the line and <c>{1}</c> the column.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string LineColumnText

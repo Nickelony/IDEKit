@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Windowing.Tests;
 
 /// <summary>
-/// Verifies that the progress of a taskbar button reaches the native call of its window system, and what the handle reports elsewhere.
+/// Verifies that the progress of a taskbar button reaches the native call of its window system, and what the handle
+/// reports elsewhere.
 /// </summary>
 [TestClass]
 public sealed class TaskbarProgressHandleTests
@@ -11,7 +12,7 @@ public sealed class TaskbarProgressHandleTests
 	{
 		var taskbar = new RecordingTaskbar();
 
-		using TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(42, NativeWindowKind.Win32), taskbar.Primitives);
+		using var handle = TaskbarProgressHandle.Create(new NativeWindow(42, NativeWindowKind.Win32), taskbar.Primitives);
 
 		Assert.AreEqual((nint)42, taskbar.Opened.Single());
 		Assert.IsTrue(handle.IsShown);
@@ -25,7 +26,7 @@ public sealed class TaskbarProgressHandleTests
 	{
 		var taskbar = new RecordingTaskbar();
 
-		using TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(42, kind), taskbar.Primitives);
+		using var handle = TaskbarProgressHandle.Create(new NativeWindow(42, kind), taskbar.Primitives);
 
 		handle.Set(TaskbarProgressState.Normal, 0.5);
 
@@ -39,7 +40,7 @@ public sealed class TaskbarProgressHandleTests
 	{
 		var taskbar = new RecordingTaskbar { Available = false };
 
-		TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), taskbar.Primitives);
+		var handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), taskbar.Primitives);
 
 		handle.Set(TaskbarProgressState.Indeterminate);
 		handle.Dispose();
@@ -56,11 +57,16 @@ public sealed class TaskbarProgressHandleTests
 	[DataRow(TaskbarProgressState.Normal, 2.0, TaskbarProgressState.Normal, 1.0)]
 	[DataRow(TaskbarProgressState.Normal, -3.0, TaskbarProgressState.Normal, 0.0)]
 	[DataRow(TaskbarProgressState.Normal, double.NaN, TaskbarProgressState.Normal, 0.0)]
-	public void Set_PassesTheStateAndTheFractionClampedToTheUnitRange(TaskbarProgressState state, double fraction, TaskbarProgressState shownState, double shownFraction)
+	public void Set_PassesTheStateAndTheFractionClampedToTheUnitRange(
+		TaskbarProgressState state,
+		double fraction,
+		TaskbarProgressState shownState,
+		double shownFraction
+	)
 	{
 		var taskbar = new RecordingTaskbar();
 
-		using TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), taskbar.Primitives);
+		using var handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), taskbar.Primitives);
 
 		handle.Set(state, fraction);
 
@@ -72,7 +78,7 @@ public sealed class TaskbarProgressHandleTests
 	{
 		var taskbar = new RecordingTaskbar();
 
-		using TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), taskbar.Primitives);
+		using var handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), taskbar.Primitives);
 
 		handle.Set(TaskbarProgressState.Paused);
 
@@ -82,7 +88,7 @@ public sealed class TaskbarProgressHandleTests
 	[TestMethod]
 	public void Set_WithAnUnknownState_Throws()
 	{
-		using TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), new RecordingTaskbar().Primitives);
+		using var handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), new RecordingTaskbar().Primitives);
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => handle.Set((TaskbarProgressState)99));
 	}
 
@@ -90,7 +96,7 @@ public sealed class TaskbarProgressHandleTests
 	public void Dispose_ClearsTheProgressOnceWhateverTheNumberOfCalls()
 	{
 		var taskbar = new RecordingTaskbar();
-		TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), taskbar.Primitives);
+		var handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), taskbar.Primitives);
 
 		handle.Set(TaskbarProgressState.Normal, 0.5);
 
@@ -104,7 +110,7 @@ public sealed class TaskbarProgressHandleTests
 	[TestMethod]
 	public void Set_AfterDispose_Throws()
 	{
-		TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), new RecordingTaskbar().Primitives);
+		var handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32), new RecordingTaskbar().Primitives);
 
 		handle.Dispose();
 
@@ -114,7 +120,7 @@ public sealed class TaskbarProgressHandleTests
 	[TestMethod]
 	public void Set_AfterDisposeOfAHandleThatShowsNothing_Throws()
 	{
-		TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Cocoa), new RecordingTaskbar().Primitives);
+		var handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Cocoa), new RecordingTaskbar().Primitives);
 
 		handle.Dispose();
 
@@ -126,7 +132,7 @@ public sealed class TaskbarProgressHandleTests
 	{
 		foreach (NativeWindowKind kind in Enum.GetValues<NativeWindowKind>())
 		{
-			using TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(0, kind));
+			using var handle = TaskbarProgressHandle.Create(new NativeWindow(0, kind));
 			Assert.IsFalse(handle.IsShown, $"{kind} with no window shows no progress.");
 		}
 	}
@@ -135,7 +141,7 @@ public sealed class TaskbarProgressHandleTests
 	public void Set_OnAWindowThatDoesNotExist_ReachesTheShellWithoutThrowing()
 	{
 		// On Windows this opens the taskbar list of the shell and the shell rejects the handle; elsewhere nothing is shown. Neither throws.
-		using TaskbarProgressHandle handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32));
+		using var handle = TaskbarProgressHandle.Create(new NativeWindow(1, NativeWindowKind.Win32));
 
 		handle.Set(TaskbarProgressState.Indeterminate);
 		handle.Set(TaskbarProgressState.Normal, 0.5);

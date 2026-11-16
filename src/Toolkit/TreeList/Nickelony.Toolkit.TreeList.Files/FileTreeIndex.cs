@@ -1,12 +1,13 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// The names of every file and folder below a root folder, read once and kept current by the reloads of folders, so a filter text finds a name
-/// in a folder that no row has opened.
+/// The names of every file and folder below a root folder, read once and kept current by the reloads of folders,
+/// so a filter text finds a name in a folder that no row has opened.
 /// </summary>
 /// <remarks>
-/// The index reads the folders on a pool thread when it is created, and a search waits on <see cref="Ready"/>. A reload that arrives while it reads
-/// is applied once the first read ends. A folder that is not in the index yet is added by the reload of the folder above it.
+/// The index reads the folders on a pool thread when it is created, and a search waits on <see cref="Ready"/>.
+/// A reload that arrives while it reads is applied once the first read ends. A folder that is not in the index
+/// yet is added by the reload of the folder above it.
 /// </remarks>
 internal sealed class FileTreeIndex : IDisposable
 {
@@ -26,10 +27,13 @@ internal sealed class FileTreeIndex : IDisposable
 	/// <summary>Creates the index and starts reading the root folder.</summary>
 	/// <param name="rootFolderPath">The root folder.</param>
 	/// <param name="readFolder">
-	/// Reads the visible entries of a folder in the order of the tree, or gives <see langword="null"/> for a folder that does not exist.
+	/// Reads the visible entries of a folder in the order of the tree, or gives <see langword="null"/> for a folder
+	/// that does not exist.
 	/// </param>
 	/// <param name="comparison">How paths compare.</param>
-	/// <param name="nesting">The nesting rules whose parent a match reports, or <see langword="null"/> for none.</param>
+	/// <param name="nesting">
+	/// The nesting rules whose parent a match reports, or <see langword="null"/> for none.
+	/// </param>
 	/// <param name="cancellationToken">A token that stops the first read when the owner is done.</param>
 	internal FileTreeIndex(
 		string rootFolderPath,
@@ -89,8 +93,12 @@ internal sealed class FileTreeIndex : IDisposable
 
 			HashSet<string> now = new(entries.Where(entry => entry.IsDirectory).Select(entry => entry.Path), _comparer);
 
-			foreach (string gone in previous?.Entries.Where(entry => entry.IsDirectory && !now.Contains(entry.Path)).Select(entry => entry.Path) ?? [])
+			foreach (
+				string gone in previous?.Entries.Where(entry => entry.IsDirectory && !now.Contains(entry.Path)).Select(entry => entry.Path) ?? []
+			)
+			{
 				Remove(gone);
+			}
 
 			appeared.AddRange(now.Where(path => !_folders.ContainsKey(path)));
 		}
@@ -111,8 +119,9 @@ internal sealed class FileTreeIndex : IDisposable
 	/// <param name="limit">The most matches to return.</param>
 	/// <param name="cancellationToken">A token that can cancel the search.</param>
 	/// <returns>
-	/// The best matches first, at most <paramref name="limit"/> of them: in the substring mode the names that start with the text come first,
-	/// and in the fuzzy mode the names that score highest do, with equal scores in the order of the tree.
+	/// The best matches first, at most <paramref name="limit"/> of them: in the substring mode the names that start
+	/// with the text come first, and in the fuzzy mode the names that score highest do, with equal scores in the order
+	/// of the tree.
 	/// </returns>
 	internal IReadOnlyList<FileTreeIndexMatch> Find(TreeListFilterQuery query, int limit, CancellationToken cancellationToken)
 	{
@@ -152,7 +161,10 @@ internal sealed class FileTreeIndex : IDisposable
 			.. found
 				.OrderByDescending(match => match.Score)
 				.Take(limit)
-				.Select(match => new FileTreeIndexMatch(match.Path, match.Entry.IsDirectory ? null : GetNestingParentPath(match.FolderPath, match.Folder, match.Entry.Name))),
+				.Select(match => new FileTreeIndexMatch(
+					match.Path,
+					match.Entry.IsDirectory ? null : GetNestingParentPath(match.FolderPath, match.Folder, match.Entry.Name)
+				)),
 		];
 	}
 

@@ -47,7 +47,7 @@ public sealed class DocumentColorPayloadTests
 			new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 13))
 		);
 
-		using JsonDocument document = JsonDocument.Parse(WireJsonTestHelpers.Serialize(parameters));
+		using var document = JsonDocument.Parse(WireJsonTestHelpers.Serialize(parameters));
 		JsonElement json = document.RootElement;
 
 		Assert.AreEqual("file:///a.lua", json.GetProperty("textDocument").GetProperty("uri").GetString());

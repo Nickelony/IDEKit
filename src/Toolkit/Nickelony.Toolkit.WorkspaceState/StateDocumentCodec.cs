@@ -3,15 +3,17 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace Nickelony.Toolkit.WorkspaceState;
 
-/// <summary>Converts a document of a state file to and from its JSON bytes through the metadata that the caller supplies.</summary>
+/// <summary>
+/// Converts a document of a state file to and from its JSON bytes through the metadata that the caller supplies.
+/// </summary>
 internal static class StateDocumentCodec
 {
 	private static ReadOnlySpan<byte> Utf8ByteOrderMark => [0xEF, 0xBB, 0xBF];
 
 	/// <summary>Decodes the bytes of a read to a document.</summary>
 	/// <returns>
-	/// The result of the read with the document as its value, or a failed result when the content is not valid JSON for the document
-	/// or is the literal <c>null</c>; a read that did not reach the content passes through.
+	/// The result of the read with the document as its value, or a failed result when the content is not valid JSON
+	/// for the document or is the literal <c>null</c>; a read that did not reach the content passes through.
 	/// </returns>
 	/// <remarks>
 	/// A UTF-8 byte-order mark in front of the JSON is skipped, because RFC 8259 lets a reader accept

@@ -8,7 +8,9 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>A test class is sealed or abstract, or it is the base of another class, so a reader knows whether a class is a leaf.</summary>
+/// <summary>
+/// A test class is sealed or abstract, or it is the base of another class, so a reader knows whether a class is a leaf.
+/// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class TestClassGuardTests
@@ -75,7 +77,9 @@ public sealed class TestClassGuardTests
 		);
 	}
 
-	/// <summary>The namespace, the enclosing types and the name of a class, so the parts of a partial class share one key.</summary>
+	/// <summary>
+	/// The namespace, the enclosing types and the name of a class, so the parts of a partial class share one key.
+	/// </summary>
 	private static string QualifiedName(ClassDeclarationSyntax declaration)
 	{
 		IEnumerable<string> outer = declaration
@@ -90,8 +94,8 @@ public sealed class TestClassGuardTests
 	}
 
 	/// <summary>
-	/// The qualified names that each base of a class may stand for, as C# looks a name up: in the namespaces and types around the class, outward,
-	/// and then in the namespaces its file and its project import.
+	/// The qualified names that each base of a class may stand for, as C# looks a name up: in the namespaces and types
+	/// around the class, outward, and then in the namespaces its file and its project import.
 	/// </summary>
 	private static IEnumerable<string> CandidateBaseNames(ClassDeclarationSyntax declaration, IEnumerable<string> projectImports)
 	{
@@ -120,8 +124,8 @@ public sealed class TestClassGuardTests
 	}
 
 	/// <summary>
-	/// For each file of a test project, the namespaces that apply to it without a <c>using</c> of its own: the global usings and the <c>Using</c>
-	/// items of the projects that compile it.
+	/// For each file of a test project, the namespaces that apply to it without a <c>using</c>
+	/// of its own: the global usings and the <c>Using</c> items of the projects that compile it.
 	/// </summary>
 	private static Dictionary<string, HashSet<string>> ProjectImports()
 	{
@@ -166,7 +170,9 @@ public sealed class TestClassGuardTests
 		return importsByPath;
 	}
 
-	/// <summary>Reports whether a class carries a <c>[TestClass]</c> attribute, or a derived one such as the Avalonia host's.</summary>
+	/// <summary>
+	/// Reports whether a class carries a <c>[TestClass]</c> attribute, or a derived one such as the Avalonia host's.
+	/// </summary>
 	private static bool IsTestClass(ClassDeclarationSyntax declaration)
 	{
 		return declaration
@@ -175,7 +181,10 @@ public sealed class TestClassGuardTests
 			.Any(name => name.EndsWith("TestClass", StringComparison.Ordinal) || name.EndsWith("TestClassAttribute", StringComparison.Ordinal));
 	}
 
-	/// <summary>A possibly qualified type name as written, without its type arguments, such as <c>Ns.Base</c> from <c>Ns.Base&lt;T&gt;</c>.</summary>
+	/// <summary>
+	/// A possibly qualified type name as written, without its type arguments, such as <c>Ns.Base</c>
+	/// from <c>Ns.Base&lt;T&gt;</c>.
+	/// </summary>
 	private static string WrittenName(TypeSyntax type)
 	{
 		return type switch
@@ -187,7 +196,9 @@ public sealed class TestClassGuardTests
 		};
 	}
 
-	/// <summary>The last name of a possibly qualified or generic type, such as <c>Base</c> from <c>Ns.Base&lt;T&gt;</c>.</summary>
+	/// <summary>
+	/// The last name of a possibly qualified or generic type, such as <c>Base</c> from <c>Ns.Base&lt;T&gt;</c>.
+	/// </summary>
 	private static string SimpleName(TypeSyntax type)
 	{
 		return type switch

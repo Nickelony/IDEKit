@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.Localization;
 
 /// <summary>Looks up the strings of one type, so a key names only what is inside the scope of the type.</summary>
 /// <remarks>
-/// The scope is immutable and owns no state beyond the <see cref="Localizer"/> it reads, so one instance serves every thread and a view model keeps
-/// it for its lifetime. A key that starts with <c>~</c> is absolute.
+/// The scope is immutable and owns no state beyond the <see cref="Localizer"/> it reads, so one instance serves
+/// every thread and a view model keeps it for its lifetime. A key that starts with <c>~</c> is absolute.
 /// </remarks>
 public sealed class ScopedLocalizer
 {

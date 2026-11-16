@@ -41,7 +41,12 @@ public sealed class DockingSnapshotTests
 	[TestMethod]
 	public void AnAreaMatches_OnlyWithTheSameBoundsAndMaximizedFlag()
 	{
-		var area = new DockingAreaSnapshot { Key = s_paneA, Root = Pane(s_paneB, s_documentA), Bounds = new WindowBounds(X: 1, Y: 2, Width: 3, Height: 4) };
+		var area = new DockingAreaSnapshot
+		{
+			Key = s_paneA,
+			Root = Pane(s_paneB, s_documentA),
+			Bounds = new WindowBounds(X: 1, Y: 2, Width: 3, Height: 4),
+		};
 
 		Assert.IsTrue(area.Matches(area with { }));
 		Assert.IsFalse(area.Matches(area with { Bounds = new WindowBounds(X: 1, Y: 2, Width: 3, Height: 5) }));
@@ -69,7 +74,12 @@ public sealed class DockingSnapshotTests
 
 		Assert.IsTrue(wanted.Matches(wanted with { ActivePaneKey = null, LastActivePaneKey = s_paneA }));
 		Assert.IsFalse(wanted.Matches(wanted with { ActivePaneKey = null, LastActivePaneKey = s_paneB }));
-		Assert.IsTrue(wanted.Matches(wanted with { ActivePaneKey = null, LastActivePaneKey = null }), "A library that reports no pane has no opinion.");
+
+		Assert.IsTrue(
+			wanted.Matches(wanted with { ActivePaneKey = null, LastActivePaneKey = null }),
+			"A library that reports no pane has no opinion."
+		);
+
 		Assert.IsTrue(wanted.Matches(wanted with { ActivePaneKey = s_paneA, LastActivePaneKey = s_paneB }), "The pane that has the focus wins.");
 	}
 

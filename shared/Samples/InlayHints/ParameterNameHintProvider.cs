@@ -4,15 +4,18 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
-/// <summary>Hints the name of the parameter in front of each argument of a call to a function that the document declares.</summary>
+/// <summary>
+/// Hints the name of the parameter in front of each argument of a call to a function that the document declares.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The provider reads the declarations of the document with <see cref="DeclarationScanner"/> and the calls with a pattern, so it knows no
-/// function of a library and no method. An argument that is the name of its parameter, an argument beyond the parameters and a call inside
-/// a comment or a string get no hint.
+/// The provider reads the declarations of the document with <see cref="DeclarationScanner"/> and the calls
+/// with a pattern, so it knows no function of a library and no method. An argument that is the name of its parameter,
+/// an argument beyond the parameters and a call inside a comment or a string get no hint.
 /// </para>
 /// <para>
-/// The language-server provider of the sample answers the same request from the Lua server, which names the parameters of a library function too.
+/// The language-server provider of the sample answers the same request from the Lua server, which names the parameters
+/// of a library function too.
 /// </para>
 /// </remarks>
 internal sealed partial class ParameterNameHintProvider : IInlayHintProvider

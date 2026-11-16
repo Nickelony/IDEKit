@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
 /// <summary>
-/// Pins how the ranker turns the items of a provider into rows: the filter, the order of equal scores, the recent items,
-/// the groups with their counts, the bound on the number of items and the highlights.
+/// Pins how the ranker turns the items of a provider into rows: the filter, the order of equal scores,
+/// the recent items, the groups with their counts, the bound on the number of items and the highlights.
 /// </summary>
 [TestClass]
 public sealed class QuickPickRankerTests
@@ -567,7 +567,12 @@ public sealed class QuickPickRankerTests
 	{
 		var provider = new ScriptedQuickPickProvider { RecentGroup = s_recentGroup };
 
-		QuickPickItem[] items = [new QuickPickItem("a", "a"), new QuickPickItem("b.new", "b") { FormerKeys = ["b.old"] }, new QuickPickItem("c", "c")];
+		QuickPickItem[] items =
+		[
+			new QuickPickItem("a", "a"),
+			new QuickPickItem("b.new", "b") { FormerKeys = ["b.old"] },
+			new QuickPickItem("c", "c"),
+		];
 
 		IReadOnlyList<QuickPickRow> rows = Rank(provider, query: "", items, recentKeys: ["c", "b.old", "b.new", "a"]);
 

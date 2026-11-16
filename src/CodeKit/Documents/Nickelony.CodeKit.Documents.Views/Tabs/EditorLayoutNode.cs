@@ -1,7 +1,8 @@
 namespace Nickelony.CodeKit.Documents.Views.Tabs;
 
 /// <summary>
-/// A part of the arrangement of an editor area: one <see cref="EditorGroup"/>, or an <see cref="EditorSplit"/> of two or more parts.
+/// A part of the arrangement of an editor area: one <see cref="EditorGroup"/>, or an <see cref="EditorSplit"/> of two
+/// or more parts.
 /// </summary>
 public abstract class EditorLayoutNode
 {

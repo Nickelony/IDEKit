@@ -20,7 +20,12 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		List<(IReadOnlyList<SemanticToken> Tokens, long? Version)> delivered = [];
 
-		using IDisposable subscription = source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: (tokens, version) => delivered.Add((tokens, version)));
+		using IDisposable subscription = source.Subscribe(
+			documentUri: TestDocumentUris.Of("a.lua"),
+			identity: new DocumentIdentityPolicy(),
+			dispatcher,
+			onChanged: (tokens, version) => delivered.Add((tokens, version))
+		);
 
 		source.Raise(TestDocumentUris.Of("b.lua"), [current], version: 9);
 		source.Raise(TestDocumentUris.Of("a.lua"), [updated], version: 7);
@@ -98,7 +103,15 @@ public sealed class SemanticTokensSourceExtensionsTests
 			ReadFailure = new InvalidOperationException("The source failed."),
 		};
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => source.Subscribe(documentUri: TestDocumentUris.Of("a.lua"), identity: new DocumentIdentityPolicy(), dispatcher, onChanged: static (_, _) => { }));
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			source.Subscribe(
+				documentUri: TestDocumentUris.Of("a.lua"),
+				identity: new DocumentIdentityPolicy(),
+				dispatcher,
+				onChanged: static (_, _) => { }
+			)
+		);
+
 		Assert.AreEqual(0, source.HandlerCount);
 	}
 
@@ -125,7 +138,8 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 			ReadCount++;
 
-			var set = documentUri == TestDocumentUris.Of("a.lua") ? new SemanticTokensSnapshot([Current], CurrentVersion) : SemanticTokensSnapshot.Empty;
+			SemanticTokensSnapshot set =
+				documentUri == TestDocumentUris.Of("a.lua") ? new SemanticTokensSnapshot([Current], CurrentVersion) : SemanticTokensSnapshot.Empty;
 
 			OnTokensRead?.Invoke();
 

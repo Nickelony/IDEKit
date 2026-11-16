@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers how one icon yields the sizes a target wants: exact images kept, larger ones scaled down, missing sizes reported.</summary>
+/// <summary>
+/// Covers how one icon yields the sizes a target wants: exact images kept,
+/// larger ones scaled down, missing sizes reported.
+/// </summary>
 [TestClass]
 public sealed class IconImageSetResizeTests
 {
@@ -36,7 +39,7 @@ public sealed class IconImageSetResizeTests
 		IconResizeResult result = Icon(1024).ResizeTo([512, 16, 256, 32]);
 
 		Assert.IsNotNull(result.Icon);
-		Assert.AreSequenceEqual(new[] { 16, 32, 256, 512 }, result.Icon.Select(image => image.Width).ToArray());
+		Assert.AreSequenceEqual([16, 32, 256, 512], [.. result.Icon.Select(image => image.Width)]);
 		Assert.IsEmpty(result.MissingSizes);
 	}
 
@@ -46,8 +49,8 @@ public sealed class IconImageSetResizeTests
 		IconResizeResult result = Icon(16, 64).ResizeTo([16, 64, 128, 512]);
 
 		Assert.IsNotNull(result.Icon);
-		Assert.AreSequenceEqual(new[] { 16, 64 }, result.Icon.Select(image => image.Width).ToArray());
-		Assert.AreSequenceEqual(new[] { 128, 512 }, result.MissingSizes.ToArray());
+		Assert.AreSequenceEqual([16, 64], [.. result.Icon.Select(image => image.Width)]);
+		Assert.AreSequenceEqual([128, 512], [.. result.MissingSizes]);
 		Assert.IsEmpty(result.UpscaledSizes);
 	}
 
@@ -59,28 +62,34 @@ public sealed class IconImageSetResizeTests
 		IconResizeResult result = icon.ResizeTo([64, 128], allowUpscaling: true);
 
 		Assert.IsNotNull(result.Icon);
-		Assert.AreSequenceEqual(new[] { 64, 128 }, result.Icon.Select(image => image.Width).ToArray());
+		Assert.AreSequenceEqual([64, 128], [.. result.Icon.Select(image => image.Width)]);
 		Assert.IsEmpty(result.MissingSizes);
-		Assert.AreSequenceEqual(new[] { 128 }, result.UpscaledSizes.ToArray());
+		Assert.AreSequenceEqual([128], [.. result.UpscaledSizes]);
 		Assert.AreSequenceEqual(icon[1].Decode().Resize(128, 128).Pixels.ToArray(), result.Icon[1].Decode().Pixels.ToArray());
 	}
 
 	[TestMethod]
 	public void ResizeTo_ANonSquareImage_FeedsNoSize()
 	{
-		var icon = new IconImageSet([new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4])))]);
+		var icon = new IconImageSet([
+			new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4]))),
+		]);
 
 		IconResizeResult result = icon.ResizeTo([16, 64], allowUpscaling: true);
 
 		Assert.IsNull(result.Icon);
-		Assert.AreSequenceEqual(new[] { 16, 64 }, result.MissingSizes.ToArray());
+		Assert.AreSequenceEqual([16, 64], [.. result.MissingSizes]);
 	}
 
 	[TestMethod]
 	public void ResizeTo_TwoImagesOfOneSize_UsesTheDeeperOne()
 	{
 		RasterImage deep = IcnsTestHelpers.Pattern(32, 1);
-		var icon = new IconImageSet([new IconImage(width: 32, height: 32, bitsPerPixel: 8, data: PngCodec.Encode(IcnsTestHelpers.Pattern(32, 2))), IconImage.FromPng(deep)]);
+
+		var icon = new IconImageSet([
+			new IconImage(width: 32, height: 32, bitsPerPixel: 8, data: PngCodec.Encode(IcnsTestHelpers.Pattern(32, 2))),
+			IconImage.FromPng(deep),
+		]);
 
 		IconResizeResult result = icon.ResizeTo([32]);
 

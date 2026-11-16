@@ -61,6 +61,7 @@
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="Padding" Value="10" />
 		<Setter Property="Width" Value="280" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border
@@ -145,31 +146,46 @@
 
 							<Grid Margin="0,8,0,0" ColumnDefinitions="*,*,*,*">
 								<StackPanel Grid.Column="0" Margin="0,0,4,0">
-									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Red, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBlock
+										Classes="caption"
+										Text="{ReflectionBinding Labels.Red, RelativeSource={RelativeSource TemplatedParent}}"
+									/>
 									<TextBox
 										Name="PART_RedField"
 										AutomationProperties.Name="{ReflectionBinding Labels.RedName, RelativeSource={RelativeSource TemplatedParent}}"
 										MaxLength="3"
 									/>
 								</StackPanel>
+
 								<StackPanel Grid.Column="1" Margin="2,0,2,0">
-									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Green, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBlock
+										Classes="caption"
+										Text="{ReflectionBinding Labels.Green, RelativeSource={RelativeSource TemplatedParent}}"
+									/>
 									<TextBox
 										Name="PART_GreenField"
 										AutomationProperties.Name="{ReflectionBinding Labels.GreenName, RelativeSource={RelativeSource TemplatedParent}}"
 										MaxLength="3"
 									/>
 								</StackPanel>
+
 								<StackPanel Grid.Column="2" Margin="2,0,2,0">
-									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Blue, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBlock
+										Classes="caption"
+										Text="{ReflectionBinding Labels.Blue, RelativeSource={RelativeSource TemplatedParent}}"
+									/>
 									<TextBox
 										Name="PART_BlueField"
 										AutomationProperties.Name="{ReflectionBinding Labels.BlueName, RelativeSource={RelativeSource TemplatedParent}}"
 										MaxLength="3"
 									/>
 								</StackPanel>
+
 								<StackPanel Name="AlphaFieldGroup" Grid.Column="3" Margin="4,0,0,0" IsVisible="False">
-									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBlock
+										Classes="caption"
+										Text="{ReflectionBinding Labels.Alpha, RelativeSource={RelativeSource TemplatedParent}}"
+									/>
 									<TextBox
 										Name="PART_AlphaField"
 										AutomationProperties.Name="{ReflectionBinding Labels.AlphaName, RelativeSource={RelativeSource TemplatedParent}}"
@@ -180,7 +196,10 @@
 
 							<Grid Name="IntensityRow" Margin="0,8,0,0" ColumnDefinitions="*,64" IsVisible="False">
 								<StackPanel Grid.Column="0" Margin="0,0,8,0">
-									<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}" />
+									<TextBlock
+										Classes="caption"
+										Text="{ReflectionBinding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}"
+									/>
 									<Slider
 										Name="PART_IntensitySlider"
 										AutomationProperties.Name="{ReflectionBinding Labels.Intensity, RelativeSource={RelativeSource TemplatedParent}}"
@@ -189,6 +208,7 @@
 										SmallChange="0.01"
 									/>
 								</StackPanel>
+
 								<TextBox
 									Name="PART_IntensityField"
 									Grid.Column="1"
@@ -208,20 +228,12 @@
 							/>
 						</StackPanel>
 
-						<ItemsControl
-							Name="PART_Palettes"
-							Focusable="False"
-							IsTabStop="False"
-							ItemsSource="{TemplateBinding Palettes}"
-						>
+						<ItemsControl Name="PART_Palettes" Focusable="False" IsTabStop="False" ItemsSource="{TemplateBinding Palettes}">
 							<ItemsControl.ItemTemplate>
 								<DataTemplate x:DataType="colorspaces:ColorPalette">
 									<StackPanel Margin="0,8,0,0">
 										<TextBlock Classes="caption" Text="{Binding Name}" />
-										<local:ColorSwatchGrid
-											Palette="{Binding}"
-											SelectedColor="{Binding $parent[local:ColorPicker].LiveColor}"
-										/>
+										<local:ColorSwatchGrid Palette="{Binding}" SelectedColor="{Binding $parent[local:ColorPicker].LiveColor}" />
 									</StackPanel>
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
@@ -251,15 +263,19 @@
 		<Style Selector="^:expanded /template/ StackPanel#Details">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
+
 		<Style Selector="^:has-alpha /template/ local|ColorSlider#PART_AlphaSlider">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
+
 		<Style Selector="^:has-alpha /template/ StackPanel#AlphaFieldGroup">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
+
 		<Style Selector="^:has-intensity /template/ Grid#IntensityRow">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
+
 		<Style Selector="^:has-recent /template/ StackPanel#RecentGroup">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>

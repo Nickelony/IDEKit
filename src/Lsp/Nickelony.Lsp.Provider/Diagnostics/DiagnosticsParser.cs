@@ -7,22 +7,25 @@ using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Parses language-server diagnostics payloads into document diagnostics tied to tracked document versions.</summary>
+/// <summary>
+/// Parses language-server diagnostics payloads into document diagnostics tied to tracked document versions.
+/// </summary>
 /// <remarks>
-/// The mapping is language-neutral; the language-specific rules - the blank-message fallback and the word-character rule used when a malformed range
-/// falls back to a word anchor - arrive through <see cref="DiagnosticMappingPolicy"/>.
+/// The mapping is language-neutral; the language-specific rules - the blank-message fallback and the word-character
+/// rule used when a malformed range falls back to a word anchor - arrive through <see cref="DiagnosticMappingPolicy"/>.
 /// </remarks>
 internal static class DiagnosticsParser
 {
 	/// <summary>Parses a diagnostics notification into document diagnostics for a tracked document.</summary>
 	/// <returns>
-	/// <see langword="true"/> when the payload can be accepted for the tracked document version; otherwise, <see langword="false"/> when the payload
-	/// version is known and does not match the tracked version.
+	/// <see langword="true"/> when the payload can be accepted
+	/// for the tracked document version; otherwise, <see langword="false"/> when the payload version is known
+	/// and does not match the tracked version.
 	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// A payload with an unknown version (<c>0</c>) is accepted; whether it is stored, and whether it advances the cached version,
-	/// is decided by the document tracker.
+	/// A payload with an unknown version (<c>0</c>) is accepted; whether it is stored, and whether it advances
+	/// the cached version, is decided by the document tracker.
 	/// </para>
 	/// <para>
 	/// Accepted diagnostics are ordered by start offset, then by severity rank (errors first), and finally by the order
@@ -48,7 +51,14 @@ internal static class DiagnosticsParser
 			return false;
 
 		IReadOnlyList<DiagnosticEntry> diagnostics = parameters.Diagnostics is { Count: > 0 }
-			? BuildEntries(documentUri, content, payloads: parameters.Diagnostics, policy, lineTerminators, relatedInformation: relatedInformation ?? RelatedInformationContext.Default)
+			? BuildEntries(
+				documentUri,
+				content,
+				payloads: parameters.Diagnostics,
+				policy,
+				lineTerminators,
+				relatedInformation: relatedInformation ?? RelatedInformationContext.Default
+			)
 			: [];
 
 		publishedDiagnostics = new ParsedDiagnostics(documentUri, diagnostics, diagnosticsVersion);
@@ -76,8 +86,21 @@ internal static class DiagnosticsParser
 		{
 			DiagnosticSeverity severity = DiagnosticSeverityConversion.FromProtocol(diagnosticPayload.Severity);
 
-			if (!TryCreateDiagnostic(lineMap, diagnosticPayload, severity, policy, documentUri, relatedInformation, positions, out Diagnostic? diagnostic))
+			if (
+				!TryCreateDiagnostic(
+					lineMap,
+					diagnosticPayload,
+					severity,
+					policy,
+					documentUri,
+					relatedInformation,
+					positions,
+					out Diagnostic? diagnostic
+				)
+			)
+			{
 				continue;
+			}
 
 			// The whole raw payload is cached so a code-action context can echo the fields the shared
 			// diagnostic does not model (data) and the related locations as the server sent them.
@@ -126,9 +149,10 @@ internal static class DiagnosticsParser
 
 	/// <summary>Creates one shared diagnostic from a protocol payload.</summary>
 	/// <remarks>
-	/// Coordinates that exceed the current snapshot are clamped so a stale range cannot drop the diagnostic. A server-inverted range
-	/// (end before start) is not clamped into a fabricated order: it collapses to a zero-length range at its start position and falls
-	/// back to the word or content anchor there. A diagnostic without a range, or a position that cannot be mapped at all, is skipped.
+	/// Coordinates that exceed the current snapshot are clamped so a stale range cannot drop the diagnostic.
+	/// A server-inverted range (end before start) is not clamped into a fabricated order: it collapses to a zero-length
+	/// range at its start position and falls back to the word or content anchor there. A diagnostic without a range,
+	/// or a position that cannot be mapped at all, is skipped.
 	/// </remarks>
 	private static bool TryCreateDiagnostic(
 		TextLineMap lineMap,
@@ -196,11 +220,20 @@ internal static class DiagnosticsParser
 			Code = GetCode(diagnosticPayload),
 			CodeLink = GetCodeLink(diagnosticPayload),
 			Tags = GetTags(diagnosticPayload, policy),
-			RelatedInformation = DiagnosticRelatedInformationParser.Parse(payloads: diagnosticPayload.RelatedInformation, documentUri, context: relatedInformation, positions),
+
+			RelatedInformation = DiagnosticRelatedInformationParser.Parse(
+				payloads: diagnosticPayload.RelatedInformation,
+				documentUri,
+				context: relatedInformation,
+				positions
+			),
 		};
 	}
 
-	/// <summary>Returns the displayed diagnostic message: the server message trimmed, or the policy's fixed fallback for a blank one.</summary>
+	/// <summary>
+	/// Returns the displayed diagnostic message: the server message trimmed, or the policy's fixed fallback
+	/// for a blank one.
+	/// </summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <param name="policy">The language-specific mapping rules.</param>
 	/// <returns>The display message.</returns>
@@ -210,12 +243,17 @@ internal static class DiagnosticsParser
 		return string.IsNullOrWhiteSpace(message) ? policy.UnknownMessage : message;
 	}
 
-	/// <summary>Returns the diagnostic source attribution, or <see langword="null"/> when the server supplied none.</summary>
+	/// <summary>
+	/// Returns the diagnostic source attribution, or <see langword="null"/> when the server supplied none.
+	/// </summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <returns>The trimmed source, or <see langword="null"/>.</returns>
 	internal static string? GetSource(Protocol.DiagnosticPayload diagnosticPayload) => OptionalTextNormalizer.Normalize(diagnosticPayload.Source);
 
-	/// <summary>Returns the tags of the diagnostic: the ones the server sent, and the deprecated tag for a code the policy lists.</summary>
+	/// <summary>
+	/// Returns the tags of the diagnostic: the ones the server sent, and the deprecated tag for a code
+	/// the policy lists.
+	/// </summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <param name="policy">The language-specific mapping rules, which list the codes of deprecated symbols.</param>
 	/// <returns>The tag flags; <see cref="DiagnosticTags.None"/> for a diagnostic that carries no tag.</returns>
@@ -225,17 +263,25 @@ internal static class DiagnosticsParser
 		return GetCode(diagnosticPayload) is { } code && policy.DeprecatedCodes.Contains(code) ? tags | DiagnosticTags.Deprecated : tags;
 	}
 
-	/// <summary>Returns the link to the documentation of the diagnostic code, or <see langword="null"/> when the server supplied none.</summary>
+	/// <summary>
+	/// Returns the link to the documentation of the diagnostic code, or <see langword="null"/> when the server
+	/// supplied none.
+	/// </summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
-	/// <returns>The absolute link, or <see langword="null"/> when the server sent no link or one that is not an absolute URI.</returns>
+	/// <returns>
+	/// The absolute link, or <see langword="null"/> when the server sent no link or one that is not an absolute URI.
+	/// </returns>
 	internal static Uri? GetCodeLink(Protocol.DiagnosticPayload diagnosticPayload) =>
 		Uri.TryCreate(diagnosticPayload.CodeDescription?.Href, UriKind.Absolute, out Uri? link) ? link : null;
 
-	/// <summary>Returns the diagnostic code attribution, or <see langword="null"/> when the server supplied none.</summary>
+	/// <summary>
+	/// Returns the diagnostic code attribution, or <see langword="null"/> when the server supplied none.
+	/// </summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <returns>The trimmed code, or <see langword="null"/>.</returns>
 	/// <remarks>
-	/// A string code is trimmed and a numeric code keeps its raw JSON text, so the value stays stable across number formats.
+	/// A string code is trimmed and a numeric code keeps its raw JSON text, so the value stays stable
+	/// across number formats.
 	/// </remarks>
 	internal static string? GetCode(Protocol.DiagnosticPayload diagnosticPayload)
 	{

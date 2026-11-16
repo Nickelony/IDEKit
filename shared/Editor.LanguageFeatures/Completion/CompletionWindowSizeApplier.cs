@@ -14,8 +14,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 /// <summary>Sets the width of a completion window to what its items need, within the configured limits.</summary>
 /// <remarks>
-/// The width is measured on every call, because the item template, the font and the chrome of the window can change between two opens and an in-place
-/// refresh replaces the items.
+/// The width is measured on every call, because the item template, the font and the chrome of the window can change
+/// between two opens and an in-place refresh replaces the items.
 /// </remarks>
 internal sealed class CompletionWindowSizeApplier
 {

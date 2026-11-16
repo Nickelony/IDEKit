@@ -1,9 +1,12 @@
 namespace Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 
-/// <summary>Represents a color by its red, green, blue and alpha channels, each between 0 and 1, as the language server protocol writes it.</summary>
+/// <summary>
+/// Represents a color by its red, green, blue and alpha channels, each between 0 and 1, as the language server protocol
+/// writes it.
+/// </summary>
 /// <remarks>
-/// The default value is transparent black. A host converts to the byte channels of its engine with <see cref="RedByte"/> and its siblings,
-/// which round to the nearest byte.
+/// The default value is transparent black. A host converts to the byte channels of its engine
+/// with <see cref="RedByte"/> and its siblings, which round to the nearest byte.
 /// </remarks>
 public readonly record struct RgbaColor
 {

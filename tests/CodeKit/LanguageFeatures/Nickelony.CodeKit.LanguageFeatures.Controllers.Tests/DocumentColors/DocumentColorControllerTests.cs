@@ -254,7 +254,10 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: TestContext.CancellationToken
+			);
 
 			Assert.HasCount(2, presentations);
 
@@ -273,7 +276,7 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			RgbaColor picked = RgbaColor.FromBytes(0, 0, 255);
+			var picked = RgbaColor.FromBytes(0, 0, 255);
 
 			await controller.GetPresentationsAsync(Color(), picked, TestContext.CancellationToken);
 
@@ -302,7 +305,10 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			Assert.IsEmpty(await controller.GetPresentationsAsync(Color(offset: Source.Length + 5), cancellationToken: TestContext.CancellationToken));
+			Assert.IsEmpty(
+				await controller.GetPresentationsAsync(Color(offset: Source.Length + 5), cancellationToken: TestContext.CancellationToken)
+			);
+
 			Assert.IsEmpty(host.Provider.PresentationRequests);
 		}
 
@@ -323,7 +329,10 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: TestContext.CancellationToken
+			);
 
 			Assert.IsTrue(controller.TryApplyPresentation(presentations[1]));
 
@@ -345,7 +354,10 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: TestContext.CancellationToken
+			);
 
 			host.Text = "local c = 1";
 
@@ -361,7 +373,11 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			IReadOnlyList<ColorPresentation> first = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			IReadOnlyList<ColorPresentation> first = await controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: TestContext.CancellationToken
+			);
+
 			await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
 
 			Assert.IsFalse(controller.TryApplyPresentation(first[0]));
@@ -377,7 +393,11 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: TestContext.CancellationToken
+			);
+
 			Assert.IsFalse(controller.TryApplyPresentation(presentations[0]));
 		}
 	}
@@ -390,7 +410,10 @@ public sealed class DocumentColorControllerTests
 
 		using (controller)
 		{
-			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(Color(), cancellationToken: TestContext.CancellationToken);
+			IReadOnlyList<ColorPresentation> presentations = await controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: TestContext.CancellationToken
+			);
 
 			Assert.IsFalse(controller.TryApplyPresentation(presentations[0]));
 			Assert.IsTrue(host.Logger.Entries.Any(entry => entry.EventId.Id == 1153));
@@ -405,7 +428,10 @@ public sealed class DocumentColorControllerTests
 		var hooks = new DocumentColorControllerHooks { GetText = static () => string.Empty, ShowColors = static _ => { } };
 		var provider = new ScriptedProvider();
 
-		Assert.ThrowsExactly<ArgumentException>(() => new DocumentColorController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher));
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new DocumentColorController(documentUri: TestDocumentUris.Of(" "), provider, hooks, dispatcher)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider: null!, hooks, dispatcher));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks, dispatcher: null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentColorController(DocumentUri, provider, hooks: null!, dispatcher));
@@ -452,7 +478,13 @@ public sealed class DocumentColorControllerTests
 	public void Options_DefaultSettleDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DocumentColorControllerOptions.Default.SettleDelay);
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => DocumentColorControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) });
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			DocumentColorControllerOptions.Default with
+			{
+				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+			}
+		);
 	}
 
 	public TestContext TestContext { get; set; } = null!;
@@ -531,8 +563,13 @@ public sealed class DocumentColorControllerTests
 
 	private sealed class PresentingProvider : ScriptedProvider, IColorPresentationProvider
 	{
-		public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(ColorPresentationRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult(Present(request));
+		public Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(
+			ColorPresentationRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			return Task.FromResult(Present(request));
+		}
 	}
 
 	private sealed class Host : IDisposable
@@ -593,7 +630,12 @@ public sealed class DocumentColorControllerTests
 				Provider,
 				hooks,
 				Dispatcher,
-				options: DocumentColorControllerOptions.Default with { SettleDelay = s_settleDelay },
+
+				options: DocumentColorControllerOptions.Default with
+				{
+					SettleDelay = s_settleDelay,
+				},
+
 				Logger
 			);
 		}

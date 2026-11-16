@@ -5,9 +5,10 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// <remarks>
 /// <para>
 /// A better kind orders first, then a higher score, then the tiebreak of the host. The first rule below that tells
-/// two candidates apart decides the rest: a more compact match of the label, a shorter label, a match in the label, a shorter distance
-/// between the first and the last matched character, a shorter text, and the label that sorts first, ignoring case. Two candidates that no rule tells
-/// apart compare equal, so a stable sort keeps the order of the host.
+/// two candidates apart decides the rest: a more compact match of the label, a shorter label, a match in the label,
+/// a shorter distance between the first and the last matched character, a shorter text, and the label
+/// that sorts first, ignoring case. Two candidates that no rule tells apart compare equal, so a stable sort keeps
+/// the order of the host.
 /// </para>
 /// <para>
 /// The comparer holds nothing but its two arguments, so it is safe to call from several threads when they are.
@@ -20,8 +21,8 @@ public sealed class FuzzyCandidateComparer<T> : IComparer<T>
 
 	/// <param name="select">Reads the candidate of an item.</param>
 	/// <param name="tiebreak">
-	/// Orders two items of equal kind and score before the remaining rules, as the recency of an item does in a quick pick,
-	/// or <see langword="null"/> for none.
+	/// Orders two items of equal kind and score before the remaining rules, as the recency of an item
+	/// does in a quick pick, or <see langword="null"/> for none.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="select"/> is <see langword="null"/>.</exception>
 	public FuzzyCandidateComparer(Func<T, FuzzyCandidate> select, IComparer<T>? tiebreak = null)

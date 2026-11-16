@@ -4,14 +4,20 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Indentation;
 
-/// <summary>Converts the leading whitespace of one line, which both the text operations and the planner of the indentation share.</summary>
+/// <summary>
+/// Converts the leading whitespace of one line, which both the text operations and the planner
+/// of the indentation share.
+/// </summary>
 /// <remarks>
-/// Each conversion returns the new leading whitespace, or <see langword="null"/> when the line keeps the whitespace it has, so a caller allocates
-/// and edits only the lines that change. Only spaces and tabs count as leading whitespace.
+/// Each conversion returns the new leading whitespace, or <see langword="null"/> when the line
+/// keeps the whitespace it has, so a caller allocates and edits only the lines that change. Only spaces and tabs count
+/// as leading whitespace.
 /// </remarks>
 internal static class LeadingIndentation
 {
-	/// <summary>Throws when a tab size or a level size is not positive or exceeds <see cref="IndentationOperations.MaxSize"/>.</summary>
+	/// <summary>
+	/// Throws when a tab size or a level size is not positive or exceeds <see cref="IndentationOperations.MaxSize"/>.
+	/// </summary>
 	internal static void ValidateSize(int size, [CallerArgumentExpression(nameof(size))] string? parameterName = null)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size, parameterName);
@@ -45,11 +51,12 @@ internal static class LeadingIndentation
 	}
 
 	/// <summary>
-	/// Converts each group of spaces that fills a tab stop to a tab, and keeps existing tabs and the spaces that do not fill a stop.
+	/// Converts each group of spaces that fills a tab stop to a tab, and keeps existing tabs and the spaces
+	/// that do not fill a stop.
 	/// </summary>
 	/// <remarks>
-	/// A run of spaces always starts at a tab stop, because it follows a tab or the start of the line, so the number of tabs is the run length
-	/// divided by the tab size and the rest stays as spaces.
+	/// A run of spaces always starts at a tab stop, because it follows a tab or the start of the line, so the number
+	/// of tabs is the run length divided by the tab size and the rest stays as spaces.
 	/// </remarks>
 	internal static string? ToTabs(ReadOnlySpan<char> indentation, int tabSize)
 	{
@@ -83,7 +90,10 @@ internal static class LeadingIndentation
 		return builder?.ToString();
 	}
 
-	/// <summary>Gives each whole level of a space indentation the new size and keeps the remainder; an indentation with a tab stays.</summary>
+	/// <summary>
+	/// Gives each whole level of a space indentation the new size and keeps the remainder;
+	/// an indentation with a tab stays.
+	/// </summary>
 	internal static string? Resize(ReadOnlySpan<char> indentation, int currentSize, int newSize)
 	{
 		if (indentation.Contains('\t'))

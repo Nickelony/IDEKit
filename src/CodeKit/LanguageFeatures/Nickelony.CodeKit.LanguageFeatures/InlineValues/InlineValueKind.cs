@@ -1,14 +1,20 @@
 namespace Nickelony.CodeKit.LanguageFeatures.InlineValues;
 
-/// <summary>Names how a host gets the text of an inline value, which decides whether the host asks its debugger for it.</summary>
+/// <summary>
+/// Names how a host gets the text of an inline value, which decides whether the host asks its debugger for it.
+/// </summary>
 public enum InlineValueKind
 {
 	/// <summary>The value is the text the provider listed, so nothing is asked of the debugger.</summary>
 	Text,
 
-	/// <summary>The value is the content of the variable that the text of the value names, which the debugger looks up.</summary>
+	/// <summary>
+	/// The value is the content of the variable that the text of the value names, which the debugger looks up.
+	/// </summary>
 	VariableLookup,
 
-	/// <summary>The value is the result of the expression that the text of the value holds, which the debugger evaluates.</summary>
+	/// <summary>
+	/// The value is the result of the expression that the text of the value holds, which the debugger evaluates.
+	/// </summary>
 	EvaluatableExpression,
 }

@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 
 /// <summary>
-/// Pins the <see cref="KeyDownHandlingOptions"/> defaults: the auto-repeat and AltGr strokes are filtered, and a consumed press consumes its repeats.
+/// Pins the <see cref="KeyDownHandlingOptions"/> defaults: the auto-repeat and AltGr strokes are filtered,
+/// and a consumed press consumes its repeats.
 /// </summary>
 [TestClass]
 public sealed class KeyDownHandlingOptionsTests

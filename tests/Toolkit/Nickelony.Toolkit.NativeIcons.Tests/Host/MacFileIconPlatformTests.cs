@@ -2,7 +2,10 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the macOS lookup around a renderer that is replaced, and the conversion of the pixels that the real renderer reads.</summary>
+/// <summary>
+/// Covers the macOS lookup around a renderer that is replaced, and the conversion of the pixels that the real
+/// renderer reads.
+/// </summary>
 [TestClass]
 public sealed class MacFileIconPlatformTests
 {

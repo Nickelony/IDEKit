@@ -2,11 +2,17 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how <see cref="WorkspaceEditParser"/> keeps the change annotations that a server attaches to the changes of an edit.</summary>
+/// <summary>
+/// Covers how <see cref="WorkspaceEditParser"/> keeps the change annotations that a server attaches to the changes
+/// of an edit.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceEditParserAnnotationTests
 {
-	private static readonly IReadOnlyDictionary<string, WorkspaceEditChangeAnnotationPayload> s_annotations = new Dictionary<string, WorkspaceEditChangeAnnotationPayload>
+	private static readonly IReadOnlyDictionary<string, WorkspaceEditChangeAnnotationPayload> s_annotations = new Dictionary<
+		string,
+		WorkspaceEditChangeAnnotationPayload
+	>
 	{
 		["comments"] = new("Changes in comments", NeedsConfirmation: true, Description: "Touches text that is not code."),
 		["tests"] = new("Changes in tests", NeedsConfirmation: false, Description: null),
@@ -21,8 +27,16 @@ public sealed class WorkspaceEditParserAnnotationTests
 	private static WorkspaceDocumentChangePayload TextChange(string uri, params TextEditPayload[] edits) =>
 		new(textDocument: new OptionalVersionedTextDocumentIdentifier(uri, Version: null), edits, kind: null, uri: null, oldUri: null, newUri: null);
 
-	private static WorkspaceDocumentChangePayload Operation(string kind, string? uri = null, string? oldUri = null, string? newUri = null, string? annotationId = null) =>
-		new(textDocument: null, edits: null, kind, uri, oldUri, newUri, options: null, annotationId);
+	private static WorkspaceDocumentChangePayload Operation(
+		string kind,
+		string? uri = null,
+		string? oldUri = null,
+		string? newUri = null,
+		string? annotationId = null
+	)
+	{
+		return new(textDocument: null, edits: null, kind, uri, oldUri, newUri, options: null, annotationId);
+	}
 
 	private static WorkspaceEdit? Parse(WorkspaceEditPayload response, bool allowsResourceOperations = false) =>
 		WorkspaceEditParser.Parse(response, TestPaths.Identity, allowsResourceOperations: allowsResourceOperations);
@@ -39,7 +53,11 @@ public sealed class WorkspaceEditParserAnnotationTests
 		WorkspaceEdit edit = Parse(response)!;
 		IReadOnlyList<TextEdit> edits = Assert.ContainsSingle(edit.DocumentEdits).TextEdits;
 
-		Assert.AreEqual(new ChangeAnnotation("Changes in comments") { Description = "Touches text that is not code.", NeedsConfirmation = true }, edits[0].Annotation);
+		Assert.AreEqual(
+			new ChangeAnnotation("Changes in comments") { Description = "Touches text that is not code.", NeedsConfirmation = true },
+			edits[0].Annotation
+		);
+
 		Assert.IsNull(edits[1].Annotation);
 		Assert.IsTrue(edit.NeedsConfirmation);
 	}

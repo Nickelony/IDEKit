@@ -1,9 +1,11 @@
 namespace Nickelony.Toolkit.NativeIcons;
 
-/// <summary>The decoded pixels of one image, as 8-bit red, green, blue and alpha values with straight (not premultiplied) alpha.</summary>
+/// <summary>
+/// The decoded pixels of one image, as 8-bit red, green, blue and alpha values with straight (not premultiplied) alpha.
+/// </summary>
 /// <remarks>
-/// The pixels run row by row from the top, four bytes each in the order red, green, blue, alpha. A color value is a gamma-encoded sRGB value,
-/// as PNG and ICO files hold it, and <see cref="Resize"/> averages in linear light.
+/// The pixels run row by row from the top, four bytes each in the order red, green, blue, alpha. A color value
+/// is a gamma-encoded sRGB value, as PNG and ICO files hold it, and <see cref="Resize"/> averages in linear light.
 /// </remarks>
 public sealed class RasterImage
 {
@@ -12,7 +14,9 @@ public sealed class RasterImage
 	/// <param name="height">The height in pixels, from 1 to <see cref="MaxSize"/>.</param>
 	/// <param name="pixels">The red, green, blue and alpha bytes of every pixel, row by row from the top.</param>
 	/// <exception cref="ArgumentOutOfRangeException">A size is outside its range.</exception>
-	/// <exception cref="ArgumentException"><paramref name="pixels"/> does not hold exactly four bytes for each pixel.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="pixels"/> does not hold exactly four bytes for each pixel.
+	/// </exception>
 	public RasterImage(int width, int height, ReadOnlyMemory<byte> pixels)
 	{
 		ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
@@ -21,7 +25,12 @@ public sealed class RasterImage
 		ArgumentOutOfRangeException.ThrowIfGreaterThan(height, MaxSize);
 
 		if (pixels.Length != (long)width * height * 4)
-			throw new ArgumentException($"A {width} by {height} image holds {(long)width * height * 4} bytes of pixels, not {pixels.Length}.", nameof(pixels));
+		{
+			throw new ArgumentException(
+				$"A {width} by {height} image holds {(long)width * height * 4} bytes of pixels, not {pixels.Length}.",
+				nameof(pixels)
+			);
+		}
 
 		Width = width;
 		Height = height;
@@ -44,12 +53,15 @@ public sealed class RasterImage
 	/// <param name="width">The new width in pixels.</param>
 	/// <param name="height">The new height in pixels.</param>
 	/// <returns>A new image; this image when the size is the same.</returns>
-	/// <exception cref="ArgumentOutOfRangeException">A size is outside the range from 1 to <see cref="MaxSize"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// A size is outside the range from 1 to <see cref="MaxSize"/>.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A side that shrinks takes the area average of the source pixels it covers, weighted by how much of each pixel it covers, and a side that grows
-	/// interpolates linearly between the two nearest source pixels. The average runs in linear light on premultiplied alpha, so a half-covered edge
-	/// pixel of a transparent area carries the color of the opaque side and no dark fringe.
+	/// A side that shrinks takes the area average of the source pixels it covers,
+	/// weighted by how much of each pixel it covers, and a side that grows interpolates linearly between the two
+	/// nearest source pixels. The average runs in linear light on premultiplied alpha, so a half-covered edge pixel
+	/// of a transparent area carries the color of the opaque side and no dark fringe.
 	/// </para>
 	/// <para>
 	/// A flat color stays that color at every size.

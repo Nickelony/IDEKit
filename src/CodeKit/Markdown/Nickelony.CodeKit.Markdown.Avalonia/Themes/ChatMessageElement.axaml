@@ -13,6 +13,7 @@
 		<Setter Property="BorderThickness" Value="{DynamicResource ChatTranscriptViewMessageBorderThickness}" />
 		<Setter Property="Padding" Value="{DynamicResource ChatTranscriptViewMessagePadding}" />
 		<Setter Property="CornerRadius" Value="{DynamicResource ChatTranscriptViewMessageCornerRadius}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border
@@ -31,6 +32,7 @@
 		<Style Selector="^:user /template/ Border#Frame">
 			<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewUserMessageBackground}" />
 		</Style>
+
 		<Style Selector="^:system /template/ Border#Frame">
 			<Setter Property="Background" Value="{DynamicResource ChatTranscriptViewSystemMessageBackground}" />
 		</Style>

@@ -9,8 +9,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A member of an internal type is internal or private unless it implements an interface or overrides a member, and a member that only in-assembly
-/// callers reach takes no <see langword="null"/> guard, because in-assembly callers are trusted.
+/// A member of an internal type is internal or private unless it implements an interface or overrides a member,
+/// and a member that only in-assembly callers reach takes no <see langword="null"/> guard, because in-assembly callers
+/// are trusted.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -311,8 +312,9 @@ public sealed class MemberModifierGuardTests
 
 	/// <summary>Reports whether a public member of a non-public type has no reason to be public.</summary>
 	/// <remarks>
-	/// A member has a reason when it is an override, an explicit implementation, an operator, a member that a listed interface declares,
-	/// a JSON-RPC target, a member that a serializer reads or a public constructor of a converter, which the serializer creates by reflection.
+	/// A member has a reason when it is an override, an explicit implementation, an operator,
+	/// a member that a listed interface declares, a JSON-RPC target, a member that a serializer reads or a public
+	/// constructor of a converter, which the serializer creates by reflection.
 	/// </remarks>
 	private static bool IsPublicOffender(MemberDeclarationSyntax member, string name, HashSet<string> implemented, bool isConverter)
 	{
@@ -338,8 +340,8 @@ public sealed class MemberModifierGuardTests
 		method.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call => call.Expression.ToString() == "ArgumentNullException.ThrowIfNull");
 
 	/// <summary>
-	/// The member names that the interfaces in a type's base list declare, including the interfaces they extend. An interface the repository
-	/// does not declare contributes the common framework names.
+	/// The member names that the interfaces in a type's base list declare, including the interfaces they extend.
+	/// An interface the repository does not declare contributes the common framework names.
 	/// </summary>
 	private static HashSet<string> ImplementedNames(IEnumerable<string> bases, Dictionary<string, List<InterfaceDeclarationSyntax>> interfaces)
 	{

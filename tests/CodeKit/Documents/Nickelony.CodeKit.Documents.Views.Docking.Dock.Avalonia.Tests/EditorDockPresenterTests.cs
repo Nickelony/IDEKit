@@ -162,7 +162,16 @@ public sealed class EditorDockPresenterTests
 
 			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "explorer",
+					Title = "Explorer",
+					Content = new TextBlock(),
+					Side = DockedPanelSide.Left,
+				}
+			);
+
 			DockTestHost.Settle();
 
 			IDockable split = Assert.ContainsSingle(scene.Area.VisibleDockables!);
@@ -171,7 +180,12 @@ public sealed class EditorDockPresenterTests
 			scene.Factory.SetFocusedDockable(scene.RootDock, tool);
 			DockTestHost.Settle();
 
-			Assert.AreSame(split, Assert.ContainsSingle(scene.Area.VisibleDockables!), "The docks of the editor area are not replaced by a click in a panel.");
+			Assert.AreSame(
+				split,
+				Assert.ContainsSingle(scene.Area.VisibleDockables!),
+				"The docks of the editor area are not replaced by a click in a panel."
+			);
+
 			Assert.AreSame(tool, scene.RootDock.FocusedDockable);
 			Assert.AreEqual("[a] [b]", scene.ShowGroups());
 		});
@@ -190,7 +204,16 @@ public sealed class EditorDockPresenterTests
 
 			_ = scene.Open("c", b.Group);
 
-			scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left });
+			scene.Presenter.AddPanel(
+				new DockedPanel
+				{
+					Id = "explorer",
+					Title = "Explorer",
+					Content = new TextBlock(),
+					Side = DockedPanelSide.Left,
+				}
+			);
+
 			DockTestHost.Settle();
 
 			Tool tool = Assert.ContainsSingle(scene.Tools);
@@ -203,7 +226,12 @@ public sealed class EditorDockPresenterTests
 			scene.Layout.Activate(a);
 			DockTestHost.Settle();
 
-			Assert.AreSame(scene.DocumentOf("a"), scene.RootDock.FocusedDockable, "The editor area takes the focus from the panel for the group that became active.");
+			Assert.AreSame(
+				scene.DocumentOf("a"),
+				scene.RootDock.FocusedDockable,
+				"The editor area takes the focus from the panel for the group that became active."
+			);
+
 			Assert.AreEqual("[a] [b c]", scene.ShowGroups());
 		});
 	}

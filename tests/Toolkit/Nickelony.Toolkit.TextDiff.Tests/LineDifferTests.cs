@@ -24,12 +24,7 @@ public sealed class LineDifferTests
 		DiffResult result = LineDiffer.Compare(["a", "b", "c", "d", "e"], ["A", "b", "new", "c", "e"], s_lineOnly);
 
 		Assert.AreSequenceEqual(
-			[
-				(new LineSpan(0, 1), new LineSpan(0, 1)),
-				(new LineSpan(2, 0), new LineSpan(2, 1)),
-				(new LineSpan(3, 1), new LineSpan(4, 0)),
-			],
-
+			[(new LineSpan(0, 1), new LineSpan(0, 1)), (new LineSpan(2, 0), new LineSpan(2, 1)), (new LineSpan(3, 1), new LineSpan(4, 0))],
 			[.. result.Hunks.Select(hunk => (hunk.Original, hunk.Modified))]
 		);
 
@@ -296,7 +291,11 @@ public sealed class LineDifferTests
 		string[] original = [.. prefix, .. DiffTestHelpers.Lines(20_000, "old"), .. suffix];
 		string[] modified = [.. prefix, .. DiffTestHelpers.Lines(20_000, "new"), .. suffix];
 
-		DiffResult result = LineDiffer.Compare(original, modified, new DiffOptions { MaxComputationTime = TimeSpan.Zero, ComputeInlineChanges = false });
+		DiffResult result = LineDiffer.Compare(
+			original,
+			modified,
+			new DiffOptions { MaxComputationTime = TimeSpan.Zero, ComputeInlineChanges = false }
+		);
 
 		Assert.IsTrue(result.HitTimeout);
 

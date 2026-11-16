@@ -12,7 +12,7 @@ public sealed class DiffHighlightMapTests
 	[TestMethod]
 	public void ForOriginal_PaintsTheReplacedLinesRemovedAndMarksTheInsertionPoint()
 	{
-		DiffHighlightMap map = DiffHighlightMap.ForOriginal(LineDiffer.Compare(Original, Modified));
+		var map = DiffHighlightMap.ForOriginal(LineDiffer.Compare(Original, Modified));
 
 		Assert.AreSequenceEqual(
 			[new DiffLineSpan(new LineSpan(1, 1), DiffHighlightKind.Removed)],
@@ -28,22 +28,19 @@ public sealed class DiffHighlightMapTests
 	[TestMethod]
 	public void ForModified_PaintsTheReplacingLinesAddedAndTheChangedWord()
 	{
-		DiffHighlightMap map = DiffHighlightMap.ForModified(LineDiffer.Compare(Original, Modified));
+		var map = DiffHighlightMap.ForModified(LineDiffer.Compare(Original, Modified));
 
 		Assert.IsTrue(map.LineSpans.All(span => span.Kind == DiffHighlightKind.Added));
 		Assert.AreEqual(2, map.LineSpans.Sum(span => span.Lines.Count));
 
 		// The replaced word, and the break and the word of the inserted line; the final break matches the break that ended the original line.
-		Assert.AreSequenceEqual(
-			["other", "\ninserted"],
-			[.. map.WordSpans.Select(word => Modified.Substring(word.Range.Offset, word.Range.Length))]
-		);
+		Assert.AreSequenceEqual(["other", "\ninserted"], [.. map.WordSpans.Select(word => Modified.Substring(word.Range.Offset, word.Range.Length))]);
 	}
 
 	[TestMethod]
 	public void ForModified_ADeletion_IsAnEmptySpanOfTheRemovedKind()
 	{
-		DiffHighlightMap map = DiffHighlightMap.ForModified(LineDiffer.Compare("a\nb\nc\n", "a\nc\n"));
+		var map = DiffHighlightMap.ForModified(LineDiffer.Compare("a\nb\nc\n", "a\nc\n"));
 
 		DiffLineSpan span = Assert.ContainsSingle(map.LineSpans);
 
@@ -56,7 +53,7 @@ public sealed class DiffHighlightMapTests
 	public void Create_CopiesTheListsAndEmptyPaintsNothing()
 	{
 		List<DiffLineSpan> lines = [new DiffLineSpan(new LineSpan(0, 1), DiffHighlightKind.Added)];
-		DiffHighlightMap map = DiffHighlightMap.Create(lines, []);
+		var map = DiffHighlightMap.Create(lines, []);
 
 		lines.Clear();
 

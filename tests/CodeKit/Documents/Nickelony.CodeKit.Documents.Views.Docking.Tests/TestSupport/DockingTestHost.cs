@@ -4,7 +4,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Tests;
 
-/// <summary>An editor layout, a fake docking library and the synchronizer between them, wired the way an adapter wires them.</summary>
+/// <summary>
+/// An editor layout, a fake docking library and the synchronizer between them, wired the way an adapter wires them.
+/// </summary>
 internal sealed class DockingTestHost : IDisposable
 {
 	/// <param name="logger">The logger of the synchronizer, or <see langword="null"/> to log nothing.</param>
@@ -51,7 +53,9 @@ internal sealed class DockingTestHost : IDisposable
 	public FakeDockingTarget.Pane PaneOf(EditorGroup group) =>
 		Map.KeyOf(group) as FakeDockingTarget.Pane ?? throw new InvalidOperationException("The library shows no pane for the group.");
 
-	/// <summary>Describes the layout as a line of text in the form that <see cref="FakeDockingTarget.Show"/> uses.</summary>
+	/// <summary>
+	/// Describes the layout as a line of text in the form that <see cref="FakeDockingTarget.Show"/> uses.
+	/// </summary>
 	public string ShowLayout()
 	{
 		string floating = string.Concat(Layout.FloatingAreas.Select(area => $" | window {Text(area.Root)}"));
@@ -70,7 +74,10 @@ internal sealed class DockingTestHost : IDisposable
 				+ string.Join(' ', group.Tabs.Select(tab => ReferenceEquals(tab, group.ActiveTab) ? "*" + tab.Tag : (string)tab.Tag!))
 				+ "]",
 
-			EditorSplit split => (split.Orientation == EditorSplitOrientation.Columns ? "cols(" : "rows(") + string.Join(' ', split.Children.Select(Text)) + ")",
+			EditorSplit split => (split.Orientation == EditorSplitOrientation.Columns ? "cols(" : "rows(")
+				+ string.Join(' ', split.Children.Select(Text))
+				+ ")",
+
 			_ => "?",
 		};
 	}

@@ -7,16 +7,19 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
 /// <summary>
-/// Writes the Markdown of a diagnostic hover, with its code as a link and its related places as links that a host routes back to the diagnostic.
+/// Writes the Markdown of a diagnostic hover, with its code as a link and its related places as links that a host
+/// routes back to the diagnostic.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host renders the Markdown into its hover popup and lets the link scheme <see cref="RelatedInformationScheme"/> reach its hyperlink callback,
-/// which reads the link with <see cref="TryGetRelatedInformation"/> and navigates with <see cref="CodeEditorDiagnosticExtensions"/>. A code link
-/// is an ordinary absolute link, so the host opens it as it opens any other link of the content.
+/// A host renders the Markdown into its hover popup and lets the link scheme <see cref="RelatedInformationScheme"/>
+/// reach its hyperlink callback, which reads the link with <see cref="TryGetRelatedInformation"/>
+/// and navigates with <see cref="CodeEditorDiagnosticExtensions"/>. A code link is an ordinary absolute link,
+/// so the host opens it as it opens any other link of the content.
 /// </para>
 /// <para>
-/// The Markdown escapes the diagnostic text, so a message with an asterisk, a bracket or an angle bracket shows as the producer wrote it.
+/// The Markdown escapes the diagnostic text, so a message with an asterisk, a bracket or an angle bracket shows
+/// as the producer wrote it.
 /// </para>
 /// </remarks>
 public static class DiagnosticHoverOperations
@@ -30,17 +33,19 @@ public static class DiagnosticHoverOperations
 	/// <summary>Writes the Markdown of the hover of a diagnostic.</summary>
 	/// <param name="diagnostic">The diagnostic to describe.</param>
 	/// <param name="describeLocation">
-	/// Names a related place in a link, or <see langword="null"/> to use the file name with the one-based line and column,
-	/// such as <c>Program.cs:12:5</c>.
+	/// Names a related place in a link, or <see langword="null"/> to use the file name with the one-based
+	/// line and column, such as <c>Program.cs:12:5</c>.
 	/// </param>
 	/// <returns>
-	/// The Markdown: the severity and the message, then the source and the code when the diagnostic has either, then one list item
-	/// for each related place.
+	/// The Markdown: the severity and the message, then the source and the code
+	/// when the diagnostic has either, then one list item for each related place.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="diagnostic"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The code is a link when <see cref="Diagnostic.CodeLink"/> is set and plain text otherwise. The link of the related place at index <c>n</c>
-	/// of <see cref="Diagnostic.RelatedInformation"/> is <c>diagnostic-related:n</c>, which <see cref="TryGetRelatedInformation"/> reads back.
+	/// The code
+	/// is a link when <see cref="Diagnostic.CodeLink"/> is set and plain text otherwise. The link of the related
+	/// place at index <c>n</c> of <see cref="Diagnostic.RelatedInformation"/> is <c>diagnostic-related:n</c>,
+	/// which <see cref="TryGetRelatedInformation"/> reads back.
 	/// </remarks>
 	public static string BuildMarkdown(Diagnostic diagnostic, Func<DiagnosticRelatedInformation, string>? describeLocation = null)
 	{
@@ -63,7 +68,14 @@ public static class DiagnosticHoverOperations
 			DiagnosticRelatedInformation related = diagnostic.RelatedInformation[index];
 			string label = describeLocation?.Invoke(related) ?? DescribeLocation(related);
 
-			markdown.Append("\n- [").Append(Escape(label)).Append("](").Append(RelatedInformationScheme).Append(':').Append(index.ToString(CultureInfo.InvariantCulture)).Append(')');
+			markdown
+				.Append("\n- [")
+				.Append(Escape(label))
+				.Append("](")
+				.Append(RelatedInformationScheme)
+				.Append(':')
+				.Append(index.ToString(CultureInfo.InvariantCulture))
+				.Append(')');
 
 			if (related.Message.Length > 0)
 				markdown.Append(' ').Append(Escape(related.Message));
@@ -80,8 +92,14 @@ public static class DiagnosticHoverOperations
 	/// <see langword="true"/> when the link uses <see cref="RelatedInformationScheme"/> and names a place
 	/// of the diagnostic; otherwise, <see langword="false"/>.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="diagnostic"/> or <paramref name="link"/> is <see langword="null"/>.</exception>
-	public static bool TryGetRelatedInformation(Diagnostic diagnostic, Uri link, [NotNullWhen(true)] out DiagnosticRelatedInformation? relatedInformation)
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="diagnostic"/> or <paramref name="link"/> is <see langword="null"/>.
+	/// </exception>
+	public static bool TryGetRelatedInformation(
+		Diagnostic diagnostic,
+		Uri link,
+		[NotNullWhen(true)] out DiagnosticRelatedInformation? relatedInformation
+	)
 	{
 		ArgumentNullException.ThrowIfNull(diagnostic);
 		ArgumentNullException.ThrowIfNull(link);

@@ -4,11 +4,27 @@ namespace Nickelony.Toolkit.TreeList.Tests;
 [TestClass]
 public sealed class TreeListControllerThreadTests
 {
-	private static DelegateTreeListSource<FakeNode, string> CreateSource() =>
-		new(getKey: node => node.Name, getRoots: () => [TreeListTestHost.File("a"), TreeListTestHost.File("b")], getChildren: node => node.Children, keyComparer: StringComparer.Ordinal);
+	private static DelegateTreeListSource<FakeNode, string> CreateSource()
+	{
+		return new(
+			getKey: node => node.Name,
+			getRoots: () => [TreeListTestHost.File("a"), TreeListTestHost.File("b")],
+			getChildren: node => node.Children,
+			keyComparer: StringComparer.Ordinal
+		);
+	}
 
-	private static TreeListController<FakeNode, string> CreateController(DelegateTreeListSource<FakeNode, string> source, IUiDispatcher? dispatcher = null) =>
-		new(source, new TreeListControllerHooks<FakeNode> { DescribeItem = node => new TreeListItemDescriptor(node.Name) }, dispatcher: dispatcher);
+	private static TreeListController<FakeNode, string> CreateController(
+		DelegateTreeListSource<FakeNode, string> source,
+		IUiDispatcher? dispatcher = null
+	)
+	{
+		return new(
+			source,
+			new TreeListControllerHooks<FakeNode> { DescribeItem = node => new TreeListItemDescriptor(node.Name) },
+			dispatcher: dispatcher
+		);
+	}
 
 	[TestMethod]
 	public async Task SourceChange_RaisedOnAPoolThreadWithNoDispatcher_IsAppliedOnTheCreatingThread()
@@ -55,7 +71,7 @@ public sealed class TreeListControllerThreadTests
 
 		InvalidOperationException thrown = await Task.Run(() => Assert.ThrowsExactly<InvalidOperationException>(() => CreateController(source)));
 
-		StringAssert.Contains(thrown.Message, "pass a dispatcher");
+		Assert.Contains("pass a dispatcher", thrown.Message);
 	}
 
 	[TestMethod]

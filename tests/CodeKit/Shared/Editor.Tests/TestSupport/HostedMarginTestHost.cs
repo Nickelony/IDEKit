@@ -17,16 +17,17 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// scenario depends on: the hosted editor has realized its visual lines.
 /// </summary>
 /// <remarks>
-/// Centralizes the environment precondition (the host window plus the realized layout) that the margin suites otherwise repeat at each scenario.
-/// Disposing the scope closes the host window.
+/// Centralizes the environment precondition (the host window plus the realized layout) that the margin suites
+/// otherwise repeat at each scenario. Disposing the scope closes the host window.
 /// </remarks>
 internal sealed class HostedMarginTestHost : IDisposable
 {
 	private readonly HostWindow _window;
 
 	/// <summary>
-	/// Initializes a new instance of the <see cref="HostedMarginTestHost"/> class, adds <paramref name="margin"/> to the editor's left margins,
-	/// shows the editor, and asserts that the layout has realized at least one visual line.
+	/// Initializes a new instance of the <see cref="HostedMarginTestHost"/> class,
+	/// adds <paramref name="margin"/> to the editor's left margins, shows the editor, and asserts that the layout
+	/// has realized at least one visual line.
 	/// </summary>
 	/// <param name="editor">The editor to host.</param>
 	/// <param name="margin">The margin to add to the editor's left margins.</param>

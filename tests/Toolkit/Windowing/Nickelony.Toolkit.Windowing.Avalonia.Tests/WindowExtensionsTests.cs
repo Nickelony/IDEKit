@@ -3,7 +3,10 @@ using Avalonia.Controls;
 
 namespace Nickelony.Toolkit.Windowing.Avalonia.Tests;
 
-/// <summary>Verifies the Avalonia window extensions on the headless platform, which lists one screen and gives a window no native handle.</summary>
+/// <summary>
+/// Verifies the Avalonia window extensions on the headless platform, which lists one screen and gives a window
+/// no native handle.
+/// </summary>
 [TestClass]
 public sealed class WindowExtensionsTests
 {

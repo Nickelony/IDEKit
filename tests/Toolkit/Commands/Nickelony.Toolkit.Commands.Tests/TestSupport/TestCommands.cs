@@ -3,7 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Toolkit.Commands.Tests;
 
-/// <summary>The sample commands of the suite: a room command that falls back to a selection, and the argument shapes the schema covers.</summary>
+/// <summary>
+/// The sample commands of the suite: a room command that falls back to a selection, and the argument shapes
+/// the schema covers.
+/// </summary>
 internal static class TestCommands
 {
 	public sealed record RotateRoomsArguments(
@@ -64,7 +67,10 @@ internal static class TestCommands
 		int Count
 	);
 
-	/// <summary>Creates <c>rooms.rotate</c>, which turns the rooms of the arguments or, when they are omitted, the selected rooms.</summary>
+	/// <summary>
+	/// Creates <c>rooms.rotate</c>, which turns the rooms of the arguments or, when they are omitted,
+	/// the selected rooms.
+	/// </summary>
 	/// <param name="selection">The rooms that are selected now.</param>
 	/// <param name="kind">The kind of the command.</param>
 	public static CommandDescriptor Rotate(Func<IReadOnlyList<int>> selection, CommandKind kind = CommandKind.Action)

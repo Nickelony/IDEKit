@@ -22,7 +22,9 @@ public sealed record EditorGutterOptions
 	public static EditorGutterOptions Default { get; } = new();
 
 	/// <summary>The space left of the line numbers; defaults to 10.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or is not a finite number.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The assigned value is negative or is not a finite number.
+	/// </exception>
 	public double LineNumberLeftPadding
 	{
 		get => _lineNumberLeftPadding;
@@ -30,22 +32,31 @@ public sealed record EditorGutterOptions
 	}
 
 	/// <summary>The space between the line numbers and the margin that follows them; defaults to 6.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or is not a finite number.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The assigned value is negative or is not a finite number.
+	/// </exception>
 	public double LineNumberRightPadding
 	{
 		get => _lineNumberRightPadding;
 		init => _lineNumberRightPadding = Validate(value, nameof(LineNumberRightPadding));
 	}
 
-	/// <summary>The space between the last margin of the gutter and the text; defaults to 8, and <c>0</c> adds none.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or is not a finite number.</exception>
+	/// <summary>
+	/// The space between the last margin of the gutter and the text; defaults to 8, and <c>0</c> adds none.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The assigned value is negative or is not a finite number.
+	/// </exception>
 	public double TextPadding
 	{
 		get => _textPadding;
 		init => _textPadding = Validate(value, nameof(TextPadding));
 	}
 
-	/// <summary>Whether the dotted line that the engine draws right of the line numbers stays; defaults to <see langword="false"/>.</summary>
+	/// <summary>
+	/// Whether the dotted line that the engine draws right of the line numbers stays;
+	/// defaults to <see langword="false"/>.
+	/// </summary>
 	public bool KeepSeparator { get; init; }
 
 	private static double Validate(double value, string name)

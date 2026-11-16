@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.Text;
 
 /// <summary>Builds the per-line start offsets and lengths for a text string.</summary>
 /// <remarks>
-/// Shared so every line-shaped consumer recognizes the same LF, CRLF, and lone CR terminators and exposes consistent line shapes. An empty text
-/// yields a single empty line.
+/// Shared so every line-shaped consumer recognizes the same LF, CRLF, and lone CR terminators and exposes
+/// consistent line shapes. An empty text yields a single empty line.
 /// </remarks>
 internal static class TextLineIndexBuilder
 {
@@ -12,7 +12,8 @@ internal static class TextLineIndexBuilder
 	/// <param name="mode">The mode whose terminators end a line.</param>
 	/// <returns>The start offset and the length of each line, excluding line terminators.</returns>
 	/// <remarks>
-	/// The text is scanned once to count lines and once to fill exact-size arrays, so no list growth or array copying is needed.
+	/// The text is scanned once to count lines and once to fill exact-size arrays, so no list growth or array copying
+	/// is needed.
 	/// </remarks>
 	internal static (int[] StartOffsets, int[] Lengths) Build(string text, LineTerminatorMode mode = LineTerminatorMode.Standard)
 	{

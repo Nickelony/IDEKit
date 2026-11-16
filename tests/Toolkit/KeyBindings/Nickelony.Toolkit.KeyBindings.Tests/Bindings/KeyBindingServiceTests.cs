@@ -4,7 +4,9 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Holds the shared catalog, service, and single-stroke fixtures for the KeyBindingService test partials.</summary>
+/// <summary>
+/// Holds the shared catalog, service, and single-stroke fixtures for the KeyBindingService test partials.
+/// </summary>
 [TestClass]
 public sealed partial class KeyBindingServiceTests
 {

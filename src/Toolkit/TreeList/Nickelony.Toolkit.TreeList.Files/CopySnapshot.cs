@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// What a copy brought into existence: each file with its length and write time and each folder with the entries it holds, so the undo of the copy
-/// can tell that the user edited or added to it since.
+/// What a copy brought into existence: each file with its length and write time and each folder
+/// with the entries it holds, so the undo of the copy can tell that the user edited or added to it since.
 /// </summary>
 internal sealed class CopySnapshot
 {
@@ -13,7 +13,9 @@ internal sealed class CopySnapshot
 	private CopySnapshot(string rootPath) => _rootPath = rootPath;
 
 	/// <summary>Takes the snapshots of the copies among the steps that ran.</summary>
-	/// <returns>The snapshot of each copy by the path of the copy, or <see langword="null"/> when a copy cannot be read back.</returns>
+	/// <returns>
+	/// The snapshot of each copy by the path of the copy, or <see langword="null"/> when a copy cannot be read back.
+	/// </returns>
 	internal static Dictionary<string, CopySnapshot>? CaptureCopies(IWritableFileTreeFileSystem fileSystem, IReadOnlyList<FileOperationStep> steps)
 	{
 		Dictionary<string, CopySnapshot> copies = new(StringComparer.Ordinal);

@@ -5,7 +5,9 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPopupTestHel
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Covers the keys that an open completion popup takes from the text area, and the keys it leaves to the editor.</summary>
+/// <summary>
+/// Covers the keys that an open completion popup takes from the text area, and the keys it leaves to the editor.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class CompletionPopupKeyTests

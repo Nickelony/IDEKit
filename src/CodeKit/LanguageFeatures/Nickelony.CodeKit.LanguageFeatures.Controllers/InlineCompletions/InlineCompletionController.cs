@@ -10,7 +10,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 
-/// <summary>Keeps the inline completion of one editor current: it asks a provider after typing pauses and manages the suggestion on show.</summary>
+/// <summary>
+/// Keeps the inline completion of one editor current: it asks a provider after typing pauses and manages the suggestion
+/// on show.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The controller asks once the text has stayed unchanged for the settle delay, and cancels the request in flight at the next edit or caret move.
@@ -31,7 +34,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 /// </remarks>
 public sealed partial class InlineCompletionController : IDisposable
 {
-	[LoggerMessage(EventId = 1150, EventName = "InlineCompletionRequestFailed", Level = LogLevel.Warning, Message = "The inline completion request failed.")]
+	[LoggerMessage(
+		EventId = 1150,
+		EventName = "InlineCompletionRequestFailed",
+		Level = LogLevel.Warning,
+		Message = "The inline completion request failed."
+	)]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
 	[LoggerMessage(
@@ -71,8 +79,10 @@ public sealed partial class InlineCompletionController : IDisposable
 	private int? _requestCaret;
 
 	/// <param name="documentUri">
-	/// The document whose suggestions the controller shows: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document whose suggestions
+	/// the controller shows: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
@@ -82,9 +92,12 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public InlineCompletionController(
 		DocumentUri documentUri,
 		IInlineCompletionProvider provider,
@@ -121,11 +134,13 @@ public sealed partial class InlineCompletionController : IDisposable
 		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
 	}
 
-	/// <summary>Whether the controller asks for suggestions and shows them; defaults to <see langword="true"/>.</summary>
+	/// <summary>
+	/// Whether the controller asks for suggestions and shows them; defaults to <see langword="true"/>.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// Setting it to <see langword="false"/> cancels the request in flight and removes the suggestion on show. A host binds it to a command,
-	/// so the user turns suggestions off without losing the controller.
+	/// Setting it to <see langword="false"/> cancels the request in flight and removes the suggestion on show.
+	/// A host binds it to a command, so the user turns suggestions off without losing the controller.
 	/// </remarks>
 	public bool IsEnabled
 	{
@@ -155,7 +170,10 @@ public sealed partial class InlineCompletionController : IDisposable
 		}
 	}
 
-	/// <summary>Reports an edit of the document, which keeps the suggestion the edit types along or else removes it and asks again.</summary>
+	/// <summary>
+	/// Reports an edit of the document, which keeps the suggestion the edit types along or else removes
+	/// it and asks again.
+	/// </summary>
 	/// <param name="offset">The offset where the edit starts, in the text before the edit.</param>
 	/// <param name="removedLength">The number of characters the edit removed.</param>
 	/// <param name="insertedText">The text the edit inserted.</param>
@@ -163,9 +181,9 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// <para>
-	/// An insertion at the caret that the suggestion continues with shortens the shown text
-	/// and asks nothing. A suggestion that the insertion completes ends, and any other edit removes the suggestion and restarts the settle delay.
-	/// The request in flight is canceled in every case.
+	/// An insertion at the caret that the suggestion continues with shortens the shown
+	/// text and asks nothing. A suggestion that the insertion completes ends, and any other edit removes the suggestion
+	/// and restarts the settle delay. The request in flight is canceled in every case.
 	/// </para>
 	/// <para>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -200,13 +218,15 @@ public sealed partial class InlineCompletionController : IDisposable
 	}
 
 	/// <summary>
-	/// Reports that the caret moved, which removes a suggestion that does not follow the caret and drops an answer for another place.
+	/// Reports that the caret moved, which removes a suggestion that does not follow the caret and drops an answer
+	/// for another place.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// <para>
-	/// A host calls it on a later dispatcher turn than the edit that moved the caret, so the caret of a typed character and its edit
-	/// are both known by then. A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// A host calls it on a later dispatcher turn than the edit that moved the caret, so the caret of a typed character
+	/// and its edit are both known by then. A call after disposal or after <see cref="HandleDocumentReplaced"/>
+	/// does nothing.
 	/// </para>
 	/// </remarks>
 	public void HandleCaretMoved()
@@ -230,7 +250,9 @@ public sealed partial class InlineCompletionController : IDisposable
 		}
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller removes the suggestion, cancels the request in flight
@@ -251,7 +273,8 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// <summary>Asks for a suggestion at the caret now, without waiting for the settle delay.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The request carries <see cref="InlineCompletionTriggerKind.Invoked"/>. The call does nothing while the controller
+	/// The request carries <see cref="InlineCompletionTriggerKind.Invoked"/>.
+	/// The call does nothing while the controller
 	/// is turned off, after disposal and after <see cref="HandleDocumentReplaced"/>.
 	/// </remarks>
 	public void Trigger()
@@ -266,7 +289,9 @@ public sealed partial class InlineCompletionController : IDisposable
 	}
 
 	/// <summary>Inserts the suggestion on show, replacing the text its range covers, as one edit.</summary>
-	/// <returns><see langword="true"/> when a suggestion was on show and is inserted; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a suggestion was on show and is inserted; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The edit asks for no new suggestion, so the next one follows the next edit the user makes.
@@ -283,12 +308,15 @@ public sealed partial class InlineCompletionController : IDisposable
 	}
 
 	/// <summary>Inserts the next word of the suggestion on show and keeps the rest of it on show.</summary>
-	/// <returns><see langword="true"/> when a suggestion was on show and a word of it is inserted; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when a suggestion was on show and a word
+	/// of it is inserted; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// A word is the whitespace in front of a run of letters, digits and underscores, or in front of a run of other characters.
-	/// The text that the range of the suggestion covers after the caret stays until the whole suggestion is accepted. Accepting the last word accepts
-	/// the suggestion.
+	/// A word is the whitespace in front of a run of letters, digits and underscores, or in front of a run
+	/// of other characters. The text that the range of the suggestion covers after the caret stays until the whole
+	/// suggestion is accepted. Accepting the last word accepts the suggestion.
 	/// </remarks>
 	public bool AcceptNextWord()
 	{
@@ -337,9 +365,13 @@ public sealed partial class InlineCompletionController : IDisposable
 		return hadSuggestion;
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="InlineCompletionControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight
+	/// and the scheduled one, and calls <see cref="InlineCompletionControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="InlineCompletionControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="InlineCompletionControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -381,7 +413,10 @@ public sealed partial class InlineCompletionController : IDisposable
 	private static string GetShown(Suggestion suggestion, int caret)
 	{
 		string remainder = GetRemainder(suggestion, caret);
-		return suggestion.Tail.Length > 0 && remainder.EndsWith(suggestion.Tail, StringComparison.Ordinal) ? remainder[..^suggestion.Tail.Length] : remainder;
+
+		return suggestion.Tail.Length > 0 && remainder.EndsWith(suggestion.Tail, StringComparison.Ordinal)
+			? remainder[..^suggestion.Tail.Length]
+			: remainder;
 	}
 
 	private InlineCompletionGhost? GetGhost()
@@ -610,7 +645,8 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// <param name="Start">The start of the replaced range, which is not after the caret.</param>
 	/// <param name="End">The end of the replaced range, which is not before the caret.</param>
 	/// <param name="Tail">
-	/// The text from the caret to the end of the replaced range, which stays in the document until the suggestion is accepted.
+	/// The text from the caret to the end of the replaced range, which stays in the document until the suggestion
+	/// is accepted.
 	/// </param>
 	private sealed record Suggestion(string InsertText, int Start, int End, string Tail);
 }

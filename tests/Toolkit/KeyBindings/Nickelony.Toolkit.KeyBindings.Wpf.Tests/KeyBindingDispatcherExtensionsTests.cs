@@ -173,7 +173,10 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
-	/// <summary>Pins that a Ctrl+RightAlt chord on a non-character key is a genuine binding and is not dropped by the default AltGr filter.</summary>
+	/// <summary>
+	/// Pins that a Ctrl+RightAlt chord on a non-character key is a genuine binding and is not dropped by the default
+	/// AltGr filter.
+	/// </summary>
 	[TestMethod]
 	public void HandleKeyDown_CtrlAltOnANonCharacterKey_IsNotTreatedAsAltGr()
 	{
@@ -190,8 +193,8 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	}
 
 	/// <summary>
-	/// Pins that the two filters are independent: opting out of one does not disable the other, so an event that is both an auto-repeat and an AltGr
-	/// stroke still needs both opt-outs to dispatch.
+	/// Pins that the two filters are independent: opting out of one does not disable the other, so an event
+	/// that is both an auto-repeat and an AltGr stroke still needs both opt-outs to dispatch.
 	/// </summary>
 	[TestMethod]
 	public void HandleKeyDown_FilterFlags_AreIndependent()

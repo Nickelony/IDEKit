@@ -21,9 +21,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
 #endif // AVALONIA
 
-/// <summary>A gutter that shows one action icon at the first line of each conflict and runs the action when the icon is clicked.</summary>
+/// <summary>
+/// A gutter that shows one action icon at the first line of each conflict and runs the action when the icon is clicked.
+/// </summary>
 /// <remarks>
-/// A conflict marks the line that holds the start of its run. The host assigns the conflicts when the merge changes, and the gutter repaints.
+/// A conflict marks the line that holds the start of its run. The host assigns the conflicts when the merge changes,
+/// and the gutter repaints.
 /// </remarks>
 internal sealed class MergeConflictMargin : LineStatusIconMarginBase
 {
@@ -43,7 +46,8 @@ internal sealed class MergeConflictMargin : LineStatusIconMarginBase
 	}
 
 	/// <summary>
-	/// Assigns the conflicts to mark, in document order, with the offset in the editor's document where each starts, and repaints the gutter.
+	/// Assigns the conflicts to mark, in document order, with the offset in the editor's document where each starts,
+	/// and repaints the gutter.
 	/// </summary>
 	internal void SetConflicts(IReadOnlyList<(int SegmentIndex, int Offset)> conflicts)
 	{

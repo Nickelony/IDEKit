@@ -1,22 +1,25 @@
 namespace Nickelony.CodeKit.Editor.Scanning;
 
 /// <summary>
-/// Provides continuation-marker utilities for languages that use a single-character or multi-character continuation marker at the end of a line
-/// (for example <c>_</c> in Visual Basic or <c>...</c> in MATLAB).
+/// Provides continuation-marker utilities for languages that use a single-character or multi-character continuation
+/// marker at the end of a line (for example <c>_</c> in Visual Basic or <c>...</c> in MATLAB).
 /// </summary>
 /// <remarks>
-/// Marker detection is a comment-aware operation: it strips the trailing comment (using <see cref="CommentOperations.GetCodeEnd"/>)
-/// before testing the marker, so a marker inside a comment never counts and a marker followed by a comment still does.
+/// Marker detection is a comment-aware operation: it strips the trailing
+/// comment (using <see cref="CommentOperations.GetCodeEnd"/>) before testing the marker, so a marker inside a comment
+/// never counts and a marker followed by a comment still does.
 /// </remarks>
 public static class ContinuationMarkerProbe
 {
 	/// <summary>
-	/// Determines whether the code portion of the line ends with a single-character continuation marker, ignoring trailing comments and whitespace.
+	/// Determines whether the code portion of the line ends with a single-character continuation marker,
+	/// ignoring trailing comments and whitespace.
 	/// </summary>
 	/// <inheritdoc cref="EndsWithContinuationMarker(ReadOnlySpan{char}, CommentSyntax, ReadOnlySpan{char}, bool)"/>
 	/// <remarks>
-	/// The single-character shortcut always uses the default marker rule, which only checks that the code portion ends with the marker.
-	/// Call the sequence overload when the marker must be preceded by whitespace, as Visual Basic requires of <c>_</c>.
+	/// The single-character shortcut always uses the default marker rule, which only checks that the code portion
+	/// ends with the marker. Call the sequence overload when the marker must be preceded by whitespace, as Visual Basic
+	/// requires of <c>_</c>.
 	/// </remarks>
 	public static bool EndsWithContinuationMarker(ReadOnlySpan<char> text, CommentSyntax syntax, char continuationMarker) =>
 		EndsWithContinuationMarker(text, syntax, new ReadOnlySpan<char>(in continuationMarker));
@@ -28,11 +31,13 @@ public static class ContinuationMarkerProbe
 	/// <param name="text">The line text, potentially including a trailing comment.</param>
 	/// <param name="syntax">The comment syntax of the language.</param>
 	/// <param name="continuationMarker">
-	/// The continuation marker character or sequence, for example <c>'_'</c> for Visual Basic or <c>"..."</c> for MATLAB.
+	/// The continuation marker character or sequence, for example <c>'_'</c> for Visual Basic or <c>"..."</c>
+	/// for MATLAB.
 	/// </param>
 	/// <param name="markerMustBePrecededByWhitespace">
-	/// Whether the marker must be preceded by whitespace to count as a continuation marker; the default checks only that the code portion ends
-	/// with the marker, which Visual Basic cannot use because an identifier may itself end with the marker character.
+	/// Whether the marker must be preceded by whitespace to count as a continuation marker; the default checks
+	/// only that the code portion ends with the marker, which Visual Basic cannot use because an identifier
+	/// may itself end with the marker character.
 	/// </param>
 	public static bool EndsWithContinuationMarker(
 		ReadOnlySpan<char> text,

@@ -2,9 +2,9 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Owns the file-watching lifecycle for one root folder.</summary>
 /// <remarks>
-/// The owner creates one supervisor per root folder and routes
-/// forwarded or replayed changes to the owning supervisor. A watcher failure is contained to its own root: the supervisor restarts its watcher,
-/// reconciles the changes missed during the outage, and reports an unrecoverable failure only for its own root. The rationale lives
+/// The owner creates one supervisor per root folder and routes forwarded or replayed changes to the owning supervisor.
+/// A watcher failure is contained to its own root: the supervisor restarts its watcher, reconciles the changes
+/// missed during the outage, and reports an unrecoverable failure only for its own root. The rationale lives
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md">file-watching guide</see>.
 /// </remarks>
 public sealed class FileWatchSupervisor : IDisposable
@@ -20,17 +20,18 @@ public sealed class FileWatchSupervisor : IDisposable
 
 	/// <summary>Creates a supervisor for one root folder.</summary>
 	/// <param name="request">
-	/// The root, the display name, the watch patterns and, optionally, the watcher and tracker factories, the retry interval
-	/// of a missing root and the clock. Without a retry interval a missing root is not reported, and the watcher starts again only when the owner
-	/// calls <see cref="EnsureWatcherStartedAsync"/>.
+	/// The root, the display name, the watch patterns and, optionally, the watcher and tracker factories,
+	/// the retry interval of a missing root and the clock. Without a retry interval a missing root is not reported,
+	/// and the watcher starts again only when the owner calls <see cref="EnsureWatcherStartedAsync"/>.
 	/// </param>
 	/// <param name="hooks">
-	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally, the background-task observer.
+	/// The owner callbacks: the enabled and disposed probes, the failure report, the dispatch and, optionally,
+	/// the background-task observer.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="request"/> or <paramref name="hooks"/>, a member of the request other than a factory, the retry interval or the clock,
-	/// or a delegate of the hooks other than the observer is <see langword="null"/>.
+	/// <paramref name="request"/> or <paramref name="hooks"/>, a member of the request other than a factory,
+	/// the retry interval or the clock, or a delegate of the hooks other than the observer is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <see cref="FileWatchSupervisorRequest.RootRetryInterval"/> of <paramref name="request"/> is not positive.
@@ -73,8 +74,9 @@ public sealed class FileWatchSupervisor : IDisposable
 	public string RootFolderPath { get; }
 
 	/// <remarks>
-	/// The owner uses this to keep a nested root covered: while this supervisor's watcher is inactive (not started yet, or being recovered),
-	/// the delivering outer watcher forwards and tracks the root's changes instead of filtering them away.
+	/// The owner uses this to keep a nested root covered: while this supervisor's watcher is inactive
+	/// (not started yet, or being recovered), the delivering outer watcher forwards and tracks the root's changes
+	/// instead of filtering them away.
 	/// </remarks>
 	public bool IsWatcherActive
 	{
@@ -85,18 +87,23 @@ public sealed class FileWatchSupervisor : IDisposable
 		}
 	}
 
-	/// <summary>Starts this root's file watcher when the owner enables watching and captures the recovery baseline snapshot.</summary>
+	/// <summary>
+	/// Starts this root's file watcher when the owner enables watching and captures the recovery baseline snapshot.
+	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the baseline capture.</param>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
-	/// The watcher factory, the watcher's start and the initial snapshot capture run outside the supervisor lock, so disposal,
-	/// failure handling and the owner's watcher-activity checks stay responsive while they run. A call that arrives
-	/// while another start is running waits for that start to settle, then decides again. A failure the watcher reports before its start settles
-	/// is recovered after the baseline capture. The capture (a full enumeration of the root folder with file fingerprints) is awaited by the caller,
-	/// so the recovery baseline is in place before the first change can be tracked. It runs on a thread-pool thread. A failure the watcher reports
-	/// while the capture runs replaces the watcher at once, and its reconciliation waits for the baseline, so it compares against the baseline.
-	/// A canceled capture disposes the watcher it was started for and leaves the supervisor without one, so the next call starts
-	/// over and captures the baseline. Disposing the supervisor cancels a running capture too, and the call then returns without a baseline.
+	/// The watcher factory, the watcher's start
+	/// and the initial snapshot capture run outside the supervisor lock, so disposal, failure handling and the owner's
+	/// watcher-activity checks stay responsive while they run. A call that arrives while another start
+	/// is running waits for that start to settle, then decides again. A failure the watcher reports before its start
+	/// settles is recovered after the baseline capture. The capture (a full enumeration of the root folder
+	/// with file fingerprints) is awaited by the caller, so the recovery baseline is in place before the first change
+	/// can be tracked. It runs on a thread-pool thread. A failure the watcher reports while the capture runs replaces
+	/// the watcher at once, and its reconciliation waits for the baseline, so it compares against the baseline.
+	/// A canceled capture disposes the watcher it was started for and leaves the supervisor without one, so the next
+	/// call starts over and captures the baseline. Disposing the supervisor cancels a running capture too, and the call
+	/// then returns without a baseline.
 	/// </remarks>
 	public Task EnsureWatcherStartedAsync(CancellationToken cancellationToken) => _start.EnsureStartedAsync(cancellationToken);
 
@@ -108,19 +115,27 @@ public sealed class FileWatchSupervisor : IDisposable
 		_context.SnapshotTracker.ApplyChanges(changes);
 	}
 
-	/// <summary>Captures this root again and dispatches the difference between the tracked snapshot and the files on disk.</summary>
-	/// <param name="cancellationToken">A token that can cancel the capture and is passed to the dispatch of the difference.</param>
+	/// <summary>
+	/// Captures this root again and dispatches the difference between the tracked snapshot and the files on disk.
+	/// </summary>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the capture and is passed to the dispatch of the difference.
+	/// </param>
 	/// <returns>A task that completes when the difference was dispatched.</returns>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the capture published.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the capture published.
+	/// </exception>
 	/// <remarks>
-	/// The tracked snapshot holds the changes the owner applied after forwarding them, so the difference
-	/// is what the receiver missed, as after a watcher recovery. An owner calls it when it had to drop buffered
-	/// changes of this root. A rescan that follows a recovery whose dispatch faulted compares against what the owner saw before that recovery,
-	/// so it also delivers the difference that dispatch lost. A supervisor whose watcher is not running does nothing, because its recovery
-	/// or its next start captures the root itself. A cancellation before the capture published leaves the tracked
-	/// snapshot as it was and dispatches nothing; after it, the difference is still dispatched and receives the token. A dispatch that faults faults
-	/// the returned task, and the next rescan delivers the difference again. Disposing the supervisor during the capture cancels it, and the call
-	/// then ends without a dispatch.
+	/// The tracked snapshot holds the changes the owner
+	/// applied after forwarding them, so the difference is what the receiver missed, as after a watcher recovery.
+	/// An owner calls it when it had to drop buffered changes of this root. A rescan that follows
+	/// a recovery whose dispatch faulted compares against what the owner saw before that recovery, so it also delivers
+	/// the difference that dispatch lost. A supervisor whose watcher is not running does nothing, because its recovery
+	/// or its next start captures the root itself. A cancellation before the capture published
+	/// leaves the tracked snapshot as it was and dispatches nothing; after it, the difference is still dispatched
+	/// and receives the token. A dispatch that faults faults the returned task, and the next rescan
+	/// delivers the difference again. Disposing the supervisor during the capture cancels it, and the call then ends
+	/// without a dispatch.
 	/// </remarks>
 	public Task RescanAsync(CancellationToken cancellationToken)
 	{
@@ -156,7 +171,13 @@ public sealed class FileWatchSupervisor : IDisposable
 			// A callback registered on the lifetime token that throws must not keep the watcher from being disposed.
 			CallbackContainment.TryCancel(
 				_lifetime,
-				exception => _context.Logger.LogDebug(exception, "A cancellation callback of the {DisplayName} file watch supervisor failed.", _context.DisplayName)
+
+				exception =>
+					_context.Logger.LogDebug(
+						exception,
+						"A cancellation callback of the {DisplayName} file watch supervisor failed.",
+						_context.DisplayName
+					)
 			);
 
 			_lifetime.Dispose();
@@ -167,8 +188,8 @@ public sealed class FileWatchSupervisor : IDisposable
 	}
 
 	/// <summary>
-	/// Handles a failure reported by this root's watcher: replaces the watcher, reconciles any missed tracked changes, and reports an unrecoverable
-	/// failure for this root when recovery cannot continue.
+	/// Handles a failure reported by this root's watcher: replaces the watcher, reconciles any missed tracked changes,
+	/// and reports an unrecoverable failure for this root when recovery cannot continue.
 	/// </summary>
 	/// <param name="watcher">The failed watcher.</param>
 	/// <param name="exception">The watcher error, if one was provided.</param>

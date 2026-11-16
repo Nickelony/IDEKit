@@ -3,10 +3,13 @@ using System.Runtime.Versioning;
 
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>The Windows <c>IImageList</c> interface, declared as far as <c>GetIcon</c>, which is the last method the lookup calls.</summary>
+/// <summary>
+/// The Windows <c>IImageList</c> interface, declared as far as <c>GetIcon</c>, which is the last method
+/// the lookup calls.
+/// </summary>
 /// <remarks>
-/// A COM interface is called through its method table, so the methods before <c>GetIcon</c> are declared in the order of the Windows header
-/// with parameter types that fit their size and are never called.
+/// A COM interface is called through its method table, so the methods before <c>GetIcon</c> are declared in the order
+/// of the Windows header with parameter types that fit their size and are never called.
 /// </remarks>
 [SupportedOSPlatform("windows")]
 [ComImport]

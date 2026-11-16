@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the semantic-tokens source's refresh, read and announce paths directly, without a provider.</summary>
+/// <summary>
+/// Covers the semantic-tokens source's refresh, read and announce paths directly, without a provider.
+/// </summary>
 [TestClass]
 public sealed class SemanticTokensSourceTests
 {
@@ -23,7 +25,13 @@ public sealed class SemanticTokensSourceTests
 		return fixture.Documents.GetDocumentSnapshot(filePath) ?? throw new InvalidOperationException("The opened document should be tracked.");
 	}
 
-	private static async Task<MirroredDocumentSnapshot> UpdateAsync(SynchronizerTestHost fixture, string filePath, string content, long? hostVersion, int sentChanges)
+	private static async Task<MirroredDocumentSnapshot> UpdateAsync(
+		SynchronizerTestHost fixture,
+		string filePath,
+		string content,
+		long? hostVersion,
+		int sentChanges
+	)
 	{
 		fixture.Synchronizer.Update(filePath, content, hostVersion);
 

@@ -5,7 +5,10 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Covers the WPF link of the quick-fix row: the color it takes, which is the key of the link color that a theme or a host defines.</summary>
+/// <summary>
+/// Covers the WPF link of the quick-fix row: the color it takes, which is the key of the link color that a theme
+/// or a host defines.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class HoverQuickFixLinkTests

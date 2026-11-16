@@ -19,7 +19,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the wiring of the document link controller to a text area: what it asks, when, and what it underlines.</summary>
+/// <summary>
+/// Verifies the wiring of the document link controller to a text area: what it asks, when, and what it underlines.
+/// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
 /// </remarks>
@@ -284,9 +286,7 @@ public sealed class DocumentLinkControllerFactoryTests
 			DocumentLinkControllerFactory.Create(textArea, DocumentUri, provider: null!, tryOpenAsync: NotOpened)
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DocumentLinkControllerFactory.Create(textArea, DocumentUri, provider, tryOpenAsync: null!)
-		);
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentLinkControllerFactory.Create(textArea, DocumentUri, provider, tryOpenAsync: null!));
 	}
 
 	public TestContext TestContext { get; set; } = null!;

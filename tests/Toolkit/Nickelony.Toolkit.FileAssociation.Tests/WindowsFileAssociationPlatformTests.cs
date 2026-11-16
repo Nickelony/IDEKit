@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FileAssociation.Tests;
 
-/// <summary>Covers the registry entries of an association, against a registry in memory so the suite runs on every platform.</summary>
+/// <summary>
+/// Covers the registry entries of an association, against a registry in memory so the suite runs on every platform.
+/// </summary>
 [TestClass]
 public sealed class WindowsFileAssociationPlatformTests
 {
@@ -17,7 +19,12 @@ public sealed class WindowsFileAssociationPlatformTests
 		Assert.AreEqual("Tomb_Editor.prj2", _registry.GetValue(".prj2", string.Empty));
 		Assert.AreEqual("TombEditor Project File", _registry.GetValue("Tomb_Editor.prj2", string.Empty));
 		Assert.AreEqual($"\"{FileAssociationTestHelpers.Icon}\"", _registry.GetValue(@"Tomb_Editor.prj2\DefaultIcon", string.Empty));
-		Assert.AreEqual($"\"{FileAssociationTestHelpers.Executable}\" \"%1\"", _registry.GetValue(@"Tomb_Editor.prj2\shell\open\command", string.Empty));
+
+		Assert.AreEqual(
+			$"\"{FileAssociationTestHelpers.Executable}\" \"%1\"",
+			_registry.GetValue(@"Tomb_Editor.prj2\shell\open\command", string.Empty)
+		);
+
 		Assert.AreEqual(1, _registry.NotifyCount);
 	}
 
@@ -101,7 +108,10 @@ public sealed class WindowsFileAssociationPlatformTests
 		_registry.ChooseProgram(".prj2", "Tomb_Editor.prj2");
 
 		FileAssociationResult same = Platform.Set(FileAssociationTestHelpers.Request(replacesUserChoice: true));
-		FileAssociationResult changed = Platform.Set(FileAssociationTestHelpers.Request(description: "Another description", replacesUserChoice: true));
+
+		FileAssociationResult changed = Platform.Set(
+			FileAssociationTestHelpers.Request(description: "Another description", replacesUserChoice: true)
+		);
 
 		Assert.AreEqual(FileAssociationOutcome.Unchanged, same.Outcome);
 		Assert.AreEqual(FileAssociationOutcome.Applied, changed.Outcome);

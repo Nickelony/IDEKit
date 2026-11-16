@@ -15,7 +15,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Pins that each component of the cache key decides on its own whether a cached geometry is still valid.</summary>
+/// <summary>
+/// Pins that each component of the cache key decides on its own whether a cached geometry is still valid.
+/// </summary>
 [TestClass]
 public sealed class UnderlineCacheKeyTests
 {

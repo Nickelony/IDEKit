@@ -2,7 +2,10 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers what a formatter shows for a stroke by position and for a punctuation key of a stroke by character under a keyboard layout.</summary>
+/// <summary>
+/// Covers what a formatter shows for a stroke by position and for a punctuation key of a stroke by character
+/// under a keyboard layout.
+/// </summary>
 [TestClass]
 public sealed class KeyPositionDisplayTests
 {
@@ -12,7 +15,10 @@ public sealed class KeyPositionDisplayTests
 
 	private static KeyStroke Character(KeyCode key, KeyModifiers modifiers = KeyModifiers.Control) => new(key, modifiers);
 
-	/// <summary>A stroke by position shows what its key shows, so a menu item names the key to press and not a place the user must translate.</summary>
+	/// <summary>
+	/// A stroke by position shows what its key shows, so a menu item names the key to press and not a place the user
+	/// must translate.
+	/// </summary>
 	[TestMethod]
 	public void GetDisplayText_AStrokeByPosition_ShowsTheStrokeByCharacterOfTheKeyTheLayoutGivesThePlace()
 	{
@@ -25,7 +31,10 @@ public sealed class KeyPositionDisplayTests
 	[TestMethod]
 	public void GetDisplayText_AMainRowDigitByPosition_ShowsItsKeyNameUnderEveryLayout()
 	{
-		var digitOne = new KeyLayout(new Dictionary<KeyCode, KeyCode> { [KeyCode.D1] = KeyCode.D1 }, new Dictionary<KeyCode, string> { [KeyCode.D1] = "&" });
+		var digitOne = new KeyLayout(
+			new Dictionary<KeyCode, KeyCode> { [KeyCode.D1] = KeyCode.D1 },
+			new Dictionary<KeyCode, string> { [KeyCode.D1] = "&" }
+		);
 
 		Assert.AreEqual("Ctrl+1", s_windows.GetDisplayText(Position(KeyCode.D1), digitOne), "The cap that carries & is not named.");
 		Assert.AreEqual("Ctrl+1", s_windows.GetDisplayText(Character(KeyCode.D1), digitOne));
@@ -47,7 +56,9 @@ public sealed class KeyPositionDisplayTests
 		Assert.AreEqual("Ctrl+[LeftBracket]", s_windows.GetDisplayText(Position(KeyCode.LeftBracket), layout));
 	}
 
-	/// <summary>The label of the cap wins over the glyph of the profile: Alt+Backslash is the key labeled ^ on a German layout.</summary>
+	/// <summary>
+	/// The label of the cap wins over the glyph of the profile: Alt+Backslash is the key labeled ^ on a German layout.
+	/// </summary>
 	[TestMethod]
 	public void GetDisplayText_ACharacterStrokeOfAPunctuationKey_ShowsTheLabelOfItsCap()
 	{
@@ -81,19 +92,30 @@ public sealed class KeyPositionDisplayTests
 	[TestMethod]
 	public void GetDisplayText_AHostLabelOverride_WinsOverTheLabelOfTheLayout()
 	{
-		var formatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows with { KeyLabelOverride = key => key == KeyCode.Backslash ? "Hat" : null });
+		var formatter = new DesktopKeyDisplayTextFormatter(
+			KeyDisplayProfile.Windows with
+			{
+				KeyLabelOverride = key => key == KeyCode.Backslash ? "Hat" : null,
+			}
+		);
 
 		Assert.AreEqual("Alt+Hat", formatter.GetDisplayText(Character(KeyCode.Backslash, KeyModifiers.Alt), TestKeyLayouts.German));
 		Assert.AreEqual("Alt+#", formatter.GetDisplayText(Character(KeyCode.Slash, KeyModifiers.Alt), TestKeyLayouts.German));
 	}
 
-	/// <summary>The canonical formatter shows key names and never labels, so its text for a stroke by character still parses back to it.</summary>
+	/// <summary>
+	/// The canonical formatter shows key names and never labels, so its text for a stroke by character still parses
+	/// back to it.
+	/// </summary>
 	[TestMethod]
 	public void GetDisplayText_TheCanonicalFormatter_NeverShowsALabel()
 	{
-		Assert.AreEqual("Alt+Backslash", KeyDisplayTextFormatter.Default.GetDisplayText(Character(KeyCode.Backslash, KeyModifiers.Alt), TestKeyLayouts.German));
+		Assert.AreEqual(
+			"Alt+Backslash",
+			KeyDisplayTextFormatter.Default.GetDisplayText(Character(KeyCode.Backslash, KeyModifiers.Alt), TestKeyLayouts.German)
+		);
 
-		var stroke = Character(KeyCode.Backslash, KeyModifiers.Alt);
+		KeyStroke stroke = Character(KeyCode.Backslash, KeyModifiers.Alt);
 
 		Assert.IsTrue(KeyStroke.TryParse(KeyDisplayTextFormatter.Default.GetDisplayText(stroke, TestKeyLayouts.German), out KeyStroke parsed));
 		Assert.AreEqual(stroke, parsed);
@@ -112,7 +134,11 @@ public sealed class KeyPositionDisplayTests
 	public void GetDisplayText_TheOverloadsWithNoLayout_PassNull()
 	{
 		Assert.AreEqual("Control+[W]", KeyDisplayTextFormatter.Default.GetDisplayText(new KeyChord(Position(KeyCode.W))));
-		Assert.AreEqual(KeyDisplayTextFormatter.Default.GetDisplayText(Position(KeyCode.W), layout: null), KeyDisplayTextFormatter.Default.GetDisplayText(Position(KeyCode.W)));
+
+		Assert.AreEqual(
+			KeyDisplayTextFormatter.Default.GetDisplayText(Position(KeyCode.W), layout: null),
+			KeyDisplayTextFormatter.Default.GetDisplayText(Position(KeyCode.W))
+		);
 	}
 
 	/// <summary>A hook never receives a stroke by position: the base class resolves it first.</summary>

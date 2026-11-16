@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Operations;
 
-/// <summary>Carries the operation that began, reported progress or ended to the subscribers of <see cref="OperationTracker.Changed"/>.</summary>
+/// <summary>
+/// Carries the operation that began, reported progress or ended to the subscribers
+/// of <see cref="OperationTracker.Changed"/>.
+/// </summary>
 public sealed class ChangedEventArgs : EventArgs
 {
 	/// <param name="operation">The operation after the change.</param>
@@ -11,6 +14,9 @@ public sealed class ChangedEventArgs : EventArgs
 		Operation = operation;
 	}
 
-	/// <summary>The operation after the change; a state other than <see cref="OperationState.Running"/> is the last change it reports.</summary>
+	/// <summary>
+	/// The operation after the change; a state other than <see cref="OperationState.Running"/> is the last change
+	/// it reports.
+	/// </summary>
 	public OperationSnapshot Operation { get; }
 }

@@ -13,16 +13,23 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 
 namespace Nickelony.Samples;
 
-/// <summary>Shows the symbol path of one editor's caret in a bar above the editor, over the symbols that the editor's outline shares.</summary>
+/// <summary>
+/// Shows the symbol path of one editor's caret in a bar above the editor, over the symbols that the editor's
+/// outline shares.
+/// </summary>
 internal sealed class SampleBreadcrumbs : IDisposable
 {
 	private readonly BreadcrumbBar _bar;
 	private readonly BreadcrumbsController _controller;
 
 	/// <param name="editor">The editor whose caret the path follows.</param>
-	/// <param name="bar">The bar that shows the path; it outlives the language session, which hides it on disposal.</param>
+	/// <param name="bar">
+	/// The bar that shows the path; it outlives the language session, which hides it on disposal.
+	/// </param>
 	/// <param name="symbols">Keeps the symbols of the editor's document.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
 	internal SampleBreadcrumbs(TextEditor editor, BreadcrumbBar bar, DocumentSymbolController symbols, ILogger? logger = null)
 	{
 		_bar = bar;

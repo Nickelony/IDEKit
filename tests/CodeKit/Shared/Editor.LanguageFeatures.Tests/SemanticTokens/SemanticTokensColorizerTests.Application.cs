@@ -297,5 +297,4 @@ public sealed partial class SemanticTokensColorizerTests
 			Assert.AreEqual(Brushes.Red, firstElement.TextRunProperties.ForegroundBrush);
 		}
 	}
-
 }

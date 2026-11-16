@@ -5,12 +5,14 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Testing;
 
 /// <summary>
-/// Collects what the tasks of a soak observe, and reports the contract breaks it finds instead of throwing from the middle of a task.
+/// Collects what the tasks of a soak observe, and reports the contract breaks it finds instead of throwing
+/// from the middle of a task.
 /// </summary>
 /// <remarks>
-/// It checks three things across all tasks. Every result names an outcome the contract defines and none of the failure outcomes that a healthy
-/// local file system cannot produce. One version of one document carries one content, so two edits never both succeed from the same state.
-/// A replacement that succeeds moves the version up by exactly one.
+/// It checks three things across all tasks. Every result names an outcome the contract defines and none of the failure
+/// outcomes that a healthy local file system cannot produce. One version of one document carries one content,
+/// so two edits never both succeed from the same state. A replacement that succeeds moves the version
+/// up by exactly one.
 /// </remarks>
 internal sealed class RecordingSoakLog
 {
@@ -40,7 +42,10 @@ internal sealed class RecordingSoakLog
 	internal string Summary =>
 		string.Join(", ", _outcomes.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={pair.Value}"));
 
-	/// <summary>Records the outcome of one result and checks that the contract names it and that a local file system could produce it.</summary>
+	/// <summary>
+	/// Records the outcome of one result and checks that the contract names it and that a local file system
+	/// could produce it.
+	/// </summary>
 	/// <param name="operation">The operation that produced the result.</param>
 	/// <param name="outcome">The outcome the result carries.</param>
 	/// <param name="failure">The failure the result carries, which a break reports.</param>
@@ -70,7 +75,8 @@ internal sealed class RecordingSoakLog
 	}
 
 	/// <summary>
-	/// Records a replacement and checks that it moved the version by one and that no other replacement succeeded from the same version.
+	/// Records a replacement and checks that it moved the version by one and that no other replacement succeeded
+	/// from the same version.
 	/// </summary>
 	/// <param name="requested">The identity the replacement was requested against.</param>
 	/// <param name="result">The result of the replacement.</param>
@@ -90,9 +96,9 @@ internal sealed class RecordingSoakLog
 	}
 
 	/// <summary>
-	/// Checks the documents the store tracks under a directory once every task has finished: each path and each document has one entry,
-	/// the entry is reachable by its path, a persisted document has its file, an unpersisted one has none, and a clean document holds the text
-	/// of its file.
+	/// Checks the documents the store tracks under a directory once every task has finished:
+	/// each path and each document has one entry, the entry is reachable by its path, a persisted document
+	/// has its file, an unpersisted one has none, and a clean document holds the text of its file.
 	/// </summary>
 	/// <param name="documents">The store, or the reader the coordinator exposes.</param>
 	/// <param name="directory">The directory every soak document sits under.</param>
@@ -100,7 +106,12 @@ internal sealed class RecordingSoakLog
 	{
 		IReadOnlyList<DocumentSnapshot> tracked = documents.GetSnapshotsUnderDirectory(directory);
 
-		foreach (IGrouping<string, DocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentUri.LocalPath!, StringComparer.OrdinalIgnoreCase))
+		foreach (
+			IGrouping<string, DocumentSnapshot> group in tracked.GroupBy(
+				snapshot => snapshot.DocumentUri.LocalPath!,
+				StringComparer.OrdinalIgnoreCase
+			)
+		)
 		{
 			if (group.Count() > 1)
 				Violate($"{group.Key} is tracked {group.Count()} times.");

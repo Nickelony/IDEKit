@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
 /// <summary>
-/// Compares the scores of the matcher with a transcription of the fuzzy scorer of VS Code, so a change to the scoring cannot drift
-/// from the reference unnoticed.
+/// Compares the scores of the matcher with a transcription of the fuzzy scorer of VS Code, so a change to the scoring
+/// cannot drift from the reference unnoticed.
 /// </summary>
 [TestClass]
 public sealed class FuzzyMatcherParityTests

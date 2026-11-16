@@ -13,9 +13,13 @@ internal static class SampleLanguageServers
 {
 	/// <summary>Creates the Lua provider over a server executable.</summary>
 	/// <param name="files">The files whose folder is the workspace root.</param>
-	/// <param name="executablePath">The path of the <c>lua-language-server</c> executable; see <see cref="LuaServerArchive"/> for an archive.</param>
+	/// <param name="executablePath">
+	/// The path of the <c>lua-language-server</c> executable; see <see cref="LuaServerArchive"/> for an archive.
+	/// </param>
 	/// <param name="logger">Receives the provider's log entries.</param>
-	/// <param name="hooks">Receives the messages, the progress and the edits that the server sends besides its answers.</param>
+	/// <param name="hooks">
+	/// Receives the messages, the progress and the edits that the server sends besides its answers.
+	/// </param>
 	/// <param name="trace">The trace level the server starts with.</param>
 	/// <param name="reportFailure">Receives the message of a failed start.</param>
 	/// <remarks>
@@ -36,7 +40,16 @@ internal static class SampleLanguageServers
 				workspaceRootDirectoryPaths: [files.Root],
 				serverExecutablePath: executablePath,
 				hooks,
-				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity, Trace = trace, ReportWorkspaceDiagnostics = true, ApplyResourceOperations = true, ConfirmAnnotatedEdits = true },
+
+				options: new LanguageServerFeatureProviderOptions
+				{
+					DocumentIdentity = SampleDocuments.Identity,
+					Trace = trace,
+					ReportWorkspaceDiagnostics = true,
+					ApplyResourceOperations = true,
+					ConfirmAnnotatedEdits = true,
+				},
+
 				logger
 			),
 
@@ -49,7 +62,9 @@ internal static class SampleLanguageServers
 	/// <param name="executablePath">The path of the Roslyn language server executable.</param>
 	/// <param name="languages">The languages the provider serves, which share its one server process.</param>
 	/// <param name="logger">Receives the provider's log entries.</param>
-	/// <param name="hooks">Receives the messages, the progress and the edits that the server sends besides its answers.</param>
+	/// <param name="hooks">
+	/// Receives the messages, the progress and the edits that the server sends besides its answers.
+	/// </param>
 	/// <param name="trace">The trace level the server starts with.</param>
 	/// <param name="reportFailure">Receives the message of a failed start.</param>
 	internal static ILanguageServerFeatureProvider CreateRoslyn(
@@ -73,7 +88,16 @@ internal static class SampleLanguageServers
 				workspaceRootDirectoryPaths: [files.Root],
 				serverExecutablePath: executablePath,
 				hooks,
-				options: new LanguageServerFeatureProviderOptions { DocumentIdentity = SampleDocuments.Identity, Trace = trace, ReportWorkspaceDiagnostics = true, ApplyResourceOperations = true, ConfirmAnnotatedEdits = true },
+
+				options: new LanguageServerFeatureProviderOptions
+				{
+					DocumentIdentity = SampleDocuments.Identity,
+					Trace = trace,
+					ReportWorkspaceDiagnostics = true,
+					ApplyResourceOperations = true,
+					ConfirmAnnotatedEdits = true,
+				},
+
 				logger
 			),
 
@@ -82,14 +106,18 @@ internal static class SampleLanguageServers
 	}
 
 	/// <summary>
-	/// Creates the hooks of one language server: its messages and progress go to the status line, its trace goes to the output log, and its
-	/// edits go to the document store.
+	/// Creates the hooks of one language server: its messages and progress go to the status line, its trace goes
+	/// to the output log, and its edits go to the document store.
 	/// </summary>
 	/// <param name="serverName">The name that prefixes each status line, for example <c>Roslyn</c>.</param>
 	/// <param name="report">Shows a status line; the hooks run on a connection thread, so it takes any thread.</param>
-	/// <param name="applyEditAsync">Applies an edit of the server to the documents it names, and says whether it did.</param>
+	/// <param name="applyEditAsync">
+	/// Applies an edit of the server to the documents it names, and says whether it did.
+	/// </param>
 	/// <param name="logTrace">Adds a line to the output log; it takes any thread.</param>
-	/// <param name="showDocumentAsync">Shows a document that the server asks for in a tab, and says whether it did.</param>
+	/// <param name="showDocumentAsync">
+	/// Shows a document that the server asks for in a tab, and says whether it did.
+	/// </param>
 	internal static LanguageServerFeatureProviderHooks CreateHooks(
 		string serverName,
 		Action<string> report,
@@ -111,7 +139,9 @@ internal static class SampleLanguageServers
 		};
 	}
 
-	/// <summary>Describes a trace message of a language server as a line of the output log, with its details on the lines below.</summary>
+	/// <summary>
+	/// Describes a trace message of a language server as a line of the output log, with its details on the lines below.
+	/// </summary>
 	/// <param name="serverName">The name that prefixes the line.</param>
 	/// <param name="message">The message.</param>
 	internal static string DescribeTrace(string serverName, ServerTraceMessage message) =>
@@ -127,9 +157,13 @@ internal static class SampleLanguageServers
 	/// <param name="serverName">The name that prefixes the line.</param>
 	/// <param name="progress">The report.</param>
 	/// <param name="titles">
-	/// The title of each unit of work that began and has not ended, by token; the reports after the first carry no title.
+	/// The title of each unit of work that began and has not ended, by token; the reports after the first carry
+	/// no title.
 	/// </param>
-	/// <returns>The line: the title, the detail of the step and the percentage when the report has them, or that the work finished.</returns>
+	/// <returns>
+	/// The line: the title, the detail of the step and the percentage
+	/// when the report has them, or that the work finished.
+	/// </returns>
 	internal static string DescribeProgress(string serverName, WorkDoneProgress progress, ConcurrentDictionary<string, string> titles)
 	{
 		if (progress.Kind == WorkDoneProgressKind.Begin)

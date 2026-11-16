@@ -2,11 +2,20 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the lookup of file icons through the Windows shell on a Windows machine: the four sizes of a document, a folder and an executable.</summary>
+/// <summary>
+/// Covers the lookup of file icons through the Windows shell on a Windows machine: the four sizes of a document,
+/// a folder and an executable.
+/// </summary>
 [TestClass]
 public sealed class WindowsFileIconPlatformTests
 {
-	private static readonly FileIconSizeKind[] s_sizes = [FileIconSizeKind.Small, FileIconSizeKind.Large, FileIconSizeKind.ExtraLarge, FileIconSizeKind.Jumbo];
+	private static readonly FileIconSizeKind[] s_sizes =
+	[
+		FileIconSizeKind.Small,
+		FileIconSizeKind.Large,
+		FileIconSizeKind.ExtraLarge,
+		FileIconSizeKind.Jumbo,
+	];
 
 	public required TestContext TestContext { get; set; }
 
@@ -84,7 +93,12 @@ public sealed class WindowsFileIconPlatformTests
 		RequireWindows();
 
 		using var directory = new TemporaryDirectory("icons-shell-");
-		string path = await ShellExecutableTestHelpers.CopyWithIconAsync(directory, new IconImageSet([IconImage.FromBitmap(ShellExecutableTestHelpers.Solid(edge: 32, red: 220, green: 30, blue: 90))]), TestContext.CancellationToken);
+
+		string path = await ShellExecutableTestHelpers.CopyWithIconAsync(
+			directory,
+			new IconImageSet([IconImage.FromBitmap(ShellExecutableTestHelpers.Solid(edge: 32, red: 220, green: 30, blue: 90))]),
+			TestContext.CancellationToken
+		);
 
 		var service = new FileIconService();
 
@@ -103,7 +117,11 @@ public sealed class WindowsFileIconPlatformTests
 		RequireWindows();
 
 		using var directory = new TemporaryDirectory("icons-shell-");
-		var icon = new IconImageSet([IconImage.FromBitmap(ShellExecutableTestHelpers.Solid(edge: 32, red: 220, green: 30, blue: 90)), IconImage.FromPng(ShellExecutableTestHelpers.Solid(edge: 256, red: 20, green: 200, blue: 90))]);
+
+		var icon = new IconImageSet([
+			IconImage.FromBitmap(ShellExecutableTestHelpers.Solid(edge: 32, red: 220, green: 30, blue: 90)),
+			IconImage.FromPng(ShellExecutableTestHelpers.Solid(edge: 256, red: 20, green: 200, blue: 90)),
+		]);
 
 		string path = await ShellExecutableTestHelpers.CopyWithIconAsync(directory, icon, TestContext.CancellationToken);
 

@@ -19,7 +19,9 @@ using Nickelony.Toolkit.TreeList.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 
-/// <summary>The Avalonia application of the sample: the Fluent theme and the AvaloniaEdit control themes, then the main window.</summary>
+/// <summary>
+/// The Avalonia application of the sample: the Fluent theme and the AvaloniaEdit control themes, then the main window.
+/// </summary>
 internal sealed class SampleApplication : Application
 {
 	private const string EditorThemeUri = "avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml";

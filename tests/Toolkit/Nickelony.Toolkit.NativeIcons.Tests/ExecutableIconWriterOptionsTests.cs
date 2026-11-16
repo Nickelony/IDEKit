@@ -16,7 +16,10 @@ public sealed class ExecutableIconWriterOptionsTests
 		return PeImageTestHelpers.Build(tree);
 	}
 
-	/// <summary>Builds the resources of a Delphi style executable: the group <c>MAINICON</c> of two images, and the numbered group 3.</summary>
+	/// <summary>
+	/// Builds the resources of a Delphi style executable: the group <c>MAINICON</c> of two images, and the numbered
+	/// group 3.
+	/// </summary>
 	private static byte[] ImageWithNamedFirstGroup()
 	{
 		var tree = new ResourceDirectory();
@@ -27,7 +30,10 @@ public sealed class ExecutableIconWriterOptionsTests
 
 		IconResources.Replace(mainIcon, Icon(2, 48, 64), new ExecutableIconWriteOptions { GroupId = 9, FirstImageId = 10 });
 
-		tree.FindDirectory(ResourceKey.ForId(14))!.Replace(new ResourceEntry(new ResourceKey(0, "MAINICON"), mainIcon.FindDirectory(ResourceKey.ForId(14))!.FindDirectory(ResourceKey.ForId(9))!));
+		tree.FindDirectory(ResourceKey.ForId(14))!
+			.Replace(
+				new ResourceEntry(new ResourceKey(0, "MAINICON"), mainIcon.FindDirectory(ResourceKey.ForId(14))!.FindDirectory(ResourceKey.ForId(9))!)
+			);
 
 		foreach (ResourceEntry image in mainIcon.FindDirectory(ResourceKey.ForId(3))!.Entries)
 			tree.FindDirectory(ResourceKey.ForId(3))!.Replace(image);
@@ -60,51 +66,63 @@ public sealed class ExecutableIconWriterOptionsTests
 	{
 		byte[] changed = ExecutableIconWriter.Replace(PeImageTestHelpers.Build(new ResourceDirectory()), Icon(1, 16, 32, 48));
 
-		var groups = PeImageTestHelpers.Groups(changed);
+		SortedDictionary<int, (int Language, int[] ImageIds)> groups = PeImageTestHelpers.Groups(changed);
 
-		Assert.AreSequenceEqual(new[] { 1 }, groups.Keys.ToArray());
-		Assert.AreSequenceEqual(new[] { 1, 2, 3 }, groups[1].ImageIds);
+		Assert.AreSequenceEqual([1], [.. groups.Keys]);
+		Assert.AreSequenceEqual([1, 2, 3], groups[1].ImageIds);
 		Assert.AreEqual(0, groups[1].Language);
 	}
 
 	[TestMethod]
 	public void Replace_WithAGroupIdAndAFirstImageId_WritesThemAndKeepsTheOtherGroups()
 	{
-		byte[] changed = ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 24, 256), new ExecutableIconWriteOptions { GroupId = 7, FirstImageId = 100 });
+		byte[] changed = ExecutableIconWriter.Replace(
+			ImageWithGroups(),
+			Icon(9, 24, 256),
+			new ExecutableIconWriteOptions { GroupId = 7, FirstImageId = 100 }
+		);
 
-		var groups = PeImageTestHelpers.Groups(changed);
+		SortedDictionary<int, (int Language, int[] ImageIds)> groups = PeImageTestHelpers.Groups(changed);
 
-		Assert.AreSequenceEqual(new[] { 3, 5, 7 }, groups.Keys.ToArray());
-		Assert.AreSequenceEqual(new[] { 1, 2 }, groups[3].ImageIds);
-		Assert.AreSequenceEqual(new[] { 10, 11 }, groups[5].ImageIds);
-		Assert.AreSequenceEqual(new[] { 100, 101 }, groups[7].ImageIds);
-		Assert.AreSequenceEqual(new[] { 1, 2, 10, 11, 100, 101 }, PeImageTestHelpers.IconIds(changed));
+		Assert.AreSequenceEqual([3, 5, 7], [.. groups.Keys]);
+		Assert.AreSequenceEqual([1, 2], groups[3].ImageIds);
+		Assert.AreSequenceEqual([10, 11], groups[5].ImageIds);
+		Assert.AreSequenceEqual([100, 101], groups[7].ImageIds);
+		Assert.AreSequenceEqual([1, 2, 10, 11, 100, 101], PeImageTestHelpers.IconIds(changed));
 	}
 
 	[TestMethod]
 	public void Replace_AnExistingGroupId_ReplacesThatGroupAndItsImagesOnly()
 	{
-		byte[] changed = ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 128), new ExecutableIconWriteOptions { GroupId = 5, FirstImageId = 20 });
+		byte[] changed = ExecutableIconWriter.Replace(
+			ImageWithGroups(),
+			Icon(9, 128),
+			new ExecutableIconWriteOptions { GroupId = 5, FirstImageId = 20 }
+		);
 
-		var groups = PeImageTestHelpers.Groups(changed);
+		SortedDictionary<int, (int Language, int[] ImageIds)> groups = PeImageTestHelpers.Groups(changed);
 
-		Assert.AreSequenceEqual(new[] { 3, 5 }, groups.Keys.ToArray());
-		Assert.AreSequenceEqual(new[] { 1, 2 }, groups[3].ImageIds);
-		Assert.AreSequenceEqual(new[] { 20 }, groups[5].ImageIds);
-		Assert.AreSequenceEqual(new[] { 1, 2, 20 }, PeImageTestHelpers.IconIds(changed));
+		Assert.AreSequenceEqual([3, 5], [.. groups.Keys]);
+		Assert.AreSequenceEqual([1, 2], groups[3].ImageIds);
+		Assert.AreSequenceEqual([20], groups[5].ImageIds);
+		Assert.AreSequenceEqual([1, 2, 20], PeImageTestHelpers.IconIds(changed));
 	}
 
 	[TestMethod]
 	public void Replace_AGroupIdBelowTheOthers_BecomesTheApplicationIcon()
 	{
-		byte[] changed = ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 128), new ExecutableIconWriteOptions { GroupId = 1, FirstImageId = 50 });
+		byte[] changed = ExecutableIconWriter.Replace(
+			ImageWithGroups(),
+			Icon(9, 128),
+			new ExecutableIconWriteOptions { GroupId = 1, FirstImageId = 50 }
+		);
 
 		IconImageSet? icon = ExecutableIconReader.Read(changed);
 
 		Assert.IsNotNull(icon);
 		Assert.HasCount(1, icon);
 		Assert.AreEqual(128, icon[0].Width);
-		Assert.AreSequenceEqual(new[] { 1, 3, 5 }, PeImageTestHelpers.Groups(changed).Keys.ToArray());
+		Assert.AreSequenceEqual([1, 3, 5], [.. PeImageTestHelpers.Groups(changed).Keys]);
 	}
 
 	[TestMethod]
@@ -123,13 +141,13 @@ public sealed class ExecutableIconWriterOptionsTests
 
 		ResourceDirectory groups = PeImage.Open(changed).ReadResources().FindDirectory(ResourceKey.ForId(14))!;
 
-		Assert.AreSequenceEqual(new string?[] { "MAINICON", null }, groups.Entries.Select(entry => entry.Key.Name).ToArray());
+		Assert.AreSequenceEqual(["MAINICON", null], [.. groups.Entries.Select(entry => entry.Key.Name)]);
 		Assert.IsNull(groups.Find(ResourceKey.ForId(1)));
 
 		IconImageSet icon = ExecutableIconReader.Read(changed)!;
 
-		Assert.AreSequenceEqual(new[] { 24, 256 }, icon.Select(image => image.Width).ToArray());
-		Assert.AreSequenceEqual(new[] { 1, 2, 3, 4 }, PeImageTestHelpers.IconIds(changed));
+		Assert.AreSequenceEqual([24, 256], [.. icon.Select(image => image.Width)]);
+		Assert.AreSequenceEqual([1, 2, 3, 4], PeImageTestHelpers.IconIds(changed));
 	}
 
 	[TestMethod]
@@ -137,19 +155,23 @@ public sealed class ExecutableIconWriterOptionsTests
 	{
 		byte[] changed = ExecutableIconWriter.Replace(ImageWithNamedFirstGroup(), Icon(9, 128));
 
-		Assert.AreSequenceEqual(new[] { 128 }, ExecutableIconReader.Read(changed)!.Select(image => image.Width).ToArray());
-		Assert.AreSequenceEqual(new[] { 3 }, PeImageTestHelpers.Groups(changed).Keys.Where(key => key != 0).ToArray());
+		Assert.AreSequenceEqual([128], [.. ExecutableIconReader.Read(changed)!.Select(image => image.Width)]);
+		Assert.AreSequenceEqual([3], [.. PeImageTestHelpers.Groups(changed).Keys.Where(key => key != 0)]);
 	}
 
 	[TestMethod]
 	public void Replace_AGroupIdThatAGroupHasInAFileWhoseFirstGroupIsNamed_ReplacesThatGroupOnly()
 	{
-		byte[] changed = ExecutableIconWriter.Replace(ImageWithNamedFirstGroup(), Icon(9, 128), new ExecutableIconWriteOptions { GroupId = 3, FirstImageId = 40 });
+		byte[] changed = ExecutableIconWriter.Replace(
+			ImageWithNamedFirstGroup(),
+			Icon(9, 128),
+			new ExecutableIconWriteOptions { GroupId = 3, FirstImageId = 40 }
+		);
 
-		var groups = PeImageTestHelpers.Groups(changed);
+		SortedDictionary<int, (int Language, int[] ImageIds)> groups = PeImageTestHelpers.Groups(changed);
 
-		Assert.AreSequenceEqual(new[] { 40 }, groups[3].ImageIds);
-		Assert.AreSequenceEqual(new[] { 48, 64 }, ExecutableIconReader.Read(changed)!.Select(image => image.Width).ToArray());
+		Assert.AreSequenceEqual([40], groups[3].ImageIds);
+		Assert.AreSequenceEqual([48, 64], [.. ExecutableIconReader.Read(changed)!.Select(image => image.Width)]);
 	}
 
 	[TestMethod]
@@ -202,11 +224,18 @@ public sealed class ExecutableIconWriterOptionsTests
 
 		try
 		{
-			await ExecutableIconWriter.ReplaceAsync(path, icon: Icon(9, 64), options: new ExecutableIconWriteOptions { GroupId = 2, FirstImageId = 30 }, cancellationToken: TestContext.CancellationToken);
+			await ExecutableIconWriter.ReplaceAsync(
+				path,
+				icon: Icon(9, 64),
+				options: new ExecutableIconWriteOptions { GroupId = 2, FirstImageId = 30 },
+				cancellationToken: TestContext.CancellationToken
+			);
 
-			var groups = PeImageTestHelpers.Groups(await File.ReadAllBytesAsync(path, TestContext.CancellationToken));
+			SortedDictionary<int, (int Language, int[] ImageIds)> groups = PeImageTestHelpers.Groups(
+				await File.ReadAllBytesAsync(path, TestContext.CancellationToken)
+			);
 
-			Assert.AreSequenceEqual(new[] { 30 }, groups[2].ImageIds);
+			Assert.AreSequenceEqual([30], groups[2].ImageIds);
 		}
 		finally
 		{

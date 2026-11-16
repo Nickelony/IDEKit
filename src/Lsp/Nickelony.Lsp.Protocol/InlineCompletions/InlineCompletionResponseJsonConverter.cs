@@ -2,7 +2,9 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Accepts inline completion responses in either LSP wire form when reading and writes the list form.</summary>
+/// <summary>
+/// Accepts inline completion responses in either LSP wire form when reading and writes the list form.
+/// </summary>
 internal sealed class InlineCompletionResponseJsonConverter : TolerantPayloadJsonConverter<InlineCompletionResponse>
 {
 	public InlineCompletionResponseJsonConverter() { }
@@ -35,8 +37,18 @@ internal sealed class InlineCompletionResponseJsonConverter : TolerantPayloadJso
 
 		foreach (JsonElement itemElement in itemsElement.EnumerateArray())
 		{
-			if (itemElement.ValueKind == JsonValueKind.Object && TryReadElement(element: itemElement, options, elementDescription: "inline completion item", value: out InlineCompletionItemPayload? item))
+			if (
+				itemElement.ValueKind == JsonValueKind.Object
+				&& TryReadElement(
+					element: itemElement,
+					options,
+					elementDescription: "inline completion item",
+					value: out InlineCompletionItemPayload? item
+				)
+			)
+			{
 				items.Add(item);
+			}
 		}
 
 		return new InlineCompletionResponse(items);

@@ -5,9 +5,11 @@ using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
-/// <summary>Verifies that a find bar whose theme the host never included logs one warning that names the theme to include.</summary>
+/// <summary>
+/// Verifies that a find bar whose theme the host never included logs one warning that names the theme to include.
+/// </summary>
 [STATestClass]
-public sealed class FindBarMissingThemeTests
+public sealed partial class FindBarMissingThemeTests
 {
 	[TestMethod]
 	public void ABarWithoutATemplate_LogsOneWarningForItsType_AndNamesTheThemeToInclude()
@@ -24,8 +26,8 @@ public sealed class FindBarMissingThemeTests
 			Assert.IsNull(first.Template);
 			Assert.HasCount(1, sink.Warnings);
 
-			StringAssert.Contains(sink.Warnings[0], nameof(FindBar));
-			StringAssert.Contains(sink.Warnings[0], EditorResourceKeys.ThemeUri.ToString());
+			Assert.Contains(nameof(FindBar), sink.Warnings[0]);
+			Assert.Contains(EditorResourceKeys.ThemeUri.ToString(), sink.Warnings[0]);
 		}
 	}
 
@@ -38,8 +40,10 @@ public sealed class FindBarMissingThemeTests
 			Assert.IsEmpty(sink.Warnings);
 	}
 
-	/// <summary>Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.</summary>
-	private sealed class RecordingLogSink : ILogSink, IDisposable
+	/// <summary>
+	/// Captures the warnings of the Avalonia logger for the control area and restores the previous sink when disposed.
+	/// </summary>
+	private sealed partial class RecordingLogSink : ILogSink, IDisposable
 	{
 		private readonly ILogSink? _previous = Logger.Sink;
 
@@ -62,9 +66,12 @@ public sealed class FindBarMissingThemeTests
 				return;
 
 			int index = 0;
-			string text = Regex.Replace(template, @"\{[^}]+\}", _ => values[index++]?.ToString() ?? string.Empty);
+			string text = MyRegex().Replace(template, _ => values[index++]?.ToString() ?? string.Empty);
 
 			Warnings.Add(text);
 		}
+
+		[GeneratedRegex(@"\{[^}]+\}")]
+		private static partial Regex MyRegex();
 	}
 }

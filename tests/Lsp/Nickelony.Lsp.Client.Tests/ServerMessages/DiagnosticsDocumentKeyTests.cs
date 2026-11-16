@@ -2,7 +2,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client.Tests;
 
-/// <summary>Covers the identity that coalesces diagnostics payloads: a file URI under the case rule of its volume, and any other text exactly.</summary>
+/// <summary>
+/// Covers the identity that coalesces diagnostics payloads: a file URI under the case rule of its volume,
+/// and any other text exactly.
+/// </summary>
 [TestClass]
 public sealed class DiagnosticsDocumentKeyTests
 {
@@ -24,7 +27,7 @@ public sealed class DiagnosticsDocumentKeyTests
 	[TestMethod]
 	public void FromUri_ForAnUntitledUri_NamesAnOpaqueDocument()
 	{
-		DiagnosticsDocumentKey key = DiagnosticsDocumentKey.FromUri("untitled:Untitled-1");
+		var key = DiagnosticsDocumentKey.FromUri("untitled:Untitled-1");
 
 		Assert.IsNotNull(key.Document);
 		Assert.IsNull(key.Document.LocalPath);
@@ -33,7 +36,7 @@ public sealed class DiagnosticsDocumentKeyTests
 	[TestMethod]
 	public void FromUri_ForTextThatIsNoUri_NamesNoDocument()
 	{
-		DiagnosticsDocumentKey key = DiagnosticsDocumentKey.FromUri("not a uri");
+		var key = DiagnosticsDocumentKey.FromUri("not a uri");
 
 		Assert.IsNull(key.Document);
 		Assert.AreEqual("not a uri", key.Text);
@@ -47,8 +50,8 @@ public sealed class DiagnosticsDocumentKeyTests
 
 		IEqualityComparer<DiagnosticsDocumentKey> comparer = Comparer(LocalPathComparisonPolicy.CaseSensitive);
 
-		DiagnosticsDocumentKey plain = DiagnosticsDocumentKey.FromUri("file:///C:/diagnostics-key/a.lua");
-		DiagnosticsDocumentKey encoded = DiagnosticsDocumentKey.FromUri("file:///C%3A/diagnostics-key/a.lua");
+		var plain = DiagnosticsDocumentKey.FromUri("file:///C:/diagnostics-key/a.lua");
+		var encoded = DiagnosticsDocumentKey.FromUri("file:///C%3A/diagnostics-key/a.lua");
 
 		Assert.IsTrue(comparer.Equals(plain, encoded));
 		Assert.AreEqual(comparer.GetHashCode(plain), comparer.GetHashCode(encoded));
@@ -90,8 +93,8 @@ public sealed class DiagnosticsDocumentKeyTests
 	{
 		IEqualityComparer<DiagnosticsDocumentKey> comparer = Comparer(LocalPathComparisonPolicy.CaseInsensitive);
 
-		DiagnosticsDocumentKey first = DiagnosticsDocumentKey.FromUri("untitled:Untitled-1");
-		DiagnosticsDocumentKey second = DiagnosticsDocumentKey.FromUri("untitled:untitled-1");
+		var first = DiagnosticsDocumentKey.FromUri("untitled:Untitled-1");
+		var second = DiagnosticsDocumentKey.FromUri("untitled:untitled-1");
 
 		Assert.IsFalse(comparer.Equals(first, second));
 		Assert.IsTrue(comparer.Equals(first, DiagnosticsDocumentKey.FromUri("untitled:Untitled-1")));
@@ -102,7 +105,7 @@ public sealed class DiagnosticsDocumentKeyTests
 	{
 		IEqualityComparer<DiagnosticsDocumentKey> comparer = Comparer(LocalPathComparisonPolicy.CaseInsensitive);
 
-		DiagnosticsDocumentKey bad = DiagnosticsDocumentKey.FromUri("not a uri");
+		var bad = DiagnosticsDocumentKey.FromUri("not a uri");
 
 		Assert.IsTrue(comparer.Equals(bad, DiagnosticsDocumentKey.FromUri("not a uri")));
 		Assert.IsFalse(comparer.Equals(bad, DiagnosticsDocumentKey.FromUri("NOT A URI")));

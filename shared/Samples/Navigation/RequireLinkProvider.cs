@@ -6,10 +6,13 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
-/// <summary>Links the module name of each <c>require</c> call to the Lua file it names, when that file exists.</summary>
+/// <summary>
+/// Links the module name of each <c>require</c> call to the Lua file it names, when that file exists.
+/// </summary>
 /// <remarks>
-/// The module <c>lib.util</c> names <c>lib/util.lua</c> or <c>lib/util/init.lua</c>, searched from the folder of the document and then from
-/// each folder above it. A name that matches no file is no link, so a name that is mistyped is not underlined.
+/// The module <c>lib.util</c> names <c>lib/util.lua</c> or <c>lib/util/init.lua</c>, searched from the folder
+/// of the document and then from each folder above it. A name that matches no file is no link, so a name
+/// that is mistyped is not underlined.
 /// </remarks>
 internal sealed partial class RequireLinkProvider : IDocumentLinkProvider
 {
@@ -26,7 +29,10 @@ internal sealed partial class RequireLinkProvider : IDocumentLinkProvider
 				if (FindModule(folder, name.Value) is { } file)
 				{
 					links.Add(
-						new DocumentLink(new TextRange(name.Index, name.Length), DocumentUri.FromLocalPath(file)) { Tooltip = $"Open {Path.GetFileName(file)}" }
+						new DocumentLink(new TextRange(name.Index, name.Length), DocumentUri.FromLocalPath(file))
+						{
+							Tooltip = $"Open {Path.GetFileName(file)}",
+						}
 					);
 				}
 			}

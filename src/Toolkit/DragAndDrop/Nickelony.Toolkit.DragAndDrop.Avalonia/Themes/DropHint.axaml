@@ -2,7 +2,12 @@
 	The Light, Dark and HighContrast values of the keys of DropHint, the keys that are the same in every variant, and the control theme of the
 	control: a frame around the text. The look is the same in every state of the effect.
 -->
-<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Nickelony.Toolkit.DragAndDrop.Avalonia" xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia">
+<ResourceDictionary
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.Toolkit.DragAndDrop.Avalonia"
+	xmlns:theming="using:Nickelony.Toolkit.Theming.Avalonia"
+>
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="DropHintBackground" Color="#F02D2D30" />
@@ -28,6 +33,7 @@
 		<Setter Property="Foreground" Value="{DynamicResource DropHintForeground}" />
 		<Setter Property="Padding" Value="{DynamicResource DropHintPadding}" />
 		<Setter Property="CornerRadius" Value="{DynamicResource DropHintCornerRadius}" />
+
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">

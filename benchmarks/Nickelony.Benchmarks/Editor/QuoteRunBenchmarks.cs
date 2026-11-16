@@ -4,8 +4,9 @@ using Nickelony.CodeKit.Editor.Scanning;
 namespace Nickelony.Benchmarks;
 
 /// <summary>
-/// The comment scanner over one long run of quotes, which opens a raw string. Each size is four times the one before, so a linear scan
-/// shows a mean four times larger per step and a quadratic rescan shows one sixteen times larger.
+/// The comment scanner over one long run of quotes, which opens a raw string. Each size is four times
+/// the one before, so a linear scan shows a mean four times larger per step and a quadratic rescan shows one sixteen
+/// times larger.
 /// </summary>
 [MemoryDiagnoser]
 public class QuoteRunBenchmarks

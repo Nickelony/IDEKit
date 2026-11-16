@@ -2,12 +2,16 @@ using System.Globalization;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Represents an ordered sequence of one or more <see cref="KeyStroke"/> values, typed in succession.</summary>
+/// <summary>
+/// Represents an ordered sequence of one or more <see cref="KeyStroke"/> values, typed in succession.
+/// </summary>
 /// <remarks>
-/// A chord is the unit a binding is declared in: <c>Control+K, S</c> is two strokes, each carrying its own modifiers. A single stroke
-/// is the one-stroke chord <see cref="KeyStroke"/> converts to implicitly; a chord holds at least one initialized stroke. A stroke may repeat,
-/// so <c>Control+K, Control+K</c> and <c>A, A, A</c> are chords, but a gesture (<see cref="KeyStroke.IsGesture"/>) is a chord of one stroke
-/// and never joins a sequence. The <see langword="default"/> value has no strokes and reports <see cref="IsInitialized"/> as <see langword="false"/>.
+/// A chord is the unit a binding is declared in: <c>Control+K, S</c> is two strokes, each carrying its own modifiers.
+/// A single stroke is the one-stroke chord <see cref="KeyStroke"/> converts to implicitly; a chord holds
+/// at least one initialized stroke. A stroke may repeat, so <c>Control+K, Control+K</c> and <c>A, A, A</c> are chords,
+/// but a gesture (<see cref="KeyStroke.IsGesture"/>) is a chord of one stroke and never joins a sequence.
+/// The <see langword="default"/> value has no strokes and reports <see cref="IsInitialized"/>
+/// as <see langword="false"/>.
 /// </remarks>
 public readonly struct KeyChord : IEquatable<KeyChord>
 {
@@ -20,8 +24,8 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// <param name="strokes">The strokes in press order; must contain at least one initialized stroke.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="strokes"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke, holds more than <see cref="MaxStrokeCount"/> strokes,
-	/// or holds a gesture beside another stroke.
+	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke,
+	/// holds more than <see cref="MaxStrokeCount"/> strokes, or holds a gesture beside another stroke.
 	/// </exception>
 	public KeyChord(params KeyStroke[] strokes)
 	{
@@ -36,7 +40,8 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 
 	/// <param name="strokes">The strokes in press order; validated exactly like the public constructor.</param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke, or holds more than <see cref="MaxStrokeCount"/> strokes.
+	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke,
+	/// or holds more than <see cref="MaxStrokeCount"/> strokes.
 	/// </exception>
 	internal KeyChord(ReadOnlySpan<KeyStroke> strokes)
 	{
@@ -58,8 +63,8 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 
 	/// <summary>The strokes in press order; empty for the <see langword="default"/> value.</summary>
 	/// <remarks>
-	/// The span points at the chord's own storage, so it is valid only for the value it was read from and must not be captured
-	/// across an <see langword="await"/> or a <see langword="yield"/> boundary.
+	/// The span points at the chord's own storage, so it is valid only for the value it was read
+	/// from and must not be captured across an <see langword="await"/> or a <see langword="yield"/> boundary.
 	/// </remarks>
 	public ReadOnlySpan<KeyStroke> Strokes => _strokes ?? [];
 
@@ -70,7 +75,9 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// <returns>A chord that contains <paramref name="stroke"/> as its only stroke.</returns>
 	public static implicit operator KeyChord(KeyStroke stroke) => new(stroke);
 
-	/// <summary>Tries to parse a chord from text a user typed, such as <c>Ctrl+K Ctrl+S</c> or <c>ctrl+k, ctrl+s</c>.</summary>
+	/// <summary>
+	/// Tries to parse a chord from text a user typed, such as <c>Ctrl+K Ctrl+S</c> or <c>ctrl+k, ctrl+s</c>.
+	/// </summary>
 	/// <param name="text">The text to parse.</param>
 	/// <param name="keyChord">
 	/// The parsed chord when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> chord.
@@ -78,11 +85,13 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// <returns><see langword="true"/> when the text is a valid chord; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// <para>
-	/// This is an input grammar for typed text, not the persisted override format. Strokes are separated by a space, a tab, or a comma,
-	/// and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>. A run of separators is tolerated, and a stroke may repeat,
-	/// as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter.Default</c> renders, so a chord round-trips through that display text.
-	/// The text a <c>DesktopKeyDisplayTextFormatter</c> renders over a profile, and a host's own aliases, are read by <see cref="KeyTextParser"/>,
-	/// which this method is the canonical case of.
+	/// This is an input
+	/// grammar for typed text, not the persisted override format. Strokes are separated by a space, a tab,
+	/// or a comma, and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>.
+	/// A run of separators is tolerated, and a stroke may repeat,
+	/// as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter.Default</c> renders, so a chord
+	/// round-trips through that display text. The text a <c>DesktopKeyDisplayTextFormatter</c> renders over a profile,
+	/// and a host's own aliases, are read by <see cref="KeyTextParser"/>, which this method is the canonical case of.
 	/// </para>
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyChord keyChord) => KeyTextParser.Canonical.TryParseChord(text, out keyChord);
@@ -102,13 +111,17 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// <inheritdoc/>
 	public override int GetHashCode() => _hashCode;
 
-	/// <summary>Renders the strokes with the canonical names, joined by a comma and a space, such as <c>Control+K, S</c>.</summary>
+	/// <summary>
+	/// Renders the strokes with the canonical names, joined by a comma and a space, such as <c>Control+K, S</c>.
+	/// </summary>
 	/// <returns>
-	/// The text <see cref="TryParse(string?, out KeyChord)"/> reads back, or an empty string for the <see langword="default"/> value.
+	/// The text <see cref="TryParse(string?, out KeyChord)"/> reads back, or an empty string
+	/// for the <see langword="default"/> value.
 	/// </returns>
 	/// <remarks>
-	/// The text is for a log line or a debugger and equals what <c>KeyDisplayTextFormatter.Default</c> renders; each stroke renders
-	/// as <see cref="KeyStroke.ToString"/> does. It ignores the host's platform profile, so a window shows a chord through the host's own formatter.
+	/// The text is for a log line or a debugger and equals what <c>KeyDisplayTextFormatter.Default</c> renders;
+	/// each stroke renders as <see cref="KeyStroke.ToString"/> does. It ignores the host's platform profile,
+	/// so a window shows a chord through the host's own formatter.
 	/// </remarks>
 	public override string ToString() => _strokes is null ? string.Empty : string.Join(", ", _strokes);
 

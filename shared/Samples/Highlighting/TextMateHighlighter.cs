@@ -27,7 +27,9 @@ internal sealed class TextMateHighlighter : ISampleHighlighter
 		: this(editor, s_grammars.GetOrAdd(languageId, LoadGrammar), theme) { }
 
 	/// <param name="editor">The editor whose text the highlighting colors.</param>
-	/// <param name="grammar">The grammar of the language, for example one that a grammar file of the sample languages gave.</param>
+	/// <param name="grammar">
+	/// The grammar of the language, for example one that a grammar file of the sample languages gave.
+	/// </param>
 	/// <param name="theme">The theme whose token rules color the text.</param>
 	internal TextMateHighlighter(TextEditor editor, IGrammar grammar, SampleTheme theme) =>
 		_session = TextMateHighlightingSession.Start(editor.TextArea.TextView, grammar, theme.TokenTheme);
@@ -36,7 +38,8 @@ internal sealed class TextMateHighlighter : ISampleHighlighter
 	internal ILineColorSource ColorSource => _session;
 
 	/// <summary>
-	/// The one-based numbers of the lines that begin inside a string, or <see langword="null"/> until the grammar has read the whole text.
+	/// The one-based numbers of the lines that begin inside a string, or <see langword="null"/> until the grammar
+	/// has read the whole text.
 	/// </summary>
 	internal IReadOnlySet<int>? LinesInsideStrings => _session.GetLinesInsideStrings();
 

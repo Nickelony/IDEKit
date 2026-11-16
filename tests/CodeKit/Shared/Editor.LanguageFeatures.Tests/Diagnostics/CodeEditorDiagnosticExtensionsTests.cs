@@ -54,7 +54,11 @@ public sealed class CodeEditorDiagnosticExtensionsTests
 
 			Assert.IsTrue(navigated);
 			Assert.IsFalse(callbackCalled);
-			Assert.AreEqual(new TextRange(DocumentText.IndexOf("second", StringComparison.Ordinal), "second".Length), editor.GetCodeEditor().Selection);
+
+			Assert.AreEqual(
+				new TextRange(DocumentText.IndexOf("second", StringComparison.Ordinal), "second".Length),
+				editor.GetCodeEditor().Selection
+			);
 		}
 	}
 

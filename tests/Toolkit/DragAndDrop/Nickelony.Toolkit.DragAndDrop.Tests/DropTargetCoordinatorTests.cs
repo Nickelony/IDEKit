@@ -13,8 +13,17 @@ public sealed class DropTargetCoordinatorTests
 
 	public DropTargetCoordinatorTests() => _layout.Keys.AddRange(["a", "b", "c"]);
 
-	private DropTargetCoordinator CreateCoordinator(bool withPolicy = true) =>
-		new(layout: _layout, policy: withPolicy ? _policy : null, handleTransferred: _transferred.Add, options: null, timeProvider: _clock, reportFault: _faults.Add);
+	private DropTargetCoordinator CreateCoordinator(bool withPolicy = true)
+	{
+		return new(
+			layout: _layout,
+			policy: withPolicy ? _policy : null,
+			handleTransferred: _transferred.Add,
+			options: null,
+			timeProvider: _clock,
+			reportFault: _faults.Add
+		);
+	}
 
 	private static DragPayload ExternalFiles() => new DragHub().ReadPayload(null, ["x"], null);
 
@@ -86,7 +95,14 @@ public sealed class DropTargetCoordinatorTests
 	{
 		using DropTargetCoordinator coordinator = CreateCoordinator();
 
-		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b", DropPlacementKind.After) with { PointerX = 12.0, PointerY = 34.0, TargetItem = "item-b" });
+		_ = coordinator.HandleDragOver(
+			Over(ExternalFiles(), "b", DropPlacementKind.After) with
+			{
+				PointerX = 12.0,
+				PointerY = 34.0,
+				TargetItem = "item-b",
+			}
+		);
 
 		DropRequest request = _policy.Decided[0];
 
@@ -334,11 +350,12 @@ public sealed class DropTargetCoordinatorTests
 		using DropTargetCoordinator coordinator = CreateCoordinator();
 		CancellationToken token = default;
 
-		_policy.DecideAnswer = _ => DropDecision.Defer(cancellation =>
-		{
-			token = cancellation;
-			return new TaskCompletionSource<DropDecision>().Task;
-		});
+		_policy.DecideAnswer = _ =>
+			DropDecision.Defer(cancellation =>
+			{
+				token = cancellation;
+				return new TaskCompletionSource<DropDecision>().Task;
+			});
 
 		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
 		coordinator.HandleDragLeave();
@@ -364,7 +381,7 @@ public sealed class DropTargetCoordinatorTests
 		coordinator.Tick();
 		coordinator.Tick();
 
-		CollectionAssert.AreEqual(new object[] { "b" }, _layout.Expanded);
+		Assert.AreSequenceEqual(["b"], _layout.Expanded);
 	}
 
 	[TestMethod]
@@ -419,7 +436,7 @@ public sealed class DropTargetCoordinatorTests
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 		Assert.HasCount(1, _transferred);
 
-		CollectionAssert.AreEqual(new object[] { "new" }, _transferred[0].NewKeys.ToArray());
+		Assert.AreSequenceEqual(["new"], _transferred[0].NewKeys.ToArray());
 		Assert.AreSame(DropState.Idle, coordinator.State);
 	}
 

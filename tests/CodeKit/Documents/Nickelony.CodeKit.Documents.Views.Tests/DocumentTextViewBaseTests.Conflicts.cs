@@ -319,7 +319,10 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual(newPath, first.DocumentUri?.LocalPath);
 		Assert.AreEqual(conflicts, first.HasConflict);
 
-		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(newPath), TestContext.CancellationToken);
+		DocumentViewCoordinatorPublicationResult published = await host.Coordinator.PublishPendingEditsAsync(
+			TestDocumentUris.Of(newPath),
+			TestContext.CancellationToken
+		);
 
 		if (conflicts)
 		{

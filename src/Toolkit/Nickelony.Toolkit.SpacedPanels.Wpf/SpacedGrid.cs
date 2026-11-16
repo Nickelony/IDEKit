@@ -6,17 +6,21 @@ using System.Windows.Media;
 namespace Nickelony.Toolkit.SpacedPanels.Wpf;
 
 /// <summary>
-/// A <see cref="Grid"/> with a gap between its rows and between its columns, named and sized as the spacing of the Avalonia 12 grid.
+/// A <see cref="Grid"/> with a gap between its rows and between its columns, named and sized as the spacing
+/// of the Avalonia 12 grid.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The grid hands the base <see cref="Grid"/> the room left after the gaps, lets it size the tracks, and moves each child by the gaps
-/// in front of it, so <see cref="DefinitionBase.SharedSizeGroup"/> and <see cref="GridSplitter"/> keep working and no spacer row or column is added.
+/// The grid hands
+/// the base <see cref="Grid"/> the room left after the gaps, lets it size the tracks, and moves each child by the gaps
+/// in front of it, so <see cref="DefinitionBase.SharedSizeGroup"/> and <see cref="GridSplitter"/> keep working
+/// and no spacer row or column is added.
 /// </para>
 /// <para>
-/// A child that spans several tracks is measured without the gaps it spans, so it can ask for up to (span - 1) times the spacing
-/// less than the Avalonia grid gives it: two Auto columns of 50 under a 200 wide child that spans both, with a spacing of 10, measure 210 wide
-/// here and 200 wide in Avalonia. <see cref="ColumnDefinition.Offset"/> and <see cref="Grid.ShowGridLines"/> ignore the gaps.
+/// A child that spans several tracks is measured without the gaps it spans,
+/// so it can ask for up to (span - 1) times the spacing less than the Avalonia grid gives it: two Auto columns
+/// of 50 under a 200 wide child that spans both, with a spacing of 10, measure 210 wide here and 200 wide in Avalonia.
+/// <see cref="ColumnDefinition.Offset"/> and <see cref="Grid.ShowGridLines"/> ignore the gaps.
 /// </para>
 /// </remarks>
 public sealed class SpacedGrid : Grid
@@ -35,14 +39,18 @@ public sealed class SpacedGrid : Grid
 	[ThreadStatic]
 	private static List<SpacedGrid>? s_skippedGrids;
 
-	/// <summary>The gap between two rows, in device-independent pixels; 0 by default. A negative value overlaps the rows.</summary>
+	/// <summary>
+	/// The gap between two rows, in device-independent pixels; 0 by default. A negative value overlaps the rows.
+	/// </summary>
 	public double RowSpacing
 	{
 		get => (double)GetValue(RowSpacingProperty);
 		set => SetValue(RowSpacingProperty, value);
 	}
 
-	/// <summary>The gap between two columns, in device-independent pixels; 0 by default. A negative value overlaps the columns.</summary>
+	/// <summary>
+	/// The gap between two columns, in device-independent pixels; 0 by default. A negative value overlaps the columns.
+	/// </summary>
 	public double ColumnSpacing
 	{
 		get => (double)GetValue(ColumnSpacingProperty);
@@ -50,27 +58,53 @@ public sealed class SpacedGrid : Grid
 	}
 
 	/// <summary>
-	/// The column definitions of the grid, which XAML can also set from a string in the grammar of the Avalonia 12 grid,
-	/// as in <c>ColumnDefinitions="Auto,*,2*,32"</c>. The string replaces the definitions that are there, and the element form
-	/// <c>&lt;Grid.ColumnDefinitions&gt;</c> and <see cref="Grid.ColumnDefinitions"/> in code keep working on the same collection.
+	/// The column definitions of the grid, which XAML can also set
+	/// from a string in the grammar of the Avalonia 12 grid, as in <c>ColumnDefinitions="Auto,*,2*,32"</c>.
+	/// The string replaces the definitions that are there, and the element form <c>&lt;Grid.ColumnDefinitions&gt;</c>
+	/// and <see cref="Grid.ColumnDefinitions"/> in code keep working on the same collection.
 	/// </summary>
 	[TypeConverter(typeof(ColumnDefinitionsConverter))]
 	public new ColumnDefinitionCollection ColumnDefinitions
 	{
 		get => base.ColumnDefinitions;
-		set => CopyDefinitions(value, base.ColumnDefinitions, source => new ColumnDefinition { Width = source.Width, MinWidth = source.MinWidth, MaxWidth = source.MaxWidth, SharedSizeGroup = source.SharedSizeGroup });
+		set =>
+			CopyDefinitions(
+				value,
+				base.ColumnDefinitions,
+
+				source => new ColumnDefinition
+				{
+					Width = source.Width,
+					MinWidth = source.MinWidth,
+					MaxWidth = source.MaxWidth,
+					SharedSizeGroup = source.SharedSizeGroup,
+				}
+			);
 	}
 
 	/// <summary>
-	/// The row definitions of the grid, which XAML can also set from a string in the grammar
-	/// of the Avalonia 12 grid, as in <c>RowDefinitions="Auto,*"</c>. The string replaces the definitions that are there, and the element form
-	/// <c>&lt;Grid.RowDefinitions&gt;</c> and <see cref="Grid.RowDefinitions"/> in code keep working on the same collection.
+	/// The row definitions of the grid, which XAML can also set from a string in the grammar of the Avalonia 12 grid,
+	/// as in <c>RowDefinitions="Auto,*"</c>. The string replaces the definitions that are there, and the element
+	/// form <c>&lt;Grid.RowDefinitions&gt;</c> and <see cref="Grid.RowDefinitions"/> in code keep working
+	/// on the same collection.
 	/// </summary>
 	[TypeConverter(typeof(RowDefinitionsConverter))]
 	public new RowDefinitionCollection RowDefinitions
 	{
 		get => base.RowDefinitions;
-		set => CopyDefinitions(value, base.RowDefinitions, source => new RowDefinition { Height = source.Height, MinHeight = source.MinHeight, MaxHeight = source.MaxHeight, SharedSizeGroup = source.SharedSizeGroup });
+		set =>
+			CopyDefinitions(
+				value,
+				base.RowDefinitions,
+
+				source => new RowDefinition
+				{
+					Height = source.Height,
+					MinHeight = source.MinHeight,
+					MaxHeight = source.MaxHeight,
+					SharedSizeGroup = source.SharedSizeGroup,
+				}
+			);
 	}
 
 	/// <inheritdoc/>
@@ -148,7 +182,7 @@ public sealed class SpacedGrid : Grid
 		ColumnDefinition start = ColumnDefinitions[first];
 		ColumnDefinition end = ColumnDefinitions[last];
 
-		return (start.Offset + first * gap, Math.Max(0, end.Offset + end.ActualWidth - start.Offset + (last - first) * gap));
+		return (start.Offset + (first * gap), Math.Max(0, end.Offset + end.ActualWidth - start.Offset + ((last - first) * gap)));
 	}
 
 	private (double Start, double Length) RowExtent(int first, int last, double gap)
@@ -156,7 +190,7 @@ public sealed class SpacedGrid : Grid
 		RowDefinition start = RowDefinitions[first];
 		RowDefinition end = RowDefinitions[last];
 
-		return (start.Offset + first * gap, Math.Max(0, end.Offset + end.ActualHeight - start.Offset + (last - first) * gap));
+		return (start.Offset + (first * gap), Math.Max(0, end.Offset + end.ActualHeight - start.Offset + ((last - first) * gap)));
 	}
 
 	private static void CopyDefinitions<TDefinition>(IList<TDefinition> source, IList<TDefinition> target, Func<TDefinition, TDefinition> copy)

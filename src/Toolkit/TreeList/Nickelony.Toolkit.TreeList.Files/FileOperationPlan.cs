@@ -1,11 +1,17 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
-/// <summary>What a file operation will do, decided without touching the disk: its steps, or the reason it cannot be done.</summary>
-/// <param name="Label">The text of the operation, such as "Move 3 items", for the undo history and a confirmation.</param>
+/// <summary>
+/// What a file operation will do, decided without touching the disk: its steps, or the reason it cannot be done.
+/// </summary>
+/// <param name="Label">
+/// The text of the operation, such as "Move 3 items", for the undo history and a confirmation.
+/// </param>
 /// <param name="Steps">The steps in the order they run, so a folder is created before the items in it.</param>
 public sealed record FileOperationPlan(string Label, IReadOnlyList<FileOperationStep> Steps)
 {
-	/// <summary>The problem that stops the plan, or a warning to show; the plan has no steps when this is an error.</summary>
+	/// <summary>
+	/// The problem that stops the plan, or a warning to show; the plan has no steps when this is an error.
+	/// </summary>
 	public TreeListEditIssue? Issue { get; init; }
 
 	/// <summary>The paths that the operation brings into existence, which the tree selects and reveals.</summary>

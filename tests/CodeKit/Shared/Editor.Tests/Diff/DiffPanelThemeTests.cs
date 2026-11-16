@@ -19,7 +19,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the diff panel as a lookless control: its template finds every part, its look comes from keys, and its state lives in the panel.
+/// Covers the diff panel as a lookless control: its template finds every part, its look comes from keys, and its state
+/// lives in the panel.
 /// </summary>
 [STATestClass]
 public sealed class DiffPanelThemeTests

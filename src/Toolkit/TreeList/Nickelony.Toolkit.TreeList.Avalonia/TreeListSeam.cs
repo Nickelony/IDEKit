@@ -15,10 +15,14 @@ using Element = Avalonia.Controls.Control;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia;
 
-/// <summary>Gives the shared tree list view its Avalonia calls: the input events, the scroll bar, the rename box and the clipboard.</summary>
+/// <summary>
+/// Gives the shared tree list view its Avalonia calls: the input events, the scroll bar, the rename box
+/// and the clipboard.
+/// </summary>
 /// <remarks>
-/// The drag of the operating system, the reading of a drop and the preview belong to <c>Nickelony.Toolkit.DragAndDrop.Avalonia</c>. The two toolkit
-/// packages declare the same members, so the shared view reads one set of names.
+/// The drag of the operating system, the reading of a drop and the preview
+/// belong to <c>Nickelony.Toolkit.DragAndDrop.Avalonia</c>. The two toolkit packages declare the same members,
+/// so the shared view reads one set of names.
 /// </remarks>
 internal static class TreeListSeam
 {
@@ -174,7 +178,7 @@ internal static class TreeListSeam
 		box.AddHandler(
 			InputElement.KeyDownEvent,
 
-			(object? _, KeyEventArgs e) =>
+			(_, e) =>
 			{
 				TreeListEditBoxKind? mapped = e.Key switch
 				{
@@ -208,7 +212,9 @@ internal static class TreeListSeam
 
 		foreach (string path in paths)
 		{
-			IStorageItem? item = Directory.Exists(path) ? await storage.TryGetFolderFromPathAsync(path).ConfigureAwait(true) : await storage.TryGetFileFromPathAsync(new Uri(path)).ConfigureAwait(true);
+			IStorageItem? item = Directory.Exists(path)
+				? await storage.TryGetFolderFromPathAsync(path).ConfigureAwait(true)
+				: await storage.TryGetFileFromPathAsync(new Uri(path)).ConfigureAwait(true);
 
 			if (item is not null)
 				data.Add(DataTransferItem.CreateFile(item));
@@ -259,7 +265,7 @@ internal static class TreeListSeam
 		else if (OperatingSystem.IsLinux())
 		{
 			isCut =
-				await clipboard.TryGetValueAsync(s_gnomeCopiedFiles).ConfigureAwait(true) is { } gnome && CopiedFilesText.IsCut(gnome)
+				(await clipboard.TryGetValueAsync(s_gnomeCopiedFiles).ConfigureAwait(true) is { } gnome && CopiedFilesText.IsCut(gnome))
 				|| await clipboard.TryGetValueAsync(s_kdeCutSelection).ConfigureAwait(true) is "1";
 		}
 
@@ -295,16 +301,28 @@ internal static class TreeListSeam
 
 		view.TextInput += (_, e) =>
 		{
-			if (!string.IsNullOrEmpty(e.Text) && !char.IsControl(e.Text[0]) && hooks.Key(new TreeListKeyInput(Key: null, e.Text, InputModifiers.None)))
+			if (
+				!string.IsNullOrEmpty(e.Text)
+				&& !char.IsControl(e.Text[0])
+				&& hooks.Key(new TreeListKeyInput(Key: null, e.Text, InputModifiers.None))
+			)
+			{
 				e.Handled = true;
+			}
 		};
 	}
 
 	internal static void AttachSurfaceInput(Element surface, TreeListInputHooks hooks)
 	{
-		surface.PointerPressed += (_, e) => hooks.Pressed(ReadPointer(e, surface, isPrimary: e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed, clickCount: e.ClickCount));
-		surface.PointerMoved += (_, e) => hooks.Moved(ReadPointer(e, surface, isPrimary: e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed, clickCount: 0));
-		surface.PointerReleased += (_, e) => hooks.Released(ReadPointer(e, surface, isPrimary: e.InitialPressMouseButton == MouseButton.Left, clickCount: 0));
+		surface.PointerPressed += (_, e) =>
+			hooks.Pressed(ReadPointer(e, surface, isPrimary: e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed, clickCount: e.ClickCount));
+
+		surface.PointerMoved += (_, e) =>
+			hooks.Moved(ReadPointer(e, surface, isPrimary: e.GetCurrentPoint(surface).Properties.IsLeftButtonPressed, clickCount: 0));
+
+		surface.PointerReleased += (_, e) =>
+			hooks.Released(ReadPointer(e, surface, isPrimary: e.InitialPressMouseButton == MouseButton.Left, clickCount: 0));
+
 		surface.PointerCaptureLost += (_, _) => hooks.CaptureLost();
 		surface.PointerWheelChanged += (_, e) => hooks.Wheel(e.Delta.Y > 0.0 ? -1 : 1);
 

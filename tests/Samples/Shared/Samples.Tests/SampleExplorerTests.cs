@@ -13,7 +13,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the tree list of the explorer over a real folder: nested creation, undo, and drag and drop inside the tree and from the system.</summary>
+/// <summary>
+/// Covers the tree list of the explorer over a real folder: nested creation, undo, and drag and drop inside the tree
+/// and from the system.
+/// </summary>
 [STATestClass]
 public sealed class SampleExplorerTests
 {
@@ -110,7 +113,7 @@ public sealed class SampleExplorerTests
 				Assert.Contains(open => open == pane, workbench.Tabs.Panes);
 				Assert.AreEqual(0, workbench.Explorer.Service.History.UndoDescriptions.Count);
 
-				StringAssert.Contains(workbench.StatusBar.Message, "has unsaved changes");
+				Assert.Contains("has unsaved changes", workbench.StatusBar.Message);
 			}
 		);
 	}
@@ -143,7 +146,11 @@ public sealed class SampleExplorerTests
 	[TestMethod]
 	[DataRow(false, TransferOutcome.Canceled, 1)]
 	[DataRow(true, TransferOutcome.Completed, 1)]
-	public async Task DraggingAFileOntoAFolder_AsksOnceBeforeItMoves_AndAnswerNoChangesNothing(bool answer, TransferOutcome expected, int expectedQuestions)
+	public async Task DraggingAFileOntoAFolder_AsksOnceBeforeItMoves_AndAnswerNoChangesNothing(
+		bool answer,
+		TransferOutcome expected,
+		int expectedQuestions
+	)
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -161,7 +168,7 @@ public sealed class SampleExplorerTests
 				explorer.MoveQuestion = request =>
 				{
 					questions++;
-					StringAssert.Contains(SampleExplorer.DescribeMove(request), "README.md");
+					Assert.Contains("README.md", SampleExplorer.DescribeMove(request));
 
 					return Task.FromResult(answer);
 				};
@@ -232,7 +239,7 @@ public sealed class SampleExplorerTests
 			{
 				await workbench.Entries.CreateFileAsync(directory.Path, "README.md");
 
-				StringAssert.Contains(workbench.StatusBar.Message, "README.md");
+				Assert.Contains("README.md", workbench.StatusBar.Message);
 				Assert.AreEqual(1, Directory.GetFiles(directory.Path, "README.md").Length);
 			}
 		);
@@ -264,7 +271,15 @@ public sealed class SampleExplorerTests
 				DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 				DropHit overLib = new(ItemIndex: explorer.Controller.FindRowIndex(lib), Fraction: 0.5, Offset: 40.0, SegmentIndex: -1);
 
-				TransferEffects effect = explorer.Coordinator.HandleDragOver(payload, hit: overLib, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+				TransferEffects effect = explorer.Coordinator.HandleDragOver(
+					payload,
+					hit: overLib,
+					modifiers: InputModifiers.None,
+					allowedEffects: MoveOrCopy,
+					pointerY: 100.0,
+					viewportHeight: 400.0
+				);
+
 				DropResult drop = explorer.Coordinator.HandleDrop(payload, hit: overLib, modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
 
 				explorer.Coordinator.HandleDragFinished(drop.Effect);
@@ -310,7 +325,13 @@ public sealed class SampleExplorerTests
 				};
 
 				DragPayload files = workbench.DragHub.ReadPayload(null, [outside], null);
-				DropResult drop = workbench.Explorer.Coordinator.HandleDrop(payload: files, hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+
+				DropResult drop = workbench.Explorer.Coordinator.HandleDrop(
+					payload: files,
+					hit: DropHit.None,
+					modifiers: InputModifiers.None,
+					allowedEffects: TransferEffects.Copy
+				);
 
 				_ = await drop.Completion;
 
@@ -343,7 +364,13 @@ public sealed class SampleExplorerTests
 				DragPayload files = workbench.DragHub.ReadPayload(null, [outside], null);
 				DropHit overLib = new(ItemIndex: explorer.Controller.FindRowIndex(lib), Fraction: 0.5, Offset: 40.0, SegmentIndex: -1);
 
-				DropResult drop = explorer.Coordinator.HandleDrop(payload: files, hit: overLib, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+				DropResult drop = explorer.Coordinator.HandleDrop(
+					payload: files,
+					hit: overLib,
+					modifiers: InputModifiers.None,
+					allowedEffects: TransferEffects.Copy
+				);
+
 				TransferResult result = await drop.Completion;
 
 				string dropped = Path.Combine(lib, "dropped.txt");
@@ -353,7 +380,11 @@ public sealed class SampleExplorerTests
 				Assert.IsTrue(File.Exists(outside));
 
 				await explorer.Controller.ExpandAsync(lib);
-				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(dropped) >= 0, "The explorer did not list the copied file.");
+
+				await SampleTestHost.WaitUntilAsync(
+					() => explorer.Controller.FindRowIndex(dropped) >= 0,
+					"The explorer did not list the copied file."
+				);
 
 				explorer.Controller.SelectKeys([dropped]);
 				explorer.Coordinator.HandlePress(explorer.Controller.FindRowIndex(dropped), InputModifiers.None);
@@ -361,7 +392,7 @@ public sealed class SampleExplorerTests
 				SystemDragRequest? request = explorer.Coordinator.StartDrag();
 
 				Assert.IsNotNull(request);
-				CollectionAssert.AreEqual(new[] { dropped }, request.FilePaths.ToArray());
+				Assert.AreSequenceEqual([dropped], [.. request.FilePaths]);
 			}
 		);
 	}
@@ -377,7 +408,15 @@ public sealed class SampleExplorerTests
 		DragPayload payload = workbench.DragHub.ReadPayload(request.DescriptorText, [], null);
 		DropHit overFolder = new(ItemIndex: explorer.Controller.FindRowIndex(folder), Fraction: 0.5, Offset: 40.0, SegmentIndex: -1);
 
-		_ = explorer.Coordinator.HandleDragOver(payload, hit: overFolder, modifiers, allowedEffects: MoveOrCopy, pointerY: 100.0, viewportHeight: 400.0);
+		_ = explorer.Coordinator.HandleDragOver(
+			payload,
+			hit: overFolder,
+			modifiers,
+			allowedEffects: MoveOrCopy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
 		DropResult drop = explorer.Coordinator.HandleDrop(payload, hit: overFolder, modifiers, allowedEffects: MoveOrCopy);
 
 		explorer.Coordinator.HandleDragFinished(drop.Effect);

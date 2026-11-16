@@ -8,8 +8,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A log event id lies in the numeric block that the architecture guide gives its package, and no two events share an id, so an id identifies
-/// one event across the packages.
+/// A log event id lies in the numeric block that the architecture guide gives its package, and no two events
+/// share an id, so an id identifies one event across the packages.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -69,7 +69,10 @@ public sealed partial class EventIdGuardTests
 		Assert.IsEmpty(violations, "Log event ids:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	/// <summary>The rows of the block table of the architecture guide: the package words of the row and the first and last id of its block.</summary>
+	/// <summary>
+	/// The rows of the block table of the architecture guide: the package words of the row and the first and last id
+	/// of its block.
+	/// </summary>
 	private static List<(string Words, int First, int Last)> ReadBlocks()
 	{
 		string[] lines = File.ReadAllLines(RepositoryPaths.Below("docs", "ArchitectureGuide.md"));

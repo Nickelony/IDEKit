@@ -28,7 +28,7 @@ public sealed class TestWindowActivationTests
 
 			Assert.AreNotEqual(original, GetWindowLongPtr(handle, WindowProcedureIndex));
 
-			HwndSource source = HwndSource.FromHwnd(handle);
+			var source = HwndSource.FromHwnd(handle);
 
 			source.Disposed += (_, _) => duringDisposal = GetWindowLongPtr(handle, WindowProcedureIndex);
 		}

@@ -8,25 +8,30 @@ using Nickelony.Toolkit.Windowing;
 namespace Nickelony.CodeKit.Documents.Views.Tabs;
 
 /// <summary>
-/// Holds the editor areas of a host, how their groups are arranged and the tabs of each, so a host draws tabs from state it does not keep itself.
+/// Holds the editor areas of a host, how their groups are arranged and the tabs of each, so a host draws tabs
+/// from state it does not keep itself.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A layout always holds one area, <see cref="MainArea"/>, which always holds a group that may be empty. A group that loses its last
-/// tab leaves the layout and its neighbors take its room, unless it is the only group of the main area, and a floating area that loses its last
-/// group leaves too. <see cref="Split"/> adds a group beside another and shows the same document in it with a tab of its own, so one document
-/// can have a tab, and a view, in several groups. A tab that is closed leaves <see cref="EditorGroup.ActiveTab"/> on the tab shown most recently
+/// A layout always holds one area, <see cref="MainArea"/>, which always holds a group that may be empty.
+/// A group that loses its last tab leaves the layout and its neighbors take its room, unless it is the only group
+/// of the main area, and a floating area that loses its last group leaves too. <see cref="Split"/> adds a group
+/// beside another and shows the same document in it with a tab of its own, so one document can have a tab, and a view,
+/// in several groups. A tab that is closed leaves <see cref="EditorGroup.ActiveTab"/> on the tab shown most recently
 /// before it.
 /// </para>
 /// <para>
-/// The layout is engine-free and creates no view: the host makes the view of a tab before it calls <see cref="Open"/> or <see cref="Split"/>,
-/// keeps it in <see cref="EditorTab.Tag"/>, and disposes it when <see cref="TabClosed"/> reports the tab. Documents are told apart under the identity
-/// policy of the constructor, so a tab and a store record that name one document match. A layout belongs to the thread of the editors it describes
-/// and is not thread-safe. <see cref="EditorTabCloser"/> applies the close rules and asks the host about unsaved documents.
+/// The layout is engine-free and creates no view: the host makes the view
+/// of a tab before it calls <see cref="Open"/> or <see cref="Split"/>, keeps it in <see cref="EditorTab.Tag"/>,
+/// and disposes it when <see cref="TabClosed"/> reports the tab. Documents are told apart under the identity
+/// policy of the constructor, so a tab and a store record that name one document match. A layout belongs to the thread
+/// of the editors it describes and is not thread-safe. <see cref="EditorTabCloser"/> applies the close rules and asks
+/// the host about unsaved documents.
 /// </para>
 /// <para>
-/// An operation changes the layout first and raises <see cref="TabClosed"/> for each tab it closed, then <see cref="Changed"/> once, so a handler
-/// reads a layout that is whole. A handler may call the layout again, and a fault of a handler reaches the caller of the operation.
+/// An operation changes the layout first and raises <see cref="TabClosed"/> for each tab it closed,
+/// then <see cref="Changed"/> once, so a handler reads a layout that is whole. A handler may call
+/// the layout again, and a fault of a handler reaches the caller of the operation.
 /// </para>
 /// </remarks>
 public sealed class EditorLayout
@@ -41,13 +46,12 @@ public sealed class EditorLayout
 	private readonly List<EditorArea> _floating = [];
 	private readonly List<TabClosedEventArgs> _closed = [];
 
-	private EditorGroup _activeGroup;
 	private bool _isChanged;
 	private int _lastId;
 
 	/// <param name="identityPolicy">
-	/// Decides which spellings of a document URI name one document, or <see langword="null"/> for the policy of the current platform. A host passes
-	/// the policy of its document store.
+	/// Decides which spellings of a document URI name one document, or <see langword="null"/> for the policy
+	/// of the current platform. A host passes the policy of its document store.
 	/// </param>
 	public EditorLayout(DocumentIdentityPolicy? identityPolicy = null)
 	{
@@ -57,10 +61,12 @@ public sealed class EditorLayout
 
 		MainArea = new EditorArea(owner: this, id: "main", isFloating: false, createRoot: area => NewGroup(area, "g1"));
 
-		_activeGroup = (EditorGroup)MainArea.Root;
+		ActiveGroup = (EditorGroup)MainArea.Root;
 	}
 
-	/// <summary>Raised after an operation changed a tab, a group, the arrangement, a window or what is active.</summary>
+	/// <summary>
+	/// Raised after an operation changed a tab, a group, the arrangement, a window or what is active.
+	/// </summary>
 	/// <remarks>
 	/// An operation raises it once, on the thread that made the call, and raises nothing when it changed nothing.
 	/// </remarks>
@@ -68,7 +74,8 @@ public sealed class EditorLayout
 
 	/// <summary>Raised for each tab that left the layout, before <see cref="Changed"/>.</summary>
 	/// <remarks>
-	/// A tab that moved to another group did not close, and a tab that moved into a group that already showed its document did.
+	/// A tab that moved to another group did not close, and a tab that moved into a group that already showed
+	/// its document did.
 	/// </remarks>
 	public event EventHandler<TabClosedEventArgs>? TabClosed;
 
@@ -78,22 +85,31 @@ public sealed class EditorLayout
 	/// <summary>The areas that stand in windows of their own, in the order they were created.</summary>
 	public IReadOnlyList<EditorArea> FloatingAreas => [.. _floating];
 
-	/// <summary>Every group of every area, the main area first, each from the first child of a split to the last.</summary>
+	/// <summary>
+	/// Every group of every area, the main area first, each from the first child of a split to the last.
+	/// </summary>
 	/// <remarks>
-	/// A host that draws the main area from this list draws <see cref="EditorArea.Groups"/> of <see cref="MainArea"/> instead.
+	/// A host that draws the main area from this list draws <see cref="EditorArea.Groups"/>
+	/// of <see cref="MainArea"/> instead.
 	/// </remarks>
 	public IReadOnlyList<EditorGroup> Groups => [.. EnumerateGroups()];
 
-	/// <summary>The group that has the focus, which the commands that act on the active tab follow; it may stand in a floating area.</summary>
-	public EditorGroup ActiveGroup => _activeGroup;
+	/// <summary>
+	/// The group that has the focus, which the commands that act on the active tab follow; it may stand
+	/// in a floating area.
+	/// </summary>
+	public EditorGroup ActiveGroup { get; private set; }
 
-	/// <summary>The tab shown by <see cref="ActiveGroup"/>, or <see langword="null"/> while that group holds none.</summary>
-	public EditorTab? ActiveTab => _activeGroup.ActiveTab;
+	/// <summary>
+	/// The tab shown by <see cref="ActiveGroup"/>, or <see langword="null"/> while that group holds none.
+	/// </summary>
+	public EditorTab? ActiveTab => ActiveGroup.ActiveTab;
 
 	/// <summary>Finds the tab that shows a document.</summary>
 	/// <param name="documentUri">The document to look for.</param>
 	/// <param name="group">
-	/// The group to look in, or <see langword="null"/> to look in <see cref="ActiveGroup"/> first and then in the other groups in layout order.
+	/// The group to look in, or <see langword="null"/> to look in <see cref="ActiveGroup"/> first
+	/// and then in the other groups in layout order.
 	/// </param>
 	/// <returns>The tab, or <see langword="null"/> when no tab of the groups shows the document.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
@@ -105,7 +121,7 @@ public sealed class EditorLayout
 		if (group is not null)
 			return FindTabIn(RequireGroup(group), documentUri);
 
-		if (FindTabIn(_activeGroup, documentUri) is { } active)
+		if (FindTabIn(ActiveGroup, documentUri) is { } active)
 			return active;
 
 		return EnumerateGroups().Select(other => FindTabIn(other, documentUri)).FirstOrDefault(tab => tab is not null);
@@ -121,28 +137,36 @@ public sealed class EditorLayout
 		return [.. EnumerateGroups().Select(group => FindTabIn(group, documentUri)).OfType<EditorTab>()];
 	}
 
-	/// <summary>Shows a document in a group, which keeps its tab when it has one and otherwise gets a new unpinned tab.</summary>
+	/// <summary>
+	/// Shows a document in a group, which keeps its tab when it has one and otherwise gets a new unpinned tab.
+	/// </summary>
 	/// <param name="documentUri">The document to show.</param>
 	/// <param name="tag">The host's object for a new tab, which an existing tab keeps instead.</param>
-	/// <param name="group">The group that shows the document, or <see langword="null"/> for <see cref="ActiveGroup"/>.</param>
-	/// <param name="activate">Whether the tab becomes the one its group shows and the group becomes the active group.</param>
+	/// <param name="group">
+	/// The group that shows the document, or <see langword="null"/> for <see cref="ActiveGroup"/>.
+	/// </param>
+	/// <param name="activate">
+	/// Whether the tab becomes the one its group shows and the group becomes the active group.
+	/// </param>
 	/// <param name="index">
-	/// The place of a new tab in the strip, kept after the pinned tabs, or <see langword="null"/> for the end. An existing tab stays
-	/// where it is, and a new preview tab that replaces another takes the place of the one it replaces.
+	/// The place of a new tab in the strip, kept after the pinned tabs, or <see langword="null"/> for the end.
+	/// An existing tab stays where it is, and a new preview tab that replaces another takes the place
+	/// of the one it replaces.
 	/// </param>
 	/// <param name="isPreview">
-	/// Whether the tab is a preview tab, which replaces the preview tab the group holds already and which a person keeps open
-	/// by editing it, pinning it, or opening the document again without this flag.
+	/// Whether the tab is a preview tab, which replaces the preview tab the group holds already and which a person
+	/// keeps open by editing it, pinning it, or opening the document again without this flag.
 	/// </param>
 	/// <returns>The tab that shows the document in the group.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="group"/> is not a group of this layout.</exception>
 	/// <remarks>
-	/// The first tab of an empty group is shown whatever <paramref name="activate"/> says,
-	/// so a group that holds a tab always shows one. A host that makes a view for a new tab calls <see cref="FindTab"/> first,
-	/// so it makes none for a document the group already shows. A document that the group shows already keeps its tab: a preview tab
-	/// that is opened without <paramref name="isPreview"/> stays open from then on, and an open tab never becomes a preview. The replaced tab closes
-	/// without a question, so a host calls <see cref="KeepOpen"/> on the first edit of a preview tab.
+	/// The first tab of an empty group is shown whatever <paramref name="activate"/> says, so a group
+	/// that holds a tab always shows one. A host that makes a view for a new tab calls <see cref="FindTab"/> first,
+	/// so it makes none for a document the group already shows. A document that the group shows already keeps its tab:
+	/// a preview tab that is opened without <paramref name="isPreview"/> stays open from then on, and an open
+	/// tab never becomes a preview. The replaced tab closes without a question, so a host calls <see cref="KeepOpen"/>
+	/// on the first edit of a preview tab.
 	/// </remarks>
 	public EditorTab Open(
 		DocumentUri documentUri,
@@ -155,7 +179,7 @@ public sealed class EditorLayout
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
-		EditorGroup target = group is null ? _activeGroup : RequireGroup(group);
+		EditorGroup target = group is null ? ActiveGroup : RequireGroup(group);
 
 		if (FindTabIn(target, documentUri) is { } existing)
 		{
@@ -216,7 +240,8 @@ public sealed class EditorLayout
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
 	/// <remarks>
-	/// Showing a tab moves it to the front of <see cref="EditorGroup.RecentTabs"/>. A tab that is already shown in the active group changes nothing.
+	/// Showing a tab moves it to the front of <see cref="EditorGroup.RecentTabs"/>. A tab that is already shown
+	/// in the active group changes nothing.
 	/// </remarks>
 	public void Activate(EditorTab tab)
 	{
@@ -228,13 +253,16 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	/// <summary>Makes a tab the one its group shows, which leaves the active group and the order of use of the groups alone.</summary>
+	/// <summary>
+	/// Makes a tab the one its group shows, which leaves the active group and the order of use of the groups alone.
+	/// </summary>
 	/// <param name="tab">The tab to show.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
 	/// <remarks>
-	/// A view that selects a tab in a group without the focus calls this instead of <see cref="Activate"/>. The tab moves to the front
-	/// of <see cref="EditorGroup.RecentTabs"/> as it does when <see cref="Activate"/> shows it.
+	/// A view that selects a tab in a group without the focus calls this instead of <see cref="Activate"/>.
+	/// The tab moves to the front of <see cref="EditorGroup.RecentTabs"/> as it does when <see cref="Activate"/>
+	/// shows it.
 	/// </remarks>
 	public void Select(EditorTab tab)
 	{
@@ -244,17 +272,22 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	/// <summary>Shows a tab of the active group by its place in the order of use, as a switch between recent tabs does.</summary>
+	/// <summary>
+	/// Shows a tab of the active group by its place in the order of use, as a switch between recent tabs does.
+	/// </summary>
 	/// <param name="step">
-	/// What <see cref="EditorGroup.GetRecentTab"/> takes: 1 is the tab shown before the active one, and -1 is the one shown least recently.
+	/// What <see cref="EditorGroup.GetRecentTab"/> takes: 1 is the tab shown
+	/// before the active one, and -1 is the one shown least recently.
 	/// </param>
-	/// <returns>The tab that is shown now, or <see langword="null"/> when the active group holds fewer than two tabs.</returns>
+	/// <returns>
+	/// The tab that is shown now, or <see langword="null"/> when the active group holds fewer than two tabs.
+	/// </returns>
 	public EditorTab? ActivateRecent(int step)
 	{
-		if (_activeGroup.GetRecentTab(step) is not { } tab)
+		if (ActiveGroup.GetRecentTab(step) is not { } tab)
 			return null;
 
-		Show(_activeGroup, tab);
+		Show(ActiveGroup, tab);
 		Publish();
 
 		return tab;
@@ -292,18 +325,25 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	/// <summary>Moves a tab along its strip, or to another group, where it keeps its pin and becomes the shown tab.</summary>
+	/// <summary>
+	/// Moves a tab along its strip, or to another group, where it keeps its pin and becomes the shown tab.
+	/// </summary>
 	/// <param name="tab">The tab to move.</param>
 	/// <param name="group">The group the tab ends in, which is its own group to reorder the strip.</param>
 	/// <param name="index">
 	/// The place of the tab in the strip after the move, kept among the pinned tabs for a pinned tab
 	/// and after them otherwise, or <see langword="null"/> for the end of its kind.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="tab"/> or <paramref name="group"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or <paramref name="group"/> is not a group of this layout.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="tab"/> or <paramref name="group"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="tab"/> is closed or <paramref name="group"/> is not a group of this layout.
+	/// </exception>
 	/// <remarks>
-	/// Moving a tab within its group leaves the shown tab alone. A group that is left empty closes. A tab that moves into a group that already shows
-	/// its document closes, because a group holds one tab of a document, and the tab of that group is shown.
+	/// Moving a tab within its group leaves the shown tab alone. A group that is left empty closes. A tab that moves
+	/// into a group that already shows its document closes, because a group holds one tab of a document, and the tab
+	/// of that group is shown.
 	/// </remarks>
 	public void Move(EditorTab tab, EditorGroup group, int? index = null)
 	{
@@ -338,20 +378,26 @@ public sealed class EditorLayout
 	}
 
 	/// <summary>
-	/// Splits the group of a tab, shows a document in the new group, which is the document of the tab by default, and makes that tab the shown one.
+	/// Splits the group of a tab, shows a document in the new group, which is the document of the tab by default,
+	/// and makes that tab the shown one.
 	/// </summary>
 	/// <param name="tab">The tab whose document the new group shows.</param>
 	/// <param name="kind">Which side of the group of <paramref name="tab"/> the new group stands on.</param>
 	/// <param name="tag">The host's object for the tab of the new group, such as a view made for it.</param>
-	/// <param name="documentUri">The document the new group shows, or <see langword="null"/> for the document of <paramref name="tab"/>.</param>
+	/// <param name="documentUri">
+	/// The document the new group shows, or <see langword="null"/> for the document of <paramref name="tab"/>.
+	/// </param>
 	/// <returns>The new unpinned tab, which is the only tab of the new group.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
-	/// <exception cref="InvalidEnumArgumentException"><paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.</exception>
+	/// <exception cref="InvalidEnumArgumentException">
+	/// <paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.
+	/// </exception>
 	/// <remarks>
-	/// The tab of the original group stays where it is, so a split of the same document leaves it two tabs that each need
-	/// a view of their own. A group that stands in a split of the orientation of <paramref name="kind"/> gets the new group as a sibling and shares
-	/// its room with it, and a group in a split of the other orientation, or in none, is replaced by a new split of the two.
+	/// The tab of the original group stays where it is, so a split of the same document leaves it two tabs
+	/// that each need a view of their own. A group that stands in a split of the orientation of <paramref name="kind"/>
+	/// gets the new group as a sibling and shares its room with it, and a group in a split of the other orientation,
+	/// or in none, is replaced by a new split of the two.
 	/// </remarks>
 	public EditorTab Split(EditorTab tab, EditorSplitKind kind, object? tag = null, DocumentUri? documentUri = null)
 	{
@@ -371,18 +417,29 @@ public sealed class EditorLayout
 		return shown;
 	}
 
-	/// <summary>Moves a tab itself, with its pin, its preview state and its tag, into a new group beside another group.</summary>
+	/// <summary>
+	/// Moves a tab itself, with its pin, its preview state and its tag, into a new group beside another group.
+	/// </summary>
 	/// <param name="tab">The tab to move.</param>
 	/// <param name="beside">The group the new group stands beside, in any area.</param>
 	/// <param name="kind">Which side of <paramref name="beside"/> the new group stands on.</param>
-	/// <returns>The new group, which shows the tab, or the group of the tab when it is <paramref name="beside"/> and holds the tab alone.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="tab"/> or <paramref name="beside"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or <paramref name="beside"/> is not a group of this layout.</exception>
-	/// <exception cref="InvalidEnumArgumentException"><paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.</exception>
+	/// <returns>
+	/// The new group, which shows the tab, or the group of the tab when it is <paramref name="beside"/> and holds
+	/// the tab alone.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="tab"/> or <paramref name="beside"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="tab"/> is closed or <paramref name="beside"/> is not a group of this layout.
+	/// </exception>
+	/// <exception cref="InvalidEnumArgumentException">
+	/// <paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.
+	/// </exception>
 	/// <remarks>
-	/// <see cref="Split"/> makes a second tab for a document and leaves the first, whereas this moves the tab, so no tab closes and nothing asks
-	/// the closer about unsaved text. A group that the move leaves empty leaves the layout. The group that holds only the tab it is moved
-	/// beside stays where it is.
+	/// <see cref="Split"/> makes a second tab for a document and leaves the first, whereas this moves the tab,
+	/// so no tab closes and nothing asks the closer about unsaved text. A group that the move leaves empty
+	/// leaves the layout. The group that holds only the tab it is moved beside stays where it is.
 	/// </remarks>
 	public EditorGroup MoveToNewGroup(EditorTab tab, EditorGroup beside, EditorSplitKind kind)
 	{
@@ -411,15 +468,20 @@ public sealed class EditorLayout
 		return created;
 	}
 
-	/// <summary>Takes a tab out of its group into a window of its own, which keeps its pin, its preview state and its tag.</summary>
+	/// <summary>
+	/// Takes a tab out of its group into a window of its own, which keeps its pin, its preview state and its tag.
+	/// </summary>
 	/// <param name="tab">The tab to float.</param>
 	/// <param name="bounds">Where the window stands, or <see langword="null"/> while no place is chosen.</param>
-	/// <returns>The floating area that holds the tab, which is the area of its group when the tab was the only tab of a floating group.</returns>
+	/// <returns>
+	/// The floating area that holds the tab, which is the area of its group when the tab was the only tab
+	/// of a floating group.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
 	/// <remarks>
-	/// Floating the only tab of a group floats the group, identity included. The tab becomes the shown tab of its group, and that group becomes
-	/// the active group.
+	/// Floating the only tab of a group floats the group, identity included. The tab becomes the shown tab
+	/// of its group, and that group becomes the active group.
 	/// </remarks>
 	[SuppressMessage("Design", "CA1720:Identifier contains type name", Justification = FloatJustification)]
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
@@ -450,15 +512,18 @@ public sealed class EditorLayout
 		return area;
 	}
 
-	/// <summary>Takes a whole group, with its tabs, its order of use and its identity, out of its area into a window of its own.</summary>
+	/// <summary>
+	/// Takes a whole group, with its tabs, its order of use and its identity, out of its area into a window of its own.
+	/// </summary>
 	/// <param name="group">The group to float.</param>
 	/// <param name="bounds">Where the window stands, or <see langword="null"/> while no place is chosen.</param>
 	/// <returns>The floating area that holds the group.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="group"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="group"/> is not a group of this layout.</exception>
 	/// <remarks>
-	/// A group that already is the whole of a floating area stays there, and a <paramref name="bounds"/> that is not <see langword="null"/> replaces
-	/// the bounds of that area. Floating the only group of the main area leaves a new empty group behind.
+	/// A group that already is the whole of a floating area stays there, and a <paramref name="bounds"/>
+	/// that is not <see langword="null"/> replaces the bounds of that area. Floating the only group of the main area
+	/// leaves a new empty group behind.
 	/// </remarks>
 	[SuppressMessage("Design", "CA1720:Identifier contains type name", Justification = FloatJustification)]
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
@@ -475,22 +540,29 @@ public sealed class EditorLayout
 		return area;
 	}
 
-	/// <summary>Moves a whole group beside another group, which may stand in another area, or into the strip of that group.</summary>
+	/// <summary>
+	/// Moves a whole group beside another group, which may stand in another area, or into the strip of that group.
+	/// </summary>
 	/// <param name="group">The group to move, with its tabs, its order of use and its identity.</param>
 	/// <param name="target">The group to move it beside or into.</param>
 	/// <param name="kind">
-	/// Which side of <paramref name="target"/> the group stands on, or <see langword="null"/> to merge its tabs into the strip
-	/// of <paramref name="target"/>.
+	/// Which side of <paramref name="target"/> the group stands on, or <see langword="null"/> to merge its tabs
+	/// into the strip of <paramref name="target"/>.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="group"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="group"/> or <paramref name="target"/> is not a group of this layout.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="group"/> or <paramref name="target"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="group"/> or <paramref name="target"/> is not a group of this layout.
+	/// </exception>
 	/// <exception cref="InvalidEnumArgumentException">
 	/// <paramref name="kind"/> is not <see langword="null"/> and no member of <see cref="EditorSplitKind"/>.
 	/// </exception>
 	/// <remarks>
-	/// A group that was the whole of a floating area closes the area, and the only group of the main area
-	/// leaves a new empty group behind. A merge follows the rule of <see cref="Move"/>: a tab whose document <paramref name="target"/> shows closes,
-	/// and the others join the end of the strip. Moving a group beside itself changes nothing.
+	/// A group that was the whole of a floating area closes the area, and the only group of the main
+	/// area leaves a new empty group behind. A merge follows the rule of <see cref="Move"/>: a tab whose document
+	/// <paramref name="target"/> shows closes, and the others join the end of the strip. Moving a group
+	/// beside itself changes nothing.
 	/// </remarks>
 	public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitKind? kind)
 	{
@@ -517,14 +589,16 @@ public sealed class EditorLayout
 	/// <summary>Sets the share that each child of a split takes.</summary>
 	/// <param name="split">The split whose children are resized, which a node of this layout holds.</param>
 	/// <param name="sizes">One positive, finite share for each child, which the layout scales to sum to 1.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="split"/> or <paramref name="sizes"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="split"/> or <paramref name="sizes"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="split"/> is not part of this layout, <paramref name="sizes"/> holds another count than the split has children, or a size
-	/// is not positive and finite.
+	/// <paramref name="split"/> is not part of this layout, <paramref name="sizes"/> holds another count
+	/// than the split has children, or a size is not positive and finite.
 	/// </exception>
 	/// <remarks>
-	/// A change of every share by less than a millionth changes nothing and raises nothing, so a splitter that reports every pixel
-	/// does not flood <see cref="Changed"/>.
+	/// A change of every share by less than a millionth changes nothing and raises nothing, so a splitter that reports
+	/// every pixel does not flood <see cref="Changed"/>.
 	/// </remarks>
 	public void SetSizes(EditorSplit split, IReadOnlyList<double> sizes)
 	{
@@ -553,13 +627,16 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	/// <summary>Replaces the host's object of a tab, which raises <see cref="Changed"/> so a view that draws the layout redraws.</summary>
+	/// <summary>
+	/// Replaces the host's object of a tab, which raises <see cref="Changed"/> so a view that draws the layout redraws.
+	/// </summary>
 	/// <param name="tab">The tab whose object changes.</param>
 	/// <param name="tag">The host's object, or <see langword="null"/> for none.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
 	/// <remarks>
-	/// A host that makes a view lazily after <see cref="Restore"/> sets the tag here, and the layout never changes a tag itself.
+	/// A host that makes a view lazily after <see cref="Restore"/> sets the tag here, and the layout never changes
+	/// a tag itself.
 	/// </remarks>
 	public void SetTag(EditorTab tab, object? tag)
 	{
@@ -580,21 +657,24 @@ public sealed class EditorLayout
 	/// <param name="arrangement">The shape to give the groups of every area.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="arrangement"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The arrangement cannot be read: a node is both a group and a split or neither, a split has fewer than two children or sizes
-	/// that do not match them, a group or an area id is named twice, an id is empty, or the main area has bounds. The layout stays as it was.
+	/// The arrangement cannot be read: a node is both a group and a split or neither, a split has fewer than two
+	/// children or sizes that do not match them, a group or an area id is named twice, an id is empty, or the main
+	/// area has bounds. The layout stays as it was.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A group that the arrangement names keeps its tabs and takes the place the arrangement gives it, in any area. Areas match by id,
-	/// so an area keeps its <see cref="EditorArea.Tag"/>, and a floating area that the layout lacks is created. A group that the arrangement omits
-	/// merges its tabs into the first group of the main area, by the rule of <see cref="Move"/>, and leaves, and a group id that the layout lacks
-	/// is created empty. When the active group is omitted, that first group becomes the active group and shows the tab the omitted group showed.
-	/// An arrangement may hold empty groups, which stay until a tab arrives and leaves or the next arrangement omits them.
+	/// A group that the arrangement names keeps its tabs and takes the place the arrangement gives it, in any area.
+	/// Areas match by id, so an area keeps its <see cref="EditorArea.Tag"/>, and a floating
+	/// area that the layout lacks is created. A group that the arrangement omits merges its tabs into the first
+	/// group of the main area, by the rule of <see cref="Move"/>, and leaves, and a group id that the layout lacks
+	/// is created empty. When the active group is omitted, that first group becomes the active group and shows the tab
+	/// the omitted group showed. An arrangement may hold empty groups, which stay until a tab arrives and leaves
+	/// or the next arrangement omits them.
 	/// </para>
 	/// <para>
 	/// The result is normal: a split of the orientation of its parent joins it, and the main area keeps a group.
-	/// The call raises <see cref="Changed"/> once, and <see cref="TabClosed"/> only for a tab that merged into a group that already showed
-	/// its document.
+	/// The call raises <see cref="Changed"/> once, and <see cref="TabClosed"/> only for a tab that merged into a group
+	/// that already showed its document.
 	/// </para>
 	/// </remarks>
 	public void Arrange(EditorArrangement arrangement)
@@ -604,7 +684,7 @@ public sealed class EditorLayout
 		IReadOnlyList<string> groupIds = EditorArrangementValidation.Validate(arrangement, MainArea.Id);
 		string before = Describe();
 
-		Dictionary<string, EditorGroup> groups = EnumerateGroups().ToDictionary(static group => group.Id, StringComparer.Ordinal);
+		var groups = EnumerateGroups().ToDictionary(static group => group.Id, StringComparer.Ordinal);
 		List<EditorGroup> omitted = [.. groups.Values.Where(group => !groupIds.Contains(group.Id, StringComparer.Ordinal))];
 
 		foreach (string id in groupIds)
@@ -621,7 +701,7 @@ public sealed class EditorLayout
 			EditorTab? shown = MergeTabs(group, mergeTarget);
 
 			// The active group goes with its tabs, so the group that takes them shows the tab it showed.
-			if (ReferenceEquals(group, _activeGroup))
+			if (ReferenceEquals(group, ActiveGroup))
 				activeShown = shown;
 
 			group.IsLive = false;
@@ -633,15 +713,15 @@ public sealed class EditorLayout
 		if (activeShown is not null)
 			Show(mergeTarget, activeShown);
 
-		Dictionary<string, EditorArea> floating = _floating.ToDictionary(static area => area.Id, StringComparer.Ordinal);
+		var floating = _floating.ToDictionary(static area => area.Id, StringComparer.Ordinal);
 
 		ApplyArrangement(arrangement, groups, floating);
 
 		foreach (EditorArea area in floating.Values)
 			area.IsLive = false;
 
-		if (!_activeGroup.IsLive)
-			_activeGroup = _recentGroups[0];
+		if (!ActiveGroup.IsLive)
+			ActiveGroup = _recentGroups[0];
 
 		if (Describe() != before)
 			_isChanged = true;
@@ -649,33 +729,44 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	/// <summary>Writes the groups, their tabs and the windows as plain records that the host serializes with its own context.</summary>
+	/// <summary>
+	/// Writes the groups, their tabs and the windows as plain records that the host serializes with its own context.
+	/// </summary>
 	/// <returns>The state, which <see cref="Restore"/> reads.</returns>
 	public EditorLayoutState Capture() => EditorLayoutStateConversion.ToState(this);
 
 	/// <summary>Replaces the layout with a saved state, asking the host about each tab it holds.</summary>
 	/// <param name="state">The state that <see cref="Capture"/> wrote.</param>
 	/// <param name="restorer">
-	/// Answers for each saved tab whether its document remains and what the host's object for the tab is. It runs synchronously, so the host makes
-	/// its views first and answers <see cref="EditorTabRestoreDecision.Drop"/> for a document that is gone.
+	/// Answers for each saved tab whether its document remains
+	/// and what the host's object for the tab is. It runs synchronously, so the host makes its views first and answers
+	/// <see cref="EditorTabRestoreDecision.Drop"/> for a document that is gone.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="state"/> or <paramref name="restorer"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// The version is unknown, the arrangement cannot be read as <see cref="Arrange"/> says, a group state names an id the arrangement lacks,
-	/// or two group states name one id. The layout stays as it was, and the host opens its defaults.
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="state"/> or <paramref name="restorer"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException"><paramref name="restorer"/> returned <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The version is unknown, the arrangement cannot be read as <see cref="Arrange"/> says, a group state names
+	/// an id the arrangement lacks, or two group states name one id. The layout stays as it was, and the host opens
+	/// its defaults.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// <paramref name="restorer"/> returned <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A restore creates the groups of the state with their ids, asks the restorer for each tab, removes the groups that ended empty
-	/// from the arrangement, and arranges the rest. The areas keep their ids, and the floating areas open with the saved bounds, which a host fits
-	/// to the screens that exist with <see cref="WindowFitPlanner"/>. The active group falls back to the first group that holds a tab, and the main
-	/// area keeps one group even when no tab remains. It repairs what it can: missing sizes become equal shares, and sizes that do not sum
-	/// to 1 are scaled. A text that is no document URI, and a second tab of one document in a group, are dropped without asking the restorer.
+	/// A restore creates the groups of the state with their ids, asks the restorer for each tab, removes the groups
+	/// that ended empty from the arrangement, and arranges the rest. The areas keep their ids, and the floating areas
+	/// open with the saved bounds, which a host fits to the screens that exist with <see cref="WindowFitPlanner"/>.
+	/// The active group falls back to the first group that holds a tab, and the main area keeps one group
+	/// even when no tab remains. It repairs what it can: missing sizes become equal shares, and sizes that do not sum
+	/// to 1 are scaled. A text that is no document URI, and a second tab of one document in a group,
+	/// are dropped without asking the restorer.
 	/// </para>
 	/// <para>
-	/// A restore replaces the old layout without asking about unsaved text: every old tab closes
-	/// and <see cref="TabClosed"/> reports it, and <see cref="Changed"/> follows once. A host calls it at start or after its own close of every tab.
+	/// A restore replaces the old layout without asking about unsaved text: every old tab
+	/// closes and <see cref="TabClosed"/> reports it, and <see cref="Changed"/> follows once. A host calls it at start
+	/// or after its own close of every tab.
 	/// </para>
 	/// </remarks>
 	public void Restore(EditorLayoutState state, EditorTabRestorer restorer)
@@ -732,13 +823,13 @@ public sealed class EditorLayout
 		foreach (EditorGroup group in placed)
 			group.IsLive = true;
 
-		_activeGroup =
+		ActiveGroup =
 			(state.ActiveGroupId is { } activeId ? placed.Find(group => group.Id == activeId && group.TabList.Count > 0) : null)
 			?? placed.Find(static group => group.TabList.Count > 0)
 			?? placed[0];
 
-		_recentGroups.Add(_activeGroup);
-		_recentGroups.AddRange(placed.Where(group => group != _activeGroup));
+		_recentGroups.Add(ActiveGroup);
+		_recentGroups.AddRange(placed.Where(group => group != ActiveGroup));
 
 		foreach (EditorTab tab in old)
 		{
@@ -755,8 +846,9 @@ public sealed class EditorLayout
 	/// <param name="tab">The tab to close.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A tab that is closed already is ignored. When the tab was the shown one of its group, the group shows the tab used
-	/// most recently before it. <see cref="EditorTabCloser"/> asks the host first and is the way to close a tab that shows unsaved text.
+	/// A tab that is closed already is ignored. When the tab was the shown one of its group, the group shows the tab
+	/// used most recently before it. <see cref="EditorTabCloser"/> asks the host first and is the way to close a tab
+	/// that shows unsaved text.
 	/// </remarks>
 	public void Remove(EditorTab tab)
 	{
@@ -776,8 +868,9 @@ public sealed class EditorLayout
 	/// <paramref name="oldDocumentUri"/> or <paramref name="newDocumentUri"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// Every group that shows <paramref name="oldDocumentUri"/> shows <paramref name="newDocumentUri"/> in the same place. A store never renames
-	/// a document onto one that is open, so no group ends with two tabs of one document.
+	/// Every group that shows <paramref name="oldDocumentUri"/> shows <paramref name="newDocumentUri"/>
+	/// in the same place. A store never renames a document onto one that is open, so no group ends with two tabs
+	/// of one document.
 	/// </remarks>
 	public void RenameDocument(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
 	{
@@ -902,10 +995,7 @@ public sealed class EditorLayout
 	private static int PlaceIn(EditorGroup group, EditorTab tab, int? index)
 	{
 		int pinned = CountPinned(group);
-
-		return tab.IsPinned
-			? Math.Clamp(index ?? pinned, 0, pinned)
-			: Math.Clamp(index ?? group.TabList.Count, pinned, group.TabList.Count);
+		return tab.IsPinned ? Math.Clamp(index ?? pinned, 0, pinned) : Math.Clamp(index ?? group.TabList.Count, pinned, group.TabList.Count);
 	}
 
 	// Puts a tab into a group and gives it the last place of use.
@@ -1003,8 +1093,8 @@ public sealed class EditorLayout
 
 		_recentGroups.Remove(group);
 
-		if (_activeGroup == group)
-			_activeGroup = _recentGroups[0];
+		if (ActiveGroup == group)
+			ActiveGroup = _recentGroups[0];
 
 		_isChanged = true;
 	}
@@ -1063,7 +1153,7 @@ public sealed class EditorLayout
 
 	private void MergeGroup(EditorGroup group, EditorGroup target)
 	{
-		bool wasActive = ReferenceEquals(_activeGroup, group);
+		bool wasActive = ReferenceEquals(ActiveGroup, group);
 		EditorTab? shown = MergeTabs(group, target);
 
 		if (wasActive && shown is not null)
@@ -1147,7 +1237,13 @@ public sealed class EditorLayout
 			}
 			else
 			{
-				area = new EditorArea(owner: this, id: entry.Id ?? NewAreaId(reserved), isFloating: true, createRoot: owner => EditorTree.Adopt(owner, root));
+				area = new EditorArea(
+					owner: this,
+					id: entry.Id ?? NewAreaId(reserved),
+					isFloating: true,
+					createRoot: owner => EditorTree.Adopt(owner, root)
+				);
+
 				reserved.Add(area.Id);
 			}
 
@@ -1297,9 +1393,9 @@ public sealed class EditorLayout
 	{
 		ShowTab(group, tab);
 
-		if (_activeGroup != group)
+		if (ActiveGroup != group)
 		{
-			_activeGroup = group;
+			ActiveGroup = group;
 			_isChanged = true;
 		}
 

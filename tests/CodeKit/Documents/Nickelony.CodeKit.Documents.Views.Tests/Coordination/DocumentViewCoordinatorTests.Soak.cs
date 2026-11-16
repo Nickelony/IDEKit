@@ -316,8 +316,8 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	/// <summary>
-	/// Runs one operation on a shared path through one of the task's views. A third of the operations use the snapshot the task saw earlier,
-	/// so stale identities race with fresh ones.
+	/// Runs one operation on a shared path through one of the task's views. A third of the operations use the snapshot
+	/// the task saw earlier, so stale identities race with fresh ones.
 	/// </summary>
 	private static async Task RunSoakSharedStepAsync(
 		CoordinatorTestHost fixture,
@@ -482,8 +482,8 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	/// <summary>
-	/// Checks that no view blocked an operation or failed to follow it. The soak's views never hold unsaved edits and never fail, so each operation
-	/// reports its views as synchronized.
+	/// Checks that no view blocked an operation or failed to follow it. The soak's views never hold unsaved edits
+	/// and never fail, so each operation reports its views as synchronized.
 	/// </summary>
 	private static void ExpectSynchronized(RecordingSoakLog log, string operation, DocumentViewSynchronizationResult synchronization)
 	{
@@ -522,8 +522,9 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	/// <summary>
-	/// Checks every view against the store once the tasks have finished: an attached view follows a tracked document, holds its text
-	/// and is subscribed once, a detached view is subscribed never, and the coordinator lists exactly the documents the views are attached to.
+	/// Checks every view against the store once the tasks have finished: an attached view follows a tracked document,
+	/// holds its text and is subscribed once, a detached view is subscribed never, and the coordinator lists exactly
+	/// the documents the views are attached to.
 	/// </summary>
 	private static void VerifySoakViews(CoordinatorTestHost fixture, RecordingSoakLog log, FakeCoordinatorView[] views)
 	{
@@ -563,7 +564,10 @@ public sealed partial class DocumentViewCoordinatorTests
 		}
 	}
 
-	/// <summary>A document and a view that one task alone opens, edits, saves, reloads, renames between two paths, deletes and detaches.</summary>
+	/// <summary>
+	/// A document and a view that one task alone opens, edits, saves, reloads, renames between two paths,
+	/// deletes and detaches.
+	/// </summary>
 	private sealed class SoakOwnDocument(FakeCoordinatorView view, string first, string second)
 	{
 		public FakeCoordinatorView View { get; } = view;
@@ -575,7 +579,9 @@ public sealed partial class DocumentViewCoordinatorTests
 		/// <summary>Whether the task left the view attached to the document.</summary>
 		public bool Attached { get; set; }
 
-		/// <summary>Whether the store tracks the document, which a detached view leaves open with its unsaved text.</summary>
+		/// <summary>
+		/// Whether the store tracks the document, which a detached view leaves open with its unsaved text.
+		/// </summary>
 		public bool Tracked { get; set; }
 
 		/// <summary>The text the store holds for the document.</summary>

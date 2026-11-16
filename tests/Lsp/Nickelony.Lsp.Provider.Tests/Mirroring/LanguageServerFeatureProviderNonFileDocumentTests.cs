@@ -7,7 +7,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers a provider whose profile serves a scheme other than <c>file</c>, through a fake server that records the wire traffic.</summary>
+/// <summary>
+/// Covers a provider whose profile serves a scheme other than <c>file</c>, through a fake server that records
+/// the wire traffic.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 {
@@ -28,8 +31,7 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 	private static DocumentUri FileUri => TestDocumentUris.Of(s_filePath);
 
 	// The tests of the wire traffic read the synchronization messages alone, so the server advertises no feature whose refresh would add requests.
-	private static FakeStatefulLanguageServerClient CreateClient() =>
-		new() { SupportsSemanticTokensFull = false, SupportsDidSave = true };
+	private static FakeStatefulLanguageServerClient CreateClient() => new() { SupportsSemanticTokensFull = false, SupportsDidSave = true };
 
 	private static LanguageServerFeatureProvider CreateProvider(FakeStatefulLanguageServerClient client, LanguageServerProfile? profile = null) =>
 		TestProviders.Create([s_workspaceRoot], client, profile: profile ?? s_servesUntitled);
@@ -131,14 +133,15 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
 		client.DefinitionResponse = JsonSerializer.SerializeToElement(
-			new
-			{
-				uri = "untitled:Untitled-2",
-				range = new { start = new { line = 1, character = 2 }, end = new { line = 1, character = 6 } },
-			}
+			new { uri = "untitled:Untitled-2", range = new { start = new { line = 1, character = 2 }, end = new { line = 1, character = 6 } } }
 		);
 
-		DefinitionLocation? definition = await provider.GetDefinitionAsync(filePath: s_filePath, documentText: Content, position: new TextPosition(0, 0), cancellationToken: TestContext.CancellationToken);
+		DefinitionLocation? definition = await provider.GetDefinitionAsync(
+			filePath: s_filePath,
+			documentText: Content,
+			position: new TextPosition(0, 0),
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.IsNotNull(definition);
 		Assert.AreEqual("untitled:Untitled-2", definition.DocumentUri!.ToString());

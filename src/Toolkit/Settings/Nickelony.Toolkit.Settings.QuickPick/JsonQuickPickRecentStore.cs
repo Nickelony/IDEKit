@@ -4,10 +4,13 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.Settings.QuickPick;
 
-/// <summary>Keeps the recently accepted items of a quick pick in a JSON settings file that a rejected file protects.</summary>
+/// <summary>
+/// Keeps the recently accepted items of a quick pick in a JSON settings file that a rejected file protects.
+/// </summary>
 /// <remarks>
-/// The file holds an object whose members are the mode prefixes and whose values are the item keys, the latest first. A file that cannot be read
-/// as that object is refused: <see cref="LoadAsync"/> throws <see cref="InvalidDataException"/> and every save returns <see langword="false"/>,
+/// The file holds an object whose members are the mode
+/// prefixes and whose values are the item keys, the latest first. A file that cannot be read as that object is refused:
+/// <see cref="LoadAsync"/> throws <see cref="InvalidDataException"/> and every save returns <see langword="false"/>,
 /// so the user's edit stays until the user fixes or removes it.
 /// </remarks>
 public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
@@ -30,7 +33,8 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 	/// <param name="filePath">The path of the file. A missing file means no recent items.</param>
 	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank or names no local file.</exception>
 	/// <remarks>
-	/// A host that trims or compiles ahead of time builds the <see cref="JsonDocumentStore{T}"/> over its own metadata instead.
+	/// A host that trims or compiles ahead of time builds the <see cref="JsonDocumentStore{T}"/>
+	/// over its own metadata instead.
 	/// </remarks>
 	public static JsonQuickPickRecentStore Create(string filePath)
 	{
@@ -39,9 +43,7 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 		var options = new JsonSerializerOptions { WriteIndented = true, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
 		var typeInfo = (JsonTypeInfo<Dictionary<string, List<string>>>)options.GetTypeInfo(typeof(Dictionary<string, List<string>>));
 
-		return new JsonQuickPickRecentStore(
-			new JsonDocumentStore<Dictionary<string, List<string>>>(filePath, typeInfo, static () => new Dictionary<string, List<string>>())
-		);
+		return new JsonQuickPickRecentStore(new JsonDocumentStore<Dictionary<string, List<string>>>(filePath, typeInfo, static () => []));
 	}
 
 	/// <inheritdoc/>

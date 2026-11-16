@@ -55,7 +55,7 @@ public sealed class FileTreePolicyTests
 		TreeListEditOutcome outcome = await host.Controller.CommitEditAsync("java");
 
 		Assert.AreEqual(TreeListEditOutcome.Committed, outcome);
-		CollectionAssert.AreEqual(new[] { "src", "src/java", "src/java/App.cs" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["src", "src/java", "src/java/App.cs"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -84,7 +84,7 @@ public sealed class FileTreePolicyTests
 
 		await host.WaitForRowsAsync("r", "q", "t", "f.txt", "g.txt");
 
-		CollectionAssert.AreEqual(new[] { host.Tree.PathOf("r/q/t/f.txt") }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual([host.Tree.PathOf("r/q/t/f.txt")], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -95,10 +95,17 @@ public sealed class FileTreePolicyTests
 		_ = host.Tree.AddFile("b.txt");
 		FileTreeItem item = new(file, "a.txt", false);
 
-		TreeListEditIssue? issue = host.Policy.Validate(new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Rename, "b.txt") { HasItem = true, Item = item, Key = file });
+		TreeListEditIssue? issue = host.Policy.Validate(
+			new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Rename, "b.txt")
+			{
+				HasItem = true,
+				Item = item,
+				Key = file,
+			}
+		);
 
 		Assert.AreEqual(TreeListEditSeverity.Error, issue?.Severity);
-		StringAssert.Contains(issue?.Message, "already exists");
+		Assert.Contains("already exists", issue?.Message);
 	}
 
 	[TestMethod]
@@ -115,10 +122,19 @@ public sealed class FileTreePolicyTests
 		TreeListEditIssue? issue = null;
 
 		foreach (string typed in new[] { "b", "b.", "b.t", "b.tx", "b.txt" })
-			issue = host.Policy.Validate(new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Rename, typed) { HasItem = true, Item = item, Key = file });
+		{
+			issue = host.Policy.Validate(
+				new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Rename, typed)
+				{
+					HasItem = true,
+					Item = item,
+					Key = file,
+				}
+			);
+		}
 
 		Assert.AreEqual(1, host.Tree.ReadCount - before);
-		StringAssert.Contains(issue?.Message, "already exists");
+		Assert.Contains("already exists", issue?.Message);
 	}
 
 	[TestMethod]
@@ -131,7 +147,7 @@ public sealed class FileTreePolicyTests
 
 		_ = await host.Policy.CommitAsync(create, CancellationToken.None);
 
-		StringAssert.Contains(host.Policy.Validate(create)?.Message, "already exists");
+		Assert.Contains("already exists", host.Policy.Validate(create)?.Message);
 	}
 
 	[TestMethod]
@@ -159,12 +175,15 @@ public sealed class FileTreePolicyTests
 	{
 		using FileTreeTestHost host = new();
 
-		TreeListEditResult result = await host.Policy.CommitAsync(new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Create, "a/b/c.txt"), CancellationToken.None);
+		TreeListEditResult result = await host.Policy.CommitAsync(
+			new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Create, "a/b/c.txt"),
+			CancellationToken.None
+		);
 
 		Assert.AreEqual(TreeListEditOutcome.Committed, result.Outcome);
 		Assert.AreEqual(host.Tree.PathOf("a/b/c.txt"), result.ResultKey);
 
-		CollectionAssert.AreEqual(new[] { "a", "a/b", "a/b/c.txt" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a", "a/b", "a/b/c.txt"], [.. host.Tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -175,12 +194,18 @@ public sealed class FileTreePolicyTests
 		_ = host.Tree.AddFile("b.txt");
 
 		TreeListEditResult result = await host.Policy.CommitAsync(
-			new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Rename, "b.txt") { HasItem = true, Item = new FileTreeItem(file, "a.txt", false), Key = file },
+			new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Rename, "b.txt")
+			{
+				HasItem = true,
+				Item = new FileTreeItem(file, "a.txt", false),
+				Key = file,
+			},
+
 			CancellationToken.None
 		);
 
 		Assert.AreEqual(TreeListEditOutcome.Rejected, result.Outcome);
-		StringAssert.Contains(result.Issue?.Message, "already exists");
+		Assert.Contains("already exists", result.Issue?.Message);
 	}
 
 	[TestMethod]
@@ -189,7 +214,10 @@ public sealed class FileTreePolicyTests
 		using FileTreeTestHost host = new();
 		host.Tree.FailWhen = (verb, path) => true;
 
-		TreeListEditResult result = await host.Policy.CommitAsync(new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Create, "a.txt"), CancellationToken.None);
+		TreeListEditResult result = await host.Policy.CommitAsync(
+			new TreeListEditRequest<FileTreeItem, string>(TreeListEditKind.Create, "a.txt"),
+			CancellationToken.None
+		);
 
 		Assert.AreEqual(TreeListEditOutcome.Failed, result.Outcome);
 	}
@@ -226,7 +254,7 @@ public sealed class FileTreePolicyTests
 
 		Assert.AreEqual(TreeListEditOutcome.Committed, outcome);
 		await host.WaitForRowsAsync("a", "b", "c.txt");
-		CollectionAssert.AreEqual(new[] { host.Tree.PathOf("a/b/c.txt") }, host.Controller.SelectedKeys.ToArray());
+		Assert.AreSequenceEqual([host.Tree.PathOf("a/b/c.txt")], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
@@ -237,12 +265,19 @@ public sealed class FileTreePolicyTests
 		host.Source.Refresh();
 		DragPayload payload = ExternalFiles("C:\\outside\\a.txt");
 
-		TransferEffects effect = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy | TransferEffects.Move, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Copy | TransferEffects.Move,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.Copy, effect);
 		Assert.AreEqual(DropIndicatorKind.Item, host.Coordinator.State.Indicator);
 
-		StringAssert.Contains(host.Coordinator.State.Hint, "Copy a.txt to target");
+		Assert.Contains("Copy a.txt to target", host.Coordinator.State.Hint);
 	}
 
 	[TestMethod]
@@ -253,7 +288,14 @@ public sealed class FileTreePolicyTests
 		host.Source.Refresh();
 		DragPayload payload = new DragHub().ReadPayload(null, [], "just text");
 
-		TransferEffects effect = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.None, effect);
 	}
@@ -274,8 +316,23 @@ public sealed class FileTreePolicyTests
 
 		const TransferEffects Both = TransferEffects.Move | TransferEffects.Copy;
 
-		TransferEffects plain = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
-		TransferEffects control = host.Coordinator.HandleDragOver(payload, hit: Over(0), modifiers: InputModifiers.Control, allowedEffects: Both, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects plain = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.None,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		TransferEffects control = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.Control,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: Both);
 		host.Coordinator.HandleDragFinished(drop.Effect);
@@ -285,8 +342,8 @@ public sealed class FileTreePolicyTests
 		Assert.AreEqual(TransferEffects.Copy, control);
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 
-		CollectionAssert.AreEqual(new[] { "target", "target/a.txt" }, host.Tree.Paths().ToArray());
-		CollectionAssert.AreEqual(new object[] { host.Tree.PathOf("target/a.txt") }, result.NewKeys.ToArray());
+		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
+		Assert.AreSequenceEqual([host.Tree.PathOf("target/a.txt")], result.NewKeys.ToArray());
 
 		Assert.AreNotEqual(file, result.NewKeys[0]);
 	}
@@ -299,7 +356,13 @@ public sealed class FileTreePolicyTests
 		_ = host.Tree.AddFolder("target");
 		host.Source.Refresh();
 
-		DropResult drop = host.Coordinator.HandleDrop(payload: ExternalFiles(outside), hit: DropHit.None, modifiers: InputModifiers.None, allowedEffects: TransferEffects.Copy);
+		DropResult drop = host.Coordinator.HandleDrop(
+			payload: ExternalFiles(outside),
+			hit: DropHit.None,
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Copy
+		);
+
 		TransferResult result = await drop.Completion;
 
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
@@ -325,10 +388,17 @@ public sealed class FileTreePolicyTests
 		SystemDragRequest request = host.Coordinator.StartDrag()!;
 		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
 
-		TransferEffects effect = host.Coordinator.HandleDragOver(payload, hit: Over(1), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy, pointerY: 100.0, viewportHeight: 400.0);
+		TransferEffects effect = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(1),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Move | TransferEffects.Copy,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
 
 		Assert.AreEqual(TransferEffects.None, effect);
-		StringAssert.Contains(host.Coordinator.State.Hint, "already");
+		Assert.Contains("already", host.Coordinator.State.Hint);
 	}
 
 	[TestMethod]
@@ -343,7 +413,7 @@ public sealed class FileTreePolicyTests
 
 		SystemDragRequest? request = host.Coordinator.StartDrag();
 
-		CollectionAssert.AreEqual(new[] { file }, request?.FilePaths.ToArray());
+		Assert.AreSequenceEqual([file], request?.FilePaths.ToArray());
 
 		Assert.AreEqual(TransferEffects.Move | TransferEffects.Copy, request?.AllowedEffects);
 		Assert.AreEqual("files", request?.Session.SourceKind);
@@ -372,7 +442,13 @@ public sealed class FileTreePolicyTests
 
 		SystemDragRequest request = host.Coordinator.StartDrag()!;
 		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
-		DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: TransferEffects.Move | TransferEffects.Copy);
+
+		DropResult drop = host.Coordinator.HandleDrop(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.None,
+			allowedEffects: TransferEffects.Move | TransferEffects.Copy
+		);
 
 		host.Coordinator.HandleDragFinished(drop.Effect);
 		_ = await drop.Completion;
@@ -381,6 +457,6 @@ public sealed class FileTreePolicyTests
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
 		await host.WaitForRowsAsync("target", "a.txt");
-		CollectionAssert.AreEqual(new[] { "a.txt", "target" }, host.Tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt", "target"], [.. host.Tree.Paths()]);
 	}
 }

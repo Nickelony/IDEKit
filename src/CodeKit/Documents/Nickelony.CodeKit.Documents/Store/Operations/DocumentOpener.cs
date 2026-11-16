@@ -6,11 +6,14 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Loads a file as a tracked document, joining an open of the same document that is already in flight.</summary>
+/// <summary>
+/// Loads a file as a tracked document, joining an open of the same document that is already in flight.
+/// </summary>
 /// <remarks>
-/// An open holds a reservation for its path from the first decision to the tracked document, so a concurrent open of the path
-/// waits for the owner's result instead of loading the file twice. The load is an admitted operation that holds no disk gate, so a disposal requested
-/// from inside its file-system read throws instead of waiting for the read.
+/// An open holds a reservation for its path from the first decision to the tracked document, so a concurrent
+/// open of the path waits for the owner's result instead of loading the file twice. The load is an admitted operation
+/// that holds no disk gate, so a disposal requested from inside its file-system read throws instead of waiting
+/// for the read.
 /// </remarks>
 internal sealed class DocumentOpener
 {

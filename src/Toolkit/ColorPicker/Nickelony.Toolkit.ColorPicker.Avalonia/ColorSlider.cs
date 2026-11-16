@@ -48,8 +48,12 @@ public sealed partial class ColorSlider : TemplatedControl
 		set => SetValue(ColorProperty, value);
 	}
 
-	/// <summary>The channel of <see cref="Color"/> that the slider edits; defaults to <see cref="ColorChannel.Hue"/>.</summary>
-	/// <exception cref="ArgumentException">The assigned value is not a member of <see cref="ColorChannel"/>.</exception>
+	/// <summary>
+	/// The channel of <see cref="Color"/> that the slider edits; defaults to <see cref="ColorChannel.Hue"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is not a member of <see cref="ColorChannel"/>.
+	/// </exception>
 	public ColorChannel Channel
 	{
 		get => GetValue(ChannelProperty);

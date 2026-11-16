@@ -6,7 +6,8 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Converts LSP capability fields that may be advertised as either booleans or objects.</summary>
 /// <remarks>
-/// Reading accepts a boolean or an object; any other JSON kind counts as not supported. Writing always emits the boolean form.
+/// Reading accepts a boolean or an object; any other JSON kind counts as not supported. Writing always emits
+/// the boolean form.
 /// </remarks>
 internal sealed class SupportedCapabilityJsonConverter : JsonConverter<SupportedCapability>
 {

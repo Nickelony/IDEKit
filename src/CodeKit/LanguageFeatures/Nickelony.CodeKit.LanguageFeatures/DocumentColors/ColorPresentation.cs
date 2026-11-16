@@ -2,14 +2,16 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 
-/// <summary>Represents one way to write a color in a document, such as a hexadecimal literal or a call that builds the color.</summary>
+/// <summary>
+/// Represents one way to write a color in a document, such as a hexadecimal literal or a call that builds the color.
+/// </summary>
 /// <remarks>
-/// The edits address the text of the request, and a host applies <see cref="Edit"/> together with <see cref="AdditionalEdits"/> as one batch.
-/// Instances use reference equality.
+/// The edits address the text of the request, and a host applies <see cref="Edit"/> together
+/// with <see cref="AdditionalEdits"/> as one batch. Instances use reference equality.
 /// </remarks>
 public sealed class ColorPresentation
 {
-	private readonly IReadOnlyList<TextIncrementalEdit> _additionalEdits = CollectionSnapshots.Empty<TextIncrementalEdit>();
+	private readonly IReadOnlyList<TextIncrementalEdit> _additionalEdits = [];
 
 	/// <param name="label">The text the user reads in a list of presentations.</param>
 	/// <param name="edit">The edit that writes the color, which replaces the text that stood for it.</param>
@@ -34,6 +36,11 @@ public sealed class ColorPresentation
 	public IReadOnlyList<TextIncrementalEdit> AdditionalEdits
 	{
 		get => _additionalEdits;
-		init => _additionalEdits = CollectionSnapshots.Capture(value ?? throw new ArgumentNullException(nameof(value)), "additional edits", nameof(AdditionalEdits));
+		init =>
+			_additionalEdits = CollectionSnapshots.Capture(
+				value ?? throw new ArgumentNullException(nameof(value)),
+				"additional edits",
+				nameof(AdditionalEdits)
+			);
 	}
 }

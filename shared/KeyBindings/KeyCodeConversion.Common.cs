@@ -21,7 +21,9 @@ public static partial class KeyCodeConversion
 	private const PlatformModifierKeys DefinedPlatformModifiers =
 		PlatformModifierKeys.Alt | PlatformModifierKeys.Control | PlatformModifierKeys.Shift | PlatformMeta;
 
-	/// <summary>Converts the modifier flags of the UI framework to the matching <see cref="KeyModifiers"/> flags.</summary>
+	/// <summary>
+	/// Converts the modifier flags of the UI framework to the matching <see cref="KeyModifiers"/> flags.
+	/// </summary>
 	/// <param name="modifiers">The modifier flags of the UI framework to convert.</param>
 	/// <returns>The matching modifier flags.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">

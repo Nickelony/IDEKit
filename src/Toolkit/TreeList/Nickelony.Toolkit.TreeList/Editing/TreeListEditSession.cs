@@ -126,7 +126,7 @@ internal sealed class TreeListEditSession<TItem, TKey>
 
 		_text = text;
 
-		if (_kind == TreeListEditKind.Rename && text == _original || (_kind == TreeListEditKind.Create && string.IsNullOrWhiteSpace(text)))
+		if ((_kind == TreeListEditKind.Rename && text == _original) || (_kind == TreeListEditKind.Create && string.IsNullOrWhiteSpace(text)))
 		{
 			Cancel();
 			return (TreeListEditOutcome.Canceled, null);
@@ -167,7 +167,9 @@ internal sealed class TreeListEditSession<TItem, TKey>
 		return (result.Outcome, result);
 	}
 
-	/// <summary>Ends the edit when its row left the tree or lies below a collapsed node, because nothing shows its box any more.</summary>
+	/// <summary>
+	/// Ends the edit when its row left the tree or lies below a collapsed node, because nothing shows its box any more.
+	/// </summary>
 	internal void CancelIfRowGone()
 	{
 		if (_node is not null && (_node.IsDetached || _indexOf(_node) < 0))

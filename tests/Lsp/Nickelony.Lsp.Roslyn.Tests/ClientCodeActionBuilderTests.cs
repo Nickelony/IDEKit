@@ -3,7 +3,10 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
-/// <summary>Covers the actions that the client offers for the commands of the Roslyn language server that only the client can run.</summary>
+/// <summary>
+/// Covers the actions that the client offers for the commands of the Roslyn language server that only the client
+/// can run.
+/// </summary>
 [TestClass]
 public sealed class ClientCodeActionBuilderTests
 {
@@ -86,7 +89,10 @@ public sealed class ClientCodeActionBuilderTests
 	public void Build_ForAnotherCommand_OffersNothing()
 	{
 		JsonElement empty = JsonSerializer.SerializeToElement(new { });
-		Assert.IsNull(ClientCodeActionBuilder.Build(new ClientCodeCommand(Title: "Other", Kind: null, Name: "some.other.command", Arguments: [empty])));
+
+		Assert.IsNull(
+			ClientCodeActionBuilder.Build(new ClientCodeCommand(Title: "Other", Kind: null, Name: "some.other.command", Arguments: [empty]))
+		);
 	}
 
 	[TestMethod]

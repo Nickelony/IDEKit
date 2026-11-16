@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>An overrides store whose next document or failure a test sets, and which counts its loads and its saves.</summary>
+/// <summary>
+/// An overrides store whose next document or failure a test sets, and which counts its loads and its saves.
+/// </summary>
 internal sealed class ScriptedOverrideStore(KeyBindingOverrides next) : IKeyBindingOverrideStore
 {
 	/// <summary>The document the next load returns.</summary>

@@ -12,19 +12,22 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// The layout of the rows of a tree view, which turns a pointer position into the place a drop lands before, after or inside a node.
+/// The layout of the rows of a tree view, which turns a pointer position into the place
+/// a drop lands before, after or inside a node.
 /// </summary>
 /// <param name="element">The tree view whose rows the layout measures.</param>
 /// <remarks>
 /// <para>
-/// The rows are the shown nodes in the order the tree draws them, and the key of a position is the index of a row, boxed. A node holds its children
-/// in the list that its parent names, which is the <c>ItemsSource</c> that a hierarchical template gives its container, so a drop beside a node lands
-/// in the list of its parent and a drop inside a node lands in the list of the node. A node whose container has no such list takes no drop inside.
+/// The rows are the shown nodes in the order the tree draws them, and the key of a position is the index
+/// of a row, boxed. A node holds its children in the list that its parent names, which is the <c>ItemsSource</c>
+/// that a hierarchical template gives its container, so a drop beside a node lands in the list of its parent and a drop
+/// inside a node lands in the list of the node. A node whose container has no such list takes no drop inside.
 /// </para>
 /// <para>
 /// The zones are the ones of the tree list, from <see cref="DropZoneCalculator"/>: a leaf splits at half its height,
-/// and a node that holds items takes the middle half inside. A pointer left of the item under it lands beside the nearest ancestor whose last row
-/// that item is. The rows are measured again for every pointer event. The members belong to the UI thread.
+/// and a node that holds items takes the middle half inside. A pointer left of the item under it lands
+/// beside the nearest ancestor whose last row that item is. The rows are measured again for every pointer event.
+/// The members belong to the UI thread.
 /// </para>
 /// </remarks>
 internal sealed class TreeItemsLayout(Element element) : IItemsLayout
@@ -129,7 +132,14 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		IList? root = List;
 
 		if (_rows.Count == 0)
-			return new ItemPlacement(Position: new DropPosition(TargetKey: null, DropPlacementKind.Inside, Level: 0), Item: null, List: root, InsertIndex: root?.Count ?? -1);
+		{
+			return new ItemPlacement(
+				Position: new DropPosition(TargetKey: null, DropPlacementKind.Inside, Level: 0),
+				Item: null,
+				List: root,
+				InsertIndex: root?.Count ?? -1
+			);
+		}
 
 		(int index, double fraction) = FindRow(y);
 
@@ -139,7 +149,8 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		DropHit hit = new(ItemIndex: index, fraction, Offset: x, SegmentIndex: -1, PointerLevel: level);
 		DropPosition position = DropZoneCalculator.Resolve(hit, GetDescriptor(index, includeClosedAncestors: true), DropZonePolicy.Reorderable);
 
-		TreeRowInfo target = position.TargetKey is int targetIndex && targetIndex >= 0 && targetIndex < _rows.Count ? _rows[targetIndex] : _rows[index];
+		TreeRowInfo target =
+			position.TargetKey is int targetIndex && targetIndex >= 0 && targetIndex < _rows.Count ? _rows[targetIndex] : _rows[index];
 
 		IList? list = position.Placement is DropPlacementKind.Inside or DropPlacementKind.FirstChild ? target.ChildList : target.SiblingList;
 		int insertIndex = GetInsertIndex(list, target, position.Placement);
@@ -158,7 +169,10 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		ItemBounds bounds = _rows[index].Bounds;
 		(double width, _) = ItemsControlSeam.GetSize(element);
 
-		return bounds with { Width = Math.Max(0.0, width - bounds.Left) };
+		return bounds with
+		{
+			Width = Math.Max(0.0, width - bounds.Left),
+		};
 	}
 
 	/// <inheritdoc/>
@@ -274,7 +288,11 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		for (int index = 0; index < _rows.Count; index++)
 		{
 			ItemBounds bounds = _rows[index].Bounds;
-			double distance = y < bounds.Top ? bounds.Top - y : y >= bounds.Top + bounds.Height ? y - (bounds.Top + bounds.Height) : 0.0;
+
+			double distance =
+				y < bounds.Top ? bounds.Top - y
+				: y >= bounds.Top + bounds.Height ? y - (bounds.Top + bounds.Height)
+				: 0.0;
 
 			if (distance >= nearestDistance)
 				continue;

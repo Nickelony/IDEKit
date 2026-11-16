@@ -6,12 +6,12 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// A folder of files on disk with the pieces of the quick-open file list wired over it: a recording factory in place of the real file watchers,
-/// an enumerator a test can wrap, a clock a test moves, and the faults the list reported.
+/// A folder of files on disk with the pieces of the quick-open file list wired over it: a recording factory in place
+/// of the real file watchers, an enumerator a test can wrap, a clock a test moves, and the faults the list reported.
 /// </summary>
 /// <remarks>
-/// A test writes and deletes files on disk and then delivers the report a watcher would have made, so the list changes without a timer
-/// and without the real watcher.
+/// A test writes and deletes files on disk and then delivers the report a watcher would have made, so the list changes
+/// without a timer and without the real watcher.
 /// </remarks>
 internal sealed class FileListTestHost : IDisposable
 {
@@ -43,7 +43,9 @@ internal sealed class FileListTestHost : IDisposable
 	/// <summary>The faults the list reported.</summary>
 	public List<Exception> Faults { get; } = [];
 
-	/// <summary>Enumerates the files below a folder; defaults to the real walk, and a test wraps it to count or hold the walk.</summary>
+	/// <summary>
+	/// Enumerates the files below a folder; defaults to the real walk, and a test wraps it to count or hold the walk.
+	/// </summary>
 	public FileEnumerator Enumerator { get; set; }
 
 	/// <summary>Reads the folders and the attributes behind the list; defaults to the local disk.</summary>
@@ -52,7 +54,9 @@ internal sealed class FileListTestHost : IDisposable
 	/// <summary>Whether the trackers of the host read the .gitignore files.</summary>
 	public bool HonorsGitIgnore { get; set; }
 
-	/// <summary>The filter of the host that the trackers of the host judge each entry by, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// The filter of the host that the trackers of the host judge each entry by, or <see langword="null"/> for none.
+	/// </summary>
 	public FileTreeEntryFilter? EntryFilter { get; set; }
 
 	/// <summary>Gets the full path of a path below the folder, written with slashes.</summary>
@@ -69,7 +73,9 @@ internal sealed class FileListTestHost : IDisposable
 		return path;
 	}
 
-	/// <summary>Creates a tracker over the folder, or over the given roots, that disposal of the host disposes.</summary>
+	/// <summary>
+	/// Creates a tracker over the folder, or over the given roots, that disposal of the host disposes.
+	/// </summary>
 	public FileListTracker CreateTracker(
 		IReadOnlyList<string>? roots = null,
 		IReadOnlyList<string>? excludeGlobs = null,
@@ -82,7 +88,10 @@ internal sealed class FileListTestHost : IDisposable
 			filter: new PathGlobFilter(excludeGlobs ?? [], Comparison),
 			maxFileCount,
 			createWatcher: Watchers.Factory,
-			enumerate: (directory, root, filter, gitIgnore, entryFilter, cancellationToken) => Enumerator(directory, root, filter, gitIgnore, entryFilter, cancellationToken),
+
+			enumerate: (directory, root, filter, gitIgnore, entryFilter, cancellationToken) =>
+				Enumerator(directory, root, filter, gitIgnore, entryFilter, cancellationToken),
+
 			FileSystem,
 			HonorsGitIgnore,
 			EntryFilter,

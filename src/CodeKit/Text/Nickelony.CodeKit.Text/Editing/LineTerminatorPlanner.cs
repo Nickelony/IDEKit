@@ -2,8 +2,9 @@ namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Plans the edits that give every line terminator of a snapshot one style.</summary>
 /// <remarks>
-/// An edit replaces one line terminator and nothing else, so the content of the lines never changes. A terminator that already has the style
-/// gets no edit, and a plan for a snapshot that needs no change is empty. LF, CRLF and lone CR are line terminators, and CRLF counts as one.
+/// An edit replaces one line terminator and nothing else, so the content of the lines never changes.
+/// A terminator that already has the style gets no edit, and a plan for a snapshot that needs no change is empty. LF,
+/// CRLF and lone CR are line terminators, and CRLF counts as one.
 /// </remarks>
 public static class LineTerminatorPlanner
 {

@@ -4,17 +4,20 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Maps the protocol completion kind onto the shared <see cref="CompletionItemKind"/> vocabulary.</summary>
 /// <remarks>
-/// It lives with the protocol boundary because the mapping pins protocol members, while the shared vocabulary itself stays protocol-free.
-/// Every defined protocol member maps one-to-one onto a well-known member whose identifier matches the protocol name.
+/// It lives with the protocol boundary because the mapping pins protocol members, while the shared vocabulary
+/// itself stays protocol-free. Every defined protocol member maps one-to-one onto a well-known member whose identifier
+/// matches the protocol name.
 /// </remarks>
 internal static class CompletionItemKindConversion
 {
 	/// <summary>Resolves a protocol completion kind to the corresponding well-known member.</summary>
 	/// <param name="kind">The protocol completion kind, or <see langword="null"/> when the item omitted it.</param>
-	/// <returns>The matching well-known member, or <see cref="CompletionItemKind.Generic"/> for an omitted or unrecognized kind.</returns>
+	/// <returns>
+	/// The matching well-known member, or <see cref="CompletionItemKind.Generic"/> for an omitted or unrecognized kind.
+	/// </returns>
 	/// <remarks>
-	/// An omitted or unrecognized value maps to <see cref="CompletionItemKind.Generic"/>, the presentation fallback, because the protocol defines
-	/// no default kind.
+	/// An omitted or unrecognized value maps to <see cref="CompletionItemKind.Generic"/>, the presentation fallback,
+	/// because the protocol defines no default kind.
 	/// </remarks>
 	internal static CompletionItemKind FromProtocol(Protocol.CompletionItemKind? kind)
 	{

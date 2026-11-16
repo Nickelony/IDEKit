@@ -7,7 +7,9 @@ using static Nickelony.Toolkit.Commands.Mcp.Lua.Tests.LuaScriptToolTestHost;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua.Tests;
 
-/// <summary>Pins the <c>run_script</c> tool through a real bridge: what a script reaches, what it returns, and how it fails.</summary>
+/// <summary>
+/// Pins the <c>run_script</c> tool through a real bridge: what a script reaches, what it returns, and how it fails.
+/// </summary>
 [TestClass]
 public sealed class LuaScriptToolTests
 {
@@ -59,7 +61,7 @@ public sealed class LuaScriptToolTests
 
 		Assert.AreNotEqual(true, result.IsError);
 
-		using JsonDocument answer = JsonDocument.Parse(TextOf(result));
+		using var answer = JsonDocument.Parse(TextOf(result));
 
 		Assert.AreEqual(4, answer.RootElement.GetProperty("room").GetInt32());
 		Assert.AreEqual("gate", answer.RootElement.GetProperty("label").GetString());
@@ -95,7 +97,7 @@ public sealed class LuaScriptToolTests
 			[Describe()]
 		);
 
-		using JsonDocument answer = JsonDocument.Parse(TextOf(caught));
+		using var answer = JsonDocument.Parse(TextOf(caught));
 
 		Assert.IsFalse(answer.RootElement.GetProperty("ok").GetBoolean());
 		Assert.Contains("InvalidArguments", answer.RootElement.GetProperty("message").GetString()!);
@@ -159,7 +161,7 @@ public sealed class LuaScriptToolTests
 	[TestMethod]
 	public async Task RunScript_ACommandThatOutlastsTheTimeout_EndsTheScript()
 	{
-		CommandDescriptor slow = CommandDescriptor.Create<int>(
+		var slow = CommandDescriptor.Create<int>(
 			"slow",
 			CommandKind.Query,
 
@@ -170,7 +172,11 @@ public sealed class LuaScriptToolTests
 			}
 		);
 
-		(CallToolResult result, _) = await RunAsync("""return commands["slow"]()""", [slow], new LuaScriptToolOptions { Timeout = TimeSpan.FromMilliseconds(300.0) });
+		(CallToolResult result, _) = await RunAsync(
+			"""return commands["slow"]()""",
+			[slow],
+			new LuaScriptToolOptions { Timeout = TimeSpan.FromMilliseconds(300.0) }
+		);
 
 		Assert.AreEqual(true, result.IsError);
 		Assert.StartsWith("Failed:", TextOf(result));
@@ -209,7 +215,7 @@ public sealed class LuaScriptToolTests
 		string name = $"t{Guid.NewGuid():N}"[..20];
 		var runner = new CommandRunner(new CommandCatalog([Query("a", 1)]));
 
-		await using CommandMcpServer server = CommandMcpServer.Start(
+		await using var server = CommandMcpServer.Start(
 			name,
 			runner,
 			isExposed: _ => true,

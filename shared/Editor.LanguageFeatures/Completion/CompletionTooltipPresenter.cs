@@ -24,31 +24,32 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Owns the completion tooltip pipeline: tooltip placement, the debounced description resolution, and the tooltip reporting that feeds the completion
-/// presentation state.
+/// Owns the completion tooltip pipeline: tooltip placement, the debounced description resolution, and the tooltip
+/// reporting that feeds the completion presentation state.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The presenter is created and used on the editor thread: its resolve timer runs on the editor dispatcher, and the tooltip it styles belongs
-/// to the completion popup.
+/// The presenter is created and used on the editor thread: its resolve timer runs on the editor dispatcher,
+/// and the tooltip it styles belongs to the completion popup.
 /// </para>
 /// <para>
 /// The presenter is the only writer of the tooltip of a popup. A selection change shows the description of the selected
 /// item at once, and the debounced pass that follows resolves the description and replaces the content.
 /// </para>
 /// <para>
-/// A Markdown documentation is shown as the element the host's Markdown builder returns. The element is built once per documentation,
-/// and the debounced pass that follows reuses it.
+/// A Markdown documentation is shown as the element the host's Markdown builder returns. The element is built
+/// once per documentation, and the debounced pass that follows reuses it.
 /// </para>
 /// <para>
-/// Without a host resolver, the debounced pass resolves the selected item of the default adapter through its own resolve callback,
-/// so the documentation a language server sends with the resolve reaches the tooltip with its kind. An item that carries no callback, and an item
-/// of a host's own data, resolves nothing.
+/// Without a host resolver, the debounced pass resolves the selected item of the default adapter
+/// through its own resolve callback, so the documentation a language server sends with the resolve reaches the tooltip
+/// with its kind. An item that carries no callback, and an item of a host's own data, resolves nothing.
 /// </para>
 /// <para>
-/// The presenter does not own the completion presentation state; it reports tooltip visibility and content through the state callback supplied
-/// by the completion presenter, and it reads the tracked window through the completion presenter's active-window accessor. Neither callback ties
-/// the tooltip presenter to the completion presenter instance.
+/// The presenter does not own the completion presentation state; it reports tooltip
+/// visibility and content through the state callback supplied by the completion presenter, and it reads the tracked
+/// window through the completion presenter's active-window accessor. Neither callback ties the tooltip presenter
+/// to the completion presenter instance.
 /// </para>
 /// </remarks>
 internal sealed partial class CompletionTooltipPresenter : IDisposable
@@ -88,7 +89,8 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	/// <param name="horizontalOffset">The horizontal offset between the item list and the tooltip.</param>
 	/// <param name="hooks">
 	/// The host hooks the presenter reads its description resolution,
-	/// tooltip configuration and Markdown building from, or <see langword="null"/> when the host supplied none. Without a resolve hook,
+	/// tooltip configuration
+	/// and Markdown building from, or <see langword="null"/> when the host supplied none. Without a resolve hook,
 	/// the resolve is left to the item of the default adapter.
 	/// </param>
 	/// <param name="resolveDelay">The delay before a selection change updates the tooltip.</param>
@@ -124,14 +126,16 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	internal bool IsUpdatePending => _updateDebouncer.IsPending;
 
 	/// <summary>
-	/// Places the tooltip of a newly created completion popup and wires the list selection changes that schedule debounced tooltip updates.
+	/// Places the tooltip of a newly created completion popup and wires the list selection changes that schedule
+	/// debounced tooltip updates.
 	/// </summary>
 	/// <param name="completionWindow">The completion popup whose tooltip is placed.</param>
 	/// <remarks>
-	/// The popup styles its tooltip by key when it is created. The configuration hook supplied to the constructor runs after the placement,
-	/// so a host can override any value the presenter applied; a throwing hook propagates to the completion presenter's window rollback scope
-	/// together with the window hook. Each call subscribes the popup's list once: a subscription left over from an earlier popup is detached first,
-	/// and the completion presenter detaches this popup's subscription through <see cref="Detach"/> when the popup closes.
+	/// The popup styles its tooltip by key when it is created. The configuration hook supplied to the constructor
+	/// runs after the placement, so a host can override any value the presenter applied; a throwing hook propagates
+	/// to the completion presenter's window rollback scope together with the window hook. Each call subscribes
+	/// the popup's list once: a subscription left over from an earlier popup is detached first, and the completion
+	/// presenter detaches this popup's subscription through <see cref="Detach"/> when the popup closes.
 	/// </remarks>
 	internal void Attach(CompletionPopup completionWindow)
 	{
@@ -154,10 +158,12 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		completionWindow.CompletionList.SelectionChanged += HandleCompletionListSelectionChanged;
 	}
 
-	/// <summary>Detaches the list-selection handler installed by <see cref="Attach"/> and cancels pending tooltip work.</summary>
+	/// <summary>
+	/// Detaches the list-selection handler installed by <see cref="Attach"/> and cancels pending tooltip work.
+	/// </summary>
 	/// <remarks>
-	/// The completion presenter calls this when a window closes, so a closed window's list box stops scheduling tooltip updates and a queued
-	/// selection change cannot write into that window's tooltip. The method is idempotent.
+	/// The completion presenter calls this when a window closes, so a closed window's list box stops scheduling tooltip
+	/// updates and a queued selection change cannot write into that window's tooltip. The method is idempotent.
 	/// </remarks>
 	internal void Detach()
 	{
@@ -172,8 +178,8 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 	/// <summary>Cancels a pending or in-flight tooltip update.</summary>
 	/// <remarks>
-	/// A running resolver observes the cancellation through the token passed to it; a result it produces after the cancellation is discarded
-	/// because the cancellation invalidated its update.
+	/// A running resolver observes the cancellation through the token passed to it; a result it produces
+	/// after the cancellation is discarded because the cancellation invalidated its update.
 	/// </remarks>
 	internal void CancelUpdate()
 	{
@@ -378,12 +384,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 	// Applies or drops a resolved description after the update was checked against the latest one.
 	// Runs on the editor thread so the tooltip access and the presentation-state callback stay thread-affine.
-	private void ApplyResolvedDescription(
-		CompletionPopup completionWindow,
-		RequestHandle update,
-		ICompletionData item,
-		object? resolvedDescription
-	)
+	private void ApplyResolvedDescription(CompletionPopup completionWindow, RequestHandle update, ICompletionData item, object? resolvedDescription)
 	{
 		if (_isDisposed || !_updates.CanPublish(update))
 			return;

@@ -4,9 +4,10 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>A configurable view double for the tests of the coordinator's collaborators.</summary>
 /// <remarks>
-/// It exposes its subscriber count, its call counts and the arguments of its last calls. A result property scripts what each member returns,
-/// a flag makes a member throw, and <see cref="OnMember"/> reports every property read and method call, so a test exercises the isolation
-/// of a throwing view and checks where the coordinator touches it. The event accessors are not reported.
+/// It exposes its subscriber count, its call counts and the arguments of its last calls.
+/// A result property scripts what each member returns, a flag makes a member throw, and <see cref="OnMember"/> reports
+/// every property read and method call, so a test exercises the isolation of a throwing view and checks
+/// where the coordinator touches it. The event accessors are not reported.
 /// </remarks>
 internal class FakeDocumentView(string viewId = "view") : IDocumentView
 {
@@ -40,7 +41,10 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 	/// <summary>A callback that receives the name of each member the view serves, before the member runs.</summary>
 	public Action<string>? OnMember { get; set; }
 
-	/// <summary>An action that runs inside the event subscription, before the handler is added, so a test can interleave a detach.</summary>
+	/// <summary>
+	/// An action that runs inside the event subscription, before the handler is added, so a test can interleave
+	/// a detach.
+	/// </summary>
 	public Action? OnAddHandler { get; set; }
 
 	public string ViewId
@@ -151,7 +155,10 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 		return ThrowOnRefresh ? throw new InvalidOperationException("The refresh failed.") : new ValueTask<DocumentViewRefreshResult>(RefreshResult);
 	}
 
-	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(DocumentViewIdentityChange change, CancellationToken cancellationToken = default)
+	public ValueTask<DocumentViewIdentityResult> AcknowledgeIdentityAsync(
+		DocumentViewIdentityChange change,
+		CancellationToken cancellationToken = default
+	)
 	{
 		Visit(nameof(AcknowledgeIdentityAsync));
 		LastIdentityChange = change;

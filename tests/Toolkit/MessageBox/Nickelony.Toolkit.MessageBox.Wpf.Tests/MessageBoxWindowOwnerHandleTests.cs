@@ -9,8 +9,8 @@ using FormStartPosition = System.Windows.Forms.FormStartPosition;
 namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
 /// <summary>
-/// Verifies <see cref="MessageBoxWindowOptions.OwnerHandle"/>: a WinForms window owns the box and the box centers on it, a WPF owner wins,
-/// and a handle that is no window opens the box unowned.
+/// Verifies <see cref="MessageBoxWindowOptions.OwnerHandle"/>: a WinForms window owns the box and the box
+/// centers on it, a WPF owner wins, and a handle that is no window opens the box unowned.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxWindowOwnerHandleTests
@@ -37,8 +37,17 @@ public sealed class MessageBoxWindowOwnerHandleTests
 
 		(int hostX, int hostY) = Center(WindowRectangle(host.Handle));
 
-		Assert.IsLessThanOrEqualTo(CenterTolerance, Math.Abs(snapshot.CenterX - hostX), $"The box is centered at {snapshot.CenterX}, the host at {hostX}.");
-		Assert.IsLessThanOrEqualTo(CenterTolerance, Math.Abs(snapshot.CenterY - hostY), $"The box is centered at {snapshot.CenterY}, the host at {hostY}.");
+		Assert.IsLessThanOrEqualTo(
+			CenterTolerance,
+			Math.Abs(snapshot.CenterX - hostX),
+			$"The box is centered at {snapshot.CenterX}, the host at {hostX}."
+		);
+
+		Assert.IsLessThanOrEqualTo(
+			CenterTolerance,
+			Math.Abs(snapshot.CenterY - hostY),
+			$"The box is centered at {snapshot.CenterY}, the host at {hostY}."
+		);
 	}
 
 	[TestMethod]
@@ -53,7 +62,14 @@ public sealed class MessageBoxWindowOwnerHandleTests
 
 		host.Show();
 
-		var wpfOwner = new Window { Left = 900, Top = 500, Width = 400, Height = 300, ShowInTaskbar = false };
+		var wpfOwner = new Window
+		{
+			Left = 900,
+			Top = 500,
+			Width = 400,
+			Height = 300,
+			ShowInTaskbar = false,
+		};
 
 		try
 		{
@@ -96,20 +112,21 @@ public sealed class MessageBoxWindowOwnerHandleTests
 	private static extern bool GetWindowRect(IntPtr window, out NativeRectangle rectangle);
 
 	/// <summary>
-	/// Makes the blocking call, and ends the modal box from a queued action that reads the owner and the position of the open box first.
+	/// Makes the blocking call, and ends the modal box from a queued action that reads the owner and the position
+	/// of the open box first.
 	/// </summary>
 	private static Snapshot Run(Window? owner, nint ownerHandle)
 	{
 		Snapshot? snapshot = null;
-		var dispatcher = Dispatcher.CurrentDispatcher;
+		Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
 
 		dispatcher.BeginInvoke(
 			DispatcherPriority.Background,
 
 			() =>
 			{
-				MessageBoxWindow box = PresentationSource.CurrentSources
-					.OfType<PresentationSource>()
+				MessageBoxWindow box = PresentationSource
+					.CurrentSources.OfType<PresentationSource>()
 					.Select(source => source.RootVisual)
 					.OfType<MessageBoxWindow>()
 					.Single();

@@ -59,11 +59,7 @@ public sealed class ServerMessageSubscriberSetTests
 
 		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(
-			[ServerRefreshKind.SemanticTokens, ServerRefreshKind.Diagnostics],
-			[.. kinds],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual([ServerRefreshKind.SemanticTokens, ServerRefreshKind.Diagnostics], [.. kinds], SequenceOrder.InAnyOrder);
 
 		Assert.AreEqual(0, Volatile.Read(ref diagnostics));
 	}

@@ -21,11 +21,12 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Owns a window with one or more list boxes under the drag and drop behavior, and drives their pointer, drag and drop inputs through the attacher,
-/// because a test cannot enter the drag loop of the operating system.
+/// Owns a window with one or more list boxes under the drag and drop behavior, and drives their pointer, drag and drop
+/// inputs through the attacher, because a test cannot enter the drag loop of the operating system.
 /// </summary>
 /// <remarks>
-/// A drag that starts through <see cref="Start"/> stays open until <see cref="EndDrag"/>, so a test reads the state of the target between two inputs.
+/// A drag that starts through <see cref="Start"/> stays open until <see cref="EndDrag"/>, so a test reads the state
+/// of the target between two inputs.
 /// </remarks>
 internal sealed class DragDropListTestHost : IDisposable
 {
@@ -39,7 +40,9 @@ internal sealed class DragDropListTestHost : IDisposable
 	{
 #if !AVALONIA
 		// A frame of the dispatcher installs its synchronization context only while it runs, and the work after a drop resumes on the context that the drop saw.
-		SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
+		SynchronizationContext.SetSynchronizationContext(
+			new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher)
+		);
 
 #endif // AVALONIA
 		StackPanel panel = new();
@@ -47,9 +50,20 @@ internal sealed class DragDropListTestHost : IDisposable
 		for (int index = 0; index < listCount; index++)
 		{
 			int list = index;
-			ObservableCollection<string> items = [.. Enumerable.Range(0, itemCount).Select(item => name?.Invoke(item) ?? $"{(char)('a' + item % 26)}{(item >= 26 ? item / 26 : string.Empty)}")];
 
-			ListBox box = new() { ItemsSource = items, Height = listHeight, SelectionMode = Multiple };
+			ObservableCollection<string> items =
+			[
+				.. Enumerable
+					.Range(0, itemCount)
+					.Select(item => name?.Invoke(item) ?? $"{(char)('a' + (item % 26))}{(item >= 26 ? item / 26 : string.Empty)}"),
+			];
+
+			ListBox box = new()
+			{
+				ItemsSource = items,
+				Height = listHeight,
+				SelectionMode = Multiple,
+			};
 
 			DragDropBehavior.SetIsDragSource(box, true);
 			DragDropBehavior.SetIsDropTarget(box, true);
@@ -103,7 +117,9 @@ internal sealed class DragDropListTestHost : IDisposable
 
 	internal IReadOnlyList<object> SelectedOf(int list) => ItemsControlSeam.GetSelectedItems(Lists[list]);
 
-	/// <summary>Presses the primary button over an item, and returns whether the press was kept from the control.</summary>
+	/// <summary>
+	/// Presses the primary button over an item, and returns whether the press was kept from the control.
+	/// </summary>
 	internal bool Press(int list, int index, InputModifiers modifiers = InputModifiers.None, double along = 0.5)
 	{
 		(double x, double y) = Point(list, index, along);
@@ -116,7 +132,9 @@ internal sealed class DragDropListTestHost : IDisposable
 		_attachers[list].HandleRelease(new SourceInput(x, y, modifiers, IsPrimaryDown: false, Source: null, Event: null));
 	}
 
-	/// <summary>Presses an item and moves far enough to start the drag, which stays open until <see cref="EndDrag"/>.</summary>
+	/// <summary>
+	/// Presses an item and moves far enough to start the drag, which stays open until <see cref="EndDrag"/>.
+	/// </summary>
 	internal SystemDragRequest? Start(int list, int index, InputModifiers modifiers = InputModifiers.None)
 	{
 		_ = Press(list, index, modifiers);
@@ -135,11 +153,26 @@ internal sealed class DragDropListTestHost : IDisposable
 	}
 
 	/// <summary>Builds the input of a drag over a list at a position in the coordinates of that list.</summary>
-	internal DropInput Over(double x, double y, InputModifiers modifiers = InputModifiers.None, TransferEffects allowed = TransferEffects.Move | TransferEffects.Copy) =>
-		new(DescriptorText: Request!.DescriptorText, Files: [], Text: null, x, y, modifiers, AllowedEffects: allowed);
+	internal DropInput Over(
+		double x,
+		double y,
+		InputModifiers modifiers = InputModifiers.None,
+		TransferEffects allowed = TransferEffects.Move | TransferEffects.Copy
+	)
+	{
+		return new(DescriptorText: Request!.DescriptorText, Files: [], Text: null, x, y, modifiers, AllowedEffects: allowed);
+	}
 
-	/// <summary>Builds the input of a drag over an item, a fraction of its extent along the axis from its start.</summary>
-	internal DropInput OverItem(int list, int index, double along, InputModifiers modifiers = InputModifiers.None, TransferEffects allowed = TransferEffects.Move | TransferEffects.Copy)
+	/// <summary>
+	/// Builds the input of a drag over an item, a fraction of its extent along the axis from its start.
+	/// </summary>
+	internal DropInput OverItem(
+		int list,
+		int index,
+		double along,
+		InputModifiers modifiers = InputModifiers.None,
+		TransferEffects allowed = TransferEffects.Move | TransferEffects.Copy
+	)
 	{
 		(double x, double y) = Point(list, index, along);
 		return Over(x, y, modifiers, allowed);

@@ -1,9 +1,11 @@
 namespace Nickelony.Lsp.Provider.Abstractions;
 
-/// <summary>Lists the stable failure codes that a language-server provider reports through its failure events.</summary>
+/// <summary>
+/// Lists the stable failure codes that a language-server provider reports through its failure events.
+/// </summary>
 /// <remarks>
-/// <see cref="StartupFailure.Code"/> and <see cref="WorkspaceFileWatchFailure.Code"/> carry one of these values. A host branches on the code,
-/// not on the wording of the message, which a language package may change.
+/// <see cref="StartupFailure.Code"/> and <see cref="WorkspaceFileWatchFailure.Code"/> carry one of these values.
+/// A host branches on the code, not on the wording of the message, which a language package may change.
 /// </remarks>
 public static class ProviderFailureCodes
 {
@@ -15,7 +17,8 @@ public static class ProviderFailureCodes
 
 	/// <summary>The server started and died more often than the provider allows within its restart window.</summary>
 	/// <remarks>
-	/// The failure is persistent: the provider starts no more until the host restarts the server on request or recreates the provider.
+	/// The failure is persistent: the provider starts no more until the host restarts the server on request
+	/// or recreates the provider.
 	/// </remarks>
 	public const string RestartLimitReached = "RestartLimitReached";
 

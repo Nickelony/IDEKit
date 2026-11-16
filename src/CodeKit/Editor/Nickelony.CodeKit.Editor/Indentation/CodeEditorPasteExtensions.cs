@@ -9,14 +9,18 @@ public static class CodeEditorPasteExtensions
 {
 	/// <summary>Moves a pasted block of lines to the indentation of the place it was pasted at.</summary>
 	/// <param name="editor">The editor whose document holds the pasted text.</param>
-	/// <param name="pasted">The range of the document that the paste inserted; a range past the text is clamped to it.</param>
+	/// <param name="pasted">
+	/// The range of the document that the paste inserted; a range past the text is clamped to it.
+	/// </param>
 	/// <param name="indentationPolicy">
 	/// The policy that decides the indentation of the line the paste starts on, or <see langword="null"/> for none.
 	/// </param>
-	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="editTarget">
+	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the indentation of a line changed; otherwise, <see langword="false"/>, and the document and its undo stack
-	/// are untouched.
+	/// <see langword="true"/> when the indentation of a line changed; otherwise, <see langword="false"/>,
+	/// and the document and its undo stack are untouched.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
@@ -24,12 +28,13 @@ public static class CodeEditorPasteExtensions
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The rules are those of <see cref="PasteReindentPlanner"/>, and the editor's indentation settings give the unit and the tab size.
-	/// The edit is one batch, and the caret and the selection stay on their text, so a caret that ended behind the pasted text stays behind it.
+	/// The rules are those of <see cref="PasteReindentPlanner"/>, and the editor's indentation settings give
+	/// the unit and the tab size. The edit is one batch, and the caret and the selection stay on their text, so a caret
+	/// that ended behind the pasted text stays behind it.
 	/// </para>
 	/// <para>
-	/// A host with its own paste command calls the method right after it inserted the text. Where the editor binding offers a subscription
-	/// to the paste of the engine, it calls the method inside the undo step of the paste.
+	/// A host with its own paste command calls the method right after it inserted the text. Where the editor binding
+	/// offers a subscription to the paste of the engine, it calls the method inside the undo step of the paste.
 	/// </para>
 	/// </remarks>
 	public static bool ReindentPastedText(
@@ -57,7 +62,12 @@ public static class CodeEditorPasteExtensions
 					new PasteReindentRequest(
 						snapshot,
 						pasted,
-						IndentationUnit: IndentationOperations.CreateIndentationUnit(convertTabsToSpaces: editor.InsertSpaces, editor.IndentationSize),
+
+						IndentationUnit: IndentationOperations.CreateIndentationUnit(
+							convertTabsToSpaces: editor.InsertSpaces,
+							editor.IndentationSize
+						),
+
 						TabSize: Math.Clamp(editor.IndentationSize, 1, IndentationOperations.MaxSize)
 					)
 					{

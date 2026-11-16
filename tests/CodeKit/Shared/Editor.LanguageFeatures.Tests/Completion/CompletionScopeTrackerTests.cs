@@ -77,8 +77,7 @@ public sealed class CompletionScopeTrackerTests
 	}
 
 	[TestMethod]
-	public void Constructor_NullDocument_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CompletionScopeTracker(null!, s_lua));
+	public void Constructor_NullDocument_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new CompletionScopeTracker(null!, s_lua));
 
 	private static CompletionScopeTracker CreateLua(string text, out TextDocument document)
 	{

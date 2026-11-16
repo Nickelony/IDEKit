@@ -41,20 +41,22 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Draws lines that the document does not hold as a read-only block above or below a line of the document, without changing the text.
+/// Draws lines that the document does not hold as a read-only block above or below a line of the document,
+/// without changing the text.
 /// </summary>
 /// <remarks>
 /// <para>
-/// A line that carries a block grows by the height of its rows, and the rows sit above the text of the line, or below it for a block
-/// that follows the last line. The rows belong to the visual line, so a line number keeps standing next to the text of its line and no line is added
-/// to the document. The caret, the selection and the text of the document never see the rows.
+/// A line that carries a block grows by the height of its rows, and the rows sit above the text of the line,
+/// or below it for a block that follows the last line. The rows belong to the visual line, so a line number keeps
+/// standing next to the text of its line and no line is added to the document. The caret, the selection and the text
+/// of the document never see the rows.
 /// </para>
 /// <para>
-/// A row is tinted with the brush
-/// of its kind over the background of the editor, so the tint of a highlighted line beneath it does not show through. The tints are the keys
+/// A row is tinted with the brush of its kind over the background
+/// of the editor, so the tint of a highlighted line beneath it does not show through. The tints are the keys
 /// <see cref="EditorResourceKeys.DiffPanelAddedLineBrush"/> and <see cref="EditorResourceKeys.DiffPanelRemovedLineBrush"/>,
-/// which the text view resolves, and a switch of the theme variant builds the rows again. The owner assigns the blocks for the text the view shows
-/// now and clears them when the text changes, because a block names a line number.
+/// which the text view resolves, and a switch of the theme variant builds the rows again. The owner assigns the blocks
+/// for the text the view shows now and clears them when the text changes, because a block names a line number.
 /// </para>
 /// </remarks>
 internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
@@ -72,7 +74,9 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 
 	private Dictionary<int, ReviewBlock> _blocks = [];
 
-	/// <param name="editor">The editor whose text view shows the blocks, and whose font and colors the rows take.</param>
+	/// <param name="editor">
+	/// The editor whose text view shows the blocks, and whose font and colors the rows take.
+	/// </param>
 	internal ReviewBlockGenerator(TextEditor editor)
 	{
 		_editor = editor;
@@ -107,7 +111,10 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		_editor.TextArea.TextView.Redraw();
 	}
 
-	/// <summary>Replaces each tab with the spaces up to the next multiple of <paramref name="tabSize"/>, as the editor lays a tab out.</summary>
+	/// <summary>
+	/// Replaces each tab with the spaces up to the next multiple of <paramref name="tabSize"/>, as the editor lays
+	/// a tab out.
+	/// </summary>
 	/// <param name="text">The text of a row.</param>
 	/// <param name="tabSize">The width of a tab stop in characters; a value below one counts as one.</param>
 	internal static string ExpandTabs(string text, int tabSize)
@@ -170,7 +177,12 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		foreach (string text in block.Lines)
 			rows.Children.Add(CreateRow(text, tint, lineHeight));
 
-		var canvas = new Canvas { Width = 0.0, Height = (lineHeight * (rowCount + 1)) - (halfGap * 2.0), UseLayoutRounding = false };
+		var canvas = new Canvas
+		{
+			Width = 0.0,
+			Height = (lineHeight * (rowCount + 1)) - (halfGap * 2.0),
+			UseLayoutRounding = false,
+		};
 
 		Canvas.SetTop(rows, (block.Below ? lineHeight : 0.0) - halfGap);
 		canvas.Children.Add(rows);
@@ -233,12 +245,14 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 
 	private void HandleTintChanged(object? sender, EventArgs e) => _editor.TextArea.TextView.Redraw();
 
-	/// <summary>The block of one line, which holds no length in the document and one caret stop, on its far side.</summary>
+	/// <summary>
+	/// The block of one line, which holds no length in the document and one caret stop, on its far side.
+	/// </summary>
 	/// <remarks>
-	/// Two elements that reserve height above one text line take the taller height, not the sum, and the engine draws each of them from the top
-	/// of the line. A block above the line therefore adds the rows that another zero-width element of the line, such as the row of a code lens,
-	/// reserves above the text, and moves that element down by the rows of the block. The block then stands above that element, which keeps its place
-	/// next to the text.
+	/// Two elements that reserve height above one text line take the taller height, not the sum, and the engine draws
+	/// each of them from the top of the line. A block above the line therefore adds the rows that another zero-width
+	/// element of the line, such as the row of a code lens, reserves above the text, and moves that element
+	/// down by the rows of the block. The block then stands above that element, which keeps its place next to the text.
 	/// </remarks>
 	private sealed class BlockElement(Canvas block, bool stacksAbove, double textBaseline) : InlineObjectElement(0, block)
 	{
@@ -261,8 +275,9 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 
 		/// <inheritdoc/>
 		/// <remarks>
-		/// The block claims the borders of its line, so the line adds no stop in front of it. That stop would stand at the same document offset
-		/// as the stop behind the block, and the key press that moves between them would move nothing.
+		/// The block claims the borders of its line, so the line adds no stop in front of it. That stop would stand
+		/// at the same document offset as the stop behind the block, and the key press that moves
+		/// between them would move nothing.
 		/// </remarks>
 		public override bool HandlesLineBorders => true;
 
@@ -286,7 +301,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 
 			foreach (VisualLineElement other in visualLine.Elements)
 			{
-				if (other is InlineObjectElement { DocumentLength: 0 } inline && other is not BlockElement)
+				if (other is InlineObjectElement { DocumentLength: 0 } inline and not BlockElement)
 				{
 					double baseline = TextBlock.GetBaselineOffset(inline.Element);
 

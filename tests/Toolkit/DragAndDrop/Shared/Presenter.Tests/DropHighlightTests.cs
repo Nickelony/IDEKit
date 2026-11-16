@@ -18,8 +18,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless highlight of a drop: the default template is applied once, the theme gives the Light, Dark and high-contrast values,
-/// and a key set by the host wins without touching the template.
+/// Verifies the lookless highlight of a drop: the default template is applied once, the theme gives the Light,
+/// Dark and high-contrast values, and a key set by the host wins without touching the template.
 /// </summary>
 [STATestClass]
 public sealed class DropHighlightTests
@@ -42,7 +42,11 @@ public sealed class DropHighlightTests
 			highlight.Measure(new Size(400.0, 800.0));
 		}
 
-		Assert.AreEqual(1, highlight.TemplateApplyCount, "The host sizes and places the highlight again for every pointer move, and the template stays.");
+		Assert.AreEqual(
+			1,
+			highlight.TemplateApplyCount,
+			"The host sizes and places the highlight again for every pointer move, and the template stays."
+		);
 	}
 
 	[TestMethod]
@@ -108,7 +112,13 @@ public sealed class DropHighlightTests
 
 		Assert.AreEqual(Colors.Magenta, DragDropLookTestHelpers.ColorOf(highlight.BorderBrush));
 		Assert.AreEqual(new CornerRadius(4.0), highlight.CornerRadius);
-		Assert.AreEqual(Color.FromArgb(a: 0x33, r: 0x00, g: 0x78, b: 0xD4), DragDropLookTestHelpers.ColorOf(highlight.Background), "Only the overridden keys change.");
+
+		Assert.AreEqual(
+			Color.FromArgb(a: 0x33, r: 0x00, g: 0x78, b: 0xD4),
+			DragDropLookTestHelpers.ColorOf(highlight.Background),
+			"Only the overridden keys change."
+		);
+
 		Assert.AreEqual(1, highlight.TemplateApplyCount);
 	}
 

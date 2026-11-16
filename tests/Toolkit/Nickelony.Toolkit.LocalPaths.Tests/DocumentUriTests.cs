@@ -10,7 +10,7 @@ public sealed class DocumentUriTests
 	{
 		string path = Path.Combine(path1: s_base, path2: "Sub Folder", path3: "..", path4: "a%41b #1.cs");
 
-		DocumentUri uri = DocumentUri.FromLocalPath(path);
+		var uri = DocumentUri.FromLocalPath(path);
 
 		Assert.IsTrue(uri.IsFile);
 		Assert.AreEqual("file", uri.Scheme);
@@ -24,8 +24,8 @@ public sealed class DocumentUriTests
 	[DataRow(@"\\?\UNC\server\share\Level.map", @"\\server\share\Level.map")]
 	public void FromLocalPath_OnWindows_ForAnExtendedLengthPath_NamesTheSameDocumentAsItsStandardPath(string extendedPath, string standardPath)
 	{
-		DocumentUri extended = DocumentUri.FromLocalPath(extendedPath);
-		DocumentUri standard = DocumentUri.FromLocalPath(standardPath);
+		var extended = DocumentUri.FromLocalPath(extendedPath);
+		var standard = DocumentUri.FromLocalPath(standardPath);
 
 		Assert.AreEqual(standardPath, extended.LocalPath);
 		Assert.AreEqual(standard.ToString(), extended.ToString());
@@ -179,7 +179,7 @@ public sealed class DocumentUriTests
 	[TestMethod]
 	public void Untitled_IsAnOpaqueUriWithoutAPath()
 	{
-		DocumentUri uri = DocumentUri.Untitled("Untitled-1");
+		var uri = DocumentUri.Untitled("Untitled-1");
 
 		Assert.AreEqual("untitled:Untitled-1", uri.ToString());
 		Assert.AreEqual("untitled", uri.Scheme);
@@ -190,7 +190,7 @@ public sealed class DocumentUriTests
 	[TestMethod]
 	public void Untitled_EscapesWhatAUriReserves()
 	{
-		DocumentUri uri = DocumentUri.Untitled("My file/1:%");
+		var uri = DocumentUri.Untitled("My file/1:%");
 
 		Assert.AreEqual("untitled:My%20file%2F1%3A%25", uri.ToString());
 		Assert.IsTrue(DocumentUri.TryParse(uri.ToString(), FileUriAuthorityPolicy.LocalOnly, out DocumentUri? parsed));
@@ -210,8 +210,8 @@ public sealed class DocumentUriTests
 	{
 		string path = Path.Combine(s_base, "Equality", "a.cs");
 
-		DocumentUri first = DocumentUri.FromLocalPath(path);
-		DocumentUri second = DocumentUri.FromLocalPath(path);
+		var first = DocumentUri.FromLocalPath(path);
+		var second = DocumentUri.FromLocalPath(path);
 
 		Assert.IsTrue(DocumentUri.TryParse(first.ToString(), FileUriAuthorityPolicy.LocalOnly, out DocumentUri? reparsed));
 
@@ -229,10 +229,10 @@ public sealed class DocumentUriTests
 	[TestMethod]
 	public void Equality_ComparesTheNormalizedTextOrdinally_SoACaseVariantIsAnotherUriAndAPolicyWidensIt()
 	{
-		DocumentUri lower = DocumentUri.Untitled("scratch");
-		DocumentUri upper = DocumentUri.Untitled("Scratch");
-		DocumentUri file = DocumentUri.FromLocalPath(Path.Combine(s_base, "Equality", "a.cs"));
-		DocumentUri fileVariant = DocumentUri.FromLocalPath(Path.Combine(s_base, "Equality", "A.cs"));
+		var lower = DocumentUri.Untitled("scratch");
+		var upper = DocumentUri.Untitled("Scratch");
+		var file = DocumentUri.FromLocalPath(Path.Combine(s_base, "Equality", "a.cs"));
+		var fileVariant = DocumentUri.FromLocalPath(Path.Combine(s_base, "Equality", "A.cs"));
 
 		Assert.AreNotEqual(lower, upper);
 		Assert.AreNotEqual(file, fileVariant);
@@ -245,7 +245,7 @@ public sealed class DocumentUriTests
 	[TestMethod]
 	public void Equality_OfNullOperands_FollowsTheUsualRules()
 	{
-		DocumentUri uri = DocumentUri.Untitled("Untitled-1");
+		var uri = DocumentUri.Untitled("Untitled-1");
 		DocumentUri? none = null;
 
 		Assert.IsTrue(none == null);

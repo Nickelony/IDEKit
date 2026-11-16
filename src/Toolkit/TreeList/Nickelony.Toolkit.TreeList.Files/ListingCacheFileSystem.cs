@@ -1,12 +1,12 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// A read-only view of a file system that remembers each folder it listed for a short time, so the name check of an edit box,
-/// which runs on every key, reads a folder once instead of once for each key.
+/// A read-only view of a file system that remembers each folder it listed for a short time, so the name check
+/// of an edit box, which runs on every key, reads a folder once instead of once for each key.
 /// </summary>
 /// <remarks>
-/// A listing is as old as its lifetime at most, so a check may miss a change from the last moments; the operation that follows plans
-/// against the disk itself.
+/// A listing is as old as its lifetime at most, so a check may miss a change from the last moments;
+/// the operation that follows plans against the disk itself.
 /// </remarks>
 internal sealed class ListingCacheFileSystem : IFileTreeFileSystem
 {

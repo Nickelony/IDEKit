@@ -14,17 +14,22 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
 #endif // AVALONIA
 
-/// <summary>Writes a map of colors into the resources that the editor surfaces read, so an imported theme colors every editor below them.</summary>
+/// <summary>
+/// Writes a map of colors into the resources that the editor surfaces read, so an imported theme colors every editor
+/// below them.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Each entry of the map names a key of <see cref="EditorResourceKeys"/> and gives its color, which the applier writes as a solid
-/// brush under that key. A name that is no key of the holder is skipped, so one map can serve the key holders of several packages. The drawn surfaces
-/// and the styles read the keys through the resources, so a surface follows the write without a redraw by the host.
+/// Each entry of the map names a key of <see cref="EditorResourceKeys"/> and gives its color, which the applier
+/// writes as a solid brush under that key. A name that is no key of the holder is skipped, so one map can serve the key
+/// holders of several packages. The drawn surfaces and the styles read the keys through the resources, so a surface
+/// follows the write without a redraw by the host.
 /// </para>
 /// <para>
-/// A write is an override of the theme files, as the theming guide describes, so it outranks the Light
-/// and Dark values until the returned handle is disposed. The resources of the application color every editor and the resources of an element color
-/// the editors below it; a resource dictionary belongs to the thread of the UI, so the method runs there.
+/// A write is an override of the theme files, as the theming guide describes, so it outranks the Light and Dark
+/// values until the returned handle is disposed. The resources of the application color every editor and the resources
+/// of an element color the editors below it; a resource dictionary belongs to the thread of the UI, so the method
+/// runs there.
 /// </para>
 /// </remarks>
 public static class EditorThemeColorApplier
@@ -32,7 +37,9 @@ public static class EditorThemeColorApplier
 	/// <summary>Writes each color of the map as a brush under its key.</summary>
 	/// <param name="resources">The resources that receive the brushes.</param>
 	/// <param name="colors">The colors keyed by the name of a key of <see cref="EditorResourceKeys"/>.</param>
-	/// <returns>A handle that puts back what the write replaced and removes what it added; disposing it twice does nothing.</returns>
+	/// <returns>
+	/// A handle that puts back what the write replaced and removes what it added; disposing it twice does nothing.
+	/// </returns>
 	public static IDisposable Apply(ResourceDictionary resources, IReadOnlyDictionary<string, ArgbColor> colors)
 	{
 		ArgumentNullException.ThrowIfNull(resources);

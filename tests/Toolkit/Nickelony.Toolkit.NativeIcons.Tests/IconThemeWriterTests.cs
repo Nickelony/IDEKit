@@ -2,7 +2,9 @@ using System.Text;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Covers the theme tree the writer lays out: the paths, the sizes, the SVG and the cases it reports.</summary>
+/// <summary>
+/// Covers the theme tree the writer lays out: the paths, the sizes, the SVG and the cases it reports.
+/// </summary>
 [TestClass]
 public sealed class IconThemeWriterTests
 {
@@ -20,7 +22,12 @@ public sealed class IconThemeWriterTests
 	{
 		using var directory = new TemporaryDirectory("icons-theme-");
 
-		IconTargetResult result = await IconThemeWriter.WriteAsync(rootPath: directory.Path, iconName: "tomb-editor", source: Source(1024), cancellationToken: TestContext.CancellationToken);
+		IconTargetResult result = await IconThemeWriter.WriteAsync(
+			rootPath: directory.Path,
+			iconName: "tomb-editor",
+			source: Source(1024),
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(IconTargetOutcome.Written, result.Outcome, result.Detail);
 		Assert.AreEqual(IconTargetKind.LinuxIconTheme, result.Kind);
@@ -65,10 +72,15 @@ public sealed class IconThemeWriterTests
 	{
 		using var directory = new TemporaryDirectory("icons-theme-");
 
-		IconTargetResult result = await IconThemeWriter.WriteAsync(rootPath: directory.Path, iconName: "app", source: Source(256), cancellationToken: TestContext.CancellationToken);
+		IconTargetResult result = await IconThemeWriter.WriteAsync(
+			rootPath: directory.Path,
+			iconName: "app",
+			source: Source(256),
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(IconTargetOutcome.WrittenWithMissingSizes, result.Outcome);
-		Assert.AreSequenceEqual(new[] { 512 }, result.MissingSizes.ToArray());
+		Assert.AreSequenceEqual([512], [.. result.MissingSizes]);
 		Assert.IsTrue(File.Exists(IconPath(directory.Path, 256, "app")));
 		Assert.IsFalse(Directory.Exists(Path.Combine(directory.Path, "share", "icons", "hicolor", "512x512")));
 	}
@@ -87,8 +99,12 @@ public sealed class IconThemeWriterTests
 		);
 
 		Assert.AreEqual(IconTargetOutcome.Written, result.Outcome);
-		Assert.AreSequenceEqual(new[] { 512 }, result.UpscaledSizes.ToArray());
-		Assert.AreEqual(512, PngCodec.Decode(await File.ReadAllBytesAsync(IconPath(directory.Path, 512, "app"), TestContext.CancellationToken)).Width);
+		Assert.AreSequenceEqual([512], [.. result.UpscaledSizes]);
+
+		Assert.AreEqual(
+			512,
+			PngCodec.Decode(await File.ReadAllBytesAsync(IconPath(directory.Path, 512, "app"), TestContext.CancellationToken)).Width
+		);
 	}
 
 	[TestMethod]
@@ -123,9 +139,18 @@ public sealed class IconThemeWriterTests
 		using var directory = new TemporaryDirectory("icons-theme-");
 		IconImageSet source = Source(48, 256);
 
-		await IconThemeWriter.WriteAsync(rootPath: directory.Path, iconName: "app", source, options: new IconThemeOptions { Sizes = [48] }, cancellationToken: TestContext.CancellationToken);
+		await IconThemeWriter.WriteAsync(
+			rootPath: directory.Path,
+			iconName: "app",
+			source,
+			options: new IconThemeOptions { Sizes = [48] },
+			cancellationToken: TestContext.CancellationToken
+		);
 
-		Assert.AreSequenceEqual(source[0].Data.ToArray(), await File.ReadAllBytesAsync(IconPath(directory.Path, 48, "app"), TestContext.CancellationToken));
+		Assert.AreSequenceEqual(
+			source[0].Data.ToArray(),
+			await File.ReadAllBytesAsync(IconPath(directory.Path, 48, "app"), TestContext.CancellationToken)
+		);
 	}
 
 	[TestMethod]
@@ -135,9 +160,18 @@ public sealed class IconThemeWriterTests
 		RasterImage raster = IcnsTestHelpers.Pattern(32, 4);
 		var source = new IconImageSet([IconImage.FromBitmap(raster)]);
 
-		await IconThemeWriter.WriteAsync(rootPath: directory.Path, iconName: "app", source, options: new IconThemeOptions { Sizes = [32] }, cancellationToken: TestContext.CancellationToken);
+		await IconThemeWriter.WriteAsync(
+			rootPath: directory.Path,
+			iconName: "app",
+			source,
+			options: new IconThemeOptions { Sizes = [32] },
+			cancellationToken: TestContext.CancellationToken
+		);
 
-		Assert.AreSequenceEqual(raster.Pixels.ToArray(), PngCodec.Decode(await File.ReadAllBytesAsync(IconPath(directory.Path, 32, "app"), TestContext.CancellationToken)).Pixels.ToArray());
+		Assert.AreSequenceEqual(
+			raster.Pixels.ToArray(),
+			PngCodec.Decode(await File.ReadAllBytesAsync(IconPath(directory.Path, 32, "app"), TestContext.CancellationToken)).Pixels.ToArray()
+		);
 	}
 
 	[TestMethod]
@@ -149,7 +183,13 @@ public sealed class IconThemeWriterTests
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 		await File.WriteAllTextAsync(path, "old", TestContext.CancellationToken);
 
-		IconTargetResult result = await IconThemeWriter.WriteAsync(rootPath: directory.Path, iconName: "app", source: Source(64), options: new IconThemeOptions { Sizes = [32] }, cancellationToken: TestContext.CancellationToken);
+		IconTargetResult result = await IconThemeWriter.WriteAsync(
+			rootPath: directory.Path,
+			iconName: "app",
+			source: Source(64),
+			options: new IconThemeOptions { Sizes = [32] },
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreEqual(32, PngCodec.Decode(await File.ReadAllBytesAsync(path, TestContext.CancellationToken)).Width);
@@ -161,7 +201,13 @@ public sealed class IconThemeWriterTests
 		using var directory = new TemporaryDirectory("icons-theme-");
 		string root = Path.Combine(directory.Path, "staging", "usr");
 
-		await IconThemeWriter.WriteAsync(rootPath: root, iconName: "app", source: Source(64), options: new IconThemeOptions { Sizes = [16] }, cancellationToken: TestContext.CancellationToken);
+		await IconThemeWriter.WriteAsync(
+			rootPath: root,
+			iconName: "app",
+			source: Source(64),
+			options: new IconThemeOptions { Sizes = [16] },
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.IsTrue(File.Exists(IconPath(root, 16, "app")));
 	}
@@ -170,7 +216,10 @@ public sealed class IconThemeWriterTests
 	public async Task WriteAsync_OnlyASvgAndNoSquareImage_WritesTheSvgAndReportsTheSizes()
 	{
 		using var directory = new TemporaryDirectory("icons-theme-");
-		var source = new IconImageSet([new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4])))]);
+
+		var source = new IconImageSet([
+			new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4]))),
+		]);
 
 		IconTargetResult result = await IconThemeWriter.WriteAsync(
 			rootPath: directory.Path,
@@ -182,16 +231,24 @@ public sealed class IconThemeWriterTests
 
 		Assert.AreEqual(IconTargetOutcome.WrittenWithMissingSizes, result.Outcome);
 		Assert.HasCount(1, result.WrittenFiles);
-		Assert.AreSequenceEqual(new[] { 16, 32 }, result.MissingSizes.ToArray());
+		Assert.AreSequenceEqual([16, 32], [.. result.MissingSizes]);
 	}
 
 	[TestMethod]
 	public async Task WriteAsync_NoSquareImageAndNoSvg_ReportsNoImagesAndWritesNothing()
 	{
 		using var directory = new TemporaryDirectory("icons-theme-");
-		var source = new IconImageSet([new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4])))]);
 
-		IconTargetResult result = await IconThemeWriter.WriteAsync(rootPath: directory.Path, iconName: "app", source, cancellationToken: TestContext.CancellationToken);
+		var source = new IconImageSet([
+			new IconImage(width: 64, height: 32, bitsPerPixel: 32, data: PngCodec.Encode(new RasterImage(64, 32, new byte[64 * 32 * 4]))),
+		]);
+
+		IconTargetResult result = await IconThemeWriter.WriteAsync(
+			rootPath: directory.Path,
+			iconName: "app",
+			source,
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(IconTargetOutcome.NoImages, result.Outcome);
 		Assert.IsFalse(Directory.Exists(Path.Combine(directory.Path, "share")));
@@ -205,7 +262,12 @@ public sealed class IconThemeWriterTests
 
 		await cancellation.CancelAsync();
 
-		IconTargetResult result = await IconThemeWriter.WriteAsync(rootPath: directory.Path, iconName: "app", source: Source(64), cancellationToken: cancellation.Token);
+		IconTargetResult result = await IconThemeWriter.WriteAsync(
+			rootPath: directory.Path,
+			iconName: "app",
+			source: Source(64),
+			cancellationToken: cancellation.Token
+		);
 
 		Assert.AreEqual(IconTargetOutcome.Canceled, result.Outcome);
 	}
@@ -218,7 +280,12 @@ public sealed class IconThemeWriterTests
 
 		await File.WriteAllTextAsync(file, "x", TestContext.CancellationToken);
 
-		IconTargetResult result = await IconThemeWriter.WriteAsync(rootPath: Path.Combine(file, "below"), iconName: "app", source: Source(64), cancellationToken: TestContext.CancellationToken);
+		IconTargetResult result = await IconThemeWriter.WriteAsync(
+			rootPath: Path.Combine(file, "below"),
+			iconName: "app",
+			source: Source(64),
+			cancellationToken: TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(IconTargetOutcome.Failed, result.Outcome);
 		Assert.IsNotNull(result.Detail);
@@ -231,19 +298,27 @@ public sealed class IconThemeWriterTests
 	[DataRow("..")]
 	[DataRow(".hidden")]
 	[DataRow("with space")]
-	public async Task WriteAsync_AnInvalidIconName_ThrowsArgumentException(string name) =>
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => IconThemeWriter.WriteAsync(rootPath: "root", iconName: name, source: Source(16), cancellationToken: TestContext.CancellationToken));
+	public async Task WriteAsync_AnInvalidIconName_ThrowsArgumentException(string name)
+	{
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			IconThemeWriter.WriteAsync(rootPath: "root", iconName: name, source: Source(16), cancellationToken: TestContext.CancellationToken)
+		);
+	}
 
 	[TestMethod]
-	public async Task WriteAsync_ABlankRoot_ThrowsArgumentException() =>
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => IconThemeWriter.WriteAsync(rootPath: " ", iconName: "app", source: Source(16), cancellationToken: TestContext.CancellationToken));
+	public async Task WriteAsync_ABlankRoot_ThrowsArgumentException()
+	{
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			IconThemeWriter.WriteAsync(rootPath: " ", iconName: "app", source: Source(16), cancellationToken: TestContext.CancellationToken)
+		);
+	}
 
 	[TestMethod]
 	public void Default_UsesHicolorAppsAndTheNineSizes()
 	{
 		Assert.AreEqual("hicolor", IconThemeOptions.Default.ThemeName);
 		Assert.AreEqual("apps", IconThemeOptions.Default.Context);
-		Assert.AreSequenceEqual(s_defaultSizes, IconThemeOptions.Default.Sizes.ToArray());
+		Assert.AreSequenceEqual(s_defaultSizes, [.. IconThemeOptions.Default.Sizes]);
 		Assert.IsNull(IconThemeOptions.Default.Svg);
 		Assert.IsFalse(IconThemeOptions.Default.AllowUpscaling);
 	}

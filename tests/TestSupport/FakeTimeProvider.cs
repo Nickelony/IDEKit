@@ -1,9 +1,11 @@
 namespace Nickelony.Testing;
 
-/// <summary>Provides a manually advanced clock and timers so scheduling tests can run without wall-clock waits.</summary>
+/// <summary>
+/// Provides a manually advanced clock and timers so scheduling tests can run without wall-clock waits.
+/// </summary>
 /// <remarks>
-/// Timers fire on the thread that calls <see cref="Advance"/>; do not advance from multiple threads. A component may create timers on any thread
-/// while a test reads <see cref="ArmedTimerCount"/>.
+/// Timers fire on the thread that calls <see cref="Advance"/>; do not advance from multiple threads.
+/// A component may create timers on any thread while a test reads <see cref="ArmedTimerCount"/>.
 /// </remarks>
 internal sealed class FakeTimeProvider : TimeProvider
 {
@@ -13,7 +15,10 @@ internal sealed class FakeTimeProvider : TimeProvider
 	private readonly long _timestampFrequency;
 	private long _timestamp;
 
-	/// <summary>Initializes a new instance of the <see cref="FakeTimeProvider"/> class with the default clock origin and frequency.</summary>
+	/// <summary>
+	/// Initializes a new instance of the <see cref="FakeTimeProvider"/> class with the default clock origin
+	/// and frequency.
+	/// </summary>
 	public FakeTimeProvider()
 		: this(TimeSpan.TicksPerHour, TimeSpan.TicksPerSecond) { }
 
@@ -25,7 +30,9 @@ internal sealed class FakeTimeProvider : TimeProvider
 		_timestampFrequency = timestampFrequency;
 	}
 
-	/// <summary>The wall-clock time <see cref="GetUtcNow"/> reports; <see cref="Advance"/> moves it with the timestamp.</summary>
+	/// <summary>
+	/// The wall-clock time <see cref="GetUtcNow"/> reports; <see cref="Advance"/> moves it with the timestamp.
+	/// </summary>
 	public DateTimeOffset UtcNow { get; set; } = DateTimeOffset.UnixEpoch;
 
 	/// <inheritdoc/>
@@ -34,7 +41,9 @@ internal sealed class FakeTimeProvider : TimeProvider
 	public long ElapsedMilliseconds =>
 		(GetTimestamp() / TimestampFrequency * 1000) + (GetTimestamp() % TimestampFrequency * 1000 / TimestampFrequency);
 
-	/// <summary>The number of timers that are neither disposed nor idle, so a test shows that a component left no timer running.</summary>
+	/// <summary>
+	/// The number of timers that are neither disposed nor idle, so a test shows that a component left no timer running.
+	/// </summary>
 	public int ArmedTimerCount
 	{
 		get
@@ -87,7 +96,9 @@ internal sealed class FakeTimeProvider : TimeProvider
 		private bool _disposed;
 		private long _periodTicks;
 
-		/// <summary>The timestamp when the timer is due, or <see cref="long.MaxValue"/> while it is unscheduled.</summary>
+		/// <summary>
+		/// The timestamp when the timer is due, or <see cref="long.MaxValue"/> while it is unscheduled.
+		/// </summary>
 		public long DueTimestamp { get; private set; } = long.MaxValue;
 
 		/// <summary>Whether the timer is not disposed and has a due time.</summary>

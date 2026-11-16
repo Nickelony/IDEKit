@@ -196,7 +196,11 @@ public sealed class DocumentSymbolResponseParserTests
 
 			lineMap: TextLineMap.Build("local value = 1"),
 			requestDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("case.lua")),
-			documentIdentity: new DocumentIdentityPolicy { FileDefault = ignoreCase ? LocalPathComparisonPolicy.CaseInsensitive : LocalPathComparisonPolicy.CaseSensitive }
+
+			documentIdentity: new DocumentIdentityPolicy
+			{
+				FileDefault = ignoreCase ? LocalPathComparisonPolicy.CaseInsensitive : LocalPathComparisonPolicy.CaseSensitive,
+			}
 		);
 
 		Assert.HasCount(expectedCount, symbols);

@@ -1,21 +1,27 @@
 namespace Nickelony.Toolkit.Tasks;
 
-/// <summary>Describes one run of a task: the definition, the values of its variables and the callbacks that follow the run.</summary>
+/// <summary>
+/// Describes one run of a task: the definition, the values of its variables and the callbacks that follow the run.
+/// </summary>
 /// <remarks>
-/// A callback runs on the thread of the pool that drains the output, one call at a time and in order, and it returns promptly, because the pipe
-/// is drained on the thread that calls it. A callback that throws does not stop the run, and its exception goes to the fault report of the runner.
-/// A host that touches a UI marshals to its UI thread.
+/// A callback runs on the thread of the pool that drains the output, one call at a time and in order,
+/// and it returns promptly, because the pipe is drained on the thread that calls it. A callback that throws
+/// does not stop the run, and its exception goes to the fault report of the runner. A host that touches a UI marshals
+/// to its UI thread.
 /// </remarks>
 public sealed record TaskRunRequest
 {
 	/// <summary>The task to run.</summary>
 	public required TaskDefinition Task { get; init; }
 
-	/// <summary>The values of the variables of the task, or <see langword="null"/> for a context that holds none.</summary>
+	/// <summary>
+	/// The values of the variables of the task, or <see langword="null"/> for a context that holds none.
+	/// </summary>
 	public TaskContext? Context { get; init; }
 
 	/// <summary>
-	/// Receives each line the tool writes to its standard output or standard error, before the matchers read it; <see langword="null"/> for none.
+	/// Receives each line the tool writes to its standard output or standard error,
+	/// before the matchers read it; <see langword="null"/> for none.
 	/// </summary>
 	/// <remarks>
 	/// The line has no terminator, and a host that shows the output of the task shows these lines.
@@ -23,16 +29,19 @@ public sealed record TaskRunRequest
 	public Action<string>? OutputLineReceived { get; init; }
 
 	/// <summary>
-	/// Receives the problems of a run when it ends, or of each cycle of a background task when it ends; <see langword="null"/> for none.
+	/// Receives the problems of a run when it ends, or of each cycle of a background task when it ends;
+	/// <see langword="null"/> for none.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The set replaces the previous set of the task as a whole. A run that ends because its token was canceled publishes nothing, because the output
-	/// it read is incomplete, so the problems of the run before it stay.
+	/// The set replaces the previous set of the task as a whole. A run that ends because its token
+	/// was canceled publishes nothing, because the output it read is incomplete, so the problems of the run
+	/// before it stay.
 	/// </para>
 	/// <para>
-	/// A task that is not a background task publishes once, when the tool exits, whatever its exit code is. A background task publishes at each end
-	/// line of its matchers, and it drops the cycle that is open when the run ends.
+	/// A task that is not a background task publishes once, when the tool exits,
+	/// whatever its exit code is. A background task publishes at each end line of its matchers, and it drops the cycle
+	/// that is open when the run ends.
 	/// </para>
 	/// </remarks>
 	public Action<TaskProblemSet>? ProblemsPublished { get; init; }

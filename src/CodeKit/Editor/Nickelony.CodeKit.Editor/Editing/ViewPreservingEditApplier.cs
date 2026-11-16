@@ -3,11 +3,15 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Editing;
 
-/// <summary>Applies prepared edits to an editor and keeps its caret, selection and scroll position where the edits leave them intact.</summary>
+/// <summary>
+/// Applies prepared edits to an editor and keeps its caret, selection and scroll position where the edits leave
+/// them intact.
+/// </summary>
 /// <remarks>
-/// <see cref="Apply"/> moves the caret to the end of its line where an edit replaced the caret or the selection, because no exact
-/// position exists then. A rectangular selection has no offset range to restore, and neither does a batch of several edits, whose offset change map
-/// lets the engine move the caret and the ends of the selection past each edit, so the engine's own mapping stands for both.
+/// <see cref="Apply"/> moves the caret to the end of its line where an edit replaced the caret
+/// or the selection, because no exact position exists then. A rectangular selection has no offset range to restore,
+/// and neither does a batch of several edits, whose offset change map lets the engine move the caret and the ends
+/// of the selection past each edit, so the engine's own mapping stands for both.
 /// </remarks>
 internal static class ViewPreservingEditApplier
 {

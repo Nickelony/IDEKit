@@ -22,9 +22,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>The shared contract every <see cref="LineStatusMarginBase"/> margin satisfies.</summary>
 /// <remarks>
-/// A concrete margin derives from this base and supplies the authored width, the marker strip width, the marker color, and a factory.
-/// The marker-shape specifics (brush and geometry defaults, click behavior, custom-brush replacement) stay in each margin's own suite, so this base
-/// covers only the scenarios whose shape is identical across margins.
+/// A concrete margin derives from this base and supplies the authored width, the marker strip width, the marker color,
+/// and a factory. The marker-shape specifics (brush and geometry defaults, click behavior, custom-brush replacement)
+/// stay in each margin's own suite, so this base covers only the scenarios whose shape is identical across margins.
 /// </remarks>
 public abstract class LineStatusMarginContractTestsBase
 {

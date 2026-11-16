@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Windowing.Tests;
 
-/// <summary>Verifies that a request for attention reaches the native call of its window system and is taken back once.</summary>
+/// <summary>
+/// Verifies that a request for attention reaches the native call of its window system and is taken back once.
+/// </summary>
 [TestClass]
 public sealed class WindowAttentionHandleTests
 {
@@ -12,7 +14,7 @@ public sealed class WindowAttentionHandleTests
 	{
 		var attention = new RecordingAttention();
 
-		using WindowAttentionHandle handle = WindowAttentionHandle.Request(new NativeWindow(42, kind), attention.Primitives);
+		using var handle = WindowAttentionHandle.Request(new NativeWindow(42, kind), attention.Primitives);
 
 		Assert.AreEqual((kind, (nint)42), attention.Asked.Single());
 		Assert.IsTrue(handle.IsInForce);
@@ -23,7 +25,7 @@ public sealed class WindowAttentionHandleTests
 	{
 		var attention = new RecordingAttention();
 
-		using WindowAttentionHandle handle = WindowAttentionHandle.Request(new NativeWindow(42, NativeWindowKind.Unknown), attention.Primitives);
+		using var handle = WindowAttentionHandle.Request(new NativeWindow(42, NativeWindowKind.Unknown), attention.Primitives);
 
 		Assert.IsEmpty(attention.Asked);
 		Assert.IsFalse(handle.IsInForce);
@@ -34,7 +36,7 @@ public sealed class WindowAttentionHandleTests
 	{
 		var attention = new RecordingAttention { Available = false };
 
-		WindowAttentionHandle handle = WindowAttentionHandle.Request(new NativeWindow(1, NativeWindowKind.Win32), attention.Primitives);
+		var handle = WindowAttentionHandle.Request(new NativeWindow(1, NativeWindowKind.Win32), attention.Primitives);
 
 		Assert.IsFalse(handle.IsInForce);
 		handle.Dispose();
@@ -45,7 +47,7 @@ public sealed class WindowAttentionHandleTests
 	public void Dispose_TakesTheRequestBackOnceWhateverTheNumberOfCalls()
 	{
 		var attention = new RecordingAttention();
-		WindowAttentionHandle handle = WindowAttentionHandle.Request(new NativeWindow(1, NativeWindowKind.X11), attention.Primitives);
+		var handle = WindowAttentionHandle.Request(new NativeWindow(1, NativeWindowKind.X11), attention.Primitives);
 
 		handle.Dispose();
 		handle.Dispose();
@@ -59,7 +61,7 @@ public sealed class WindowAttentionHandleTests
 	{
 		foreach (NativeWindowKind kind in Enum.GetValues<NativeWindowKind>())
 		{
-			using WindowAttentionHandle handle = WindowAttentionHandle.Request(new NativeWindow(0, kind));
+			using var handle = WindowAttentionHandle.Request(new NativeWindow(0, kind));
 			Assert.IsFalse(handle.IsInForce, $"{kind} with no window cannot be marked.");
 		}
 	}
@@ -73,7 +75,11 @@ public sealed class WindowAttentionHandleTests
 		public bool Available { get; init; } = true;
 
 		public AttentionPrimitives Primitives =>
-			new(Win32: handle => Ask(NativeWindowKind.Win32, handle), Cocoa: handle => Ask(NativeWindowKind.Cocoa, handle), X11: handle => Ask(NativeWindowKind.X11, handle));
+			new(
+				Win32: handle => Ask(NativeWindowKind.Win32, handle),
+				Cocoa: handle => Ask(NativeWindowKind.Cocoa, handle),
+				X11: handle => Ask(NativeWindowKind.X11, handle)
+			);
 
 		private Action? Ask(NativeWindowKind kind, nint handle)
 		{

@@ -9,10 +9,15 @@
 >
 	<Style TargetType="{x:Type local:ChatTranscriptView}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:MarkdownResourceKeys.ChatTranscriptViewBackground}}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type local:ChatTranscriptView}">
-					<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+					<Border
+						Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+					>
 						<ContentPresenter x:Name="PART_MessagesHost" />
 					</Border>
 				</ControlTemplate>

@@ -7,7 +7,16 @@ public sealed partial class LanguageServerClientTests
 	private static string SymbolArrayJson(params string[] names)
 	{
 		const string Range = """{"start":{"line":1,"character":0},"end":{"line":1,"character":3}}""";
-		return "[" + string.Join(",", names.Select(name => "{\"name\":\"" + name + "\",\"kind\":12,\"location\":{\"uri\":\"file:///work/" + name + ".test\",\"range\":" + Range + "}}")) + "]";
+
+		return "["
+			+ string.Join(
+				",",
+
+				names.Select(name =>
+					"{\"name\":\"" + name + "\",\"kind\":12,\"location\":{\"uri\":\"file:///work/" + name + ".test\",\"range\":" + Range + "}}"
+				)
+			)
+			+ "]";
 	}
 
 	private static string ProgressJson(string token, string valueJson) => "{\"token\":\"" + token + "\",\"value\":" + valueJson + "}";
@@ -34,7 +43,11 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.Contains(
 			"\"partialResultToken\":\"symbols-1\"",
-			JsonRpcFrameTestHelpers.ExtractWrittenMessages(scripted.Server.Recording.GetWrittenText()).Last(message => message.Method == LspMethodNames.WorkspaceSymbol).BodyJson
+
+			JsonRpcFrameTestHelpers
+				.ExtractWrittenMessages(scripted.Server.Recording.GetWrittenText())
+				.Last(message => message.Method == LspMethodNames.WorkspaceSymbol)
+				.BodyJson
 		);
 
 		ScriptedServerFrameStream server = scripted.Server.Responses;
@@ -113,7 +126,9 @@ public sealed partial class LanguageServerClientTests
 
 		using IDisposable first = scripted.Client.SubscribePartialResults<WorkspaceSymbolResponse>("symbols-4", _ => { });
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => scripted.Client.SubscribePartialResults<WorkspaceSymbolResponse>("symbols-4", _ => { }));
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			scripted.Client.SubscribePartialResults<WorkspaceSymbolResponse>("symbols-4", _ => { })
+		);
 
 		first.Dispose();
 

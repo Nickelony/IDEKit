@@ -72,7 +72,10 @@ public sealed class LanguageServerFeatureProviderDocumentRequestTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
-		await provider.SendDocumentRequestAsync(DescribeRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "text"), TestContext.CancellationToken);
+		await provider.SendDocumentRequestAsync(
+			DescribeRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "text"),
+			TestContext.CancellationToken
+		);
 
 		JsonElement position = client.GetLastRequestParameters(Method).GetProperty("position");
 

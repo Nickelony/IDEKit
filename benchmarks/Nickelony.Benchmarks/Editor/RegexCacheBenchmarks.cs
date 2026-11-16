@@ -5,8 +5,9 @@ using Nickelony.CodeKit.Editor.FindReplace;
 namespace Nickelony.Benchmarks;
 
 /// <summary>
-/// The regex cache behind the find helpers, searched with a set of distinct patterns in turn. The cache holds a fixed number of
-/// entries, so the smaller set stays cached and the larger set evicts each pattern before it is searched again.
+/// The regex cache behind the find helpers, searched with a set of distinct patterns in turn.
+/// The cache holds a fixed number of entries, so the smaller set stays cached and the larger set evicts each pattern
+/// before it is searched again.
 /// </summary>
 [MemoryDiagnoser]
 public class RegexCacheBenchmarks
@@ -19,13 +20,8 @@ public class RegexCacheBenchmarks
 	public int PatternCount { get; set; }
 
 	[GlobalSetup]
-	public void Setup()
-	{
-		_queries =
-		[
-			.. Enumerable.Range(0, PatternCount).Select(index => new SearchQuery($"offset{index}|value", RegexOptions.CultureInvariant)),
-		];
-	}
+	public void Setup() =>
+		_queries = [.. Enumerable.Range(0, PatternCount).Select(index => new SearchQuery($"offset{index}|value", RegexOptions.CultureInvariant))];
 
 	[Benchmark]
 	public int FindNextOverEveryPattern()

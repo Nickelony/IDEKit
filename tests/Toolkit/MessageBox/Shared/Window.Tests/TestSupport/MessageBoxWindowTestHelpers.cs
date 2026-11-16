@@ -4,12 +4,12 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Element = Avalonia.Controls.Control;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Element = Avalonia.Controls.Control;
 using IconImage = Avalonia.Media.IImage;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia.Tests;
@@ -32,7 +32,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 /// <summary>Opens, clicks and awaits the message boxes of the shared tests, one body for both toolkits.</summary>
 internal static class MessageBoxWindowTestHelpers
 {
-	/// <summary>Returns the options without the sound of the icon, so a test run stays quiet; the Avalonia window plays none.</summary>
+	/// <summary>
+	/// Returns the options without the sound of the icon, so a test run stays quiet; the Avalonia window plays none.
+	/// </summary>
 	internal static MessageBoxWindowOptions Quiet(MessageBoxWindowOptions options)
 	{
 #if AVALONIA
@@ -42,7 +44,9 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Creates the window of a box without presenting it, with the content that the options and the icon build.</summary>
+	/// <summary>
+	/// Creates the window of a box without presenting it, with the content that the options and the icon build.
+	/// </summary>
 	internal static MessageBoxWindow Create(object message, string? caption, MessageBoxIcon icon, MessageBoxWindowOptions options)
 	{
 		MessageBoxContent content = MessageBoxPresenter.CreateContent(message, icon, options);
@@ -56,7 +60,8 @@ internal static class MessageBoxWindowTestHelpers
 
 	/// <summary>Creates a quiet window with a text message and presents it as a window that does not block.</summary>
 	/// <remarks>
-	/// The caller closes the window. <paramref name="prepare"/> runs between the creation and the presentation, where a test adds a resource.
+	/// The caller closes the window. <paramref name="prepare"/> runs between the creation and the presentation,
+	/// where a test adds a resource.
 	/// </remarks>
 	internal static MessageBoxWindow Open(
 		MessageBoxWindowOptions options,
@@ -80,7 +85,9 @@ internal static class MessageBoxWindowTestHelpers
 		return window;
 	}
 
-	/// <summary>Creates a quiet window with the buttons of a preset set and presents it as a window that does not block.</summary>
+	/// <summary>
+	/// Creates a quiet window with the buttons of a preset set and presents it as a window that does not block.
+	/// </summary>
 	internal static MessageBoxWindow Open(
 		MessageBoxWindowOptions options,
 		MessageBoxButtons buttons = MessageBoxButtons.YesNoCancel,
@@ -93,7 +100,8 @@ internal static class MessageBoxWindowTestHelpers
 	}
 
 	/// <summary>
-	/// Gives the window its buttons and shows it as a window that does not block; an environment without a window station is inconclusive.
+	/// Gives the window its buttons and shows it as a window that does not block; an environment without a window
+	/// station is inconclusive.
 	/// </summary>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		MessageBoxWindow window,
@@ -111,7 +119,10 @@ internal static class MessageBoxWindowTestHelpers
 		return completion.Task;
 	}
 
-	/// <summary>Shows a box through the presenter as the call of a host does, without blocking, and returns the task of its answer.</summary>
+	/// <summary>
+	/// Shows a box through the presenter as the call of a host does, without blocking, and returns the task
+	/// of its answer.
+	/// </summary>
 	/// <param name="content">The content that the box shows, which a test reads and clicks.</param>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		Window? owner,
@@ -125,11 +136,31 @@ internal static class MessageBoxWindowTestHelpers
 		where TOutcome : struct
 	{
 #if AVALONIA
-		return MessageBoxPresenter.PresentAsync(owner, message: "Save the changes?", caption, icon, buttons, options: Quiet(options), isModal: false, input, out content);
+		return MessageBoxPresenter.PresentAsync(
+			owner,
+			message: "Save the changes?",
+			caption,
+			icon,
+			buttons,
+			options: Quiet(options),
+			isModal: false,
+			input,
+			out content
+		);
 #else
 		try
 		{
-			return MessageBoxPresenter.PresentAsync(owner, message: "Save the changes?", caption, icon, buttons, options: Quiet(options), isModal: false, input, out content);
+			return MessageBoxPresenter.PresentAsync(
+				owner,
+				message: "Save the changes?",
+				caption,
+				icon,
+				buttons,
+				options: Quiet(options),
+				isModal: false,
+				input,
+				out content
+			);
 		}
 		catch (Win32Exception exception)
 		{
@@ -140,7 +171,10 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Shows a text prompt through the presenter as the call of a host does, without blocking, and returns the task of its answer.</summary>
+	/// <summary>
+	/// Shows a text prompt through the presenter as the call of a host does, without blocking, and returns the task
+	/// of its answer.
+	/// </summary>
 	/// <param name="content">The content that the box shows, which a test reads and clicks.</param>
 	internal static Task<MessageBoxPromptResult> PresentPromptAsync(
 		Window? owner,
@@ -150,11 +184,29 @@ internal static class MessageBoxWindowTestHelpers
 	)
 	{
 #if AVALONIA
-		return MessageBoxPresenter.PresentPromptAsync(owner, message: "Name of the new file:", caption: "New file", icon: MessageBoxIcon.None, prompt, options: Quiet(options), isModal: false, out content);
+		return MessageBoxPresenter.PresentPromptAsync(
+			owner,
+			message: "Name of the new file:",
+			caption: "New file",
+			icon: MessageBoxIcon.None,
+			prompt,
+			options: Quiet(options),
+			isModal: false,
+			out content
+		);
 #else
 		try
 		{
-			return MessageBoxPresenter.PresentPromptAsync(owner, message: "Name of the new file:", caption: "New file", icon: MessageBoxIcon.None, prompt, options: Quiet(options), isModal: false, out content);
+			return MessageBoxPresenter.PresentPromptAsync(
+				owner,
+				message: "Name of the new file:",
+				caption: "New file",
+				icon: MessageBoxIcon.None,
+				prompt,
+				options: Quiet(options),
+				isModal: false,
+				out content
+			);
 		}
 		catch (Win32Exception exception)
 		{
@@ -165,7 +217,10 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Returns the element that has the focus in the window, which is the logical focus in WPF because a test window is not always active.</summary>
+	/// <summary>
+	/// Returns the element that has the focus in the window, which is the logical focus in WPF because a test window
+	/// is not always active.
+	/// </summary>
 	internal static object? FocusedElementOf(Window window)
 	{
 #if AVALONIA
@@ -175,7 +230,10 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Sets the text of a text box and lets the box that watches the text hear the change, which Avalonia raises after the call.</summary>
+	/// <summary>
+	/// Sets the text of a text box and lets the box that watches the text hear the change, which Avalonia raises
+	/// after the call.
+	/// </summary>
 	internal static void SetText(TextBox box, string text)
 	{
 		box.Text = text;
@@ -185,7 +243,10 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Finds the first descendant of a type below an element of the box, which a test reads without knowing its template.</summary>
+	/// <summary>
+	/// Finds the first descendant of a type below an element of the box, which a test reads without knowing
+	/// its template.
+	/// </summary>
 	internal static T? Descendant<T>(Element root)
 		where T : Element
 	{
@@ -196,7 +257,9 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Shows an owner window that an overlay box can show in; an environment without a window station is inconclusive.</summary>
+	/// <summary>
+	/// Shows an owner window that an overlay box can show in; an environment without a window station is inconclusive.
+	/// </summary>
 	internal static Window ShowOwner()
 	{
 		var owner = new Window { Width = 400, Height = 300 };
@@ -239,7 +302,7 @@ internal static class MessageBoxWindowTestHelpers
 	internal static IReadOnlyList<MessageBoxOverlay> OverlaysIn(Window owner)
 	{
 #if AVALONIA
-		return OverlayLayer.GetOverlayLayer(owner)!.Children.OfType<MessageBoxOverlay>().ToArray();
+		return [.. OverlayLayer.GetOverlayLayer(owner)!.Children.OfType<MessageBoxOverlay>()];
 #else
 		AdornerDecorator decorator = Nickelony.Testing.WpfToolkitTestHost.FindVisualDescendants<AdornerDecorator>(owner).First();
 		Adorner[] adorners = decorator.AdornerLayer.GetAdorners(decorator.Child) ?? [];
@@ -248,7 +311,10 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Returns the window that holds the content, or <see langword="null"/> when the content is not in a window of its own.</summary>
+	/// <summary>
+	/// Returns the window that holds the content, or <see langword="null"/> when the content is not in a window
+	/// of its own.
+	/// </summary>
 	internal static MessageBoxWindow? WindowOf(MessageBoxContent content)
 	{
 #if AVALONIA
@@ -259,12 +325,18 @@ internal static class MessageBoxWindowTestHelpers
 	}
 
 	/// <summary>
-	/// Raises a key press at the element the way the keyboard would, tunneling first and then bubbling, and reports whether it was handled.
+	/// Raises a key press at the element the way the keyboard would, tunneling first and then bubbling,
+	/// and reports whether it was handled.
 	/// </summary>
 	internal static bool RaiseKey(Element element, Key key)
 	{
 #if AVALONIA
-		var args = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, Source = element };
+		var args = new KeyEventArgs
+		{
+			RoutedEvent = InputElement.KeyDownEvent,
+			Key = key,
+			Source = element,
+		};
 
 		element.RaiseEvent(args);
 
@@ -272,14 +344,20 @@ internal static class MessageBoxWindowTestHelpers
 #else
 		PresentationSource source = PresentationSource.FromVisual(element)!;
 
-		var preview = new KeyEventArgs(keyboard: Keyboard.PrimaryDevice, inputSource: source, timestamp: 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+		var preview = new KeyEventArgs(keyboard: Keyboard.PrimaryDevice, inputSource: source, timestamp: 0, key)
+		{
+			RoutedEvent = Keyboard.PreviewKeyDownEvent,
+		};
 
 		element.RaiseEvent(preview);
 
 		if (preview.Handled)
 			return true;
 
-		var bubble = new KeyEventArgs(keyboard: Keyboard.PrimaryDevice, inputSource: source, timestamp: 0, key) { RoutedEvent = Keyboard.KeyDownEvent };
+		var bubble = new KeyEventArgs(keyboard: Keyboard.PrimaryDevice, inputSource: source, timestamp: 0, key)
+		{
+			RoutedEvent = Keyboard.KeyDownEvent,
+		};
 
 		element.RaiseEvent(bubble);
 
@@ -297,7 +375,9 @@ internal static class MessageBoxWindowTestHelpers
 #endif // AVALONIA
 	}
 
-	/// <summary>Waits for the task of a box that answered, with the dispatcher pumped where the toolkit needs it.</summary>
+	/// <summary>
+	/// Waits for the task of a box that answered, with the dispatcher pumped where the toolkit needs it.
+	/// </summary>
 	internal static T Await<T>(Task<T> task)
 	{
 #if AVALONIA
@@ -312,12 +392,13 @@ internal static class MessageBoxWindowTestHelpers
 	internal static string CaptionOf(Button button) => (string)button.Content!;
 
 	/// <summary>
-	/// Shows a box through the <c>ShowAsync</c> call a host makes, reads a value from the open window and closes it, and returns the value
-	/// and the outcome of the box.
+	/// Shows a box through the <c>ShowAsync</c> call a host makes, reads a value from the open window
+	/// and closes it, and returns the value and the outcome of the box.
 	/// </summary>
 	/// <remarks>
-	/// A WPF box is modal, so the read runs on the dispatcher inside the call of <paramref name="show"/>. An Avalonia box
-	/// returns at once, so the read runs after the call. Either way the owner holds the box in its owned windows.
+	/// A WPF box is modal, so the read runs on the dispatcher inside the call of <paramref name="show"/>.
+	/// An Avalonia box returns at once, so the read runs after the call. Either way the owner holds the box
+	/// in its owned windows.
 	/// </remarks>
 	internal static (T Value, TOutcome Outcome) ShowAndRead<T, TOutcome>(Func<Window, Task<TOutcome>> show, Func<MessageBoxWindow, T> read)
 		where TOutcome : struct
@@ -366,9 +447,23 @@ internal static class MessageBoxWindowTestHelpers
 	internal static IconImage CreateImage()
 	{
 #if AVALONIA
-		return new WriteableBitmap(size: new PixelSize(1, 1), dpi: new Vector(96.0, 96.0), format: PixelFormat.Bgra8888, alphaFormat: AlphaFormat.Premul);
+		return new WriteableBitmap(
+			size: new PixelSize(1, 1),
+			dpi: new Vector(96.0, 96.0),
+			format: PixelFormat.Bgra8888,
+			alphaFormat: AlphaFormat.Premul
+		);
 #else
-		BitmapSource image = BitmapSource.Create(pixelWidth: 1, pixelHeight: 1, dpiX: 96.0, dpiY: 96.0, pixelFormat: PixelFormats.Bgra32, palette: null, pixels: new byte[4], stride: 4);
+		var image = BitmapSource.Create(
+			pixelWidth: 1,
+			pixelHeight: 1,
+			dpiX: 96.0,
+			dpiY: 96.0,
+			pixelFormat: PixelFormats.Bgra32,
+			palette: null,
+			pixels: new byte[4],
+			stride: 4
+		);
 
 		image.Freeze();
 

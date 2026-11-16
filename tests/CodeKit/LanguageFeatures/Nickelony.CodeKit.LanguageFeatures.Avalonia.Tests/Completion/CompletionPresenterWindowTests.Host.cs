@@ -15,8 +15,9 @@ using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHel
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 /// <summary>
-/// Covers the completion window's host-composition and interaction branches: a click on an item container, the activatable-window option,
-/// a bare <see cref="TextArea"/> host without a <see cref="TextEditor"/> wrapper, and a missing or detached document.
+/// Covers the completion window's host-composition and interaction branches: a click on an item container,
+/// the activatable-window option, a bare <see cref="TextArea"/> host without a <see cref="TextEditor"/> wrapper,
+/// and a missing or detached document.
 /// </summary>
 public sealed partial class CompletionPresenterWindowTests
 {

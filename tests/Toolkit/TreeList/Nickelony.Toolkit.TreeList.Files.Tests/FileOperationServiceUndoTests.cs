@@ -22,7 +22,7 @@ public sealed class FileOperationServiceUndoTests
 		Assert.AreEqual(UndoOutcome.Canceled, undo.Outcome);
 		Assert.IsTrue(service.History.CanUndo);
 
-		CollectionAssert.AreEqual(new[] { "a.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]
@@ -35,7 +35,7 @@ public sealed class FileOperationServiceUndoTests
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
-		StringAssert.Contains(undo.Message, "delete failed");
+		Assert.Contains("delete failed", undo.Message);
 		Assert.IsTrue(service.History.CanUndo);
 
 		_tree.FailWhen = null;
@@ -64,7 +64,7 @@ public sealed class FileOperationServiceUndoTests
 		UndoResult next = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.NothingToApply, next.Outcome);
-		StringAssert.Contains(next.Message, "failed undo of \"Create b.txt\"");
+		Assert.Contains("failed undo of \"Create b.txt\"", next.Message);
 	}
 
 	[TestMethod]
@@ -110,19 +110,19 @@ public sealed class FileOperationServiceUndoTests
 			_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "c.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		}
 
-		CollectionAssert.AreEqual(new[] { "Tidy up" }, service.History.UndoDescriptions.ToArray());
+		Assert.AreSequenceEqual(["Tidy up"], [.. service.History.UndoDescriptions]);
 
 		UndoResult undo = await service.History.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
 		Assert.AreEqual("Tidy up", undo.Description);
 
-		CollectionAssert.AreEqual(new[] { "a.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["a.txt"], [.. _tree.Paths()]);
 
 		UndoResult redo = await service.History.RedoAsync();
 
 		Assert.AreEqual(UndoOutcome.Applied, redo.Outcome);
-		CollectionAssert.AreEqual(new[] { "b.txt", "c.txt" }, _tree.Paths().ToArray());
+		Assert.AreSequenceEqual(["b.txt", "c.txt"], [.. _tree.Paths()]);
 	}
 
 	[TestMethod]

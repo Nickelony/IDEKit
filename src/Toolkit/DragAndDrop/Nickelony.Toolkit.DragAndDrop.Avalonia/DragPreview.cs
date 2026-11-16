@@ -27,7 +27,8 @@ public sealed partial class DragPreview : TemplatedControl
 	}
 
 	/// <summary>
-	/// The template that draws <see cref="Content"/>; the default theme sets one that draws the label of a <see cref="DragPreviewModel"/>.
+	/// The template that draws <see cref="Content"/>; the default theme sets one that draws the label
+	/// of a <see cref="DragPreviewModel"/>.
 	/// </summary>
 	public IDataTemplate? ContentTemplate
 	{

@@ -5,14 +5,16 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// <summary>Converts WPF mouse button events to <see cref="KeyStroke"/> values.</summary>
 /// <remarks>
 /// The stroke names the button that went down and the modifiers held with it, so <c>Control</c> and a left
-/// press is <see cref="KeyCode.MouseLeft"/> with <see cref="KeyModifiers.Control"/>. The second press of a quick
-/// left double click is <see cref="KeyCode.MouseLeftDouble"/> and a press with more clicks is none, while every other button reports its own code
-/// whatever its click count. A press that comes from a stylus or a touch is no mouse press and converts to <see langword="null"/>.
+/// press is <see cref="KeyCode.MouseLeft"/> with <see cref="KeyModifiers.Control"/>. The second press of a quick left
+/// double click is <see cref="KeyCode.MouseLeftDouble"/> and a press with more clicks is none, while every other button
+/// reports its own code whatever its click count. A press that comes from a stylus or a touch is no mouse press
+/// and converts to <see langword="null"/>.
 /// </remarks>
 public static class MouseButtonEventArgsExtensions
 {
 	/// <summary>
-	/// Creates a <see cref="KeyStroke"/> from a WPF mouse button event, reading the modifiers from <see cref="Keyboard.Modifiers"/>.
+	/// Creates a <see cref="KeyStroke"/> from a WPF mouse button event, reading the modifiers
+	/// from <see cref="Keyboard.Modifiers"/>.
 	/// </summary>
 	/// <param name="e">The mouse button event whose button and click count are read.</param>
 	/// <returns>The key stroke, or <see langword="null"/> when the event does not describe a bindable press.</returns>

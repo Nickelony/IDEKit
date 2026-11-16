@@ -11,10 +11,13 @@ using Element = System.Windows.FrameworkElement;
 namespace Nickelony.Toolkit.TreeList.Wpf;
 
 #endif // AVALONIA
-/// <summary>Draws where a drop would land: a line between rows, a highlight of the rows it goes inside, and the text of the decision.</summary>
+/// <summary>
+/// Draws where a drop would land: a line between rows, a highlight of the rows it goes inside, and the text
+/// of the decision.
+/// </summary>
 /// <remarks>
-/// The three elements are the lookless controls of the drag and drop package, so a theme or a style of a host changes their look and the overlay
-/// only places them.
+/// The three elements are the lookless controls of the drag and drop package, so a theme or a style of a host changes
+/// their look and the overlay only places them.
 /// </remarks>
 internal sealed class TreeListDropOverlay
 {

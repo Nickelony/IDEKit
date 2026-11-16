@@ -2,9 +2,9 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Tells whether a file's content is not on the machine, so that opening the file would download it.</summary>
 /// <remarks>
-/// A cloud-sync provider such as OneDrive marks a file that it keeps online only with the recall attributes, in every process
-/// whatever its placeholder compatibility mode. Listing such a file and reading its attributes downloads nothing, and opening it does, so a reader
-/// of many files asks this probe first.
+/// A cloud-sync provider such as OneDrive marks a file that it keeps online only with the recall attributes,
+/// in every process whatever its placeholder compatibility mode. Listing such a file and reading
+/// its attributes downloads nothing, and opening it does, so a reader of many files asks this probe first.
 /// </remarks>
 internal static class OnlineOnlyProbe
 {
@@ -17,6 +17,8 @@ internal static class OnlineOnlyProbe
 
 	/// <summary>Determines whether the attributes of a file mark it as online only.</summary>
 	/// <param name="attributes">The attributes of the file.</param>
-	/// <returns><see langword="true"/> when opening the file would download its content; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when opening the file would download its content; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal static bool IsOnlineOnly(FileAttributes attributes) => (attributes & Recalled) != 0;
 }

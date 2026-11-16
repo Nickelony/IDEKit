@@ -2,7 +2,9 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
-/// <summary>Covers the options of the files mode: the defaults, and the validation of each option when it is assigned.</summary>
+/// <summary>
+/// Covers the options of the files mode: the defaults, and the validation of each option when it is assigned.
+/// </summary>
 [TestClass]
 public sealed class FileQuickPickOptionsTests
 {

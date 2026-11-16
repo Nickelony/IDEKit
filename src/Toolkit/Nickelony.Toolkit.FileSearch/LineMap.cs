@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.FileSearch;
 
 /// <summary>Maps an offset of a text to a zero-based line and a character, and reads the text of a line.</summary>
 /// <remarks>
-/// A line ends at a line feed, a carriage return or a carriage return and a line feed, the way the Language Server Protocol counts lines.
+/// A line ends at a line feed, a carriage return or a carriage return and a line feed, the way the Language Server
+/// Protocol counts lines.
 /// </remarks>
 internal sealed class LineMap
 {
@@ -19,7 +20,7 @@ internal sealed class LineMap
 
 			if (character == '\r' && index + 1 < text.Length && text[index + 1] == '\n')
 				index++;
-			else if (character != '\r' && character != '\n')
+			else if (character is not '\r' and not '\n')
 				continue;
 
 			_lineStarts.Add(index + 1);

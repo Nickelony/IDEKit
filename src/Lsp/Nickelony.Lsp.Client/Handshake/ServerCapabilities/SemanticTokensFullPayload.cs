@@ -8,6 +8,8 @@ namespace Nickelony.Lsp.Client;
 [JsonConverter(typeof(SemanticTokensFullPayloadJsonConverter))]
 internal readonly record struct SemanticTokensFullPayload(bool IsSupported)
 {
-	/// <summary>Whether the server answers <c>textDocument/semanticTokens/full/delta</c> with edits to a previous token set.</summary>
+	/// <summary>
+	/// Whether the server answers <c>textDocument/semanticTokens/full/delta</c> with edits to a previous token set.
+	/// </summary>
 	internal bool Delta { get; init; }
 }

@@ -80,7 +80,9 @@ public sealed partial class CompletionControllerFactoryTests
 		Assert.AreEqual("string.rep", host.Hosted.Editor.Text);
 	}
 
-	/// <summary>A controller whose first request is held back, so the test types or moves the caret before the provider answers.</summary>
+	/// <summary>
+	/// A controller whose first request is held back, so the test types or moves the caret before the provider answers.
+	/// </summary>
 	private sealed class LateAnswerHost : IDisposable
 	{
 		private readonly TaskCompletionSource _gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -125,7 +127,9 @@ public sealed partial class CompletionControllerFactoryTests
 
 		internal void Type(string text) => Hosted.Editor.TextArea.PerformTextInput(text);
 
-		/// <summary>Lets the provider answer and waits until the controller has applied or discarded the answer.</summary>
+		/// <summary>
+		/// Lets the provider answer and waits until the controller has applied or discarded the answer.
+		/// </summary>
 		internal void Answer()
 		{
 			_gate.SetResult();

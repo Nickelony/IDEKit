@@ -33,12 +33,9 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		using (hostWindow)
 		{
-			bool navigated = await editor.GetCodeEditor().GoToTypeDefinitionAsync(
-				DocumentUri,
-				provider,
-				offset,
-				cancellationToken: TestContext.CancellationToken
-			);
+			bool navigated = await editor
+				.GetCodeEditor()
+				.GoToTypeDefinitionAsync(DocumentUri, provider, offset, cancellationToken: TestContext.CancellationToken);
 
 			Assert.IsTrue(navigated);
 			Assert.AreEqual(DocumentText.IndexOf("charlie", StringComparison.Ordinal), editor.CaretOffset);
@@ -59,19 +56,21 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		using (hostWindow)
 		{
-			bool navigated = await editor.GetCodeEditor().GoToDeclarationAsync(
-				DocumentUri,
-				provider: new RelatedProvider(single: location),
-				offset: 0,
+			bool navigated = await editor
+				.GetCodeEditor()
+				.GoToDeclarationAsync(
+					DocumentUri,
+					provider: new RelatedProvider(single: location),
+					offset: 0,
 
-				tryNavigateCrossFileDefinitionAsync: (found, _) =>
-				{
-					reported = found;
-					return Task.FromResult(true);
-				},
+					tryNavigateCrossFileDefinitionAsync: (found, _) =>
+					{
+						reported = found;
+						return Task.FromResult(true);
+					},
 
-				cancellationToken: TestContext.CancellationToken
-			);
+					cancellationToken: TestContext.CancellationToken
+				);
 
 			Assert.IsTrue(navigated);
 		}
@@ -88,12 +87,14 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsFalse(
-				await editor.GetCodeEditor().GoToTypeDefinitionAsync(
-					DocumentUri,
-					provider: new RelatedProvider(single: null),
-					offset: 0,
-					cancellationToken: TestContext.CancellationToken
-				)
+				await editor
+					.GetCodeEditor()
+					.GoToTypeDefinitionAsync(
+						DocumentUri,
+						provider: new RelatedProvider(single: null),
+						offset: 0,
+						cancellationToken: TestContext.CancellationToken
+					)
 			);
 
 			Assert.AreEqual(5, editor.CaretOffset);
@@ -108,12 +109,14 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		using (hostWindow)
 		{
-			IReadOnlyList<DefinitionLocation> locations = await editor.GetCodeEditor().GoToImplementationAsync(
-				DocumentUri,
-				provider: new RelatedProvider(many: [location]),
-				offset: 0,
-				cancellationToken: TestContext.CancellationToken
-			);
+			IReadOnlyList<DefinitionLocation> locations = await editor
+				.GetCodeEditor()
+				.GoToImplementationAsync(
+					DocumentUri,
+					provider: new RelatedProvider(many: [location]),
+					offset: 0,
+					cancellationToken: TestContext.CancellationToken
+				);
 
 			Assert.AreSequenceEqual([location], [.. locations]);
 			Assert.AreEqual(DocumentText.IndexOf("charlie", StringComparison.Ordinal), editor.CaretOffset);
@@ -131,19 +134,21 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		using (hostWindow)
 		{
-			IReadOnlyList<DefinitionLocation> locations = await editor.GetCodeEditor().GoToImplementationAsync(
-				DocumentUri,
-				provider: new RelatedProvider(many: found),
-				offset: 0,
+			IReadOnlyList<DefinitionLocation> locations = await editor
+				.GetCodeEditor()
+				.GoToImplementationAsync(
+					DocumentUri,
+					provider: new RelatedProvider(many: found),
+					offset: 0,
 
-				tryNavigateCrossFileDefinitionAsync: (_, _) =>
-				{
-					callbackCalled = true;
-					return Task.FromResult(true);
-				},
+					tryNavigateCrossFileDefinitionAsync: (_, _) =>
+					{
+						callbackCalled = true;
+						return Task.FromResult(true);
+					},
 
-				cancellationToken: TestContext.CancellationToken
-			);
+					cancellationToken: TestContext.CancellationToken
+				);
 
 			Assert.AreSequenceEqual(found, [.. locations]);
 			Assert.AreEqual(3, editor.CaretOffset);
@@ -159,22 +164,26 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		using (hostWindow)
 		{
 			Assert.IsEmpty(
-				await editor.GetCodeEditor().GoToImplementationAsync(
-					DocumentUri,
-					provider: new RelatedProvider(many: []),
-					offset: 0,
-					cancellationToken: TestContext.CancellationToken
-				)
+				await editor
+					.GetCodeEditor()
+					.GoToImplementationAsync(
+						DocumentUri,
+						provider: new RelatedProvider(many: []),
+						offset: 0,
+						cancellationToken: TestContext.CancellationToken
+					)
 			);
 		}
 
 		Assert.IsEmpty(
-			await new TextEditor { Document = null }.GetCodeEditor().GoToImplementationAsync(
-				DocumentUri,
-				provider: new RelatedProvider(many: [LocationAt(1)]),
-				offset: 0,
-				cancellationToken: TestContext.CancellationToken
-			)
+			await new TextEditor { Document = null }
+				.GetCodeEditor()
+				.GoToImplementationAsync(
+					DocumentUri,
+					provider: new RelatedProvider(many: [LocationAt(1)]),
+					offset: 0,
+					cancellationToken: TestContext.CancellationToken
+				)
 		);
 	}
 
@@ -212,7 +221,10 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			return Task.FromResult(single);
 		}
 
-		public Task<IReadOnlyList<DefinitionLocation>> GetImplementationsAsync(DefinitionRequest request, CancellationToken cancellationToken = default)
+		public Task<IReadOnlyList<DefinitionLocation>> GetImplementationsAsync(
+			DefinitionRequest request,
+			CancellationToken cancellationToken = default
+		)
 		{
 			Record(request, "implementation");
 			return Task.FromResult(many ?? []);

@@ -5,7 +5,9 @@ using static Nickelony.Toolkit.Commands.Mcp.Lua.Tests.LuaScriptToolTestHost;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua.Tests;
 
-/// <summary>Pins what bounds a script besides the commands it calls: its time, the memory it allocates and the JSON it sends.</summary>
+/// <summary>
+/// Pins what bounds a script besides the commands it calls: its time, the memory it allocates and the JSON it sends.
+/// </summary>
 [TestClass]
 public sealed class LuaScriptToolLimitTests
 {
@@ -50,8 +52,8 @@ public sealed class LuaScriptToolLimitTests
 
 		Assert.AreNotEqual(true, result.IsError, TextOf(result));
 
-		StringAssert.Contains(TextOf(result), "\"ok\":false");
-		StringAssert.Contains(TextOf(result), "larger than 1048576 bytes of JSON");
+		Assert.Contains("\"ok\":false", TextOf(result));
+		Assert.Contains("larger than 1048576 bytes of JSON", TextOf(result));
 
 		Assert.IsEmpty(ran);
 	}
@@ -78,10 +80,14 @@ public sealed class LuaScriptToolLimitTests
 	{
 		long before = GC.GetTotalAllocatedBytes(precise: true);
 
-		(CallToolResult result, _) = await RunAsync($"local ok, message = pcall(function() return #{call} end) return {{ ok = ok, message = message }}", [Query("a", 1)], s_small);
+		(CallToolResult result, _) = await RunAsync(
+			$"local ok, message = pcall(function() return #{call} end) return {{ ok = ok, message = message }}",
+			[Query("a", 1)],
+			s_small
+		);
 
-		StringAssert.Contains(TextOf(result), "\"ok\":false");
-		StringAssert.Contains(TextOf(result), "string.rep would build");
+		Assert.Contains("\"ok\":false", TextOf(result));
+		Assert.Contains("string.rep would build", TextOf(result));
 
 		Assert.IsLessThan(64L * 1024 * 1024, GC.GetTotalAllocatedBytes(precise: true) - before);
 	}
@@ -116,7 +122,7 @@ public sealed class LuaScriptToolLimitTests
 
 		string text = TextOf(result);
 
-		StringAssert.Contains(text, "table.concat would build");
+		Assert.Contains("table.concat would build", text);
 		Assert.IsFalse(text.Contains("true", StringComparison.Ordinal), text);
 	}
 
@@ -232,7 +238,11 @@ public sealed class LuaScriptToolLimitTests
 	{
 		var watch = Stopwatch.StartNew();
 
-		(CallToolResult result, _) = await RunAsync($"return #{call}", [Query("a", 1)], new LuaScriptToolOptions { Timeout = TimeSpan.FromSeconds(20.0) });
+		(CallToolResult result, _) = await RunAsync(
+			$"return #{call}",
+			[Query("a", 1)],
+			new LuaScriptToolOptions { Timeout = TimeSpan.FromSeconds(20.0) }
+		);
 
 		Assert.AreNotEqual(true, result.IsError, TextOf(result));
 		Assert.IsLessThan(5_000, watch.ElapsedMilliseconds, "a count of a billion over an empty string must not loop a billion times");
@@ -255,7 +265,7 @@ public sealed class LuaScriptToolLimitTests
 
 		string text = TextOf(result);
 
-		StringAssert.Contains(text, "string.gsub would build");
+		Assert.Contains("string.gsub would build", text);
 		Assert.IsFalse(text.Contains("true", StringComparison.Ordinal), text);
 	}
 

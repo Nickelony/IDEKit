@@ -47,7 +47,9 @@ public partial class BookmarkMargin
 	}
 
 	/// <summary>Returns the vertices of the sample icon: a flag with a notch 2.5 DIP above its bottom edge.</summary>
-	/// <returns>The vertices in drawing order, starting at the top-left corner; the engine half closes the figure.</returns>
+	/// <returns>
+	/// The vertices in drawing order, starting at the top-left corner; the engine half closes the figure.
+	/// </returns>
 	private static Point[] GetIconOutline() =>
 		[new(0.0, 0.0), new(IconWidth, 0.0), new(IconWidth, IconHeight), new(IconWidth / 2.0, IconHeight - 2.5), new(0.0, IconHeight)];
 

@@ -4,8 +4,8 @@ using Nickelony.Toolkit.Commands;
 namespace Nickelony.Toolkit.QuickPick.Commands.Tests;
 
 /// <summary>
-/// Covers what the palette lists: the text of each item, its order, and the hooks and availability checks that supply the title, the category,
-/// the shortcut and the reason.
+/// Covers what the palette lists: the text of each item, its order, and the hooks and availability checks
+/// that supply the title, the category, the shortcut and the reason.
 /// </summary>
 [TestClass]
 public sealed partial class CommandQuickPickProviderTests

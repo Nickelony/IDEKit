@@ -7,8 +7,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A library targets the floor framework, and a WPF package targets its Windows flavor, so a host on a later .NET consumes every package unchanged
-/// and a package that is not a WPF package loads on every operating system.
+/// A library targets the floor framework, and a WPF package targets its Windows flavor, so a host on a later .NET
+/// consumes every package unchanged and a package that is not a WPF package loads on every operating system.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -52,7 +52,10 @@ public sealed class TargetFrameworkGuardTests
 		Assert.IsEmpty(violations, "Target frameworks:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	/// <summary>The framework that a project without a <c>TargetFramework</c> element of its own gets from <c>Directory.Build.props</c>.</summary>
+	/// <summary>
+	/// The framework that a project without a <c>TargetFramework</c> element of its own gets
+	/// from <c>Directory.Build.props</c>.
+	/// </summary>
 	private static string DefaultTargetFramework()
 	{
 		var props = XDocument.Load(RepositoryPaths.Below("Directory.Build.props"));

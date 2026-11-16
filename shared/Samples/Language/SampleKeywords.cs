@@ -1,6 +1,8 @@
 namespace Nickelony.Samples;
 
-/// <summary>The keywords and library functions of the Lua-like language that the in-process sample providers understand.</summary>
+/// <summary>
+/// The keywords and library functions of the Lua-like language that the in-process sample providers understand.
+/// </summary>
 internal static class SampleKeywords
 {
 	internal static IReadOnlyList<string> Keywords { get; } =
@@ -60,7 +62,9 @@ internal static class SampleKeywords
 			),
 		};
 
-	/// <summary>The Markdown documentation of a keyword or function, or <see langword="null"/> for any other word.</summary>
+	/// <summary>
+	/// The Markdown documentation of a keyword or function, or <see langword="null"/> for any other word.
+	/// </summary>
 	internal static string? Describe(string word)
 	{
 		if (Functions.TryGetValue(word, out SampleFunction? function))

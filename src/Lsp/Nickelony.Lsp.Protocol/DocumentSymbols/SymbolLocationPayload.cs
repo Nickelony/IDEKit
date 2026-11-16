@@ -8,9 +8,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <exception cref="ArgumentException"><paramref name="Uri"/> is empty or whitespace-only.</exception>
 /// <exception cref="ArgumentNullException"><paramref name="Uri"/> is <see langword="null"/>.</exception>
 /// <remarks>
-/// <see cref="Uri"/> is required: parsing skips entries whose URI is blank or is not an absolute URI. The constructor and the <see cref="Uri"/>
-/// initializer reject only a blank URI, so a constructed location can carry a relative URI. The type is a reference type
-/// so that no <see langword="default"/> instance can carry a missing URI.
+/// <see cref="Uri"/> is required: parsing skips entries whose URI is blank or is not an absolute URI.
+/// The constructor and the <see cref="Uri"/> initializer reject only a blank URI, so a constructed location can carry
+/// a relative URI. The type is a reference type so that no <see langword="default"/> instance can carry a missing URI.
 /// </remarks>
 public sealed record SymbolLocationPayload(string Uri, [property: JsonPropertyName("range")] RangePayload Range)
 {

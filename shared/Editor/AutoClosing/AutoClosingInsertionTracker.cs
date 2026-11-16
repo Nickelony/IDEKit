@@ -12,12 +12,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 #endif // AVALONIA
 
 /// <summary>
-/// Tracks the closing texts an auto-closing service inserted, per document, so the service's default tracking mode recognizes only the closing text
-/// it inserted itself.
+/// Tracks the closing texts an auto-closing service inserted, per document, so the service's default tracking mode
+/// recognizes only the closing text it inserted itself.
 /// </summary>
 /// <remarks>
-/// The state is keyed by the document and released with it. An anchor keeps a recorded text's offset valid across edits, and the text stops
-/// qualifying as soon as it is absent at the anchor, so removing it ends its tracking and a later redo of that insertion does not restore it.
+/// The state is keyed by the document and released with it. An anchor keeps a recorded text's
+/// offset valid across edits, and the text stops qualifying as soon as it is absent at the anchor, so removing it ends
+/// its tracking and a later redo of that insertion does not restore it.
 /// </remarks>
 internal sealed class AutoClosingInsertionTracker
 {
@@ -31,7 +32,9 @@ internal sealed class AutoClosingInsertionTracker
 	internal Func<int, bool>? GetResolverCallback(TextDocument? document) =>
 		document is not null && _tracking.TryGetValue(document, out DocumentTracking? tracking) ? tracking.IsTrackedClosingText : null;
 
-	/// <summary>Records a closing text the service inserted, so the default tracking mode recognizes it later.</summary>
+	/// <summary>
+	/// Records a closing text the service inserted, so the default tracking mode recognizes it later.
+	/// </summary>
 	/// <param name="document">The document the closing text was inserted into.</param>
 	/// <param name="offset">The offset at which the inserted closing text starts.</param>
 	/// <param name="closingText">The inserted closing text.</param>
@@ -58,7 +61,8 @@ internal sealed class AutoClosingInsertionTracker
 	/// <summary>Returns the number of closing texts currently tracked for <paramref name="document"/>.</summary>
 	/// <param name="document">The document to inspect.</param>
 	/// <remarks>
-	/// Stale entries are retired before the count is read, so the value reflects the closing texts that are still present.
+	/// Stale entries are retired before the count is read, so the value reflects the closing texts
+	/// that are still present.
 	/// </remarks>
 	internal int GetTrackedCount(TextDocument document)
 	{
@@ -71,14 +75,16 @@ internal sealed class AutoClosingInsertionTracker
 	}
 
 	/// <summary>
-	/// The per-document tracking state of the closing texts an auto-closing service inserted: the recorded closing texts and the resolver callback
-	/// bound to them.
+	/// The per-document tracking state of the closing texts an auto-closing service inserted: the recorded closing
+	/// texts and the resolver callback bound to them.
 	/// </summary>
 	private sealed class DocumentTracking
 	{
 		private readonly TextDocument _document;
 
-		/// <summary>The resolver callback is created once, so passing it on the typing path allocates nothing beyond this state.</summary>
+		/// <summary>
+		/// The resolver callback is created once, so passing it on the typing path allocates nothing beyond this state.
+		/// </summary>
 		/// <param name="document">The tracked document.</param>
 		internal DocumentTracking(TextDocument document)
 		{
@@ -91,15 +97,20 @@ internal sealed class AutoClosingInsertionTracker
 		/// <summary>The closing texts an auto-closing service inserted, in insertion order.</summary>
 		internal List<TrackedClosingText> Anchors { get; }
 
-		/// <summary>The resolver callback that reports whether a recorded closing text starts at the supplied offset and is still present.</summary>
+		/// <summary>
+		/// The resolver callback that reports whether a recorded closing text starts at the supplied offset
+		/// and is still present.
+		/// </summary>
 		internal Func<int, bool> IsTrackedClosingText { get; }
 
 		/// <summary>
-		/// Determines whether a recorded closing text starts at the supplied offset and is still present, so the default tracking mode recognizes it.
+		/// Determines whether a recorded closing text starts at the supplied offset and is still present,
+		/// so the default tracking mode recognizes it.
 		/// </summary>
 		/// <remarks>
-		/// The list is walked from the most recent insertion backwards, because a probe almost always targets the closing text
-		/// inserted most recently. The tip is tested before the retirement scan, so the common case reads one closing text instead of the whole list.
+		/// The list is walked from the most recent insertion backwards, because a probe almost always targets
+		/// the closing text inserted most recently. The tip is tested before the retirement scan, so the common case
+		/// reads one closing text instead of the whole list.
 		/// </remarks>
 		private bool IsTrackedAt(int offset)
 		{
@@ -120,11 +131,12 @@ internal sealed class AutoClosingInsertionTracker
 		}
 
 		/// <summary>
-		/// Removes the recorded closing texts whose text is absent at their anchor, so a consumed closing text stops being tracked
-		/// and cannot be reported at a later offset.
+		/// Removes the recorded closing texts whose text is absent at their anchor, so a consumed closing text stops
+		/// being tracked and cannot be reported at a later offset.
 		/// </summary>
 		/// <remarks>
-		/// The document is read on the document's owner thread, which is where the typing path and the resolver probe run.
+		/// The document is read on the document's owner thread, which is where the typing path and the resolver
+		/// probe run.
 		/// </remarks>
 		internal void RetireStaleEntries() => Anchors.RemoveAll(entry => !entry.IsPresent(_document));
 	}
@@ -145,13 +157,17 @@ internal sealed class AutoClosingInsertionTracker
 		/// <summary>The anchor that follows the inserted closing text.</summary>
 		internal TextAnchor Anchor { get; }
 
-		/// <summary>Determines whether the recorded closing text starts at <paramref name="offset"/> and is still present.</summary>
+		/// <summary>
+		/// Determines whether the recorded closing text starts at <paramref name="offset"/> and is still present.
+		/// </summary>
 		/// <param name="offset">The probed offset.</param>
 		/// <param name="document">The tracked document.</param>
 		/// <returns><see langword="true"/> when the recorded text still starts at the supplied offset.</returns>
 		internal bool IsAt(int offset, TextDocument document) => !Anchor.IsDeleted && Anchor.Offset == offset && IsPresent(document);
 
-		/// <summary>Determines whether the recorded closing text is still present at the anchor's current offset.</summary>
+		/// <summary>
+		/// Determines whether the recorded closing text is still present at the anchor's current offset.
+		/// </summary>
 		/// <param name="document">The tracked document.</param>
 		/// <returns><see langword="true"/> when the recorded text still starts at the anchor.</returns>
 		internal bool IsPresent(TextDocument document)

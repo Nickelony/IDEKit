@@ -1,10 +1,10 @@
 using Avalonia.Controls;
-using Microsoft.Extensions.Logging;
 using Avalonia.Threading;
 using Dock.Avalonia.Controls;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Controls;
 using Dock.Model.Core;
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Tabs;
@@ -13,7 +13,9 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.Tests;
 
-/// <summary>An editor layout, the dock that shows it and a window that hosts the dock, wired the way an application wires them.</summary>
+/// <summary>
+/// An editor layout, the dock that shows it and a window that hosts the dock, wired the way an application wires them.
+/// </summary>
 /// <remarks>
 /// The title of a tab is its tag, and the content of a tab is a text block that carries the tag.
 /// </remarks>
@@ -26,12 +28,18 @@ internal sealed class DockTestHost : IAsyncDisposable
 	/// <param name="logger">The logger of the presenter, or <see langword="null"/> to log nothing.</param>
 	public DockTestHost(ILogger? logger = null)
 	{
-		UiDispatcher dispatcher = UiDispatcher.FromCurrent();
+		var dispatcher = UiDispatcher.FromCurrent();
 
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 
 		Layout = new EditorLayout();
-		Closer = new EditorTabCloser(Layout, coordinator: _coordinator, confirmCloseAsync: (_, _) => Task.FromResult(EditorTabCloseDecision.Close), dispatcher);
+
+		Closer = new EditorTabCloser(
+			Layout,
+			coordinator: _coordinator,
+			confirmCloseAsync: (_, _) => Task.FromResult(EditorTabCloseDecision.Close),
+			dispatcher
+		);
 
 		Presenter = new EditorDockPresenter(
 			Layout,
@@ -60,7 +68,12 @@ internal sealed class DockTestHost : IAsyncDisposable
 			logger
 		);
 
-		_window = new Window { Content = Presenter.Root, Width = 900, Height = 600 };
+		_window = new Window
+		{
+			Content = Presenter.Root,
+			Width = 900,
+			Height = 600,
+		};
 
 		_window.Show();
 
@@ -120,7 +133,9 @@ internal sealed class DockTestHost : IAsyncDisposable
 	public IDocumentDock DockOf(string name) =>
 		DocumentOf(name).Owner as IDocumentDock ?? throw new InvalidOperationException($"'{name}' has no document dock.");
 
-	/// <summary>Describes the groups of the layout as the text of their tags, one bracketed run for each group in tree order.</summary>
+	/// <summary>
+	/// Describes the groups of the layout as the text of their tags, one bracketed run for each group in tree order.
+	/// </summary>
 	public string ShowGroups() =>
 		string.Join(' ', Layout.Groups.Select(group => "[" + string.Join(' ', group.Tabs.Select(tab => (string)tab.Tag!)) + "]"));
 

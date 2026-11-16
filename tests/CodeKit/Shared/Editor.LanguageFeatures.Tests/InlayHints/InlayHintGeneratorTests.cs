@@ -24,7 +24,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies that the generator draws the hints between the characters of a laid-out text view, and that the caret crosses them.</summary>
+/// <summary>
+/// Verifies that the generator draws the hints between the characters of a laid-out text view, and that the caret
+/// crosses them.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -107,13 +110,40 @@ public sealed class InlayHintGeneratorTests
 			int afterHint = beforeHint + 1;
 
 			// Without the hint the caret goes from column 4 to 5; with it, the same step lands after the character the hint stands before.
-			Assert.AreEqual(afterHint + 1, line.GetNextCaretPosition(visualColumn: beforeHint, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+			Assert.AreEqual(
+				afterHint + 1,
+
+				line.GetNextCaretPosition(
+					visualColumn: beforeHint,
+					direction: LogicalDirection.Forward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 
 			// From the far side of the hint, a step back lands before the character that precedes the hint.
-			Assert.AreEqual(beforeHint - 1, line.GetNextCaretPosition(visualColumn: afterHint, direction: LogicalDirection.Backward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+			Assert.AreEqual(
+				beforeHint - 1,
+
+				line.GetNextCaretPosition(
+					visualColumn: afterHint,
+					direction: LogicalDirection.Backward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 
 			// From after the character that follows the hint, a step back lands on the far side of the hint, which is the offset the hint stands at.
-			Assert.AreEqual(afterHint, line.GetNextCaretPosition(visualColumn: afterHint + 1, direction: LogicalDirection.Backward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+			Assert.AreEqual(
+				afterHint,
+
+				line.GetNextCaretPosition(
+					visualColumn: afterHint + 1,
+					direction: LogicalDirection.Backward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 		}
 	}
 
@@ -131,8 +161,27 @@ public sealed class InlayHintGeneratorTests
 
 			int beforeHint = HintElement(line).VisualColumn;
 
-			Assert.AreEqual(line.VisualLength, line.GetNextCaretPosition(visualColumn: beforeHint, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
-			Assert.AreEqual(-1, line.GetNextCaretPosition(visualColumn: line.VisualLength, direction: LogicalDirection.Forward, mode: CaretPositioningMode.Normal, allowVirtualSpace: false));
+			Assert.AreEqual(
+				line.VisualLength,
+
+				line.GetNextCaretPosition(
+					visualColumn: beforeHint,
+					direction: LogicalDirection.Forward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
+
+			Assert.AreEqual(
+				-1,
+
+				line.GetNextCaretPosition(
+					visualColumn: line.VisualLength,
+					direction: LogicalDirection.Forward,
+					mode: CaretPositioningMode.Normal,
+					allowVirtualSpace: false
+				)
+			);
 		}
 	}
 
@@ -155,7 +204,7 @@ public sealed class InlayHintGeneratorTests
 
 			generator.SetHints(new TextRange(0, 10), [new InlayHint(6, "c:"), new InlayHint(12, "outside the range:")]);
 
-			CollectionAssert.AreEqual(new[] { 6, 11 }, generator.Hints.Select(entry => entry.Offset).ToArray());
+			Assert.AreSequenceEqual([6, 11], [.. generator.Hints.Select(entry => entry.Offset)]);
 		}
 	}
 

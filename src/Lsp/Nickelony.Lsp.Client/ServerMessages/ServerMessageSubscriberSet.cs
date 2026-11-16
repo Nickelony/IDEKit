@@ -2,11 +2,14 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Holds the subscribers of the client's server-message events and delivers each message to the subscribers of its kind.</summary>
+/// <summary>
+/// Holds the subscribers of the client's server-message events and delivers each message to the subscribers
+/// of its kind.
+/// </summary>
 /// <remarks>
-/// Each kind of message has its own sequential subscriber set, so a subscriber sees one callback at a time and a handler that throws is logged
-/// without stopping the later subscribers. Completing the set drops the deliveries that have not started, while a handler that already started runs
-/// to completion.
+/// Each kind of message has its own sequential subscriber set, so a subscriber sees one callback at a time
+/// and a handler that throws is logged without stopping the later subscribers. Completing the set drops the deliveries
+/// that have not started, while a handler that already started runs to completion.
 /// </remarks>
 internal sealed class ServerMessageSubscriberSet
 {
@@ -20,7 +23,9 @@ internal sealed class ServerMessageSubscriberSet
 
 	/// <param name="eventSender">The sender reported to diagnostics and refresh subscribers.</param>
 	/// <param name="documentKeyComparer">The identity under which diagnostics payloads are for one document.</param>
-	/// <param name="testHooks">The test-only hooks, or <see cref="LanguageServerClientTestHooks.None"/> for production.</param>
+	/// <param name="testHooks">
+	/// The test-only hooks, or <see cref="LanguageServerClientTestHooks.None"/> for production.
+	/// </param>
 	/// <param name="logger">The logger that receives the failures of subscriber handlers.</param>
 	internal ServerMessageSubscriberSet(
 		object eventSender,
@@ -39,12 +44,10 @@ internal sealed class ServerMessageSubscriberSet
 		// One set for each feature, so a handler receives one callback for each feature the server asked about and each callback names its feature.
 		_serverRefreshSubscribers =
 		[
-			.. s_refreshKinds.Select(kind =>
-				new SequentialSignalSubscriberSet<EventHandler<ServerRefreshRequestedEventArgs>>(
-					handler => handler(eventSender, new ServerRefreshRequestedEventArgs(kind)),
-					exception => logger.LogWarning(exception, "Server refresh request handler threw; later subscribers will still be notified.")
-				)
-			),
+			.. s_refreshKinds.Select(kind => new SequentialSignalSubscriberSet<EventHandler<ServerRefreshRequestedEventArgs>>(
+				handler => handler(eventSender, new ServerRefreshRequestedEventArgs(kind)),
+				exception => logger.LogWarning(exception, "Server refresh request handler threw; later subscribers will still be notified.")
+			)),
 		];
 
 		_negotiatedCapabilitiesChangedSubscribers = new(
@@ -55,14 +58,16 @@ internal sealed class ServerMessageSubscriberSet
 		PartialResults = new PartialResultTracker(logger);
 	}
 
-	/// <summary>The subscribers of the partial results that the server streams under a token, which the handlers receive inline.</summary>
+	/// <summary>
+	/// The subscribers of the partial results that the server streams under a token, which the handlers receive inline.
+	/// </summary>
 	internal PartialResultTracker PartialResults { get; }
 
 	/// <summary>Whether every subscription has finished draining.</summary>
 	/// <remarks>
-	/// A subscriber set that was completed, or a subscriber that was removed, stops reporting a handler that is still running, so a test waits
-	/// an absence window for such a handler. It is an internal state property that tests read to wait for quiescence; production code never branches
-	/// on it.
+	/// A subscriber set that was completed, or a subscriber that was removed, stops reporting a handler
+	/// that is still running, so a test waits an absence window for such a handler. It is an internal state property
+	/// that tests read to wait for quiescence; production code never branches on it.
 	/// </remarks>
 	internal bool IsIdle =>
 		_diagnosticsPublishedSubscribers.IsIdle
@@ -115,7 +120,10 @@ internal sealed class ServerMessageSubscriberSet
 	internal void InvokeDiagnosticsPublished(DiagnosticsDocumentKey documentKey, PublishDiagnosticsParams parameters) =>
 		_diagnosticsPublishedSubscribers.Dispatch(documentKey, parameters);
 
-	/// <summary>Completes subscriber delivery, so a payload that is still queued for a subscriber is dropped instead of being delivered.</summary>
+	/// <summary>
+	/// Completes subscriber delivery, so a payload that is still queued for a subscriber is dropped
+	/// instead of being delivered.
+	/// </summary>
 	/// <remarks>
 	/// A handler that already started still runs to completion; only the queued-but-not-started payloads are dropped.
 	/// </remarks>

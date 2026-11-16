@@ -24,14 +24,18 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>The shared <see cref="IndentationGuideRenderer"/> scenarios that run identically across the editor bindings.</summary>
+/// <summary>
+/// The shared <see cref="IndentationGuideRenderer"/> scenarios that run identically across the editor bindings.
+/// </summary>
 /// <remarks>
-/// A binding supplies the draw-capture and frozen-pen hooks below, because one engine records a <c>DrawingGroup</c> of a <c>DrawingVisual</c>
-/// and the other records into a <c>DrawingGroup</c> directly.
+/// A binding supplies the draw-capture and frozen-pen hooks below, because one engine records a <c>DrawingGroup</c>
+/// of a <c>DrawingVisual</c> and the other records into a <c>DrawingGroup</c> directly.
 /// </remarks>
 public abstract class IndentationGuideRendererTestsBase
 {
-	/// <summary>Runs the renderer's draw pass into a captured drawing, so the recorded guides can be inspected.</summary>
+	/// <summary>
+	/// Runs the renderer's draw pass into a captured drawing, so the recorded guides can be inspected.
+	/// </summary>
 	/// <param name="renderer">The renderer to run.</param>
 	/// <param name="textView">The text view to draw against.</param>
 	/// <returns>The captured drawing, or <see langword="null"/> when nothing was drawn.</returns>
@@ -430,7 +434,9 @@ public abstract class IndentationGuideRendererTestsBase
 		Assert.IsEmpty(ReadGuides(Render(new IndentationGuideRenderer(textView), textView)));
 	}
 
-	/// <summary>Draws the guides after the view laid its lines out again, which a caret that changes line invalidates.</summary>
+	/// <summary>
+	/// Draws the guides after the view laid its lines out again, which a caret that changes line invalidates.
+	/// </summary>
 	private Guide[] ReadLaidOutGuides(TextEditor editor, IndentationGuideRenderer renderer)
 	{
 		editor.TextArea.TextView.EnsureVisualLines();

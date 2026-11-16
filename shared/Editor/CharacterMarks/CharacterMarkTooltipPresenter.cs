@@ -13,13 +13,18 @@ namespace Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 
 #endif // AVALONIA
 
-/// <summary>Shows the description of the marked character under the pointer in a tooltip that closes when the pointer leaves the mark.</summary>
+/// <summary>
+/// Shows the description of the marked character under the pointer in a tooltip that closes when the pointer leaves
+/// the mark.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The tooltip opens as soon as the pointer is over the box of a mark and moves with the pointer from one mark to the next.
+/// The tooltip opens as soon as the pointer is over the box of a mark and moves with the pointer from one mark
+/// to the next.
 /// </para>
 /// <para>
-/// It closes when the pointer leaves the mark or the text view, and when the text view lays out its lines again, because the text moved.
+/// It closes when the pointer leaves the mark or the text view, and when the text view lays
+/// out its lines again, because the text moved.
 /// </para>
 /// <para>
 /// Use it on the thread of its text view.
@@ -45,7 +50,9 @@ internal sealed class CharacterMarkTooltipPresenter : IDisposable
 		textView.VisualLinesChanged += HandleVisualLinesChanged;
 	}
 
-	/// <summary>The description that the open tooltip shows, or <see langword="null"/> while no tooltip is open.</summary>
+	/// <summary>
+	/// The description that the open tooltip shows, or <see langword="null"/> while no tooltip is open.
+	/// </summary>
 	internal string? ShownDescription { get; private set; }
 
 	/// <summary>Opens, moves or closes the tooltip for a pointer at a position of the text view.</summary>

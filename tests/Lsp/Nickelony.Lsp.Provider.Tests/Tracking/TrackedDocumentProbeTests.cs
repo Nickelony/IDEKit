@@ -20,7 +20,13 @@ public sealed class TrackedDocumentProbeTests
 
 		Assert.IsFalse(probe.IsTracked(TestDocumentUris.NonFile));
 
-		documents.Synchronize(documentUri: TestDocumentUris.NonFile, content: "text", leases: DocumentLeaseKinds.Open, includeChangeRange: false, requestLease: null);
+		documents.Synchronize(
+			documentUri: TestDocumentUris.NonFile,
+			content: "text",
+			leases: DocumentLeaseKinds.Open,
+			includeChangeRange: false,
+			requestLease: null
+		);
 
 		Assert.IsTrue(probe.IsTracked(TestDocumentUris.NonFile));
 	}

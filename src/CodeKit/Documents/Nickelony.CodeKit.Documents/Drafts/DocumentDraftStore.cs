@@ -9,18 +9,23 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Drafts;
 
-/// <summary>Keeps the unsaved text of documents in a folder the host names, one file per document, so a crash loses no typing.</summary>
+/// <summary>
+/// Keeps the unsaved text of documents in a folder the host names, one file per document, so a crash loses no typing.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Each draft is written atomically beside its final name, so a crash leaves the previous draft or the complete new one, never a partial file.
-/// The folder belongs to the host, which places it in the data of the user and, for a host with several workspaces, apart for each, because the store
-/// lists every draft in the folder. The store creates the folder when it writes the first draft.
+/// Each draft is written atomically beside its final name, so a crash leaves the previous
+/// draft or the complete new one, never a partial file. The folder belongs to the host, which places it in the data
+/// of the user and, for a host with several workspaces, apart for each, because the store lists every draft
+/// in the folder. The store creates the folder when it writes the first draft.
 /// </para>
 /// <para>
-/// The file of a draft is named for a hash of its document URI, so one document has one file, and a write replaces the earlier draft.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#drafts">document store guide</see>
+/// The file of a draft
+/// is named for a hash of its document URI, so one document has one file, and a write replaces the earlier draft. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#drafts">document store guide</see>
 /// owns the rules of the files,
-/// and the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#autosave-and-drafts">document views guide</see>
+/// and the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#autosave-and-drafts">document views guide</see>
 /// describes the synchronizer that keeps drafts current and the restore that offers them back.
 /// </para>
 /// </remarks>
@@ -53,7 +58,8 @@ public sealed class DocumentDraftStore
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>
 	/// <see cref="DocumentDraftOutcome.Written"/>, <see cref="DocumentDraftOutcome.Canceled"/>,
-	/// or <see cref="DocumentDraftOutcome.Failed"/> with the <see cref="DocumentOperationFailureCodes.WriteFailed"/> code.
+	/// or <see cref="DocumentDraftOutcome.Failed"/>
+	/// with the <see cref="DocumentOperationFailureCodes.WriteFailed"/> code.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	public async Task<DocumentDraftResult> WriteAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
@@ -102,8 +108,10 @@ public sealed class DocumentDraftStore
 	/// <param name="documentUri">The document whose draft goes.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>
-	/// <see cref="DocumentDraftOutcome.Deleted"/> whether or not a draft existed, <see cref="DocumentDraftOutcome.Canceled"/>,
-	/// or <see cref="DocumentDraftOutcome.Failed"/> with the <see cref="DocumentOperationFailureCodes.DeleteFailed"/> code.
+	/// <see cref="DocumentDraftOutcome.Deleted"/> whether
+	/// or not a draft existed, <see cref="DocumentDraftOutcome.Canceled"/>,
+	/// or <see cref="DocumentDraftOutcome.Failed"/>
+	/// with the <see cref="DocumentOperationFailureCodes.DeleteFailed"/> code.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	public Task<DocumentDraftResult> DeleteAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
@@ -131,7 +139,9 @@ public sealed class DocumentDraftStore
 
 	/// <summary>Reads every draft in the folder.</summary>
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
-	/// <returns>The drafts oldest first, and the draft files that could not be read; an absent folder holds no draft.</returns>
+	/// <returns>
+	/// The drafts oldest first, and the draft files that could not be read; an absent folder holds no draft.
+	/// </returns>
 	/// <exception cref="OperationCanceledException">The read was canceled.</exception>
 	public async Task<DocumentDraftReadResult> ReadAllAsync(CancellationToken cancellationToken = default)
 	{

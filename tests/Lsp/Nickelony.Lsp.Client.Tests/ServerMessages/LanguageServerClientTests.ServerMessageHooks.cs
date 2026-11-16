@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Client.Tests;
 public sealed partial class LanguageServerClientTests
 {
 	/// <summary>
-	/// Starts a client whose server the test scripts: the test pushes the frames the JSON-RPC connection reads and inspects the frames it writes,
-	/// and the client has the given hooks.
+	/// Starts a client whose server the test scripts: the test pushes the frames the JSON-RPC connection reads
+	/// and inspects the frames it writes, and the client has the given hooks.
 	/// </summary>
 	private static async Task<(
 		LanguageServerClient Client,

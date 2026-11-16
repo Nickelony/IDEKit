@@ -3,8 +3,9 @@ using System.Diagnostics;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// Covers the bounded standard-error buffer a session keeps for failure diagnostics: a noisy server must not be able to grow
-/// the buffer without bound, and the summary must stay compact and ordered. It also covers the process-exit probe of a session.
+/// Covers the bounded standard-error buffer a session keeps for failure diagnostics: a noisy server must not be able
+/// to grow the buffer without bound, and the summary must stay compact and ordered. It also covers the process-exit
+/// probe of a session.
 /// </summary>
 [TestClass]
 public sealed class ConnectionSessionTests

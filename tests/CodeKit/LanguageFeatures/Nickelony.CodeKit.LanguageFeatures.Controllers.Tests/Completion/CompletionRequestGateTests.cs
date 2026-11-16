@@ -5,12 +5,14 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies the request pipeline of the completion request gate: admission as the newest request, the contained failures,
-/// the application of a decision, and the creation rules. The stale-decision, scheduling, and disposal concerns live in the sibling partials.
+/// Verifies the request pipeline of the completion request gate: admission as the newest request,
+/// the contained failures, the application of a decision, and the creation rules. The stale-decision, scheduling,
+/// and disposal concerns live in the sibling partials.
 /// </summary>
 /// <remarks>
-/// The tests share <see cref="CompletionRequestGateTestHost"/>, which owns a manual dispatcher and records what the gate applied and reported.
-/// A test that awaits a pending provider pumps the dispatcher instead, because the host installs its synchronization context.
+/// The tests share <see cref="CompletionRequestGateTestHost"/>, which owns a manual
+/// dispatcher and records what the gate applied and reported. A test that awaits a pending provider pumps
+/// the dispatcher instead, because the host installs its synchronization context.
 /// </remarks>
 [TestClass]
 public sealed partial class CompletionRequestGateTests

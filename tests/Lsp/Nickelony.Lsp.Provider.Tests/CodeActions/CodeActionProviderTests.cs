@@ -20,7 +20,10 @@ public sealed class CodeActionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(12, 5)), CancellationToken.None);
+			.GetCodeActionsAsync(
+				new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(12, 5)),
+				CancellationToken.None
+			);
 
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 		JsonElement range = request.Parameters.GetProperty("range");
@@ -38,7 +41,10 @@ public sealed class CodeActionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)), CancellationToken.None);
+			.GetCodeActionsAsync(
+				new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)),
+				CancellationToken.None
+			);
 
 		Assert.AreEqual(0, pipeline.SingleRequest.Parameters.GetProperty("context").GetProperty("diagnostics").GetArrayLength());
 	}
@@ -49,7 +55,10 @@ public sealed class CodeActionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)), CancellationToken.None);
+			.GetCodeActionsAsync(
+				new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)),
+				CancellationToken.None
+			);
 
 		Func<ILanguageServerClient, bool>? gate = pipeline.SingleRequest.SupportsRequest;
 
@@ -112,7 +121,10 @@ public sealed class CodeActionProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		IReadOnlyList<CodeAction> actions = await CreateProvider(pipeline)
-			.GetCodeActionsAsync(new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)), CancellationToken.None);
+			.GetCodeActionsAsync(
+				new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new TextRange(0, 5)),
+				CancellationToken.None
+			);
 
 		Assert.IsEmpty(actions);
 	}

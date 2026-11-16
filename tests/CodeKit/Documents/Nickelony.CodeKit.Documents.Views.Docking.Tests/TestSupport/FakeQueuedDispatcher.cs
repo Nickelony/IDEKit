@@ -2,7 +2,10 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Documents.Views.Docking.Tests;
 
-/// <summary>A dispatcher on the test thread that queues posted work until a test pumps it, so a test can leave a posted call pending.</summary>
+/// <summary>
+/// A dispatcher on the test thread that queues posted work until a test pumps it, so a test can leave a posted
+/// call pending.
+/// </summary>
 internal sealed class FakeQueuedDispatcher : IUiDispatcher
 {
 	private readonly Queue<Action> _queue = new();

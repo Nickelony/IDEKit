@@ -8,7 +8,9 @@ namespace Nickelony.Toolkit.TreeList;
 public sealed record TreeListEditRequest<TItem, TKey>(TreeListEditKind Kind, string Text)
 	where TKey : notnull
 {
-	/// <summary>Whether <see cref="Item"/> and <see cref="Key"/> are set; a creation at the top level has no parent item.</summary>
+	/// <summary>
+	/// Whether <see cref="Item"/> and <see cref="Key"/> are set; a creation at the top level has no parent item.
+	/// </summary>
 	public bool HasItem { get; init; }
 
 	/// <summary>The item that is renamed, or the parent of the new item.</summary>

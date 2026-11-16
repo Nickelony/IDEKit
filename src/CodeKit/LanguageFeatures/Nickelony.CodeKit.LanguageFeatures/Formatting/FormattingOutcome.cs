@@ -9,14 +9,19 @@ public enum FormattingOutcome
 	/// <summary>The provider's edits were applied to the editor's document.</summary>
 	Applied = 1,
 
-	/// <summary>The provider declined, returned no edits for the document, or returned edits that change nothing.</summary>
+	/// <summary>
+	/// The provider declined, returned no edits for the document, or returned edits that change nothing.
+	/// </summary>
 	NothingToApply = 2,
 
-	/// <summary>The document changed while the provider was working, so its edits do not fit the new text and none were applied.</summary>
+	/// <summary>
+	/// The document changed while the provider was working, so its edits do not fit the new text and none were applied.
+	/// </summary>
 	Stale = 3,
 
 	/// <summary>
-	/// The provider's edits could not be applied together, because one lies outside the document or two conflict, so none were applied.
+	/// The provider's edits could not be applied together, because one lies outside the document or two conflict,
+	/// so none were applied.
 	/// </summary>
 	Rejected = 4,
 

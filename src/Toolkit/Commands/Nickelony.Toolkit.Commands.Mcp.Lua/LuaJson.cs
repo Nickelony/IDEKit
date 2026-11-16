@@ -7,11 +7,15 @@ using Lua;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 
-/// <summary>Converts between JSON and the values of the Lua interpreter, in the one shape a command's arguments and answers take.</summary>
+/// <summary>
+/// Converts between JSON and the values of the Lua interpreter, in the one shape a command's arguments
+/// and answers take.
+/// </summary>
 /// <remarks>
-/// A table with only the keys 1 to n is a JSON array and any other table is an object, so an empty table is an empty object.
-/// A number with no fraction is a JSON integer. A conversion to JSON stops at a byte bound that it checks as it writes, because a table that holds
-/// one table twice has more paths than nodes and the written text can be exponentially larger than the value in memory.
+/// A table with only the keys 1 to n is a JSON array and any other table is an object, so an empty
+/// table is an empty object. A number with no fraction is a JSON integer. A conversion to JSON stops at a byte bound
+/// that it checks as it writes, because a table that holds one table twice has more paths than nodes and the written
+/// text can be exponentially larger than the value in memory.
 /// </remarks>
 internal static class LuaJson
 {
@@ -28,12 +32,12 @@ internal static class LuaJson
 	/// <param name="maxBytes">The most bytes of JSON text the value may write.</param>
 	/// <param name="cancellationToken">A token that can cancel the conversion.</param>
 	/// <exception cref="InvalidOperationException">
-	/// The value holds a function, a thread, a user value, a non-finite number, a table nested too deeply or more than <paramref name="maxBytes"/>
-	/// bytes of JSON.
+	/// The value holds a function, a thread, a user value, a non-finite number, a table nested too deeply
+	/// or more than <paramref name="maxBytes"/> bytes of JSON.
 	/// </exception>
 	internal static JsonElement ToElement(LuaValue value, int maxBytes, CancellationToken cancellationToken)
 	{
-		using JsonDocument document = JsonDocument.Parse(ToText(value, maxBytes, cancellationToken));
+		using var document = JsonDocument.Parse(ToText(value, maxBytes, cancellationToken));
 		return document.RootElement.Clone();
 	}
 
@@ -42,8 +46,8 @@ internal static class LuaJson
 	/// <param name="maxBytes">The most bytes of JSON text the value may write.</param>
 	/// <param name="cancellationToken">A token that can cancel the conversion.</param>
 	/// <exception cref="InvalidOperationException">
-	/// The value holds a function, a thread, a user value, a non-finite number, a table nested too deeply or more than <paramref name="maxBytes"/>
-	/// bytes of JSON.
+	/// The value holds a function, a thread, a user value, a non-finite number, a table nested too deeply
+	/// or more than <paramref name="maxBytes"/> bytes of JSON.
 	/// </exception>
 	internal static string ToText(LuaValue value, int maxBytes, CancellationToken cancellationToken)
 	{
@@ -59,12 +63,14 @@ internal static class LuaJson
 		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
-	/// <summary>Converts the JSON text of an answer to a Lua value; the text <c>Completed.</c> of a command without data is nil.</summary>
+	/// <summary>
+	/// Converts the JSON text of an answer to a Lua value; the text <c>Completed.</c> of a command without data is nil.
+	/// </summary>
 	internal static LuaValue FromText(string text)
 	{
 		try
 		{
-			using JsonDocument document = JsonDocument.Parse(text);
+			using var document = JsonDocument.Parse(text);
 			return FromElement(document.RootElement);
 		}
 		catch (JsonException)
@@ -191,7 +197,10 @@ internal static class LuaJson
 		{
 			LuaValueType.String => key.Read<string>(),
 			LuaValueType.Number => key.Read<double>().ToString("R", CultureInfo.InvariantCulture),
-			_ => throw new InvalidOperationException($"A table key of type {key.Type} cannot be sent to a command, because a JSON member name is text."),
+
+			_ => throw new InvalidOperationException(
+				$"A table key of type {key.Type} cannot be sent to a command, because a JSON member name is text."
+			),
 		};
 	}
 

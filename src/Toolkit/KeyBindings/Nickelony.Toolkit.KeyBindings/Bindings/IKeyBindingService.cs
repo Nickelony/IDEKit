@@ -1,74 +1,91 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// Provides runtime key binding lookup, display text, validation, rebinding, and reset operations, plus a <see cref="BindingsChanged"/> notification.
+/// Provides runtime key binding lookup, display text, validation, rebinding, and reset operations,
+/// plus a <see cref="BindingsChanged"/> notification.
 /// </summary>
 /// <remarks>
 /// <para>
 /// Mutations run one at a time, in the order they reach the service. The complete candidate state is validated,
-/// persisted through the overrides store, and only then published as one immutable snapshot, so a concurrent reader never observes
-/// data from two rebuilds and a failed or throwing store call leaves the runtime state unchanged. A mutation continues on whichever thread
-/// the store's task completes on, and <see cref="BindingsChanged"/> is raised there unless <see cref="KeyBindingServiceOptions.Dispatcher"/> posts
-/// it to the UI thread, which a host whose handler touches the UI sets.
+/// persisted through the overrides store, and only then published as one immutable snapshot, so a concurrent
+/// reader never observes data from two rebuilds and a failed or throwing store call leaves the runtime state unchanged.
+/// A mutation continues on whichever thread the store's task completes on, and <see cref="BindingsChanged"/> is raised
+/// there unless <see cref="KeyBindingServiceOptions.Dispatcher"/> posts it to the UI thread, which a host whose handler
+/// touches the UI sets.
 /// </para>
 /// <para>
-/// A command's bindings can be scoped to a <see cref="KeyBindingDescriptor.Context"/> token; <see langword="null"/> is the only always-active token.
-/// An empty or whitespace-only token is never declared, so a lookup with one resolves only the always-active bindings. Two bindings only compete
-/// when their contexts can be active at the same time, so the same chord can be bound in two different contexts.
+/// A command's bindings can be scoped to a <see cref="KeyBindingDescriptor.Context"/> token;
+/// <see langword="null"/> is the only always-active token. An empty or whitespace-only token is never declared,
+/// so a lookup with one resolves only the always-active bindings. Two bindings only compete when their contexts
+/// can be active at the same time, so the same chord can be bound in two different contexts.
 /// </para>
 /// <para>
-/// <see cref="Validate"/>, <see cref="ApplyAsync"/>, <see cref="ResetAsync"/>, and <see cref="ResetAllAsync"/> all validate the state
-/// the operation would produce, so a <see cref="KeyBindingOutcome.Conflict"/> or <see cref="KeyBindingOutcome.PrefixConflict"/> can describe
-/// a binding another command keeps or regains when the operation removes or restores an entry. Override entries whose command the catalog
-/// does not contain are preserved in every written snapshot, and a claim that would collide with one is refused for every policy.
+/// <see cref="Validate"/>, <see cref="ApplyAsync"/>, <see cref="ResetAsync"/>,
+/// and <see cref="ResetAllAsync"/> all validate the state the operation would produce,
+/// so a <see cref="KeyBindingOutcome.Conflict"/> or <see cref="KeyBindingOutcome.PrefixConflict"/>
+/// can describe a binding another command keeps or regains when the operation removes or restores an entry.
+/// Override entries whose command the catalog does not contain are preserved in every written snapshot, and a claim
+/// that would collide with one is refused for every policy.
 /// </para>
 /// <para>
-/// A semantic rejection is reported as a <see cref="KeyBindingOutcome"/> and leaves the state unchanged; a malformed call - an uninitialized chord
-/// or an undefined policy value - throws instead, before the returned task exists. The <c>commandId</c> parameters reject <see langword="null"/>,
-/// but an id that no cataloged command has, such as an empty one, is an unknown command and is reported through the outcome rather than by throwing.
-/// A canceled token is reported as <see cref="KeyBindingOutcome.Canceled"/> with no state change. Command ids compare ordinally.
+/// A semantic
+/// rejection is reported as a <see cref="KeyBindingOutcome"/> and leaves the state unchanged; a malformed call -
+/// an uninitialized chord or an undefined policy value - throws instead, before the returned task exists.
+/// The <c>commandId</c> parameters reject <see langword="null"/>, but an id
+/// that no cataloged command has, such as an empty one, is an unknown command and is reported through the outcome
+/// rather than by throwing. A canceled token is reported as <see cref="KeyBindingOutcome.Canceled"/>
+/// with no state change. Command ids compare ordinally.
 /// </para>
 /// </remarks>
 public interface IKeyBindingService : IKeyBindingResolver
 {
 	/// <summary>
-	/// Raised after the runtime maps are rebuilt by an <see cref="ApplyAsync"/>, <see cref="ResetAsync"/>, or <see cref="ResetAllAsync"/> operation.
+	/// Raised after the runtime maps are rebuilt by an <see cref="ApplyAsync"/>, <see cref="ResetAsync"/>,
+	/// or <see cref="ResetAllAsync"/> operation.
 	/// </summary>
 	/// <remarks>
-	/// The event data names the command whose bindings changed, or sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/> when the change
-	/// could reach other commands. An exception thrown by a handler propagates to the operation that raised the event, after the state was committed;
-	/// with a <see cref="KeyBindingServiceOptions.Dispatcher"/> the event is posted, so the exception reaches the unhandled-exception path
-	/// of the dispatcher and the operation does not wait for the handler.
+	/// The event data names the command
+	/// whose bindings changed, or sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/> when the change
+	/// could reach other commands. An exception thrown by a handler propagates to the operation that raised the event,
+	/// after the state was committed; with a <see cref="KeyBindingServiceOptions.Dispatcher"/> the event is posted,
+	/// so the exception reaches the unhandled-exception path of the dispatcher and the operation does not wait
+	/// for the handler.
 	/// </remarks>
 	event EventHandler<BindingsChangedEventArgs>? BindingsChanged;
 
 	/// <summary>Lists every context token the catalog declares, or an empty set when it declares none.</summary>
 	/// <remarks>
-	/// Check the host's context token against this set to catch a typo. An undeclared token resolves only the always-active bindings,
-	/// exactly like <see langword="null"/>, so a typo silently disables context scoping without any error. The comparison is ordinal.
+	/// Check the host's context token against this set to catch a typo. An undeclared token resolves
+	/// only the always-active bindings, exactly like <see langword="null"/>, so a typo silently disables context
+	/// scoping without any error. The comparison is ordinal.
 	/// </remarks>
 	IReadOnlySet<string> Contexts { get; }
 
 	/// <summary>Returns the bindings that currently dispatch to a command.</summary>
 	/// <param name="commandId">The id of the command whose current bindings are returned.</param>
 	/// <returns>
-	/// The bindings that currently dispatch to the command; an empty list when the command is not cataloged, was explicitly unbound,
-	/// or has every binding shadowed by another command's override.
+	/// The bindings that currently dispatch to the command; an empty list when the command is not cataloged,
+	/// was explicitly unbound, or has every binding shadowed by another command's override.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A catalog default that another command's override shadows is omitted in the override's context until that override is removed;
-	/// the command's stored bindings are unchanged. Bindings are returned in stored order: catalog declaration order for a command
-	/// without an override, otherwise the order of its override entry.
+	/// A catalog default that another command's override shadows is omitted in the override's
+	/// context until that override is removed; the command's stored bindings are unchanged. Bindings are returned
+	/// in stored order: catalog declaration order for a command without an override, otherwise the order
+	/// of its override entry.
 	/// </remarks>
 	IReadOnlyList<KeyChord> GetBindings(string commandId);
 
 	/// <summary>
-	/// Returns the display text for a command's current bindings, rendered by the configured <see cref="IKeyDisplayTextFormatter"/>.
+	/// Returns the display text for a command's current bindings,
+	/// rendered by the configured <see cref="IKeyDisplayTextFormatter"/>.
 	/// </summary>
 	/// <param name="commandId">The id of the command whose display text is returned.</param>
 	/// <param name="fallbackDisplayText">The text returned when the command has no bindings.</param>
-	/// <returns>The display text for the command's bindings, or <paramref name="fallbackDisplayText"/> when the command has no bindings.</returns>
+	/// <returns>
+	/// The display text for the command's bindings, or <paramref name="fallbackDisplayText"/> when the command
+	/// has no bindings.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="commandId"/> or <paramref name="fallbackDisplayText"/> is <see langword="null"/>.
 	/// </exception>
@@ -77,28 +94,34 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// </remarks>
 	string GetDisplayText(string commandId, string fallbackDisplayText = "");
 
-	/// <summary>Validates a proposed binding set for a command without mutating state, under a conflict policy.</summary>
+	/// <summary>
+	/// Validates a proposed binding set for a command without mutating state, under a conflict policy.
+	/// </summary>
 	/// <param name="commandId">The id of the command the proposed binding set applies to.</param>
 	/// <param name="bindings">The proposed binding set to validate.</param>
 	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
 	/// <returns>The outcome of the validation.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// <paramref name="bindings"/> contains an uninitialized key chord,
+	/// or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The outcome
-	/// accounts for the command's remapping policy, repeated chords, conflicts with other commands, and the state the change itself produces.
-	/// The policy is applied exactly as <see cref="ApplyAsync"/> applies it, so a <see cref="KeyBindingOutcome.Succeeded"/>
-	/// outcome means the proposal passes the checks <see cref="ApplyAsync"/> makes
-	/// before it persists, although <see cref="ApplyAsync"/> can still return <see cref="KeyBindingOutcome.PersistenceFailed"/>; a rejected proposal
-	/// under the default <see cref="KeyBindingConflictPolicy.Reject"/> does not say whether <see cref="KeyBindingConflictPolicy.Replace"/>
-	/// would accept it. The state is not mutated.
+	/// The outcome accounts for the command's remapping policy, repeated chords,
+	/// conflicts with other commands, and the state the change itself produces. The policy is applied
+	/// exactly as <see cref="ApplyAsync"/> applies it, so a <see cref="KeyBindingOutcome.Succeeded"/>
+	/// outcome means the proposal passes the checks <see cref="ApplyAsync"/> makes before it persists,
+	/// although <see cref="ApplyAsync"/> can still return <see cref="KeyBindingOutcome.PersistenceFailed"/>;
+	/// a rejected proposal under the default <see cref="KeyBindingConflictPolicy.Reject"/> does not say
+	/// whether <see cref="KeyBindingConflictPolicy.Replace"/> would accept it. The state is not mutated.
 	/// </para>
 	/// <para>
-	/// Failures are reported in this order: <see cref="KeyBindingOutcome.UnknownCommand"/>, <see cref="KeyBindingOutcome.HostReserved"/>,
-	/// <see cref="KeyBindingOutcome.HostManaged"/>, <see cref="KeyBindingOutcome.DuplicateInCommand"/>, <see cref="KeyBindingOutcome.PrefixConflict"/>,
+	/// Failures are reported in this order: <see cref="KeyBindingOutcome.UnknownCommand"/>,
+	/// <see cref="KeyBindingOutcome.HostReserved"/>, <see cref="KeyBindingOutcome.HostManaged"/>,
+	/// <see cref="KeyBindingOutcome.DuplicateInCommand"/>, <see cref="KeyBindingOutcome.PrefixConflict"/>,
 	/// then <see cref="KeyBindingOutcome.Conflict"/>.
 	/// </para>
 	/// </remarks>
@@ -108,35 +131,45 @@ public interface IKeyBindingService : IKeyBindingResolver
 		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
 	);
 
-	/// <summary>Replaces a command's binding set, persists it through the overrides store, and publishes the new runtime maps.</summary>
+	/// <summary>
+	/// Replaces a command's binding set, persists it through the overrides store, and publishes the new runtime maps.
+	/// </summary>
 	/// <param name="commandId">The id of the command to rebind.</param>
 	/// <param name="bindings">The binding set to store for the command.</param>
 	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <returns>The outcome of the operation.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// <paramref name="bindings"/> contains an uninitialized key chord,
+	/// or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The accepted binding set cannot produce a consistent runtime state. This indicates an internal invariant violation
-	/// rather than a rejected proposal; the runtime state and the overrides store are left unchanged.
+	/// The accepted binding set cannot produce a consistent runtime state. This indicates an internal invariant
+	/// violation rather than a rejected proposal; the runtime state and the overrides store are left unchanged.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The proposal is checked against the remapping policy, repeated chords,
-	/// conflicts with other commands, and prefix relationships. <see cref="KeyBindingConflictPolicy.Reject"/> fails on any conflict,
+	/// The proposal is checked against the remapping policy, repeated chords, conflicts with other commands,
+	/// and prefix relationships. <see cref="KeyBindingConflictPolicy.Reject"/> fails on any conflict,
 	/// and <see cref="KeyBindingConflictPolicy.Replace"/> lets the proposal take precedence over remappable commands,
-	/// as the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#overrides-and-precedence">guide</see> describes.
-	/// A conflict with a command that is not <see cref="KeyBindingRemappingPolicy.Remappable"/> is rejected for both policies, and a prefix
-	/// relationship is reported as <see cref="KeyBindingOutcome.PrefixConflict"/> for both.
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#overrides-and-precedence">guide</see>
+	/// describes. A conflict with a command that is not <see cref="KeyBindingRemappingPolicy.Remappable"/> is rejected
+	/// for both policies, and a prefix relationship is reported as <see cref="KeyBindingOutcome.PrefixConflict"/>
+	/// for both.
 	/// </para>
 	/// <para>
-	/// An empty binding set stores an explicit override that unbinds the command. Every successful call
-	/// stores and persists an override entry and raises <see cref="BindingsChanged"/>, even when the proposed set equals the current bindings,
-	/// unless <see cref="KeyBindingServiceOptions.SuppressUnchangedApply"/> skips it. Each call persists the whole override snapshot, so a host
-	/// that rebinds many commands pays one store write per call. The snapshot is persisted before the runtime state changes: when the store reports
-	/// failure or throws, no runtime state changes and <see cref="KeyBindingOutcome.PersistenceFailed"/> is returned (or the exception propagates).
+	/// An empty binding
+	/// set stores an explicit override that unbinds the command. Every successful call stores and persists an override
+	/// entry and raises <see cref="BindingsChanged"/>, even when the proposed set equals the current bindings,
+	/// unless <see cref="KeyBindingServiceOptions.SuppressUnchangedApply"/> skips it. Each call persists
+	/// the whole override snapshot, so a host that rebinds many commands pays
+	/// one store write per call. The snapshot is persisted before the runtime state changes: when the store reports
+	/// failure or throws, no runtime state changes and <see cref="KeyBindingOutcome.PersistenceFailed"/> is returned
+	/// (or the exception propagates).
 	/// </para>
 	/// </remarks>
 	Task<KeyBindingOutcome> ApplyAsync(
@@ -152,14 +185,15 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// <returns>The outcome of the operation.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
-	/// The resulting binding set cannot produce a consistent runtime state. This indicates an internal invariant violation; the runtime state
-	/// and the overrides store are left unchanged.
+	/// The resulting binding set cannot produce a consistent runtime state.
+	/// This indicates an internal invariant violation; the runtime state and the overrides store are left unchanged.
 	/// </exception>
 	/// <remarks>
-	/// The operation is a no-op that returns <see cref="KeyBindingOutcome.Succeeded"/> when the command has no override,
-	/// and returns <see cref="KeyBindingOutcome.UnknownCommand"/> for an uncataloged command. It is not policy-checked, so it removes
-	/// the override for any cataloged command. A restored default that collides with another command's binding is refused with no state change.
-	/// A default that another command's override shadows is restored but stays shadowed, so the command can end up with no dispatching binding
+	/// The operation is a no-op that returns <see cref="KeyBindingOutcome.Succeeded"/> when the command
+	/// has no override, and returns <see cref="KeyBindingOutcome.UnknownCommand"/> for an uncataloged command.
+	/// It is not policy-checked, so it removes the override for any cataloged command. A restored default
+	/// that collides with another command's binding is refused with no state change. A default that another command's
+	/// override shadows is restored but stays shadowed, so the command can end up with no dispatching binding
 	/// while the operation still reports <see cref="KeyBindingOutcome.Succeeded"/>.
 	/// </remarks>
 	Task<KeyBindingOutcome> ResetAsync(string commandId, CancellationToken cancellationToken = default);
@@ -168,25 +202,33 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <returns>The outcome of the operation.</returns>
 	/// <exception cref="InvalidOperationException">
-	/// The resulting binding set cannot produce a consistent runtime state. This indicates an internal invariant violation; the runtime state
-	/// and the overrides store are left unchanged.
+	/// The resulting binding set cannot produce a consistent runtime state.
+	/// This indicates an internal invariant violation; the runtime state and the overrides store are left unchanged.
 	/// </exception>
 	/// <remarks>
-	/// Preserved entries (overrides whose command the catalog does not contain) are kept. The operation is a no-op that returns
-	/// <see cref="KeyBindingOutcome.Succeeded"/> when the applied overrides contain no cataloged entry. Every restored default is validated
-	/// against the rest of the state, so the operation reports <see cref="KeyBindingOutcome.Conflict"/> without changing anything when a restored
-	/// default collides with an override entry it preserves.
+	/// Preserved entries (overrides whose command the catalog does not contain) are kept.
+	/// The operation is a no-op that returns <see cref="KeyBindingOutcome.Succeeded"/> when the applied overrides
+	/// contain no cataloged entry. Every restored default is validated against the rest of the state, so the operation
+	/// reports <see cref="KeyBindingOutcome.Conflict"/> without changing anything when a restored default collides
+	/// with an override entry it preserves.
 	/// </remarks>
 	Task<KeyBindingOutcome> ResetAllAsync(CancellationToken cancellationToken = default);
 
-	/// <summary>Validates a proposal as <see cref="Validate"/> does and also names the command and the chord of the collision.</summary>
+	/// <summary>
+	/// Validates a proposal as <see cref="Validate"/> does and also names the command and the chord of the collision.
+	/// </summary>
 	/// <param name="commandId">The id of the command to rebind.</param>
 	/// <param name="bindings">The proposed binding set for the command.</param>
 	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
-	/// <returns>The outcome of <see cref="Validate"/>, and for a conflict the owner and the chord when a command owns it.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <returns>
+	/// The outcome of <see cref="Validate"/>, and for a conflict the owner and the chord when a command owns it.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
+	/// <paramref name="bindings"/> contains an uninitialized key chord,
+	/// or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
 	/// <remarks>
 	/// A remap surface names the command that owns a colliding chord from the result.
@@ -197,31 +239,37 @@ public interface IKeyBindingService : IKeyBindingResolver
 		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
 	);
 
-	/// <summary>Lists the pairs of bindings that are legal as they are spelled and that the active keyboard layout makes name one key.</summary>
+	/// <summary>
+	/// Lists the pairs of bindings that are legal as they are spelled and that the active keyboard layout makes name
+	/// one key.
+	/// </summary>
 	/// <returns>
-	/// One collision for each pair of co-active bindings of two commands whose chords pair up stroke for stroke under the current layout;
-	/// an empty list when no pair collides.
+	/// One collision for each pair of co-active bindings of two commands whose chords pair up stroke for stroke
+	/// under the current layout; an empty list when no pair collides.
 	/// </returns>
 	/// <remarks>
-	/// The query changes nothing and raises nothing. A key binding editor shows
-	/// each result as a warning, so a user who switches layouts sees which bindings now compete: a stroke by position names the key that the layout
-	/// gives its place, so <c>Control+[Z]</c> of one command and <c>Control+W</c> of another collide on AZERTY only. The service refuses
-	/// such a pair only when a user proposes it; until then the dispatcher runs the binding by character when both readings of a press are bound.
-	/// Where the source of the layout learns it from key presses, the answer holds the places pressed so far.
+	/// The query changes nothing and raises nothing. A key binding editor shows each result
+	/// as a warning, so a user who switches layouts sees which bindings now compete: a stroke by position names the key
+	/// that the layout gives its place, so <c>Control+[Z]</c> of one command and <c>Control+W</c> of another collide
+	/// on AZERTY only. The service refuses such a pair only when a user proposes it; until then the dispatcher
+	/// runs the binding by character when both readings of a press are bound. Where the source of the layout learns
+	/// it from key presses, the answer holds the places pressed so far.
 	/// </remarks>
 	IReadOnlyList<KeyBindingLayoutCollision> GetLayoutCollisions();
 
 	/// <summary>Reads the overrides from the store again, validates them, and publishes them as one change.</summary>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <returns>
-	/// <see cref="KeyBindingOutcome.Succeeded"/> when the reloaded overrides were applied and <see cref="BindingsChanged"/>
-	/// was raised with <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>; <see cref="KeyBindingOutcome.InvalidOverrides"/> when the store
-	/// returned a document that cannot be applied or threw <see cref="InvalidDataException"/> because it cannot read its document,
-	/// which leaves the runtime state as it was; or <see cref="KeyBindingOutcome.Canceled"/>.
+	/// <see cref="KeyBindingOutcome.Succeeded"/> when the reloaded overrides were applied
+	/// and <see cref="BindingsChanged"/> was raised with <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>;
+	/// <see cref="KeyBindingOutcome.InvalidOverrides"/> when the store returned a document that cannot be applied
+	/// or threw <see cref="InvalidDataException"/> because it cannot read its document, which leaves the runtime state
+	/// as it was; or <see cref="KeyBindingOutcome.Canceled"/>.
 	/// </returns>
 	/// <remarks>
-	/// A host that watches the settings document calls it when the file changes, so it keeps the subscribers of <see cref="BindingsChanged"/>
-	/// instead of creating the service again. A store that throws any other exception propagates it and changes nothing.
+	/// A host that watches the settings document calls it when the file changes, so it keeps the subscribers
+	/// of <see cref="BindingsChanged"/> instead of creating the service again. A store that throws any other exception
+	/// propagates it and changes nothing.
 	/// </remarks>
 	Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default);
 }

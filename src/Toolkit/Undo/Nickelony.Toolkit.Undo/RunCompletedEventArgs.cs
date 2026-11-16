@@ -6,7 +6,9 @@ public sealed class RunCompletedEventArgs : EventArgs
 	/// <param name="history">The history that the call named.</param>
 	/// <param name="isRedo"><see langword="true"/> for a redo; <see langword="false"/> for an undo.</param>
 	/// <param name="result">What the call did.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="history"/> or <paramref name="result"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="history"/> or <paramref name="result"/> is <see langword="null"/>.
+	/// </exception>
 	public RunCompletedEventArgs(UndoHistory history, bool isRedo, UndoResult result)
 	{
 		ArgumentNullException.ThrowIfNull(history);

@@ -21,20 +21,23 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Mirrors the undo stack of one editor into the undo history of its document, and routes the undo and redo gestures of the editor to the history.
+/// Mirrors the undo stack of one editor into the undo history of its document, and routes the undo and redo gestures
+/// of the editor to the history.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The engine keeps recording typing and restoring the caret and the selection. The recorder pushes
-/// a marker into the group of every update, records one entry for the update in the history, and plays the engine groups back when the history
-/// undoes or redoes the entry, so typing, a replacement from the store and a command sit in one order. A run of single characters joins into one step
+/// The engine keeps recording typing and restoring the caret
+/// and the selection. The recorder pushes a marker into the group of every update, records one entry for the update
+/// in the history, and plays the engine groups back when the history undoes or redoes the entry, so typing,
+/// a replacement from the store and a command sit in one order. A run of single characters joins into one step
 /// within <see cref="EditorUndoRecorderOptions.TypingMergeWindow"/>.
 /// </para>
 /// <para>
-/// A document with several views is recorded by one recorder, the one that joined its line first, so the typing in another view
-/// is recorded when the store refreshes the recording view with it. The other recorders only route the gestures, and the next in line takes
-/// the recording over when the first recorder is disposed. An entry whose group the engine cannot play, because the stack was replaced or cleared,
-/// the recorder was disposed, or the group of an entry that left the history stands above it, degrades to a text entry that puts the text
+/// A document with several views is recorded by one recorder, the one that joined its line first,
+/// so the typing in another view is recorded when the store refreshes the recording view with it. The other recorders
+/// only route the gestures, and the next in line takes the recording over when the first recorder is disposed.
+/// An entry whose group the engine cannot play, because the stack was replaced or cleared, the recorder was disposed,
+/// or the group of an entry that left the history stands above it, degrades to a text entry that puts the text
 /// back through the store.
 /// </para>
 /// <para>
@@ -73,7 +76,9 @@ public sealed class EditorUndoRecorder : IDisposable
 	/// <param name="editor">The editor of the view.</param>
 	/// <param name="view">The view of the document that the editor shows, which is attached already.</param>
 	/// <param name="histories">Holds the history of the document and the store that the entries fall back on.</param>
-	/// <param name="options">The recorder options, or <see langword="null"/> for <see cref="EditorUndoRecorderOptions.Default"/>.</param>
+	/// <param name="options">
+	/// The recorder options, or <see langword="null"/> for <see cref="EditorUndoRecorderOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="view"/> or <paramref name="histories"/> is <see langword="null"/>.
 	/// </exception>
@@ -102,17 +107,25 @@ public sealed class EditorUndoRecorder : IDisposable
 	/// <summary>The history of the document of the view.</summary>
 	public UndoHistory History { get; }
 
-	/// <summary>Whether this recorder is the one that records the document, and not one that only routes the gestures of another view.</summary>
+	/// <summary>
+	/// Whether this recorder is the one that records the document, and not one that only routes the gestures
+	/// of another view.
+	/// </summary>
 	public bool IsRecording { get; private set; }
 
 	internal bool IsDisposed { get; private set; }
 
-	/// <summary>A number that changes whenever the engine groups of the entries recorded so far stop being playable.</summary>
+	/// <summary>
+	/// A number that changes whenever the engine groups of the entries recorded so far stop being playable.
+	/// </summary>
 	internal int Epoch => Volatile.Read(ref _epoch);
 
 	private DocumentUri Uri => (DocumentUri)History.Key;
 
-	/// <summary>Stops recording, gives the recording to another recorder of the document and degrades its entries to text entries.</summary>
+	/// <summary>
+	/// Stops recording, gives the recording to another recorder of the document and degrades its entries
+	/// to text entries.
+	/// </summary>
 	public void Dispose()
 	{
 		if (IsDisposed)
@@ -148,7 +161,10 @@ public sealed class EditorUndoRecorder : IDisposable
 	internal bool IsWithinTypingWindow(long earlier, long later) =>
 		_options.TypingMergeWindow > TimeSpan.Zero && _clock.GetElapsedTime(earlier, later) <= _options.TypingMergeWindow;
 
-	/// <summary>Tells whether the editor still holds the state that an entry of this recorder left, so a playback reaches the right groups.</summary>
+	/// <summary>
+	/// Tells whether the editor still holds the state that an entry of this recorder left, so a playback reaches
+	/// the right groups.
+	/// </summary>
 	internal UndoReadiness CheckPlayable()
 	{
 		if (_document is null || _stack is null || _head is null)
@@ -158,11 +174,13 @@ public sealed class EditorUndoRecorder : IDisposable
 	}
 
 	/// <summary>
-	/// Plays the engine groups of an entry back, so the engine restores the text, the caret and the selection, and waits for the store.
+	/// Plays the engine groups of an entry back, so the engine restores the text, the caret and the selection,
+	/// and waits for the store.
 	/// </summary>
 	/// <returns>
-	/// <see langword="true"/> when the engine played the groups, or the entry has none left to play; <see langword="false"/> when the engine stack
-	/// was out of step with the history, which the call put back and degraded the entries for, so the caller runs the text entry instead.
+	/// <see langword="true"/> when the engine played the groups, or the entry has none left to play;
+	/// <see langword="false"/> when the engine stack was out of step with the history, which the call put
+	/// back and degraded the entries for, so the caller runs the text entry instead.
 	/// </returns>
 	/// <exception cref="UndoRefusedException">The editor changed since the check, or has no document.</exception>
 	internal async ValueTask<bool> PlayAsync(EditorUndoMirrorEntry entry, bool undo, CancellationToken cancellationToken)
@@ -173,7 +191,11 @@ public sealed class EditorUndoRecorder : IDisposable
 		UndoReadiness readiness = CheckPlayable();
 
 		if (readiness.Kind != UndoReadinessKind.Ready || _document is null || _stack is null)
-			throw new UndoRefusedException(readiness.Kind == UndoReadinessKind.Ready ? UndoReadiness.Obsolete("The editor has no document.") : readiness);
+		{
+			throw new UndoRefusedException(
+				readiness.Kind == UndoReadinessKind.Ready ? UndoReadiness.Obsolete("The editor has no document.") : readiness
+			);
+		}
 
 		// An entry that shared its group with another entry finds the group played when the other one ran first.
 		if (!entry.NeedsPlayback(undo))
@@ -426,14 +448,19 @@ public sealed class EditorUndoRecorder : IDisposable
 		History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", textBefore: before.Text, textAfter: after.Text));
 	}
 
-	/// <summary>Finds the entry that owns the newest group of the engine stack, when the history still holds it and the engine can play it.</summary>
+	/// <summary>
+	/// Finds the entry that owns the newest group of the engine stack, when the history still holds it and the engine
+	/// can play it.
+	/// </summary>
 	private EditorUndoMirrorEntry? FindLiveTopOwner()
 	{
 		EditorUndoMirrorEntry? owner = _topOwner?.Resolve();
 		return owner is not null && _mirrors.Contains(owner) && owner.IsMirror ? owner : null;
 	}
 
-	/// <summary>Tells whether an entry that left the history had its group above the group of an entry that stays.</summary>
+	/// <summary>
+	/// Tells whether an entry that left the history had its group above the group of an entry that stays.
+	/// </summary>
 	private bool HasLiveMirrorBelow(EditorUndoMirrorEntry entry)
 	{
 		if (!entry.TryGetSpan(out long oldest, out long newest))
@@ -542,17 +569,40 @@ public sealed class EditorUndoRecorder : IDisposable
 		TextArea textArea = _editor.TextArea;
 
 #if AVALONIA
-		foreach (RoutedCommandBinding existing in textArea.CommandBindings.Where(binding => binding.Command == ApplicationCommands.Undo || binding.Command == ApplicationCommands.Redo).ToList())
+		foreach (
+			RoutedCommandBinding existing in textArea
+				.CommandBindings.Where(binding => binding.Command == ApplicationCommands.Undo || binding.Command == ApplicationCommands.Redo)
+				.ToList()
+		)
+		{
 			_ = textArea.CommandBindings.Remove(existing);
+		}
 
-		textArea.CommandBindings.Add(new RoutedCommandBinding(ApplicationCommands.Undo, (_, e) => ExecuteGesture(redo: false, e), (_, e) => CanExecuteGesture(redo: false, e)));
-		textArea.CommandBindings.Add(new RoutedCommandBinding(ApplicationCommands.Redo, (_, e) => ExecuteGesture(redo: true, e), (_, e) => CanExecuteGesture(redo: true, e)));
+		textArea.CommandBindings.Add(
+			new RoutedCommandBinding(ApplicationCommands.Undo, (_, e) => ExecuteGesture(redo: false, e), (_, e) => CanExecuteGesture(redo: false, e))
+		);
+
+		textArea.CommandBindings.Add(
+			new RoutedCommandBinding(ApplicationCommands.Redo, (_, e) => ExecuteGesture(redo: true, e), (_, e) => CanExecuteGesture(redo: true, e))
+		);
 #else
-		foreach (CommandBinding existing in textArea.CommandBindings.Cast<CommandBinding>().Where(binding => binding.Command == ApplicationCommands.Undo || binding.Command == ApplicationCommands.Redo).ToList())
+		foreach (
+			CommandBinding existing in textArea
+				.CommandBindings.Cast<CommandBinding>()
+				.Where(binding => binding.Command == ApplicationCommands.Undo || binding.Command == ApplicationCommands.Redo)
+				.ToList()
+		)
+		{
 			textArea.CommandBindings.Remove(existing);
+		}
 
-		textArea.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, e) => ExecuteGesture(redo: false, e), (_, e) => CanExecuteGesture(redo: false, e)));
-		textArea.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, e) => ExecuteGesture(redo: true, e), (_, e) => CanExecuteGesture(redo: true, e)));
+		textArea.CommandBindings.Add(
+			new CommandBinding(ApplicationCommands.Undo, (_, e) => ExecuteGesture(redo: false, e), (_, e) => CanExecuteGesture(redo: false, e))
+		);
+
+		textArea.CommandBindings.Add(
+			new CommandBinding(ApplicationCommands.Redo, (_, e) => ExecuteGesture(redo: true, e), (_, e) => CanExecuteGesture(redo: true, e))
+		);
 #endif // AVALONIA
 	}
 

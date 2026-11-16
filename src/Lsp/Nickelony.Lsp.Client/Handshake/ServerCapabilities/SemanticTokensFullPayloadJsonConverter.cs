@@ -5,7 +5,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Converts the semantic tokens full capability, whose wire shape is a boolean or an object carrying an optional <c>delta</c> flag.
+/// Converts the semantic tokens full capability, whose wire shape is a boolean or an object carrying an optional
+/// <c>delta</c> flag.
 /// </summary>
 /// <remarks>
 /// The object form signals that full requests are supported, and its <c>delta</c> flag whether the server

@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using Nickelony.Toolkit.ColorSpaces;
-
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -18,8 +17,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the lookless swatch grid: the default template finds its part, a model describes each slot, the selected color and the keyboard
-/// mark their swatches, and a click or a key becomes one gesture that a picker above the grid reads.
+/// Verifies the lookless swatch grid: the default template finds its part, a model describes each slot,
+/// the selected color and the keyboard mark their swatches, and a click or a key becomes one gesture that a picker
+/// above the grid reads.
 /// </summary>
 [STATestClass]
 public sealed class ColorSwatchGridTests
@@ -86,7 +86,7 @@ public sealed class ColorSwatchGridTests
 
 		grid.SelectedColor = s_green;
 
-		Assert.AreSequenceEqual(new[] { nameof(ColorSwatchModel.IsSelected), nameof(ColorSwatchModel.IsSelected) }, names);
+		Assert.AreSequenceEqual([nameof(ColorSwatchModel.IsSelected), nameof(ColorSwatchModel.IsSelected)], names);
 		Assert.AreSame(before, grid.Swatches, "A selection changes the flags of the models and builds none.");
 	}
 
@@ -114,17 +114,12 @@ public sealed class ColorSwatchGridTests
 	}
 
 	[TestMethod]
-	public void ThePalette_MustHaveAPositiveNumberOfColumns() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new ColorSwatchGrid { Columns = 0 });
+	public void ThePalette_MustHaveAPositiveNumberOfColumns() => Assert.ThrowsExactly<ArgumentException>(() => new ColorSwatchGrid { Columns = 0 });
 
 	[TestMethod]
 	public void TheKeyboard_IsOnTheFirstSwatchAndMovesWithTheArrowHomeAndEndKeys()
 	{
-		var grid = new ColorSwatchGrid
-		{
-			Columns = 3,
-			Palette = new ColorPalette("Basic", [s_red, s_green, s_blue, s_red, s_green, s_blue, s_red]),
-		};
+		var grid = new ColorSwatchGrid { Columns = 3, Palette = new ColorPalette("Basic", [s_red, s_green, s_blue, s_red, s_green, s_blue, s_red]) };
 
 		Assert.AreEqual(0, grid.CursorIndex);
 
@@ -175,13 +170,12 @@ public sealed class ColorSwatchGridTests
 		Assert.IsTrue(grid.HandleKey(Key.Delete, isControlHeld: false));
 
 		Assert.AreSequenceEqual(
-			new (int, ColorSwatchActionKind, ArgbColor?)[]
-			{
+			[
 				(1, ColorSwatchActionKind.Choose, s_green),
 				(1, ColorSwatchActionKind.Commit, s_green),
 				(1, ColorSwatchActionKind.Assign, s_green),
 				(1, ColorSwatchActionKind.Clear, s_green),
-			},
+			],
 
 			gestures
 		);
@@ -220,10 +214,7 @@ public sealed class ColorSwatchGridTests
 		Assert.IsTrue(grid.HandlePress(ColorPickerTestHelpers.SourceOf(grid.Swatches[0]), clickCount: 2, isControlHeld: false));
 		Assert.IsTrue(grid.HandlePress(ColorPickerTestHelpers.SourceOf(grid.Swatches[1]), clickCount: 1, isControlHeld: true));
 
-		Assert.AreSequenceEqual(
-			new (int, ColorSwatchActionKind)[] { (1, ColorSwatchActionKind.Choose), (0, ColorSwatchActionKind.Commit), (1, ColorSwatchActionKind.Assign) },
-			gestures
-		);
+		Assert.AreSequenceEqual([(1, ColorSwatchActionKind.Choose), (0, ColorSwatchActionKind.Commit), (1, ColorSwatchActionKind.Assign)], gestures);
 	}
 
 	[TestMethod]

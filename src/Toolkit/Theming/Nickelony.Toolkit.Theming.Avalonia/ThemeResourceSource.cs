@@ -4,19 +4,23 @@ using Avalonia.Reactive;
 
 namespace Nickelony.Toolkit.Theming.Avalonia;
 
-/// <summary>Resolves a theme resource for an object that draws and is no element, caches the value, and raises one event when it changes.</summary>
+/// <summary>
+/// Resolves a theme resource for an object that draws and is no element, caches the value, and raises one event
+/// when it changes.
+/// </summary>
 /// <typeparam name="T">The type of the resource, such as a brush or a <see cref="double"/>.</typeparam>
 /// <remarks>
 /// <para>
-/// A renderer, a colorizer, a generator or a margin paints from fields, so it reads <see cref="Value"/> in its draw call and invalidates
-/// its layer when <see cref="Changed"/> is raised. The source resolves the key through an element of the tree, so a switch of the theme variant,
-/// an override in the resources of an ancestor and an override in the resources of the application all reach it, and no draw call looks
-/// a resource up.
+/// A renderer, a colorizer, a generator or a margin paints from fields, so it reads <see cref="Value"/> in its draw
+/// call and invalidates its layer when <see cref="Changed"/> is raised. The source resolves the key through an element
+/// of the tree, so a switch of the theme variant, an override in the resources of an ancestor and an override
+/// in the resources of the application all reach it, and no draw call looks a resource up.
 /// </para>
 /// <para>
-/// <see cref="Value"/> is the fallback while no resource answers the key or the resource has another type, which covers the time before the owner
-/// is attached to a visual root and a host that never included a theme. The element reaches the source weakly, so a source that nothing references
-/// is collected and needs no cleanup. The source must be used on the UI thread.
+/// <see cref="Value"/> is the fallback while no resource answers the key or the resource has another type,
+/// which covers the time before the owner is attached to a visual root and a host that never included a theme.
+/// The element reaches the source weakly, so a source that nothing references is collected and needs no cleanup.
+/// The source must be used on the UI thread.
 /// </para>
 /// </remarks>
 public sealed class ThemeResourceSource<T>
@@ -46,14 +50,18 @@ public sealed class ThemeResourceSource<T>
 
 		_ = owner
 			.GetResourceObservable(key)
-			.Subscribe(new AnonymousObserver<object?>(value =>
-			{
-				if (weak.TryGetTarget(out ThemeResourceSource<T>? target))
-					target.Accept(value);
-			}));
+			.Subscribe(
+				new AnonymousObserver<object?>(value =>
+				{
+					if (weak.TryGetTarget(out ThemeResourceSource<T>? target))
+						target.Accept(value);
+				})
+			);
 	}
 
-	/// <summary>Raised after <see cref="Value"/> changed, which a switch of the theme variant or an override causes.</summary>
+	/// <summary>
+	/// Raised after <see cref="Value"/> changed, which a switch of the theme variant or an override causes.
+	/// </summary>
 	public event EventHandler? Changed;
 
 	/// <summary>The resolved resource, or the fallback while no resource answers.</summary>

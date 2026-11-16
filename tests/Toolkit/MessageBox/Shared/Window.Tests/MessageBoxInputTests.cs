@@ -19,8 +19,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the input of a box: the control of the host shows below the message, its check disables the default button and shows its message,
-/// the buttons, Enter and Escape keep answering, and a host form of two fields validates and returns, in both presentations.
+/// Verifies the input of a box: the control of the host shows below the message, its check disables the default
+/// button and shows its message, the buttons, Enter and Escape keep answering, and a host form of two fields
+/// validates and returns, in both presentations.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxInputTests
@@ -97,7 +98,16 @@ public sealed class MessageBoxInputTests
 		var field = new TextBox();
 		var content = new MessageBoxContent { Message = "Name:" };
 
-		content.SetButtons(new MessageBoxButton<MessageBoxOutcome>[] { new("OK", MessageBoxOutcome.OK), new("Cancel", MessageBoxOutcome.Cancel, MessageBoxButtonRoles.Cancel) }, _ => { });
+		content.SetButtons(
+			new MessageBoxButton<MessageBoxOutcome>[]
+			{
+				new("OK", MessageBoxOutcome.OK),
+				new("Cancel", MessageBoxOutcome.Cancel, MessageBoxButtonRoles.Cancel),
+			},
+
+			_ => { }
+		);
+
 		content.SetInput(new MessageBoxInput(field, () => "Never."));
 
 		using IDisposable scope = TestHost.Realize(content);
@@ -163,7 +173,12 @@ public sealed class MessageBoxInputTests
 
 		content.SetButtons(s_okCancel, _ => { });
 
-		content.SetInput(new MessageBoxInput(field, () => field.Text == "long" ? "A file or folder with this name already exists in this location, so choose another name." : null));
+		content.SetInput(
+			new MessageBoxInput(
+				field,
+				() => field.Text == "long" ? "A file or folder with this name already exists in this location, so choose another name." : null
+			)
+		);
 
 		using IDisposable scope = TestHost.Realize(content);
 
@@ -194,7 +209,12 @@ public sealed class MessageBoxInputTests
 
 			Task<MessageBoxOutcome> outcome = MessageBoxWindowTestHelpers.PresentAsync(
 				owner,
-				options: MessageBoxWindowOptions.Default with { Presentation = mode },
+
+				options: MessageBoxWindowOptions.Default with
+				{
+					Presentation = mode,
+				},
+
 				buttons: s_okCancel,
 				out MessageBoxContent content,
 				input: new MessageBoxInput(form.Panel, form.Check)
@@ -238,7 +258,12 @@ public sealed class MessageBoxInputTests
 
 			Task<MessageBoxOutcome> first = MessageBoxWindowTestHelpers.PresentAsync(
 				owner,
-				options: MessageBoxWindowOptions.Default with { Presentation = mode },
+
+				options: MessageBoxWindowOptions.Default with
+				{
+					Presentation = mode,
+				},
+
 				buttons: s_okCancel,
 				content: out MessageBoxContent firstContent,
 				input: input
@@ -252,7 +277,12 @@ public sealed class MessageBoxInputTests
 
 			Task<MessageBoxOutcome> second = MessageBoxWindowTestHelpers.PresentAsync(
 				owner,
-				options: MessageBoxWindowOptions.Default with { Presentation = mode },
+
+				options: MessageBoxWindowOptions.Default with
+				{
+					Presentation = mode,
+				},
+
 				buttons: s_okCancel,
 				content: out MessageBoxContent secondContent,
 				input: input
@@ -359,7 +389,12 @@ public sealed class MessageBoxInputTests
 	{
 		return MessageBoxWindowTestHelpers.PresentAsync(
 			owner,
-			options: MessageBoxWindowOptions.Default with { Presentation = MessageBoxPresentationMode.Overlay },
+
+			options: MessageBoxWindowOptions.Default with
+			{
+				Presentation = MessageBoxPresentationMode.Overlay,
+			},
+
 			buttons: s_okCancel,
 			out content,
 			input: input

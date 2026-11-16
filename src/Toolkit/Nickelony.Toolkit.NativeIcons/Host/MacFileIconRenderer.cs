@@ -3,16 +3,19 @@ using System.Runtime.Versioning;
 
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>Draws the icon of <c>NSWorkspace</c> for a file into an off-screen bitmap, through the Objective-C runtime.</summary>
+/// <summary>
+/// Draws the icon of <c>NSWorkspace</c> for a file into an off-screen bitmap, through the Objective-C runtime.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The renderer asks <c>[[NSWorkspace sharedWorkspace] iconForFile:]</c> for the <c>NSImage</c>, creates an <c>NSBitmapImageRep</c>
-/// of the size asked for, and draws the image into it through a bitmap graphics context, which scales the image from the nearest
-/// of its representations. The bitmap holds premultiplied red, green, blue and alpha bytes, which the renderer turns into straight alpha.
+/// The renderer asks <c>[[NSWorkspace sharedWorkspace] iconForFile:]</c>
+/// for the <c>NSImage</c>, creates an <c>NSBitmapImageRep</c> of the size asked for, and draws the image
+/// into it through a bitmap graphics context, which scales the image from the nearest of its representations.
+/// The bitmap holds premultiplied red, green, blue and alpha bytes, which the renderer turns into straight alpha.
 /// </para>
 /// <para>
-/// Every Objective-C object that the call creates belongs to an autorelease pool of its own, and the bitmap, which the call allocates,
-/// is released before the pool drains.
+/// Every Objective-C object that the call creates belongs to an autorelease pool of its own, and the bitmap,
+/// which the call allocates, is released before the pool drains.
 /// </para>
 /// </remarks>
 [SupportedOSPlatform("macos")]
@@ -34,7 +37,12 @@ internal sealed class MacFileIconRenderer : IMacFileIconRenderer
 			if (image == IntPtr.Zero)
 				return null;
 
-			IntPtr bitmap = ObjectiveCInterop.InitBitmap(allocated: ObjectiveCInterop.Send(ObjectiveCInterop.Class("NSBitmapImageRep"), "alloc"), width: pixelSize, height: pixelSize, colorSpaceName: ObjectiveCInterop.String("NSDeviceRGBColorSpace"));
+			IntPtr bitmap = ObjectiveCInterop.InitBitmap(
+				allocated: ObjectiveCInterop.Send(ObjectiveCInterop.Class("NSBitmapImageRep"), "alloc"),
+				width: pixelSize,
+				height: pixelSize,
+				colorSpaceName: ObjectiveCInterop.String("NSDeviceRGBColorSpace")
+			);
 
 			if (bitmap == IntPtr.Zero)
 				return null;
@@ -65,7 +73,14 @@ internal sealed class MacFileIconRenderer : IMacFileIconRenderer
 
 		try
 		{
-			ObjectiveCInterop.DrawInRect(image, destination: ImageBounds.Square(pixelSize), source: ImageBounds.WholeImage, operation: SourceOver, fraction: 1.0);
+			ObjectiveCInterop.DrawInRect(
+				image,
+				destination: ImageBounds.Square(pixelSize),
+				source: ImageBounds.WholeImage,
+				operation: SourceOver,
+				fraction: 1.0
+			);
+
 			_ = ObjectiveCInterop.Send(context, "flushGraphics");
 		}
 		finally

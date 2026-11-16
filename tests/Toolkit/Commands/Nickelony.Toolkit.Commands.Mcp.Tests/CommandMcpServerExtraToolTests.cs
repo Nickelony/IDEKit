@@ -4,7 +4,10 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins the seam that lets a host add a tool to the bridge: what it lists, what its handler may run, and what it refuses.</summary>
+/// <summary>
+/// Pins the seam that lets a host add a tool to the bridge: what it lists, what its handler may run,
+/// and what it refuses.
+/// </summary>
 [TestClass]
 public sealed class CommandMcpServerExtraToolTests
 {
@@ -36,7 +39,10 @@ public sealed class CommandMcpServerExtraToolTests
 	[TestMethod]
 	public async Task ListTools_AnExtraTool_FollowsTheBuiltInToolsWithItsDefinition()
 	{
-		var options = new CommandMcpServerOptions { ExtraTools = [Tool("run_both", (_, _) => Task.FromResult(new CommandMcpToolResult("ok")), isReadOnly: true)] };
+		var options = new CommandMcpServerOptions
+		{
+			ExtraTools = [Tool("run_both", (_, _) => Task.FromResult(new CommandMcpToolResult("ok")), isReadOnly: true)],
+		};
 
 		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);
 		McpClient client = await host.ConnectAsync();
@@ -83,7 +89,10 @@ public sealed class CommandMcpServerExtraToolTests
 	{
 		var options = new CommandMcpServerOptions
 		{
-			ExtraTools = [Tool("echo", (request, _) => Task.FromResult(new CommandMcpToolResult(request.Arguments.GetProperty("word").GetString()!)))],
+			ExtraTools =
+			[
+				Tool("echo", (request, _) => Task.FromResult(new CommandMcpToolResult(request.Arguments.GetProperty("word").GetString()!))),
+			],
 		};
 
 		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);
@@ -99,22 +108,30 @@ public sealed class CommandMcpServerExtraToolTests
 		{
 			ExtraTools =
 			[
-				Tool("probe",
+				Tool(
+					"probe",
 
-				async (request, cancellationToken) => new CommandMcpToolResult(
-					string.Join(
-						"|",
-						(await request.RunCommandAsync("hidden", null, cancellationToken)).Text.Split(':')[0],
-						(await request.RunCommandAsync("pick", null, cancellationToken)).Text.Split(':')[0],
-						string.Join(",", request.GetCommands().Select(command => command.Id))
-					)
-				)),
+					async (request, cancellationToken) =>
+						new CommandMcpToolResult(
+							string.Join(
+								"|",
+								(await request.RunCommandAsync("hidden", null, cancellationToken)).Text.Split(':')[0],
+								(await request.RunCommandAsync("pick", null, cancellationToken)).Text.Split(':')[0],
+								string.Join(",", request.GetCommands().Select(command => command.Id))
+							)
+						)
+				),
 			],
 		};
 
 		var pick = CommandDescriptor.Create<int>("pick", CommandKind.Interactive, (_, _) => Task.FromResult(3));
 
-		await using var host = McpTestHost.Start([Query("shown", 1), Query("hidden", 2), pick], isExposed: command => command.Id != "hidden", serverOptions: options);
+		await using var host = McpTestHost.Start(
+			[Query("shown", 1), Query("hidden", 2), pick],
+			isExposed: command => command.Id != "hidden",
+			serverOptions: options
+		);
+
 		McpClient client = await host.ConnectAsync();
 
 		Assert.AreEqual("NotFound|Refused|shown", (await client.CallAsync("probe")).Text());
@@ -190,13 +207,20 @@ public sealed class CommandMcpServerExtraToolTests
 						CommandMcpToolResult? unknown = await request.EnsureApprovedAsync("missing", null, cancellationToken);
 						CommandMcpToolResult? hidden = await request.EnsureApprovedAsync("hidden", null, cancellationToken);
 
-						return new CommandMcpToolResult(string.Join("|", denied?.Text.Split(':')[0], unknown?.Text.Split(':')[0], hidden?.Text.Split(':')[0]));
+						return new CommandMcpToolResult(
+							string.Join("|", denied?.Text.Split(':')[0], unknown?.Text.Split(':')[0], hidden?.Text.Split(':')[0])
+						);
 					}
 				),
 			],
 		};
 
-		await using var host = McpTestHost.Start([Query("a", 1), Query("hidden", 2)], isExposed: command => command.Id != "hidden", serverOptions: options);
+		await using var host = McpTestHost.Start(
+			[Query("a", 1), Query("hidden", 2)],
+			isExposed: command => command.Id != "hidden",
+			serverOptions: options
+		);
+
 		McpClient client = await host.ConnectAsync();
 
 		Assert.AreEqual("Refused|NotFound|NotFound", (await client.CallAsync("ensure_both")).Text());
@@ -209,7 +233,15 @@ public sealed class CommandMcpServerExtraToolTests
 	{
 		var options = new CommandMcpServerOptions
 		{
-			ExtraTools = [Tool("ensure", async (request, cancellationToken) => new CommandMcpToolResult((await request.EnsureApprovedAsync("a", null, cancellationToken) is null).ToString()))],
+			ExtraTools =
+			[
+				Tool(
+					"ensure",
+
+					async (request, cancellationToken) =>
+						new CommandMcpToolResult((await request.EnsureApprovedAsync("a", null, cancellationToken) is null).ToString())
+				),
+			],
 		};
 
 		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);
@@ -263,7 +295,10 @@ public sealed class CommandMcpServerExtraToolTests
 	[TestMethod]
 	public async Task CallTool_AnErrorResultOfTheHandler_ReachesTheAgentAsAnError()
 	{
-		var options = new CommandMcpServerOptions { ExtraTools = [Tool("fail", (_, _) => Task.FromResult(new CommandMcpToolResult("Failed: nope", IsError: true)))] };
+		var options = new CommandMcpServerOptions
+		{
+			ExtraTools = [Tool("fail", (_, _) => Task.FromResult(new CommandMcpToolResult("Failed: nope", IsError: true)))],
+		};
 
 		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);
 		McpClient client = await host.ConnectAsync();
@@ -280,7 +315,11 @@ public sealed class CommandMcpServerExtraToolTests
 		CommandMcpToolDescriptor first = Tool("same", (_, _) => Task.FromResult(new CommandMcpToolResult("")));
 
 		Assert.ThrowsExactly<ArgumentException>(() => new CommandMcpServerOptions { ExtraTools = [first, first] });
-		Assert.ThrowsExactly<ArgumentException>(() => new CommandMcpServerOptions { ExtraTools = [Tool("run_command", (_, _) => Task.FromResult(new CommandMcpToolResult("")))] });
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new CommandMcpServerOptions { ExtraTools = [Tool("run_command", (_, _) => Task.FromResult(new CommandMcpToolResult("")))] }
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandMcpServerOptions { ExtraTools = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandMcpServerOptions { ExtraTools = [null!] });
 	}
@@ -297,7 +336,17 @@ public sealed class CommandMcpServerExtraToolTests
 	{
 		JsonElement array = JsonDocument.Parse("[]").RootElement;
 
-		Assert.ThrowsExactly<ArgumentException>(() => new CommandMcpToolDescriptor(name: "tool", description: "text", inputSchema: array, callAsync: (_, _) => Task.FromResult(new CommandMcpToolResult(""))));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandMcpToolDescriptor(name: "tool", description: "text", inputSchema: s_objectSchema, callAsync: null!));
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new CommandMcpToolDescriptor(
+				name: "tool",
+				description: "text",
+				inputSchema: array,
+				callAsync: (_, _) => Task.FromResult(new CommandMcpToolResult(""))
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new CommandMcpToolDescriptor(name: "tool", description: "text", inputSchema: s_objectSchema, callAsync: null!)
+		);
 	}
 }

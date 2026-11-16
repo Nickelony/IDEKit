@@ -10,7 +10,8 @@ using static Nickelony.Toolkit.KeyBindings.Tests.KeyChordTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Reaches each step of <see cref="KeyBindingMapBuilder.Build"/> on its own, with the inputs the step receives from the one before.
+/// Reaches each step of <see cref="KeyBindingMapBuilder.Build"/> on its own, with the inputs the step receives
+/// from the one before.
 /// </summary>
 [TestClass]
 public sealed class KeyBindingMapBuilderStepTests

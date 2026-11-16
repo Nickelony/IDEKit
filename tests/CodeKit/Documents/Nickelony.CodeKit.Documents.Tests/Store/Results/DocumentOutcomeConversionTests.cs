@@ -4,7 +4,10 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the conversions of lower-layer outcomes onto document operation outcomes, one explicit mapping per defined value.</summary>
+/// <summary>
+/// Covers the conversions of lower-layer outcomes onto document operation outcomes, one explicit mapping
+/// per defined value.
+/// </summary>
 [TestClass]
 public sealed class DocumentOutcomeConversionTests
 {
@@ -137,7 +140,11 @@ public sealed class DocumentOutcomeConversionTests
 			);
 		}
 
-		Assert.AreEqual(("NotOnDisk", snapshot), Convert(OperationBeginResult.StoppedBeforeGate(OperationPreGateOutcome.NotOnDisk, document, snapshot)));
+		Assert.AreEqual(
+			("NotOnDisk", snapshot),
+			Convert(OperationBeginResult.StoppedBeforeGate(OperationPreGateOutcome.NotOnDisk, document, snapshot))
+		);
+
 		Assert.AreEqual(("NotFound", null), Convert(OperationBeginResult.NotFound()));
 		Assert.AreEqual(("Stale", snapshot), Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocument, document, snapshot)));
 

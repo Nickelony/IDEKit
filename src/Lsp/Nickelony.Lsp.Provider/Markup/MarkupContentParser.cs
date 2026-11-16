@@ -8,13 +8,14 @@ namespace Nickelony.Lsp.Provider;
 internal static class MarkupContentParser
 {
 	/// <summary>
-	/// Applies the parser's shared markup policy to a markup payload: Markdown is line-ending normalized, plain text is trimmed, and a blank result
-	/// means the content is absent.
+	/// Applies the parser's shared markup policy to a markup payload: Markdown is line-ending normalized,
+	/// plain text is trimmed, and a blank result means the content is absent.
 	/// </summary>
 	/// <returns>The normalized content, or <see langword="default"/> when the payload carries no usable text.</returns>
 	/// <remarks>
-	/// Completion documentation, hover content, and signature-help documentation all read a payload through this method, so they agree
-	/// on how the text is normalized and on what "no content" means, and each forwards the result as-is.
+	/// Completion documentation, hover content, and signature-help documentation all read
+	/// a payload through this method, so they agree on how the text is normalized and on what "no content" means,
+	/// and each forwards the result as-is.
 	/// </remarks>
 	internal static MarkupContent? Parse(Protocol.MarkupContentPayload? payload)
 	{

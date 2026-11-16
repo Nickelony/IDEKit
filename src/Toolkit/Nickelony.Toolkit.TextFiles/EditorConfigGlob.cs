@@ -7,9 +7,10 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <summary>Matches the path of a file against the glob of an <c>.editorconfig</c> section.</summary>
 /// <remarks>
 /// <para>
-/// The glob follows the specification: <c>*</c> matches any run of characters but <c>/</c>, <c>**</c> any run, <c>?</c> one character but <c>/</c>,
-/// <c>[abc]</c> and <c>[!abc]</c> a character of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer
-/// in the range, and a backslash makes the next character literal. A glob that has a <c>/</c> outside a set is relative to the directory
+/// The glob follows the specification: <c>*</c> matches any run of characters but <c>/</c>,
+/// <c>**</c> any run, <c>?</c> one character but <c>/</c>, <c>[abc]</c> and <c>[!abc]</c> a character
+/// of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer in the range, and a backslash
+/// makes the next character literal. A glob that has a <c>/</c> outside a set is relative to the directory
 /// of the <c>.editorconfig</c> file, and any other glob matches the name of a file at any depth below that directory.
 /// </para>
 /// <para>
@@ -17,11 +18,11 @@ namespace Nickelony.Toolkit.TextFiles;
 /// the specification leaves undefined, such as <c>[z-a]</c> or <c>[!]</c>, matches no path.
 /// </para>
 /// </remarks>
-internal sealed class EditorConfigGlob
+internal sealed partial class EditorConfigGlob
 {
 	private static readonly TimeSpan s_matchTimeout = TimeSpan.FromSeconds(1.0);
 
-	private static readonly Regex s_range = new(@"^([+-]?\d+)\.\.([+-]?\d+)$", RegexOptions.CultureInvariant);
+	private static readonly Regex s_range = MyRegex();
 
 	private static readonly EditorConfigGlob s_matchesNothing = new(regex: null, ranges: []);
 
@@ -37,7 +38,8 @@ internal sealed class EditorConfigGlob
 	/// <summary>Translates a glob into a matcher.</summary>
 	/// <param name="glob">The text between the brackets of a section header.</param>
 	/// <returns>
-	/// The matcher, which matches no path when the glob is malformed, such as <c>[z-a]</c> with its reversed range or <c>[!]</c> with its empty set.
+	/// The matcher, which matches no path when the glob is malformed, such as <c>[z-a]</c> with its reversed range
+	/// or <c>[!]</c> with its empty set.
 	/// </returns>
 	internal static EditorConfigGlob Parse(string glob)
 	{
@@ -64,7 +66,9 @@ internal sealed class EditorConfigGlob
 	}
 
 	/// <summary>Determines whether a path matches the glob.</summary>
-	/// <param name="relativePath">The path of the file relative to the directory of the <c>.editorconfig</c> file, with <c>/</c> separators.</param>
+	/// <param name="relativePath">
+	/// The path of the file relative to the directory of the <c>.editorconfig</c> file, with <c>/</c> separators.
+	/// </param>
 	/// <returns><see langword="true"/> when the glob matches the whole path.</returns>
 	internal bool IsMatch(string relativePath)
 	{
@@ -98,8 +102,12 @@ internal sealed class EditorConfigGlob
 		return true;
 	}
 
-	private static bool IsInRange(string text, (long Min, long Max) range) =>
-		long.TryParse(s: text, style: NumberStyles.AllowLeadingSign, provider: CultureInfo.InvariantCulture, result: out long value) && value >= range.Min && value <= range.Max;
+	private static bool IsInRange(string text, (long Min, long Max) range)
+	{
+		return long.TryParse(s: text, style: NumberStyles.AllowLeadingSign, provider: CultureInfo.InvariantCulture, result: out long value)
+			&& value >= range.Min
+			&& value <= range.Max;
+	}
 
 	private static bool HasSeparator(string glob)
 	{
@@ -222,8 +230,18 @@ internal sealed class EditorConfigGlob
 
 		if (
 			s_range.Match(inner) is { Success: true } range
-			&& long.TryParse(s: range.Groups[1].Value, style: NumberStyles.AllowLeadingSign, provider: CultureInfo.InvariantCulture, result: out long first)
-			&& long.TryParse(s: range.Groups[2].Value, style: NumberStyles.AllowLeadingSign, provider: CultureInfo.InvariantCulture, result: out long second)
+			&& long.TryParse(
+				s: range.Groups[1].Value,
+				style: NumberStyles.AllowLeadingSign,
+				provider: CultureInfo.InvariantCulture,
+				result: out long first
+			)
+			&& long.TryParse(
+				s: range.Groups[2].Value,
+				style: NumberStyles.AllowLeadingSign,
+				provider: CultureInfo.InvariantCulture,
+				result: out long second
+			)
 		)
 		{
 			ranges.Add((Math.Min(first, second), Math.Max(first, second)));
@@ -308,4 +326,7 @@ internal sealed class EditorConfigGlob
 
 		return parts;
 	}
+
+	[GeneratedRegex(@"^([+-]?\d+)\.\.([+-]?\d+)$", RegexOptions.CultureInvariant)]
+	private static partial Regex MyRegex();
 }

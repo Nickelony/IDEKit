@@ -6,9 +6,9 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
 /// <summary>
-/// Covers the recovery copy of a state file: a publish that removed the file and could not move the new content onto it keeps the content
-/// beside the file, and every read and update of the missing file starts from it, so no later save drops the entries it holds. Also covers the read
-/// of a file that another process holds for a moment.
+/// Covers the recovery copy of a state file: a publish that removed the file and could not move the new content
+/// onto it keeps the content beside the file, and every read and update of the missing file starts from it, so no later
+/// save drops the entries it holds. Also covers the read of a file that another process holds for a moment.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreRecoveryTests

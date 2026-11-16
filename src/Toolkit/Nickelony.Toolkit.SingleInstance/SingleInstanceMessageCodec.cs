@@ -4,10 +4,12 @@ using System.Text;
 namespace Nickelony.Toolkit.SingleInstance;
 
 /// <summary>
-/// Writes and reads the command line a later instance hands to the owner: a marker, a count and each argument as length-prefixed UTF-8.
+/// Writes and reads the command line a later instance hands to the owner: a marker, a count and each argument
+/// as length-prefixed UTF-8.
 /// </summary>
 /// <remarks>
-/// The reader refuses a count or a length past its bound before it allocates, so a peer that sends garbage costs one refused message and no memory.
+/// The reader refuses a count or a length past its bound before it allocates, so a peer that sends garbage costs
+/// one refused message and no memory.
 /// </remarks>
 internal static class SingleInstanceMessageCodec
 {

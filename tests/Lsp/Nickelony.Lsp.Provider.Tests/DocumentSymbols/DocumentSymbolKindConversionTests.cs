@@ -63,16 +63,9 @@ public sealed class DocumentSymbolKindConversionTests
 				.Select(property => (DocumentSymbolKind)property.GetValue(null)!),
 		];
 
-		DocumentSymbolKind[] produced =
-		[
-			.. Enum.GetValues<Protocol.SymbolKind>().Select(DocumentSymbolKindConversion.FromProtocol).Distinct(),
-		];
+		DocumentSymbolKind[] produced = [.. Enum.GetValues<Protocol.SymbolKind>().Select(DocumentSymbolKindConversion.FromProtocol).Distinct()];
 
-		Assert.AreSequenceEqual(
-			["Generic", "Section"],
-			[.. declared.Except(produced).Select(kind => kind.Identifier)],
-			SequenceOrder.InAnyOrder
-		);
+		Assert.AreSequenceEqual(["Generic", "Section"], [.. declared.Except(produced).Select(kind => kind.Identifier)], SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]

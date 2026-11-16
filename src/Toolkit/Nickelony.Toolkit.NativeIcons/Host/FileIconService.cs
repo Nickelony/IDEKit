@@ -2,16 +2,20 @@ using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Toolkit.NativeIcons.Host;
 
-/// <summary>Looks up the icon that the operating system shows for a file or folder, as image bytes a host turns into its own image type.</summary>
+/// <summary>
+/// Looks up the icon that the operating system shows for a file or folder, as image bytes a host turns
+/// into its own image type.
+/// </summary>
 /// <remarks>
 /// <para>
-/// Windows asks the shell for the system image list of the size. macOS asks <c>NSWorkspace</c> and renders the icon
-/// to the size asked for. Linux finds the MIME type of the path and the icon of that type in the icon theme that the desktop settings name.
+/// Windows asks the shell for the system image list of the size. macOS asks <c>NSWorkspace</c> and renders
+/// the icon to the size asked for. Linux finds the MIME type of the path and the icon of that type in the icon theme
+/// that the desktop settings name.
 /// </para>
 /// <para>
-/// The service blocks while it asks, which takes milliseconds, and reports a refusal in the result and never as an exception.
-/// It answers <see cref="FileIconOutcome.Unsupported"/> on an operating system it has no lookup for, and <see cref="IsAvailable"/> tells a host
-/// before it asks.
+/// The service blocks while it asks, which takes milliseconds, and reports a refusal
+/// in the result and never as an exception. It answers <see cref="FileIconOutcome.Unsupported"/> on an operating system
+/// it has no lookup for, and <see cref="IsAvailable"/> tells a host before it asks.
 /// </para>
 /// </remarks>
 public sealed class FileIconService
@@ -25,7 +29,8 @@ public sealed class FileIconService
 	internal FileIconService(IFileIconPlatform platform) => _platform = platform;
 
 	/// <summary>
-	/// Whether the operating system offers a lookup that this package can reach; <see langword="false"/> makes every lookup answer unsupported.
+	/// Whether the operating system offers a lookup that this package can reach;
+	/// <see langword="false"/> makes every lookup answer unsupported.
 	/// </summary>
 	public bool IsAvailable => _platform.IsAvailable;
 
@@ -34,7 +39,9 @@ public sealed class FileIconService
 	/// <param name="size">The size to ask for.</param>
 	/// <returns>The icon, or the reason there is none.</returns>
 	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="size"/> is not a member of <see cref="FileIconSizeKind"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="size"/> is not a member of <see cref="FileIconSizeKind"/>.
+	/// </exception>
 	public FileIconResult Get(string filePath, FileIconSizeKind size)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
@@ -73,7 +80,9 @@ public sealed class FileIconService
 		};
 	}
 
-	/// <summary>The shell size whose nominal edge is the smallest one that reaches the edge asked for, or the largest.</summary>
+	/// <summary>
+	/// The shell size whose nominal edge is the smallest one that reaches the edge asked for, or the largest.
+	/// </summary>
 	internal static FileIconSizeKind NearestKind(int pixelSize)
 	{
 		return pixelSize switch

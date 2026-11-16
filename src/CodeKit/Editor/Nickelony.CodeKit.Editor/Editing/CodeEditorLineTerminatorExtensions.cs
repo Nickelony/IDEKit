@@ -6,10 +6,14 @@ namespace Nickelony.CodeKit.Editor.Editing;
 /// <summary>Gives every line terminator of an editor's document one style.</summary>
 public static class CodeEditorLineTerminatorExtensions
 {
-	/// <summary>Replaces every line terminator of the editor's document that differs from <paramref name="style"/>.</summary>
+	/// <summary>
+	/// Replaces every line terminator of the editor's document that differs from <paramref name="style"/>.
+	/// </summary>
 	/// <param name="editor">The editor whose document is converted.</param>
 	/// <param name="style">The style every line terminator takes.</param>
-	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="editTarget">
+	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
+	/// </param>
 	/// <returns><see langword="true"/> when any line terminator changed; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -20,14 +24,16 @@ public static class CodeEditorLineTerminatorExtensions
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The conversion replaces only the line terminators, as one batch in one undo step, so the editor's own anchors keep the caret,
-	/// the selection (a rectangle too) and the scroll position on their text. A caret at the end of a line stays there, and a caret at the start
-	/// of the next line stays on it. A conversion that changes nothing leaves the document and its undo stack untouched.
+	/// The conversion replaces only the line terminators, as one batch in one undo step, so the editor's own anchors
+	/// keep the caret, the selection (a rectangle too) and the scroll position on their text. A caret at the end
+	/// of a line stays there, and a caret at the start of the next line stays on it. A conversion that changes
+	/// nothing leaves the document and its undo stack untouched.
 	/// </para>
 	/// <para>
-	/// The engine inserts the terminator of the caret's line for a new line, or of the line before it at the end
-	/// of the text, so a converted document gets the style for every new line. A document without any line terminator has nothing to convert
-	/// and gets <see cref="Environment.NewLine"/> for its first new line, whichever style the host recorded for it, unless the host chose the style
+	/// The engine inserts the terminator of the caret's line for a new line,
+	/// or of the line before it at the end of the text, so a converted document gets the style for every new line.
+	/// A document without any line terminator has nothing to convert and gets <see cref="Environment.NewLine"/>
+	/// for its first new line, whichever style the host recorded for it, unless the host chose the style
 	/// with <see cref="CodeEditor.UseLineTerminator"/>.
 	/// </para>
 	/// </remarks>

@@ -21,10 +21,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>The text run style that a generator or a colorizer draws with until a host assigns one, whose foreground is a theme key.</summary>
+/// <summary>
+/// The text run style that a generator or a colorizer draws
+/// with until a host assigns one, whose foreground is a theme key.
+/// </summary>
 /// <remarks>
-/// The surface reads <see cref="Value"/> while it builds a line and redraws its text view when <see cref="Changed"/> is raised, so no build of a line
-/// looks a resource up.
+/// The surface reads <see cref="Value"/> while it builds a line and redraws its text view
+/// when <see cref="Changed"/> is raised, so no build of a line looks a resource up.
 /// </remarks>
 internal sealed class ThemedTextRunStyle
 {
@@ -37,7 +40,13 @@ internal sealed class ThemedTextRunStyle
 	/// <param name="fallbackForeground">The brush while no resource answers the key.</param>
 	/// <param name="isItalic">Whether the text is italic.</param>
 	/// <param name="decorations">The text decorations of the style, or <see langword="null"/> for none.</param>
-	internal ThemedTextRunStyle(TextView owner, ResourceKey foregroundKey, Brush fallbackForeground, bool isItalic, TextDecorationCollection? decorations = null)
+	internal ThemedTextRunStyle(
+		TextView owner,
+		ResourceKey foregroundKey,
+		Brush fallbackForeground,
+		bool isItalic,
+		TextDecorationCollection? decorations = null
+	)
 	{
 		_foreground = new ThemeResourceSource<Brush>(owner, foregroundKey, fallbackForeground);
 		_isItalic = isItalic;
@@ -52,7 +61,9 @@ internal sealed class ThemedTextRunStyle
 		};
 	}
 
-	/// <summary>Raised after <see cref="Value"/> changed, which a switch of the theme variant or an override causes.</summary>
+	/// <summary>
+	/// Raised after <see cref="Value"/> changed, which a switch of the theme variant or an override causes.
+	/// </summary>
 	internal event EventHandler? Changed;
 
 	/// <summary>The style for the foreground that the key resolves to now.</summary>

@@ -6,7 +6,9 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Covers the rule that keeps the end of a growing list in view until the person scrolls away from it.</summary>
+/// <summary>
+/// Covers the rule that keeps the end of a growing list in view until the person scrolls away from it.
+/// </summary>
 [TestClass]
 public sealed class ScrollTailFollowerTests
 {

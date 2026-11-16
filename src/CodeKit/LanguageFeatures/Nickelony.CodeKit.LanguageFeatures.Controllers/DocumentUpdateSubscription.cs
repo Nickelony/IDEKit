@@ -3,10 +3,13 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers;
 
-/// <summary>Delivers the updates of one document from a push source to a callback on the UI thread, until it is disposed.</summary>
+/// <summary>
+/// Delivers the updates of one document from a push source to a callback on the UI thread, until it is disposed.
+/// </summary>
 /// <remarks>
-/// A source raises its event on any thread and for every document, so the subscription filters by document and posts to the dispatcher.
-/// An update posted before disposal and run after it is dropped, so the callback never runs once <see cref="Dispose"/> returned on the UI thread.
+/// A source raises its event on any thread and for every document, so the subscription filters by document and posts
+/// to the dispatcher. An update posted before disposal and run after it is dropped, so the callback never runs
+/// once <see cref="Dispose"/> returned on the UI thread.
 /// </remarks>
 internal sealed class DocumentUpdateSubscription<TUpdate> : IDisposable
 {

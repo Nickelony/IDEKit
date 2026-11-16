@@ -13,7 +13,8 @@ public partial class BookmarkMargin : LineStatusIconMarginBase
 
 	/// <include file="../../../../../shared/docs/BookmarkMargin.xml" path="doc/members/member[@name='SampleIconGeometry']/*"/>
 	/// <remarks>
-	/// Avalonia cannot freeze a geometry, so the member returns a copy and the shared default cannot be mutated in place.
+	/// Avalonia cannot freeze a geometry, so the member returns a copy and the shared default cannot be mutated
+	/// in place.
 	/// </remarks>
 	public static Geometry SampleIconGeometry => s_sampleIconGeometry.Clone();
 

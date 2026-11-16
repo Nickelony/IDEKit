@@ -1,6 +1,8 @@
 namespace Nickelony.CodeKit.Text.Tests;
 
-/// <summary>Pins what each numeric validator accepts, what it rejects, and the message and parameter name of the exception.</summary>
+/// <summary>
+/// Pins what each numeric validator accepts, what it rejects, and the message and parameter name of the exception.
+/// </summary>
 [TestClass]
 public sealed class NumericValidationTests
 {

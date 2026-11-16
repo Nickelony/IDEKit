@@ -2,7 +2,10 @@ using Nickelony.Toolkit.NativeIcons.Host;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
-/// <summary>Builds the files of a freedesktop installation in a temporary folder: the MIME database, icon themes and desktop settings.</summary>
+/// <summary>
+/// Builds the files of a freedesktop installation in a temporary folder: the MIME database,
+/// icon themes and desktop settings.
+/// </summary>
 internal sealed class DesktopTreeTestHost : IDisposable
 {
 	private readonly TemporaryDirectory _directory = new("icons-desktop-");
@@ -46,10 +49,20 @@ internal sealed class DesktopTreeTestHost : IDisposable
 	/// <param name="dataFolder">The data folder that holds <c>icons</c>.</param>
 	/// <param name="theme">The theme name.</param>
 	/// <param name="inherits">The inherited themes, comma separated.</param>
-	/// <param name="directories">The size folders as <c>path|type|size</c>, with the minimum and maximum of a scalable folder as <c>path|Scalable|size|min|max</c>.</param>
+	/// <param name="directories">
+	/// The size folders as <c>path|type|size</c>, with the minimum and maximum of a scalable folder
+	/// as <c>path|Scalable|size|min|max</c>.
+	/// </param>
 	internal void WriteTheme(string dataFolder, string theme, string inherits, params string[] directories)
 	{
-		List<string> lines = ["[Icon Theme]", $"Name={theme}", $"Inherits={inherits}", $"Directories={string.Join(',', directories.Select(entry => entry.Split('|')[0]))}", string.Empty];
+		List<string> lines =
+		[
+			"[Icon Theme]",
+			$"Name={theme}",
+			$"Inherits={inherits}",
+			$"Directories={string.Join(',', directories.Select(entry => entry.Split('|')[0]))}",
+			string.Empty,
+		];
 
 		foreach (string entry in directories)
 		{

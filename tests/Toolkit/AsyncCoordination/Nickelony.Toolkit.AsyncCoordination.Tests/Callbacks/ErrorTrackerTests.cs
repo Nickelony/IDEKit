@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
-/// <summary>Covers the error list: repeats count as one entry, the bound, the report event and the observation of a task.</summary>
+/// <summary>
+/// Covers the error list: repeats count as one entry, the bound, the report event and the observation of a task.
+/// </summary>
 [TestClass]
 public sealed class ErrorTrackerTests
 {
@@ -44,7 +46,7 @@ public sealed class ErrorTrackerTests
 		Assert.AreEqual(nameof(InvalidOperationException), entry.ExceptionType);
 		Assert.AreEqual("disk full", entry.Message);
 
-		StringAssert.Contains(entry.Details, nameof(ThrowFromTheSameLine));
+		Assert.Contains(nameof(ThrowFromTheSameLine), entry.Details);
 		Assert.AreEqual(entry.FirstReportedAt, entry.LastReportedAt);
 	}
 
@@ -69,8 +71,12 @@ public sealed class ErrorTrackerTests
 		tracker.Report(ThrowFromAnotherLine());
 		tracker.Report(ThrowFromTheSameLine());
 
-		CollectionAssert.AreEqual(new[] { nameof(InvalidOperationException), nameof(ArgumentException) }, tracker.Entries.Select(entry => entry.ExceptionType).ToArray());
-		CollectionAssert.AreEqual(new[] { 2, 1 }, tracker.Entries.Select(entry => entry.Count).ToArray());
+		Assert.AreSequenceEqual(
+			[nameof(InvalidOperationException), nameof(ArgumentException)],
+			[.. tracker.Entries.Select(entry => entry.ExceptionType)]
+		);
+
+		Assert.AreSequenceEqual([2, 1], [.. tracker.Entries.Select(entry => entry.Count)]);
 	}
 
 	[TestMethod]
@@ -113,7 +119,7 @@ public sealed class ErrorTrackerTests
 		tracker.Report(ThrowFromTheSameLine());
 		tracker.Report(ThrowFromTheSameLine());
 
-		CollectionAssert.AreEqual(new[] { 1, 2 }, counts);
+		Assert.AreSequenceEqual([1, 2], counts);
 	}
 
 	[TestMethod]
@@ -134,7 +140,11 @@ public sealed class ErrorTrackerTests
 	[TestMethod]
 	public void Report_StampsTheFirstAndTheLastReportWithTheClock()
 	{
-		var clock = new FakeTimeProvider { UtcNow = new DateTimeOffset(year: 2026, month: 11, day: 13, hour: 10, minute: 0, second: 0, offset: TimeSpan.Zero) };
+		var clock = new FakeTimeProvider
+		{
+			UtcNow = new DateTimeOffset(year: 2026, month: 11, day: 13, hour: 10, minute: 0, second: 0, offset: TimeSpan.Zero),
+		};
+
 		var tracker = new ErrorTracker(maxEntries: 10, dispatcher: null, timeProvider: clock);
 
 		tracker.Report(ThrowFromTheSameLine());
@@ -143,8 +153,15 @@ public sealed class ErrorTrackerTests
 
 		ErrorEntry entry = tracker.Entries.Single();
 
-		Assert.AreEqual(new DateTimeOffset(year: 2026, month: 11, day: 13, hour: 10, minute: 0, second: 0, offset: TimeSpan.Zero), entry.FirstReportedAt);
-		Assert.AreEqual(new DateTimeOffset(year: 2026, month: 11, day: 13, hour: 10, minute: 5, second: 0, offset: TimeSpan.Zero), entry.LastReportedAt);
+		Assert.AreEqual(
+			new DateTimeOffset(year: 2026, month: 11, day: 13, hour: 10, minute: 0, second: 0, offset: TimeSpan.Zero),
+			entry.FirstReportedAt
+		);
+
+		Assert.AreEqual(
+			new DateTimeOffset(year: 2026, month: 11, day: 13, hour: 10, minute: 5, second: 0, offset: TimeSpan.Zero),
+			entry.LastReportedAt
+		);
 	}
 
 	[TestMethod]
@@ -191,7 +208,9 @@ public sealed class ErrorTrackerTests
 	{
 		var tracker = new ErrorTracker();
 
-		await Task.WhenAll(Enumerable.Range(0, 100).Select(_ => Task.Run(() => tracker.Report(ThrowFromTheSameLine()), TestContext.CancellationToken)));
+		await Task.WhenAll(
+			Enumerable.Range(0, 100).Select(_ => Task.Run(() => tracker.Report(ThrowFromTheSameLine()), TestContext.CancellationToken))
+		);
 
 		Assert.AreEqual(100, tracker.Entries.Single().Count);
 	}

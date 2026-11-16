@@ -326,11 +326,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		fixture.Synchronizer.Open(filePath, "local a = 1");
 
 		// The failed-start open commits the record locally; that is the barrier that proves the open ran.
-		await TestPolling.UntilAsync(
-			() => fixture.Documents.IsTracked(filePath),
-			s_waitTimeout,
-			"The failed-startup open was never recorded."
-		);
+		await TestPolling.UntilAsync(() => fixture.Documents.IsTracked(filePath), s_waitTimeout, "The failed-startup open was never recorded.");
 
 		Assert.IsEmpty(client.GetSentMethodNames());
 		Assert.IsEmpty(fixture.Signals);
@@ -396,11 +392,7 @@ public sealed class MirroredDocumentSynchronizerTests
 
 		fixture.Synchronizer.Open(filePath, "local a = 1");
 
-		await TestPolling.UntilAsync(
-			() => fixture.Documents.IsTracked(filePath),
-			s_waitTimeout,
-			"The failed-startup open was never recorded."
-		);
+		await TestPolling.UntilAsync(() => fixture.Documents.IsTracked(filePath), s_waitTimeout, "The failed-startup open was never recorded.");
 
 		client.StartResult = true;
 
@@ -516,11 +508,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		Assert.IsFalse(await recovery);
 
 		// The skipped open still records itself once the failed starts settle, so the next start replays it.
-		await TestPolling.UntilAsync(
-			() => fixture.Documents.IsTracked(filePath),
-			s_waitTimeout,
-			"The skipped open was dropped instead of recorded."
-		);
+		await TestPolling.UntilAsync(() => fixture.Documents.IsTracked(filePath), s_waitTimeout, "The skipped open was dropped instead of recorded.");
 
 		client.EnsureStartedAsyncHandler = null;
 		client.StartResult = true;

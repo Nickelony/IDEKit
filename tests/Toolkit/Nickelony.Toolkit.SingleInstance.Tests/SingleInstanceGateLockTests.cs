@@ -2,7 +2,9 @@ using System.Runtime.Versioning;
 
 namespace Nickelony.Toolkit.SingleInstance.Tests;
 
-/// <summary>Covers where the lock file lives and who may enter it: a folder of the user that no other user can reach.</summary>
+/// <summary>
+/// Covers where the lock file lives and who may enter it: a folder of the user that no other user can reach.
+/// </summary>
 [TestClass]
 public sealed class SingleInstanceGateLockTests
 {
@@ -39,8 +41,11 @@ public sealed class SingleInstanceGateLockTests
 	[TestMethod]
 	public void ResolveLockFolder_ForAUserWithoutAHomeFolder_Throws()
 	{
-		UnauthorizedAccessException exception = Assert.ThrowsExactly<UnauthorizedAccessException>(() => InstanceLockFolder.Resolve(null, string.Empty));
-		StringAssert.Contains(exception.Message, "per-user folder");
+		UnauthorizedAccessException exception = Assert.ThrowsExactly<UnauthorizedAccessException>(() =>
+			InstanceLockFolder.Resolve(null, string.Empty)
+		);
+
+		Assert.Contains("per-user folder", exception.Message);
 	}
 
 	[TestMethod]
@@ -84,7 +89,17 @@ public sealed class SingleInstanceGateLockTests
 		string folder = Path.Combine(temp.Path, "locks");
 
 		Directory.CreateDirectory(folder);
-		File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute);
+
+		File.SetUnixFileMode(
+			folder,
+
+			UnixFileMode.UserRead
+				| UnixFileMode.UserWrite
+				| UnixFileMode.UserExecute
+				| UnixFileMode.OtherRead
+				| UnixFileMode.OtherWrite
+				| UnixFileMode.OtherExecute
+		);
 
 		InstanceLockFolder.Ensure(folder);
 

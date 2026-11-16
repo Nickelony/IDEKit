@@ -7,30 +7,36 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Answers rename requests with the language server's <c>textDocument/rename</c> response.</summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <param name="context">
-/// The provider context: its options decide whether two edited URIs are one document, its logger records a workspace edit the parser had to drop,
-/// and its tracked documents map the version the server states for a document to the host's version of that text.
+/// The provider context: its options decide whether two edited URIs are one document, its logger records
+/// a workspace edit the parser had to drop, and its tracked documents map the version the server states for a document
+/// to the host's version of that text.
 /// </param>
 internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IRenameProvider
 {
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// A server that advertises <c>prepareProvider</c> answers the question: a range is <see cref="RenamePreparationOutcome.Renameable"/>.
+	/// A server that advertises <c>prepareProvider</c> answers the question:
+	/// a range is <see cref="RenamePreparationOutcome.Renameable"/>.
 	/// </para>
 	/// <para>
 	/// A <see langword="null"/> or unusable answer is <see cref="RenamePreparationOutcome.NotRenameable"/>.
 	/// </para>
 	/// <para>
-	/// A rejection is <see cref="RenamePreparationOutcome.NotRenameable"/> too, and the result carries the message of the server.
+	/// A rejection is <see cref="RenamePreparationOutcome.NotRenameable"/> too, and the result carries the message
+	/// of the server.
 	/// </para>
 	/// <para>
-	/// A rejection that drops the request and a request that gets no answer are <see cref="RenamePreparationOutcome.Failed"/>.
+	/// A rejection that drops the request and a request that gets no answer
+	/// are <see cref="RenamePreparationOutcome.Failed"/>.
 	/// </para>
 	/// <para>
-	/// A server that supports rename without <c>prepareProvider</c> cannot be asked, so the preparation is the identifier at the offset.
+	/// A server that supports rename without <c>prepareProvider</c> cannot be asked, so the preparation
+	/// is the identifier at the offset.
 	/// </para>
 	/// <para>
-	/// A server without rename and a document of an unserved scheme are <see cref="RenamePreparationOutcome.Unsupported"/>.
+	/// A server without rename and a document of an unserved scheme
+	/// are <see cref="RenamePreparationOutcome.Unsupported"/>.
 	/// </para>
 	/// <para>
 	/// A server that lacks the request is <see cref="RenamePreparationOutcome.Unsupported"/> too.
@@ -56,7 +62,9 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 							ServerRequest.Create(
 								LspMethodNames.PrepareRename,
 								new TextDocumentPositionParams(textDocument, position),
-								(client, parameters, token) => SendPrepareRenameAsync(client, parameters, reject: rejected => rejection = rejected, cancellationToken: token)
+
+								(client, parameters, token) =>
+									SendPrepareRenameAsync(client, parameters, reject: rejected => rejection = rejected, cancellationToken: token)
 							),
 
 						parseResponse: (response, document) => ParsePreparation(response, request, document),
@@ -164,7 +172,11 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 			: RenamePreparationResult.NotRenameable();
 	}
 
-	private static RenamePreparationResult ParsePreparation(PrepareRenameResponse? response, RenamePreparationRequest request, RequestedDocument document)
+	private static RenamePreparationResult ParsePreparation(
+		PrepareRenameResponse? response,
+		RenamePreparationRequest request,
+		RequestedDocument document
+	)
 	{
 		if (response is null)
 			return RenamePreparationResult.NotRenameable();

@@ -42,7 +42,13 @@ public sealed class TraceValueTests
 	[TestMethod]
 	public void InitializeParams_WithATraceLevel_WritesTheTraceMember()
 	{
-		var initializeParams = new InitializeParams(ProcessId: 1, InitializationOptions: null, RootUri: null, WorkspaceFolders: null, Capabilities: []) with
+		InitializeParams initializeParams = new InitializeParams(
+			ProcessId: 1,
+			InitializationOptions: null,
+			RootUri: null,
+			WorkspaceFolders: null,
+			Capabilities: []
+		) with
 		{
 			Trace = TraceValue.Messages,
 		};
@@ -55,7 +61,14 @@ public sealed class TraceValueTests
 	[TestMethod]
 	public void InitializeParams_WithoutATraceLevel_OmitsTheTraceMember()
 	{
-		var initializeParams = new InitializeParams(ProcessId: 1, InitializationOptions: null, RootUri: null, WorkspaceFolders: null, Capabilities: []);
+		var initializeParams = new InitializeParams(
+			ProcessId: 1,
+			InitializationOptions: null,
+			RootUri: null,
+			WorkspaceFolders: null,
+			Capabilities: []
+		);
+
 		Assert.IsFalse(JsonSerializer.SerializeToElement(initializeParams).TryGetProperty("trace", out _));
 	}
 }

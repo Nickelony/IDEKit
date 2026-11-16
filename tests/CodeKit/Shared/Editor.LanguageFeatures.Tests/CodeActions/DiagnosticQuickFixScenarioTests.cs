@@ -24,8 +24,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the quick fixes of a diagnostic over a real editor: that the factory serves an editor, and that a diagnostic away from the caret offers
-/// its fixes in a menu of the presenter and runs the chosen one without moving the caret.
+/// Covers the quick fixes of a diagnostic over a real editor: that the factory serves an editor, and that a diagnostic
+/// away from the caret offers its fixes in a menu of the presenter and runs the chosen one without moving the caret.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -40,22 +40,42 @@ public sealed class DiagnosticQuickFixScenarioTests
 	{
 		using var host = new CodeActionPresenterTestHost();
 
-		Func<CodeAction, CancellationToken, Task> execute = static (_, _) => Task.CompletedTask;
+		static Task execute(CodeAction _1, CancellationToken _2) => Task.CompletedTask;
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DiagnosticQuickFixControllerFactory.Create(editor: null!, provider: host, documentUri: CodeActionPresenterTestHost.DocumentUri, executeActionAsync: execute)
+			DiagnosticQuickFixControllerFactory.Create(
+				editor: null!,
+				provider: host,
+				documentUri: CodeActionPresenterTestHost.DocumentUri,
+				executeActionAsync: execute
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DiagnosticQuickFixControllerFactory.Create(editor: host.Editor.GetCodeEditor(), provider: null!, documentUri: CodeActionPresenterTestHost.DocumentUri, executeActionAsync: execute)
+			DiagnosticQuickFixControllerFactory.Create(
+				editor: host.Editor.GetCodeEditor(),
+				provider: null!,
+				documentUri: CodeActionPresenterTestHost.DocumentUri,
+				executeActionAsync: execute
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DiagnosticQuickFixControllerFactory.Create(editor: host.Editor.GetCodeEditor(), provider: host, documentUri: null!, executeActionAsync: execute)
+			DiagnosticQuickFixControllerFactory.Create(
+				editor: host.Editor.GetCodeEditor(),
+				provider: host,
+				documentUri: null!,
+				executeActionAsync: execute
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DiagnosticQuickFixControllerFactory.Create(editor: host.Editor.GetCodeEditor(), provider: host, documentUri: CodeActionPresenterTestHost.DocumentUri, executeActionAsync: null!)
+			DiagnosticQuickFixControllerFactory.Create(
+				editor: host.Editor.GetCodeEditor(),
+				provider: host,
+				documentUri: CodeActionPresenterTestHost.DocumentUri,
+				executeActionAsync: null!
+			)
 		);
 	}
 
@@ -133,7 +153,9 @@ public sealed class DiagnosticQuickFixScenarioTests
 		using var host = new CodeActionPresenterTestHost
 		{
 			RequestCodeActionsAsync = static (request, _) =>
-				Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem(request.Only is null ? "Caret action" : "Quick fix")]),
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem(request.Only is null ? "Caret action" : "Quick fix"),
+				]),
 		};
 
 		using CodeActionController caret = host.CreateController();

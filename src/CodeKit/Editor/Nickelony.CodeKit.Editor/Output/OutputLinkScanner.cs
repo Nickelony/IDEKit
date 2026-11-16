@@ -4,23 +4,29 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Output;
 
-/// <summary>Finds the links in a line of output: web addresses, and the files that a compiler message, a stack frame or a path names.</summary>
+/// <summary>
+/// Finds the links in a line of output: web addresses, and the files that a compiler message, a stack frame
+/// or a path names.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A file is named by a compiler message <c>File.cs(12,5): error</c>, a .NET stack frame <c>at X in /path/File.cs:line 12</c>,
+/// A file
+/// is named by a compiler message <c>File.cs(12,5): error</c>, a .NET stack frame <c>at X in /path/File.cs:line 12</c>,
 /// the <c>path:line:column</c> of a compiler, a linter or an interpreter, or a path alone. A line and a column
-/// are one-based as the tool printed them, and the target holds them zero-based, counting UTF-16 code units as the tool did. A path is a link
-/// only to a file that exists, found as written or below the first of <see cref="OutputLinkScannerOptions.Folders"/>
-/// that holds it; the <c>/_/</c> prefix that a deterministic build gives the source root counts as relative.
+/// are one-based as the tool printed them, and the target holds them zero-based, counting UTF-16 code
+/// units as the tool did. A path is a link only to a file that exists, found as written or below the first
+/// of <see cref="OutputLinkScannerOptions.Folders"/> that holds it; the <c>/_/</c> prefix that a deterministic build
+/// gives the source root counts as relative.
 /// </para>
 /// <para>
-/// A path alone is a rooted path, or a relative path with a directory separator and a file extension, so a bare <c>Game.cs</c> is no link.
-/// Only a stack frame may name a path with a space in it. Punctuation that ends a sentence or closes a bracket after a path alone or a web address
-/// stays outside the link.
+/// A path alone is a rooted path, or a relative path with a directory separator and a file extension, so a bare
+/// <c>Game.cs</c> is no link. Only a stack frame may name a path with a space in it. Punctuation that ends a sentence
+/// or closes a bracket after a path alone or a web address stays outside the link.
 /// </para>
 /// <para>
-/// A link never overlaps another: the web address wins over a path inside it, then the stack frame, the compiler message, the <c>path:line</c> form
-/// and the path alone. The scanner holds no state, so one instance serves every thread.
+/// A link never overlaps another: the web address wins over a path inside it, then the stack frame,
+/// the compiler message, the <c>path:line</c> form and the path alone. The scanner holds no state, so one instance
+/// serves every thread.
 /// </para>
 /// </remarks>
 public sealed partial class OutputLinkScanner
@@ -34,7 +40,8 @@ public sealed partial class OutputLinkScanner
 	private readonly int _maxLineCharacters;
 
 	/// <param name="options">
-	/// The folders, the file test and the line limit, or <see langword="null"/> for <see cref="OutputLinkScannerOptions.Default"/>.
+	/// The folders, the file test and the line limit,
+	/// or <see langword="null"/> for <see cref="OutputLinkScannerOptions.Default"/>.
 	/// </param>
 	public OutputLinkScanner(OutputLinkScannerOptions? options = null)
 	{
@@ -123,9 +130,8 @@ public sealed partial class OutputLinkScanner
 		if (path.Length == 0)
 			return null;
 
-		IEnumerable<string> candidates = !isSourceRootRelative && Path.IsPathRooted(path)
-			? [path]
-			: _folders.Select(folder => Path.Combine(folder, path));
+		IEnumerable<string> candidates =
+			!isSourceRootRelative && Path.IsPathRooted(path) ? [path] : _folders.Select(folder => Path.Combine(folder, path));
 
 		foreach (string candidate in candidates)
 		{

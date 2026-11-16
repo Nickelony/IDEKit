@@ -829,7 +829,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 	}
 
 	/// <summary>
-	/// A snapshot tracker whose recovery capture blocks until it is released, so a test can prove the watcher-failure callback does not wait for it.
+	/// A snapshot tracker whose recovery capture blocks until it is released, so a test can prove the watcher-failure
+	/// callback does not wait for it.
 	/// </summary>
 	private sealed class GatedSnapshotTracker : IFileSnapshotTracker, IDisposable
 	{

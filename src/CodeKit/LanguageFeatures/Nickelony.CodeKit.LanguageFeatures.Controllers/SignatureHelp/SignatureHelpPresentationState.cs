@@ -8,7 +8,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 /// <param name="IsRequestInFlight">Whether a signature help request is currently in flight.</param>
 /// <param name="IsRequestScheduled">Whether a signature help request is scheduled.</param>
 /// <remarks>
-/// The visibility union counts an in-flight request and a scheduled request, which a host may present as pending activity.
+/// The visibility union counts an in-flight request and a scheduled request, which a host may present
+/// as pending activity.
 /// </remarks>
 public readonly record struct SignatureHelpPresentationState(
 	SignatureHelpInformation? SignatureHelp,

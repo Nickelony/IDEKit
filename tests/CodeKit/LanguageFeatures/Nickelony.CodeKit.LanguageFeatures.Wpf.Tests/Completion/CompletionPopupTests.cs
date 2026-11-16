@@ -14,7 +14,10 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPopupTestHel
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-/// <summary>Covers the completion popup itself: its lifetime, its placement against the text view, the focus it refuses and its tooltip.</summary>
+/// <summary>
+/// Covers the completion popup itself: its lifetime, its placement against the text view, the focus it refuses
+/// and its tooltip.
+/// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class CompletionPopupTests

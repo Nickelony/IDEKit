@@ -1,15 +1,20 @@
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Observes the background tasks of one client so that no failure goes unlogged and a lost loop marks the connection unhealthy.</summary>
+/// <summary>
+/// Observes the background tasks of one client so that no failure goes unlogged and a lost loop marks
+/// the connection unhealthy.
+/// </summary>
 /// <remarks>
 /// <para>
-/// An abandoned task, one that a caller stopped waiting for, logs its late fault at debug level. A background loop that ends
-/// while the client is still active logs a warning once and marks the connection unhealthy, because a client without that loop cannot deliver server
-/// messages or diagnostics. The record of logged loops lets disposal skip a second warning for a loop that was already reported.
+/// An abandoned task, one that a caller stopped waiting for, logs its late fault at debug level. A background loop
+/// that ends while the client is still active logs a warning once and marks the connection unhealthy, because a client
+/// without that loop cannot deliver server messages or diagnostics. The record of logged loops lets disposal skip
+/// a second warning for a loop that was already reported.
 /// </para>
 /// <para>
-/// The fault of an abandoned task goes through <see cref="TaskFaultObserver.ObserveAsync"/>. A loop is observed here instead, because its success
-/// and its cancellation are unexpected too while the client is active, and a fault-only helper would not report them; the fault of a loop
+/// The fault of an abandoned task goes through <see cref="TaskFaultObserver.ObserveAsync"/>.
+/// A loop is observed here instead, because its success and its cancellation
+/// are unexpected too while the client is active, and a fault-only helper would not report them; the fault of a loop
 /// is still the exception that <see cref="TaskFaultObserver.GetFault"/> gives.
 /// </para>
 /// </remarks>
@@ -22,8 +27,12 @@ internal sealed class BackgroundTaskObserver
 	private readonly object _loopTerminationSyncRoot = new();
 	private readonly HashSet<Task> _loggedLoopTerminations = [];
 
-	/// <param name="lifetime">The lifetime of the owning client, which tells a loop that ends during disposal from one that ends early.</param>
-	/// <param name="markConnectionUnhealthy">Marks the current connection generation unhealthy when a background loop ends unexpectedly.</param>
+	/// <param name="lifetime">
+	/// The lifetime of the owning client, which tells a loop that ends during disposal from one that ends early.
+	/// </param>
+	/// <param name="markConnectionUnhealthy">
+	/// Marks the current connection generation unhealthy when a background loop ends unexpectedly.
+	/// </param>
 	/// <param name="logger">The logger that receives the diagnostics.</param>
 	internal BackgroundTaskObserver(ClientLifetime lifetime, Action markConnectionUnhealthy, ILogger logger)
 	{
@@ -33,7 +42,8 @@ internal sealed class BackgroundTaskObserver
 	}
 
 	/// <summary>
-	/// Observes a task that a caller stopped waiting for, so its late failure is logged instead of surfacing as an unobserved exception.
+	/// Observes a task that a caller stopped waiting for, so its late failure is logged instead of surfacing
+	/// as an unobserved exception.
 	/// </summary>
 	/// <param name="task">The abandoned task.</param>
 	internal void ObserveAbandoned(Task task)
@@ -44,7 +54,10 @@ internal sealed class BackgroundTaskObserver
 		);
 	}
 
-	/// <summary>Starts one background loop and observes it so that an unexpected end is reported while the client is still active.</summary>
+	/// <summary>
+	/// Starts one background loop and observes it so that an unexpected end is reported while the client
+	/// is still active.
+	/// </summary>
 	/// <param name="backgroundLoop">The loop delegate.</param>
 	/// <param name="loopName">The logical loop name used for diagnostics.</param>
 	/// <returns>The task of the started loop.</returns>
@@ -56,7 +69,10 @@ internal sealed class BackgroundTaskObserver
 		return task;
 	}
 
-	/// <summary>Observes one background loop task so unexpected termination is logged immediately while the client is still active.</summary>
+	/// <summary>
+	/// Observes one background loop task so unexpected termination is logged immediately while the client
+	/// is still active.
+	/// </summary>
 	/// <param name="task">The background loop task to observe.</param>
 	/// <param name="loopName">The logical loop name used for diagnostics.</param>
 	internal void ObserveLoop(Task task, string loopName)
@@ -78,13 +94,15 @@ internal sealed class BackgroundTaskObserver
 	}
 
 	/// <summary>
-	/// Waits for one teardown stage within what is left of the disposal budget and reports a stage that was skipped, timed out or failed.
+	/// Waits for one teardown stage within what is left of the disposal budget and reports a stage that was skipped,
+	/// timed out or failed.
 	/// </summary>
 	/// <param name="task">The teardown stage to await.</param>
 	/// <param name="remainingBudget">What is left of the disposal budget.</param>
 	/// <param name="stage">The teardown stage reported in disposal diagnostics.</param>
 	/// <remarks>
-	/// A stage that keeps running after the wait ended is observed, so a later fault is logged instead of surfacing as an unobserved task exception.
+	/// A stage that keeps running after the wait ended is observed, so a later fault is logged instead of surfacing
+	/// as an unobserved task exception.
 	/// </remarks>
 	internal async Task WaitForTeardownStageAsync(Task task, TimeSpan remainingBudget, string stage)
 	{
@@ -122,9 +140,13 @@ internal sealed class BackgroundTaskObserver
 		}
 	}
 
-	/// <summary>Reports whether the supplied loop task already logged its unexpected termination before disposal.</summary>
+	/// <summary>
+	/// Reports whether the supplied loop task already logged its unexpected termination before disposal.
+	/// </summary>
 	/// <param name="task">The completed loop task.</param>
-	/// <returns><see langword="true"/> when the task already logged unexpected termination; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the task already logged unexpected termination; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal bool WasLoopTerminationLogged(Task task)
 	{
 		lock (_loopTerminationSyncRoot)
@@ -141,8 +163,9 @@ internal sealed class BackgroundTaskObserver
 
 	/// <summary>Drops every recorded loop termination once disposal has finished consulting them.</summary>
 	/// <remarks>
-	/// The records de-duplicate the disposal warning for an already-reported loop, so they must survive until the teardown stages have run;
-	/// only then can they be released instead of retaining one task reference per un-restarted loop for the client's lifetime.
+	/// The records de-duplicate the disposal warning for an already-reported loop, so they must survive
+	/// until the teardown stages have run; only then can they be released instead of retaining one task reference
+	/// per un-restarted loop for the client's lifetime.
 	/// </remarks>
 	internal void ForgetAllLoops()
 	{

@@ -8,7 +8,10 @@ using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
-/// <summary>Covers the Avalonia link of the quick-fix row: its role for assistive technology and the color it takes from the key of the link color.</summary>
+/// <summary>
+/// Covers the Avalonia link of the quick-fix row: its role for assistive technology and the color it takes from the key
+/// of the link color.
+/// </summary>
 [STATestClass]
 public sealed class HoverQuickFixLinkTests
 {
@@ -48,7 +51,11 @@ public sealed class HoverQuickFixLinkTests
 		host.Window.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 
-		Assert.AreEqual(Color.FromRgb(r: 0x4D, g: 0xA3, b: 0xFF), ((ISolidColorBrush)link.Foreground!).Color, "The link follows a switch of the variant.");
+		Assert.AreEqual(
+			Color.FromRgb(r: 0x4D, g: 0xA3, b: 0xFF),
+			((ISolidColorBrush)link.Foreground!).Color,
+			"The link follows a switch of the variant."
+		);
 	}
 
 	[TestMethod]

@@ -17,22 +17,34 @@ public sealed class LoginShellEnvironmentMergerTests
 	[TestMethod]
 	public void Merge_OfAVariableTheShellSetsDifferently_TakesTheValueOfTheShell()
 	{
-		IReadOnlyDictionary<string, string> changes = Merge(new Dictionary<string, string> { ["LANG"] = "C" }, new Dictionary<string, string> { ["LANG"] = "en_US.UTF-8" });
+		IReadOnlyDictionary<string, string> changes = Merge(
+			new Dictionary<string, string> { ["LANG"] = "C" },
+			new Dictionary<string, string> { ["LANG"] = "en_US.UTF-8" }
+		);
+
 		Assert.AreEqual("en_US.UTF-8", changes["LANG"]);
 	}
 
 	[TestMethod]
 	public void Merge_OfAVariableThatAlreadyHasTheValue_LeavesItOut()
 	{
-		IReadOnlyDictionary<string, string> changes = Merge(new Dictionary<string, string> { ["LANG"] = "en_US.UTF-8" }, new Dictionary<string, string> { ["LANG"] = "en_US.UTF-8" });
+		IReadOnlyDictionary<string, string> changes = Merge(
+			new Dictionary<string, string> { ["LANG"] = "en_US.UTF-8" },
+			new Dictionary<string, string> { ["LANG"] = "en_US.UTF-8" }
+		);
+
 		Assert.IsEmpty(changes);
 	}
 
 	[TestMethod]
 	public void Merge_OfAVariableOnlyTheProcessHas_LeavesItAlone()
 	{
-		IReadOnlyDictionary<string, string> changes = Merge(new Dictionary<string, string> { ["ONLY_HERE"] = "1" }, new Dictionary<string, string> { ["OTHER"] = "2" });
-		CollectionAssert.AreEqual(new[] { "OTHER" }, changes.Keys.ToArray());
+		IReadOnlyDictionary<string, string> changes = Merge(
+			new Dictionary<string, string> { ["ONLY_HERE"] = "1" },
+			new Dictionary<string, string> { ["OTHER"] = "2" }
+		);
+
+		Assert.AreSequenceEqual(["OTHER"], [.. changes.Keys]);
 	}
 
 	[TestMethod]
@@ -67,7 +79,11 @@ public sealed class LoginShellEnvironmentMergerTests
 	[TestMethod]
 	public void Merge_OfAPathThatNeedsNoChange_LeavesItOut()
 	{
-		IReadOnlyDictionary<string, string> changes = Merge(new Dictionary<string, string> { ["PATH"] = "/a:/b" }, new Dictionary<string, string> { ["PATH"] = "/a:/b" });
+		IReadOnlyDictionary<string, string> changes = Merge(
+			new Dictionary<string, string> { ["PATH"] = "/a:/b" },
+			new Dictionary<string, string> { ["PATH"] = "/a:/b" }
+		);
+
 		Assert.IsEmpty(changes);
 	}
 

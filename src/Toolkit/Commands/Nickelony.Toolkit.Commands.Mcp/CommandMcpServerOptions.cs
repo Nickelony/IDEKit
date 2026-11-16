@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Mcp;
 
 /// <summary>
-/// Carries the choices of a <see cref="CommandMcpServer"/> beyond the runner and the rule that picks the commands an agent reaches.
+/// Carries the choices of a <see cref="CommandMcpServer"/> beyond the runner and the rule that picks the commands
+/// an agent reaches.
 /// </summary>
 public sealed record CommandMcpServerOptions
 {
@@ -31,23 +32,30 @@ public sealed record CommandMcpServerOptions
 	private TimeSpan _shutdownGrace = s_defaultShutdownGrace;
 
 	/// <summary>
-	/// The options with every member at its default: no text of the host for the agent, no approval of a run, and the default bounds
-	/// on an attachment, on the wait for an approval and on the stop of the server.
+	/// The options with every member at its default: no text of the host for the agent, no approval of a run,
+	/// and the default bounds on an attachment, on the wait for an approval and on the stop of the server.
 	/// </summary>
 	public static CommandMcpServerOptions Default { get; } = new();
 
-	/// <summary>Text for the agent about the application, such as what a coordinate means, or <see langword="null"/> for none.</summary>
+	/// <summary>
+	/// Text for the agent about the application, such as what a coordinate means, or <see langword="null"/> for none.
+	/// </summary>
 	/// <remarks>
 	/// The server appends it to its own instructions about the tools, which every agent receives when it connects.
 	/// </remarks>
 	public string? Instructions { get; init; }
 
 	/// <summary>The tools that the host adds to the bridge beside the built-in ones; empty by default.</summary>
-	/// <exception cref="ArgumentNullException">The assigned list, or an entry of it, is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">Two entries share a name, or an entry takes the name of a built-in tool.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// The assigned list, or an entry of it, is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// Two entries share a name, or an entry takes the name of a built-in tool.
+	/// </exception>
 	/// <remarks>
-	/// Each tool is listed to every agent after the built-in tools, and its handler receives a <see cref="CommandMcpToolRequest"/> that runs commands
-	/// through the policy of the bridge. A package such as a script runner plugs in here, so the bridge takes no dependency for it.
+	/// Each tool is listed to every agent after the built-in tools, and its handler
+	/// receives a <see cref="CommandMcpToolRequest"/> that runs commands through the policy of the bridge.
+	/// A package such as a script runner plugs in here, so the bridge takes no dependency for it.
 	/// </remarks>
 	public IReadOnlyList<CommandMcpToolDescriptor> ExtraTools
 	{
@@ -71,43 +79,50 @@ public sealed record CommandMcpServerOptions
 	}
 
 	/// <summary>
-	/// Asks the host whether an agent may run a command, or <see langword="null"/> to run every command that the rule exposes without a question.
+	/// Asks the host whether an agent may run a command, or <see langword="null"/> to run every command that the rule
+	/// exposes without a question.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The bridge asks before <c>run_command</c> or <c>query_command</c> starts a command, never for <c>list_commands</c> or <c>describe_command</c>.
-	/// The callback answers with a <see cref="CommandMcpApprovalDecision"/>: refuse the run, allow it once, or allow the command for the session.
-	/// The token is canceled when the wait ends, when every call that waits for the answer is canceled, and when the session ends.
+	/// The bridge asks before <c>run_command</c> or <c>query_command</c>
+	/// starts a command, never for <c>list_commands</c> or <c>describe_command</c>. The callback answers
+	/// with a <see cref="CommandMcpApprovalDecision"/>: refuse the run, allow it once, or allow the command
+	/// for the session. The token is canceled when the wait ends, when every call that waits
+	/// for the answer is canceled, and when the session ends.
 	/// </para>
 	/// <para>
-	/// The bridge calls it on the thread that runs the handlers of the runner (<see cref="CommandRunner.InvokeOnHandlerThreadAsync"/>),
-	/// before its first <see langword="await"/>, so it can show a dialog; a runner without a dispatcher has it called
-	/// on a bridge thread. It never runs twice at once: the sessions share one turn, so a second question waits for the dialog of the first,
-	/// for at most <see cref="ApprovalTimeout"/>, and then has the whole bound for its own answer. A callback that ignores its token and returns
-	/// after the bound keeps the turn until it returns.
+	/// The bridge calls
+	/// it on the thread that runs the handlers of the runner (<see cref="CommandRunner.InvokeOnHandlerThreadAsync"/>),
+	/// before its first <see langword="await"/>, so it can show a dialog; a runner without a dispatcher
+	/// has it called on a bridge thread. It never runs twice at once: the sessions share one turn, so a second
+	/// question waits for the dialog of the first, for at most <see cref="ApprovalTimeout"/>, and then has the whole
+	/// bound for its own answer. A callback that ignores its token and returns after the bound keeps the turn
+	/// until it returns.
 	/// </para>
 	/// <para>
-	/// A command that is allowed for the session stays allowed for the rest of it, so the person answers once for each command,
-	/// and concurrent calls for one command share one question and its answer. An answer of allow once is not remembered, so the next
-	/// call asks again. A refusal is remembered only for <see cref="RefusalCooldown"/>. An unanswered question within <see cref="ApprovalTimeout"/>
-	/// and a callback that throws are not remembered at all. In each case the agent gets <c>Refused</c> with a reason that says when a later
-	/// call asks again. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-person-first">guide</see> describes
-	/// the policy and what an approval does not cover.
+	/// A command that is allowed for the session
+	/// stays allowed for the rest of it, so the person answers once for each command, and concurrent calls
+	/// for one command share one question and its answer. An answer of allow once is not remembered, so the next
+	/// call asks again. A refusal is remembered only for <see cref="RefusalCooldown"/>. An unanswered question
+	/// within <see cref="ApprovalTimeout"/> and a callback that throws are not remembered at all. In each case
+	/// the agent gets <c>Refused</c> with a reason that says when a later call asks again. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ask-the-person-first">guide</see>
+	/// describes the policy and what an approval does not cover.
 	/// </para>
 	/// </remarks>
 	public Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? ApproveAsync { get; init; }
 
 	/// <summary>
-	/// How long the bridge answers <c>Refused</c> without asking again after the person refused a command in a session; defaults to 30 seconds,
-	/// and <see cref="TimeSpan.Zero"/> asks again on every call.
+	/// How long the bridge answers <c>Refused</c> without asking again after the person refused a command in a session;
+	/// defaults to 30 seconds, and <see cref="TimeSpan.Zero"/> asks again on every call.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative or longer than one day.</exception>
 	/// <remarks>
 	/// <para>
-	/// An agent that is refused tends to call again at once, and each call raised a dialog. Only a refusal starts the cooldown,
-	/// for that command in that session: a timeout or a callback that throws ends the call without one, and another command or another session
-	/// is asked as before. The answer names the seconds that remain, and the server instructions tell the agent to stop and tell the person
-	/// what it needs.
+	/// An agent that is refused tends to call again at once, and each call raised a dialog.
+	/// Only a refusal starts the cooldown, for that command in that session: a timeout or a callback that throws
+	/// ends the call without one, and another command or another session is asked as before. The answer names
+	/// the seconds that remain, and the server instructions tell the agent to stop and tell the person what it needs.
 	/// </para>
 	/// </remarks>
 	public TimeSpan RefusalCooldown
@@ -122,10 +137,14 @@ public sealed record CommandMcpServerOptions
 		}
 	}
 
-	/// <summary>How long the bridge waits for <see cref="ApproveAsync"/> to answer before it refuses the run; defaults to two minutes.</summary>
+	/// <summary>
+	/// How long the bridge waits for <see cref="ApproveAsync"/> to answer before it refuses the run;
+	/// defaults to two minutes.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero, negative or longer than one day.</exception>
 	/// <remarks>
-	/// The wait ends at the bound even when the callback ignores its token, so a callback that never answers cannot hold a call for good.
+	/// The wait ends at the bound even when the callback ignores its token, so a callback that never answers
+	/// cannot hold a call for good.
 	/// </remarks>
 	public TimeSpan ApprovalTimeout
 	{
@@ -133,21 +152,15 @@ public sealed record CommandMcpServerOptions
 		init
 		{
 			if (value <= TimeSpan.Zero || value > s_maxApprovalTimeout)
-			{
-				throw new ArgumentOutOfRangeException(
-					nameof(value),
-					value,
-					"The approval timeout must be positive and at most one day."
-				);
-			}
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The approval timeout must be positive and at most one day.");
 
 			_approvalTimeout = value;
 		}
 	}
 
 	/// <summary>
-	/// How long <see cref="CommandMcpServer.DisposeAsync"/> waits for the accept loop and the sessions, in all, before it gives up on a handler
-	/// that is still running; defaults to five seconds.
+	/// How long <see cref="CommandMcpServer.DisposeAsync"/> waits for the accept loop
+	/// and the sessions, in all, before it gives up on a handler that is still running; defaults to five seconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero, negative or longer than one day.</exception>
 	/// <remarks>
@@ -166,15 +179,16 @@ public sealed record CommandMcpServerOptions
 	}
 
 	/// <summary>
-	/// The most bytes one attachment of a run may hold before the bridge withholds the answer; defaults to 3 MiB, and <see langword="null"/> sets
-	/// no bound.
+	/// The most bytes one attachment of a run may hold before the bridge withholds the answer; defaults to 3 MiB,
+	/// and <see langword="null"/> sets no bound.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
-	/// The bridge sends an attachment as base64, which is a third larger than the bytes,
-	/// and a model service refuses an image above 5 MB of base64, so the default stays under that with room for the rest of the answer.
-	/// A run that attaches more has already run, so a command that changes state has changed it. The guide describes the <c>TooLarge</c>
-	/// answer: <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#what-an-agent-sees">what an agent sees</see>.
+	/// The bridge sends an attachment as base64,
+	/// which is a third larger than the bytes, and a model service refuses an image above 5 MB of base64,
+	/// so the default stays under that with room for the rest of the answer. A run that attaches more has already run,
+	/// so a command that changes state has changed it. The guide describes the <c>TooLarge</c> answer:
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#what-an-agent-sees">what an agent sees</see>.
 	/// </remarks>
 	public int? MaxAttachmentBytes
 	{
@@ -195,14 +209,15 @@ public sealed record CommandMcpServerOptions
 	}
 
 	/// <summary>
-	/// The most bytes of text one answer of a run or of an extra tool may hold before the bridge withholds it; defaults to 1 MiB,
-	/// and <see langword="null"/> sets no bound.
+	/// The most bytes of text one answer of a run or of an extra tool may hold
+	/// before the bridge withholds it; defaults to 1 MiB, and <see langword="null"/> sets no bound.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
-	/// The bound counts the UTF-8 bytes of the JSON text. An agent reads the whole answer into its context, so one that large costs the agent
-	/// more than it can use, and a script that builds a text in a loop could otherwise send the client any number of megabytes. A run that answers
-	/// more has already run, so a command that changes state has changed it, and the agent gets <c>TooLarge</c>, as it does for an attachment.
+	/// The bound counts the UTF-8 bytes of the JSON text. An agent reads the whole answer into its context,
+	/// so one that large costs the agent more than it can use, and a script that builds a text in a loop
+	/// could otherwise send the client any number of megabytes. A run that answers more has already run, so a command
+	/// that changes state has changed it, and the agent gets <c>TooLarge</c>, as it does for an attachment.
 	/// A command that can answer much takes a filter or a page argument.
 	/// </remarks>
 	public int? MaxTextBytes

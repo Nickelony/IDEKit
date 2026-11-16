@@ -3,8 +3,8 @@ using Nickelony.Toolkit.AtomicFiles;
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
-/// A sidecar file-operations double that delegates to the real file system and fails one operation on demand, so <see cref="SidecarLineFile"/>'s
-/// failure mapping is pinned without a platform-specific file-system failure.
+/// A sidecar file-operations double that delegates to the real file system and fails one operation on demand,
+/// so <see cref="SidecarLineFile"/>'s failure mapping is pinned without a platform-specific file-system failure.
 /// </summary>
 internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 {
@@ -19,7 +19,10 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 	/// <summary>The message of the <see cref="IOException"/> that the reported write outcome carries.</summary>
 	internal string WriteFailureMessage { get; set; } = "The write failed.";
 
-	/// <summary>The staged file that the reported write outcome names, as a writer that kept it would; <see langword="null"/> names none.</summary>
+	/// <summary>
+	/// The staged file that the reported write outcome names, as a writer
+	/// that kept it would; <see langword="null"/> names none.
+	/// </summary>
 	internal string? WriteStagedFilePath { get; set; }
 
 	/// <summary>
@@ -32,7 +35,10 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 
 	public bool DirectoryExists(string path) => _inner.DirectoryExists(path);
 
-	/// <summary>The mutating operations in call order, each as the name of its member, so a test can tell a move from a write and a delete.</summary>
+	/// <summary>
+	/// The mutating operations in call order, each as the name of its member, so a test can tell a move from a write
+	/// and a delete.
+	/// </summary>
 	internal List<string> Operations { get; } = [];
 
 	public AtomicWriteResult WriteAllText(string path, string contents)
@@ -61,7 +67,8 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 	}
 
 	/// <summary>
-	/// The message of the <see cref="IOException"/> that <see cref="Move"/> throws instead of moving the file; <see langword="null"/> moves normally.
+	/// The message of the <see cref="IOException"/> that <see cref="Move"/> throws instead of moving the file;
+	/// <see langword="null"/> moves normally.
 	/// </summary>
 	internal string? MoveFailureMessage { get; set; }
 

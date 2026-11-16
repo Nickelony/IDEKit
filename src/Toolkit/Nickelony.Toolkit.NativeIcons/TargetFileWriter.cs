@@ -14,7 +14,9 @@ internal static class TargetFileWriter
 		if (Path.GetDirectoryName(path) is { Length: > 0 } directory)
 			_ = Directory.CreateDirectory(directory);
 
-		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destinationPath: path, content, cancellationToken: cancellationToken).ConfigureAwait(false);
+		AtomicWriteResult result = await new AtomicFileWriter()
+			.WriteAsync(destinationPath: path, content, cancellationToken: cancellationToken)
+			.ConfigureAwait(false);
 
 		cancellationToken.ThrowIfCancellationRequested();
 

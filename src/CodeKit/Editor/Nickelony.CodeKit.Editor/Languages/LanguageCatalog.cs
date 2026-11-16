@@ -2,15 +2,19 @@ using System.Text.RegularExpressions;
 
 namespace Nickelony.CodeKit.Editor.Languages;
 
-/// <summary>Finds the language of a file by its name or its first line, among the languages that a host has added.</summary>
+/// <summary>
+/// Finds the language of a file by its name or its first line, among the languages that a host has added.
+/// </summary>
 /// <remarks>
 /// <para>
-/// A catalog is immutable: a host that adds a language builds a new catalog over the definitions it read. When two definitions claim the same name,
-/// the one listed later wins, as an extension that is installed later wins in Visual Studio Code.
+/// A catalog is immutable: a host that adds a language builds a new catalog over the definitions it read.
+/// When two definitions claim the same name, the one listed later wins, as an extension that is installed later wins
+/// in Visual Studio Code.
 /// </para>
 /// <para>
-/// <see cref="FindByPath"/> decides in three steps. An exact file name wins first, then the longest extension that the file
-/// name ends with, so <c>.d.ts</c> beats <c>.ts</c>, and the first-line pattern decides last, for a file that has no name to go by.
+/// <see cref="FindByPath"/> decides in three steps. An exact file name wins first, then the longest extension
+/// that the file name ends with, so <c>.d.ts</c> beats <c>.ts</c>, and the first-line pattern decides last, for a file
+/// that has no name to go by.
 /// </para>
 /// </remarks>
 public sealed class LanguageCatalog
@@ -21,7 +25,9 @@ public sealed class LanguageCatalog
 
 	/// <param name="languages">The definitions, in the order in which a later one overrides an earlier one.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="languages"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="languages"/> holds a <see langword="null"/> entry.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="languages"/> holds a <see langword="null"/> entry.
+	/// </exception>
 	public LanguageCatalog(IEnumerable<LanguageDefinition> languages)
 	{
 		ArgumentNullException.ThrowIfNull(languages);
@@ -58,7 +64,9 @@ public sealed class LanguageCatalog
 
 	/// <summary>Finds the language of a file.</summary>
 	/// <param name="path">The path or the name of the file; only the part after the last separator counts.</param>
-	/// <param name="firstLine">The first line of the file, or <see langword="null"/> to decide by the name alone.</param>
+	/// <param name="firstLine">
+	/// The first line of the file, or <see langword="null"/> to decide by the name alone.
+	/// </param>
 	/// <returns>The definition, or <see langword="null"/> when no language claims the file.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	public LanguageDefinition? FindByPath(string path, string? firstLine = null)

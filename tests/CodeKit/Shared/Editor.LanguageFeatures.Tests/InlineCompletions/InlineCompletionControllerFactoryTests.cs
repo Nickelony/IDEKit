@@ -22,7 +22,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIA
 
-/// <summary>Verifies the wiring of the inline completion controller to a text area: what it draws, what a key does and what an edit keeps.</summary>
+/// <summary>
+/// Verifies the wiring of the inline completion controller to a text area: what it draws, what a key
+/// does and what an edit keeps.
+/// </summary>
 [STATestClass]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -31,7 +34,10 @@ public sealed class InlineCompletionControllerFactoryTests
 {
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("inline-wiring-test.lua");
 
-	private static readonly InlineCompletionControllerOptions s_options = InlineCompletionControllerOptions.Default with { SettleDelay = TimeSpan.Zero };
+	private static readonly InlineCompletionControllerOptions s_options = InlineCompletionControllerOptions.Default with
+	{
+		SettleDelay = TimeSpan.Zero,
+	};
 
 	private static (TextEditor Editor, HostWindow Window, InlineCompletionController Controller, InlineCompletionGenerator Generator) CreateShowing(
 		string text = "fo",
@@ -45,7 +51,11 @@ public sealed class InlineCompletionControllerFactoryTests
 
 		var provider = new ScriptedProvider
 		{
-			Answer = [new InlineCompletionItem("for i = 1, 10 do end", new TextRange(0, 2)), new InlineCompletionItem("format()", new TextRange(0, 2))],
+			Answer =
+			[
+				new InlineCompletionItem("for i = 1, 10 do end", new TextRange(0, 2)),
+				new InlineCompletionItem("format()", new TextRange(0, 2)),
+			],
 		};
 
 		InlineCompletionController controller = InlineCompletionControllerFactory.Create(
@@ -66,12 +76,22 @@ public sealed class InlineCompletionControllerFactoryTests
 	private static void Press(TextEditor editor, Key key)
 	{
 #if AVALONIA
-		editor.TextArea.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = KeyModifiers.None });
+		editor.TextArea.RaiseEvent(
+			new KeyEventArgs
+			{
+				RoutedEvent = InputElement.KeyDownEvent,
+				Key = key,
+				KeyModifiers = KeyModifiers.None,
+			}
+		);
 #else
 		editor.TextArea.RaiseEvent(
-			new KeyEventArgs(keyboard: Keyboard.PrimaryDevice, inputSource: PresentationSource.FromVisual(editor.TextArea)!, timestamp: 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent }
+			new KeyEventArgs(keyboard: Keyboard.PrimaryDevice, inputSource: PresentationSource.FromVisual(editor.TextArea)!, timestamp: 0, key)
+			{
+				RoutedEvent = Keyboard.PreviewKeyDownEvent,
+			}
 		);
-#endif
+#endif // AVALONIA
 	}
 
 	[TestMethod]
@@ -169,7 +189,9 @@ public sealed class InlineCompletionControllerFactoryTests
 	[TestMethod]
 	public void WithoutKeyHandling_TabAndEscapeLeaveTheSuggestionToTheHost()
 	{
-		(TextEditor editor, HostWindow window, InlineCompletionController controller, InlineCompletionGenerator generator) = CreateShowing(handleKeys: false);
+		(TextEditor editor, HostWindow window, InlineCompletionController controller, InlineCompletionGenerator generator) = CreateShowing(
+			handleKeys: false
+		);
 
 		using (window)
 		using (controller)
@@ -217,7 +239,12 @@ public sealed class InlineCompletionControllerFactoryTests
 	{
 		internal IReadOnlyList<InlineCompletionItem>? Answer { get; set; } = [];
 
-		public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(InlineCompletionRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult(Answer);
+		public Task<IReadOnlyList<InlineCompletionItem>?> GetInlineCompletionsAsync(
+			InlineCompletionRequest request,
+			CancellationToken cancellationToken = default
+		)
+		{
+			return Task.FromResult(Answer);
+		}
 	}
 }

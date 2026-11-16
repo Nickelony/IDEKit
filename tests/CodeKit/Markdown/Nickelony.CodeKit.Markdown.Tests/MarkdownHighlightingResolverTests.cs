@@ -3,8 +3,8 @@ using System.Collections.Frozen;
 namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>
-/// Pins the resolution order of <see cref="MarkdownHighlightingResolver"/> with a fake registry, so the rules the editor bindings share
-/// are covered once.
+/// Pins the resolution order of <see cref="MarkdownHighlightingResolver"/> with a fake registry, so the rules
+/// the editor bindings share are covered once.
 /// </summary>
 [TestClass]
 public sealed class MarkdownHighlightingResolverTests

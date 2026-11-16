@@ -13,8 +13,15 @@ public sealed class FileOperationFilterMatcherTests
 
 	private static FileOperationDescriptor File(string path, bool isFolder = false) => new(DocumentUri.FromLocalPath(path), isFolder);
 
-	private static string[] Select(FileOperationFilterPayload[] filters, params FileOperationDescriptor[] files) =>
-		[.. FileOperationFilterMatcher.Select(filters, files, identity: TestPaths.Identity, workspaceRoots: s_roots).Select(static file => file.Uri.LocalPath!)];
+	private static string[] Select(FileOperationFilterPayload[] filters, params FileOperationDescriptor[] files)
+	{
+		return
+		[
+			.. FileOperationFilterMatcher
+				.Select(filters, files, identity: TestPaths.Identity, workspaceRoots: s_roots)
+				.Select(static file => file.Uri.LocalPath!),
+		];
+	}
 
 	[TestMethod]
 	public void Select_ByGlob_KeepsTheFilesTheGlobMatchesInOrder()
@@ -53,7 +60,10 @@ public sealed class FileOperationFilterMatcherTests
 	public void Select_AFileThatIsNoLocalFile_IsNeverSelected()
 	{
 		var untitled = new FileOperationDescriptor(TestDocumentUris.Of("untitled:Scratch"));
-		Assert.IsEmpty(FileOperationFilterMatcher.Select(filters: [Filter("**")], files: [untitled], identity: TestPaths.Identity, workspaceRoots: s_roots));
+
+		Assert.IsEmpty(
+			FileOperationFilterMatcher.Select(filters: [Filter("**")], files: [untitled], identity: TestPaths.Identity, workspaceRoots: s_roots)
+		);
 	}
 
 	[TestMethod]

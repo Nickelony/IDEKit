@@ -1,12 +1,16 @@
 namespace Nickelony.Toolkit.QuickPick;
 
-/// <summary>Keeps the recently accepted keys of each mode: the latest first, each key once, at most a fixed number per mode.</summary>
+/// <summary>
+/// Keeps the recently accepted keys of each mode: the latest first, each key once, at most a fixed number per mode.
+/// </summary>
 /// <remarks>
-/// The tracker owns the move-to-front and the capacity rules once, and a host store only reads and writes the document. It starts loading
-/// the store when it is created and saves the whole document after each record, one save at a time. A store that throws is contained: a failed save
-/// keeps the keys in memory for the session, and a failed load starts with no keys and saves nothing, because the whole-document save would replace
-/// a document the tracker never read. Disposal cancels the load only; a save that was requested runs to its end, so the key of the last accept
-/// is kept when its command closes the window. Every member runs on the dispatcher thread of the controller, and the store's awaits resume there.
+/// The tracker owns the move-to-front and the capacity rules once, and a host store only reads and writes the document.
+/// It starts loading the store when it is created and saves the whole document after each record, one save at a time.
+/// A store that throws is contained: a failed save keeps the keys in memory for the session, and a failed load starts
+/// with no keys and saves nothing, because the whole-document save would replace a document the tracker never read.
+/// Disposal cancels the load only; a save that was requested runs to its end, so the key of the last accept is kept
+/// when its command closes the window. Every member runs on the dispatcher thread of the controller, and the store's
+/// awaits resume there.
 /// </remarks>
 internal sealed class QuickPickRecentTracker : IDisposable
 {
@@ -16,15 +20,14 @@ internal sealed class QuickPickRecentTracker : IDisposable
 	private readonly Action<Exception> _reportFault;
 	private readonly CancellationTokenSource _loadCancellation = new();
 	private readonly CancellationToken _loadToken;
-	private readonly Task _loadTask;
-
-	private Task _saveTask = Task.CompletedTask;
 
 	private bool _isSaving;
 	private bool _isSavePending;
 	private bool _isDocumentUnread;
 
-	/// <param name="store">The store that persists the keys, or <see langword="null"/> to keep them for the life of the tracker.</param>
+	/// <param name="store">
+	/// The store that persists the keys, or <see langword="null"/> to keep them for the life of the tracker.
+	/// </param>
 	/// <param name="capacity">The number of keys kept per mode.</param>
 	/// <param name="reportFault">Reports a fault of the store.</param>
 	internal QuickPickRecentTracker(IQuickPickRecentStore? store, int capacity, Action<Exception> reportFault)
@@ -33,17 +36,20 @@ internal sealed class QuickPickRecentTracker : IDisposable
 		_capacity = capacity;
 		_reportFault = reportFault;
 		_loadToken = _loadCancellation.Token;
-		_loadTask = store is null ? Task.CompletedTask : LoadAsync(store);
+
+		WhenLoadedAsync = store is null ? Task.CompletedTask : LoadAsync(store);
 	}
 
 	/// <summary>Gets a value that indicates whether the store has answered, or there is no store.</summary>
-	internal bool IsLoaded => _loadTask.IsCompleted;
+	internal bool IsLoaded => WhenLoadedAsync.IsCompleted;
 
 	/// <summary>Gets a task that completes once the store has answered and never faults.</summary>
-	internal Task WhenLoadedAsync => _loadTask;
+	internal Task WhenLoadedAsync { get; }
 
-	/// <summary>Gets a task that completes once every save that was requested so far has ended and never faults.</summary>
-	internal Task WhenSavedAsync => _saveTask;
+	/// <summary>
+	/// Gets a task that completes once every save that was requested so far has ended and never faults.
+	/// </summary>
+	internal Task WhenSavedAsync { get; private set; } = Task.CompletedTask;
 
 	/// <summary>Gets the keys of a mode.</summary>
 	/// <param name="prefix">The prefix the mode was offered under.</param>
@@ -73,7 +79,7 @@ internal sealed class QuickPickRecentTracker : IDisposable
 			return;
 
 		_isSaving = true;
-		_saveTask = SaveAsync(_store);
+		WhenSavedAsync = SaveAsync(_store);
 	}
 
 	/// <summary>Cancels the load that is in flight and leaves a save to finish; a repeated call does nothing.</summary>
@@ -114,7 +120,7 @@ internal sealed class QuickPickRecentTracker : IDisposable
 	{
 		try
 		{
-			await _loadTask.ConfigureAwait(true);
+			await WhenLoadedAsync.ConfigureAwait(true);
 
 			while (_isSavePending && !_isDocumentUnread)
 			{

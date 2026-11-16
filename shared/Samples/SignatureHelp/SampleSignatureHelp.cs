@@ -17,10 +17,13 @@ using PopupContent = System.Windows.FrameworkElement;
 
 namespace Nickelony.Samples;
 
-/// <summary>Shows the signature of the called function below the caret of one editor while the caret is inside the argument list.</summary>
+/// <summary>
+/// Shows the signature of the called function below the caret of one editor while the caret
+/// is inside the argument list.
+/// </summary>
 /// <remarks>
-/// The factory opens the help on the provider's trigger characters and follows the caret through the call, and the presenter closes the popup,
-/// so this type builds the content.
+/// The factory opens the help on the provider's trigger characters and follows the caret through the call,
+/// and the presenter closes the popup, so this type builds the content.
 /// </remarks>
 internal sealed class SampleSignatureHelp : IDisposable
 {
@@ -32,11 +35,21 @@ internal sealed class SampleSignatureHelp : IDisposable
 	private SampleTheme _theme;
 
 	/// <param name="editor">The editor whose caret the popup follows.</param>
-	/// <param name="provider">Answers the requests and names the characters that start them, or <see langword="null"/> to show no help.</param>
+	/// <param name="provider">
+	/// Answers the requests and names the characters that start them, or <see langword="null"/> to show no help.
+	/// </param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
 	/// <param name="theme">The token theme of the code blocks of the Markdown it renders.</param>
-	/// <param name="logger">Receives the controller's contained failures, or <see langword="null"/> to log nothing.</param>
-	internal SampleSignatureHelp(TextEditor editor, ISignatureHelpProvider? provider, DocumentUri documentUri, SampleTheme theme, ILogger? logger = null)
+	/// <param name="logger">
+	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// </param>
+	internal SampleSignatureHelp(
+		TextEditor editor,
+		ISignatureHelpProvider? provider,
+		DocumentUri documentUri,
+		SampleTheme theme,
+		ILogger? logger = null
+	)
 	{
 		_editor = editor;
 		_fenceLanguage = SampleMarkdown.FenceLanguageOf(documentUri);
@@ -59,7 +72,9 @@ internal sealed class SampleSignatureHelp : IDisposable
 	internal bool IsVisible => _presenter.IsOpen;
 
 	/// <summary>Asks for signature help at the caret.</summary>
-	/// <returns><see langword="true"/> when the provider answered a signature; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the provider answered a signature; otherwise, <see langword="false"/>.
+	/// </returns>
 	internal Task<bool> RequestAsync() => _controller?.RequestAsync(_editor.CaretOffset) ?? Task.FromResult(false);
 
 	internal void ApplyTheme(SampleTheme theme) => _theme = theme;

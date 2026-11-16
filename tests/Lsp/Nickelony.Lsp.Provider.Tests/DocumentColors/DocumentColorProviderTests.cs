@@ -13,7 +13,15 @@ public sealed class DocumentColorProviderTests
 
 	private static readonly DocumentUri s_documentUri = TestDocumentUris.Of(TestPaths.Script("a.lua"));
 
-	private static ColorInformationPayload ColorAt(int line, int start, int end, double red = 1.0, double green = 0.5, double blue = 0.0, double alpha = 1.0)
+	private static ColorInformationPayload ColorAt(
+		int line,
+		int start,
+		int end,
+		double red = 1.0,
+		double green = 0.5,
+		double blue = 0.0,
+		double alpha = 1.0
+	)
 	{
 		return TestPayloads.Deserialize<ColorInformationPayload>(
 			new
@@ -67,7 +75,8 @@ public sealed class DocumentColorProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, DocumentColorProvider provider) = Create();
 
-		pipeline.Response = (IReadOnlyList<ColorInformationPayload>)[ColorAt(line: 0, start: 11, end: 18, red: 1.0, green: 0.5, blue: 0.0, alpha: 0.8)];
+		pipeline.Response =
+			(IReadOnlyList<ColorInformationPayload>)[ColorAt(line: 0, start: 11, end: 18, red: 1.0, green: 0.5, blue: 0.0, alpha: 0.8)];
 
 		IReadOnlyList<DocumentColor>? colors = await provider
 			.GetDocumentColorsAsync(new DocumentColorRequest(s_documentUri, Document), TestContext.CancellationToken)
@@ -85,7 +94,9 @@ public sealed class DocumentColorProviderTests
 		(_, DocumentColorProvider provider) = Create();
 
 		Assert.IsNull(
-			await provider.GetDocumentColorsAsync(new DocumentColorRequest(s_documentUri, Document), TestContext.CancellationToken).ConfigureAwait(false)
+			await provider
+				.GetDocumentColorsAsync(new DocumentColorRequest(s_documentUri, Document), TestContext.CancellationToken)
+				.ConfigureAwait(false)
 		);
 	}
 
@@ -94,20 +105,38 @@ public sealed class DocumentColorProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, DocumentColorProvider provider) = Create();
 
-		pipeline.Response = (IReadOnlyList<ColorInformationPayload>)
-			[
-				TestPayloads.Deserialize<ColorInformationPayload>(new { color = new { red = 1.0, green = 0.0, blue = 0.0, alpha = 1.0 } }),
+		pipeline.Response =
+			(IReadOnlyList<ColorInformationPayload>)
+				[
+					TestPayloads.Deserialize<ColorInformationPayload>(
+						new
+						{
+							color = new
+							{
+								red = 1.0,
+								green = 0.0,
+								blue = 0.0,
+								alpha = 1.0,
+							},
+						}
+					),
 
-				TestPayloads.Deserialize<ColorInformationPayload>(
-					new
-					{
-						range = new { start = new { line = 0, character = 11 }, end = new { line = 0, character = 18 } },
-						color = new { red = 1.0, green = 0.0, blue = 0.0 },
-					}
-				),
+					TestPayloads.Deserialize<ColorInformationPayload>(
+						new
+						{
+							range = new { start = new { line = 0, character = 11 }, end = new { line = 0, character = 18 } },
 
-				ColorAt(line: 0, start: 11, end: 18, red: 1.5, green: -0.25, blue: 0.5),
-			];
+							color = new
+							{
+								red = 1.0,
+								green = 0.0,
+								blue = 0.0,
+							},
+						}
+					),
+
+					ColorAt(line: 0, start: 11, end: 18, red: 1.5, green: -0.25, blue: 0.5),
+				];
 
 		IReadOnlyList<DocumentColor>? colors = await provider
 			.GetDocumentColorsAsync(new DocumentColorRequest(s_documentUri, Document), TestContext.CancellationToken)
@@ -121,7 +150,12 @@ public sealed class DocumentColorProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, DocumentColorProvider provider) = Create();
 
-		var request = new ColorPresentationRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(11, 7), color: RgbaColor.FromBytes(255, 0, 0));
+		var request = new ColorPresentationRequest(
+			documentUri: s_documentUri,
+			documentText: Document,
+			range: new TextRange(11, 7),
+			color: RgbaColor.FromBytes(255, 0, 0)
+		);
 
 		await provider.GetColorPresentationsAsync(request, TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -155,8 +189,16 @@ public sealed class DocumentColorProviderTests
 
 		pipeline.Response = (IReadOnlyList<ColorPresentationPayload>)[Presentation(new { label = "#ff0000" })];
 
-		var request = new ColorPresentationRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(11, 7), color: RgbaColor.FromBytes(255, 0, 0));
-		IReadOnlyList<ColorPresentation> presentations = await provider.GetColorPresentationsAsync(request, TestContext.CancellationToken).ConfigureAwait(false);
+		var request = new ColorPresentationRequest(
+			documentUri: s_documentUri,
+			documentText: Document,
+			range: new TextRange(11, 7),
+			color: RgbaColor.FromBytes(255, 0, 0)
+		);
+
+		IReadOnlyList<ColorPresentation> presentations = await provider
+			.GetColorPresentationsAsync(request, TestContext.CancellationToken)
+			.ConfigureAwait(false);
 
 		ColorPresentation presentation = Assert.ContainsSingle(presentations);
 
@@ -170,16 +212,41 @@ public sealed class DocumentColorProviderTests
 	{
 		(RecordingDocumentRequestPipeline pipeline, DocumentColorProvider provider) = Create();
 
-		pipeline.Response = (IReadOnlyList<ColorPresentationPayload>)
-			[
-				Presentation(new { label = "rgb(255, 128, 0)", textEdit = Edit(11, 18, "rgb(255, 128, 0)"), additionalTextEdits = new[] { Edit(0, 0, "-- c\n") } }),
-				Presentation(new { textEdit = Edit(11, 18, "no label") }),
-				Presentation(new { label = "no text", textEdit = new { range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } } } }),
-				Presentation(new { label = "bad extra", additionalTextEdits = new object[] { new { newText = "x" } } }),
-			];
+		pipeline.Response =
+			(IReadOnlyList<ColorPresentationPayload>)
+				[
+					Presentation(
+						new
+						{
+							label = "rgb(255, 128, 0)",
+							textEdit = Edit(11, 18, "rgb(255, 128, 0)"),
+							additionalTextEdits = new[] { Edit(0, 0, "-- c\n") },
+						}
+					),
 
-		var request = new ColorPresentationRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(11, 7), color: RgbaColor.FromBytes(255, 128, 0));
-		IReadOnlyList<ColorPresentation> presentations = await provider.GetColorPresentationsAsync(request, TestContext.CancellationToken).ConfigureAwait(false);
+					Presentation(new { textEdit = Edit(11, 18, "no label") }),
+
+					Presentation(
+						new
+						{
+							label = "no text",
+							textEdit = new { range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 1 } } },
+						}
+					),
+
+					Presentation(new { label = "bad extra", additionalTextEdits = new object[] { new { newText = "x" } } }),
+				];
+
+		var request = new ColorPresentationRequest(
+			documentUri: s_documentUri,
+			documentText: Document,
+			range: new TextRange(11, 7),
+			color: RgbaColor.FromBytes(255, 128, 0)
+		);
+
+		IReadOnlyList<ColorPresentation> presentations = await provider
+			.GetColorPresentationsAsync(request, TestContext.CancellationToken)
+			.ConfigureAwait(false);
 
 		ColorPresentation presentation = Assert.ContainsSingle(presentations);
 

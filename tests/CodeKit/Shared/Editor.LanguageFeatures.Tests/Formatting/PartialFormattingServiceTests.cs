@@ -24,7 +24,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies the range and on-type formatting of the editor binding: what the requests carry, how an answer lands, and when it is dropped.
+/// Verifies the range and on-type formatting of the editor binding: what the requests carry, how an answer lands,
+/// and when it is dropped.
 /// </summary>
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -43,20 +44,24 @@ public sealed class PartialFormattingServiceTests
 		editor.Document.UndoStack.ClearAll();
 		RangeFormattingRequest? seen = null;
 
-		var provider = new ScriptedProvider(
-			rangeAnswer: request =>
-			{
-				seen = request;
+		var provider = new ScriptedProvider(rangeAnswer: request =>
+		{
+			seen = request;
 
-				return CreateEdit(
-					new TextEdit(new TextPositionRange(new TextPosition(1, 1), new TextPosition(1, 3)), string.Empty),
-					new TextEdit(new TextPositionRange(new TextPosition(2, 1), new TextPosition(2, 3)), string.Empty)
-				);
-			}
-		);
+			return CreateEdit(
+				new TextEdit(new TextPositionRange(new TextPosition(1, 1), new TextPosition(1, 3)), string.Empty),
+				new TextEdit(new TextPositionRange(new TextPosition(2, 1), new TextPosition(2, 3)), string.Empty)
+			);
+		});
 
 		// The range covers the last two lines.
-		FormattingOutcome outcome = await new FormattingService().FormatRangeAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, range: new TextRange(5, 7), options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatRangeAsync(
+			editor: editor.GetCodeEditor(),
+			provider,
+			DocumentUri,
+			range: new TextRange(5, 7),
+			options: s_options
+		);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
 		Assert.AreEqual("a   \nb\nc", editor.Text);
@@ -75,7 +80,13 @@ public sealed class PartialFormattingServiceTests
 		TextEditor editor = TestHost.CreateEditor("abc");
 
 		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() =>
-			new FormattingService().FormatRangeAsync(editor: editor.GetCodeEditor(), provider: new ScriptedProvider(), DocumentUri, range: new TextRange(2, 5), options: s_options)
+			new FormattingService().FormatRangeAsync(
+				editor: editor.GetCodeEditor(),
+				provider: new ScriptedProvider(),
+				DocumentUri,
+				range: new TextRange(2, 5),
+				options: s_options
+			)
 		);
 	}
 
@@ -87,15 +98,19 @@ public sealed class PartialFormattingServiceTests
 		editor.Document.UndoStack.ClearAll();
 		OnTypeFormattingRequest? seen = null;
 
-		var provider = new ScriptedProvider(
-			onTypeAnswer: request =>
-			{
-				seen = request;
-				return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 9), new TextPosition(0, 9)), "\n"));
-			}
-		);
+		var provider = new ScriptedProvider(onTypeAnswer: request =>
+		{
+			seen = request;
+			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 9), new TextPosition(0, 9)), "\n"));
+		});
 
-		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, triggerCharacter: "}", options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(
+			editor: editor.GetCodeEditor(),
+			provider,
+			DocumentUri,
+			triggerCharacter: "}",
+			options: s_options
+		);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
 		Assert.AreEqual("if x then\n}", editor.Text);
@@ -115,15 +130,19 @@ public sealed class PartialFormattingServiceTests
 		editor.CaretOffset = 2;
 
 		// The user types again while the provider works, so the positions of the edit describe text that is gone.
-		var provider = new ScriptedProvider(
-			onTypeAnswer: _ =>
-			{
-				editor.Document.Insert(0, "yy");
-				return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 1)), "\n"));
-			}
-		);
+		var provider = new ScriptedProvider(onTypeAnswer: _ =>
+		{
+			editor.Document.Insert(0, "yy");
+			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 1)), "\n"));
+		});
 
-		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, triggerCharacter: "}", options: s_options);
+		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(
+			editor: editor.GetCodeEditor(),
+			provider,
+			DocumentUri,
+			triggerCharacter: "}",
+			options: s_options
+		);
 
 		Assert.AreEqual(FormattingOutcome.Stale, outcome);
 		Assert.AreEqual("yyx}", editor.Text);
@@ -135,20 +154,26 @@ public sealed class PartialFormattingServiceTests
 		TextEditor editor = TestHost.CreateEditor("x}");
 		int asked = 0;
 
-		var provider = new ScriptedProvider(
-			onTypeAnswer: _ =>
-			{
-				asked++;
-				return null;
-			}
-		);
+		var provider = new ScriptedProvider(onTypeAnswer: _ =>
+		{
+			asked++;
+			return null;
+		});
 
 		using var canceled = new CancellationTokenSource();
 		await canceled.CancelAsync();
 
 		Assert.AreEqual(
 			FormattingOutcome.Canceled,
-			await new FormattingService().FormatOnTypeAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, triggerCharacter: "}", options: s_options, cancellationToken: canceled.Token)
+
+			await new FormattingService().FormatOnTypeAsync(
+				editor: editor.GetCodeEditor(),
+				provider,
+				DocumentUri,
+				triggerCharacter: "}",
+				options: s_options,
+				cancellationToken: canceled.Token
+			)
 		);
 
 		Assert.AreEqual(0, asked);
@@ -171,7 +196,12 @@ public sealed class PartialFormattingServiceTests
 			}
 		);
 
-		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(editor, provider, DocumentUri, optionsFactory: () => s_options);
+		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
+			editor,
+			provider,
+			DocumentUri,
+			optionsFactory: () => s_options
+		);
 
 		editor.TextArea.PerformTextInput("a");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -204,7 +234,12 @@ public sealed class PartialFormattingServiceTests
 			}
 		);
 
-		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(editor, provider, DocumentUri, optionsFactory: () => s_options);
+		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
+			editor,
+			provider,
+			DocumentUri,
+			optionsFactory: () => s_options
+		);
 
 		editor.TextArea.PerformTextInput("}");
 		DispatcherTestHelpers.PumpUntil(() => tokens.Count == 1);
@@ -251,15 +286,18 @@ public sealed class PartialFormattingServiceTests
 		TextEditor editor = TestHost.CreateEditor(string.Empty);
 		int asked = 0;
 
-		var provider = new ScriptedProvider(
-			onTypeAnswer: _ =>
-			{
-				asked++;
-				return null;
-			}
-		);
+		var provider = new ScriptedProvider(onTypeAnswer: _ =>
+		{
+			asked++;
+			return null;
+		});
 
-		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(editor, provider, DocumentUri, optionsFactory: () => s_options);
+		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
+			editor,
+			provider,
+			DocumentUri,
+			optionsFactory: () => s_options
+		);
 
 		editor.TextArea.PerformTextInput("}");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -284,7 +322,13 @@ public sealed class PartialFormattingServiceTests
 			}
 		);
 
-		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(editor, provider, DocumentUri, optionsFactory: () => s_options, reportFault: faults.Add);
+		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
+			editor,
+			provider,
+			DocumentUri,
+			optionsFactory: () => s_options,
+			reportFault: faults.Add
+		);
 
 		editor.TextArea.PerformTextInput("}");
 		DispatcherTestHelpers.PumpUntil(() => faults.Count == 1);
@@ -304,9 +348,18 @@ public sealed class PartialFormattingServiceTests
 		var service = new FormattingService();
 		var provider = new ScriptedProvider();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => service.AttachOnTypeFormatting(editor: null!, provider, DocumentUri, optionsFactory: () => s_options));
-		Assert.ThrowsExactly<ArgumentNullException>(() => service.AttachOnTypeFormatting(editor, provider: null!, DocumentUri, optionsFactory: () => s_options));
-		Assert.ThrowsExactly<ArgumentNullException>(() => service.AttachOnTypeFormatting(editor, provider, documentUri: null!, optionsFactory: () => s_options));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			service.AttachOnTypeFormatting(editor: null!, provider, DocumentUri, optionsFactory: () => s_options)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			service.AttachOnTypeFormatting(editor, provider: null!, DocumentUri, optionsFactory: () => s_options)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			service.AttachOnTypeFormatting(editor, provider, documentUri: null!, optionsFactory: () => s_options)
+		);
+
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.AttachOnTypeFormatting(editor, provider, DocumentUri, optionsFactory: null!));
 	}
 

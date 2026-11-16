@@ -4,12 +4,13 @@ using System.Diagnostics;
 namespace Nickelony.Toolkit.TextDiff;
 
 /// <summary>
-/// Matches two sequences of interned items by the linear-space refinement of the Myers diff algorithm: divide and conquer around a middle snake,
-/// so the search keeps space proportional to the compared slices.
+/// Matches two sequences of interned items by the linear-space refinement of the Myers diff algorithm:
+/// divide and conquer around a middle snake, so the search keeps space proportional to the compared slices.
 /// </summary>
 /// <remarks>
-/// A match is a pair of indexes whose items are equal, and the matches are strictly increasing on both sides. A search that runs out of time keeps
-/// the matches it found, so the unmatched items it leaves are a superset of the minimal difference.
+/// A match is a pair of indexes whose items are equal, and the matches are strictly increasing on both sides.
+/// A search that runs out of time keeps the matches it found, so the unmatched items it leaves are a superset
+/// of the minimal difference.
 /// </remarks>
 internal static class SequenceMatcher
 {
@@ -44,7 +45,9 @@ internal static class SequenceMatcher
 	}
 
 	/// <summary>Appends the matches of the two sequences to <paramref name="matches"/>, in increasing order.</summary>
-	/// <returns><see langword="true"/> when the search finished; otherwise, <see langword="false"/> because the deadline passed.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the search finished; otherwise, <see langword="false"/> because the deadline passed.
+	/// </returns>
 	internal static bool TryMatch(int[] first, int[] second, long deadline, List<(int First, int Second)> matches)
 	{
 		int prefix = 0;
@@ -55,13 +58,25 @@ internal static class SequenceMatcher
 
 		int suffix = 0;
 
-		while (suffix < first.Length - prefix && suffix < second.Length - prefix && first[first.Length - 1 - suffix] == second[second.Length - 1 - suffix])
+		while (
+			suffix < first.Length - prefix
+			&& suffix < second.Length - prefix
+			&& first[first.Length - 1 - suffix] == second[second.Length - 1 - suffix]
+		)
+		{
 			suffix++;
+		}
 
 		for (int index = 0; index < prefix; index++)
 			matches.Add((index, index));
 
-		var middle = new Slice(FirstStart: prefix, FirstCount: first.Length - prefix - suffix, SecondStart: prefix, SecondCount: second.Length - prefix - suffix);
+		var middle = new Slice(
+			FirstStart: prefix,
+			FirstCount: first.Length - prefix - suffix,
+			SecondStart: prefix,
+			SecondCount: second.Length - prefix - suffix
+		);
+
 		bool completed = true;
 
 		if (middle.FirstCount > 0 && middle.SecondCount > 0)
@@ -141,11 +156,25 @@ internal static class SequenceMatcher
 				// A split that makes no progress on either side would recurse forever, so it counts as a search that gave up.
 				&& !(splitFirst <= firstStart && splitSecond <= secondStart)
 				&& !(splitFirst >= firstStart + firstCount && splitSecond >= secondStart + secondCount)
-				&& Match(first, second, slice: new Slice(firstStart, FirstCount: splitFirst - firstStart, secondStart, SecondCount: splitSecond - secondStart), state, matches, depth: depth + 1)
 				&& Match(
 					first,
 					second,
-					slice: new Slice(FirstStart: splitFirst, FirstCount: firstStart + firstCount - splitFirst, SecondStart: splitSecond, SecondCount: secondStart + secondCount - splitSecond),
+					slice: new Slice(firstStart, FirstCount: splitFirst - firstStart, secondStart, SecondCount: splitSecond - secondStart),
+					state,
+					matches,
+					depth: depth + 1
+				)
+				&& Match(
+					first,
+					second,
+
+					slice: new Slice(
+						FirstStart: splitFirst,
+						FirstCount: firstStart + firstCount - splitFirst,
+						SecondStart: splitSecond,
+						SecondCount: secondStart + secondCount - splitSecond
+					),
+
 					state,
 					matches,
 					depth: depth + 1
@@ -218,7 +247,9 @@ internal static class SequenceMatcher
 			for (int k = -d; k <= d; k += 2)
 			{
 				int x =
-					k == -d || (k != d && backward[offset + k - 1] < backward[offset + k + 1]) ? backward[offset + k + 1] : backward[offset + k - 1] + 1;
+					k == -d || (k != d && backward[offset + k - 1] < backward[offset + k + 1])
+						? backward[offset + k + 1]
+						: backward[offset + k - 1] + 1;
 
 				int y = x - k;
 

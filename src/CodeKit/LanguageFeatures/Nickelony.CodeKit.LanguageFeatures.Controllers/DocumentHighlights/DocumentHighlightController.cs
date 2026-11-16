@@ -8,7 +8,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights;
 
-/// <summary>Keeps the occurrences of the symbol at the caret of one editor current, from a provider it asks once the caret rests.</summary>
+/// <summary>
+/// Keeps the occurrences of the symbol at the caret of one editor current, from a provider it asks
+/// once the caret rests.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The host reports each caret move through <see cref="HandleCaretMoved"/> and each edit through <see cref="HandleTextChanged"/>, which restart the
@@ -26,10 +29,20 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights;
 /// </remarks>
 public sealed partial class DocumentHighlightController : IDisposable
 {
-	[LoggerMessage(EventId = 1100, EventName = "DocumentHighlightRequestFailed", Level = LogLevel.Warning, Message = "The document highlight request failed.")]
+	[LoggerMessage(
+		EventId = 1100,
+		EventName = "DocumentHighlightRequestFailed",
+		Level = LogLevel.Warning,
+		Message = "The document highlight request failed."
+	)]
 	private static partial void LogRequestFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(EventId = 1101, EventName = "DocumentHighlightHostCallbackFailed", Level = LogLevel.Warning, Message = "A document highlight host callback failed.")]
+	[LoggerMessage(
+		EventId = 1101,
+		EventName = "DocumentHighlightHostCallbackFailed",
+		Level = LogLevel.Warning,
+		Message = "A document highlight host callback failed."
+	)]
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
 	private readonly DocumentUri _documentUri;
@@ -50,8 +63,10 @@ public sealed partial class DocumentHighlightController : IDisposable
 	private bool _isDocumentReplaced;
 
 	/// <param name="documentUri">
-	/// The document whose occurrences the controller shows: the URI that each request carries. The controller serves that one document, as
-	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The document whose occurrences
+	/// the controller shows: the URI that each request carries. The controller serves that one document,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
@@ -61,9 +76,12 @@ public sealed partial class DocumentHighlightController : IDisposable
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/>,
-	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook is <see langword="null"/>.
+	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
+	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">The caller is not on the thread of <paramref name="dispatcher"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread of <paramref name="dispatcher"/>.
+	/// </exception>
 	public DocumentHighlightController(
 		DocumentUri documentUri,
 		IDocumentHighlightProvider provider,
@@ -103,8 +121,8 @@ public sealed partial class DocumentHighlightController : IDisposable
 	/// <summary>Reports a move of the caret, which drops the answer in flight and restarts the settle delay.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// The shown occurrences are removed when the caret left all of them. A call after disposal or after <see cref="HandleDocumentReplaced"/>
-	/// does nothing.
+	/// The shown occurrences are removed when the caret left all of them. A call after disposal
+	/// or after <see cref="HandleDocumentReplaced"/> does nothing.
 	/// </remarks>
 	public void HandleCaretMoved()
 	{
@@ -123,7 +141,8 @@ public sealed partial class DocumentHighlightController : IDisposable
 	}
 
 	/// <summary>
-	/// Reports an edit of the document, which drops the answer in flight, removes the shown occurrences and restarts the settle delay.
+	/// Reports an edit of the document, which drops the answer in flight, removes the shown occurrences and restarts
+	/// the settle delay.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
@@ -144,7 +163,9 @@ public sealed partial class DocumentHighlightController : IDisposable
 		_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor shows another document, which retires the controller until it is disposed.</summary>
+	/// <summary>
+	/// Reports that the editor shows another document, which retires the controller until it is disposed.
+	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed, so the controller removes the shown occurrences, cancels the request in flight
@@ -165,9 +186,13 @@ public sealed partial class DocumentHighlightController : IDisposable
 		Show([]);
 	}
 
-	/// <summary>Cancels the request in flight and the scheduled one, and calls <see cref="DocumentHighlightControllerHooks.Detach"/>.</summary>
+	/// <summary>
+	/// Cancels the request in flight
+	/// and the scheduled one, and calls <see cref="DocumentHighlightControllerHooks.Detach"/>.
+	/// </summary>
 	/// <remarks>
-	/// No hook other than <see cref="DocumentHighlightControllerHooks.Detach"/> runs after disposal, and the method is idempotent.
+	/// No hook other than <see cref="DocumentHighlightControllerHooks.Detach"/> runs after disposal, and the method
+	/// is idempotent.
 	/// </remarks>
 	public void Dispose()
 	{

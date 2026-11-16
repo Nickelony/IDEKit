@@ -99,7 +99,11 @@ public sealed class EditorChangeTrackerTests
 
 	private static PreparedTextEdits Prepare(params (int Offset, int Length, string NewText)[] edits)
 	{
-		TextEditOperation[] operations = [.. edits.Select((edit, index) => new TextEditOperation(new TextRange(edit.Offset, edit.Length), edit.NewText, index))];
+		TextEditOperation[] operations =
+		[
+			.. edits.Select((edit, index) => new TextEditOperation(new TextRange(edit.Offset, edit.Length), edit.NewText, index)),
+		];
+
 		return TextEditKernel.Prepare(operations).Edits;
 	}
 }

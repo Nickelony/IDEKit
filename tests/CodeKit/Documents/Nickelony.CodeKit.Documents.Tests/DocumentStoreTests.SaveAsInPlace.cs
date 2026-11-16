@@ -84,7 +84,12 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, initial.DocumentUri.LocalPath!),
+			new DocumentSaveAsRequest(
+				new(initial.DocumentKey, initial.DocumentUri, initial.Version),
+				initial.OnDiskStamp,
+				initial.DocumentUri.LocalPath!
+			),
+
 			TestContext.CancellationToken
 		);
 

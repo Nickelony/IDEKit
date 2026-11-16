@@ -19,8 +19,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the navigation members of the adapter in its binding: what they read of the document, the caret move and the range selection
-/// with their clamps and scrolling, and the view that a preview saves and restores.
+/// Covers the navigation members of the adapter in its binding: what they read of the document, the caret move
+/// and the range selection with their clamps and scrolling, and the view that a preview saves and restores.
 /// </summary>
 [STATestClass]
 #if !AVALONIA

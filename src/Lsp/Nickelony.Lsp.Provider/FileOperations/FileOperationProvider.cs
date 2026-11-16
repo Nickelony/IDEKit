@@ -8,13 +8,15 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="lifecycle">The coordinator that records a connection that failed while a notification went out.</param>
 /// <remarks>
 /// <para>
-/// A server states by filter which files of each operation it wants to hear about. The provider selects those files, sends nothing when none is left,
-/// and sends the selected ones as the operation's request or notification. A provider whose server is not ready sends
-/// nothing and starts nothing: a server that starts later learns of the files by scanning them.
+/// A server states by filter which files of each operation it wants to hear about. The provider selects those files,
+/// sends nothing when none is left, and sends the selected ones as the operation's request or notification.
+/// A provider whose server is not ready sends nothing and starts nothing: a server that starts later learns
+/// of the files by scanning them.
 /// </para>
 /// <para>
-/// The edit of a <c>will</c> request is parsed as every other workspace edit is, so an edit that contains a file operation of its own is dropped
-/// whole unless the host applies resource operations, and so is an edit with a document the provider cannot map.
+/// The edit of a <c>will</c> request is parsed as every other workspace edit is, so an edit that contains a file
+/// operation of its own is dropped whole unless the host applies resource operations, and so is an edit with a document
+/// the provider cannot map.
 /// </para>
 /// </remarks>
 internal sealed class FileOperationProvider(ProviderContext context, RequestRunner requestRunner, ProviderLifecycleCoordinator lifecycle)
@@ -23,7 +25,10 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 	/// <param name="kind">The operation the host is about to perform.</param>
 	/// <param name="files">The files or folders the operation affects.</param>
 	/// <param name="cancellationToken">A token that can cancel the wait for the server.</param>
-	/// <returns>The edit, or <see langword="null"/> when the server asked for none, no filter selects a file, or the server is not ready.</returns>
+	/// <returns>
+	/// The edit, or <see langword="null"/> when the server asked for none, no filter selects a file, or the server
+	/// is not ready.
+	/// </returns>
 	/// <exception cref="ArgumentException">A file is <see langword="null"/>, or a rename names no new URI.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined operation.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
@@ -90,7 +95,9 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 	/// <returns>A task that completes once the notification went out or was skipped.</returns>
 	/// <exception cref="ArgumentException">A file is <see langword="null"/>, or a rename names no new URI.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined operation.</exception>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before the dispatch.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled before the dispatch.
+	/// </exception>
 	internal async Task SendDidRunAsync(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files, CancellationToken cancellationToken)
 	{
 		Validate(kind, files);
@@ -116,7 +123,10 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.Uri.ToString(), NewUriOf(file)))])
 			),
 
-			_ => (LspMethodNames.DidDeleteFiles, new DeleteFilesParams([.. selected.Select(static file => new FileDeletePayload(file.Uri.ToString()))])),
+			_ => (
+				LspMethodNames.DidDeleteFiles,
+				new DeleteFilesParams([.. selected.Select(static file => new FileDeletePayload(file.Uri.ToString()))])
+			),
 		};
 
 		try
@@ -131,7 +141,12 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 		}
 	}
 
-	private IReadOnlyList<FileOperationDescriptor> Select(ILanguageServerClient client, FileOperationKind kind, bool isWill, IReadOnlyList<FileOperationDescriptor> files)
+	private IReadOnlyList<FileOperationDescriptor> Select(
+		ILanguageServerClient client,
+		FileOperationKind kind,
+		bool isWill,
+		IReadOnlyList<FileOperationDescriptor> files
+	)
 	{
 		NegotiatedFileOperations negotiated = client.NegotiatedCapabilities.FileOperations;
 
@@ -145,7 +160,12 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 			_ => negotiated.DidDelete,
 		};
 
-		return FileOperationFilterMatcher.Select(filters, files, identity: context.Options.DocumentIdentity, workspaceRoots: client.WorkspaceFolders.Paths);
+		return FileOperationFilterMatcher.Select(
+			filters,
+			files,
+			identity: context.Options.DocumentIdentity,
+			workspaceRoots: client.WorkspaceFolders.Paths
+		);
 	}
 
 	private static string NewUriOf(FileOperationDescriptor file) =>

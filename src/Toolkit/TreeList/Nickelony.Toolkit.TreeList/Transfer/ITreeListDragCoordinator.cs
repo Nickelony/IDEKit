@@ -3,11 +3,13 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>The part of a drag coordinator that an adapter drives, with no item or key type.</summary>
 /// <remarks>
 /// <para>
-/// The adapter owns the pointer, the threshold and the operating-system calls, and the coordinator owns the meaning:
-/// which rows may drag, where a drop lands, which effect it has and what the tree does afterwards. For a drag out, the adapter reports
-/// the press with <see cref="HandlePress"/>, asks <see cref="StartDrag"/> once the pointer moved past the threshold, starts the drag of the system
-/// with the request it got, and reports the end with <see cref="HandleDragFinished"/>. For a drag in, it reads the payload with the hub,
-/// hands every pointer position to <see cref="HandleDragOver"/>, and returns the single effect it got to the system.
+/// The adapter owns the pointer,
+/// the threshold and the operating-system calls, and the coordinator owns the meaning: which rows may drag,
+/// where a drop lands, which effect it has and what the tree does afterwards. For a drag out, the adapter reports
+/// the press with <see cref="HandlePress"/>, asks <see cref="StartDrag"/> once the pointer moved past the threshold,
+/// starts the drag of the system with the request it got, and reports the end with <see cref="HandleDragFinished"/>.
+/// For a drag in, it reads the payload with the hub, hands every pointer position to <see cref="HandleDragOver"/>,
+/// and returns the single effect it got to the system.
 /// </para>
 /// <para>
 /// Every member belongs to the UI thread.
@@ -35,7 +37,9 @@ public interface ITreeListDragCoordinator
 	void HandleRelease(int rowIndex, InputModifiers modifiers);
 
 	/// <summary>Creates the session of a drag out of the selected rows.</summary>
-	/// <returns>What to start the drag of the system with, or <see langword="null"/> when nothing can be dragged.</returns>
+	/// <returns>
+	/// What to start the drag of the system with, or <see langword="null"/> when nothing can be dragged.
+	/// </returns>
 	SystemDragRequest? StartDrag();
 
 	/// <summary>Reports that the drag of the operating system ended.</summary>
@@ -49,7 +53,9 @@ public interface ITreeListDragCoordinator
 	/// <param name="allowedEffects">The effects the operating system allows.</param>
 	/// <param name="pointerY">The vertical position of the pointer in the viewport.</param>
 	/// <param name="viewportHeight">The height of the viewport.</param>
-	/// <returns>The single effect to hand back to the system; <see cref="TransferEffects.None"/> when a drop would be refused.</returns>
+	/// <returns>
+	/// The single effect to hand back to the system; <see cref="TransferEffects.None"/> when a drop would be refused.
+	/// </returns>
 	TransferEffects HandleDragOver(
 		DragPayload payload,
 		DropHit hit,
@@ -67,9 +73,13 @@ public interface ITreeListDragCoordinator
 	/// <param name="hit">Where the pointer is over the list.</param>
 	/// <param name="modifiers">The modifier keys held down.</param>
 	/// <param name="allowedEffects">The effects the operating system allows.</param>
-	/// <param name="pointerY">The vertical position of the pointer in the viewport, which the request of the policy carries.</param>
+	/// <param name="pointerY">
+	/// The vertical position of the pointer in the viewport, which the request of the policy carries.
+	/// </param>
 	DropResult HandleDrop(DragPayload payload, DropHit hit, InputModifiers modifiers, TransferEffects allowedEffects, double pointerY = 0.0);
 
-	/// <summary>Advances the timers of a drag in; the adapter calls it from the frame timer that also scrolls the list.</summary>
+	/// <summary>
+	/// Advances the timers of a drag in; the adapter calls it from the frame timer that also scrolls the list.
+	/// </summary>
 	void Tick();
 }

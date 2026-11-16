@@ -21,8 +21,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers the observer in its binding: the caret moves and the document changes that reach the history, the focus rule, the observed document
-/// and the end of the observation. The focus is a flag of the test, because a headless run holds no keyboard focus.
+/// Covers the observer in its binding: the caret moves and the document changes that reach the history, the focus rule,
+/// the observed document and the end of the observation. The focus is a flag of the test, because a headless run holds
+/// no keyboard focus.
 /// </summary>
 [STATestClass]
 public sealed class NavigationHistoryObserverTests
@@ -30,7 +31,9 @@ public sealed class NavigationHistoryObserverTests
 	// Every line is seven characters and a line feed.
 	private static readonly string s_text = string.Join('\n', Enumerable.Range(0, 100).Select(line => $"line {line:00}"));
 
-	private static readonly DocumentUri s_documentUri = DocumentUri.FromLocalPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "observed.lua"));
+	private static readonly DocumentUri s_documentUri = DocumentUri.FromLocalPath(
+		System.IO.Path.Combine(System.IO.Path.GetTempPath(), "observed.lua")
+	);
 
 	private static int OffsetOf(int line) => line * 8;
 
@@ -51,7 +54,10 @@ public sealed class NavigationHistoryObserverTests
 
 		internal NavigationHistoryObserver Observer { get; }
 
-		/// <summary>Moves the caret to three lines in turn, so the history holds the first two and the caret stands at the third.</summary>
+		/// <summary>
+		/// Moves the caret to three lines in turn, so the history holds the first two and the caret stands
+		/// at the third.
+		/// </summary>
 		internal void WalkTheCaret()
 		{
 			Editor.CaretOffset = OffsetOf(10);
@@ -130,9 +136,13 @@ public sealed class NavigationHistoryObserverTests
 	public void HandleActivated_ReportsTheCaretWhetherOrNotTheEditorHoldsTheFocus()
 	{
 		var session = new Session(focused: false);
-		DocumentUri other = DocumentUri.FromLocalPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "other.lua"));
+		var other = DocumentUri.FromLocalPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "other.lua"));
 
-		session.History.Observe(new NavigationLocation(DocumentUri: other, CaretOffset: 0, Selection: default, PreferredDocumentLine: null), new StringTextSnapshot("text"));
+		session.History.Observe(
+			new NavigationLocation(DocumentUri: other, CaretOffset: 0, Selection: default, PreferredDocumentLine: null),
+			new StringTextSnapshot("text")
+		);
+
 		session.Editor.CaretOffset = OffsetOf(30);
 
 		Assert.IsFalse(session.History.CanGoBack, "A caret move of an editor without the focus is no navigation.");
@@ -284,7 +294,7 @@ public sealed class NavigationHistoryObserverTests
 	public void DocumentUri_AfterARename_NamesTheDocumentOfTheNextReport()
 	{
 		var session = new Session();
-		DocumentUri renamed = DocumentUri.FromLocalPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "renamed.lua"));
+		var renamed = DocumentUri.FromLocalPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "renamed.lua"));
 
 		session.History.HandleDocumentRenamed(s_documentUri, renamed);
 		session.Observer.DocumentUri = renamed;

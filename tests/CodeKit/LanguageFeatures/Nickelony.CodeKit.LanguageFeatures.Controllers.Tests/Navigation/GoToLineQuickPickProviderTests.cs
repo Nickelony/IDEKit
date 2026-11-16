@@ -5,14 +5,13 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Covers the go to line mode through a controller: the position it names, the preview that moves the caret while the user types,
-/// the restore on Escape, and the clamp of a line and a column to the document.
+/// Covers the go to line mode through a controller: the position it names, the preview that moves the caret
+/// while the user types, the restore on Escape, and the clamp of a line and a column to the document.
 /// </summary>
 [TestClass]
 public sealed class GoToLineQuickPickProviderTests
 {
-	private static FakeCodeEditor DocumentOf(int lineCount = 50, int lineLength = 7) =>
-		new([.. Enumerable.Repeat(lineLength, lineCount)]);
+	private static FakeCodeEditor DocumentOf(int lineCount = 50, int lineLength = 7) => new([.. Enumerable.Repeat(lineLength, lineCount)]);
 
 	[TestMethod]
 	public void Constructor_NullTargetGetter_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickProvider(null!));

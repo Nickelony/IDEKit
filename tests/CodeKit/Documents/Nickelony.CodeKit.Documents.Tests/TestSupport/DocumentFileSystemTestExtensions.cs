@@ -3,7 +3,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Moves with the identity policy of the platform, for the tests that do not care which spellings are one document.</summary>
+/// <summary>
+/// Moves with the identity policy of the platform, for the tests that do not care which spellings are one document.
+/// </summary>
 internal static class DocumentFileSystemTestExtensions
 {
 	/// <summary>The policy of the platform, with no declared volume.</summary>

@@ -6,13 +6,15 @@ namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>Adapts <see cref="Process"/> to <see cref="IProcessHandle"/>.</summary>
 /// <remarks>
-/// Redirected standard output and error are drained asynchronously from the moment the handle is created, so a process that writes
-/// more than the operating-system pipe buffer cannot deadlock a caller that waits for it to exit. The capture accessors return the drained text
-/// and block (or wait asynchronously) until the stream closes. A configured capture bound is applied while the drain runs: the excess is discarded,
-/// the pipe keeps being drained, and the capture reports the truncation. Disposal releases the captured pipes, which unblocks a drain
-/// a quiet descendant would otherwise keep parked, and cancels the drain token so an incomplete drain ends by faulting instead of buffering
-/// output after the run. A <see cref="DisposalGate"/> makes disposal a one-time claim and reports the torn-down <see cref="Process"/>
-/// failure as <see cref="ObjectDisposedException"/>, while a different failure the race produces keeps its own type.
+/// Redirected standard output and error are drained asynchronously from the moment the handle is created, so a process
+/// that writes more than the operating-system pipe buffer cannot deadlock a caller that waits for it to exit.
+/// The capture accessors return the drained text and block (or wait asynchronously) until the stream closes.
+/// A configured capture bound is applied while the drain runs: the excess is discarded, the pipe keeps being drained,
+/// and the capture reports the truncation. Disposal releases the captured pipes, which unblocks a drain
+/// a quiet descendant would otherwise keep parked, and cancels the drain token so an incomplete drain ends by faulting
+/// instead of buffering output after the run. A <see cref="DisposalGate"/> makes disposal a one-time claim and reports
+/// the torn-down <see cref="Process"/> failure as <see cref="ObjectDisposedException"/>, while a different failure
+/// the race produces keeps its own type.
 /// </remarks>
 internal sealed class ProcessHandle : IProcessHandle
 {

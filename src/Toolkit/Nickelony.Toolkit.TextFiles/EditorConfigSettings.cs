@@ -1,11 +1,12 @@
 namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>
-/// The indentation, line ending, charset, final-newline and trailing-whitespace settings that the <c>.editorconfig</c> files of a path give a file.
+/// The indentation, line ending, charset, final-newline and trailing-whitespace settings that the <c>.editorconfig</c>
+/// files of a path give a file.
 /// </summary>
 /// <remarks>
-/// A setting that no file sets, or that a file sets to <c>unset</c>, is <see langword="null"/>, and so is a value the specification does not define,
-/// such as an indent size that is not a number.
+/// A setting that no file sets, or that a file sets to <c>unset</c>, is <see langword="null"/>, and so is a value
+/// the specification does not define, such as an indent size that is not a number.
 /// </remarks>
 public sealed record EditorConfigSettings
 {
@@ -17,13 +18,14 @@ public sealed record EditorConfigSettings
 
 	/// <summary>The number of columns of a level of indentation, from <c>indent_size</c>.</summary>
 	/// <remarks>
-	/// A file that sets <c>indent_size = tab</c>, or that sets <see cref="IndentStyle"/> to <see cref="IndentStyle.Tabs"/> and no size,
-	/// gets <see cref="TabWidth"/>.
+	/// A file that sets <c>indent_size = tab</c>, or that sets <see cref="IndentStyle"/>
+	/// to <see cref="IndentStyle.Tabs"/> and no size, gets <see cref="TabWidth"/>.
 	/// </remarks>
 	public int? IndentSize { get; init; }
 
 	/// <summary>
-	/// The number of columns of a tab, from <c>tab_width</c>; the indent size when the file sets none and the indent size is a number.
+	/// The number of columns of a tab, from <c>tab_width</c>; the indent size when the file sets none and the indent
+	/// size is a number.
 	/// </summary>
 	public int? TabWidth { get; init; }
 
@@ -36,6 +38,8 @@ public sealed record EditorConfigSettings
 	/// <summary>Whether the file ends with a line terminator, from <c>insert_final_newline</c>.</summary>
 	public bool? InsertFinalNewline { get; init; }
 
-	/// <summary>Whether a save removes the spaces and tabs at the end of each line, from <c>trim_trailing_whitespace</c>.</summary>
+	/// <summary>
+	/// Whether a save removes the spaces and tabs at the end of each line, from <c>trim_trailing_whitespace</c>.
+	/// </summary>
 	public bool? TrimTrailingWhitespace { get; init; }
 }

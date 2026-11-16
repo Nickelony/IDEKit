@@ -8,7 +8,8 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// The lock, the tracker, the stop gate and the operation gate of a store, wired the way the store wires them, for the tests of one collaborator.
+/// The lock, the tracker, the stop gate and the operation gate of a store, wired the way
+/// the store wires them, for the tests of one collaborator.
 /// </summary>
 internal class StoreTestHost
 {
@@ -35,7 +36,10 @@ internal class StoreTestHost
 
 	internal OperationGate OperationGate { get; }
 
-	/// <summary>The path of a document that a test names, below a fixed folder unless the name is a fully qualified path already.</summary>
+	/// <summary>
+	/// The path of a document that a test names, below a fixed folder unless the name is a fully qualified
+	/// path already.
+	/// </summary>
 	/// <param name="name">A document name or a fully qualified path.</param>
 	internal static string DocumentPathOf(string name) => Path.IsPathFullyQualified(name) ? name : Path.Combine(s_documentsRoot, name);
 
@@ -63,11 +67,13 @@ internal class StoreTestHost
 		return document;
 	}
 
-	/// <summary>Starts tracking a document that has no file, the way a store does for a new untitled document.</summary>
+	/// <summary>
+	/// Starts tracking a document that has no file, the way a store does for a new untitled document.
+	/// </summary>
 	/// <param name="name">The untitled name, such as <c>Untitled-1</c>.</param>
 	internal LogicalDocument AddUntitledDocument(string name = "Untitled-1")
 	{
-		DocumentUri documentUri = DocumentUri.Untitled(name);
+		var documentUri = DocumentUri.Untitled(name);
 
 		var document = new LogicalDocument(
 			SyncRoot,
@@ -86,7 +92,9 @@ internal class StoreTestHost
 		return document;
 	}
 
-	/// <summary>Replaces the logical content of a tracked document under the store lock, as an edit of a view does.</summary>
+	/// <summary>
+	/// Replaces the logical content of a tracked document under the store lock, as an edit of a view does.
+	/// </summary>
 	internal void Edit(LogicalDocument document, string content)
 	{
 		lock (SyncRoot)
@@ -107,12 +115,15 @@ internal class StoreTestHost
 			step(Tracker);
 	}
 
-	/// <summary>Begins the stop, as the store's disposal does, and returns the operations the stop would wait for.</summary>
+	/// <summary>
+	/// Begins the stop, as the store's disposal does, and returns the operations the stop would wait for.
+	/// </summary>
 	internal IReadOnlyList<OperationLease> Stop() => BeginStop().Join();
 
 	/// <summary>Starts the stop on a thread of its own, which takes the store's lock the way disposal does.</summary>
 	/// <remarks>
-	/// The thread does not carry the mark of an operation the test admitted, because a stop requested from inside an operation throws.
+	/// The thread does not carry the mark of an operation the test admitted, because a stop requested
+	/// from inside an operation throws.
 	/// </remarks>
 	internal PendingStop BeginStop() => new(SyncRoot, Gate);
 
@@ -155,10 +166,15 @@ internal class StoreTestHost
 			}
 		}
 
-		/// <summary>Indicates whether the thread is blocked, which for a stop that has not entered the lock means it waits for the lock.</summary>
+		/// <summary>
+		/// Indicates whether the thread is blocked, which for a stop that has not entered the lock means it waits
+		/// for the lock.
+		/// </summary>
 		internal bool IsBlocked => (_thread.ThreadState & ThreadState.WaitSleepJoin) != 0;
 
-		/// <summary>Waits for the stop and returns the operations it would wait for, or rethrows the failure of its thread.</summary>
+		/// <summary>
+		/// Waits for the stop and returns the operations it would wait for, or rethrows the failure of its thread.
+		/// </summary>
 		internal IReadOnlyList<OperationLease> Join()
 		{
 			_thread.Join();

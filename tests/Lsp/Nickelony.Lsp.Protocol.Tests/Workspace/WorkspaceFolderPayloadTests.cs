@@ -10,7 +10,10 @@ public sealed class WorkspaceFolderPayloadTests
 	public void DidChangeWorkspaceFoldersParams_WritesTheAddedAndRemovedFoldersUnderEvent()
 	{
 		var payload = new DidChangeWorkspaceFoldersParams(
-			new WorkspaceFoldersChangeEventPayload([new WorkspaceFolder("file:///added", "added")], [new WorkspaceFolder("file:///removed", "removed")])
+			new WorkspaceFoldersChangeEventPayload(
+				[new WorkspaceFolder("file:///added", "added")],
+				[new WorkspaceFolder("file:///removed", "removed")]
+			)
 		);
 
 		string json = JsonSerializer.Serialize(payload, LspSerialization.ForPayloads());

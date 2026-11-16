@@ -45,7 +45,12 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			client,
 			options: new LanguageServerFeatureProviderOptions { MaxServerRestarts = 1 },
-			profile: TestProviders.Profile with { PersistentStartupFailureMessage = " " },
+
+			profile: TestProviders.Profile with
+			{
+				PersistentStartupFailureMessage = " ",
+			},
+
 			timeProvider: new FakeTimeProvider()
 		);
 

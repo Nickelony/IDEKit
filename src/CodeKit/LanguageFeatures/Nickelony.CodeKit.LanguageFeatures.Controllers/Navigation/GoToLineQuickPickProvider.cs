@@ -4,18 +4,22 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
-/// <summary>Moves the caret of the active editor to a line, and a column, in the mode that the prefix <c>:</c> selects.</summary>
+/// <summary>
+/// Moves the caret of the active editor to a line, and a column, in the mode that the prefix <c>:</c> selects.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The text after the prefix is <c>line</c> or <c>line:column</c>, as <see cref="LineColumnQuery.TryParse"/> reads it, so a negative line
-/// counts from the end of the document. The mode lists one item that names the position, clamped to the document, and previews it: the caret moves
-/// and the position scrolls into view while the user types, and the view returns to where it was when the session ends
-/// without an accept. Text that is no position lists one dimmed item that tells the position of the caret before the preview and the range of lines,
-/// and it moves nothing, so a preview that an earlier valid text started is undone.
+/// The text after the prefix is <c>line</c> or <c>line:column</c>,
+/// as <see cref="LineColumnQuery.TryParse"/> reads it, so a negative line counts from the end of the document.
+/// The mode lists one item that names the position, clamped to the document, and previews it: the caret moves
+/// and the position scrolls into view while the user types, and the view returns to where it was when the session
+/// ends without an accept. Text that is no position lists one dimmed item that tells the position of the caret
+/// before the preview and the range of lines, and it moves nothing, so a preview that an earlier valid text started
+/// is undone.
 /// </para>
 /// <para>
-/// The mode asks <c>getTarget</c> on the dispatcher thread each time it lists, and keeps the target it previewed in until the preview ends,
-/// so an editor that stops being the active one meanwhile still gets its view back.
+/// The mode asks <c>getTarget</c> on the dispatcher thread each time it lists, and keeps the target it previewed
+/// in until the preview ends, so an editor that stops being the active one meanwhile still gets its view back.
 /// </para>
 /// </remarks>
 public sealed class GoToLineQuickPickProvider : IQuickPickProvider
@@ -27,7 +31,8 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 	private (int Line, int Column) _caretBeforePreview;
 
 	/// <param name="getTarget">
-	/// Gets the editor to move the caret in, or <see langword="null"/> when no editor is open. It runs on the dispatcher thread.
+	/// Gets the editor to move the caret in, or <see langword="null"/> when no editor is open.
+	/// It runs on the dispatcher thread.
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="getTarget"/> is <see langword="null"/>.</exception>

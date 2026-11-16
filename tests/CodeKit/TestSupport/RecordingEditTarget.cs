@@ -2,7 +2,9 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Testing;
 
-/// <summary>An <see cref="ITextEditTarget"/> test double that records the applied edits without updating the editor document.</summary>
+/// <summary>
+/// An <see cref="ITextEditTarget"/> test double that records the applied edits without updating the editor document.
+/// </summary>
 /// <remarks>
 /// Use <see cref="FakeEditTarget"/> when the edit-target contract must hold.
 /// </remarks>
