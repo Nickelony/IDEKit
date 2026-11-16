@@ -53,7 +53,7 @@ public sealed record DocumentReplacementTargetResult
 		}
 	}
 
-	/// <summary>Whether the target was applied, was not applied, or has a state that is not known.</summary>
+	/// <summary>The state of the target after the application: applied, not applied, or unknown.</summary>
 	public required DocumentReplacementTargetOutcome Outcome { get; init; }
 
 	/// <summary>The target-specific failure detail, when available.</summary>

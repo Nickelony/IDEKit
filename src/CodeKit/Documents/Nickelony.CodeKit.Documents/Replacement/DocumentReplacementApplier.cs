@@ -23,24 +23,27 @@ public sealed class DocumentReplacementApplier
 	private readonly DocumentStoreOptions _options;
 	private readonly bool _continueOnFailure;
 
+	/// <summary>Creates an applier that replaces documents through <paramref name="replaceAsync"/>.</summary>
 	/// <param name="replaceAsync">
 	/// Replaces the logical content of one tracked document and returns the store's result, such as the result
 	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document.
-	/// It receives the token passed to <see cref="ApplyAsync"/>, and it reports that token as canceled,
-	/// with <see cref="DocumentMutationOutcome.Canceled"/> or an <see cref="OperationCanceledException"/>
-	/// of that token, only before it reaches the document.
 	/// </param>
 	/// <param name="options">
-	/// The document store options whose identity policy is used for the target and document URIs.
-	/// It de-duplicates the changed and unknown document URIs in the returned results and groups targets
-	/// that share a document under a different spelling for version chaining and same-document rejection propagation.
-	/// Supply the options that the store uses so neither can drift from document identity; the default follows
-	/// the operating system.
+	/// The store options whose identity policy compares the document URIs of the targets and results;
+	/// the default follows the operating system.
 	/// </param>
 	/// <param name="applierOptions">
 	/// The behavior choices of the applier; the default stops at the first target that is not applied.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="replaceAsync"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The delegate receives the token passed to <see cref="ApplyAsync"/>, and it reports that token as canceled,
+	/// with <see cref="DocumentMutationOutcome.Canceled"/> or an <see cref="OperationCanceledException"/>
+	/// of that token, only before it reaches the document. The identity policy de-duplicates the changed
+	/// and unknown document URIs of the results, and groups the targets that share a document under any spelling,
+	/// for version chaining and same-document rejection propagation. Supply the options that the store uses,
+	/// so neither can drift from document identity.
+	/// </remarks>
 	public DocumentReplacementApplier(
 		Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> replaceAsync,
 		DocumentStoreOptions? options = null,
@@ -65,9 +68,17 @@ public sealed class DocumentReplacementApplier
 	/// <returns>The application result with the per-target outcomes and the confirmed changes.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="targets"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="targets"/> contains a <see langword="null"/> entry, an entry whose identity carries
-	/// no document URI, or an entry whose <see cref="DocumentReplacementTarget.AfterFileFormat"/> asks for a byte-order
-	/// mark that its encoding has none of.
+	/// <paramref name="targets"/> contains an invalid entry:
+	/// <list type="bullet">
+	/// <item><description>A <see langword="null"/> entry.</description></item>
+	/// <item><description>An entry whose identity carries no document URI.</description></item>
+	/// <item>
+	/// <description>
+	/// An entry whose <see cref="DocumentReplacementTarget.AfterFileFormat"/> asks for a byte-order mark
+	/// that its encoding does not support.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="OperationCanceledException">
 	/// The replacement delegate threw an <see cref="OperationCanceledException"/> of another token.
@@ -177,9 +188,8 @@ public sealed class DocumentReplacementApplier
 		};
 	}
 
-	// Entries are validated up front - a null entry would otherwise surface as a
-	// NullReferenceException while the per-target results are built, and an unencodable format
-	// would otherwise surface as an unknown per-target outcome.
+	// Entries are validated up front, because a null entry would otherwise surface as a NullReferenceException while the
+	// per-target results are built, and an unencodable format would otherwise surface as an unknown per-target outcome.
 	private static void ValidateTargets(IReadOnlyList<DocumentReplacementTarget> targets)
 	{
 		for (int index = 0; index < targets.Count; index++)
@@ -245,8 +255,8 @@ public sealed class DocumentReplacementApplier
 		return DocumentReplacementResult.Completed(targetResults, new DocumentReplacementChanges(documentChanges), options);
 	}
 
-	// Nothing was applied when no failure occurred and no change was recorded: the processed targets were removed by the no-op check or
-	// already held the requested content, so there is no partial application to report.
+	// No partial application exists when no failure occurred and no change was recorded: each processed target was a no-op or
+	// already held the requested content, so the result is canceled instead of partially applied.
 	private static DocumentReplacementResult CreateCanceledOrPartialResult(
 		List<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
@@ -342,11 +352,9 @@ public sealed class DocumentReplacementApplier
 		int targetCount
 	)
 	{
-		// One or more prepared changes can target the same document. The store advances the document
-		// version on each accepted replacement, so every later request for the same document uses the
-		// version confirmed by the earlier result instead of its own stale preflight version. The
-		// dictionary uses the configured identity comparer, so case-variant URIs that the result
-		// de-duplication treats as one document are also tracked as one document.
+		// One or more prepared changes can target the same document. The store advances the version on each accepted
+		// replacement, so a later request for that document uses the version the earlier result confirmed, not its own stale
+		// preflight version. The dictionary uses the configured identity comparer, so case-variant URIs count as one document.
 		private readonly Dictionary<DocumentUri, long> _observedVersions = new(options.DocumentIdentity.Comparer);
 
 		// Documents whose replacement did not apply (deterministic rejection or unknown outcome). A
@@ -364,7 +372,7 @@ public sealed class DocumentReplacementApplier
 		internal async Task<TargetStep> ApplyAsync(DocumentReplacementTarget target, CancellationToken cancellationToken)
 		{
 			// A target whose before and after content and format match writes nothing, so it is applied
-			// without consulting the store - and without being affected by an earlier rejection of a
+			// without consulting the store, and without being affected by an earlier rejection of a
 			// different target for the same document.
 			if (
 				string.Equals(target.BeforeContent, target.AfterContent, StringComparison.Ordinal)

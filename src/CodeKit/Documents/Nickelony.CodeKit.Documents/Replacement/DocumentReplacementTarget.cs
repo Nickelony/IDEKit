@@ -22,6 +22,7 @@ public sealed record DocumentReplacementTarget
 	/// <summary>The document instance, URI, and the version the replacement expects.</summary>
 	public required DocumentRequestIdentity Identity { get; init; }
 
+	/// <summary>The content of the document before the replacement.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public required string BeforeContent
 	{
@@ -36,6 +37,7 @@ public sealed record DocumentReplacementTarget
 	/// <summary>The file format of the document before the replacement.</summary>
 	public required TextFileFormat BeforeFileFormat { get; init; }
 
+	/// <summary>The content of the document after the replacement.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public required string AfterContent
 	{

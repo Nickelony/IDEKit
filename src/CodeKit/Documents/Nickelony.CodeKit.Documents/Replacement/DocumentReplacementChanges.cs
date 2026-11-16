@@ -7,6 +7,7 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 /// </remarks>
 public sealed class DocumentReplacementChanges
 {
+	/// <summary>Creates the changes, which hold a copy of the per-document changes.</summary>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentChanges"/> is <see langword="null"/>.
 	/// </exception>
@@ -16,7 +17,7 @@ public sealed class DocumentReplacementChanges
 		DocumentChanges = Array.AsReadOnly([.. documentChanges]);
 	}
 
-	/// <summary>The per-document changes captured in the changes.</summary>
+	/// <summary>The per-document changes that the application captured.</summary>
 	/// <remarks>
 	/// The caller-provided collection is copied into owned read-only storage, so later caller mutations cannot leak
 	/// into the changes.

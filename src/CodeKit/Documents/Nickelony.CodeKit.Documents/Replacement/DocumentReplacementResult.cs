@@ -81,6 +81,7 @@ public sealed class DocumentReplacementResult
 		return total;
 	}
 
+	/// <summary>Creates the result of an application whose every prepared target applied or was a no-op.</summary>
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
 	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="options">
@@ -111,6 +112,10 @@ public sealed class DocumentReplacementResult
 		);
 	}
 
+	/// <summary>
+	/// Creates the result of an application that a target failure stopped, or that was canceled
+	/// after a confirmed change.
+	/// </summary>
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
 	/// <param name="unknownDocumentUris">The targets whose final content could not be confirmed.</param>
 	/// <param name="failure">The failure detail that stopped the application.</param>
@@ -141,6 +146,7 @@ public sealed class DocumentReplacementResult
 		return new(outcome: DocumentReplacementOutcome.PartiallyApplied, targetResults, unknownDocumentUris, issues: [], failure, changes, options);
 	}
 
+	/// <summary>Creates the result of an application that was canceled before any target changed a document.</summary>
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
 	/// <param name="failure">The optional failure detail that describes the cancellation.</param>
 	/// <param name="options">
@@ -169,6 +175,7 @@ public sealed class DocumentReplacementResult
 		);
 	}
 
+	/// <summary>Creates the result of an application that failed validation before any document was mutated.</summary>
 	/// <param name="issues">The edit-preparation issues that describe the validation failure.</param>
 	/// <param name="failure">The optional failure detail.</param>
 	/// <param name="options">

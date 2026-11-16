@@ -25,6 +25,7 @@ public sealed record DocumentReplacementChange
 		}
 	}
 
+	/// <summary>The content of the document before the change.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public required string BeforeContent
 	{
@@ -36,6 +37,7 @@ public sealed record DocumentReplacementChange
 		}
 	}
 
+	/// <summary>The content of the document after the change.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public required string AfterContent
 	{
@@ -48,14 +50,12 @@ public sealed record DocumentReplacementChange
 	}
 
 	/// <summary>
-	/// The document format before the transformation, or <see langword="null"/> when the producing path
-	/// does not track it.
+	/// The document format before the change, or <see langword="null"/> when the producing path does not track it.
 	/// </summary>
 	public TextFileFormat? BeforeFileFormat { get; init; }
 
 	/// <summary>
-	/// The document format after the transformation, or <see langword="null"/> when the producing path
-	/// does not track it.
+	/// The document format after the change, or <see langword="null"/> when the producing path does not track it.
 	/// </summary>
 	public TextFileFormat? AfterFileFormat { get; init; }
 }
