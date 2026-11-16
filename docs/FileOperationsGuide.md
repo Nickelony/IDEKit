@@ -3,7 +3,7 @@
 `Nickelony.Toolkit.FileOperations` creates, renames, moves, copies and deletes files and folders for any
 application. It plans each operation before it touches the disk, settles name conflicts once, lets a document store
 join each step, and records every operation in an undo history. The package draws nothing and references no tree
-list, no drag and drop and no UI framework, so a menu command or a script takes it alone. The
+list, no drag and drop and no UI framework, so a menu command or a script can use it alone. The
 [tree list guide](TreeListGuide.md#files) shows the file tree that runs on it.
 
 ## Example
@@ -91,7 +91,7 @@ T4 templates, the outputs of TypeScript, JavaScript and the style preprocessors,
 Nesting is one level: a file whose parent is nested goes under that parent's parent, a file with two parents goes under
 the one of the earlier rule, and files whose parents go round in a circle nest under none.
 
-The service takes the same policy as a file tree does, and renaming
+The service accepts the same policy as a file tree does, and renaming
 `Counter.razor` to `Clicker.razor` also renames `Counter.razor.cs` and the files nested under that, as one undoable
 operation. A nested file whose new name is taken or invalid keeps its name and the plan warns, and a file that a rule
 names without a capture, such as `package-lock.json`, stays. A move, a copy and a delete act on the items given, so a
