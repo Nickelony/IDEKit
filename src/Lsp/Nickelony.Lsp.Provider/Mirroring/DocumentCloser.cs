@@ -76,7 +76,11 @@ internal sealed class DocumentCloser
 
 					async token =>
 					{
+						DiagnosticsHeldBeforeClose held = ReadHeldDiagnostics(documentUri);
 						DocumentCloseResult closeResult = _documents.Close(documentUri, releaseAllOpenLeases);
+
+						if (closeResult.Outcome == DocumentCloseOutcome.Closed)
+							held.AnnounceDropped(_signals);
 
 						if (closeResult.Outcome == DocumentCloseOutcome.BusyWithRequests)
 						{
@@ -123,6 +127,10 @@ internal sealed class DocumentCloser
 			_context.LogBestEffortFailure("document close", documentUri, exception);
 		}
 	}
+
+	// Reads, before a close removes the record, whether the document holds diagnostics and the URI the host used for it.
+	private DiagnosticsHeldBeforeClose ReadHeldDiagnostics(DocumentUri documentUri) =>
+		new(_documents.GetDiagnostics(documentUri).Diagnostics.Count > 0, _documents.GetHostDocumentUri(documentUri));
 
 	/// <summary>Closes the server copy of one document evicted by idle-document trimming.</summary>
 	/// <param name="document">The snapshot evicted by the document tracker.</param>
@@ -183,6 +191,7 @@ internal sealed class DocumentCloser
 		if (!_pendingCloses.TryClaim(documentUri))
 			return;
 
+		DiagnosticsHeldBeforeClose held = ReadHeldDiagnostics(documentUri);
 		DocumentCloseResult closeResult = _documents.Close(documentUri);
 
 		if (closeResult.Outcome == DocumentCloseOutcome.BusyWithRequests)
@@ -191,6 +200,9 @@ internal sealed class DocumentCloser
 			_pendingCloses.MarkPending(documentUri);
 			return;
 		}
+
+		if (closeResult.Outcome == DocumentCloseOutcome.Closed)
+			held.AnnounceDropped(_signals);
 
 		if (closeResult.Outcome != DocumentCloseOutcome.Closed || closeResult.ClosingDocument is not { } document)
 			return;
@@ -211,6 +223,21 @@ internal sealed class DocumentCloser
 		catch (Exception exception)
 		{
 			_context.LogBestEffortFailure("deferred document close", documentUri, exception);
+		}
+	}
+
+	/// <summary>
+	/// What a close needs from the record it removes: whether it held diagnostics, and the URI the host used for it.
+	/// </summary>
+	/// <param name="HeldDiagnostics">Whether the record held at least one diagnostic.</param>
+	/// <param name="HostDocumentUri">The URI the host used for the document.</param>
+	private readonly record struct DiagnosticsHeldBeforeClose(bool HeldDiagnostics, DocumentUri HostDocumentUri)
+	{
+		/// <summary>Tells the host that the document holds no diagnostics now, when it held some.</summary>
+		internal void AnnounceDropped(DocumentSignals signals)
+		{
+			if (HeldDiagnostics)
+				signals.DiagnosticsDropped(HostDocumentUri);
 		}
 	}
 }

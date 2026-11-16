@@ -399,5 +399,65 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 			Assert.AreSequenceEqual([trackedFilePath], [.. updates.Select(update => update.FilePath)]);
 	}
 
+	[TestMethod]
+	public async Task CloseDocument_OfADocumentThatHeldDiagnostics_RaisesTheEmptySet()
+	{
+		string filePath = TestPaths.Script("test.test");
+
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		var updates = new List<(DocumentUri DocumentUri, int Count)>();
+
+		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		{
+			lock (updates)
+				updates.Add((eventArgs.DocumentUri, eventArgs.Diagnostics.Count));
+		};
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+
+		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning."));
+
+		provider.CloseDocument(TestDocumentUris.Of(filePath));
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
+
+		await provider.WaitForBackgroundTasksAsync();
+
+		lock (updates)
+		{
+			Assert.AreEqual(2, updates.Count);
+			Assert.AreEqual(1, updates[0].Count);
+			Assert.AreEqual(0, updates[1].Count);
+			Assert.AreEqual(TestDocumentUris.Of(filePath), updates[1].DocumentUri);
+		}
+
+		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
+	}
+
+	[TestMethod]
+	public async Task CloseDocument_OfADocumentWithoutDiagnostics_RaisesNothing()
+	{
+		string filePath = TestPaths.Script("test.test");
+
+		using var client = new FakeStatefulLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		int updates = 0;
+
+		provider.DiagnosticsUpdated += (_, _) => Interlocked.Increment(ref updates);
+
+		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
+
+		provider.CloseDocument(TestDocumentUris.Of(filePath));
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didClose", 1, TestPolling.DefaultTimeout));
+
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(0, updates);
+	}
+
 	public required TestContext TestContext { get; set; }
 }

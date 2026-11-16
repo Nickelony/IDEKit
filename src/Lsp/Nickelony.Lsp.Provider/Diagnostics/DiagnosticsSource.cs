@@ -169,6 +169,12 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		_events.RaiseDiagnosticsUpdated(_context.Documents.GetHostDocumentUri(documentUri), cached.Diagnostics, cached.Version);
 	}
 
+	/// <summary>
+	/// Raises <see cref="DiagnosticsUpdated"/> with no diagnostics for a document whose record closed.
+	/// </summary>
+	/// <param name="documentUri">The URI the host used for the document.</param>
+	public void RaiseDropped(DocumentUri documentUri) => _events.RaiseDiagnosticsUpdated(documentUri, [], version: null);
+
 	/// <summary>Cancels the in-flight pull for one document and drops the result id threaded for it.</summary>
 	/// <param name="documentUri">The document.</param>
 	public void Cancel(DocumentUri documentUri) => Pulls.Cancel(documentUri);

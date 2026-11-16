@@ -150,7 +150,9 @@ internal sealed class ProviderComposition
 					source.RaiseUpdatedForRename(documentUri);
 
 				testHooks.DocumentRenamedObserver?.Invoke(documentUri);
-			}
+			},
+
+			DiagnosticsDropped: DiagnosticsSource.RaiseDropped
 		);
 
 		var pendingCloses = new PendingCloseTracker(options);

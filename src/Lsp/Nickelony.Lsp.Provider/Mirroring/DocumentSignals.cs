@@ -19,11 +19,16 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="Renamed">
 /// Reacts to a document that is renamed to a new URI, so a feature announces the state it renamed with the document.
 /// </param>
+/// <param name="DiagnosticsDropped">
+/// Reacts to a document whose record closed while it held diagnostics, so the host that lists them from the events
+/// learns that the document holds none; the argument is the URI the host used for the document.
+/// </param>
 /// <remarks>
 /// The provider that composes the features decides the order in which they react inside each signal.
 /// </remarks>
 internal sealed record DocumentSignals(
 	Action<MirroredDocumentSnapshot, DocumentSynchronizationKind> Synchronized,
 	Action<DocumentUri> Invalidated,
-	Action<DocumentUri> Renamed
+	Action<DocumentUri> Renamed,
+	Action<DocumentUri> DiagnosticsDropped
 );

@@ -646,7 +646,9 @@ first rejects a stale payload. Semantic tokens pass the last stage, and a store 
 4. `VersionFencedCache` rejects a payload older than the cached version, and stores an unversioned
    payload only while no version is cached.
 
-A rejected payload raises no `DiagnosticsUpdated`. `InvalidateServerSynchronization` and
+A rejected payload raises no `DiagnosticsUpdated`. A close that removes a record holding diagnostics raises it
+once with the empty set and no version, so a host that builds a problems list from the events drops the entry.
+`InvalidateServerSynchronization` and
 `MarkServerContentUnknown` reset the cached versions, so the next payload is accepted whatever version it
 reports. An unchanged pull report advances the stored result id only while the tracked version still equals
 the snapshot version.

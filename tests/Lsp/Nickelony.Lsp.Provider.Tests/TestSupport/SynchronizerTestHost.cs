@@ -97,7 +97,8 @@ internal sealed class SynchronizerTestHost : IDisposable
 			},
 
 			Invalidated: documentUri => Record($"invalidated:{Path.GetFileName(documentUri.LocalPath)}"),
-			Renamed: documentUri => Record($"moved:{Path.GetFileName(documentUri.LocalPath)}")
+			Renamed: documentUri => Record($"moved:{Path.GetFileName(documentUri.LocalPath)}"),
+			DiagnosticsDropped: documentUri => Record($"diagnostics-dropped:{Path.GetFileName(documentUri.LocalPath)}")
 		);
 
 		var notificationSender = new DocumentNotificationSender(Context, languageId: static _ => "test");
