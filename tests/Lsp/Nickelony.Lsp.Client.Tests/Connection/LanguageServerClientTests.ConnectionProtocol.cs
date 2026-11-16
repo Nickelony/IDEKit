@@ -423,6 +423,53 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task SendRequestAsync_WithNullParameters_WritesTheRequestWithoutAParamsMember()
+	{
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+
+		Task<TestValuePayload> requestTask = scripted.Client.SendRequestAsync<TestValuePayload>("example/void", parameters: null, CancellationToken.None);
+
+		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "example/void").ConfigureAwait(false);
+
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"value\":7}"));
+
+		Assert.AreEqual(7, (await requestTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)).Value);
+
+		string body = JsonRpcFrameTestHelpers
+			.ExtractWrittenMessages(scripted.Server.Recording.GetWrittenText())
+			.Single(message => message.Method == "example/void")
+			.BodyJson;
+
+		using var frame = JsonDocument.Parse(body);
+
+		Assert.IsFalse(frame.RootElement.TryGetProperty("params", out _), body);
+	}
+
+	[TestMethod]
+	public async Task Disposal_WritesTheShutdownRequestAndTheExitNotificationWithoutAParamsMember()
+	{
+		ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+		RecordingStream recording = scripted.Server.Recording;
+
+		await scripted.DisposeAsync().ConfigureAwait(false);
+
+		List<(string? Method, string BodyJson)> messages = JsonRpcFrameTestHelpers.ExtractWrittenMessages(recording.GetWrittenText());
+
+		foreach (string method in new[] { "shutdown", "exit" })
+		{
+			string body = messages.Single(message => message.Method == method).BodyJson;
+			using var frame = JsonDocument.Parse(body);
+
+			Assert.IsFalse(frame.RootElement.TryGetProperty("params", out _), body);
+		}
+
+		// The initialized notification is the one message of the handshake that the protocol gives an empty object.
+		using var initialized = JsonDocument.Parse(messages.Single(message => message.Method == "initialized").BodyJson);
+
+		Assert.AreEqual(JsonValueKind.Object, initialized.RootElement.GetProperty("params").ValueKind);
+	}
+
+	[TestMethod]
 	public async Task SendMethods_WithBlankMethod_ThrowArgumentException()
 	{
 		using var client = new LanguageServerClient(

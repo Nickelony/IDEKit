@@ -73,7 +73,7 @@ after the call returns.
 
 `SessionTeardown` disposes one connection session. For a session whose channel the client can observe (a
 running process, or a connection that has no process) it sends the `shutdown` request and then the `exit`
-notification, each bounded by the configured shutdown request timeout. It waits a short grace period for a
+notification without parameters, each bounded by the configured shutdown request timeout. It waits a short grace period for a
 voluntary exit and forces termination only when the server did not exit. A session disposed before its
 JSON-RPC instance was attached has no graceful channel, so its live process is terminated directly.
 

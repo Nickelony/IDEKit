@@ -533,7 +533,7 @@ public sealed class LanguageServerClientExtensionsTests
 	/// <summary>Records each request and answers it with a configured value or failure.</summary>
 	private sealed class RecordingRequestClient : ILanguageServerClient
 	{
-		public List<(string Method, object Parameters, CancellationToken CancellationToken)> Sent { get; } = [];
+		public List<(string Method, object? Parameters, CancellationToken CancellationToken)> Sent { get; } = [];
 
 		public object? Answer { get; init; }
 
@@ -583,7 +583,7 @@ public sealed class LanguageServerClientExtensionsTests
 			remove { }
 		}
 
-		public Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken)
+		public Task<TResult> SendRequestAsync<TResult>(string method, object? parameters, CancellationToken cancellationToken)
 		{
 			Sent.Add((method, parameters, cancellationToken));
 			return Failure is null ? Task.FromResult((TResult)Answer!) : Task.FromException<TResult>(Failure);

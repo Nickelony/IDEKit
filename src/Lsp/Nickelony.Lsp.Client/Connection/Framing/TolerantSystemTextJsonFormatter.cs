@@ -73,16 +73,40 @@ internal sealed class TolerantSystemTextJsonFormatter : SystemTextJsonFormatter,
 	{
 		if (WireTraffic is not { } wireTraffic)
 		{
-			Serialize(bufferWriter, message);
+			SerializeWithoutEmptyParameters(bufferWriter, message);
 			return;
 		}
 
 		// The tracker reads the encoded form, so the message is encoded once into a buffer that the writer and the tracker then share.
 		var encoded = new ArrayBufferWriter<byte>();
-		Serialize(encoded, message);
+		SerializeWithoutEmptyParameters(encoded, message);
 
 		bufferWriter.Write(encoded.WrittenSpan);
 		wireTraffic.RecordSent(message, new ReadOnlySequence<byte>(encoded.WrittenMemory), Encoding);
+	}
+
+	// A request that carries no arguments is written without a params member, as the JSON-RPC specification allows. StreamJsonRpc writes the empty
+	// by-position array instead, which a strict server rejects for a method such as shutdown or exit. An empty by-name object is a deliberate
+	// value, such as the one of the initialized notification, and stays.
+	private void SerializeWithoutEmptyParameters(IBufferWriter<byte> bufferWriter, JsonRpcMessage message)
+	{
+		if (message is not JsonRpcRequest { NamedArguments: null, ArgumentsList: { Count: 0 } emptyList } request)
+		{
+			Serialize(bufferWriter, message);
+			return;
+		}
+
+		// The request is restored for the caller, which may read its arguments again, such as a log of the sent messages.
+		request.ArgumentsList = null;
+
+		try
+		{
+			Serialize(bufferWriter, message);
+		}
+		finally
+		{
+			request.ArgumentsList = emptyList;
+		}
 	}
 
 	// Reads the token and the value of a progress notification from its encoded form, where the value keeps the shape the server sent.

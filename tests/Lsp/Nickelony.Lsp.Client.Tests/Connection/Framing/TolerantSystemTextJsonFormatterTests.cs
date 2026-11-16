@@ -92,6 +92,67 @@ public sealed class TolerantSystemTextJsonFormatterTests
 	}
 
 	[TestMethod]
+	public void Serialize_ARequestWithoutArguments_WritesNoParamsMember()
+	{
+		JsonRpcRequest[] requests =
+		[
+			new() { RequestId = new RequestId(3), Method = "shutdown" },
+			new() { RequestId = new RequestId(4), Method = "shutdown", ArgumentsList = Array.Empty<object?>() },
+			new() { Method = "exit", ArgumentsList = Array.Empty<object?>() },
+		];
+
+		foreach (JsonRpcRequest request in requests)
+		{
+			JsonElement written = Write(request);
+
+			Assert.IsFalse(written.TryGetProperty("params", out _), written.GetRawText());
+			Assert.AreEqual(request.Method, written.GetProperty("method").GetString());
+		}
+	}
+
+	[TestMethod]
+	public void Serialize_ARequestWithAnEmptyObjectOfArguments_WritesTheEmptyObject()
+	{
+		var request = new JsonRpcRequest { Method = "initialized", NamedArguments = new Dictionary<string, object?>() };
+
+		JsonElement written = Write(request);
+
+		Assert.AreEqual(JsonValueKind.Object, written.GetProperty("params").ValueKind);
+		Assert.AreEqual(0, written.GetProperty("params").EnumerateObject().Count());
+	}
+
+	[TestMethod]
+	public void Serialize_ARequestWithArguments_KeepsTheArguments()
+	{
+		var request = new JsonRpcRequest { Method = "example/ping", ArgumentsList = [1, "two"] };
+
+		JsonElement written = Write(request);
+
+		Assert.AreEqual("[1,\"two\"]", written.GetProperty("params").GetRawText());
+	}
+
+	[TestMethod]
+	public void Serialize_ARequestWithoutArguments_LeavesTheRequestAsItWas()
+	{
+		IReadOnlyList<object?> arguments = Array.Empty<object?>();
+		var request = new JsonRpcRequest { Method = "exit", ArgumentsList = arguments };
+
+		_ = Write(request);
+
+		Assert.AreSame(arguments, request.ArgumentsList);
+	}
+
+	private static JsonElement Write(JsonRpcRequest request)
+	{
+		var buffer = new ArrayBufferWriter<byte>();
+		((IJsonRpcMessageFormatter)CreateFormatter(deliver: null)).Serialize(buffer, request);
+
+		using var document = JsonDocument.Parse(buffer.WrittenMemory);
+
+		return document.RootElement.Clone();
+	}
+
+	[TestMethod]
 	public void Deserialize_WithoutADelivery_ReadsAProgressNotificationAsAnyOther() =>
 		Read(CreateFormatter(deliver: null), """{"jsonrpc":"2.0","method":"$/progress","params":{"token":"t","value":[]}}""");
 }

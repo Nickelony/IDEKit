@@ -357,16 +357,16 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <summary>Sends a JSON-RPC request to the language server and waits for a typed response payload.</summary>
 	/// <typeparam name="TResult">The typed response payload to deserialize.</typeparam>
 	/// <param name="method">The LSP method name.</param>
-	/// <param name="parameters">The request payload.</param>
+	/// <param name="parameters">
+	/// The request payload, or <see langword="null"/> to send the request without parameters.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The typed response payload.</returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before the request completes.
 	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="method"/> is empty or whitespace-only.</exception>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="method"/> or <paramref name="parameters"/> is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="method"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">
 	/// The client was already disposed before the send started; a disposal that interrupts an in-flight send
 	/// is reported as <see cref="LanguageServerConnectionUnavailableException"/> instead.
@@ -391,5 +391,5 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// The client applies no default request timeout; callers own timeout and retry policy
 	/// through the supplied <paramref name="cancellationToken"/>.
 	/// </remarks>
-	Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken);
+	Task<TResult> SendRequestAsync<TResult>(string method, object? parameters, CancellationToken cancellationToken);
 }

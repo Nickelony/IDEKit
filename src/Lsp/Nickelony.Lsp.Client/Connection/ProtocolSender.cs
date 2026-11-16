@@ -90,7 +90,7 @@ internal sealed class ProtocolSender
 	}
 
 	/// <inheritdoc cref="ILanguageServerClient.SendRequestAsync{TResult}(string, object, CancellationToken)"/>
-	internal async Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken)
+	internal async Task<TResult> SendRequestAsync<TResult>(string method, object? parameters, CancellationToken cancellationToken)
 	{
 		_lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
@@ -225,7 +225,9 @@ internal sealed class ProtocolSender
 	/// <typeparam name="TResult">The expected response payload type.</typeparam>
 	/// <param name="session">The target connection session.</param>
 	/// <param name="method">The JSON-RPC method name.</param>
-	/// <param name="parameters">The request payload.</param>
+	/// <param name="parameters">
+	/// The request payload, or <see langword="null"/> to send the request without parameters.
+	/// </param>
 	/// <param name="disposedAccess">Whether the disposed-state guard is enforced or allowed for teardown.</param>
 	/// <param name="cancellationToken">
 	/// A token that can cancel the request. The client imposes no default timeout of its own.
@@ -240,7 +242,7 @@ internal sealed class ProtocolSender
 	internal async Task<TResult> SendRequestCoreAsync<TResult>(
 		ConnectionSession session,
 		string method,
-		object parameters,
+		object? parameters,
 		DisposedAccessPolicy disposedAccess,
 		CancellationToken cancellationToken
 	)
@@ -249,7 +251,9 @@ internal sealed class ProtocolSender
 
 		JsonRpc jsonRpc = session.JsonRpc ?? throw new IOException("The language server JSON-RPC instance is not available.");
 
-		Task<TResult> requestTask = jsonRpc.InvokeWithParameterObjectAsync<TResult>(method, parameters, cancellationToken);
+		Task<TResult> requestTask = parameters is null
+			? jsonRpc.InvokeWithCancellationAsync<TResult>(method, arguments: null, cancellationToken)
+			: jsonRpc.InvokeWithParameterObjectAsync<TResult>(method, parameters, cancellationToken);
 
 		if (!cancellationToken.CanBeCanceled)
 			return await requestTask.ConfigureAwait(false);

@@ -486,7 +486,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		return PartialResults.Subscribe(token, handler);
 	}
 
-	public Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken)
+	public Task<TResult> SendRequestAsync<TResult>(string method, object? parameters, CancellationToken cancellationToken)
 	{
 		ThrowIfDisposed();
 
@@ -878,7 +878,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		return count;
 	}
 
-	private void RecordRequest(string method, object parameters)
+	private void RecordRequest(string method, object? parameters)
 	{
 		lock (_sentSyncRoot)
 		{
@@ -889,7 +889,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	private static async Task<TResult> AnswerWithHandlerAsync<TResult>(
 		Func<JsonElement, CancellationToken, Task<JsonElement>> handler,
-		object parameters,
+		object? parameters,
 		CancellationToken cancellationToken
 	)
 	{
@@ -897,7 +897,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		return await DeserializeResponseAsync<TResult>(response).ConfigureAwait(false);
 	}
 
-	private async Task<TResult> ResolveCodeActionAsync<TResult>(object parameters, CancellationToken cancellationToken)
+	private async Task<TResult> ResolveCodeActionAsync<TResult>(object? parameters, CancellationToken cancellationToken)
 	{
 		JsonElement response = await CodeActionResolveHandler!(JsonSerializer.SerializeToElement(parameters), cancellationToken)
 			.ConfigureAwait(false);
@@ -905,7 +905,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 		return await DeserializeResponseAsync<TResult>(response).ConfigureAwait(false);
 	}
 
-	private async Task<TResult> ExecuteCommandAsync<TResult>(object parameters, CancellationToken cancellationToken)
+	private async Task<TResult> ExecuteCommandAsync<TResult>(object? parameters, CancellationToken cancellationToken)
 	{
 		JsonElement response = ExecuteCommandHandler is null
 			? JsonSerializer.SerializeToElement<object?>(null)

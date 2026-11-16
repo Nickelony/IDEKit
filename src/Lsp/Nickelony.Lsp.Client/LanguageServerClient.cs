@@ -152,11 +152,9 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	public Task PushSettingsAsync(CancellationToken cancellationToken) => Composition.Sender.PushSettingsAsync(cancellationToken);
 
 	/// <inheritdoc/>
-	public async Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken)
+	public async Task<TResult> SendRequestAsync<TResult>(string method, object? parameters, CancellationToken cancellationToken)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(method);
-		ArgumentNullException.ThrowIfNull(parameters);
-
 		return await Composition.Sender.SendRequestAsync<TResult>(method, parameters, cancellationToken).ConfigureAwait(false);
 	}
 

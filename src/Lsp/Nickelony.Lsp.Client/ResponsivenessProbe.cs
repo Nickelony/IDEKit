@@ -48,7 +48,7 @@ public sealed record ResponsivenessProbe
 	}
 
 	/// <summary>
-	/// The parameters of the request, or <see langword="null"/> to send an empty object as the parameters.
+	/// The parameters of the request, or <see langword="null"/> to send the request without parameters.
 	/// </summary>
 	public object? Parameters { get; init; }
 

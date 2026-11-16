@@ -275,6 +275,7 @@ folder-derived and the flat outcome below.
 | **C25** A switch in a lookless control acts on its checked state (`Checked` and `Unchecked` in WPF, `IsCheckedChanged` in Avalonia), never on its click, because a toggle through UI Automation raises no click in WPF. A click handler of a switch only moves the focus. | review; `FindBarToggleTests` for the find bar |
 | **C26** A read of a `TextAnchor` checks `IsDeleted` first, or the anchor is created with `SurviveDeletion` set, because reading the `Offset` of a deleted anchor throws `InvalidOperationException` from the user's edit. A document edit deletes an anchor when it removes text on both sides of it. | review |
 | **C27** A planner that returns offsets, such as a selection or a caret, keeps them inside the text its edits leave, and never between a CR and its LF, because the host places the caret there as it is and a caret inside a line terminator splits it. The planner maps an offset through its edits, as `LineBlockPlanner` does, instead of subtracting the edits' total length. | review; `LineEditPlannerOrderingTests` and `LineEditPlannerTests` for the line commands |
+| **C25** A message without arguments is written without a `params` member, because a strict server rejects any `params` for a method that takes none (`shutdown`, `exit`): a host passes `null` as the parameters, and an empty object is written only where the protocol asks for one (`initialized`). | `TolerantSystemTextJsonFormatterTests` reads the bytes of the encoder; review for a host that sends an empty object |
 
 ## Composition
 

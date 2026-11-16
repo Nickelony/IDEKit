@@ -322,7 +322,7 @@ internal sealed class SessionTeardown
 				.SendRequestCoreAsync<object?>(
 					session,
 					method: probe.Method,
-					parameters: probe.Parameters ?? new EmptyParams(),
+					parameters: probe.Parameters,
 					disposedAccess: DisposedAccessPolicy.Allow,
 					cancellationToken: probeTimeout.Token
 				)
@@ -379,7 +379,7 @@ internal sealed class SessionTeardown
 			shutdownTask = _protocolSender.SendRequestCoreAsync<object?>(
 				session,
 				method: LspMethodNames.Shutdown,
-				parameters: new EmptyParams(),
+				parameters: null,
 				disposedAccess: DisposedAccessPolicy.Allow,
 				cancellationToken: shutdownTimeout.Token
 			);

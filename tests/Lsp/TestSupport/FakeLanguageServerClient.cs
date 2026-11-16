@@ -56,7 +56,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	/// <summary>
 	/// The handler that produces one request result, or <see langword="null"/> to return the default response
-	/// so the framework's documented fallback values surface.
+	/// so the framework's documented fallback values surface; a request sent without parameters reaches it with a new
+	/// <see cref="object"/>.
 	/// </summary>
 	public Func<string, object, CancellationToken, Task<object?>>? SendRequestHandler { get; set; }
 
@@ -692,7 +693,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
-	public async Task<TResult> SendRequestAsync<TResult>(string method, object parameters, CancellationToken cancellationToken)
+	public async Task<TResult> SendRequestAsync<TResult>(string method, object? parameters, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 		ObjectDisposedException.ThrowIf(IsDisposed, this);
@@ -718,7 +719,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			return default!;
 		}
 
-		object? result = await SendRequestHandler(method, parameters, cancellationToken).ConfigureAwait(false);
+		object? result = await SendRequestHandler(method, parameters ?? new object(), cancellationToken).ConfigureAwait(false);
 
 		if (result is TResult typedResult)
 			return typedResult;
