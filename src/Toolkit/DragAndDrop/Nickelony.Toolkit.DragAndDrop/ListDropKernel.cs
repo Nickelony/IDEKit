@@ -162,8 +162,8 @@ internal static class ListDropKernel
 		return TransferResult.Completed(TransferEffects.Move, [.. moved]);
 	}
 
-	// The indexes of the items in a list in ascending order. The indexes that the source named win while the list still holds each item there, because
-	// two items of a list can be equal and a search by value would find the first of them; without them, each distinct item that the list holds
+	// The indexes of the items in a list in ascending order. The indexes that the source named win while the list still holds
+	// each item there, because a search by value would find the first of two equal items. Without them, each distinct item
 	// counts once, at the place of the same instance, and only then at the first place it equals.
 	internal static int[] GetIndexes(IList list, IReadOnlyList<object> items, IReadOnlyList<int>? sourceIndexes = null)
 	{

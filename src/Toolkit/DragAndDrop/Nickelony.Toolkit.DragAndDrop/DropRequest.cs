@@ -40,7 +40,7 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 
 	/// <summary>
 	/// Builds the request of a move by an offset, as if the user dropped the items beside the neighbor
-	/// that the offset names, so a key can reorder a list through the policy of the target as a drag does.
+	/// that the offset names.
 	/// </summary>
 	/// <param name="list">The list that holds the items.</param>
 	/// <param name="items">The items to move.</param>
@@ -58,6 +58,9 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/>, <paramref name="items"/> or <paramref name="sourceKind"/> is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// A key can reorder a list through the policy of the target this way, as a drag does.
+	/// </remarks>
 	public static DropRequest? CreateMove(
 		IList list,
 		IReadOnlyList<object> items,
@@ -106,7 +109,7 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 		};
 	}
 
-	/// <summary>Gets the target item when it is of a type.</summary>
+	/// <summary>Returns the target item when it is of a type.</summary>
 	/// <typeparam name="TItem">The type of the item the caller expects.</typeparam>
 	/// <param name="item">The target item when the call returns <see langword="true"/>.</param>
 	/// <returns>

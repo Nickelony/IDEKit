@@ -1,13 +1,10 @@
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
-/// <summary>
-/// Turns the pointer over a target into the effect, the indicator and the work of a drop in: it asks the policy
-/// once for each place, holds a deferred answer, times the hover and starts the work after the callback
-/// of the system returned.
-/// </summary>
+/// <summary>Turns the pointer over a target into the effect, the indicator and the work of a drop.</summary>
 /// <remarks>
 /// <para>
-/// The coordinator owns the role of a target and nothing of the role of a source. It refuses a drop on a dragged
+/// The coordinator asks the policy once for each place, holds a deferred answer and times the hover.
+/// It owns the role of a target and nothing of the role of a source. It refuses a drop on a dragged
 /// item or inside one before it asks the policy, which it settles through the <see cref="IDropTargetLayout"/>
 /// of the control, and it refuses an effect that the source or the system does not allow. An adapter reads
 /// the <see cref="State"/> to draw the indicator, scrolls by its step and ticks the coordinator from its frame timer.

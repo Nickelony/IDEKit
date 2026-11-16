@@ -8,16 +8,16 @@ namespace Nickelony.Toolkit.DragAndDrop;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The policy works on the list that <see cref="DropRequest.TargetList"/> names and keeps
-/// no state between two drags, so one instance serves several controls of the same item type. A drop inside one list
-/// removes the moved items and inserts them at the index that <see cref="DropIndexOperations"/> gives.
-/// A drop from another list of the same runtime type inserts the items, or a clone of each when the effect is a copy,
-/// and removes a moved item from the origin of the session once it arrived. A list of another type, and a drag
-/// from outside the hub, are refused; <see cref="ListDropPolicy{T}"/> exchanges items between lists of different types,
-/// and a host policy reads the files or the text of a payload.
+/// The policy works on the list that <see cref="DropRequest.TargetList"/> names and keeps no state
+/// between two drags, so one instance serves several controls of the same item type. A drop inside one list removes
+/// the moved items and inserts them at the index that <see cref="DropIndexOperations"/> gives. A drop from another list
+/// of the same runtime type inserts the items, or a clone of each for a copy, and removes a moved item from the origin
+/// of the session once it arrived. A list of another type, and a drag from outside the hub, are refused.
+/// <see cref="ListDropPolicy{T}"/> exchanges items between lists of different types, and a host policy reads the files
+/// or the text of a payload.
 /// </para>
 /// <para>
-/// The policy uses no reflection, and it changes its lists on the thread that calls it, which is the UI thread.
+/// The policy uses no reflection and changes its lists on the calling thread, which is the UI thread.
 /// </para>
 /// </remarks>
 public sealed class ListDropPolicy : IDropPolicy

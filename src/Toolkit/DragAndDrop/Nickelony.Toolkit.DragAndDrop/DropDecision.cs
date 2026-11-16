@@ -55,9 +55,9 @@ public sealed record DropDecision
 	/// Creates the decision of a policy that needs time to answer, such as one that reads a file before it accepts.
 	/// </summary>
 	/// <param name="resolve">
-	/// Produces the final answer, which is never pending itself. The target calls it once for the position
-	/// under the pointer, passes a token that is canceled when the pointer leaves that position, and shows the answer
-	/// only while the pointer is still there.
+	/// Produces the final answer, which is never pending. The target calls it once for the position
+	/// under the pointer, passes a token that is canceled when the pointer leaves the position, and shows the answer
+	/// only while the pointer is there.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="resolve"/> is <see langword="null"/>.</exception>
 	/// <remarks>

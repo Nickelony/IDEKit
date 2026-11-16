@@ -53,9 +53,12 @@ public sealed record ListDropOptions
 	}
 
 	/// <summary>
-	/// Moves the item at an index to another index of the same list, or is <see langword="null"/> to remove and insert.
-	/// The policy calls it only for the reorder of one item, with the index the item has once the list is without it.
+	/// Moves the item at an index to another index of the same list;
+	/// <see langword="null"/> removes and inserts instead.
 	/// </summary>
+	/// <remarks>
+	/// The policy calls it only for the reorder of one item, with the index the item has once the list is without it.
+	/// </remarks>
 	public Action<IList, int, int>? Move { get; init; }
 
 	/// <summary>

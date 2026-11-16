@@ -50,7 +50,7 @@ public sealed class DragPayload
 	/// </summary>
 	public bool IsExternal => Session is null;
 
-	/// <summary>Gets the dragged items when they are of a type.</summary>
+	/// <summary>Returns the dragged items when they are of a type.</summary>
 	/// <typeparam name="TSource">The type of the items the caller accepts.</typeparam>
 	/// <param name="items">The items when the call returns <see langword="true"/>.</param>
 	/// <returns>

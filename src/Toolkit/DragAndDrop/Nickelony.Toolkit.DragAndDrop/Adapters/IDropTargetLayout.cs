@@ -16,13 +16,13 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// </remarks>
 public interface IDropTargetLayout
 {
-	/// <summary>Gets the position of an item in the layout.</summary>
+	/// <summary>Returns the position of an item in the layout.</summary>
 	/// <param name="key">The key of the item.</param>
 	/// <returns>The index, or -1 when the item is unknown or not shown.</returns>
 	int IndexOf(object key);
 
 	/// <summary>
-	/// Gets how many positions an item and its descendants fill,
+	/// Returns how many positions an item and its descendants fill,
 	/// which a <see cref="DropIndicatorKind.Subtree"/> highlights.
 	/// </summary>
 	/// <param name="index">The index of the item.</param>
@@ -34,7 +34,7 @@ public interface IDropTargetLayout
 	/// <param name="draggedKeys">The keys of the dragged items.</param>
 	bool IsInsideDragged(object key, IReadOnlyList<object> draggedKeys);
 
-	/// <summary>Gets what the zone calculator needs to know of an item.</summary>
+	/// <summary>Returns what the zone calculator needs to know of an item.</summary>
 	/// <param name="index">The index of the item.</param>
 	/// <param name="includeClosedAncestors">
 	/// Whether to fill <see cref="DropItemDescriptor.ClosedAncestors"/>, which only a pointer left of the item

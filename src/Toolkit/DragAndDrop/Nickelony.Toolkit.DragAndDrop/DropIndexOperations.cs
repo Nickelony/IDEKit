@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.DragAndDrop;
 public static class DropIndexOperations
 {
 	/// <summary>
-	/// Gets the index at which to insert the moved items after they were removed from the same collection.
+	/// Returns the index at which to insert the moved items after they were removed from the same collection.
 	/// </summary>
 	/// <param name="insertIndex">The index in the collection before the removal where the drop lands.</param>
 	/// <param name="sourceIndexes">

@@ -24,16 +24,20 @@ public sealed class DragHub
 
 	private DragSession? _active;
 
-	/// <summary>
-	/// Raised after a session began or ended, on the thread that made the change, which is a pool thread when the work
-	/// behind a drop ended there; a handler that touches the UI marshals to its thread.
-	/// </summary>
+	/// <summary>Raised after a session began or ended, on the thread that made the change.</summary>
+	/// <remarks>
+	/// The thread is a pool thread when the work behind a drop ended there, so a handler that touches the UI marshals
+	/// to its thread.
+	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>
-	/// The name of the data format under which a drag stores its descriptor text, which the engine packages register
-	/// with their toolkit and which a target outside these packages reads with <see cref="ReadPayload"/>.
+	/// The name of the data format under which a drag stores its descriptor text, which a target outside these packages
+	/// reads with <see cref="ReadPayload"/>.
 	/// </summary>
+	/// <remarks>
+	/// The engine packages register this format with their toolkit.
+	/// </remarks>
 	public static string DescriptorFormatName { get; } = "nickelony-drag";
 
 	/// <summary>The session of the drag in progress, or <see langword="null"/> when none runs.</summary>
@@ -46,7 +50,7 @@ public sealed class DragHub
 		}
 	}
 
-	/// <summary>Gets the descriptor that the data of a session's drag carries.</summary>
+	/// <summary>Returns the descriptor that the data of a session's drag carries.</summary>
 	/// <param name="session">The session.</param>
 	internal static DragDescriptor DescribeSession(DragSession session)
 	{
@@ -59,7 +63,7 @@ public sealed class DragHub
 		);
 	}
 
-	/// <summary>Gets a session by the id that its descriptor carries.</summary>
+	/// <summary>Returns a session by the id that its descriptor carries.</summary>
 	/// <param name="sessionId">The id of the session.</param>
 	/// <param name="session">The session when the call returns <see langword="true"/>.</param>
 	/// <returns><see langword="true"/> when the session is in progress; otherwise, <see langword="false"/>.</returns>

@@ -12,12 +12,12 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// The index of the segment of a compact item under the pointer, or -1 when the item has no segments.
 /// </param>
 /// <param name="PointerLevel">
-/// The level of the tree that the offset of the pointer stands for, which is the offset divided by the indent
-/// of a level, or -1 when the adapter does not measure it. A reorderable target uses it to drop after the last child
-/// of a nested container beside the container.
+/// The level of the tree that the pointer stands for: the offset divided by the indent of a level,
+/// or -1 when the adapter does not measure it.
 /// </param>
 /// <remarks>
 /// A hit is built for every pointer event, so it is a value type that the calculator takes by <see langword="in"/>.
+/// A reorderable target uses the level to drop after the last child of a nested container, beside the container.
 /// </remarks>
 public readonly record struct DropHit(int ItemIndex, double Fraction, double Offset, int SegmentIndex, int PointerLevel = -1)
 {

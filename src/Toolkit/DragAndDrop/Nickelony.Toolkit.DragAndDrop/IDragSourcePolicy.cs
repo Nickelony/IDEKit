@@ -13,7 +13,7 @@ public interface IDragSourcePolicy
 	/// </summary>
 	string SourceKind { get; }
 
-	/// <summary>Gets the items to drag.</summary>
+	/// <summary>Returns the items to drag.</summary>
 	/// <param name="request">The pressed element and the items the control found.</param>
 	/// <returns>
 	/// The items; a policy that drags what the control found returns <see cref="DragSourceRequest.Items"/>.
@@ -21,13 +21,13 @@ public interface IDragSourcePolicy
 	IReadOnlyList<object> GetItems(DragSourceRequest request);
 
 	/// <summary>
-	/// Gets the effects a target may apply to the items; a read-only source offers
+	/// Returns the effects a target may apply to the items; a read-only source offers
 	/// <see cref="TransferEffects.Copy"/> only.
 	/// </summary>
 	/// <param name="items">The items to drag.</param>
 	TransferEffects GetAllowedEffects(IReadOnlyList<object> items);
 
-	/// <summary>Gets the text of the drag preview.</summary>
+	/// <summary>Returns the text of the drag preview.</summary>
 	/// <param name="items">The items to drag.</param>
 	/// <returns>
 	/// The text, or <see langword="null"/> for the label of the first item, followed by the count
@@ -36,7 +36,7 @@ public interface IDragSourcePolicy
 	string? GetDragLabel(IReadOnlyList<object> items);
 
 	/// <summary>
-	/// Gets the paths of the files the items stand for, so a drop outside the application receives them.
+	/// Returns the paths of the files the items stand for, so a drop outside the application receives them.
 	/// </summary>
 	/// <param name="items">The items to drag.</param>
 	/// <returns>The paths; empty for items that are no files.</returns>
