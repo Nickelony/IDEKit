@@ -15,10 +15,10 @@ internal sealed class FileSnapshotTrackerTestHooks
 
 	/// <summary>
 	/// The hook invoked after the ticket was claimed and before <see cref="FileSnapshotTracker.ApplyChanges"/> stamps
-	/// the version its observation is fenced against.
+	/// the version its observation is fenced against, or <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// A replacement can be interleaved there deterministically.
+	/// A replacement can be interleaved deterministically at the preemption point between the two.
 	/// </remarks>
 	internal Action? BeforeSnapshotVersionRead { get; init; }
 
