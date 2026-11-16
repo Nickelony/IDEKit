@@ -17,7 +17,7 @@ public enum WorkspaceStateReadOutcome
 
 	/// <summary>The file exists but could not be read or does not decode to the requested document.</summary>
 	/// <remarks>
-	/// For example, another version of the host may have written it in a form this one does not know.
+	/// For example, it fails because another version of the host wrote it in a form this one does not know.
 	/// </remarks>
 	Failed = 3,
 
