@@ -73,9 +73,12 @@ public sealed class FileAssociationService
 	/// </exception>
 	/// <remarks>
 	/// The identifier resolves as <see cref="Set"/> resolves it, so the same three
-	/// values name the same association. Windows resets the default of the extension only when it names the identifier,
-	/// deletes only the identifier's own registration, and leaves a choice that names another program.
-	/// Linux deletes only the desktop entry and the MIME package that carry the identifier.
+	/// values name the same association. Windows resets the default of the extension
+	/// only when it names the identifier, deletes only the identifier's own registration, and leaves a choice
+	/// that names another program. Linux deletes only the desktop entry and the MIME package that carry the identifier.
+	/// Two extensions that <see cref="Set"/> registered with one explicit identifier share that registration
+	/// on both platforms, so clearing one removes it for the other too; give each extension its own identifier to clear
+	/// them apart.
 	/// </remarks>
 	public FileAssociationResult Clear(string extension, string openWith, string? identifier = null)
 	{
