@@ -140,7 +140,7 @@ values on demand. A producer that answers a diagnostics request for one snapshot
 `IDiagnosticsProvider`. A source that also reports the documents the host has not opened implements the sibling
 `IWorkspaceDiagnosticsSource`, which keys line-and-character diagnostics by `DocumentUri` for a problems list; a
 host that holds only an `IDiagnosticsSource` reads it with a type test, and `ILanguageServerFeatureProvider` extends
-it. The `ProblemTracker` of the [Editor guide](EditorGuide.md#problems) holds such a list. An editor of one document
+it. The `ProblemTracker` of the [Editor guide](EditorProblemsAndDiffGuide.md#problems) holds such a list. An editor of one document
 subscribes through the `Subscribe` extension of
 `Nickelony.CodeKit.LanguageFeatures.Controllers`, which delivers the current values first and then each change of
 that document on the UI thread:

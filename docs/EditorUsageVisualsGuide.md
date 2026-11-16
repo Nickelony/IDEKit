@@ -25,7 +25,7 @@ for it.
 Persistence is optional. `Nickelony.CodeKit.Editor.Bookmarks` ships `IBookmarkStore` with
 `BookmarkWorkspaceStore`, which keeps every document's bookmarks in one state file of a workspace, and
 `BookmarkSidecarStore`, which writes a sidecar file next to each document; the
-[editor guide](EditorGuide.md#bookmarks) says which to take. A host restores bookmarks by passing one-based line
+[editor guide](EditorNavigationGuide.md#bookmarks) says which to take. A host restores bookmarks by passing one-based line
 numbers to `BookmarkTracker.RestoreBookmarks`, or through `BookmarkTracker.RestoreFrom`, which leaves
 the tracker unchanged when the store reports a failed load. A host saves through `SaveTo`, which
 persists the numbers `GetMarkedLineNumbers` reports.

@@ -157,5 +157,5 @@ await state.UpdateAsync("notes.json", NotesSerialization.Default.Notes, notes =>
 ## Bookmarks
 
 `BookmarkWorkspaceStore` of `Nickelony.CodeKit.Editor` keeps the bookmarks of every document in the file
-`bookmarks.json` of a `WorkspaceStateStore`; the [editor guide](EditorGuide.md#bookmarks) describes the bookmark
+`bookmarks.json` of a `WorkspaceStateStore`; the [editor guide](EditorNavigationGuide.md#bookmarks) describes the bookmark
 stores and their contract.

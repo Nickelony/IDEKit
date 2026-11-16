@@ -33,7 +33,7 @@ TaskRunResult result = await new TaskRunner().RunAsync(
 - **A line and a column become zero-based.** A problem with no file lists under the task name.
 - **The callback runs on the pool.** A host that lists the groups in a UI posts the call to its UI thread.
 
-The [editor guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#problems-of-a-task) owns the conversion.
+The [editor guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorProblemsAndDiffGuide.md#problems-of-a-task) owns the conversion.
 
 ## License
 

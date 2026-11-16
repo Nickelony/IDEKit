@@ -282,7 +282,7 @@ Every entry point shares these rules:
   changed or was replaced while a resolver was running reports `false`. A cross-file location still goes to the
   callback, because its coordinates address the other document.
 - A token canceled before the target is applied applies nothing and cancels the call.
-- A navigation that shows its target is a jump of the [navigation history](EditorGuide.md#navigation-history) attached
+- A navigation that shows its target is a jump of the [navigation history](EditorNavigationGuide.md#navigation-history) attached
   to the editor: the entry point and the pointer gesture begin the step from the caret before the target is shown, and
   complete it afterward, so the Back command returns to the place they left. A host attaches the history once and
   passes it to no call; a request that finds no location, a stale or canceled one and a cross-file callback that

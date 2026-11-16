@@ -12,9 +12,9 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 /// folder of a <see cref="WorkspaceStateStore"/>, so a project folder gains no file per document. A document is keyed
 /// by the path of its file: a document below the root folder of the workspace is stored under its path from the root,
 /// so a workspace that is copied or moved keeps its bookmarks, and a document elsewhere is stored under its full path.
-/// A document that is no <c>file</c> URI has no key, so every member reports <see langword="false"/> for it.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#bookmarks">editor guide</see> owns
-/// the contract the bundled stores share. Use <see cref="BookmarkSidecarStore"/> for a host that has no workspace.
+/// A document that is no <c>file</c> URI has no key, so every member reports <see langword="false"/> for it. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorNavigationGuide.md#bookmarks">editor guide</see>
+/// owns the contract the bundled stores share. Use <see cref="BookmarkSidecarStore"/> for a host that has no workspace.
 /// </remarks>
 public sealed class BookmarkWorkspaceStore : IBookmarkStore
 {

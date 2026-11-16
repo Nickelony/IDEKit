@@ -34,12 +34,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor.Wpf: FindMatchRenderer",
-			"scenario: A host that finds in an editor of its own, with a controller it drives itself, adds the renderer to the text view and gets the fills of the matches from the keys (EditorGuide)."
+			"scenario: A host that finds in an editor of its own, with a controller it drives itself, adds the renderer to the text view and gets the fills of the matches from the keys (EditorNavigationGuide)."
 		),
 
 		(
 			"CodeKit.Editor.Avalonia: FindMatchRenderer",
-			"scenario: A host that finds in an editor of its own, with a controller it drives itself, adds the renderer to the text view and gets the fills of the matches from the keys (EditorGuide)."
+			"scenario: A host that finds in an editor of its own, with a controller it drives itself, adds the renderer to the text view and gets the fills of the matches from the keys (EditorNavigationGuide)."
 		),
 
 		(
@@ -743,22 +743,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor: IndentationPlanner",
-			"scenario: A host that converts the indentation of a text it holds with no editor plans the edits with it (EditorGuide)."
+			"scenario: A host that converts the indentation of a text it holds with no editor plans the edits with it (EditorIndentationGuide)."
 		),
 
 		(
 			"CodeKit.Editor: IndentationCaretMapper",
-			"scenario: A host that applies the plan of IndentationPlanner itself maps its caret through the conversion with it (EditorGuide)."
+			"scenario: A host that applies the plan of IndentationPlanner itself maps its caret through the conversion with it (EditorIndentationGuide)."
 		),
 
 		(
 			"CodeKit.Editor: PasteReindentPlanner",
-			"scenario: A host with its own paste command, or one with no editor, plans the re-indentation of the block it inserted over the text after the paste (EditorGuide)."
+			"scenario: A host with its own paste command, or one with no editor, plans the re-indentation of the block it inserted over the text after the paste (EditorIndentationGuide)."
 		),
 
 		(
 			"CodeKit.Editor: PasteReindentRequest",
-			"scenario: A host with its own paste command, or one with no editor, builds the request that carries the text after the paste and the range the paste inserted (EditorGuide)."
+			"scenario: A host with its own paste command, or one with no editor, builds the request that carries the text after the paste and the range the paste inserted (EditorIndentationGuide)."
 		),
 
 		(
@@ -903,7 +903,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor: InlineDiffLine",
-			"scenario: InlineDiffDocument lists it for a host that maps a row of an inline diff back to the lines of the two texts (EditorGuide)."
+			"scenario: InlineDiffDocument lists it for a host that maps a row of an inline diff back to the lines of the two texts (EditorProblemsAndDiffGuide)."
 		),
 
 		("Toolkit.TextDiff: InlineDiffMode", "scenario: A host that wants a diff by character sets it on DiffOptions (TextDiffGuide)."),

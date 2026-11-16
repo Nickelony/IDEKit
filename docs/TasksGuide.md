@@ -205,5 +205,5 @@ foreach (ProblemMatch problem in matcher.FindProblems(compilerOutput.Split('\n')
 
 The records of the package name no editor type. `Nickelony.CodeKit.Editor.Tasks` files a `TaskProblemSet` in the
 `ProblemTracker` of the editor, so the problems of a task group by source and file beside the diagnostics of a language
-server, and each set replaces the earlier problems of its task. The [editor guide](EditorGuide.md#problems-of-a-task)
+server, and each set replaces the earlier problems of its task. The [editor guide](EditorProblemsAndDiffGuide.md#problems-of-a-task)
 describes the call and what a line and a column become.

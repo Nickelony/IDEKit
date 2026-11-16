@@ -102,7 +102,7 @@ codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
   changes nothing, for example a move above the first line.
 - A collapsed fold of the editor's `FoldingManager` counts as one line, so a move steps over it and a delete takes
   it whole.
-- The caret and the selection come back as the [planner](EditorGuide.md#line-commands) placed them, and the view
+- The caret and the selection come back as the [planner](EditorIndentationGuide.md#line-commands) placed them, and the view
   scrolls to the caret. Bind the commands to keys through the host's key bindings; the samples use Alt+Up and
   Alt+Down to move, Shift+Alt+Up and Shift+Alt+Down to duplicate, Ctrl+J to join and Ctrl+Shift+K to delete.
 - An optional `ITextEditTarget` routes the edit through a host-owned target that holds the same content as the editor
@@ -173,7 +173,7 @@ using var reindent = new PasteReindentSubscription(editor, policy);
 ```
 
 - The re-indentation runs right after the paste of the engine, inside its undo step, so one undo takes back both. The
-  [editor guide](EditorGuide.md#indentation) states the rules of the target indentation.
+  [editor guide](EditorIndentationGuide.md#indentation) states the rules of the target indentation.
 - The engines raise no event with the range that a paste inserted. The handler therefore re-indents only when the
   last change of the document inserted the text of the paste, and leaves a paste that the engine turned into other
   text as it is.

@@ -92,7 +92,7 @@ additive ones, and a patch version holds the fixes that the table classes as a p
   The key binding overrides document carries a schema version and reads only the current one, so a release
   raising the version reads the one it replaces too, or waits for a major version.
 - **Bookmark state.** The `bookmarks.json` state file of `BookmarkWorkspaceStore` follows the same rule. The bookmark
-  sidecar has no version, so a release adds to its [format](EditorGuide.md#bookmarks) only with a line that an older
+  sidecar has no version, so a release adds to its [format](EditorNavigationGuide.md#bookmarks) only with a line that an older
   reader skips.
 - **Log event ids.** An event id of the [log event id table](ArchitectureGuide.md#log-event-ids) keeps its event and its name, and a new event
   takes an unused id of the block of its package.
