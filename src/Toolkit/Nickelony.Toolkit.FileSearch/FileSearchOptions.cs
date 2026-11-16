@@ -14,7 +14,7 @@ public sealed record FileSearchOptions
 
 	/// <summary>
 	/// Returns the unsaved text of the open document that shows a file, or <see langword="null"/> to read
-	/// the file from disk; <see langword="null"/> (the default) reads every file from disk.
+	/// the file from disk; defaults to <see langword="null"/>, which reads every file from disk.
 	/// </summary>
 	/// <remarks>
 	/// The search calls it on a thread of the pool, once per file the walk lists, so it must be thread-safe and quick.

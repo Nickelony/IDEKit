@@ -28,7 +28,8 @@ public static class FileSearchOperations
 	/// <param name="root">The absolute path of the folder to search.</param>
 	/// <param name="query">What to find and which files to read.</param>
 	/// <param name="options">
-	/// The unsaved text of open documents and the encodings of the files, or <see langword="null"/> for none.
+	/// The unsaved text of open documents and the encodings of the files;
+	/// <see langword="null"/> uses <see cref="FileSearchOptions.Default"/>.
 	/// </param>
 	/// <param name="cancellationToken">
 	/// A token that can cancel the search; the files already found stay in <see cref="FileSearchHandle.Files"/>,

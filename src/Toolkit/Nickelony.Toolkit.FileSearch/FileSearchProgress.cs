@@ -1,9 +1,9 @@
 namespace Nickelony.Toolkit.FileSearch;
 
 /// <summary>What a search has done so far.</summary>
-/// <param name="FilesSearched">The number of files whose text the search read and matched.</param>
+/// <param name="FilesSearched">The number of files whose text the search read and searched without a timeout.</param>
 /// <param name="FilesSkipped">
-/// The number of files the search left unread: binary, too large, unreadable or undecodable.
+/// The number of files the search left out: binary, too large, unreadable or undecodable.
 /// </param>
 /// <param name="FilesTimedOut">
 /// The number of files in which a match attempt exceeded the time limit of the pattern, so the pattern

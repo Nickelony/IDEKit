@@ -16,7 +16,7 @@ public sealed record FileSearchQuery(string Text)
 	private readonly IReadOnlyList<string> _includeGlobs = [];
 	private readonly IReadOnlyList<string> _excludeGlobs = [".git"];
 
-	/// <summary>Whether upper and lower case differ; defaults to <see langword="false"/>.</summary>
+	/// <summary>Whether a match distinguishes upper and lower case; defaults to <see langword="false"/>.</summary>
 	public bool MatchCase { get; init; }
 
 	/// <summary>Whether a match must start and end on a word boundary.</summary>
@@ -78,12 +78,12 @@ public sealed record FileSearchQuery(string Text)
 	public long MaxFileBytes { get; init; } = 2L * 1024 * 1024;
 
 	/// <summary>
-	/// The number of matches after which the search stops and reports itself truncated; defaults to <c>20,000</c>.
+	/// The most matches a search reports before it stops and reports itself truncated; defaults to <c>20,000</c>.
 	/// </summary>
 	public int MaxMatches { get; init; } = 20_000;
 
 	/// <summary>
-	/// The number of files with a match after which the search stops and reports itself truncated;
+	/// The most files with a match that a search reports before it stops and reports itself truncated;
 	/// defaults to <c>5,000</c>.
 	/// </summary>
 	public int MaxMatchedFiles { get; init; } = 5_000;
@@ -91,8 +91,14 @@ public sealed record FileSearchQuery(string Text)
 	/// <summary>Describes what makes the query unusable.</summary>
 	/// <returns>The reason, or <see langword="null"/> when the query can run.</returns>
 	/// <remarks>
-	/// A host shows the reason while the user types a regular expression. The reasons are an empty text,
-	/// a regular expression that does not parse, and a limit below one.
+	/// A host shows the reason while the user types a regular expression. The reasons are:
+	/// <list type="bullet">
+	/// <item><description>The search text is empty.</description></item>
+	/// <item>
+	/// <description>A regular expression does not parse, and the reason is the message of the parser.</description>
+	/// </item>
+	/// <item><description>A limit, such as <see cref="MaxMatches"/>, is below one.</description></item>
+	/// </list>
 	/// </remarks>
 	public string? Validate()
 	{
