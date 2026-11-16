@@ -53,8 +53,9 @@ public sealed record CompletionControllerOptions
 	/// A popup that keeps the items of an earlier position commits the wrong text, because a later
 	/// request at another position, such as after a trigger character, can find nothing while the popup still lists
 	/// the items of the earlier answer. A host that wants the popup to stay sets <see langword="false"/>. A failed,
-	/// canceled or superseded request and an answer whose items the word filtered
-	/// out (<see cref="CompletionSessionDirective.NoMatches"/>) leave the popup as it is under either setting.
+	/// canceled or superseded request leave the popup as it is under either setting, and so does an answer
+	/// whose items the word filtered out (<see cref="CompletionSessionDirective.NoMatches"/>), unless the presenter
+	/// does not filter its list, which it then closes.
 	/// </remarks>
 	public bool ClosesOnEmptyAnswer { get; init; } = true;
 

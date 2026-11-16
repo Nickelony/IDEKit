@@ -717,7 +717,8 @@ its `ICompletionProvider`, which receives the request's token, or passes a kerne
 `CompletionWordLocator` and `CompletionItemFilter`. A failed request leaves an open popup as it is. An answer
 without items closes it, because a popup that keeps the items of an earlier position commits the wrong text; set
 `CompletionControllerOptions.ClosesOnEmptyAnswer` to `false` to keep the popup. An answer whose items the word
-filtered out leaves the popup as it is under either setting.
+filtered out leaves the popup as it is under either setting, unless the presenter does not filter its list
+(`FiltersList` is `false`), because that list would keep items that no longer match the word.
 
 `ApplyDirective` maps the decision's items through the `CompletionItemFactory` hook when it is set, and
 through the built-in `CompletionItemAdapter` otherwise, so plain label/description/insert-text items
@@ -728,8 +729,9 @@ need no host mapper. A host that already holds shared `CompletionItem` instances
 host maps only shapes it can present.
 
 An empty item list reports `false` without mapping anything. A `NoMatches` decision, whose `AllItemsFilteredOut` is
-`true`, is a deliberate no-op: the current word filtered every candidate out and the user is still typing, so the
-popup stays as it is and the call reports `false`.
+`true`, reports `false`: the current word filtered every candidate out and the user is still typing, so the
+popup stays as it is, unless the presenter does not filter its list (`FiltersList` is `false`), which the decision
+closes.
 
 The decision's item set is the shared session kernel's answer for the typed word. The engine's list
 re-filters and ranks the same collection for display. The default adapter exposes the item's `FilterText`

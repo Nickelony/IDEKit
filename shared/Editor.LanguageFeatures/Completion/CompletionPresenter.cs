@@ -505,9 +505,11 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// the same mapping.
 	/// </para>
 	/// <para>
-	/// An empty item list and a <see cref="CompletionSessionDirective.NoMatches"/>
-	/// decision return <see langword="false"/> and leave the popup
-	/// as it is. The method applies the decision as the newest session state without re-checking request freshness,
+	/// An empty
+	/// item list and a <see cref="CompletionSessionDirective.NoMatches"/> decision return <see langword="false"/>
+	/// and leave the popup as it is, except that <see cref="CompletionSessionDirective.NoMatches"/> closes
+	/// a popup whose list the presenter does not filter (<see cref="CompletionPresentationOptions.FiltersList"/>).
+	/// The method applies the decision as the newest session state without re-checking request freshness,
 	/// so a host that calls it directly instead of through <see cref="CompletionController.RequestAsync"/>
 	/// must discard a superseded or canceled decision itself. The rest of the decision rules are in the
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion-requests-and-decisions">guide</see>.
@@ -520,7 +522,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 		_dispatcher.VerifyAccess();
 
-		if (directive.ShouldClose)
+		// A list that the presenter does not filter lists items that the typed word no longer matches, and its engine never empties it, so the
+		// answer that the word filtered out completely closes it.
+		if (directive.ShouldClose || (directive.AllItemsFilteredOut && !_filtersList))
 			Dismiss();
 
 		// A decision without items requests no session, and an empty list would not open a popup.
