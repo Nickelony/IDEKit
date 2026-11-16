@@ -44,6 +44,16 @@ public sealed class EngineParityGuardTests
 		(
 			"PopupSeam: Avalonia only: OwningWindow",
 			"The Avalonia session subscribes to the window that hosts the popup chain of its text area, and WPF reads the window of a text area with Window.GetWindow."
+		),
+
+		(
+			"ItemsControlSeam: Avalonia only: ReadModifiers",
+			"Avalonia reports the Command key of macOS as Meta and the Control key as the secondary click, so its seam maps them, and a test pins the map; WPF runs on Windows only."
+		),
+
+		(
+			"TreeListSeam: Avalonia only: ReadModifiers",
+			"Avalonia reports the Command key of macOS as Meta and the Control key as the secondary click, so its seam maps them, and a test pins the map; WPF runs on Windows only."
 		)
 	);
 

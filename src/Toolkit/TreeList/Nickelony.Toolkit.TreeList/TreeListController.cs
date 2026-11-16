@@ -1,4 +1,4 @@
-﻿using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.Toolkit.TreeList;
 
@@ -125,7 +125,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			describe: hooks.DescribeItem,
 			source,
 			ReportFault,
-			lifetime: _lifetime.Token
+			lifetimeToken: _lifetime.Token
 		);
 
 		if (editPolicy is not null)

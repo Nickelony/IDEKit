@@ -42,7 +42,7 @@ public sealed class DragSourceCoordinatorTests
 	[TestMethod]
 	public void Begin_OfSeveralItems_LabelsThePreviewWithTheFormatOfTheOptions()
 	{
-		DragSourceCoordinator coordinator = new(_hub, _policy, _faults.Add, options: DragOptions.Default with { ItemCountFormat = "{0} Dateien" });
+		DragSourceCoordinator coordinator = new(hub: _hub, policy: _policy, reportFault: _faults.Add, options: DragOptions.Default with { ItemCountFormat = "{0} Dateien" });
 		Assert.AreEqual("2 Dateien", StartDrag(coordinator, "x", "y")?.Label);
 	}
 

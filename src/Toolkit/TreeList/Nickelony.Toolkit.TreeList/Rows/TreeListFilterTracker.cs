@@ -17,7 +17,7 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 	Func<TItem, TreeListItemDescriptor> describe,
 	ITreeListSource<TItem, TKey> source,
 	Action<Exception> reportFault,
-	CancellationToken lifetime
+	CancellationToken lifetimeToken
 )
 	where TKey : notnull
 {
@@ -126,7 +126,7 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 		if (source is not ITreeListFilterSource<TKey> finder || isDisposed)
 			return;
 
-		var search = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
+		var search = CancellationTokenSource.CreateLinkedTokenSource(lifetimeToken);
 
 		_search = search;
 		_ = SearchAsync(finder, new TreeListFilterQuery(text, Mode), search.Token);

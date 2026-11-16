@@ -24,6 +24,11 @@ public sealed class ParameterNameGuardTests
 		"tokens named for their job",
 
 		(
+			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList/Rows/TreeListFilterTracker.cs: TreeListFilterTracker..ctor(lifetimeToken)",
+			"The token is the lifetime of the controller, which ends the search for matches that the tracker runs; it cancels no single call."
+		),
+
+		(
 			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators/ViewDispatcher.cs: ViewDispatcher..ctor(lifetimeToken)",
 			"The token is the lifetime of the coordinator, which every view call observes; it cancels no single call."
 		),

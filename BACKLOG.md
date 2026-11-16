@@ -636,18 +636,18 @@ times and reads the same size each time, or a second `SetWindowPos` of the size 
 **Value 30 · S · feature · Nickelony.Toolkit.MessageBox**
 
 The Win32 message box copies its caption, text and buttons to the clipboard on Ctrl+C, and the box of this
-package does not. Ctrl+C on a box that holds the focus puts the same text on the clipboard in both engines, and a
+package does not. Ctrl+C on a box that holds the focus puts the same text on the clipboard in WPF and Avalonia, and a
 host that shows a prompt with an input leaves the keys of the input alone.
 
 Done when Ctrl+C copies the caption, the text and the button captions in the window and the overlay presentation of
-both engines, and a focused input still copies its own selection.
+WPF and Avalonia, and a focused input still copies its own selection.
 
 ### DRAGDROP-1 - Announce the drop hint through a live region
 **Value 30 · M · feature · Nickelony.Toolkit.DragAndDrop**
 
 The hint beside the pointer and the refusal text are drawn only, so a screen reader hears neither the reason a drop
 is refused nor the effect a drop would have. A live region on the hint of the indicator raises a UI Automation
-notification when the text changes, in both engines, without moving the focus.
+notification when the text changes, in WPF and Avalonia, without moving the focus.
 
 Done when a UI Automation client listening during a drag receives the text of the hint of a refusal and of an
 accepted drop in both sample heads.
