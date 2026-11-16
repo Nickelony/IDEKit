@@ -84,6 +84,18 @@ public sealed class FindPatternBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_AnOptionGroupInsideAGroup_LeavesTheEnclosingGroupAlone()
+	{
+		var nested = new Regex(FindPatternBuilder.Build("(a(?x)b # c\n|d)", useRegex: true, matchWholeWord: false), RegexOptions.Multiline);
+		var prefixed = new Regex(FindPatternBuilder.Build("(?:(?x) b # note\n | z)$", useRegex: true, matchWholeWord: false), RegexOptions.Multiline);
+
+		Assert.IsTrue(nested.IsMatch("ab"));
+		Assert.IsTrue(nested.IsMatch("d"));
+		Assert.IsTrue(prefixed.IsMatch("b"));
+		Assert.IsTrue(prefixed.IsMatch("z"));
+	}
+
+	[TestMethod]
 	public void Build_AHashOutsideAnExtendedPattern_IsTextAndGetsNoLineBreak()
 	{
 		Assert.AreEqual(Guarded("a#b"), FindPatternBuilder.Build("a#b", useRegex: true, matchWholeWord: false));

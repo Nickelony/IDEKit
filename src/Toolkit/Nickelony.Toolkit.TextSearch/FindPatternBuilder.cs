@@ -150,13 +150,15 @@ public static class FindPatternBuilder
 
 		internal bool IsInComment { get; set; }
 
-		internal void OpenGroup(string pattern, int index)
+		// Answers the index of the last character that the group consumes: the opening parenthesis, or the closing one of an option group that
+		// has no colon, because that group opens nothing for a closing parenthesis to pop.
+		internal int OpenGroup(string pattern, int index)
 		{
 			_enclosing.Push(IsOn);
 
 			// An option group is (? followed by the letters of the options, with a - before the ones to turn off, and then ) or :.
 			if (index + 1 >= pattern.Length || pattern[index + 1] != '?')
-				return;
+				return index;
 
 			int end = index + 2;
 
@@ -172,13 +174,17 @@ public static class FindPatternBuilder
 			}
 
 			if (end >= pattern.Length || pattern[end] is not (')' or ':'))
-				return;
-
-			// An option group with no colon sets the option for the rest of the group that holds it, and opens no group of its own.
-			if (pattern[end] == ')')
-				_enclosing.Pop();
+				return index;
 
 			IsOn = extended ?? IsOn;
+
+			// An option group with no colon sets the option for the rest of the group that holds it, and opens no group of its own.
+			if (pattern[end] != ')')
+				return index;
+
+			_enclosing.Pop();
+
+			return end;
 		}
 
 		internal void CloseGroup()
@@ -240,10 +246,10 @@ public static class FindPatternBuilder
 				return index + length - 1;
 
 			case '(':
-				extended.OpenGroup(pattern, index);
-				builder.Append(character);
+				int lastIndex = extended.OpenGroup(pattern, index);
+				builder.Append(pattern, index, lastIndex + 1 - index);
 
-				return index;
+				return lastIndex;
 
 			case ')':
 				extended.CloseGroup();
