@@ -9,22 +9,52 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// keeps the original.
 /// </summary>
 /// <remarks>
-/// The bytes are staged beside the destination
-/// and flushed to the physical device before the destination is touched, so after a crash or a power loss
-/// the destination holds either the old content or the complete new content. The staged file is removed on every path,
-/// except when it holds the only copy of the new content or another process keeps it open past the cleanup's retries.
+/// <para>
+/// The bytes are staged beside the destination and flushed to the physical device before the destination is touched,
+/// so after a crash or a power loss the destination holds either the old content or the complete new content.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The staged file is removed on every path, except when it holds the only copy of the new content or another process
+/// keeps it open past the cleanup's retries.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A Windows replace sets the old file aside beside the staged file while it runs, and the writer removes
-/// it when the write ends, or puts it back when the new content could not be moved into place; between those two
-/// moves the destination name is absent, so a reader that opens it then finds no file. On a Unix-like system the staged
-/// file is created with the permission bits of the file it replaces, so the new content is never readable by more users
-/// than the old content was, and the bits are preserved on a best-effort basis: the process's umask can narrow
-/// the created file, and the writer re-applies the bits after the publish and ignores a failure. On Windows the staged
-/// file is created with the access control list of the file it replaces, so no entry that the old list lacks reaches
-/// the staged content, and a list that cannot be read or applied leaves the staged file with the entries of its folder.
-/// The destination's folder must exist, and the writer does not create it. A destination that is a symbolic link
-/// is written through to the file it points at, and the link stays. Nothing coordinates two writers of one destination:
-/// the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened
-/// before the publish.
+/// it when the write ends or puts it back when the new content could not be moved into place. Between those two moves
+/// the destination name is absent, so a reader that opens it then finds no file.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// On a Unix-like system the staged file is created with the permission bits of the file it replaces, so the new
+/// content is never readable by more users than the old content was. The bits are preserved on a best-effort basis:
+/// the process's umask can narrow the created file, and the writer re-applies the bits after the publish and ignores
+/// a failure.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// On Windows the staged file is created with the access control list of the file it replaces, so no entry that the old
+/// list lacks reaches the staged content. A list that cannot be read or applied leaves the staged file with the entries
+/// of its folder.
+/// </description>
+/// </item>
+/// <item><description>The destination's folder must exist, and the writer does not create it.</description></item>
+/// <item>
+/// <description>
+/// A destination that is a symbolic link is written through to the file it points at, and the link stays.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Nothing coordinates two writers of one destination: the last publish wins,
+/// and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened before the publish.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class AtomicFileWriter
 {

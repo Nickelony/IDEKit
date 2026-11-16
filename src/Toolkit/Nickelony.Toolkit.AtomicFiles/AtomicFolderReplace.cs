@@ -25,7 +25,7 @@ public sealed record AtomicFolderReplaceRequest
 
 	/// <summary>
 	/// Whether the old folder stays at <see cref="BackupFolderPath"/> once the swap succeeded,
-	/// instead of being deleted; the default is <see langword="false"/>.
+	/// instead of being deleted; defaults to <see langword="false"/>.
 	/// </summary>
 	public bool KeepBackup { get; init; }
 }
@@ -43,26 +43,31 @@ public enum AtomicFolderReplaceOutcome
 	Replaced = 1,
 
 	/// <summary>
-	/// The swap did not begin or did not take effect, so the destination holds the content
-	/// it held before; the staged folder is where it was. This is the answer when the staged folder is missing
-	/// and when the old folder could not be moved aside, such as for a process that works in it.
+	/// The swap did not begin or did not take effect, so the destination holds the content it held before.
 	/// </summary>
+	/// <remarks>
+	/// The staged folder is where it was. This is the answer when the staged folder is missing and when the old folder
+	/// could not be moved aside, such as for a process that works in it.
+	/// </remarks>
 	Failed = 2,
 
 	/// <summary>The token canceled the replacement before the old folder was moved, so nothing changed.</summary>
 	Canceled = 3,
 
 	/// <summary>
-	/// The old folder was moved aside and the staged folder could not be moved in, so the old folder
-	/// was put back: the destination holds the content it held before and the staged folder is where it was.
+	/// The old folder was moved aside, and put back after the staged folder could not be moved in, so the destination
+	/// holds the content it held before.
 	/// </summary>
+	/// <remarks>
+	/// The staged folder is where it was.
+	/// </remarks>
 	RolledBack = 4,
 
-	/// <summary>
-	/// The old folder was moved aside, the staged folder
-	/// could not be moved in, and the old folder could not be put back, so the destination does not exist
-	/// and <see cref="AtomicFolderReplaceResult.BackupFolderPath"/> holds the old content.
-	/// </summary>
+	/// <summary>The old folder was moved aside and could not be put back, so the destination does not exist.</summary>
+	/// <remarks>
+	/// The staged folder could not be moved in, and <see cref="AtomicFolderReplaceResult.BackupFolderPath"/> holds
+	/// the old content.
+	/// </remarks>
 	RollbackFailed = 5,
 }
 

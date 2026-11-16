@@ -11,7 +11,7 @@ the complete new one, never a partial file.
 Deleting a file and then moving a temporary file in leaves no file under that name when the process dies
 between the two steps, and `File.WriteAllText` truncates the destination before it writes. A project file, a
 settings file or a saved level needs neither failure, and the package references nothing, so an application
-with no editor takes it as it is.
+with no editor can use it as it is.
 
 ## Getting started
 
