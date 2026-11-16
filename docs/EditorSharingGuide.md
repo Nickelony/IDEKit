@@ -8,7 +8,7 @@ This guide says when a piece is shared that way, how a shared file is shaped, an
 per-binding. The [editor binding guide](EditorBindingGuide.md) states the tier model and the pieces a binding
 reuses and writes. The [architecture guide](ArchitectureGuide.md) owns the reasons, in its
 [internals](ArchitectureGuide.md#internals) section, and the [namespaces
-guide](ArchitectureNamespacesGuide.md#one-home-for-a-rule) states the one-home rule.
+page](ArchitectureNamespacesGuide.md#one-home-for-a-rule) states the one-home rule.
 
 - [Per-binding source, tests and mirrors](EditorSharingPerBindingGuide.md) owns what stays per-binding,
   how the test source is shared, and the optional-integration mirrors.
