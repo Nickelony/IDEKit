@@ -15,17 +15,32 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// copy and paste files.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// Files that this clipboard puts there paste into a file manager and into other applications,
-/// and files that those applications put there read back as a snapshot. The cut flag travels in the format
-/// of the system: the preferred drop effect on Windows, and on Linux the formats that GNOME and KDE file managers read.
+/// and files that those applications put there read back as a snapshot.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The cut flag travels in the format of the system: the preferred drop effect on Windows, and on Linux the formats
+/// that GNOME and KDE file managers read.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A system with no cut flag, such as macOS, carries a cut as a copy, and the service that pastes remembers
 /// its own cut.
-/// </para>
-/// <para>
-/// Any thread may call the members; each runs on the thread of the toolkit. The list must be in a window
-/// for the Avalonia clipboard, which belongs to its top-level window.
-/// </para>
+/// </description>
+/// </item>
+/// <item><description>Any thread may call the members, and each runs on the thread of the toolkit.</description></item>
+/// <item>
+/// <description>
+/// The list must be in a window for the Avalonia clipboard, which belongs to its top-level window.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class TreeListFileClipboard : IFileClipboard
 {

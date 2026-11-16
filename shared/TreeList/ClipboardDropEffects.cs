@@ -26,8 +26,13 @@ internal static class ClipboardDropEffects
 	internal static byte[] ToBytes(bool isCut) => BitConverter.GetBytes(isCut ? MoveEffect : CopyEffect | LinkEffect);
 
 	/// <summary>Tells whether the value on the clipboard asks for a move.</summary>
-	/// <param name="bytes">The value.</param>
-	/// <returns><see langword="false"/> for a value that is too short, or that allows a copy.</returns>
+	/// <param name="bytes">
+	/// The bytes of the value on the clipboard, of which the first four hold the drop effects.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the value asks for a move and allows no copy; otherwise, <see langword="false"/>,
+	/// which includes a value that is too short.
+	/// </returns>
 	internal static bool IsCut(ReadOnlySpan<byte> bytes)
 	{
 		if (bytes.Length < sizeof(int))

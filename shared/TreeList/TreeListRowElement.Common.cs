@@ -19,25 +19,55 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// The element of one row of the list, a lookless control that assistive technology reads as a tree item.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The list reuses a few of these for whichever rows are on screen,
-/// so the element holds the row it shows now, applies its template once, and a rebind sets its states and its text.
-/// The element has no public constructor; a host restyles the rows with a style or a template of this type.
-/// </para>
-/// <para>
-/// The default template names these parts: <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a text block),
-/// <c>PART_Icon</c> (a content presenter whose content is the glyph text), <c>PART_Label</c> (a stack panel
-/// that the element fills with one text block for each segment of the label, whose matched characters are bold runs)
-/// and <c>PART_Badge</c> (a text block that shows the badge of the decoration of the row, and is collapsed
-/// while it has none). A template that lacks a part leaves what the part shows out.
-/// </para>
-/// <para>
-/// The row is described by states: WPF templates trigger on the properties, and Avalonia themes
-/// select the pseudo-classes <c>:selected</c>, <c>:selection-active</c>, <c>:current</c>, <c>:muted</c>,
-/// <c>:read-only</c> and one for the kind of the decoration of the row, such as <c>:dimmed</c>, which WPF templates
-/// read from <c>DecorationKind</c>. A look is a key of <see cref="TreeListResourceKeys"/> or a standard property
-/// of the control.
-/// </para>
+/// <list type="bullet">
+/// <item><description>The list reuses a few of these elements for whichever rows are on screen.</description></item>
+/// <item>
+/// <description>
+/// An element holds the row it shows now and applies its template once, and a rebind sets its states and its text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The element has no public constructor, and a host restyles the rows with a style or a template of this type.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template names <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a text block)
+/// and <c>PART_Icon</c> (a content presenter whose content is the glyph text).
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template names <c>PART_Label</c>, a stack panel that the element fills with one text block
+/// for each segment of the label, whose matched characters are bold runs.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template names <c>PART_Badge</c>, a text block that shows the badge of the decoration of the row,
+/// and is collapsed while it has none.
+/// </description>
+/// </item>
+/// <item><description>A template that lacks a part leaves what the part shows out.</description></item>
+/// <item>
+/// <description>
+/// WPF templates trigger on the state properties of the row, and read the kind of its decoration
+/// from <c>DecorationKind</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Avalonia themes select the pseudo-classes <c>:selected</c>, <c>:selection-active</c>, <c>:current</c>,
+/// <c>:muted</c> and <c>:read-only</c>, and one for the kind of the decoration of the row, such as <c>:dimmed</c>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A look is a key of <see cref="TreeListResourceKeys"/> or a standard property of the control.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed partial class TreeListRowElement
 {

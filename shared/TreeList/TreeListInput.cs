@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 #endif
 /// <summary>A pointer event of the toolkit in the neutral form that the view reads.</summary>
 /// <param name="X">The horizontal position relative to the list, in device-independent units.</param>
-/// <param name="Y">The vertical position relative to the list.</param>
+/// <param name="Y">The vertical position relative to the list, in device-independent units.</param>
 /// <param name="Modifiers">The modifier keys held down.</param>
 /// <param name="IsPrimary">Whether the primary button is the one that changed or is down.</param>
 /// <param name="ClickCount">The number of clicks of a press: 2 for the second click of a double click.</param>

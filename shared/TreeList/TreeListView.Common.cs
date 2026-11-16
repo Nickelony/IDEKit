@@ -23,35 +23,63 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// an inline rename box, selection, keys, and drag and drop.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The view draws only the rows of its viewport, a few elements reused for whichever rows are on screen,
-/// so a tree of a million rows costs the same as one of a hundred. Every row has the same height. The view reads
-/// <see cref="ITreeListController.GetRows"/> whenever the controller raises its state change and reports the clicks,
-/// keys and drags of the user back to the controller and to the drag coordinator, which hold all the meaning.
-/// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The view draws only the rows of its viewport, a few elements reused for whichever rows are on screen, so a tree
+/// of a million rows costs the same as one of a hundred.
+/// </description>
+/// </item>
+/// <item><description>Every row has the same height.</description></item>
+/// <item>
+/// <description>
+/// The view reads <see cref="ITreeListController.GetRows"/> whenever the controller raises its state change,
+/// and it reports the clicks, keys and drags of the user to the controller and to the drag coordinator,
+/// which hold all the meaning.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Drag and drop works within the tree, between trees and windows, and with the operating system.
-/// </para>
-/// <para>
-/// The view is a lookless control. The default template
-/// names these parts: <c>PART_Canvas</c> (a canvas that holds the rows, the boxes and the drop indicator),
+/// </description>
+/// </item>
+/// <item><description>The view is a lookless control.</description></item>
+/// <item>
+/// <description>
+/// The look is a key of <see cref="TreeListResourceKeys"/> or a standard property of the control, and a host restyles
+/// the rows through <see cref="TreeListRowElement"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The default template names <c>PART_Canvas</c> (a canvas that holds the rows, the boxes and the drop indicator),
 /// <c>PART_VerticalScroll</c> (a scroll bar), <c>PART_RenameInput</c> and <c>PART_FilterInput</c> (text boxes),
-/// <c>PART_RenameMessageFrame</c> (a border) and <c>PART_RenameMessage</c> (a text block). A template that lacks a part
-/// leaves its behavior off, and a template without the canvas shows no rows and logs one warning for the type.
-/// </para>
-/// <para>
-/// The look is a key of <see cref="TreeListResourceKeys"/> or a standard property
-/// of the control, and a host restyles the rows through <see cref="TreeListRowElement"/>. The states of the rename
+/// <c>PART_RenameMessageFrame</c> (a border) and <c>PART_RenameMessage</c> (a text block).
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A template that lacks a part leaves its behavior off, and a template without the canvas shows no rows and logs
+/// one warning for the type.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The states of the rename
 /// box and the filter box are <see cref="HasEditError"/>, <see cref="HasEditWarning"/> and <see cref="HasNoMatches"/>:
 /// WPF templates trigger on the properties, and Avalonia themes select the pseudo-classes <c>:has-edit-error</c>,
 /// <c>:has-edit-warning</c> and <c>:has-no-matches</c>.
-/// </para>
-/// <para>
-/// The view must be created and used on the thread
-/// of its toolkit. Disposing it detaches it from the controller and the coordinator; it does not dispose them.
+/// </description>
+/// </item>
+/// <item><description>The view must be created and used on the thread of its toolkit.</description></item>
+/// <item>
+/// <description>
+/// Disposing it detaches it from the controller and the coordinator; it does not dispose them.
+/// </description>
+/// </item>
+/// </list>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TreeListGuide.md">guide</see> describes the keys
 /// and the drag and drop.
-/// </para>
 /// </remarks>
 public sealed partial class TreeListView : IDisposable
 {
@@ -246,7 +274,7 @@ public sealed partial class TreeListView : IDisposable
 	internal double ScrollOffset { get; private set; }
 
 	/// <summary>Scrolls the list so that a row is in the viewport.</summary>
-	/// <param name="rowIndex">The index of the row.</param>
+	/// <param name="rowIndex">The zero-based index of the row to bring into the viewport.</param>
 	public void ScrollIntoView(int rowIndex)
 	{
 		EnsureVisible(rowIndex);
