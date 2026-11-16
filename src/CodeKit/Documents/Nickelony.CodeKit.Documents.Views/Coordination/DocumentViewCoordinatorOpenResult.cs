@@ -92,6 +92,7 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// </summary>
 	ViewRejected = 5,
 
+	/// <summary>The path is <see langword="null"/>, blank, relative, or cannot be normalized.</summary>
 	InvalidPath = 6,
 
 	/// <summary>
@@ -111,6 +112,7 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// </remarks>
 	IsDirectory = 8,
 
+	/// <summary>The load failed, and <see cref="DocumentViewCoordinatorOpenResult.Failure"/> says why.</summary>
 	LoadFailed = 9,
 
 	/// <summary>

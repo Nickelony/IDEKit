@@ -35,6 +35,7 @@ public enum DocumentViewIdentityOutcome
 	/// <summary>No outcome was recorded; a view never returns it, and the coordinator treats it as a failure.</summary>
 	Unknown = 0,
 
+	/// <summary>The view applied the identity change.</summary>
 	Updated = 1,
 
 	/// <summary>The view rejected the identity change or could not apply it.</summary>
