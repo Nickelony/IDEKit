@@ -252,7 +252,7 @@ internal sealed class FolderOperationRunner
 
 				failure: new DocumentOperationFailure(
 					DocumentOperationFailureCodes.ExternalFileConflict,
-					$"The tracked descendant '{conflictFilePath}' changed before the directory rename."
+					$"The tracked descendant '{conflictFilePath}' changed before the folder rename."
 				)
 			),
 
@@ -393,7 +393,7 @@ internal sealed class FolderOperationRunner
 
 				failure: new DocumentOperationFailure(
 					DocumentOperationFailureCodes.ExternalFileConflict,
-					$"The tracked descendant '{conflictFilePath}' changed before the directory deletion."
+					$"The tracked descendant '{conflictFilePath}' changed before the folder deletion."
 				)
 			),
 
@@ -766,7 +766,7 @@ internal sealed class FolderOperationRunner
 				request,
 				outcome: DocumentFolderRenameOutcome.MoveFailed,
 				snapshots: CreateSnapshotsUnderLock(documents),
-				failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, "The source directory does not exist.")
+				failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, "The source folder does not exist.")
 			);
 
 			return (missing, null);

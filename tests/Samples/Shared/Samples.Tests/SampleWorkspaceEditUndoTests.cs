@@ -217,7 +217,7 @@ public sealed class SampleWorkspaceEditUndoTests
 	[TestMethod]
 	public async Task TheTwoWaysAroundABlockedStep_AreUnavailableUntilAnUndoRefusesAStep()
 	{
-		using var directory = new TemporaryDirectory("sample-");
+		using var directory = new TemporaryFolder("sample-");
 
 		await SampleTestHost.RunWorkbenchAsync(
 			directory,
