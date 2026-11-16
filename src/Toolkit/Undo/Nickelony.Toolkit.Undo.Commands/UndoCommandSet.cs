@@ -37,9 +37,11 @@ public sealed class UndoCommandSet : IDisposable
 	private bool _isNotificationPending;
 	private bool _isDisposed;
 
+	/// <summary>Creates the undo and redo commands over the active history of the tracker.</summary>
 	/// <param name="tracker">The tracker whose active history the commands undo and redo in.</param>
 	/// <param name="options">
-	/// The dispatcher and the run of an undo, or <see langword="null"/> for <see cref="UndoCommandOptions.Default"/>.
+	/// The dispatcher and the runs of an undo and a redo,
+	/// or <see langword="null"/> for <see cref="UndoCommandOptions.Default"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="tracker"/> is <see langword="null"/>.</exception>
 	public UndoCommandSet(UndoTracker tracker, UndoCommandOptions? options = null)
@@ -94,6 +96,9 @@ public sealed class UndoCommandSet : IDisposable
 			_runner = runner;
 	}
 
+	/// <summary>
+	/// Disconnects the commands from the tracker and the runner, after which they raise no notification.
+	/// </summary>
 	public void Dispose()
 	{
 		lock (_syncRoot)
