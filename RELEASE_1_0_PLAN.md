@@ -1123,7 +1123,9 @@ renamed or moved public member joins the break list of 10.4.
   against the code once more.
 - [ ] **10.3** The owner's format pass over the whole tree.
 - [ ] **10.4** The tomb-gate4 migration from the break list.
-- [ ] **10.5 (REPO-14)** Repack the local feed and spot-check.
+- [ ] **10.5 (REPO-14)** Repack the local feed and spot-check. Status: repacked at preview.51 (`19417bf19`: 98
+  nupkg and 98 snupkg, nuspecs spot-checked); the documentation pass and 10.3 change the packages, so it
+  repacks at the next suffix after 10.3.
 - [ ] **10.6** Move each `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`, publish, and delete this
   plan.
 - [ ] **10.7 (REPO-11)** After publication: check the nuget.org links.
