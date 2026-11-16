@@ -124,10 +124,11 @@ shows a complete editor view and its publish delay.
   [mirroring documents to a language
   server](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server).
 
-The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md) owns implementing a view,
-the dispatcher, the blocking policy, delete leases and identity changes. The [view lifecycle and concurrency
-guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure) owns reuse and closure.
-The [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the document store itself.
+The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md)
+owns implementing a view, the dispatcher, the blocking policy, delete leases and identity changes. The [view
+lifecycle and concurrency guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure)
+owns reuse and closure. The [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md)
+owns the document store itself.
 
 ## License
 
