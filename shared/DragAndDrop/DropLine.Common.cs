@@ -11,8 +11,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// <para>
 /// The host places and sizes the line along the edge of an item and leaves its height to <see cref="Thickness"/>.
 /// The default template is a bar of that thickness filled with the standard <c>Background</c> of the control,
-/// and it names no part. The look is a key of <see cref="DragAndDropResourceKeys"/> or a standard property of the control,
-/// and the line never takes a pointer event.
+/// and it names no part. The look is a key of <see cref="DragAndDropResourceKeys"/> or a standard property
+/// of the control, and the line never takes a pointer event.
 /// </para>
 /// <para>
 /// A template is applied once for each instance, so moving the line applies none.

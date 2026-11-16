@@ -20,7 +20,8 @@ public sealed partial class DropLine : TemplatedControl
 	}
 
 	/// <summary>
-	/// The height of the line, which the default theme reads from <see cref="DragAndDropResourceKeys.DropLineThickness"/>.
+	/// The height of the line, which the default theme reads
+	/// from <see cref="DragAndDropResourceKeys.DropLineThickness"/>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
 	public double Thickness
