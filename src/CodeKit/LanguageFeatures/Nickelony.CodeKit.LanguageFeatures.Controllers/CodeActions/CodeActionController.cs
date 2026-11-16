@@ -169,7 +169,9 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// </remarks>
 	public IReadOnlyList<CodeAction> Actions { get; private set; } = [];
 
-	/// <summary>Whether the controller has published actions, which it clears with <see cref="Actions"/>.</summary>
+	/// <summary>
+	/// Whether the controller has published actions; it clears this together with <see cref="Actions"/>.
+	/// </summary>
 	public bool HasActions { get; private set; }
 
 	/// <inheritdoc/>
@@ -297,7 +299,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 	/// <summary>Cancels the in-flight request, if any, so a cooperative host can stop early.</summary>
 	/// <remarks>
-	/// The canceled request's result is rejected, and so is a result that a newer request replaced.
+	/// The canceled request's result is rejected because its cancellation token is canceled, and so is a result
+	/// that a newer request replaced.
 	/// </remarks>
 	public void CancelInFlightRequest()
 	{
