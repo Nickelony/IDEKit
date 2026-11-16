@@ -9,18 +9,31 @@ namespace Nickelony.CodeKit.Documents.Views.Drafts;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The restore changes the text of the document in the store and nothing on disk,
-/// so the document comes back with unsaved changes and the user saves them or not. It restores only over the file
-/// the draft was typed over: when the file differs from the stamp the draft recorded, the restore changes
+/// The restore changes the text of the document in the store and nothing on disk, so the document
+/// comes back with unsaved changes, which the user saves or not. It restores only over the file that the draft
+/// was typed over.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// When the file differs from the stamp that the draft recorded, the restore changes
 /// nothing and reports <see cref="DocumentDraftRestoreOutcome.FileChanged"/>, because a later save of the restored text
 /// would overwrite the other change without a word.
-/// </para>
-/// <para>
-/// The restorer never deletes a draft. The synchronizer deletes it once the document is saved or clean,
-/// and a host that gives up on a draft deletes it through <see cref="DocumentDraftStore.DeleteAsync"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The restorer never deletes a draft. The synchronizer deletes it once the document is saved or clean, and a host
+/// that gives up on a draft deletes it through <see cref="DocumentDraftStore.DeleteAsync"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A draft of an untitled document has no file to restore over, so the host creates an untitled document that holds
 /// <see cref="DocumentDraft.Content"/> instead.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class DocumentDraftRestorer
 {

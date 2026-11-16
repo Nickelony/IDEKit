@@ -12,18 +12,31 @@ namespace Nickelony.CodeKit.Documents.Views.Drafts;
 /// <para>
 /// A change of an attached document
 /// arms a timer for that document, and a quiet period of <see cref="DocumentDraftSynchronizerOptions.WriteDelay"/>
-/// writes its draft, so a burst of typing writes once. A save and a change that returns the document to its saved text
-/// delete the draft at once, and a close or a rename of a clean document deletes only a draft that this synchronizer
-/// wrote in this run, because an earlier run's draft may be the only copy of that typing. The synchronizer writes
-/// what the store holds after the views published their pending edits, and it never touches the document or its file.
+/// writes its draft, so a burst of typing writes once. A save, or a change that returns the document to its saved text,
+/// deletes the draft at once. A close or a rename of a clean document deletes only a draft that this synchronizer wrote
+/// in this run, because an earlier run's draft may be the only copy of that typing.
 /// </para>
-/// <para>
-/// Create it on the thread of the dispatcher and keep it for the life of the coordinator,
-/// because the set of drafts it wrote lives in the instance: a second synchronizer leaves a draft of the first
-/// one after the text returned to the saved text, and the next start restores it. <see cref="Dispose"/> stops recording
-/// and deletes nothing, so the drafts of a normal exit stay for the next start; a host that wants them gone deletes
-/// them through the store.
-/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The synchronizer writes what the store holds after the views published their pending edits, and it never touches
+/// the document or its file.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Create it on the thread of the dispatcher and keep it for the life of the coordinator, because the set of drafts
+/// it wrote lives in the instance. A second synchronizer would leave a draft of the first one behind, and the next
+/// start would restore it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="Dispose"/> stops recording and deletes nothing, so the drafts of a normal exit stay for the next start.
+/// A host that wants them gone deletes them through the store.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class DocumentDraftSynchronizer : IDisposable
 {
