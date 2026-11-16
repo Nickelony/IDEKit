@@ -22,8 +22,8 @@ namespace Nickelony.Toolkit.Commands;
 /// </item>
 /// <item>
 /// <description>
-/// Any thread can register, dispose a handle, or read <see cref="Descriptors"/>, and each change swaps
-/// in a new snapshot.
+/// Any thread can register, dispose a handle, or read <see cref="Descriptors"/>. The snapshot never changes
+/// after a caller got it, and each change swaps in a new one.
 /// </description>
 /// </item>
 /// <item>
@@ -73,8 +73,8 @@ public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 	/// <exception cref="ArgumentException">
 	/// The registration is invalid:
 	/// <list type="bullet">
-	/// <item><description>An entry is <see langword="null"/>.</description></item>
-	/// <item><description>A command's id is another command's id, in the catalog or the batch.</description></item>
+	/// <item><description>A <paramref name="descriptors"/> entry is <see langword="null"/>.</description></item>
+	/// <item><description>A command's id is another command's id, in the catalog or batch.</description></item>
 	/// <item><description>A command's former id is the id or a former id of another command.</description></item>
 	/// <item><description><paramref name="contributor"/> is empty or whitespace-only.</description></item>
 	/// </list>
