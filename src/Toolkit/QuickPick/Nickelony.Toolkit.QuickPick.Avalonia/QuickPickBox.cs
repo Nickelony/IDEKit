@@ -6,6 +6,7 @@ using Nickelony.Toolkit.Theming.Avalonia;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
+/// <summary>The templated control of a quick pick: an input over a list of rows.</summary>
 public sealed partial class QuickPickBox : TemplatedControl
 {
 	/// <summary>Identifies the <see cref="Rows"/> styled property.</summary>
@@ -158,7 +159,7 @@ public sealed partial class QuickPickBox : TemplatedControl
 	/// <summary>Whether the input holds text, so the placeholder hides.</summary>
 	public bool HasText => _hasText;
 
-	/// <summary>Gets the runs of text that the text block draws.</summary>
+	/// <summary>Returns the runs of text that the text block draws.</summary>
 	/// <param name="element">The text block.</param>
 	public static IReadOnlyList<(string Text, bool IsBold)>? GetHighlightRuns(TextBlock element)
 	{
