@@ -95,20 +95,20 @@ public sealed class FileOperationService
 	/// Moves or copies items into a folder, asking the resolver what to do with an item that lands on an existing one.
 	/// </summary>
 	/// <param name="sourcePaths">The items.</param>
-	/// <param name="targetFolder">The folder that receives them.</param>
+	/// <param name="destinationFolderPath">The path of the folder that receives them.</param>
 	/// <param name="mode">Whether the items move or are copied.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	public async Task<FileOperationResult> TransferAsync(
 		IReadOnlyList<string> sourcePaths,
-		string targetFolder,
+		string destinationFolderPath,
 		FileTransferMode mode,
 		CancellationToken cancellationToken
 	)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePaths);
-		ArgumentNullException.ThrowIfNull(targetFolder);
+		ArgumentNullException.ThrowIfNull(destinationFolderPath);
 
-		IReadOnlyList<FileConflict> conflicts = Planner.FindTransferConflicts(sourcePaths, targetFolder, mode == FileTransferMode.Copy);
+		IReadOnlyList<FileConflict> conflicts = Planner.FindTransferConflicts(sourcePaths, destinationFolderPath, mode == FileTransferMode.Copy);
 		Dictionary<string, FileConflictPolicy>? resolutions = null;
 
 		if (conflicts.Count > 0 && _conflictResolver is not null)
@@ -133,7 +133,7 @@ public sealed class FileOperationService
 				resolutions[conflicts[index].SourcePath] = answers[index];
 		}
 
-		return await RunAsync(Planner.PlanTransfer(sourcePaths, targetFolder, mode, resolutions), cancellationToken).ConfigureAwait(false);
+		return await RunAsync(Planner.PlanTransfer(sourcePaths, destinationFolderPath, mode, resolutions), cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>

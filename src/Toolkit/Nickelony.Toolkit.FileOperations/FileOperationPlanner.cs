@@ -87,10 +87,10 @@ public sealed class FileOperationPlanner
 		foreach (string segment in segments)
 		{
 			FileOperationIssue? issue = segment is "." or ".."
-				? new FileOperationIssue(FileOperationIssueSeverity.Error, $"\"{segment}\" is not a valid name.")
+				? new FileOperationIssue(FileOperationSeverity.Error, $"\"{segment}\" is not a valid name.")
 				: NamePolicy.Validate(segment);
 
-			if (issue is { Severity: FileOperationIssueSeverity.Error })
+			if (issue is { Severity: FileOperationSeverity.Error })
 				return Refuse("Create", issue.Message);
 
 			warning ??= issue;
@@ -152,7 +152,7 @@ public sealed class FileOperationPlanner
 
 		FileOperationIssue? issue = NamePolicy.Validate(newName);
 
-		if (issue is { Severity: FileOperationIssueSeverity.Error })
+		if (issue is { Severity: FileOperationSeverity.Error })
 			return Refuse("Rename", issue.Message);
 
 		if (string.Equals(name, newName, StringComparison.Ordinal))
@@ -175,29 +175,29 @@ public sealed class FileOperationPlanner
 
 	/// <summary>Finds the items that a move or a copy would put where another item is.</summary>
 	/// <param name="sourcePaths">The items to move or copy.</param>
-	/// <param name="targetFolder">The folder that receives them.</param>
+	/// <param name="destinationFolderPath">The path of the folder that receives them.</param>
 	/// <param name="isCopy">
 	/// Whether the items are copied, which gives an item that lands in its own folder a new name and no conflict.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="sourcePaths"/> or <paramref name="targetFolder"/> is <see langword="null"/>.
+	/// <paramref name="sourcePaths"/> or <paramref name="destinationFolderPath"/> is <see langword="null"/>.
 	/// </exception>
-	public IReadOnlyList<FileConflict> FindTransferConflicts(IReadOnlyList<string> sourcePaths, string targetFolder, bool isCopy)
+	public IReadOnlyList<FileConflict> FindTransferConflicts(IReadOnlyList<string> sourcePaths, string destinationFolderPath, bool isCopy)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePaths);
-		ArgumentNullException.ThrowIfNull(targetFolder);
+		ArgumentNullException.ThrowIfNull(destinationFolderPath);
 
 		List<FileConflict> conflicts = [];
 
 		foreach (string source in GetRoots(sourcePaths))
 		{
 			string name = Path.GetFileName(source);
-			bool sameFolder = SamePath(Path.GetDirectoryName(source), targetFolder);
+			bool sameFolder = SamePath(Path.GetDirectoryName(source), destinationFolderPath);
 
 			if (sameFolder)
 				continue;
 
-			if (FindEntry(targetFolder, name) is { } existing)
+			if (FindEntry(destinationFolderPath, name) is { } existing)
 				conflicts.Add(new FileConflict(source, existing.FilePath, existing.IsDirectory));
 		}
 
@@ -206,14 +206,14 @@ public sealed class FileOperationPlanner
 
 	/// <summary>Plans the move or the copy of items into a folder.</summary>
 	/// <param name="sourcePaths">The items.</param>
-	/// <param name="targetFolder">The folder that receives them.</param>
+	/// <param name="destinationFolderPath">The path of the folder that receives them.</param>
 	/// <param name="mode">Whether the items move or are copied.</param>
 	/// <param name="resolutions">
 	/// What happens to each item that lands on an existing one, by the path of the item that moves or copies;
 	/// an item with no entry keeps both.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="sourcePaths"/> or <paramref name="targetFolder"/> is <see langword="null"/>.
+	/// <paramref name="sourcePaths"/> or <paramref name="destinationFolderPath"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// An item whose name an earlier item of the same call already takes keeps both, whatever its resolution says,
@@ -221,19 +221,19 @@ public sealed class FileOperationPlanner
 	/// </remarks>
 	public FileOperationPlan PlanTransfer(
 		IReadOnlyList<string> sourcePaths,
-		string targetFolder,
+		string destinationFolderPath,
 		FileTransferMode mode,
 		IReadOnlyDictionary<string, FileConflictPolicy>? resolutions = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePaths);
-		ArgumentNullException.ThrowIfNull(targetFolder);
+		ArgumentNullException.ThrowIfNull(destinationFolderPath);
 
 		bool copy = mode == FileTransferMode.Copy;
 		string verb = copy ? "Copy" : "Move";
 
-		if (!_fileSystem.DirectoryExists(targetFolder))
-			return Refuse(verb, $"The folder \"{Path.GetFileName(targetFolder)}\" does not exist.");
+		if (!_fileSystem.DirectoryExists(destinationFolderPath))
+			return Refuse(verb, $"The folder \"{Path.GetFileName(destinationFolderPath)}\" does not exist.");
 
 		List<FileOperationStep> steps = [];
 		List<string> results = [];
@@ -245,17 +245,17 @@ public sealed class FileOperationPlanner
 			string name = Path.GetFileName(source);
 			bool isFolder = _fileSystem.DirectoryExists(source);
 
-			if (isFolder && LocalPath.IsDirectoryOrDescendant(LocalPath.Normalize(targetFolder), LocalPath.Normalize(source), NamePolicy.Comparison))
+			if (isFolder && LocalPath.IsDirectoryOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.Comparison))
 				return Refuse(verb, $"The folder \"{name}\" cannot be {(copy ? "copied" : "moved")} into itself.");
 
-			bool sameFolder = SamePath(Path.GetDirectoryName(source), targetFolder);
+			bool sameFolder = SamePath(Path.GetDirectoryName(source), destinationFolderPath);
 
 			if (sameFolder && !copy)
 				continue;
 
 			string destinationName = name;
 			bool overwrite = false;
-			FileTreeEntry? existing = sameFolder ? new FileTreeEntry(source, name, isFolder) : FindEntry(targetFolder, name);
+			FileTreeEntry? existing = sameFolder ? new FileTreeEntry(source, name, isFolder) : FindEntry(destinationFolderPath, name);
 
 			if (existing is { } entry)
 			{
@@ -265,7 +265,7 @@ public sealed class FileOperationPlanner
 					policy = resolved;
 
 				// An earlier item of this call lands on the name already, and overwriting would destroy it.
-				if (policy == FileConflictPolicy.Overwrite && planned.Contains(Combine(targetFolder, name)))
+				if (policy == FileConflictPolicy.Overwrite && planned.Contains(Combine(destinationFolderPath, name)))
 					policy = FileConflictPolicy.KeepBoth;
 
 				if (policy == FileConflictPolicy.Skip)
@@ -286,19 +286,19 @@ public sealed class FileOperationPlanner
 				{
 					destinationName = FileNamePolicy.GetUniqueName(
 						name,
-						candidate => FindEntry(targetFolder, candidate) is not null || planned.Contains(Combine(targetFolder, candidate))
+						candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate))
 					);
 				}
 			}
-			else if (planned.Contains(Combine(targetFolder, name)))
+			else if (planned.Contains(Combine(destinationFolderPath, name)))
 			{
 				destinationName = FileNamePolicy.GetUniqueName(
 					name,
-					candidate => FindEntry(targetFolder, candidate) is not null || planned.Contains(Combine(targetFolder, candidate))
+					candidate => FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate))
 				);
 			}
 
-			string destination = Combine(targetFolder, destinationName);
+			string destination = Combine(destinationFolderPath, destinationName);
 
 			_ = planned.Add(destination);
 			results.Add(destination);
@@ -377,7 +377,12 @@ public sealed class FileOperationPlanner
 	/// The item itself when it is a folder, otherwise the folder above it, or <see langword="null"/> when the path
 	/// has no parent.
 	/// </returns>
-	public string? GetFolderOf(string path) => _fileSystem.DirectoryExists(path) ? path : Path.GetDirectoryName(path);
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+	public string? GetFolderOf(string path)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+		return _fileSystem.DirectoryExists(path) ? path : Path.GetDirectoryName(path);
+	}
 
 	// A rename that only changes the case of a name on a case-insensitive file system leaves the name taken, so it goes through a temporary name.
 	private static void AddRename(List<FileOperationStep> steps, string folder, string path, string destination, bool viaTemporaryName)
@@ -415,14 +420,14 @@ public sealed class FileOperationPlanner
 			bool isSameFile = NamePolicy.NamesAreEqual(nestedName, renamed);
 			bool isTaken = taken.Contains(renamed) || (!isSameFile && entries.Any(entry => NamePolicy.NamesAreEqual(entry.Name, renamed)));
 
-			FileOperationIssue? problem = NamePolicy.Validate(renamed);
+			FileOperationIssue? issue = NamePolicy.Validate(renamed);
 
-			if (isTaken || problem is { Severity: FileOperationIssueSeverity.Error })
+			if (isTaken || issue is { Severity: FileOperationSeverity.Error })
 			{
 				warning ??= new FileOperationIssue(
-					FileOperationIssueSeverity.Warning,
+					FileOperationSeverity.Warning,
 
-					!isTaken && problem is { } invalid
+					!isTaken && issue is { } invalid
 						? $"\"{nestedName}\" keeps its name: {invalid.Message}"
 						: $"\"{nestedName}\" keeps its name, because \"{renamed}\" exists."
 				);
@@ -450,7 +455,7 @@ public sealed class FileOperationPlanner
 	}
 
 	private static FileOperationPlan Refuse(string label, string message) =>
-		new(label, []) { Issue = new FileOperationIssue(FileOperationIssueSeverity.Error, message) };
+		new(label, []) { Issue = new FileOperationIssue(FileOperationSeverity.Error, message) };
 
 	private static string Combine(string folder, string name) => LocalPath.Normalize(Path.Combine(folder, name));
 

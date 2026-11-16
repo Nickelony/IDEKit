@@ -44,9 +44,9 @@ public sealed class EnumValueStabilityTests
 	public void FileTransferMode_Member_KeepsItsValue(FileTransferMode member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
-	[DataRow(FileOperationIssueSeverity.Error, 0)]
-	[DataRow(FileOperationIssueSeverity.Warning, 1)]
-	public void FileOperationIssueSeverity_Member_KeepsItsValue(FileOperationIssueSeverity member, int value) => Assert.AreEqual(value, (int)member);
+	[DataRow(FileOperationSeverity.Error, 0)]
+	[DataRow(FileOperationSeverity.Warning, 1)]
+	public void FileOperationSeverity_Member_KeepsItsValue(FileOperationSeverity member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
 	public void TheEnums_HaveNoMemberBeyondThePinnedOnes()
@@ -56,6 +56,6 @@ public sealed class EnumValueStabilityTests
 		Assert.AreEqual(4, Enum.GetValues<FileConflictPolicy>().Length);
 		Assert.AreEqual(6, Enum.GetValues<FileOperationOutcome>().Length);
 		Assert.AreEqual(2, Enum.GetValues<FileTransferMode>().Length);
-		Assert.AreEqual(2, Enum.GetValues<FileOperationIssueSeverity>().Length);
+		Assert.AreEqual(2, Enum.GetValues<FileOperationSeverity>().Length);
 	}
 }

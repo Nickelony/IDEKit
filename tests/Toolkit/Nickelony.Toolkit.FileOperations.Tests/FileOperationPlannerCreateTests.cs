@@ -121,7 +121,7 @@ public sealed class FileOperationPlannerCreateTests
 
 		Assert.IsFalse(plan.IsRefused);
 		Assert.HasCount(1, plan.Steps);
-		Assert.AreEqual(FileOperationIssueSeverity.Warning, plan.Issue?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Warning, plan.Issue?.Severity);
 	}
 
 	[TestMethod]

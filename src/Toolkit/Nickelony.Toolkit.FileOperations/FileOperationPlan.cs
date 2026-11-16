@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.FileOperations;
 public sealed record FileOperationPlan(string Label, IReadOnlyList<FileOperationStep> Steps)
 {
 	/// <summary>
-	/// The problem that stops the plan, or a warning to show; the plan has no steps when this is an error.
+	/// The issue that stops the plan, or a warning to show; the plan has no steps when this is an error.
 	/// </summary>
 	public FileOperationIssue? Issue { get; init; }
 
@@ -24,5 +24,5 @@ public sealed record FileOperationPlan(string Label, IReadOnlyList<FileOperation
 	public bool IsEmpty => Steps.Count == 0;
 
 	/// <summary>Whether the plan cannot be carried out.</summary>
-	public bool IsRefused => Issue is { Severity: FileOperationIssueSeverity.Error };
+	public bool IsRefused => Issue is { Severity: FileOperationSeverity.Error };
 }

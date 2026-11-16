@@ -87,8 +87,8 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 				if (!Exists(step.FilePath))
 					return UndoReadiness.Obsolete($"\"{Path.GetFileName(step.FilePath)}\" is gone.");
 
-				if (step.OnlyIfEmpty is false && GetCopyProblem(step.FilePath) is { } problem)
-					return problem;
+				if (step.OnlyIfEmpty is false && GetCopyIssue(step.FilePath) is { } issue)
+					return issue;
 
 				_ = made.Remove(step.FilePath);
 				_ = removed.Add(step.FilePath);
@@ -98,8 +98,8 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 
 			if (step.Kind == FileOperationKind.Restore)
 			{
-				if (GetRestoreProblem(step, Exists) is { } restoreProblem)
-					return restoreProblem;
+				if (GetRestoreIssue(step, Exists) is { } restoreIssue)
+					return restoreIssue;
 
 				_ = removed.Remove(step.FilePath);
 				_ = made.Add(step.FilePath);
@@ -126,7 +126,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	}
 
 	// The undo of a copy deletes it, so it needs the snapshot of the copy to show that nobody added to it or edited it.
-	private UndoReadiness? GetCopyProblem(string copyPath)
+	private UndoReadiness? GetCopyIssue(string copyPath)
 	{
 		if (!_copies.TryGetValue(copyPath, out CopySnapshot? copy))
 			return UndoReadiness.Blocked($"\"{Path.GetFileName(copyPath)}\" cannot be checked for changes since it was copied.");
@@ -135,7 +135,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	}
 
 	// A restore needs the item in the trash, a free path, and the folder above the path.
-	private UndoReadiness? GetRestoreProblem(FileOperationStep step, Func<string, bool> exists)
+	private UndoReadiness? GetRestoreIssue(FileOperationStep step, Func<string, bool> exists)
 	{
 		string name = Path.GetFileName(step.FilePath);
 

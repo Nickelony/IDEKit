@@ -160,7 +160,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		ArgumentNullException.ThrowIfNull(request);
 		ArgumentNullException.ThrowIfNull(request.Payload);
 
-		string? target = GetTargetFolder(request);
+		string? target = GetDestinationFolder(request);
 		IReadOnlyList<string> paths = GetPaths(request.Payload);
 
 		if (target is null || paths.Count == 0)
@@ -198,7 +198,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		ArgumentNullException.ThrowIfNull(request.Payload);
 		ArgumentNullException.ThrowIfNull(decision);
 
-		string target = GetTargetFolder(request) ?? _source.RootFolderPath;
+		string target = GetDestinationFolder(request) ?? _source.RootFolderPath;
 		IReadOnlyList<string> sources = GetPaths(request.Payload);
 
 		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirm =
@@ -210,7 +210,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		FileOperationResult result = await _service
 			.TransferAsync(
 				sourcePaths: sources,
-				targetFolder: target,
+				destinationFolderPath: target,
 				mode: decision.Effect == TransferEffects.Copy ? FileTransferMode.Copy : FileTransferMode.Move,
 				cancellationToken
 			)
@@ -230,7 +230,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	}
 
 	private static TreeListEditIssue ToEditIssue(FileOperationIssue issue) =>
-		new(issue.Severity == FileOperationIssueSeverity.Error ? TreeListEditSeverity.Error : TreeListEditSeverity.Warning, issue.Message);
+		new(issue.Severity == FileOperationSeverity.Error ? TreeListEditSeverity.Error : TreeListEditSeverity.Warning, issue.Message);
 
 	// The disk changed, so the folders that the name check remembered are old.
 	private void ForgetListings() => Volatile.Write(ref _namePlanner, _service.Planner.WithListingCache(s_listingLifetime));
@@ -243,7 +243,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		return parent.IsDirectory ? parent.FilePath : Path.GetDirectoryName(parent.FilePath) ?? _source.RootFolderPath;
 	}
 
-	private string? GetTargetFolder(DropRequest request)
+	private string? GetDestinationFolder(DropRequest request)
 	{
 		if (request.Position.IsRoot)
 			return _source.RootFolderPath;

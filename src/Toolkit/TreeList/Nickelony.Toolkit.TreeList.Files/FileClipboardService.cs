@@ -91,7 +91,7 @@ public sealed class FileClipboardService
 		FileOperationResult result = await _service
 			.TransferAsync(
 				sourcePaths: snapshot.Paths,
-				targetFolder: folder,
+				destinationFolderPath: folder,
 				mode: isCut ? FileTransferMode.Move : FileTransferMode.Copy,
 				cancellationToken
 			)

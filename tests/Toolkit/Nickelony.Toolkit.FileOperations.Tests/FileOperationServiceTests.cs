@@ -157,7 +157,7 @@ public sealed class FileOperationServiceTests
 
 		FileOperationResult result = await service.TransferAsync(
 			sourcePaths: [file],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Move,
 			cancellationToken: CancellationToken.None
 		);
@@ -179,7 +179,7 @@ public sealed class FileOperationServiceTests
 
 		_ = await service.TransferAsync(
 			sourcePaths: [file],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Copy,
 			cancellationToken: CancellationToken.None
 		);
@@ -203,7 +203,7 @@ public sealed class FileOperationServiceTests
 
 		_ = await service.TransferAsync(
 			sourcePaths: [folder],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Copy,
 			cancellationToken: CancellationToken.None
 		);
@@ -226,7 +226,7 @@ public sealed class FileOperationServiceTests
 
 		_ = await service.TransferAsync(
 			sourcePaths: [folder],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Copy,
 			cancellationToken: CancellationToken.None
 		);
@@ -250,7 +250,7 @@ public sealed class FileOperationServiceTests
 
 		_ = await service.TransferAsync(
 			sourcePaths: [file],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Copy,
 			cancellationToken: CancellationToken.None
 		);
@@ -273,7 +273,7 @@ public sealed class FileOperationServiceTests
 
 		_ = await service.TransferAsync(
 			sourcePaths: [file],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Copy,
 			cancellationToken: CancellationToken.None
 		);
@@ -304,7 +304,7 @@ public sealed class FileOperationServiceTests
 
 		FileOperationResult result = await service.TransferAsync(
 			sourcePaths: [a, b],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Move,
 			cancellationToken: CancellationToken.None
 		);
@@ -331,7 +331,7 @@ public sealed class FileOperationServiceTests
 
 		FileOperationResult result = await service.TransferAsync(
 			sourcePaths: [a],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Move,
 			cancellationToken: CancellationToken.None
 		);
@@ -353,7 +353,7 @@ public sealed class FileOperationServiceTests
 
 		FileOperationResult result = await service.TransferAsync(
 			sourcePaths: [a],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Move,
 			cancellationToken: CancellationToken.None
 		);
@@ -376,7 +376,7 @@ public sealed class FileOperationServiceTests
 
 		FileOperationResult result = await service.TransferAsync(
 			sourcePaths: [first, second],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Move,
 			cancellationToken: CancellationToken.None
 		);
@@ -486,7 +486,7 @@ public sealed class FileOperationServiceTests
 
 		FileOperationResult result = await service.TransferAsync(
 			sourcePaths: [a],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Move,
 			cancellationToken: source.Token
 		);
@@ -506,7 +506,7 @@ public sealed class FileOperationServiceTests
 
 		_ = await service.TransferAsync(
 			sourcePaths: [file],
-			targetFolder: target,
+			destinationFolderPath: target,
 			mode: FileTransferMode.Move,
 			cancellationToken: CancellationToken.None
 		);

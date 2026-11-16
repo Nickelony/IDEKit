@@ -77,7 +77,7 @@ public sealed partial class FileNamePolicy
 	/// <summary>Checks a name.</summary>
 	/// <param name="name">One name, without a separator.</param>
 	/// <returns>
-	/// The first problem with the name, or <see langword="null"/> when the name is valid on a system of this style.
+	/// The first issue with the name, or <see langword="null"/> when the name is valid on a system of this style.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
 	public FileOperationIssue? Validate(string name)
@@ -153,9 +153,9 @@ public sealed partial class FileNamePolicy
 	)]
 	private static partial Regex ReservedDeviceName();
 
-	private static FileOperationIssue Error(string message) => new(FileOperationIssueSeverity.Error, message);
+	private static FileOperationIssue Error(string message) => new(FileOperationSeverity.Error, message);
 
-	private static FileOperationIssue Warning(string message) => new(FileOperationIssueSeverity.Warning, message);
+	private static FileOperationIssue Warning(string message) => new(FileOperationSeverity.Warning, message);
 
 	private static string Normalize(string name) => name.Normalize(NormalizationForm.FormC);
 

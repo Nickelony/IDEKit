@@ -44,7 +44,7 @@ public sealed class FileNamePolicyTests
 	public void Windows_RejectsWhatTheSystemRefuses(string name)
 	{
 		FileOperationIssue? issue = FileNamePolicy.Windows.Validate(name);
-		Assert.AreEqual(FileOperationIssueSeverity.Error, issue?.Severity, name);
+		Assert.AreEqual(FileOperationSeverity.Error, issue?.Severity, name);
 	}
 
 	[TestMethod]
@@ -53,7 +53,7 @@ public sealed class FileNamePolicyTests
 		string lone = "lone" + (char)0xD800 + "surrogate";
 
 		foreach (FileNamePolicy policy in new[] { FileNamePolicy.Windows, FileNamePolicy.Linux, FileNamePolicy.MacOS, FileNamePolicy.Portable })
-			Assert.AreEqual(FileOperationIssueSeverity.Error, policy.Validate(lone)?.Severity);
+			Assert.AreEqual(FileOperationSeverity.Error, policy.Validate(lone)?.Severity);
 
 		Assert.IsNull(FileNamePolicy.Linux.Validate("pair" + char.ConvertFromUtf32(0x1F600)));
 	}
@@ -62,7 +62,7 @@ public sealed class FileNamePolicyTests
 	public void Windows_LimitsANameTo255Characters()
 	{
 		Assert.IsNull(FileNamePolicy.Windows.Validate(new string('a', 255)));
-		Assert.AreEqual(FileOperationIssueSeverity.Error, FileNamePolicy.Windows.Validate(new string('a', 256))?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Error, FileNamePolicy.Windows.Validate(new string('a', 256))?.Severity);
 	}
 
 	[TestMethod]
@@ -71,8 +71,8 @@ public sealed class FileNamePolicyTests
 		Assert.IsNull(FileNamePolicy.Linux.Validate("a:b*c?"));
 		Assert.IsNull(FileNamePolicy.Linux.Validate("con"));
 		Assert.IsNull(FileNamePolicy.Linux.Validate("trailing."));
-		Assert.AreEqual(FileOperationIssueSeverity.Error, FileNamePolicy.Linux.Validate("a/b")?.Severity);
-		Assert.AreEqual(FileOperationIssueSeverity.Error, FileNamePolicy.Linux.Validate("a\0b")?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Error, FileNamePolicy.Linux.Validate("a/b")?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Error, FileNamePolicy.Linux.Validate("a\0b")?.Severity);
 	}
 
 	[TestMethod]
@@ -82,34 +82,34 @@ public sealed class FileNamePolicyTests
 		string cjk = new('\u4E2D', 100);
 
 		Assert.IsNull(FileNamePolicy.Linux.Validate(ascii));
-		Assert.AreEqual(FileOperationIssueSeverity.Error, FileNamePolicy.Linux.Validate(cjk)?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Error, FileNamePolicy.Linux.Validate(cjk)?.Severity);
 		Assert.IsNull(FileNamePolicy.Windows.Validate(cjk));
 	}
 
 	[TestMethod]
 	public void ALeadingDotOnUnix_DrawsAWarningThatTheItemIsHidden()
 	{
-		Assert.AreEqual(FileOperationIssueSeverity.Warning, FileNamePolicy.Linux.Validate(".config")?.Severity);
-		Assert.AreEqual(FileOperationIssueSeverity.Warning, FileNamePolicy.MacOS.Validate(".config")?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Warning, FileNamePolicy.Linux.Validate(".config")?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Warning, FileNamePolicy.MacOS.Validate(".config")?.Severity);
 		Assert.IsNull(FileNamePolicy.Windows.Validate(".config"));
 	}
 
 	[TestMethod]
 	public void AControlCharacterOnUnix_DrawsAWarning() =>
-		Assert.AreEqual(FileOperationIssueSeverity.Warning, FileNamePolicy.Linux.Validate("a\u0001b")?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Warning, FileNamePolicy.Linux.Validate("a\u0001b")?.Severity);
 
 	[TestMethod]
 	public void TheColonOnMacOs_DrawsAWarningAndInThePortableStyleAnError()
 	{
-		Assert.AreEqual(FileOperationIssueSeverity.Warning, FileNamePolicy.MacOS.Validate("a:b")?.Severity);
-		Assert.AreEqual(FileOperationIssueSeverity.Error, FileNamePolicy.Portable.Validate("a:b")?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Warning, FileNamePolicy.MacOS.Validate("a:b")?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Error, FileNamePolicy.Portable.Validate("a:b")?.Severity);
 	}
 
 	[TestMethod]
 	public void ThePortableStyle_IsTheStrictestUnion()
 	{
-		Assert.AreEqual(FileOperationIssueSeverity.Error, FileNamePolicy.Portable.Validate("con")?.Severity);
-		Assert.AreEqual(FileOperationIssueSeverity.Error, FileNamePolicy.Portable.Validate(new string('\u4E2D', 100))?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Error, FileNamePolicy.Portable.Validate("con")?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Error, FileNamePolicy.Portable.Validate(new string('\u4E2D', 100))?.Severity);
 		Assert.IsNull(FileNamePolicy.Portable.Validate("readme.md"));
 	}
 

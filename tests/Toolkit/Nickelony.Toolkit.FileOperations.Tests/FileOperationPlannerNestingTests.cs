@@ -154,7 +154,7 @@ public sealed class FileOperationPlannerNestingTests
 		);
 
 		Assert.IsFalse(plan.IsRefused);
-		Assert.AreEqual(FileOperationIssueSeverity.Warning, plan.Issue?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Warning, plan.Issue?.Severity);
 
 		Assert.Contains("Counter.razor.cs", plan.Issue?.Message!);
 		Assert.Contains("Clicker.razor.cs", plan.Issue?.Message!);
@@ -171,7 +171,7 @@ public sealed class FileOperationPlannerNestingTests
 
 		Assert.HasCount(1, plan.Steps);
 		Assert.IsFalse(plan.IsRefused);
-		Assert.AreEqual(FileOperationIssueSeverity.Warning, plan.Issue?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Warning, plan.Issue?.Severity);
 
 		Assert.Contains("Counter.razor.cs", plan.Issue?.Message!);
 	}
@@ -186,7 +186,7 @@ public sealed class FileOperationPlannerNestingTests
 
 		FileOperationPlan plan = CreatePlanner().PlanRename(parent, ".Clicker.razor");
 
-		Assert.AreEqual(FileOperationIssueSeverity.Warning, plan.Issue?.Severity);
+		Assert.AreEqual(FileOperationSeverity.Warning, plan.Issue?.Severity);
 	}
 
 	[TestMethod]

@@ -124,7 +124,7 @@ public sealed class FileOperationPlannerTransferTests
 		FileOperationPlan plan = CreatePlanner()
 			.PlanTransfer(
 				sourcePaths: [a],
-				targetFolder: target,
+				destinationFolderPath: target,
 				mode: FileTransferMode.Move,
 				resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.KeepBoth }
 			);
@@ -158,7 +158,7 @@ public sealed class FileOperationPlannerTransferTests
 		FileOperationPlan plan = CreatePlanner()
 			.PlanTransfer(
 				sourcePaths: [a, b],
-				targetFolder: target,
+				destinationFolderPath: target,
 				mode: FileTransferMode.Move,
 				resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.Skip }
 			);
@@ -178,7 +178,7 @@ public sealed class FileOperationPlannerTransferTests
 		FileOperationPlan plan = CreatePlanner()
 			.PlanTransfer(
 				sourcePaths: [a],
-				targetFolder: target,
+				destinationFolderPath: target,
 				mode: FileTransferMode.Move,
 				resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.Overwrite }
 			);
@@ -199,7 +199,7 @@ public sealed class FileOperationPlannerTransferTests
 		FileOperationPlan plan = CreatePlanner()
 			.PlanTransfer(
 				sourcePaths: [first, second],
-				targetFolder: target,
+				destinationFolderPath: target,
 				mode: FileTransferMode.Move,
 
 				resolutions: new Dictionary<string, FileConflictPolicy>
@@ -225,7 +225,7 @@ public sealed class FileOperationPlannerTransferTests
 		FileOperationPlan plan = CreatePlanner()
 			.PlanTransfer(
 				sourcePaths: [first, second],
-				targetFolder: target,
+				destinationFolderPath: target,
 				mode: FileTransferMode.Move,
 				resolutions: new Dictionary<string, FileConflictPolicy> { [first] = FileConflictPolicy.Skip, [second] = FileConflictPolicy.Overwrite }
 			);
@@ -260,7 +260,7 @@ public sealed class FileOperationPlannerTransferTests
 		FileOperationPlan plan = CreatePlanner()
 			.PlanTransfer(
 				sourcePaths: [a],
-				targetFolder: target,
+				destinationFolderPath: target,
 				mode: FileTransferMode.Move,
 				resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.Overwrite }
 			);
@@ -310,4 +310,20 @@ public sealed class FileOperationPlannerTransferTests
 		Assert.IsFalse(inverse.Steps[1].OnlyIfEmpty);
 		Assert.AreEqual("Undo Mixed", inverse.Label);
 	}
+
+	[TestMethod]
+	public void GetFolderOf_OfAFolder_IsTheFolderItselfAndOfAFileTheFolderAboveIt()
+	{
+		string folder = _tree.AddFolder("docs");
+		string file = _tree.AddFile("docs/a.txt");
+
+		FileOperationPlanner planner = CreatePlanner();
+
+		Assert.AreEqual(folder, planner.GetFolderOf(folder));
+		Assert.AreEqual(folder, planner.GetFolderOf(file));
+	}
+
+	[TestMethod]
+	public void GetFolderOf_OfNull_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => CreatePlanner().GetFolderOf(null!));
 }
