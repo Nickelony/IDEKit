@@ -108,8 +108,8 @@ Nickelony.Toolkit.Tasks.TaskDefinition.Matchers.init -> void
 Nickelony.Toolkit.Tasks.TaskDefinition.Name.get -> string!
 Nickelony.Toolkit.Tasks.TaskDefinition.Name.init -> void
 Nickelony.Toolkit.Tasks.TaskDefinition.TaskDefinition() -> void
-Nickelony.Toolkit.Tasks.TaskDefinition.WorkingFolderPath.get -> string?
-Nickelony.Toolkit.Tasks.TaskDefinition.WorkingFolderPath.init -> void
+Nickelony.Toolkit.Tasks.TaskDefinition.WorkingDirectory.get -> string?
+Nickelony.Toolkit.Tasks.TaskDefinition.WorkingDirectory.init -> void
 Nickelony.Toolkit.Tasks.TaskProblemSet
 Nickelony.Toolkit.Tasks.TaskProblemSet.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskProblemSet!
 Nickelony.Toolkit.Tasks.TaskProblemSet.Deconstruct(out string! TaskName, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatch!>! Problems) -> void

@@ -32,7 +32,7 @@ internal static class SettingsBuilder
 				["workspace"] = new JsonObject
 				{
 					["checkThirdParty"] = DisabledSettingValue,
-					["library"] = CopyNonBlankEntries(options.AdditionalLibraryDirectories),
+					["library"] = CopyNonBlankEntries(options.AdditionalLibraryFolders),
 				},
 
 				["completion"] = new JsonObject

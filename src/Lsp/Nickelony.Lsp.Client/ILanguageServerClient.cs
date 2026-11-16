@@ -215,7 +215,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	Task SendNotificationAsync(string method, object? parameters, CancellationToken cancellationToken);
 
 	/// <summary>Adds a workspace folder and tells a server that asked for the notification.</summary>
-	/// <param name="directoryPath">The absolute path of the directory to add.</param>
+	/// <param name="folderPath">The absolute path of the directory to add.</param>
 	/// <param name="cancellationToken">
 	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection
 	/// may still be sent.
@@ -227,9 +227,9 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <paramref name="cancellationToken"/> is canceled before the change applies or the notification is dispatched.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="directoryPath"/> is empty, whitespace-only or relative.
+	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
-	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
 	/// <remarks>
 	/// <para>
@@ -245,10 +245,10 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// so the server hears of the changes in the order they applied.
 	/// </para>
 	/// </remarks>
-	Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken);
+	Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken);
 
 	/// <summary>Removes a workspace folder and tells a server that asked for the notification.</summary>
-	/// <param name="directoryPath">The absolute path of the directory to remove.</param>
+	/// <param name="folderPath">The absolute path of the directory to remove.</param>
 	/// <param name="cancellationToken">
 	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection
 	/// may still be sent.
@@ -260,14 +260,14 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <paramref name="cancellationToken"/> is canceled before the change applies or the notification is dispatched.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="directoryPath"/> is empty, whitespace-only or relative.
+	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
-	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
 	/// <remarks>
 	/// The change otherwise behaves as <see cref="AddWorkspaceFolderAsync"/> describes.
 	/// </remarks>
-	Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken);
+	Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken);
 
 	/// <summary>
 	/// Sets the trace level of the language server, now and for every session the client starts afterwards.

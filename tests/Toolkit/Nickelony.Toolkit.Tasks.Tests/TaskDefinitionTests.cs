@@ -26,7 +26,7 @@ public sealed class TaskDefinitionTests
 		Assert.IsEmpty(task.ArgumentList);
 		Assert.IsEmpty(task.EnvironmentVariables);
 		Assert.IsEmpty(task.Matchers);
-		Assert.IsNull(task.WorkingFolderPath);
+		Assert.IsNull(task.WorkingDirectory);
 		Assert.IsFalse(task.IsBackground);
 	}
 

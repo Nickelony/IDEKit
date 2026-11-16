@@ -45,7 +45,7 @@ public sealed class SettingsBuilderTests
 			EnableInlayHints = true,
 			EnableCodeLenses = true,
 			DisabledDiagnostics = ["unused-local"],
-			AdditionalLibraryDirectories = [Path.Combine(TestPaths.Root, "Libraries", "Extra")],
+			AdditionalLibraryFolders = [Path.Combine(TestPaths.Root, "Libraries", "Extra")],
 		};
 
 		JsonElement lua = CreateSettings(options).GetProperty("Lua");
@@ -95,7 +95,7 @@ public sealed class SettingsBuilderTests
 		JsonElement lua = CreateSettings(
 				new LuaLanguageServerOptions
 				{
-					AdditionalLibraryDirectories =
+					AdditionalLibraryFolders =
 					[
 						Path.Combine(TestPaths.Root, "Libraries", "A"),
 						"   ",

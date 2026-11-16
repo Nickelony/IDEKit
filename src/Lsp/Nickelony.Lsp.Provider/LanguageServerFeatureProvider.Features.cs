@@ -659,32 +659,32 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default)
+	public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
+		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 
 		return ChangeWorkspaceFolderAsync(
 			static (client, path, token) => client.AddWorkspaceFolderAsync(path, token),
-			directoryPath,
+			folderPath,
 			cancellationToken
 		);
 	}
 
 	/// <inheritdoc/>
-	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default)
+	public Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
+		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 
 		return ChangeWorkspaceFolderAsync(
 			static (client, path, token) => client.RemoveWorkspaceFolderAsync(path, token),
-			directoryPath,
+			folderPath,
 			cancellationToken
 		);
 	}
 
 	private async Task<bool> ChangeWorkspaceFolderAsync(
 		Func<ILanguageServerClient, string, CancellationToken, Task<bool>> change,
-		string directoryPath,
+		string folderPath,
 		CancellationToken cancellationToken
 	)
 	{
@@ -693,7 +693,7 @@ public sealed partial class LanguageServerFeatureProvider
 
 		try
 		{
-			return await change(client, directoryPath, cancellationToken).ConfigureAwait(false);
+			return await change(client, folderPath, cancellationToken).ConfigureAwait(false);
 		}
 		catch (ObjectDisposedException)
 		{

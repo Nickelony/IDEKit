@@ -270,47 +270,47 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	public event EventHandler<WorkspaceFoldersChangedEventArgs>? WorkspaceFoldersChanged;
 
-	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
+	public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken)
 	{
 		ThrowIfDisposed();
 
-		if (WorkspaceFolders.Paths.Contains(directoryPath))
+		if (WorkspaceFolders.Paths.Contains(folderPath))
 			return Task.FromResult(false);
 
 		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
 
 		WorkspaceFolders = new WorkspaceFoldersSnapshot(
 			previous.Version + 1,
-			[.. previous.Paths, directoryPath],
-			[.. previous.Folders, new WorkspaceFolder(directoryPath, directoryPath)]
+			[.. previous.Paths, folderPath],
+			[.. previous.Folders, new WorkspaceFolder(folderPath, folderPath)]
 		);
 
 		WorkspaceFoldersChanged?.Invoke(
 			this,
-			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [directoryPath], removedPaths: [])
+			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [folderPath], removedPaths: [])
 		);
 
 		return Task.FromResult(true);
 	}
 
-	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken)
+	public Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken)
 	{
 		ThrowIfDisposed();
 
-		if (!WorkspaceFolders.Paths.Contains(directoryPath))
+		if (!WorkspaceFolders.Paths.Contains(folderPath))
 			return Task.FromResult(false);
 
 		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
 
 		WorkspaceFolders = new WorkspaceFoldersSnapshot(
 			previous.Version + 1,
-			[.. previous.Paths.Where(path => path != directoryPath)],
-			[.. previous.Folders.Where(folder => folder.Uri != directoryPath)]
+			[.. previous.Paths.Where(path => path != folderPath)],
+			[.. previous.Folders.Where(folder => folder.Uri != folderPath)]
 		);
 
 		WorkspaceFoldersChanged?.Invoke(
 			this,
-			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [directoryPath])
+			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [folderPath])
 		);
 
 		return Task.FromResult(true);

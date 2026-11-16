@@ -84,16 +84,16 @@ internal sealed class WorkspaceRoots
 	}
 
 	/// <summary>Adds a root unless the set already holds it.</summary>
-	/// <param name="directoryPath">The root directory to add.</param>
+	/// <param name="folderPath">The root directory to add.</param>
 	/// <returns>The change that was applied, or <see langword="null"/> when the set already held the root.</returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="directoryPath"/> is empty, whitespace-only or relative.
+	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
 	/// <exception cref="NotSupportedException">The path uses a form the host cannot normalize.</exception>
 	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
-	internal WorkspaceFoldersChangedEventArgs? Add(string directoryPath)
+	internal WorkspaceFoldersChangedEventArgs? Add(string folderPath)
 	{
-		string normalizedPath = LocalPath.NormalizeRoots([directoryPath], _identity, nameof(directoryPath))[0];
+		string normalizedPath = LocalPath.NormalizeRoots([folderPath], _identity, nameof(folderPath))[0];
 
 		lock (_syncRoot)
 		{
@@ -117,16 +117,16 @@ internal sealed class WorkspaceRoots
 	}
 
 	/// <summary>Removes a root when the set holds it.</summary>
-	/// <param name="directoryPath">The root directory to remove.</param>
+	/// <param name="folderPath">The root directory to remove.</param>
 	/// <returns>The change that was applied, or <see langword="null"/> when the set did not hold the root.</returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="directoryPath"/> is empty, whitespace-only or relative.
+	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
 	/// <exception cref="NotSupportedException">The path uses a form the host cannot normalize.</exception>
 	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
-	internal WorkspaceFoldersChangedEventArgs? Remove(string directoryPath)
+	internal WorkspaceFoldersChangedEventArgs? Remove(string folderPath)
 	{
-		string normalizedPath = LocalPath.NormalizeRoots([directoryPath], _identity, nameof(directoryPath))[0];
+		string normalizedPath = LocalPath.NormalizeRoots([folderPath], _identity, nameof(folderPath))[0];
 
 		lock (_syncRoot)
 		{

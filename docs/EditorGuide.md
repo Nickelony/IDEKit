@@ -590,8 +590,8 @@ if (step is { Target: { } target } && await ShowAsync(target))
 - **Documents are keyed by `DocumentUri`.** An untitled document has places like a file. The
   `DocumentIdentityPolicy` of `NavigationHistoryOptions` decides which spellings are one document, so a
   case-sensitive volume keeps `File.lua` and `file.lua` apart. `HandleDocumentRenamed` covers a rename, a move
-  and a save as of an untitled document, `HandleDirectoryRenamed` moves the places below a directory, and
-  `HandleDocumentDeleted` and `HandleDirectoryDeleted` drop only the places of what is gone.
+  and a save as of an untitled document, `HandleFolder` moves the places below a directory, and
+  `HandleDocumentDeleted` and `HandleFolder` drop only the places of what is gone.
 - **Each list is bounded.** The back list, the forward list and the list of edit places keep `MaxPlaceCount`
   places (50 by default) each, and the oldest place leaves first.
 - **The last edit location has a list of its own.** `RecordEdit` takes the caret after an edit; an edit within

@@ -555,8 +555,8 @@ Nickelony.CodeKit.Editor.Navigation.NavigationHistory.CanGoBack.get -> bool
 Nickelony.CodeKit.Editor.Navigation.NavigationHistory.CanGoForward.get -> bool
 Nickelony.CodeKit.Editor.Navigation.NavigationHistory.CanGoToLastEdit.get -> bool
 Nickelony.CodeKit.Editor.Navigation.NavigationHistory.CanGoToNextEdit.get -> bool
-Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleDirectoryDeleted(string! directoryPath) -> void
-Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleDirectoryRenamed(string! sourceDirectoryPath, string! destinationDirectoryPath) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleFolderDeleted(string! folderPath) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleFolderRenamed(string! sourceFolderPath, string! destinationFolderPath) -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleDocumentDeleted(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleDocumentRenamed(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationHistory.HandleTextChanged(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.Editing.TextChange change) -> void

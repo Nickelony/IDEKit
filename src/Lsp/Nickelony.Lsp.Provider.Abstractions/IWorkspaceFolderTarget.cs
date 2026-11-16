@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 public interface IWorkspaceFolderTarget
 {
 	/// <summary>Adds a workspace folder.</summary>
-	/// <param name="directoryPath">The absolute path of the directory to add.</param>
+	/// <param name="folderPath">The absolute path of the directory to add.</param>
 	/// <param name="cancellationToken">A token that can cancel waiting for the change to apply.</param>
 	/// <returns>
 	/// <see langword="true"/> when the folder joined the workspace; <see langword="false"/> when the workspace
@@ -20,17 +20,17 @@ public interface IWorkspaceFolderTarget
 	/// <paramref name="cancellationToken"/> is canceled before the change applies.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="directoryPath"/> is empty, whitespace-only or relative.
+	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
-	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A server that is not running learns the folder when it starts. A running server that does not ask for workspace
 	/// folder notifications is not told, as the specification has it, but the provider still watches the folder.
 	/// </remarks>
-	Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default);
+	Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default);
 
 	/// <summary>Removes a workspace folder.</summary>
-	/// <param name="directoryPath">The absolute path of the directory to remove.</param>
+	/// <param name="folderPath">The absolute path of the directory to remove.</param>
 	/// <param name="cancellationToken">A token that can cancel waiting for the change to apply.</param>
 	/// <returns>
 	/// <see langword="true"/> when the folder left the workspace; <see langword="false"/> when the workspace
@@ -41,12 +41,12 @@ public interface IWorkspaceFolderTarget
 	/// <paramref name="cancellationToken"/> is canceled before the change applies.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="directoryPath"/> is empty, whitespace-only or relative.
+	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
-	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// Open documents of the folder stay open, because the host owns them; only the watching and the server's folder
 	/// list change.
 	/// </remarks>
-	Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default);
+	Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default);
 }

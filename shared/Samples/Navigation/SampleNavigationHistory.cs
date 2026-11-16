@@ -87,7 +87,7 @@ internal sealed class SampleNavigationHistory
 	internal void FollowMove(string sourcePath, string destinationPath)
 	{
 		if (Directory.Exists(destinationPath))
-			_history.HandleDirectoryRenamed(sourcePath, destinationPath);
+			_history.HandleFolderRenamed(sourcePath, destinationPath);
 		else
 			_history.HandleDocumentRenamed(SampleDocuments.UriOf(sourcePath), SampleDocuments.UriOf(destinationPath));
 	}
@@ -102,7 +102,7 @@ internal sealed class SampleNavigationHistory
 	internal void ForgetDeleted(string path, bool isFolder)
 	{
 		if (isFolder)
-			_history.HandleDirectoryDeleted(path);
+			_history.HandleFolderDeleted(path);
 		else
 			_history.HandleDocumentDeleted(SampleDocuments.UriOf(path));
 	}

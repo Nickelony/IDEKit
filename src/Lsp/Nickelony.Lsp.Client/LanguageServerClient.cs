@@ -115,12 +115,12 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
-	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken) =>
-		ChangeWorkspaceFoldersAsync(directoryPath, static (roots, path) => roots.Add(path), cancellationToken);
+	public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken) =>
+		ChangeWorkspaceFoldersAsync(folderPath, static (roots, path) => roots.Add(path), cancellationToken);
 
 	/// <inheritdoc/>
-	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken) =>
-		ChangeWorkspaceFoldersAsync(directoryPath, static (roots, path) => roots.Remove(path), cancellationToken);
+	public Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken) =>
+		ChangeWorkspaceFoldersAsync(folderPath, static (roots, path) => roots.Remove(path), cancellationToken);
 
 	/// <inheritdoc/>
 	public async Task SetTraceAsync(TraceValue value, CancellationToken cancellationToken)
@@ -170,19 +170,19 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <summary>Applies one change of the workspace folders, raises the event for it and tells the server.</summary>
-	/// <param name="directoryPath">The directory the change names.</param>
+	/// <param name="folderPath">The directory the change names.</param>
 	/// <param name="apply">
 	/// Applies the change to the roots and returns it, or <see langword="null"/> when it changes nothing.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the change.</param>
 	/// <returns><see langword="true"/> when the roots changed; otherwise, <see langword="false"/>.</returns>
 	private async Task<bool> ChangeWorkspaceFoldersAsync(
-		string directoryPath,
+		string folderPath,
 		Func<WorkspaceRoots, string, WorkspaceFoldersChangedEventArgs?> apply,
 		CancellationToken cancellationToken
 	)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
+		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 
 		Composition.Lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
@@ -192,7 +192,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 
 		try
 		{
-			if (apply(roots, directoryPath) is not { } change)
+			if (apply(roots, folderPath) is not { } change)
 				return false;
 
 			RaiseWorkspaceFoldersChanged(change);

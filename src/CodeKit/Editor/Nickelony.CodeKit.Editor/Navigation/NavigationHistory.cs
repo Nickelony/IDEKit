@@ -197,21 +197,21 @@ public sealed class NavigationHistory
 	}
 
 	/// <summary>Moves the places of every document below a directory to the new path of the directory.</summary>
-	/// <param name="sourceDirectoryPath">The path the directory had.</param>
-	/// <param name="destinationDirectoryPath">The path the directory has now.</param>
+	/// <param name="sourceFolderPath">The path the directory had.</param>
+	/// <param name="destinationFolderPath">The path the directory has now.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">An argument is not a fully qualified local path.</exception>
 	/// <remarks>
 	/// A document belongs to the directory by the case rule of the volume that holds it. Only a <c>file</c> document
 	/// can lie below a directory.
 	/// </remarks>
-	public void HandleDirectoryRenamed(string sourceDirectoryPath, string destinationDirectoryPath)
+	public void HandleFolderRenamed(string sourceFolderPath, string destinationFolderPath)
 	{
-		ArgumentNullException.ThrowIfNull(sourceDirectoryPath);
-		ArgumentNullException.ThrowIfNull(destinationDirectoryPath);
+		ArgumentNullException.ThrowIfNull(sourceFolderPath);
+		ArgumentNullException.ThrowIfNull(destinationFolderPath);
 
-		string source = LocalPath.Normalize(sourceDirectoryPath);
-		string destination = LocalPath.Normalize(destinationDirectoryPath);
+		string source = LocalPath.Normalize(sourceFolderPath);
+		string destination = LocalPath.Normalize(destinationFolderPath);
 
 		foreach (NavigationPlace place in EnumeratePlaces())
 		{
@@ -240,16 +240,16 @@ public sealed class NavigationHistory
 	}
 
 	/// <summary>Drops the places of every document below a directory that was deleted.</summary>
-	/// <param name="directoryPath">The path of the deleted directory.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="directoryPath"/> is <see langword="null"/>.</exception>
+	/// <param name="folderPath">The path of the deleted directory.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="directoryPath"/> is not a fully qualified local path.
+	/// <paramref name="folderPath"/> is not a fully qualified local path.
 	/// </exception>
-	public void HandleDirectoryDeleted(string directoryPath)
+	public void HandleFolderDeleted(string folderPath)
 	{
-		ArgumentNullException.ThrowIfNull(directoryPath);
+		ArgumentNullException.ThrowIfNull(folderPath);
 
-		string directory = LocalPath.Normalize(directoryPath);
+		string directory = LocalPath.Normalize(folderPath);
 
 		Remove(place => place.DocumentUri.LocalPath is { } path && _documents.IsFolderOrDescendant(path, directory));
 	}

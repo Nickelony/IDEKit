@@ -59,14 +59,14 @@ public sealed class TaskRunner
 
 		string command = expansion.Expand(task.Command);
 		string[] arguments = [.. task.ArgumentList.Select(expansion.Expand)];
-		string? workingFolder = task.WorkingFolderPath is { } folder ? expansion.Expand(folder) : expansion.Context.WorkspaceFolderPath;
+		string? workingDirectory = task.WorkingDirectory is { } folder ? expansion.Expand(folder) : expansion.Context.WorkspaceFolderPath;
 
 		var environment = task.EnvironmentVariables.ToDictionary(pair => pair.Key, pair => expansion.Expand(pair.Value));
 
 		(ProblemMatcher Matcher, string? RootPath)[] matchers =
 		[
 			.. task.Matchers.Select(matcher =>
-				(matcher.FileRootPath is { } root ? matcher with { FileRootPath = expansion.Expand(root) } : matcher, workingFolder)
+				(matcher.FileRootPath is { } root ? matcher with { FileRootPath = expansion.Expand(root) } : matcher, workingDirectory)
 			),
 		];
 
@@ -97,7 +97,7 @@ public sealed class TaskRunner
 				{
 					FileName = command,
 					ArgumentList = arguments,
-					WorkingDirectory = workingFolder,
+					WorkingDirectory = workingDirectory,
 					EnvironmentVariables = environment,
 					CreateNoWindow = true,
 					CloseStandardInput = true,

@@ -22,7 +22,7 @@ public sealed class TaskRunnerTests
 			Name = "build",
 			Command = "${env:TOOLS}/compiler",
 			ArgumentList = ["--in", "${file}", "--root=${workspaceFolder}", "${target}"],
-			WorkingFolderPath = "${workspaceFolder}/src",
+			WorkingDirectory = "${workspaceFolder}/src",
 			EnvironmentVariables = new Dictionary<string, string> { ["OUT"] = "${workspaceFolderBasename}.bin" },
 		};
 
@@ -248,7 +248,7 @@ public sealed class TaskRunnerTests
 	public async Task RunAsync_AMatcherWithNoFolder_ReadsRelativeNamesAgainstTheWorkingFolder()
 	{
 		var runner = ScriptedProcessRunner.Printing(["a.cs(1,2): error E1: text"]);
-		TaskDefinition task = TestMatchers.Task(TestMatchers.Flat()) with { WorkingFolderPath = Path.Combine(s_folder, "work") };
+		TaskDefinition task = TestMatchers.Task(TestMatchers.Flat()) with { WorkingDirectory = Path.Combine(s_folder, "work") };
 
 		List<TaskProblemSet> published = [];
 

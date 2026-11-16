@@ -88,7 +88,7 @@ public sealed record TaskDefinition
 	/// <remarks>
 	/// Without a workspace folder either, the tool inherits the working folder of the host.
 	/// </remarks>
-	public string? WorkingFolderPath { get; init; }
+	public string? WorkingDirectory { get; init; }
 
 	/// <summary>
 	/// The environment variables to add or replace for the tool, or an empty collection when none are requested.

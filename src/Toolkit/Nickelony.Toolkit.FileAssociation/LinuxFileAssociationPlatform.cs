@@ -24,21 +24,21 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 
 	private static readonly TimeSpan s_toolTimeout = TimeSpan.FromSeconds(20);
 
-	private readonly string _applicationsDirectory;
-	private readonly string _mimeDirectory;
-	private readonly string _packagesDirectory;
+	private readonly string _applicationsFolder;
+	private readonly string _mimeFolder;
+	private readonly string _packagesFolder;
 
-	private readonly IReadOnlyList<string> _systemApplicationDirectories;
+	private readonly IReadOnlyList<string> _systemApplicationFolders;
 	private readonly IProcessRunner _runner;
 
 	internal LinuxFileAssociationPlatform(string dataHome, IProcessRunner runner, IReadOnlyList<string>? systemDataDirectories = null)
 	{
-		_applicationsDirectory = Path.Combine(dataHome, "applications");
-		_mimeDirectory = Path.Combine(dataHome, "mime");
-		_packagesDirectory = Path.Combine(_mimeDirectory, "packages");
+		_applicationsFolder = Path.Combine(dataHome, "applications");
+		_mimeFolder = Path.Combine(dataHome, "mime");
+		_packagesFolder = Path.Combine(_mimeFolder, "packages");
 		_runner = runner;
 
-		_systemApplicationDirectories =
+		_systemApplicationFolders =
 		[
 			.. (systemDataDirectories ?? DefaultSystemDataDirectories()).Select(directory => Path.Combine(directory, "applications")),
 		];
@@ -59,8 +59,8 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		string identifier = request.ResolveIdentifier();
 		string desktopId = $"{identifier}.desktop";
 		string mimeType = MimeTypeOf(identifier);
-		string desktopPath = Path.Combine(_applicationsDirectory, desktopId);
-		string packagePath = Path.Combine(_packagesDirectory, $"{identifier}.xml");
+		string desktopPath = Path.Combine(_applicationsFolder, desktopId);
+		string packagePath = Path.Combine(_packagesFolder, $"{identifier}.xml");
 		string desktopEntry = BuildDesktopEntry(request, mimeType);
 		string package = BuildMimePackage(request, mimeType);
 
@@ -68,11 +68,11 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		{
 			bool filesChanged = WriteIfDifferent(desktopPath, desktopEntry) | WriteIfDifferent(packagePath, package);
 
-			if (filesChanged && Run(UpdateMimeDatabase, [_mimeDirectory]) is { Succeeded: false } mimeFailure)
+			if (filesChanged && Run(UpdateMimeDatabase, [_mimeFolder]) is { Succeeded: false } mimeFailure)
 				return Failed(UpdateMimeDatabase, mimeFailure);
 
 			if (filesChanged)
-				_ = Run(UpdateDesktopDatabase, [_applicationsDirectory]);
+				_ = Run(UpdateDesktopDatabase, [_applicationsFolder]);
 
 			ProcessRunResult current = Run(XdgMime, ["query", "default", mimeType]);
 
@@ -91,8 +91,8 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 
 	public FileAssociationResult Clear(string extension, string openWith, string identifier)
 	{
-		string packagePath = Path.Combine(_packagesDirectory, $"{identifier}.xml");
-		string desktopPath = Path.Combine(_applicationsDirectory, $"{identifier}.desktop");
+		string packagePath = Path.Combine(_packagesFolder, $"{identifier}.xml");
+		string desktopPath = Path.Combine(_applicationsFolder, $"{identifier}.desktop");
 
 		try
 		{
@@ -102,9 +102,9 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 			if (!removed)
 				return new FileAssociationResult(FileAssociationOutcome.Unchanged);
 
-			ProcessRunResult mime = Run(UpdateMimeDatabase, [_mimeDirectory]);
+			ProcessRunResult mime = Run(UpdateMimeDatabase, [_mimeFolder]);
 
-			_ = Run(UpdateDesktopDatabase, [_applicationsDirectory]);
+			_ = Run(UpdateDesktopDatabase, [_applicationsFolder]);
 
 			return mime.Succeeded ? new FileAssociationResult(FileAssociationOutcome.Applied) : Failed(UpdateMimeDatabase, mime);
 		}
@@ -116,12 +116,12 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 
 	public string? GetAssociatedExecutable(string extension)
 	{
-		string probeDirectory = Path.Combine(Path.GetTempPath(), $"nickelony-association-{Guid.NewGuid():N}");
+		string probeFolder = Path.Combine(Path.GetTempPath(), $"nickelony-association-{Guid.NewGuid():N}");
 
 		try
 		{
-			Directory.CreateDirectory(probeDirectory);
-			string probe = Path.Combine(probeDirectory, $"probe{extension}");
+			Directory.CreateDirectory(probeFolder);
+			string probe = Path.Combine(probeFolder, $"probe{extension}");
 			File.WriteAllBytes(probe, []);
 			ProcessRunResult type = Run(XdgMime, ["query", "filetype", probe]);
 
@@ -141,7 +141,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 		finally
 		{
-			DeleteIfPossible(probeDirectory);
+			DeleteIfPossible(probeFolder);
 		}
 	}
 
@@ -328,7 +328,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 
 	private string? FindDesktopEntry(string desktopId)
 	{
-		foreach (string directory in (string[])[_applicationsDirectory, .. _systemApplicationDirectories])
+		foreach (string directory in (string[])[_applicationsFolder, .. _systemApplicationFolders])
 		{
 			string candidate = Path.Combine(directory, desktopId);
 

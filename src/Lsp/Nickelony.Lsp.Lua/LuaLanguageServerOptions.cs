@@ -8,16 +8,16 @@ namespace Nickelony.Lsp.Lua;
 /// A consumer can instead declare them in the workspace's own <c>.luarc.json</c>, which LuaLS re-reads on change.
 /// </para>
 /// <para>
-/// Record equality compares <see cref="AdditionalLibraryDirectories"/>
-/// and <see cref="DisabledDiagnostics"/> by reference, and each initializer stores its own copy of the list,
-/// so two instances that each set a list are not equal even when both were built from the same source list.
+/// Record equality compares <see cref="AdditionalLibraryFolders"/> and <see cref="DisabledDiagnostics"/> by reference,
+/// and each initializer stores its own copy of the list, so two instances that each set a list are not equal
+/// even when both were built from the same source list.
 /// </para>
 /// </remarks>
 public sealed record LuaLanguageServerOptions
 {
 	private string _runtimeVersion = "Lua 5.4";
 
-	private IReadOnlyList<string> _additionalLibraryDirectories = [];
+	private IReadOnlyList<string> _additionalLibraryFolders = [];
 	private IReadOnlyList<string> _disabledDiagnostics = [];
 
 	/// <summary>The shared default options instance.</summary>
@@ -42,13 +42,13 @@ public sealed record LuaLanguageServerOptions
 
 	/// <summary>The additional library folders forwarded to LuaLS, which defaults to an empty list.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public IReadOnlyList<string> AdditionalLibraryDirectories
+	public IReadOnlyList<string> AdditionalLibraryFolders
 	{
-		get => _additionalLibraryDirectories;
+		get => _additionalLibraryFolders;
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
-			_additionalLibraryDirectories = [.. value];
+			_additionalLibraryFolders = [.. value];
 		}
 	}
 

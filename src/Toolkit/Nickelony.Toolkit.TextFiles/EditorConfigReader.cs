@@ -36,13 +36,13 @@ public static class EditorConfigReader
 		ArgumentNullException.ThrowIfNull(filePath);
 
 		string fullPath = Path.GetFullPath(filePath);
-		List<(string Directory, EditorConfigFile File)> files = FindFiles(fullPath);
+		List<(string Folder, EditorConfigFile File)> files = FindFiles(fullPath);
 
 		Dictionary<string, string> properties = [];
 
 		for (int i = files.Count - 1; i >= 0; i--)
 		{
-			string relativePath = Path.GetRelativePath(files[i].Directory, fullPath).Replace('\\', '/');
+			string relativePath = Path.GetRelativePath(files[i].Folder, fullPath).Replace('\\', '/');
 
 			foreach (EditorConfigSection section in files[i].File.Sections.Where(section => section.Glob.IsMatch(relativePath)))
 			{
@@ -59,9 +59,9 @@ public static class EditorConfigReader
 		return CreateSettings(properties);
 	}
 
-	private static List<(string Directory, EditorConfigFile File)> FindFiles(string fullPath)
+	private static List<(string Folder, EditorConfigFile File)> FindFiles(string fullPath)
 	{
-		List<(string Directory, EditorConfigFile File)> files = [];
+		List<(string Folder, EditorConfigFile File)> files = [];
 
 		for (string? directory = Path.GetDirectoryName(fullPath); directory is not null; directory = Path.GetDirectoryName(directory))
 		{

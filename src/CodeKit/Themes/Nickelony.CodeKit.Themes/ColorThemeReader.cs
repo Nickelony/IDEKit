@@ -97,7 +97,7 @@ public sealed partial class ColorThemeReader
 
 	/// <summary>Reads theme text that is not in a file.</summary>
 	/// <param name="json">The text of the theme file.</param>
-	/// <param name="includeDirectory">
+	/// <param name="baseDirectory">
 	/// The folder that an <c>include</c> of the text
 	/// is relative to, or <see langword="null"/> when the text has none, which makes an include an issue.
 	/// </param>
@@ -106,7 +106,7 @@ public sealed partial class ColorThemeReader
 	/// <see langword="null"/> takes the <c>type</c> of the text, or the kind of its background when it has none.
 	/// </param>
 	/// <returns>The theme, or the issue that stopped the read.</returns>
-	public ColorThemeReadResult Read(string json, string? includeDirectory = null, ColorThemeKind? kind = null)
+	public ColorThemeReadResult Read(string json, string? baseDirectory = null, ColorThemeKind? kind = null)
 	{
 		ArgumentNullException.ThrowIfNull(json);
 
@@ -114,7 +114,7 @@ public sealed partial class ColorThemeReader
 		{
 			ThemeDocument document = Load(
 				file: new ThemeFile(Encoding.UTF8.GetBytes(json), FilePath: null),
-				directory: includeDirectory,
+				directory: baseDirectory,
 				chain: new HashSet<string>(s_pathComparer),
 				depth: 0
 			);

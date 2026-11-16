@@ -98,7 +98,7 @@ public sealed class NavigationHistoryRetargetingTests
 	}
 
 	[TestMethod]
-	public void HandleDirectoryRenamed_RetargetsTheDocumentsBelowTheDirectory()
+	public void HandleFolderRenamed_RetargetsTheDocumentsBelowTheDirectory()
 	{
 		var host = new NavigationHistoryTestHost();
 
@@ -110,14 +110,14 @@ public sealed class NavigationHistoryRetargetingTests
 		host.MoveTo(y, 5);
 		host.MoveTo(z, 5);
 
-		host.History.HandleDirectoryRenamed(Path.Combine(Folder, "src"), Path.Combine(Folder, "lib"));
+		host.History.HandleFolderRenamed(Path.Combine(Folder, "src"), Path.Combine(Folder, "lib"));
 
 		Assert.AreEqual(At(FileUri("lib", "sub", "y.lua"), 5), host.GoBack(At(z, 5)));
 		Assert.AreEqual(At(FileUri("lib", "x.lua"), 5), host.GoBack(At(FileUri("lib", "sub", "y.lua"), 5)));
 	}
 
 	[TestMethod]
-	public void HandleDirectoryRenamed_LeavesASiblingThatSharesTheNamePrefix()
+	public void HandleFolderRenamed_LeavesASiblingThatSharesTheNamePrefix()
 	{
 		var host = new NavigationHistoryTestHost();
 
@@ -127,13 +127,13 @@ public sealed class NavigationHistoryRetargetingTests
 		host.MoveTo(sibling, 5);
 		host.MoveTo(z, 5);
 
-		host.History.HandleDirectoryRenamed(Path.Combine(Folder, "src"), Path.Combine(Folder, "lib"));
+		host.History.HandleFolderRenamed(Path.Combine(Folder, "src"), Path.Combine(Folder, "lib"));
 
 		Assert.AreEqual(At(sibling, 5), host.GoBack(At(z, 5)));
 	}
 
 	[TestMethod]
-	public void HandleDirectoryRenamed_FollowsTheCaseRuleOfThePolicy()
+	public void HandleFolderRenamed_FollowsTheCaseRuleOfThePolicy()
 	{
 		var host = new NavigationHistoryTestHost(new NavigationHistoryOptions { IdentityPolicy = s_caseSensitive });
 
@@ -143,7 +143,7 @@ public sealed class NavigationHistoryRetargetingTests
 		host.MoveTo(upper, 5);
 		host.MoveTo(z, 5);
 
-		host.History.HandleDirectoryRenamed(Path.Combine(Folder, "src"), Path.Combine(Folder, "lib"));
+		host.History.HandleFolderRenamed(Path.Combine(Folder, "src"), Path.Combine(Folder, "lib"));
 
 		// On a case-sensitive volume, SRC is not src.
 		Assert.AreEqual(At(upper, 5), host.GoBack(At(z, 5)));
@@ -279,7 +279,7 @@ public sealed class NavigationHistoryRetargetingTests
 	}
 
 	[TestMethod]
-	public void HandleDirectoryDeleted_DropsTheDocumentsBelowTheDirectoryOnly()
+	public void HandleFolderDeleted_DropsTheDocumentsBelowTheDirectoryOnly()
 	{
 		var host = new NavigationHistoryTestHost();
 
@@ -293,7 +293,7 @@ public sealed class NavigationHistoryRetargetingTests
 		host.MoveTo(sibling, 5);
 		host.MoveTo(z, 5);
 
-		host.History.HandleDirectoryDeleted(Path.Combine(Folder, "src"));
+		host.History.HandleFolderDeleted(Path.Combine(Folder, "src"));
 
 		List<NavigationLocation> places = host.GoBackToTheEnd(At(z, 5));
 
@@ -311,8 +311,8 @@ public sealed class NavigationHistoryRetargetingTests
 		host.MoveTo(untitled, 30);
 		host.MoveTo(z, 5);
 
-		host.History.HandleDirectoryDeleted(Folder);
-		host.History.HandleDirectoryRenamed(Folder, Path.Combine(Path.GetTempPath(), "moved"));
+		host.History.HandleFolderDeleted(Folder);
+		host.History.HandleFolderRenamed(Folder, Path.Combine(Path.GetTempPath(), "moved"));
 
 		Assert.AreEqual(At(untitled, 30), host.GoBack(At(z, 5)));
 	}
@@ -327,8 +327,8 @@ public sealed class NavigationHistoryRetargetingTests
 		Assert.Throws<ArgumentNullException>(() => host.History.HandleDocumentRenamed(oldDocumentUri: null!, a));
 		Assert.Throws<ArgumentNullException>(() => host.History.HandleDocumentRenamed(a, newDocumentUri: null!));
 		Assert.Throws<ArgumentNullException>(() => host.History.HandleDocumentDeleted(documentUri: null!));
-		Assert.Throws<ArgumentNullException>(() => host.History.HandleDirectoryRenamed(sourceDirectoryPath: null!, Folder));
-		Assert.Throws<ArgumentNullException>(() => host.History.HandleDirectoryRenamed(Folder, destinationDirectoryPath: null!));
-		Assert.Throws<ArgumentNullException>(() => host.History.HandleDirectoryDeleted(directoryPath: null!));
+		Assert.Throws<ArgumentNullException>(() => host.History.HandleFolderRenamed(sourceFolderPath: null!, Folder));
+		Assert.Throws<ArgumentNullException>(() => host.History.HandleFolderRenamed(Folder, destinationFolderPath: null!));
+		Assert.Throws<ArgumentNullException>(() => host.History.HandleFolderDeleted(folderPath: null!));
 	}
 }

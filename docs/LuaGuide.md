@@ -57,7 +57,7 @@ answer yes by itself. A host-supplied client sends the initialization options it
 
 ## Library folders and `.luarc.json`
 
-Additional library folders can be declared through `AdditionalLibraryDirectories` (workspace-relative paths are
+Additional library folders can be declared through `AdditionalLibraryFolders` (workspace-relative paths are
 resolved by LuaLS against the workspace folder) or through the workspace's own `.luarc.json` as
 `workspace.library`. The provider watches the configuration file and sends `workspace/didChangeConfiguration` when it
 changes, so a folder that appears later is picked up automatically.

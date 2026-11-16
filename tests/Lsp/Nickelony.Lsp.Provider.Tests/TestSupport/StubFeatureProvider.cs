@@ -255,11 +255,11 @@ internal sealed class StubFeatureProvider
 
 	public void SaveDocument(DocumentUri documentUri) => Run<object?>(nameof(SaveDocument), [documentUri], null);
 
-	public Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default) =>
-		Run(nameof(AddWorkspaceFolderAsync), [directoryPath, cancellationToken], Task.FromResult(false));
+	public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default) =>
+		Run(nameof(AddWorkspaceFolderAsync), [folderPath, cancellationToken], Task.FromResult(false));
 
-	public Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default) =>
-		Run(nameof(RemoveWorkspaceFolderAsync), [directoryPath, cancellationToken], Task.FromResult(false));
+	public Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default) =>
+		Run(nameof(RemoveWorkspaceFolderAsync), [folderPath, cancellationToken], Task.FromResult(false));
 
 	public Task<WorkspaceEdit?> WillSaveDocumentAsync(
 		DocumentUri documentUri,

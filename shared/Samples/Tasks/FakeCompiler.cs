@@ -92,7 +92,7 @@ internal static class FakeCompiler
 	/// <summary>Runs the tool.</summary>
 	/// <param name="args">The mode and the file or folder to read, without <see cref="Argument"/>.</param>
 	/// <param name="output">Receives the output, each line flushed when it is written.</param>
-	/// <param name="workingFolder">
+	/// <param name="workingDirectory">
 	/// The folder that a relative path of the arguments is relative to and that the names of the output
 	/// are relative to.
 	/// </param>
@@ -103,7 +103,7 @@ internal static class FakeCompiler
 	internal static int Run(
 		IReadOnlyList<string> args,
 		TextWriter output,
-		string? workingFolder = null,
+		string? workingDirectory = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -113,8 +113,8 @@ internal static class FakeCompiler
 			return 2;
 		}
 
-		string baseFolder = workingFolder ?? Environment.CurrentDirectory;
-		string path = Path.GetFullPath(args[1], baseFolder);
+		string baseDirectory = workingDirectory ?? Environment.CurrentDirectory;
+		string path = Path.GetFullPath(args[1], baseDirectory);
 
 		if (!File.Exists(path) && !Directory.Exists(path))
 		{
@@ -125,20 +125,20 @@ internal static class FakeCompiler
 		switch (args[0])
 		{
 			case LintMode:
-				return PrintReport(output, path, baseFolder);
+				return PrintReport(output, path, baseDirectory);
 
 			case WatchMode:
-				Watch(output, path, baseFolder, cancellationToken);
+				Watch(output, path, baseDirectory, cancellationToken);
 				return 0;
 
 			default:
-				return PrintChecks(output, path, baseFolder);
+				return PrintChecks(output, path, baseDirectory);
 		}
 	}
 
-	private static int PrintChecks(TextWriter output, string path, string baseFolder)
+	private static int PrintChecks(TextWriter output, string path, string baseDirectory)
 	{
-		List<Finding> findings = Scan(path, baseFolder, CheckLine);
+		List<Finding> findings = Scan(path, baseDirectory, CheckLine);
 
 		foreach (Finding finding in findings)
 			Write(output, $"{finding.File}({finding.Line},{finding.Column}): {finding.Severity} {finding.Code}: {finding.Message}");
@@ -148,9 +148,9 @@ internal static class FakeCompiler
 		return findings.Any(static finding => finding.Severity == "error") ? 1 : 0;
 	}
 
-	private static int PrintReport(TextWriter output, string path, string baseFolder)
+	private static int PrintReport(TextWriter output, string path, string baseDirectory)
 	{
-		List<Finding> findings = Scan(path, baseFolder, LintLine);
+		List<Finding> findings = Scan(path, baseDirectory, LintLine);
 
 		foreach (IGrouping<string, Finding> file in findings.GroupBy(static finding => finding.File))
 		{
@@ -168,7 +168,7 @@ internal static class FakeCompiler
 	}
 
 	// The first pass starts at once, and each later one starts after a file was added, removed or written, as a compiler in watch mode does.
-	private static void Watch(TextWriter output, string path, string baseFolder, CancellationToken cancellationToken)
+	private static void Watch(TextWriter output, string path, string baseDirectory, CancellationToken cancellationToken)
 	{
 		string? seen = null;
 
@@ -182,7 +182,7 @@ internal static class FakeCompiler
 
 				Write(output, "[watch] Starting compilation...");
 
-				List<Finding> findings = Scan(path, baseFolder, CheckLine);
+				List<Finding> findings = Scan(path, baseDirectory, CheckLine);
 
 				foreach (Finding finding in findings)
 					Write(output, $"{finding.File}({finding.Line},{finding.Column}): {finding.Severity} {finding.Code}: {finding.Message}");
@@ -207,13 +207,13 @@ internal static class FakeCompiler
 		return signature.ToString();
 	}
 
-	private static List<Finding> Scan(string path, string baseFolder, Func<string, int, string, IEnumerable<Finding>> readLine)
+	private static List<Finding> Scan(string path, string baseDirectory, Func<string, int, string, IEnumerable<Finding>> readLine)
 	{
 		List<Finding> findings = [];
 
 		foreach (string file in FindFiles(path))
 		{
-			string name = Path.GetRelativePath(baseFolder, file).Replace('\\', '/');
+			string name = Path.GetRelativePath(baseDirectory, file).Replace('\\', '/');
 			string[] lines = File.ReadAllLines(file);
 
 			for (int index = 0; index < lines.Length; index++)

@@ -32,7 +32,7 @@ public sealed class FakeCompilerTests
 	private static (int ExitCode, string[] Lines) Run(TemporaryDirectory directory, params string[] args)
 	{
 		var output = new StringWriter();
-		int exitCode = FakeCompiler.Run(args, output, workingFolder: directory.Path);
+		int exitCode = FakeCompiler.Run(args, output, workingDirectory: directory.Path);
 
 		return (exitCode, output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries));
 	}
@@ -130,7 +130,7 @@ public sealed class FakeCompilerTests
 		var output = new SignalingWriter(line => line.StartsWith("[watch] Found", StringComparison.Ordinal));
 
 		Task<int> run = Task.Run(
-			() => FakeCompiler.Run(args: [FakeCompiler.WatchMode, "."], output, workingFolder: directory.Path, cancellationToken: stop.Token),
+			() => FakeCompiler.Run(args: [FakeCompiler.WatchMode, "."], output, workingDirectory: directory.Path, cancellationToken: stop.Token),
 			TestContext.CancellationToken
 		);
 

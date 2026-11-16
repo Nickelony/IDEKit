@@ -530,14 +530,14 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <remarks>
 	/// Every member is told, and the result is <see langword="true"/> when a member took the folder.
 	/// </remarks>
-	public async Task<bool> AddWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default)
+	public async Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(directoryPath);
+		ArgumentNullException.ThrowIfNull(folderPath);
 
 		List<bool> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				ask: member => member.AddWorkspaceFolderAsync(directoryPath, cancellationToken),
+				ask: member => member.AddWorkspaceFolderAsync(folderPath, cancellationToken),
 				fallback: false,
 				cancellationToken
 			)
@@ -547,14 +547,14 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public async Task<bool> RemoveWorkspaceFolderAsync(string directoryPath, CancellationToken cancellationToken = default)
+	public async Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(directoryPath);
+		ArgumentNullException.ThrowIfNull(folderPath);
 
 		List<bool> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				ask: member => member.RemoveWorkspaceFolderAsync(directoryPath, cancellationToken),
+				ask: member => member.RemoveWorkspaceFolderAsync(folderPath, cancellationToken),
 				fallback: false,
 				cancellationToken
 			)
