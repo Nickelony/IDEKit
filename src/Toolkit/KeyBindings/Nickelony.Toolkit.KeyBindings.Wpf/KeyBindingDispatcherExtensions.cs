@@ -28,14 +28,37 @@ public static class KeyBindingDispatcherExtensions
 	/// The filter options, or <see langword="null"/> for <see cref="KeyDownHandlingOptions.Default"/>.
 	/// </param>
 	/// <returns>
+	/// <para>
+	/// The outcome of the press:
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
 	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a key chord was recognized, the command can run,
-	/// and the command was handed to the run callback. <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key
-	/// continued or started a chord. <see cref="KeyStrokeDispatchOutcome.Abandoned"/> when the key
-	/// could not continue the chord in progress. An auto-repeat the options ignore reports
-	/// the outcome of the consumed press it repeats. Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/>,
-	/// for events that are already handled, other auto-repeat and AltGr events
-	/// the options ignore, modifier-only strokes, IME-processed keys, and strokes that neither complete nor continue
-	/// a bound chord when no chord is in progress.
+	/// and the command was handed to the run callback.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key continued or started a chord.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="KeyStrokeDispatchOutcome.Abandoned"/> when the key could not continue the chord in progress.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/> for events that are already handled,
+	/// other auto-repeat and AltGr events the options ignore, modifier-only strokes, IME-processed keys,
+	/// and strokes that neither complete nor continue a bound chord when no chord is in progress.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// <para>
+	/// An auto-repeat the options ignore reports the outcome of the consumed press it repeats.
+	/// </para>
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="dispatcher"/> or <paramref name="e"/> is <see langword="null"/>.
