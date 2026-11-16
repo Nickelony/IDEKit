@@ -589,6 +589,73 @@ test compares the sketch with `PublicAPI.Unshipped.txt`.
 
 Done when no signature of the note can differ from the code without a test failing, or the note holds none.
 
+### QUICKPICK-1 - Buttons on a quick pick row
+**Value 45 · M · feature · Nickelony.Toolkit.QuickPick**
+
+A row of the quick pick has no button, so the open editors mode cannot close a tab from its row, and the files mode
+cannot remove a path from the recently opened group. A `QuickPickItem` takes buttons, each with an icon key, a
+tooltip and a tag; a click raises the provider's `ButtonClickedAsync` with the item and the button, and the provider
+decides whether the popup stays open and whether the list is built again. The WPF and Avalonia presenters draw the
+buttons at the end of the row and keep the keyboard path through the row unchanged.
+
+Done when the open editors mode closes a tab from its row and keeps the popup open, the files mode removes a
+recently opened path from its row, and both presenters have a test that clicks a button.
+
+### MCP-1 - Send the result of a command as structured content
+**Value 45 · M · feature · Nickelony.Toolkit.Commands.Mcp**
+
+A command that declares a result schema answers a `run_command` call as JSON text, so a client that reads the
+2025-06-18 revision of the protocol sees a string and not a typed value. The descriptors of the four tools declare an
+`outputSchema`, and a successful answer carries the value as `structuredContent` beside the text that older clients
+read. The error answers stay text.
+
+Done when a client that asks for the tools list reads an `outputSchema`, a successful `run_command` answer
+carries `structuredContent` that validates against the schema of the command, and a client that ignores it still
+reads the text.
+
+### QUICKPICK-2 - Pick several rows of a quick pick
+**Value 35 · M · feature · Nickelony.Toolkit.QuickPick**
+
+A quick pick accepts one row. A provider that offers a set, such as the files to stage or the tabs to close, has no
+way to take several, and a host builds a dialog for it. A provider declares that its mode picks many, each row shows a
+check box that Space toggles, and the accept call carries the picked items in the order of the list.
+
+Done when a mode of the sample picks several rows with the keyboard and the mouse, the accept call carries the
+picked items, and a provider that does not declare it behaves as before.
+
+### COMMANDS-1 - Claim a single run by the preset target
+**Value 35 · S · feature · Nickelony.Toolkit.Commands**
+
+A single-run command turns a second run away, but the claim is keyed by the id of the descriptor, so a preset of the
+command and the command itself, which run one handler, can run at the same time. The claim is keyed by
+`PresetTargetId ?? Id`, so the preset and its target exclude each other, and a preset reports the command as busy
+while its target runs.
+
+Done when a test starts the target and then its preset and reads `Unavailable` for the preset, and the same with the
+two swapped.
+
+### COMMANDS-2 - Split the tool set of the agent bridge and the interim list of the quick pick controller
+**Value 30 · S · design · Nickelony.Toolkit.Commands.Mcp, Nickelony.Toolkit.QuickPick**
+
+`CommandMcpToolSet` holds the argument reader, the turn of the actions and the four tools in one class, and
+`QuickPickController` holds six fields and three methods for the interim list of a streaming provider next to its
+query and selection logic. An internal argument reader and an internal turn gate leave the tool set with the tools,
+and an internal interim list leaves the controller with the query and the selection, each behind the same public
+surface.
+
+Done when each class keeps its public surface and its tests, and each of the three internal types has a test of its
+own.
+
+### QUICKPICK-3 - Take the palette icon from the icon id of a command first
+**Value 25 · S · feature · Nickelony.Toolkit.QuickPick.Commands**
+
+The palette shows the icon of a command by its `Category`, while a menu shows it by `IconId`, so a command that sets
+`WithIcon` shows its icon in the menu and the category icon in the palette. The palette takes the `IconId` of the
+descriptor and falls back to the `Category`, and the icon factory of the host keeps receiving one key.
+
+Done when a command with an icon id shows it in the palette, a command without one shows its category as before, and
+a test reads the icon key of both rows.
+
 ### SAMPLES-1 - Named layouts in the Avalonia sample
 **Value 25 · S · feature · Nickelony.Samples.Avalonia**
 
