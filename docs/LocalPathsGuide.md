@@ -4,7 +4,7 @@
 application agrees on which paths are the same file. It normalizes a path, compares two paths by a case rule the host
 chooses, tests whether a path lies below a folder, finds the casing of a path on disk, and converts a path to a `file:`
 URI and back. It tells a link from the other entries of a folder, and it names a document that is not a file by URI. This
-guide owns the case policy, the identity rule, the link test, the URI rules and the document identity. The package references nothing, so a host with no editor takes it as it is.
+guide owns the case policy, the identity rule, the link test, the URI rules and the document identity. The package references nothing, so a host with no editor can use it as it is.
 
 ## Example
 
@@ -117,7 +117,7 @@ IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref
 - **An entry without the attribute costs no call.** The probe answers `false` from the attributes of the entry.
 - **Reading a link target never reads content.** It opens the entry itself, so a placeholder stays online only.
 - **A link target that cannot be read counts as a link.** A walk skips what it cannot show to be an ordinary entry.
-- **A path form takes the attributes the caller read.** `IsLink(path, attributes)` serves a caller that read them to
+- **A path form uses the attributes the caller read.** `IsLink(path, attributes)` serves a caller that read them to
   tell a folder from a file, so the probe reads none again.
 
 ## File URIs
@@ -180,7 +180,7 @@ var titles = new Dictionary<DocumentUri, string>(identity.Comparer) { [unsaved] 
 - **`DocumentUri` is equal to another URI with the same normalized text.** `Equals`, `==` and `GetHashCode`
   compare that text ordinally, so a record that holds a URI and a default dictionary behave by value. Two
   spellings that differ by case are two URIs here, because whether they are one document depends on the
-  policy, so a dictionary or a set of documents takes the `Comparer` of one, as the example shows.
+  policy, so a dictionary or a set of documents uses the `Comparer` of one, as the example shows.
 
 ### The policy
 
