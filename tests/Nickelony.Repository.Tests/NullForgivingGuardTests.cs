@@ -60,12 +60,12 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Highlighting/IncrementalLineStateCache.cs: IncrementalLineStateCache.EnsureFirstLineStateCached: default!",
+			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Scanning/IncrementalLineStateCache.cs: IncrementalLineStateCache.EnsureFirstLineStateCached: default!",
 			"The state of the first line is the documented default(TState), which a reference state type may leave null."
 		),
 
 		(
-			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Highlighting/IncrementalLineStateCache.cs: IncrementalLineStateCache.GetLineStartState: default!",
+			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Scanning/IncrementalLineStateCache.cs: IncrementalLineStateCache.GetLineStartState: default!",
 			"The state of a line at or below 1 is the documented default(TState), which a reference state type may leave null."
 		),
 

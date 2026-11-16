@@ -702,21 +702,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Editor.Wpf: IAutoClosingService",
-			"scenario: A host that composes services per editor substitutes its own implementation (EditorUsageGuide)."
-		),
-
-		(
-			"CodeKit.Editor.Avalonia: IAutoClosingService",
-			"scenario: A host that composes services per editor substitutes its own implementation (EditorUsageGuide)."
-		),
-
-		(
-			"CodeKit.Editor: ILineCommentService",
-			"scenario: A host that composes services per editor substitutes its own implementation (EditorUsageGuide)."
-		),
-
-		(
 			"CodeKit.Editor: IDocumentFormatter",
 			"scenario: A host formats the text of an editor with a formatter of its own through IDocumentFormatterService (EditorBindingGuide)."
 		),

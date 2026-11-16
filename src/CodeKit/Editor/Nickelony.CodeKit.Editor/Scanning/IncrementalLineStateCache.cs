@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Text;
 
-namespace Nickelony.CodeKit.Editor.Highlighting;
+namespace Nickelony.CodeKit.Editor.Scanning;
 
 /// <summary>
 /// Caches a per-line parser continuation state so line-oriented scans stay fast after document edits.

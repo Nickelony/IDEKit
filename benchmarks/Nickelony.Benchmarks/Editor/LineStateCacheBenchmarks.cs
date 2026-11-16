@@ -1,5 +1,5 @@
 using BenchmarkDotNet.Attributes;
-using Nickelony.CodeKit.Editor.Highlighting;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Benchmarks;

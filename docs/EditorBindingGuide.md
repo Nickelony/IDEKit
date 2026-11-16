@@ -123,7 +123,8 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Formatting** (`Editor.Formatting`): `IDocumentFormatter`, and `SavePassPlanner` for the pass before a save.
 - **Indentation** (`Editor.Indentation`): `IIndentationPolicy`, with the measure of a line's indentation in `LineTextOperations`.
 - **Bookmarks** (`Editor.Bookmarks`): `IBookmarkSource` and `IBookmarkToggler`, with the persistence behind `IBookmarkStore`, which `BookmarkWorkspaceStore` and `BookmarkSidecarStore` implement.
-- **Highlighting** (`Editor.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.
+- **Highlighting** (`Editor.Highlighting`): `RegexHighlightingDefinitionOptions`.
+- **Scanning** (`Editor.Scanning`): `IncrementalLineStateCache` for the per-line state of a tokenizer, beside the comment and string scanners.
 - **Supporting primitives**: find/replace and theming helpers.
 
 ### `Nickelony.CodeKit.LanguageFeatures` (Text only)

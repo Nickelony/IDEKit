@@ -4,10 +4,6 @@ Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.ApplyTextEntering(IC
 Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.AutoClosingService() -> void
 Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.TryDeletePair(ICSharpCode.AvalonEdit.TextEditor! editor, System.Windows.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
-Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService
-Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService.ApplyTextEntering(ICSharpCode.AvalonEdit.TextEditor! editor, System.Windows.Input.TextCompositionEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing
-Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService.TryDeletePair(ICSharpCode.AvalonEdit.TextEditor! editor, System.Windows.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
-Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource, Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler! bookmarkToggler) -> void
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker
@@ -195,7 +191,7 @@ Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.HandleActivate
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.NavigationHistoryObserver(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Editor.Navigation.NavigationHistory! history) -> void
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.ReportsTextChanges.get -> bool
 Nickelony.CodeKit.Editor.Wpf.Navigation.NavigationHistoryObserver.ReportsTextChanges.set -> void
-Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions
+Nickelony.CodeKit.Editor.Wpf.TextAreaExtensions
 Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions
 Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache
 Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache.DerivedTypefaceCache() -> void
@@ -257,8 +253,8 @@ static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DesignFontSi
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToBrush(this Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> System.Windows.Media.SolidColorBrush!
 static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToColor(this Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> System.Windows.Media.Color
-static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.TryGetOffsetFromPoint(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Windows.Point point, out int offset) -> bool
-static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.TryGetTextOffsetFromPoint(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Windows.Point point, out int offset) -> bool
+static Nickelony.CodeKit.Editor.Wpf.TextAreaExtensions.TryGetOffsetFromPoint(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Windows.Point point, out int offset) -> bool
+static Nickelony.CodeKit.Editor.Wpf.TextAreaExtensions.TryGetTextOffsetFromPoint(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Windows.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint(this ICSharpCode.AvalonEdit.TextEditor! textEditor, System.Windows.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryMoveCaretToMousePosition(this ICSharpCode.AvalonEdit.TextEditor! textEditor) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryMoveCaretToPoint(this ICSharpCode.AvalonEdit.TextEditor! textEditor, System.Windows.Point point) -> bool

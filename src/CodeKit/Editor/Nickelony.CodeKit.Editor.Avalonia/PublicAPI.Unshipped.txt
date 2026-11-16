@@ -4,10 +4,6 @@ Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.ApplyTextEnteri
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.AutoClosingService() -> void
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.TryDeletePair(AvaloniaEdit.TextEditor! editor, Avalonia.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
-Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService
-Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService.ApplyTextEntering(AvaloniaEdit.TextEditor! editor, Avalonia.Input.TextInputEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing
-Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService.TryDeletePair(AvaloniaEdit.TextEditor! editor, Avalonia.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
-Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource, Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler! bookmarkToggler) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker
@@ -195,7 +191,7 @@ Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.HandleAct
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.NavigationHistoryObserver(AvaloniaEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Editor.Navigation.NavigationHistory! history) -> void
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportsTextChanges.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportsTextChanges.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Navigation.TextAreaExtensions
+Nickelony.CodeKit.Editor.Avalonia.TextAreaExtensions
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions
 Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache
 Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache.DerivedTypefaceCache() -> void
@@ -257,8 +253,8 @@ static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.DesignF
 static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions.ToBrush(this Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> Avalonia.Media.Immutable.ImmutableSolidColorBrush!
 static Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions.ToColor(this Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> Avalonia.Media.Color
-static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextAreaExtensions.TryGetOffsetFromPoint(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
-static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextAreaExtensions.TryGetTextOffsetFromPoint(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.TextAreaExtensions.TryGetOffsetFromPoint(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.TextAreaExtensions.TryGetTextOffsetFromPoint(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryMoveCaretToMousePosition(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Input.PointerEventArgs! e) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryMoveCaretToPoint(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Point point) -> bool

@@ -4,7 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Hover;
 #if AVALONIA
 using Avalonia;
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;

@@ -6,7 +6,7 @@ using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using PointOrigin = Avalonia.Visual;
 
-namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
+namespace Nickelony.CodeKit.Editor.Avalonia;
 
 #else
 using System.Windows;
@@ -16,7 +16,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using PointOrigin = System.Windows.UIElement;
 
-namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
+namespace Nickelony.CodeKit.Editor.Wpf;
 
 #endif // AVALONIA
 

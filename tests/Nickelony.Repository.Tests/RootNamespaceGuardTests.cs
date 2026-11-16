@@ -149,6 +149,16 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
+			"Nickelony.CodeKit.Editor.Wpf.TextAreaExtensions",
+			"The hit test from a point to a text offset that hover, document links and pointer navigation all call, and no slice of the package owns it."
+		),
+
+		(
+			"Nickelony.CodeKit.Editor.Avalonia.TextAreaExtensions",
+			"The hit test from a point to a text offset that hover, document links and pointer navigation all call, and no slice of the package owns it."
+		),
+
+		(
 			"Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys",
 			"The keys and the theme addresses of the whole package, which a host overrides or includes without importing a slice."
 		),

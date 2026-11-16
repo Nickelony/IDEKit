@@ -5,9 +5,6 @@ public sealed partial class PublicSurfaceGuardTests
 	// A public type that no test project referencing its package names in code, keyed "{project below Nickelony}: {type}", with the test that covers it.
 	private static readonly AllowList s_untestedTypes = new(
 		"untested public types",
-		("CodeKit.Editor.Avalonia: IAutoClosingService", "The contract of AutoClosingService, whose suites drive the implementation."),
-		("CodeKit.Editor.Wpf: IAutoClosingService", "The contract of AutoClosingService, whose suites drive the implementation."),
-		("CodeKit.Editor: ILineCommentService", "The contract of LineCommentService, whose suites drive the implementation."),
 		("CodeKit.Editor: IDocumentFormatterService", "The contract of DocumentFormatterService, whose suites drive the implementation."),
 		("CodeKit.Text: ITextEditVersionSource", "The read half of ITextEditVersionTarget, which TextEditTargetVersionContractTests pins."),
 

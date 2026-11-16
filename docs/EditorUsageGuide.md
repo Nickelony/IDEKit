@@ -198,8 +198,8 @@ on-type formatting for a text editor until the returned subscription is disposed
 A line number passed to `SelectLine` or `ReplaceLine` is one-based and must name a line of the document, or the call
 throws `ArgumentOutOfRangeException` before it changes anything.
 
-The editor-facing services implement `IAutoClosingService`, `ILineCommentService`, and
-`IDocumentFormatterService`, so a host that composes services per editor can substitute its own.
+`AutoClosingService`, `LineCommentService`, and `BlockCommentService` are sealed classes that a host composes once per
+editor, and `IDocumentFormatterService` is the interface that a host implements to format with a formatter of its own.
 Fixed behavior is a static helper class; behavior a host may substitute per editor is an instance service
 behind an interface.
 
