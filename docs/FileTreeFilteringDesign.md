@@ -1,10 +1,10 @@
 # File tree filtering - design rationale
 
 A file tree and the file list of a quick open show the entries of the same folder, and a host decides which ones.
-This note decides one filter of the host for both, a change of that filter while the tree is open, a dimmed state
-for an entry that a filter marks, which is the first kind of a decoration that any source can give a row, and a
-fuzzy mode of the filter on type that highlights what it matched. It covers why, the filter, the reload, the row
-decoration, the fuzzy mode, the file list, the solution view, the decisions and the rejected alternatives.
+This note decides three things: one filter of the host for both, a change of that filter while the tree is open, and a
+dimmed state for an entry that the filter marks. It also decides the first kind of row decoration that any source can
+give, and a fuzzy mode of the filter on type that highlights what it matched. It covers why, the filter, the reload, the
+row decoration, the fuzzy mode, the file list, the solution view, the decisions and the rejected alternatives.
 
 ## 1. Why a filter of the host
 
