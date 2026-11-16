@@ -15,7 +15,7 @@ public sealed record DocumentIdentityPolicy
 	private readonly FrozenDictionary<string, LocalPathComparisonPolicy> _volumes = FrozenDictionary<string, LocalPathComparisonPolicy>.Empty;
 	private readonly DocumentUriComparer _comparer;
 
-	/// <summary>Initializes the policy of the current platform, with no declared volume.</summary>
+	/// <summary>Creates the policy of the current platform, with no declared volume.</summary>
 	public DocumentIdentityPolicy() => _comparer = new DocumentUriComparer(_fileDefault, _volumes);
 
 	/// <summary>
@@ -32,7 +32,7 @@ public sealed record DocumentIdentityPolicy
 		}
 	}
 
-	/// <summary>The case rule of each declared volume, keyed by its root folder, which is empty by default.</summary>
+	/// <summary>The case rule of each declared volume, keyed by its root folder; defaults to none.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// A root is not a fully qualified local path, or two roots differ only by case. A policy that lists

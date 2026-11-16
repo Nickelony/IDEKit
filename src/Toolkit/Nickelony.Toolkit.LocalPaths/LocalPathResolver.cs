@@ -16,18 +16,18 @@ public sealed class LocalPathResolver
 	private readonly Dictionary<string, string[]?>? _listings;
 
 	/// <summary>
-	/// Initializes a resolver that lists each folder once and keeps the listing, so it never sees a file created
-	/// afterwards and is not safe to share between threads; <see cref="Uncached"/> sees every change and is safe
-	/// to share.
+	/// Creates a resolver that lists each folder once and keeps the listing; it is not safe to share between threads.
 	/// </summary>
+	/// <remarks>
+	/// The kept listing never sees a file created afterwards. <see cref="Uncached"/> sees every change and is safe
+	/// to share.
+	/// </remarks>
 	public LocalPathResolver()
 		: this(cacheListings: true) { }
 
 	private LocalPathResolver(bool cacheListings) => _listings = cacheListings ? new Dictionary<string, string[]?>(StringComparer.Ordinal) : null;
 
-	/// <summary>
-	/// Gets the resolver that keeps no listing, so it sees every change on disk and is safe to share.
-	/// </summary>
+	/// <summary>The resolver that keeps no listing, so it sees every change on disk and is safe to share.</summary>
 	public static LocalPathResolver Uncached { get; } = new(cacheListings: false);
 
 	/// <summary>
@@ -42,7 +42,12 @@ public sealed class LocalPathResolver
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="path"/> is empty, whitespace-only, or not fully qualified.
+	/// <paramref name="path"/> is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Empty.</description></item>
+	/// <item><description>Whitespace-only.</description></item>
+	/// <item><description>Not fully qualified.</description></item>
+	/// </list>
 	/// </exception>
 	/// <remarks>
 	/// A segment that no entry matches, such as an output
@@ -101,7 +106,12 @@ public sealed class LocalPathResolver
 	/// <paramref name="folderPath"/> or <paramref name="name"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="folderPath"/> is empty, whitespace-only, or not fully qualified.
+	/// <paramref name="folderPath"/> is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Empty.</description></item>
+	/// <item><description>Whitespace-only.</description></item>
+	/// <item><description>Not fully qualified.</description></item>
+	/// </list>
 	/// </exception>
 	public string ResolveEntry(string folderPath, string name)
 	{

@@ -15,7 +15,12 @@ public static class FileUriConversion
 	/// <returns>The absolute file URI.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty, whitespace-only, relative, or invalid on the current platform.
+	/// <paramref name="filePath"/> is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Empty or whitespace-only.</description></item>
+	/// <item><description>Relative.</description></item>
+	/// <item><description>Invalid on the current platform.</description></item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="PathTooLongException">
 	/// The resolved absolute path exceeds the platform-specific maximum length.

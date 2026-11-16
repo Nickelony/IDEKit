@@ -10,16 +10,31 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// A symbolic link and a junction have a link target and can loop or lead out of the root,
 /// so a walk skips them. Windows also sets the reparse-point attribute on entries that read as ordinary
 /// files and folders and have no link target, such as a placeholder of a cloud-sync provider (OneDrive files on demand)
-/// and a deduplicated file. The attribute alone cannot tell the two apart, and a process in the expose mode
-/// of the placeholder compatibility setting sees every file and folder of a synced folder with it, so a walk that skips
-/// by the attribute lists nothing there.
+/// and a deduplicated file.
 /// </para>
 /// <para>
-/// The probe reads the link target of an entry that carries the attribute and nothing else, so an entry
-/// without it costs no call. Reading the link target opens the entry itself and never its content, so it downloads
-/// nothing from a provider. An entry whose link target cannot be read counts as a link, because a walk skips
-/// what it cannot prove safe.
+/// The attribute alone cannot tell the two apart, and a process in the expose mode of the placeholder compatibility
+/// setting sees every file and folder of a synced folder with it, so a walk that skips by the attribute lists
+/// nothing there.
 /// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The probe reads the link target of an entry that carries the attribute and nothing else, so an entry
+/// without it costs no call.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Reading the link target opens the entry itself and never its content, so it downloads nothing from a provider.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An entry whose link target cannot be read counts as a link, because a walk skips what it cannot prove safe.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public static class FileSystemLinkProbe
 {

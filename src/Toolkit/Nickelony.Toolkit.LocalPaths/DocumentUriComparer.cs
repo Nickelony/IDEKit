@@ -54,7 +54,8 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	}
 
 	/// <summary>
-	/// Gets the hash code of the document a URI names, which is the same for every spelling the policy treats as equal.
+	/// Returns the hash code of the document a URI names, which is the same for every spelling the policy treats
+	/// as equal.
 	/// </summary>
 	/// <param name="obj">The URI.</param>
 	/// <returns>The hash code.</returns>
@@ -119,7 +120,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	}
 
 	/// <summary>
-	/// Gets the part of a local path below a folder, under the case rule of the volume that holds each part.
+	/// Returns the part of a local path below a folder, under the case rule of the volume that holds each part.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
 	/// <param name="normalizedFolder">

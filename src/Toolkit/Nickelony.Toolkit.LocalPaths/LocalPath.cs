@@ -17,7 +17,12 @@ public static class LocalPath
 	/// <returns>The normalized path.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="path"/> is empty, whitespace-only, relative, or invalid on the current platform.
+	/// <paramref name="path"/> is one of the following:
+	/// <list type="bullet">
+	/// <item><description>Empty or whitespace-only.</description></item>
+	/// <item><description>Relative.</description></item>
+	/// <item><description>Invalid on the current platform.</description></item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="PathTooLongException">
 	/// The resolved path exceeds the platform-specific maximum length.
@@ -76,8 +81,12 @@ public static class LocalPath
 	/// <paramref name="rootPaths"/> or <paramref name="identity"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="rootPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative,
-	/// or duplicate entry, where duplicates follow <paramref name="identity"/>.
+	/// <paramref name="rootPaths"/> contains one of the following, where duplicates follow <paramref name="identity"/>:
+	/// <list type="bullet">
+	/// <item><description><see langword="null"/>, empty or whitespace-only.</description></item>
+	/// <item><description>Relative.</description></item>
+	/// <item><description>A duplicate of another entry.</description></item>
+	/// </list>
 	/// </exception>
 	/// <exception cref="NotSupportedException">
 	/// An entry names a stream or a device on Windows, as <see cref="Normalize(string)"/> rejects.
@@ -155,7 +164,7 @@ public static class LocalPath
 	}
 
 	/// <summary>
-	/// Gets the part of a normalized path below a normalized folder, written with the separators of the platform.
+	/// Returns the part of a normalized path below a normalized folder, written with the separators of the platform.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
 	/// <param name="normalizedFolder">
@@ -203,7 +212,7 @@ public static class LocalPath
 	}
 
 	/// <summary>
-	/// Gets the part of a normalized path below a normalized folder, written with slashes on every platform.
+	/// Returns the part of a normalized path below a normalized folder, written with slashes on every platform.
 	/// </summary>
 	/// <param name="normalizedPath">The normalized path to measure.</param>
 	/// <param name="normalizedFolder">
