@@ -36,9 +36,8 @@ public static class TextMateGrammarReader
 	/// <exception cref="ArgumentException"><paramref name="path"/> is <see langword="null"/> or blank.</exception>
 	/// <exception cref="FileNotFoundException">The file does not exist.</exception>
 	/// <exception cref="InvalidDataException">
-	/// The file holds no grammar, or it is not a grammar that the reader can load, such as a truncated JSON file,
-	/// a grammar without a <c>scopeName</c> and a property list; the failure of the grammar loader
-	/// is the inner exception.
+	/// The file holds no TextMate grammar, or the loader cannot read it, such as a truncated JSON file;
+	/// a loader failure is the inner exception.
 	/// </exception>
 	/// <exception cref="IOException">The file cannot be read.</exception>
 	/// <exception cref="UnauthorizedAccessException">The file is not accessible to the caller.</exception>

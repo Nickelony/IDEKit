@@ -268,8 +268,8 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 	/// <returns>
 	/// The one-based numbers of those lines, which a conversion
 	/// of indentation leaves alone through <see cref="IndentationConversionOptions.LiteralLineNumbers"/>;
-	/// or <see langword="null"/> while the tokenizer has not reached every line of the document as it stands,
-	/// because a line it has not read may begin inside a string.
+	/// or <see langword="null"/> while the tokenizer has not reached every line of the document, because a line
+	/// it has not read may begin inside a string.
 	/// </returns>
 	/// <remarks>
 	/// <para>

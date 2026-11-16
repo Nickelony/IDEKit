@@ -149,12 +149,10 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 		if (Volatile.Read(ref _isDisposed) != 0)
 			return;
 
-		// Outside _syncRoot: InvalidateLineRange calls TMModel.InvalidateLineRange, which marks the whole
-		// range and queues it under a single model lock and signal. Every line of the changed region is
-		// invalidated because new lines can land on slots that held removed lines: such slots
-		// are neither fresh nor guaranteed to have an end state that differs from their predecessor, so
-		// the model's forward walk alone could keep stale tokens. Lines after the region keep their
-		// tokenization state, and the tokenizer walks forward again once an end state changes.
+		// Outside _syncRoot, InvalidateLineRange marks the whole range under one model lock and signal. Every line of the
+		// changed region is invalidated, because new lines can land on slots of removed lines, whose end state may match their
+		// predecessor's, so the forward walk alone could keep stale tokens. Lines after the region keep their state, and the
+		// tokenizer walks forward again once an end state changes.
 		if (invalidatedEndLineIndex >= invalidatedStartLineIndex)
 			InvalidateLineRange(invalidatedStartLineIndex, invalidatedEndLineIndex);
 	}
@@ -185,9 +183,9 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 		int oldTailFirstLineIndex = oldLineCount - tailLineCount;
 		int newTailFirstLineIndex = lastLineIndex + 1;
 
-		// An insertion that lands between a carriage return and a line feed adds a line without removing one, because the old line the
-		// carriage return ended is unchanged. No old slot would then be kept, and a fresh slot has no entering state, so the line
-		// before the insertion joins the replaced region: its slot is kept and its state enters the first new line.
+		// An insertion inside a CRLF pair adds a line without removing one, since the old line that the carriage return ended
+		// is unchanged. No old slot would be kept, and a fresh slot has no entering state, so the line before the insertion
+		// joins the replaced region: its slot is kept, and its state enters the first new line.
 		if (oldTailFirstLineIndex == firstLineIndex)
 			firstLineIndex--;
 
@@ -200,10 +198,9 @@ internal sealed class TextMateDocumentLineList : AbstractLineList
 
 		ReplaceSnapshotLines(firstLineIndex, oldTailFirstLineIndex - firstLineIndex, newTailFirstLineIndex - firstLineIndex);
 
-		// The slots of the tail lines stay bound to their lines: slots are inserted ahead of the tail or removed
-		// from the end of the replaced region so that the old tail slots land on the new tail indexes. The slots
-		// of the replaced region that remain are the ones the invalidated range re-tokenizes, and the first of them
-		// keeps the state that entered the region, which is what its new first line must start from.
+		// The tail slots stay bound to their lines: slots are inserted ahead of the tail, or removed from the end of the
+		// replaced region, so that the old tail slots land on the new indexes. The remaining replaced slots are re-tokenized, and
+		// the first keeps the state that entered the region, which its new first line must start from.
 		ApplySlotDelta(oldTailFirstLineIndex, newTailFirstLineIndex, newLineCount - oldLineCount);
 
 		return (firstLineIndex, lastLineIndex);

@@ -25,27 +25,22 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Colorizing runs on the UI thread while the editor builds visual lines, and the transformer never tokenizes
-/// from the paint path. Lines the model has not tokenized yet render with the base style until the model's background
-/// tokenizer completes them.
+/// Colorizing runs on the UI thread and never tokenizes from the paint path. A line that the model has not tokenized
+/// renders with the base style until the model's background tokenizer completes it.
 /// </para>
 /// <para>
-/// Token-change notifications can arrive from the model's tokenizer thread. The transformer coalesces
-/// them into a single queued redraw scoped to the changed line range through the text view's dispatcher,
-/// and skips the redraw when it is disposed or the dispatcher has shut down. Add and remove the transformer on the UI
-/// thread that owns the view, because mutating <see cref="TextView.LineTransformers"/> requires it.
+/// Coloring follows the background pass in document order, so a region scrolled into view can keep the base style
+/// until the pass reaches it, because the transformer does not prioritize the visible viewport.
 /// </para>
 /// <para>
-/// Coloring follows the model's background pass in document order; a region scrolled into view can stay with the base
-/// style until the pass reaches it, because the transformer does not prioritize the visible viewport.
+/// Token-change notifications can arrive from the model's tokenizer thread. They coalesce into one queued
+/// redraw of the changed line range through the text view's dispatcher, and the transformer skips
+/// the redraw when it is disposed or the dispatcher has shut down. Add and remove the transformer on the UI thread
+/// that owns the view, because mutating <see cref="TextView.LineTransformers"/> requires it.
 /// </para>
 /// <para>
-/// Text decorations are applied with the editor's <c>SetTextDecorations</c> semantics, which union the requested
-/// decorations with the decorations already present on the element. Hosts that stack several colorizing transformers
-/// should account for that behavior.
-/// </para>
-/// <para>
-/// Disposing removes the token-change listener but does not remove
+/// Text decorations union with the decorations already on an element, as <c>SetTextDecorations</c> does, so a host
+/// that stacks transformers should account for that. Disposing removes the token-change listener but does not remove
 /// the transformer from <see cref="TextView.LineTransformers"/>; the session that owns the colorizer removes it.
 /// </para>
 /// </remarks>
@@ -55,10 +50,9 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	private TextMateThemeStyleResolver _styleResolver;
 	private readonly DerivedTypefaceCache _typefaceCache = new();
 
-	// The resolved style per token of a line's current token list, keyed by the list. The model owns the list
-	// and replaces it when it re-tokenizes the line, so a replaced list misses the cache and its styles are
-	// resolved again, while a repaint of an unchanged line reuses the resolved styles without re-hashing each
-	// token's scopes through the resolver's dictionary.
+	// The resolved style per token of a line's current token list, keyed by the list. The model owns the list and replaces
+	// it when it re-tokenizes the line, so a replaced list misses the cache and its styles are resolved again, while a repaint
+	// of an unchanged line reuses them without re-hashing each token's scopes through the resolver's dictionary.
 	private readonly ConditionalWeakTable<List<TMToken>, TextRunStyle[]> _lineStyles = [];
 	private readonly Func<Action, DispatcherOperation?> _queueRedraw;
 	private readonly Action<int, int> _redrawRange;
@@ -66,11 +60,10 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 
 	private int _isDisposed;
 
-	// Coalescing gate: closed while a queued redraw has not run yet. A closed gate means the listener
-	// only widens the pending range, so a burst of token-change notifications collapses into one redraw.
-	// The gate is a small separate object so the queued operation's abort handler captures it rather
-	// than the transformer, which would keep the transformer (and the model and text view) alive for
-	// as long as the operation is rooted.
+	// Coalescing gate: closed while a queued redraw is pending. A closed gate makes the listener only widen the
+	// pending range, so a burst of notifications collapses into one redraw. The gate is its own object, so
+	// an abort handler captures it, not the transformer, which would keep the transformer, the model and text view alive
+	// while the operation is rooted.
 	private readonly RedrawGate _redrawGate = new();
 
 	private int _pendingFirstLineIndex = int.MaxValue;
@@ -91,8 +84,8 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 		) { }
 
 	/// <summary>
-	/// Initializes a new instance of the <see cref="TextMateColorizer"/> class with an explicit redraw dispatch,
-	/// so the coalescing behavior can be driven without the text view's own redraw entry point,
+	/// Creates a <see cref="TextMateColorizer"/> with an explicit redraw dispatch,
+	/// so the coalescing behavior can be driven without the text view's redraw entry point,
 	/// which <see cref="TextView.Redraw()"/> does not make virtual.
 	/// </summary>
 	/// <param name="model">The TextMate model providing per-line tokens.</param>
@@ -104,8 +97,7 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 	/// </param>
 	/// <param name="redrawRange">
 	/// Redraws an inclusive range of document line indexes on the text view. The default redraws the whole view
-	/// when it has no document, and requests no redraw for a range that covers no lines of the document once clamped
-	/// to it.
+	/// when it has no document, and redraws nothing for a range that covers no line once clamped to the document.
 	/// </param>
 	internal TextMateColorizer(
 		TMModel model,
@@ -252,12 +244,10 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 
 		if (operation is not null)
 		{
-			// A dispatcher that shuts down after accepting the callback aborts it without running it,
-			// which would leave the coalescing gate closed; reopening it on abort keeps later
-			// notifications able to queue again. The status is re-checked after subscribing because an
-			// operation can abort between being queued and the handler being attached, in which case the
-			// event never fires. The handler captures the gate, not the transformer, so a long-lived
-			// operation cannot root the transformer through its abort handler.
+			// A dispatcher that shuts down after accepting the callback aborts it without running it, which would leave the gate
+			// closed; the abort handler reopens it. The status is re-checked after subscribing, because an abort can come before
+			// the handler is attached, so the event never fires. The handler captures the gate, not the transformer, so the
+			// operation cannot root it.
 			RedrawGate gate = _redrawGate;
 			operation.Aborted += (_, _) => gate.Open();
 
@@ -425,11 +415,11 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 		TextRunStyleApplier.Apply(element, style);
 	}
 
-	/// <summary>
-	/// The coalescing gate: an interlocked flag that is closed while a queued
-	/// redraw has not run yet, kept as a separate object so a queued dispatcher operation's abort handler captures
-	/// it without capturing the owning transformer.
-	/// </summary>
+	/// <summary>An interlocked flag that is closed while a queued redraw has not run yet.</summary>
+	/// <remarks>
+	/// It is a separate object, so a queued dispatcher operation's abort handler captures it without capturing
+	/// the owning transformer.
+	/// </remarks>
 	private sealed class RedrawGate
 	{
 		private int _isClosed;

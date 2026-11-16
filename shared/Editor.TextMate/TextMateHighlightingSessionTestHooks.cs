@@ -17,9 +17,10 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 internal sealed class TextMateHighlightingSessionTestHooks
 {
 	/// <summary>
-	/// The hook invoked once the session's resources exist and before the grammar is applied,
-	/// so a test can capture the created line list or force the setup to fail inside the rollback window,
-	/// or <see langword="null"/> in production.
+	/// Invoked once the session's resources exist, before the grammar is applied; <see langword="null"/> in production.
 	/// </summary>
+	/// <remarks>
+	/// A test captures the created line list here, or makes the setup fail inside the rollback window.
+	/// </remarks>
 	internal Action<TextMateDocumentLineList>? LineListCreated { get; init; }
 }
