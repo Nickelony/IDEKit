@@ -306,10 +306,12 @@ a view needs for a pane that has no focus.
 - **The result is normalized** as section 4.3 says, and `MainArea` keeps a group. The call raises `Changed`
   once, and `TabClosed` only for a tab that merged into a group that already showed its document.
 - **A target the layout cannot read changes nothing.** `Arrange` throws `ArgumentException` in each of these cases:
-  - A node is both a group and a split, or neither.
-  - A split has fewer than two children, or sizes that do not match them.
+  - The arrangement holds no main area or no list of floating areas, or the list holds a null area.
+  - A node is null, is both a group and a split, or is neither.
+  - A split has fewer than two children, an orientation that no member names, or sizes that do not match its
+    children or are not positive and finite.
   - A group id or an area id is named twice, or an id is empty.
-  - The main area has bounds.
+  - The main area has bounds or is maximized.
 
 Why the model needs it without AvalonDock or Dock: layout presets ("two columns", "editor above output") and
 "reset the layout" reshape the groups the user already has without losing a tab. A view of any kind needs the
