@@ -59,5 +59,6 @@ public sealed record CompletionControllerOptions
 	/// </remarks>
 	public bool ClosesOnEmptyAnswer { get; init; } = true;
 
+	/// <summary>The options with every property at its documented default.</summary>
 	public static CompletionControllerOptions Default { get; } = new();
 }

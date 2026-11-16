@@ -77,5 +77,6 @@ public sealed record CodeActionMenuOptions
 	/// </remarks>
 	public bool RefreshesOpenMenu { get; init; }
 
+	/// <summary>The options with every property at its documented default.</summary>
 	public static CodeActionMenuOptions Default { get; } = new();
 }

@@ -26,5 +26,6 @@ public sealed record DocumentLinkControllerOptions
 		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
 	}
 
+	/// <summary>The options with every property at its documented default.</summary>
 	public static DocumentLinkControllerOptions Default { get; } = new();
 }

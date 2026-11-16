@@ -27,5 +27,6 @@ public sealed record DocumentHighlightControllerOptions
 		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
 	}
 
+	/// <summary>The options with every property at its documented default.</summary>
 	public static DocumentHighlightControllerOptions Default { get; } = new();
 }
