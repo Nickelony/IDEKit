@@ -135,8 +135,8 @@ public sealed partial class TreeListRowElement
 	}
 
 	/// <summary>
-	/// Gets the index of the segment of a compact label under a horizontal position, or -1 when the label
-	/// has no segments.
+	/// Returns the segment index of a compact label under a horizontal position, or -1 when the row has fewer than two
+	/// segments or the template has no label part.
 	/// </summary>
 	/// <param name="x">The position relative to the left edge of the row.</param>
 	/// <param name="row">The row that the element shows.</param>

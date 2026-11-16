@@ -21,7 +21,7 @@ internal static class ClipboardDropEffects
 	private const int MoveEffect = 2;
 	private const int LinkEffect = 4;
 
-	/// <summary>Gets the value to put on the clipboard.</summary>
+	/// <summary>Returns the value to put on the clipboard: a move for a cut, and copy and link otherwise.</summary>
 	/// <param name="isCut">Whether the files were cut.</param>
 	internal static byte[] ToBytes(bool isCut) => BitConverter.GetBytes(isCut ? MoveEffect : CopyEffect | LinkEffect);
 

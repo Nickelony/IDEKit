@@ -13,7 +13,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </summary>
 internal static class TreeListNestingCalculator
 {
-	/// <summary>Gets the position of the parent of each row: the nearest row above it with a smaller depth.</summary>
+	/// <summary>
+	/// Returns the position of the parent of each row, which is the nearest row above it with a smaller depth.
+	/// </summary>
 	/// <param name="depths">The depth of each row on screen, in the order of the rows.</param>
 	/// <returns>
 	/// For each row, the position of its parent among <paramref name="depths"/>, or -1 when no row

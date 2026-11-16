@@ -98,8 +98,11 @@ public static class TreeListResourceKeys
 #else
 	/// <summary>
 	/// The fill of the selected text of the rename box and the filter box, a translucent tint so that the text color
-	/// reads on it; the Avalonia text box draws its own selection from the Fluent accent, so only WPF has this key.
+	/// reads on it.
 	/// </summary>
+	/// <remarks>
+	/// The Avalonia text box draws its own selection from the Fluent accent, so only WPF has this key.
+	/// </remarks>
 	public static ResourceKey TreeListViewEditSelectionBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditSelectionBrush));
 
 	/// <summary>

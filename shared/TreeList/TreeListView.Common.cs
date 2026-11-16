@@ -20,8 +20,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 
 /// <summary>
 /// Shows the rows of a tree list controller as a virtualized list with an expander,
-/// an inline rename box, selection, keys, and drag and drop within the tree, between trees and windows,
-/// and with the operating system.
+/// an inline rename box, selection, keys, and drag and drop.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -29,6 +28,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// so a tree of a million rows costs the same as one of a hundred. Every row has the same height. The view reads
 /// <see cref="ITreeListController.GetRows"/> whenever the controller raises its state change and reports the clicks,
 /// keys and drags of the user back to the controller and to the drag coordinator, which hold all the meaning.
+/// </para>
+/// <para>
+/// Drag and drop works within the tree, between trees and windows, and with the operating system.
 /// </para>
 /// <para>
 /// The view is a lookless control. The default template
@@ -158,9 +160,12 @@ public sealed partial class TreeListView : IDisposable
 	}
 
 	/// <summary>
-	/// Maps the icon key of a row to the text that the view draws as its icon, such as an emoji or a glyph
-	/// of an icon font, or <see langword="null"/> to draw no icon. A host that wants images draws its own rows.
+	/// The function that maps the icon key of a row to the text that the view draws as its icon,
+	/// or <see langword="null"/> to draw no icon.
 	/// </summary>
+	/// <remarks>
+	/// The text can be an emoji or a glyph of an icon font. A host that wants images draws its own rows.
+	/// </remarks>
 	public Func<string?, string?>? IconGlyphs
 	{
 		get => _iconGlyphs;
@@ -209,7 +214,7 @@ public sealed partial class TreeListView : IDisposable
 	internal ITreeListController Controller { get; }
 
 	/// <summary>
-	/// What assistive technology reads directly inside the list: the rows on screen that nest
+	/// The children that assistive technology reads directly inside the list: the rows on screen that nest
 	/// under no other row on screen, then the scroll bar and the boxes that are open.
 	/// </summary>
 	/// <remarks>
