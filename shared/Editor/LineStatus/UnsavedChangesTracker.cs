@@ -111,7 +111,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	/// because either can change the marked lines.
 	/// </summary>
 	/// <remarks>
-	/// The event is raised on the thread that caused it - the calling thread for <see cref="SetBaseline"/>
+	/// The event is raised on the thread that caused it: the calling thread for <see cref="SetBaseline"/>,
 	/// and the document's owner thread for edits, where it arrives inside the document's change notification.
 	/// A host subscriber that touches the editor must marshal the work itself and must not edit
 	/// the document synchronously, because the document rejects a change inside another change;
