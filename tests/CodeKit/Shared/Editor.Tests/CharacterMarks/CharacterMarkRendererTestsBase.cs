@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Folding;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.CharacterMarks;
 using Brush = Avalonia.Media.IBrush;
@@ -20,6 +21,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Folding;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 using Brush = System.Windows.Media.Brush;
@@ -312,6 +314,33 @@ public abstract class CharacterMarkRendererTestsBase
 			editor.TextArea.TextView.EnsureVisualLines();
 
 			Assert.IsEmpty(DrawBoxes(renderer, editor.TextArea.TextView));
+		}
+	}
+
+	[TestMethod]
+	public void Draw_AMarkInsideACollapsedFold_DrawsNoBox_AndTheOneAfterItStaysBoxed()
+	{
+		const string text = "start {\n\ta\u200Bb;\n}\nend\u200B\n";
+
+		(TextEditor editor, HostWindow window, CharacterMarkRenderer renderer) = CreateHosted(text);
+
+		using (window)
+		using (renderer)
+		{
+			TextView textView = editor.TextArea.TextView;
+
+			Assert.HasCount(2, DrawBoxes(renderer, textView));
+
+			FoldingManager manager = FoldingManager.Install(editor.TextArea);
+			FoldingSection section = manager.CreateFolding(text.IndexOf('{', StringComparison.Ordinal) + 1, text.IndexOf('}', StringComparison.Ordinal));
+
+			section.IsFolded = true;
+
+			Assert.HasCount(1, DrawBoxes(renderer, textView));
+
+			section.IsFolded = false;
+
+			Assert.HasCount(2, DrawBoxes(renderer, textView));
 		}
 	}
 

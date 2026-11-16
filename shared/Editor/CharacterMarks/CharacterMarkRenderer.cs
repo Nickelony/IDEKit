@@ -205,7 +205,8 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 	/// <paramref name="textView"/> or <paramref name="drawingContext"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A view that has not laid out its visual lines, or has no document, draws nothing.
+	/// A view that has not laid out its visual lines, or has no document, draws nothing. A mark inside a collapsed fold
+	/// has no element on the visual line, so it draws no box.
 	/// </remarks>
 	public void Draw(TextView textView, DrawingContext drawingContext)
 	{
@@ -222,27 +223,29 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 		if (visualLines.Count == 0)
 			return;
 
-		int visibleEnd = visualLines[^1].LastDocumentLine.EndOffset;
 		Brush background = _backgroundSource.Value;
 		Pen border = _borderSource.Value;
 
-		for (int index = CharacterMarkOperations.FindFirstAtOrAfter(marks, visualLines[0].FirstDocumentLine.Offset); index < marks.Count; index++)
+		// A box belongs to a mark element that the line holds. A mark inside a collapsed fold has no element, and its offset would map to the
+		// fold's placeholder, so the elements, not the scan, say where a box goes.
+		foreach (VisualLine visualLine in visualLines)
 		{
-			int offset = marks[index].Offset;
-
-			if (offset > visibleEnd)
-				break;
-
-			_segment.StartOffset = offset;
-			_segment.EndOffset = offset + 1;
-
-			foreach (Rect rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, _segment))
+			foreach (VisualLineElement element in visualLine.Elements)
 			{
-				drawingContext.DrawRectangle(
-					background,
-					border,
-					new Rect(x: rect.X - BoxPadding, y: rect.Y, width: rect.Width + (2 * BoxPadding), height: rect.Height)
-				);
+				if (element is not MarkElement)
+					continue;
+
+				_segment.StartOffset = visualLine.FirstDocumentLine.Offset + element.RelativeTextOffset;
+				_segment.EndOffset = _segment.StartOffset + 1;
+
+				foreach (Rect rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, _segment))
+				{
+					drawingContext.DrawRectangle(
+						background,
+						border,
+						new Rect(x: rect.X - BoxPadding, y: rect.Y, width: rect.Width + (2 * BoxPadding), height: rect.Height)
+					);
+				}
 			}
 		}
 	}
