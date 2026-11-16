@@ -570,10 +570,27 @@ public sealed class CodeEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
-	public void ConvertIndentationToTabs_OfThousandsOfLines_RaisesOneChangeAndKeepsAChangeMarkerTrackerFast()
+	public void ConvertIndentationToTabs_OfThousandsOfLines_RaisesOneChangeAndScalesWithTheLineCount()
 	{
-		const int lineCount = 4_000;
+		const int lineCount = 8_000;
 
+		(int changeCount, IReadOnlyList<int> marked) = ConvertAndTrack(lineCount);
+
+		Assert.AreEqual(1, changeCount);
+		Assert.HasCount(lineCount, marked);
+
+		// Four times the lines cost about fourteen times the time, because the change markers of every changed line add to the cost,
+		// so the bound allows the square of the lines (sixteen times) and catches a conversion or a tracker that grows faster.
+		TestMeasurements.AssertScalingBound(
+			smallerWorkload: () => ConvertAndTrack(lineCount / 4),
+			largerWorkload: () => ConvertAndTrack(lineCount),
+			failureMessageFormat: "The conversion of " + lineCount + " lines took {0}, against {1} for a quarter of them.",
+			maximumFactor: 30
+		);
+	}
+
+	private static (int ChangeCount, IReadOnlyList<int> Marked) ConvertAndTrack(int lineCount)
+	{
 		string text = BigSpaceIndented(lineCount);
 		TextEditor editor = CreateEditor(text);
 
@@ -587,14 +604,9 @@ public sealed class CodeEditorIndentationExtensionsTests
 
 		editor.Document.Changed += (_, _) => changeCount++;
 
-		var watch = System.Diagnostics.Stopwatch.StartNew();
 		editor.GetCodeEditor().ConvertIndentationToTabs();
-		IReadOnlyList<int> marked = tracker.GetMarkedLineNumbers();
-		watch.Stop();
 
-		Assert.AreEqual(1, changeCount);
-		Assert.HasCount(lineCount, marked);
-		Assert.IsLessThan(2_000L, watch.ElapsedMilliseconds, "The conversion took " + watch.ElapsedMilliseconds + " ms.");
+		return (changeCount, tracker.GetMarkedLineNumbers());
 	}
 
 	[TestMethod]

@@ -325,10 +325,27 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	}
 
 	[TestMethod]
-	public void ConvertLineTerminators_OfThousandsOfLines_RaisesOneChangeAndKeepsAChangeMarkerTrackerFast()
+	public void ConvertLineTerminators_OfThousandsOfLines_RaisesOneChangeAndScalesWithTheLineCount()
 	{
-		const int lineCount = 4_000;
+		const int lineCount = 32_000;
 
+		(int changeCount, IReadOnlyList<int> marked) = ConvertAndTrack(lineCount);
+
+		Assert.AreEqual(1, changeCount);
+		Assert.IsEmpty(marked, "The line terminators are normalized before the change markers compare the lines.");
+
+		// Eight times the lines cost about eight times the time; a conversion or a tracker that grows with the square of the lines
+		// costs sixty-four times.
+		TestMeasurements.AssertScalingBound(
+			smallerWorkload: () => ConvertAndTrack(lineCount / 8),
+			largerWorkload: () => ConvertAndTrack(lineCount),
+			failureMessageFormat: "The conversion of " + lineCount + " lines took {0}, against {1} for an eighth of them.",
+			maximumFactor: 20
+		);
+	}
+
+	private static (int ChangeCount, IReadOnlyList<int> Marked) ConvertAndTrack(int lineCount)
+	{
 		string text = string.Join("\r\n", Enumerable.Range(1, lineCount).Select(i => "line " + i));
 		TextEditor editor = CreateEditor(text);
 
@@ -342,14 +359,9 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		editor.Document.Changed += (_, _) => changeCount++;
 
-		var watch = System.Diagnostics.Stopwatch.StartNew();
 		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
-		IReadOnlyList<int> marked = tracker.GetMarkedLineNumbers();
-		watch.Stop();
 
-		Assert.AreEqual(1, changeCount);
-		Assert.IsEmpty(marked, "The line terminators are normalized before the change markers compare the lines.");
-		Assert.IsLessThan(2_000L, watch.ElapsedMilliseconds, "The conversion took " + watch.ElapsedMilliseconds + " ms.");
+		return (changeCount, tracker.GetMarkedLineNumbers());
 	}
 
 	[TestMethod]

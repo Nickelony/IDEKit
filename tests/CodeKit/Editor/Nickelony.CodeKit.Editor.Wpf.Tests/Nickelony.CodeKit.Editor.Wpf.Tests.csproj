@@ -40,6 +40,7 @@
 		<Compile Include="..\..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\FakeKeyboardDevice.cs" Link="TestSupport\FakeKeyboardDevice.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
+		<Compile Include="..\..\..\TestSupport\TestMeasurements.cs" Link="TestSupport\TestMeasurements.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
