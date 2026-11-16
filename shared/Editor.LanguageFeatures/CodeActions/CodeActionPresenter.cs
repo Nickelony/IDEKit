@@ -22,24 +22,42 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 #endif // AVALONIA
 
 /// <summary>
-/// Presents the actions of a <see cref="CodeActionController"/> in a text area:
-/// an indicator margin and a menu anchored at the indicator or at a host position; the menu is a context menu
-/// unless <see cref="CodeActionPresentationOptions.MenuFactory"/> replaces it.
+/// Presents the actions of a <see cref="CodeActionController"/> in a text area, through an indicator margin and a menu.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The presenter must be created and used on the thread that owns the text area. It owns the <see cref="Margin"/>
-/// and the menu, and it does not own the controller: disposing the presenter closes the menu and detaches
-/// from the controller, and the host disposes the controller and removes the margin from the text area when the editor
-/// is torn down.
-/// </para>
-/// <para>
-/// A menu presents the action set that was published when it opened. When the controller
-/// replaces or clears that set, the presenter closes the menu, so its items always belong to the current set;
-/// a menu that a <see cref="CodeActionController.Changed"/> handler reopened with the new set stays.
-/// With <see cref="CodeActionMenuOptions.RefreshesOpenMenu"/> a replaced set that still holds actions changes the items
-/// of the open menu instead.
-/// </para>
+/// and the menu, not the controller.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Disposing the presenter closes the menu and detaches from the controller. The host disposes the controller
+/// and removes the margin when the editor is torn down.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A menu shows the action set that was published when it opened. When the controller
+/// replaces or clears that set, the presenter closes the menu, so its items always belong to the current set,
+/// unless a <see cref="CodeActionController.Changed"/> handler reopened it with the new set.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// With <see cref="CodeActionMenuOptions.RefreshesOpenMenu"/>, a replaced set that still holds actions changes
+/// the items of the open menu instead.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The menu opens at the indicator, or at a point that the host gives, and it is a context menu
+/// unless <see cref="CodeActionPresentationOptions.MenuFactory"/> replaces it.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class CodeActionPresenter : IDisposable
 {

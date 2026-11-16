@@ -23,23 +23,42 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 #endif // AVALONIA
 
 /// <summary>
-/// Creates and manages the single code-action menu of a text area: standard menu items in a keyed menu style,
-/// anchored at the requested point, with focus restored to the editor after closing.
+/// Creates and manages the single code-action menu of a text area, which opens at the requested point and returns
+/// the focus when it closes.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// The presenter must be created and used on the thread that owns the text area. Opening a menu replaces an open menu.
-/// The menu takes keyboard focus while it is open - standard menu behavior - and the element that had focus
-/// before the menu opened is restored when it closes, so a margin click that opened the menu never moves the caret
-/// and the editor keeps working after the menu closes. A refresh replaces the items of the open menu and gives
-/// the focus to an item of the new set, so the focus never passes through the editor.
-/// </para>
-/// <para>
-/// The item containers are the standard <see cref="MenuItem"/> ones, so the selection
-/// highlight follows the platform menu highlight like the package's other windows; the keyed style supplies the menu
-/// chrome colors only. The optional item hook receives every created container before the menu opens, so a host
-/// can restyle an item without replacing the menu pipeline.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The menu takes the keyboard focus while it is open, as standard menu behavior does. The element that had focus
+/// before the menu opened gets it back when the menu closes, so a margin click never moves the caret, and the editor
+/// keeps working after the menu closes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A refresh replaces the items of the open menu and gives the focus to an item of the new set, so the focus
+/// never passes through the editor.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The items are the standard <see cref="MenuItem"/> containers, so the selection highlight follows the platform menu
+/// highlight like the package's other windows. The keyed style supplies the menu chrome colors only.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The optional item hook receives every created container before the menu opens, so a host can restyle an item
+/// without replacing the menu pipeline.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 {
