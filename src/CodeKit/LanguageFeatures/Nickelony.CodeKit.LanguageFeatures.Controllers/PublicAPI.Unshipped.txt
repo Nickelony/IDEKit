@@ -1034,6 +1034,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.Cod
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.HandleDocumentReplaced() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.HandleViewportChanged() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensController.RunAsync(Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens! lens, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.CodeLensControllerHooks() -> void
@@ -1041,6 +1042,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHook
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.Detach.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.GetText.get -> System.Func<string!>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.GetVisibleRange.get -> System.Func<Nickelony.CodeKit.Text.TextRange?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.GetVisibleRange.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.ShowLenses.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeLenses.CodeLens!>!>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.ShowLenses.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses.CodeLensControllerHooks.TryRunAsync.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>!

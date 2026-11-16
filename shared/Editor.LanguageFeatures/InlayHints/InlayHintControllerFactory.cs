@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
-using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit.Document;
@@ -143,7 +142,7 @@ public static class InlayHintControllerFactory
 		var hooks = new InlayHintControllerHooks
 		{
 			GetText = () => textArea.Document?.Text ?? string.Empty,
-			GetVisibleRange = () => GetVisibleRange(textArea, margin),
+			GetVisibleRange = () => ViewportLocator.GetRange(textArea, margin),
 			ShowHints = generator.SetHints,
 			Detach = Detach,
 		};
@@ -168,20 +167,5 @@ public static class InlayHintControllerFactory
 		}
 
 		return controller;
-	}
-
-	// The lines the text view built visual lines for are the lines on show, and a view that has not been laid out yet shows none.
-	private static TextRange? GetVisibleRange(TextArea textArea, int marginLines)
-	{
-		TextDocument? document = textArea.Document;
-		TextView textView = textArea.TextView;
-
-		if (document is null || !textView.VisualLinesValid || textView.VisualLines.Count == 0)
-			return null;
-
-		int firstLine = Math.Max(1, textView.VisualLines[0].FirstDocumentLine.LineNumber - marginLines);
-		int lastLine = Math.Min(document.LineCount, textView.VisualLines[^1].LastDocumentLine.LineNumber + marginLines);
-
-		return TextRange.FromBounds(document.GetLineByNumber(firstLine).Offset, document.GetLineByNumber(lastLine).EndOffset);
 	}
 }

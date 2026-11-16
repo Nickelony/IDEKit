@@ -1164,8 +1164,11 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   `null`. The row is as tall as the scaled text needs, and never shorter than the editor's line height times the scale or
   1.3 times the scaled font size, which is the line spacing floor that Visual Studio Code uses, so an editor with a tight
   line height does not squeeze the row. The text is centered in the row by its measured height.
-- A lens without text draws nothing until the provider resolves it, and the controller shows the list again as each lens
-  gains its text. `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once.
+- A lens without text draws nothing until the provider resolves it. The controller resolves only the lenses of the lines
+  on show, widened by `marginLines` on each side (`DefaultMarginLines` when it is `null`), and resolves the ones that
+  scroll into view after `CodeLensControllerOptions.SettleDelay`. It shows the list again once per batch of resolved
+  lenses, not once per lens, and `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once. A click
+  on a lens that has no text resolves it first, whether or not its line is on show.
 - A click on a lens that carries a command passes the command to the callback, which maps it to the host's command pipeline.
   The language-server provider also implements `ICodeActionCommandRunner`, so a host runs the commands that the server
   executes with `TryRunAsync`. A command that the server leaves to the client reaches the callback too, and the host
@@ -1180,8 +1183,8 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   `CodeLensControllerFactoryLensForeground`, and `LensesShown` reports the lenses on show each time they change.
 - When the editor replaces its document, the controller removes the lenses and asks nothing more, so a host recreates it, as
   the [document rule](#one-controller-per-document) says.
-- A host with its own editor drives `CodeLensController` directly: it supplies the text, the display and the command run
-  through `CodeLensControllerHooks` and reports each edit.
+- A host with its own editor drives `CodeLensController` directly: it supplies the text, the lines on show, the display and
+  the command run through `CodeLensControllerHooks` and reports each edit and each scroll.
 
 ## Document colors
 

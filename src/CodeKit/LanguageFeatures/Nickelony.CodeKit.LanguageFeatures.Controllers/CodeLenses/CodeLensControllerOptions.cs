@@ -14,12 +14,13 @@ public sealed record CodeLensControllerOptions
 	private readonly int _resolveParallelism = 4;
 
 	/// <summary>
-	/// How long the text must stay unchanged after an edit before the controller asks for the lenses;
-	/// defaults to 500 milliseconds.
+	/// How long the text and the viewport must stay unchanged before the controller asks for the lenses and resolves
+	/// the ones that scrolled into view; defaults to 500 milliseconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
-	/// Every edit restarts the delay, so typing asks once, after the last keystroke.
+	/// Every edit restarts the delay, so typing asks once, after the last keystroke, and every scroll restarts
+	/// the delay of the resolve calls, so scrolling resolves once, after the last change of the view.
 	/// </remarks>
 	public TimeSpan SettleDelay
 	{

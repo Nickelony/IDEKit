@@ -21,7 +21,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Verifies that a click on a lens never lets an exception of the host's command runner reach the dispatcher.
+/// Verifies that a click on a lens never lets an exception of the host's command runner reach the dispatcher, and that
+/// the lenses of the lines on show are the ones that are resolved.
 /// </summary>
 [STATestClass]
 #if !AVALONIA
@@ -118,6 +119,53 @@ public sealed class CodeLensControllerFactoryTests
 		}
 	}
 
+	[TestMethod]
+	public void OnlyTheLensesOfTheShownLines_AreResolved_AndAScrollResolvesTheOnesThatCameIntoView()
+	{
+		string source = string.Join("\n", Enumerable.Range(0, 2_000).Select(index => $"local function f{index}() end"));
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(source, null);
+
+		using (window)
+		{
+			var provider = new ResolvingProvider(
+				[.. Enumerable.Range(0, 2_000).Select(index => new CodeLens(new TextRange(editor.Document.GetLineByNumber(index + 1).Offset, 0)))]
+			);
+
+			using CodeLensController controller = CodeLensControllerFactory.Create(
+				textArea: editor.TextArea,
+				DocumentUri,
+				provider,
+				tryRunAsync: (_, _) => Task.FromResult(true),
+				presentation: null,
+				marginLines: 0,
+
+				options: CodeLensControllerOptions.Default with
+				{
+					SettleDelay = TimeSpan.Zero,
+				},
+
+				logger: null
+			);
+
+			editor.TextArea.TextView.EnsureVisualLines();
+			DispatcherTestHelpers.PumpUntil(() => provider.Resolved.Count > 0);
+			DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(100.0));
+
+			int shownLines = provider.Resolved.Count;
+
+			Assert.IsLessThan(200, shownLines, "Only the lenses of the lines on show are resolved.");
+
+			editor.ScrollToLine(1_500);
+			editor.TextArea.TextView.EnsureVisualLines();
+
+			int lineStart = editor.Document.GetLineByNumber(1_500).Offset;
+
+			DispatcherTestHelpers.PumpUntil(() => provider.Resolved.Contains(lineStart));
+
+			Assert.IsLessThan(400, provider.Resolved.Count, "The scroll resolves the lenses that came into view, and no others.");
+		}
+	}
+
 	private static CodeLensController Create(
 		TextEditor editor,
 		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
@@ -130,6 +178,7 @@ public sealed class CodeLensControllerFactoryTests
 			provider: new EmptyProvider(),
 			tryRunAsync,
 			presentation: null,
+			marginLines: null,
 
 			options: CodeLensControllerOptions.Default with
 			{
@@ -180,6 +229,32 @@ public sealed class CodeLensControllerFactoryTests
 		public override void Post(SendOrPostCallback d, object? state) => Posted.Add(_ => d(state));
 
 		public override void Send(SendOrPostCallback d, object? state) => d(state);
+	}
+
+	private sealed class ResolvingProvider(IReadOnlyList<CodeLens> lenses) : ICodeLensProvider, ICodeLensResolver
+	{
+		private readonly object _lock = new();
+		private readonly HashSet<int> _resolved = [];
+
+		internal IReadOnlyCollection<int> Resolved
+		{
+			get
+			{
+				lock (_lock)
+					return [.. _resolved];
+			}
+		}
+
+		public Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default) =>
+			Task.FromResult<IReadOnlyList<CodeLens>?>(lenses);
+
+		public Task<CodeLens> ResolveAsync(CodeLens lens, CancellationToken cancellationToken = default)
+		{
+			lock (_lock)
+				_resolved.Add(lens.Range.Offset);
+
+			return Task.FromResult(new CodeLens(lens.Range, "1 reference", new CodeActionCommand("1 reference", "show.references")));
+		}
 	}
 
 	private sealed class EmptyProvider : ICodeLensProvider

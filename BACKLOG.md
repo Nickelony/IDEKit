@@ -420,6 +420,11 @@ the lenses by itself (`HandleFeatureRefreshRequested` only asks again), so the b
 unresolved replacement list. Visual Studio Code keeps the old title of a lens at the same place until the new
 lens resolves.
 
+The same happens after every edit that settles, not only after a refresh: the answer for the new text lists its
+lenses without titles, so the row of each lens collapses until its resolve returns. The line grows by a row
+and shrinks by it again, so the text below the lens jumps up and back, in both sample heads. Resolving only the
+lenses on show keeps the jump to the lines in view, and it does not remove it.
+
 The fix confirms the order of the requests, the refresh and the resolves against the real server first. Then
 the controller carries the title of a shown lens over to the new lens at the same range, or shows a new list
 only once its lenses have resolved, without holding back a lens that was never shown.
@@ -556,6 +561,19 @@ the file it last read, and falls back to writing the document when the text no l
 
 Done when a save over a file with line comments, block comments and trailing commas changes only the edited properties,
 a three-way merge keeps the comments of the other writer, and the guide no longer states the loss.
+
+### INTEL-60 - Show the tooltip of an inlay hint on hover and run the command of a label part
+**Value 45 · M · feature · Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
+
+Visual Studio Code resolves the tooltip of an inlay hint when the pointer rests on it and shows it, and it runs the
+command of a label part on a click, which is how a hint that names a type goes to that type. `InlayHintGenerator`
+draws no tooltip, and `InlayHintController.ResolveAsync` has no caller in the bindings, so a host hit-tests
+`InlayHintGenerator.Hints` and resolves a hint by hand. An `InlayHint` carries its label as one string, so a label
+part with a command has no place in the model either.
+
+Done when a test with a provider that implements `IInlayHintResolver` hovers a hint in each editor binding and sees its
+tooltip resolved once and shown, a click on a label part that carries a command runs it through a callback of the
+factory, and the sample shows both.
 
 ### UNDO-2 - Name a history for people in a refusal message
 **Value 55 · S · feature · Nickelony.Toolkit.Undo**

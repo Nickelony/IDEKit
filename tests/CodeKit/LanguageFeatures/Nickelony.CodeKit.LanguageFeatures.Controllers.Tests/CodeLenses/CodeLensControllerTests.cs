@@ -108,6 +108,157 @@ public sealed class CodeLensControllerTests
 	}
 
 	[TestMethod]
+	public void OnlyTheLensesInTheShownRange_AreResolved_OnOpenAndAfterEachEdit()
+	{
+		using var host = new Host();
+
+		host.Text = new string('x', 5000);
+
+		// Five hundred lenses without text, ten characters apart, of which the editor shows the first twenty-one.
+		host.Provider.Answer = [.. Enumerable.Range(0, 500).Select(index => new CodeLens(new TextRange(index * 10, 0)))];
+		host.VisibleRange = () => new TextRange(0, 200);
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count > 0 && host.Shown[^1].Count(lens => lens.Title is not null) == 21);
+
+		Assert.HasCount(21, host.Provider.Resolved);
+		Assert.IsTrue(host.Provider.Resolved.All(lens => lens.Range.Offset <= 200), "A lens below the shown range was resolved.");
+
+		int showsAfterOpen = host.Shown.Count;
+
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Shown.Count > showsAfterOpen && host.Shown[^1].Count(lens => lens.Title is not null) == 21);
+
+		Assert.HasCount(42, host.Provider.Resolved);
+	}
+
+	[TestMethod]
+	public void TheResolvedLensesOfOneBatch_AreShownTogether_NotOncePerLens()
+	{
+		using var host = new Host();
+
+		host.Provider.ResolveGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		host.Provider.Answer = [.. Enumerable.Range(0, 20).Select(index => new CodeLens(new TextRange(index, 0)))];
+		host.Text = new string('x', 100);
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1 && host.Provider.Resolved.Count == 4);
+
+		// The dispatcher is not pumped while the pool threads resolve, so every result of the batch is queued when the pump runs again.
+		host.Provider.ResolveGate.SetResult();
+		SpinWait.SpinUntil(() => host.Provider.Resolved.Count == 20, TimeSpan.FromSeconds(10.0));
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.HasCount(2, host.Shown);
+		Assert.IsTrue(host.Shown[1].All(lens => lens.Title is not null));
+	}
+
+	[TestMethod]
+	public void HandleViewportChanged_ResolvesTheLensesThatScrolledIntoView_AfterTheSettleDelay_AndNoLensTwice()
+	{
+		using var host = new Host();
+
+		host.Text = new string('x', 5000);
+		host.Provider.Answer = [.. Enumerable.Range(0, 500).Select(index => new CodeLens(new TextRange(index * 10, 0)))];
+		host.VisibleRange = () => new TextRange(0, 50);
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Provider.Resolved.Count == 6);
+		host.Settle();
+
+		host.VisibleRange = () => new TextRange(1000, 100);
+
+		controller.HandleViewportChanged();
+		host.Dispatcher.Advance(s_settleDelay - TimeSpan.FromMilliseconds(1.0));
+		host.Settle();
+
+		Assert.HasCount(6, host.Provider.Resolved);
+
+		host.Dispatcher.Advance(TimeSpan.FromMilliseconds(1.0));
+		host.Dispatcher.PumpUntil(() => host.Provider.Resolved.Count == 17);
+
+		// Scrolling back to the first lenses asks about none of them again.
+		host.VisibleRange = () => new TextRange(0, 1100);
+
+		controller.HandleViewportChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.PumpUntil(() => host.Provider.Resolved.Count == 111);
+		host.Settle();
+
+		Assert.HasCount(111, host.Provider.Resolved);
+		Assert.AreEqual(111, host.Provider.Resolved.Select(lens => lens.Range.Offset).Distinct().Count());
+	}
+
+	[TestMethod]
+	public void ALensThatStaysWithoutText_IsAskedAboutOnce()
+	{
+		using var host = new Host();
+
+		host.Provider.ResolveKeepsLens = true;
+		host.Provider.Answer = [new CodeLens(new TextRange(15, 0))];
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Provider.Resolved.Count == 1);
+
+		controller.HandleViewportChanged();
+		host.Dispatcher.Advance(s_settleDelay);
+		host.Settle();
+
+		Assert.HasCount(1, host.Provider.Resolved);
+		Assert.HasCount(1, host.Shown);
+	}
+
+	[TestMethod]
+	public void AViewportThatShowsNothing_ResolvesNothing_AndAnEditDropsTheScheduledResolve()
+	{
+		using var host = new Host();
+
+		host.Provider.Answer = [new CodeLens(new TextRange(15, 0))];
+		host.VisibleRange = () => null;
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+		host.Settle();
+
+		Assert.IsEmpty(host.Provider.Resolved);
+
+		host.VisibleRange = () => new TextRange(0, 100);
+
+		controller.HandleViewportChanged();
+		controller.HandleTextChanged();
+
+		// The edit retires the list the scrolling asked about, so the resolve that the scroll armed does not run for it.
+		host.Dispatcher.Advance(s_settleDelay - TimeSpan.FromMilliseconds(1.0));
+		host.Settle();
+
+		Assert.IsEmpty(host.Provider.Resolved);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_ALensOutsideTheShownRange_IsResolvedBeforeItRuns()
+	{
+		using var host = new Host();
+
+		host.Provider.Answer = [new CodeLens(new TextRange(15, 0))];
+		host.VisibleRange = () => null;
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
+
+		Assert.IsEmpty(host.Provider.Resolved);
+		Assert.IsTrue(await controller.RunAsync(host.Shown[0][0], TestContext.CancellationToken));
+		Assert.HasCount(1, host.Provider.Resolved);
+		Assert.AreEqual("show.references", Assert.ContainsSingle(host.Run).Name);
+	}
+
+	[TestMethod]
 	public void AnEditWhileALensIsResolved_CancelsTheResolveCall()
 	{
 		using var host = new Host();
@@ -273,6 +424,7 @@ public sealed class CodeLensControllerTests
 		var hooks = new CodeLensControllerHooks
 		{
 			GetText = static () => string.Empty,
+			GetVisibleRange = static () => null,
 			ShowLenses = static _ => { },
 			TryRunAsync = static (_, _) => Task.FromResult(true),
 		};
@@ -292,6 +444,7 @@ public sealed class CodeLensControllerTests
 				hooks: new CodeLensControllerHooks
 				{
 					GetText = null!,
+					GetVisibleRange = hooks.GetVisibleRange,
 					ShowLenses = hooks.ShowLenses,
 					TryRunAsync = hooks.TryRunAsync,
 				},
@@ -308,6 +461,24 @@ public sealed class CodeLensControllerTests
 				hooks: new CodeLensControllerHooks
 				{
 					GetText = hooks.GetText,
+					GetVisibleRange = null!,
+					ShowLenses = hooks.ShowLenses,
+					TryRunAsync = hooks.TryRunAsync,
+				},
+
+				dispatcher
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new CodeLensController(
+				DocumentUri,
+				provider,
+
+				hooks: new CodeLensControllerHooks
+				{
+					GetText = hooks.GetText,
+					GetVisibleRange = hooks.GetVisibleRange,
 					ShowLenses = null!,
 					TryRunAsync = hooks.TryRunAsync,
 				},
@@ -324,6 +495,7 @@ public sealed class CodeLensControllerTests
 				hooks: new CodeLensControllerHooks
 				{
 					GetText = hooks.GetText,
+					GetVisibleRange = hooks.GetVisibleRange,
 					ShowLenses = hooks.ShowLenses,
 					TryRunAsync = null!,
 				},
@@ -386,6 +558,9 @@ public sealed class CodeLensControllerTests
 
 		internal bool Hold { get; set; }
 
+		// Whether a resolve call answers the lens it was given, as a server does for a lens it cannot resolve.
+		internal bool ResolveKeepsLens { get; set; }
+
 		internal int RefreshSubscriberCount => _refresh?.GetInvocationList().Length ?? 0;
 
 		public event EventHandler<FeatureRefreshRequestedEventArgs>? FeatureRefreshRequested
@@ -423,6 +598,9 @@ public sealed class CodeLensControllerTests
 			if (ResolveFailure is { } failure)
 				return Task.FromException<CodeLens>(failure);
 
+			if (ResolveKeepsLens)
+				return Task.FromResult(lens);
+
 			CodeLens resolved = new(lens.Range, $"resolved {lens.Range.Offset}", new CodeActionCommand("resolved", "show.references"));
 
 			return ResolveGate is { } gate ? gate.Task.ContinueWith(_ => resolved, TaskScheduler.Default) : Task.FromResult(resolved);
@@ -439,6 +617,9 @@ public sealed class CodeLensControllerTests
 
 		internal string Text { get; set; } = Source;
 
+		// The range the editor shows; a test that scrolls replaces it, and the default shows the whole text.
+		internal Func<TextRange?>? VisibleRange { get; set; }
+
 		internal List<IReadOnlyList<CodeLens>> Shown { get; } = [];
 
 		internal List<CodeActionCommand> Run { get; } = [];
@@ -452,6 +633,7 @@ public sealed class CodeLensControllerTests
 			var hooks = new CodeLensControllerHooks
 			{
 				GetText = () => Text,
+				GetVisibleRange = () => VisibleRange is { } visibleRange ? visibleRange() : new TextRange(0, Text.Length),
 
 				ShowLenses = lenses =>
 				{

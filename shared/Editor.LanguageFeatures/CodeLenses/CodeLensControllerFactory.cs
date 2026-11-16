@@ -6,6 +6,7 @@ using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using AvaloniaEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
@@ -13,6 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
@@ -29,6 +31,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 /// </remarks>
 public static partial class CodeLensControllerFactory
 {
+	/// <summary>
+	/// The number of lines above and below the shown lines whose lenses the controller resolves, so a short scroll
+	/// finds its lenses already resolved.
+	/// </summary>
+	public static int DefaultMarginLines { get; } = 30;
+
 	[LoggerMessage(EventId = 1133, EventName = "CodeLensRunFailed", Level = LogLevel.Warning, Message = "Running the command of a code lens failed.")]
 	private static partial void LogRunFailed(ILogger logger, Exception? exception);
 
@@ -55,6 +63,10 @@ public static partial class CodeLensControllerFactory
 	/// The look of the lenses and the callback that reports the lenses on show, or <see langword="null"/> to keep
 	/// the defaults.
 	/// </param>
+	/// <param name="marginLines">
+	/// The number of lines above and below the shown lines whose lenses the controller resolves,
+	/// or <see langword="null"/> for <see cref="DefaultMarginLines"/>.
+	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, hook and run failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the generator from the text view.</returns>
@@ -62,6 +74,7 @@ public static partial class CodeLensControllerFactory
 	/// <paramref name="textArea"/>, <paramref name="documentUri"/>,
 	/// <paramref name="provider"/> or <paramref name="tryRunAsync"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="marginLines"/> is negative.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread that owns <paramref name="textArea"/>.
 	/// </exception>
@@ -78,6 +91,7 @@ public static partial class CodeLensControllerFactory
 		ICodeLensProvider provider,
 		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
 		CodeLensPresentationOptions? presentation = null,
+		int? marginLines = null,
 		CodeLensControllerOptions? options = null,
 		ILogger? logger = null
 	)
@@ -87,12 +101,17 @@ public static partial class CodeLensControllerFactory
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(tryRunAsync);
 
+		ArgumentOutOfRangeException.ThrowIfNegative(marginLines ?? 0);
+
+		int margin = marginLines ?? DefaultMarginLines;
+
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
 
 		// The wiring subscribes to the text area, so the thread check comes first and a call from another thread touches nothing.
 		dispatcher.VerifyAccess();
 
-		var generator = new CodeLensGenerator(textArea.TextView);
+		TextView textView = textArea.TextView;
+		var generator = new CodeLensGenerator(textView);
 
 		if (presentation?.Style is { } style)
 			generator.Style = style;
@@ -110,6 +129,8 @@ public static partial class CodeLensControllerFactory
 		var lifetime = new CancellationTokenSource();
 
 		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
+
+		void HandleVisualLinesChanged(object? sender, EventArgs e) => controller?.HandleViewportChanged();
 
 		void Attach(TextDocument? next)
 		{
@@ -152,19 +173,21 @@ public static partial class CodeLensControllerFactory
 		{
 			textArea.DocumentChanged -= HandleDocumentChanged;
 			generator.LensActivated -= HandleLensActivated;
+			textView.VisualLinesChanged -= HandleVisualLinesChanged;
 
 			// Canceled and not disposed: a click that still runs holds the token, and the source owns no timer or wait handle.
 			lifetime.Cancel();
 
 			Attach(null);
 
-			textArea.TextView.ElementGenerators.Remove(generator);
-			textArea.TextView.Redraw();
+			textView.ElementGenerators.Remove(generator);
+			textView.Redraw();
 		}
 
 		var hooks = new CodeLensControllerHooks
 		{
 			GetText = () => textArea.Document?.Text ?? string.Empty,
+			GetVisibleRange = () => ViewportLocator.GetRange(textArea, margin),
 
 			ShowLenses = lenses =>
 			{
@@ -176,9 +199,10 @@ public static partial class CodeLensControllerFactory
 			Detach = Detach,
 		};
 
-		textArea.TextView.ElementGenerators.Add(generator);
+		textView.ElementGenerators.Add(generator);
 
 		generator.LensActivated += HandleLensActivated;
+		textView.VisualLinesChanged += HandleVisualLinesChanged;
 		textArea.DocumentChanged += HandleDocumentChanged;
 
 		Attach(textArea.Document);

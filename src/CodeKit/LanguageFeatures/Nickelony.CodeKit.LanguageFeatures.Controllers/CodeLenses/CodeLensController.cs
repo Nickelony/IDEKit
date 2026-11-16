@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -21,9 +22,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
 /// logs the failure, an answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes them.
 /// </para>
 /// <para>
-/// A lens that the provider lists without text is resolved when the provider implements <see cref="ICodeLensResolver"/>, a few at a time, and
-/// the controller shows the list again as each lens gains its text. A provider that also implements <see cref="IFeatureRefreshSource"/> makes
-/// the controller ask again at once when the provider says its lenses are stale. <see cref="RunAsync"/> runs the command of a lens the user chose.
+/// A lens that the provider lists without text is resolved when the provider implements <see cref="ICodeLensResolver"/>, but only while its line
+/// is among the lines the editor shows, a few at a time, so a long document costs no resolve call for the lenses that nobody sees.
+/// The controller shows the list again after a batch of lenses gained their text. A provider that also implements <see cref="IFeatureRefreshSource"/>
+/// makes the controller ask again at once when the provider says its lenses are stale. <see cref="RunAsync"/> runs the command of a lens
+/// the user chose, resolving it first when it has no text.
 /// </para>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
@@ -44,16 +47,23 @@ public sealed partial class CodeLensController : IDisposable
 	private readonly ICodeLensProvider _provider;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly Func<string> _getText;
+	private readonly Func<TextRange?> _getVisibleRange;
 	private readonly Action<IReadOnlyList<CodeLens>> _showLenses;
 	private readonly Func<CodeActionCommand, CancellationToken, Task<bool>> _tryRunAsync;
 	private readonly Action? _detach;
 	private readonly ILogger _logger;
 	private readonly int _resolveParallelism;
+
 	private readonly DispatcherDebouncer _debouncer;
+	private readonly DispatcherDebouncer _viewportDebouncer;
+
 	private readonly RequestLifetime _lifetime = new();
 
 	// The token of the resolve calls of the latest request, which an edit or a newer request cancels so a resolve call that nothing will show stops.
 	private CancellationTokenSource? _resolveCancellation;
+
+	// The lenses of the latest answer and what is left to resolve of them; an edit makes it stale, and the next answer replaces it.
+	private LensList? _list;
 
 	// Set once the editor replaced its document: a request must never carry another document's text under the fixed id.
 	private bool _isDocumentReplaced;
@@ -96,6 +106,7 @@ public sealed partial class CodeLensController : IDisposable
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(hooks);
 		ArgumentNullException.ThrowIfNull(hooks.GetText);
+		ArgumentNullException.ThrowIfNull(hooks.GetVisibleRange);
 		ArgumentNullException.ThrowIfNull(hooks.ShowLenses);
 		ArgumentNullException.ThrowIfNull(hooks.TryRunAsync);
 
@@ -108,12 +119,14 @@ public sealed partial class CodeLensController : IDisposable
 		_provider = provider;
 		_dispatcher = dispatcher;
 		_getText = hooks.GetText;
+		_getVisibleRange = hooks.GetVisibleRange;
 		_showLenses = hooks.ShowLenses;
 		_tryRunAsync = hooks.TryRunAsync;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
 		_resolveParallelism = resolvedOptions.ResolveParallelism;
 		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_viewportDebouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
 
 		if (provider is IFeatureRefreshSource refreshSource)
 			refreshSource.FeatureRefreshRequested += HandleFeatureRefreshRequested;
@@ -137,10 +150,30 @@ public sealed partial class CodeLensController : IDisposable
 
 		// The request in flight asked about text that is gone, so it is canceled and its answer is dropped.
 		CancelResolveCalls();
+		_viewportDebouncer.Cancel();
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
 
 		_debouncer.Arm(() => _ = RequestAsync());
+	}
+
+	/// <summary>
+	/// Reports that the editor scrolled or resized, which restarts the settle delay of the resolve calls.
+	/// </summary>
+	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <remarks>
+	/// After the delay the controller resolves the lenses without text that the editor shows
+	/// now and has not asked about yet; a lens that scrolled out of view keeps the resolve call that was already sent.
+	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// </remarks>
+	public void HandleViewportChanged()
+	{
+		if (_lifetime.IsDisposed || _isDocumentReplaced)
+			return;
+
+		_dispatcher.VerifyAccess();
+
+		_viewportDebouncer.Arm(ResolveVisibleLenses);
 	}
 
 	/// <summary>
@@ -162,7 +195,9 @@ public sealed partial class CodeLensController : IDisposable
 		CancelResolveCalls();
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
+
 		_debouncer.Cancel();
+		_viewportDebouncer.Cancel();
 
 		Show([]);
 	}
@@ -219,6 +254,7 @@ public sealed partial class CodeLensController : IDisposable
 
 		_lifetime.Dispose();
 		_debouncer.Dispose();
+		_viewportDebouncer.Dispose();
 
 		if (_detach is { } detach)
 			CallbackContainment.TryRun(detach, ReportHostCallbackFault);
@@ -245,6 +281,7 @@ public sealed partial class CodeLensController : IDisposable
 		// The request supersedes the outstanding one before it reads the text, and its generation is taken before the read, so an edit that
 		// lands from here on makes this request stale.
 		CancelResolveCalls();
+		_viewportDebouncer.Cancel();
 		_lifetime.CancelAndInvalidate();
 		int generation = _lifetime.AdvanceGeneration();
 
@@ -255,7 +292,6 @@ public sealed partial class CodeLensController : IDisposable
 			return;
 
 		bool failureReported = false;
-		List<CodeLens>? listed = null;
 
 		try
 		{
@@ -272,8 +308,12 @@ public sealed partial class CodeLensController : IDisposable
 							if (lenses is null || !_lifetime.IsCurrent(generation))
 								return;
 
-							listed = [.. lenses.Where(lens => lens.Range.FitsWithin(text.Length))];
+							List<CodeLens> listed = [.. lenses.Where(lens => lens.Range.FitsWithin(text.Length))];
+
+							_list = new LensList(generation, listed, resolveToken);
 							Show([.. listed]);
+
+							ResolveVisibleLenses();
 						}),
 
 					onFailure: exception =>
@@ -283,9 +323,6 @@ public sealed partial class CodeLensController : IDisposable
 					}
 				)
 				.ConfigureAwait(true);
-
-			if (listed is { } toResolve && _provider is ICodeLensResolver resolver)
-				await ResolveAsync(resolver, generation, lenses: toResolve, cancellationToken: resolveToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException)
 		{
@@ -300,59 +337,121 @@ public sealed partial class CodeLensController : IDisposable
 		}
 	}
 
-	// A few workers take the unresolved lenses in turn, and each resolved lens replaces its slot and shows the list again.
-	private async Task ResolveAsync(ICodeLensResolver resolver, int generation, List<CodeLens> lenses, CancellationToken cancellationToken)
+	// Asks the provider for the lenses without text that the editor shows now and no earlier call asked about, a few at a time.
+	private void ResolveVisibleLenses()
 	{
-		var pending = new Queue<int>(Enumerable.Range(0, lenses.Count).Where(index => lenses[index].Title is null));
-
-		if (pending.Count == 0)
+		if (_list is not { } list || _provider is not ICodeLensResolver resolver)
 			return;
 
-		async Task WorkAsync()
+		if (_lifetime.IsDisposed || _isDocumentReplaced || !_lifetime.IsCurrent(list.Generation))
+			return;
+
+		if (!CallbackContainment.TryRun(_getVisibleRange, ReportHostCallbackFault, out TextRange? visible) || visible is not { } shown)
+			return;
+
+		int workersToStart;
+
+		lock (list.Pending)
 		{
-			while (_lifetime.IsCurrent(generation))
+			for (int index = 0; index < list.Lenses.Count; index++)
 			{
-				int index;
+				CodeLens lens = list.Lenses[index];
 
-				lock (pending)
+				if (lens.Title is null && !list.IsRequested[index] && shown.Offset <= lens.Range.Offset && lens.Range.Offset <= shown.EndOffset)
 				{
-					if (pending.Count == 0)
-						return;
-
-					index = pending.Dequeue();
+					list.IsRequested[index] = true;
+					list.Pending.Enqueue(index);
 				}
-
-				CodeLens resolved;
-
-				try
-				{
-					resolved = await resolver.ResolveAsync(lenses[index], cancellationToken).ConfigureAwait(false);
-				}
-				catch (OperationCanceledException)
-				{
-					return;
-				}
-				catch (Exception exception)
-				{
-					LogResolveFailed(_logger, exception);
-					continue;
-				}
-
-				if (ReferenceEquals(resolved, lenses[index]))
-					continue;
-
-				_dispatcher.Invoke(() =>
-				{
-					if (!_lifetime.IsCurrent(generation))
-						return;
-
-					lenses[index] = resolved;
-					Show([.. lenses]);
-				});
 			}
+
+			workersToStart = Math.Min(_resolveParallelism - list.Workers, list.Pending.Count - list.Workers);
+			list.Workers += Math.Max(workersToStart, 0);
 		}
 
-		await Task.WhenAll(Enumerable.Range(0, Math.Min(_resolveParallelism, pending.Count)).Select(_ => Task.Run(WorkAsync))).ConfigureAwait(true);
+		for (int worker = 0; worker < workersToStart; worker++)
+			_ = Task.Run(() => WorkAsync(resolver, list));
+	}
+
+	// A worker takes the queued lenses in turn until the queue is empty or the list is stale, and each result is applied on the dispatcher.
+	private async Task WorkAsync(ICodeLensResolver resolver, LensList list)
+	{
+		while (true)
+		{
+			int index;
+
+			lock (list.Pending)
+			{
+				if (list.Pending.Count == 0 || !_lifetime.IsCurrent(list.Generation))
+				{
+					list.Workers--;
+					return;
+				}
+
+				index = list.Pending.Dequeue();
+			}
+
+			CodeLens lens = list.Lenses[index];
+			CodeLens resolved;
+
+			try
+			{
+				resolved = await resolver.ResolveAsync(lens, list.CancellationToken).ConfigureAwait(false);
+			}
+			catch (OperationCanceledException)
+			{
+				continue;
+			}
+			catch (Exception exception)
+			{
+				LogResolveFailed(_logger, exception);
+				continue;
+			}
+
+			if (ReferenceEquals(resolved, lens))
+				continue;
+
+			try
+			{
+				_dispatcher.Post(() => ApplyResolved(list, index, resolved));
+			}
+			catch (Exception exception)
+			{
+				// A dispatcher that has shut down rejects the call, and nothing is left to show the lenses on; any other failure ends the worker too.
+				if (exception is not (OperationCanceledException or InvalidOperationException))
+					LogResolveFailed(_logger, exception);
+
+				lock (list.Pending)
+					list.Workers--;
+
+				return;
+			}
+		}
+	}
+
+	// The resolved lenses of one dispatcher turn are shown together: the first result queues the show behind the results that arrived with it.
+	private void ApplyResolved(LensList list, int index, CodeLens resolved)
+	{
+		if (_lifetime.IsDisposed || _isDocumentReplaced || !_lifetime.IsCurrent(list.Generation))
+			return;
+
+		list.Lenses[index] = resolved;
+
+		if (list.IsShowQueued)
+			return;
+
+		list.IsShowQueued = true;
+
+		_dispatcher.Post(
+			() =>
+			{
+				list.IsShowQueued = false;
+
+				if (!_lifetime.IsDisposed && !_isDocumentReplaced && _lifetime.IsCurrent(list.Generation))
+					Show([.. list.Lenses]);
+			},
+
+			UiDispatcherPriority.Background
+		);
 	}
 
 	// The source is canceled before it is disposed, so a resolve call that registers on its token afterwards sees it canceled.
@@ -370,4 +469,25 @@ public sealed partial class CodeLensController : IDisposable
 	private void Show(IReadOnlyList<CodeLens> lenses) => CallbackContainment.TryRun(() => _showLenses(lenses), ReportHostCallbackFault);
 
 	private void ReportHostCallbackFault(Exception exception) => LogHostCallbackFailed(_logger, exception);
+
+	// The lenses that one answer listed, with the bookkeeping of their resolve calls. The lenses are read on the pool threads of the workers and
+	// replaced on the dispatcher thread, one slot each; the queue, the flags and the worker count are guarded by the lock on the queue.
+	private sealed class LensList(int generation, List<CodeLens> lenses, CancellationToken cancellationToken)
+	{
+		internal int Generation { get; } = generation;
+
+		internal List<CodeLens> Lenses { get; } = lenses;
+
+		internal CancellationToken CancellationToken { get; } = cancellationToken;
+
+		internal Queue<int> Pending { get; } = new();
+
+		// Whether a resolve call was sent for the lens, so a lens that stays without text is not asked about again.
+		internal bool[] IsRequested { get; } = new bool[lenses.Count];
+
+		internal int Workers { get; set; }
+
+		// Whether a show of the list waits behind the results of the current dispatcher turn; read and written on the dispatcher thread.
+		internal bool IsShowQueued { get; set; }
+	}
 }
