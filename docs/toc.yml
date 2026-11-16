@@ -4,22 +4,54 @@
   items:
     - name: Consumer integration
       href: ConsumerIntegration.md
+      items:
+        - name: Package import map
+          href: ConsumerIntegrationImportMap.md
     - name: Client
       href: ClientGuide.md
+      items:
+        - name: LanguageServer client wire guide
+          href: ClientWireGuide.md
     - name: Lua provider
       href: LuaGuide.md
     - name: Text
       href: TextGuide.md
     - name: Editor logic
       href: EditorGuide.md
+      items:
+        - name: Indentation and line commands
+          href: EditorIndentationGuide.md
+        - name: Find, bookmarks and navigation history
+          href: EditorNavigationGuide.md
+        - name: Problems, output links, diff and merge
+          href: EditorProblemsAndDiffGuide.md
     - name: Async coordination
       href: AsyncCoordinationGuide.md
     - name: Document store
       href: DocumentStoreGuide.md
+      items:
+        - name: Concurrency, reload and change sets
+          href: DocumentStoreConcurrencyGuide.md
+        - name: Document store file systems
+          href: DocumentStoreFileSystemGuide.md
     - name: Document views
       href: DocumentViewsGuide.md
+      items:
+        - name: View lifecycle and concurrency
+          href: DocumentViewsLifecycleGuide.md
+        - name: Language-server edits and mirroring
+          href: DocumentViewsEditsGuide.md
+        - name: Undo, review and autosave
+          href: DocumentViewsHistoryGuide.md
+        - name: Editor tabs and groups
+          href: DocumentViewsTabsGuide.md
     - name: Language features
       href: LanguageFeaturesGuide.md
+      items:
+        - name: Completion and editing payloads
+          href: LanguageFeaturesCompletionGuide.md
+        - name: Per-feature notes
+          href: LanguageFeaturesNotesGuide.md
     - name: File watching
       href: FileWatchingGuide.md
     - name: Atomic files
@@ -32,10 +64,27 @@
       href: SubprocessGuide.md
     - name: Commands
       href: CommandsGuide.md
+      items:
+        - name: Menus, presets and dynamic commands
+          href: CommandsSurfacesGuide.md
+        - name: Agent bridge
+          href: CommandsAgentBridgeGuide.md
+        - name: Agent tools
+          href: CommandsAgentToolsGuide.md
     - name: Key bindings
       href: KeyBindingsGuide.md
+      items:
+        - name: Hosting key bindings
+          href: KeyBindingsHostingGuide.md
+        - name: Saving, showing and editing shortcuts
+          href: KeyBindingsCustomizationGuide.md
     - name: Quick pick and command palette
       href: QuickPickGuide.md
+      items:
+        - name: Command palette and quick open
+          href: QuickPickPaletteGuide.md
+        - name: Symbol and text pickers
+          href: QuickPickSymbolsGuide.md
     - name: Fuzzy matching
       href: FuzzyMatchingGuide.md
     - name: Text diff and merge
@@ -46,6 +95,9 @@
       href: ColorPickerGuide.md
     - name: Theming
       href: ThemingGuide.md
+      items:
+        - name: Editor and drawn-surface keys
+          href: ThemingEditorKeysGuide.md
     - name: Spaced panels
       href: SpacedPanelsGuide.md
     - name: File operations
@@ -76,14 +128,33 @@
       href: SettingsGuide.md
     - name: Editor usage
       href: EditorUsageGuide.md
+      items:
+        - name: Editor usage margins and visuals
+          href: EditorUsageVisualsGuide.md
+        - name: Editor usage editing behaviors
+          href: EditorUsageEditingGuide.md
     - name: Editor language features
       href: EditorLanguageFeaturesGuide.md
+      items:
+        - name: Language-features completion
+          href: EditorLanguageFeaturesCompletionGuide.md
+        - name: Language-features completion popup
+          href: EditorLanguageFeaturesCompletionPopupGuide.md
+        - name: Language-features decorations
+          href: EditorLanguageFeaturesDecorationsGuide.md
+        - name: Language-features navigation
+          href: EditorLanguageFeaturesNavigationGuide.md
+        - name: Language-features actions
+          href: EditorLanguageFeaturesActionsGuide.md
     - name: Markdown
       href: MarkdownGuide.md
     - name: TextMate
       href: TextMateGuide.md
     - name: Provider authoring
       href: ProviderAuthoring.md
+      items:
+        - name: Provider recipe
+          href: ProviderAuthoringRecipeGuide.md
     - name: Provider framework
       href: ProviderGuide.md
     - name: Roslyn provider
@@ -92,34 +163,82 @@
   items:
     - name: Overview
       href: ArchitectureGuide.md
+      items:
+        - name: Namespaces and one home for each rule
+          href: ArchitectureNamespacesGuide.md
+        - name: Changing a published package
+          href: ArchitectureEvolutionGuide.md
     - name: Releasing
       href: ReleaseGuide.md
     - name: Editor bindings
       href: EditorBindingGuide.md
+      items:
+        - name: Editor-binding patterns
+          href: EditorBindingPatternsGuide.md
     - name: Editor sharing
       href: EditorSharingGuide.md
+      items:
+        - name: Per-binding source, tests and mirrors
+          href: EditorSharingPerBindingGuide.md
     - name: Client internals
       href: ClientInternals.md
     - name: Provider internals
       href: ProviderInternals.md
+      items:
+        - name: Provider request internals
+          href: ProviderRequestsInternals.md
+        - name: Provider document internals
+          href: ProviderDocumentsInternals.md
     - name: Key-binding context tokens
       href: KeyBindingContextDesign.md
     - name: Key positions
       href: KeyPositionDesign.md
+      items:
+        - name: Key positions - engines, adoption, tests and alternatives
+          href: KeyPositionEnginesDesign.md
     - name: Undo history
       href: UndoHistoryDesign.md
+      items:
+        - name: Undo history - editor adapters
+          href: UndoHistoryAdaptersDesign.md
+        - name: Undo history - integration design
+          href: UndoHistoryIntegrationDesign.md
     - name: File tree filtering
       href: FileTreeFilteringDesign.md
     - name: Lookless controls
       href: LooklessControlsDesign.md
+      items:
+        - name: Lookless controls - shape and names
+          href: LooklessControlsShapeDesign.md
+        - name: Lookless controls - themes and drawn surfaces
+          href: LooklessControlsThemesDesign.md
+        - name: Lookless controls - records, tests and cost
+          href: LooklessControlsRecordsDesign.md
     - name: Color picker
       href: ColorPickerDesign.md
     - name: Drag and drop
       href: DragAndDropDesign.md
+      items:
+        - name: Drag and drop - core rationale
+          href: DragAndDropCoreDesign.md
+        - name: Drag and drop - behavior rationale
+          href: DragAndDropBehaviorDesign.md
+        - name: Drag and drop - integration rationale
+          href: DragAndDropIntegrationDesign.md
     - name: Inline widgets
       href: InlineWidgetDesign.md
+      items:
+        - name: Inline widgets - host rationale
+          href: InlineWidgetHostDesign.md
+        - name: Inline widgets - generators rationale
+          href: InlineWidgetGeneratorsDesign.md
     - name: Docking design
       href: DockingDesign.md
+      items:
+        - name: Docking layout - design rationale
+          href: DockingLayoutDesign.md
+        - name: Docking adapters - design rationale
+          href: DockingAdaptersDesign.md
     - name: Roslyn-backed providers
       href: RoslynProviderDesign.md
 - name: Contributing
