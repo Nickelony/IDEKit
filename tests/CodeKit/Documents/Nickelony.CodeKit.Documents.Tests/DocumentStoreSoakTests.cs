@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.TextFiles;
@@ -15,6 +14,8 @@ namespace Nickelony.CodeKit.Documents.Tests;
 /// expects every operation to succeed, because no other task touches them, so the soak also proves that the load
 /// on the shared paths does not reach an unrelated document. The seed is logged and the environment variable
 /// <see cref="TestSoak.SeedVariable"/> replays it; the replay repeats each task's operations, not the interleaving.
+/// Every task runs a fixed number of steps instead of running until a time budget ends, so the outcome counts that a test
+/// asserts do not shrink on a slow or loaded machine.
 /// </remarks>
 [TestClass]
 public sealed class DocumentStoreSoakTests
@@ -24,7 +25,6 @@ public sealed class DocumentStoreSoakTests
 	private const int FolderCount = 5;
 	private const int StepsPerTask = 5000;
 
-	private static readonly TimeSpan s_stepBudget = TimeSpan.FromSeconds(3);
 	private static readonly TimeSpan s_hangBound = TimeSpan.FromSeconds(30);
 
 	private static readonly DocumentOpenOptions s_openOptions = new()
@@ -46,7 +46,6 @@ public sealed class DocumentStoreSoakTests
 
 		var log = new RecordingSoakLog();
 		var owned = new OwnDocument[TaskCount];
-		var clock = Stopwatch.StartNew();
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
@@ -62,7 +61,7 @@ public sealed class DocumentStoreSoakTests
 
 				Dictionary<string, DocumentSnapshot> remembered = new(StringComparer.Ordinal);
 
-				for (int step = 0; step < StepsPerTask && clock.Elapsed < s_stepBudget; step++)
+				for (int step = 0; step < StepsPerTask; step++)
 				{
 					if (random.Next(3) == 0)
 						await RunOwnStepAsync(store, log, own, random, token: $"own{index}-{step}");
@@ -124,7 +123,6 @@ public sealed class DocumentStoreSoakTests
 
 		var log = new RecordingSoakLog();
 		var outcomes = new System.Collections.Concurrent.ConcurrentDictionary<string, int>(StringComparer.Ordinal);
-		var clock = Stopwatch.StartNew();
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
@@ -151,7 +149,7 @@ public sealed class DocumentStoreSoakTests
 					return all.Count == 0 ? null : all[random.Next(all.Count)];
 				}
 
-				for (int step = 0; step < StepsPerTask && clock.Elapsed < s_stepBudget; step++)
+				for (int step = 0; step < StepsPerTask; step++)
 				{
 					switch (random.Next(14))
 					{
