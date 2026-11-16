@@ -16,9 +16,9 @@ public sealed record CommandRunRequest
 
 	/// <param name="commandId">The id of the command to run.</param>
 	/// <param name="arguments">
-	/// The arguments as a JSON value, normally an object,
-	/// or <see langword="null"/> when the caller gives none. A JSON <c>null</c> and an undefined element read
-	/// as none when the command binds, so a command whose every parameter has a default runs without arguments.
+	/// The arguments as a JSON value, normally an object, or <see langword="null"/> for none. A JSON <c>null</c>
+	/// and an undefined element read as none when the command binds, so a command whose every parameter has a default
+	/// runs with no arguments.
 	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="commandId"/> is <see langword="null"/>, empty, or holds whitespace or a control character.
@@ -53,7 +53,7 @@ public sealed record CommandRunRequest
 	public JsonElement? Arguments { get; }
 
 	/// <summary>
-	/// Reads the text form of a request, which a person may have typed: the id, and after whitespace the arguments
+	/// Reads the text form of a request, which the user may have typed: the id, and after whitespace the arguments
 	/// as one JSON value.
 	/// </summary>
 	/// <returns>

@@ -30,7 +30,7 @@ internal static class CommandRequestText
 		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
-	/// <summary>Splits text into an id and arguments; a failure carries a message that a person can read.</summary>
+	/// <summary>Splits text into an id and arguments; a failure carries a message that the user can read.</summary>
 	internal static bool TryParse(
 		string? text,
 		[NotNullWhen(true)] out string? commandId,

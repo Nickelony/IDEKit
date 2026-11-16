@@ -14,6 +14,7 @@ public sealed class CommandRunner
 	private readonly CommandRunnerOptions _options;
 	private readonly HashSet<string> _singleRunsUnderWay = new(StringComparer.Ordinal);
 
+	/// <summary>Creates a runner for the commands of a catalog.</summary>
 	/// <param name="catalog">The commands the runner can run.</param>
 	/// <param name="options">
 	/// The dispatcher and the undo history of the host,
@@ -42,7 +43,7 @@ public sealed class CommandRunner
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A component that asks the person something for a run, such as the approval of the agent bridge, calls its host
+	/// A component that asks the user something for a run, such as the approval of the agent bridge, calls its host
 	/// through this method, because the host shows a dialog on the thread of its handlers.
 	/// </remarks>
 	public Task InvokeOnHandlerThreadAsync(Action callback)

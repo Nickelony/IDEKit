@@ -52,7 +52,7 @@ Console.WriteLine($"{result.Outcome} {result.Value}"); // Completed {"rooms":[12
 
 runner.Start(new CommandRunRequest("rooms.rotateClockwise")); // a key press: starts the command and returns
 
-// A person may type a request: the id, and after a space the arguments as JSON on one line.
+// The user may type a request: the id, and after a space the arguments as JSON on one line.
 if (CommandRunRequest.TryParse("""rooms.rotate {"quarterTurns": 2, "rooms": [7]}""", out CommandRunRequest? typed, out string? error))
     await runner.RunAsync(typed);
 else

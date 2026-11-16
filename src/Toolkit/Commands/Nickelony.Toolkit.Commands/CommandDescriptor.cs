@@ -82,7 +82,7 @@ public sealed class CommandDescriptor
 	/// <summary>The id of the command, unique in a catalog; ids compare ordinally.</summary>
 	public string Id { get; }
 
-	/// <summary>What the command does to the host and whether it needs a person.</summary>
+	/// <summary>What the command does to the host and whether it needs the user.</summary>
 	public CommandKind Kind { get; }
 
 	/// <summary>
@@ -498,18 +498,18 @@ public sealed class CommandDescriptor
 	/// Returns a copy of the descriptor with the check that tells whether a run without arguments can start now.
 	/// </summary>
 	/// <param name="getUnavailableReason">
-	/// Returns <see langword="null"/> when the command can run, and otherwise the reason it cannot, in words that say
-	/// what to change. It runs on the dispatcher thread of the runner, so it reads host state without marshaling,
-	/// and it stays cheap because a key press, a menu and a palette listing ask for it.
+	/// Returns <see langword="null"/>
+	/// when the command can run; otherwise, the reason it cannot run now, in words that say what to change.
 	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="getUnavailableReason"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The check
-	/// answers one question: can a run with no arguments start. A run with arguments skips it, and its handler decides,
-	/// because only the handler can tell whether the arguments name something that exists. The
+	/// The check answers one question: can a run with no arguments start.
+	/// A run with arguments skips it, and its handler decides, because only the handler can tell whether the arguments
+	/// name something that exists. The check runs on the dispatcher thread of the runner, so it reads host
+	/// state without marshaling, and it stays cheap because a key press, a menu and a palette listing ask for it. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#availability">commands guide</see>
 	/// owns the rest.
 	/// </remarks>

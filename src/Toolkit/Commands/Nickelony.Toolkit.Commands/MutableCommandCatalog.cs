@@ -7,24 +7,44 @@ namespace Nickelony.Toolkit.Commands;
 /// so when they do.
 /// </summary>
 /// <remarks>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
 /// <see cref="Register"/> adds a batch of commands and returns the handle that removes exactly that batch,
 /// so a contributor that disposes its handle leaves the commands of every other contributor in place.
-/// The catalog applies the same id and former-id rules as <see cref="CommandCatalog"/>, so a registration
-/// that would make a command ambiguous throws and changes nothing.
-/// </para>
-/// <para>
-/// Any thread can register, dispose a handle, read <see cref="Descriptors"/> or look
-/// a command up. <see cref="Descriptors"/> is a snapshot that never changes after a caller got it, and each change
-/// swaps in a new one. <see cref="CommandsChanged"/> is raised after the new list is visible,
-/// outside the lock, on the thread that made the change. Two threads that change the catalog at once can raise
-/// their events in either order, so a subscriber that needs the current state reads <see cref="Descriptors"/>
-/// and does not accumulate the ids.
-/// </para>
-/// <para>
-/// A subscriber that throws changes nothing: the later subscribers still run, and the change that raised the event
-/// still returns its handle. The exception goes to the fault report of the constructor.
-/// </para>
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The catalog applies the id and former-id rules of <see cref="CommandCatalog"/>, so a registration that would make
+/// a command ambiguous throws and changes nothing.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Any thread can register, dispose a handle, or read <see cref="Descriptors"/> or a command.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="Descriptors"/> is a snapshot that never changes after a caller got it, and each change swaps
+/// in a new one.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="CommandsChanged"/> is raised after the new list is visible, outside the lock, on the thread
+/// that made the change. Two threads that change the catalog at once can raise their events in either order,
+/// so a subscriber that needs the current state reads <see cref="Descriptors"/> rather than accumulating the ids.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A subscriber that throws changes nothing: the later subscribers still run, and the change still returns its handle.
+/// The exception goes to the fault report of the constructor.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 {
@@ -51,9 +71,10 @@ public sealed class MutableCommandCatalog : INotifyingCommandCatalog
 	/// The commands to add, which the catalog copies. An empty list changes nothing and raises no event.
 	/// </param>
 	/// <param name="contributor">
-	/// The id of whoever adds the commands, which <see cref="CommandsChangedEventArgs.Contributor"/> reports
-	/// for this registration and for its removal, or <see langword="null"/> for none. A contributor prefixes the ids
-	/// of its commands with its own id, as the commands guide explains.
+	/// The id of the contributor that adds the commands,
+	/// which <see cref="CommandsChangedEventArgs.Contributor"/> reports for this registration and its removal,
+	/// or <see langword="null"/> for none. A contributor prefixes the ids of its commands with its own id,
+	/// as the commands guide explains.
 	/// </param>
 	/// <returns>A handle whose disposal removes exactly these commands. Disposing it again does nothing.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptors"/> is <see langword="null"/>.</exception>

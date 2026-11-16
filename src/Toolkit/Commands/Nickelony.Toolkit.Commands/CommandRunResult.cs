@@ -32,10 +32,13 @@ public sealed class CommandRunResult
 	public CommandRunOutcome Outcome { get; }
 
 	/// <summary>
-	/// The answer of the command as JSON, serialized with the rules that bind its arguments,
-	/// or <see langword="null"/> when the run did not complete or the command returns nothing. A command that returns
-	/// <see langword="null"/> gives a JSON <c>null</c> value.
+	/// The answer of the command as JSON, or <see langword="null"/> when the run did not complete or the command
+	/// returns nothing.
 	/// </summary>
+	/// <remarks>
+	/// The JSON is serialized with the rules that bind the arguments. A command that returns <see langword="null"/>
+	/// gives a JSON <c>null</c>.
+	/// </remarks>
 	public JsonElement? Value { get; }
 
 	/// <summary>The reason the run did not complete, or <see langword="null"/> when it completed.</summary>
@@ -89,9 +92,11 @@ public enum CommandRunOutcome
 	Canceled = 2,
 
 	/// <summary>
-	/// The command cannot run now, and <see cref="CommandRunResult.Message"/> says why in words the caller
-	/// can act on. The handler either did not start or asked for this outcome.
+	/// The command cannot run now, and <see cref="CommandRunResult.Message"/> says why in words the caller can act on.
 	/// </summary>
+	/// <remarks>
+	/// The handler either did not start or asked for this outcome.
+	/// </remarks>
 	Unavailable = 3,
 
 	/// <summary>The catalog holds no command with the requested id.</summary>
