@@ -1130,9 +1130,9 @@ renamed or moved public member joins the break list of 10.4.
   temp/release-1-0/docpass/reviewed), graded 7.0 to 8.0, and every verified finding is fixed, with a guard for
   remarks outside an element (`c1d447c6e`, gate m134).
 - [ ] **10.3** The owner's format pass over the whole tree.
-- [ ] **10.4** The tomb-gate4 migration from the break list. Status: tomb-gate4 is migrated to preview.51 and
-  left uncommitted for the owner (TombLib.Tests 937 and TombEditor.Tests 368 pass); a re-check follows the
-  repack after 10.3.
+- [ ] **10.4** The tomb-gate4 migration from the break list. Status: tomb-gate4 builds against
+  preview.51, and its changes wait uncommitted for the owner (TombLib.Tests 937 and TombEditor.Tests 368
+  pass); a re-check follows the repack after 10.3.
 - [ ] **10.5 (REPO-14)** Repack the local feed and spot-check. Status: repacked at preview.51 (`19417bf19`: 98
   nupkg and 98 snupkg, nuspecs spot-checked); the documentation pass and 10.3 change the packages, so it
   repacks at the next suffix after 10.3.
