@@ -1,5 +1,3 @@
-using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-
 namespace Nickelony.Toolkit.Commands.Surface;
 
 /// <summary>
@@ -226,7 +224,7 @@ public sealed class CommandSurface : IDisposable
 		Task rebuild = _runner.InvokeOnHandlerThreadAsync(() =>
 		{
 			if (!_isDisposed)
-				CallbackContainment.TryRun(Rebuild, ReportFault);
+				RebuildContained();
 		});
 
 		// The task faults only when a dispatcher that has shut down refuses the call, and then no surface is left to tell.
@@ -238,18 +236,23 @@ public sealed class CommandSurface : IDisposable
 		);
 	}
 
-	private void ReportFault(Exception exception)
+	// A hook or a subscriber of Rebuilt that throws must not reach the thread that changed the catalog, so the fault goes to the host's report.
+	private void RebuildContained()
 	{
-		if (_reportFault is not { } reportFault)
-			return;
-
 		try
 		{
-			reportFault(exception);
+			Rebuild();
 		}
-		catch (Exception)
+		catch (Exception exception)
 		{
-			// A reporter that throws has nowhere left to report to, and a fault must not reach the thread that changed the catalog.
+			try
+			{
+				_reportFault?.Invoke(exception);
+			}
+			catch (Exception)
+			{
+				// A reporter that throws has nowhere left to report to.
+			}
 		}
 	}
 

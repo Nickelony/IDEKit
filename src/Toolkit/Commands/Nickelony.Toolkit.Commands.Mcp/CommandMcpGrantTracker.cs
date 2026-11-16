@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// A grant covers one run of one command with the arguments the person saw, and the run consumes it. The grants die
 /// with the request, so the next request asks again.
 /// </remarks>
-internal sealed class CommandMcpOneShotGrants
+internal sealed class CommandMcpGrantTracker
 {
 	private readonly object _sync = new();
 	private readonly Dictionary<(string CommandId, string Arguments), int> _grants = [];

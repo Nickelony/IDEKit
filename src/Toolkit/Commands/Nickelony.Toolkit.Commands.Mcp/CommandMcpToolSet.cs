@@ -258,7 +258,7 @@ internal sealed class CommandMcpToolSet(
 		JsonElement argumentsObject = JsonSerializer.SerializeToElement(arguments);
 
 		// An allow-once answer covers the run that the question was for, so a tool that asks and then runs is asked once for that call.
-		var grants = new CommandMcpOneShotGrants();
+		var grants = new CommandMcpGrantTracker();
 
 		var toolRequest = new CommandMcpToolRequest(
 			arguments: argumentsObject,
@@ -329,7 +329,7 @@ internal sealed class CommandMcpToolSet(
 		CommandMcpApprovalGate approvals,
 		string clientName,
 		IProgress<CommandProgress>? progress,
-		CommandMcpOneShotGrants grants,
+		CommandMcpGrantTracker grants,
 		CancellationToken cancellationToken
 	)
 	{
@@ -543,7 +543,7 @@ internal sealed class CommandMcpToolSet(
 		bool queriesOnly,
 		IProgress<CommandProgress>? progress,
 		CancellationToken cancellationToken,
-		CommandMcpOneShotGrants? grants = null
+		CommandMcpGrantTracker? grants = null
 	)
 	{
 		if (
@@ -662,7 +662,7 @@ internal sealed class CommandMcpToolSet(
 		string clientName,
 		IProgress<CommandProgress>? progress,
 		CancellationToken cancellationToken,
-		CommandMcpOneShotGrants? grants = null
+		CommandMcpGrantTracker? grants = null
 	)
 	{
 		CommandMcpApprovalOutcome outcome;
