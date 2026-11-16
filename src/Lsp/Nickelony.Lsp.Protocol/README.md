@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A language client and a language server exchange the same JSON messages. This package holds those messages and the serializer options that read and write them, and nothing else: it references no other package of the repository, only `Microsoft.Extensions.Logging.Abstractions`, so a host takes it without a process host, an editor or a provider framework. [`Nickelony.Lsp.Client`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md) is built on it. The folders of the package are the inventory of the messages, one per feature.
+A language client and a language server exchange the same JSON messages. This package holds those messages and the serializer options that read and write them, and nothing else: it references no other package of the repository, only `Microsoft.Extensions.Logging.Abstractions`, so a host takes it without a process host, an editor or a provider framework. [`Nickelony.Lsp.Client`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md) is built on it. Its folders group the messages by feature.
 
 ## Getting started
 
@@ -38,8 +38,8 @@ string request = JsonSerializer.Serialize(
 
 - **A wire type takes the specification's name and one suffix.** `...Params` holds the parameters of a request or notification, `...Response` what a request returns when no other structure carries it and `...Payload` any other structure. `LspMethodNames` holds the method strings.
 - **Reading is tolerant.** A malformed element of a list is skipped with a warning instead of failing the message, and a non-array root of an edit-bearing collection is rejected, because an empty edit list would turn a broken payload into a successful no-op.
-- **`ForMessages` builds a new instance on every call, and `ForPayloads` returns one shared, read-only instance** with lower-camel member names, for the payloads a peer builds itself. Copy it with `new JsonSerializerOptions(options)` before changing it. The converters are internal.
-- **A few records keep an array member**, such as `SemanticTokensResponse.Data`. The array is not copied, so treat it as read-only.
+- **The two option sets differ in sharing.** `ForMessages` builds a new instance on every call, and `ForPayloads` returns one shared, read-only instance with lower-camel member names, for the payloads a peer builds itself. Copy it with `new JsonSerializerOptions(options)` before changing it. The converters are internal.
+- **A few records keep an array member.** `SemanticTokensResponse.Data` is one of them, and the array is not copied, so treat it as read-only.
 
 See the [client guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#protocol-wire-shapes) for the wire-shape conventions and the choices behind them.
 

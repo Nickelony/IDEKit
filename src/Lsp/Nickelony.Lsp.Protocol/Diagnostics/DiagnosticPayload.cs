@@ -6,10 +6,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Represents a single diagnostic entry from a publish-diagnostics notification.</summary>
 /// <param name="Range">The affected document range.</param>
 /// <param name="Severity">
-/// The typed protocol severity, or <see langword="null"/> when the server omitted it. LSP leaves a missing
-/// severity to the client and this payload keeps it <see langword="null"/>
-/// instead of defaulting it, so a host can interpret it. An unknown protocol value stays representable as an unnamed
-/// <see cref="DiagnosticSeverity"/> value.
+/// The protocol severity, or <see langword="null"/> when the server omitted it. LSP leaves a missing
+/// severity to the client, so the payload keeps <see langword="null"/> for a host to interpret. An unknown value stays
+/// representable as an unnamed <see cref="DiagnosticSeverity"/> value.
 /// </param>
 /// <param name="Message">The user-facing diagnostic message.</param>
 /// <param name="Source">The diagnostic source identifier.</param>
