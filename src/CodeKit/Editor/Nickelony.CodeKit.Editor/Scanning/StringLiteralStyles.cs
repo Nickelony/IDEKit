@@ -66,12 +66,12 @@ public enum StringLiteralStyles
 	LongBracketQuoted = 1 << 5,
 
 	/// <summary>
-	/// Verbatim double-quoted strings preceded by an at sign (<c>@"..."</c> and the interpolated <c>$@"..."</c>
-	/// and <c>@$"..."</c> orders), where a doubled quote is an escaped quote, backslashes are literal characters,
-	/// and the string may span lines.
+	/// Verbatim double-quoted strings preceded by an at sign, in the <c>@"..."</c>, <c>$@"..."</c>,
+	/// and <c>@$"..."</c> orders.
 	/// </summary>
 	/// <remarks>
-	/// The at sign precedes the quote, and the dollar sign may come before or after the at sign.
+	/// A doubled quote is an escaped quote, backslashes are literal characters, and the string
+	/// may span lines. The at sign precedes the quote, and the dollar sign may come before or after the at sign.
 	/// Interpolation holes are not modeled in any style: a quote inside a hole can end the string early.
 	/// </remarks>
 	VerbatimDoubleQuoted = 1 << 6,

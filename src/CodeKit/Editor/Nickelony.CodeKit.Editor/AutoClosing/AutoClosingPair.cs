@@ -46,10 +46,13 @@ public sealed record AutoClosingPair
 		}
 	}
 
+	/// <summary>The pair <c>(</c> and <c>)</c>.</summary>
 	public static AutoClosingPair Parentheses { get; } = new("(", ")");
 
+	/// <summary>The pair <c>{</c> and <c>}</c>.</summary>
 	public static AutoClosingPair Braces { get; } = new("{", "}");
 
+	/// <summary>The pair <c>[</c> and <c>]</c>.</summary>
 	public static AutoClosingPair Brackets { get; } = new("[", "]");
 
 	/// <summary>

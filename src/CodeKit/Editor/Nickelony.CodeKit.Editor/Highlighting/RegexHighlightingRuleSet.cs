@@ -22,10 +22,13 @@ public sealed class RegexHighlightingRuleSet
 		Spans = spans;
 	}
 
+	/// <summary>The name of the set.</summary>
 	public string Name { get; }
 
+	/// <summary>The rules of the set, in the order they were supplied.</summary>
 	public IReadOnlyList<RegexHighlightingRule> Rules { get; }
 
+	/// <summary>The spans of the set, in the order they were supplied.</summary>
 	public IReadOnlyList<RegexHighlightingSpan> Spans { get; }
 
 	/// <summary>Builds and validates a rule set.</summary>

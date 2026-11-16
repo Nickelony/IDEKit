@@ -23,7 +23,7 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 
 	/// <param name="editor">The editor whose view the document captures.</param>
 	/// <param name="documentUri">The URI the host opened the document with.</param>
-	/// <param name="isActive">Tells whether the person works in this document now.</param>
+	/// <param name="isActive">Tells whether the user works in this document now.</param>
 	/// <param name="languageId">
 	/// The language of the document, or <see langword="null"/> when the host names none.
 	/// </param>

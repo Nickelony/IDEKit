@@ -153,11 +153,10 @@ public static class AutoClosingPlanner
 		if (MatchesOpeningToken(context, openingToken))
 			return TryResolveOpeningToken(pair, in context, openingToken, closingString, out action);
 
-		// Typing the closing text, or the leading token of a multi-character closing text, can skip the
-		// configured closing text when it is already at the caret. Skip tracking decides whether a
-		// manually written closing text is skipped as well. As in the opening-token path, an escaped
-		// quote-like token belongs to an escape sequence and is not skipped, and a wrapping request
-		// never resolves a skip: the typed token replaces the selection instead.
+		// Typing the closing text, or the leading token of a multi-character closing text, can skip the configured closing text at
+		// the caret. Skip tracking decides whether a manually written closing text is skipped too. An escaped quote-like token
+		// belongs to an escape sequence, so it is not skipped. A wrapping request never resolves a skip, since the typed token
+		// replaces the selection.
 		if (
 			!context.IsWrappingSelection
 			&& IsClosingInput(context.InputText, closingString)
@@ -210,10 +209,9 @@ public static class AutoClosingPlanner
 			return true;
 		}
 
-		// Let normal text input add the token when the same token immediately precedes the caret, so
-		// token runs can be built. Quote-like pairs always use this rule; a bracket-like pair uses it only
-		// when its opening token is also its closing text, because the opening token of an asymmetric
-		// pair legitimately repeats (the inner '(' of '(())' must still insert its closing text).
+		// Let normal text input add the token when the same token precedes the caret, so token runs can be built. Quote-like pairs
+		// always use this rule; a bracket-like pair uses it only when its opening token is also its closing text, because an
+		// asymmetric pair's opening token repeats (the inner '(' of '(())' must still insert its closing text).
 		if (
 			(isQuotePair || string.Equals(openingToken, closingString, StringComparison.Ordinal))
 			&& TextMatchProbe.MatchesAt(context.Snapshot, context.CaretOffset - openingToken.Length, openingToken)
@@ -253,11 +251,11 @@ public static class AutoClosingPlanner
 		return true;
 	}
 
-	/// <summary>
-	/// Determines whether the entered text completes the opening token at the caret: the input must end the token,
-	/// and the token's remaining characters must match the text ending immediately before the caret,
-	/// so a multi-character opener resolves when its final character is typed.
-	/// </summary>
+	/// <summary>Determines whether the entered text completes the opening token at the caret.</summary>
+	/// <remarks>
+	/// The input must end the token, and the token's remaining characters must match the text ending immediately
+	/// before the caret, so a multi-character opener resolves when its final character is typed.
+	/// </remarks>
 	private static bool MatchesOpeningToken(in AutoClosingRequest context, string openingToken)
 	{
 		string inputText = context.InputText;

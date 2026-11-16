@@ -90,11 +90,10 @@ public sealed class IncrementalLineStateCache<TState>
 
 			int firstAffectedLineNumber = GetLineNumberForOffset(firstChangedOffset);
 
-			// The state at the start of the first affected line depends only on text strictly before
-			// that line, which the edit leaves unchanged, so that state stays valid and is preserved as
-			// well. For a non-empty snapshot the retained states never outnumber its lines, because the
-			// first affected line number is a line number of the new snapshot; an empty snapshot keeps
-			// at most the single default first-line state, which GetLineStartState returns anyway.
+			// The state at the start of the first affected line depends only on text strictly before that line, which the edit leaves unchanged,
+			// so that state stays valid and is preserved.
+			// For a non-empty snapshot the retained states never outnumber its lines, because the first affected line number is a line number of
+			// the new snapshot. An empty snapshot keeps at most the single default first-line state, which GetLineStartState returns anyway.
 			int preservedLineCount = firstAffectedLineNumber;
 
 			if (_cachedLineStartStates.Count > preservedLineCount)

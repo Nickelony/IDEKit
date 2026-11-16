@@ -25,7 +25,7 @@ public sealed record SavePassOptions
 
 	/// <summary>
 	/// Whether the spaces and tabs at the end of each line are removed, except on a line that holds a caret,
-	/// because a person who stopped there is still typing.
+	/// because a user who stopped there is still typing.
 	/// </summary>
 	public bool TrimTrailingWhitespace { get; init; }
 

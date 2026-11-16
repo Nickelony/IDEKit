@@ -159,10 +159,21 @@ internal static class SidecarLineFile
 
 	/// <summary>Moves the line numbers of the sidecar of a renamed document to the sidecar of its new path.</summary>
 	/// <returns>
+	/// <para>
 	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone.
-	/// It is also <see langword="true"/> when the old document had no sidecar or none with a valid number and the new
-	/// path now has no sidecar, or when both paths name one sidecar. It is <see langword="false"/> when a path is blank
-	/// or unusable or a file operation fails.
+	/// It is also <see langword="true"/> in these cases:
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The old document had no sidecar, or none with a valid number, and the new path now has no sidecar.
+	/// </description>
+	/// </item>
+	/// <item><description>Both paths name one sidecar.</description></item>
+	/// </list>
+	/// <para>
+	/// It is <see langword="false"/> when a path is blank or unusable, or a file operation fails.
+	/// </para>
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="sidecarExtension"/> does not form a usable file extension.

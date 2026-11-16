@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// and calls <see cref="Complete"/> when the place is shown. A step that is disposed without a call
 /// to <see cref="Complete"/> leaves the history as it was, so a document that cannot be opened loses no place and puts
 /// none on the other list. While a step is pending, the history takes the places it observes as the new starting point
-/// instead of as a navigation by the person, so the caret moves of the host's own navigation are never recorded.
+/// instead of as a navigation by the user, so the caret moves of the host's own navigation are never recorded.
 /// </para>
 /// <para>
 /// The history runs one step at a time, and it runs on the thread of the editor.
@@ -51,7 +51,7 @@ public sealed class NavigationStep : IDisposable
 
 	internal NavigationStepKind Kind { get; }
 
-	/// <summary>The place the person leaves, which the step puts on the other list once it completes.</summary>
+	/// <summary>The place the user leaves, which the step puts on the other list once it completes.</summary>
 	internal NavigationPlace? Origin { get; }
 
 	internal NavigationPlace? TargetPlace { get; }

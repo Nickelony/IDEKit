@@ -146,10 +146,10 @@ public sealed partial class OutputLinkScanner
 		return null;
 	}
 
-	// A path that starts with two separators of either kind names a network host, and one that continues with "." or "?" names a device. The
-	// NT spelling of a device path, a separator, "??" and a separator, reaches the same redirector, and LocalPath rejects it, so it is never
-	// a link. All are tested on the spelling of the output, not on what the platform makes of it, so the answer is the same everywhere and
-	// the file test never sees a path that would contact a host nobody allowed.
+	// A path that starts with two separators of either kind names a network host, and one that continues with "." or "?" names a device.
+	// The NT spelling of a device path reaches the same redirector, and LocalPath rejects it, so it is never a link. All tests use the
+	// spelling of the output, not what the platform makes of it, so the answer is the same everywhere, and the file test never sees a
+	// path that would contact a host nobody allowed.
 	private bool IsBlockedNetworkPath(string path)
 	{
 		if (path.Length >= 4 && IsSeparator(path[0]) && path[1] == '?' && path[2] == '?' && IsSeparator(path[3]))

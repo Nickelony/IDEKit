@@ -3,8 +3,8 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Editor.Scanning;
 
 /// <summary>
-/// Incrementally walks a span of text while tracking whether each position is inside a quoted string literal,
-/// a line comment, or a block comment, so scanners recognize delimiters only in code.
+/// Incrementally walks a span of text, tracking whether each position is inside a string literal, a line comment,
+/// or a block comment, so scanners recognize delimiters only in code.
 /// </summary>
 /// <remarks>
 /// The state checks run in a fixed order: a pending delimiter remainder is consumed before block-comment matching,
@@ -83,15 +83,18 @@ internal ref struct CommentScanner
 	}
 
 	/// <summary>
-	/// The index of the last character consumed by the most recent move - the last character of the run when a move
-	/// consumes several characters at once - or <c>-1</c> before the first move.
+	/// The index of the last character that the most recent move consumed, which is the last of a run
+	/// when one move consumes several; <c>-1</c> before the first move.
 	/// </summary>
 	internal readonly int CurrentIndex => _position - 1;
 
 	/// <summary>
-	/// Whether the most recent move consumed only code characters; a move that consumed a comment delimiter character -
-	/// including the closing delimiter of a comment that ends with it - is not code.
+	/// Whether the most recent move consumed only code, so a move that consumed a comment delimiter character
+	/// is not code.
 	/// </summary>
+	/// <remarks>
+	/// This includes the closing delimiter of a comment that ends with it.
+	/// </remarks>
 	internal readonly bool IsInCode => !IsInNonCodeState && !_delimiterConsumed;
 
 	/// <summary>
@@ -118,10 +121,11 @@ internal ref struct CommentScanner
 	internal int LineCommentStartIndex { get; private set; }
 
 	/// <summary>
-	/// The exclusive end of a line comment started during the most recent move - the index of its line terminator,
-	/// or the text length when the comment is not terminated - or <c>-1</c> when the most recent move started
-	/// no line comment.
+	/// The exclusive end of the line comment that the most recent move started, or <c>-1</c> when it started none.
 	/// </summary>
+	/// <remarks>
+	/// The end is the index of the line terminator, or the text length when the comment is not terminated.
+	/// </remarks>
 	internal int LineCommentEndIndex { get; private set; }
 
 	/// <summary>
@@ -243,12 +247,10 @@ internal ref struct CommentScanner
 				_commentState &= ~CommentStates.Block;
 			}
 
-			// The detected character and the remaining closer characters are still part of the comment and
-			// must not be reported as code. They are consumed at every depth, so an overlapping closer run
-			// (for example "]]]") cannot reuse a closer character for the next nesting level. The detected
-			// character was consumed by this move, so only Length - 1 remain; the move is marked as a
-			// delimiter move here so a one-character closer behaves like the longer forms, where no
-			// remainder move follows to set the mark.
+			// The detected character and the remaining closer characters are still part of the comment and must not be reported as code.
+			// They are consumed at every depth, so an overlapping closer run such as "]]]" cannot reuse a closer character for the next nesting
+			// level. The move already consumed the detected character, so only Length - 1 characters remain; marking it a delimiter move here makes a
+			// one-character closer behave like the longer forms, where no remainder move follows to set the mark.
 			_delimiterConsumed = true;
 			SetDelimiterRemainder(_closeBlockDelimiter.Length - 1);
 		}

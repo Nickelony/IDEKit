@@ -137,10 +137,10 @@ public static class CodeEditorNavigationExtensions
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
 	/// <para>
-	/// The caret and selection offsets are clamped, and every boundary is snapped out of the interior of a CRLF
-	/// terminator (between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair) to the start
-	/// of the terminator. Offsets are not remapped between terminator styles, so a location captured against one style
-	/// can shift when the target document uses another.
+	/// The caret and selection offsets are clamped, and every boundary is snapped out of the interior
+	/// of a CRLF terminator, between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair,
+	/// to the start of the terminator. Offsets are not remapped between terminator styles, so a location captured
+	/// against one style can shift when the target document uses another.
 	/// </para>
 	/// <para>
 	/// The recorded caret is honored: inside a non-collapsed selection it is kept, and outside it is clamped
@@ -149,8 +149,8 @@ public static class CodeEditorNavigationExtensions
 	/// </para>
 	/// <para>
 	/// Without a preferred line, the line of the applied selection start is scrolled into view, which is the caret
-	/// line for a location that carries no selection. The reveal leaves the horizontal offset alone and needs
-	/// a laid-out view, so revealing a line before the editor's template has been applied scrolls nothing.
+	/// line for a location that carries no selection. The reveal needs a laid-out view, so revealing a line
+	/// before the editor's template has been applied scrolls nothing.
 	/// </para>
 	/// <para>
 	/// <see cref="NavigationLocation.DocumentUri"/> is not inspected, so a location that belongs to another document
@@ -212,10 +212,9 @@ public static class CodeEditorNavigationExtensions
 	/// <param name="editor">The editor whose caret and selection are the place the jump leaves.</param>
 	/// <param name="documentUri">The URI of the document the editor shows.</param>
 	/// <returns>
-	/// The step, which a navigation completes
-	/// once it showed its target, or <see langword="null"/> when no history is attached, the editor has no document,
-	/// or another step of the history is pending. A caller that gets <see langword="null"/> navigates
-	/// all the same, and nothing is recorded.
+	/// The step that a navigation completes once it showed its target,
+	/// or <see langword="null"/> when no history is attached, the editor has no document, or another step
+	/// of the history is pending.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/> or <paramref name="documentUri"/> is <see langword="null"/>.
@@ -223,7 +222,8 @@ public static class CodeEditorNavigationExtensions
 	/// <remarks>
 	/// A navigation that opens another document begins the step before it opens that document, so the first
 	/// caret of the new document is no navigation, and disposes the step when that document cannot be opened,
-	/// as <see cref="NavigationHistory.BeginJump"/> says.
+	/// as <see cref="NavigationHistory.BeginJump"/> says. A caller that gets <see langword="null"/> navigates
+	/// all the same, and nothing is recorded.
 	/// </remarks>
 	public static NavigationStep? BeginJump(this CodeEditor editor, DocumentUri documentUri)
 	{

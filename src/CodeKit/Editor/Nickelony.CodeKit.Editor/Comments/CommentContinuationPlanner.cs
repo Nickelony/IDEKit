@@ -11,14 +11,14 @@ namespace Nickelony.CodeKit.Editor.Comments;
 /// A line that is a comment by itself continues with its own marker: the line-comment delimiter,
 /// any repeats of its last character such as the third slash of <c>///</c>, and the whitespace
 /// that followed it. A comment line with no text after its marker ends the comment, so a second Enter does not add
-/// another empty one, and a comment that trails code does not continue.
+/// another empty one. A comment that trails code does not continue.
 /// </para>
 /// <para>
-/// A block comment in the <c>/*</c> and <c>*/</c> style continues with a star: the line that opens
-/// the comment adds <c>" * "</c>, and a line that starts with a star and lies inside the comment adds
-/// <c>"* "</c> under it, until the line that closes the comment. A star line is code when it continues an expression,
-/// as <c>* factor;</c> does, so the planner continues it only when the document shows that the comment is open
-/// at the start of the line. Any other block comment style continues with nothing.
+/// A block comment in the <c>/*</c> and <c>*/</c> style continues with a star
+/// until the line that closes it. The line that opens it adds <c>" * "</c>, and a line inside it that starts
+/// with a star adds <c>"* "</c>. A star line can also continue an expression, as <c>* factor;</c> does, so the planner
+/// continues it only when the document shows the comment open at the start of the line. Any other block comment style
+/// continues with nothing.
 /// </para>
 /// </remarks>
 internal static class CommentContinuationPlanner

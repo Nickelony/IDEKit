@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// </summary>
 /// <remarks>
 /// The defaults expose everything the service can read. A host that keeps a document private
-/// to the person leaves it out with <see cref="IsDocumentExposed"/>: the document then appears nowhere in the snapshot,
-/// and it is not the active one even when the person works in it.
+/// to the user leaves it out with <see cref="IsDocumentExposed"/>: the document then appears nowhere in the snapshot,
+/// and it is not the active one even when the user works in it.
 /// </remarks>
 public sealed record EditorContextOptions
 {
@@ -29,10 +29,10 @@ public sealed record EditorContextOptions
 	/// <summary>Whether the snapshot carries the diagnostics of the open documents.</summary>
 	public bool IncludeDiagnostics { get; init; } = true;
 
-	/// <summary>
-	/// Decides whether a document is exposed, or <see langword="null"/> to expose every document. The service calls
-	/// it on the dispatcher thread for each document of each snapshot, so it reads no slow state.
-	/// </summary>
+	/// <summary>Decides whether a document is exposed, or <see langword="null"/> to expose every document.</summary>
+	/// <remarks>
+	/// The service calls it on the dispatcher thread for each document of each snapshot, so it reads no slow state.
+	/// </remarks>
 	public Func<DocumentUri, bool>? IsDocumentExposed { get; init; }
 
 	/// <summary>The most UTF-16 code units of the selected text that the snapshot carries.</summary>

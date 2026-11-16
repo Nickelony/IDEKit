@@ -5,7 +5,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Navigation;
 
 /// <summary>
-/// Keeps the places a person left and the places they edited, so a host can go back, forward and to the last edit.
+/// Keeps the places a user left and the places they edited, so a host can go back, forward and to the last edit.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// in a document, held as offsets that every <see cref="HandleTextChanged"/> moves, so an edit above a place
 /// moves it with its text. The history is engine-free and keyed by <see cref="DocumentUri"/> under the identity
 /// policy of its options, so an untitled document has places like a file. A host reports what it sees:
-/// <see cref="Observe"/> for each move of the caret that the person makes, <see cref="RecordEdit"/> for each edit,
+/// <see cref="Observe"/> for each move of the caret that the user makes, <see cref="RecordEdit"/> for each edit,
 /// and the text changes, renames and deletes of its documents. It carries out a navigation
 /// through a <see cref="NavigationStep"/>: <see cref="BeginBack"/>, <see cref="BeginForward"/>,
 /// <see cref="BeginLastEdit"/> and <see cref="BeginNextEdit"/> lead to a place, and <see cref="BeginJump"/> keeps
@@ -86,7 +86,7 @@ public sealed class NavigationHistory
 	public event EventHandler? AvailabilityChanged;
 
 	/// <summary>
-	/// Takes in a place the caret moved to by the person's own doing: a click, a key, or a switch to another document.
+	/// Takes in a place the caret moved to by the user's own doing: a click, a key, or a switch to another document.
 	/// </summary>
 	/// <param name="location">The caret and the selection; a location with no document URI is ignored.</param>
 	/// <param name="text">
@@ -254,9 +254,9 @@ public sealed class NavigationHistory
 		Remove(place => place.DocumentUri.LocalPath is { } path && _documents.IsFolderOrDescendant(path, folder));
 	}
 
-	/// <summary>Begins the navigation to the place before the one the person is at.</summary>
+	/// <summary>Begins the navigation to the place before the one the user is at.</summary>
 	/// <param name="here">
-	/// Where the person is now; the step puts it on the forward list. A location with no document URI is not kept.
+	/// Where the user is now; the step puts it on the forward list. A location with no document URI is not kept.
 	/// </param>
 	/// <returns>
 	/// The step, whose <see cref="NavigationStep.Target"/> is the place to show,
@@ -267,7 +267,7 @@ public sealed class NavigationHistory
 
 	/// <summary>Begins the navigation to the place that Back came from.</summary>
 	/// <param name="here">
-	/// Where the person is now; the step puts it on the back list. A location with no document URI is not kept.
+	/// Where the user is now; the step puts it on the back list. A location with no document URI is not kept.
 	/// </param>
 	/// <returns>
 	/// The step, whose <see cref="NavigationStep.Target"/> is the place to show,
@@ -280,7 +280,7 @@ public sealed class NavigationHistory
 	/// Begins the navigation to an older edit place than the one the last edit step went to, or to the latest
 	/// edit place.
 	/// </summary>
-	/// <param name="here">Where the person is now; the step puts it on the back list.</param>
+	/// <param name="here">Where the user is now; the step puts it on the back list.</param>
 	/// <param name="text">
 	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step
 	/// passes over.
@@ -297,7 +297,7 @@ public sealed class NavigationHistory
 	}
 
 	/// <summary>Begins the navigation to a newer edit place than the one the last edit step went to.</summary>
-	/// <param name="here">Where the person is now; the step puts it on the back list.</param>
+	/// <param name="here">Where the user is now; the step puts it on the back list.</param>
 	/// <param name="text">
 	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step
 	/// passes over.
@@ -390,7 +390,7 @@ public sealed class NavigationHistory
 		var origin = NavigationPlace.From(here);
 		int index = list.Count - 1;
 
-		// A place that equals the one the person is at would show nothing, so the step passes over it and takes it off its list on completion.
+		// A place that equals the one the user is at would show nothing, so the step passes over it and takes it off its list on completion.
 		while (index >= 0 && origin is not null && list[index].IsSameAs(origin, _documents))
 			index--;
 
@@ -409,7 +409,7 @@ public sealed class NavigationHistory
 
 		for (int index = Math.Min(_editCursor, _edits.Count) + direction; index >= 0 && index < _edits.Count; index += direction)
 		{
-			// The step passes over the places near the caret, so a person who is at the last edit goes to the one before.
+			// The step passes over the places near the caret, so a user who is at the last edit goes to the one before.
 			if (origin is null || !IsNear(_edits[index], origin, text))
 				return Start(new NavigationStep(owner: this, kind, origin, target: _edits[index], consumed: []));
 		}

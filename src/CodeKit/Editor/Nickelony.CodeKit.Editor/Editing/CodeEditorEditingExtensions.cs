@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Editor.Editing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The helpers must be called on the editor's thread, like all editor document access, and editing is synchronous,
+/// The helpers must be called on the editor's thread, like all editor document access. Editing is synchronous,
 /// so a host that tracks content changes updates its own state after the call. The edit operations
 /// apply to the editor's document by default; pass a host-owned <see cref="ITextEditTarget"/> to route
 /// the edit through it instead, under the contract that type describes. The selection and caret helpers never use
@@ -216,11 +216,9 @@ public static class CodeEditorEditingExtensions
 
 		int matchedLineOffset = 0;
 
-		// Find the match before editing: the document must not be mutated while its lines are being
-		// enumerated, and the captured line data must describe the document as it was scanned. The offset
-		// and the line number are captured during the scan, so the edit and the scroll use the scanned
-		// range and line even though the snapshot could resolve differently after a mutation-performing
-		// selector.
+		// Find the match before editing: the document must not change while its lines are enumerated, and the captured line data must describe
+		// the document as it was scanned. The offset and the line number are captured during the scan, so the edit and the scroll use the
+		// scanned range and line, even though a mutation-performing selector could resolve the snapshot differently.
 		ITextSnapshot snapshot = editor.CreateSnapshot();
 
 		foreach (ITextLine line in snapshot.Lines)

@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 /// <remarks>
 /// <para>
 /// The planner
-/// is stateless and engine-free: a binding captures its document into a snapshot, calls <see cref="TryPlan"/>,
-/// prepares the edits against the snapshot and applies them as one undo step. The commands that work
+/// is stateless and engine-free. A binding captures its document into a snapshot, calls <see cref="TryPlan"/>,
+/// prepares the edits against the snapshot, and applies them as one undo step. The commands that work
 /// on lines act on the lines the selection touches: a non-empty selection that ends at the start of a line
 /// excludes that line, and a collapsed selection acts on the caret's line. <see cref="LineEditKind.DeleteToLineEnd"/>,
 /// <see cref="LineEditKind.SwapCharacters"/> and <see cref="LineEditKind.SwapWords"/> act from the caret, and the case
@@ -215,9 +215,10 @@ public static class LineEditPlanner
 			int blockEnd = LineEnd(_lastLine);
 			int stepEnd = LineEnd(stepLast);
 
-			// The stepped-over lines leave and return before the block, and every line keeps its own terminator, as a move up keeps it: the
-			// lines come back with the terminator that followed them, and the block takes the one that followed it. The last stepped line has
-			// no terminator when it ends the text, so it comes back with the block's terminator, which keeps the text without a final one.
+			// The stepped-over lines leave and return before the block, and every line keeps its own terminator, as a move up keeps it.
+			// The lines come back with the terminator that followed them, and the block takes the one that followed it.
+			// The last stepped line has no terminator when it ends the text, so it comes back with the block's terminator, which keeps the text
+			// without a final one.
 			string stepped = _snapshot.GetText(blockEnd, stepEnd - blockEnd);
 
 			int blockTerminatorLength = LineTerminatorProbe.GetTerminatorLength(_snapshot, blockEnd);

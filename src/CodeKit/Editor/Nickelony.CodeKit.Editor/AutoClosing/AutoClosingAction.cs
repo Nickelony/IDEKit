@@ -21,6 +21,9 @@ public readonly record struct AutoClosingAction
 		ClosingText = closingText;
 	}
 
+	/// <summary>
+	/// The kind of the action, which is <see cref="AutoClosingActionKind.None"/> for the default value.
+	/// </summary>
 	public AutoClosingActionKind Kind { get; }
 
 	/// <summary>The text to insert or skip, or <see langword="null"/> for the default value.</summary>

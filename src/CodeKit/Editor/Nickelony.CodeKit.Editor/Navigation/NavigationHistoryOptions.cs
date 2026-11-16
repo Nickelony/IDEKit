@@ -34,14 +34,12 @@ public sealed record NavigationHistoryOptions
 		}
 	}
 
-	/// <summary>
-	/// The number of lines under which two places of one document are one place: a caret that moves
-	/// less than this many lines from the place it is at takes that place along, and an edit that lands
-	/// less than this many lines from the last edit place replaces it.
-	/// </summary>
+	/// <summary>The line distance under which two places of one document count as one place.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned distance is less than one.</exception>
 	/// <remarks>
-	/// The distance counts lines, not characters, so a long line and a short one weigh alike.
+	/// A caret that moves less than this many lines from the place
+	/// it is at takes that place along, and an edit that lands less than this many lines from the last edit
+	/// place replaces it. The distance counts lines, not characters, so a long line and a short one weigh alike.
 	/// </remarks>
 	public int MergeLineDistance
 	{

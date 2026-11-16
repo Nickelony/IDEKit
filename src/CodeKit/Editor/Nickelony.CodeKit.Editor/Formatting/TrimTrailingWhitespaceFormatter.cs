@@ -12,6 +12,7 @@ namespace Nickelony.CodeKit.Editor.Formatting;
 /// </remarks>
 public sealed class TrimTrailingWhitespaceFormatter : IDocumentFormatter
 {
+	/// <summary>The shared instance, which holds no state.</summary>
 	public static TrimTrailingWhitespaceFormatter Instance { get; } = new();
 
 	private TrimTrailingWhitespaceFormatter() { }

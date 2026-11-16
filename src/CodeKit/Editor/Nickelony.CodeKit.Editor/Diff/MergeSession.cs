@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.Editor.Diff;
 /// <para>
 /// The session never holds the result text. A caller shows <see cref="InitialText"/> in an editor,
 /// applies the <see cref="DiffEdit"/> that <see cref="Resolve"/> returns to that editor, and reports every other change
-/// of the editor to <see cref="ApplyChange"/>, so the session keeps the region of each conflict in step with the text.
+/// of the editor to <see cref="ApplyChange"/>, so the session keeps each conflict's region in step with the text.
 /// </para>
 /// <para>
 /// A change that touches a conflict makes the session compare the conflict's text with each rendering it knows,
@@ -270,15 +270,36 @@ public sealed class MergeSession
 	/// <exception cref="ArgumentNullException"><paramref name="readText"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">An offset or a length is negative.</exception>
 	/// <remarks>
-	/// The inserted text belongs to the region that held <paramref name="offset"/>
-	/// before the change, or to the last region when the change appends to the text. A conflict that holds
-	/// no text there takes the inserted text instead when it is one of that conflict's renderings,
-	/// which is what an undo of its removal inserts. Whole lines inserted at the first character of a conflict,
-	/// with nothing removed, belong to the region before it, or to the text ahead of the first region when the conflict
-	/// is the first one. The part of the insertion that, with the conflict's lines, makes a rendering of the conflict
-	/// stays with the conflict, which is what an undo of a deletion of its first lines inserts; so does an insertion
-	/// that holds conflict marker lines. A change that removes text touches every region it overlaps.
-	/// A change in a region that is no conflict moves the regions behind it and settles nothing.
+	/// <para>
+	/// The inserted text belongs to the region that held <paramref name="offset"/> before the change, or to the last
+	/// region when the change appends to the text.
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A conflict that holds no text there takes the inserted text when it is one of its renderings,
+	/// which is what an undo of its removal inserts.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Whole lines inserted at a conflict's first character belong to the region before it, or to the text ahead
+	/// of the first region when the conflict is the first one.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The part of an insertion that makes a rendering of the conflict with its lines stays with the conflict,
+	/// as does an insertion that holds conflict marker lines.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A change that removes text touches every region it overlaps, and a change in a region that is no conflict
+	/// settles nothing.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </remarks>
 	public bool ApplyChange(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
@@ -459,10 +480,12 @@ public sealed class MergeSession
 
 	private bool BelongsToConflict(int segmentIndex, string text) => TryFindRendering(segmentIndex, text, out _) || HasConflictMarker(text);
 
-	// The inserted text belongs to the region that holds the offset. An empty conflict at the offset has no lines to hold it, so it takes the
-	// text only when the text is one of its renderings or has conflict marker lines, which is what an undo of its removal inserts.
-	// Lines inserted at the start of a conflict lie before its first line, so they belong to the region before it, or to the text ahead of
-	// the first region when the conflict is the first one. Lead is how many characters of the inserted text go to the region before the target.
+	// The inserted text belongs to the region that holds the offset. An empty conflict at the offset takes it only when the text is one
+	// of its renderings or has conflict marker lines, which is what an undo of its removal inserts.
+	//
+	// Lines inserted at the start of a conflict lie before its first line, so they belong to the region before it, or to the text ahead
+	// of the first region when the conflict is the first one. Lead is how many characters of the inserted text go to the region before
+	// the target.
 	private (int Target, int Lead) FindTargetRegion(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
 		if (offset < _bounds[0])
@@ -485,10 +508,12 @@ public sealed class MergeSession
 		return (_bounds.Count - 2, 0);
 	}
 
-	// Whole lines typed at column 1 of a conflict's first line sit before that line. The text from the first line start of the insertion that
-	// leaves a rendering of the conflict stays with the conflict, so an undo that brings back a deleted first line, or marker lines, restores
-	// it and an undo that spans from the line before keeps that line out. Without such a start, text that holds marker lines stays with
-	// the conflict and other whole lines go before it.
+	// Whole lines typed at column 1 of a conflict's first line sit before that line. The text from the first line start of the insertion
+	// that leaves a rendering of the conflict stays with the conflict, so an undo that brings back a deleted first line, or marker lines,
+	// restores it.
+	//
+	// An undo that spans from the line before keeps that line out. Without such a start, text that holds marker lines stays with the
+	// conflict and other whole lines go before it.
 	private int GetLeadLength(int index, int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
 		if (offset != _bounds[index] || removedLength > 0 || insertedLength == 0 || !Result.Segments[index].IsConflict)

@@ -38,6 +38,9 @@ public sealed record AutoClosingOptions
 
 	private IReadOnlyList<AutoClosingPair> _pairs = s_defaultPairs;
 
+	/// <summary>
+	/// The options with the default pairs, which <see cref="Pairs"/> holds until the host assigns another list.
+	/// </summary>
 	public static AutoClosingOptions Default { get; } = new();
 
 	/// <summary>The auto-closing pairs in evaluation order.</summary>

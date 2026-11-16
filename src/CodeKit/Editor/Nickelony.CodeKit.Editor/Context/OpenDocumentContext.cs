@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <summary>One document the host has open, with the diagnostics the editor shows for it.</summary>
 /// <param name="DocumentUri">The URI the host opened the document with.</param>
 /// <param name="LanguageId">The language of the document, or <see langword="null"/> when the host names none.</param>
-/// <param name="IsActive">Whether the document is the one the person works in.</param>
+/// <param name="IsActive">Whether the document is the one the user works in.</param>
 /// <param name="IsDirty">Whether the document has changes that are not saved to its file.</param>
 /// <param name="Diagnostics">
 /// The diagnostics of the document in document order,

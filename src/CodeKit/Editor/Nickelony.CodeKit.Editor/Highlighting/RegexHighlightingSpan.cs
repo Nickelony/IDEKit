@@ -27,6 +27,7 @@ public sealed class RegexHighlightingSpan
 		SpanStyle = spanStyle;
 	}
 
+	/// <summary>The pattern whose match opens the span.</summary>
 	public Regex Begin { get; }
 
 	/// <summary>

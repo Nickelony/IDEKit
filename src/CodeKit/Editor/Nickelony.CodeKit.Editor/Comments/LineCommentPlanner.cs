@@ -131,14 +131,12 @@ public static class LineCommentPlanner
 		return true;
 	}
 
-	/// <summary>
-	/// Determines whether a toggle should uncomment the selected lines: at least one non-blank line must be present,
-	/// and every non-blank line must start with the line-comment delimiter after its leading indentation.
-	/// </summary>
+	/// <summary>Determines whether a toggle should uncomment the selected lines.</summary>
 	/// <remarks>
-	/// The decision uses exactly the indentation rule of the uncomment transform (spaces and tabs), so every line
-	/// it counts as commented is a line the transform can uncomment; a mismatch would make the toggle a permanent no-op
-	/// on the affected lines.
+	/// At least one non-blank line must be present, and every non-blank line must start with the line-comment
+	/// delimiter after its leading indentation. The decision uses exactly the indentation rule of the uncomment
+	/// transform (spaces and tabs), so every line it counts as commented is a line the transform can uncomment;
+	/// a mismatch would make the toggle a permanent no-op on the affected lines.
 	/// </remarks>
 	private static bool ShouldUncommentSelectedLines(List<string> lineTexts, string commentPrefix)
 	{
@@ -208,13 +206,15 @@ public static class LineCommentPlanner
 	}
 
 	/// <summary>
-	/// Adds the comment delimiter after the line's leading whitespace, followed by a single space when requested;
-	/// whitespace that is not a space or tab is content, so the delimiter is inserted before it.
+	/// Adds the comment delimiter after the line's leading whitespace, with a space after it when requested.
 	/// </summary>
 	/// <param name="currentLineText">The line text without its terminator.</param>
 	/// <param name="commentPrefix">The line-comment delimiter.</param>
 	/// <param name="spacing">How the delimiter is followed.</param>
 	/// <returns>The commented line text.</returns>
+	/// <remarks>
+	/// Whitespace that is not a space or tab is content, so the delimiter is inserted before it.
+	/// </remarks>
 	private static string CommentLine(string currentLineText, string commentPrefix, LineCommentSpacingStyle spacing)
 	{
 		// Only spaces and tabs are indentation; other whitespace (for example a non-breaking space)

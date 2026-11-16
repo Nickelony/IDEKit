@@ -44,10 +44,10 @@ public sealed class LineStatusInvalidationGate
 		_canPost = canPost ?? (static () => true);
 	}
 
-	/// <summary>Indicates whether the margin is currently subscribed to the notifying source's changes.</summary>
+	/// <summary>Whether the margin is currently subscribed to the notifying source's changes.</summary>
 	public bool IsSourceSubscribed { get; private set; }
 
-	/// <summary>Indicates whether a coalesced invalidation is posted and has not run yet.</summary>
+	/// <summary>Whether a coalesced invalidation is posted and has not run yet.</summary>
 	public bool IsInvalidationQueued => Volatile.Read(ref _invalidationQueued) != 0;
 
 	/// <summary>Assigns the notifying source that drives the margin's invalidations.</summary>

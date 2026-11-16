@@ -10,19 +10,17 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host with a tokenizer
-/// of its own answers the same question from its tokens and passes it as <see cref="AutoClosingOptions.GetScopeAt"/>.
-/// This probe serves a host that has only a <see cref="CommentSyntax"/>:
-/// on a question, it scans the text from its start through the end of the line that holds the point and classifies
-/// the points of that line, because a typed pair character asks only about the caret's own line. A later question
-/// on the same line costs nothing, and one on another line scans again, so a host with large documents creates
-/// one probe for each snapshot and asks about one line.
+/// A host with a tokenizer passes its answer as <see cref="AutoClosingOptions.GetScopeAt"/> instead. This probe serves
+/// a host that has only a <see cref="CommentSyntax"/>. It scans the text through the line
+/// that holds the point, because a typed pair character asks only about the caret's line. A later question
+/// on the same line costs nothing; one on another line scans again, so a host with large documents creates one probe
+/// per snapshot and asks about one line.
 /// </para>
 /// <para>
-/// An insertion point is a position between two characters.
-/// It is inside a string literal when the character before it belongs to the literal, which includes the opening quote
-/// and leaves out the closing one. It is inside a comment when it lies after the comment's delimiter and before the end
-/// of the comment, and a line comment includes the point at the end of its line.
+/// An insertion point lies between two characters. It is inside a string literal when the character before it belongs
+/// to the literal, which includes the opening quote and leaves out the closing one. It is inside a comment when it lies
+/// after the comment's delimiter and before the end of the comment, and a line comment includes the point at the end
+/// of its line.
 /// </para>
 /// </remarks>
 public sealed class AutoClosingScopeProbe

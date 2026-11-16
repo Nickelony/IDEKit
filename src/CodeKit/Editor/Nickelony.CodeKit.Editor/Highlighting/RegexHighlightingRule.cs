@@ -26,7 +26,9 @@ public sealed class RegexHighlightingRule
 		Style = style;
 	}
 
+	/// <summary>The pattern whose matches take <see cref="Style"/>.</summary>
 	public Regex Pattern { get; }
 
+	/// <summary>The style of each match of <see cref="Pattern"/>.</summary>
 	public RegexHighlightingStyle Style { get; }
 }

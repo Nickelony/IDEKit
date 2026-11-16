@@ -15,13 +15,12 @@ public enum LineCommentPlacementMode
 	AtLineIndentation = 0,
 
 	/// <summary>
-	/// Puts the delimiter on every line after the indentation that all the lines share,
-	/// so the delimiters line up, and leaves a line of whitespace only as it is unless every selected line is blank,
-	/// in which case each gets the delimiter.
+	/// Puts the delimiter on every line after the indentation that all the lines share, so the delimiters line up.
 	/// </summary>
 	/// <remarks>
-	/// The shared indentation is the longest leading run of spaces and tabs that every non-blank
-	/// line begins with, as the line comment command of VS Code aligns the delimiters.
+	/// A line of whitespace only stays as it is, unless every selected line is blank,
+	/// in which case each gets the delimiter. The shared indentation is the longest leading run of spaces and tabs
+	/// that every non-blank line begins with, as the line comment command of VS Code aligns the delimiters.
 	/// </remarks>
 	AtMinimumIndentation = 1,
 }

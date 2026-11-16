@@ -21,10 +21,13 @@ public readonly record struct CommentSpan
 	/// </remarks>
 	public int DelimiterStart { get; }
 
+	/// <summary>The kind of the comment: a line comment or a block comment.</summary>
 	public CommentKind Kind { get; }
 
+	/// <summary>Whether the comment is a line comment.</summary>
 	public bool IsLineComment => Kind == CommentKind.Line;
 
+	/// <summary>Whether the comment is a block comment.</summary>
 	public bool IsBlockComment => Kind == CommentKind.Block;
 
 	/// <param name="range">The range of the comment.</param>

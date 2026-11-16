@@ -12,17 +12,30 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 public enum AutoClosingPairKind
 {
 	/// <summary>
-	/// A bracket-like pair; typing its opening token before an unmatched closing text later on the line is left
-	/// to normal text input (see <see cref="AutoClosingPair.CheckUnmatchedClosingText"/>), and it uses the bracket
-	/// character set as its default auto-close-before gate.
+	/// A bracket-like pair, whose opening token typed before an unmatched closing text later on the line is left
+	/// to normal text input.
 	/// </summary>
+	/// <remarks>
+	/// The unmatched closing text is checked as <see cref="AutoClosingPair.CheckUnmatchedClosingText"/> describes.
+	/// The pair uses the bracket character set as its default auto-close-before gate.
+	/// </remarks>
 	Bracket = 0,
 
-	/// <summary>
-	/// A quote-like pair; typing its opening token over existing closing text can skip that text,
-	/// typing it directly after itself is left to normal text input, and it can be suppressed after a word
-	/// character (<see cref="AutoClosingPair.SuppressAfterWordCharacter"/>) and uses the quote character set
-	/// as its default auto-close-before gate.
-	/// </summary>
+	/// <summary>A quote-like pair; typing its opening token over existing closing text can skip that text.</summary>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>Typing the opening token directly after itself is left to normal text input.</description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="AutoClosingPair.SuppressAfterWordCharacter"/> can suppress the pair after a word character.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>The pair uses the quote character set as its default auto-close-before gate.</description>
+	/// </item>
+	/// </list>
+	/// </remarks>
 	Quote = 1,
 }

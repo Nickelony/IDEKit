@@ -3,7 +3,7 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Context;
 
-/// <summary>What the person sees and has selected in the active document.</summary>
+/// <summary>What the user sees and has selected in the active document.</summary>
 /// <param name="DocumentUri">The URI the host opened the document with.</param>
 /// <param name="LanguageId">The language of the document, or <see langword="null"/> when the host names none.</param>
 /// <param name="IsDirty">Whether the document has changes that are not saved to its file.</param>

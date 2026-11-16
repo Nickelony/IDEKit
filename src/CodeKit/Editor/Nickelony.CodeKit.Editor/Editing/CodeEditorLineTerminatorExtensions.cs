@@ -30,11 +30,10 @@ public static class CodeEditorLineTerminatorExtensions
 	/// nothing leaves the document and its undo stack untouched.
 	/// </para>
 	/// <para>
-	/// The engine inserts the terminator of the caret's line for a new line,
-	/// or of the line before it at the end of the text, so a converted document gets the style for every new line.
-	/// A document without any line terminator has nothing to convert and gets <see cref="Environment.NewLine"/>
-	/// for its first new line, whichever style the host recorded for it, unless the host chose the style
-	/// with <see cref="CodeEditor.UseLineTerminator"/>.
+	/// The engine takes the terminator for a new line from the caret's line, or from the line before it at the end
+	/// of the text, so a converted document gets the style for every new line. A document with no line terminator gets
+	/// <see cref="Environment.NewLine"/> for its first new line, whichever style the host recorded, unless the host
+	/// chose one with <see cref="CodeEditor.UseLineTerminator"/>.
 	/// </para>
 	/// </remarks>
 	public static bool ConvertLineTerminators(this CodeEditor editor, LineTerminatorStyle style, ITextEditTarget? editTarget = null)

@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 public sealed record IndentationConversionPlan(IReadOnlyList<TextIncrementalEdit> Edits, int KeptLineCount, int? BlockAtRiskLineNumber = null)
 {
 	/// <summary>
-	/// Indicates whether the conversion is refused, so <see cref="Edits"/> is empty and the text keeps its indentation.
+	/// Whether the conversion is refused, so <see cref="Edits"/> is empty and the text keeps its indentation.
 	/// </summary>
 	public bool IsRefused => BlockAtRiskLineNumber is not null;
 }

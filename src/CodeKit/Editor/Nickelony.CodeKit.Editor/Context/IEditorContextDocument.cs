@@ -18,7 +18,7 @@ public interface IEditorContextDocument : IChangeNotificationSource
 	/// <summary>The language of the document, or <see langword="null"/> when the host names none.</summary>
 	string? LanguageId { get; }
 
-	/// <summary>Whether the document is the one the person works in; at most one open document is.</summary>
+	/// <summary>Whether the document is the one the user works in; at most one open document is.</summary>
 	bool IsActive { get; }
 
 	/// <summary>Whether the document has changes that are not saved to its file.</summary>

@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <remarks>
 /// <para>
 /// Each conversion replaces only the leading whitespace of the lines that change, as one batch
-/// in one undo step, so the editor's own anchors keep the caret, the selection (a rectangle too) and the scroll
+/// in one undo step, so the editor's own anchors keep the caret, the selection (a rectangle too), and the scroll
 /// position on their text. A position inside a replaced indentation lands where the engine maps it, at an end
 /// of the new indentation, unless the call asks for <see cref="IndentationCaretMode.VisualColumn"/>,
 /// which keeps its column. The conversion then sets <see cref="CodeEditor.InsertSpaces"/> to match the text,

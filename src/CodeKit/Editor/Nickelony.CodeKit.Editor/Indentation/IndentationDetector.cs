@@ -137,14 +137,14 @@ public static class IndentationDetector
 	}
 
 	/// <summary>
-	/// Returns the number of columns by which the indentation of <paramref name="line"/> differs
-	/// from that of <paramref name="previousLine"/>, or zero when the difference is not a whole number of levels
-	/// or one side mixes tabs and spaces.
+	/// Returns the columns by which the indentation of <paramref name="line"/> differs
+	/// from that of <paramref name="previousLine"/>, or zero when the difference is not a whole number of levels.
 	/// </summary>
 	/// <remarks>
-	/// The common prefix of both indentations is skipped, so a tab against a tab and four spaces counts
-	/// the four spaces. <paramref name="looksLikeAlignment"/> is set for a line that aligns with a token of a previous
-	/// line that ends in a comma, because such a difference says nothing about the size of a level.
+	/// The difference is zero as well when one side mixes tabs and spaces. The common prefix
+	/// of both indentations is skipped, so a tab against a tab and four spaces counts the four spaces.
+	/// <paramref name="looksLikeAlignment"/> is set for a line that aligns with a token of a previous line that ends
+	/// in a comma, because such a difference says nothing about the size of a level.
 	/// </remarks>
 	internal static int GetSizeDifference(
 		ReadOnlySpan<char> previousLine,

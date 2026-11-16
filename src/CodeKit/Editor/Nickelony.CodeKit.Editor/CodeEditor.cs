@@ -11,8 +11,8 @@ namespace Nickelony.CodeKit.Editor;
 /// <remarks>
 /// <para>
 /// Every member runs on the thread of <see cref="Dispatcher"/>, and every event
-/// is raised there. An editor can show no document, and then <see cref="HasDocument"/> is <see langword="false"/>,
-/// the text is empty and an operation that needs a document throws <see cref="InvalidOperationException"/>,
+/// is raised there. An editor can show no document. Then <see cref="HasDocument"/> is <see langword="false"/>,
+/// the text is empty, and an operation that needs a document throws <see cref="InvalidOperationException"/>,
 /// as its documentation says.
 /// </para>
 /// <para>
@@ -24,10 +24,9 @@ namespace Nickelony.CodeKit.Editor;
 /// </para>
 /// <para>
 /// A binding creates the editor over its engine control, and the features take it instead of the control.
-/// A host with a control the binding does not cover derives from the class and implements every abstract member.
+/// A host with a control that no binding covers derives from the class and implements every abstract member.
 /// A member added after the first release is virtual with a default, so a derived class keeps compiling.
-/// The extension points that draw into the engine, such as renderers, margins and element generators,
-/// stay bound to the engine and take its types.
+/// The extension points that draw into the engine stay bound to the engine and take its types.
 /// </para>
 /// </remarks>
 public abstract class CodeEditor
@@ -140,12 +139,12 @@ public abstract class CodeEditor
 	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
 	public abstract ITextSnapshot CreateSnapshot();
 
-	/// <summary>Gets the length of a line without its line terminator.</summary>
+	/// <summary>Returns the length of a line without its line terminator.</summary>
 	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
 	/// <returns>The number of UTF-16 code units in the line, or <c>0</c> when the editor has no document.</returns>
 	public abstract int GetLineLength(int lineNumber);
 
-	/// <summary>Gets the offset where a line starts.</summary>
+	/// <summary>Returns the offset where a line starts.</summary>
 	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
 	/// <returns>The zero-based offset, or <c>0</c> when the editor has no document.</returns>
 	/// <remarks>
@@ -161,7 +160,7 @@ public abstract class CodeEditor
 		return snapshot.GetLineByNumber(Math.Clamp(lineNumber, 1, snapshot.LineCount)).Offset;
 	}
 
-	/// <summary>Gets the line that holds an offset.</summary>
+	/// <summary>Returns the line that holds an offset.</summary>
 	/// <param name="offset">The zero-based offset; an offset outside the document clamps to it.</param>
 	/// <returns>The one-based line, or <c>1</c> when the editor has no document.</returns>
 	/// <remarks>
@@ -169,7 +168,7 @@ public abstract class CodeEditor
 	/// </remarks>
 	public virtual int GetLineNumber(int offset) => HasDocument ? CreateSnapshot().GetLineByOffset(Math.Clamp(offset, 0, TextLength)).LineNumber : 1;
 
-	/// <summary>Gets a part of the text of the document.</summary>
+	/// <summary>Returns a part of the text of the document.</summary>
 	/// <param name="offset">The zero-based start of the part.</param>
 	/// <param name="length">The length of the part.</param>
 	/// <returns>The text of the part.</returns>

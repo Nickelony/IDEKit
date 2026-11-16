@@ -35,9 +35,8 @@ public static class ContinuationMarkerProbe
 	/// for MATLAB.
 	/// </param>
 	/// <param name="markerMustBePrecededByWhitespace">
-	/// Whether the marker must be preceded by whitespace to count as a continuation marker; the default checks
-	/// only that the code portion ends with the marker, which Visual Basic cannot use because an identifier
-	/// may itself end with the marker character.
+	/// Whether the marker must be preceded by whitespace to count. The default checks only that the code ends
+	/// with the marker, which Visual Basic cannot use, because an identifier may end with the marker character.
 	/// </param>
 	public static bool EndsWithContinuationMarker(
 		ReadOnlySpan<char> text,
