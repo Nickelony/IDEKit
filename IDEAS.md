@@ -280,6 +280,17 @@ the chosen context needs a seam in the provider, because `TextDocumentIdentifier
 pipeline builds the identifier of each request; a hook of the profile that adds members to the identifier would
 be additive. Passenger lists and switches contexts.
 
+### Registration packages for a dependency injection container
+Value 40
+
+Every service, store and controller of the library is built with `new` and takes its collaborators as constructor
+parameters, so a host without a container needs nothing more. A host that uses `Microsoft.Extensions.DependencyInjection`
+writes the registrations itself today: the store and its file system, the key binding service and its stores, the
+file operations and their trash, the language server provider and its profiles. An optional package per family,
+such as `Nickelony.Toolkit.DependencyInjection`, would offer `AddX(this IServiceCollection, Action<XOptions>?)` methods that register those types with their default
+collaborators and lifetimes, as the `Microsoft.Extensions.*` packages do, and the core packages would keep no
+reference to a container. The work is additive.
+
 ### Razor files through the Roslyn server, with their HTML on an HTML server
 Value 35
 
