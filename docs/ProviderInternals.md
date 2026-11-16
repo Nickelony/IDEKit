@@ -586,7 +586,7 @@ server did not send.
   (`documentChanges`, create, rename and delete, and the `abort` failure handling), which `LanguageServerClientCapabilitiesBuilder`
   leaves out without it, so a server that is told nothing sends no operation.
 - A change annotation resolves by identifier against the `changeAnnotations` of the edit. A text edit or a file operation
-  that names a declared identifier carries that annotation, an annotation without a label takes its identifier as the label,
+  that names a declared identifier carries that annotation, an annotation without a label uses its identifier as the label,
   and an identifier the edit never declares leaves its change unannotated, so it applies like a plain one.
   `ConfirmAnnotatedEdits` adds `changeAnnotationSupport` with `groupsOnLabel` to the `workspace.workspaceEdit` capability,
   beside `documentChanges`, and a host that sets neither option gets no `workspace.workspaceEdit` at all.
@@ -661,7 +661,7 @@ A diagnostics payload reaches the cache through one path for push and pull deliv
 first rejects a stale payload. Semantic tokens pass the last stage, and a store rule of their own replaces the third, as the
 [stamps and late sets](#semantic-token-stamps-and-late-sets) describe.
 
-1. A push notification for a document that is not tracked takes the path of
+1. A push notification for a document that is not tracked follows the path of
    [an unopened document](#diagnostics-for-documents-nothing-tracks), and the cache never sees it. A pull report is
    parsed against the snapshot taken when the request was issued, and its version is that snapshot's version.
 2. `DiagnosticsParser.TryParse` rejects a payload whose known version differs from the snapshot version it
@@ -710,7 +710,7 @@ them by default, and `ReportWorkspaceDiagnostics` makes it report them through `
   only the files it analyzes now. What the new connection reported before that stays.
 - **`WorkspaceDiagnosticsRunner` pulls the other files of a workspace, again and again.** For a server that advertises
   `workspaceDiagnostics`, it sends `workspace/diagnostic` when the provider becomes ready and again on
-  `workspace/diagnostic/refresh`, and a newer pull replaces the running one. A request takes no timeout, because a
+  `workspace/diagnostic/refresh`, and a newer pull replaces the running one. A request has no timeout, because a
   server may hold it open until it has something to report, so only a newer pull, the loss of the connection and
   disposal end it. The runner sends the next request two seconds after each answer, on the provider's clock, as
   vscode-languageclient does, because a server that holds the request open sends no refresh. It stops after five
