@@ -207,7 +207,7 @@ library owns.
 
 The adapters belong to the `CodeKit` family because they need `EditorLayout`. The id of an adapter names the
 library and then the engine, because the guard that tells the engine of a library reads the last word of its
-name. The neutral package takes the plain name `Docking`, which leaves the names `Docking.Wpf` and
+name. The neutral package takes the plain name `Docking`, because that leaves the names `Docking.Wpf` and
 `Docking.Avalonia` free for a docking view of our own.
 
 | Package | Holds | References |
@@ -224,8 +224,8 @@ name. The neutral package takes the plain name `Docking`, which leaves the names
   the 5.x line with the adapter. The XML serializer of 5.x lives in `Dirkster.AvalonDock.Serializer.Xml`, and
   its themes come in packages of their own.
 - **Dock's floor is 12.1.0.13.** It needs Avalonia 12.1.4, so the floor of the Avalonia range of the
-  repository is 12.1.4. A project that resolved a lower release fails to compile against Dock. A later release
-  of Dock exists and is not measured, so the floor moves only with a rerun of the checks.
+  repository is 12.1.4, because a project that resolved a lower release fails to compile against Dock. A later
+  release of Dock exists and is not measured, so the floor moves only with a rerun of the checks.
 
 The neutral package is tested with no window, by headless tests that replay the sequences measured in the
 [docking design note](DockingDesign.md). Those are a drop that merges, a subtree dropped from a window, a
