@@ -11,7 +11,7 @@ Nickelony.Toolkit.TreeList.DelegateTreeListSource<TItem, TKey>.GetRoots() -> Sys
 Nickelony.Toolkit.TreeList.DelegateTreeListSource<TItem, TKey>.HasChildren(TItem item) -> bool
 Nickelony.Toolkit.TreeList.DelegateTreeListSource<TItem, TKey>.ItemsChanged -> System.EventHandler<Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>!>?
 Nickelony.Toolkit.TreeList.DelegateTreeListSource<TItem, TKey>.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<TKey>!
-Nickelony.Toolkit.TreeList.DelegateTreeListSource<TItem, TKey>.RaiseChanged(Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>! change) -> void
+Nickelony.Toolkit.TreeList.DelegateTreeListSource<TItem, TKey>.RaiseItemsChanged(Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<TKey>! change) -> void
 Nickelony.Toolkit.TreeList.DelegateTreeListSource<TItem, TKey>.TryGetChildren(TItem item, out System.Collections.Generic.IReadOnlyList<TItem>! children) -> bool
 Nickelony.Toolkit.TreeList.DeleteRequestedEventArgs<TKey>
 Nickelony.Toolkit.TreeList.DeleteRequestedEventArgs<TKey>.DeleteRequestedEventArgs(System.Collections.Generic.IReadOnlyList<TKey>! keys) -> void

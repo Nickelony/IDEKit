@@ -162,7 +162,7 @@ public sealed class FileTreeSourceTests
 	}
 
 	[TestMethod]
-	public void NotifyFoldersChanged_InsideACompactChain_ReloadsTheFolderAndTheListingAboveTheChain()
+	public void HandleFoldersChanged_InsideACompactChain_ReloadsTheFolderAndTheListingAboveTheChain()
 	{
 		_ = _tree.AddFile("a/b/c.txt");
 
@@ -170,7 +170,7 @@ public sealed class FileTreeSourceTests
 		List<ItemsChangedEventArgs<string>> changes = [];
 
 		source.ItemsChanged += (_, e) => changes.Add(e);
-		source.NotifyFoldersChanged([_tree.PathOf("a/b")], [_tree.PathOf("a/b/c.txt")], []);
+		source.HandleFoldersChanged([_tree.PathOf("a/b")], [_tree.PathOf("a/b/c.txt")], []);
 
 		Assert.AreSequenceEqual(
 			[_tree.PathOf("a/b")],
@@ -184,7 +184,7 @@ public sealed class FileTreeSourceTests
 	}
 
 	[TestMethod]
-	public void NotifyFoldersChanged_DeepInATreeThatIsNotCompact_ReloadsTheFolderAndItsParentOnly()
+	public void HandleFoldersChanged_DeepInATreeThatIsNotCompact_ReloadsTheFolderAndItsParentOnly()
 	{
 		_ = _tree.AddFile("src/main/java/App.java");
 
@@ -196,7 +196,7 @@ public sealed class FileTreeSourceTests
 		List<string> reloaded = [];
 
 		source.ItemsChanged += (_, e) => reloaded.Add(e.Kind == TreeListChangeKind.Reset ? "<root>" : e.Key);
-		source.NotifyFoldersChanged([_tree.PathOf("src/main/java")], [_tree.PathOf("src/main/java/Util.java")], []);
+		source.HandleFoldersChanged([_tree.PathOf("src/main/java")], [_tree.PathOf("src/main/java/Util.java")], []);
 
 		Assert.AreSequenceEqual(
 			[_tree.PathOf("src/main/java"), _tree.PathOf("src/main")],
@@ -206,7 +206,7 @@ public sealed class FileTreeSourceTests
 	}
 
 	[TestMethod]
-	public void NotifyFoldersChanged_OfTheTopLevel_ReadsTheRootListingBeforeTheResetSoTheControllerReadsNothing()
+	public void HandleFoldersChanged_OfTheTopLevel_ReadsTheRootListingBeforeTheResetSoTheControllerReadsNothing()
 	{
 		_ = _tree.AddFile("a/b/c.txt");
 
@@ -227,7 +227,7 @@ public sealed class FileTreeSourceTests
 		};
 
 		_ = _tree.AddFile("z.txt");
-		source.NotifyFoldersChanged([_tree.Root], [_tree.PathOf("z.txt")], []);
+		source.HandleFoldersChanged([_tree.Root], [_tree.PathOf("z.txt")], []);
 
 		Assert.AreEqual(0, readsDuringReset);
 		Assert.AreEqual(2, listedByReset?.Count);
@@ -249,26 +249,26 @@ public sealed class FileTreeSourceTests
 	}
 
 	[TestMethod]
-	public void NotifyFoldersChanged_WithoutCompactFolders_ReloadsOnlyTheFolder()
+	public void HandleFoldersChanged_WithoutCompactFolders_ReloadsOnlyTheFolder()
 	{
 		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
 		List<ItemsChangedEventArgs<string>> changes = [];
 		source.ItemsChanged += (_, e) => changes.Add(e);
 
-		source.NotifyFoldersChanged([_tree.PathOf("a/b")], [], []);
+		source.HandleFoldersChanged([_tree.PathOf("a/b")], [], []);
 
 		Assert.HasCount(1, changes);
 		Assert.AreEqual(_tree.PathOf("a/b"), changes[0].Key);
 	}
 
 	[TestMethod]
-	public void NotifyFoldersChanged_OfAFolderOutsideTheRoot_IsIgnored()
+	public void HandleFoldersChanged_OfAFolderOutsideTheRoot_IsIgnored()
 	{
 		using FileTreeSource source = CreateSource();
 		int raised = 0;
 		source.ItemsChanged += (_, _) => raised++;
 
-		source.NotifyFoldersChanged([TestPaths.SecondaryRoot], [], []);
+		source.HandleFoldersChanged([TestPaths.SecondaryRoot], [], []);
 
 		Assert.AreEqual(0, raised);
 	}
@@ -299,7 +299,7 @@ public sealed class FileTreeSourceTests
 	{
 		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
 		int raised = 0;
-		source.NotifyFoldersChanged([], [_tree.PathOf("a/new.txt")], []);
+		source.HandleFoldersChanged([], [_tree.PathOf("a/new.txt")], []);
 		source.ItemsChanged += (_, _) => raised++;
 		FileChangeBatch batch = new([new FileChange(_tree.PathOf("a/new.txt"), FileChangeKind.Created)]);
 
@@ -307,7 +307,7 @@ public sealed class FileTreeSourceTests
 		Assert.AreEqual(0, raised);
 
 		_clock.Advance(TimeSpan.FromSeconds(2));
-		source.NotifyFoldersChanged([], [_tree.PathOf("a/new.txt")], []);
+		source.HandleFoldersChanged([], [_tree.PathOf("a/new.txt")], []);
 		_clock.Advance(TimeSpan.FromSeconds(2));
 		await source.HandleBatchAsync(batch, CancellationToken.None);
 
@@ -322,7 +322,7 @@ public sealed class FileTreeSourceTests
 		List<string> reloaded = [];
 		string file = _tree.PathOf("sub/f.txt");
 
-		source.NotifyFoldersChanged([_tree.PathOf("sub")], [file], []);
+		source.HandleFoldersChanged([_tree.PathOf("sub")], [file], []);
 		source.ItemsChanged += (_, e) => reloaded.Add(e.Key);
 
 		// The creation the tree made is the echo; the deletion that follows inside the window is someone else's, and so is a second creation.
@@ -442,10 +442,10 @@ public sealed class FileTreeSourceTests
 
 		StubFileWatcher first = factory.GetActiveWatcher(_tree.Root)!;
 		List<TreeListChangeKind> changes = [];
-		WatcherFailedEventArgs? failure = null;
+		FileWatchFailedEventArgs? failure = null;
 
 		source.ItemsChanged += (_, e) => changes.Add(e.Kind);
-		source.WatcherFailed += (_, e) => failure = e;
+		source.FileWatchFailed += (_, e) => failure = e;
 
 		factory.Fail(first, new IOException("buffer overflow"));
 
@@ -472,7 +472,7 @@ public sealed class FileTreeSourceTests
 		using FileTreeSource source = CreateWatchedSource(factory);
 		int failures = 0;
 
-		source.WatcherFailed += (_, _) => failures++;
+		source.FileWatchFailed += (_, _) => failures++;
 
 		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, source.StartWatching());
 
@@ -492,7 +492,7 @@ public sealed class FileTreeSourceTests
 		FileTreeSource source = CreateWatchedSource(factory);
 		int failures = 0;
 
-		source.WatcherFailed += (_, _) => failures++;
+		source.FileWatchFailed += (_, _) => failures++;
 		_ = source.StartWatching();
 
 		factory.Fail(factory.GetActiveWatcher(_tree.Root)!, new IOException("lost"));

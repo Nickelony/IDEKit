@@ -36,7 +36,7 @@ public sealed class TreeListControllerThreadTests
 		List<int> threadIds = [];
 		controller.StateChanged += (_, _) => threadIds.Add(Environment.CurrentManagedThreadId);
 
-		await Task.Run(() => source.RaiseChanged(new ItemsChangedEventArgs<string>()));
+		await Task.Run(() => source.RaiseItemsChanged(new ItemsChangedEventArgs<string>()));
 		await TestPolling.UntilOnCallerContextAsync(() => threadIds.Count > 0, TestPolling.DefaultTimeout, "The change was not applied.");
 
 		Assert.IsTrue(threadIds.All(id => id == ownerThreadId));
@@ -88,7 +88,7 @@ public sealed class TreeListControllerThreadTests
 
 		controller.StateChanged += (_, _) => threadIds.Add(Environment.CurrentManagedThreadId);
 
-		await Task.Run(() => source.RaiseChanged(new ItemsChangedEventArgs<string>()));
+		await Task.Run(() => source.RaiseItemsChanged(new ItemsChangedEventArgs<string>()));
 		await dispatcher.InvokeAsync(() => { });
 
 		Assert.IsTrue(threadIds.Count > 0);

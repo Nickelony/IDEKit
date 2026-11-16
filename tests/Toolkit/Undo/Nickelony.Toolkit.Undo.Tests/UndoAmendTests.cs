@@ -19,15 +19,15 @@ public sealed class UndoAmendTests
 		Assert.AreSequenceEqual(["newest"], [.. history.UndoDescriptions]);
 
 		Assert.AreEqual(1, raised);
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		_ = await history.UndoAsync();
 
-		Assert.IsFalse(history.HasUnsavedChanges, "The undo returned to the state before the entry, which was the saved one.");
+		Assert.IsFalse(history.IsDirty, "The undo returned to the state before the entry, which was the saved one.");
 
 		_ = await history.RedoAsync();
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 		Assert.IsFalse(history.CanRedo);
 	}
 
@@ -50,11 +50,11 @@ public sealed class UndoAmendTests
 		Assert.IsTrue(history.TryAmendNewest(last));
 
 		Assert.AreSequenceEqual(["Paste"], [.. history.UndoDescriptions]);
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		_ = await history.UndoAsync();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -241,7 +241,7 @@ public sealed class UndoAmendTests
 		history.MarkSaved();
 
 		Assert.IsFalse(history.TryAmendNewest(newest));
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]

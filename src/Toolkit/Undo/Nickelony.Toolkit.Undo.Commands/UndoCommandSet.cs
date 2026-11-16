@@ -217,7 +217,7 @@ public sealed class UndoCommandSet : IDisposable
 			runner = _runner;
 		}
 
-		runner?.NotifyStateChanged(UndoId);
-		runner?.NotifyStateChanged(RedoId);
+		runner?.RaiseStateChanged(UndoId);
+		runner?.RaiseStateChanged(RedoId);
 	}
 }

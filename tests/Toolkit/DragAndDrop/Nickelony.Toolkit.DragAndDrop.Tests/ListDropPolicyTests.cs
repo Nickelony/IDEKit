@@ -12,7 +12,7 @@ public sealed class ListDropPolicyTests
 	{
 		DragHub hub = new();
 		DragSourceCoordinator source = new(hub, new ListDragSourcePolicy("things", options));
-		SystemDragRequest request = source.Begin(source: "list", items, itemType: typeof(string), firstItemLabel: "first", keys: null, origin)!;
+		SystemDragRequest request = source.StartDrag(source: "list", items, itemType: typeof(string), firstItemLabel: "first", keys: null, origin)!;
 
 		return hub.ReadPayload(request.DescriptorText, [], null);
 	}

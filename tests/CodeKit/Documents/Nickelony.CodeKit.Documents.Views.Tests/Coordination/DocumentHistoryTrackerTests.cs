@@ -45,15 +45,15 @@ public sealed class DocumentHistoryTrackerTests
 		UndoHistory untitledHistory = histories.GetHistory(untitled);
 		UndoHistory fileHistory = histories.GetHistory(DocumentUri.FromLocalPath(host.DocumentPath));
 
-		Assert.IsTrue(untitledHistory.HasUnsavedChanges);
-		Assert.IsFalse(fileHistory.HasUnsavedChanges);
+		Assert.IsTrue(untitledHistory.IsDirty);
+		Assert.IsFalse(fileHistory.IsDirty);
 
 		Assert.AreSame(untitledHistory, histories.GetHistory(untitled));
-		Assert.IsTrue(untitledHistory.HasUnsavedChanges);
+		Assert.IsTrue(untitledHistory.IsDirty);
 
 		untitledHistory.MarkSaved();
 
-		Assert.IsFalse(histories.GetHistory(untitled).HasUnsavedChanges, "A later lookup does not forget the point that a save marked.");
+		Assert.IsFalse(histories.GetHistory(untitled).IsDirty, "A later lookup does not forget the point that a save marked.");
 	}
 
 	[TestMethod]
@@ -158,7 +158,7 @@ public sealed class DocumentHistoryTrackerTests
 
 		history.Record(Entry("Typing"));
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await host.Coordinator.ReplaceAsync(
 			new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat),
@@ -169,7 +169,7 @@ public sealed class DocumentHistoryTrackerTests
 
 		_ = await host.Coordinator.CommitAsync(new DocumentCommitRequest(edited.Identity, edited.OnDiskStamp), TestContext.CancellationToken);
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]

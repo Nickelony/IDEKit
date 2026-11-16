@@ -182,7 +182,7 @@ public sealed class SystemDragTests
 	public async Task StartAsync_WithoutThePressEventOfThePointer_StartsNoDrag()
 	{
 		DragSession session = new DragSourceCoordinator(new DragHub(), new TestSourcePolicy())
-			.Begin(source: "list", items: ["x"], itemType: typeof(string), firstItemLabel: "x")!
+			.StartDrag(source: "list", items: ["x"], itemType: typeof(string), firstItemLabel: "x")!
 			.Session;
 
 		SystemDragRequest request = new(session, DescriptorText: "descriptor", FilePaths: [], AllowedEffects: TransferEffects.Move, Label: "x");

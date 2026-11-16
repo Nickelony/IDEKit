@@ -288,7 +288,7 @@ public sealed class TreeListControllerSelectionTests
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(2, InputModifiers.None);
 
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
 		Assert.AreEqual(2, host.Controller.FocusIndex);
@@ -301,7 +301,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(2, InputModifiers.None);
 		host.Roots.RemoveAll(node => node.Name == "d");
 
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreEqual(0, host.Controller.SelectedCount);
 		Assert.AreEqual(2, host.Controller.FocusIndex);
@@ -315,7 +315,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(3, InputModifiers.None);
 		host.Roots.RemoveAll(node => node.Name == "e");
 
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreEqual(2, host.Controller.FocusIndex);
 	}
@@ -327,7 +327,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Controller.SelectKeys(["new"]);
 		host.Roots.Add(TreeListTestHost.File("new"));
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.IsTrue(host.Controller.GetRows(4, 1)[0].IsSelected);
 	}

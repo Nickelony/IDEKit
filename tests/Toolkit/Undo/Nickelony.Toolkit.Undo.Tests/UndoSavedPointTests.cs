@@ -7,7 +7,7 @@ public sealed class UndoSavedPointTests
 	public void NewHistory_StartsAtItsSavedPoint()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -17,11 +17,11 @@ public sealed class UndoSavedPointTests
 
 		history.MarkUnsaved();
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		history.MarkSaved();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -41,15 +41,15 @@ public sealed class UndoSavedPointTests
 		a.ClearOwnEntries();
 		a.MarkSaved();
 
-		Assert.IsFalse(a.HasUnsavedChanges);
+		Assert.IsFalse(a.IsDirty);
 
 		_ = await a.UndoAsync();
 
-		Assert.IsTrue(a.HasUnsavedChanges);
+		Assert.IsTrue(a.IsDirty);
 
 		_ = await a.RedoAsync();
 
-		Assert.IsFalse(a.HasUnsavedChanges, "The redo returned to the state that was saved.");
+		Assert.IsFalse(a.IsDirty, "The redo returned to the state that was saved.");
 	}
 
 	[TestMethod]
@@ -70,12 +70,12 @@ public sealed class UndoSavedPointTests
 		a.MarkSaved();
 		a.ClearOwnEntries();
 
-		Assert.IsFalse(a.HasUnsavedChanges, "The document kept its text, so it still is the saved one.");
+		Assert.IsFalse(a.IsDirty, "The document kept its text, so it still is the saved one.");
 
 		a.Record(new RecordingUndoEntry("More typing"));
 		a.ClearOwnEntries();
 
-		Assert.IsTrue(a.HasUnsavedChanges, "The history was past its saved point when the entries went.");
+		Assert.IsTrue(a.IsDirty, "The history was past its saved point when the entries went.");
 	}
 
 	[TestMethod]
@@ -86,19 +86,19 @@ public sealed class UndoSavedPointTests
 		history.Record(new RecordingUndoEntry("a"));
 		history.MarkSaved();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 
 		history.Record(new RecordingUndoEntry("b"));
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		_ = await history.UndoAsync();
 
-		Assert.IsFalse(history.HasUnsavedChanges, "The undo returned to the saved entry.");
+		Assert.IsFalse(history.IsDirty, "The undo returned to the saved entry.");
 
 		_ = await history.RedoAsync();
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -113,11 +113,11 @@ public sealed class UndoSavedPointTests
 
 		_ = await history.UndoAsync();
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		_ = await history.RedoAsync();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -128,12 +128,12 @@ public sealed class UndoSavedPointTests
 		history.Record(new RecordingUndoEntry("a"));
 		history.Record(new RecordingUndoEntry("b"));
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		_ = await history.UndoAsync();
 		_ = await history.UndoAsync();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -148,7 +148,7 @@ public sealed class UndoSavedPointTests
 		_ = await history.UndoAsync();
 		_ = await history.UndoAsync();
 
-		Assert.IsTrue(history.HasUnsavedChanges, "The state that the file opened in is gone, so undoing every entry reaches no saved state.");
+		Assert.IsTrue(history.IsDirty, "The state that the file opened in is gone, so undoing every entry reaches no saved state.");
 	}
 
 	[TestMethod]
@@ -167,7 +167,7 @@ public sealed class UndoSavedPointTests
 		_ = await history.UndoAsync();
 		_ = await history.UndoAsync();
 
-		Assert.IsFalse(history.HasUnsavedChanges, "The state after a is the state below the oldest entry, so the undo of both returns to it.");
+		Assert.IsFalse(history.IsDirty, "The state after a is the state below the oldest entry, so the undo of both returns to it.");
 	}
 
 	[TestMethod]
@@ -182,16 +182,16 @@ public sealed class UndoSavedPointTests
 
 		_ = await history.UndoAsync();
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		history.Record(new RecordingUndoEntry("c"));
 		_ = await history.UndoAsync();
 
-		Assert.IsTrue(history.HasUnsavedChanges, "The saved state sat on the redo list that the record cleared.");
+		Assert.IsTrue(history.IsDirty, "The saved state sat on the redo list that the record cleared.");
 
 		history.MarkSaved();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -203,11 +203,11 @@ public sealed class UndoSavedPointTests
 		history.MarkSaved();
 		history.RecordBarrier("permanent delete");
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		history.MarkSaved();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -221,7 +221,7 @@ public sealed class UndoSavedPointTests
 
 		_ = await history.UndoAsync();
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -236,7 +236,7 @@ public sealed class UndoSavedPointTests
 
 		_ = await history.UndoAsync();
 
-		Assert.IsFalse(history.HasUnsavedChanges, "A dropped entry changed no state.");
+		Assert.IsFalse(history.IsDirty, "A dropped entry changed no state.");
 	}
 
 	[TestMethod]
@@ -248,11 +248,11 @@ public sealed class UndoSavedPointTests
 		history.MarkSaved();
 		history.Clear();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 
 		history.Record(new RecordingUndoEntry("b"));
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -269,14 +269,14 @@ public sealed class UndoSavedPointTests
 			b.Record(new RecordingUndoEntry("change b"));
 		}
 
-		Assert.IsTrue(a.HasUnsavedChanges);
-		Assert.IsTrue(b.HasUnsavedChanges);
+		Assert.IsTrue(a.IsDirty);
+		Assert.IsTrue(b.IsDirty);
 
 		a.MarkSaved();
 
 		_ = await b.UndoAsync();
 
-		Assert.IsTrue(a.HasUnsavedChanges);
-		Assert.IsFalse(b.HasUnsavedChanges, "The undo took the second history back to the state it opened in.");
+		Assert.IsTrue(a.IsDirty);
+		Assert.IsFalse(b.IsDirty, "The undo took the second history back to the state it opened in.");
 	}
 }

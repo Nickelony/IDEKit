@@ -381,7 +381,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		bool isHorizontal = _layout.IsHorizontal;
 		(double width, double height) = ItemsControlSeam.GetSize(_element);
 
-		return AutoScrollOperations.GetStep(isHorizontal ? input.X : input.Y, isHorizontal ? width : height);
+		return AutoScrollCalculator.GetStep(isHorizontal ? input.X : input.Y, isHorizontal ? width : height);
 	}
 
 	private void HandleTick()
@@ -457,7 +457,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		if (items.Count == 0 || GetSource() is not { } source)
 			return;
 
-		SystemDragRequest? request = source.Begin(
+		SystemDragRequest? request = source.StartDrag(
 			source: _element,
 			items,
 			itemType: items[0].GetType(),

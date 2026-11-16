@@ -6,9 +6,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// <typeparam name="TItem">The type of the items.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
 /// <remarks>
-/// The delegates run on the controller's thread and may be called again after <see cref="RaiseChanged"/>.
-/// A host reports every change of its data through <see cref="RaiseChanged"/>, because the source cannot see a change
-/// of a model it does not own.
+/// The delegates run on the controller's thread and may be called again after <see cref="RaiseItemsChanged"/>.
+/// A host reports every change of its data through <see cref="RaiseItemsChanged"/>, because the source cannot see
+/// a change of a model it does not own.
 /// </remarks>
 public sealed class DelegateTreeListSource<TItem, TKey> : ITreeListSource<TItem, TKey>
 	where TKey : notnull
@@ -72,7 +72,7 @@ public sealed class DelegateTreeListSource<TItem, TKey> : ITreeListSource<TItem,
 
 	/// <summary>Tells the controller that the data changed.</summary>
 	/// <param name="change">What changed.</param>
-	public void RaiseChanged(ItemsChangedEventArgs<TKey> change)
+	public void RaiseItemsChanged(ItemsChangedEventArgs<TKey> change)
 	{
 		ArgumentNullException.ThrowIfNull(change);
 		ItemsChanged?.Invoke(this, change);

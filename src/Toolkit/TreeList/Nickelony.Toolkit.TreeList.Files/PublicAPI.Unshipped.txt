@@ -186,13 +186,13 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSource.GetRoots() -> System.Collections
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.HasChildren(Nickelony.Toolkit.TreeList.Files.FileTreeItem! item) -> bool
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.ItemsChanged -> System.EventHandler<Nickelony.Toolkit.TreeList.ItemsChangedEventArgs<string!>!>?
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.KeyComparer.get -> System.Collections.Generic.IEqualityComparer<string!>!
-Nickelony.Toolkit.TreeList.Files.FileTreeSource.NotifyFoldersChanged(System.Collections.Generic.IEnumerable<string!>! folderPaths, System.Collections.Generic.IEnumerable<string!>! createdPaths, System.Collections.Generic.IEnumerable<string!>! deletedPaths) -> void
+Nickelony.Toolkit.TreeList.Files.FileTreeSource.HandleFoldersChanged(System.Collections.Generic.IEnumerable<string!>! folderPaths, System.Collections.Generic.IEnumerable<string!>! createdPaths, System.Collections.Generic.IEnumerable<string!>! deletedPaths) -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.Refresh(string? folderPath = null) -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.RootFolderPath.get -> string!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.RootItem.get -> Nickelony.Toolkit.TreeList.Files.FileTreeItem!
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.StartWatching() -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.TreeList.Files.FileTreeSource.TryGetChildren(Nickelony.Toolkit.TreeList.Files.FileTreeItem! item, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.Files.FileTreeItem!>! children) -> bool
-Nickelony.Toolkit.TreeList.Files.FileTreeSource.WatcherFailed -> System.EventHandler<Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs!>?
+Nickelony.Toolkit.TreeList.Files.FileTreeSource.FileWatchFailed -> System.EventHandler<Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs!>?
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions!
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.CompactFolders.get -> bool
@@ -258,9 +258,9 @@ Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.LocalWritableFi
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.ReadFolder(string! folderPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
 Nickelony.Toolkit.TreeList.Files.LocalWritableFileTreeFileSystem.ReadText(string! filePath) -> string?
-Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs
-Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs.Error.get -> System.Exception!
-Nickelony.Toolkit.TreeList.Files.WatcherFailedEventArgs.WatcherFailedEventArgs(System.Exception! error) -> void
+Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs
+Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs.Error.get -> System.Exception!
+Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs.FileWatchFailedEventArgs(System.Exception! error) -> void
 override Nickelony.Toolkit.TreeList.Files.FileConflict.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.Files.FileConflict.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.Files.FileConflict.ToString() -> string!

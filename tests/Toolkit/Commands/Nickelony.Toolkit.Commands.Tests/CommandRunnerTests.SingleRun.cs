@@ -221,7 +221,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task NotifyStateChanged_IsRaisedWhenASingleRunCommandStartsAndWhenItEnds()
+	public async Task RaiseStateChanged_IsRaisedWhenASingleRunCommandStartsAndWhenItEnds()
 	{
 		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 

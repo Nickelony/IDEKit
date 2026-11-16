@@ -168,7 +168,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 
 		TransferEffects preferred = request.Payload.IsExternal ? TransferEffects.Copy : TransferEffects.Move;
 
-		TransferEffects effect = TransferEffectOperations.Choose(
+		TransferEffects effect = TransferEffectResolver.Resolve(
 			allowed: request.AllowedEffects & (TransferEffects.Move | TransferEffects.Copy),
 			modifiers: request.Modifiers,
 			preferred,

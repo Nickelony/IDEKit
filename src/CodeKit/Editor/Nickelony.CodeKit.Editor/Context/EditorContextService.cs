@@ -77,7 +77,7 @@ public sealed class EditorContextService : IDisposable
 		foreach (IEditorContextDocument document in _documents)
 			document.Changed += HandleDocumentChanged;
 
-		NotifyChanged();
+		RaiseChanged();
 	}
 
 	/// <summary>
@@ -85,12 +85,12 @@ public sealed class EditorContextService : IDisposable
 	/// its own change.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the dispatcher thread.</exception>
-	public void NotifyChanged()
+	public void RaiseChanged()
 	{
 		_dispatcher.VerifyAccess();
 
 		if (!_isDisposed)
-			_debouncer.Arm(RaiseChanged);
+			_debouncer.Arm(InvokeChanged);
 	}
 
 	/// <summary>Reads the context of the editor now.</summary>
@@ -209,16 +209,16 @@ public sealed class EditorContextService : IDisposable
 		);
 	}
 
-	private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+	private void InvokeChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
-	private void HandleDocumentChanged(object? sender, EventArgs e) => NotifyChanged();
+	private void HandleDocumentChanged(object? sender, EventArgs e) => RaiseChanged();
 
 	// A source may raise its change on any thread, and the debouncer belongs to the dispatcher thread.
 	private void HandleDiagnosticsChanged(object? sender, EventArgs e)
 	{
 		if (_dispatcher.CheckAccess())
-			NotifyChanged();
+			RaiseChanged();
 		else
-			_dispatcher.Post(NotifyChanged);
+			_dispatcher.Post(RaiseChanged);
 	}
 }

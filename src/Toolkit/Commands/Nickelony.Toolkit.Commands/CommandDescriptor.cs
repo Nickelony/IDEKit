@@ -600,7 +600,7 @@ public sealed class CommandDescriptor
 	/// <summary>Returns a copy of the descriptor with a checked state.</summary>
 	/// <param name="getIsChecked">
 	/// Tells whether the command is on now. It runs on the dispatcher thread of the runner
-	/// and stays cheap, like the availability check, and the host calls <see cref="CommandRunner.NotifyStateChanged"/>
+	/// and stays cheap, like the availability check, and the host calls <see cref="CommandRunner.RaiseStateChanged"/>
 	/// when its answer changes.
 	/// </param>
 	/// <returns>The copy.</returns>
@@ -675,7 +675,7 @@ public sealed class CommandDescriptor
 	/// <param name="getContextTitle">
 	/// Returns the title for the state now, or <see langword="null"/> to show <see cref="Title"/>.
 	/// It runs on the dispatcher thread of the runner and stays cheap, like the availability check, and the host calls
-	/// <see cref="CommandRunner.NotifyStateChanged"/> when its answer changes.
+	/// <see cref="CommandRunner.RaiseStateChanged"/> when its answer changes.
 	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentNullException">

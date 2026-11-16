@@ -37,7 +37,7 @@ internal static class ListDropKernel
 		if (options.CloneItem is null)
 			allowed &= ~TransferEffects.Copy;
 
-		TransferEffects effect = TransferEffectOperations.Choose(
+		TransferEffects effect = TransferEffectResolver.Resolve(
 			allowed,
 			modifiers: request.Modifiers,
 			preferred: TransferEffects.Move,

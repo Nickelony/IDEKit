@@ -130,12 +130,12 @@ public sealed class CommandSurfaceEmitterTests
 		Assert.IsTrue(IsActive(save));
 
 		reason = "Nothing to save.";
-		runner.NotifyStateChanged("file.save");
+		runner.RaiseStateChanged("file.save");
 
 		Assert.IsFalse(IsActive(save));
 
 		reason = null;
-		runner.NotifyStateChanged();
+		runner.RaiseStateChanged();
 
 		Assert.IsTrue(IsActive(save));
 	}
@@ -154,7 +154,7 @@ public sealed class CommandSurfaceEmitterTests
 		Assert.IsFalse(wrap.IsChecked);
 
 		wrapped = true;
-		runner.NotifyStateChanged("view.wordWrap");
+		runner.RaiseStateChanged("view.wordWrap");
 
 		Assert.IsTrue(wrap.IsChecked);
 	}
@@ -293,7 +293,7 @@ public sealed class CommandSurfaceEmitterTests
 		Flush();
 
 		wrapped = true;
-		runner.NotifyStateChanged("view.wordWrap");
+		runner.RaiseStateChanged("view.wordWrap");
 
 		Assert.IsFalse(wrap.IsChecked, "An item of a menu that left its window ignores the commands, so the commands do not keep it alive.");
 

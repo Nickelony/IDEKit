@@ -228,7 +228,7 @@ public sealed class WadTransferScenarioTests
 				newKeys.Add(id);
 			}
 
-			source.RaiseChanged(new ItemsChangedEventArgs<int>());
+			source.RaiseItemsChanged(new ItemsChangedEventArgs<int>());
 			return Task.FromResult(TransferResult.Completed(TransferEffects.Copy, newKeys));
 		}
 	}

@@ -123,7 +123,7 @@ public sealed class FileTreeSourceFilterTests
 
 		int reads = _tree.ReadCount;
 
-		source.NotifyFoldersChanged([_tree.PathOf("a")], [], []);
+		source.HandleFoldersChanged([_tree.PathOf("a")], [], []);
 
 		await Task.Delay(TestPolling.AbsenceWindow);
 
@@ -141,7 +141,7 @@ public sealed class FileTreeSourceFilterTests
 
 		_ = _tree.AddFile("src/fresh.txt");
 
-		source.NotifyFoldersChanged([_tree.PathOf("src")], [_tree.PathOf("src/fresh.txt")], []);
+		source.HandleFoldersChanged([_tree.PathOf("src")], [_tree.PathOf("src/fresh.txt")], []);
 
 		Assert.HasCount(1, await source.FindMatchesAsync(Substring("fresh"), CancellationToken.None));
 	}
@@ -157,7 +157,7 @@ public sealed class FileTreeSourceFilterTests
 
 		_tree.Delete(file, onlyIfEmpty: false);
 
-		source.NotifyFoldersChanged([_tree.PathOf("src")], [], [file]);
+		source.HandleFoldersChanged([_tree.PathOf("src")], [], [file]);
 
 		Assert.IsEmpty(await source.FindMatchesAsync(Substring("old"), CancellationToken.None));
 	}

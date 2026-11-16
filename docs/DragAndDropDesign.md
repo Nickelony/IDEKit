@@ -82,9 +82,9 @@ of packages in `src/Toolkit/DragAndDrop/`, by the pattern of the quick pick and 
 - **The core has a second namespace for the authors of an engine adapter.** A namespace holds a bounded number of
   public types (`PublicTypeBoundGuardTests`), and the core outgrows it once the policies, the seam of section 4.4
   and the generic list policy are counted. A host names the values, the policies, the hub, the options and
-  `TransferEffectOperations`, which a policy calls to pick an effect. Only the code that adapts an engine or a control
+  `TransferEffectResolver`, which a policy calls to pick an effect. Only the code that adapts an engine or a control
   names the coordinators, `DropTargetRequest`, `SystemDragRequest`, `DropState`, `DropHit`, `DropItemDescriptor`,
-  `DropZoneCalculator`, `AutoScrollOperations` and `IDropTargetLayout`, so those sit in
+  `DropZoneCalculator`, `AutoScrollCalculator` and `IDropTargetLayout`, so those sit in
   `Nickelony.Toolkit.DragAndDrop.Adapters`. `PublicTypeBoundGuardTests` keeps both namespaces under the bound.
 - **The namespace is `Nickelony.Toolkit.DragAndDrop`, so it hides no engine type.** WPF and Avalonia each have a
   `DragDrop` class, and a namespace of that name would bind the simple name in every file under
@@ -143,7 +143,7 @@ and no rows and its whole-control highlight names no root.
 | `DragSourceCoordinator` | Turns the items a handler found into a session and a request, and reports the end of the system drag to the policy. |
 | `DropTargetCoordinator` | Turns a position and a payload into an effect and a state, and the drop into a result: it chooses the effect, asks the policy once for each position, holds a deferred answer, times the hover and starts the work after the callback. It asks the target's `IDropTargetLayout` for the facts of the target (section 4.4). |
 | `ListDragSourcePolicy`, `ListDropPolicy`, `ListDropPolicy<T>`, `ListDropOptions` | The built-in policies over an `IList`: reorder inside one list, and move or copy between lists. The generic policy accepts the items of any list that are a `T`. The options carry the hooks that change a list (section 7). |
-| `TransferEffectOperations`, `AutoScrollOperations`, `DropIndexOperations`, `DropZoneCalculator` | The static functions of the effect choice, the scroll step, the index arithmetic of a reorder and the zones of a row. |
+| `TransferEffectResolver`, `AutoScrollCalculator`, `DropIndexOperations`, `DropZoneCalculator` | The static functions of the effect choice, the scroll step, the index arithmetic of a reorder and the zones of a row. |
 
 - **A policy takes objects.** The attached property of a control cannot be generic, and one policy class then serves
   a list box and a tree list. A policy reads the items with `DragPayload.TryGetItems<T>` and the target with
@@ -211,7 +211,7 @@ facts, and the control that owns the geometry implements it:
   because two items of a list can be equal. A tree view walks the containers of the nodes that are shown, and reports
   the rows under a node as its subtree, the ancestry of a row for the refusal of a drop into a dragged node, the
   ancestors that a row ends for the level of a drop, and the expansion of a node. Its key is the index of the row.
-- **`DropItemDescriptor`, `DropZoneCalculator` and `AutoScrollOperations` are public in the adapter namespace.**
+- **`DropItemDescriptor`, `DropZoneCalculator` and `AutoScrollCalculator` are public in the adapter namespace.**
   Internal helpers of the tree list package would be out of reach of the engine packages, and the architecture
   guide forbids internal access across packages.
 - **The public surface the engine packages give the tree list packages** is `DragPreviewPresenter`, `SystemDrag`,
@@ -245,7 +245,7 @@ the pointer, the threshold, the hit test and the system calls, and the core owns
 3. The coordinator refuses a drop on a dragged item or inside one, which it asks the target's layout
    (section 4.4), and an effect the source does not allow. For the rest it asks the policy for a decision, once for
    each decision key (section 4.2). The decision holds the one effect, which a policy picks from the allowed effects and
-   the keys held down with `TransferEffectOperations.Choose`.
+   the keys held down with `TransferEffectResolver.Resolve`.
 4. The coordinator publishes a `DropState`: the engine draws the indicator from it, and scrolls and expands
    from its step and hover.
 
@@ -385,7 +385,7 @@ control reports an index for (`ItemsControl.ContainerFromElement` and the contai
 
 The handler shows the `DropLine` for `Before`, `After` and `FirstChild` and the `DropHighlight` for `Inside`
 (section 8.2). A frame timer runs while a drag is over the target. On each tick it advances the hover timer and
-scrolls the scroll viewer along the layout axis by the step of `AutoScrollOperations`, which grows with the depth of
+scrolls the scroll viewer along the layout axis by the step of `AutoScrollCalculator`, which grows with the depth of
 the pointer into the edge band. `DropState` holds that one step, and `DropState.IsIndicatorBelow` says whether the
 line sits at the lower edge of its item. The timer stops when the drag leaves the target.
 
@@ -574,7 +574,7 @@ the core and the engine packages.
 | What the tree list uses | Home |
 | --- | --- |
 | The hub, the session, the payload and the system drag request | `DragHub`, `DragSession`, `DragPayload` and `SystemDragRequest` of the core, with the descriptor format `nickelony-drag` |
-| The effects, the decisions, the placement and the index arithmetic | `TransferEffects`, `TransferEffectOperations`, `TransferResult`, `InputModifiers`, `DropDecision`, `DropPlacementKind`, `DropIndicatorKind`, `DropZonePolicy`, `DropPosition` and `DropIndexOperations` of the core |
+| The effects, the decisions, the placement and the index arithmetic | `TransferEffects`, `TransferEffectResolver`, `TransferResult`, `InputModifiers`, `DropDecision`, `DropPlacementKind`, `DropIndicatorKind`, `DropZonePolicy`, `DropPosition` and `DropIndexOperations` of the core |
 | The pointer over its rows, the state it draws and the result of a drop | `DropHit`, `DropState` and `DropResult` of the adapter namespace |
 | The rules of a source and a target | `IDragSourcePolicy` and `IDropPolicy` over a `DropRequest` |
 | The coordinator of one tree | `TreeListDragCoordinator<TItem, TKey>` in `Nickelony.Toolkit.TreeList`, built from a `DragSourceCoordinator` and a `DropTargetCoordinator`, with the controller, the press and the zones; it implements `IDropTargetLayout` over the controller (section 4.4) |
@@ -624,7 +624,7 @@ path, and has no Avalonia, async or cross-process story.
 | `NewItemPlaceholder` shift | Dropped. | It serves an editable `DataGrid` only. |
 | TreeView, ListBox, ListView, any `ItemsControl` | Taken. | Section 6.3. |
 | DataGrid | Not in the built-in handler. | Cell, header and placeholder rules differ; a grid is a plain element with a policy. |
-| Auto-scroll by `DropScrollingMode` and `DropTargetScrollViewer` | Changed to `AutoScroll` and the step of `AutoScrollOperations` on a frame timer. | A step that grows with the depth into the edge band scrolls with a still pointer too, and the scroll viewer is found from the tree. |
+| Auto-scroll by `DropScrollingMode` and `DropTargetScrollViewer` | Changed to `AutoScroll` and the step of `AutoScrollCalculator` on a frame timer. | A step that grows with the depth into the edge band scrolls with a still pointer too, and the scroll viewer is found from the tree. |
 | Auto-expand on hover | Added. | Gong has none; the tree list has it. |
 | The drop adorners and their templates (`DropAdornerTemplate` and the multi-item variants, the items panel) | Changed to `DropLine` and `DropHighlight` as templated controls. | One template for each look, and a theme or a style changes it. |
 | `DropTargetAdornerBrush`, `DropTargetHighlightBrush`, `DropTargetAdornerPen`, `ShowAlwaysDropTargetAdorner` | Changed to the keys of section 8.3. | A brush is a key; "always show" is dropped with its debugging use. |

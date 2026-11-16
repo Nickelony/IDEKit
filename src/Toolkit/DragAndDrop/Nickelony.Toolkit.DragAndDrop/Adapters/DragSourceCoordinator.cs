@@ -67,7 +67,7 @@ public sealed class DragSourceCoordinator
 	/// <paramref name="source"/>, <paramref name="items"/>,
 	/// <paramref name="itemType"/> or <paramref name="firstItemLabel"/> is <see langword="null"/>.
 	/// </exception>
-	public SystemDragRequest? Begin(
+	public SystemDragRequest? StartDrag(
 		object source,
 		IReadOnlyList<object> items,
 		Type itemType,

@@ -74,7 +74,7 @@ public sealed class UndoMergeTests
 		history.Record(new RecordingUndoEntry("typing after the save"));
 
 		Assert.HasCount(2, history.UndoDescriptions, "A merge into the saved entry would make the saved state unreachable.");
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 	}
 
 	[TestMethod]
@@ -115,11 +115,11 @@ public sealed class UndoMergeTests
 		history.Record(new RecordingUndoEntry("typing") { MergesWith = _ => true });
 		history.Record(new RecordingUndoEntry("more typing"));
 
-		Assert.IsTrue(history.HasUnsavedChanges);
+		Assert.IsTrue(history.IsDirty);
 
 		history.MarkSaved();
 
-		Assert.IsFalse(history.HasUnsavedChanges);
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]

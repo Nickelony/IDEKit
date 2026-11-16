@@ -121,7 +121,7 @@ A policy is the rule of a host, and it names no UI type, so a test runs it witho
   ```
 
 - **A drop has one effect.** `TransferEffects` is a set for what the source and the system allow and one flag for a
-  decision, because the operating system applies its own modifier rules to a set. `TransferEffectOperations.Choose`
+  decision, because the operating system applies its own modifier rules to a set. `TransferEffectResolver.Resolve`
   picks the effect from the allowed set and the keys held down.
 - **A reorder does its index arithmetic with `DropIndexOperations`.** `GetInsertionIndex` gives the index to insert
   at once the moved items are removed, and `IsNoOp` recognizes a drop that leaves the list as it is.

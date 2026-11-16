@@ -94,7 +94,7 @@ public sealed class NativeMenuEmitterTests
 		Assert.IsNull(save.ToolTip);
 
 		reason = "Nothing to save.";
-		runner.NotifyStateChanged("file.save");
+		runner.RaiseStateChanged("file.save");
 
 		Assert.IsFalse(save.IsEnabled);
 		Assert.AreEqual("Nothing to save.", save.ToolTip);
@@ -116,7 +116,7 @@ public sealed class NativeMenuEmitterTests
 		Assert.IsFalse(wrap.IsChecked);
 
 		wrapped = true;
-		runner.NotifyStateChanged("view.wordWrap");
+		runner.RaiseStateChanged("view.wordWrap");
 
 		Assert.IsTrue(wrap.IsChecked);
 		Assert.AreEqual(MenuItemToggleType.None, Item(Item(menu, 1).Menu!, 0).ToggleType);
@@ -230,7 +230,7 @@ public sealed class NativeMenuEmitterTests
 		subscription.Dispose();
 
 		wrapped = true;
-		runner.NotifyStateChanged("view.wordWrap");
+		runner.RaiseStateChanged("view.wordWrap");
 
 		Assert.IsFalse(Item(Item(menu, 1).Menu!, 1).IsChecked);
 

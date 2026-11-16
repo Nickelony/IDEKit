@@ -66,7 +66,7 @@ public sealed class DragAndDropEventsTests
 
 		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(list);
 
-		SystemDragRequest request = new DragSourceCoordinator(hub, new ListDragSourcePolicy()).Begin(
+		SystemDragRequest request = new DragSourceCoordinator(hub, new ListDragSourcePolicy()).StartDrag(
 			source: list,
 			items: ["a"],
 			itemType: typeof(string),
@@ -208,7 +208,7 @@ public sealed class DragAndDropEventsTests
 
 		using HostWindow window = AvaloniaToolkitTestHost.ShowInHostWindow(tree);
 
-		SystemDragRequest request = new DragSourceCoordinator(hub, new ListDragSourcePolicy()).Begin(
+		SystemDragRequest request = new DragSourceCoordinator(hub, new ListDragSourcePolicy()).StartDrag(
 			source: tree,
 			items: [leaf],
 			itemType: typeof(FakeNode),

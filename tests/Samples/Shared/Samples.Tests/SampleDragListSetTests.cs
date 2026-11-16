@@ -22,7 +22,7 @@ public sealed class SampleDragListSetTests
 	{
 		DragHub hub = new();
 
-		SystemDragRequest request = new DragSourceCoordinator(hub, policy).Begin(
+		SystemDragRequest request = new DragSourceCoordinator(hub, policy).StartDrag(
 			source: "list",
 			items: [.. items],
 			itemType: items[0].GetType(),

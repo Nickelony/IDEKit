@@ -153,11 +153,11 @@ public sealed class EditorUndoRecorderTests
 		TypeCharacters(pane, characters: "c", rig, offset: 2);
 
 		Assert.HasCount(2, pane.History.UndoDescriptions);
-		Assert.IsTrue(pane.History.HasUnsavedChanges);
+		Assert.IsTrue(pane.History.IsDirty);
 
 		_ = await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
-		Assert.IsFalse(pane.History.HasUnsavedChanges);
+		Assert.IsFalse(pane.History.IsDirty);
 	}
 
 	[TestMethod]

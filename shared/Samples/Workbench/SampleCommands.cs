@@ -205,27 +205,27 @@ internal sealed partial class SampleCommands : IDisposable
 		// The menus and the palette offer one of the two watch commands, so they ask again whenever the watch task starts or stops.
 		_tasks.WatchingChanged += (_, _) =>
 		{
-			Runner.NotifyStateChanged(SampleCommandIds.TaskWatch);
-			Runner.NotifyStateChanged(SampleCommandIds.TaskStopWatch);
+			Runner.RaiseStateChanged(SampleCommandIds.TaskWatch);
+			Runner.RaiseStateChanged(SampleCommandIds.TaskStopWatch);
 		};
 
-		_tabs.ThemeChanged += (_, _) => Runner.NotifyStateChanged(SampleCommandIds.ToggleTheme);
+		_tabs.ThemeChanged += (_, _) => Runner.RaiseStateChanged(SampleCommandIds.ToggleTheme);
 
 		// Pinning a tab enables its opposite, and the menus ask again.
 		_tabs.TabsChanged += (_, _) =>
 		{
-			Runner.NotifyStateChanged(SampleCommandIds.PinTab);
-			Runner.NotifyStateChanged(SampleCommandIds.UnpinTab);
-			Runner.NotifyStateChanged(SampleCommandIds.KeepTabOpen);
+			Runner.RaiseStateChanged(SampleCommandIds.PinTab);
+			Runner.RaiseStateChanged(SampleCommandIds.UnpinTab);
+			Runner.RaiseStateChanged(SampleCommandIds.KeepTabOpen);
 		};
 
 		// The menus and the palette enable Back, Forward and the edit steps from the history, so they ask again whenever it changes.
 		_tabs.History.AvailabilityChanged += (_, _) =>
 		{
-			Runner.NotifyStateChanged(SampleCommandIds.GoBack);
-			Runner.NotifyStateChanged(SampleCommandIds.GoForward);
-			Runner.NotifyStateChanged(SampleCommandIds.GoToLastEdit);
-			Runner.NotifyStateChanged(SampleCommandIds.GoToNextEdit);
+			Runner.RaiseStateChanged(SampleCommandIds.GoBack);
+			Runner.RaiseStateChanged(SampleCommandIds.GoForward);
+			Runner.RaiseStateChanged(SampleCommandIds.GoToLastEdit);
+			Runner.RaiseStateChanged(SampleCommandIds.GoToNextEdit);
 		};
 
 		// No window listens yet, so the notice waits in the status bar.

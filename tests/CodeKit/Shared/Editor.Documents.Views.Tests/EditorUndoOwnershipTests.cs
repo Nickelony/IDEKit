@@ -166,19 +166,19 @@ public sealed class EditorUndoOwnershipTests
 		Assert.AreSequenceEqual(["Paste"], [.. pane.History.UndoDescriptions]);
 
 		Assert.AreEqual("ABkeep ", pane.Editor.Text);
-		Assert.IsTrue(pane.History.HasUnsavedChanges);
+		Assert.IsTrue(pane.History.IsDirty);
 		Assert.AreEqual(epoch, pane.Recorder.Epoch);
 
 		await UndoAsync(rig, pane);
 
 		Assert.AreEqual("keep ", pane.Editor.Text);
-		Assert.IsFalse(pane.History.HasUnsavedChanges, "The undo returned to the saved text.");
+		Assert.IsFalse(pane.History.IsDirty, "The undo returned to the saved text.");
 		Assert.IsTrue(pane.History.CanRedo);
 
 		await RedoAsync(rig, pane);
 
 		Assert.AreEqual("ABkeep ", pane.Editor.Text);
-		Assert.IsTrue(pane.History.HasUnsavedChanges);
+		Assert.IsTrue(pane.History.IsDirty);
 		Assert.IsFalse(pane.History.CanRedo);
 
 		await UndoAsync(rig, pane);
@@ -193,13 +193,13 @@ public sealed class EditorUndoOwnershipTests
 		await UndoAsync(rig, pane);
 
 		Assert.AreEqual("keep ", pane.Editor.Text);
-		Assert.IsFalse(pane.History.HasUnsavedChanges);
+		Assert.IsFalse(pane.History.IsDirty);
 		Assert.IsTrue(pane.History.CanRedo);
 
 		await RedoAsync(rig, pane);
 
 		Assert.AreEqual("keep z", pane.Editor.Text);
-		Assert.IsTrue(pane.History.HasUnsavedChanges);
+		Assert.IsTrue(pane.History.IsDirty);
 		Assert.IsFalse(pane.History.CanRedo);
 		Assert.AreEqual(epoch, pane.Recorder.Epoch);
 	}
@@ -221,12 +221,12 @@ public sealed class EditorUndoOwnershipTests
 
 		Assert.AreNotEqual(epoch, pane.Recorder.Epoch, "The group of the continuation cannot be played apart from the group before it.");
 		Assert.HasCount(3, pane.History.UndoDescriptions);
-		Assert.IsTrue(pane.History.HasUnsavedChanges);
+		Assert.IsTrue(pane.History.IsDirty);
 
 		await UndoAsync(rig, pane);
 
 		Assert.AreEqual("abkeep earlier", pane.Editor.Text);
-		Assert.IsFalse(pane.History.HasUnsavedChanges, "The saved text is one undo away.");
+		Assert.IsFalse(pane.History.IsDirty, "The saved text is one undo away.");
 
 		await UndoAsync(rig, pane);
 

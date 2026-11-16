@@ -1112,7 +1112,7 @@ Nickelony.CodeKit.Editor.Context.EditorContextService.Capture() -> Nickelony.Cod
 Nickelony.CodeKit.Editor.Context.EditorContextService.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Context.EditorContextService.Dispose() -> void
 Nickelony.CodeKit.Editor.Context.EditorContextService.EditorContextService(Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.Editor.Context.IContextDiagnosticsSource? diagnostics = null, Nickelony.CodeKit.Editor.Context.EditorContextOptions? options = null) -> void
-Nickelony.CodeKit.Editor.Context.EditorContextService.NotifyChanged() -> void
+Nickelony.CodeKit.Editor.Context.EditorContextService.RaiseChanged() -> void
 Nickelony.CodeKit.Editor.Context.EditorContextService.SetDocuments(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.IEditorContextDocument!>! documents) -> void
 Nickelony.CodeKit.Editor.Context.EditorContextSnapshot
 Nickelony.CodeKit.Editor.Context.EditorContextSnapshot.<Clone>$() -> Nickelony.CodeKit.Editor.Context.EditorContextSnapshot!

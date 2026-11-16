@@ -490,7 +490,7 @@ public sealed class UndoSpanningTests
 
 		Assert.AreEqual(1, log.Count(line => line == "dispose Typing 1"));
 		Assert.AreEqual(1, log.Count(line => line == "dispose Typing 2"));
-		Assert.IsTrue(a.HasUnsavedChanges);
+		Assert.IsTrue(a.IsDirty);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await a.UndoAsync()).Outcome);
 	}

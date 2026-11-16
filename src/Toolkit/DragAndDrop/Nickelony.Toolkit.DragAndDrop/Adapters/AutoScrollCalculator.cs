@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// <summary>
 /// Computes how fast a control scrolls while the pointer drags near the start or the end of its layout axis.
 /// </summary>
-public static class AutoScrollOperations
+public static class AutoScrollCalculator
 {
 	private const double EdgeSize = 35.0;
 	private const double SpeedFactor = 0.3;

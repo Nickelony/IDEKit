@@ -24,7 +24,7 @@ public sealed class TreeListControllerSurvivorTests
 		await host.Controller.ExpandAsync("a");
 
 		host.Roots[0].Children.Add(TreeListTestHost.File("w"));
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreSequenceEqual(["a", "  x", "  y", "  w", "b", "z"], host.Layout());
 	}
@@ -38,7 +38,7 @@ public sealed class TreeListControllerSurvivorTests
 		host.Controller.Collapse("a");
 
 		host.Roots[0].Children.Add(TreeListTestHost.File("w"));
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		await host.Controller.ExpandAsync("a");
 
@@ -54,7 +54,7 @@ public sealed class TreeListControllerSurvivorTests
 		await host.Controller.ExpandAsync("c");
 
 		host.Roots[1].Children[0].Children.Add(TreeListTestHost.File("more"));
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreSequenceEqual(["a", "b", "  c", "    deep", "    more", "z"], host.Layout());
 	}
@@ -67,7 +67,7 @@ public sealed class TreeListControllerSurvivorTests
 		await host.Controller.ExpandAsync("a");
 
 		host.Roots[0].Children.Clear();
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreSequenceEqual(["a", "b", "z"], host.Layout());
 		Assert.IsFalse(host.Controller.GetRows(0, 1)[0].IsExpandable);
@@ -81,10 +81,10 @@ public sealed class TreeListControllerSurvivorTests
 		await host.Controller.ExpandAsync("a");
 
 		host.Roots[0].Children.Clear();
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		host.Roots[0].Children.Add(TreeListTestHost.File("n"));
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		await host.Controller.ExpandAsync("a");
 
@@ -103,7 +103,7 @@ public sealed class TreeListControllerSurvivorTests
 
 		host.Roots.RemoveAt(2);
 		host.Roots[0].Children.Add(moved);
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreSequenceEqual(["a", "  x", "  y", "  z", "b"], host.Layout());
 		Assert.AreSequenceEqual(["z"], [.. host.Controller.SelectedKeys]);
@@ -121,7 +121,7 @@ public sealed class TreeListControllerSurvivorTests
 
 		host.Roots[0].Children.RemoveAt(1);
 		host.Roots.Add(moved);
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreSequenceEqual(["a", "  x", "b", "z", "y"], host.Layout());
 		Assert.AreSequenceEqual(["y"], [.. host.Controller.SelectedKeys]);

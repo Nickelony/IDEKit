@@ -178,7 +178,7 @@ internal sealed class SampleAssetBins : IDisposable
 				slots.RemoveAt(index);
 
 			slots.InsertRange(at, moved);
-			source.RaiseChanged(new ItemsChangedEventArgs<int>());
+			source.RaiseItemsChanged(new ItemsChangedEventArgs<int>());
 
 			return TransferResult.Completed(TransferEffects.Move, [.. moved.Select(slot => (object)slot.Id)]);
 		}
@@ -202,7 +202,7 @@ internal sealed class SampleAssetBins : IDisposable
 				newKeys.Add(id);
 			}
 
-			source.RaiseChanged(new ItemsChangedEventArgs<int>());
+			source.RaiseItemsChanged(new ItemsChangedEventArgs<int>());
 
 			return TransferResult.Completed(TransferEffects.Copy, newKeys);
 		}

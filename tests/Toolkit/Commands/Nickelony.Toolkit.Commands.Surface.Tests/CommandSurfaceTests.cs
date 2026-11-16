@@ -98,7 +98,7 @@ public sealed class CommandSurfaceTests
 		Assert.IsTrue(save.Command.CanExecute(null));
 
 		reason = "Nothing to save.";
-		runner.NotifyStateChanged("file.save");
+		runner.RaiseStateChanged("file.save");
 
 		Assert.IsFalse(save.IsEnabled);
 		Assert.AreEqual("Nothing to save.", save.DisabledReason);
@@ -107,7 +107,7 @@ public sealed class CommandSurfaceTests
 		Assert.AreEqual(1, changes);
 
 		reason = null;
-		runner.NotifyStateChanged();
+		runner.RaiseStateChanged();
 
 		Assert.IsTrue(save.IsEnabled);
 		Assert.IsNull(save.DisabledReason);
@@ -124,7 +124,7 @@ public sealed class CommandSurfaceTests
 		var save = (SurfaceCommand)surface.Menus[0].Entries[^1];
 
 		reason = "Nothing to save.";
-		runner.NotifyStateChanged("edit.undo");
+		runner.RaiseStateChanged("edit.undo");
 
 		Assert.IsTrue(save.IsEnabled);
 
@@ -146,7 +146,7 @@ public sealed class CommandSurfaceTests
 		Assert.IsFalse(wrap.IsChecked);
 
 		wrapped = true;
-		runner.NotifyStateChanged("view.wordWrap");
+		runner.RaiseStateChanged("view.wordWrap");
 
 		Assert.IsTrue(wrap.IsChecked);
 

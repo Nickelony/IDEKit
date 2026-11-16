@@ -9,15 +9,15 @@ public sealed class DragSourceCoordinatorTests
 
 	private DragSourceCoordinator CreateCoordinator(bool withPolicy = true) => new(_hub, withPolicy ? _policy : null, _faults.Add);
 
-	private static SystemDragRequest? Begin(DragSourceCoordinator coordinator, params object[] items) =>
-		coordinator.Begin(source: "list", items, itemType: typeof(string), firstItemLabel: "first");
+	private static SystemDragRequest? StartDrag(DragSourceCoordinator coordinator, params object[] items) =>
+		coordinator.StartDrag(source: "list", items, itemType: typeof(string), firstItemLabel: "first");
 
 	[TestMethod]
 	public void Begin_CreatesASessionOfTheItemsInTheirOrder_AndOffersItToTheHub()
 	{
 		DragSourceCoordinator coordinator = CreateCoordinator();
 
-		SystemDragRequest? request = coordinator.Begin(
+		SystemDragRequest? request = coordinator.StartDrag(
 			source: "list",
 			items: ["x", "y"],
 			itemType: typeof(string),
@@ -42,7 +42,7 @@ public sealed class DragSourceCoordinatorTests
 	[TestMethod]
 	public void Begin_WithoutKeys_UsesTheItemsAsTheirOwnKeys()
 	{
-		SystemDragRequest? request = Begin(CreateCoordinator(), "x", "y");
+		SystemDragRequest? request = StartDrag(CreateCoordinator(), "x", "y");
 		Assert.AreSequenceEqual(["x", "y"], request!.Session.Keys.ToArray());
 	}
 
@@ -51,15 +51,15 @@ public sealed class DragSourceCoordinatorTests
 	{
 		DragSourceCoordinator coordinator = CreateCoordinator();
 
-		Assert.AreEqual("first", Begin(coordinator, "x")?.Label);
+		Assert.AreEqual("first", StartDrag(coordinator, "x")?.Label);
 		coordinator.HandleDragFinished(TransferEffects.None);
 
-		Assert.AreEqual("2 items", Begin(coordinator, "x", "y")?.Label);
+		Assert.AreEqual("2 items", StartDrag(coordinator, "x", "y")?.Label);
 		coordinator.HandleDragFinished(TransferEffects.None);
 
 		_policy.Label = "Custom";
 
-		Assert.AreEqual("Custom", Begin(coordinator, "x")?.Label);
+		Assert.AreEqual("Custom", StartDrag(coordinator, "x")?.Label);
 	}
 
 	[TestMethod]
@@ -68,7 +68,7 @@ public sealed class DragSourceCoordinatorTests
 		_policy.Files = ["C:\\a.txt"];
 		_policy.AllowedEffects = TransferEffects.Copy;
 
-		SystemDragRequest? request = Begin(CreateCoordinator(), "x");
+		SystemDragRequest? request = StartDrag(CreateCoordinator(), "x");
 
 		Assert.AreSequenceEqual(["C:\\a.txt"], [.. request!.FilePaths]);
 
@@ -82,7 +82,7 @@ public sealed class DragSourceCoordinatorTests
 		_policy.Items = ["supplied"];
 
 		SystemDragRequest? request = CreateCoordinator()
-			.Begin(source: "list", items: ["found"], itemType: typeof(string), firstItemLabel: "first", keys: ["key"]);
+			.StartDrag(source: "list", items: ["found"], itemType: typeof(string), firstItemLabel: "first", keys: ["key"]);
 
 		Assert.AreSequenceEqual(["supplied"], request!.Session.Items.ToArray());
 		Assert.AreSequenceEqual(["supplied"], request.Session.Keys.ToArray());
@@ -91,7 +91,7 @@ public sealed class DragSourceCoordinatorTests
 	[TestMethod]
 	public void Begin_OfASourceWithoutAPolicy_StartsNothing()
 	{
-		Assert.IsNull(Begin(CreateCoordinator(withPolicy: false), "x"));
+		Assert.IsNull(StartDrag(CreateCoordinator(withPolicy: false), "x"));
 		Assert.IsNull(_hub.Active);
 	}
 
@@ -100,7 +100,7 @@ public sealed class DragSourceCoordinatorTests
 	{
 		_policy.AllowedEffects = TransferEffects.None;
 
-		Assert.IsNull(Begin(CreateCoordinator(), "x"));
+		Assert.IsNull(StartDrag(CreateCoordinator(), "x"));
 		Assert.IsNull(_hub.Active);
 	}
 
@@ -108,7 +108,7 @@ public sealed class DragSourceCoordinatorTests
 	public void Begin_WhenThePolicyDragsNothing_StartsNothing()
 	{
 		_policy.Items = [];
-		Assert.IsNull(Begin(CreateCoordinator(), "x"));
+		Assert.IsNull(StartDrag(CreateCoordinator(), "x"));
 	}
 
 	[TestMethod]
@@ -117,15 +117,15 @@ public sealed class DragSourceCoordinatorTests
 		DragSourceCoordinator first = CreateCoordinator();
 		DragSourceCoordinator second = CreateCoordinator();
 
-		Assert.IsNotNull(Begin(first, "x"));
-		Assert.IsNull(Begin(second, "y"));
+		Assert.IsNotNull(StartDrag(first, "x"));
+		Assert.IsNull(StartDrag(second, "y"));
 	}
 
 	[TestMethod]
 	public void HandleDragFinished_WithoutADrop_CancelsTheSessionAndFreesTheHub()
 	{
 		DragSourceCoordinator coordinator = CreateCoordinator();
-		SystemDragRequest request = Begin(coordinator, "x")!;
+		SystemDragRequest request = StartDrag(coordinator, "x")!;
 
 		coordinator.HandleDragFinished(TransferEffects.None);
 
@@ -138,7 +138,7 @@ public sealed class DragSourceCoordinatorTests
 	public void HandleDragFinished_AfterADropOnAnotherApplication_ReportsTheEffectWithoutNewKeys()
 	{
 		DragSourceCoordinator coordinator = CreateCoordinator();
-		SystemDragRequest request = Begin(coordinator, "x")!;
+		SystemDragRequest request = StartDrag(coordinator, "x")!;
 
 		coordinator.HandleDragFinished(TransferEffects.Move);
 
@@ -161,7 +161,7 @@ public sealed class DragSourceCoordinatorTests
 	{
 		ThrowingSourcePolicy policy = new();
 		DragSourceCoordinator coordinator = new(_hub, policy, _faults.Add);
-		SystemDragRequest request = coordinator.Begin(source: "list", items: ["x"], itemType: typeof(string), firstItemLabel: "first")!;
+		SystemDragRequest request = coordinator.StartDrag(source: "list", items: ["x"], itemType: typeof(string), firstItemLabel: "first")!;
 
 		coordinator.HandleDragFinished(TransferEffects.None);
 

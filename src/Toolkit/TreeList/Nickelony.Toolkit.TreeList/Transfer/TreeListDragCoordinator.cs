@@ -108,7 +108,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		if (roots.Count == 0)
 			return null;
 
-		SystemDragRequest? request = _source.Begin(
+		SystemDragRequest? request = _source.StartDrag(
 			source: _controller,
 			items: [.. roots.Select(root => (object?)root.Item).OfType<object>()],
 			itemType: typeof(TItem),
@@ -150,7 +150,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 			modifiers,
 			allowedEffects,
 			pointerY,
-			autoScrollStep: AutoScrollOperations.GetStep(pointerY, viewportHeight)
+			autoScrollStep: AutoScrollCalculator.GetStep(pointerY, viewportHeight)
 		);
 
 		return _target.HandleDragOver(request);

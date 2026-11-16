@@ -45,7 +45,7 @@ public sealed class DropTargetCoordinatorTests
 	{
 		DragHub hub = new();
 		DragSourceCoordinator source = new(hub, new ScriptedSourcePolicy { AllowedEffects = allowed });
-		SystemDragRequest request = source.Begin(source: "list", items, itemType: typeof(string), firstItemLabel: "first")!;
+		SystemDragRequest request = source.StartDrag(source: "list", items, itemType: typeof(string), firstItemLabel: "first")!;
 
 		return (hub, hub.ReadPayload(request.DescriptorText, [], null), source, request);
 	}

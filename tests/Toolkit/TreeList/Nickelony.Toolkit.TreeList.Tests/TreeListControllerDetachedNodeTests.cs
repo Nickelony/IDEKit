@@ -31,7 +31,7 @@ public sealed class TreeListControllerDetachedNodeTests
 		Assert.IsTrue(await host.Controller.BeginCreateAsync("F", isContainer: true));
 
 		host.Roots[1] = TreeListTestHost.Folder("F/x");
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.IsNull(host.Controller.Edit);
 
@@ -51,7 +51,7 @@ public sealed class TreeListControllerDetachedNodeTests
 		_ = await host.Controller.BeginCreateAsync("F", isContainer: true);
 
 		host.Roots[1] = TreeListTestHost.Folder("F/x");
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.IsFalse(host.Controller.HandleKey(TreeListKeyKind.Escape, InputModifiers.None, pageSize: 10));
 		Assert.IsTrue(host.Controller.HandleTextInput("z"));
@@ -68,7 +68,7 @@ public sealed class TreeListControllerDetachedNodeTests
 		_policy.CommitRequest = request =>
 		{
 			host.Roots[1] = TreeListTestHost.Folder("F/x");
-			host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+			host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 			return TreeListEditResult.Committed("F/x");
 		};
@@ -92,7 +92,7 @@ public sealed class TreeListControllerDetachedNodeTests
 		Assert.IsTrue(host.Controller.BeginRename());
 
 		host.Roots.RemoveAt(0);
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.IsNull(host.Controller.Edit);
 		Assert.IsTrue(host.Controller.HandleTextInput("b"));

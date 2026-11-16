@@ -412,7 +412,7 @@ public sealed class SolutionViewSpikeTests
 			}
 
 			foreach (FileTreeSource project in _projects.Values.ToArray())
-				project.NotifyFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
+				project.HandleFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
 		}
 
 		// The keys below a moved item are paths, so they all change with it, and a key keeps its project when the project holds the new path.

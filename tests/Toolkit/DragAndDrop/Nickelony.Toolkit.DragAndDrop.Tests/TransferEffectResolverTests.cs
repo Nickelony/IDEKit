@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.DragAndDrop.Tests;
 
 [TestClass]
-public sealed class TransferEffectOperationsTests
+public sealed class TransferEffectResolverTests
 {
 	private const TransferEffects All = TransferEffects.Move | TransferEffects.Copy | TransferEffects.Link;
 
@@ -17,33 +17,33 @@ public sealed class TransferEffectOperationsTests
 	[DataRow(TransferEffects.Link, InputModifiers.None, TransferEffects.Copy, TransferEffects.Link)]
 	[DataRow(TransferEffects.None, InputModifiers.None, TransferEffects.Move, TransferEffects.None)]
 	[DataRow(All, InputModifiers.None, TransferEffects.Copy, TransferEffects.Copy)]
-	public void Choose_PicksOneEffect(TransferEffects allowed, InputModifiers modifiers, TransferEffects preferred, TransferEffects expected) =>
-		Assert.AreEqual(expected, TransferEffectOperations.Choose(allowed, modifiers, preferred, options: s_options));
+	public void Resolve_PicksOneEffect(TransferEffects allowed, InputModifiers modifiers, TransferEffects preferred, TransferEffects expected) =>
+		Assert.AreEqual(expected, TransferEffectResolver.Resolve(allowed, modifiers, preferred, options: s_options));
 
 	[TestMethod]
-	public void Choose_WithTheCopyModifierOfMacOs_UsesAlt()
+	public void Resolve_WithTheCopyModifierOfMacOs_UsesAlt()
 	{
 		DragOptions options = s_options with { CopyModifier = InputModifiers.Alt };
 
 		Assert.AreEqual(
 			TransferEffects.Copy,
-			TransferEffectOperations.Choose(allowed: All, modifiers: InputModifiers.Alt, preferred: TransferEffects.Move, options)
+			TransferEffectResolver.Resolve(allowed: All, modifiers: InputModifiers.Alt, preferred: TransferEffects.Move, options)
 		);
 
 		Assert.AreEqual(
 			TransferEffects.Move,
-			TransferEffectOperations.Choose(allowed: All, modifiers: InputModifiers.Control, preferred: TransferEffects.Move, options)
+			TransferEffectResolver.Resolve(allowed: All, modifiers: InputModifiers.Control, preferred: TransferEffects.Move, options)
 		);
 	}
 
 	[TestMethod]
-	public void Choose_AlwaysReturnsAtMostOneFlag()
+	public void Resolve_AlwaysReturnsAtMostOneFlag()
 	{
 		foreach (TransferEffects allowed in Enum.GetValues<TransferEffects>().Concat([All]))
 		{
 			foreach (InputModifiers modifiers in new[] { InputModifiers.None, InputModifiers.Control, InputModifiers.Shift, InputModifiers.Alt })
 			{
-				TransferEffects effect = TransferEffectOperations.Choose(allowed, modifiers, preferred: TransferEffects.Move, options: s_options);
+				TransferEffects effect = TransferEffectResolver.Resolve(allowed, modifiers, preferred: TransferEffects.Move, options: s_options);
 				Assert.IsTrue(effect is TransferEffects.None or TransferEffects.Move or TransferEffects.Copy or TransferEffects.Link);
 			}
 		}

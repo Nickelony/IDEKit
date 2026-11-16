@@ -149,7 +149,7 @@ public sealed class CommandSurfaceContextMenuTests
 		Assert.IsTrue(item.IsEnabled);
 
 		reason = "No level is open.";
-		runner.NotifyStateChanged("level.build");
+		runner.RaiseStateChanged("level.build");
 
 		Assert.IsFalse(item.IsEnabled);
 		Assert.AreEqual("No level is open.", item.DisabledReason);
@@ -158,7 +158,7 @@ public sealed class CommandSurfaceContextMenuTests
 		menu.Dispose();
 
 		reason = null;
-		runner.NotifyStateChanged();
+		runner.RaiseStateChanged();
 
 		Assert.IsFalse(item.IsEnabled, "A disposed menu is no longer refreshed.");
 	}
@@ -194,7 +194,7 @@ public sealed class CommandSurfaceContextMenuTests
 		surface.Rebuild();
 
 		reason = "No level is open.";
-		runner.NotifyStateChanged("level.build");
+		runner.RaiseStateChanged("level.build");
 
 		Assert.IsFalse(item.IsEnabled);
 	}
@@ -216,7 +216,7 @@ public sealed class CommandSurfaceContextMenuTests
 		Assert.AreEqual("Pin tab", item.Title);
 
 		pinned = true;
-		runner.NotifyStateChanged("tab.pin");
+		runner.RaiseStateChanged("tab.pin");
 
 		Assert.AreEqual("Unpin tab", item.Title);
 		Assert.AreEqual("Unpin tab", item.HeaderText);

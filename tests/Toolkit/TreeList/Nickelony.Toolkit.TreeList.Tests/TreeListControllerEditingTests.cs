@@ -117,7 +117,7 @@ public sealed class TreeListControllerEditingTests
 		_policy.CommitRequest = request =>
 		{
 			host.Roots[1].Name = request.Text;
-			host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("notes.txt", request.Text));
+			host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>("notes.txt", request.Text));
 
 			return TreeListEditResult.Committed(request.Text);
 		};

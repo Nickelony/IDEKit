@@ -148,11 +148,11 @@ key. `ActiveHistory` is the history that the focus selects, which the host sets.
 
 ## The saved point
 
-`MarkSaved` records the state that the file holds, and `HasUnsavedChanges` tells whether the history is
+`MarkSaved` records the state that the file holds, and `IsDirty` tells whether the history is
 anywhere else. An undo back to the saved entry reports no unsaved changes, and a redo past it reports some. A
 new history starts at its saved point, and `MarkUnsaved` is for a document that has no file yet. A barrier
 loses the point, and so does a record that clears the redo list that holds the saved state, so
-`HasUnsavedChanges` then stays `true` until the next `MarkSaved`. `ClearOwnEntries` keeps the point while the
+`IsDirty` then stays `true` until the next `MarkSaved`. `ClearOwnEntries` keeps the point while the
 history is at it, because it changes no text. A save seals the newest entry, so nothing merges into the entry
 that the file holds.
 

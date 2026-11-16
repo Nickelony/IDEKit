@@ -299,7 +299,7 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SetFilterText("readme");
 
 		host.Roots[1].Children.Add(new FakeNode("readme2"));
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("docs"));
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>("docs"));
 
 		Assert.AreSequenceEqual(["docs", "  readme", "  readme2"], host.Layout());
 	}
@@ -312,7 +312,7 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SetFilterText("readme");
 
 		host.Roots[1].Children[0].Name = "notes";
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("docs"));
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>("docs"));
 
 		Assert.AreEqual(0, host.Controller.RowCount);
 	}

@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// when it expands, so a large or slow folder shows a loading row and not a frozen window.
 /// </para>
 /// <para>
-/// The source reports a change to its tree in two ways. <see cref="NotifyFoldersChanged"/> tells it about the work
+/// The source reports a change to its tree in two ways. <see cref="HandleFoldersChanged"/> tells it about the work
 /// of the tree itself, which it remembers for a moment so the watcher's
 /// echo of the same change, heard once, reloads nothing. The watcher started by <see cref="StartWatching"/>
 /// reports every other change, and the source reloads the folders that changed; a reload keeps the expand state,
@@ -125,7 +125,7 @@ public sealed class FileTreeSource
 	/// The event may be raised on any thread. A host that finds the tree without live updates afterwards calls
 	/// <see cref="StartWatching"/> again.
 	/// </remarks>
-	public event EventHandler<WatcherFailedEventArgs>? WatcherFailed;
+	public event EventHandler<FileWatchFailedEventArgs>? FileWatchFailed;
 
 	/// <summary>The normalized path of the root folder.</summary>
 	public string RootFolderPath { get; }
@@ -364,7 +364,7 @@ public sealed class FileTreeSource
 	/// this member again, and <see cref="Refresh"/> reloads what changed meanwhile.
 	/// </returns>
 	/// <remarks>
-	/// A watcher that fails later is replaced after a short pause, and <see cref="WatcherFailed"/> is raised.
+	/// A watcher that fails later is replaced after a short pause, and <see cref="FileWatchFailed"/> is raised.
 	/// </remarks>
 	public FileWatcherStartOutcome StartWatching()
 	{
@@ -378,7 +378,7 @@ public sealed class FileTreeSource
 			if (_watcher is not null)
 				return FileWatcherStartOutcome.AlreadyRunning;
 
-			watcher = _createWatcher(RootFolderPath, HandleBatchAsync, HandleWatcherFailed);
+			watcher = _createWatcher(RootFolderPath, HandleBatchAsync, HandleFileWatchFailed);
 
 			_watcher = watcher;
 			_starting = watcher;
@@ -427,7 +427,7 @@ public sealed class FileTreeSource
 	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/> or <paramref name="deletedPaths"/>
 	/// is <see langword="null"/>.
 	/// </exception>
-	public void NotifyFoldersChanged(IEnumerable<string> folderPaths, IEnumerable<string> createdPaths, IEnumerable<string> deletedPaths)
+	public void HandleFoldersChanged(IEnumerable<string> folderPaths, IEnumerable<string> createdPaths, IEnumerable<string> deletedPaths)
 	{
 		ArgumentNullException.ThrowIfNull(folderPaths);
 		ArgumentNullException.ThrowIfNull(createdPaths);
@@ -454,7 +454,7 @@ public sealed class FileTreeSource
 					RaiseMoved(source, step.FilePath);
 			}
 
-			NotifyFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
+			HandleFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
 		}
 
 		service.FoldersChanged += Forward;
@@ -512,7 +512,7 @@ public sealed class FileTreeSource
 
 	// The watcher calls this under its own lock, so the recovery runs on another thread. A watcher that fails while it starts is not recovered:
 	// its start reports the failure to the caller of StartWatching, and a restart here would loop on a failure that persists.
-	private void HandleWatcherFailed(IFileWatcher failed, Exception? error)
+	private void HandleFileWatchFailed(IFileWatcher failed, Exception? error)
 	{
 		lock (_syncRoot)
 		{
@@ -542,7 +542,7 @@ public sealed class FileTreeSource
 
 		// The failed watcher dropped the changes that came after the failure, and nothing reports them, so everything reloads.
 		Refresh();
-		WatcherFailed?.Invoke(this, new WatcherFailedEventArgs(error ?? new IOException("The file watcher of the tree stopped.")));
+		FileWatchFailed?.Invoke(this, new FileWatchFailedEventArgs(error ?? new IOException("The file watcher of the tree stopped.")));
 	}
 
 	private FileWatcher CreateFileWatcher(

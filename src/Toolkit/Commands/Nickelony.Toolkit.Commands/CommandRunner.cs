@@ -89,12 +89,12 @@ public sealed class CommandRunner
 	public event EventHandler<RanEventArgs>? Ran;
 
 	/// <summary>
-	/// Raised after the host called <see cref="NotifyStateChanged"/>, so a surface reads the availability
+	/// Raised after the host called <see cref="RaiseStateChanged"/>, so a surface reads the availability
 	/// and the checked state again.
 	/// </summary>
 	/// <remarks>
 	/// With a dispatcher the event is raised on its thread, and without one on the thread
-	/// of the caller of <see cref="NotifyStateChanged"/>. A subscriber that throws changes nothing, and its exception
+	/// of the caller of <see cref="RaiseStateChanged"/>. A subscriber that throws changes nothing, and its exception
 	/// goes to <see cref="CommandRunnerOptions.ReportFault"/>.
 	/// </remarks>
 	public event EventHandler<StateChangedEventArgs>? StateChanged;
@@ -153,7 +153,7 @@ public sealed class CommandRunner
 	/// The availability check and the checked state are polled, so nothing else tells a menu that a host state changed.
 	/// Any thread may call it, and the call returns without waiting for the subscribers.
 	/// </remarks>
-	public void NotifyStateChanged(string? commandId = null)
+	public void RaiseStateChanged(string? commandId = null)
 	{
 		if (StateChanged is null)
 			return;
@@ -164,7 +164,7 @@ public sealed class CommandRunner
 		{
 			try
 			{
-				dispatcher.Post(() => RaiseStateChanged(args));
+				dispatcher.Post(() => InvokeStateChanged(args));
 			}
 			catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException)
 			{
@@ -174,7 +174,7 @@ public sealed class CommandRunner
 			return;
 		}
 
-		RaiseStateChanged(args);
+		InvokeStateChanged(args);
 	}
 
 	/// <summary>Runs a command and reports how the run ended.</summary>
@@ -277,7 +277,7 @@ public sealed class CommandRunner
 		lock (_singleRunsUnderWay)
 			_singleRunsUnderWay.Remove(id);
 
-		NotifyStateChanged(id);
+		RaiseStateChanged(id);
 	}
 
 	private async Task<CommandRunResult> RunCoreAsync(
@@ -339,7 +339,7 @@ public sealed class CommandRunner
 				}
 
 				singleRunId = descriptor.Id;
-				NotifyStateChanged(descriptor.Id);
+				RaiseStateChanged(descriptor.Id);
 			}
 
 			// A request without arguments is the one a key, a menu or the palette sends, so the availability check applies to it alone.
@@ -505,7 +505,7 @@ public sealed class CommandRunner
 		}
 	}
 
-	private void RaiseStateChanged(StateChangedEventArgs args)
+	private void InvokeStateChanged(StateChangedEventArgs args)
 	{
 		if (StateChanged is not { } subscribers)
 			return;

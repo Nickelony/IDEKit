@@ -25,7 +25,7 @@ public readonly record struct DropTargetRequest(DragPayload Payload, DropPositio
 
 	/// <summary>
 	/// The step the target scrolls on each tick of its frame timer,
-	/// which <see cref="AutoScrollOperations.GetStep"/> computes.
+	/// which <see cref="AutoScrollCalculator.GetStep"/> computes.
 	/// </summary>
 	public double AutoScrollStep { get; init; }
 

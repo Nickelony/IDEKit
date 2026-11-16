@@ -499,7 +499,7 @@ pinned = true;
 Console.WriteLine(pin.GetContextTitle() ?? pin.Title); // Unpin tab
 ```
 
-A menu item and a palette entry show the context title, and the host calls `CommandRunner.NotifyStateChanged` when the answer
+A menu item and a palette entry show the context title, and the host calls `CommandRunner.RaiseStateChanged` when the answer
 changes, as for the availability check. A title hook that translates titles reads the English text from `GetContextTitle`
 and looks it up. The agent bridge and the operation tracker use `Title`, because they read no state of the user interface.
 
@@ -530,7 +530,7 @@ SurfaceCommand item = (SurfaceCommand)((SurfaceMenu)surface.Menus[0].Entries[0])
 Console.WriteLine($"{item.HeaderText} {item.IsChecked}"); // _Word wrap False
 
 wrapped = true;
-menuRunner.NotifyStateChanged("view.wordWrap");
+menuRunner.RaiseStateChanged("view.wordWrap");
 
 Console.WriteLine(item.IsChecked); // True
 ```
@@ -546,7 +546,7 @@ Console.WriteLine(item.IsChecked); // True
 - **The icon is a key.** `WithIcon` stores the host's key, and the icon factory that the host gives the emitter turns it
   into an image, so the library reads no resource.
 - **The checked state and the availability are polled.** `WithChecked` and `WithAvailability` are functions of the host,
-  so nothing tells a menu that they changed. The host calls `CommandRunner.NotifyStateChanged` with the id of the command,
+  so nothing tells a menu that they changed. The host calls `CommandRunner.RaiseStateChanged` with the id of the command,
   or without one when any may have changed; `StateChanged` is raised on the dispatcher thread when the runner has one.
   The WPF and Avalonia emitters also refresh the surface when a menu opens.
 - **The shortcut and the translated title are hooks.** `CommandSurfaceHooks.GetShortcutText` takes the display text of the

@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.Commands.Tests;
 public sealed partial class CommandRunnerTests
 {
 	[TestMethod]
-	public void NotifyStateChanged_WithoutADispatcher_RaisesOnTheThreadOfTheCaller()
+	public void RaiseStateChanged_WithoutADispatcher_RaisesOnTheThreadOfTheCaller()
 	{
 		CommandRunner runner = CreateRunner(options: null);
 		List<(string? CommandId, int ThreadId)> raised = [];
@@ -14,15 +14,15 @@ public sealed partial class CommandRunnerTests
 
 		runner.StateChanged += handler;
 
-		runner.NotifyStateChanged("file.save");
-		runner.NotifyStateChanged();
+		runner.RaiseStateChanged("file.save");
+		runner.RaiseStateChanged();
 
 		Assert.AreSequenceEqual(["file.save", null], raised.Select(entry => entry.CommandId));
 		Assert.IsTrue(raised.All(entry => entry.ThreadId == Environment.CurrentManagedThreadId));
 	}
 
 	[TestMethod]
-	public void NotifyStateChanged_FromAnotherThread_RaisesOnTheDispatcherThread()
+	public void RaiseStateChanged_FromAnotherThread_RaisesOnTheDispatcherThread()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
@@ -35,14 +35,14 @@ public sealed partial class CommandRunnerTests
 			raised.Set();
 		};
 
-		runner.NotifyStateChanged("file.save");
+		runner.RaiseStateChanged("file.save");
 
 		Assert.IsTrue(raised.Wait(TimeSpan.FromSeconds(5.0)));
 		Assert.AreEqual(dispatcher.ThreadId, raisedOn);
 	}
 
 	[TestMethod]
-	public void NotifyStateChanged_ASubscriberThatThrows_ReachesTheFaultReporterAndSkipsNoOtherSubscriber()
+	public void RaiseStateChanged_ASubscriberThatThrows_ReachesTheFaultReporterAndSkipsNoOtherSubscriber()
 	{
 		List<Exception> faults = [];
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { ReportFault = faults.Add });
@@ -51,20 +51,20 @@ public sealed partial class CommandRunnerTests
 		runner.StateChanged += (_, _) => throw new InvalidOperationException("boom");
 		runner.StateChanged += (_, _) => seen++;
 
-		runner.NotifyStateChanged();
+		runner.RaiseStateChanged();
 
 		Assert.AreEqual(1, seen);
 		Assert.HasCount(1, faults);
 	}
 
 	[TestMethod]
-	public void NotifyStateChanged_WithADispatcherThatRefuses_DoesNotThrow()
+	public void RaiseStateChanged_WithADispatcherThatRefuses_DoesNotThrow()
 	{
 		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
 
 		runner.StateChanged += (_, _) => { };
 
-		runner.NotifyStateChanged();
+		runner.RaiseStateChanged();
 	}
 }

@@ -106,7 +106,7 @@ public sealed class TreeListControllerExpansionTests
 
 		host.Roots[0].Children.Add(TreeListTestHost.File("new.cs"));
 
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("src"));
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>("src"));
 
 		Assert.AreSequenceEqual(["src", "  lib", "    a.cs", "    b.cs", "  main.cs", "  new.cs", "docs", "license"], host.Layout());
 	}
@@ -119,7 +119,7 @@ public sealed class TreeListControllerExpansionTests
 		host.Controller.Collapse("src");
 		host.Roots[0].Children.RemoveAll(node => node.Name == "main.cs");
 
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("src"));
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>("src"));
 		await host.Controller.ExpandAsync("src");
 
 		Assert.AreSequenceEqual(["src", "  lib", "docs", "license"], host.Layout());
@@ -133,7 +133,7 @@ public sealed class TreeListControllerExpansionTests
 		host.Controller.SelectKeys(["src"]);
 
 		host.Roots[0].Name = "source";
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("src", "source"));
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>("src", "source"));
 
 		Assert.AreSequenceEqual(["source", "  lib", "  main.cs", "docs", "license"], host.Layout());
 		Assert.AreSequenceEqual(["source"], [.. host.Controller.SelectedKeys]);
@@ -145,7 +145,7 @@ public sealed class TreeListControllerExpansionTests
 		using TreeListTestHost host = CreateHost();
 		host.Roots.Add(TreeListTestHost.File("new"));
 
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>());
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreSequenceEqual(["src", "docs", "license", "new"], host.Labels());
 	}
@@ -275,7 +275,7 @@ public sealed class TreeListControllerExpansionTests
 		inner.Name = "R/q/t";
 		inner.Children[0].Name = "R/q/t/f";
 
-		host.Source.RaiseChanged(
+		host.Source.RaiseItemsChanged(
 			new ItemsChangedEventArgs<string>(
 				oldKey: "R/s",
 				newKey: "R/q",
@@ -303,7 +303,7 @@ public sealed class TreeListControllerExpansionTests
 		inner.Name = "R/q/t";
 		inner.Children[0].Name = "R/q/t/f";
 
-		host.Source.RaiseChanged(new ItemsChangedEventArgs<string>("R/s", "R/q"));
+		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>("R/s", "R/q"));
 
 		Assert.AreSequenceEqual(["R", "  R/q", "    R/q/t"], host.Layout());
 	}

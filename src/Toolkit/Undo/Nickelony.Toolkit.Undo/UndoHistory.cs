@@ -112,7 +112,7 @@ public sealed class UndoHistory
 	/// that follows it. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A document history
 	/// follows the store, whose content comparison stays the authority for a document.
 	/// </remarks>
-	public bool HasUnsavedChanges
+	public bool IsDirty
 	{
 		get
 		{

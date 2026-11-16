@@ -355,7 +355,7 @@ public sealed class EditorContextServiceTests
 
 		service.Changed += (_, _) => raised++;
 		service.Dispose();
-		service.NotifyChanged();
+		service.RaiseChanged();
 		dispatcher.RunPending();
 
 		Assert.AreEqual(0, raised);

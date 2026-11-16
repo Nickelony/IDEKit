@@ -1,9 +1,9 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>Picks the one effect of a drop from the effects allowed and the keys held down.</summary>
-public static class TransferEffectOperations
+public static class TransferEffectResolver
 {
-	/// <summary>Chooses the effect of a drop.</summary>
+	/// <summary>Resolves the effect of a drop.</summary>
 	/// <param name="allowed">The effects the source and the system allow.</param>
 	/// <param name="modifiers">The modifier keys held down.</param>
 	/// <param name="preferred">The effect the target prefers when no key says otherwise.</param>
@@ -15,7 +15,7 @@ public static class TransferEffectOperations
 	/// copy and link; <see cref="TransferEffects.None"/> when none is allowed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	public static TransferEffects Choose(TransferEffects allowed, InputModifiers modifiers, TransferEffects preferred, DragOptions options)
+	public static TransferEffects Resolve(TransferEffects allowed, InputModifiers modifiers, TransferEffects preferred, DragOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);
 

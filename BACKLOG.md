@@ -127,7 +127,7 @@ the tree, between two trees, from the file manager and to it, and a cut, copy an
 shows the drag preview following the pointer outside the window on macOS and under X11 and inside the window on native Wayland.
 
 The explorer watches its folders through `FileTreeSource`, which reloads everything and starts a new watcher after a native error and raises
-`WatcherFailed`. Two failures of the native watchers need a check there too, as PROVIDER-59 describes. A Linux user whose inotify watches
+`FileWatchFailed`. Two failures of the native watchers need a check there too, as PROVIDER-59 describes. A Linux user whose inotify watches
 are used up gets a watcher error that does not say how to raise the limit. On macOS the FSEvents queue drops changes without an error when
 a few hundred arrive within a second, so the tree stays stale and nothing detects it. Passenger names `fs.inotify.max_user_watches` and the
 command that raises it (`src/Passenger.Workspace/FolderWatching.cs`), and lists the folders again after 256 changes within one second

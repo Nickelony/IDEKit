@@ -59,7 +59,7 @@ the data and the controller never changes it.
 - **A late answer is dropped.** A load that a newer reload superseded changes no row.
 
 `DelegateTreeListSource<TItem, TKey>` is a source over delegates for data in memory. The host reports each change of
-its data through `RaiseChanged`.
+its data through `RaiseItemsChanged`.
 
 ## Rows, selection and keys
 
@@ -186,7 +186,7 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the
   same path does. A moved or renamed item keeps its expanded and selected items below it, because `Follow` reports the
   move as a `Replaced` change with a key map before it reloads. A watcher that fails while it runs is replaced after a short pause, the whole tree reloads because
-  the failed watcher dropped its changes, and `WatcherFailed` is raised.
+  the failed watcher dropped its changes, and `FileWatchFailed` is raised.
 - **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file, both
   slashes separate on every system, a trailing slash makes the last segment a folder, and a leading slash, a segment
   of dots and a segment that is a file in the middle are refused. A name is never trimmed.

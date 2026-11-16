@@ -269,7 +269,7 @@ The two `Rename symbol` rows are one entry. The rules follow from that:
 
 ### 2.7 The saved point
 
-`MarkSaved()` records the current revision as the one the file holds, and `HasUnsavedChanges` tells whether the
+`MarkSaved()` records the current revision as the one the file holds, and `IsDirty` tells whether the
 history is anywhere else. Each recorded entry makes a revision from a counter of the tracker, and the entry keeps
 the revision that its history had before it. A record moves the history to the revision of the new entry, and an
 undo and a redo move it to the revision before or after the entry, so an undo back to the saved entry reports no
@@ -283,7 +283,7 @@ unsaved changes.
   the states between the entries that stay are gone.
 - **A barrier loses the point, and so does a change that leaves the state without a path.** A barrier moves the
   history to a revision of its own. An eviction of the entry that follows the saved state and a record that clears
-  the redo list that holds it leave the state unreachable, so `HasUnsavedChanges` stays `true` until the next
+  the redo list that holds it leave the state unreachable, so `IsDirty` stays `true` until the next
   `MarkSaved`. The last case is the user who saves, undoes and types: the saved state sat on the redo list. An
   eviction of the entry that made the saved state keeps the point, because the undo of the entries above it returns
   to that state.
@@ -564,7 +564,7 @@ runner uses it as the tree list does:
   `CanUndo` and `CanRedo`, and the reason is "Nothing to undo". The titles come from `WithContextTitle`, such as
   "Undo Rename symbol".
 - **It forwards changes in a coalesced form.** A history raises `Changed` for every keystroke, and
-  `NotifyStateChanged` of the runner would then run for every key. The set posts one notification per turn of
+  `RaiseStateChanged` of the runner would then run for every key. The set posts one notification per turn of
   the dispatcher for each command, because the titles and the availability are read again from the history at that
   time.
 - **It supplies the undo group of a run.** `CommandRunnerOptions.UndoGroupFactory` is the seam, and
@@ -706,7 +706,7 @@ public sealed class UndoHistory
     public IReadOnlyList<string> RedoDescriptions { get; }
     public bool CanUndo { get; }
     public bool CanRedo { get; }
-    public bool HasUnsavedChanges { get; }
+    public bool IsDirty { get; }
     public event EventHandler? Changed;
 
     public void Record(IUndoEntry entry, UndoGroup? group = null);

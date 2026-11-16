@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// </summary>
 /// <remarks>
 /// The surface updates the state
-/// members when the host calls <see cref="CommandRunner.NotifyStateChanged"/> or <see cref="CommandSurface.Refresh"/>,
+/// members when the host calls <see cref="CommandRunner.RaiseStateChanged"/> or <see cref="CommandSurface.Refresh"/>,
 /// and raises <see cref="Changed"/> once when any of them changed, on the thread that refreshed.
 /// </remarks>
 public sealed class SurfaceCommand : SurfaceEntry
