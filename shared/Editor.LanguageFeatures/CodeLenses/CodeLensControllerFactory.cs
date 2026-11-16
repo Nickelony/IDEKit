@@ -66,8 +66,10 @@ public static partial class CodeLensControllerFactory
 	/// The caller is not on the thread that owns <paramref name="textArea"/>.
 	/// </exception>
 	/// <remarks>
-	/// A click on a lens that carries a command runs it, and a failure of the run is logged
-	/// and shown to nobody. When the text area replaces its document, the controller removes the lenses and asks
+	/// A click
+	/// on a lens that carries a command runs it. A failure of the run is logged and shown to nobody, and a cancellation
+	/// of the run is ignored. Disposing the controller cancels the token that a running command received.
+	/// When the text area replaces its document, the controller removes the lenses and asks
 	/// and shows nothing more, so a host recreates it, as <see cref="CodeLensController.HandleDocumentReplaced"/> says.
 	/// </remarks>
 	public static CodeLensController Create(
@@ -104,6 +106,9 @@ public static partial class CodeLensControllerFactory
 		CodeLensController? controller = null;
 		TextDocument? document = null;
 
+		// Canceled by Detach, so a command that still runs when the controller is disposed stops with it.
+		var lifetime = new CancellationTokenSource();
+
 		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
 
 		void Attach(TextDocument? next)
@@ -124,14 +129,19 @@ public static partial class CodeLensControllerFactory
 			controller?.HandleDocumentReplaced();
 		}
 
+		// An async void handler has no caller to receive its exception, so nothing may leave it: a leak reaches the unhandled-exception path of the dispatcher.
 		async void HandleLensActivated(object? sender, LensActivatedEventArgs e)
 		{
 			try
 			{
 				if (controller is not null)
-					await controller.RunAsync(e.Lens).ConfigureAwait(true);
+					await controller.RunAsync(e.Lens, lifetime.Token).ConfigureAwait(true);
 			}
-			catch (Exception exception) when (exception is not OperationCanceledException)
+			catch (OperationCanceledException)
+			{
+				// The host's runner gave up, or the controller was disposed while the command ran; neither is a failure to report.
+			}
+			catch (Exception exception)
 			{
 				if (logger is not null)
 					LogRunFailed(logger, exception);
@@ -142,6 +152,9 @@ public static partial class CodeLensControllerFactory
 		{
 			textArea.DocumentChanged -= HandleDocumentChanged;
 			generator.LensActivated -= HandleLensActivated;
+
+			// Canceled and not disposed: a click that still runs holds the token, and the source owns no timer or wait handle.
+			lifetime.Cancel();
 
 			Attach(null);
 
