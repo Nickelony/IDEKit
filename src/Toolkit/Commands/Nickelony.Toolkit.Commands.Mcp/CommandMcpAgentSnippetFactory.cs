@@ -125,15 +125,32 @@ public static partial class CommandMcpAgentSnippetFactory
 	// A word is quoted only when a shell would split or expand it, so a plain id and a plain path read as they are.
 	private static string QuoteWord(string word, CommandMcpShellKind shell)
 	{
-		if (word.Length > 0 && SafeWord().IsMatch(word))
+		// The command prompt expands %NAME% in any word, so a word with a percent sign is quoted like the other words it would expand.
+		if (word.Length > 0 && SafeWord().IsMatch(word) && !(shell == CommandMcpShellKind.CommandPrompt && word.Contains('%', StringComparison.Ordinal)))
 			return word;
 
 		return shell switch
 		{
 			CommandMcpShellKind.Posix => $"'{word.Replace("'", "'\\''", StringComparison.Ordinal)}'",
-			CommandMcpShellKind.PowerShell => $"'{word.Replace("'", "''", StringComparison.Ordinal)}'",
+			CommandMcpShellKind.PowerShell => $"'{DoubleSingleQuotes(word)}'",
 			_ => $"\"{word.Replace("\"", "\\\"", StringComparison.Ordinal)}\"",
 		};
+	}
+
+	// PowerShell reads the typographic single quotes as quote characters too, so a word that holds one doubles it as it doubles the ASCII quote.
+	private static string DoubleSingleQuotes(string word)
+	{
+		var doubled = new StringBuilder(word.Length + 2);
+
+		foreach (char character in word)
+		{
+			doubled.Append(character);
+
+			if (character is '\'' or '‘' or '’' or '‚' or '‛')
+				doubled.Append(character);
+		}
+
+		return doubled.ToString();
 	}
 
 	[GeneratedRegex("^[A-Za-z0-9_./:=@%+,-]+$")]

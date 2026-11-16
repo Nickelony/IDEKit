@@ -15,9 +15,15 @@ public enum CommandMcpShellKind
 	/// </summary>
 	Posix = 1,
 
-	/// <summary>PowerShell: a word with a special character is single-quoted, with a quote doubled.</summary>
+	/// <summary>
+	/// PowerShell: a word with a special character is single-quoted, with each single quote doubled,
+	/// the typographic single quotes included.
+	/// </summary>
 	PowerShell = 2,
 
-	/// <summary>The Windows command prompt: a word with a special character is double-quoted.</summary>
+	/// <summary>
+	/// The Windows command prompt: a word with a special character or a percent sign is double-quoted.
+	/// The prompt expands a variable such as <c>%PATH%</c> inside the quotes too, and no quoting prevents it.
+	/// </summary>
 	CommandPrompt = 3,
 }

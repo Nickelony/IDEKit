@@ -75,6 +75,14 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 	[TestMethod]
 	[DataRow(CommandMcpShellKind.Posix, "/opt/it's here/Rooms", "claude mcp add my-app -- '/opt/it'\\''s here/Rooms' --mcp-relay")]
 	[DataRow(CommandMcpShellKind.PowerShell, "/opt/it's here/Rooms", "claude mcp add my-app -- '/opt/it''s here/Rooms' --mcp-relay")]
+	[DataRow(CommandMcpShellKind.PowerShell, "/opt/it’s here/Rooms", "claude mcp add my-app -- '/opt/it’’s here/Rooms' --mcp-relay")]
+	[DataRow(
+		CommandMcpShellKind.PowerShell,
+		"/opt/‘here’/Rooms",
+		"claude mcp add my-app -- '/opt/‘‘here’’/Rooms' --mcp-relay"
+	)]
+	[DataRow(CommandMcpShellKind.CommandPrompt, "%APPDATA%\\Rooms.exe", "claude mcp add my-app -- \"%APPDATA%\\Rooms.exe\" --mcp-relay")]
+	[DataRow(CommandMcpShellKind.Posix, "%APPDATA%/Rooms", "claude mcp add my-app -- %APPDATA%/Rooms --mcp-relay")]
 	[DataRow(CommandMcpShellKind.Posix, "/usr/local/bin/rooms", "claude mcp add my-app -- /usr/local/bin/rooms --mcp-relay")]
 	public async Task Create_TheCommandLine_QuotesAWordOnlyWhenAShellWouldSplitIt(CommandMcpShellKind shell, string executable, string expected)
 	{
