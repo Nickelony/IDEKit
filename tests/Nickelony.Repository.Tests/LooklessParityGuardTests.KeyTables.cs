@@ -8,9 +8,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The ThemingGuide lists each key of the editor look and the drawn surfaces in a table of rows with a surface,
-/// a key and what it sets, so a host finds the key to override without reading the holder. The guard keeps the table
-/// and the holders in step.
+/// The ThemingEditorKeysGuide lists each key of the editor look and the drawn surfaces in a table of rows
+/// with a surface, a key and what it sets, so a host finds the key to override without reading the holder. The guard
+/// keeps the table and the holders in step.
 /// </summary>
 /// <remarks>
 /// A holder is <c>EditorResourceKeys</c>, <c>LanguageFeaturesResourceKeys</c> or <c>EditorAvalonDockResourceKeys</c>.
@@ -48,11 +48,11 @@ public sealed partial class LooklessParityGuardTests
 		List<(string Surface, string Key)> rows =
 		[
 			.. s_keyTableRow
-				.Matches(File.ReadAllText(RepositoryPaths.Below("docs", "ThemingGuide.md")))
+				.Matches(File.ReadAllText(RepositoryPaths.Below("docs", "ThemingEditorKeysGuide.md")))
 				.Select(match => (match.Groups["surface"].Value, match.Groups["key"].Value)),
 		];
 
-		Assert.IsNotEmpty(rows, "The ThemingGuide has no key table, so the guard checks nothing.");
+		Assert.IsNotEmpty(rows, "The ThemingEditorKeysGuide has no key table, so the guard checks nothing.");
 
 		HashSet<string> surfaces = [.. rows.Select(row => row.Surface)];
 		HashSet<string> listed = [.. rows.Select(row => row.Key)];
@@ -78,7 +78,7 @@ public sealed partial class LooklessParityGuardTests
 
 		Assert.IsEmpty(
 			violations,
-			"The key table of the ThemingGuide leaves the holders:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
+			"The key table of the ThemingEditorKeysGuide leaves the holders:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
 		);
 	}
 

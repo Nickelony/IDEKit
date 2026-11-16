@@ -200,7 +200,7 @@ window.Content = dock.Root;
 - **The tab strip and the tabs read the keys of the adapter.** The pane template, the tab template, and the
   header of a tab take their colors from `EditorAvalonDockResourceKeys`, so the Light, Dark, and Classic
   dictionaries of the package and a host's override reach them. The [theming
-  guide](ThemingGuide.md#the-keys-of-the-avalondock-tabs) lists the keys.
+  guide](ThemingEditorKeysGuide.md#the-keys-of-the-avalondock-tabs) lists the keys.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
 - **Panels are anchorables of the library.** A panel stands on its side until the user moves it, and
   AvalonDock owns its size, auto-hide, and floating. `CapturePanels` returns the text that the serializer of
