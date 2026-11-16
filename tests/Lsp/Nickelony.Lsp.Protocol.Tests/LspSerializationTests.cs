@@ -98,6 +98,7 @@ public sealed class LspSerializationTests
 		DisplayName = nameof(SignatureInformationPayload)
 	)]
 	[DataRow(typeof(MarkupContentPayload), """{ "kind": "markdown", "value": "**bold**" }""", "**bold**", DisplayName = nameof(MarkupContentPayload))]
+	[DataRow(typeof(InitializedParams), "{}", "{}", DisplayName = nameof(InitializedParams))]
 	public void ForMessages_RoundTripsAValidPayload(Type payloadType, string json, string expectedFragment)
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
