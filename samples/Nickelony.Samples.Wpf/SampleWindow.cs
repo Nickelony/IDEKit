@@ -1004,6 +1004,9 @@ internal sealed class SampleWindow : Window
 		return grid;
 	}
 
+	/// <summary>The docking manager of the window, whose panels a test hides and shows.</summary>
+	internal DockingManager DockManager => _dock.Root;
+
 	/// <summary>The tree of the Nested lists tab, which a test reads.</summary>
 	internal TreeView GroupTree { get; private set; } = new();
 

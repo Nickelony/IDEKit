@@ -20,7 +20,9 @@ namespace Nickelony.Samples.Wpf;
 /// <para>
 /// A person saves the arrangement under a name, switches between the saved layouts
 /// and deletes one, and <see cref="Layouts"/> keeps them in the same file. A switch keeps what the person arranged
-/// in the layout that it leaves, and applies the other one the way a restore applies the saved state.
+/// in the saved layout that it leaves, and applies the other one the way a restore applies the saved state.
+/// The default layout is the arrangement the sample started with, which no switch changes, so choosing it brings
+/// back a panel that the person hid or moved.
 /// </para>
 /// <para>
 /// Every member runs on the UI thread.
@@ -96,7 +98,7 @@ internal sealed class SampleDockState
 			);
 		}
 
-		// The default layout is the arrangement that the sample starts with until a person arranges it, so a switch back to it has a state to apply.
+		// The default layout is the arrangement that the sample starts with, so a switch back to it has a state to apply.
 		if (Layouts.Default is null && Layouts.ActiveName is null)
 			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
 
@@ -123,7 +125,7 @@ internal sealed class SampleDockState
 	/// </remarks>
 	internal Task SaveAsync()
 	{
-		Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
+		KeepSavedLayout();
 
 		Save();
 
@@ -165,12 +167,7 @@ internal sealed class SampleDockState
 	/// <param name="name">The name; a name that a saved layout has replaces that layout.</param>
 	internal void SaveLayout(string name)
 	{
-		// The default layout keeps what stands now when a layout of a name takes its place as the layout in force.
-		if (Layouts.ActiveName is null)
-			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
-
 		_ = Layouts.Save(name, _workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
-
 		Save();
 	}
 
@@ -184,7 +181,7 @@ internal sealed class SampleDockState
 	{
 		// Choosing the layout in force again restores what was saved, so what stands now is not saved over it.
 		if (!string.Equals(name, Layouts.ActiveName, StringComparison.OrdinalIgnoreCase))
-			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
+			KeepSavedLayout();
 
 		if (!Layouts.TrySwitch(name, out DockingNamedLayout? layout))
 			return false;
@@ -208,6 +205,14 @@ internal sealed class SampleDockState
 		Save();
 
 		return true;
+	}
+
+	// A saved layout in force takes what the person arranged since it was applied. The default layout takes nothing, because it is the arrangement the sample
+	// started with and a switch back to it is how a person undoes their arrangement.
+	private void KeepSavedLayout()
+	{
+		if (Layouts.ActiveName is not null)
+			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
 	}
 
 	// A layout that the person never saved for the default leaves the arrangement as it stands.

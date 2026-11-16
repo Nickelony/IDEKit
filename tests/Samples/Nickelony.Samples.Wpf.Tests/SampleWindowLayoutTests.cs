@@ -1,4 +1,6 @@
 using System.IO;
+using AvalonDock.Core;
+using AvalonDock.Layout;
 using Nickelony.CodeKit.Documents.Views.Layout;
 
 namespace Nickelony.Samples.Wpf.Tests;
@@ -12,6 +14,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 public sealed class SampleWindowLayoutTests
 {
 	private static EditorLayout LayoutOf(SampleWindow window) => window.Workbench.Tabs.Layout;
+
+	private static LayoutAnchorable ListsOf(SampleWindow window) =>
+		window.DockManager.Layout.Descendents().OfType<LayoutAnchorable>().Single(anchorable => anchorable.ContentId == "lists");
 
 	private static string Shape(SampleWindow window)
 	{
@@ -96,6 +101,36 @@ public sealed class SampleWindowLayoutTests
 				Assert.IsTrue(items[1].IsChecked);
 				Assert.IsFalse(items[0].IsChecked);
 				Assert.IsTrue(items[3].IsEnabled);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task SwitchingBackToTheDefaultLayout_BringsAnAutoHiddenPanelBack()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			window =>
+			{
+				SampleDockState state = window.DockState;
+				LayoutAnchorable lists = ListsOf(window);
+
+				Assert.IsFalse(lists.IsAutoHidden);
+
+				lists.ToggleAutoHide();
+				Assert.IsTrue(lists.IsAutoHidden);
+
+				state.SaveLayout("Hidden Lists");
+				Assert.IsTrue(state.SwitchLayout(null));
+
+				LayoutAnchorable after = ListsOf(window);
+
+				Assert.IsFalse(after.IsAutoHidden, "The default layout shows the Lists panel docked.");
 
 				return Task.CompletedTask;
 			}
