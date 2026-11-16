@@ -402,7 +402,7 @@ Nickelony.Toolkit.QuickPick.Avalonia/Themes/
 - **WPF selects HighContrast by theme.** Under high contrast WPF loads `Classic.xaml`, so the host merges
   nothing and writes no code. A host's merged `Dark.xaml` outranks the themed dictionary, so the readme tells a
   host to merge no variant while `SystemParameters.HighContrast` is set. No test switches the system's
-  contrast, so a person checks a live switch in the sample.
+  contrast, so the user checks a live switch in the sample.
 - **Avalonia selects Light and Dark natively.** The `Light` and `Dark` entries of `ThemeDictionaries` follow
   `RequestedThemeVariant`. A host's own variant inherits from one of them.
 - **Avalonia selects HighContrast by variant.** Each theme dictionary gains a `HighContrast` entry with a fixed
