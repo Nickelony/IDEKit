@@ -242,6 +242,9 @@ public sealed class HierarchyTreeTests
 
 		HierarchyNode root = tree.Roots[0];
 
+		var loadingStates = new List<bool>();
+		tree.Changed += (_, _) => loadingStates.Add(root.IsLoading);
+
 		using var cancellation = new CancellationTokenSource();
 		Task<bool> expansion = tree.ExpandAsync(root, cancellation.Token);
 
@@ -251,6 +254,9 @@ public sealed class HierarchyTreeTests
 		await Assert.ThrowsAsync<OperationCanceledException>(() => expansion);
 		Assert.IsFalse(root.IsLoading);
 		Assert.IsNull(root.Children);
+
+		// The end of the load is announced, so a view that showed a loading indicator removes it.
+		Assert.AreSequenceEqual([true, false], loadingStates);
 	}
 
 	[TestMethod]

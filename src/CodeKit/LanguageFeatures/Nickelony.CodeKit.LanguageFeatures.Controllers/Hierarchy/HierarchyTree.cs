@@ -209,10 +209,12 @@ public sealed class HierarchyTree
 		{
 			node.PendingLoad = null;
 			source.SetResult(loaded);
-		}
 
-		if (!loaded)
-			Changed?.Invoke(this, EventArgs.Empty);
+			// A load that ends without children, because the provider answered nothing or the request was canceled or failed, still ends the
+			// loading state that the first notification announced.
+			if (!loaded)
+				Changed?.Invoke(this, EventArgs.Empty);
+		}
 
 		return loaded;
 	}
