@@ -165,9 +165,15 @@ public sealed class CodeLensControllerTests
 
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1 && host.Provider.Resolved.Count == 4);
 
-		// The dispatcher is not pumped while the pool threads resolve, so every result of the batch is queued when the pump runs again.
+		// The dispatcher is not pumped while the pool threads resolve, and each resolved lens queues one result, so the pump runs again only
+		// once every result of the batch is queued.
 		host.Provider.ResolveGate.SetResult();
-		SpinWait.SpinUntil(() => host.Provider.Resolved.Count == 20, TimeSpan.FromSeconds(10.0));
+
+		Assert.IsTrue(
+			SpinWait.SpinUntil(() => host.Dispatcher.QueuedCount == 20, TestPolling.DefaultTimeout),
+			"The results of the batch were not all queued."
+		);
+
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.HasCount(2, host.Shown);
