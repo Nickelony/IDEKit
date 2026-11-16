@@ -2,9 +2,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 
 /// <summary>Groups the required and optional host hooks used by the <see cref="StickyScrollController"/>.</summary>
 /// <param name="ShowHeaders">
-/// Shows the pinned headers, for example as the rows of a strip over the top of the view. The controller calls
-/// it with the headers from the outermost to the innermost, an empty list included, only when the headers differ
-/// from the ones it showed last.
+/// Shows the pinned headers from the outermost to the innermost, including an empty list, for example as rows
+/// over the top of the view. The controller calls it only when the headers differ from the ones it showed last.
 /// </param>
 /// <param name="ScrollToLine">
 /// Scrolls the view so that the zero-based line is its first visible line; the controller calls it for a picked header.

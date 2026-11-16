@@ -15,10 +15,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 /// first line.
 /// </para>
 /// <para>
-/// The pinned headers cover the first lines of the view, so the planner pins the headers of the first
-/// line that stays visible below them, which is the smallest number of headers that equals the number of scopes
-/// of the line below them. Where no such number exists, because pinning one more header moves that line out of a scope,
-/// it pins the most headers that any such line asks for.
+/// The headers cover the first lines of the view, so the planner pins the headers of the first line
+/// that stays visible below them. That is the smallest number of headers that equals the number of scopes of that line.
+/// Where no such number exists, because pinning one more header moves that line out of a scope, the planner pins
+/// the most headers that any such line asks for.
 /// </para>
 /// </remarks>
 internal static class StickyScrollPlanner
