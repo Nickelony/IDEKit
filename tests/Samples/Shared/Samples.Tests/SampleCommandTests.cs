@@ -75,6 +75,27 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task ACommandThatReportsNothing_ClearsTheMessageOfAnEarlierCommand()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				workbench.StatusBar.Report("Incoming calls of greet: 1");
+
+				workbench.Commands.RunCommand(SampleCommandIds.CloseSavedTabs);
+
+				Assert.AreEqual(string.Empty, workbench.StatusBar.Message);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task TheMenus_ListTheCatalogWithSeparatorsAccessKeysShortcutsAndTheThemeCheck()
 	{
 		using var directory = new TemporaryDirectory("sample-");

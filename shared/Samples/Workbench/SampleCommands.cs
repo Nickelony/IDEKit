@@ -184,6 +184,19 @@ internal sealed partial class SampleCommands : IDisposable
 		_undoCommands.Attach(Runner);
 
 		editorContext.Runner = Runner;
+
+		// A command that reports nothing leaves no message of its own, so the line must not keep the one of an earlier command.
+		bool reported = false;
+
+		statusBar.StatusChanged += (_, _) => reported = true;
+		Runner.Started += (_, _) => reported = false;
+
+		Runner.Ran += (_, e) =>
+		{
+			if (e.Result.Outcome is CommandRunOutcome.Completed or CommandRunOutcome.Canceled && !reported)
+				statusBar.Report(string.Empty);
+		};
+
 		Runner.Ran += (_, e) => HandleCommandRan(e);
 
 		KeyBindings = CreateKeyBindings(files);
