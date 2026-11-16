@@ -51,7 +51,7 @@ var inUserData = WorkspaceStateStore.CreateInUserData(rootFolder, userDataFolder
   the folder. A host that keeps the folder inside the workspace also ignores it in version control.
 
 Pass one `LocalPathComparisonPolicy` to every component that compares paths, as the
-[local paths guide](LocalPathsGuide.md) says, and the store with them.
+[local paths guide](LocalPathsGuide.md) says, and pass it to the store as well.
 
 ## Keys
 
@@ -99,7 +99,7 @@ WorkspaceStateReadResult<TabsState> read = await state.ReadAsync("tabs.json", Ta
 - **A failure is a result and not an exception.** An unreadable file, a read-only folder and a canceled token end the
   call with the outcome and the exception, as `AtomicFileWriter` of `Nickelony.Toolkit.AtomicFiles` does.
 - **A bad argument throws.** A name that is not a single portable file name, a name that ends in `.recovered`, and a
-  `null` argument throw.
+  `null` argument each throw.
 - **A write publishes through `AtomicFileWriter`.** A reader sees the old file or the complete new one, and a failed
   write leaves the old file.
 - **A read waits out a brief hold.** A file that another process holds without sharing, as a backup tool can for a
@@ -144,13 +144,13 @@ await state.UpdateAsync("notes.json", NotesSerialization.Default.Notes, notes =>
 
 - **Inside a process, writes and updates of one file take turns.** The lock belongs to the path and not to a store, so
   two stores over the same folder and two threads lose no entry of each other.
-- **The callback runs under that lock.** It runs once for each read, so it keeps no state of its own and finishes
-  quickly.
+- **The callback runs under that lock, once for each read of the file.** An update that retries runs it again, so the
+  callback keeps no state of its own and finishes quickly.
 - **Between processes, an update reads the file again when it changed.** The update compares the file with the bytes it
   read immediately before the publish, and starts again, up to a bound, when they differ. After the bound it fails with an
   `IOException`, and the other process's file stays.
 - **A write that lands during the publish itself is lost.** This residual race is the window between the comparison and
-  the replace of the file. A host that needs more coordinates its processes itself, for example with a named mutex.
+  the replace of the file. A host that needs more coordinates its processes itself, such as with a named mutex.
 - **The callback returns `null` to change nothing.** `UpdateAsync` also reports `Unchanged` when the result equals the
   bytes of the file, so a repeated save costs no device flush.
 
