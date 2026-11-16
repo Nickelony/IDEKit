@@ -30,7 +30,7 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	private readonly IUiDispatcher _dispatcher;
 	private readonly TimeSpan _writeDelay;
 	private readonly object _syncRoot = new();
-	private readonly Dictionary<DocumentUri, PendingWrite> _pending;
+	private readonly Dictionary<DocumentUri, PendingWriteEntry> _pending;
 	private readonly HashSet<DocumentUri> _written;
 	private readonly SemaphoreSlim _serial = new(1, 1);
 	private readonly CancellationTokenSource _lifetime = new();
@@ -62,14 +62,14 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		_drafts = drafts;
 		_dispatcher = dispatcher;
 		_writeDelay = (options ?? DocumentDraftSynchronizerOptions.Default).WriteDelay;
-		_pending = new Dictionary<DocumentUri, PendingWrite>(coordinator.Documents.Options.DocumentIdentity.Comparer);
+		_pending = new Dictionary<DocumentUri, PendingWriteEntry>(coordinator.Documents.Options.DocumentIdentity.Comparer);
 		_written = new HashSet<DocumentUri>(coordinator.Documents.Options.DocumentIdentity.Comparer);
 
 		coordinator.AttachedDocumentChanged += HandleAttachedDocumentChanged;
 
 		// The event first and the list second: a document that opens in between is seen twice and never missed.
 		foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments.Where(static snapshot => snapshot.IsDirty))
-			Arm(snapshot.DocumentUri, _writeDelay, deletion: DraftDeletion.Always);
+			Arm(snapshot.DocumentUri, _writeDelay, deletion: DraftDeletionPolicy.Always);
 	}
 
 	/// <summary>Raised on a thread of the pool after a draft could not be written or deleted.</summary>
@@ -89,13 +89,13 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	/// </remarks>
 	public async Task FlushAsync(CancellationToken cancellationToken = default)
 	{
-		KeyValuePair<DocumentUri, PendingWrite>[] pending;
+		KeyValuePair<DocumentUri, PendingWriteEntry>[] pending;
 
 		lock (_syncRoot)
 		{
 			pending = [.. _pending];
 
-			foreach (PendingWrite write in _pending.Values)
+			foreach (PendingWriteEntry write in _pending.Values)
 				write.Timer.Dispose();
 
 			_pending.Clear();
@@ -103,13 +103,13 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 
 		var seen = new HashSet<DocumentUri>(pending.Select(static write => write.Key), _coordinator.Documents.Options.DocumentIdentity.Comparer);
 
-		foreach ((DocumentUri documentUri, PendingWrite write) in pending)
+		foreach ((DocumentUri documentUri, PendingWriteEntry write) in pending)
 			await SyncAsync(documentUri, write.Deletion, cancellationToken).ConfigureAwait(false);
 
 		foreach (DocumentSnapshot snapshot in _coordinator.AttachedDocuments)
 		{
 			if (seen.Add(snapshot.DocumentUri))
-				await SyncAsync(snapshot.DocumentUri, DraftDeletion.Never, cancellationToken).ConfigureAwait(false);
+				await SyncAsync(snapshot.DocumentUri, DraftDeletionPolicy.Never, cancellationToken).ConfigureAwait(false);
 		}
 	}
 
@@ -123,7 +123,7 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 
 			_isDisposed = true;
 
-			foreach (PendingWrite write in _pending.Values)
+			foreach (PendingWriteEntry write in _pending.Values)
 				write.Timer.Dispose();
 
 			_pending.Clear();
@@ -136,7 +136,7 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	private void HandleAttachedDocumentChanged(object? sender, AttachedDocumentChangedEventArgs e)
 	{
 		if (e.OldDocumentUri is { } oldDocumentUri)
-			Arm(oldDocumentUri, TimeSpan.Zero, DraftDeletion.Always);
+			Arm(oldDocumentUri, TimeSpan.Zero, DraftDeletionPolicy.Always);
 
 		DocumentSnapshot snapshot = e.Snapshot;
 
@@ -154,31 +154,31 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		Arm(
 			snapshot.DocumentUri,
 			waits ? _writeDelay : TimeSpan.Zero,
-			e.Kind is AttachedDocumentChangeKind.Closed or AttachedDocumentChangeKind.Edited ? DraftDeletion.OnlyWritten : DraftDeletion.Always
+			e.Kind is AttachedDocumentChangeKind.Closed or AttachedDocumentChangeKind.Edited ? DraftDeletionPolicy.OnlyWritten : DraftDeletionPolicy.Always
 		);
 	}
 
-	private void Arm(DocumentUri documentUri, TimeSpan delay, DraftDeletion deletion)
+	private void Arm(DocumentUri documentUri, TimeSpan delay, DraftDeletionPolicy deletion)
 	{
 		lock (_syncRoot)
 		{
 			if (_isDisposed)
 				return;
 
-			if (_pending.Remove(documentUri, out PendingWrite? earlier))
+			if (_pending.Remove(documentUri, out PendingWriteEntry? earlier))
 				earlier.Timer.Dispose();
 
-			_pending[documentUri] = new PendingWrite(_dispatcher.Schedule(delay, () => Fire(documentUri)), deletion);
+			_pending[documentUri] = new PendingWriteEntry(_dispatcher.Schedule(delay, () => Fire(documentUri)), deletion);
 		}
 	}
 
 	private void Fire(DocumentUri documentUri)
 	{
-		DraftDeletion deletion;
+		DraftDeletionPolicy deletion;
 
 		lock (_syncRoot)
 		{
-			if (_isDisposed || !_pending.Remove(documentUri, out PendingWrite? write))
+			if (_isDisposed || !_pending.Remove(documentUri, out PendingWriteEntry? write))
 				return;
 
 			deletion = write.Deletion;
@@ -189,7 +189,7 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 
 	// Writes the draft of a document that is tracked with unsaved changes and, as the deletion allows, deletes the draft of any other. The decision reads
 	// the document when the operation runs, after the views published, so a stale event never writes a draft over newer text.
-	private async Task SyncAsync(DocumentUri documentUri, DraftDeletion deletion, CancellationToken cancellationToken)
+	private async Task SyncAsync(DocumentUri documentUri, DraftDeletionPolicy deletion, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -242,15 +242,15 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		}
 	}
 
-	private bool MayDelete(DocumentUri documentUri, DraftDeletion deletion)
+	private bool MayDelete(DocumentUri documentUri, DraftDeletionPolicy deletion)
 	{
-		if (deletion == DraftDeletion.OnlyWritten)
+		if (deletion == DraftDeletionPolicy.OnlyWritten)
 		{
 			lock (_syncRoot)
 				return _written.Contains(documentUri);
 		}
 
-		return deletion == DraftDeletion.Always;
+		return deletion == DraftDeletionPolicy.Always;
 	}
 
 	private void RecordWritten(DocumentUri documentUri, bool isWritten)
@@ -297,7 +297,7 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	}
 
 	// What a sync does to the draft of a document that is clean or no longer tracked.
-	private enum DraftDeletion
+	private enum DraftDeletionPolicy
 	{
 		// Leaves the draft, because the sync only looks at a document that no change announced.
 		Never,
@@ -309,5 +309,5 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		OnlyWritten,
 	}
 
-	private sealed record PendingWrite(IDisposable Timer, DraftDeletion Deletion);
+	private sealed record PendingWriteEntry(IDisposable Timer, DraftDeletionPolicy Deletion);
 }
