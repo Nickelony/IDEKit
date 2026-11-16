@@ -57,10 +57,11 @@ public sealed class KeywordCompletionProvider : ICompletionProvider
   `CompletionItemKind.CreateCustom` and `DocumentSymbolKind.CreateCustom`.
 - **The library never rewrites snippet text on the wire.** A snippet item keeps its raw tabstop syntax.
 
-The [language features
-guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesGuide.md) owns the text and
-vocabulary conventions, the completion lifecycle and merge rules, the payload shapes, and the per-feature
-notes.
+The [language features guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesGuide.md)
+owns the text and vocabulary conventions and the payload shapes. The
+[completion and editing payloads guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesCompletionGuide.md)
+owns the completion lifecycle and merge rules, and the
+[per-feature notes](https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesNotesGuide.md) own the notes of each feature.
 
 ## License
 

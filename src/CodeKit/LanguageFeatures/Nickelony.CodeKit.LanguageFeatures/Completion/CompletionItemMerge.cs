@@ -5,8 +5,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 
 /// <summary>Merges the richer content of a resolved completion item onto the item a host already shows.</summary>
 /// <remarks>
-/// The per-field rules are the table in the language features guide. The merge reads the item's backing fields,
-/// which are internal for that reason.
+/// The per-field rules are the table in the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesCompletionGuide.md#completion-resolve-lifecycle-and-merge-rules">completion and editing payloads guide</see>.
+/// The merge reads the item's backing fields, which are internal for that reason.
 /// </remarks>
 internal static class CompletionItemMerge
 {
