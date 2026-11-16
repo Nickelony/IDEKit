@@ -180,8 +180,8 @@ agent worktrees), a machine-owned manifest such as `PublicAPI.*.txt`, anything v
 1. **Lead with one sentence.** A `<summary>` is one sentence, and a page's opening sentence says what its
    subject does. Everything else goes in `<remarks>`, `<param>`, `<returns>` or `<exception>`.
 2. **Every public member says what its name does not.** Each public and protected member of a library project
-   has a `<summary>`, an `<inheritdoc/>` or an `<include>`, and `CS1591` reports the ones that lack it, at the
-   severity `.editorconfig` sets. A doc never restates the name: it states the unit, the bound, the default,
+   has a `<summary>`, an `<inheritdoc/>` or an `<include>`, and `CS1591` fails the build for each one that
+   lacks it. A doc never restates the name: it states the unit, the bound, the default,
    what `null` means, the wire name, the thread, or the concept in plainer terms, and when nothing more is
    true it is the shortest honest line. An override or an implementation writes `<inheritdoc/>` and adds
    `<remarks>` only for what it adds.

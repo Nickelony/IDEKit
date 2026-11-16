@@ -142,15 +142,12 @@ files at once shows the tree listing them.
 AGENTS.md "Documentation" and `docs/DocStyleGuide.md` state the rules, and the tree does not follow them yet.
 `DocumentationReportTests` lists the runs past a length aim, counted in words, and the text that still says
 "a person" for "the user". `SummaryReportTests` lists the summaries that repeat the name of their member and
-the summaries that open as the signature does. A member without a summary is listed nowhere, because `CS1591`
-is off.
+the summaries that open as the signature does.
 
 Done when:
 
 - Every public and protected member of a library project has a `<summary>`, an `<inheritdoc/>` or an
   `<include>` that states what its name does not.
-- `.editorconfig` sets `dotnet_diagnostic.CS1591.severity = warning` and `src/Directory.Build.props` adds
-  `CS1591` to `WarningsAsErrors`, so a member without a summary fails the build.
 - The term report and the opening report list no hit, and their checks move into `DocumentationGuardTests` and
   `DocumentCommentGuardTests` as guards that fail.
 - Each run, page and readme that the reports list past an aim has been read, and each one left past its aim

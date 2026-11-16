@@ -190,8 +190,9 @@ dotnet_diagnostic.IDE0130.severity = none
 dotnet_diagnostic.IDE1006.severity = warning
 
 # AGENTS.md gives every public and protected member of a library project a summary, an <inheritdoc/> or an
-# <include>. The severity is none while members lack one, because a warning would fail the build there.
-dotnet_diagnostic.CS1591.severity = none
+# <include>. The compiler reports a member without one as CS1591, and src/Directory.Build.props makes that
+# warning an error, so a member that a NuGet reader sees as a bare signature fails the build.
+dotnet_diagnostic.CS1591.severity = warning
 
 # Disabled so a fix does not hoist a constant array argument into a new static field.
 dotnet_diagnostic.CA1861.severity = none

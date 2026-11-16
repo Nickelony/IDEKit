@@ -10,7 +10,7 @@
 	<PropertyGroup>
 		<IsSourceLibrary>true</IsSourceLibrary>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
+		<WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;CS1591</WarningsAsErrors>
 	</PropertyGroup>
 
 	<ItemGroup>
