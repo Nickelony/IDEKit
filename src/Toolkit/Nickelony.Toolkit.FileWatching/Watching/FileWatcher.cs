@@ -308,7 +308,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 	/// <summary>Dispatches any currently pending changes through the watcher's dispatcher.</summary>
 	/// <remarks>
-	/// A root folder that no longer exists, because it was deleted or renamed, keeps its native watchers running,
+	/// A root folder that is gone, because it was deleted or renamed, keeps its native watchers running,
 	/// and they report changes under paths that are gone. A batch that finds the root missing is dropped and reported
 	/// as a watcher failure instead, so the owner replaces the watcher.
 	/// </remarks>

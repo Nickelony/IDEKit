@@ -99,7 +99,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 			if (onlyIfEmpty)
 				Directory.Delete(path, recursive: false);
 			else
-				LocalDeletion.DeleteFolder(path);
+				LocalDeleter.DeleteFolder(path);
 
 			return;
 		}
@@ -107,7 +107,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		if (onlyIfEmpty && new FileInfo(path).Length > 0)
 			throw new IOException($"The file \"{path}\" is not empty.");
 
-		LocalDeletion.DeleteFile(path);
+		LocalDeleter.DeleteFile(path);
 	}
 
 	// Whether two paths start at different roots, such as two drives; a folder cannot be renamed from one to the other.
@@ -140,7 +140,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 		try
 		{
-			LocalDeletion.DeleteFolder(aside);
+			LocalDeleter.DeleteFolder(aside);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -181,7 +181,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 
 		try
 		{
-			LocalDeletion.DeleteFolder(sourcePath);
+			LocalDeleter.DeleteFolder(sourcePath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
@@ -231,7 +231,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		try
 		{
 			if (Directory.Exists(folderPath))
-				LocalDeletion.DeleteFolder(folderPath);
+				LocalDeleter.DeleteFolder(folderPath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

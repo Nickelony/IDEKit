@@ -215,7 +215,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		_ = Directory.CreateDirectory(Path.Combine(folder, "sub"));
 
 		File.WriteAllText(Path.Combine(folder, "a.txt"), "a");
-		ReadOnlyFiles.Create(Path.Combine(folder, "sub", "ro.txt"), "ro");
+		ReadOnlyTestHelpers.Create(Path.Combine(folder, "sub", "ro.txt"), "ro");
 		File.WriteAllText(Path.Combine(folder, "z.txt"), "z");
 
 		try
@@ -225,7 +225,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		}
 		finally
 		{
-			ReadOnlyFiles.ClearBelow(directory.Path);
+			ReadOnlyTestHelpers.ClearBelow(directory.Path);
 		}
 	}
 
@@ -235,7 +235,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		using TemporaryDirectory directory = new("localfs-");
 		string file = Path.Combine(directory.Path, "ro.txt");
 
-		ReadOnlyFiles.Create(file, "ro");
+		ReadOnlyTestHelpers.Create(file, "ro");
 
 		try
 		{
@@ -244,7 +244,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		}
 		finally
 		{
-			ReadOnlyFiles.ClearBelow(directory.Path);
+			ReadOnlyTestHelpers.ClearBelow(directory.Path);
 		}
 	}
 
@@ -261,7 +261,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		_ = Directory.CreateDirectory(source);
 
 		File.WriteAllText(Path.Combine(source, "a.txt"), "a");
-		ReadOnlyFiles.Create(Path.Combine(source, "ro.txt"), "ro");
+		ReadOnlyTestHelpers.Create(Path.Combine(source, "ro.txt"), "ro");
 
 		try
 		{
@@ -272,7 +272,7 @@ public sealed class LocalWritableFileTreeFileSystemTests
 		}
 		finally
 		{
-			ReadOnlyFiles.ClearBelow(directory.Path);
+			ReadOnlyTestHelpers.ClearBelow(directory.Path);
 		}
 	}
 

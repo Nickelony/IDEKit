@@ -14,7 +14,7 @@ public sealed class FileOperationServiceDiskTests
 		_ = Directory.CreateDirectory(Path.Combine(folder, "sub"));
 
 		File.WriteAllText(Path.Combine(folder, "a.txt"), "a");
-		ReadOnlyFiles.Create(Path.Combine(folder, "sub", "ro.txt"), "ro");
+		ReadOnlyTestHelpers.Create(Path.Combine(folder, "sub", "ro.txt"), "ro");
 
 		FileOperationService service = new(LocalWritableFileTreeFileSystem.Instance);
 		int changes = 0;
@@ -31,7 +31,7 @@ public sealed class FileOperationServiceDiskTests
 		}
 		finally
 		{
-			ReadOnlyFiles.ClearBelow(directory.Path);
+			ReadOnlyTestHelpers.ClearBelow(directory.Path);
 		}
 	}
 
@@ -43,7 +43,7 @@ public sealed class FileOperationServiceDiskTests
 		_ = Directory.CreateDirectory(folder);
 
 		File.WriteAllText(Path.Combine(folder, "a.txt"), "a");
-		ReadOnlyFiles.Create(Path.Combine(folder, "ro.txt"), "ro");
+		ReadOnlyTestHelpers.Create(Path.Combine(folder, "ro.txt"), "ro");
 
 		FileOperationService service = new(LocalWritableFileTreeFileSystem.Instance);
 
@@ -62,7 +62,7 @@ public sealed class FileOperationServiceDiskTests
 		}
 		finally
 		{
-			ReadOnlyFiles.ClearBelow(directory.Path);
+			ReadOnlyTestHelpers.ClearBelow(directory.Path);
 		}
 	}
 

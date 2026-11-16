@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <remarks>
 /// A link inside a folder is never followed, so clearing the attribute cannot reach an item outside the folder.
 /// </remarks>
-internal static class LocalDeletion
+internal static class LocalDeleter
 {
 	/// <summary>Deletes a file.</summary>
 	/// <param name="path">The file.</param>
