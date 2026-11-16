@@ -34,12 +34,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentLinks;
 /// </description>
 /// </item>
 /// <item><description>A link whose text an edit deleted draws nothing and is found nowhere.</description></item>
-/// <item><description>A link that spans lines is underlined on each of them.</description></item>
+/// <item><description>A link that spans lines is underlined on each line.</description></item>
 /// <item>
 /// <description>
 /// A link takes the color of the key <see cref="LanguageFeaturesResourceKeys.DocumentLinkColorizerForeground"/>,
-/// which the text view resolves, so a switch of the theme variant redraws the links.
-/// A <see cref="Style"/> that the host assigns outranks the key.
+/// which the text view resolves, so a theme-variant switch redraws the links. A <see cref="Style"/> that the host
+/// assigns outranks the key.
 /// </description>
 /// </item>
 /// <item>
