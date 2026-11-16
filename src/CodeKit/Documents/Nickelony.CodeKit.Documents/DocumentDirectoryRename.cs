@@ -20,7 +20,10 @@ namespace Nickelony.CodeKit.Documents;
 /// <para>
 /// A replacing
 /// rename requires the source to be an existing directory, sets the destination directory aside, moves the source,
-/// and deletes the aside copy after the move succeeded. A failed move puts the destination back, so it survives;
+/// and deletes the aside copy after the move succeeded, clearing the read-only attributes below it first
+/// when they refuse the delete. A copy that cannot be deleted stays beside the destination under a temporary name,
+/// the rename still succeeds, and <see cref="DocumentDirectoryRenameResult.LeftoverPath"/> names the copy.
+/// A failed move puts the destination back, so it survives;
 /// when that fails too, the outcome is <see cref="DocumentDirectoryRenameOutcome.MoveStateUnknown"/>
 /// and the failure names the path that holds the replaced directory. A tracked document
 /// at or below the destination reports <see cref="DocumentDirectoryRenameOutcome.DestinationInUse"/>, and a destination
@@ -86,10 +89,15 @@ public enum DocumentDirectoryRenameOutcome
 /// The current snapshots of the affected tracked descendants; empty when the path is invalid.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
+/// <param name="LeftoverPath">
+/// The path that still holds the replaced directory when a replacing rename took place but the delete
+/// of the replaced copy failed; <see langword="null"/> when nothing was left behind.
+/// </param>
 public sealed record DocumentDirectoryRenameResult(
 	DocumentDirectoryRenameOutcome Outcome,
 	string SourceDirectoryPath,
 	string DestinationDirectoryPath,
 	IReadOnlyList<DocumentSnapshot> Snapshots,
-	DocumentOperationFailure? Failure = null
+	DocumentOperationFailure? Failure = null,
+	string? LeftoverPath = null
 );

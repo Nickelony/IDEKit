@@ -169,13 +169,15 @@ Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.SourceDirectoryPath.g
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.SourceDirectoryPath.init -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome Outcome, out string! SourceDirectoryPath, out string! DestinationDirectoryPath, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome Outcome, out string! SourceDirectoryPath, out string! DestinationDirectoryPath, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure, out string? LeftoverPath) -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.DestinationDirectoryPath.get -> string!
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.DestinationDirectoryPath.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.DocumentDirectoryRenameResult(Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome Outcome, string! SourceDirectoryPath, string! DestinationDirectoryPath, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.DocumentDirectoryRenameResult(Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome Outcome, string! SourceDirectoryPath, string! DestinationDirectoryPath, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>! Snapshots, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null, string? LeftoverPath = null) -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Equals(Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult? other) -> bool
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Failure.init -> void
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.LeftoverPath.get -> string?
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.LeftoverPath.init -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Outcome.get -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult.Snapshots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
@@ -344,11 +346,13 @@ Nickelony.CodeKit.Documents.DocumentRenameRequest.ReplaceExisting.get -> bool
 Nickelony.CodeKit.Documents.DocumentRenameRequest.ReplaceExisting.init -> void
 Nickelony.CodeKit.Documents.DocumentRenameResult
 Nickelony.CodeKit.Documents.DocumentRenameResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentRenameResult!
-Nickelony.CodeKit.Documents.DocumentRenameResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRenameOutcome Outcome, out Nickelony.CodeKit.Documents.DocumentRequestIdentity RequestedIdentity, out Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, out Nickelony.CodeKit.Documents.FileSystem.FileStamp? ObservedOnDiskStamp, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
-Nickelony.CodeKit.Documents.DocumentRenameResult.DocumentRenameResult(Nickelony.CodeKit.Documents.DocumentRenameOutcome Outcome, Nickelony.CodeKit.Documents.DocumentRequestIdentity RequestedIdentity, Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, Nickelony.CodeKit.Documents.FileSystem.FileStamp? ObservedOnDiskStamp = null, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.DocumentRenameResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRenameOutcome Outcome, out Nickelony.CodeKit.Documents.DocumentRequestIdentity RequestedIdentity, out Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, out Nickelony.CodeKit.Documents.FileSystem.FileStamp? ObservedOnDiskStamp, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure, out string? LeftoverPath) -> void
+Nickelony.CodeKit.Documents.DocumentRenameResult.DocumentRenameResult(Nickelony.CodeKit.Documents.DocumentRenameOutcome Outcome, Nickelony.CodeKit.Documents.DocumentRequestIdentity RequestedIdentity, Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, Nickelony.CodeKit.Documents.FileSystem.FileStamp? ObservedOnDiskStamp = null, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null, string? LeftoverPath = null) -> void
 Nickelony.CodeKit.Documents.DocumentRenameResult.Equals(Nickelony.CodeKit.Documents.DocumentRenameResult? other) -> bool
 Nickelony.CodeKit.Documents.DocumentRenameResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
 Nickelony.CodeKit.Documents.DocumentRenameResult.Failure.init -> void
+Nickelony.CodeKit.Documents.DocumentRenameResult.LeftoverPath.get -> string?
+Nickelony.CodeKit.Documents.DocumentRenameResult.LeftoverPath.init -> void
 Nickelony.CodeKit.Documents.DocumentRenameResult.ObservedOnDiskStamp.get -> Nickelony.CodeKit.Documents.FileSystem.FileStamp?
 Nickelony.CodeKit.Documents.DocumentRenameResult.ObservedOnDiskStamp.init -> void
 Nickelony.CodeKit.Documents.DocumentRenameResult.Outcome.get -> Nickelony.CodeKit.Documents.DocumentRenameOutcome

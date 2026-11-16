@@ -132,10 +132,11 @@ internal static class DocumentResultFactory
 		DocumentRenameOutcome outcome,
 		DocumentSnapshot? snapshot,
 		FileStamp? observedOnDiskStamp = null,
-		DocumentOperationFailure? failure = null
+		DocumentOperationFailure? failure = null,
+		string? leftoverPath = null
 	)
 	{
-		return new DocumentRenameResult(outcome, RequestedIdentity: request.Identity, snapshot, observedOnDiskStamp, failure);
+		return new DocumentRenameResult(outcome, RequestedIdentity: request.Identity, snapshot, observedOnDiskStamp, failure, leftoverPath);
 	}
 
 	internal static DocumentSaveAsResult CreateSaveAsResult(
@@ -173,7 +174,8 @@ internal static class DocumentResultFactory
 		DocumentDirectoryRenameRequest request,
 		DocumentDirectoryRenameOutcome outcome,
 		IReadOnlyList<DocumentSnapshot> snapshots,
-		DocumentOperationFailure? failure = null
+		DocumentOperationFailure? failure = null,
+		string? leftoverPath = null
 	)
 	{
 		return new DocumentDirectoryRenameResult(
@@ -181,7 +183,8 @@ internal static class DocumentResultFactory
 			SourceDirectoryPath: request.SourceDirectoryPath,
 			DestinationDirectoryPath: request.DestinationDirectoryPath,
 			snapshots,
-			failure
+			failure,
+			leftoverPath
 		);
 	}
 

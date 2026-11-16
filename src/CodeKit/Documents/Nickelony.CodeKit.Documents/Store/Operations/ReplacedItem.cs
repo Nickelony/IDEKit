@@ -128,26 +128,87 @@ internal sealed class ReplacedItem
 	}
 
 	/// <summary>Deletes the replaced item after the replacing move succeeded.</summary>
+	/// <returns><see langword="null"/> when nothing is left, otherwise, <see cref="AsidePath"/>.</returns>
 	/// <remarks>
-	/// A delete that fails leaves the item at <see cref="AsidePath"/>, because the move already took the path
-	/// and the rename has to report it.
+	/// A delete that the file system refuses clears the read-only attribute of the item
+	/// and of everything below it and runs once more, as a file manager does. A delete that still fails leaves
+	/// the item at <see cref="AsidePath"/>, because the move already took the path and the rename has to report it.
 	/// </remarks>
-	internal async Task DiscardAsync()
+	internal async Task<string?> DiscardAsync()
 	{
 		try
 		{
-			if (_fileStamp is { } stamp)
-				await _fileSystem.DeleteAsync(AsidePath, expectedStamp: stamp, CancellationToken.None).ConfigureAwait(false);
-			else
-				await _fileSystem.DeleteDirectoryAsync(AsidePath, CancellationToken.None).ConfigureAwait(false);
+			FileDeleteResult deleted = await DeleteOnceAsync().ConfigureAwait(false);
+
+			if (deleted.Outcome == FileDeleteOutcome.DeleteFailed && ClearReadOnly(AsidePath))
+				deleted = await DeleteOnceAsync().ConfigureAwait(false);
+
+			if (deleted.Outcome == FileDeleteOutcome.Deleted)
+				return null;
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
-			// The replacement itself succeeded, so the leftover is not a failure of the rename.
+			// The replacement itself succeeded, so a delete that threw leaves a leftover, not a failed rename.
 		}
+
+		return await RemainsAsync().ConfigureAwait(false) ? AsidePath : null;
 	}
 
 	private static string CreateAsidePath(string path) => path + "." + Guid.NewGuid().ToString("N") + ".replaced";
+
+	private Task<FileDeleteResult> DeleteOnceAsync()
+	{
+		return _fileStamp is { } stamp
+			? _fileSystem.DeleteAsync(AsidePath, expectedStamp: stamp, CancellationToken.None)
+			: _fileSystem.DeleteDirectoryAsync(AsidePath, CancellationToken.None);
+	}
+
+	// Whether the item is still at the aside path, so a delete that threw after it ran is not reported as a leftover.
+	private async Task<bool> RemainsAsync()
+	{
+		try
+		{
+			FileStamp stamp = await _fileSystem.CaptureStampAsync(AsidePath, CancellationToken.None).ConfigureAwait(false);
+			return stamp.Exists || stamp.IsDirectory;
+		}
+		catch (Exception exception) when (exception is not OperationCanceledException)
+		{
+			return true;
+		}
+	}
+
+	// Clears the read-only attribute of an item and of everything below it, and reports whether one was set. A link is left alone
+	// and never followed, so the clearing cannot reach an item outside the replaced one.
+	private static bool ClearReadOnly(string path)
+	{
+		bool cleared = false;
+
+		try
+		{
+			FileAttributes attributes = File.GetAttributes(path);
+
+			if (FileSystemLinkProbe.IsLink(path, attributes))
+				return false;
+
+			if ((attributes & FileAttributes.ReadOnly) != 0)
+			{
+				File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
+				cleared = true;
+			}
+
+			if ((attributes & FileAttributes.Directory) != 0)
+			{
+				foreach (string child in Directory.EnumerateFileSystemEntries(path).ToArray())
+					cleared |= ClearReadOnly(child);
+			}
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			// The second delete reports the item that cannot be reached.
+		}
+
+		return cleared;
+	}
 
 	private DocumentOperationFailure CreateRestoreFailure(string reason, Exception? exception)
 	{

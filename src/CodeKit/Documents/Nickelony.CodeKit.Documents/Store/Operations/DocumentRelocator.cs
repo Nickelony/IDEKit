@@ -299,14 +299,13 @@ internal sealed class DocumentRelocator
 			);
 		}
 
-		if (replaced is not null)
-			await replaced.DiscardAsync().ConfigureAwait(false);
+		string? leftoverPath = replaced is null ? null : await replaced.DiscardAsync().ConfigureAwait(false);
 
 		FileStamp movedStamp =
 			move.ObservedOnDiskStamp
 			?? await _io.ResolveMovedStampAsync(destinationUri.GetFilePath(), request.ExpectedOnDiskStamp, cancellationToken).ConfigureAwait(false);
 
-		return CompleteRename(request, document, destinationUri, onDiskStamp: movedStamp);
+		return CompleteRename(request, document, destinationUri, onDiskStamp: movedStamp, leftoverPath);
 	}
 
 	// Sets the file at the destination of a replacing rename aside, once the source file proved current, so a stale request replaces
@@ -436,7 +435,8 @@ internal sealed class DocumentRelocator
 		DocumentRenameRequest request,
 		LogicalDocument document,
 		DocumentUri destinationUri,
-		FileStamp onDiskStamp
+		FileStamp onDiskStamp,
+		string? leftoverPath = null
 	)
 	{
 		lock (_syncRoot)
@@ -449,7 +449,8 @@ internal sealed class DocumentRelocator
 				request,
 				outcome: DocumentRenameOutcome.Renamed,
 				snapshot: CreateSnapshot(document),
-				observedOnDiskStamp: document.OnDiskStamp
+				observedOnDiskStamp: document.OnDiskStamp,
+				leftoverPath: leftoverPath
 			);
 		}
 	}

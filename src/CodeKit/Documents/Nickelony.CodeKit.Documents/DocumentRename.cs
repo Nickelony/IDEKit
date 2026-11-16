@@ -21,8 +21,12 @@ namespace Nickelony.CodeKit.Documents;
 /// even with <paramref name="ReplaceExisting"/>.
 /// </para>
 /// <para>
-/// A replacing rename sets the destination file aside only after the source file proved current, moves the source,
-/// and deletes the aside copy after the move succeeded. A failed move puts the destination back, so it survives;
+/// A replacing rename
+/// sets the destination file aside only after the source file proved current, moves the source, and deletes the aside
+/// copy after the move succeeded, clearing the read-only attribute first when that is what refuses the delete.
+/// A copy that cannot be deleted stays beside the destination under a temporary name,
+/// the rename still succeeds, and <see cref="DocumentRenameResult.LeftoverPath"/> names the copy.
+/// A failed move puts the destination back, so it survives;
 /// when that fails too, the outcome is <see cref="DocumentRenameOutcome.MoveStateUnknown"/>
 /// and the failure names the path that holds the replaced file. A destination that a tracked
 /// document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination
@@ -113,10 +117,15 @@ public enum DocumentRenameOutcome
 /// or failure was detected it is the stamp observed then. It is <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
+/// <param name="LeftoverPath">
+/// The path that still holds the replaced file when a replacing rename took place but the delete
+/// of the replaced copy failed; <see langword="null"/> when nothing was left behind.
+/// </param>
 public sealed record DocumentRenameResult(
 	DocumentRenameOutcome Outcome,
 	DocumentRequestIdentity RequestedIdentity,
 	DocumentSnapshot? Snapshot,
 	FileStamp? ObservedOnDiskStamp = null,
-	DocumentOperationFailure? Failure = null
+	DocumentOperationFailure? Failure = null,
+	string? LeftoverPath = null
 );

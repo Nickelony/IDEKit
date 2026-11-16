@@ -350,5 +350,14 @@ public sealed partial class DocumentStoreTests
 				? Task.FromResult(new FileDeleteResult(FileDeleteOutcome.DeleteFailed))
 				: base.DeleteAsync(path, expectedStamp, cancellationToken);
 		}
+
+		public override Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken = default)
+		{
+			DeletedPaths.Add(path);
+
+			return RefuseDeletes
+				? Task.FromResult(new FileDeleteResult(FileDeleteOutcome.DeleteFailed))
+				: base.DeleteDirectoryAsync(path, cancellationToken);
+		}
 	}
 }

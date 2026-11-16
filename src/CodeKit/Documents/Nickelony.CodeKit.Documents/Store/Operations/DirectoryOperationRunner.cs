@@ -612,6 +612,7 @@ internal sealed class DirectoryOperationRunner
 	)
 	{
 		var movedStamps = new FileStamp[documents.Count];
+		string? leftoverPath = null;
 
 		// A folder that does not exist holds only documents that have no file, so the documents are retargeted without a move, as a file
 		// rename of such a document is, and the destination must be free as a file rename requires.
@@ -682,8 +683,7 @@ internal sealed class DirectoryOperationRunner
 				);
 			}
 
-			if (replaced is not null)
-				await replaced.DiscardAsync().ConfigureAwait(false);
+			leftoverPath = replaced is null ? null : await replaced.DiscardAsync().ConfigureAwait(false);
 
 			// A cross-volume move may rewrite each file, so the destination stamps are re-captured before the
 			// rebase; keeping the pre-move stamp would make the next write of a descendant conflict against
@@ -725,7 +725,12 @@ internal sealed class DirectoryOperationRunner
 
 			_tracker.ReplaceDocuments(rebasedDocuments);
 
-			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.Renamed, CreateSnapshots(documents));
+			return CreateDirectoryRenameResult(
+				request,
+				outcome: DocumentDirectoryRenameOutcome.Renamed,
+				snapshots: CreateSnapshots(documents),
+				leftoverPath: leftoverPath
+			);
 		}
 	}
 
