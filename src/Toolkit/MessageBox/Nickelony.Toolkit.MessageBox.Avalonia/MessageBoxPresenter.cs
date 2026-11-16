@@ -82,7 +82,7 @@ internal static partial class MessageBoxPresenter
 			overlay.Height = bounds.Height;
 		}
 
-		void follow(object? _1, SizeChangedEventArgs _2) => Cover(layer.Bounds);
+		EventHandler<SizeChangedEventArgs> follow = (_, _) => Cover(layer.Bounds);
 		layer.SizeChanged += follow;
 		Cover(layer.Bounds);
 		object? previouslyFocused = topLevel.FocusManager?.GetFocusedElement();

@@ -17,7 +17,7 @@ public sealed class MotionPreferenceTests
 	public void Changed_WhenTheSystemReportsTheAnimationSetting_IsRaised()
 	{
 		int count = 0;
-		void handler(object? _1, EventArgs _2) => count++;
+		EventHandler handler = (_, _) => count++;
 
 		MotionPreference.Changed += handler;
 
@@ -38,7 +38,7 @@ public sealed class MotionPreferenceTests
 	public void Changed_WhenTheSystemReportsAnotherSetting_IsNotRaised()
 	{
 		int count = 0;
-		void handler(object? _1, EventArgs _2) => count++;
+		EventHandler handler = (_, _) => count++;
 
 		MotionPreference.Changed += handler;
 

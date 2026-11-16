@@ -433,7 +433,7 @@ public sealed class InlineReviewPresenterTests
 
 		ChangeReviewOutcome? outcome = null;
 
-		void completed(object? _, ReviewActionCompletedEventArgs e) => outcome = e.Result.Outcome;
+		EventHandler<ReviewActionCompletedEventArgs> completed = (_, e) => outcome = e.Result.Outcome;
 
 		presenter.ReviewActionCompleted += completed;
 

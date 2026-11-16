@@ -244,7 +244,7 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange("untitled:Untitled-1", edit)]
 		);
 
-		static bool isTracked(DocumentUri documentUri) => documentUri.ToString() == "untitled:Untitled-1";
+		Func<DocumentUri, bool> isTracked = static documentUri => documentUri.ToString() == "untitled:Untitled-1";
 
 		foreach (WorkspaceEditPayload response in new[] { byChanges, byDocumentChanges })
 		{

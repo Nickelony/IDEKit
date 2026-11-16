@@ -83,7 +83,7 @@ public sealed class ProcessRunRequestTests
 	[TestMethod]
 	public void Equality_NewRunMembers_AreSignificant()
 	{
-		static void callback(string _) { }
+		Action<string> callback = static _ => { };
 
 		var baseline = new ProcessRunRequest
 		{

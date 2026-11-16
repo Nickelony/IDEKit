@@ -40,7 +40,7 @@ public sealed class DiagnosticQuickFixScenarioTests
 	{
 		using var host = new CodeActionPresenterTestHost();
 
-		static Task execute(CodeAction _1, CancellationToken _2) => Task.CompletedTask;
+		Func<CodeAction, CancellationToken, Task> execute = static (_, _) => Task.CompletedTask;
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			DiagnosticQuickFixControllerFactory.Create(

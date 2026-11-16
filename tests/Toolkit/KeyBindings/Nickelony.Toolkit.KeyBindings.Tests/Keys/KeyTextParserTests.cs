@@ -320,7 +320,7 @@ public sealed class KeyTextParserTests
 	[TestMethod]
 	public void TheLabelDelegates_TakePartInEqualityByReference()
 	{
-		static string? same(KeyCode _) => null;
+		Func<KeyCode, string?> same = _ => null;
 
 		Assert.AreEqual(KeyDisplayProfile.Windows with { KeyLabelOverride = same }, KeyDisplayProfile.Windows with { KeyLabelOverride = same });
 		Assert.AreNotEqual(KeyDisplayProfile.Windows, KeyDisplayProfile.Windows with { KeyLabelOverride = same });

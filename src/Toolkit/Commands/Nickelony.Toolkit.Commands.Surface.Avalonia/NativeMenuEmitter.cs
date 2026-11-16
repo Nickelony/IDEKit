@@ -146,7 +146,7 @@ public static class NativeMenuEmitter
 
 			Show();
 
-			void handler(object? _1, EventArgs _2) => Show();
+			EventHandler handler = (_, _) => Show();
 			command.Changed += handler;
 			_releases.Add(() => command.Changed -= handler);
 

@@ -163,11 +163,11 @@ public sealed partial class EditorLayoutTests
 
 		layout.Changed += (_, _) => changed++;
 
-		EditorTabRestoreDecision restorer(EditorTabState _1, string _2)
+		EditorTabRestorer restorer = (_, _) =>
 		{
 			asked++;
 			return EditorTabRestoreDecision.Keep();
-		}
+		};
 
 		EditorArrangement arrangement = new() { Main = new EditorAreaArrangement { Root = Columns([Leaf("g1"), Leaf("g2")]) } };
 		EditorGroupState g1 = new() { Id = "g1", Tabs = [new EditorTabState { Document = Uri("a").ToString() }] };

@@ -119,8 +119,8 @@ public sealed class TestDispatcherShutdownTests
 
 		Assert.AreEqual(UnitTestOutcome.Failed, results[0].Outcome);
 
-		Assert.Contains("2 window(s) shown", results[0].TestFailureException?.Message);
-		Assert.Contains("HostWindow 'first', Popup showing Border", results[0].TestFailureException?.Message);
+		Assert.Contains("2 window(s) shown", results[0].TestFailureException?.Message!);
+		Assert.Contains("HostWindow 'first', Popup showing Border", results[0].TestFailureException?.Message!);
 
 		Assert.AreSame(own, results[1].TestFailureException);
 	}
@@ -143,11 +143,11 @@ public sealed class TestDispatcherShutdownTests
 		List<string> classes = [];
 		uint thread = GetCurrentThreadId();
 
-		bool collect(nint window, nint _)
+		EnumThreadWindowsProc collect = (window, _) =>
 		{
 			classes.Add(ClassOf(window));
 			return true;
-		}
+		};
 
 		EnumThreadWindows(thread, collect, IntPtr.Zero);
 

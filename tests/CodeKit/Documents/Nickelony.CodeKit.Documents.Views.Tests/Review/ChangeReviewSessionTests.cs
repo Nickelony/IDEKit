@@ -304,7 +304,7 @@ public sealed class ChangeReviewSessionTests
 
 		var raised = new List<DocumentUri>();
 
-		void handler(object? _, ReviewedDocumentChangedEventArgs e) => raised.Add(e.DocumentUri);
+		EventHandler<ReviewedDocumentChangedEventArgs> handler = (_, e) => raised.Add(e.DocumentUri);
 
 		session.ReviewedDocumentChanged += handler;
 

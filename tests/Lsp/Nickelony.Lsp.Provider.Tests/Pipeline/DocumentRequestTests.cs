@@ -28,8 +28,8 @@ public sealed class DocumentRequestTests
 	[TestMethod]
 	public void Constructor_KeepsTheValuesItWasGivenAndDefaultsTheOptionalOnesToNone()
 	{
-		static object build(RequestedDocument _1, TextPosition _2) => new { };
-		static int parse(JsonElement _1, RequestedDocument _2) => 1;
+		Func<RequestedDocument, TextPosition, object> build = static (_, _) => new { };
+		Func<JsonElement, RequestedDocument, int> parse = static (_, _) => 1;
 
 		DocumentRequest<int> request = Create(buildParameters: build, parseResponse: parse);
 

@@ -10,7 +10,7 @@ public sealed partial class CommandRunnerTests
 		CommandRunner runner = CreateRunner(options: null);
 		List<(string? CommandId, int ThreadId)> raised = [];
 
-		void handler(object? _, StateChangedEventArgs e) => raised.Add((e.CommandId, Environment.CurrentManagedThreadId));
+		EventHandler<StateChangedEventArgs> handler = (_, e) => raised.Add((e.CommandId, Environment.CurrentManagedThreadId));
 
 		runner.StateChanged += handler;
 

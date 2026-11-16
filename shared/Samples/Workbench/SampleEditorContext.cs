@@ -279,7 +279,7 @@ internal sealed class SampleEditorContext : IDisposable
 
 	private void Attach(DocumentUri uri, DiagnosticsController controller)
 	{
-		void stamp(object? _1, EventArgs _2) => _ = StampAsync(uri, controller);
+		EventHandler stamp = (_, _) => _ = StampAsync(uri, controller);
 
 		_diagnostics.Attach(uri, controller);
 

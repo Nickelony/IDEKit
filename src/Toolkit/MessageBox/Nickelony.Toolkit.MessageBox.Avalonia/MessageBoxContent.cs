@@ -536,9 +536,9 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	// handled events too still hears a change that a control inside the control of the host already handled.
 	private static Action ListenToChanges(Control control, Action changed)
 	{
-		void text(object? _1, TextChangedEventArgs _2) => changed();
-		void selection(object? _1, SelectionChangedEventArgs _2) => changed();
-		void toggle(object? _1, RoutedEventArgs _2) => changed();
+		EventHandler<TextChangedEventArgs> text = (_, _) => changed();
+		EventHandler<SelectionChangedEventArgs> selection = (_, _) => changed();
+		EventHandler<RoutedEventArgs> toggle = (_, _) => changed();
 
 		control.AddHandler(routedEvent: TextBox.TextChangedEvent, handler: text, routes: RoutingStrategies.Bubble, handledEventsToo: true);
 

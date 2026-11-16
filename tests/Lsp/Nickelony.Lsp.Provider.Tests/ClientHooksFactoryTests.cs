@@ -170,8 +170,7 @@ public sealed class ClientHooksFactoryTests
 	[TestMethod]
 	public void TelemetryEvent_PassesTheHostHookThrough()
 	{
-		static void hook(System.Text.Json.JsonElement _) { }
-
+		Action<System.Text.Json.JsonElement> hook = static _ => { };
 		Assert.AreSame(hook, Create(new LanguageServerFeatureProviderHooks { TelemetryEvent = hook }).TelemetryEvent);
 	}
 

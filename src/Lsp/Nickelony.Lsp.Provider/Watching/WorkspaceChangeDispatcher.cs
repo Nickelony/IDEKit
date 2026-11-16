@@ -563,14 +563,8 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 	private RootWatchState CreateRegisteredWatch(RegisteredWatchPlan plan)
 	{
-		IFileWatcher watcherFactory(
-			string folderPath,
-			Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
-			Action<IFileWatcher, Exception?> onWatcherFailed
-		)
-		{
-			return _context.RegisteredFileWatcherFactory(folderPath, plan.Specifications, dispatchAsync, onWatcherFailed);
-		}
+		FileWatcherFactory watcherFactory = (folderPath, dispatchAsync, onWatcherFailed) =>
+			_context.RegisteredFileWatcherFactory(folderPath, plan.Specifications, dispatchAsync, onWatcherFailed);
 
 		return new RootWatchState(
 			state =>

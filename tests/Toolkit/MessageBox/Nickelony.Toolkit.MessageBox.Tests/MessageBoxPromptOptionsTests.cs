@@ -16,7 +16,7 @@ public sealed class MessageBoxPromptOptionsTests
 	[TestMethod]
 	public void AWithExpression_ChangesOneOptionAndKeepsTheDefault()
 	{
-		static string? check(string text) => text.Length == 0 ? "Enter a name." : null;
+		Func<string, string?> check = text => text.Length == 0 ? "Enter a name." : null;
 
 		MessageBoxPromptOptions options = MessageBoxPromptOptions.Default with
 		{

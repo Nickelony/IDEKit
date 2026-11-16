@@ -8,7 +8,7 @@ public sealed class ConfigurationPathRuleTests
 	[TestMethod]
 	public void Create_WithNoNames_ReturnsTheHookItself()
 	{
-		static bool hook(string _) => true;
+		Func<string, bool> hook = static _ => true;
 		Assert.AreSame(hook, ConfigurationPathRule.Create([], hook, LocalPathComparisonPolicy.CaseSensitive));
 	}
 

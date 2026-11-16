@@ -321,7 +321,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	[TestMethod]
 	public void Constructor_WithAWorkspaceFolderName_HandsItToTheClient()
 	{
-		static string name(string path) => path;
+		Func<string, string> name = static path => path;
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,

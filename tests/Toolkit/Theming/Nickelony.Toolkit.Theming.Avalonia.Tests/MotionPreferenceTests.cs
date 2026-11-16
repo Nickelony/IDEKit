@@ -39,7 +39,7 @@ public sealed class MotionPreferenceTests
 	public void Changed_WhenTheOverrideChangesTheAnswer_IsRaisedOnce()
 	{
 		int count = 0;
-		void handler(object? _1, EventArgs _2) => count++;
+		EventHandler handler = (_, _) => count++;
 
 		MotionPreference.AreAnimationsEnabledOverride = true;
 		MotionPreference.Changed += handler;
@@ -62,7 +62,7 @@ public sealed class MotionPreferenceTests
 	public void Changed_WhenTheOverrideRepeatsTheAnswerOfTheSystem_IsNotRaised()
 	{
 		int count = 0;
-		void handler(object? _1, EventArgs _2) => count++;
+		EventHandler handler = (_, _) => count++;
 
 		MotionPreference.AreAnimationsEnabledOverride = null;
 
