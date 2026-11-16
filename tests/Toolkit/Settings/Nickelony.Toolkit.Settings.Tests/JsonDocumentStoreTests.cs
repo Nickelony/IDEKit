@@ -484,6 +484,44 @@ public sealed class JsonDocumentStoreTests
 	}
 
 	[TestMethod]
+	[DataRow(JsonDocumentConflictPolicy.Refuse)]
+	[DataRow(JsonDocumentConflictPolicy.Merge)]
+	public async Task SaveAsync_OverAFileWithComments_WritesTheFormOfTheDocumentAndDropsTheComments(JsonDocumentConflictPolicy policy)
+	{
+		using var temp = new TemporaryDirectory();
+		string path = temp.GetFilePath("settings.json");
+
+		await File.WriteAllTextAsync(
+			path,
+
+			"""
+			{
+			  // the font the user picked
+			  "Name": "x",
+			  "Size": 12
+			}
+			""",
+
+			Token
+		);
+
+		var store = new JsonDocumentStore<FakeSettings>(
+			filePath: path,
+			typeInfo: FakeSettings.CommentedTypeInfo,
+			createDefaults: static () => new FakeSettings(),
+			options: new JsonDocumentStoreOptions { ConflictPolicy = policy }
+		);
+
+		JsonDocumentLoadResult<FakeSettings> load = await store.LoadAsync(Token);
+		JsonDocumentSaveResult saved = await store.SaveAsync(new FakeSettings { Name = "x", Size = 14 }, Token);
+
+		Assert.AreEqual(JsonDocumentLoadOutcome.Read, load.Outcome);
+		Assert.AreEqual(JsonDocumentSaveOutcome.Saved, saved.Outcome);
+		Assert.DoesNotContain("//", await File.ReadAllTextAsync(path, Token));
+		Assert.AreEqual(14, (await CreateStore(path).LoadAsync(Token)).Value.Size);
+	}
+
+	[TestMethod]
 	public void Constructor_WithABlankPath_Throws() => Assert.ThrowsExactly<ArgumentException>(() => CreateStore(" "));
 
 	[TestMethod]

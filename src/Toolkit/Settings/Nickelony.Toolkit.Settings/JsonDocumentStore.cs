@@ -239,7 +239,8 @@ public sealed class JsonDocumentStore<T>
 	/// and the store creates the folder of the file when it is missing. A file that another program changed,
 	/// created or deleted since the last load or save ends the save as <see cref="JsonDocumentSaveOutcome.Conflict"/>:
 	/// the store reloads the file, raises <see cref="Changed"/>, and rejects the file when it cannot be read
-	/// as the document.
+	/// as the document. A save writes the form of the document, not an edit of the file, so a comment that the file
+	/// held is lost when the serializer skips comments, and so is the layout of a hand edit.
 	/// </remarks>
 	public async Task<JsonDocumentSaveResult> SaveAsync(T document, CancellationToken cancellationToken = default)
 	{

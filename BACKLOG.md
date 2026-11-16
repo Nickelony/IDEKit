@@ -496,6 +496,17 @@ the conflict rule of [`docs/KeyPositionDesign.md`](docs/KeyPositionDesign.md), a
 Done when a binding by symbol fires on the layouts that type the symbol by different keys, tests simulate
 such layouts, the settings round-trip the form and the sample binds one.
 
+### SETTINGS-1 - Keep the comments and the layout of a settings file on a save
+**Value 45 · L · feature · Nickelony.Toolkit.Settings**
+
+A save of `JsonDocumentStore` writes the form of the document, so a comment in a file that the serializer lets the store
+read is lost on the next save, and so is the layout of a hand edit. Visual Studio Code edits `settings.json` in place
+with the JSONC `modify` function and keeps both. The store edits only the properties whose value changed, in the text of
+the file it last read, and falls back to writing the document when the text no longer parses.
+
+Done when a save over a file with line comments, block comments and trailing commas changes only the edited properties,
+a three-way merge keeps the comments of the other writer, and the guide no longer states the loss.
+
 ### UNDO-2 - Name a history for people in a refusal message
 **Value 55 · S · feature · Nickelony.Toolkit.Undo**
 

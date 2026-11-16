@@ -99,6 +99,11 @@ bytes it saw, and a save compares it with the file once the new content is stage
 - **The `Merge` conflict policy merges instead.** [Two writers](#merging-two-writers) that change different
   settings both keep their change.
 
+A save writes the form of the document, not an edit of the file. When the serializer options of the document
+skip comments (`ReadCommentHandling`), the file may hold comments and still load, and the next save drops them,
+because the store composes the file from the document and keeps no text of the old one. A host that accepts that
+loss for a file that a program writes can skip comments; a host whose users annotate the file should not.
+
 An edit made in the moment between that comparison and the replace is not detected, because nothing locks the file
 against other programs.
 
