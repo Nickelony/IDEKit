@@ -31,20 +31,45 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 /// and closes it by the rules every feature popup shares.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The popup closes on its own on Esc,
-/// when the text area loses keyboard focus, when its window deactivates, when the text area replaces its document,
-/// when the toolkit closes it, and, when the presenter is created with <c>closesOnTextChange</c>,
-/// on any change of the document's text, typed or not. Each such close raises <see cref="Dismissed"/>,
-/// and <see cref="Hide"/> raises nothing. The close handlers are subscribed only while the popup is open.
-/// </para>
-/// <para>
-/// One popup serves every show, so a show while the popup is open replaces
-/// its content and its anchor at once. The anchor is a text anchor, so it follows an edit before it, and the popup
-/// moves with the text when the view scrolls. A show while the text area's window is inactive, or while the text area
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The popup closes on its own on Esc, when the text area loses keyboard focus, when its window deactivates,
+/// when the text area replaces its document, and when the toolkit closes it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// When the presenter is created with <c>closesOnTextChange</c>, the popup also closes on any change
+/// of the document's text, typed or not.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Each such close raises <see cref="Dismissed"/>, and <see cref="Hide"/> raises nothing. The close handlers
+/// are subscribed only while the popup is open.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// One popup serves every show, so a show while the popup is open replaces its content and its anchor at once.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The anchor is a text anchor, so it follows an edit before it, and the popup moves with the text
+/// when the view scrolls.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A show while the text area's window is inactive, or while the text area
 /// has no document, hides the popup instead, because a topmost popup of an inactive window would cover the application
-/// in the foreground. The presenter must be used on the text area's thread.
-/// </para>
+/// in the foreground.
+/// </description>
+/// </item>
+/// <item><description>The presenter must be used on the text area's thread.</description></item>
+/// </list>
 /// </remarks>
 internal sealed class FeaturePopupPresenter : IDisposable
 {
