@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.Settings.QuickPick
 
-**A JSON file for the recent items of a quick pick** of [`Nickelony.Toolkit.QuickPick`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/README.md), in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: it implements `IQuickPickRecentStore` over a settings file that a rejected file protects.
+**A JSON file for the recent items of a quick pick** of [`Nickelony.Toolkit.QuickPick`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/README.md), in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: it implements `IQuickPickRecentStore` over a settings file that the store does not overwrite while the file is rejected.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Settings.QuickPick.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Settings.QuickPick)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

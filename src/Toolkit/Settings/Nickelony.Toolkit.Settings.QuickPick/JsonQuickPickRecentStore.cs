@@ -5,7 +5,8 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.Settings.QuickPick;
 
 /// <summary>
-/// Keeps the recently accepted items of a quick pick in a JSON settings file that a rejected file protects.
+/// Keeps the recently accepted items of a quick pick in a JSON settings file, which the store does not overwrite
+/// while the file is rejected.
 /// </summary>
 /// <remarks>
 /// The file holds an object whose members are the mode
