@@ -25,17 +25,17 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// </param>
 /// <param name="Diff">The pending hunks, from <paramref name="BeforeText"/> to <paramref name="AfterText"/>.</param>
 /// <param name="AcceptedHunkCount">
-/// The number of hunks the person accepted and that still hold. A decision that changed the document
-/// and that the person undid in the editor is pending again after the next refresh, so it counts no more.
+/// The number of hunks the user accepted and that still hold. A decision that changed the document and that the user
+/// undid in the editor is pending again after the next refresh, so it counts no more.
 /// </param>
 /// <param name="RejectedHunkCount">
-/// The number of hunks the person rejected, counted as <paramref name="AcceptedHunkCount"/> is.
+/// The number of hunks the user rejected, counted as <paramref name="AcceptedHunkCount"/> is.
 /// </param>
 /// <remarks>
 /// <para>
-/// A person accepts a hunk to have the document hold its lines of <paramref name="AfterText"/>,
+/// The user accepts a hunk to have the document hold its lines of <paramref name="AfterText"/>,
 /// and rejects it to have the document hold its lines of <paramref name="BeforeText"/>. A proposal changes the document
-/// when the person accepts a hunk, and an applied change changes it when the person rejects one.
+/// when the user accepts a hunk, and an applied change changes it when the user rejects one.
 /// </para>
 /// <para>
 /// The record is a snapshot: an action of the session produces a new one, and the earlier ones keep their values.
@@ -56,6 +56,6 @@ public sealed record ChangeReviewDocument(
 	/// <summary>The text the document holds now, as far as the review knows.</summary>
 	public string CurrentText => IsApplied ? AfterText : BeforeText;
 
-	/// <summary>Whether no hunk is pending, so the person settled the whole change for this document.</summary>
+	/// <summary>Whether no hunk is pending, so the user settled the whole change for this document.</summary>
 	public bool IsResolved => !Diff.HasChanges;
 }

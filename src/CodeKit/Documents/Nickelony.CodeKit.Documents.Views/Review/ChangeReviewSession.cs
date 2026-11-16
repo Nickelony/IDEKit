@@ -9,29 +9,47 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A change runs from a before text to an after text, and the hunks between them are the pending hunks.
-/// A proposal is a change the document does not hold yet: accepting a hunk replaces the document with its text
-/// plus that hunk through <see cref="IDocumentViewCoordinator.ReplaceAsync"/>, so every view follows and an editor
-/// records one undo step, and rejecting a hunk takes it out of the proposal and leaves the document alone.
-/// An applied change, such as a write of another program to the file of an open document, is a change
-/// the document holds already: accepting a hunk leaves the document alone, and rejecting one replaces the document
-/// with the earlier lines of that hunk in one undo step.
+/// A change runs from a before text to an after text, and the hunks between them are the pending hunks. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reviewing-a-change">document views guide</see>
+/// covers what a hunk shows where typing and the change touch the same lines.
 /// </para>
-/// <para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A proposal is a change the document does not hold yet. Accepting a hunk replaces the document with its text
+/// plus that hunk through <see cref="IDocumentViewCoordinator.ReplaceAsync"/>, so every view follows and an editor
+/// records one undo step. Rejecting a hunk takes it out of the proposal and leaves the document alone.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// An applied change, such as a write of another program to the file of an open document, is a change
+/// the document holds already. Accepting a hunk leaves the document alone, and rejecting one replaces the document
+/// with the earlier lines of that hunk in one undo step.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Every action first has the views publish their edits and compares the store's text
 /// with the text the review last saw. A document that changed since then, because the user typed or undid a decision,
-/// is diffed again and the action does nothing and reports <see cref="ChangeReviewOutcome.Rebased"/>,
-/// so a hunk never lands on text it was not computed for. The typed text
-/// carries into the other side of the change, so a hunk never removes a line the user typed; the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reviewing-a-change">document views guide</see>
-/// says what a hunk shows where the typing and the change touch the same lines. The actions run one at a time,
-/// and they are safe to call from any thread.
-/// </para>
-/// <para>
+/// is diffed again. The action does nothing and reports <see cref="ChangeReviewOutcome.Rebased"/>, so a hunk
+/// never lands on text it was not computed for.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The typed text carries into the other side of the change, so a hunk never removes a line the user typed.
+/// </description>
+/// </item>
+/// <item><description>The actions run one at a time, and they are safe to call from any thread.</description></item>
+/// <item>
+/// <description>
 /// A document that took another URI keeps its place in the review under the new one. A document that closed
 /// leaves the review, and the action that notices it reports <see cref="ChangeReviewOutcome.DocumentClosed"/>
 /// after the other documents took the action.
-/// </para>
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 public sealed class ChangeReviewSession : IDisposable
 {
@@ -58,10 +76,13 @@ public sealed class ChangeReviewSession : IDisposable
 	}
 
 	/// <summary>
-	/// Raised, on the thread of the coordinator's dispatcher, after the text of a reviewed document changed
-	/// without an action of this session or the document took another URI or closed, so a host that shows the review
-	/// calls <see cref="RefreshAsync"/>.
+	/// Raised after the text of a reviewed document changed without an action of this session, or the document took
+	/// another URI or closed.
 	/// </summary>
+	/// <remarks>
+	/// It is raised on the thread of the coordinator's dispatcher, so a host that shows the review
+	/// calls <see cref="RefreshAsync"/>.
+	/// </remarks>
 	public event EventHandler<ReviewedDocumentChangedEventArgs>? ReviewedDocumentChanged;
 
 	/// <summary>
@@ -413,7 +434,7 @@ public sealed class ChangeReviewSession : IDisposable
 		);
 	}
 
-	/// <summary>Stops watching the documents. The documents keep the hunks that were accepted.</summary>
+	/// <summary>Stops watching the documents, which keep the hunks that were accepted.</summary>
 	/// <remarks>
 	/// The action that runs finishes, and an action that waits for it throws <see cref="ObjectDisposedException"/>.
 	/// </remarks>
