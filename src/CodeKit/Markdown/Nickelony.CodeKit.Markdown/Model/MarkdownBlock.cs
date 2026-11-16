@@ -96,9 +96,12 @@ public sealed record MarkdownTableCell(IReadOnlyList<MarkdownBlock> Blocks, Mark
 /// <summary>The horizontal alignment of a table column.</summary>
 public enum MarkdownColumnAlignment
 {
+	/// <summary>Cell content sits against the left edge of the column.</summary>
 	Left,
 
+	/// <summary>Cell content is centered in the column.</summary>
 	Center,
 
+	/// <summary>Cell content sits against the right edge of the column.</summary>
 	Right,
 }
