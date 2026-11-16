@@ -524,6 +524,14 @@ internal sealed class SampleWindow : Window
 
 		foreach (ListBox list in new[] { _outline, _problems, _references, _hierarchy, _searchResults }.Concat(_dragLists))
 			list.ItemContainerStyle = rowStyle;
+
+		// A style of its own would replace the Fluent row, which is what gives a tree row the foreground of the theme, so the tree builds on it too.
+		var treeRowStyle = new Style(typeof(TreeViewItem), application.TryFindResource(typeof(TreeViewItem)) as Style);
+
+		treeRowStyle.Setters.Add(new Setter(MinHeightProperty, 0.0));
+		treeRowStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(left: 4, top: 2, right: 4, bottom: 2)));
+
+		GroupTree.ItemContainerStyle = treeRowStyle;
 	}
 
 	// The quick pick shows Light until its Dark dictionary is merged into the application, and under high contrast it follows the system the way the
@@ -996,6 +1004,9 @@ internal sealed class SampleWindow : Window
 		return grid;
 	}
 
+	/// <summary>The tree of the Nested lists tab, which a test reads.</summary>
+	internal TreeView GroupTree { get; private set; } = new();
+
 	// A tree of groups and an inbox of models under the one hub of the window: a node lands before, after or inside another, a model moves between the tree
 	// and the inbox, and a group that the pointer rests on expands.
 	private Grid CreateNestedLists()
@@ -1014,14 +1025,10 @@ internal sealed class SampleWindow : Window
 		groups.VisualTree = text;
 
 		var tree = new TreeView { ItemsSource = Workbench.DragLists.Outline };
-		var rowStyle = new Style(typeof(TreeViewItem));
-
-		rowStyle.Setters.Add(new Setter(MinHeightProperty, 0.0));
-		rowStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(left: 4, top: 2, right: 4, bottom: 2)));
 
 		tree.Resources.Add(new DataTemplateKey(typeof(SampleGroup)), groups);
-		tree.ItemContainerStyle = rowStyle;
 
+		GroupTree = tree;
 		AutomationProperties.SetAutomationId(tree, "GroupTree");
 
 		DragAndDropBehavior.SetHub(tree, Workbench.DragHub);
