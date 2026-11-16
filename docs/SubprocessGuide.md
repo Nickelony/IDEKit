@@ -185,18 +185,21 @@ started before `Bind` ran is not in the job and outlives the host, which a launc
 Every other platform has no kernel-level guard in this package, so there
 `PlatformChildProcessGuard.Instance` is a no-op, and only a graceful shutdown and `Process.Kill` end a child.
 
-`PlatformChildProcessGuard.WithWatchdog` is the opt-in guard of Linux and macOS, and the job object on Windows. On
-Linux and macOS it starts a watchdog shell beside each bound child, and the watchdog polls once a second for the host
-process. When the host is gone, whether it crashed, was killed or exited, the watchdog ends the child and the
-descendants of the child that `pgrep -P` reports. The guarantee is weaker than the job object:
+`PlatformChildProcessGuard.WithWatchdog` is the opt-in guard of Linux and macOS. On Windows it is the job object, the same
+guard as `PlatformChildProcessGuard.Instance`. On Linux and macOS it starts a watchdog shell beside each bound child, and
+the watchdog polls once a second for the host process. When the host is gone, whether it crashed, was killed or exited,
+the watchdog ends the child and the descendants of the child that `pgrep -P` reports. The guarantee is weaker than the
+job object:
 
 - A bind costs one process start.
 - The watchdog identifies the host by process ID, so an ID that the operating system reuses within the poll interval
   defeats it.
 - The watchdog identifies the child by process ID and start time, so a child that exited and whose ID another process
-  reused is not ended with the host. The start time is the field of `/proc/<pid>/stat` on Linux and what `ps` prints
-  on macOS, which has the resolution of a second. A reuse in the moment between the start of the child and the first
-  lookup of its start time is not detected, and where neither source is readable the check falls back to the ID.
+  reused is not ended with the host.
+- The start time is the field of `/proc/<pid>/stat` on Linux and what `ps` prints on macOS, which has the resolution of
+  a second.
+- A reuse in the moment between the start of the child and the first lookup of its start time is not detected, and where
+  neither source is readable the check falls back to the ID.
 - The watchdog ignores the hang-up, interrupt, terminate and quit signals, so a signal to the process group or the
   terminal of the host ends the host, and the watchdog still ends the child. A kill signal sent to the whole group ends
   the watchdog with the host and the child.
@@ -228,8 +231,8 @@ already exited, and the process runs unguarded. A host that owns a container or 
 
 An application opened from the Finder or a desktop launcher gets the bare environment of the session, so its `PATH`
 lacks the folders where a terminal finds `dotnet`, `git`, `node` and a language server. `ProcessRunner` searches the
-`PATH` of the host process for a name without a folder, and never one that a request sets in `EnvironmentVariables`,
-so the host reads the environment of the login shell once and applies it to its own process:
+`PATH` of the host process for a name without a folder, and never the `PATH` that a request sets in `EnvironmentVariables`.
+A host therefore reads the environment of the login shell once and applies it to its own process:
 
 ```csharp
 if (LoginShellEnvironmentReader.IsNeeded)
