@@ -142,6 +142,15 @@ Renaming a document whose expected source stamp is missing retargets the documen
 without a file-system move, so a not-yet-saved document can be renamed and later saved at the new path.
 A directory rename does the same when the source directory does not exist on disk and tracked documents lie below
 it: it retargets them without a move and reports `DestinationExists` when anything exists at the destination.
+
+A rename with `ReplaceExisting` deletes the file at the destination first, once the source file proved current, and
+then moves the document's file there, so a document follows its file onto a path that an overwrite replaces. The
+delete and the move are two steps, so a failed move leaves the destination deleted. A destination that another
+tracked document shows reports `DestinationInUse`, a destination directory reports `DestinationExists`, and a
+rename of an unsaved document never replaces anything. A directory rename accepts `ReplaceExisting` too and deletes
+the destination directory with everything below it, except an ancestor of the source or a directory inside it,
+which report `DestinationExists`.
+
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.
 

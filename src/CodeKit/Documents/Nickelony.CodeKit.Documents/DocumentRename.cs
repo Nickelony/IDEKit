@@ -7,14 +7,32 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The source stamp that must still match before the move.</param>
 /// <param name="DestinationPath">The path that receives the moved file.</param>
+/// <param name="ReplaceExisting">
+/// Whether a file that exists at the destination is deleted before the move, so the document follows the file
+/// onto a path that an overwrite replaces; defaults to <see langword="false"/>.
+/// </param>
 /// <remarks>
+/// <para>
 /// The expected source stamp protects the move from an external source-file change.
-/// A request whose expected stamp is missing retargets the document identity without a file-system move and keeps
-/// the missing stamp, so a later commit creates the file at the new path. The source is re-checked before the retarget,
-/// reporting <see cref="DocumentRenameOutcome.ExternalFileConflict"/> for a file or directory that appeared
-/// and <see cref="DocumentRenameOutcome.DestinationExists"/> for an existing destination.
+/// A request whose expected stamp is missing retargets the document identity without a file-system
+/// move and keeps the missing stamp, so a later commit creates the file at the new path. The source is re-checked
+/// before the retarget, reporting <see cref="DocumentRenameOutcome.ExternalFileConflict"/> for a file
+/// or directory that appeared and <see cref="DocumentRenameOutcome.DestinationExists"/> for an existing destination,
+/// even with <paramref name="ReplaceExisting"/>.
+/// </para>
+/// <para>
+/// A replacing rename deletes the destination file only after the source file proved current, and the delete
+/// and the move are two steps, so a failure of the move leaves the destination deleted. A destination that a tracked
+/// document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination
+/// directory reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently.
+/// </para>
 /// </remarks>
-public sealed record DocumentRenameRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp, string DestinationPath);
+public sealed record DocumentRenameRequest(
+	DocumentRequestIdentity Identity,
+	FileStamp ExpectedOnDiskStamp,
+	string DestinationPath,
+	bool ReplaceExisting = false
+);
 
 /// <summary>Describes the outcome of renaming a document.</summary>
 public enum DocumentRenameOutcome

@@ -253,6 +253,9 @@ internal sealed class DocumentRelocator
 		if (!request.ExpectedOnDiskStamp.Exists)
 			return await RenameMissingSourceAsync(request, document, destinationUri, cancellationToken).ConfigureAwait(false);
 
+		if (request.ReplaceExisting && await ClearDestinationAsync(request, document, destinationUri, cancellationToken).ConfigureAwait(false) is { } refused)
+			return refused;
+
 		FileMoveResult move = await _fileSystem
 			.MoveAsync(
 				sourcePath: document.DocumentUri.GetFilePath(),
@@ -279,6 +282,58 @@ internal sealed class DocumentRelocator
 			?? await _io.ResolveMovedStampAsync(destinationUri.GetFilePath(), request.ExpectedOnDiskStamp, cancellationToken).ConfigureAwait(false);
 
 		return CompleteRename(request, document, destinationUri, onDiskStamp: movedStamp);
+	}
+
+	// Deletes the file at the destination of a replacing rename, once the source file proved current, so a stale request replaces nothing.
+	// A destination that is the source itself under another case, or that is no file, is left to the move. Returns the result that stops
+	// the rename, or null to proceed.
+	private async Task<DocumentRenameResult?> ClearDestinationAsync(
+		DocumentRenameRequest request,
+		LogicalDocument document,
+		DocumentUri destinationUri,
+		CancellationToken cancellationToken
+	)
+	{
+		if (_identity.Comparer.Equals(document.DocumentUri, destinationUri))
+			return null;
+
+		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(document.DocumentUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
+
+		if (sourceStamp != request.ExpectedOnDiskStamp)
+		{
+			return CreateRenameResult(
+				request,
+				outcome: DocumentRenameOutcome.ExternalFileConflict,
+				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
+				observedOnDiskStamp: sourceStamp,
+				failure: new DocumentOperationFailure(DocumentOperationFailureCodes.ExternalFileConflict, "The source file changed before the rename.")
+			);
+		}
+
+		FileStamp destinationStamp = await _fileSystem.CaptureStampAsync(destinationUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
+
+		if (!destinationStamp.Exists)
+			return null;
+
+		FileDeleteResult deleted = await _fileSystem.DeleteAsync(destinationUri.GetFilePath(), destinationStamp, cancellationToken).ConfigureAwait(false);
+
+		if (deleted.Outcome == FileDeleteOutcome.Deleted)
+			return null;
+
+		return CreateRenameResult(
+			request,
+
+			outcome: deleted.Outcome switch
+			{
+				FileDeleteOutcome.ExternalFileConflict => DocumentRenameOutcome.DestinationExists,
+				FileDeleteOutcome.Canceled => DocumentRenameOutcome.Canceled,
+				_ => DocumentRenameOutcome.MoveFailed,
+			},
+
+			snapshot: CreateSnapshotUnderLock(_syncRoot, document),
+			observedOnDiskStamp: deleted.ObservedOnDiskStamp,
+			failure: deleted.Failure
+		);
 	}
 
 	// Retargets a document whose source file does not exist. The source is re-checked: a file or

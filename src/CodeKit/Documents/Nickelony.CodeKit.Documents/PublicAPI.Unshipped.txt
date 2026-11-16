@@ -158,11 +158,13 @@ Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Renamed = 1 -> Nickel
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameOutcome
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest!
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.Deconstruct(out string! SourceDirectoryPath, out string! DestinationDirectoryPath) -> void
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.Deconstruct(out string! SourceDirectoryPath, out string! DestinationDirectoryPath, out bool ReplaceExisting) -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.DestinationDirectoryPath.get -> string!
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.DestinationDirectoryPath.init -> void
-Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.DocumentDirectoryRenameRequest(string! SourceDirectoryPath, string! DestinationDirectoryPath) -> void
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.DocumentDirectoryRenameRequest(string! SourceDirectoryPath, string! DestinationDirectoryPath, bool ReplaceExisting = false) -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.Equals(Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest? other) -> bool
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.ReplaceExisting.get -> bool
+Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.ReplaceExisting.init -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.SourceDirectoryPath.get -> string!
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest.SourceDirectoryPath.init -> void
 Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult
@@ -329,15 +331,17 @@ Nickelony.CodeKit.Documents.DocumentRenameOutcome.StaleDocumentInstance = 5 -> N
 Nickelony.CodeKit.Documents.DocumentRenameOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentRenameOutcome
 Nickelony.CodeKit.Documents.DocumentRenameRequest
 Nickelony.CodeKit.Documents.DocumentRenameRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentRenameRequest!
-Nickelony.CodeKit.Documents.DocumentRenameRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, out string! DestinationPath) -> void
+Nickelony.CodeKit.Documents.DocumentRenameRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, out string! DestinationPath, out bool ReplaceExisting) -> void
 Nickelony.CodeKit.Documents.DocumentRenameRequest.DestinationPath.get -> string!
 Nickelony.CodeKit.Documents.DocumentRenameRequest.DestinationPath.init -> void
-Nickelony.CodeKit.Documents.DocumentRenameRequest.DocumentRenameRequest(Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, string! DestinationPath) -> void
+Nickelony.CodeKit.Documents.DocumentRenameRequest.DocumentRenameRequest(Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, string! DestinationPath, bool ReplaceExisting = false) -> void
 Nickelony.CodeKit.Documents.DocumentRenameRequest.Equals(Nickelony.CodeKit.Documents.DocumentRenameRequest? other) -> bool
 Nickelony.CodeKit.Documents.DocumentRenameRequest.ExpectedOnDiskStamp.get -> Nickelony.CodeKit.Documents.FileSystem.FileStamp
 Nickelony.CodeKit.Documents.DocumentRenameRequest.ExpectedOnDiskStamp.init -> void
 Nickelony.CodeKit.Documents.DocumentRenameRequest.Identity.get -> Nickelony.CodeKit.Documents.DocumentRequestIdentity
 Nickelony.CodeKit.Documents.DocumentRenameRequest.Identity.init -> void
+Nickelony.CodeKit.Documents.DocumentRenameRequest.ReplaceExisting.get -> bool
+Nickelony.CodeKit.Documents.DocumentRenameRequest.ReplaceExisting.init -> void
 Nickelony.CodeKit.Documents.DocumentRenameResult
 Nickelony.CodeKit.Documents.DocumentRenameResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentRenameResult!
 Nickelony.CodeKit.Documents.DocumentRenameResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRenameOutcome Outcome, out Nickelony.CodeKit.Documents.DocumentRequestIdentity RequestedIdentity, out Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot, out Nickelony.CodeKit.Documents.FileSystem.FileStamp? ObservedOnDiskStamp, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void

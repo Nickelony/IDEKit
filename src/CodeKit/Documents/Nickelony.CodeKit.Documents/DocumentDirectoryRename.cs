@@ -5,14 +5,27 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Requests a directory move and the document identity updates it implies.</summary>
 /// <param name="SourceDirectoryPath">The directory path that is moved.</param>
 /// <param name="DestinationDirectoryPath">The path that receives the moved directory.</param>
+/// <param name="ReplaceExisting">
+/// Whether a directory that exists at the destination is deleted with everything below it before the move,
+/// so the documents follow the folder onto a path that an overwrite replaces; defaults to <see langword="false"/>.
+/// </param>
 /// <remarks>
+/// <para>
 /// Every tracked descendant of the source directory is part
 /// of the operation: the directory move applies to the complete directory on disk, so each descendant's identity path
 /// is rebased onto the destination and each descendant's file stamp is validated against the stamp the store currently
 /// tracks before the move starts. A descendant whose file changed since the store last observed it stops the operation
 /// with <see cref="DocumentDirectoryRenameOutcome.ExternalFileConflict"/>.
+/// </para>
+/// <para>
+/// A replacing rename deletes the destination directory before the move, and the delete
+/// and the move are two steps, so a failure of the move leaves the destination deleted. A tracked document
+/// at or below the destination reports <see cref="DocumentDirectoryRenameOutcome.DestinationInUse"/>, and a destination
+/// that contains the source or lies inside it reports <see cref="DocumentDirectoryRenameOutcome.DestinationExists"/>,
+/// because deleting it would delete the source.
+/// </para>
 /// </remarks>
-public sealed record DocumentDirectoryRenameRequest(string SourceDirectoryPath, string DestinationDirectoryPath);
+public sealed record DocumentDirectoryRenameRequest(string SourceDirectoryPath, string DestinationDirectoryPath, bool ReplaceExisting = false);
 
 /// <summary>Describes the outcome of renaming a directory and its tracked documents.</summary>
 public enum DocumentDirectoryRenameOutcome

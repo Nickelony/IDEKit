@@ -134,6 +134,71 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
+	public async Task Move_OfADocumentThatReplacesAFile_RenamesTheDocumentOntoItAndKeepsItsUnsavedText()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "from a");
+		string destination = host.Write(Path.Combine("sub", "a.txt"), "from the folder");
+
+		FakePublishingView view = new("view");
+
+		DocumentSnapshot opened = await host.OpenAsync(source, view);
+		await host.MakeUnsavedAsync(source, "from a, edited");
+		await Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true));
+
+		Assert.IsFalse(host.IsTracked(source));
+		Assert.IsTrue(host.Store.TryGetSnapshot(DocumentUri.FromLocalPath(destination), out DocumentSnapshot? moved));
+		Assert.AreEqual(opened.DocumentKey, moved.DocumentKey);
+		Assert.AreEqual("from a, edited", moved.Content);
+		Assert.IsTrue(moved.IsDirty);
+		Assert.IsFalse(File.Exists(source));
+		Assert.AreEqual("from a", File.ReadAllText(destination));
+		Assert.AreEqual(destination, view.DocumentPath, "The view follows the document onto the replaced path.");
+	}
+
+	[TestMethod]
+	public async Task Move_OfADocumentOntoAFileAnotherDocumentShows_FailsWithAnIOException_AndChangesNothing()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string source = host.Write("a.txt", "alpha");
+		string destination = host.Write("b.txt", "beta");
+
+		await host.OpenAsync(source);
+		await host.OpenAsync(destination);
+
+		await Assert.ThrowsExactlyAsync<IOException>(() => Task.Run(() => host.FileSystem.Move(source, destination, overwrite: true)));
+
+		Assert.IsTrue(host.IsTracked(source));
+		Assert.AreEqual("alpha", File.ReadAllText(source));
+		Assert.AreEqual("beta", File.ReadAllText(destination));
+	}
+
+	[TestMethod]
+	public async Task Move_OfAFolderWithADocumentBelow_ThatReplacesAFolder_RekeysTheDocumentUnderIt()
+	{
+		await using DocumentFileTestHost host = new();
+
+		string file = host.Write(Path.Combine("lib", "util.txt"), "util");
+		string stale = host.Write(Path.Combine("library", "old.txt"), "old");
+		string lib = Path.Combine(host.Folder, "lib");
+		string library = Path.Combine(host.Folder, "library");
+		string movedFile = Path.Combine(library, "util.txt");
+
+		FakePublishingView view = new("view");
+
+		await host.OpenAsync(file, view);
+		await Task.Run(() => host.FileSystem.Move(lib, library, overwrite: true));
+
+		Assert.IsFalse(host.IsTracked(file));
+		Assert.IsTrue(host.IsTracked(movedFile));
+		Assert.IsFalse(Directory.Exists(lib));
+		Assert.IsFalse(File.Exists(stale), "The replaced folder is gone with everything below it.");
+		Assert.AreEqual(movedFile, view.DocumentPath);
+	}
+
+	[TestMethod]
 	public async Task Move_OfADocumentOntoAnExistingFile_FailsWithAnIOException_AndChangesNothing()
 	{
 		await using DocumentFileTestHost host = new();

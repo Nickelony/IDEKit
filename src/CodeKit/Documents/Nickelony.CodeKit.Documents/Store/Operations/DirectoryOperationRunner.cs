@@ -628,6 +628,9 @@ internal sealed class DirectoryOperationRunner
 		}
 		else
 		{
+			if (request.ReplaceExisting && await ClearDestinationAsync(request, documents, destinationDirectoryId, cancellationToken: linkedCancellation.Token).ConfigureAwait(false) is { } refused)
+				return refused;
+
 			// The normalized directory ids are handed to the file system, so a case-sensitive file
 			// system is not at the mercy of the caller's display spelling; this batch move passes both
 			// normalized directory ids, and a single rename moves to its normalized destination id the
@@ -693,6 +696,52 @@ internal sealed class DirectoryOperationRunner
 
 			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.Renamed, CreateSnapshots(documents));
 		}
+	}
+
+	// Deletes the directory at the destination of a replacing rename, once the tracked descendants proved current. A destination that
+	// holds no directory is left to the move, and one that contains the source or lies inside it is refused, because deleting it would
+	// delete the source. Returns the result that stops the rename, or null to proceed.
+	private async Task<DocumentDirectoryRenameResult?> ClearDestinationAsync(
+		DocumentDirectoryRenameRequest request,
+		List<LogicalDocument> documents,
+		string destinationDirectoryId,
+		CancellationToken cancellationToken
+	)
+	{
+		FileStamp destinationStamp = await _fileSystem.CaptureStampAsync(destinationDirectoryId, cancellationToken).ConfigureAwait(false);
+
+		if (!destinationStamp.IsDirectory)
+			return null;
+
+		if (
+			LocalPath.TryNormalize(request.SourceDirectoryPath, out string sourceDirectoryId)
+			&& (
+				_comparer.IsDirectoryOrDescendant(sourceDirectoryId, destinationDirectoryId)
+				|| _comparer.IsDirectoryOrDescendant(destinationDirectoryId, sourceDirectoryId)
+			)
+		)
+		{
+			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationExists, CreateSnapshotsUnderLock(documents));
+		}
+
+		FileDeleteResult deleted = await _fileSystem.DeleteDirectoryAsync(destinationDirectoryId, cancellationToken).ConfigureAwait(false);
+
+		if (deleted.Outcome == FileDeleteOutcome.Deleted)
+			return null;
+
+		return CreateDirectoryRenameResult(
+			request,
+
+			outcome: deleted.Outcome switch
+			{
+				FileDeleteOutcome.Canceled => DocumentDirectoryRenameOutcome.Canceled,
+				FileDeleteOutcome.ExternalFileConflict => DocumentDirectoryRenameOutcome.DestinationExists,
+				_ => DocumentDirectoryRenameOutcome.MoveFailed,
+			},
+
+			snapshots: CreateSnapshotsUnderLock(documents),
+			failure: deleted.Failure
+		);
 	}
 
 	// Whether nothing exists at the path, neither a file nor a directory.
