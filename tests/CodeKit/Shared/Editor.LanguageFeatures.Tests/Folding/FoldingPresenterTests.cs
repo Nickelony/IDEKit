@@ -1,16 +1,21 @@
 #if AVALONIA
 using AvaloniaEdit;
 using AvaloniaEdit.Folding;
+using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.Text;
+using Color = Avalonia.Media.Color;
+using SolidColorBrush = Avalonia.Media.SolidColorBrush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Folding;
+using Nickelony.CodeKit.Editor.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Folding;
@@ -48,6 +53,27 @@ public sealed class FoldingPresenterTests
 		Assert.AreEqual(3, sections[0].EndOffset);
 		Assert.IsTrue(string.IsNullOrEmpty(sections[0].Title));
 		Assert.AreEqual("...", sections[1].Title);
+	}
+
+	[TestMethod]
+	public void Dispose_StopsFollowingThePlaceholderKeyOfTheTheme()
+	{
+		TextEditor editor = TestHost.CreateEditor(Text);
+
+		var first = new SolidColorBrush(Color.FromRgb(0x11, 0x22, 0x33));
+		var second = new SolidColorBrush(Color.FromRgb(0x44, 0x55, 0x66));
+
+		editor.TextArea.TextView.Resources[EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground] = first;
+
+		var presenter = new FoldingPresenter(editor.TextArea, configureMargin: null);
+
+		Assert.AreSame(first, FoldingElementGenerator.TextBrush);
+
+		presenter.Dispose();
+		editor.TextArea.TextView.Resources[EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground] = second;
+
+		// The brush belongs to the process, so a disposed presenter must leave it to the presenters that are still alive.
+		Assert.AreSame(first, FoldingElementGenerator.TextBrush);
 	}
 
 	[TestMethod]

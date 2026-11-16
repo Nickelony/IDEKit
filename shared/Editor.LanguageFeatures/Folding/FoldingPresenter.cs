@@ -81,7 +81,7 @@ internal sealed class FoldingPresenter : IDisposable
 			s_fallbackPlaceholderBrush
 		);
 
-		_placeholderSource.Changed += (_, _) => ApplyPlaceholderBrush();
+		_placeholderSource.Changed += HandlePlaceholderChanged;
 
 		ApplyPlaceholderBrush();
 
@@ -136,12 +136,17 @@ internal sealed class FoldingPresenter : IDisposable
 
 		_manager = null;
 
+		// A disposed presenter must not write the process-wide brush again when its theme changes.
+		_placeholderSource.Changed -= HandlePlaceholderChanged;
+
 		// The manager removes only the margin it installed, which this presenter replaced, so the chevron margin is removed here.
 		if (_margin is { } margin)
 			_textArea.LeftMargins.Remove(margin);
 
 		FoldingManager.Uninstall(manager);
 	}
+
+	private void HandlePlaceholderChanged(object? sender, EventArgs e) => ApplyPlaceholderBrush();
 
 	private void ApplyPlaceholderBrush()
 	{
