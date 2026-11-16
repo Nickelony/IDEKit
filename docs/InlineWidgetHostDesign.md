@@ -71,8 +71,8 @@ the [editor sharing guide](EditorSharingGuide.md) says. The presenter role is th
 neutral state onto toolkit surfaces and owns their lifetime.
 
 The container of a widget is `InlineWidgetChrome`, a lookless `ContentControl`. The name avoids `Frame`, which
-the [lookless shape design](LooklessControlsShapeDesign.md) gives to the render frame of the minimap. The keys
-of the chrome go into the one key holder of each editor binding package, as the [lookless controls
+the vocabulary gives to the render frame of the minimap, as the [lookless shape design](LooklessControlsShapeDesign.md)
+notes. The keys of the chrome go into the one key holder of each editor binding package, as the [lookless controls
 design](LooklessControlsDesign.md) asks for every package. They do not go into a holder of their own. The
 names are proposals until the build adds the vocabulary rows.
 
