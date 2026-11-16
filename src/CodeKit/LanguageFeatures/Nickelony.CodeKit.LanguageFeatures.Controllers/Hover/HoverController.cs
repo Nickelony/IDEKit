@@ -11,35 +11,69 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// <summary>Coordinates hover requests, request invalidation, and hover-versus-diagnostic popup display.</summary>
 /// <remarks>
 /// <para>
-/// The controller asks its <see cref="IHoverPointerSource"/> for the document offset under the pointer. A completed result is displayed
-/// only when the request is still current, the source still reports the same request offset, and the optional host context version is unchanged.
-/// A request while the source reports no offset, for example after the pointer left the editor with no move since, has no hover target,
-/// so the evaluation requests nothing and asks the host to hide its popup.
+/// The controller asks its <see cref="IHoverPointerSource"/> for the document offset under the pointer, and it shows a
+/// result only under the rules of the list below.
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A completed result is shown only when its request is still current, the source still reports the same request
+/// offset, and the optional host context version is unchanged.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A request while the source reports no offset, for example after the pointer left the editor with no move since, has
+/// no hover target. The evaluation then requests nothing and asks the host to hide its popup.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A failure inside a hover evaluation is contained and logged rather than propagated to the caller. The containment
+/// wraps the whole evaluation, so it also covers exceptions thrown by the host popup callback.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// When a valid hovered offset was resolved before the failure, the display decision falls back to a diagnostic popup
+/// when one is available, and to a hide request when none is.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A failure before a valid hovered offset exists, such as one while resolving the offset under the pointer, is only
+/// logged, because there is no display target.
+/// </description>
+/// </item>
+/// <item>
+/// <description>A provider failure shows its fallback under the same conditions as a completed result.</description>
+/// </item>
+/// <item>
+/// <description>
+/// A superseded request that faults after a newer evaluation already published its decision leaves that newer state
+/// untouched, and so does a failure that arrives after the pointer left or the host context changed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The controller does not debounce hover requests. Hover-intent policy, such as an initial delay, belongs to whoever
+/// calls <see cref="RequestAsync"/>, which in the editor bindings is the pointer source once the pointer rests.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The publication steps compare a generation that every new request, supersession, cancellation, and invalidation
+/// advances. They also check that the controller is not disposed, so a stale result or fallback is never displayed,
+/// whichever thread the provider continuation ran on.
+/// </description>
+/// </item>
+/// </list>
+/// <para>
+/// The controller exposes no readable presentation state: the host owns the hover popup and receives every display
+/// decision through the single <see cref="HoverControllerHooks.ShowHover"/> callback.
 /// </para>
 /// <para>
-/// Failures inside a hover evaluation are contained and logged rather than propagated to the caller. When a valid
-/// hovered offset was resolved before the failure, the display decision falls back to a diagnostic popup when one is available, and to a hide
-/// request when none is. A failure before a valid hovered offset exists, such as one while resolving the offset under the pointer, is only logged,
-/// because there is no display target. The containment wraps the whole evaluation, so it also covers exceptions thrown by the host popup callback.
-/// </para>
-/// <para>
-/// A provider failure shows its fallback under the same conditions as a completed result. A superseded request that faults after a newer
-/// evaluation already published its decision leaves that newer state untouched, and so does a failure that arrives after the pointer left or the host
-/// context changed.
-/// </para>
-/// <para>
-/// The controller does not debounce hover requests: hover-intent policy,
-/// such as an initial delay, belongs to whoever calls <see cref="RequestAsync"/>, which in the editor bindings is the pointer source
-/// once the pointer rests. <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
-/// </para>
-/// <para>
-/// The dispatched publication steps compare a generation that every new request, supersession, cancellation, and invalidation advances.
-/// They also check that the controller is not disposed, so a stale result or fallback is never displayed, whichever thread the provider continuation
-/// ran on.
-/// </para>
-/// <para>
-/// The controller exposes no readable presentation state: the host owns the hover popup and receives every display decision through the single
-/// <see cref="HoverControllerHooks.ShowHover"/> callback.
+/// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
 /// </remarks>
 public sealed partial class HoverController : IDisposable
@@ -125,8 +159,8 @@ public sealed partial class HoverController : IDisposable
 	}
 
 	/// <summary>
-	/// Requests hover presentation content for the document offset under the pointer, showing hover or diagnostic
-	/// content when appropriate, or asking the host to hide its hover popup when the evaluation has nothing to show.
+	/// Requests hover content for the document offset under the pointer, then shows it or a diagnostic,
+	/// or hides the popup when there is nothing to show.
 	/// </summary>
 	/// <returns>
 	/// A task that completes after the evaluation concluded; a contained failure is logged instead of faulting it.
@@ -203,12 +237,10 @@ public sealed partial class HoverController : IDisposable
 
 			requestStarted = true;
 
-			// The gate cancels the previous hover request when a newer one starts and discards its
-			// superseded results; the pointer, context and generation checks run in the marshaled publication. Its
-			// publication callbacks run after the provider's await, which can resume on a thread-pool thread,
-			// so the pointer resolution and the host display callback marshal to the owner's thread. A failure
-			// is reported through the failure callback, invoked only while this request owns the slot, so a
-			// superseded failure neither reaches the host nor replaces the newer display decision.
+			// The gate cancels the previous request and discards its results when a newer one starts. The pointer, context and generation checks run in the marshaled publication,
+			// after the provider's await, which can resume on a thread-pool thread, so the pointer resolution and the host display callback marshal to the owner's thread.
+			
+			// The failure callback runs only while this request owns the slot, so a superseded failure neither reaches the host nor replaces the newer display decision.
 			await _lifetime
 				.RunAsync(
 					state: requestState,
@@ -236,12 +268,10 @@ public sealed partial class HoverController : IDisposable
 
 			LogHoverRequestFailed(_logger, exception);
 
-			// A failure raised before any request was admitted - a throwing state or request builder - has no
-			// request to own the display decision; the popup is hidden when a hovered offset was resolved.
-			// A failure of the request itself was either reported by the failure
-			// callback (which also applied its fallback) or belongs to a superseded request, which only
-			// leaves its log entry. The failing evaluation is the newest one and runs on this thread, so it supersedes the
-			// outstanding request like an evaluation that concludes without one and shows its fallback at once.
+			// The failure callback logs and applies the fallback of an admitted request, so this path logs only the failure of a superseded one.
+			
+			// A failure before any request was admitted, such as a throwing state or request builder, has no request to own the display decision.
+			// The failing evaluation is the newest, so it supersedes the outstanding request, and the fallback shows only when a hovered offset was resolved.
 			if (!requestStarted && hoveredOffset is { } failedOffset)
 			{
 				SupersedePendingRequest();
@@ -300,12 +330,8 @@ public sealed partial class HoverController : IDisposable
 
 	private bool IsContextVersionCurrent(int contextVersion) => _contextVersionProvider is null || contextVersion == _contextVersionProvider();
 
-	// Publishes a completed hover result on the owner's thread: the generation, pointer, context, and offset checks run
-	// here as part of publication, and an accepted result is shown with the evaluation state resolved for the
-	// pointer's current offset. Running the checks here instead of in a separate current-state predicate keeps
-	// the acceptance decision and the display in one dispatched step. A throwing check still propagates so the
-	// caller's fallback applies; only the host show callback is contained and logged as a host-callback failure
-	// instead of a request failure.
+	// Publishes a completed hover result on the owner's thread. The checks run here, so the acceptance decision and the display form one dispatched step, and an accepted result is shown for the pointer's current offset.
+	// A throwing check still propagates, so the caller's fallback applies, and only the host show callback is contained and logged as a host-callback failure.
 	private void ShowCompletedHover(
 		(HoverDecision Decision, int ContextVersion, int Generation) state,
 		int hoveredOffset,
@@ -372,18 +398,16 @@ public sealed partial class HoverController : IDisposable
 		LogHoverOffsetMismatch(_logger, null);
 	}
 
-	// The failure recovery runs a host popup callback from the failure callback; a throwing callback there
-	// - or a dispatcher that is shutting down while the callback is marshaled - would escape the caller's
-	// event handler, so failures are logged instead. The fallback is dispatched and accepted under the conditions of a completed
-	// result, so it shows nothing when a newer evaluation, a disposal, a pointer that left, or a host context change made the failing
-	// request stale in the meantime.
+	// The failure recovery runs a host popup callback from the failure callback. A throwing callback, or a dispatcher that is shutting down while it is marshaled, would escape the caller's event handler, so failures are logged instead.
 	private void ApplyRequestFailure((HoverDecision Decision, int ContextVersion, int Generation) state, int hoveredOffset)
 	{
 		CallbackContainment.TryRun(
 			() =>
 				_dispatcher.Invoke(() =>
 				{
-					if (TryResolveDisplayState(state, hoveredOffset, out HoverDecision displayState))
+						// The fallback is dispatched and accepted under the conditions of a completed result, so it shows nothing when a newer evaluation,
+						// a disposal, a pointer that left, or a host context change made the request stale.
+						if (TryResolveDisplayState(state, hoveredOffset, out HoverDecision displayState))
 						ShowDiagnosticFallback(displayState, state.Decision.RequestOffset);
 				}),
 

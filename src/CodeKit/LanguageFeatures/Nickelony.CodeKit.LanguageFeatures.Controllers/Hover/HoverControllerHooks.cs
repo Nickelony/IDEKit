@@ -63,14 +63,16 @@ public sealed class HoverControllerHooks
 	/// <summary>The hook that shows or hides the host's hover popup for a hover evaluation.</summary>
 	/// <remarks>
 	/// <para>
-	/// The controller reports the admitted display decision of each concluded hover evaluation through this callback:
-	/// a hover content, a diagnostic, or both. When the evaluation has nothing to show, both content arguments are <see langword="null"/>,
-	/// so the host hides its popup instead of leaving stale content visible. That happens when the pointer left the hover target, the request state
-	/// disallows the content, or a failed request resolved no fallback. Displaying and hiding live in one callback, so the newest evaluation
-	/// always wins.
+	/// The controller reports the admitted display decision of each concluded hover evaluation through this callback: hover
+	/// content, a diagnostic, or both. Displaying and hiding share one callback, so the newest evaluation always wins.
 	/// </para>
 	/// <para>
-	/// Evaluations the controller discards do not invoke the callback and end without a display decision:
+	/// When the evaluation has nothing to show, both content arguments are <see langword="null"/>, so the host hides its popup
+	/// instead of leaving stale content visible. That happens when the pointer left the hover target, when the request state
+	/// disallows the content, or when a failed request resolved no fallback.
+	/// </para>
+	/// <para>
+	/// Evaluations the controller discards do not invoke the callback, and they end without a display decision:
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
@@ -85,14 +87,15 @@ public sealed class HoverControllerHooks
 	/// </list>
 	/// </para>
 	/// <para>
-	/// The third argument is the document offset the evaluation targets, where a popup anchors when its content carries no range: the request
-	/// offset when the evaluation asked the provider, otherwise the hovered offset, and <see langword="null"/> when the evaluation found no hover target. The
-	/// <c>Show</c> member of a binding's <c>HoverPresenter</c> matches the callback, so a host passes it as the hook.
+	/// The third argument is the document offset the evaluation targets, where a popup anchors when its content carries no range:
+	/// the request offset when the evaluation asked the provider, otherwise the hovered offset, and <see langword="null"/> when the
+	/// evaluation found no hover target. The <c>Show</c> member of a binding's <c>HoverPresenter</c> matches the callback, so a host
+	/// passes it as the hook.
 	/// </para>
 	/// <para>
-	/// A host that also hides its popup on pointer-leave events must keep that hide path idempotent, because an evaluation with nothing to show
-	/// calls the callback with both content arguments <see langword="null"/>.
-	/// The callback should not throw; a failure escaping it is contained and logged.
+	/// A host that also hides its popup on pointer-leave events must keep that hide path idempotent, because an evaluation with
+	/// nothing to show calls the callback with both content arguments <see langword="null"/>. The callback should not throw; a
+	/// failure escaping it is contained and logged.
 	/// </para>
 	/// </remarks>
 	public required Action<HoverInformation?, Diagnostic?, int?> ShowHover { get; init; }
